@@ -3,18 +3,23 @@ import type { Box } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { wholeOf, type Pictured } from '../picture';
+import { svgRatio } from './svgRatio';
 
 const ASPECTS = { whole: 'xMidYMid meet', cover: 'xMidYMid slice', stretch: 'none' } as const;
+/** The box of that form around the middle of a window, just large enough to cover it. */
+function covering({ width, height }: Size, ratio: number): Box {
+  const [wide, high] = [Math.max(width, height * ratio), Math.max(height, width / ratio)];
+  return { x: (width - wide) / 2, y: (height - high) / 2, width: wide, height: high };
+}
 /** All of the picture in a box, whatever is cut off of it. */
 export function wholePicture({ image = '', fit }: Pictured, box: Box): Mark {
-  const aspect = ASPECTS[fit ?? 'whole'];
-  // Chromium lets an SVG in an `image` fit itself into the box. It has to be told on its own to fill that
-  const tells = fit === 'cover' && image.startsWith('data:image/svg') && !image.includes('#');
-  return mark('image', {
-    ...box,
-    href: tells ? `${image}#svgView(preserveAspectRatio(xMidYMid slice))` : image,
-    preserveAspectRatio: aspect,
-  });
+  // Chromium and WebKit let an SVG fit itself into the box, whatever `slice` says. All of them stretch it when told to
+  const ratio = fit === 'cover' && image.startsWith('data:image/svg') ? svgRatio(image) : undefined;
+  if (ratio !== undefined && box.width > 0 && box.height > 0) {
+    const all = { ...covering(box, ratio), href: image, preserveAspectRatio: 'none' };
+    return mark('svg', { ...box }, [mark('image', all)]);
+  }
+  return mark('image', { ...box, href: image, preserveAspectRatio: ASPECTS[fit ?? 'whole'] });
 }
 
 /** The picture in a shape of that size, or the part of it that is left. `edge`: the round form that it is cut to. */

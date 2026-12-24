@@ -36,6 +36,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Without the small arrows, which hide the end of a number, in Safari all the time: the arrow keys do the same */
+.row input[type="number"] {
+  appearance: textfield;
+}
+
+.row input[type="number"]::-webkit-inner-spin-button {
+  display: none;
+}
+
 .row .words {
   flex: none;
   width: 9.5em;
@@ -69,11 +78,9 @@
   gap: var(--soroe-space-xs);
 }
 
-/* Without the small arrows, which would hide the end of a long number: the arrow keys do the same */
 .pairs .row .number {
   width: 5em;
   padding-inline: var(--soroe-space-xs);
-  appearance: textfield;
 }
 
 .corner {

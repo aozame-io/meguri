@@ -280,6 +280,7 @@ something is behind it, and colors for a dark page. Pick “Transparent” for a
 printing. Choose “Save as PDF” there to get a file. Texts and lines stay sharp at any zoom.
 
 - **As large as the drawing**: each page is on a sheet of its own size. This suits a PDF that is read on a screen.
+  Firefox may take the paper of its own window instead; then choose one of the papers here.
 - **A4, Letter and others**: “Fit on one sheet” makes a large drawing smaller. “Fit the width” and “In percent” spread it
   over many sheets, which you can put together to a poster. Red lines in the preview show where a sheet ends.
 
