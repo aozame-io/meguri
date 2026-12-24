@@ -4,6 +4,7 @@ import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
+import { columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
 import { flowIn, sketchIn } from './effects';
@@ -97,6 +98,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...stackIn(thing.stack),
         ...sizingIn(thing.sizing),
         ...anchorsIn(thing.anchors),
+        ...columnsIn(thing.columns),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

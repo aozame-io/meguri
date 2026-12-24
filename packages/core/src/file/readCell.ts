@@ -19,6 +19,7 @@ import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { colorOf } from './color';
+import { columnsOf } from './columns';
 import { componentOf, linksOf } from './components';
 import { inPicture, lyingOf } from './crops';
 import { flowOf, sketchOf } from './effects';
@@ -214,6 +215,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     stack: stackOf(find),
     sizing: sizingOf(find),
     anchors: anchorsOf(find),
+    columns: columnsOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };

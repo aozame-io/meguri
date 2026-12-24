@@ -1,4 +1,5 @@
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
+import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
@@ -25,6 +26,7 @@ import { ways } from './diagramWays';
 
 export const plays = {
   ...ways,
+  changeColumns,
   changeComponent,
   changeOwner,
   changeRules,

@@ -19,6 +19,7 @@ import {
 } from '../model';
 import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
+import { readArranged } from './columns';
 import { readComment } from './comments';
 import { readComponent, readTold } from './components';
 import { readLying } from './crops';
@@ -30,7 +31,6 @@ import { readRule } from './rules';
 import { readShade } from './shades';
 import { soundPage } from './sound';
 import { readSpacing } from './spacings';
-import { readAnchors, readSizing, readStack } from './stacks';
 import { readStyled, readStyles } from './styles';
 import {
   type Read,
@@ -244,9 +244,7 @@ const thing =
       foldable: get('foldable', flag, false),
       otherSize: get('otherSize', size, undefined),
       placed: get('placed', point, undefined),
-      stack: get('stack', readStack, undefined),
-      sizing: get('sizing', readSizing, undefined),
-      anchors: get('anchors', readAnchors, undefined),
+      ...readArranged(value, at),
     };
   };
 

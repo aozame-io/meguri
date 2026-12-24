@@ -4,6 +4,7 @@
  */
 import type { About } from './about';
 import type { Box, Point } from './canvas/geometry';
+import type { Arranged } from './columns';
 import type { Comment } from './comment';
 import type { Component } from './component';
 import type { XmlElement } from './file/xml';
@@ -14,7 +15,7 @@ import type { Pictured } from './picture';
 import type { Rule } from './rule';
 import type { Shade } from './shade';
 import type { Way } from './shapes/knots';
-import type { Anchors, Sides, Sizing, Stack } from './stack';
+import type { Sides } from './stack';
 import type { Styled, Styles } from './style';
 
 export type { About, Datum } from './about';
@@ -128,7 +129,8 @@ type Common = About & {
 export type Layer = Common & { readonly kind: 'layer' };
 
 export type Shape = Common &
-  Pictured & {
+  Pictured &
+  Arranged & {
     readonly kind: 'shape';
     readonly component?: Component | undefined;
     /** The name of the form: `rectangle`, `ellipse`… One we do not know is drawn as a rectangle. */
@@ -156,9 +158,6 @@ export type Shape = Common &
     readonly placed: Point | undefined;
     /** The points of a form that was drawn with the pen. `shape` holds the outline that they make. */
     readonly way?: Way | undefined;
-    readonly stack?: Stack | undefined;
-    readonly sizing?: Sizing | undefined;
-    readonly anchors?: Anchors | undefined;
     readonly look: Look;
     readonly textLook: TextLook;
   };

@@ -180,6 +180,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
 
+## diagrams-design
+
+用于设计应用界面的 `DiagramEditor`。
+
+## diagrams-design--column-guides
+
+带有 12 列参考线的框架。移动其中的图形或拖动它的边时，会与列对齐。导出的图片和打印结果中没有参考线。
+
 ## diagrams-reading
 
 带 `readOnly` 的 `DiagramEditor`，用来看图。可以移动、缩放、查找和下载，链接也可以使用。

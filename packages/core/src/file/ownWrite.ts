@@ -127,6 +127,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     stack: thing.stack,
     sizing: thing.sizing,
     anchors: thing.anchors,
+    columns: thing.columns,
     ...looks,
   };
 }
