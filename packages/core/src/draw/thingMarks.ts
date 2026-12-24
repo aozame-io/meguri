@@ -6,9 +6,9 @@ import { arrowAt } from '../lines/arrows';
 import { besideLine } from '../lines/route';
 import type { About, Line, Look, Shape, Sketch } from '../model';
 import type { Part, Pen } from '../shapes/form';
-import { BARE, canRound, formOf, radiusOf, rounded } from '../shapes/forms';
+import { canRound, formOf, isBare, radiusOf } from '../shapes/forms';
 import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
-import { open, pathText, roundedCorners, type Path } from '../shapes/path';
+import { open, pathText, rounded, roundedCorners, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Edge, type Placed } from '../shapes/place';
 import type { Said } from '../shapes/saying';
 import { TABLE } from '../shapes/tables';
@@ -61,14 +61,21 @@ function gradientMark(look: Look): Mark {
 const penned = (look: Look, own: Pen | undefined): Look =>
   own === undefined
     ? look
-    : { ...look, strokeWidth: look.strokeWidth * (own.wide ?? 1), dash: own.dash ?? look.dash };
+    : {
+        ...look,
+        strokeWidth: own.exact ?? look.strokeWidth * (own.wide ?? 1),
+        dash: own.dash ?? look.dash,
+      };
 
-const partMark = ({ path, as, pen: own }: Part, look: Look, fill: string): Mark[] => {
+const partMark = ({ path, as, pen: nib, own }: Part, shapeLook: Look, paper: string): Mark[] => {
   const d = pathText(path);
-  if (as === 'ink') return [mark('path', { d, fill: 'none', ...pen(penned(look, own)) })];
+  const look = penned({ ...shapeLook, stroke: own?.stroke ?? shapeLook.stroke }, nib);
+  const [fill, opacity] = [own?.fill ?? paper, own?.opacity];
+  if (as === 'ink') return [mark('path', { d, fill: 'none', opacity, ...pen(look) })];
+  if (as === 'plain') return [mark('path', { d, fill, opacity })];
   if (as === 'solid') return [mark('path', { d, fill: look.stroke ?? 'none', ...pen(look) })];
   return [
-    mark('path', { d, fill, ...pen(look) }),
+    mark('path', { d, fill, opacity, ...pen(look) }),
     ...(as === 'shade' ? [mark('path', { d, fill: '#000000', 'fill-opacity': 0.06 })] : []),
   ];
 };
@@ -133,7 +140,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const hasGradient = look.fill !== undefined && look.gradient !== undefined;
   const fill = hasGradient ? `url(#${gradientId(look)})` : (look.fill ?? 'none');
   const d = pathText(shapePath(placed));
-  const isBare = BARE.has(shape.shape);
+  const hasNoOutline = isBare(shape.shape);
   const isLine = shape.shape === 'line';
   const isInTable = shape.shape === TABLE || placed.edges !== undefined;
   const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);
@@ -143,10 +150,10 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const forms: Mark[] = [
     ...tooltipMarks(shape, said, live),
     ...(hasGradient ? [gradientMark(look)] : []),
-    ...(look.shadow && !isBare
+    ...(look.shadow && !hasNoOutline
       ? [mark('path', { d, transform: 'translate(2 3)', fill: '#000000', 'fill-opacity': 0.25 })]
       : []),
-    ...(live && (isBare || isLine)
+    ...(live && (hasNoOutline || isLine)
       ? [
           mark('rect', {
             x: 0,
@@ -164,7 +171,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
       : isLane(shape)
         ? laneMarks(placed, { fill, pen: pen(look), live })
         : []),
-    ...(isBare || isInTable || isLane(shape)
+    ...(hasNoOutline || isInTable || isLane(shape)
       ? []
       : [
           mark('path', {

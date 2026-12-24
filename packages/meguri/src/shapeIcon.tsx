@@ -2,13 +2,13 @@
 /** @jsxImportSource #jsx */
 
 import {
-  BARE,
   closed,
   FRAME,
   formNameOf,
   formOf,
   iconParams,
   ink,
+  isBare,
   isRounded,
   LANE_TABLE,
   mapped,
@@ -53,7 +53,7 @@ export function ShapeIcon({ shape }: { shape: string }) {
   const parts = INSIDE[shape] ?? form.on?.(width, height, params) ?? [];
   return (
     <svg className={s['icon']} viewBox={box} aria-hidden="true">
-      {BARE.has(shape) ? null : (
+      {isBare(shape) ? null : (
         <path
           className={(form.pen?.(params)?.wide ?? 1) > 1 ? s['heavy'] : undefined}
           d={small(
