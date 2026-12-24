@@ -210,7 +210,7 @@ export const AutoLayout: Story = {
   play: inEnglish(fillCard),
 };
 
-/** Change a component, and all its copies change with it. What a copy has of its own, like the names here, stays. */
+/** Change a component, and all its copies change with it. What a copy has of its own, like the names here, stays. A copy can also be another variant, like the button of what is sold out. */
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: products },
   play: inEnglish(changeComponent),

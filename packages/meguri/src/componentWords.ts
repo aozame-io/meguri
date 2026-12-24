@@ -16,6 +16,14 @@ export type ComponentWords = {
   detachCopy: string;
   /** Makes a component a shape like others. */
   endComponent: string;
+  addVariant: string;
+  /** The field for what a variant is called. */
+  variant: string;
+  /** Chooses the variant that a copy is. */
+  variantOf: (name: string) => string;
+  /** What the first one and the others are called at first. */
+  firstVariant: string;
+  variantName: (count: number) => string;
 };
 
 export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords>> = {
@@ -30,6 +38,11 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     resetCopy: 'Undo its own changes',
     detachCopy: 'Detach the copy',
     endComponent: 'Turn into a normal shape',
+    addVariant: 'Add a variant',
+    variant: 'Variant',
+    variantOf: (name) => `Variant of “${name}”`,
+    firstVariant: 'Default',
+    variantName: (count) => `Variant ${String(count)}`,
   },
   ja: {
     component: '部品',
@@ -42,6 +55,11 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     resetCopy: '元の部品と同じに戻す',
     detachCopy: '部品から切り離す',
     endComponent: '普通の図形に戻す',
+    addVariant: '種類を足す',
+    variant: '種類',
+    variantOf: (name) => `「${name}」の種類`,
+    firstVariant: '通常',
+    variantName: (count) => `種類 ${String(count)}`,
   },
   zh: {
     component: '组件',
@@ -54,5 +72,10 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     resetCopy: '恢复为与原组件一致',
     detachCopy: '与组件分离',
     endComponent: '还原为普通图形',
+    addVariant: '添加变体',
+    variant: '变体',
+    variantOf: (name) => `“${name}”的变体`,
+    firstVariant: '默认',
+    variantName: (count) => `变体 ${String(count)}`,
   },
 };

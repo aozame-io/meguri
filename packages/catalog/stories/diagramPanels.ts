@@ -153,10 +153,10 @@ export async function keepShape({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Customer' })).toBeEnabled());
 }
 
-/** Rounds the button that is a component, and with it those in all cards. */
+/** Rounds the button that is a component, and with it those in all cards. Then one card gets the other variant. */
 export async function changeComponent({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(13));
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(14));
   const buttons = (): (string | null | undefined)[] =>
     ['buy', 'card-buy', 'cup-buy', 'tray-buy'].map((id) =>
       canvasElement.querySelector(`[data-thing="${id}"] path`)?.getAttribute('d'),
@@ -169,6 +169,14 @@ export async function changeComponent({ canvas, canvasElement, userEvent }: Step
   await userEvent.click(await canvas.findByRole('checkbox', { name: 'Rounded corners' }));
   await waitFor(() => expect(buttons()[0]).not.toBe(before));
   await expect(new Set(buttons()).size).toBe(1);
+  const last = canvasElement.querySelector('[data-thing="tray-buy"]');
+  if (last === null) throw new Error('the last card has a button');
+  await userEvent.click(last);
+  const variant = await canvas.findByRole('combobox', { name: 'Variant of “Button”' });
+  await userEvent.selectOptions(variant, 'Sold out');
+  await waitFor(() =>
+    expect(canvasElement.querySelector('[data-thing="tray-buy"]')).toHaveTextContent('Sold out'),
+  );
 }
 
 /** Puts a template on the page. */

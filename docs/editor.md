@@ -444,6 +444,12 @@ With a copy chosen, the format panel shows the component, takes back what the co
 With a component chosen, it has its name, and a button that makes it a normal shape again. The copies of a component that
 is deleted stay on the page as normal shapes. So do those of one that you cut and paste.
 
+A component can have variants, such as a button that can be pressed and one that cannot. Choose the component and press
+“Add a variant”: a second one appears below it, which you name and change as you like. With a copy chosen, the panel has
+a list of the variants. The copy becomes the one you choose and keeps what you changed in it, such as its text. A button
+inside a copy of a card can be another variant than in the other cards. The variants do not follow each other: a new
+color goes into each of them, or into a [style](#styles) that they share.
+
 A component can hold copies of others, such as a card with a button in it, but not a copy of itself. A `.drawio` file
 keeps components in words of its own. In diagrams.net the copies look the same, but do not follow the component.
 

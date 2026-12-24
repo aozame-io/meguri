@@ -4,4 +4,8 @@
 export type Component = {
   /** As it is called in lists; empty for one that goes by its text. */
   readonly name: string;
+  /** The same for all variants of one component. */
+  readonly set?: string | undefined;
+  /** What this one is called beside the other variants. */
+  readonly kind?: string | undefined;
 };

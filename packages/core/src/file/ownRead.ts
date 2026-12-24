@@ -184,6 +184,7 @@ const thing =
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
       copyOf: get('copyOf', string, undefined),
+      role: get('role', string, undefined),
       styled: get('styled', readStyled, undefined),
       unruled: get('unruled', flag, undefined),
       kept: get('drawio', kept, undefined),

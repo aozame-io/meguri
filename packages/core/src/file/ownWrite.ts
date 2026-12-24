@@ -61,6 +61,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     hidden: set(hidden),
     locked: set(locked),
     copyOf: thing.copyOf,
+    role: thing.role,
     styled: styledAs(thing.styled),
     unruled: set(thing.unruled === true),
     link: thing.link,

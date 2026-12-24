@@ -5,7 +5,7 @@
 export { mark, svgText } from './canvas/marks';
 export { measuring } from './draw/text';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
-export { componentsOf, type Listed, withComponentName } from './editor/components';
+export { componentsOf, type Listed } from './editor/components';
 export { isComposing } from './editor/composing';
 export { type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
