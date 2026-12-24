@@ -105,9 +105,9 @@ const AROUND = page('Around shapes', [
       `x="${String(40 + (i % 3) * 190)}" y="${String(60 + Math.floor(i / 3) * 150)}" width="110" height="60"`,
     ),
   ),
-  line('a', 'Shop', 'Mail', '', 'soroeAround=1;'),
-  line('b', 'Stock', 'Reports', '', 'soroeAround=1;strokeColor=#1f5fbf;'),
-  line('c', 'Shop', 'Accounts', '', 'soroeAround=1;strokeColor=#1e7a3c;'),
+  line('a', 'Shop', 'Mail', '', 'meguriAround=1;'),
+  line('b', 'Stock', 'Reports', '', 'meguriAround=1;strokeColor=#1f5fbf;'),
+  line('c', 'Shop', 'Accounts', '', 'meguriAround=1;strokeColor=#1e7a3c;'),
 ]);
 /** Lines whose ends have other shapes in between. */
 export const around: Diagram = await readDrawio(`<mxfile>${AROUND}</mxfile>`);
