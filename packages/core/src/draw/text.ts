@@ -114,6 +114,11 @@ function lineOf(all: readonly Piece[], look: TextLook): TextLine {
   return { pieces: merged(pieces), width, height: base + below, base };
 }
 
+/**
+ * A line may be that much longer than there is room. Browsers do not agree on how wide a word is, and a shape that was as
+ * large as its text in one would have a second line in another.
+ */
+const GIVE = 1.02;
 /** Breaks the text at its line breaks, and at `width` when that is given. */
 export function broken(
   text: RichText,
@@ -140,7 +145,7 @@ export function broken(
   };
   const add = (piece: Piece): void => {
     const isSpace = piece.text.trim() === '';
-    const isOver = width !== undefined && !isSpace && long + piece.width > width + 0.01;
+    const isOver = width !== undefined && !isSpace && long + piece.width > width * GIVE;
     if (isFull || (isOver && pieces.length > 0)) finish();
     // Nor does one where a line was broken
     if (isSpace && pieces.length === 0 && lines.length > 0 && width !== undefined) return;

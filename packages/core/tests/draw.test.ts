@@ -149,6 +149,12 @@ describe('breaking a text', () => {
   test('without a width there are only its own breaks', () => {
     expect(broken(richOf('a b c'), TEXT_LOOK, guessed)).toHaveLength(1);
   });
+  test('a word that is hardly longer in this browser stays on its line', () => {
+    const { width } = broken(richOf('on its way'), TEXT_LOOK, guessed)[0] ?? { width: 0 };
+    const lines = (part: number): number =>
+      broken(richOf('on its way'), TEXT_LOOK, guessed, width * part).length;
+    expect([lines(1), lines(0.99), lines(0.95)]).toEqual([1, 1, 2]);
+  });
 });
 
 describe('the scene', () => {
