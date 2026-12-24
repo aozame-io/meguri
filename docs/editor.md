@@ -127,6 +127,10 @@ is what `screens` is asked for.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
 seen while you try the screens. The other moves are buttons below the screen.
 
+Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
+drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with
+the screens at its ends.
+
 ## Templates
 
 “Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and

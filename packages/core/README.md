@@ -64,6 +64,8 @@ player.go(player.moves()[0]);
 - A line from a shape that stands on a screen, such as a button, begins at that place: a press there goes on.
 - On a real screen, a shape without a text that a line begins at is only the mark of a place, and is not seen here.
 - A line from the screen itself has no place. `moves` tells it, for a button of your own beside the screen.
+- With `scenario`, only the screens and moves of that way are there. `scenariosOf(drawing, page)` lists the ways: the ids
+  are in the data `scenarios` of shapes and lines, with the names that a `*.flow.json` file gives them.
 - A shape without a real screen is shown as it is drawn, with what stands on it.
 
 ## Screen flows

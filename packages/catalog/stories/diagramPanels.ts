@@ -59,8 +59,20 @@ export async function tryScreens({ canvas, canvasElement, userEvent }: Steps): P
   );
   await userEvent.click(canvas.getByRole('button', { name: 'Try the screens' }));
   const window = within(await canvas.findByRole('dialog', { name: 'Try the screens' }));
+  const before = await window.findByRole('button', { name: 'Open the cart' });
+  await userEvent.selectOptions(
+    window.getByRole('combobox', { name: 'Scenario' }),
+    'Mistype the email',
+  );
+  // The scenario brings buttons of its own
+  await waitFor(() => expect(before).not.toBeInTheDocument());
   await userEvent.click(await window.findByRole('button', { name: 'Open the cart' }));
   await waitFor(() => expect(window.getByRole('status')).toHaveTextContent('Checkout'));
+  // The screen has a button “Order” too
+  const next = within(window.getByRole('group', { name: 'Go on to' }));
+  await userEvent.click(next.getByRole('button', { name: 'Order' }));
+  await expect(await next.findByRole('button', { name: 'No' })).toBeVisible();
+  await expect(next.queryByRole('button', { name: 'Yes' })).toBeNull();
   await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }
 

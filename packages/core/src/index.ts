@@ -37,5 +37,6 @@ export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';
 export type { Screens } from './editor/screens';
 export type { Move } from './play/moves';
+export { scenariosOf, type Scenario } from './play/scenarios';
 export { createPlayer, type Player, type PlayerOptions } from './play/player';
 export { createStage, type Stage, type StageOptions } from './editor/stage';
