@@ -1,7 +1,7 @@
 /** What the stories of following lines and of looking for shapes do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import type { Steps } from './diagramPanels';
+import { openFormat, type Steps } from './diagramPanels';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
 export async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
@@ -30,4 +30,35 @@ export async function findServer({ canvas, userEvent }: Steps): Promise<void> {
     await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'server');
   await expect(await canvas.findByRole('button', { name: 'Mail server' })).toBeVisible();
+}
+
+/** Makes a diagram of a text, and changes it by that text. */
+export async function changeByText({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const count = (): number => drawing.querySelectorAll('[data-thing]').length;
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert from text' }));
+  const first = await canvas.findByRole('dialog', { name: 'Insert from text' });
+  await userEvent.type(
+    within(first).getByRole('textbox', { name: 'Text' }),
+    'flowchart LR\norder --> pay',
+  );
+  await userEvent.click(within(first).getByRole('button', { name: 'Insert' }));
+  await waitFor(() => expect(count()).toBe(4));
+  await openFormat(canvas, userEvent);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Edit the text…' }));
+  const second = await canvas.findByRole('dialog', { name: 'Edit the text' });
+  await userEvent.type(within(second).getByRole('textbox', { name: 'Text' }), ' --> ship');
+  await userEvent.click(within(second).getByRole('button', { name: 'Apply' }));
+  await waitFor(() => expect(count()).toBe(6));
+}
+
+/** Finds a text, with the overview in the corner. */
+export async function findText({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+  await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
+  await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
+  await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
 }

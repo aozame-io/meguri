@@ -278,6 +278,7 @@ export function continuedTo(
     box: { ...from.box, ...spot },
     component: undefined,
     role: undefined,
+    told: undefined,
     copyOf: from.component === undefined ? from.copyOf : from.id,
   };
   const line = newLine(from.parent, endAt(id), endAt(copy.id), route);

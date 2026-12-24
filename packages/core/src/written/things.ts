@@ -211,6 +211,8 @@ export type Home = {
   readonly route: Line['route'];
   /** How wide a text is. Left out, it is guessed, as on a server. */
   readonly measure?: Measure | undefined;
+  /** Is told what the text calls a shape, by the id of that. */
+  readonly name?: ((id: string, key: string) => void) | undefined;
 };
 /** Shapes and lines for a layer, with the corner of all together at its beginning. */
 export function thingsOf(sketch: Sketch, home: Home): Thing[] {
@@ -225,11 +227,13 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
     const parent = ids.get(group.group ?? '') ?? layer;
     const shape = written(newShape('swimlane', parent, boxOf(group.id)), group.label);
     ids.set(group.id, shape.id);
+    home.name?.(shape.id, group.id);
     things.push({ ...shape, params: { ...shape.params, startSize: TITLE } });
   }
   for (const node of sketch.nodes) {
     const shapes = shapesOf(node, ids.get(node.group ?? '') ?? layer, boxOf(node.id));
     ids.set(node.id, shapes[0]?.id ?? '');
+    home.name?.(shapes[0]?.id ?? '', node.id);
     things.push(...shapes);
   }
   const ports = portsOf(sketch, boxes);

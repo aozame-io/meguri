@@ -263,7 +263,7 @@ export function DiagramBar(props: DiagramBarProps) {
                 own={props.templates}
                 shown={asked}
               />
-              <FromText id={fromTextId} stage={stage} words={words} />
+              <FromText id={fromTextId} commands={stage.commands} words={words} />
             </>
           )}
         </>

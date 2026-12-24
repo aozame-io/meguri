@@ -40,6 +40,10 @@
 
 Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”菜单中的“从文本生成图”粘贴文本。
 
+## diagrams-diagrameditor--edited-by-text
+
+由文本生成的图，之后也可以用格式面板中的“编辑文本…”通过文本修改。
+
 ## diagrams-diagrameditor--tables
 
 第一次点按选中表格，第二次选中单元格。按 Tab 会接着写下一个单元格，在最后一个单元格则会添加一行。

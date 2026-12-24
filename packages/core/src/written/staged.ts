@@ -91,7 +91,7 @@ function fromCorner(things: readonly Thing[], layer: string): Thing[] {
 }
 
 /** Shapes and lines for a layer, with the corner of all together near its beginning. */
-export function playedThings(script: Script, { layer, measure = guessed }: Home): Thing[] {
+export function playedThings(script: Script, { layer, measure = guessed, name }: Home): Thing[] {
   const sizeWith =
     (size: number): Sizing =>
     (label) => {
@@ -126,6 +126,7 @@ export function playedThings(script: Script, { layer, measure = guessed }: Home)
       params: { size: headHeight },
     });
     lifelines.set(player.id, line);
+    name?.(line.id, player.id);
     const sign = {
       x: (box.width - CROSS) / 2,
       y: box.height - CROSS,

@@ -186,7 +186,7 @@ export default function OurTemplates() {
 ## From a text
 
 “Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
-like any others from then on: they can be moved, written on and joined. The text itself is not kept. It can be
+like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
   relationship diagram or a sequence diagram
@@ -225,6 +225,19 @@ loaded.
 
 What is written wrong is not guessed at: the window says which line it could not read. Names of forms that the editor
 does not know are left out. So are links, icons, pictures and the theme of a Mermaid diagram.
+
+All that a text makes lies in one group, which keeps the text. “Edit the text…” in the format panel opens it again, for the
+group or for anything in it:
+
+- Only what the text says differently is changed. Colors, links and other things that were changed by hand stay, and so do
+  shapes and lines that were added.
+- Shapes stay where they were moved to, unless the new text gives a shape another size or place. Then all are laid out
+  again.
+- What the text no longer names is taken away, with the lines that end there. What was deleted on the page but is still in
+  the text comes back.
+
+Changes on the page are not written into the text. Taking the group apart ends all this, and leaves the shapes as they
+are. In a `*.flow.json` file there is no group, and the text is not kept.
 
 In code, `diagramFromText` makes a new drawing. It works on a server too, and throws a `DiagramError` with the number of
 the line in `line`:

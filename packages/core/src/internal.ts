@@ -46,5 +46,4 @@ export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
-export { writtenThings } from './written/written';
 export { isSmooth } from './shapes/knots';
