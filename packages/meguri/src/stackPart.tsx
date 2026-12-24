@@ -1,7 +1,16 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Shape, Stack } from '@meguri-dev/core';
-import { canStack, sizingsFor, withSizing, withStack, withWay } from '@meguri-dev/core/internal';
+import type { Shape, Sizing, Stack } from '@meguri-dev/core';
+import {
+  canStack,
+  sizingsFor,
+  withLimit,
+  withSizing,
+  withStack,
+  withWay,
+} from '@meguri-dev/core/internal';
+
+import { Choice } from '#soroe-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
@@ -27,6 +36,28 @@ function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) 
         max={1000}
         onChange={(gap) => set({ gap }, 'gap')}
       />
+      {stack.way === 'row' ? (
+        <div className={s['checks']}>
+          <Choice
+            type="checkbox"
+            checked={stack.wraps === true}
+            onChange={(wraps: boolean) =>
+              set(wraps ? { wraps } : { wraps: undefined, lineGap: undefined })
+            }
+          >
+            {words.wrap}
+          </Choice>
+        </div>
+      ) : null}
+      {stack.way === 'row' && stack.wraps === true ? (
+        <NumberRow
+          label={words.lineGap}
+          value={stack.lineGap ?? stack.gap}
+          min={0}
+          max={1000}
+          onChange={(lineGap) => set({ lineGap }, 'lines')}
+        />
+      ) : null}
       <NumberRow
         label={words.paddingAcross}
         value={padding.left}
@@ -57,13 +88,60 @@ function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) 
   );
 }
 
+type SideProps = SomeProps & {
+  side: (typeof SIDES)[number];
+  sizing: Sizing | undefined;
+  can: { content: boolean; fill: boolean };
+};
+const LIMITS = {
+  width: { least: 'leastWidth', most: 'mostWidth' },
+  height: { least: 'leastHeight', most: 'mostHeight' },
+} as const;
+
+/** What one side of a shape goes by, and how short and long that may make it. */
+function SideRows({ editor, words, ids, side, sizing, can }: SideProps) {
+  return (
+    <>
+      <ChooseRow
+        label={{ width: words.widthBy, height: words.heightBy }[side]}
+        value={sizing?.[side] ?? 'fixed'}
+        options={[
+          ['fixed', words.sizings.fixed],
+          ...(can.content ? [['content', words.sizings.content] as const] : []),
+          ...(can.fill ? [['fill', words.sizings.fill] as const] : []),
+        ]}
+        onChange={(to) => {
+          const now = to === 'content' || to === 'fill' ? to : undefined;
+          editor.edit((page) => withSizing(page, ids, side, now));
+        }}
+      />
+      {sizing?.[side] === undefined
+        ? null
+        : (['least', 'most'] as const).map((limit) => (
+            <NumberRow
+              key={limit}
+              label={words[limit][side]}
+              value={sizing[LIMITS[side][limit]] ?? 0}
+              min={0}
+              max={10_000}
+              onChange={(length) => {
+                const to = length === 0 ? undefined : length;
+                editor.edit((page) => withLimit(page, ids, [side, limit], to), {
+                  group: `${limit} ${side}`,
+                });
+              }}
+            />
+          ))}
+    </>
+  );
+}
+
 /** How a frame puts what lies in it in a row, and what the sides of a shape go by. */
 export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Shape }) {
   const can = sizingsFor(editor.scene().family, shape);
   const isStack = canStack(shape);
   if (!isStack && !can.content && !can.fill) return null;
-  const { stack, sizing } = shape;
-  const by = { width: words.widthBy, height: words.heightBy };
+  const { stack } = shape;
   return (
     <section className={s['part']} aria-label={words.stack}>
       <h3 className={s['title']}>{words.stack}</h3>
@@ -83,20 +161,7 @@ export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Sh
       )}
       {can.content || can.fill
         ? SIDES.map((side) => (
-            <ChooseRow
-              key={side}
-              label={by[side]}
-              value={sizing?.[side] ?? 'fixed'}
-              options={[
-                ['fixed', words.sizings.fixed],
-                ...(can.content ? [['content', words.sizings.content] as const] : []),
-                ...(can.fill ? [['fill', words.sizings.fill] as const] : []),
-              ]}
-              onChange={(to) => {
-                const now = to === 'content' || to === 'fill' ? to : undefined;
-                editor.edit((page) => withSizing(page, ids, side, now));
-              }}
-            />
+            <SideRows key={side} {...{ editor, words, ids, side, can }} sizing={shape.sizing} />
           ))
         : null}
     </section>

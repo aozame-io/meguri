@@ -14,6 +14,7 @@ import {
   changeStyle,
   changeTask,
   fillCard,
+  foldOrder,
   holdClose,
   insertTemplate,
   keepShape,
@@ -22,6 +23,7 @@ import {
   trySwitches,
   turnFormulas,
   turnPaper,
+  turnWrap,
 } from './diagramPanels';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
@@ -37,7 +39,7 @@ import {
   sequence,
 } from './sampleDiagram';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
-import { card } from './sampleFrames';
+import { card, teas } from './sampleFrames';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { search } from './sampleScreen';
@@ -112,17 +114,7 @@ export const Finding: Story = {
 /** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
 export const Containers: Story = {
   args: { label: 'An order', defaultDiagram: order },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
-    drawing.focus();
-    await userEvent.keyboard('{Enter}');
-    await openFormat(canvas, userEvent);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
-    await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
-  }),
+  play: inEnglish(foldOrder),
 };
 
 /** “My shapes” keeps what is used often: choose something, press the plus sign, and put it on any page. */
@@ -202,6 +194,12 @@ export const LinksAndData: Story = {
 export const AutoLayout: Story = {
   args: { label: 'A card', defaultDiagram: card },
   play: inEnglish(fillCard),
+};
+
+/** Cards that go into another line when there is no room for them. Each line is filled, and no card gets too narrow. */
+export const Wrapping: Story = {
+  args: { label: 'Teas', defaultDiagram: teas },
+  play: inEnglish(turnWrap),
 };
 
 /** Pull the screen larger: the button stays at the bottom, the field grows, and “Close” keeps to the right. */

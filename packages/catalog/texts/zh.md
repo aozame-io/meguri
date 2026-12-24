@@ -68,6 +68,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 自动布局框架的大小随其中的内容变化。按钮上的文字变长时，周围的内容会一起让出位置。
 
+## diagrams-diagrameditor--wrapping
+
+放不下的卡片会换到下一行。每一行都会填满，卡片不会窄于设定的宽度。
+
 ## diagrams-diagrameditor--held-to-sides
 
 改变页面大小时，按钮始终贴在底部，输入框随之变宽，“Close”始终贴在右侧。

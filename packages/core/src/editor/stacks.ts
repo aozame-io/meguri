@@ -10,7 +10,16 @@ import { topmost } from './copies';
 import type { Editor } from './editor';
 import { inserted, patched } from './edits';
 import { FRAME, freshShape, STACK } from './newShapes';
-import { canFitText, membersOf, sideAlong, stackAround } from './stacking';
+import {
+  canFitText,
+  isWrapped,
+  LIMITS,
+  membersOf,
+  sideAlong,
+  stackAround,
+  withSide,
+  type Side,
+} from './stackParts';
 
 type Way = Stack['way'];
 type Row = readonly (readonly [id: string, box: Box])[];
@@ -64,6 +73,8 @@ export function slotted(page: Page, ids: readonly string[], home: string, before
   const things = at === -1 ? page.things : [...rest.slice(0, at), ...mine, ...rest.slice(at)];
   return things.every((thing, i) => thing === page.things[i]) ? page : { ...page, things };
 }
+const bottom = (line: readonly Shape[]): number =>
+  Math.max(...line.map((member) => member.box.y + member.box.height));
 /** Before which shape of a stack something goes that is let go at a point of the sheet; none is behind all. */
 export function slotAt(
   { family }: Scene,
@@ -74,9 +85,19 @@ export function slotAt(
   if (shape.stack === undefined) return undefined;
   const [axis] = AXES[shape.stack.way];
   const spot = minus(turned(point, middle(box), -rotation), box);
-  return membersOf(family, shape).find(
-    (member) => without?.has(member.id) !== true && middle(member.box)[axis] > spot[axis],
-  )?.id;
+  const members = membersOf(family, shape).filter((member) => without?.has(member.id) !== true);
+  const isBehind = (member: Shape): boolean => middle(member.box)[axis] > spot[axis];
+  if (!isWrapped(shape)) return members.find(isBehind)?.id;
+  // The first in its line that is behind the point, or else the first of the next line
+  const lines: Shape[][] = [];
+  for (const member of members) {
+    const last = lines.at(-1);
+    if (last === undefined || member.box.x <= (last.at(-1)?.box.x ?? 0)) lines.push([member]);
+    else last.push(member);
+  }
+  const at = lines.findIndex((line) => spot.y < bottom(line));
+  if (at === -1) return undefined;
+  return (lines[at]?.find(isBehind) ?? lines[at + 1]?.[0])?.id;
 }
 
 /** Copies in a stack stand right after what they were made from. */
@@ -121,12 +142,10 @@ export const canStack = (shape: Shape): boolean => canHold(shape) && !OF_TABLES.
 const reshaped = (page: Page, ids: readonly string[], change: (shape: Shape) => Shape): Page =>
   patched(page, ids, (thing) => (thing.kind === 'shape' ? change(thing) : thing));
 
-type Side = keyof Sizing;
-const freed = (shape: Shape, side: Side, to?: Sizing[Side]): Shape => {
-  const sizing = { ...shape.sizing, [side]: to };
-  const isFree = sizing.width === undefined && sizing.height === undefined;
-  return { ...shape, sizing: isFree ? undefined : sizing };
-};
+const freed = (shape: Shape, side: Side, to?: Sizing[Side]): Shape => ({
+  ...shape,
+  sizing: withSide(shape.sizing, side, to),
+});
 const kept = (to: Sizing[Side]): Sizing[Side] => (to === 'fill' ? to : undefined);
 /** No stack any more. Its sides keep their lengths, and those that fill another stack still do. */
 const unstacked = (shape: Shape): Shape => {
@@ -191,6 +210,19 @@ export function withSizing(page: Page, ids: readonly string[], side: Side, to: S
   const next = reshaped(page, fitting, (shape) => freed(shape, side, to));
   return reshaped(next, outer, (shape) => freed(shape, side));
 }
+
+/** Limits one side of shapes that go by something else than a length of their own; nothing is no limit. */
+export const withLimit = (
+  page: Page,
+  ids: readonly string[],
+  [side, limit]: readonly [Side, 'least' | 'most'],
+  to: number | undefined,
+): Page =>
+  reshaped(page, ids, (shape) =>
+    shape.sizing?.[side] === undefined
+      ? shape
+      : { ...shape, sizing: { ...shape.sizing, [LIMITS[side][limit]]: to } },
+  );
 
 const isHome = (family: Family, id: string | undefined): boolean => {
   const thing = family.byId.get(id ?? '');

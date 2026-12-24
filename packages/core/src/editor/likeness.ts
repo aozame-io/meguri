@@ -6,7 +6,7 @@ import { familyOf, withInner, type Family } from '../shapes/place';
 import { anchoredBox } from './anchors';
 import { patched, removed } from './edits';
 import type { Main } from './linking';
-import { stackAround } from './stacking';
+import { stackAround } from './stackParts';
 
 type Step = {
   /** The component as it was. */
