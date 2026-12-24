@@ -1,4 +1,5 @@
 /** The look of one thing for others, chosen by what they are, and shapes the other way around. */
+import { styleChanges, styleTextOf, withStyleChanges } from '../file/styleText';
 import type { Line, Page, Shape, Thing } from '../model';
 import { sameCorners } from '../shapes/corners';
 import { isLocked } from '../shapes/place';
@@ -53,6 +54,23 @@ export function lookCommands(editor: Editor) {
     pasteLook(): void {
       const from = kept;
       if (from !== undefined) editor.edit((page) => dressed(page, editor.selection(), from));
+    },
+    /** The look of the first chosen thing as the text that a `.drawio` file has for it, a key on each line. */
+    styleText: (): string | undefined => {
+      const [first] = drawn();
+      return first === undefined ? undefined : styleTextOf(first);
+    },
+    /** Takes that text back, changed. The other chosen things get what was changed in it, and keep the rest of theirs. */
+    setStyleText(text: string): void {
+      const [first] = drawn();
+      if (first === undefined) return;
+      const changes = styleChanges(first, text);
+      if (Object.keys(changes).length === 0) return;
+      editor.edit((page) =>
+        patched(page, editor.selection(), (thing) =>
+          thing.kind === 'layer' ? thing : withStyleChanges(thing, changes),
+        ),
+      );
     },
     /** Chooses all shapes, or all lines, that can be chosen and lie in no other shape. */
     selectKind(kind: 'shape' | 'line'): void {

@@ -2,10 +2,11 @@
 /** @jsxImportSource #jsx */
 import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
 
-import { useEffect } from '#jsx';
+import { useEffect, useId, useState } from '#jsx';
 import { ContextMenu, MenuItem, MenuSeparator } from '#soroe-ui';
 
 import { copyPicture, type Failure } from './downloads';
+import { TextWindow } from './fromText';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -22,7 +23,12 @@ export type DrawingProps = {
   /** What the browser does not let the menu do; nothing when it did. */
   onFailed: (what: Failure | undefined) => void;
 };
-type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & { stage: Stage };
+type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
+  stage: Stage;
+  /** The window for the look as a text, and what fills it. */
+  styleId: string;
+  onStyle: () => void;
+};
 
 /** The place of the drawing, with what a right click, a long press or the menu key brings up there. */
 export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
@@ -35,25 +41,48 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
       new MouseEvent('contextmenu', { clientX, clientY, button: 2, cancelable: true }),
     );
   }, [asked, hostRef]);
+  const styleId = useId();
+  const [style, setStyle] = useState({ text: '', turn: 0 });
+  const { words } = rest;
+  const items = {
+    ...rest,
+    styleId,
+    onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
+  };
   const menu =
     stage === undefined ? null : rest.readOnly ? (
-      <LookingItems {...rest} stage={stage} />
+      <LookingItems {...items} stage={stage} />
     ) : (
-      <EditingItems {...rest} stage={stage} />
+      <EditingItems {...items} stage={stage} />
     );
   return (
-    <ContextMenu className={s['drawing']} label={rest.words.drawingMenu} menu={menu}>
-      {/* The drawing is put in here by the stage of @meguri-dev/core: nothing is drawn inside */}
-      <div
-        ref={hostRef}
-        className="meguri-canvas"
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the drawing takes the keyboard: it goes through the shapes and moves them
-        tabIndex={0}
-        role="application"
-        aria-label={rest.words.canvas}
-        aria-describedby={rest.readOnly ? undefined : helpId}
-      />
-    </ContextMenu>
+    <>
+      <ContextMenu className={s['drawing']} label={rest.words.drawingMenu} menu={menu}>
+        {/* The drawing is put in here by the stage of @meguri-dev/core: nothing is drawn inside */}
+        <div
+          ref={hostRef}
+          className="meguri-canvas"
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the drawing takes the keyboard: it goes through the shapes and moves them
+          tabIndex={0}
+          role="application"
+          aria-label={rest.words.canvas}
+          aria-describedby={rest.readOnly ? undefined : helpId}
+        />
+      </ContextMenu>
+      {rest.readOnly ? null : (
+        <TextWindow
+          id={styleId}
+          title={words.styleAsText}
+          field={words.styleField}
+          hint={words.styleHint}
+          text={style.text}
+          turn={style.turn}
+          action={words.takeStyle}
+          take={(text) => stage?.commands.setStyleText(text)}
+          words={words}
+        />
+      )}
+    </>
   );
 }
 
@@ -191,6 +220,7 @@ function EditingItems(props: ItemsProps) {
       {commands.hasLook() ? (
         <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
       ) : null}
+      <MenuItem title={words.styleAsText} opens={props.styleId} onClick={props.onStyle} />
       {commands.canSetStandard() ? (
         <MenuItem title={words.setStandard} onClick={() => commands.setStandard()} />
       ) : null}

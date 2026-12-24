@@ -321,6 +321,10 @@ front. On an empty place it pastes there, and chooses all shapes or all lines.
   editor says so, and the keys still work.
 - “Use this look for new ones” makes the shapes that are drawn from then on look like the chosen shape, and the lines like
   the chosen line. It holds until another drawing is opened, or until “Reset the look of new ones” in the menu of an empty place.
+- “Edit the look as text…” shows the look as a `.drawio` file has it, such as `fillColor=#fff2cc;`, with one key on each
+  line. It is for what the panel has no field for, and for a look that you have as a text. With several things chosen, the
+  field has the look of the first one, and all of them get what you change. Keys that this editor does not know stay in
+  the file.
 - “Copy as a picture” puts a PNG of what is chosen on the clipboard, for a chat or a document.
 - “Make as large as the text” gives the chosen shapes the size that their texts need, as Ctrl+Shift+Y does. The lines of a
   text stay as they are, and its middle stays in its place. To keep it so when the text changes, choose “Fit the content” for the

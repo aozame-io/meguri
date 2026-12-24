@@ -7,7 +7,7 @@ import { plays } from './plays';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
-/** What the File menu of `DiagramEditor` makes of a drawing. */
+/** A drawing in `DiagramEditor` as a picture, on paper, and as the text of a file. */
 const meta: Meta<DiagramEditorProps> = {
   title: 'Diagrams/Files',
   component: DiagramEditor,
@@ -26,4 +26,9 @@ export const PictureWithSettings: Story = {
 /** “Print or save as PDF…” asks for the paper, and shows how the drawing lies on it: on one sheet, or on many to be put together. */
 export const OnPaper: Story = {
   play: inEnglish(plays.layOnPaper),
+};
+
+/** “Edit the look as text…” in the menu of a shape shows its look as a `.drawio` file has it, for what the panel has no field for. */
+export const LookAsText: Story = {
+  play: inEnglish(plays.writeLook),
 };

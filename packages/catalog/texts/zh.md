@@ -198,8 +198,12 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-files
 
-`DiagramEditor` 的“文件”菜单能用图生成的内容。
+把 `DiagramEditor` 中的图作为图片、纸张和文件文本来处理。
 
 ## diagrams-files--on-paper
 
 “打印或存为 PDF…”会询问纸张，并显示图在纸上的样子：可以放在一张纸上，也可以分成多张再拼起来。
+
+## diagrams-files--look-as-text
+
+图形菜单中的“以文本编辑外观…”按 `.drawio` 文件中的写法显示外观，可以更改面板中没有的设置。
