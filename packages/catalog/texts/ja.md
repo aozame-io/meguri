@@ -14,7 +14,7 @@
 
 ## diagrams-diagrameditor--finding
 
-Ctrl+F で、どのページの文字も探せます。隅の全体図には、ページのどこが見えているかが出ます。
+Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、見つけた文字を置き換えられます。隅の全体図には、ページのどこが見えているかが出ます。
 
 ## diagrams-diagrameditor--exploring
 
@@ -43,6 +43,10 @@ Mermaid や SQL のテキストを、編集できる図形と線にします。�
 ## diagrams-diagrameditor--right-click
 
 右クリック、長押し、メニューキーで、そこにあるものにできることが出ます。見た目だけをコピーして、ほかの図形に貼り付けることもできます。
+
+## diagrams-diagrameditor--change-of-shape
+
+書式パネルの「形を変える」で、図形を別の形にできます。場所、文字、つながった線、色はそのまま残ります。
 
 ## diagrams-diagrameditor--edited-by-text
 

@@ -1,0 +1,56 @@
+/** How what is drawn next looks: like a shape and a line that were chosen for that. */
+import type { Line, Shape, Thing } from '../model';
+import type { Editor } from './editor';
+import { lookSeen } from './tableLooks';
+
+/** The shape and the line that new ones look like. */
+export type Standard = { readonly shape?: Shape | undefined; readonly line?: Line | undefined };
+
+/** They have no fill and no outline of their own, and new shapes should not lose theirs to them. */
+const BARE: ReadonlySet<string> = new Set(['text', 'line', 'group', 'image']);
+
+/** A new shape with that look. Its form, and where its text stands, are what it was chosen for. */
+export function likeStandard(shape: Shape, { shape: from }: Standard): Shape {
+  if (from === undefined || BARE.has(shape.shape)) return shape;
+  const { look, textLook, styled } = from;
+  const { align, valign, beside, inset, sideways, wraps } = shape.textLook;
+  return {
+    ...shape,
+    styled,
+    look: { ...look, rounded: shape.look.rounded, body: look.body ?? shape.look.body },
+    textLook: { ...textLook, align, valign, beside, inset, sideways, wraps },
+  };
+}
+/** The same for a new line, which also gets the ends and the way of the other one. */
+export function likeStandardLine(line: Line, { line: from }: Standard): Line {
+  if (from === undefined) return line;
+  const { look, textLook, styled, route, curved, start, end, flow } = from;
+  return { ...line, styled, look, textLook, route, curved, start, end, flow };
+}
+
+export function standardCommands(editor: Editor) {
+  const models = (): Exclude<Thing, { kind: 'layer' }>[] =>
+    editor
+      .chosen()
+      .filter((thing) => thing.kind !== 'layer')
+      .filter((thing) => thing.kind === 'line' || !BARE.has(thing.shape));
+  return {
+    canSetStandard: (): boolean => !editor.state().fixed && models().length > 0,
+    /** From now on new shapes look like the chosen one, or new lines. */
+    setStandard(): void {
+      const { standard } = editor.state();
+      const shape = models().find((thing) => thing.kind === 'shape');
+      const line = models().find((thing) => thing.kind === 'line');
+      const like = shape && { ...shape, look: lookSeen(editor.page(), shape) };
+      editor.set({ standard: { shape: like ?? standard.shape, line: line ?? standard.line } });
+    },
+    hasStandard(): boolean {
+      const { shape, line } = editor.state().standard;
+      return shape !== undefined || line !== undefined;
+    },
+    /** New things look as they did at first. */
+    clearStandard(): void {
+      editor.set({ standard: {} });
+    },
+  };
+}

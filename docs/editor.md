@@ -255,6 +255,9 @@ The File menu downloads the page as PNG or SVG. Both also come in a kind that ca
 `.drawio.svg`): they look like any other picture in a README or a wiki, and carry the whole drawing, which this editor
 and diagrams.net open. Whoever gets such a picture gets every page of the drawing with it.
 
+While something is chosen, the menu also downloads a picture with only that, and with all that lies in it. A line comes
+along when it is chosen too.
+
 “Print or save as PDF…” opens the browser's window for printing. Each page of the drawing is on a sheet of its own
 size, and texts and lines stay sharp at any zoom. Choose “Save as PDF” there to get a file.
 
@@ -310,6 +313,9 @@ front. On an empty place it pastes there, and chooses all shapes or all lines.
   chosen then. Between two lines, the ends and the way go along too; a line takes only the line and the letters of a shape.
 - Copying and pasting from the menu needs a page with `https`, and the browser may ask first. Where it is not allowed, the
   editor says so, and the keys still work.
+- “Use this look for new ones” makes the shapes that are drawn from then on look like the chosen shape, and the lines like
+  the chosen line. It holds until another drawing is opened, or until “Reset the look of new ones” in the menu of an empty place.
+- “Copy as a picture” puts a PNG of what is chosen on the clipboard, for a chat or a document.
 - With `readOnly`, the menu opens links and copies.
 
 “Order and groups” in the bar has the look and “Flip” too.
@@ -325,6 +331,10 @@ The list has the shapes in seven kinds: general ones, containers, the signs of f
 UML, those of BPMN, the devices of a network, and arrows.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language.
+
+To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its
+place, its size, its text, its lines, and the look that was given to it. Several can be changed at once. Containers,
+tables, texts and pictures stay what they are.
 
 A class comes with its title, a row for its fields and one for its methods. They are texts in a container, so press one
 twice to write in it, and copy a row for the next field.
@@ -746,6 +756,10 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to
 the next one, Shift+Enter to the one before, and Esc closes the search. What is hidden or locked is not found.
 
+The pencil in the search puts other words in their place: “Replace” in the text that is shown, before it goes on to the
+next, and “Replace all” in all of them, on every page. The new words take the look of the ones that were there, and undo
+brings all of them back in one step.
+
 “Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 
@@ -874,7 +888,8 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 `drawPng` gives a page as a PNG file (a `Blob`), with two pixels for each one of the drawing; `scale` changes that. It
 needs a browser. With `embed: true`, both `drawSvg` and `drawPng` put the drawing into the picture, for a `.drawio.svg`
-or a `.drawio.png`.
+or a `.drawio.png`. `only` takes the ids of the things to draw, with all that lies in them; `embed` still puts all of the
+drawing into the file.
 
 ## Size, words and theme
 

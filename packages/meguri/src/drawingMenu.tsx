@@ -5,6 +5,7 @@ import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
 import { useEffect } from '#jsx';
 import { ContextMenu, MenuItem, MenuSeparator } from '#soroe-ui';
 
+import { copyPicture, type Failure } from './downloads';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -18,8 +19,8 @@ export type DrawingProps = {
   readOnly: boolean;
   /** How the menu was asked for last. */
   asked: MenuAsked | undefined;
-  /** The browser does not let the menu use the clipboard. */
-  onNoClipboard: () => void;
+  /** What the browser does not let the menu do; nothing when it did. */
+  onFailed: (what: Failure | undefined) => void;
 };
 type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & { stage: Stage };
 
@@ -56,7 +57,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
   );
 }
 
-const clipping = ({ stage: { commands }, asked, onNoClipboard }: ItemsProps) => ({
+const clipping = ({ stage: { commands }, asked, onFailed }: ItemsProps) => ({
   /** Copies what is chosen, and only does `then` once that is safe. */
   copy: async (then?: () => void): Promise<void> => {
     const text = commands.copied();
@@ -66,7 +67,7 @@ const clipping = ({ stage: { commands }, asked, onNoClipboard }: ItemsProps) => 
       then?.();
     } catch {
       // Not on a page with https, or somebody said no
-      onNoClipboard();
+      onFailed('noClipboard');
     }
   },
   paste: async (): Promise<void> => {
@@ -74,7 +75,7 @@ const clipping = ({ stage: { commands }, asked, onNoClipboard }: ItemsProps) => 
     try {
       text = await navigator.clipboard.readText();
     } catch {
-      onNoClipboard();
+      onFailed('noClipboard');
       return;
     }
     try {
@@ -84,6 +85,18 @@ const clipping = ({ stage: { commands }, asked, onNoClipboard }: ItemsProps) => 
     }
   },
 });
+
+function PictureItem({ stage, words, onFailed }: ItemsProps) {
+  const copy = async (): Promise<void> => onFailed(await copyPicture(stage));
+  return (
+    <MenuItem
+      title={words.copyPicture}
+      onClick={() => {
+        void copy();
+      }}
+    />
+  );
+}
 
 function LinkItem({ commands, only, words }: OnlyProps) {
   return only !== undefined && commands.hasLink(only) ? (
@@ -100,12 +113,15 @@ function LookingItems(props: ItemsProps) {
     <>
       <LinkItem commands={commands} only={only} words={words} />
       {only === undefined ? null : (
-        <MenuItem
-          title={words.copy}
-          onClick={() => {
-            void clipping(props).copy();
-          }}
-        />
+        <>
+          <MenuItem
+            title={words.copy}
+            onClick={() => {
+              void clipping(props).copy();
+            }}
+          />
+          <PictureItem {...props} />
+        </>
       )}
       <MenuItem title={words.fit} onClick={() => commands.fit()} />
     </>
@@ -137,6 +153,9 @@ function EditingItems(props: ItemsProps) {
           <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />
         ) : null}
         <MenuSeparator />
+        {commands.hasStandard() ? (
+          <MenuItem title={words.clearStandard} onClick={() => commands.clearStandard()} />
+        ) : null}
         <MenuItem title={words.fit} onClick={() => commands.fit()} />
       </>
     );
@@ -163,6 +182,7 @@ function EditingItems(props: ItemsProps) {
           void copy();
         }}
       />
+      <PictureItem {...props} />
       {pasteItem}
       <MenuItem title={words.duplicate} onClick={() => commands.duplicate()} />
       <MenuItem title={words.remove} onClick={() => commands.remove()} />
@@ -170,6 +190,9 @@ function EditingItems(props: ItemsProps) {
       <MenuItem title={words.copyLook} onClick={() => commands.copyLook()} />
       {commands.hasLook() ? (
         <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
+      ) : null}
+      {commands.canSetStandard() ? (
+        <MenuItem title={words.setStandard} onClick={() => commands.setStandard()} />
       ) : null}
       <MenuSeparator />
       <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />

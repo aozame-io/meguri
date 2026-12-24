@@ -162,9 +162,11 @@
   position: absolute;
   inset-block-start: var(--soroe-space-s);
   inset-inline-end: var(--soroe-space-s);
+  box-sizing: border-box;
   display: flex;
-  gap: var(--soroe-space-2xs);
-  align-items: center;
+  flex-direction: column;
+  gap: var(--soroe-space-xs);
+  width: min(25rem, 100vw - 4.5rem);
   padding: var(--soroe-space-xs);
   background: var(--soroe-surface);
   border: 1px solid var(--soroe-border);
@@ -172,9 +174,32 @@
   box-shadow: var(--soroe-shadow-m);
 }
 
-/* On a phone the field gives way, as the buttons beside it cannot */
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+}
+
+/* They go to the next line together */
+.search-steps {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  margin-inline-start: auto;
+}
+
+/* Two classes: `TextField` has a width */
+.search-row .search-by {
+  flex: 1 1 8em;
+  width: auto;
+  min-width: 0;
+}
+
+/* On a phone the buttons go below the field */
 .search .search-field {
-  width: clamp(5.5rem, 100vw - 16.5rem, 13em);
+  flex: 1 1 13em;
+  width: 13em;
+  min-width: 0;
 }
 
 .search-count {

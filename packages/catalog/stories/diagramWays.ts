@@ -53,7 +53,7 @@ export async function changeByText({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() => expect(count()).toBe(6));
 }
 
-/** Finds a text, with the overview in the corner. */
+/** Finds a text and replaces a part of it, with the overview in the corner. */
 export async function findText({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
@@ -61,6 +61,10 @@ export async function findText({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
   await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
+  await userEvent.click(canvas.getByRole('button', { name: 'Find and replace' }));
+  await userEvent.type(await canvas.findByRole('textbox', { name: 'Replace with' }), 'code');
+  await userEvent.click(canvas.getByRole('button', { name: 'Replace all' }));
+  await waitFor(() => expect(canvas.getByText('1 changed')).toBeVisible());
 }
 
 /** Gives the look of one shape to another, with the menu of the right button. */
@@ -102,4 +106,27 @@ export async function addRectangle({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
   // The drawing is drawn at once, the bar around it when the framework comes to it
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled());
+}
+
+/** Chooses a table, which the format panel then counts the rows of. */
+export async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
+}
+
+/** Makes a hexagon of “Pack it”, which comes after the container and what is in front of it there. */
+export async function changeForm({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}{Tab}{Tab}');
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Shape' }));
+  await userEvent.click(part.getByRole('button', { name: 'Change the shape' }));
+  await userEvent.click(await part.findByRole('button', { name: 'Hexagon' }));
+  await waitFor(() => expect(canvas.getByText(/^Hexagon “Pack it”/u)).toBeInTheDocument());
 }

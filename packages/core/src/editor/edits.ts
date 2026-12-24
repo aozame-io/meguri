@@ -1,9 +1,9 @@
 /** The edits of a page. Each takes a page and gives a new one, and knows nothing of the screen. */
 import { add, turned, type Point } from '../canvas/geometry';
 import type { Component } from '../component';
-import { newLine } from '../file/fresh';
 import { newId } from '../id';
 import {
+  type End,
   endAt,
   type Line,
   type Look,
@@ -255,7 +255,7 @@ export function continuedTo(
   page: Page,
   id: string,
   side: Side,
-  route: Line['route'],
+  lineOf: (parent: string, from: End, to: End) => Line,
 ): { page: Page; id: string } | undefined {
   const family = familyOf(page.things);
   const from = family.byId.get(id);
@@ -281,6 +281,6 @@ export function continuedTo(
     told: undefined,
     copyOf: from.component === undefined ? from.copyOf : from.id,
   };
-  const line = newLine(from.parent, endAt(id), endAt(copy.id), route);
+  const line = lineOf(from.parent, endAt(id), endAt(copy.id));
   return { page: inserted(page, [copy, line]), id: copy.id };
 }

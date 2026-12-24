@@ -3,9 +3,9 @@
 import type { Stage } from '@meguri-dev/core';
 import { found, isComposing } from '@meguri-dev/core/internal';
 
-import { ArrowDownIcon, ArrowUpIcon, CloseIcon } from '#icons';
+import { ArrowDownIcon, ArrowUpIcon, CloseIcon, PencilIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { SearchField, ToolButton } from '#soroe-ui';
+import { Button, SearchField, TextField, ToolButton } from '#soroe-ui';
 
 import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';
@@ -24,6 +24,10 @@ export type SearchBarProps = {
 export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
   const [wanted, setWanted] = useState('');
   const [at, setAt] = useState(0);
+  const [replacing, setReplacing] = useState(false);
+  const [other, setOther] = useState('');
+  // How many texts were changed last, until something else is looked for
+  const [changed, setChanged] = useState<number | undefined>(undefined);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const field = ref.current?.querySelector('input');
@@ -44,6 +48,18 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
   };
   const step = (by: 1 | -1): void => {
     if (all.length > 0) go(all, (now + by + all.length) % all.length);
+  };
+  /** Changes the text that is shown, and goes to the one after it. */
+  const replace = (): void => {
+    const one = all[now];
+    if (one === undefined || commands.replaceIn(one, wanted, other) === 0) {
+      step(1);
+      return;
+    }
+    // The new words may have the old ones in them
+    const next = found(editor.diagram(), wanted);
+    const isStill = next.some(({ page, id }) => page === one.page && id === one.id);
+    go(next, next.length === 0 ? 0 : (now + (isStill ? 1 : 0)) % next.length);
   };
   const press = (event: KeyboardEvent): void => {
     if (isComposing(event)) return;
@@ -67,31 +83,68 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
   }, []);
   return (
     <div ref={ref} className={s['search']} role="search">
-      <SearchField
-        className={s['search-field']}
-        aria-label={words.search}
-        onInput={(event: FieldEvent) => {
-          const next = valueOf(event);
-          setWanted(next);
-          go(found(editor.diagram(), next), 0);
-        }}
-      />
-      <span className={s['search-count']} role="status">
-        {wanted.trim() === '' ? '' : words.found(all.length === 0 ? 0 : now + 1, all.length)}
-      </span>
-      <ToolButton
-        icon={<ArrowUpIcon />}
-        label={words.previous}
-        disabled={all.length === 0}
-        onClick={() => step(-1)}
-      />
-      <ToolButton
-        icon={<ArrowDownIcon />}
-        label={words.next}
-        disabled={all.length === 0}
-        onClick={() => step(1)}
-      />
-      <ToolButton icon={<CloseIcon />} label={words.closeSearch} onClick={onClose} />
+      <div className={s['search-row']}>
+        <SearchField
+          className={s['search-field']}
+          aria-label={words.search}
+          onInput={(event: FieldEvent) => {
+            const next = valueOf(event);
+            setWanted(next);
+            setChanged(undefined);
+            go(found(editor.diagram(), next), 0);
+          }}
+        />
+        <span className={s['search-count']} role="status">
+          {changed === undefined
+            ? wanted.trim() === ''
+              ? ''
+              : words.found(all.length === 0 ? 0 : now + 1, all.length)
+            : words.replaced(changed)}
+        </span>
+        <span className={s['search-steps']}>
+          <ToolButton
+            icon={<ArrowUpIcon />}
+            label={words.previous}
+            disabled={all.length === 0}
+            onClick={() => step(-1)}
+          />
+          <ToolButton
+            icon={<ArrowDownIcon />}
+            label={words.next}
+            disabled={all.length === 0}
+            onClick={() => step(1)}
+          />
+          {editor.state().fixed ? null : (
+            <ToolButton
+              icon={<PencilIcon />}
+              label={words.replaceMode}
+              pressed={replacing}
+              onClick={() => setReplacing(!replacing)}
+            />
+          )}
+          <ToolButton icon={<CloseIcon />} label={words.closeSearch} onClick={onClose} />
+        </span>
+      </div>
+      {replacing && !editor.state().fixed ? (
+        <div className={s['search-row']}>
+          <TextField
+            className={s['search-by']}
+            aria-label={words.replaceBy}
+            placeholder={words.replaceBy}
+            value={other}
+            onInput={(event: FieldEvent) => setOther(valueOf(event))}
+          />
+          <Button disabled={all.length === 0} onClick={replace}>
+            {words.replaceOne}
+          </Button>
+          <Button
+            disabled={all.length === 0}
+            onClick={() => setChanged(commands.replaceAll(wanted, other))}
+          >
+            {words.replaceEvery}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

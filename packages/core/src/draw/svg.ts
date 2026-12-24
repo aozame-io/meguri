@@ -7,19 +7,22 @@ import { darkOf, isDarkPage } from './dark';
 import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
 import { sceneOf } from './scene';
+import { sceneOfOnly } from './sceneOnly';
 import { guessed, measureOn, measuring, withFormulas, type Measure } from './text';
 import { boundsWithTexts } from './textBounds';
 
 export type SvgOptions = {
   /** Which page, from 0. Left out, the first. */
   readonly page?: number | undefined;
+  /** The ids of what is drawn, with all that lies in it. Left out, everything on the page. */
+  readonly only?: readonly string[] | undefined;
   /** The space around the drawing. */
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
   readonly background?: string | undefined;
   /** `dark` for a picture on a dark page: the paper becomes dark, and each color gets one that stands out from it as much. Left out, `light`. */
   readonly theme?: 'light' | 'dark' | undefined;
-  /** Puts the drawing itself into the file as well (`.drawio.svg`), so that it can be opened again and edited. */
+  /** Puts the drawing itself into the file as well (`.drawio.svg`), so that it can be opened again and edited: all of it, also with `only`. */
   readonly embed?: boolean | undefined;
   /** How wide a text is. Left out, the browser is asked; where there is none, it is guessed. */
   readonly measure?: Measure | undefined;
@@ -39,7 +42,8 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
     options.measure ?? (typeof document === 'undefined' ? guessed : measuring(document));
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
   const colors = options.theme === 'dark' && !isDarkPage(page) ? 'dark' : 'light';
-  const scene = sceneOf(page, { measure, live: false, colors });
+  const whole = sceneOf(page, { measure, live: false, colors });
+  const scene = options.only === undefined ? whole : sceneOfOnly(whole, options.only);
   const bounds = boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
   const { x, y, width, height } = grow(bounds, options.margin ?? 10);
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);

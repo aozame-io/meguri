@@ -72,7 +72,8 @@ export type DiagramBarProps = {
   onInspect: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
-  onDownload: (kind: DownloadKind) => void;
+  /** `chosen` for a picture of what is chosen only. */
+  onDownload: (kind: DownloadKind, chosen?: boolean) => void;
   onPrint: () => void;
 };
 
@@ -143,6 +144,12 @@ export function DiagramBar(props: DiagramBarProps) {
         {PICTURES.map((kind) => (
           <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
         ))}
+        {nothing ? null : (
+          <>
+            <MenuItem title={words.chosenPng} onClick={() => onDownload('png', true)} />
+            <MenuItem title={words.chosenSvg} onClick={() => onDownload('svg', true)} />
+          </>
+        )}
         <MenuSeparator />
         <MenuItem title={words.print} onClick={props.onPrint} />
       </Menu>

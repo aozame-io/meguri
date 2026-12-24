@@ -5,9 +5,11 @@ import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
+import { FIND_WORDS } from './findWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { INSPECT_WORDS } from './inspectWords';
+import { KIND_WORDS } from './kindWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { MENU_WORDS } from './menuWords';
@@ -43,6 +45,8 @@ export const en: DiagramWords = {
   ...KIT_WORDS.en,
   ...WAY_WORDS.en,
   ...LAYOUT_WORDS.en,
+  ...FIND_WORDS.en,
+  ...KIND_WORDS.en,
   ...MENU_WORDS.en,
   ...ABOUT_WORDS.en,
   ...BPMN_WORDS.en,

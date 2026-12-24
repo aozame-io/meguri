@@ -14,7 +14,7 @@
 
 ## diagrams-diagrameditor--finding
 
-按 Ctrl+F 可以查找任何一页上的文字。角落里的全图显示页面的哪一部分正在显示。
+按 Ctrl+F 可以查找任何一页上的文字，用其中的铅笔按钮可以替换找到的文字。角落里的全图显示页面的哪一部分正在显示。
 
 ## diagrams-diagrameditor--exploring
 
@@ -43,6 +43,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-diagrameditor--right-click
 
 点按右键、长按或按菜单键，会显示可以对该处内容进行的操作。也可以只复制样式，再粘贴到其他图形上。
+
+## diagrams-diagrameditor--change-of-shape
+
+在格式面板中点按“更改形状”，可以把图形换成其他形状。位置、文字、连线和颜色都会保留。
 
 ## diagrams-diagrameditor--edited-by-text
 

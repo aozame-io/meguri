@@ -153,11 +153,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.echoes.told(now.shown);
     now.props.onChange?.(now.shown);
   };
-  const save = async (kind: DownloadKind): Promise<void> => {
+  const save = async (kind: DownloadKind, chosen = false): Promise<void> => {
     if (stage === undefined) return;
     const now = stage.editor.diagram();
     const page = now.pages.indexOf(stage.editor.page());
-    setFailed(await download(kind, now, { page, name, formulas: stage.editor.formulas() }));
+    const only = chosen ? stage.editor.selection() : undefined;
+    setFailed(await download(kind, now, { page, only, name, formulas: stage.editor.formulas() }));
   };
   const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect'): void => {
     setPanels((before: Panels) => toggled(before, which));
@@ -201,8 +202,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
                 if (stage !== undefined) onSave(stage.editor.diagram());
               }
         }
-        onDownload={(kind) => {
-          void save(kind);
+        onDownload={(kind, chosen) => {
+          void save(kind, chosen);
         }}
         onPrint={() => {
           if (stage !== undefined)
@@ -247,7 +248,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           words={words}
           readOnly={readOnly}
           asked={asked}
-          onNoClipboard={() => setFailed('noClipboard')}
+          onFailed={setFailed}
         />
         <OverCanvas
           stage={stage}

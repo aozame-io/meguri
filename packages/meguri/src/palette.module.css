@@ -33,6 +33,13 @@
   padding: 0 var(--soroe-space-s) var(--soroe-space-s);
 }
 
+/* In the format panel, which has edges of its own, and other parts below */
+.forms {
+  max-height: 14rem;
+  padding: 0;
+  overflow-y: auto;
+}
+
 /* Two classes: a `Tool` is a square of its own size */
 .palette .shape,
 .kind .shape {

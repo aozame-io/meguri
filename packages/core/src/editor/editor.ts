@@ -17,13 +17,14 @@ import { familyOf, placeOf } from '../shapes/place';
 import { withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
+import { momentOf, withCommentsOf, type Moment } from './moments';
 import { settled } from './settling';
 import type { Shaping } from './shaping';
 import { placedAt } from './sizes';
+import type { Standard } from './standard';
 import { withStyles } from './styles';
 
 export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'comment';
-type Moment = { readonly diagram: Diagram; readonly page: string; readonly selection: Selection };
 export type EditorState = {
   readonly history: History<Moment>;
   /** The page as it looks in the middle of a drag, before that is an edit. */
@@ -40,6 +41,8 @@ export type EditorState = {
   readonly still: boolean;
   /** The layer that new things go into, while it can be seen and changed. */
   readonly layer: string | undefined;
+  /** What new things look like. */
+  readonly standard: Standard;
 };
 export type EditorOptions = {
   measure: Measure;
@@ -53,24 +56,6 @@ export type Editor = ReturnType<typeof createEditor>;
 
 const FIRST_VIEW: View = { x: -40, y: -40, scale: 1 };
 
-/** A drawing as it is opened: with its first page, or the one of that id, in sight. */
-const momentOf = (now: Diagram, page?: string): Moment => {
-  const all = now.pages.length === 0 ? { ...now, pages: [newPage('Page-1')] } : now;
-  const shown = all.pages.find((one) => one.id === page) ?? all.pages[0];
-  return { diagram: all, page: shown?.id ?? '', selection: [] };
-};
-/** The comments stay as they are now, whatever step of the drawing is shown. */
-const withCommentsOf = (moment: Moment, { diagram: { pages } }: Moment): Moment => {
-  const all = moment.diagram.pages.map((page) => {
-    const now = pages.find(({ id }) => id === page.id);
-    return now === undefined ? page : commented(page, now.comments);
-  });
-  // The same drawing stays the same object: apps know by it that nothing has changed
-  if (all.every((page, i) => page === moment.diagram.pages[i])) return moment;
-  return { ...moment, diagram: { ...moment.diagram, pages: all } };
-};
-const commented = (page: Page, comments: Page['comments']): Page =>
-  page.comments === comments ? page : { ...page, comments };
 const named = (page: Page, id: string, name: string): Page =>
   page.id === id ? { ...page, name } : page;
 
@@ -86,6 +71,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     whitePaper: false,
     still: false,
     layer: undefined,
+    standard: {},
   };
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
@@ -261,6 +247,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
         history: begin(momentOf(next, now().page)),
         draft: undefined,
         typing: undefined,
+        // Its styles and layers are not in the next one
+        standard: {},
       };
       onDraw();
     },
