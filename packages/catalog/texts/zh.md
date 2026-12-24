@@ -36,6 +36,10 @@
 
 一条线可以有多处文字：除了线自身的文字，还可以写在两端或沿线的任意位置。
 
+## diagrams-files--picture-with-settings
+
+在“文件”菜单的“按设置生成图片…”中，可以选择大小、边距和背景，先看效果再下载。
+
 ## diagrams-diagrameditor--tags
 
 标签是多个对象共用的名称。在格式面板中，可以一次选择、隐藏或重新显示带有同一标签的所有对象。
@@ -191,3 +195,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-reading
 
 带 `readOnly` 的 `DiagramEditor`，用来看图。可以移动、缩放、查找和下载，链接也可以使用。
+
+## diagrams-files
+
+`DiagramEditor` 的“文件”菜单能用图生成的内容。

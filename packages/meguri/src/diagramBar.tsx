@@ -28,7 +28,7 @@ import {
 import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '#soroe-ui';
 
-import type { DownloadKind } from './downloads';
+import type { Wanted } from './downloads';
 import { ExploreButton } from './exploreWindow';
 import { FileMenu } from './fileMenu';
 import { FromTemplate } from './fromTemplate';
@@ -67,7 +67,7 @@ export type DiagramBarProps = {
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
-  onDownload: (kind: DownloadKind, chosen?: boolean) => void;
+  onDownload: (...wanted: Wanted) => void;
   onPrint: () => void;
 };
 

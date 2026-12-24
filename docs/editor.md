@@ -258,6 +258,9 @@ and diagrams.net open. Whoever gets such a picture gets every page of the drawin
 While something is chosen, the menu also downloads a picture with only that, and with all that lies in it. A line comes
 along when it is chosen too.
 
+“Picture with settings…” shows the picture before it is downloaded. There you choose its size in pixels, the margin, whether
+something is behind it, and colors for a dark page. Pick “Transparent” for a picture that goes on a slide or a colored page.
+
 “Print or save as PDF…” opens the browser's window for printing. Each page of the drawing is on a sheet of its own
 size, and texts and lines stay sharp at any zoom. Choose “Save as PDF” there to get a file.
 

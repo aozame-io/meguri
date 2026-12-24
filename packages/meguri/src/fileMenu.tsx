@@ -3,10 +3,11 @@
 import { formatOf, type DiagramFormat, type Screens, type Stage } from '@meguri-dev/core';
 
 import { FileIcon } from '#icons';
-import { useState } from '#jsx';
+import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator } from '#soroe-ui';
 
-import type { DownloadKind } from './downloads';
+import type { DownloadKind, Wanted } from './downloads';
+import { PictureWindow, type Pictured } from './pictureWindow';
 import { PresentWindow, type Presented } from './presentWindow';
 import type { DiagramWords } from './words';
 
@@ -22,7 +23,7 @@ export type FileMenuProps = {
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
-  onDownload: (kind: DownloadKind, chosen?: boolean) => void;
+  onDownload: (...wanted: Wanted) => void;
   onPrint: () => void;
 };
 
@@ -42,9 +43,18 @@ const presented = ({ editor }: Stage, screens: Screens | undefined): Presented =
   whitePaper: editor.state().whitePaper,
 });
 
+const picturedNow = ({ editor }: Stage): Pictured => ({
+  diagram: editor.diagram(),
+  page: editor.diagram().pages.indexOf(editor.page()),
+  chosen: editor.selection(),
+  formulas: editor.formulas(),
+});
+
 /** What the drawing comes from, and what is made of it. */
 export function FileMenu(props: FileMenuProps) {
   const { stage, words, readOnly, fromTextId, fromTemplateId, onSave, onDownload } = props;
+  const pictureId = useId();
+  const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
   const editor = stage?.editor;
   const nothing = (editor?.selection().length ?? 0) === 0;
@@ -79,6 +89,13 @@ export function FileMenu(props: FileMenuProps) {
             <MenuItem title={words.chosenSvg} onClick={() => onDownload('svg', true)} />
           </>
         )}
+        <MenuItem
+          title={words.pictureWith}
+          opens={pictureId}
+          onClick={() => {
+            if (stage !== undefined) setPictured(picturedNow(stage));
+          }}
+        />
         <MenuSeparator />
         <MenuItem title={words.print} onClick={props.onPrint} />
         <MenuItem
@@ -88,6 +105,7 @@ export function FileMenu(props: FileMenuProps) {
           }}
         />
       </Menu>
+      <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       {began === undefined ? null : (
         <PresentWindow began={began} words={words} onClose={() => setBegan(undefined)} />
       )}

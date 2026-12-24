@@ -1,0 +1,44 @@
+/* The window that makes a picture: how it will look, and beside that what can be chosen */
+.window {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-l);
+}
+
+.preview {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 18rem;
+  padding: var(--soroe-space-s);
+  margin: 0;
+  /* stylelint-disable-next-line soroe/token-values -- the paper of the picture, white in both themes */
+  background: #fff;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.preview[data-paper="dark"] {
+  /* stylelint-disable-next-line soroe/token-values -- the paper of a dark picture, dark in both themes */
+  background: #1a1a1a;
+}
+
+/* Squares, as other programs show that nothing is behind a picture */
+.preview[data-paper="none"] {
+  /* stylelint-disable-next-line soroe/token-values -- the same behind a light and a dark picture */
+  background: repeating-conic-gradient(#8885 0 25%, transparent 0 50%) 0 0 / 1rem 1rem;
+}
+
+.preview img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.rows {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+}

@@ -80,7 +80,7 @@ test('the text can be edited later, and changes the diagram as one step', async 
 });
 test('is not there to look at only', async () => {
   await open({ readOnly: true });
-  expect(document.querySelector('dialog')).toBeNull();
+  expect(document.querySelector('dialog textarea')).toBeNull();
 });
 
 test('a picture is as large as its texts', () => {

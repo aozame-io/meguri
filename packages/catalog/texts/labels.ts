@@ -3,8 +3,8 @@ type Words = Readonly<Record<string, string>>;
 
 /** Parts of titles: the groups, and what is no name in the code. */
 export const TITLES: Readonly<Record<string, Words>> = {
-  ja: { Diagrams: '図', Reading: '見るだけのとき' },
-  zh: { Diagrams: '绘图', Reading: '仅供查看' },
+  ja: { Diagrams: '図', Reading: '見るだけのとき', Files: 'ファイル' },
+  zh: { Diagrams: '绘图', Reading: '仅供查看', Files: '文件' },
 };
 
 /** Names of stories. */
@@ -15,6 +15,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Empty: '空のとき',
     Finding: '探すとき',
     Exploring: 'つながりをたどる',
+    'Picture With Settings': '設定して画像にする',
     'Texts On Lines': '線の文字',
     'Large As Text': '文字に合わせた大きさ',
     'Link Actions': 'リンクの動作',
@@ -64,6 +65,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Empty: '空状态',
     Finding: '查找',
     Exploring: '沿连线浏览',
+    'Picture With Settings': '按设置生成图片',
     'Texts On Lines': '线上的文字',
     'Large As Text': '调整为文字的大小',
     'Link Actions': '链接的动作',

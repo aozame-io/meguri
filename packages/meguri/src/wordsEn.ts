@@ -16,6 +16,7 @@ import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
@@ -52,6 +53,7 @@ export const en: DiagramWords = {
   ...KIT_WORDS.en,
   ...WAY_WORDS.en,
   ...PICTURE_WORDS.en,
+  ...PICTURE_LOOK_WORDS.en,
   ...LAYOUT_WORDS.en,
   ...FIND_WORDS.en,
   ...KIND_WORDS.en,

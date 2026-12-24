@@ -16,7 +16,7 @@ import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
 import type { DiagramEditorProps } from './diagramEditorProps';
-import { download, OPENED, openedFile, type DownloadKind, type Failure } from './downloads';
+import { download, OPENED, openedFile, type Failure, type Wanted } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import { filesOf, type FieldEvent } from './events';
@@ -151,12 +151,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.echoes.told(now.shown);
     now.props.onChange?.(now.shown);
   };
-  const save = async (kind: DownloadKind, chosen = false): Promise<void> => {
-    if (stage === undefined) return;
-    const now = stage.editor.diagram();
-    const page = now.pages.indexOf(stage.editor.page());
-    const only = chosen ? stage.editor.selection() : undefined;
-    setFailed(await download(kind, now, { page, only, name, formulas: stage.editor.formulas() }));
+  const save = async (...wanted: Wanted): Promise<void> => {
+    if (stage !== undefined) setFailed(await download(stage, name, ...wanted));
   };
   const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect'): void => {
     setPanels((before: Panels) => toggled(before, which));
@@ -200,8 +196,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
                 if (stage !== undefined) onSave(stage.editor.diagram());
               }
         }
-        onDownload={(kind, chosen) => {
-          void save(kind, chosen);
+        onDownload={(...wanted) => {
+          void save(...wanted);
         }}
         onPrint={() => {
           if (stage !== undefined)
