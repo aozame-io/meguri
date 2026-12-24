@@ -122,6 +122,41 @@ description = "Rust の試験（cargo test）"
 depends = ["setup"]
 run = "bun scripts/rust.ts test"
 
+[tasks."test:stories"]
+description = "カタログの全ストーリーを Preact と React で描き、操作とアクセシビリティを確かめる（soroe test）"
+depends = ["setup"]
+run = [
+  "bunx --bun soroe test --cwd packages/catalog",
+  "bunx --bun soroe test --cwd packages/catalog/react",
+]
+
+[tasks."test:visual:base"]
+description = "カタログの見た目を、base の作業ツリー（引数）と比べる。違いは visual-report/index.html"
+depends = ["setup"]
+run = "bun scripts/visualAgainstBase.ts"
+
+[tasks."test:docs"]
+description = "docs/ の検査（サンプルの型とビルド、訳と原文の食い違い、props の表）"
+depends = ["setup"]
+run = "bun scripts/docs.ts"
+
+# --- カタログとドキュメント ----------------------------------------------------
+
+[tasks."dev:catalog"]
+description = "カタログ（エディターのストーリー）を Preact で開く（http://localhost:6006）"
+depends = ["setup"]
+run = "bunx --bun soroe dev --cwd packages/catalog"
+
+[tasks."dev:catalog:react"]
+description = "同じカタログを React で開く"
+depends = ["setup"]
+run = "bunx --bun soroe dev --cwd packages/catalog/react"
+
+[tasks."docs:props"]
+description = "docs/ の props の表を、エディターのソースのコメントから書き直す"
+depends = ["setup"]
+run = ["bun scripts/docs.ts --write", "bun fmt --no-script docs"]
+
 # --- ビルド --------------------------------------------------------------------
 
 [tasks."build:engine"]
@@ -167,7 +202,9 @@ depends = [
   "lint:actions",
   "typecheck",
   "test",
+  "test:docs",
   "test:rust",
+  "test:stories",
   "secrets",
 ]
 

@@ -1,0 +1,77 @@
+## diagrams-diagrameditor
+
+図を描くエディターです。図形を線でつないだ図を 1 ページか複数のページに描き、`.drawio` ファイルとして開いたり保存したりできます。
+
+- `@soroe/ui` とは別のパッケージ `meguri` に入っている
+- 選んだ図形の横に出る矢印から別の図形までドラッグすると、線でつながる。矢印を押すと、つながった図形が増える
+- 図形をダブルクリックすると文字を書ける。キーボードでもすべて操作できる。Enter で最初の図形、Tab で次の図形を選び、矢印キーで動かす
+- エディターが知らないものも、保存したファイルにそのまま残る
+- `label` に何の図かを書き、高さは `className` で決める
+
+## diagrams-diagrameditor--empty
+
+新しい図です。一覧の図形を押すと真ん中に置かれます。マウスなら置きたい場所までドラッグできます。
+
+## diagrams-diagrameditor--finding
+
+Ctrl+F で、どのページの文字も探せます。隅の全体図には、ページのどこが見えているかが出ます。
+
+## diagrams-diagrameditor--containers
+
+コンテナーには図形を入れられます。図形をドラッグして出し入れでき、コンテナーを動かすと中の図形も一緒に動きます。見出しにある印を押すと折りたためます。
+
+## diagrams-diagrameditor--own-shapes
+
+「マイ図形」にはよく使うものを登録できます。ページで選んでプラスのボタンを押すと登録でき、どのページにも置けます。
+
+## diagrams-diagrameditor--sequence-diagram
+
+「図形を探す」では、すべての種類の図形から名前で探せます。ライフラインにつないだ線の端は、離した高さに固定されます。
+
+## diagrams-diagrameditor--around-shapes
+
+新しく引く線は、間にある図形をよけて通ります。図形を線の上に動かすと、線は別の道を通ります。
+
+## diagrams-diagrameditor--from-text
+
+Mermaid や SQL のテキストを、編集できる図形と線にします。「ファイル」メニューの「テキストから図を作る」で貼り付けます。
+
+## diagrams-diagrameditor--tables
+
+1回押すと表を選び、もう1回押すとセルを選びます。Tab で次のセルに続けて書け、最後のセルでは行が増えます。
+
+## diagrams-diagrameditor--templates
+
+「ファイル」メニューの「ひな形から作る」に、描き始めるための図が並びます。`templates` に渡したアプリのひな形が先に出ます。
+
+## diagrams-diagrameditor--links-and-data
+
+図形の文字の中の名前に、データが入ります。`readOnly` を付けた図では、図形をクリックするとリンクが開きます。
+
+## diagrams-diagrameditor--formulas
+
+文字の中の数式を MathJax で描きます。MathJax は、数式のあるページを最初に開いたときに読み込みます。書き方は draw.io と同じです。
+
+## diagrams-diagrameditor--style-rules
+
+ページのルールで、データに合わせて図形と線の色を変えます。この例では、止まっているサービスを赤くし、ほかのサービスを負荷に合わせた色にしています。
+
+## diagrams-diagrameditor--office-network
+
+オフィスの機器と、機器をつなぐケーブルです。ほかの機器は、図形の一覧の「ネットワーク」にあります。
+
+## diagrams-diagrameditor--bpmn-process
+
+BPMN で描いた業務の流れです。右のパネルで、選んだイベント・タスク・ゲートウェイの記号を変えられます。
+
+## diagrams-diagrameditor--hand-drawn-and-flow
+
+手で描いたような図形と、破線・点・輪が動いて流れの向きを示す線です。動きはボタンで止められます。
+
+## diagrams-diagrameditor--dark-paper
+
+ダークテーマでは紙も暗くなり、どの色も白い紙の上とほぼ同じくらい見分けられる色に変わります。`paper="white"` を渡すと、白い紙のままになります。
+
+## diagrams-diagrameditor--read-only
+
+`readOnly` を付けると、図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。

@@ -1,0 +1,3 @@
+# ストーリーとエディターを React で描く（../soroe.config.ts は Preact）
+[serve.static]
+plugins = ["./reactPlugin.ts"]

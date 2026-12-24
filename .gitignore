@@ -1,6 +1,7 @@
 node_modules
 coverage
 /dist
+/visual-report
 # cargo の出力
 target
 *.log

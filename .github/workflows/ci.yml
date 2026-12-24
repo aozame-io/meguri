@@ -69,6 +69,64 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
       - run: mise run test
+      # ドキュメントのサンプルと、props の表と、訳
+      - run: mise run test:docs
       # npm に出す形とアプリが作れるか
       - run: mise run pack
       - run: mise run build:app
+
+  catalog:
+    name: カタログ（描画・操作・アクセシビリティ・見た目の比較）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # 見た目の変更を認めるラベルを読む
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # base を別の作業ツリーに出すので、base のブランチまで取る
+          fetch-depth: 0
+      - name: bun のパッケージをキャッシュ
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: mise（ツールと依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.13
+          cache: true
+      - run: mise run test:stories
+      # 基準の画像はコミットせず、同じジョブで base と PR の両方を撮って比べる（OS・フォント・Chrome の版の差が入らない）。
+      # わざと変えたときは、PR に「見た目の変更」のラベルを付けて、このジョブだけ回し直す
+      - name: 見た目を base と比べる
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          if ! mise run test:visual:base "$RUNNER_TEMP/base"; then
+            labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name')
+            if grep -Fxq '見た目の変更' <<<"$labels"; then
+              echo '::notice::見た目が変わったが、「見た目の変更」のラベルがあるので通す'
+            else
+              echo '::error::見た目が base と違う。visual-report を見て、わざとなら PR に「見た目の変更」のラベルを付けて回し直す'
+              exit 1
+            fi
+          fi
+      - name: 見た目の比較のレポートを残す
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        # 保存枠の上限などで残せなくても CI は落とさない（サマリーに表は出ている）
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-report
+          path: visual-report/
+          retention-days: 7
+          if-no-files-found: ignore
