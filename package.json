@@ -1,0 +1,26 @@
+{
+  "name": "meguri-repo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "図を描いて、画面もデザインできるエディター",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/aozame-io/meguri#readme",
+  "bugs": "https://github.com/aozame-io/meguri/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/meguri.git"
+  },
+  "//name": "npm に出すのは packages/ の下（meguri と @meguri-dev/core）。ルートは出さない",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "packageManager": "bun@1.5.0",
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "lefthook": "2.3.3"
+  }
+}

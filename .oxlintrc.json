@@ -1,0 +1,6 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  // 決まりは config/oxlint.json（soroe と共通）。ここにはこのリポジトリだけのことを書く
+  "extends": ["./config/oxlint.json"],
+  "ignorePatterns": ["**/node_modules", "**/coverage", "dist"]
+}

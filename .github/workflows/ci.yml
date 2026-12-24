@@ -1,0 +1,54 @@
+# すべての PR と main への push で検査を回す。
+#
+# `uses:` はコミットの SHA で固定する（後ろのコメントが版）。タグは上流が打ち直せるため。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # 同じ PR に続けて push したら、古いほうの実行は捨てる
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # mise が GitHub の API を叩くときの制限を緩める（ツールの版の解決）
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  check:
+    name: 検査とテスト
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 鍵（GITHUB_TOKEN）を .git に残さない
+          persist-credentials: false
+          # gitleaks が履歴を見るので全部取る
+          fetch-depth: 0
+      - name: bun のパッケージをキャッシュ
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: mise（ツールと依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise.toml の min_version と同じ版
+          version: 2026.12.13
+          cache: true
+      - run: mise run secrets
+      - run: mise run audit
+      - run: mise run lint:actions
+      - run: mise run fmt:check
+      - run: mise run lint
+      - run: mise run lint:files
+      - run: mise run typecheck
+      - run: mise run test
