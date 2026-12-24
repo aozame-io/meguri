@@ -622,6 +622,9 @@ change with it, on every page.
   “Components” below the shapes.
 - Change a copy, and only that copy changes. The other parts of it still follow the component.
 
+While you edit, a component has a sign and its name over it, so that you can tell it from its copies. Of a variant you see
+which one it is too. Pictures and prints do not have the names.
+
 What you changed in a copy stays when the component changes. That goes for each value: a button with a text of its own
 still takes a new color. If you give a copy the same value as the component, it follows the component there again.
 Where a copy stands, how it is turned, and whether it is hidden or locked is never taken from the component.
