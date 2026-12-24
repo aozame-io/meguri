@@ -3,8 +3,8 @@ import { readDrawio, type Diagram } from 'meguri/preact';
 
 const STYLES = JSON.stringify({
   colors: [
-    { id: 'brand', name: 'Brand', color: '#1e7a3c' },
-    { id: 'soft', name: 'Soft', color: '#d8f0dc' },
+    { id: 'brand', name: 'Brand', color: '#1e7a3c', dark: '#f2b84b' },
+    { id: 'soft', name: 'Soft', color: '#d8f0dc', dark: '#33291a' },
   ],
   texts: [{ id: 'heading', name: 'Heading', size: 18, family: 'Helvetica', bold: true }],
 }).replaceAll('"', '&quot;');
@@ -16,19 +16,19 @@ const CELLS: readonly Cell[] = [
   [
     'bar',
     'Green grocer',
-    `${HEADING}fillColor=#1e7a3c;strokeColor=none;fontColor=#ffffff;meguriFill=brand;`,
+    `${HEADING}fillColor=light-dark(#1e7a3c,#f2b84b);strokeColor=none;fontColor=#ffffff;meguriFill=brand;`,
     'x="40" y="40" width="480" height="56"',
   ],
   ...['Fruit', 'Vegetables', 'Herbs'].map((text, i): Cell => [
     `card-${String(i + 1)}`,
     text,
-    `${HEADING}rounded=1;fillColor=#d8f0dc;strokeColor=#1e7a3c;meguriFill=soft;meguriStroke=brand;`,
+    `${HEADING}rounded=1;fillColor=light-dark(#d8f0dc,#33291a);strokeColor=light-dark(#1e7a3c,#f2b84b);meguriFill=soft;meguriStroke=brand;`,
     `x="${String(40 + i * 165)}" y="120" width="150" height="90"`,
   ]),
   [
     'order',
     'Order now',
-    'rounded=1;fillColor=#1e7a3c;strokeColor=none;fontColor=#ffffff;meguriFill=brand;',
+    'rounded=1;fillColor=light-dark(#1e7a3c,#f2b84b);strokeColor=none;fontColor=#ffffff;meguriFill=brand;',
     'x="205" y="240" width="150" height="40"',
   ],
 ];

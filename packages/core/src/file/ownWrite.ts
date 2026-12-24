@@ -67,6 +67,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     role: thing.role,
     told: thing.told,
     styled: styledAs(thing.styled),
+    darks: thing.darks,
     unruled: set(thing.unruled === true),
     name: thing.name,
     link: thing.link,

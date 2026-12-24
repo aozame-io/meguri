@@ -4,9 +4,8 @@
  * paper stands out from it on dark paper too, nearly as much.
  */
 import { mark, type Mark } from '../canvas/marks';
-import { colorOf } from '../file/color';
-import { parseStyle } from '../file/style';
-import type { Kept, Page } from '../model';
+import { darksOf } from '../file/darks';
+import type { Page, Thing } from '../model';
 
 /** The paper itself, where a drawing has no color for it. */
 export const DARK_PAPER = '#1a1a1a';
@@ -121,32 +120,17 @@ export function darkOf(color: string): string {
 /** `light`: as they are. `dark`: for dark paper. `both`: the page around the picture decides. */
 export type Colors = 'light' | 'dark' | 'both';
 
-/** Two colors for one, as some files have them: `light-dark(#fff, #222)`. */
-const PAIR = /^light-dark\((?<light>.+?),(?<dark>[^,()]+(?:\([^()]*\))?)\)$/iu;
-/** The dark colors that the file itself has for this thing. An edited color is no longer among the light ones. */
-function pairsOf(kept: Kept | undefined): ReadonlyMap<string, string> {
-  const style = kept?.cell.attrs['style'] ?? '';
-  if (!style.includes('light-dark(')) return NO_PAIRS;
-  return new Map(
-    [...parseStyle(style).values()].flatMap((value): [string, string][] => {
-      const { light, dark } = PAIR.exec(value)?.groups ?? {};
-      const [found, other] = [colorOf(light), colorOf(dark)];
-      return found === undefined || other === undefined ? [] : [[found, other]];
-    }),
-  );
-}
-const NO_PAIRS: ReadonlyMap<string, string> = new Map();
-
 const PAINTS = ['fill', 'stroke', 'stop-color'] as const;
 const isColor = (value: string): boolean =>
   value !== 'none' && value !== 'transparent' && !value.startsWith('url(');
 
 /** The marks of a thing in the colors for its paper. */
-export function colored(of: Mark, colors: Colors, kept: Kept | undefined): Mark {
+export function colored(of: Mark, colors: Colors, { darks, kept }: Thing): Mark {
   if (colors === 'light') return of;
-  const pairs = pairsOf(kept);
+  // A file of our own from before `darks` has them only in the cell that it keeps
+  const pairs = darks ?? darksOf(kept) ?? {};
   const paint = (color: string): string => {
-    const dark = pairs.get(color) ?? darkOf(color);
+    const dark = pairs[color] ?? darkOf(color);
     return colors === 'dark' ? dark : `light-dark(${color}, ${dark})`;
   };
   const again = (one: Mark): Mark => {

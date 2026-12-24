@@ -40,8 +40,29 @@ type Made = {
   lines: { from: number; to: number; way: Way; jumps: boolean; says: boolean }[];
   steps: { does: Does; at: number; x: number; y: number }[];
 };
-const DOES = ['move', 'size', 'text', 'data', 'fold', 'join', 'front', 'clip', 'delete'] as const;
-type Does = 'move' | 'size' | 'text' | 'data' | 'fold' | 'join' | 'front' | 'clip' | 'delete';
+const DOES = [
+  'move',
+  'size',
+  'text',
+  'data',
+  'fold',
+  'join',
+  'front',
+  'clip',
+  'dark',
+  'delete',
+] as const;
+type Does =
+  | 'move'
+  | 'size'
+  | 'text'
+  | 'data'
+  | 'fold'
+  | 'join'
+  | 'front'
+  | 'clip'
+  | 'dark'
+  | 'delete';
 
 const inputs = record({
   shapes: array(
@@ -157,6 +178,12 @@ function after(page: Page, { does, at, x, y }: Made['steps'][number]): Page {
         one.kind === 'line' && other !== id ? { ...one, to: endAt(other) } : one,
       );
     }
+    case 'dark': {
+      return changed(page, id, (one) => ({
+        ...one,
+        darks: { '#ffffff': `#0000${String(10 + Math.abs(x))}` },
+      }));
+    }
     case 'clip': {
       return changed(page, id, (one) =>
         one.kind === 'shape' ? { ...one, clips: one.clips !== true } : one,
@@ -194,7 +221,7 @@ oracle<Made>({
   inputs,
   edges: [],
   async check(made) {
-    const options = { measure: guessed, live: true };
+    const options = { measure: guessed, live: true, colors: 'both' } as const;
     let page = pageOf(made);
     let scene = sceneOf(page, options);
     for (const step of made.steps) {

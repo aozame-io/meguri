@@ -1,7 +1,13 @@
 /** Styles: colors and texts with a name, that many things share. A style is changed once, and all of them follow. */
 import type { TextLook } from './model';
 
-export type ColorStyle = { readonly id: string; readonly name: string; readonly color: string };
+export type ColorStyle = {
+  readonly id: string;
+  readonly name: string;
+  readonly color: string;
+  /** What it is on dark paper. Left out, that is worked out from the color. */
+  readonly dark?: string | undefined;
+};
 /** What a style says of a text. Its color has a style of its own. */
 export type TextStyleLook = Pick<
   TextLook,

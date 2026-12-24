@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
-import { STYLED_PARTS } from '@meguri-dev/core/internal';
+import { darkOf, STYLED_PARTS } from '@meguri-dev/core/internal';
 
 import { BoldIcon, ItalicIcon, PlusIcon, TrashIcon } from '#icons';
 import {
@@ -15,7 +15,7 @@ import {
   ToolButton,
 } from '#soroe-ui';
 
-import { ChooseRow, NumberRow } from './fields';
+import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
 import { NameField } from './nameField';
 import { swatchesOf } from './swatches';
@@ -32,34 +32,40 @@ export function StylesPart({ commands, words }: StylesProps) {
     <section className={s['part']} aria-label={words.styles}>
       <h3 className={s['title']}>{words.styles}</h3>
       {colors.length + texts.length === 0 ? <Muted>{words.noStyles}</Muted> : null}
-      {colors.length === 0 ? null : (
-        <ul className={s['layers']}>
-          {colors.map(({ id, name, color }) => (
-            <li key={id} className={s['layer']}>
-              <NameField
-                label={words.styleName(name)}
-                name={name}
-                onChange={(typed) => commands.changeColorStyle(id, { name: typed })}
-              />
-              <ColorPopover
-                label={name}
-                value={color}
-                align="end"
-                onChange={(next: string) => commands.changeColorStyle(id, { color: next })}
-              >
-                <ColorPlane />
-                <ColorSlider channel="hue" />
-                <ColorSwatches label={words.swatches} swatches={swatchesOf(words.colorNames)} />
-              </ColorPopover>
-              <ToolButton
-                icon={<TrashIcon />}
-                label={words.removeStyle(name)}
-                onClick={() => commands.removeStyle(id)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      {colors.map(({ id, name, color, dark }) => (
+        <div key={id} role="group" aria-label={name} className={s['text-style']}>
+          <div className={s['layer']}>
+            <NameField
+              label={words.styleName(name)}
+              name={name}
+              onChange={(typed) => commands.changeColorStyle(id, { name: typed })}
+            />
+            <ColorPopover
+              label={name}
+              value={color}
+              align="end"
+              onChange={(next: string) => commands.changeColorStyle(id, { color: next })}
+            >
+              <ColorPlane />
+              <ColorSlider channel="hue" />
+              <ColorSwatches label={words.swatches} swatches={swatchesOf(words.colorNames)} />
+            </ColorPopover>
+            <ToolButton
+              icon={<TrashIcon />}
+              label={words.removeStyle(name)}
+              onClick={() => commands.removeStyle(id)}
+            />
+          </div>
+          <ColorRow
+            label={words.darkColor}
+            value={dark}
+            standard={darkOf(color)}
+            swatches={swatchesOf(words.colorNames)}
+            swatchesLabel={words.swatches}
+            onChange={(next) => commands.changeColorStyle(id, { dark: next })}
+          />
+        </div>
+      ))}
       {texts.map(({ id, name, size, bold, italic }) => (
         <div key={id} role="group" aria-label={name} className={s['text-style']}>
           <div className={s['layer']}>

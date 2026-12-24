@@ -9,8 +9,14 @@ import type { XmlElement } from './xml';
 const STYLES = 'meguriStyles';
 
 const colorStyle: Read<ColorStyle> = (value, at) => {
-  const { need } = partsOf(value, at);
-  return { id: need('id', string), name: need('name', string), color: need('color', color) };
+  const { need, get } = partsOf(value, at);
+  const dark = get('dark', color, undefined);
+  return {
+    id: need('id', string),
+    name: need('name', string),
+    color: need('color', color),
+    ...(dark === undefined ? {} : { dark }),
+  };
 };
 const textStyle: Read<TextStyle> = (value, at) => {
   const { need, get } = partsOf(value, at);
