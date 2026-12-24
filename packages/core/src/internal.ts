@@ -40,6 +40,8 @@ export { type Flow, plain, richOf, SKETCH_FILLS, type SketchFill } from './model
 export { MOST_RULES, RULE_SIGNS } from './rule';
 export { isBpmn, numberFor, wordIn, type WordOf, type WordParam } from './shapes/bpmnWords';
 export { ink, type Params, type Part } from './shapes/form';
+export { type Fit, NO_CROP } from './picture';
+export type { Sides } from './stack';
 export { MOST_SHADE, SHADE } from './shade';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/combine';

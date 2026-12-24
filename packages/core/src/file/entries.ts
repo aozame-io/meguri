@@ -5,6 +5,7 @@ import { wordFor } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { componentIn, linksIn } from './components';
+import { lyingIn } from './crops';
 import { flowIn, sketchIn } from './effects';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
@@ -86,6 +87,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         flipH: bit(thing.flipX),
         flipV: bit(thing.flipY),
         image: imageIn(thing.image),
+        ...lyingIn(thing),
         container: bit(thing.container),
         collapsible: bit(thing.foldable),
         ...componentIn(thing.component),

@@ -10,6 +10,7 @@ import type { XmlElement } from './file/xml';
 import { newId } from './id';
 import type { Jump } from './jump';
 import type { Kit } from './kit';
+import type { Pictured } from './picture';
 import type { Rule } from './rule';
 import type { Shade } from './shade';
 import type { Way } from './shapes/knots';
@@ -126,42 +127,41 @@ type Common = About & {
 };
 export type Layer = Common & { readonly kind: 'layer' };
 
-export type Shape = Common & {
-  readonly kind: 'shape';
-  readonly component?: Component | undefined;
-  /** The name of the form: `rectangle`, `ellipse`… One we do not know is drawn as a rectangle. */
-  readonly shape: string;
-  /** Its place in what it lies in. */
-  readonly box: Box;
-  /** In degrees, clockwise around the middle. */
-  readonly rotation: number;
-  readonly flipX: boolean;
-  readonly flipY: boolean;
-  /** The numbers that bend the form: how far a corner is cut, how high a lid is. */
-  readonly params: Readonly<Record<string, number>>;
-  /** A picture, as a `data:` address. */
-  readonly image: string | undefined;
-  /** Whether other shapes can be put into it. */
-  readonly container: boolean;
-  /** Folded: only its title is seen, and nothing that lies in it. */
-  readonly collapsed: boolean;
-  /** Whether it can be folded by its sign. */
-  readonly foldable: boolean;
-  /** The size it takes when it is folded next, or opened again. */
-  readonly otherSize: { readonly width: number; readonly height: number } | undefined;
-  /**
-   * For what stays at a place of the thing it lies in: on a line from -1 to 1 along it, and how far beside
-   * it; on a shape as parts of its width and height. `x` and `y` of the box are then a shift from there.
-   */
-  readonly placed: Point | undefined;
-  /** The points of a form that was drawn with the pen. `shape` holds the outline that they make. */
-  readonly way?: Way | undefined;
-  readonly stack?: Stack | undefined;
-  readonly sizing?: Sizing | undefined;
-  readonly anchors?: Anchors | undefined;
-  readonly look: Look;
-  readonly textLook: TextLook;
-};
+export type Shape = Common &
+  Pictured & {
+    readonly kind: 'shape';
+    readonly component?: Component | undefined;
+    /** The name of the form: `rectangle`, `ellipse`… One we do not know is drawn as a rectangle. */
+    readonly shape: string;
+    /** Its place in what it lies in. */
+    readonly box: Box;
+    /** In degrees, clockwise around the middle. */
+    readonly rotation: number;
+    readonly flipX: boolean;
+    readonly flipY: boolean;
+    /** The numbers that bend the form: how far a corner is cut, how high a lid is. */
+    readonly params: Readonly<Record<string, number>>;
+    /** Whether other shapes can be put into it. */
+    readonly container: boolean;
+    /** Folded: only its title is seen, and nothing that lies in it. */
+    readonly collapsed: boolean;
+    /** Whether it can be folded by its sign. */
+    readonly foldable: boolean;
+    /** The size it takes when it is folded next, or opened again. */
+    readonly otherSize: { readonly width: number; readonly height: number } | undefined;
+    /**
+     * For what stays at a place of the thing it lies in: on a line from -1 to 1 along it, and how far beside
+     * it; on a shape as parts of its width and height. `x` and `y` of the box are then a shift from there.
+     */
+    readonly placed: Point | undefined;
+    /** The points of a form that was drawn with the pen. `shape` holds the outline that they make. */
+    readonly way?: Way | undefined;
+    readonly stack?: Stack | undefined;
+    readonly sizing?: Sizing | undefined;
+    readonly anchors?: Anchors | undefined;
+    readonly look: Look;
+    readonly textLook: TextLook;
+  };
 
 /** Where a line begins or ends: at a thing, or at a free point. */
 export type End = {

@@ -19,6 +19,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
+import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
 import { ways } from './diagramWays';
 
@@ -31,6 +32,7 @@ export const plays = {
   changeTask,
   chooseFirst,
   chooseSize,
+  cropHills,
   cutTicket,
   drawnThings,
   fillCard,

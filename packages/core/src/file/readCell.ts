@@ -20,6 +20,7 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { colorOf } from './color';
 import { componentOf, linksOf } from './components';
+import { lyingOf } from './crops';
 import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
@@ -198,6 +199,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     flipY: flag(find('flipV')),
     params: Object.fromEntries(params),
     image: imageOf(find('image')),
+    ...lyingOf(find),
     // The cells of a table have their places from it, and nothing else can stand there
     container:
       find('childLayout') !== 'tableLayout' &&

@@ -709,6 +709,17 @@ Paste a picture, let its file go over the drawing, or press “Picture from a fi
 GIF, WebP, AVIF and SVG can be shown. A picture larger than 400 pixels is made smaller on the page, and goes into the
 file as it is, so large pictures make large files. The text of a picture stands below it.
 
+With a picture chosen, “Picture” in the format panel says how it lies in its frame: all of it, filling the frame, or stretched to
+the form of the frame.
+
+Double-click a picture, or press “Crop” in the panel, to cut a part out. All of the picture is then seen faintly, the
+handles cut, and a drag on the picture pushes it along behind the frame. Escape, Enter or a press elsewhere is the end of it, and
+“Show all again” takes the crop back. The file keeps the whole picture: when a part of it is not for others to see, cut the picture itself before you put it in. To write under a picture,
+choose it and type.
+
+In `.drawio` files a stretched picture and a crop are kept in the words of diagrams.net. “Fill the frame” is our own: there
+all of the picture is seen. A picture in SVG that has no `viewBox` is stretched instead of filling the frame.
+
 ## Shapes of your own
 
 “My shapes”, below the list of shapes, keeps what you use often. Choose something on the page, several things with the

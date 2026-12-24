@@ -20,6 +20,7 @@ import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
 import type { MenuWords } from './menuWords';
 import type { OutlineWords } from './outlineWords';
+import type { PictureWords } from './pictureWords';
 import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
 import type { RuleWords } from './ruleWords';
@@ -51,6 +52,7 @@ export type DiagramWords = AboutWords &
   InspectWords &
   KitWords &
   WayWords &
+  PictureWords &
   LayoutWords &
   FindWords &
   KindWords &
@@ -271,6 +273,8 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     flows: { ...words.flows, ...own.flows },
     fonts: { ...words.fonts, ...own.fonts },
     jumps: { ...words.jumps, ...own.jumps },
+    fits: { ...words.fits, ...own.fits },
+    cutOff: { ...words.cutOff, ...own.cutOff },
     exploreWays: { ...words.exploreWays, ...own.exploreWays },
     gapSides: { ...words.gapSides, ...own.gapSides },
     ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },

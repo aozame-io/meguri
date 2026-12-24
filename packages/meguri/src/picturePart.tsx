@@ -1,0 +1,75 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import type { Commands, Shape } from '@meguri-dev/core';
+import { NO_CROP } from '@meguri-dev/core/internal';
+
+import { Button } from '#soroe-ui';
+
+import { ChooseRow, NumberRow } from './fields';
+import type { DiagramWords } from './words';
+
+import s from './panel.module.css';
+
+const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+
+/** How the chosen picture lies in its shape, and what is cut off. */
+export function PicturePart({
+  commands,
+  words,
+  shape,
+}: {
+  commands: Commands;
+  words: DiagramWords;
+  shape: Shape;
+}) {
+  if (shape.image === undefined) return null;
+  const { crop = NO_CROP, fit } = shape;
+  const { whole, cover, stretch } = words.fits;
+  const isCropping = commands.cropped() !== undefined;
+  return (
+    <section className={s['part']} aria-label={words.inShape}>
+      <h3 className={s['title']}>{words.inShape}</h3>
+      <ChooseRow
+        label={words.pictureFit}
+        value={fit ?? 'whole'}
+        options={[
+          ['whole', whole],
+          ['cover', cover],
+          ['stretch', stretch],
+        ]}
+        onChange={(to) => commands.fitPicture(to === 'cover' || to === 'stretch' ? to : undefined)}
+      />
+      {commands.canCrop() ? (
+        <>
+          <div className={s['tools']}>
+            <Button
+              size="s"
+              onClick={() => {
+                if (isCropping) commands.endCropping();
+                else commands.crop();
+              }}
+            >
+              {isCropping ? words.endCropping : words.cropPicture}
+            </Button>
+            {shape.crop === undefined ? null : (
+              <Button size="s" onClick={() => commands.cutOff(NO_CROP)}>
+                {words.uncropPicture}
+              </Button>
+            )}
+          </div>
+          {SIDES.map((side) => (
+            <NumberRow
+              key={side}
+              label={words.cutOff[side]}
+              value={Math.round(crop[side] * 100)}
+              min={0}
+              max={99}
+              unit="%"
+              onChange={(percent) => commands.cutOff({ [side]: percent / 100 })}
+            />
+          ))}
+        </>
+      ) : null}
+    </section>
+  );
+}

@@ -21,6 +21,7 @@ import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
 import { readComment } from './comments';
 import { readComponent, readTold } from './components';
+import { readLying } from './crops';
 import { DiagramError } from './error';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -236,6 +237,7 @@ const thing =
       flipY: get('flipY', flag, false),
       params: get('params', record(number), {}),
       image: get('image', image, undefined),
+      ...readLying(value, at),
       container: get('container', flag, false),
       collapsed: get('collapsed', flag, false),
       foldable: get('foldable', flag, false),

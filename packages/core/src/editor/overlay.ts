@@ -13,8 +13,10 @@ import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/ha
 import { mark, type Mark } from '../canvas/marks';
 import type { GuideLine } from '../canvas/snapping';
 import { toScreen, type View } from '../canvas/view';
+import { wholePicture } from '../draw/pictureMarks';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { bendsOf } from '../lines/bends';
+import { wholeOf } from '../picture';
 import type { Way } from '../shapes/knots';
 import { cornersOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
@@ -50,6 +52,8 @@ export type OverlayOptions = {
   guides: Guides;
   /** The shape whose points are shown in place of its handles. */
   shaped: Shaped | undefined;
+  /** The picture that is being cut: all of it is seen, and the handles cut. */
+  cropped: Placed | undefined;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;
   /** A finger needs more to hit than a mouse. */
@@ -200,7 +204,7 @@ function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
 }
 
 function handlesOf(options: OverlayOptions): Mark[] {
-  const { scene, view, selection, touch, shaped } = options;
+  const { scene, view, selection, touch, shaped, cropped } = options;
   if (shaped !== undefined)
     return knotMarks(shaped.way, { view, touch, knot: shaped.knot, divides: true });
   const [only] = selection;
@@ -218,8 +222,27 @@ function handlesOf(options: OverlayOptions): Mark[] {
       : sizeHandles(around, touch).filter(({ attrs }) =>
           ['e', 's', 'se'].includes(String(attrs['data-handle'])),
         );
-  if (selection.length > 1) return sizeHandles(around, touch);
+  if (selection.length > 1 || cropped !== undefined) return sizeHandles(around, touch);
   return [...sideArrows(around, touch), turnHandle(around, touch), ...sizeHandles(around, touch)];
+}
+
+/** All of the picture that is being cut, faintly around what is left of it. */
+function cutPicture(view: View, { shape, box, rotation }: Placed): Mark {
+  const whole = wholeOf(box, shape.crop);
+  const center = toScreen(view, middle(box));
+  const place = {
+    ...toScreen(view, whole),
+    width: whole.width * view.scale,
+    height: whole.height * view.scale,
+  };
+  return mark(
+    'g',
+    { transform: `rotate(${String(rotation)} ${center.x.toFixed(1)} ${center.y.toFixed(1)})` },
+    [
+      mark('g', { 'data-part': 'whole' }, [wholePicture(shape, place)]),
+      mark('rect', { ...place, 'data-part': 'around' }),
+    ],
+  );
 }
 
 const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-part': part });
@@ -239,6 +262,7 @@ export function overlayOf(options: OverlayOptions): Mark {
       'data-part': 'target',
     });
   return mark('g', {}, [
+    ...(options.cropped === undefined ? [] : [cutPicture(view, options.cropped)]),
     ...(handles ? foldSigns(options) : []),
     ...selection.filter(options.seen).flatMap((id) => outline(options, id)),
     ...(around === undefined ? [] : [frame(grow(around, 4), 'around')]),

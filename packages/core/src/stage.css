@@ -167,6 +167,12 @@
     stroke-width: 1.5px;
   }
 
+  /* What is cut off of a picture */
+  .meguri-over [data-part="whole"] {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
   /* From a point to where its handle is */
   .meguri-over [data-part="arm"] {
     fill: none;
