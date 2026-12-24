@@ -187,6 +187,7 @@ const BARE: ReadonlySet<string> = new Set([
 ]);
 /** Forms that are straight all around, whose corners can be rounded. */
 const CORNERED: ReadonlySet<string> = new Set([
+  'image',
   'rectangle',
   'text',
   'swimlane',
