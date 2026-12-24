@@ -20,6 +20,7 @@ import type { Editor } from './editor';
 import { patched } from './edits';
 import { isLength, lengthened, lengthOf, lengthsAt, lengthSeen } from './lengths';
 import { partsOf, withTableLook, withTableText } from './tableLooks';
+import { colorCommands } from './usedColors';
 
 const COLOR_PARTS = ['fill', 'stroke', 'color'] as const;
 type Drawn = Shape | Line;
@@ -208,6 +209,7 @@ export function styleCommands(editor: Editor) {
     );
   };
   return {
+    ...colorCommands(editor),
     /** Those of the drawing itself, and not of its kits. */
     styles: stylesNow,
     addColorStyle(name: string, color: string): void {

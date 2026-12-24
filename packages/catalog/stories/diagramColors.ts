@@ -1,0 +1,27 @@
+/** What the story of the colors of a selection does. */
+import { expect, waitFor, within } from '@soroe/soroe/test';
+
+import { drawnThings } from './diagramKits';
+import { openFormat, type Steps } from './diagramPanels';
+
+/** Makes the three blue buttons green at once. */
+export async function swapColor(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(12)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  drawing.focus();
+  await userEvent.keyboard('{Control>}a{/Control}');
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Colors in the selection' }));
+  const fills = (): (string | null | undefined)[] =>
+    ['garden', 'attic', 'lake'].map((id) =>
+      drawing.querySelector(`[data-thing="${id}-book"] path`)?.getAttribute('fill'),
+    );
+  const blue = fills();
+  await userEvent.click(part.getByRole('button', { name: /^Color 4 \(3×\)/u }));
+  const swatch = await waitFor(() => part.getByRole('radio', { name: 'Green' }));
+  await userEvent.click(swatch);
+  await waitFor(() => expect(fills()).not.toEqual(blue));
+  await expect(new Set(fills()).size).toBe(1);
+  await userEvent.keyboard('{Escape}');
+}

@@ -1,3 +1,4 @@
+import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
@@ -66,6 +67,7 @@ export const plays = {
   shapeCup,
   spreadLines,
   stopFlow,
+  swapColor,
   switchShadow,
   tryScreens,
   trySwitches,
