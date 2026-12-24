@@ -28,12 +28,14 @@ import { poster } from './samplePoster';
 import { relation } from './sampleRelation';
 import { search } from './sampleScreen';
 import { running } from './sampleServices';
+import { shelf } from './sampleShelf';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
 
 export const samples = {
   phone,
+  shelf,
   columns,
   process,
   poster,

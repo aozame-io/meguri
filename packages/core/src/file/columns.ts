@@ -2,9 +2,10 @@
 import { soundColumns, type Arranged, type Columns } from '../columns';
 import type { Find } from './find';
 import { readAnchors, readSizing, readStack } from './stacks';
-import { number, partsOf, type Read } from './values';
+import { flag, number, partsOf, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
+const CLIPS = 'meguriClip';
 
 const readColumns: Read<Columns> = (value, at) => {
   const { need, get } = partsOf(value, at);
@@ -21,6 +22,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     sizing: get('sizing', readSizing, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
+    clips: get('clips', flag, undefined),
   };
 };
 
@@ -33,4 +35,10 @@ export function columnsOf(find: Find): Columns | undefined {
 }
 export const columnsIn = (columns: Columns | undefined): Record<string, string | undefined> => ({
   [COLUMNS]: columns && [columns.count, columns.gap, columns.margin].join(' '),
+});
+
+export const clipsOf = (find: Find): { clips?: true } =>
+  find(CLIPS) === '1' ? { clips: true } : {};
+export const clipsIn = (clips: boolean | undefined): Record<string, string | undefined> => ({
+  [CLIPS]: clips === true ? '1' : undefined,
 });

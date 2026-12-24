@@ -5,7 +5,7 @@ import { wordFor } from '../shapes/bpmnWords';
 import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
-import { columnsIn } from './columns';
+import { clipsIn, columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
 import { flowIn, sketchIn } from './effects';
@@ -101,6 +101,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...sizingIn(thing.sizing, thing.stack === undefined && canFitText(thing)),
         ...anchorsIn(thing.anchors),
         ...columnsIn(thing.columns),
+        ...clipsIn(thing.clips),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

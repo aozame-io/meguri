@@ -28,13 +28,20 @@ import { oracle } from './oracle';
 type Way = 'orthogonal' | 'around';
 type Made = {
   /** Where each shape stands, and in which of the shapes before it. */
-  shapes: { x: number; y: number; inside: number; folded: boolean; turned: boolean }[];
+  shapes: {
+    x: number;
+    y: number;
+    inside: number;
+    folded: boolean;
+    turned: boolean;
+    clips: boolean;
+  }[];
   /** An end is a shape, a line before it, or one of the two texts on one. */
   lines: { from: number; to: number; way: Way; jumps: boolean; says: boolean }[];
   steps: { does: Does; at: number; x: number; y: number }[];
 };
-const DOES = ['move', 'size', 'text', 'data', 'fold', 'join', 'front', 'delete'] as const;
-type Does = 'move' | 'size' | 'text' | 'data' | 'fold' | 'join' | 'front' | 'delete';
+const DOES = ['move', 'size', 'text', 'data', 'fold', 'join', 'front', 'clip', 'delete'] as const;
+type Does = 'move' | 'size' | 'text' | 'data' | 'fold' | 'join' | 'front' | 'clip' | 'delete';
 
 const inputs = record({
   shapes: array(
@@ -44,6 +51,7 @@ const inputs = record({
       inside: integer({ min: -6, max: 5 }),
       folded: constantFrom(false, false, false, true),
       turned: constantFrom(false, false, true),
+      clips: boolean(),
     }),
     { minLength: 1, maxLength: 8 },
   ),
@@ -76,7 +84,7 @@ function pageOf({ shapes, lines }: Made): Page {
    * which of them is taken would be chance.
    */
   const slanted = new Set<string>();
-  const things: Thing[] = shapes.map(({ x, y, inside, folded, turned }, i): Shape => {
+  const things: Thing[] = shapes.map(({ x, y, inside, folded, turned, clips }, i): Shape => {
     const box = { x: x * 10, y: y * 10, width: 90, height: 50 };
     const parent = inside >= 0 && inside < i ? `s${String(inside)}` : layer;
     if (turned || slanted.has(parent)) slanted.add(`s${String(i)}`);
@@ -86,6 +94,7 @@ function pageOf({ shapes, lines }: Made): Page {
       text: [{ text: '%who% %id%' }],
       placeholders: true,
       collapsed: folded,
+      clips,
       rotation: turned ? 30 : 0,
     };
   });
@@ -146,6 +155,11 @@ function after(page: Page, { does, at, x, y }: Made['steps'][number]): Page {
       const other = straight[Math.abs(x) % straight.length]?.id ?? id;
       return changed(page, id, (one) =>
         one.kind === 'line' && other !== id ? { ...one, to: endAt(other) } : one,
+      );
+    }
+    case 'clip': {
+      return changed(page, id, (one) =>
+        one.kind === 'shape' ? { ...one, clips: one.clips !== true } : one,
       );
     }
     case 'front': {

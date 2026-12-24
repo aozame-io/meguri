@@ -1,0 +1,79 @@
+/** Frames that cut off what reaches beyond them, as a screen does with a picture that is larger than itself. */
+import { boxAround, type Box } from '../canvas/geometry';
+import { mark, type Mark } from '../canvas/marks';
+import type { Shape } from '../model';
+import { pathText } from '../shapes/path';
+import { around, asRuled, cornersOn, type Placed } from '../shapes/place';
+import type { Scene } from './scene';
+import { shapePath, transformOf } from './thingMarks';
+
+type Standing = Pick<Scene, 'family' | 'placed'>;
+
+const cuts = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
+
+/** The frames that cut a thing, from the nearest outwards. */
+function framesOf({ family, placed }: Standing, id: string): Placed[] {
+  const thing = family.byId.get(id);
+  if (thing === undefined) return [];
+  return around(family, thing).flatMap((outer) => {
+    const frame = placed.get(outer.id);
+    return frame !== undefined && cuts(frame.shape) ? [frame] : [];
+  });
+}
+
+/** What is left of a box on the sheet; nothing when all of it is cut off. */
+export function cutBox(scene: Standing, id: string, box: Box | undefined): Box | undefined {
+  let left = box;
+  for (const frame of framesOf(scene, id)) {
+    const edge = boxAround(cornersOn(frame));
+    if (left === undefined || edge === undefined) return undefined;
+    const [x, y] = [Math.max(left.x, edge.x), Math.max(left.y, edge.y)];
+    const width = Math.min(left.x + left.width, edge.x + edge.width) - x;
+    const height = Math.min(left.y + left.height, edge.y + edge.height) - y;
+    // A line that lies level has no height, and is seen all the same
+    left = width < 0 || height < 0 ? undefined : { x, y, width, height };
+  }
+  return left;
+}
+
+const windows = new WeakMap<Placed, { readonly id: string; readonly made: Mark }>();
+/** The form of the frame, by a name that goes by it: the same in every drawing with such a frame there. */
+function windowOf(frame: Placed): { readonly id: string; readonly made: Mark } {
+  const known = windows.get(frame);
+  if (known !== undefined) return known;
+  const [d, transform] = [pathText(shapePath(asRuled(frame))), transformOf(frame)];
+  const id = `meguri-cut-${`${transform} ${d}`.replaceAll(/[^\w.-]+/gu, '_')}`;
+  const now = { id, made: mark('clipPath', { id }, [mark('path', { d, transform })]) };
+  windows.set(frame, now);
+  return now;
+}
+
+/** The last one of each: a mark that is the same as before is not looked into again. */
+const cutBefore = new WeakMap<Mark, { readonly frames: readonly Placed[]; readonly made: Mark }>();
+
+/** The marks of a scene without what the frames cut off. */
+export function cutting(
+  scene: Standing,
+  wholeOf: (id: string) => Mark | undefined,
+): (id: string) => Mark | undefined {
+  const isCut = [...scene.placed.values()].some(({ shape }) => cuts(shape));
+  if (!isCut) return wholeOf;
+  return (id) => {
+    const whole = wholeOf(id);
+    const frames = framesOf(scene, id);
+    if (whole === undefined || frames.length === 0) return whole;
+    const before = cutBefore.get(whole);
+    if (
+      before?.frames.length === frames.length &&
+      before.frames.every((one, i) => one === frames[i])
+    )
+      return before.made;
+    let made = whole;
+    for (const frame of frames) {
+      const { id: name, made: edge } = windowOf(frame);
+      made = mark('g', { 'clip-path': `url(#${name})` }, [edge, made], id);
+    }
+    cutBefore.set(whole, { frames, made });
+    return made;
+  };
+}

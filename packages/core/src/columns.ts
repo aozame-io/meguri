@@ -15,6 +15,8 @@ export type Arranged = {
   readonly sizing?: Sizing | undefined;
   readonly anchors?: Anchors | undefined;
   readonly columns?: Columns | undefined;
+  /** Whether what lies in it is cut off where it reaches beyond it. */
+  readonly clips?: boolean | undefined;
 };
 
 /** More would be no wider than the lines between them. */

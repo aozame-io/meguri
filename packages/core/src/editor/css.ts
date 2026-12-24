@@ -211,6 +211,7 @@ export function cssOfShape(placed: Placed, { family, styles }: Around): string {
         : undefined,
     ],
     ...lookRules(shape, named),
+    ['overflow', shape.clips === true ? 'hidden' : undefined],
     ['object-fit', shape.image === undefined ? undefined : FITS[shape.fit ?? 'whole']],
     ...(hasText ? textRules(shape.textLook, named) : []),
   ];

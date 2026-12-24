@@ -3,11 +3,12 @@
  * that begins at a shape on a screen begins at that place of it: a press there goes on.
  */
 import { holdsBox, minus, type Box } from '../canvas/geometry';
-import { boundsOf, type Scene } from '../draw/scene';
+import { boundsOf, seenBounds, type Scene } from '../draw/scene';
 import { screenOf } from '../editor/screens';
 import { plain, type Arrow, type Line, type Shape } from '../model';
 import { turnedAround, type Passage } from '../passage';
 import { isLane } from '../shapes/lanes';
+import { around } from '../shapes/place';
 import { scenariosAt } from './scenarios';
 
 export type Move = {
@@ -30,22 +31,30 @@ const area = ({ width, height }: Box): number => width * height;
 /** The shape that is the whole screen for this one: what it stands on, or itself. */
 function wholeOf(scene: Scene, id: string): string | undefined {
   const own = scene.placed.get(id);
-  const box = boundsOf(scene, id);
+  // A picture that is larger than its screen, and cut off by that, is on it all the same
+  const box = seenBounds(scene, id) ?? boundsOf(scene, id);
   if (own === undefined || box === undefined) return undefined;
   if (screenOf(own.shape) !== undefined) return id;
   const under = scene.order.flatMap((thing): { shape: Shape; bounds: Box }[] => {
-    const bounds = thing.kind === 'shape' ? boundsOf(scene, thing.id) : undefined;
+    const bounds = thing.kind === 'shape' ? seenBounds(scene, thing.id) : undefined;
     return thing.kind === 'shape' && bounds !== undefined && thing.id !== id && !isLane(thing)
       ? [{ shape: thing, bounds }]
       : [];
   });
-  const around = under
-    .filter(({ bounds }) => area(bounds) > area(box) && holdsBox(bounds, box))
+  const homes = new Set(around(scene.family, own.shape).map((home) => home.id));
+  const holding = under
+    .filter(
+      ({ shape, bounds }) =>
+        (area(bounds) > area(box) || (shape.clips === true && homes.has(shape.id))) &&
+        holdsBox(bounds, box),
+    )
+    // Of two that are as large, the one behind goes around the other
+    .toReversed()
     .toSorted((a, b) => area(a.bounds) - area(b.bounds));
-  const screen = around.find(({ shape }) => screenOf(shape) !== undefined);
+  const screen = holding.find(({ shape }) => screenOf(shape) !== undefined);
   if (screen !== undefined) return screen.shape.id;
   // One that is only drawn may have parts in parts. What goes around whole screens is none itself
-  const drawn = around.findLast(
+  const drawn = holding.findLast(
     ({ bounds }) =>
       !under.some(
         ({ shape, bounds: other }) => screenOf(shape) !== undefined && holdsBox(bounds, other),

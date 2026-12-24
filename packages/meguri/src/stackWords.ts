@@ -31,6 +31,8 @@ export type StackWords = {
   columnCount: string;
   columnGap: string;
   columnMargin: string;
+  /** Whether a frame hides what lies in it beyond its edge. */
+  clips: string;
   /** What a shape does when its container gets another size. */
   anchor: string;
   anchorX: string;
@@ -41,6 +43,7 @@ export type StackWords = {
 
 export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   en: {
+    clips: 'Cut off what reaches beyond it',
     columnGuides: 'Column guides',
     showColumns: 'Show columns',
     columnCount: 'Columns',
@@ -82,6 +85,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     },
   },
   ja: {
+    clips: 'はみ出した部分を隠す',
     columnGuides: '列のガイド',
     showColumns: '列を敷く',
     columnCount: '列の数',
@@ -123,6 +127,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     },
   },
   zh: {
+    clips: '隐藏超出的部分',
     columnGuides: '列参考线',
     showColumns: '显示列',
     columnCount: '列数',

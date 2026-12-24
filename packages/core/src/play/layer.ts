@@ -1,7 +1,7 @@
 /** One screen of a drawing that is played: the real one or what is drawn, and the places on it that can be pressed. */
 import { minus, type Box } from '../canvas/geometry';
 import { mark, paint, tidy } from '../canvas/marks';
-import { boundsOf, type Scene } from '../draw/scene';
+import { boundsOf, seenBounds, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
 import { nameOf, type Move, type Prototype } from './moves';
 
@@ -74,17 +74,21 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   const draw = (): void => {
     const { scene, prototype } = view();
     const box = boundsOf(scene, id);
-    const moves = prototype
-      .from(id)
-      .flatMap((move) => (move.place ? [{ ...move, place: move.place }] : []));
+    /** What is seen of a shape, from the corner of the screen. What is cut off cannot be pressed. */
+    const spotOf = (one: string): Box | undefined => {
+      const own = seenBounds(scene, one);
+      return own && box && { ...own, ...minus(own, box) };
+    };
+    const moves = prototype.from(id).flatMap((move) => {
+      const place = move.place && spotOf(move.at);
+      return place === undefined ? [] : [{ ...move, place }];
+    });
     const leading = new Set(moves.map((move) => move.at));
     const turns = [id, ...prototype.inside(id)].flatMap((one) => {
       // A line that begins there goes before
       const label = leading.has(one) ? undefined : pressLabel(one);
-      const own = boundsOf(scene, one);
-      return label === undefined || own === undefined || box === undefined
-        ? []
-        : [{ id: one, label, place: { ...own, ...minus(own, box) } }];
+      const place = spotOf(one);
+      return label === undefined || place === undefined ? [] : [{ id: one, label, place }];
     });
     const next = new Map([
       ...turns.map((turn): [string, HTMLButtonElement] => {

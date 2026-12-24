@@ -600,6 +600,16 @@ So you see how a screen looks on a phone and on a tablet by pulling one side of 
 frame finds the places, and there is nothing to choose here. A copy of a component that has another size than the
 component holds things to its own sides.
 
+### Cutting off what reaches beyond a frame
+
+A frame that is a screen shows nothing beyond its edge. Choose it and switch on “Cut off what reaches beyond it” under
+“Container” in the format panel: a row of cards then ends at the side of the phone, and a picture may be larger than the
+place that it fills. The corners are cut off as round as those of the frame.
+
+What is hidden stays in the drawing, and is chosen in [the list of what is on the page](#the-list-of-what-is-on-the-page).
+Pictures, prints and “Try the screens” cut it off too, and the CSS says `overflow: hidden`. A `.drawio` file keeps this in
+a word of its own, so diagrams.net shows all of it.
+
 ### Column guides
 
 Choose a container or a frame and switch on “Show columns” under “Column guides” in the format panel. It then has columns

@@ -129,6 +129,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     sizing: thing.sizing,
     anchors: thing.anchors,
     columns: thing.columns,
+    clips: set(thing.clips === true),
     ...looks,
   };
 }

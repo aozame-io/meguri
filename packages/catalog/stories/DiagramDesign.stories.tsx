@@ -28,3 +28,9 @@ export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },
   play: inEnglish(plays.askOnTop),
 };
+
+/** A frame that is a screen shows nothing beyond its edge: a row of cards that goes on, or a round form that is only half on it. */
+export const CutOff: Story = {
+  args: { label: 'A tea shop', defaultDiagram: samples.shelf },
+  play: inEnglish(plays.cutShelf),
+};

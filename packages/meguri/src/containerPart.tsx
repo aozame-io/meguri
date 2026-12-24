@@ -3,6 +3,7 @@
 import type { Commands, Shape, Thing } from '@meguri-dev/core';
 import {
   canHold,
+  canStack,
   hasSideTitle,
   isLane,
   isTable,
@@ -68,6 +69,17 @@ export function ContainerPart({
           }
         >
           {words.holds}
+        </Choice>
+      ) : null}
+      {shape.container && canStack(shape) ? (
+        <Choice
+          type="checkbox"
+          checked={shape.clips === true}
+          onChange={(clips: boolean) =>
+            set((one) => (canStack(one) ? { ...one, clips: clips || undefined } : one))
+          }
+        >
+          {words.clips}
         </Choice>
       ) : null}
       {shape.container ? (
