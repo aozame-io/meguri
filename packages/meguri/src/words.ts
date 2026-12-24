@@ -19,6 +19,7 @@ import type { KindWords } from './kindWords';
 import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
 import type { MenuWords } from './menuWords';
+import type { OutlineWords } from './outlineWords';
 import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
 import type { RuleWords } from './ruleWords';
@@ -54,6 +55,7 @@ export type DiagramWords = AboutWords &
   FindWords &
   KindWords &
   MenuWords &
+  OutlineWords &
   PresentWords &
   PlayWords &
   RuleWords &

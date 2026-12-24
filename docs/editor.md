@@ -487,6 +487,19 @@ With nothing chosen, the format panel lists the layers of the page. New things g
 hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
 chosen, the same panel moves it to another layer.
 
+### The list of what is on the page
+
+“Contents” at the top of the panel on the left lists everything on the page: what is in front comes first, and what lies
+in a container or a group is one step further in. In a frame with auto layout and in a table, the order is that on the page.
+
+- Press a line to choose the thing. With Shift or Ctrl it is added to what is chosen.
+- The eye hides a thing, and the lock keeps it from being chosen. This is also the way back to what is hidden, and
+  unlocks one thing alone.
+- Drag a line to change what is in front, or drop it on a container to put it there. It keeps its place on the page. With
+  the keyboard, Alt and the up or down arrow move a line past its neighbor.
+
+A thing goes by the name of its component, by the text on it, or else by its form.
+
 ## Arranging by the lines
 
 With two or more shapes chosen, the buttons under “Arrange by the lines” find new places for them all at once:

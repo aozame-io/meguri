@@ -4,7 +4,8 @@ import { plain, targetOf } from '@meguri-dev/core/internal';
 
 import type { DiagramWords } from './words';
 
-function nameOf(thing: Thing, words: DiagramWords): string {
+/** The kind of thing that it is. */
+export function kindNameOf(thing: Thing, words: DiagramWords): string {
   if (thing.kind !== 'shape') return words.connector;
   if (thing.way !== undefined) return words.drawnForm;
   return words.shapeNames[thing.shape] ?? words.otherShape;
@@ -17,7 +18,7 @@ export function describe({ editor, commands }: Stage, words: DiagramWords): stri
   if (chosen.length > 1) return words.chosenMany(chosen.length);
   const all = editor.page().things.filter((thing) => thing.kind !== 'layer');
   const said = words.chosen({
-    name: nameOf(only, words),
+    name: kindNameOf(only, words),
     text: plain(only.text).replaceAll('\n', ' '),
     at: all.findIndex((thing) => thing.id === only.id) + 1,
     count: all.length,
