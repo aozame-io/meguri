@@ -20,6 +20,7 @@ import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownRead';
 import { ruleAs } from './rules';
 import { styledAs, stylesAs } from './styles';
+import { wayAs } from './ways';
 import { elementsOf, writeXml, type XmlElement } from './xml';
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -102,7 +103,8 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     kind,
     id,
     parent,
-    shape: thing.shape,
+    shape: thing.way === undefined ? thing.shape : undefined,
+    way: thing.way && wayAs(thing.way),
     component: thing.component,
     box: four(thing.box),
     ...common,

@@ -14,7 +14,7 @@ type StageKeys = Omit<KeyOptions, 'save'> & {
 
 export function holdKeys(
   host: HTMLElement,
-  { editor, commands, cancel, save, search, screens, isOwn, whole, signal }: StageKeys,
+  { editor, commands, pen, cancel, save, search, screens, isOwn, whole, signal }: StageKeys,
 ): void {
   // Without it no key would ever come here
   if (!host.hasAttribute('tabindex')) host.tabIndex = 0;
@@ -43,7 +43,7 @@ export function holdKeys(
       if (isOwn(event.target)) return;
       if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
       delete host.dataset['pointer'];
-      if (pressKey({ editor, commands, cancel, save: save(), search }, event))
+      if (pressKey({ editor, commands, pen, cancel, save: save(), search }, event))
         event.preventDefault();
     },
     { signal },

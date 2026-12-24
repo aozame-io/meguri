@@ -15,6 +15,7 @@ import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
+import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
 
 export const en: DiagramWords = {
@@ -37,6 +38,7 @@ export const en: DiagramWords = {
   unlockAll: 'Unlock everything',
   lineUp: 'Line up',
   ...KIT_WORDS.en,
+  ...WAY_WORDS.en,
   ...LAYOUT_WORDS.en,
   ...ABOUT_WORDS.en,
   ...BPMN_WORDS.en,

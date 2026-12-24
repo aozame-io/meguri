@@ -7,6 +7,7 @@ import { besideLine } from '../lines/route';
 import type { About, Line, Look, Shape, Sketch } from '../model';
 import type { Part, Pen } from '../shapes/form';
 import { canRound, formOf, isBare, radiusOf } from '../shapes/forms';
+import { pathOfWay, sizedWay } from '../shapes/knots';
 import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
 import { open, pathText, rounded, roundedCorners, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Edge, type Placed } from '../shapes/place';
@@ -14,6 +15,7 @@ import type { Said } from '../shapes/saying';
 import { TABLE } from '../shapes/tables';
 import type { Colors } from './dark';
 import { flowingDashes, flowMarks } from './flow';
+import { gradientId, gradientMark } from './gradient';
 import { laneMarks } from './laneMarks';
 import { sketched } from './sketch';
 import { tableMarks } from './tableMarks';
@@ -40,23 +42,6 @@ const pen = (look: Edge): Mark['attrs'] => ({
   'stroke-linejoin': 'round',
 });
 
-/** An id that means the same in every drawing with this gradient. */
-const gradientId = ({ fill = 'none', gradient = 'none', gradientTo }: Look): string =>
-  `meguri-${`${fill}-${gradient}-${gradientTo}`.replaceAll(/[^\w-]/gu, '_')}`;
-
-function gradientMark(look: Look): Mark {
-  const [x1, y1, x2, y2] = {
-    north: [0, 1, 0, 0],
-    south: [0, 0, 0, 1],
-    east: [0, 0, 1, 0],
-    west: [1, 0, 0, 0],
-  }[look.gradientTo];
-  return mark('linearGradient', { id: gradientId(look), x1, y1, x2, y2 }, [
-    mark('stop', { offset: 0, 'stop-color': look.fill }),
-    mark('stop', { offset: 1, 'stop-color': look.gradient }),
-  ]);
-}
-
 /** The look with what the form itself says of a line. */
 const penned = (look: Look, own: Pen | undefined): Look =>
   own === undefined
@@ -80,7 +65,8 @@ const partMark = ({ path, as, pen: nib, own }: Part, shapeLook: Look, paper: str
   ];
 };
 
-function shapePath({ shape, box }: Placed): Path {
+/** The outline of a shape, from the corner of its box. */
+export function shapePath({ shape, box }: Placed): Path {
   const [width, height] = drawnSize(shape, box);
   const params = paramsOf(shape);
   const outline = formOf(shape.shape).outline(width, height, params);
@@ -138,6 +124,8 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const { width, height } = box;
   const size = drawnSize(shape, box);
   const hasGradient = look.fill !== undefined && look.gradient !== undefined;
+  // Drawn with the pen, it is hit where it is seen, not in the whole of its box
+  const edge = shape.way && settled(shape, box, pathOfWay(sizedWay(shape.way, ...size)));
   const fill = hasGradient ? `url(#${gradientId(look)})` : (look.fill ?? 'none');
   const d = pathText(shapePath(placed));
   const hasNoOutline = isBare(shape.shape);
@@ -150,10 +138,28 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const forms: Mark[] = [
     ...tooltipMarks(shape, said, live),
     ...(hasGradient ? [gradientMark(look)] : []),
-    ...(look.shadow && !hasNoOutline
-      ? [mark('path', { d, transform: 'translate(2 3)', fill: '#000000', 'fill-opacity': 0.25 })]
+    ...(look.shadow && (!hasNoOutline || (edge !== undefined && look.fill !== undefined))
+      ? [
+          mark('path', {
+            d: edge === undefined ? d : pathText(edge),
+            transform: 'translate(2 3)',
+            fill: '#000000',
+            'fill-opacity': 0.25,
+          }),
+        ]
       : []),
-    ...(live && (hasNoOutline || isLine)
+    ...(live && edge !== undefined
+      ? [
+          mark('path', {
+            d: pathText(edge),
+            fill: look.fill === undefined ? 'none' : 'transparent',
+            stroke: 'transparent',
+            'stroke-width': Math.max(12, look.strokeWidth),
+            'pointer-events': look.fill === undefined ? 'stroke' : 'all',
+          }),
+        ]
+      : []),
+    ...(live && edge === undefined && (hasNoOutline || isLine)
       ? [
           mark('rect', {
             x: 0,

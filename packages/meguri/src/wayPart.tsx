@@ -1,0 +1,79 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import type { Commands } from '@meguri-dev/core';
+import { isSmooth } from '@meguri-dev/core/internal';
+
+import { PencilIcon, PlusIcon, TrashIcon } from '#icons';
+import { Choice, ToolButton } from '#soroe-ui';
+
+import { NumberRow } from './fields';
+import type { DiagramWords } from './words';
+
+import s from './panel.module.css';
+
+/** The points of a form: shown on the drawing, and the chosen one in numbers. */
+export function WayPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+  if (commands.shapedBy() === undefined) return null;
+  const shaped = commands.shaped();
+  const { way, knot: at } = shaped ?? {};
+  const knot = at === undefined ? undefined : way?.knots[at];
+  return (
+    <section className={s['part']} aria-label={words.points}>
+      <h3 className={s['title']}>{words.points}</h3>
+      <div className={s['tools']}>
+        <ToolButton
+          icon={<PencilIcon />}
+          label={words.editPoints}
+          pressed={shaped !== undefined}
+          onClick={() => {
+            if (shaped === undefined) commands.shape();
+            else commands.endShaping();
+          }}
+        />
+      </div>
+      {way === undefined ? null : (
+        <div className={s['checks']}>
+          <Choice
+            type="checkbox"
+            checked={way.closed}
+            onChange={(closed: boolean) => commands.closeWay(closed)}
+          >
+            {words.closedWay}
+          </Choice>
+        </div>
+      )}
+      {way === undefined || at === undefined || knot === undefined ? null : (
+        <div role="group" aria-label={words.point(at + 1)}>
+          <div className={s['pairs']}>
+            {(['x', 'y'] as const).map((axis) => (
+              <NumberRow
+                key={axis}
+                label={words[axis]}
+                value={knot.at[axis]}
+                onChange={(value) => commands.putKnot(at, { ...knot.at, [axis]: value })}
+              />
+            ))}
+          </div>
+          <div className={s['checks']}>
+            <Choice type="checkbox" checked={isSmooth(knot)} onChange={() => commands.turnKnot(at)}>
+              {words.roundPoint}
+            </Choice>
+          </div>
+          <div className={s['tools']}>
+            <ToolButton
+              icon={<PlusIcon />}
+              label={words.addPoint}
+              disabled={!way.closed && at === way.knots.length - 1}
+              onClick={() => commands.divide(at)}
+            />
+            <ToolButton
+              icon={<TrashIcon />}
+              label={words.removePoint}
+              onClick={() => commands.removeKnot(at)}
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

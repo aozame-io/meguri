@@ -11,6 +11,7 @@ import { moving } from './moving';
 import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
 import { aimAt } from './ports';
+import { shapingAt } from './shaping';
 
 const isSide = (name: string | undefined): name is Side =>
   name === 'n' || name === 'e' || name === 's' || name === 'w';
@@ -75,9 +76,13 @@ export function beginPress(
   const { fixed, tool } = editor.state();
   if (tool === 'hand') return { pan: true };
   if (!fixed && tool === 'line') return newLine(tools, at);
-  const grip = fixed ? undefined : onHandle(tools, commands, at);
+  const grip = fixed
+    ? undefined
+    : (shapingAt(tools, commands, at) ?? onHandle(tools, commands, at));
   if (grip !== undefined) return grip;
   const id = thingAt(at.target);
+  if (id === commands.shaped()?.placed.shape.id) commands.chooseKnot(undefined);
+  else commands.endShaping();
   const selection = editor.selection();
   const found = id === undefined ? undefined : meant(editor.scene(), id, selection);
   // A finger moves the sheet, until it has chosen the thing it is on

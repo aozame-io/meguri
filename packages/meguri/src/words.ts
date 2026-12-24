@@ -19,6 +19,7 @@ import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
+import type { WayWords } from './wayWords';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
 import { zh } from './wordsZh';
@@ -37,6 +38,7 @@ export type DiagramWords = AboutWords &
   FromTemplateWords &
   FromTextWords &
   KitWords &
+  WayWords &
   LayoutWords &
   PlayWords &
   RuleWords &

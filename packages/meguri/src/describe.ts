@@ -6,6 +6,7 @@ import type { DiagramWords } from './words';
 
 function nameOf(thing: Thing, words: DiagramWords): string {
   if (thing.kind !== 'shape') return words.connector;
+  if (thing.way !== undefined) return words.drawnForm;
   return words.shapeNames[thing.shape] ?? words.otherShape;
 }
 
@@ -21,6 +22,8 @@ export function describe({ editor, commands }: Stage, words: DiagramWords): stri
     at: all.findIndex((thing) => thing.id === only.id) + 1,
     count: all.length,
   });
+  const { knot } = commands.shaped() ?? {};
+  if (knot !== undefined) return `${words.point(knot + 1)}, ${said}`;
   const component = commands.component();
   const { name = words.unnamedComponent } = component ?? {};
   const about = [

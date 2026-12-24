@@ -39,6 +39,7 @@ import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
 import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
+import { WayPart } from './wayPart';
 
 import s from './panel.module.css';
 
@@ -275,6 +276,7 @@ export function FormatPanel({
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
+      <WayPart commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />

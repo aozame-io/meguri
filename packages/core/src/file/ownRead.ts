@@ -17,6 +17,7 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
+import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
 import { readComment } from './comments';
 import { readComponent } from './components';
@@ -43,6 +44,7 @@ import {
   string,
   wrong,
 } from './values';
+import { readWay } from './ways';
 
 /** What the first line of a file says it is. */
 export const TYPE = 'meguri';
@@ -212,11 +214,13 @@ const thing =
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),
       };
+    const way = get('way', readWay, undefined);
     return {
       ...common,
       ...looks,
       kind,
-      shape: need('shape', string),
+      // The points say what the outline is
+      ...(way === undefined ? { shape: need('shape', string) } : { shape: nameOfWay(way), way }),
       component: get('component', readComponent, undefined),
       box: need('box', box),
       rotation: get('rotation', number, 0),
