@@ -373,6 +373,10 @@ A chosen line can be taken by the dots on it. Drag the dot on a piece of a line 
 across, and the dot in the middle of a straight piece to make a corner there. A corner that you drag back to the
 straight way is gone. The dot below its text moves the text along the line, or beside it.
 
+A line can have more texts than its own, such as `1` and `0..*` at its ends. Choose the line and press “At the start”, “In the
+middle” or “At the end” under “Write on the line” in the format panel, or double-click the line away from its text. Such a
+text goes along with the line; it can be dragged, and has a look of its own.
+
 The format panel does the same without a mouse. “Way of the line” has the place of each corner in numbers, and
 buttons that add a corner, turn the line around, and let it find its own way again.
 
