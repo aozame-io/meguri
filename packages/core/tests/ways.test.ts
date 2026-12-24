@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { distance } from '../src/canvas/geometry';
 import { sceneOf } from '../src/draw/scene';
+import { drawSvg } from '../src/draw/svg';
 import { drawnShape, outlineOnSheet, reshaped, wayOnSheet } from '../src/editor/ways';
 import { readDiagram } from '../src/file/open';
 import { writeOwn } from '../src/file/ownWrite';
@@ -75,6 +76,14 @@ test('the outline of another shape is where that is, turned as it is', () => {
   expect(way?.knots[0]?.at.y).toBeCloseTo(at.y - 20);
   const many = drawing([made('box', [80, 40], { parent: 'layer', shape: 'cylinder' })]);
   expect(outlineOnSheet(placedIn(many, 'box'))).toBeUndefined();
+});
+
+test('a filled one has a shadow of its own form', () => {
+  const { look } = shapeIn(withLeaf(), 'leaf');
+  const shadows = (change: Partial<Shape['look']>): number =>
+    drawSvg(withLeaf({ look: { ...look, shadow: true, ...change } })).split('translate(2 3)')
+      .length - 1;
+  expect([shadows({}), shadows({ fill: undefined })]).toEqual([1, 0]);
 });
 
 describe('in a file', () => {

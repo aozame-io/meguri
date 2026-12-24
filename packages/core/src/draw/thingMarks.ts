@@ -15,6 +15,7 @@ import type { Said } from '../shapes/saying';
 import { TABLE } from '../shapes/tables';
 import type { Colors } from './dark';
 import { flowingDashes, flowMarks } from './flow';
+import { gradientId, gradientMark } from './gradient';
 import { laneMarks } from './laneMarks';
 import { sketched } from './sketch';
 import { tableMarks } from './tableMarks';
@@ -40,23 +41,6 @@ const pen = (look: Edge): Mark['attrs'] => ({
   'stroke-dasharray': dashes(look),
   'stroke-linejoin': 'round',
 });
-
-/** An id that means the same in every drawing with this gradient. */
-const gradientId = ({ fill = 'none', gradient = 'none', gradientTo }: Look): string =>
-  `meguri-${`${fill}-${gradient}-${gradientTo}`.replaceAll(/[^\w-]/gu, '_')}`;
-
-function gradientMark(look: Look): Mark {
-  const [x1, y1, x2, y2] = {
-    north: [0, 1, 0, 0],
-    south: [0, 0, 0, 1],
-    east: [0, 0, 1, 0],
-    west: [1, 0, 0, 0],
-  }[look.gradientTo];
-  return mark('linearGradient', { id: gradientId(look), x1, y1, x2, y2 }, [
-    mark('stop', { offset: 0, 'stop-color': look.fill }),
-    mark('stop', { offset: 1, 'stop-color': look.gradient }),
-  ]);
-}
 
 /** The look with what the form itself says of a line. */
 const penned = (look: Look, own: Pen | undefined): Look =>
@@ -154,8 +138,15 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const forms: Mark[] = [
     ...tooltipMarks(shape, said, live),
     ...(hasGradient ? [gradientMark(look)] : []),
-    ...(look.shadow && !hasNoOutline
-      ? [mark('path', { d, transform: 'translate(2 3)', fill: '#000000', 'fill-opacity': 0.25 })]
+    ...(look.shadow && (!hasNoOutline || (edge !== undefined && look.fill !== undefined))
+      ? [
+          mark('path', {
+            d: edge === undefined ? d : pathText(edge),
+            transform: 'translate(2 3)',
+            fill: '#000000',
+            'fill-opacity': 0.25,
+          }),
+        ]
       : []),
     ...(live && edge !== undefined
       ? [

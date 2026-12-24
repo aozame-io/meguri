@@ -315,6 +315,27 @@ straight way is gone. The dot below its text moves the text along the line, or b
 The format panel does the same without a mouse. “Way of the line” has the place of each corner in numbers, and
 buttons that add a corner, turn the line around, and let it find its own way again.
 
+## Drawing with the pen
+
+“Pen” in the toolbar draws a form of your own. Press to put a point, or press and drag to bend the way through it. A
+press on the first point closes the form. A press on the last one, Enter or Esc ends it open. Shift keeps the next
+point in one of eight directions, Ctrl or ⌘ puts it past the grid, and Ctrl+Z takes back the last one.
+
+Double-click the form to change it, or press “Edit points” in the format panel:
+
+- Drag a point, or one of the two handles of a round one. With Alt the other handle stays where it is.
+- Drag the dot in the middle of a piece to add a point there.
+- Press a point with Alt, or double-click it, to turn a corner into a round point and back.
+- Delete takes the chosen point away. Esc or a press elsewhere ends it.
+
+“Edit points” also turns a rectangle, an ellipse or another shape that is only an outline into such a form. That is the
+way to begin without a mouse: Tab goes through the points, and the arrow keys move one. The panel has its place in
+numbers too.
+
+A drawn form can have a color, a text and lines like any other shape. In a `.drawio` file it is a shape that
+diagrams.net shows and changes in its own way. When its outline is changed there, the points are gone here, and the
+new outline is shown.
+
 ## Lines that go around shapes
 
 “Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved. A line around
@@ -706,7 +727,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                            |
 | Arrow keys                 | Move by one step of the grid, with Shift by 1; in a frame with auto layout, change the order |
 | Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                |
-| F2, or a letter            | Writes on the chosen shape                                                                   |
+| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen        |
 | Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                             |
 | Delete, Backspace          | Takes away what is chosen, with the lines that end there                                     |
 | Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                   |

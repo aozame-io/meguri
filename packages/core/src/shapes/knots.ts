@@ -51,7 +51,7 @@ export function pathOfWay(way: Way): Path {
   return [{ by: 'jump', to: first.at }, ...moves, ...(way.closed ? [CLOSE] : [])];
 }
 
-export const knotAt = ({ at, before, after }: Knot, put: (point: Point) => Point): Knot => ({
+const knotAt = ({ at, before, after }: Knot, put: (point: Point) => Point): Knot => ({
   at: put(at),
   ...(before === undefined ? {} : { before: put(before) }),
   ...(after === undefined ? {} : { after: put(after) }),

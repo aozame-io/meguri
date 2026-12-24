@@ -26,6 +26,7 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
+import { shapeCup } from './diagramPen';
 import { exploreServices, findServer } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
@@ -45,11 +46,13 @@ import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
+import { cup } from './samplePen';
 import { search } from './sampleScreen';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 
+const LOCKED = { control: false } as const;
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
  *
@@ -64,11 +67,7 @@ const meta: Meta<DiagramEditorProps> = {
   title: 'Diagrams/DiagramEditor',
   component: DiagramEditor,
   args: { label: 'Sign-in flow', defaultDiagram: signIn },
-  argTypes: {
-    diagram: { control: false },
-    defaultDiagram: { control: false },
-    words: { control: false },
-  },
+  argTypes: { diagram: LOCKED, defaultDiagram: LOCKED, words: LOCKED },
 };
 export default meta;
 
@@ -227,6 +226,12 @@ export const Reactions: Story = {
 export const Kits: Story = {
   args: { label: 'Sign up', defaultDiagram: signUp, kits },
   play: inEnglish(updateKit),
+};
+
+/** Forms drawn with “Pen” in the toolbar. Double-click one to see its points: move them, add more, or make them round. */
+export const DrawnWithThePen: Story = {
+  args: { label: 'A cup of tea', defaultDiagram: cup },
+  play: inEnglish(shapeCup),
 };
 
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */
