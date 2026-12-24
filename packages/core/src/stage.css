@@ -169,8 +169,8 @@
 
   /* What is cut off of a picture */
   .meguri-over [data-part="whole"] {
-    opacity: 0.3;
     pointer-events: none;
+    opacity: 0.3;
   }
 
   /* From a point to where its handle is */
