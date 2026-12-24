@@ -4,7 +4,7 @@
  * other is in `stage.css`, which the page needs too.
  */
 import type { Point } from '../canvas/geometry';
-import { holdGestures, type Drag } from '../canvas/gestures';
+import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
 import { toSheet, type Size } from '../canvas/view';
 import { paperStyle } from '../draw/dark';
@@ -18,16 +18,16 @@ import { holdFiles } from './dropping';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
 import { gridMarks } from './gridMarks';
-import { pressKey } from './keys';
 import { visitFrom } from './links';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
-import { isBeside } from './panelKeys';
 import { meant, thingAt } from './picking';
 import { picturesOf } from './pictures';
 import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
+import { createScreens, type Screens } from './screens';
 import { createSight } from './sight';
+import { holdKeys } from './stageKeys';
 import { createTyping } from './typing';
 
 export type StageOptions = {
@@ -44,6 +44,8 @@ export type StageOptions = {
   noPicture?: () => void;
   /** Ctrl+F: the field to look for a text in. */
   search?: () => void;
+  /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
+  screens?: Screens;
   /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
   whole?: HTMLElement | null;
 };
@@ -56,14 +58,14 @@ export type Stage = {
   addPictures: (files: readonly Blob[]) => void;
   /** Draws the small picture of the page there; nowhere with `undefined`. */
   mapOn: (place: HTMLElement | undefined) => void;
+  /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
+  enter: (id: string | undefined) => boolean;
   /** Draws from now on: the place for the drawing has the size that it keeps. */
   appear: () => void;
   destroy: () => void;
 };
 
 const SVG = 'http://www.w3.org/2000/svg';
-const isField = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest('textarea') !== null;
 
 const WORDS = { newText: 'Text', typing: 'Text' };
 
@@ -81,6 +83,10 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     host.append(svg);
     return svg;
   });
+  /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
+  const isOwn = (target: EventTarget | null): boolean =>
+    target instanceof Element &&
+    (target.closest('textarea') !== null || screens?.holds(target) === true);
   let guides: Guides = {};
   let touch = false;
   let isDragging = false;
@@ -116,11 +122,17 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           // What was undone a moment ago has no frame any more
           selection: editor.selection().filter((id) => scene.family.byId.has(id)),
           guides,
-          handles: !fixed && !isDragging && typing === undefined && tool !== 'hand',
+          handles:
+            !fixed &&
+            !isDragging &&
+            typing === undefined &&
+            tool !== 'hand' &&
+            screens?.used() === undefined,
           touch,
         }),
       ]),
     );
+    screens?.draw(scene, view, screen());
     field.draw();
     map?.draw();
     Object.assign(host.dataset, editor.signs());
@@ -150,6 +162,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     visit: visitFrom(page),
     newText: () => (options.words?.() ?? WORDS).newText,
   });
+  const screens =
+    options.screens && createScreens(host, { open: options.screens, before: over, onUse: onDraw });
   const field = createTyping(host, editor, {
     className: 'meguri-field',
     label: () => (options.words?.() ?? WORDS).typing,
@@ -168,38 +182,26 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
   };
 
-  /** The handles are away while something is dragged, and back when it ends in any way. */
-  const during = (drag: Drag): Drag => {
-    isDragging = true;
-    const finish = (): void => {
-      isDragging = false;
-      onDraw();
-    };
-    return {
-      move: drag.move,
-      end(at, hasMoved) {
-        drag.end(at, hasMoved);
-        finish();
-      },
-      cancel() {
-        drag.cancel();
-        finish();
-      },
-    };
-  };
   const gestures = holdGestures(host, {
     view: () => editor.state().view,
     setView(view) {
       editor.set({ view });
     },
+    leaves: (target) => screens?.holds(target) === true,
     press(at) {
-      if (isField(at.target)) return undefined;
+      if (isOwn(at.target)) return undefined;
       ({ touch } = at);
       Object.assign(host.dataset, { pointer: '' });
       host.focus({ preventScroll: true });
       pressed = thingAt(at.target);
       const answer = beginPress(tools, commands, at);
-      return answer === undefined || 'pan' in answer ? answer : during(answer);
+      return answer === undefined || 'pan' in answer
+        ? answer
+        : watched(answer, (isHeld) => {
+            // The handles are away while something is dragged, and back when it ends in any way
+            isDragging = isHeld;
+            if (!isHeld) onDraw();
+          });
     },
     hover(at) {
       ({ touch } = at);
@@ -216,7 +218,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   host.addEventListener(
     'dblclick',
     (event) => {
-      if (isField(event.target) || editor.state().fixed) return;
+      if (isOwn(event.target)) return;
+      if (pressed !== undefined && screens?.enter(pressed) === true) return;
+      if (editor.state().fixed) return;
       const id =
         pressed === undefined ? undefined : meant(editor.scene(), pressed, editor.selection());
       if (id !== undefined) commands.type(id);
@@ -230,20 +234,17 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   );
   watchFocus(host, signal);
   const { whole = null, search } = options;
-  (whole ?? host).addEventListener(
-    'keydown',
-    (event) => {
-      if (isField(event.target)) return;
-      const isHere = event.target instanceof Node && host.contains(event.target);
-      const isShortcut = event.ctrlKey || event.metaKey;
-      if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
-      delete host.dataset['pointer'];
-      const save = options.save?.();
-      if (pressKey({ editor, commands, cancel: gestures.cancel, save, search }, event))
-        event.preventDefault();
-    },
-    { signal },
-  );
+  holdKeys(host, {
+    editor,
+    commands,
+    cancel: () => gestures.cancel(),
+    save: () => options.save?.(),
+    search,
+    screens,
+    isOwn,
+    whole,
+    signal,
+  });
   const addPictures = async (files: readonly Blob[], point?: Point): Promise<void> => {
     const things = await picturesOf(files, page);
     if (signal.aborted || editor.state().fixed) return;
@@ -279,6 +280,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       map = place === undefined ? undefined : createMinimap(place, editor, screen);
       onDraw();
     },
+    enter: (id) => screens?.enter(id) ?? false,
     appear() {
       hasAppeared = true;
       onDraw();
@@ -286,6 +288,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     destroy() {
       stop.abort();
       map?.destroy();
+      screens?.destroy();
       gestures.destroy();
       resize.disconnect();
       field.destroy();

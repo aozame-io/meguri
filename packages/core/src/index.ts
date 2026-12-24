@@ -33,4 +33,5 @@ export {
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';
+export type { Screens } from './editor/screens';
 export { createStage, type Stage, type StageOptions } from './editor/stage';

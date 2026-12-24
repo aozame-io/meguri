@@ -1,5 +1,5 @@
 /** What an app gives the editor. */
-import type { Diagram, Formulas, OwnShape } from '@meguri-dev/core';
+import type { Diagram, Formulas, OwnShape, Screens } from '@meguri-dev/core';
 
 import type { DiagramOwnWords } from './words';
 
@@ -26,6 +26,8 @@ export type DiagramEditorProps = {
   templates?: readonly OwnShape[];
   /** What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written. */
   formulas?: () => Promise<Formulas>;
+  /** Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. */
+  screens?: Screens;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
   /** To look at: it can be moved, zoomed and downloaded, not changed. */
