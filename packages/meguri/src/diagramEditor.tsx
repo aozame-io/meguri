@@ -14,8 +14,10 @@ import { download, OPENED, openedFile, type DownloadKind, type Failure } from '.
 import { createEchoes } from './echoes';
 import { filesOf, type FieldEvent } from './events';
 import { FormatPanel } from './formatPanel';
+import { InspectPanel } from './inspectPanel';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
+import { NARROW_PANELS, PANELS, toggled, type Panels } from './panels';
 import { printDiagram } from './printing';
 import { ShapesPanel } from './shapesPanel';
 import { useComments } from './useComments';
@@ -25,8 +27,6 @@ import { wordsOf } from './words';
 
 import '@meguri-dev/core/stage.css';
 import s from './diagram.module.css';
-
-type Panels = { shapes: boolean; format: boolean; comments: boolean; narrow: boolean };
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several. It has a form of its own for files, and opens
@@ -42,12 +42,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage | undefined>(undefined);
   const [, setVersion] = useState(0);
-  const [panels, setPanels] = useState<Panels>({
-    shapes: true,
-    format: true,
-    comments: false,
-    narrow: false,
-  });
+  const [panels, setPanels] = useState<Panels>(PANELS);
   // How often it was asked for since it was opened: again puts the focus back into its field
   const [searches, setSearches] = useState(0);
   const [mapped, setMapped] = useState(false);
@@ -108,7 +103,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     setStage(made);
     const { width } = host.ownerDocument.documentElement.getBoundingClientRect();
     const own = host.parentElement?.getBoundingClientRect().width ?? width;
-    if (own < NARROW) setPanels({ shapes: false, format: false, comments: false, narrow: true });
+    if (own < NARROW) setPanels(NARROW_PANELS);
     return () => {
       made.destroy();
     };
@@ -157,14 +152,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const page = now.pages.indexOf(stage.editor.page());
     setFailed(await download(kind, now, { page, name, formulas: stage.editor.formulas() }));
   };
-  /** Two on the same side, or any two where there is no room, take the place of each other. */
-  const toggle = (which: 'shapes' | 'format' | 'comments'): void => {
-    setPanels((before: Panels) => ({
-      ...before,
-      ...(before.narrow ? { shapes: false } : {}),
-      ...(before.narrow || which !== 'shapes' ? { format: false, comments: false } : {}),
-      [which]: !before[which],
-    }));
+  const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect'): void => {
+    setPanels((before: Panels) => toggled(before, which));
   };
   /** Where the list lies over the drawing, it makes way for what was just put there. */
   const added = (): void => {
@@ -196,6 +185,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
         commented={props.author !== undefined}
         comments={panels.comments}
         onComments={() => toggle('comments')}
+        inspect={panels.inspect}
+        onInspect={() => toggle('inspect')}
         onOpen={props.onOpen ?? (() => fileRef.current?.click())}
         onSave={
           onSave === undefined
@@ -272,6 +263,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
               math={props.formulas !== undefined}
               screens={props.screenList}
             />
+          </aside>
+        )}
+        {!panels.inspect || stage === undefined ? null : (
+          <aside className={s['format']} aria-label={words.inspect}>
+            <InspectPanel commands={stage.commands} words={words} />
           </aside>
         )}
         {!panels.comments || editor === undefined ? null : (

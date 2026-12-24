@@ -48,3 +48,4 @@ export { type Language, type Template, type TemplateKind } from './templates/tem
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
 export { writtenThings } from './written/written';
 export { isSmooth } from './shapes/knots';
+export type { Side } from './canvas/gaps';

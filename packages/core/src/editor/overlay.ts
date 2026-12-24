@@ -21,12 +21,15 @@ import { spotOf } from '../shapes/tables';
 import { textSpot } from './bending';
 import type { Side } from './edits';
 import { foldSigns } from './foldSigns';
+import { gapMarks, type Gaps } from './gapMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
 import { portsOf } from './ports';
 import type { Shaped } from './shaping';
 
 export type Guides = {
+  /** How far something is from what is chosen. */
+  readonly gaps?: Gaps | undefined;
   /** What is being drawn with the pen, on the sheet. */
   readonly pen?: Way | undefined;
   /** The frame that is being drawn around things, on the sheet. */
@@ -223,7 +226,7 @@ const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-par
 
 export function overlayOf(options: OverlayOptions): Mark {
   const { scene, view, selection, guides, handles, touch } = options;
-  const { pen, marquee, target, home, lines = [] } = guides;
+  const { gaps, pen, marquee, target, home, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
   const placeOn = (box: Box): Box =>
     boxAround([
@@ -257,6 +260,7 @@ export function overlayOf(options: OverlayOptions): Mark {
       }),
     ),
     ...(handles ? handlesOf(options) : []),
+    ...(gaps === undefined ? [] : gapMarks(gaps, view)),
     ...(pen === undefined
       ? []
       : knotMarks(pen, { view, touch, knot: pen.knots.length - 1, divides: false })),

@@ -1,0 +1,50 @@
+/* The panel for reading: names and values, and the CSS */
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+  align-items: stretch;
+  padding: var(--soroe-space-m);
+}
+
+.part + .part {
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--soroe-space-s) var(--soroe-space-m);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  justify-content: space-between;
+}
+
+.fact dt {
+  color: var(--soroe-text-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.css {
+  padding: var(--soroe-space-s);
+  margin: 0;
+  overflow-x: auto;
+  font-size: var(--soroe-text-s);
+  line-height: 1.6;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}

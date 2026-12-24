@@ -11,6 +11,7 @@ import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
+import type { InspectWords } from './inspectWords';
 import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
 import type { PlayWords } from './playWords';
@@ -37,6 +38,7 @@ export type DiagramWords = AboutWords &
   ExploreWords &
   FromTemplateWords &
   FromTextWords &
+  InspectWords &
   KitWords &
   WayWords &
   LayoutWords &
@@ -256,6 +258,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     dataWays: { ...words.dataWays, ...own.dataWays },
     flows: { ...words.flows, ...own.flows },
     exploreWays: { ...words.exploreWays, ...own.exploreWays },
+    gapSides: { ...words.gapSides, ...own.gapSides },
     ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },
     stackWays: { ...words.stackWays, ...own.stackWays },
     stackAligns: { ...words.stackAligns, ...own.stackAligns },
