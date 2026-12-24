@@ -30,6 +30,7 @@ export { lookSeen, withTableLook, withTableText } from './editor/tableLooks';
 export { LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
+export { tagsIn } from './about';
 export { isDataName } from './file/about';
 export { targetOf, toPage } from './file/address';
 export { routeFor } from './file/fresh';

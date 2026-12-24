@@ -209,6 +209,24 @@ async function changeLetters({ canvas, userEvent }: Steps): Promise<void> {
   );
 }
 
+/** Gives “Open the app” and what comes after it a tag, and hides all that have it. */
+async function hideByTag({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const count = (): number => drawing.querySelectorAll('.meguri-paper [data-thing]').length;
+  await waitFor(() => expect(count()).toBe(12));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const chosen = within(await canvas.findByRole('region', { name: 'Tags' }));
+  await userEvent.type(chosen.getByRole('textbox', { name: 'New tag' }), 'later{Enter}');
+  await expect(await chosen.findByRole('checkbox', { name: 'later' })).toBeChecked();
+  drawing.focus();
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(await canvas.findByRole('button', { name: 'Hide all with “later”' }));
+  // The line from it goes along
+  await waitFor(() => expect(count()).toBe(10));
+}
+
 /** By name, for `plays.ts`. */
 export const ways = {
   addRectangle,
@@ -221,6 +239,7 @@ export const ways = {
   findLifeline,
   findServer,
   findText,
+  hideByTag,
   hopLines,
   presentPages,
 };

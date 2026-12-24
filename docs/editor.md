@@ -507,6 +507,13 @@ in a container or a group is one step further in. In a frame with auto layout an
 
 Without a name, a thing goes by that of its component, by the text on it, or else by its form.
 
+### Tags
+
+A tag is a name that things share, wherever they lie: `draft`, or `phase-2`. Choose some things and add it under “Tags” in the
+format panel. With nothing chosen, the panel lists the tags of the page. A press on one chooses all that have it, and the
+eye beside it hides them and brings them back. What is hidden is not in pictures and prints either, and the lines to it go along.
+A style rule can be only for things with a tag. `.drawio` files keep them as `tags`.
+
 ## Arranging by the lines
 
 With two or more shapes chosen, the buttons under “Arrange by the lines” find new places for them all at once:

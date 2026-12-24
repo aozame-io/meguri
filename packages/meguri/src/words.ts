@@ -28,6 +28,7 @@ import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
+import type { TagWords } from './tagWords';
 import type { TextWords } from './textWords';
 import type { WayWords } from './wayWords';
 import { en } from './wordsEn';
@@ -64,6 +65,7 @@ export type DiagramWords = AboutWords &
   StackWords &
   StyleWords &
   TableWords &
+  TagWords &
   TextWords & {
     /** The name of the bar of buttons. */
     tools: string;
