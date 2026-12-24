@@ -103,8 +103,19 @@ describe('the drawing', () => {
     expect(stretched).toContain('preserveAspectRatio="none"');
     expect(filled).toContain('preserveAspectRatio="xMidYMid slice"');
     expect(filled).not.toContain('#svgView');
-    const svg = await read('meguriFit=cover;', 'data:image/svg+xml,PHN2Zy8+');
-    expect(drawSvg(svg)).toContain('#svgView(preserveAspectRatio(xMidYMid slice))');
+  });
+  test('fills a frame with an SVG, which browsers do not do alike by themselves', async () => {
+    const filled = async (picture: string): Promise<string> =>
+      drawSvg(await read('meguriFit=cover;', `data:image/svg+xml,${btoa(picture)}`));
+    // The frame is 200 wide and 100 high
+    expect(await filled('<?xml version="1.0"?><svg viewBox="0 0 10 10"/>')).toMatch(
+      /<svg x="0" y="0" width="200" height="100"><image x="0" y="-50" width="200" height="200" [^>]*"none"/u,
+    );
+    expect(await filled('<svg width="40px" height="10"/>')).toContain(
+      '<image x="-100" y="0" width="400" height="100"',
+    );
+    // Its form is not known
+    expect(await filled('<svg/>')).toContain('preserveAspectRatio="xMidYMid slice"');
   });
 });
 
