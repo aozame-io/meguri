@@ -29,12 +29,30 @@ export type GestureOptions = {
   /** What a press begins: a drag, or moving the sheet, which may still do something when it was only a tap. */
   press: (at: Pressed) => Drag | { pan: true; tap?: () => void } | undefined;
   hover: (at: Pressed) => void;
+  /** Something on the sheet that scrolls by itself. */
+  leaves?: (target: EventTarget | null) => boolean;
 };
 export type Gestures = {
   /** Takes back the drag that is going on; `false` when there is none. */
   cancel: () => boolean;
   destroy: () => void;
 };
+
+/** The same drag, which tells when it begins and when it ends in any way. */
+export function watched(drag: Drag, tell: (isHeld: boolean) => void): Drag {
+  tell(true);
+  return {
+    move: drag.move,
+    end(at, moved) {
+      drag.end(at, moved);
+      tell(false);
+    },
+    cancel() {
+      drag.cancel();
+      tell(false);
+    },
+  };
+}
 
 /** Less than this is a click by an unsteady hand; a finger is less steady than a mouse. */
 const [STILL, STILL_TOUCH] = [3, 8];
@@ -151,6 +169,7 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     if (held?.pointer === event.pointerId) cancel();
   };
   const wheel = (event: WheelEvent): void => {
+    if (options.leaves?.(event.target) === true) return;
     event.preventDefault();
     // A mouse says lines or pages where a trackpad says pixels
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;

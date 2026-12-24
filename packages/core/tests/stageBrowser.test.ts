@@ -24,12 +24,30 @@ beforeAll(async () => {
     const diagram = await readDiagram(${JSON.stringify(fileOf(cells(PAIR)))});
     let stage;
     window.changes = 0;
-    window.show = (fixed) => {
+    window.show = (fixed, of = diagram) => {
       stage?.destroy();
       const host = document.querySelector('#plan');
-      stage = createStage(host, { diagram, fixed, onChange: () => { window.changes += 1; } });
+      stage = createStage(host, { diagram: of, fixed, onChange: () => { window.changes += 1; }, screens });
       stage.appear();
       stage.commands.fit();
+      window.stage = stage;
+    };
+    // The screen \`page\` is another page in an iframe, and the others are elements of this one
+    window.opened = [];
+    const screens = (name) => {
+      if (name === 'nothing') return undefined;
+      window.opened.push(name);
+      const made = document.createElement(name === 'page' ? 'iframe' : 'div');
+      const inside = '<button onclick="this.textContent = Number(this.textContent) + 1" style="width:100%;height:100%">0</button>';
+      if (name === 'page') Object.assign(made, { title: name, srcdoc: '<body style="margin:0;height:100vh">' + inside });
+      else made.innerHTML = inside;
+      return made;
+    };
+    window.showing = (fixed, names) => {
+      window.opened = [];
+      window.changes = 0;
+      window.show(fixed, { ...diagram, pages: diagram.pages.map((page) => ({ ...page, things: page.things.map((thing) =>
+        names[thing.id] === undefined ? thing : { ...thing, data: [{ name: 'screen', value: names[thing.id] }] }) })) });
     };`,
   );
   const built = await Bun.build({ entrypoints: [join(dir, 'page.ts')], target: 'browser' });
@@ -96,4 +114,68 @@ test('a shape goes with the pointer, and the page is told', async () => {
 test('nothing changes in a drawing that is only looked at', async () => {
   const { changes } = await dragged(true);
   expect(changes).toBe(0);
+});
+
+const A = '[data-screen="a"]';
+/** The same page with real screens in some shapes. */
+const showing = (fixed: boolean, names: Record<string, string>): Promise<unknown> =>
+  seen('window.showing', `(window.showing(${String(fixed)}, ${JSON.stringify(names)}), 1)`);
+const twice = async ([x, y]: [number, number]): Promise<void> => {
+  await view.click(x, y);
+  await view.click(x, y, { clickCount: 2 });
+};
+/** What the button in the screen says, which counts its clicks. */
+const COUNT = `(document.querySelector('${A} iframe')?.contentDocument ?? document.querySelector('${A}'))?.querySelector('button')?.textContent`;
+
+test('a real screen lies on its shape, and goes with it', async () => {
+  await showing(false, { a: 'part', b: 'nothing' });
+  const [x, y] = await spotOf(A);
+  expect(await spotOf(SHAPE)).toEqual([x, y]);
+  await drag([x, y], [x + 60, y]);
+  const [after] = await spotOf(A);
+  expect(after - x).toBeGreaterThan(40);
+  // It is the one of before, and the shape without a screen is not asked for again
+  expect(
+    await view.evaluate(`[window.opened, document.querySelectorAll('.meguri-screen').length]`),
+  ).toEqual([['part'], 1]);
+});
+test.each([
+  ['part', false],
+  ['part', true],
+  ['page', false],
+  ['page', true],
+])('a double click lets the pointer into %p (only looked at: %p)', async (name, fixed) => {
+  await showing(fixed, { a: name });
+  await seen(`${COUNT} === '0'`, '1');
+  const at = await spotOf(A);
+  await twice(at);
+  await seen(`!document.querySelector('${A}').inert`, '1');
+  // Until then a click was for the shape
+  expect(await view.evaluate<string>(COUNT)).toBe('0');
+  await view.click(...at);
+  await seen(`${COUNT} === '1'`, '1');
+  // A press beside it ends that, here on the page around the drawing
+  await view.click(5, 5);
+  expect(await view.evaluate<boolean>(`document.querySelector('${A}').inert`)).toBe(true);
+  await view.click(...at);
+  expect(await view.evaluate<string>(COUNT)).toBe('1');
+});
+test('Enter goes into it, and Escape out of it', async () => {
+  await showing(false, { a: 'part' });
+  await view.click(...(await spotOf(A)));
+  await view.press('Enter');
+  await seen(`document.activeElement.closest('${A}') !== null`, '1');
+  await view.press('Escape');
+  await seen(`document.querySelector('${A}').inert && document.activeElement.id === 'plan'`, '1');
+  // The shape is still there: its text was not typed, and it was not removed
+  expect(await view.evaluate<number>('window.changes')).toBe(0);
+});
+test('one that was never in sight is not made', async () => {
+  await showing(false, { a: 'part', b: 'other' });
+  await seen("window.opened.includes('other')", '1');
+  await view.evaluate(
+    `(() => { window.showing(false, { a: 'part', b: 'other' }); const { editor } = window.stage; editor.set({ view: { x: 5000, y: 5000, scale: 1 } }); })()`,
+  );
+  await view.evaluate('new Promise((next) => setTimeout(next, 100))');
+  expect(await view.evaluate<string[]>('window.opened')).toEqual([]);
 });
