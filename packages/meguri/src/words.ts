@@ -274,6 +274,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     dataWays: { ...words.dataWays, ...own.dataWays },
     flows: { ...words.flows, ...own.flows },
     fonts: { ...words.fonts, ...own.fonts },
+    lineSpots: { ...words.lineSpots, ...own.lineSpots },
     jumps: { ...words.jumps, ...own.jumps },
     fits: { ...words.fits, ...own.fits },
     cutOff: { ...words.cutOff, ...own.cutOff },

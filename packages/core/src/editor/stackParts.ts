@@ -1,10 +1,9 @@
 /** What there is to ask about a stack and the shapes in it, before anything is measured. */
 import type { Shape, Thing } from '../model';
-import { formOf } from '../shapes/forms';
+import type { Side } from '../shapes/fitting';
 import type { Family } from '../shapes/place';
 import type { Sizing } from '../stack';
 
-export type Side = 'width' | 'height';
 /** The names of the limits of a side. */
 export const LIMITS = {
   width: { least: 'leastWidth', most: 'mostWidth' },
@@ -25,17 +24,6 @@ export function stackAround(family: Family, shape: Shape): Shape | undefined {
     ? outer
     : undefined;
 }
-
-/** Whether a shape can be as large as its text: in other forms the text has only a part of the shape. */
-export const canFitText = ({ shape, textLook, container }: Shape): boolean =>
-  formOf(shape).inside === undefined &&
-  !container &&
-  shape !== 'group' &&
-  shape !== 'image' &&
-  shape !== 'line' &&
-  !textLook.sideways &&
-  textLook.beside.x === 0 &&
-  textLook.beside.y === 0;
 
 /** Whether what has no room beside the others goes into a line of its own. */
 export const isWrapped = ({ stack }: Shape): boolean =>

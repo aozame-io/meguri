@@ -108,6 +108,39 @@ async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(canvas.queryByRole('menu', { name: 'What to do here' })).toBeNull());
 }
 
+/** Makes all shapes as large as their texts, and takes no step for that but one. */
+async function fitTexts({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+  const width = (): number =>
+    drawing.querySelector('.meguri-paper [data-thing]')?.getBoundingClientRect().width ?? 0;
+  const before = width();
+  drawing.focus();
+  await userEvent.keyboard('{Control>}a{Shift>}y{/Shift}{/Control}');
+  await waitFor(() => expect(width()).not.toBe(before));
+  await userEvent.keyboard('{Escape}');
+}
+
+/** Writes a number at each end of a line. */
+async function writeAtEnds({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(3));
+  const write = async (spot: string, text: string): Promise<void> => {
+    drawing.focus();
+    await userEvent.keyboard('{Escape}{Enter}{Tab}{Tab}');
+    await openFormat(canvas, userEvent);
+    await userEvent.click(await canvas.findByRole('button', { name: spot }));
+    // The simulated keyboard does not write into a field that is no `input`
+    const field = await canvas.findByRole('textbox', { name: 'Text' });
+    field.textContent = text;
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await userEvent.keyboard('{Escape}');
+  };
+  await write('At the start', '1');
+  await write('At the end', '0..*');
+  await waitFor(() => expect(drawing).toHaveTextContent('0..*'));
+}
+
 /** Puts a shape of the list on an empty page. */
 async function addRectangle({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
@@ -249,8 +282,10 @@ export const ways = {
   findLifeline,
   findServer,
   findText,
+  fitTexts,
   hideByTag,
   hopLines,
   presentPages,
   unfoldServer,
+  writeAtEnds,
 };

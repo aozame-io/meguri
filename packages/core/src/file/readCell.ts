@@ -15,6 +15,7 @@ import {
   type Thing,
 } from '../model';
 import { isBpmn, numbersOf } from '../shapes/bpmnWords';
+import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
@@ -190,7 +191,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
   if (turns > 0) params.push(['turns', turns]);
   if (shape === 'folder' && find('tabPosition') !== 'left') params.push([TAB_ON_RIGHT, 1]);
   if (find('tableRender') === 'collapsed') params.push([CELL_LINES, 1]);
-  return {
+  const made: Shape = {
     ...common,
     kind: 'shape',
     shape,
@@ -213,12 +214,13 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     component: componentOf(find),
     ...wayOf(find('meguriWay'), shape),
     stack: stackOf(find),
-    sizing: sizingOf(find),
     anchors: anchorsOf(find),
     columns: columnsOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };
+  const fitsText = made.stack === undefined && canFitText(made);
+  return { ...made, sizing: sizingOf(find, fitsText, made.textLook.wraps) };
 }
 
 const CARRIERS = new Set(['object', 'UserObject']);

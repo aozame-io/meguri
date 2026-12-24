@@ -20,6 +20,7 @@ import { continuedTo, inserted, moved, ordered, type Place, type Side } from './
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
 import { kitCommands } from './kits';
+import { lineTextCommands } from './lineTexts';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
 import { lookCommands } from './looks';
@@ -151,6 +152,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...cropCommands(editor),
     ...kindCommands(editor),
     ...kits,
+    ...lineTextCommands(editor, show),
     ...shapeCommands(editor),
     ...lookCommands(editor),
     ...outlineCommands(editor),

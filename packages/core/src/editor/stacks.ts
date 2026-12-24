@@ -2,6 +2,7 @@
 import { boxAround, grow, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import type { Page, Shape } from '../model';
+import { canFitText, type Side } from '../shapes/fitting';
 import { familyOf, type Family, type Placed } from '../shapes/place';
 import { CELL, ROW, TABLE } from '../shapes/tables';
 import type { Sizing, Stack } from '../stack';
@@ -10,16 +11,8 @@ import { topmost } from './copies';
 import type { Editor } from './editor';
 import { inserted, patched } from './edits';
 import { FRAME, freshShape, STACK } from './newShapes';
-import {
-  canFitText,
-  isWrapped,
-  LIMITS,
-  membersOf,
-  sideAlong,
-  stackAround,
-  withSide,
-  type Side,
-} from './stackParts';
+import { isWrapped, LIMITS, membersOf, sideAlong, stackAround, withSide } from './stackParts';
+import { fittedToText } from './textSizes';
 
 type Way = Stack['way'];
 type Row = readonly (readonly [id: string, box: Box])[];
@@ -244,6 +237,12 @@ export function stacking(editor: Editor) {
     });
   };
   return {
+    canFitText: (): boolean =>
+      editor.chosen().some((one) => one.kind === 'shape' && one.text.length > 0 && canFitText(one)),
+    /** Makes the chosen shapes as large as their texts. The lines of the texts stay as they are. */
+    fitText(): void {
+      editor.edit((page) => fittedToText(page, editor.selection(), editor.measure));
+    },
     canStack: (): boolean => loose().length > 0,
     /** Puts a stack around the chosen shapes, where they stand. */
     stack(): void {
