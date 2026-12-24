@@ -2,6 +2,7 @@
  * What a drawing is made of. These are values: nothing in them ever changes, and an edit makes a new page that shares
  * everything else with the old one. The form is our own; file/ reads `.drawio` files into it and writes it back.
  */
+import type { About } from './about';
 import type { Box, Point } from './canvas/geometry';
 import type { Comment } from './comment';
 import type { Component } from './component';
@@ -11,6 +12,8 @@ import type { Kit } from './kit';
 import type { Rule } from './rule';
 import type { Anchors, Sides, Sizing, Stack } from './stack';
 import type { Styled, Styles } from './style';
+
+export type { About, Datum } from './about';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
 export type Run = {
@@ -94,20 +97,6 @@ export type Kept = {
   readonly cell: XmlElement;
   /** `object` or `UserObject`, which carries data around the cell. */
   readonly around: XmlElement | undefined;
-};
-
-/** One thing that is known about a thing: `owner`, `Mika`. */
-export type Datum = { readonly name: string; readonly value: string };
-/** What is kept with a thing beside its text and its look. */
-export type About = {
-  /** Where a click leads: an address, or a page of the drawing. */
-  readonly link?: string | undefined;
-  /** Shown while the pointer rests on it. */
-  readonly tooltip?: string | undefined;
-  /** Each name once. */
-  readonly data?: readonly Datum[] | undefined;
-  /** Whether `%name%` in the text is filled in with the data of that name. */
-  readonly placeholders?: boolean | undefined;
 };
 
 type Common = About & {

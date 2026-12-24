@@ -42,6 +42,26 @@ function pointsOf(thing: Thing): readonly Point[] {
   return [...thing.via, ...[thing.from, thing.to].flatMap((end) => end.point ?? [])];
 }
 
+/** The group just around what lies in it. One that is turned stays as it is. */
+export function refitted(page: Page, id: string): Page {
+  const family = familyOf(page.things);
+  const group = family.byId.get(id);
+  const inside = (family.within.get(id) ?? []).filter(
+    (thing) => thing.kind !== 'shape' || thing.placed === undefined,
+  );
+  const box = boxAround(inside.flatMap(pointsOf));
+  if (group?.kind !== 'shape' || group.rotation !== 0 || box === undefined) return page;
+  const by = minus(ZERO, box);
+  const isInside = new Set(inside);
+  const things = page.things.map((thing): Thing => {
+    if (thing === group) return { ...group, box: { ...box, ...add(group.box, box) } };
+    if (!isInside.has(thing) || thing.kind === 'layer') return thing;
+    if (thing.kind === 'line') return shiftedLine(thing, by);
+    return { ...thing, box: { ...thing.box, ...add(thing.box, by) } };
+  });
+  return { ...page, things };
+}
+
 type Outcome = { page: Page; ids: string[] };
 
 /** Puts things in a group, in `layer` when they come from several places, in front of the one of them that was in front. Fewer than two make none. */

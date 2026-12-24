@@ -1,4 +1,5 @@
 /** Components and their copies in a file. In a style they are words of our own, which diagrams.net keeps. */
+import type { Told } from '../about';
 import type { Component } from '../component';
 import type { Thing } from '../model';
 import type { Find } from './find';
@@ -49,17 +50,37 @@ export const componentIn = (
   meguriHover: said(component?.hover),
 });
 
-export function linksOf(find: Find): { copyOf?: string; role?: string } {
+export const readTold: Read<Told> = (value, at) => {
+  const { get } = partsOf(value, at);
+  return {
+    text: get<string | undefined>('text', string, undefined),
+    key: get<string | undefined>('key', string, undefined),
+  };
+};
+
+export function linksOf(find: Find): Pick<Thing, 'copyOf' | 'role' | 'told'> {
   const [id = '', role = ''] = [find('meguriCopyOf'), find('meguriRole')];
+  const [text, key] = [find('meguriSource'), find('meguriSourceKey')];
   return {
     ...(id === '' ? {} : { copyOf: heard(id) }),
     ...(role === '' ? {} : { role: heard(role) }),
+    ...(text === undefined && key === undefined
+      ? {}
+      : {
+          told: {
+            text: text === undefined ? undefined : heard(text),
+            key: key === undefined ? undefined : heard(key),
+          },
+        }),
   };
 }
 export const linksIn = ({
   copyOf,
   role,
-}: Pick<Thing, 'copyOf' | 'role'>): Record<string, string | undefined> => ({
+  told,
+}: Pick<Thing, 'copyOf' | 'role' | 'told'>): Record<string, string | undefined> => ({
   meguriCopyOf: said(copyOf),
   meguriRole: said(role),
+  meguriSource: said(told?.text),
+  meguriSourceKey: said(told?.key),
 });

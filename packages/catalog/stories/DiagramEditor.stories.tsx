@@ -26,7 +26,7 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
-import { exploreServices, findServer } from './diagramWays';
+import { changeByText, exploreServices, findServer } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -162,6 +162,12 @@ export const AroundShapes: Story = {
 export const FromText: Story = {
   args: { label: 'From a text', defaultDiagram: fromText },
   play: inEnglish(drawnThings(13)),
+};
+
+/** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */
+export const EditedByText: Story = {
+  args: { label: 'Edited by its text', defaultDiagram: empty },
+  play: inEnglish(changeByText),
 };
 
 /** The first press chooses a table, the next one a cell. Tab writes on in the next cell, and adds a row after the last. */
