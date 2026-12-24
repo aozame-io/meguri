@@ -439,6 +439,13 @@ where the pointer is. The panel has the gap, the padding, and where things stand
 Pull a side by hand, and it becomes fixed. A frame cannot fit what fills it: when you choose “Fill the frame” along its
 direction, the frame becomes fixed there.
 
+A side that fits the content or fills the frame can have a least and a most length; 0 is no limit. A text with a most
+width goes on in the next line there, if its text wraps.
+
+“Wrap into several lines” lets a frame that is laid out side by side go on below when it has no more room, as a list of
+tags does. The frame has to have a width for that: a fixed one, or a most width. For cards in a grid, let them fill the
+frame and give them a least width: as many as fit stand in a line, and share it.
+
 A `.drawio` file keeps the auto layout in words of its own. In diagrams.net everything stands in the same place, and
 does not move by itself.
 

@@ -8,7 +8,7 @@ import { familyOf, type Family } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
 import type { Anchor, Anchors, Sizing } from '../stack';
 import { patched } from './edits';
-import { stackAround } from './stacking';
+import { stackAround } from './stackParts';
 
 type Size = { readonly width: number; readonly height: number };
 /** Shorter than this, nothing could be seen or grabbed. */

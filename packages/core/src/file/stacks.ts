@@ -4,13 +4,19 @@
  */
 import type { Anchors, Sizing, Stack } from '../stack';
 import { numberOf, oneOf, type Find } from './find';
-import { number, oneOf as named, partsOf, sides, type Read } from './values';
+import { flag, number, oneOf as named, partsOf, sides, type Read } from './values';
 
 const WAYS = ['row', 'column'] as const;
 const ALIGNS = ['start', 'center', 'end'] as const;
 const ALONG = [...ALIGNS, 'between'] as const;
 const SIZINGS = ['content', 'fill'] as const;
 const ANCHORS = ['end', 'both', 'center', 'scale'] as const;
+const LIMITS = [
+  ['leastWidth', 'meguriLeastWidth'],
+  ['mostWidth', 'meguriMostWidth'],
+  ['leastHeight', 'meguriLeastHeight'],
+  ['mostHeight', 'meguriMostHeight'],
+] as const;
 const NO_PADDING: Stack['padding'] = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export const readStack: Read<Stack> = (value, at) => {
@@ -18,6 +24,8 @@ export const readStack: Read<Stack> = (value, at) => {
   return {
     way: need('way', named(...WAYS)),
     gap: get('gap', number, 0),
+    wraps: get<boolean | undefined>('wraps', flag, undefined),
+    lineGap: get<number | undefined>('lineGap', number, undefined),
     padding: get('padding', sides, NO_PADDING),
     align: get('align', named(...ALIGNS), 'start'),
     along: get('along', named(...ALONG), 'start'),
@@ -28,18 +36,24 @@ export const readSizing: Read<Sizing> = (value, at) => {
   const [width, height] = (['width', 'height'] as const).map((side) =>
     get<(typeof SIZINGS)[number] | undefined>(side, named(...SIZINGS), undefined),
   );
-  return { width, height };
+  const limits = LIMITS.map(
+    ([name]) => [name, get<number | undefined>(name, number, undefined)] as const,
+  );
+  return { width, height, ...Object.fromEntries<number | undefined>(limits) };
 };
 
 export function stackOf(find: Find): Stack | undefined {
   const way = WAYS.find((one) => one === find('meguriStack'));
   if (way === undefined) return undefined;
+  const lineGap = find('meguriLineGap');
   const [top = 0, right = 0, bottom = 0, left = 0] = (find('meguriPadding') ?? '')
     .split(' ')
     .map((side) => numberOf(side, 0));
   return {
     way,
     gap: numberOf(find('meguriGap'), 0),
+    ...(find('meguriWraps') === '1' ? { wraps: true } : {}),
+    ...(lineGap === undefined ? {} : { lineGap: numberOf(lineGap, 0) }),
     padding: { top, right, bottom, left },
     align: oneOf(find('meguriAlign'), ALIGNS, 'start'),
     along: oneOf(find('meguriAlong'), ALONG, 'start'),
@@ -51,6 +65,8 @@ export const stackIn = (stack: Stack | undefined): Record<string, string | undef
   return {
     meguriStack: stack.way,
     meguriGap: String(stack.gap),
+    meguriWraps: stack.wraps === true ? '1' : undefined,
+    meguriLineGap: stack.lineGap === undefined ? undefined : String(stack.lineGap),
     meguriPadding: [top, right, bottom, left].join(' '),
     meguriAlign: stack.align,
     meguriAlong: stack.along,
@@ -61,11 +77,22 @@ export function sizingOf(find: Find): Sizing | undefined {
   const [width, height] = [find('meguriWidth'), find('meguriHeight')].map((said) =>
     SIZINGS.find((one) => one === said),
   );
-  return width === undefined && height === undefined ? undefined : { width, height };
+  if (width === undefined && height === undefined) return undefined;
+  const limits = LIMITS.flatMap(([name, word]) => {
+    const said = find(word);
+    return said === undefined ? [] : [[name, numberOf(said, 0)] as const];
+  });
+  return { width, height, ...Object.fromEntries(limits) };
 }
 export const sizingIn = (sizing: Sizing | undefined): Record<string, string | undefined> => ({
   meguriWidth: sizing?.width,
   meguriHeight: sizing?.height,
+  ...Object.fromEntries(
+    LIMITS.map(([name, word]) => {
+      const limit = sizing?.[name];
+      return [word, limit === undefined ? undefined : String(limit)];
+    }),
+  ),
 });
 
 export const readAnchors: Read<Anchors> = (value, at) => {

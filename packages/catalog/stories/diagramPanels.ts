@@ -262,3 +262,31 @@ export async function stopFlow({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
   await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
 }
+
+/** Puts all cards into one line, and lets them wrap again. */
+export async function turnWrap({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(6));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const wrap = await canvas.findByRole('checkbox', { name: 'Wrap into several lines' });
+  await expect(wrap).toBeChecked();
+  await userEvent.click(wrap);
+  await waitFor(() => expect(wrap).not.toBeChecked());
+  await userEvent.click(wrap);
+  await waitFor(() => expect(wrap).toBeChecked());
+}
+
+/** Folds a container, and opens it again. */
+export async function foldOrder({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+}

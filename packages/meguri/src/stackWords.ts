@@ -8,6 +8,9 @@ export type StackWords = {
   stackWay: string;
   stackWays: Named<Stack['way'] | 'none'>;
   gap: string;
+  /** Lets what has no room go into another line. */
+  wrap: string;
+  lineGap: string;
   paddingAcross: string;
   paddingDown: string;
   stackAlign: string;
@@ -17,6 +20,9 @@ export type StackWords = {
   widthBy: string;
   heightBy: string;
   sizings: Named<NonNullable<Sizing['width']> | 'fixed'>;
+  /** How short and how long such a side may get; 0 is no limit. */
+  least: Named<'width' | 'height'>;
+  most: Named<'width' | 'height'>;
   /** Puts a frame around what is chosen. */
   makeStack: string;
   /** What a shape does when its container gets another size. */
@@ -33,6 +39,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     stackWay: 'Direction',
     stackWays: { none: 'None', row: 'Side by side', column: 'Top to bottom' },
     gap: 'Gap',
+    wrap: 'Wrap into several lines',
+    lineGap: 'Gap between lines',
     paddingAcross: 'Padding, left and right',
     paddingDown: 'Padding, top and bottom',
     stackAlign: 'Across',
@@ -41,6 +49,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     widthBy: 'Width by',
     heightBy: 'Height by',
     sizings: { fixed: 'Fixed', content: 'Fit the content', fill: 'Fill the frame' },
+    least: { width: 'Min. width', height: 'Min. height' },
+    most: { width: 'Max. width (0: none)', height: 'Max. height (0: none)' },
     makeStack: 'Frame with auto layout',
     anchor: 'With the container',
     anchorX: 'Hold sideways',
@@ -65,6 +75,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     stackWay: '並べる向き',
     stackWays: { none: 'なし', row: '横に並べる', column: '縦に並べる' },
     gap: '間隔',
+    wrap: '入りきらないときは折り返す',
+    lineGap: '行の間隔',
     paddingAcross: '左右の余白',
     paddingDown: '上下の余白',
     stackAlign: 'そろえる位置',
@@ -73,6 +85,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     widthBy: '幅の決め方',
     heightBy: '高さの決め方',
     sizings: { fixed: '固定', content: '中身に合う', fill: 'いっぱい' },
+    least: { width: '最小の幅', height: '最小の高さ' },
+    most: { width: '最大の幅（0 はなし）', height: '最大の高さ（0 はなし）' },
     makeStack: '自動レイアウトの枠で囲む',
     anchor: '入れ物の大きさに合わせる',
     anchorX: '横の固定',
@@ -97,6 +111,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     stackWay: '排列方向',
     stackWays: { none: '无', row: '横向排列', column: '纵向排列' },
     gap: '间距',
+    wrap: '放不下时换行',
+    lineGap: '行间距',
     paddingAcross: '左右边距',
     paddingDown: '上下边距',
     stackAlign: '对齐位置',
@@ -105,6 +121,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     widthBy: '宽度方式',
     heightBy: '高度方式',
     sizings: { fixed: '固定', content: '适应内容', fill: '填满框架' },
+    least: { width: '最小宽度', height: '最小高度' },
+    most: { width: '最大宽度（0 为不限）', height: '最大高度（0 为不限）' },
     makeStack: '用自动布局框架包住',
     anchor: '随容器变化',
     anchorX: '水平固定',
