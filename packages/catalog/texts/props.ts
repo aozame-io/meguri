@@ -1,0 +1,72 @@
+/** The descriptions of the props of the editor, in Japanese and Chinese. The key is the English one in the source, on one line. */
+type Words = Readonly<Record<string, string>>;
+
+export const PROPS_JA: Words = {
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '`readDiagram` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '最初の図。図をエディター自身が持つときに使います。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    'メニューの「開く」で呼ばれます。アプリの方法でファイルを選ぶときに使います。省くと端末のファイルを開きます。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
+  'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
+  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
+    'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
+  'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
+    '文字の中の数式を描くもの。`meguri/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    'ダークテーマで図を描く紙。`theme` は暗い紙に合う色で、`white` は白い紙にファイルの色のまま描きます。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用意された言葉の代わりに使う言葉。`{ save: 'Publish' }` のように書きます。",
+  'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+};
+
+export const PROPS_ZH: Words = {
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '初始的图，用于由编辑器自己保存图的情况。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    '选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '用户自己的图形，显示在图形列表下方，用于由应用保存的情况。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
+  'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
+  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
+    '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
+  'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
+    '绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    '下载文件的名称，不含 `.drawio` 这样的扩展名。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    '深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '只供查看：可以移动、缩放和下载，不能修改。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用自己的文字替换内置文字：`{ save: 'Publish' }`。",
+  'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+};
