@@ -79,6 +79,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
         return onSave === undefined ? undefined : () => onSave(made.editor.diagram());
       },
       search: () => setSearches((times) => times + 1),
+      ...(now.props.screens === undefined
+        ? {}
+        : { screens: (screen: string) => now.props.screens?.(screen) }),
       whole: host.closest('section'),
       noPicture: () => setFailed('noPicture'),
       onChange(next) {
