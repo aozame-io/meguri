@@ -72,9 +72,35 @@ export default function OpenPlan() {
 | 能保存什么   | 这个编辑器的全部功能，包括 `.drawio` 无法表示的 | diagrams.net 的功能        |
 | 还有谁能打开 | 目前只有这个编辑器                              | 许多软件                   |
 
-`formatOf` 返回图的格式（`'json'` 或 `'drawio'`）。`writeDiagram` 的第二个参数可以指定格式：`writeDiagram(diagram, 'drawio')`。`DIAGRAM_FILES` 中有每种格式的扩展名和文件类型。“文件”菜单可以下载这两种格式。
+`formatOf` 返回图的格式（`'json'`、`'drawio'` 或 `'flow'`）。`writeDiagram` 的第二个参数可以指定格式：`writeDiagram(diagram, 'drawio')`。`DIAGRAM_FILES` 中有每种格式的扩展名和文件类型。“文件”菜单可以下载这两种格式。
 
 把图换成另一种格式再换回来，图形、线、图层、页面和样式都不变。`.drawio` 文件中编辑器不认识的内容会一起写入 `.megu` 文件，保存为 `.drawio` 时会恢复。只有不属于任何页面或图形的元素不会保留。
+
+## 页面流程图
+
+`*.flow.json` 文件列出应用的页面以及页面之间的跳转，格式与 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) 相同。`readDiagram` 把它打开为一张图：每个页面是一个图形，每个分支是一个菱形，每次跳转是一条线。保存后仍是 `*.flow.json`，其他工具照样能读出页面、分支和跳转。这种格式没有位置存放的内容，例如页面的位置、颜色和旁边的备注，会写在 `x-meguri` 下，其他工具会跳过它。打开后没有修改的文件，保存后与原来相同。
+
+添加的矩形会成为页面，菱形会成为分支，连接两者的线会成为跳转。
+
+图形的数据 `screen` 是故事的名称。传入 `screens` 后，图形中会显示真正的故事：
+
+```tsx file=src/Flow.tsx
+import { DiagramEditor, type Diagram } from 'meguri/react';
+
+const stories = new Map([['pages-sign-in--empty', '/frame.html?id=pages-sign-in--empty']]);
+
+function screens(name: string): HTMLElement | undefined {
+  const src = stories.get(name);
+  if (src === undefined) return undefined;
+  return Object.assign(document.createElement('iframe'), { src, title: name });
+}
+
+export function Flow({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Order flow" defaultDiagram={diagram} screens={screens} />;
+}
+```
+
+名称来自文件，请在应用自己的列表中查找，不要直接当作地址使用。
 
 ## 模板
 

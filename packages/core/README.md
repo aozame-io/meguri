@@ -1,7 +1,7 @@
 # @meguri-dev/core
 
 The part of [meguri](https://github.com/aozame-io/meguri) that knows no framework and no design system: it reads and
-writes `.megu` and `.drawio` files, draws them as SVG or PNG, makes drawings from a text, and shows or edits them on a page.
+writes `.megu`, `.drawio` and `*.flow.json` files, draws them as SVG or PNG, makes drawings from a text, and shows or edits them on a page.
 
 This is an early version: names and options can still change. For an editor with panels, take `meguri`.
 
@@ -50,6 +50,14 @@ createStage(host, {
   ends that, and so does Escape when it is not an `<iframe>`.
 - It is made when it first comes into sight. Screens always lie over the shapes, and are not in the SVG, the PNG or the
   print.
+
+## Screen flows
+
+`readDiagram` also opens a `*.flow.json` file, the form of
+[Story Flow](https://github.com/zigbang/storybook-addon-story-flow) and of the screen flows of Soroe. Its screens become
+shapes whose `screen` is the id of the story, so `screens` can show the stories themselves. `writeDiagram` writes the same
+form again: screens, branches and moves where every reader of such files looks for them, and what they have no place for,
+such as places and colors, under `x-meguri`.
 
 ## Other entries
 

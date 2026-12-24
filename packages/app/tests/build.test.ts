@@ -139,14 +139,11 @@ describe('the shelf', () => {
 });
 
 test('the name of a file says its form, and a picture gets a file beside it', async () => {
-  expect(['a.megu', 'a.drawio', 'A.XML', 'a.drawio.svg', 'a.png', 'a'].map(formOf)).toEqual([
-    'json',
-    'drawio',
-    'drawio',
-    undefined,
-    undefined,
-    undefined,
-  ]);
+  expect(
+    ['a.megu', 'a.drawio', 'A.XML', 'a.flow.json', 'a.json', 'a.drawio.svg', 'a.png', 'a'].map(
+      formOf,
+    ),
+  ).toEqual(['json', 'drawio', 'drawio', 'flow', undefined, undefined, undefined, undefined]);
   const own = newDiagram('One');
   const theirs = await readDiagram(drawing('One'));
   expect(['a.megu', 'a.drawio', '図'].map((name) => savedName(name, own))).toEqual([

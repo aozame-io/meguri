@@ -43,6 +43,7 @@ Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each
 
 - A new drawing is saved as a `.megu` file. A `.drawio` file stays a `.drawio` file, so draw.io can still open it. To
   change from one to the other, choose the other kind in “Save as”.
+- “Open” also takes a [screen flow](./editor.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
 - A window with changes that are not saved asks before it closes.
 - A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.

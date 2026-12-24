@@ -1,6 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { formatOf, type OwnShape, type Stage, type Thing } from '@meguri-dev/core';
+import {
+  formatOf,
+  type DiagramFormat,
+  type OwnShape,
+  type Stage,
+  type Thing,
+} from '@meguri-dev/core';
 import type { ToolName } from '@meguri-dev/core/internal';
 
 import {
@@ -57,6 +63,12 @@ export type DiagramBarProps = {
   onPrint: () => void;
 };
 
+/** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. */
+const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
+  json: ['json', 'drawio'],
+  drawio: ['drawio', 'json'],
+  flow: ['flow', 'json', 'drawio'],
+};
 const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg'];
 
 /** The bar above the drawing. */
@@ -68,8 +80,7 @@ export function DiagramBar(props: DiagramBarProps) {
   const count = editor?.selection().length ?? 0;
   const nothing = count === 0;
   // The form that the drawing came in is the first
-  const isDrawio = editor !== undefined && formatOf(editor.diagram()) === 'drawio';
-  const files: readonly DownloadKind[] = isDrawio ? ['drawio', 'json'] : ['json', 'drawio'];
+  const files = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
   const fromTextId = useId();
   const fromTemplateId = useId();
   const [asked, setAsked] = useState(false);

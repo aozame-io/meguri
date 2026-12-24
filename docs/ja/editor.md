@@ -72,9 +72,35 @@ export default function OpenPlan() {
 | 保存できるもの   | このエディターでできることすべて。`.drawio` では表せないものも含む | diagrams.net でできること         |
 | 開けるもの       | 今はこのエディターだけ                                             | 多くのソフト                      |
 
-図がどちらの形式かは `formatOf` で分かります（`'json'` か `'drawio'`）。`writeDiagram(diagram, 'drawio')` のように、`writeDiagram` の 2 つ目の引数で形式を選べます。`DIAGRAM_FILES` には、形式ごとの拡張子とファイルの種類が入っています。「ファイル」メニューからはどちらの形式でもダウンロードできます。
+図がどちらの形式かは `formatOf` で分かります（`'json'`、`'drawio'`、`'flow'` のどれか）。`writeDiagram(diagram, 'drawio')` のように、`writeDiagram` の 2 つ目の引数で形式を選べます。`DIAGRAM_FILES` には、形式ごとの拡張子とファイルの種類が入っています。「ファイル」メニューからはどちらの形式でもダウンロードできます。
 
 もう一方の形式で保存して元の形式に戻しても、図形、線、レイヤー、ページ、見た目は同じです。`.drawio` ファイルにあってこのエディターが知らないものは `.megu` ファイルにも入り、`.drawio` で保存すると元に戻ります。引き継がれないのは、ページにも図形にも属さない要素だけです。
+
+## 画面遷移図
+
+`*.flow.json` は、アプリの画面と、画面から画面への移動を並べたファイルです。形式は [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) のものです。`readDiagram` で開くと、画面は図形、分岐はひし形、移動は線になります。保存しても `*.flow.json` のままなので、ほかの道具でも画面、分岐、移動を読めます。画面の置き場所、色、横に書いたメモのように、この形式に書く場所がないものは `x-meguri` に入ります。ほかの道具はここを読み飛ばします。開いて何も変えずに保存したファイルは、元のままです。
+
+四角を足すと画面に、ひし形を足すと分岐に、その 2 つをつなぐ線を引くと移動になります。
+
+図形のデータの `screen` には、ストーリーの名前が入っています。`screens` を渡すと、図形の中に本物のストーリーが出ます。
+
+```tsx file=src/Flow.tsx
+import { DiagramEditor, type Diagram } from 'meguri/react';
+
+const stories = new Map([['pages-sign-in--empty', '/frame.html?id=pages-sign-in--empty']]);
+
+function screens(name: string): HTMLElement | undefined {
+  const src = stories.get(name);
+  if (src === undefined) return undefined;
+  return Object.assign(document.createElement('iframe'), { src, title: name });
+}
+
+export function Flow({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Order flow" defaultDiagram={diagram} screens={screens} />;
+}
+```
+
+名前はファイルに書かれているものです。そのままアドレスとして使わず、アプリの一覧から探してください。
 
 ## ひな形
 

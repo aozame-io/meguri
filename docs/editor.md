@@ -81,13 +81,44 @@ that was opened from a `.drawio` file stays one, so that the others who have the
 | What it knows        | Everything this editor can do, also what `.drawio` has no way for | What diagrams.net can do                 |
 | Who else can open it | Only this editor so far                                           | Many programs                            |
 
-`formatOf` says which form a drawing is in (`'json'` or `'drawio'`), and `writeDiagram` takes one as its second
+`formatOf` says which form a drawing is in (`'json'`, `'drawio'` or `'flow'`), and `writeDiagram` takes one as its second
 argument: `writeDiagram(diagram, 'drawio')`. `DIAGRAM_FILES` has the end of the name and the type of the files in each
 form. The File menu downloads both.
 
 A drawing that goes from one form to the other and back is the same drawing, with the same shapes, lines, layers,
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
 again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
+
+## Screen flows
+
+A `*.flow.json` file lists the screens of an app and the moves between them, in the form of
+[Story Flow](https://github.com/zigbang/storybook-addon-story-flow). `readDiagram` opens it as a drawing: a
+shape for each screen, a diamond for each branch and a line for each move. It is saved as `*.flow.json` again, and
+other programs still find the screens, the branches and the moves in it. What the form has no place for, such as where
+a screen lies, its colors or notes beside it, is kept under `x-meguri`, which the others skip. A file that was opened
+and not changed is saved as it was.
+
+A rectangle that is added becomes a screen, a diamond a branch, and a line between two of them a move.
+
+The data `screen` of a shape has the name of its story. With `screens`, the editor shows the story itself in the shape:
+
+```tsx file=src/Flow.tsx
+import { DiagramEditor, type Diagram } from 'meguri/react';
+
+const stories = new Map([['pages-sign-in--empty', '/frame.html?id=pages-sign-in--empty']]);
+
+function screens(name: string): HTMLElement | undefined {
+  const src = stories.get(name);
+  if (src === undefined) return undefined;
+  return Object.assign(document.createElement('iframe'), { src, title: name });
+}
+
+export function Flow({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Order flow" defaultDiagram={diagram} screens={screens} />;
+}
+```
+
+The name comes from the file, so look it up in a list of your own and do not take it as an address.
 
 ## Templates
 

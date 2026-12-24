@@ -65,6 +65,7 @@ export const en: DiagramWords = {
   downloads: {
     json: 'Download .megu',
     drawio: 'Download .drawio',
+    flow: 'Download as .flow.json',
     png: 'Download PNG',
     svg: 'Download SVG',
     'drawio.png': 'Download PNG that can be edited (.drawio.png)',
