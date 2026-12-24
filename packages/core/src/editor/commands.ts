@@ -3,7 +3,7 @@ import { grow, middle, type Point } from '../canvas/geometry';
 import { onGrid } from '../canvas/grid';
 import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
-import { routeFor } from '../file/fresh';
+import { newLine, routeFor } from '../file/fresh';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
@@ -16,6 +16,7 @@ import { boxAt } from './drags';
 import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
 import { readCommands } from './inspecting';
+import { kindCommands } from './kinds';
 import { kitCommands } from './kits';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
@@ -25,6 +26,7 @@ import { pageCommands } from './pages';
 import { meant } from './picking';
 import { shapeCommands } from './shaping';
 import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
+import { likeStandard, likeStandardLine, standardCommands } from './standard';
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
@@ -80,7 +82,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
   };
   const made = (shape: string, point: Point, home?: Placed): Shape => {
     const box = boxAt(editor.page(), point, sizeOf(shape));
-    const fresh = freshShape(shape, editor.layer(), box);
+    const fresh = likeStandard(freshShape(shape, editor.layer(), box), editor.state().standard);
     const thing = shape === 'text' ? { ...fresh, text: richOf(newText()) } : fresh;
     return home === undefined ? thing : { ...standingIn(home, thing), parent: home.shape.id };
   };
@@ -129,12 +131,14 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...bendCommands(editor),
     ...componentCommands(editor, show),
     ...containing(editor),
+    ...kindCommands(editor),
     ...kits,
     ...shapeCommands(editor),
     ...lookCommands(editor),
     ...pageCommands(editor),
     ...readCommands(editor),
     ...stacking(editor),
+    ...standardCommands(editor),
     ...styleCommands(editor),
     ...tableCommands(editor),
     ...tellingCommands(editor, (things) => stampBelow(things)),
@@ -215,7 +219,12 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       const next =
         id === undefined
           ? undefined
-          : continuedTo(editor.page(), id, side, routeFor(editor.diagram()));
+          : continuedTo(editor.page(), id, side, (parent, from, to) =>
+              likeStandardLine(
+                newLine(parent, from, to, routeFor(editor.diagram())),
+                editor.state().standard,
+              ),
+            );
       if (next === undefined) return;
       editor.edit(() => next.page, { select: [next.id] });
       show();

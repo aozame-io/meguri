@@ -16,7 +16,6 @@ import { framed } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import { boundsOf } from '../draw/scene';
 import { newLine, routeFor } from '../file/fresh';
-import { newId } from '../id';
 import type { End, Page } from '../model';
 import { spotOf } from '../shapes/tables';
 import type { Editor } from './editor';
@@ -25,6 +24,7 @@ import type { Guides } from './overlay';
 import { meant } from './picking';
 import { aimAt } from './ports';
 import { placedAt, turnedTo } from './sizes';
+import { likeStandardLine } from './standard';
 
 export type DragTools = {
   editor: Editor;
@@ -156,7 +156,8 @@ export function linking(
 ): Drag {
   const page = editor.page();
   const scene = editor.scene();
-  const line = { ...newLine(editor.layer(), from, from, routeFor(editor.diagram())), id: newId() };
+  const fresh = newLine(editor.layer(), from, from, routeFor(editor.diagram()));
+  const line = likeStandardLine(fresh, editor.state().standard);
   let last: { page: Page; to: End } | undefined;
   // A line back to its own shape is meant only after the pointer was outside of it
   let hasLeft = from.thing === undefined;

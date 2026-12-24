@@ -32,6 +32,7 @@ import { ContainerPart } from './containerPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
 import { ToldPart } from './fromText';
+import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { RulesPart } from './rulesPart';
@@ -267,6 +268,7 @@ export function FormatPanel({
       {single === undefined || screens === undefined ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}
+      <KindPart commands={commands} words={words} />
       <ToldPart commands={commands} words={words} />
       <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />

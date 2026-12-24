@@ -19,7 +19,6 @@ import {
   holdClose,
   insertTemplate,
   keepShape,
-  openFormat,
   tryScreens,
   trySwitches,
   turnFormulas,
@@ -31,6 +30,8 @@ import { chooseFirst, readCard } from './diagramReading';
 import {
   addRectangle,
   askForMenu,
+  changeForm,
+  chooseTable,
   changeByText,
   exploreServices,
   findServer,
@@ -152,6 +153,12 @@ export const RightClick: Story = {
   play: inEnglish(askForMenu),
 };
 
+/** A shape gets another form in the format panel, and keeps its place, its text, its lines and its colors. */
+export const ChangeOfShape: Story = {
+  args: { label: 'Another shape', defaultDiagram: fromText },
+  play: inEnglish(changeForm),
+};
+
 /** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */
 export const EditedByText: Story = {
   args: { label: 'Edited by its text', defaultDiagram: empty },
@@ -161,14 +168,7 @@ export const EditedByText: Story = {
 /** The first press chooses a table, the next one a cell. Tab writes on in the next cell, and adds a row after the last. */
 export const Tables: Story = {
   args: { label: 'Prices', defaultDiagram: prices },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
-    drawing.focus();
-    await userEvent.keyboard('{Enter}');
-    await openFormat(canvas, userEvent);
-    await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
-  }),
+  play: inEnglish(chooseTable),
 };
 
 /** “Insert a template” in the File menu has drawings to begin with. Those of the app, in `templates`, come first. */

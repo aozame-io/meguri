@@ -15,6 +15,7 @@ export { layersOf, movedToLayer, withLayer } from './editor/layers';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { canStack, sizingsFor, withLimit, withSizing, withStack, withWay } from './editor/stacks';
+export { isForm } from './editor/kinds';
 export { type LayoutName, LAYOUTS } from './editor/layouts';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';

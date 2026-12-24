@@ -1,7 +1,7 @@
 /** The menu of the right button, and the one for the page. */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { withLook } from '../../core/src/editor/edits';
 import type { Diagram } from '../../core/src/model';
@@ -91,6 +91,31 @@ test('gives the look of one thing to another', async () => {
   expect(shape(editor.now(), b).look.fill).toBe('#ff0000');
 });
 
+test('new shapes look like the one that was chosen for that, until it is taken back', async () => {
+  const { diagram, a } = flow();
+  const editor = await open({ defaultDiagram: diagram });
+  const added = async (): Promise<string | undefined> => {
+    await click('Ellipse');
+    const last = editor.now().pages[0]?.things.at(-1);
+    return last?.kind === 'shape' ? last.look.fill : 'no shape';
+  };
+  await ask(thing(a), 5, 5);
+  await choose('Use this look for new ones');
+  expect(await added()).toBe('#ff0000');
+  await ask(canvas(), 500, 500);
+  await choose('Reset the look of new ones');
+  expect(await added()).not.toBe('#ff0000');
+});
+
+test('a picture that cannot be copied says where to download it', async () => {
+  const { diagram, a } = flow();
+  await open({ defaultDiagram: diagram });
+  await ask(thing(a), 5, 5);
+  await choose('Copy as a picture');
+  await waitFor(() => all('[role="alert"]').length > 0);
+  expect(one('[role="alert"]').textContent).toContain('File menu');
+});
+
 test('says so when the browser keeps the clipboard to itself', async () => {
   const { diagram, a } = flow();
   const editor = await open({ defaultDiagram: diagram });
@@ -141,7 +166,7 @@ test('only looks where nothing can be changed', async () => {
   const { diagram, a } = flow();
   await open({ defaultDiagram: diagram, readOnly: true });
   await ask(thing(a), 5, 5);
-  expect(items()).toEqual(['Copy', 'Show everything']);
+  expect(items()).toEqual(['Copy', 'Copy as a picture', 'Show everything']);
 });
 
 test('a page is duplicated behind itself, and moved', async () => {

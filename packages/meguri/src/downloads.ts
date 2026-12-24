@@ -8,6 +8,7 @@ import {
   drawSvg,
   type Formulas,
   readDiagram,
+  type Stage,
   writeDiagram,
 } from '@meguri-dev/core';
 
@@ -18,6 +19,7 @@ export type DownloadKind = DiagramFormat | 'svg' | 'png' | 'drawio.svg' | 'drawi
 /** What went wrong with a file, by the name of the words that say so. */
 export type Failure =
   | 'noClipboard'
+  | 'noPictureCopy'
   | 'bareKit'
   | 'notOpened'
   | 'tooNew'
@@ -36,21 +38,45 @@ export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   }
 }
 
+type Shown = {
+  page: number;
+  /** The ids of what the picture shows. Left out, all that is on the page. */
+  only?: readonly string[] | undefined;
+  formulas: Formulas | undefined;
+};
+
+/** Safari only takes a picture right after the press, so it gets the promise of one. */
+async function putPicture(picture: Promise<Blob>): Promise<void> {
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture })]);
+}
+/** Puts a picture of what is chosen on the clipboard. */
+export async function copyPicture({ editor }: Stage): Promise<Failure | undefined> {
+  const diagram = editor.diagram();
+  const [page, only] = [diagram.pages.indexOf(editor.page()), editor.selection()];
+  try {
+    const picture = drawPng(diagram, { page, only, formulas: editor.formulas() });
+    await Promise.all([picture, putPicture(picture)]);
+  } catch {
+    return 'noPictureCopy';
+  }
+  return undefined;
+}
+
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
   kind: DownloadKind,
   diagram: Diagram,
-  { page, name, formulas }: { page: number; name: string; formulas: Formulas | undefined },
+  { name, ...shown }: Shown & { name: string },
 ): Promise<Failure | undefined> {
   const embed = kind.startsWith('drawio.');
   if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
     const { extension, type } = DIAGRAM_FILES[kind];
     saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
   } else if (kind.endsWith('svg'))
-    saveText(drawSvg(diagram, { page, embed, formulas }), `${name}.${kind}`, 'image/svg+xml');
+    saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {
     try {
-      saveBlob(await drawPng(diagram, { page, embed, formulas }), `${name}.${kind}`);
+      saveBlob(await drawPng(diagram, { ...shown, embed }), `${name}.${kind}`);
     } catch {
       return 'notMade';
     }

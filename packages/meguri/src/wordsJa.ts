@@ -8,6 +8,7 @@ import { EXPLORE_WORDS } from './exploreWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { INSPECT_WORDS } from './inspectWords';
+import { KIND_WORDS } from './kindWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { MENU_WORDS } from './menuWords';
@@ -43,6 +44,7 @@ export const ja: DiagramWords = {
   ...KIT_WORDS.ja,
   ...WAY_WORDS.ja,
   ...LAYOUT_WORDS.ja,
+  ...KIND_WORDS.ja,
   ...MENU_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,

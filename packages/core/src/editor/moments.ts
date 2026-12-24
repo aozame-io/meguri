@@ -1,0 +1,28 @@
+/** What the history of an editor goes back to. */
+import type { Selection } from '../canvas/selection';
+import { newPage, type Diagram, type Page } from '../model';
+
+export type Moment = {
+  readonly diagram: Diagram;
+  readonly page: string;
+  readonly selection: Selection;
+};
+
+/** A drawing as it is opened: with its first page, or the one of that id, in sight. */
+export const momentOf = (now: Diagram, page?: string): Moment => {
+  const all = now.pages.length === 0 ? { ...now, pages: [newPage('Page-1')] } : now;
+  const shown = all.pages.find((one) => one.id === page) ?? all.pages[0];
+  return { diagram: all, page: shown?.id ?? '', selection: [] };
+};
+/** The comments stay as they are now, whatever step of the drawing is shown. */
+export const withCommentsOf = (moment: Moment, { diagram: { pages } }: Moment): Moment => {
+  const all = moment.diagram.pages.map((page) => {
+    const now = pages.find(({ id }) => id === page.id);
+    return now === undefined ? page : commented(page, now.comments);
+  });
+  // The same drawing stays the same object: apps know by it that nothing has changed
+  if (all.every((page, i) => page === moment.diagram.pages[i])) return moment;
+  return { ...moment, diagram: { ...moment.diagram, pages: all } };
+};
+const commented = (page: Page, comments: Page['comments']): Page =>
+  page.comments === comments ? page : { ...page, comments };

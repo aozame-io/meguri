@@ -6,11 +6,12 @@ import { add, bearing, distance, minus, samePoint, type Point } from '../canvas/
 import type { Drag, Pressed } from '../canvas/gestures';
 import { onGrid, pointOnGrid } from '../canvas/grid';
 import { newId } from '../id';
-import type { Page } from '../model';
+import type { Page, Shape } from '../model';
 import { smoothKnot, type Knot, type Way } from '../shapes/knots';
 import { containerAt, rehomed } from './containers';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import { inserted } from './edits';
+import { likeStandard } from './standard';
 import { drawnShape } from './ways';
 
 /** So near to a point it is meant, in pixels. */
@@ -30,7 +31,10 @@ export function createPen({ editor, guide }: DragTools): Pen {
   let id = '';
   let page: Page | undefined;
 
-  const shapeOf = (way: Way) => ({ ...drawnShape(way, editor.layer()), id });
+  const shapeOf = (way: Way): Shape => {
+    const shape = likeStandard(drawnShape(way, editor.layer()), editor.state().standard);
+    return { ...shape, id, look: way.closed ? shape.look : { ...shape.look, fill: undefined } };
+  };
   const show = (next?: Knot, closed = false): void => {
     const all = next === undefined ? knots : [...knots, next];
     guide({ pen: { knots: all, closed } });

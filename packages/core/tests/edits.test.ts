@@ -18,8 +18,9 @@ import {
 import { layerOf } from '../src/editor/layers';
 import { placedAt, turnedTo } from '../src/editor/sizes';
 import { retyped } from '../src/editor/typing';
+import { newLine } from '../src/file/fresh';
 import { readDrawio } from '../src/file/read';
-import type { Diagram, Line, Page, Shape, Thing } from '../src/model';
+import type { Diagram, End, Line, Page, Shape, Thing } from '../src/model';
 import { cells, fileOf, PAIR, vertex } from './samples';
 
 const pageOf = (diagram: Diagram): Page => {
@@ -134,18 +135,20 @@ describe('copies', () => {
     expect(await fromClipboard('<p>Hello</p>')).toBeUndefined();
     expect(await fromClipboard('%3CmxGraphModel%E0')).toBeUndefined();
   });
+  const lineOf = (parent: string, from: End, to: End): Line =>
+    newLine(parent, from, to, 'orthogonal');
   test('one after another on the same side stand in a row', async () => {
-    const first = continuedTo(await read(PAIR), 'b', 's', 'orthogonal');
+    const first = continuedTo(await read(PAIR), 'b', 's', lineOf);
     const second = continuedTo(
       first?.page ?? pageOf({ pages: [], kept: undefined }),
       'b',
       's',
-      'orthogonal',
+      lineOf,
     );
     if (first === undefined || second === undefined) throw new Error('none made');
     expect(shapeIn(second.page, first.id).box).toMatchObject({ x: 300, y: 160 });
     expect(shapeIn(second.page, second.id).box).toMatchObject({ x: 420, y: 160 });
-    expect(continuedTo(second.page, 'l', 's', 'orthogonal')).toBeUndefined();
+    expect(continuedTo(second.page, 'l', 's', lineOf)).toBeUndefined();
   });
 });
 

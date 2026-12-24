@@ -8,6 +8,7 @@ import { EXPLORE_WORDS } from './exploreWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { INSPECT_WORDS } from './inspectWords';
+import { KIND_WORDS } from './kindWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { MENU_WORDS } from './menuWords';
@@ -43,6 +44,7 @@ export const zh: DiagramWords = {
   ...KIT_WORDS.zh,
   ...WAY_WORDS.zh,
   ...LAYOUT_WORDS.zh,
+  ...KIND_WORDS.zh,
   ...MENU_WORDS.zh,
   ...ABOUT_WORDS.zh,
   ...BPMN_WORDS.zh,

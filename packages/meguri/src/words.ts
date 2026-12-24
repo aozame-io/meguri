@@ -12,6 +12,7 @@ import type { ExploreWords } from './exploreWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { InspectWords } from './inspectWords';
+import type { KindWords } from './kindWords';
 import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
 import type { MenuWords } from './menuWords';
@@ -43,6 +44,7 @@ export type DiagramWords = AboutWords &
   KitWords &
   WayWords &
   LayoutWords &
+  KindWords &
   MenuWords &
   PlayWords &
   RuleWords &

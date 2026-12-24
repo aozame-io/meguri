@@ -7,7 +7,7 @@ import { readDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
-import { clear, click, open, textsOf, thingsOf } from './editorStage';
+import { clear, click, open, press, textsOf, thing, thingsOf } from './editorStage';
 
 setupDom();
 let pair: Diagram;
@@ -61,6 +61,23 @@ test('downloads the drawing and the picture of the page', async () => {
   await waitFor(() => all('[role="alert"]').length > 0);
   expect(one('[role="alert"]').textContent).toStartWith('The picture could not be made');
 });
+test('downloads a picture of what is chosen only', async () => {
+  catchFiles();
+  await open({ diagram: pair, name: 'plan' });
+  await menu('File', 'Download SVG');
+  expect(all('[role="menuitem"]').map((item) => item.textContent)).not.toContain(
+    'Download what is chosen as SVG',
+  );
+  await waitFor(() => saved.has('plan.svg'));
+  expect(saved.get('plan.svg')).toContain('>Two<');
+  await press(thing('a'), 10, 10);
+  saved.clear();
+  await menu('File', 'Download what is chosen as SVG');
+  await waitFor(() => saved.has('plan.svg'));
+  expect(saved.get('plan.svg')).toContain('>One<');
+  expect(saved.get('plan.svg')).not.toContain('>Two<');
+});
+
 test('the form that a drawing came in is the first in the menu', async () => {
   const items = (): string[] =>
     all('[role="menuitem"]')
