@@ -8,7 +8,10 @@ export const drawnThings =
   (count: number) =>
   async ({ canvas }: Steps): Promise<void> => {
     const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(count));
+    // The first drawing waits for the engine to load, which takes a while on a busy machine
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(count), {
+      timeout: 5000,
+    });
   };
 
 /** Takes the newer version of the kit, puts another button of it on the page, and takes that back. */

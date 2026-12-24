@@ -1,13 +1,15 @@
 /**
  * アプリを静的なファイルにする: `bun packages/app/build.ts <フォルダ>`（`mise run build:app`）。
  *
- * どのフォルダに置いても動くように、どのパスも相対で書く。サービスワーカーには、このビルドのファイルの一覧と、
- * 中身から作った名前を埋める。中身が変わると名前も変わり、インストール済みのアプリが次に開いたときに新しくなる。
+ * どのフォルダに置いても動くように、どのパスも相対で書く。アイコン、manifest、オフラインで開くためのサービスワーカーは
+ * okeru が作る。中身が変わると、インストール済みのアプリが次に開いたときに新しくなる。
  */
-import { cp, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { ICONS, manifest } from './manifest';
+import { finish } from 'okeru/finish';
+
+import { manifest } from './manifest';
 
 const SRC = join(import.meta.dir, 'src');
 
@@ -52,39 +54,18 @@ export async function buildApp(outdir: string): Promise<void> {
   await Promise.all([
     Bun.write(
       join(outdir, 'index.html'),
-      page
-        .replace('./main.css', named('.css'))
-        .replace('./main.ts', named('.js'))
-        .replace(
-          '</head>',
-          '  <link rel="icon" href="./icon-192.png" />\n    <link rel="manifest" href="./manifest.webmanifest" />\n  </head>',
-        ),
+      page.replace('./main.css', named('.css')).replace('./main.ts', named('.js')),
     ),
     licenses().then((text) => Bun.write(join(outdir, 'licenses.txt'), text)),
-    Bun.write(join(outdir, 'manifest.webmanifest'), `${JSON.stringify(manifest, null, 2)}\n`),
-    ...[...new Set(ICONS.map(({ size }) => `icon-${String(size)}.png`))].map((file) =>
-      cp(join(SRC, 'icons', file), join(outdir, file)),
-    ),
   ]);
-
-  const written = await Array.fromAsync(new Bun.Glob('*').scan({ cwd: outdir }));
-  const files = written.toSorted();
-  const hash = new Bun.CryptoHasher('sha256');
-  for (const file of files) {
-    const contents = Bun.file(join(outdir, file));
-    // oxlint-disable-next-line no-await-in-loop -- 順番どおりに 1 つの値にまとめる
-    const bytes = await contents.bytes();
-    hash.update(file).update(bytes);
-  }
-  await bundle({
-    entrypoints: [join(SRC, 'sw.ts')],
-    outdir,
-    define: {
-      BUILD: JSON.stringify(hash.digest('hex').slice(0, 12)),
-      // The page is asked for by its folder, never by its name
-      FILES: JSON.stringify(files.map((file) => (file === 'index.html' ? './' : `./${file}`))),
-    },
+  // The icons, the manifest and the service worker, and their tags in the page
+  const { warnings } = await finish(outdir, {
+    base: './',
+    root: import.meta.dir,
+    icon: 'src/icons/icon.png',
+    manifest,
   });
+  for (const warning of warnings) console.warn(`okeru: ${warning}`);
 }
 
 if (import.meta.main) {

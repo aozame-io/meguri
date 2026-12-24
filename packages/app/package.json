@@ -12,6 +12,7 @@
   "devDependencies": {
     "@soroe/ui": "0.1.0-alpha.8",
     "meguri": "workspace:*",
+    "okeru": "file:../../vendor/okeru-0.0.0.tgz",
     "preact": "11.3.0"
   }
 }

@@ -3,16 +3,23 @@
 import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@soroe/ui/preact';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor } from 'meguri/preact';
+import type { Pwa } from 'okeru';
 
 import { useEffect, useState } from '#jsx';
 
-import { platform, type InstallOffer } from './platform';
+import { platform } from './platform';
 import type { Session } from './session';
 import type { Language, Words } from './words';
 
 import s from './app.module.css';
 
-export type AppProps = { language: Language; words: Words; session: Session };
+export type AppProps = {
+  language: Language;
+  words: Words;
+  session: Session;
+  /** Whether it can be installed, or has a newer version. */
+  pwa: Pick<Pwa, 'get' | 'subscribe' | 'install' | 'update'>;
+};
 
 /** What the parts of Soroe UI say themselves, such as the name of a button that closes. */
 const WORDS = { ja, 'zh-Hans': zhHans };
@@ -30,10 +37,11 @@ function onKey(session: Session, event: KeyboardEvent): void {
 }
 
 /** The app: the name of the file and what is done with it, above the editor. */
-export function App({ language, words, session }: AppProps) {
+export function App({ language, words, session, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
-  const [offer, setOffer] = useState<InstallOffer | undefined>(undefined);
+  const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed } = state;
+  const { way, ready } = browser;
   const title = name ?? words.untitled;
 
   useEffect(() => {
@@ -45,16 +53,8 @@ export function App({ language, words, session }: AppProps) {
     const leave = (event: BeforeUnloadEvent): void => {
       if (session.state().edited) event.preventDefault();
     };
-    const offered = (event: Event): void => {
-      event.preventDefault();
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the event of this name
-      setOffer(event as InstallOffer);
-    };
-    const installed = (): void => setOffer(undefined);
     addEventListener('keydown', keys);
     addEventListener('beforeunload', leave);
-    addEventListener('beforeinstallprompt', offered);
-    addEventListener('appinstalled', installed);
     platform().launchQueue?.setConsumer(({ files = [] }) => {
       const [first] = files;
       if (first !== undefined) session.launch(first);
@@ -62,10 +62,9 @@ export function App({ language, words, session }: AppProps) {
     return () => {
       removeEventListener('keydown', keys);
       removeEventListener('beforeunload', leave);
-      removeEventListener('beforeinstallprompt', offered);
-      removeEventListener('appinstalled', installed);
     };
   }, [session]);
+  useEffect(() => pwa.subscribe(setBrowser), [pwa]);
   useEffect(() => {
     const dialog = document.querySelector<HTMLDialogElement>(`#${QUESTION}`);
     if (question === undefined || dialog === null) return undefined;
@@ -96,18 +95,17 @@ export function App({ language, words, session }: AppProps) {
           <Button quiet onClick={() => void session.saveAs()}>
             {words.saveAs}
           </Button>
-          {offer === undefined ? null : (
-            <Button
-              tone="primary"
-              onClick={() => {
-                // It can be asked once
-                setOffer(undefined);
-                void offer.prompt();
-              }}
-            >
+          {way === 'prompt' ? (
+            <Button tone="primary" onClick={() => void pwa.install()}>
               {words.install}
             </Button>
-          )}
+          ) : null}
+          {/* It loads the page anew, without the file. With one open, the next start brings the new version */}
+          {ready && name === undefined && !edited ? (
+            <Button tone="primary" onClick={() => pwa.update()}>
+              {words.update}
+            </Button>
+          ) : null}
         </header>
         {failed === undefined ? null : (
           <Notice tone="danger" alert onClose={() => session.dismiss()}>
