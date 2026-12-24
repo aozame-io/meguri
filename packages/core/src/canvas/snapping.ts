@@ -21,24 +21,35 @@ const same = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6;
 
 /** The shortest way to line up along one axis. Of two that are as short, an edge to an edge or a middle to a middle. */
 function nearest(box: Box, others: readonly Box[], axis: Axis, reach: number): number | undefined {
-  let best: { by: number; cost: number } | undefined;
+  // Asked for every shape of the page at each step of a drag, so nothing is made on the way
+  let best: number | undefined;
+  let least = reach;
   const own = spots(box, axis);
+  const size = SIZE[axis];
   for (const other of others)
-    for (const [i, to] of spots(other, axis).entries())
-      for (const [j, from] of own.entries()) {
-        const by = to - from;
+    for (let i = 0; i < 3; i += 1) {
+      const to = other[axis] + (other[size] * i) / 2;
+      for (let j = 0; j < 3; j += 1) {
+        const by = to - (own[j] ?? 0);
         // A middle on an edge is seldom what is meant
         const cost = Math.abs(by) + (i % 2 === j % 2 ? 0 : reach / 2);
-        if (cost <= reach && (best === undefined || cost < best.cost)) best = { by, cost };
+        if (best === undefined ? cost <= reach : cost < least) {
+          best = by;
+          least = cost;
+        }
       }
-  return best?.by;
+    }
+  return best;
 }
 
 /** One line for each place that lines up, over all the boxes that are on it. */
 function linesOf(box: Box, others: readonly Box[], axis: Axis): GuideLine[] {
   const other = axis === 'x' ? 'y' : 'x';
   return spots(box, axis).flatMap((spot) => {
-    const on = others.filter((one) => spots(one, axis).some((at) => same(at, spot)));
+    const on = others.filter((one) => {
+      const [at, size] = [one[axis], one[SIZE[axis]]];
+      return same(at, spot) || same(at + size / 2, spot) || same(at + size, spot);
+    });
     if (on.length === 0) return [];
     const all = [box, ...on];
     const from = Math.min(...all.map((one) => one[other]));

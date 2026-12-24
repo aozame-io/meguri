@@ -66,4 +66,6 @@ export async function spreadLines(steps: Steps): Promise<void> {
   await userEvent.clear(lines);
   await userEvent.type(lines, '1.7');
   await waitFor(() => expect(apart()).toBe(24));
+  // Focus scrolled the panel while it was still being laid out, which leaves it a pixel higher or lower
+  lines.scrollIntoView({ block: 'center' });
 }
