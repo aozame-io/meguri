@@ -1,0 +1,5 @@
+[install]
+# `bun add` が既定で直指定（`19.3.1`）を書くようにする
+exact = true
+# node_modules は平らに置く（soroe と同じ）
+linker = "hoisted"

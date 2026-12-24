@@ -1,0 +1,109 @@
+# 開発の入口はすべて `mise run <タスク>` に集約する（一覧は `mise tasks`）。package.json に scripts は置かない。
+# クローン直後は `mise install` の 1 回で、ツールと依存関係（bun install）まで揃う。
+
+# CI の mise-action の version と同じ版にする（上げるときは両方）
+min_version = "2026.12.13"
+
+[settings]
+# [hooks] が experimental 扱いなので、このリポジトリ限定で有効にする
+experimental = true
+
+[tools]
+# 版は必ず明示で書く（`latest` を置かない）。bun は package.json の `packageManager` と同じ版にする
+bun = "1.5.0"
+# lefthook など、npm のパッケージの一部が Node で動く
+node = "26.15.1"
+# コミットに鍵が混ざるのを止める（secrets* タスク）
+gitleaks = "8.30.1"
+# 依存の既知の脆弱性を調べる（audit タスク）
+osv-scanner = "2.8.0"
+# TOML の整形と検査
+tombi = "1.12.1"
+# シェルの検査と整形。スクリプトは TypeScript で書くので、残るのは bun より先に動くものだけ
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+# GitHub Actions の危ない書き方（zizmor）と書き間違い（arbitre）を見つける（lint:actions タスク）
+"github:zizmorcore/zizmor" = "1.33.1"
+arbitre = "3.1.0"
+
+[hooks]
+# ツールに続けて依存関係を入れ、git フックを張る。CI では bun.lock の食い違いを落とす
+postinstall = "bun install{% if env.CI is defined %} --frozen-lockfile{% endif %} && bunx --bun lefthook install"
+
+[tasks.setup]
+description = "ツールと依存関係をインストールする（各タスクから自動で呼ばれる）"
+run = "mise install"
+sources = ["package.json", "bun.lock", "mise.toml"]
+outputs = ["node_modules/.bin/lefthook"]
+
+# --- 整形・lint・型 ------------------------------------------------------------
+
+[tasks.fmt]
+description = "整形し、lint で直せるものを直す（TypeScript・JSON・Markdown など、TOML、シェル）"
+depends = ["setup"]
+run = [
+  "bun fmt --no-script .",
+  "bun lint --no-script --type-aware --fix",
+  "tombi format",
+  "shfmt --write $(git ls-files '*.sh')",
+]
+
+[tasks."fmt:check"]
+description = "整形が当たっているか確かめる（書き換えない）"
+depends = ["setup"]
+run = [
+  "bun fmt --no-script --check .",
+  "tombi format --check",
+  "shfmt --diff $(git ls-files '*.sh')",
+]
+
+[tasks.lint]
+description = "bun lint（型情報つき）。警告も 1 件で落とす"
+depends = ["setup"]
+run = "bun lint --no-script --type-aware --max-warnings=0"
+
+[tasks."lint:staged"]
+description = "コミットしようとしているファイルだけ lint する（pre-commit）"
+depends = ["setup"]
+run = "bun lint --no-script --type-aware --max-warnings=0 --staged"
+
+[tasks."lint:files"]
+description = "TOML（tombi）とシェル（shellcheck）の検査"
+depends = ["setup"]
+run = ["tombi lint", "shellcheck $(git ls-files '*.sh')"]
+
+[tasks."lint:actions"]
+description = "GitHub Actions のワークフローの書き間違い（arbitre）と、危ない書き方（zizmor）を調べる"
+run = ["arbitre", "zizmor --offline --min-severity=low .github/workflows .github/dependabot.yml"]
+
+[tasks.typecheck]
+description = "型チェック（bun check）"
+depends = ["setup"]
+run = "bun check --no-script -p ."
+
+# --- テスト --------------------------------------------------------------------
+
+[tasks.test]
+description = "bun test"
+depends = ["setup"]
+run = "bun test --parallel --timeout 20000"
+
+# --- 依存・シークレット --------------------------------------------------------
+
+[tasks.audit]
+description = "依存に既知の脆弱性が無いか調べる（osv-scanner。api.osv.dev に届くこと）"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock"
+
+[tasks."secrets:staged"]
+description = "コミットしようとしている差分に鍵が無いか調べる（pre-commit）"
+run = "gitleaks git --staged -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks.secrets]
+description = "履歴を丸ごと調べて、鍵が無いか確かめる"
+run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"
+
+# --- 関門 ----------------------------------------------------------------------
+
+[tasks.check]
+description = "CI と同じ検査を手元でまとめて回す（ネットワークが要る audit を除く）"
+depends = ["fmt:check", "lint", "lint:files", "lint:actions", "typecheck", "test", "secrets"]
