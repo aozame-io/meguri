@@ -1,4 +1,5 @@
 /** The drawings of the stories, by the names that the stories have for them. */
+import { unfolding } from './sampleActions';
 import { process } from './sampleBpmn';
 import { products, sizes } from './sampleComponents';
 import { wired } from './sampleCrossings';
@@ -61,4 +62,5 @@ export const samples = {
   shop,
   settings,
   ticket,
+  unfolding,
 };

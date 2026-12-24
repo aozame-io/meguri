@@ -285,15 +285,3 @@ export const DarkPaper: Story = {
   args: { label: 'Prices', defaultDiagram: samples.prices },
   play: inEnglish(plays.turnPaper),
 };
-
-/** A drawing to read: the panel has the size and the CSS of what is chosen. Hold Alt over another shape to see how far it is. */
-export const MeasuresAndCss: Story = {
-  args: { label: 'A card', defaultDiagram: samples.card, readOnly: true },
-  play: inEnglish(plays.readCard),
-};
-
-/** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
-export const ReadOnly: Story = {
-  args: { readOnly: true },
-  play: inEnglish(plays.findNoUndo),
-};

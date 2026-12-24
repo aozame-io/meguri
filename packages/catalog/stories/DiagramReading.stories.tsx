@@ -1,0 +1,36 @@
+/** @jsxImportSource #jsx */
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
+
+import { inEnglish } from '../texts/language';
+import { plays } from './plays';
+import { samples } from './samples';
+
+const LOCKED = { control: false } as const;
+/** `DiagramEditor` with `readOnly`: a drawing to read. It can be moved, zoomed, searched and downloaded, and its links work. */
+const meta: Meta<DiagramEditorProps> = {
+  title: 'Diagrams/Reading',
+  component: DiagramEditor,
+  args: { label: 'Sign-in flow', defaultDiagram: samples.signIn, readOnly: true },
+  argTypes: { diagram: LOCKED, defaultDiagram: LOCKED, words: LOCKED },
+};
+export default meta;
+
+type Story = StoryObj<DiagramEditorProps>;
+
+/** A link can show and hide what has a tag. With `readOnly` it does so for the one who looks, and the drawing stays as it is. */
+export const LinkActions: Story = {
+  args: { label: 'A shop', defaultDiagram: samples.unfolding },
+  play: inEnglish(plays.unfoldServer),
+};
+
+/** A drawing to read: the panel has the size and the CSS of what is chosen. Hold Alt over another shape to see how far it is. */
+export const MeasuresAndCss: Story = {
+  args: { label: 'A card', defaultDiagram: samples.card },
+  play: inEnglish(plays.readCard),
+};
+
+/** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
+export const ReadOnly: Story = {
+  play: inEnglish(plays.findNoUndo),
+};

@@ -1,10 +1,10 @@
 /** What the sidebar and the headings of the docs pages say in Japanese and Chinese. `DiagramEditor` is a name in the code. */
 type Words = Readonly<Record<string, string>>;
 
-/** Parts of titles: the groups. */
+/** Parts of titles: the groups, and what is no name in the code. */
 export const TITLES: Readonly<Record<string, Words>> = {
-  ja: { Diagrams: '図' },
-  zh: { Diagrams: '绘图' },
+  ja: { Diagrams: '図', Reading: '見るだけのとき' },
+  zh: { Diagrams: '绘图', Reading: '仅供查看' },
 };
 
 /** Names of stories. */
@@ -15,6 +15,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Empty: '空のとき',
     Finding: '探すとき',
     Exploring: 'つながりをたどる',
+    'Link Actions': 'リンクの動作',
     Tags: 'タグ',
     Presenting: '発表',
     Containers: 'コンテナー',
@@ -61,6 +62,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Empty: '空状态',
     Finding: '查找',
     Exploring: '沿连线浏览',
+    'Link Actions': '链接的动作',
     Tags: '标签',
     Presenting: '演示',
     Containers: '容器',

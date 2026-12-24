@@ -15,7 +15,8 @@ import type { DrawOptions } from '../draw/thingMarks';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import type { LettersSeen } from '../runs';
 import { familyOf, placeOf } from '../shapes/place';
-import { withText } from './edits';
+import { createVeiling, NO_VEILS, type Veils } from './acting';
+import { named, withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
 import { momentOf, withCommentsOf, type Moment } from './moments';
@@ -40,6 +41,8 @@ export type EditorState = {
   /** The picture that the handles cut now. */
   readonly cropping: string | undefined;
   readonly fixed: boolean;
+  /** What links have shown and hidden in a drawing that is only looked at. */
+  readonly veils: Veils;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
   /** Whether what flows along the lines stands still. */
@@ -61,9 +64,6 @@ export type Editor = ReturnType<typeof createEditor>;
 
 const FIRST_VIEW: View = { x: -40, y: -40, scale: 1 };
 
-const named = (page: Page, id: string, name: string): Page =>
-  page.id === id ? { ...page, name } : page;
-
 export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: EditorOptions) {
   let state: EditorState = {
     history: begin(momentOf(diagram)),
@@ -75,6 +75,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     shaping: undefined,
     cropping: undefined,
     fixed: false,
+    veils: NO_VEILS,
     whitePaper: false,
     still: false,
     layer: undefined,
@@ -157,12 +158,14 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     });
     return placedAt(laid, new Map(places));
   };
+  const seen = createVeiling(page, () => (state.fixed ? state.veils : NO_VEILS));
   const isPlain = (): boolean => state.whitePaper || isDarkPage(page());
 
   return {
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    seen,
     /** How wide a text is on this screen. */
     measure,
     /** Whether the colors are shown as they are in the file, whatever the theme is. */
@@ -178,7 +181,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     /** What is on the screen: the draft of a drag, or the page. */
     scene(): Scene {
       const { typing } = state;
-      let shown = state.draft ?? page();
+      let shown = state.draft ?? seen();
       if (typing !== undefined) {
         if (bare?.page !== shown || bare.typing !== typing)
           bare = { page: shown, typing, shown: withText(shown, typing, []) };
@@ -254,12 +257,14 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
         history: begin(momentOf(next, now().page)),
         draft: undefined,
         typing: undefined,
+        veils: NO_VEILS,
         // Its styles and layers are not in the next one
         standard: {},
       };
       onDraw();
     },
     showPage(id: string): void {
+      state = { ...state, veils: NO_VEILS };
       aside({ page: id, selection: [] });
     },
     addPage(name: string): void {
