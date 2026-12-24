@@ -1,6 +1,6 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect } from '@soroe/soroe/test';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
