@@ -311,7 +311,7 @@ connection points” brings back those that every shape has. They are seen while
 as `points`.
 
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
-shows with which.
+shows with which. A side that you pull stops at the edges of others too.
 
 On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
@@ -594,6 +594,15 @@ container” in the format panel to which sides it holds instead:
 So you see how a screen looks on a phone and on a tablet by pulling one side of it. In a frame with auto layout, the
 frame finds the places, and there is nothing to choose here. A copy of a component that has another size than the
 component holds things to its own sides.
+
+### Column guides
+
+Choose a container or a frame and switch on “Show columns” under “Column guides” in the format panel. It then has columns
+over it, and what you move in it, or pull larger, stops at their edges. You choose how many there are, how far apart, and
+the margin at the left and the right. The columns are as wide as the frame has room for.
+
+They are only there while you edit: pictures, prints and a drawing with `readOnly` do not have them. A `.drawio` file
+keeps them in a word of its own. In a frame that is turned, the columns are seen, and nothing lines up with them.
 
 ## Auto layout
 

@@ -221,6 +221,13 @@
     fill: var(--paper);
   }
 
+  /* The columns of a frame */
+  .meguri-over [data-part="columns"] {
+    pointer-events: none;
+    fill: var(--guide);
+    fill-opacity: 0.09;
+  }
+
   /* The name over a component */
   .meguri-over [data-part="component"] {
     font:

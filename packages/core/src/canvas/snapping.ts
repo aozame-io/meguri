@@ -68,3 +68,33 @@ export function snapped(
     ],
   };
 }
+
+/** The same for a box that is pulled by a handle: only its pulled edges go to the edges of others. */
+export function snappedEdges(
+  box: Box,
+  others: readonly Box[],
+  { reach, pulls }: { reach: number; pulls: Readonly<Record<Axis, number>> },
+): { box: Box; lines: readonly GuideLine[]; axes: readonly Axis[] } {
+  let next = box;
+  const axes = (['x', 'y'] as const).filter((axis) => {
+    const size = SIZE[axis];
+    if (pulls[axis] === 0) return false;
+    const [start, , end] = spots(box, axis);
+    const edge = pulls[axis] < 0 ? start : end;
+    const ways = others.flatMap((other) => {
+      const [from, , to] = spots(other, axis);
+      return [from - edge, to - edge];
+    });
+    const by = ways.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a), Infinity);
+    const length = box[size] + Math.sign(pulls[axis]) * by;
+    if (Math.abs(by) > reach || length < 1) return false;
+    next = { ...next, [axis]: pulls[axis] < 0 ? start + by : start, [size]: length };
+    return true;
+  });
+  /** Of the others, only the pulled edge counts. */
+  const lines = axes.flatMap((axis) => {
+    const at = pulls[axis] < 0 ? next[axis] : next[axis] + next[SIZE[axis]];
+    return linesOf({ ...next, [axis]: at, [SIZE[axis]]: 0 }, others, axis).slice(0, 1);
+  });
+  return { box: next, lines, axes };
+}

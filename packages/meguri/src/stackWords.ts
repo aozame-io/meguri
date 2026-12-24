@@ -25,6 +25,12 @@ export type StackWords = {
   most: Named<'width' | 'height'>;
   /** Puts a frame around what is chosen. */
   makeStack: string;
+  /** The columns that a frame is laid out by. */
+  columnGuides: string;
+  showColumns: string;
+  columnCount: string;
+  columnGap: string;
+  columnMargin: string;
   /** What a shape does when its container gets another size. */
   anchor: string;
   anchorX: string;
@@ -35,6 +41,11 @@ export type StackWords = {
 
 export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   en: {
+    columnGuides: 'Column guides',
+    showColumns: 'Show columns',
+    columnCount: 'Columns',
+    columnGap: 'Between columns',
+    columnMargin: 'Left and right margin',
     stack: 'Auto layout',
     stackWay: 'Direction',
     stackWays: { none: 'None', row: 'Side by side', column: 'Top to bottom' },
@@ -71,6 +82,11 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     },
   },
   ja: {
+    columnGuides: '列のガイド',
+    showColumns: '列を敷く',
+    columnCount: '列の数',
+    columnGap: '列の間隔',
+    columnMargin: '左右の余白',
     stack: '自動レイアウト',
     stackWay: '並べる向き',
     stackWays: { none: 'なし', row: '横に並べる', column: '縦に並べる' },
@@ -107,6 +123,11 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     },
   },
   zh: {
+    columnGuides: '列参考线',
+    showColumns: '显示列',
+    columnCount: '列数',
+    columnGap: '列间距',
+    columnMargin: '左右边距',
     stack: '自动布局',
     stackWay: '排列方向',
     stackWays: { none: '无', row: '横向排列', column: '纵向排列' },

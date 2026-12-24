@@ -1,6 +1,7 @@
 /** The drawings of the stories, by the names that the stories have for them. */
 import { unfolding } from './sampleActions';
 import { process } from './sampleBpmn';
+import { columns } from './sampleColumns';
 import { products, sizes } from './sampleComponents';
 import { wired } from './sampleCrossings';
 import {
@@ -32,6 +33,7 @@ import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
 
 export const samples = {
+  columns,
   process,
   poster,
   hills,

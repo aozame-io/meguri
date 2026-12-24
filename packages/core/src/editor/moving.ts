@@ -1,31 +1,17 @@
 /** Dragging what is chosen to another place: on the grid, or in line with what stands around it. */
-import { add, minus, type Box } from '../canvas/geometry';
+import { add, minus } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { moveOnGrid } from '../canvas/grid';
 import { snapped } from '../canvas/snapping';
-import { boundsOf, type Scene } from '../draw/scene';
 import type { Page } from '../model';
-import { isOnLine, withInner, type Placed } from '../shapes/place';
+import { withInner, type Placed } from '../shapes/place';
 import { containerAt, rehomed } from './containers';
 import { copyOf, topmost } from './copies';
-import { gridOf, sheetAt, type DragTools } from './drags';
+import { gridOf, sheetAt, SNAP, type DragTools } from './drags';
 import { moved } from './edits';
 import { chosenBy, meant } from './picking';
 import { slotAt, slotted } from './stacks';
-
-/** How near a shape has to come to another to line up with it, in pixels. */
-const SNAP = 6;
-/** The boxes of the shapes that a drag of these can line up with. */
-function standing(scene: Scene, ids: readonly string[]): { all: Box[]; others: Box[] } {
-  const going = withInner(scene.family, ids);
-  const boxes = (without: ReadonlySet<string>): Box[] =>
-    [...scene.placed.values()].flatMap(({ shape }) =>
-      without.has(shape.id) || shape.shape === 'group' || isOnLine(scene.family, shape)
-        ? []
-        : (boundsOf(scene, shape.id) ?? []),
-    );
-  return { all: boxes(new Set()), others: boxes(going) };
-}
+import { standing } from './standing';
 
 type Goal = {
   /** What is let go over a container goes into it, and what is let go beside its own comes out. */

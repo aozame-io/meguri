@@ -1,0 +1,24 @@
+/** @jsxImportSource #jsx */
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
+
+import { inEnglish } from '../texts/language';
+import { plays } from './plays';
+import { samples } from './samples';
+
+const LOCKED = { control: false } as const;
+/** `DiagramEditor` for designing the screens of an app. */
+const meta: Meta<DiagramEditorProps> = {
+  title: 'Diagrams/Design',
+  component: DiagramEditor,
+  args: { label: 'A shop', defaultDiagram: samples.columns },
+  argTypes: { diagram: LOCKED, defaultDiagram: LOCKED, words: LOCKED },
+};
+export default meta;
+
+type Story = StoryObj<DiagramEditorProps>;
+
+/** A frame with twelve columns. What is moved or pulled in it lines up with them. Pictures and prints do not have them. */
+export const ColumnGuides: Story = {
+  play: inEnglish(plays.changeColumns),
+};

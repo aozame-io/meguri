@@ -38,9 +38,3 @@ export type Sizing = {
 export type Anchor = 'end' | 'both' | 'center' | 'scale';
 /** For what lies in a container that is no stack. One that is left out is held to the left, or to the top. */
 export type Anchors = { readonly x?: Anchor | undefined; readonly y?: Anchor | undefined };
-/** How a shape lies among others, and others in it. */
-export type Lying = {
-  readonly stack?: Stack | undefined;
-  readonly sizing?: Sizing | undefined;
-  readonly anchors?: Anchors | undefined;
-};
