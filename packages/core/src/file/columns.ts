@@ -1,8 +1,10 @@
 /** The columns of a frame in a file. A style has a word of our own for them, which diagrams.net keeps. */
 import { soundColumns, type Arranged, type Columns, type Scrolls } from '../columns';
+import { soundExports } from '../exported';
+import { readExported } from './exported';
 import type { Find } from './find';
 import { readAnchors, readSizing, readStack } from './stacks';
-import { flag, number, oneOf, partsOf, type Read } from './values';
+import { flag, list, number, oneOf, partsOf, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
 const CLIPS = 'meguriClip';
@@ -20,6 +22,7 @@ const readColumns: Read<Columns> = (value, at) => {
 };
 export const readArranged: Read<Arranged> = (value, at) => {
   const { get } = partsOf(value, at);
+  const exports = soundExports(get('exports', list(readExported), []));
   return {
     stack: get('stack', readStack, undefined),
     sizing: get('sizing', readSizing, undefined),
@@ -28,6 +31,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     clips: get('clips', flag, undefined),
     scrolls: get('scrolls', oneOf(...WAYS), undefined),
     stays: get('stays', flag, undefined),
+    ...(exports === undefined ? {} : { exports }),
   };
 };
 

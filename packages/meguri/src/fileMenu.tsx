@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { formatOf, type DiagramFormat, type Screens, type Stage } from '@meguri-dev/core';
+import { hasExports } from '@meguri-dev/core/internal';
 
 import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
@@ -90,6 +91,9 @@ export function FileMenu(props: FileMenuProps) {
             <MenuItem title={words.chosenPng} onClick={() => onDownload('png', true)} />
             <MenuItem title={words.chosenSvg} onClick={() => onDownload('svg', true)} />
           </>
+        )}
+        {editor === undefined || !hasExports(editor.diagram()) ? null : (
+          <MenuItem title={words.downloads.exports} onClick={() => onDownload('exports')} />
         )}
         <MenuItem
           title={words.pictureWith}

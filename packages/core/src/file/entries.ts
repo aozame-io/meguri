@@ -10,6 +10,7 @@ import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
 import { withDarks } from './darks';
 import { flowIn, sketchIn } from './effects';
+import { exportsIn } from './exported';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
 import { passageIn } from './passages';
@@ -105,6 +106,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...portsAs(thing.ports),
         ...columnsIn(thing.columns),
         ...clipsIn(thing),
+        ...exportsIn(thing.exports),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

@@ -197,7 +197,13 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
     };
     if (thing.kind === 'layer') return { ...thing, ...common };
     if (thing.kind === 'shape')
-      return { ...thing, ...common, component: linked.has(thing.id) ? undefined : made(thing) };
+      return {
+        ...thing,
+        ...common,
+        component: linked.has(thing.id) ? undefined : made(thing),
+        // The component itself is handed over, and not each of its copies
+        exports: common.copyOf === thing.copyOf ? thing.exports : undefined,
+      };
     return {
       ...thing,
       ...common,
@@ -282,6 +288,7 @@ export function continuedTo(
     component: undefined,
     role: undefined,
     told: undefined,
+    exports: undefined,
     copyOf: from.component === undefined ? from.copyOf : from.id,
   };
   const line = lineOf(from.parent, endAt(id), endAt(copy.id));

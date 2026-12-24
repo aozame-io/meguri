@@ -52,3 +52,9 @@ export const NamedLengths: Story = {
   args: { label: 'Rooms', defaultDiagram: samples.rooms },
   play: inEnglish(plays.changeRoom),
 };
+
+/** Pictures to hand over: each shape says as what it is exported, such as a PNG in two sizes and an SVG. The File menu downloads all of them in one archive. */
+export const Exports: Story = {
+  args: { label: 'Signs', defaultDiagram: samples.signs },
+  play: inEnglish(plays.addPicture),
+};

@@ -1,5 +1,6 @@
 /** Columns that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
 import type { Box, Point } from './canvas/geometry';
+import type { Exported } from './exported';
 import type { Anchors, Sizing, Stack } from './stack';
 
 export type Columns = {
@@ -22,6 +23,8 @@ export type Arranged = {
   readonly scrolls?: Scrolls | undefined;
   /** Whether it stays where it is while the frame around it scrolls. */
   readonly stays?: boolean | undefined;
+  /** The pictures that it is exported as. */
+  readonly exports?: readonly Exported[] | undefined;
   /** Where lines can be fixed to it, as parts of its width and height; left out, the places that every shape has. */
   readonly ports?: readonly Point[] | undefined;
 };

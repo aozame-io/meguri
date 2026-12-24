@@ -22,6 +22,8 @@ export {
   type PassageSide,
 } from './passage';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
+export { hasExports } from './draw/exports';
+export { MOST_EXPORTS, soundExports } from './exported';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns } from './editor/frameColumns';
