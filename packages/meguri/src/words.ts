@@ -24,6 +24,7 @@ import type { PictureLookWords } from './pictureLookWords';
 import type { PictureWords } from './pictureWords';
 import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
+import type { PrintWords } from './printWords';
 import type { RuleWords } from './ruleWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
@@ -56,6 +57,7 @@ export type DiagramWords = AboutWords &
   WayWords &
   PictureWords &
   PictureLookWords &
+  PrintWords &
   LayoutWords &
   FindWords &
   KindWords &
@@ -108,8 +110,6 @@ export type DiagramWords = AboutWords &
     save: string;
     /** By what comes out: the drawing, a picture of the page, or a picture that carries the drawing. */
     downloads: Readonly<Record<DownloadKind, string>>;
-    /** Opens the browser's window for printing, which also makes a PDF. */
-    print: string;
     /** The name of the list of shapes, and of the button that shows it. */
     shapes: string;
     /** The name of the panel with the look, and of the button that shows it. */

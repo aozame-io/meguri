@@ -7,6 +7,7 @@ import { Button, Choice, Dialog, DialogActions, Muted } from '#soroe-ui';
 
 import type { PictureLook, Wanted } from './downloads';
 import { ChooseRow, NumberRow } from './fields';
+import { svgSize } from './sheets';
 import type { DiagramWords } from './words';
 
 import s from './picture.module.css';
@@ -28,14 +29,6 @@ type PictureWindowProps = {
 };
 
 const SCALES = ['1', '2', '3', '4'] as const;
-const SIDES = ['width', 'height'] as const;
-/** As large as the picture says of itself. */
-const sizeOf = (svg: string): [number, number] => {
-  const [width = 1, height = 1] = SIDES.map((side) =>
-    Number(new RegExp(`^<svg[^>]* ${side}="(?<size>[\\d.]+)"`, 'u').exec(svg)?.groups?.['size']),
-  );
-  return [width, height];
-};
 
 type FormProps = Omit<PictureWindowProps, 'of'> & { of: Pictured };
 function PictureForm({ id, of, words, onDownload }: FormProps) {
@@ -57,7 +50,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
   const svg = drawSvg(diagram, { ...look, page, only, formulas });
   // A PNG is white behind where the page says nothing, an SVG has nothing there
   const isBare = clear || (kind === 'svg' && diagram.pages[page]?.background === undefined);
-  const [width, height] = sizeOf(svg).map((side) =>
+  const [width, height] = svgSize(svg).map((side) =>
     Math.ceil(kind === 'png' ? side * scale : side),
   );
   return (
@@ -74,7 +67,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
               ['png', 'PNG'],
               ['svg', 'SVG'],
             ]}
-            onChange={(to) => setKind(to === 'svg' ? 'svg' : 'png')}
+            onChange={setKind}
           />
           {of.chosen.length === 0 ? null : (
             <ChooseRow

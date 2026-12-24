@@ -199,3 +199,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-files
 
 `DiagramEditor` 的“文件”菜单能用图生成的内容。
+
+## diagrams-files--on-paper
+
+“打印或存为 PDF…”会询问纸张，并显示图在纸上的样子：可以放在一张纸上，也可以分成多张再拼起来。

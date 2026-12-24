@@ -22,3 +22,8 @@ type Story = StoryObj<DiagramEditorProps>;
 export const PictureWithSettings: Story = {
   play: inEnglish(plays.makePicture),
 };
+
+/** “Print or save as PDF…” asks for the paper, and shows how the drawing lies on it: on one sheet, or on many to be put together. */
+export const OnPaper: Story = {
+  play: inEnglish(plays.layOnPaper),
+};

@@ -20,6 +20,7 @@ import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
+import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { STACK_WORDS } from './stackWords';
@@ -54,6 +55,7 @@ export const zh: DiagramWords = {
   ...WAY_WORDS.zh,
   ...PICTURE_WORDS.zh,
   ...PICTURE_LOOK_WORDS.zh,
+  ...PRINT_WORDS.zh,
   ...LAYOUT_WORDS.zh,
   ...FIND_WORDS.zh,
   ...KIND_WORDS.zh,
@@ -111,7 +113,6 @@ export const zh: DiagramWords = {
     'drawio.png': '下载可再编辑的 PNG（.drawio.png）',
     'drawio.svg': '下载可再编辑的 SVG（.drawio.svg）',
   },
-  print: '打印或存为 PDF…',
   shapes: '形状',
   format: '格式',
   canvas: '图表',

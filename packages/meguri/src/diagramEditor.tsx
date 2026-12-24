@@ -199,9 +199,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
         onDownload={(...wanted) => {
           void save(...wanted);
         }}
-        onPrint={() => {
+        onPrint={(look) => {
           if (stage !== undefined)
-            printDiagram(stage.editor.diagram(), name, stage.editor.formulas());
+            printDiagram(stage.editor.diagram(), name, stage.editor.formulas(), look);
         }}
       />
       <input

@@ -35,6 +35,7 @@ import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { percentOf } from './percent';
 import { PlayButton } from './playWindow';
+import type { PrintLook } from './printing';
 import { languageOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -68,7 +69,7 @@ export type DiagramBarProps = {
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
   onDownload: (...wanted: Wanted) => void;
-  onPrint: () => void;
+  onPrint: (look: PrintLook) => void;
 };
 
 /** The bar above the drawing. */

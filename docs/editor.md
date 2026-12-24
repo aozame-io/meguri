@@ -261,8 +261,12 @@ along when it is chosen too.
 “Picture with settings…” shows the picture before it is downloaded. There you choose its size in pixels, the margin, whether
 something is behind it, and colors for a dark page. Pick “Transparent” for a picture that goes on a slide or a colored page.
 
-“Print or save as PDF…” opens the browser's window for printing. Each page of the drawing is on a sheet of its own
-size, and texts and lines stay sharp at any zoom. Choose “Save as PDF” there to get a file.
+“Print or save as PDF…” asks for the paper, shows how the drawing lies on it, and then opens the browser's window for
+printing. Choose “Save as PDF” there to get a file. Texts and lines stay sharp at any zoom.
+
+- **As large as the drawing**: each page is on a sheet of its own size. This suits a PDF that is read on a screen.
+- **A4, Letter and others**: “Fit on one sheet” makes a large drawing smaller. “Fit the width” and “In percent” spread it
+  over many sheets, which you can put together to a poster. Red lines in the preview show where a sheet ends.
 
 `name` is the name of all these files, without the end.
 

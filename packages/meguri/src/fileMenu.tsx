@@ -9,6 +9,8 @@ import { Menu, MenuItem, MenuSeparator } from '#soroe-ui';
 import type { DownloadKind, Wanted } from './downloads';
 import { PictureWindow, type Pictured } from './pictureWindow';
 import { PresentWindow, type Presented } from './presentWindow';
+import type { PrintLook } from './printing';
+import { PrintWindow } from './printWindow';
 import type { DiagramWords } from './words';
 
 export type FileMenuProps = {
@@ -24,7 +26,7 @@ export type FileMenuProps = {
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
   onDownload: (...wanted: Wanted) => void;
-  onPrint: () => void;
+  onPrint: (look: PrintLook) => void;
 };
 
 /** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. */
@@ -53,7 +55,7 @@ const picturedNow = ({ editor }: Stage): Pictured => ({
 /** What the drawing comes from, and what is made of it. */
 export function FileMenu(props: FileMenuProps) {
   const { stage, words, readOnly, fromTextId, fromTemplateId, onSave, onDownload } = props;
-  const pictureId = useId();
+  const [pictureId, printId] = [useId(), useId()];
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
   const editor = stage?.editor;
@@ -97,7 +99,13 @@ export function FileMenu(props: FileMenuProps) {
           }}
         />
         <MenuSeparator />
-        <MenuItem title={words.print} onClick={props.onPrint} />
+        <MenuItem
+          title={words.print}
+          opens={printId}
+          onClick={() => {
+            if (stage !== undefined) setPictured(picturedNow(stage));
+          }}
+        />
         <MenuItem
           title={words.present}
           onClick={() => {
@@ -106,6 +114,7 @@ export function FileMenu(props: FileMenuProps) {
         />
       </Menu>
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
+      <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
       {began === undefined ? null : (
         <PresentWindow began={began} words={words} onClose={() => setBegan(undefined)} />
       )}

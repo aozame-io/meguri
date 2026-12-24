@@ -5,47 +5,110 @@
 import { type Diagram, drawSvg, type Formulas } from '@meguri-dev/core';
 import { mark, svgText } from '@meguri-dev/core/internal';
 
+import { lay, svgSize, type PaperLook } from './sheets';
+
 /** A PDF page cannot be longer than 200 inches. */
 const MOST = 200 * 96;
+/** The paper has a margin of its own. This is for lines on the edge of the drawing. */
+const EDGE = 2;
 
-/** A document with a sheet for each page of the drawing, as large as what is on it. */
-export function printed(diagram: Diagram, name: string, formulas?: Formulas): string {
-  const sheets = diagram.pages.map((page, i) => {
-    const background = page.background ?? '#ffffff';
-    const svg = drawSvg(diagram, { page: i, background, formulas });
-    const [width = 1, height = 1] = ['width', 'height'].map((side) =>
-      Number(new RegExp(`^<svg[^>]* ${side}="(?<size>[\\d.]+)"`, 'u').exec(svg)?.groups?.['size']),
-    );
-    const scale = Math.min(1, MOST / Math.max(width, height));
-    // Rounded up, or a part of a pixel would go to a sheet of its own
-    const [wide, high] = [width, height].map((side) => `${String(Math.ceil(side * scale))}px`);
-    return {
-      style: `@page p${String(i)}{size:${wide ?? ''} ${high ?? ''};margin:0}#p${String(i)}{page:p${String(i)};width:${wide ?? ''};height:${high ?? ''}}`,
-      body: `<div id="p${String(i)}">${svg}</div>`,
-    };
+export type PrintLook = {
+  /** The place of the only page to print, from 0. Left out, all of them. */
+  page?: number | undefined;
+  /** Left out, each sheet is as large as what is on its page. */
+  paper?: PaperLook | undefined;
+};
+const px = (value: number): string => `${value.toFixed(3)}px`;
+
+type Printed = { style: string; body: string };
+
+/** The page as a picture, as it is on the paper. */
+export const pageForPrint = (
+  diagram: Diagram,
+  page: number,
+  isOnPaper: boolean,
+  formulas: Formulas | undefined,
+): string =>
+  drawSvg(diagram, {
+    page,
+    background: diagram.pages[page]?.background ?? '#ffffff',
+    margin: isOnPaper ? EDGE : undefined,
+    formulas,
+  });
+
+/** A sheet that is as large as the picture. */
+function ownSheet(svg: string, name: string): Printed {
+  const [width, height] = svgSize(svg);
+  const scale = Math.min(1, MOST / Math.max(width, height));
+  // Rounded up, or a part of a pixel would go to a sheet of its own
+  const [wide, high] = [width, height].map((side) => `${String(Math.ceil(side * scale))}px`);
+  return {
+    style: `@page ${name}{size:${wide ?? ''} ${high ?? ''};margin:0}.${name}{page:${name};width:${wide ?? ''};height:${high ?? ''}}`,
+    body: `<div class="sheet ${name}">${svg}</div>`,
+  };
+}
+
+/** The picture on sheets of that paper, each with its part of it. */
+function onPaper(svg: string, name: string, look: PaperLook): Printed {
+  const [width, height] = svgSize(svg);
+  const laid = lay([width, height], look);
+  const { columns, rows, wide, high, scale, left, top } = laid;
+  const sheets = Array.from({ length: columns * rows }, (_, i) => {
+    const [x, y] = [left - (i % columns) * wide, top - Math.floor(i / columns) * high];
+    return `<div class="sheet ${name}"><div class="area"><div class="part" style="left:${px(x)};top:${px(y)}">${svg}</div></div></div>`;
+  });
+  const [sheetWide, sheetHigh] = [laid.width, laid.height].map((side) => `${String(side)}mm`);
+  return {
+    style: [
+      `@page ${name}{size:${sheetWide ?? ''} ${sheetHigh ?? ''};margin:0}`,
+      `.${name}{page:${name};box-sizing:border-box;width:${sheetWide ?? ''};height:${sheetHigh ?? ''};padding:${String(laid.margin)}mm}`,
+      `.${name} .area{position:relative;overflow:hidden;width:${px(wide)};height:${px(high)}}`,
+      `.${name} .part{position:absolute;width:${px(width * scale)};height:${px(height * scale)}}`,
+    ].join(''),
+    body: sheets.join(''),
+  };
+}
+
+/** A document with the sheets for the drawing. */
+export function printed(
+  diagram: Diagram,
+  name: string,
+  formulas?: Formulas,
+  { page: only, paper }: PrintLook = {},
+): string {
+  const pages = diagram.pages.flatMap((_, i) => {
+    if (only !== undefined && only !== i) return [];
+    const svg = pageForPrint(diagram, i, paper !== undefined, formulas);
+    const sheet = `p${String(i)}`;
+    return [paper === undefined ? ownSheet(svg, sheet) : onPaper(svg, sheet, paper)];
   });
   return [
     '<!doctype html><html><head><meta charset="utf-8">',
     svgText(mark('title', {}, [name])),
     '<style>body{margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}',
-    'div{overflow:hidden;break-after:page}div:last-child{break-after:auto}',
+    '.sheet{overflow:hidden;break-after:page}.sheet:last-child{break-after:auto}',
     'svg{display:block;width:100%;height:100%}',
-    ...sheets.map(({ style }) => style),
+    ...pages.map(({ style }) => style),
     '</style></head><body>',
-    ...sheets.map(({ body }) => body),
+    ...pages.map(({ body }) => body),
     '</body></html>',
   ].join('');
 }
 
 /** Opens the browser's window for printing. */
-export function printDiagram(diagram: Diagram, name: string, formulas?: Formulas): void {
+export function printDiagram(
+  diagram: Diagram,
+  name: string,
+  formulas?: Formulas,
+  look?: PrintLook,
+): void {
   const page = document;
   // oxlint-disable-next-line react/iframe-missing-sandbox -- nothing in it is from elsewhere, and a sandbox would keep it from printing
   const frame = page.createElement('iframe');
   // Not `hidden`: Firefox prints nothing then
   frame.style.cssText = 'position:fixed;inset:auto 0 0 auto;width:0;height:0;border:0';
   frame.ariaHidden = 'true';
-  frame.srcdoc = printed(diagram, name, formulas);
+  frame.srcdoc = printed(diagram, name, formulas, look);
   frame.addEventListener('load', () => {
     const view = frame.contentWindow;
     view?.addEventListener('afterprint', () => frame.remove());

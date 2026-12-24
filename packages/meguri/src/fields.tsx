@@ -153,20 +153,25 @@ export function ColorRow(props: ColorRowProps) {
   );
 }
 
-export type ChooseRowProps = {
+export type ChooseRowProps<Value extends string> = {
   label: string;
-  value: string;
-  options: readonly (readonly [value: string, title: string])[];
-  onChange: (value: string) => void;
+  value: Value;
+  options: readonly (readonly [value: Value, title: string])[];
+  onChange: (value: Value) => void;
 };
 
 /** One of a few, with its name before it. */
-export function ChooseRow({ label, value, options, onChange }: ChooseRowProps) {
+export function ChooseRow<Value extends string>(props: ChooseRowProps<Value>) {
+  const { label, value, options, onChange } = props;
+  const choose = (event: FieldEvent): void => {
+    const option = options.find(([name]) => name === valueOf(event));
+    if (option !== undefined) onChange(option[0]);
+  };
   return (
     <label className={s['row']}>
       <span className={s['name']}>{label}</span>
       <span className={s['choose']}>
-        <Select value={value} onChange={(event: FieldEvent) => onChange(valueOf(event))}>
+        <Select value={value} onChange={choose}>
           {options.map(([name, title]) => (
             <option key={name} value={name}>
               {title}

@@ -17,3 +17,19 @@ export async function makePicture({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(window.getByRole('status')).toHaveTextContent(/px$/u));
   await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
 }
+
+/** Lays the drawing on two sheets of A3, side by side, and closes the window without printing. */
+export async function layOnPaper({ canvas, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('navigation', { name: 'Pages' });
+  await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Print or save as PDF…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Print or save as PDF…' }));
+  await userEvent.selectOptions(await window.findByRole('combobox', { name: 'Paper' }), 'A3');
+  await userEvent.selectOptions(
+    await window.findByRole('combobox', { name: 'Size' }),
+    'Fit the width',
+  );
+  await userEvent.selectOptions(window.getByRole('combobox', { name: 'Pages' }), 'This page');
+  await waitFor(() => expect(window.getByRole('status')).toHaveTextContent(/^\d+ sheets$/u));
+  await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
+}
