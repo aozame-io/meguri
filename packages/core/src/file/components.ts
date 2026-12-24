@@ -77,12 +77,16 @@ export const readTold: Read<Told> = (value, at) => {
   };
 };
 
-export function linksOf(find: Find): Pick<Thing, 'copyOf' | 'role' | 'told'> {
+type Links = 'copyOf' | 'role' | 'told' | 'name';
+
+export function linksOf(find: Find): Pick<Thing, Links> {
   const [id = '', role = ''] = [find('meguriCopyOf'), find('meguriRole')];
+  const name = find('meguriTitle') ?? '';
   const [text, key] = [find('meguriSource'), find('meguriSourceKey')];
   return {
     ...(id === '' ? {} : { copyOf: heard(id) }),
     ...(role === '' ? {} : { role: heard(role) }),
+    ...(name === '' ? {} : { name: heard(name) }),
     ...(text === undefined && key === undefined
       ? {}
       : {
@@ -97,9 +101,11 @@ export const linksIn = ({
   copyOf,
   role,
   told,
-}: Pick<Thing, 'copyOf' | 'role' | 'told'>): Record<string, string | undefined> => ({
+  name,
+}: Pick<Thing, Links>): Record<string, string | undefined> => ({
   meguriCopyOf: said(copyOf),
   meguriRole: said(role),
+  meguriTitle: said(name),
   meguriSource: said(told?.text),
   meguriSourceKey: said(told?.key),
 });

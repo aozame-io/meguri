@@ -10,18 +10,20 @@ import { Muted, Tool, Tree, type TreeItem, type TreeRow } from '#soroe-ui';
 import { cx } from './cx';
 import { kindNameOf } from './describe';
 import { dragEntry } from './dragEntry';
+import { EntryName } from './entryName';
 import type { PressEvent } from './events';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
 
 type Item = TreeItem & { readonly entry: Entry; readonly children?: readonly Item[] };
-type Pressed = { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
+type Pressed = { detail: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
 type Naming = { words: DiagramWords; components: ReadonlyMap<string, string> };
-/** What a thing is called in the list: by the name of its component, by what is written on it, or by its form. */
+/** What a thing is called in the list: by its name or that of its component, by what is written on it, or by its form. */
 function nameOf(thing: Thing, { words, components }: Naming): string {
   const names = [
+    thing.name,
     thing.kind === 'shape' ? thing.component?.name : undefined,
     plain(thing.text).trim().split('\n')[0],
     components.get(thing.copyOf ?? ''),
@@ -29,6 +31,16 @@ function nameOf(thing: Thing, { words, components }: Naming): string {
   const own = names.find((name) => name !== undefined && name.trim() !== '');
   return own ?? (thing.kind === 'layer' ? words.layer : kindNameOf(thing, words));
 }
+
+/** The name that it was given; a layer has it as its text. */
+const ownNameOf = (thing: Thing): string => {
+  if (thing.kind === 'layer') return plain(thing.text);
+  return (thing.kind === 'shape' ? thing.component?.name : undefined) ?? thing.name ?? '';
+};
+const lineOf = (list: HTMLElement | null, id: string): HTMLElement | undefined =>
+  [...(list?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])].find(
+    (line) => line.dataset['item'] === id,
+  );
 
 const items = new WeakMap<Entry, Item>();
 /** The same one while nothing in it changes: the list draws only the lines that are new. */
@@ -49,6 +61,7 @@ function itemOf(entry: Entry, naming: Naming): Item {
 export function Outline({ stage, words }: { stage: Stage; words: DiagramWords }) {
   const { editor, commands } = stage;
   const [open, setOpen] = useState<readonly string[]>([]);
+  const [named, setNamed] = useState<string | undefined>(undefined);
   const ref = useRef<HTMLDivElement>(null);
   const names = useId();
   const page = editor.page();
@@ -66,10 +79,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
   }, [editor, last]);
   useEffect(() => {
     if (last === undefined) return;
-    const lines = [...(ref.current?.querySelectorAll('[data-entry]') ?? [])];
-    lines
-      .find((line) => line instanceof HTMLElement && line.dataset['entry'] === last)
-      ?.scrollIntoView({ block: 'nearest' });
+    lineOf(ref.current, last)?.scrollIntoView({ block: 'nearest' });
   }, [last, open]);
 
   useEffect(() => {
@@ -79,7 +89,9 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
       const { target } = event;
       const on = target instanceof Element ? target.closest('[role="treeitem"]') : null;
       const id = on?.querySelector<HTMLElement>('[data-entry]')?.dataset['entry'];
-      if (!event.altKey || by === undefined || id === undefined) return;
+      if (id === undefined || target instanceof HTMLInputElement) return;
+      if (event.key === 'F2') setNamed(id);
+      if (!event.altKey || by === undefined) return;
       event.preventDefault();
       commands.stepEntry(id, by);
     };
@@ -114,19 +126,34 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
         <span className={cx(s['arrow'], isOpen && s['is-open'])}>
           {item.children === undefined ? null : <ChevronRightIcon />}
         </span>
-        <Tool
-          id={`${names}${id}`}
-          className={s['name']}
-          tabIndex={-1}
-          title={item.title}
-          onPointerDown={(event: PressEvent) => dragEntry(event, id, commands, canHold)}
-          onClick={(event: Pressed) => {
-            commands.chooseEntry(id, event.ctrlKey || event.metaKey || event.shiftKey);
-            commands.show();
-          }}
-        >
-          {item.title}
-        </Tool>
+        {named === id ? (
+          <EntryName
+            id={`${names}${id}`}
+            label={words.nameEntry(item.title)}
+            name={ownNameOf(thing)}
+            onDone={(name, byKey) => {
+              setNamed(undefined);
+              if (name !== undefined) commands.nameEntry(id, name);
+              if (byKey) lineOf(ref.current, id)?.focus();
+            }}
+          />
+        ) : (
+          <Tool
+            id={`${names}${id}`}
+            className={s['name']}
+            tabIndex={-1}
+            title={item.title}
+            onPointerDown={(event: PressEvent) => dragEntry(event, id, commands, canHold)}
+            onClick={(event: Pressed) => {
+              // The frameworks call a double click by different names
+              if (event.detail === 2) setNamed(id);
+              commands.chooseEntry(id, event.ctrlKey || event.metaKey || event.shiftKey);
+              commands.show();
+            }}
+          >
+            {item.title}
+          </Tool>
+        )}
         <Tool
           className={s['sign']}
           tabIndex={tabIndex}

@@ -69,6 +69,12 @@ aside.is-wide.is-wide {
   color: var(--soroe-text-muted);
 }
 
+/* The field in place of a name */
+.naming {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Seen where the pointer or the keyboard is, and where they are on */
 .sign:not([aria-pressed="true"], :focus-visible) {
   opacity: 0;

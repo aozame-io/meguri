@@ -18,7 +18,7 @@ export function describe({ editor, commands }: Stage, words: DiagramWords): stri
   if (chosen.length > 1) return words.chosenMany(chosen.length);
   const all = editor.page().things.filter((thing) => thing.kind !== 'layer');
   const said = words.chosen({
-    name: kindNameOf(only, words),
+    name: only.name ?? kindNameOf(only, words),
     text: plain(only.text).replaceAll('\n', ' '),
     at: all.findIndex((thing) => thing.id === only.id) + 1,
     count: all.length,
