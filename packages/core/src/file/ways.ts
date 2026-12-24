@@ -3,7 +3,7 @@ import type { Point } from '../canvas/geometry';
 import type { Knot, Way } from '../shapes/knots';
 import { nameOfWay } from '../shapes/wayForm';
 import { DiagramError } from './error';
-import { flag, list, partsOf, point, wrong, type Read } from './values';
+import { flag, list, number, partsOf, point, wrong, type Read } from './values';
 
 const readKnot: Read<Knot> = (value, at) => {
   const { need, get } = partsOf(value, at);
@@ -17,11 +17,18 @@ export const readWay: Read<Way> = (value, at) => {
   const { need, get } = partsOf(value, at);
   const knots = need('knots', list(readKnot));
   if (knots.length < 2) throw wrong(`${at}.knots`, 'two points or more');
-  return { knots, closed: get('closed', flag, false) };
+  const starts = get('starts', list(number), []);
+  const isSound = [...starts, knots.length].every(
+    (start, i, all) => Number.isInteger(start) && start - (all[i - 1] ?? 0) >= 2,
+  );
+  if (!isSound) throw wrong(`${at}.starts`, 'the first point of each ring');
+  const closed = get('closed', flag, false);
+  return { knots, closed, ...(starts.length === 0 ? {} : { starts }) };
 };
 const pair = (one: Point | undefined): number[] | undefined => one && [one.x, one.y];
-export const wayAs = ({ knots, closed }: Way): unknown => ({
+export const wayAs = ({ knots, closed, starts }: Way): unknown => ({
   closed: closed || undefined,
+  starts,
   knots: knots.map(({ at, before, after }) => ({
     at: pair(at),
     before: pair(before),

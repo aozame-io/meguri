@@ -9,8 +9,9 @@ import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { DiagramEditor } from '../src/diagramEditor';
 import { valueOf } from '../src/events';
 import { DiagramStyles as StyledPage } from '../src/index';
+import { percentOf } from '../src/percent';
 import { StyleTag } from '../src/styleTag';
-import { percentOf, wordsOf } from '../src/words';
+import { wordsOf } from '../src/words';
 import {
   canvas,
   clear,

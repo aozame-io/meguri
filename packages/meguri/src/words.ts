@@ -4,6 +4,7 @@ import type { Language } from '@meguri-dev/core/internal';
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { BpmnWords } from './bpmnWords';
+import type { CombineWords } from './combineWords';
 import type { CommentWords } from './commentWords';
 import type { ComponentWords } from './componentWords';
 import type { DownloadKind } from './downloads';
@@ -40,6 +41,7 @@ export type DiagramWords = AboutWords &
   BpmnWords &
   CommentWords &
   ComponentWords &
+  CombineWords &
   EdgeWords &
   EffectWords &
   ExploreWords &
@@ -250,6 +252,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     downloads: { ...words.downloads, ...own.downloads },
     dashes: { ...words.dashes, ...own.dashes },
     lineUps: { ...words.lineUps, ...own.lineUps },
+    combines: { ...words.combines, ...own.combines },
     tableActions: { ...words.tableActions, ...own.tableActions },
     templateKinds: { ...words.templateKinds, ...own.templateKinds },
     layouts: { ...words.layouts, ...own.layouts },
@@ -285,15 +288,4 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     colorNames: { ...words.colorNames, ...own.colorNames },
     arrowNames: { ...words.arrowNames, ...own.arrowNames },
   };
-}
-
-/** A scale as people read it: `125%`. */
-export function percentOf(scale: number, locale: string): string {
-  const options = { style: 'percent', maximumFractionDigits: 0 } as const;
-  try {
-    return new Intl.NumberFormat(locale, options).format(scale);
-  } catch {
-    // A locale that `Intl` does not take
-    return new Intl.NumberFormat('en', options).format(scale);
-  }
 }

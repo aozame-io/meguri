@@ -1,18 +1,7 @@
 /** What the stories of following lines and of looking for shapes do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import { switchShadow } from './diagramEdges';
-import {
-  insertTemplate,
-  keepShape,
-  openFormat,
-  settleComment,
-  stopFlow,
-  turnFormulas,
-  turnPaper,
-  type Steps,
-} from './diagramPanels';
-import { shapeCup } from './diagramPen';
+import { openFormat, type Steps } from './diagramPanels';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
 async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
@@ -233,13 +222,5 @@ export const ways = {
   findServer,
   findText,
   hopLines,
-  insertTemplate,
-  keepShape,
   presentPages,
-  settleComment,
-  shapeCup,
-  stopFlow,
-  switchShadow,
-  turnFormulas,
-  turnPaper,
 };

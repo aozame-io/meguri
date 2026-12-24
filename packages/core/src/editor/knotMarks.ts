@@ -2,7 +2,7 @@
 import type { Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
-import { dividedWay, piecesOf, type Way } from '../shapes/knots';
+import { besideKnot, dividedWay, piecesOf, type Way } from '../shapes/knots';
 import { grip } from './grips';
 
 type KnotOptions = {
@@ -16,10 +16,9 @@ type KnotOptions = {
 
 export function knotMarks(way: Way, { view, touch, knot, divides }: KnotOptions): Mark[] {
   const on = (point: Point): Point => toScreen(view, point);
-  const count = way.knots.length;
   // Those of the points beside it bend the same pieces
   const near = new Set(
-    knot === undefined ? [] : [knot, (knot + 1) % count, (knot + count - 1) % count],
+    knot === undefined ? [] : [knot, besideKnot(way, knot, 1), besideKnot(way, knot, -1)],
   );
   const handles = way.knots.flatMap((one, i) => {
     if (!near.has(i)) return [];
