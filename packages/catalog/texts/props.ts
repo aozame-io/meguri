@@ -23,6 +23,8 @@ export const PROPS_JA: Words = {
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '文字の中の数式を描くもの。`meguri/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。',
+  'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':
+    '図の中に本物の画面を出します。データに `screen` がある図形について、そのページの `<iframe>` など、見せるものを作って返します。ダブルクリックか Enter で画面の中を操作でき、画面の外を押すと終わります。名前はファイルから来るので、アプリが持つ一覧と照らし合わせてください。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
@@ -58,6 +60,8 @@ export const PROPS_ZH: Words = {
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
+  'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':
+    '在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':

@@ -462,24 +462,25 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props -->
 
-| prop                | 类型                                    | 说明                                                                                                                                |
-| ------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `label` \*          | `string`                                | 用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。                                                                                |
-| `diagram`           | `Diagram`                               | 由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。 |
-| `defaultDiagram`    | `Diagram`                               | 初始的图，用于由编辑器自己保存图的情况。                                                                                            |
-| `onChange`          | `(diagram: Diagram) => void`            | 编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。                                                                          |
-| `onSave`            | `(diagram: Diagram) => void`            | 在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。                                   |
-| `onOpen`            | `() => void`                            | 选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。                                              |
-| `ownShapes`         | `readonly OwnShape[]`                   | 用户自己的图形，显示在图形列表下方，用于由应用保存的情况。                                                                          |
-| `defaultOwnShapes`  | `readonly OwnShape[]`                   | 用户自己的图形的初始值，用于由编辑器自己保存的情况。                                                                                |
-| `onOwnShapesChange` | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                              |
-| `templates`         | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                       |
-| `formulas`          | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                         |
-| `name`              | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                       |
-| `readOnly`          | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                          |
-| `paper`             | `"theme" \| "white"`                    | 深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。                                            |
-| `locale`            | `string`                                | 界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。                                                             |
-| `words`             | `DiagramOwnWords`                       | 用自己的文字替换内置文字：`{ save: 'Publish' }`。                                                                                   |
-| `className`         | `string`                                | 用于它在页面中的位置，例如高度。                                                                                                    |
+| prop                | 类型                                    | 说明                                                                                                                                                                                                 |
+| ------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` \*          | `string`                                | 用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。                                                                                                                                                 |
+| `diagram`           | `Diagram`                               | 由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。                                                                  |
+| `defaultDiagram`    | `Diagram`                               | 初始的图，用于由编辑器自己保存图的情况。                                                                                                                                                             |
+| `onChange`          | `(diagram: Diagram) => void`            | 编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。                                                                                                                                           |
+| `onSave`            | `(diagram: Diagram) => void`            | 在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。                                                                                                    |
+| `onOpen`            | `() => void`                            | 选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。                                                                                                               |
+| `ownShapes`         | `readonly OwnShape[]`                   | 用户自己的图形，显示在图形列表下方，用于由应用保存的情况。                                                                                                                                           |
+| `defaultOwnShapes`  | `readonly OwnShape[]`                   | 用户自己的图形的初始值，用于由编辑器自己保存的情况。                                                                                                                                                 |
+| `onOwnShapesChange` | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                               |
+| `templates`         | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                        |
+| `formulas`          | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                          |
+| `screens`           | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。 |
+| `name`              | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                        |
+| `readOnly`          | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                           |
+| `paper`             | `"theme" \| "white"`                    | 深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。                                                                                                             |
+| `locale`            | `string`                                | 界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。                                                                                                                              |
+| `words`             | `DiagramOwnWords`                       | 用自己的文字替换内置文字：`{ save: 'Publish' }`。                                                                                                                                                    |
+| `className`         | `string`                                | 用于它在页面中的位置，例如高度。                                                                                                                                                                     |
 
 <!-- /props -->
