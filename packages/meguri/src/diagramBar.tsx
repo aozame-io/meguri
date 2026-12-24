@@ -4,6 +4,7 @@ import {
   formatOf,
   type DiagramFormat,
   type OwnShape,
+  type Screens,
   type Stage,
   type Thing,
 } from '@meguri-dev/core';
@@ -35,6 +36,7 @@ import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '
 import type { DownloadKind } from './downloads';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
+import { PlayButton } from './playWindow';
 import { languageOf, percentOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -48,6 +50,7 @@ export type DiagramBarProps = {
   readOnly: boolean;
   /** The drawings to begin with that the app brings. */
   templates: readonly OwnShape[];
+  screens: Screens | undefined;
   /** Without room for everything on a line or two: no lines between the groups, and no hand, as a finger is one. */
   narrow: boolean;
   shapes: boolean;
@@ -209,6 +212,9 @@ export function DiagramBar(props: DiagramBarProps) {
           />
         ) : null}
         <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
+        {stage === undefined ? null : (
+          <PlayButton stage={stage} words={words} screens={props.screens} />
+        )}
       </span>
       {readOnly ? null : (
         <>

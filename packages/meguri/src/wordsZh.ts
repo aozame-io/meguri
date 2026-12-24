@@ -5,6 +5,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { TABLE_WORDS } from './tableWords';
@@ -36,6 +37,7 @@ export const zh: DiagramWords = {
   ...RULE_WORDS.zh,
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
+  ...PLAY_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,
   lineUps: {
     left: '左对齐',

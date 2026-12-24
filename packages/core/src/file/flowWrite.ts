@@ -5,6 +5,7 @@
  */
 import { sameBox } from '../canvas/geometry';
 import { plain, type Diagram, type Line, type Page, type Shape, type Thing } from '../model';
+import { nodesAmong, nodeUnder } from './flowNodes';
 import { OWN } from './flowRead';
 import {
   BRANCH,
@@ -78,14 +79,14 @@ function nodeFor(before: Entry, shape: Shape, file: Entry): Entry {
     [OWN]: undefined,
   });
 }
-function edgeFor(before: Entry, line: Line): Entry {
+function edgeFor(before: Entry, line: Line, nodes: ReadonlyMap<string, string>): Entry {
   const data = dataIn(before);
   const next = changed(data, { [SCENARIOS]: scenariosFor(data, line) });
   const label = plain(line.text);
   return changed(before, {
     id: before['id'] ?? line.id,
-    source: line.from.thing,
-    target: line.to.thing,
+    source: nodes.get(line.from.thing ?? ''),
+    target: nodes.get(line.to.thing ?? ''),
     label: label === '' ? undefined : label,
     data: isEmpty(next) ? before['data'] : next,
     [OWN]: undefined,
@@ -116,24 +117,33 @@ function sorted(page: Page, before: FlowThings | undefined) {
   const layers = new Set(page.things.flatMap(({ kind, id }) => (kind === 'layer' ? [id] : [])));
   const was = new Set([...(before?.shapes ?? []), ...(before?.lines ?? [])].map(({ id }) => id));
   const isFree = ({ id, parent }: Thing): boolean => was.has(id) || layers.has(parent ?? '');
-  const shapes = page.things.filter(
-    (thing): thing is Shape =>
-      thing.kind === 'shape' &&
-      isFree(thing) &&
-      (was.has(thing.id) ||
-        ((thing.shape === 'rectangle' || thing.shape === BRANCH) &&
-          !thing.container &&
-          thing.image === undefined)),
+  const free = page.things.filter(
+    (thing): thing is Shape => thing.kind === 'shape' && isFree(thing),
+  );
+  const shapes = nodesAmong(
+    free.filter(
+      ({ id, shape, container, image }) =>
+        was.has(id) ||
+        ((shape === 'rectangle' || shape === BRANCH) && !container && image === undefined),
+    ),
+    (shape) => was.has(shape.id) || known(shape, SCREEN) !== undefined,
   );
   const ids = new Set(shapes.map(({ id }) => id));
-  const lines = page.things.filter(
-    (thing): thing is Line =>
-      thing.kind === 'line' &&
-      isFree(thing) &&
-      ids.has(thing.from.thing ?? '') &&
-      ids.has(thing.to.thing ?? ''),
+  /** For each shape the screen that it is, or stands on. */
+  const nodes = new Map(
+    free.flatMap((shape): [string, string][] => {
+      const node = ids.has(shape.id) ? shape : nodeUnder(shape, shapes);
+      return node === undefined ? [] : [[shape.id, node.id]];
+    }),
   );
-  return { shapes, lines };
+  const isMove = ({ from, to }: Line): boolean => {
+    const [a, b] = [nodes.get(from.thing ?? ''), nodes.get(to.thing ?? '')];
+    return a !== undefined && b !== undefined && (a !== b || from.thing === to.thing);
+  };
+  const lines = page.things.filter(
+    (thing): thing is Line => thing.kind === 'line' && isFree(thing) && isMove(thing),
+  );
+  return { shapes, lines, nodes };
 }
 
 /** What the file cannot show at all: other shapes, other layers, other pages, and how the page looks. */
@@ -195,12 +205,12 @@ export function writeFlow(diagram: Diagram): string {
   if (page === undefined) throw new TypeError('a drawing without a page');
   const file: Entry = diagram.flow ?? { epic: page.name, nodes: [], edges: [] };
   const before = flowThings(file);
-  const { shapes, lines } = sorted(page, before);
+  const { shapes, lines, nodes: nodeOf } = sorted(page, before);
   const find = (name: 'nodes' | 'edges', all: readonly Thing[], { id }: Thing): Entry =>
     listIn(file, name)[all.findIndex((thing) => thing.id === id)] ?? {};
   const next = changed(file, {
     nodes: shapes.map((shape) => nodeFor(find('nodes', before.shapes, shape), shape, file)),
-    edges: lines.map((line) => edgeFor(find('edges', before.lines, line), line)),
+    edges: lines.map((line) => edgeFor(find('edges', before.lines, line), line, nodeOf)),
     [OWN]: undefined,
   });
   const usual = flowThings(next);

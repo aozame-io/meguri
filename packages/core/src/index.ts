@@ -34,4 +34,6 @@ export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';
 export type { Screens } from './editor/screens';
+export type { Move } from './play/moves';
+export { createPlayer, type Player, type PlayerOptions } from './play/player';
 export { createStage, type Stage, type StageOptions } from './editor/stage';

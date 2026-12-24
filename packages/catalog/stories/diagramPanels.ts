@@ -42,8 +42,8 @@ export async function changeRules({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }
 
-/** Puts another screen into the first shape. */
-export async function chooseScreen({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+/** Puts another screen into the first shape, and goes from it to the next. */
+export async function tryScreens({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(canvasElement.querySelectorAll('[data-screen]')).toHaveLength(4));
   drawing.focus();
@@ -57,4 +57,9 @@ export async function chooseScreen({ canvas, canvasElement, userEvent }: Steps):
   await waitFor(() =>
     expect(canvasElement.querySelector('[data-screen="shop"]')).toHaveTextContent('Shop: dark'),
   );
+  await userEvent.click(canvas.getByRole('button', { name: 'Try the screens' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Try the screens' }));
+  await userEvent.click(await window.findByRole('button', { name: 'Open the cart' }));
+  await waitFor(() => expect(window.getByRole('status')).toHaveTextContent('Checkout'));
+  await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }

@@ -48,6 +48,16 @@ beforeAll(async () => {
       window.changes = 0;
       window.show(fixed, { ...diagram, pages: diagram.pages.map((page) => ({ ...page, things: page.things.map((thing) =>
         names[thing.id] === undefined ? thing : { ...thing, data: [{ name: 'screen', value: names[thing.id] }] }) })) });
+    };
+    // The shape \`b\` stands on \`a\`, and one of them has a screen
+    window.over = (id, by, name) => {
+      const { things } = diagram.pages[0];
+      const { box } = things.find((thing) => thing.id === 'a');
+      window.show(false, { ...diagram, pages: [{ ...diagram.pages[0], things: things.filter(({ kind }) => kind !== 'line').map((thing) => ({
+        ...thing,
+        ...(thing.id === 'b' ? { box: { x: box.x + by.x, y: box.y + by.y, width: 20, height: 20 } } : {}),
+        ...(thing.id === id ? { data: [{ name: 'screen', value: name }] } : {}),
+      })) }] });
     };`,
   );
   const built = await Bun.build({ entrypoints: [join(dir, 'page.ts')], target: 'browser' });
@@ -169,6 +179,24 @@ test('Enter goes into it, and Escape out of it', async () => {
   await seen(`document.querySelector('${A}').inert && document.activeElement.id === 'plan'`, '1');
   // The shape is still there: its text was not typed, and it was not removed
   expect(await view.evaluate<number>('window.changes')).toBe(0);
+});
+test('what the drawing has before a screen is seen over it, and what is behind is not', async () => {
+  await seen(
+    'window.over',
+    `(() => {
+      window.over('a', { x: 20, y: 20 }, 'part');
+    })()`,
+  );
+  const front = `Array.from(document.querySelectorAll('.meguri-front [data-thing]'), (one) => one.dataset.thing)`;
+  await seen(`${front}.length > 0`, '1');
+  expect(await view.evaluate<string[]>(front)).toEqual(['b']);
+  // The pointer goes through it to the shape
+  const [x, y] = await spotOf('.meguri-paper [data-thing="b"]');
+  await view.click(x, y);
+  expect(await view.evaluate<string[]>('window.stage.editor.selection()')).toEqual(['b']);
+  await view.evaluate(`window.over('b', { x: 20, y: 20 }, 'part')`);
+  await seen(`document.querySelector('[data-screen="b"]') !== null`, '1');
+  expect(await view.evaluate<string[]>(front)).toEqual([]);
 });
 test('one that was never in sight is not made', async () => {
   await showing(false, { a: 'part', b: 'other' });

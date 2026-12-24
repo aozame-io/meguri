@@ -123,6 +123,10 @@ The name comes from the file, so look it up in a list of your own and do not tak
 With `screenList`, the format panel has a field to choose the screen of a shape: `[{ name, title, group }]`, where `name`
 is what `screens` is asked for.
 
+“Try the screens” in the bar shows them one at a time, from the chosen one or the first, and goes on as the lines say.
+To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
+seen while you try the screens. The other moves are buttons below the screen.
+
 ## Templates
 
 “Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and

@@ -106,3 +106,40 @@ describe('choosing a screen in the panel', () => {
     expect(all('section[aria-label="Screen"]')).toEqual([]);
   });
 });
+
+describe('trying the screens', () => {
+  const button = (name: string): HTMLElement => one(`button[aria-label="${name}"]`);
+  const FLOW = JSON.stringify({
+    nodes: [
+      { id: 'shop', data: { label: 'Shop', stories: [{ id: 'shop' }] } },
+      { id: 'cart', data: { label: 'Cart', stories: [{ id: 'cart' }] } },
+    ],
+    edges: [{ id: 'buy', source: 'shop', target: 'cart', label: 'Buy' }],
+  });
+  const next = (): HTMLElement[] => all('[role="group"][aria-label="Go on to"] button');
+
+  test('goes from the first screen to the next, and ends with the window', async () => {
+    const opened = await open({ diagram: await readDiagram(FLOW), screens });
+    button('Try the screens').click();
+    await flush();
+    const played = (): string | null => one('.meguri-play p').textContent;
+    expect(played()).toBe('screen shop');
+    expect(next().map((one_) => one_.textContent)).toEqual(['Buy']);
+    next()[0]?.click();
+    await flush();
+    expect(played()).toBe('screen cart');
+    expect(next()).toEqual([]);
+    button('Back').click();
+    await flush();
+    expect(played()).toBe('screen shop');
+    const window = one('dialog[open]');
+    if (window instanceof HTMLDialogElement) window.close();
+    await flush();
+    expect(all('.meguri-play')).toEqual([]);
+    expect(opened.edits()).toBe(0);
+  });
+  test('there is no button for a drawing without screens', async () => {
+    await open({ diagram: await readDrawio(fileOf(cells(''))) });
+    expect(all('button[aria-label="Try the screens"]')).toEqual([]);
+  });
+});

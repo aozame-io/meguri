@@ -1,0 +1,124 @@
+/**
+ * A drawing as a prototype: which screens it has and which leads to which. A line between two of them is a move. One
+ * that begins at a shape on a screen begins at that place of it: a press there goes on.
+ */
+import { holdsBox, minus, type Box } from '../canvas/geometry';
+import { boundsOf, type Scene } from '../draw/scene';
+import { screenOf } from '../editor/screens';
+import { plain, type Arrow, type Shape } from '../model';
+import { isLane } from '../shapes/lanes';
+
+export type Move = {
+  /** The id of the line. */
+  readonly line: string;
+  /** What the line says, or else the name of where it leads. */
+  readonly label: string;
+  /** The id of the shape that it leads to. */
+  readonly to: string;
+  /** The id of the shape that it begins at: the screen itself, or one that stands on it. */
+  readonly at: string;
+  /** Where on the screen it begins, from the corner of it. `undefined` for the screen as a whole. */
+  readonly place: Box | undefined;
+};
+
+const area = ({ width, height }: Box): number => width * height;
+
+/** The shape that is the whole screen for this one: what it stands on, or itself. */
+function wholeOf(scene: Scene, id: string): string | undefined {
+  const own = scene.placed.get(id);
+  const box = boundsOf(scene, id);
+  if (own === undefined || box === undefined) return undefined;
+  if (screenOf(own.shape) !== undefined) return id;
+  const under = scene.order.flatMap((thing): { shape: Shape; bounds: Box }[] => {
+    const bounds = thing.kind === 'shape' ? boundsOf(scene, thing.id) : undefined;
+    return thing.kind === 'shape' && bounds !== undefined && thing.id !== id && !isLane(thing)
+      ? [{ shape: thing, bounds }]
+      : [];
+  });
+  const around = under
+    .filter(({ bounds }) => area(bounds) > area(box) && holdsBox(bounds, box))
+    .toSorted((a, b) => area(a.bounds) - area(b.bounds));
+  const screen = around.find(({ shape }) => screenOf(shape) !== undefined);
+  if (screen !== undefined) return screen.shape.id;
+  // One that is only drawn may have parts in parts. What goes around whole screens is none itself
+  const drawn = around.findLast(
+    ({ bounds }) =>
+      !under.some(
+        ({ shape, bounds: other }) => screenOf(shape) !== undefined && holdsBox(bounds, other),
+      ),
+  );
+  return drawn?.shape.id ?? id;
+}
+
+export const nameOf = (scene: Scene, id: string): string => {
+  const shape = scene.placed.get(id)?.shape;
+  return shape === undefined ? '' : plain(shape.text).trim() || (screenOf(shape) ?? '');
+};
+
+const hasHead = ({ head }: Arrow): boolean => head !== 'none' && head !== '';
+
+export type Prototype = {
+  /** The moves that begin at the screen, in the order of the drawing. */
+  readonly from: (id: string) => readonly Move[];
+  /** Where to begin: at the screen of that shape, or else at the first one that no move leads to. */
+  readonly start: (id?: string) => string | undefined;
+  /** The ids of the shapes and lines that are seen with the screen, without itself. */
+  readonly inside: (id: string) => readonly string[];
+};
+
+export function prototypeOf(scene: Scene): Prototype {
+  const wholes = new Map<string, string | undefined>();
+  const whole = (id: string | undefined): string | undefined => {
+    if (id === undefined) return undefined;
+    if (!wholes.has(id)) wholes.set(id, wholeOf(scene, id));
+    return wholes.get(id);
+  };
+  const moves = new Map<string, Move[]>();
+  const reached = new Set<string>();
+  const add = (line: string, label: string, [begin, end]: readonly [string, string]): void => {
+    const [from, to] = [whole(begin), whole(end)];
+    if (from === undefined || to === undefined || from === to) return;
+    const [box, outer] = [boundsOf(scene, begin), boundsOf(scene, from)];
+    const place =
+      begin === from || box === undefined || outer === undefined
+        ? undefined
+        : { ...minus(box, outer), width: box.width, height: box.height };
+    moves.set(from, [
+      ...(moves.get(from) ?? []),
+      { line, label: label || nameOf(scene, to), to, at: begin, place },
+    ]);
+    reached.add(to);
+  };
+  for (const { id } of scene.order) {
+    const line = scene.lines.get(id)?.line;
+    const [from, to] = [line?.from.thing, line?.to.thing];
+    if (line === undefined || from === undefined || to === undefined) continue;
+    const label = plain(line.text).trim();
+    const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
+    if (isOn || !isBack) add(id, label, [from, to]);
+    if (isBack) add(id, label, [to, from]);
+  }
+  return {
+    from: (id) => moves.get(id) ?? [],
+    start(id) {
+      const wanted = whole(id);
+      if (wanted !== undefined) return wanted;
+      const shapes = scene.order.flatMap((thing) => (thing.kind === 'shape' ? [thing] : []));
+      const [first] = [
+        ...shapes.filter((shape) => moves.has(shape.id) && !reached.has(shape.id)),
+        ...shapes.filter((shape) => screenOf(shape) !== undefined),
+        ...shapes.filter((shape) => moves.has(shape.id)),
+      ];
+      return first?.id;
+    },
+    inside: (id) =>
+      scene.order.flatMap((thing) => {
+        if (thing.id === id) return [];
+        const isIn =
+          thing.kind === 'line'
+            ? whole(thing.from.thing) === id && whole(thing.to.thing) === id
+            : thing.kind === 'shape' && whole(thing.id) === id;
+        return isIn ? [thing.id] : [];
+      }),
+  };
+}

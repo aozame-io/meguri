@@ -5,7 +5,7 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { changeRules, chooseScreen, openFormat, turnFormulas } from './diagramPanels';
+import { changeRules, openFormat, tryScreens, turnFormulas } from './diagramPanels';
 import { process } from './sampleBpmn';
 import {
   around,
@@ -269,10 +269,10 @@ export const StyleRules: Story = {
   play: inEnglish(changeRules),
 };
 
-/** A `*.flow.json` file. `screens` puts the real screens of the app into the shapes, and `screenList` lets the reader choose one. */
+/** A `*.flow.json` file. `screens` puts the real screens of the app into the shapes, and `screenList` lets the reader choose one. “Try the screens” goes from one to the next. */
 export const ScreenFlow: Story = {
   args: { label: 'From shop to order', defaultDiagram: shopFlow, screens, screenList },
-  play: inEnglish(chooseScreen),
+  play: inEnglish(tryScreens),
 };
 
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */

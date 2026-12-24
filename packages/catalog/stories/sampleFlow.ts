@@ -1,5 +1,5 @@
 /** The screens of a small shop, for the diagram editor. An app would show its real pages or stories in their place. */
-import { readDiagram, type ScreenChoice } from 'meguri/preact';
+import { readDiagram, type Diagram, type Page, type ScreenChoice, type Thing } from 'meguri/preact';
 
 const PAGES: Readonly<Record<string, { title: string; lines: readonly string[]; next: string }>> = {
   'shop--default': { title: 'Shop', lines: ['Dark roast', 'Light roast', 'Decaf'], next: 'Cart' },
@@ -23,13 +23,21 @@ const add = (tag: string, text: string, style: string): HTMLElement =>
 export function screens(name: string): HTMLElement | undefined {
   const page = PAGES[name];
   if (page === undefined) return undefined;
-  const screen = add('div', '', 'height:100%;font:24px sans-serif;color:#1c2430;background:#fff');
+  const screen = add(
+    'div',
+    '',
+    'position:relative;height:100%;font:24px sans-serif;color:#1c2430;background:#fff',
+  );
   screen.append(
     add('p', page.title, 'margin:0;padding:24px;font-weight:bold;color:#fff;background:#23508e'),
     ...page.lines.map((line) =>
       add('p', line, 'margin:24px;padding:24px;background:#eef2f8;border-radius:12px'),
     ),
-    add('button', page.next, 'margin:24px;padding:16px 32px;font:inherit'),
+    add(
+      'button',
+      page.next,
+      'position:absolute;left:24px;bottom:24px;width:342px;height:64px;font:inherit',
+    ),
   );
   return screen;
 }
@@ -44,7 +52,7 @@ const edge = (source: string, target: string, label: string) => ({
   target,
   label,
 });
-export const shopFlow = await readDiagram(
+const flow = await readDiagram(
   JSON.stringify({
     title: 'From shop to order',
     nodes: [
@@ -62,3 +70,24 @@ export const shopFlow = await readDiagram(
     ],
   }),
 );
+
+/** Marks the button at the end of the screen of the shop, and lets the line to the next screen begin there. */
+function marked(things: readonly Thing[]): readonly Thing[] {
+  const shop = things.find((thing) => thing.id === 'shop');
+  if (shop?.kind !== 'shape') return things;
+  const button: Thing = {
+    ...shop,
+    id: 'cart-button',
+    data: undefined,
+    text: [],
+    box: { x: shop.box.x + 24, y: shop.box.y + 632, width: 342, height: 64 },
+    look: { ...shop.look, fill: undefined, stroke: '#c0303d', strokeWidth: 4, dash: [4, 3] },
+  };
+  const fromButton = (thing: Thing): Thing =>
+    thing.kind === 'line' && thing.id === 'shop-checkout'
+      ? { ...thing, from: { ...thing.from, thing: button.id } }
+      : thing;
+  return [...things.map(fromButton), button];
+}
+const withMark = (page: Page): Page => ({ ...page, things: marked(page.things) });
+export const shopFlow: Diagram = { ...flow, pages: flow.pages.map(withMark) };

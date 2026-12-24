@@ -2,13 +2,14 @@
  * Real screens in the drawing: a page of an app or a component in the box of a shape, over the picture of it. Which one
  * is in the data of the shape under the name `screen`, so it is in the file, and the panel for data changes it.
  *
- * They lie between the paper and what is drawn over it, and a press goes through them to the shape below, so a screen is
+ * They lie between the paper and what is drawn over it (`front.ts` draws what the drawing has before them), and a press goes through them to the shape below, so a screen is
  * chosen, moved and resized as any shape. Only the one that is in use takes the pointer and the keys itself.
  */
 import type { Size, View } from '../canvas/view';
 import type { Scene } from '../draw/scene';
 import type { Shape, Thing } from '../model';
 import type { Placed } from '../shapes/place';
+import { createFront } from './front';
 
 /**
  * Makes what is shown for the name, such as an `<iframe>`. It fills the box; nothing leaves the shape as it is drawn. The
@@ -79,6 +80,7 @@ export function createScreens(
   layer.className = 'meguri-screens';
   if (before === undefined) host.append(layer);
   else before.before(layer);
+  const drawFront = createFront(layer);
   const shown = new Map<string, Shown>();
   let used: string | undefined;
   const stop = new AbortController();
@@ -160,6 +162,11 @@ export function createScreens(
         style.zIndex = String(depth);
       }
       for (const id of left) drop(id);
+      drawFront(
+        scene,
+        view,
+        new Set([...shown].flatMap(([id, { place }]) => (place === undefined ? [] : [id]))),
+      );
     },
     destroy() {
       stop.abort();

@@ -81,6 +81,20 @@
     border: 0;
   }
 
+  /* Shapes and lines that stand before a screen (editor/front.ts). The order of the screens is their z-index too */
+  .meguri-front {
+    position: absolute;
+    inset: 0;
+    z-index: 2147483647;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The marks say where a pointer hits them, and here none does */
+  .meguri-front * {
+    pointer-events: none;
+  }
+
   /* What moves along lines (draw/flow.ts, which has the same rule for files) */
   @keyframes meguri-stage-flow {
     from {
@@ -93,7 +107,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .meguri-canvas[data-flow="on"] .meguri-paper [data-flow] {
+    .meguri-canvas[data-flow="on"] .meguri-paper [data-flow],
+    .meguri-canvas[data-flow="on"] .meguri-front [data-flow] {
       animation: meguri-stage-flow var(--time) linear var(--wait) infinite var(--way);
     }
   }
@@ -224,6 +239,50 @@
   .meguri-canvas:focus-visible:not([data-pointer]) {
     outline: 2px solid var(--soroe-accent-text, light-dark(#2a5bd7, #7ba0ff));
     outline-offset: -2px;
+  }
+
+  /* One screen of a drawing that is played (play/player.ts) */
+  .meguri-play {
+    position: relative;
+    overflow: hidden;
+    outline: none;
+    transform-origin: 0 0;
+  }
+
+  /* Behind a page that has no color of its own. What is drawn stands without a box around it */
+  .meguri-play[data-real] {
+    background: light-dark(#fff, #1a1a1a);
+  }
+
+  .meguri-play > * {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .meguri-play > svg,
+  .meguri-play > svg * {
+    pointer-events: none;
+  }
+
+  /* A place that leads on. It shows only when the pointer or the focus is there, as nothing marks it in the app */
+  .meguri-play > button {
+    inset-inline: auto;
+    /* stylelint-disable-next-line soroe/both-directions -- a place on the screen counts from the left, whichever way the page is written */
+    left: 0;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+    border-radius: 4px;
+  }
+
+  .meguri-play > button:hover,
+  .meguri-play > button:focus-visible {
+    outline: 3px solid light-dark(#2a5bd7, #7ba0ff);
+    background: light-dark(rgb(42 91 215 / 12%), rgb(123 160 255 / 16%));
   }
 
   /* The field a text is typed in, over its place on the paper */
