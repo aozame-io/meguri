@@ -8,18 +8,19 @@ import type { Darks, Diagram, Line, Page, Shape, Thing } from '../model';
 import { isTable } from '../shapes/tables';
 import {
   NO_STYLES,
+  STYLED_PARTS,
   type ColorStyle,
-  type Styled,
+  type LengthStyle,
+  type StyledPart,
   type Styles,
   type TextStyle,
   type TextStyleLook,
 } from '../style';
 import type { Editor } from './editor';
 import { patched } from './edits';
+import { isLength, lengthened, lengthOf, lengthsAt, lengthSeen } from './lengths';
 import { partsOf, withTableLook, withTableText } from './tableLooks';
 
-export type StyledPart = keyof Styled;
-export const STYLED_PARTS = ['fill', 'stroke', 'color', 'text'] as const satisfies StyledPart[];
 const COLOR_PARTS = ['fill', 'stroke', 'color'] as const;
 type Drawn = Shape | Line;
 
@@ -51,6 +52,8 @@ const colorStyleIn = (styles: Styles, id: string): ColorStyle | undefined =>
 const colorIn = (styles: Styles, id: string): string | undefined => colorStyleIn(styles, id)?.color;
 const textIn = (styles: Styles, id: string): TextStyle | undefined =>
   styles.texts.find((one) => one.id === id);
+const lengthIn = (styles: Styles, id: string): number | undefined =>
+  styles.lengths?.find((one) => one.id === id)?.length;
 
 const colorOf = ({ look, textLook }: Drawn, part: 'fill' | 'stroke' | 'color') =>
   part === 'color' ? textLook.color : look[part];
@@ -102,6 +105,14 @@ function restyled(thing: Thing, was: Styles, is: Styles): Thing {
       if (sameText(now, next.textLook)) styled[part] = id;
       continue;
     }
+    if (isLength(part)) {
+      const [before, now] = [lengthIn(was, id), lengthIn(is, id)];
+      if (now === undefined) continue;
+      if (before !== now && before === lengthOf(next, part) && next.kind === 'shape')
+        next = lengthened(next, part, now);
+      if (lengthOf(next, part) === now) styled[part] = id;
+      continue;
+    }
     const [before, now] = [colorIn(was, id), colorIn(is, id)];
     if (now === undefined) continue;
     if (before !== now && before === colorOf(next, part)) next = colored(next, part, now);
@@ -147,12 +158,46 @@ function withStyle(
   if (part === 'fill' && color !== undefined)
     next = withTableLook(page, ids, { fill: color, gradient: undefined });
   if (part === 'stroke' && color !== undefined) next = withTableLook(page, ids, { stroke: color });
-  return patched(next, all, (thing) =>
-    thing.kind === 'layer' || thing.styled?.[part] === style
-      ? thing
-      : { ...thing, styled: { ...thing.styled, [part]: style } },
-  );
+  const length = style === undefined || !isLength(part) ? undefined : lengthIn(styles, style);
+  return patched(next, all, (thing) => {
+    if (thing.kind === 'layer' || thing.styled?.[part] === style) return thing;
+    const named = { ...thing, styled: { ...thing.styled, [part]: style } };
+    return length === undefined || named.kind !== 'shape' || !isLength(part)
+      ? named
+      : lengthened(named, part, length);
+  });
 }
+
+/** The styles with one more, made of how the thing looks. Nothing where the thing has nothing of the kind. */
+function withNew(
+  styles: Styles,
+  thing: Drawn,
+  part: StyledPart,
+  named: { readonly id: string; readonly name: string },
+): Styles | undefined {
+  const { colors, texts, lengths = [] } = styles;
+  if (part === 'text')
+    return { ...styles, texts: [...texts, { ...named, ...textStyleOf(thing.textLook) }] };
+  if (isLength(part)) {
+    const length = lengthSeen(thing, part);
+    return length === undefined
+      ? undefined
+      : { ...styles, lengths: [...lengths, { ...named, length }] };
+  }
+  const color = colorOf(thing, part);
+  return color === undefined ? undefined : { ...styles, colors: [...colors, { ...named, color }] };
+}
+
+/** The parts of a thing that can go by a style, and whether it has something there to make one of. */
+export const partsAt = (thing: Drawn): { part: StyledPart; isSet: boolean }[] =>
+  STYLED_PARTS.flatMap((part): { part: StyledPart; isSet: boolean }[] => {
+    if (isLength(part))
+      return lengthsAt(thing).includes(part)
+        ? [{ part, isSet: lengthSeen(thing, part) !== undefined }]
+        : [];
+    if (part === 'fill' && thing.kind !== 'shape') return [];
+    return [{ part, isSet: part === 'text' || colorOf(thing, part) !== undefined }];
+  });
 
 export function styleCommands(editor: Editor) {
   const stylesNow = (): Styles => editor.diagram().styles ?? NO_STYLES;
@@ -186,11 +231,27 @@ export function styleCommands(editor: Editor) {
         `style ${id} ${Object.keys(change).join(' ')}`,
       );
     },
+    addLengthStyle(name: string, length: number): void {
+      put(({ lengths = [], ...styles }) => ({
+        ...styles,
+        lengths: [...lengths, { id: newId(), name, length }],
+      }));
+    },
+    changeLengthStyle(id: string, change: Partial<Omit<LengthStyle, 'id'>>): void {
+      put(
+        (styles) => ({
+          ...styles,
+          lengths: styles.lengths?.map((one) => (one.id === id ? { ...one, ...change } : one)),
+        }),
+        `style ${id} ${Object.keys(change).join(' ')}`,
+      );
+    },
     /** What goes by the style stays as it looks. */
     removeStyle(id: string): void {
-      put(({ colors, texts }) => ({
+      put(({ colors, texts, lengths }) => ({
         colors: colors.filter((one) => one.id !== id),
         texts: texts.filter((one) => one.id !== id),
+        lengths: lengths?.filter((one) => one.id !== id),
       }));
     },
     /** Lets what is chosen go by a style. */
@@ -204,13 +265,8 @@ export function styleCommands(editor: Editor) {
       const first = editor.chosen().find((thing) => thing.kind !== 'layer');
       if (first === undefined) return;
       const id = newId();
-      const { colors, texts } = stylesNow();
-      const color = part === 'text' ? undefined : colorOf(first, part);
-      if (part !== 'text' && color === undefined) return;
-      const styles: Styles =
-        color === undefined
-          ? { colors, texts: [...texts, { id, name, ...textStyleOf(first.textLook) }] }
-          : { colors: [...colors, { id, name, color }], texts };
+      const styles = withNew(stylesNow(), first, part, { id, name });
+      if (styles === undefined) return;
       const shown = editor.page().id;
       editor.editAll((diagram) => ({
         ...diagram,

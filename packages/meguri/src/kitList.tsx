@@ -1,7 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Diagram, Kit, Stage } from '@meguri-dev/core';
-import { componentsOf, isBareKit, kitFrom, type KitState } from '@meguri-dev/core/internal';
+import {
+  componentsOf,
+  hasStyles,
+  isBareKit,
+  kitFrom,
+  type KitState,
+} from '@meguri-dev/core/internal';
 
 import { FolderOpenIcon, PlusIcon, SyncIcon, TrashIcon } from '#icons';
 import { useRef } from '#jsx';
@@ -31,7 +37,6 @@ function OneKit({ state, stage, words, onAdded }: OneProps) {
   const { id, name, page, styles } = kit;
   const { commands } = stage;
   const diagram: Diagram = { pages: [page], kept: undefined };
-  const hasStyles = styles.colors.length + styles.texts.length > 0;
   return (
     <section aria-label={name}>
       <div className={s['head']}>
@@ -43,7 +48,7 @@ function OneKit({ state, stage, words, onAdded }: OneProps) {
             onClick={() => commands.takeKit(newer)}
           />
         )}
-        {isTaken || !hasStyles ? null : (
+        {isTaken || !hasStyles(styles) ? null : (
           <ToolButton
             icon={<PlusIcon />}
             label={words.takeKitStyles(name)}

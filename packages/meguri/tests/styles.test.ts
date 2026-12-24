@@ -36,7 +36,14 @@ test('a style of a text is used by another shape, and changed for both', async (
   bold.click();
   await flush();
   expect(['a', 'b'].map((id) => shape(editor.now(), id).textLook.bold)).toEqual([true, true]);
-  await click('Add a color style');
+  const add = async (kind: string): Promise<void> => {
+    const kinds = [...one('aside section[aria-label="Styles"]').querySelectorAll('button')];
+    kinds.find((el) => el.textContent.trim() === kind)?.click();
+    await flush();
+  };
+  await add('Length');
+  expect(editor.now().styles?.lengths).toMatchObject([{ name: 'Length 1', length: 16 }]);
+  await add('Color');
   expect(editor.now().styles?.colors).toHaveLength(1);
   await click('Delete the style “Text 1”');
   expect(editor.now().styles?.texts).toEqual([]);
