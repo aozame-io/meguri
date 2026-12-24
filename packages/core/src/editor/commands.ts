@@ -28,6 +28,7 @@ import { freshShape, sizeOf } from './newShapes';
 import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
 import { meant } from './picking';
+import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
@@ -157,6 +158,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...lookCommands(editor),
     ...outlineCommands(editor),
     ...pageCommands(editor),
+    ...portCommands(editor),
     ...readCommands(editor),
     ...replaceCommands(editor),
     ...stacking(editor),

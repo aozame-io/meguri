@@ -29,6 +29,7 @@ import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { passageOf } from './passages';
+import { portsIn } from './ports';
 import { shadeOf } from './shades';
 import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
@@ -217,6 +218,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     ...wayOf(find('meguriWay'), shape),
     stack: stackOf(find),
     anchors: anchorsOf(find),
+    ...portsIn(find),
     columns: columnsOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),

@@ -109,7 +109,7 @@ describe('the bar', () => {
     await click('Draw a line');
     pointer('pointermove', canvas(), onScreen(60, 60));
     await flush();
-    expect(all('[data-part="port"]')).toHaveLength(4);
+    expect(all('[data-part="port"]')).toHaveLength(8);
     await click('Select');
     expect(canvas().dataset['tool']).toBe('select');
   });

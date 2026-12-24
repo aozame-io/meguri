@@ -247,6 +247,7 @@ const thing =
       otherSize: get('otherSize', size, undefined),
       placed: get('placed', point, undefined),
       ...readArranged(value, at),
+      ports: get('ports', maybe(list(point)), undefined),
     };
   };
 

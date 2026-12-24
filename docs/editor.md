@@ -316,8 +316,14 @@ Some of it looks different here than in the program the file comes from:
 | Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there |
 | See what can be done with it    | Press the right button, or hold a finger on it                             |
 
-A line that ends at a shape follows it, and finds its way around the two shapes. Let go near the middle of a side,
-it stays fixed there. A line that you let go beside every shape ends at that point.
+A line that ends at a shape follows it, and finds its way around the two shapes. Let go near one of the dots
+that the shape shows then, it stays fixed there. The dots are at the middles of the sides, and on a long side also halfway to
+its corners. A line that you let go beside every shape ends at that point.
+
+A shape can have connection points of its own, such as one for each line that comes to a wide box. Press the right button
+where the line should end and choose “Add a connection point here”. On a point, the same menu takes it away, and “Reset the
+connection points” brings back those that every shape has. They are seen while the shape is chosen. `.drawio` files keep them
+as `points`.
 
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
 shows with which. A side that you pull stops at the edges of others too.
@@ -411,6 +417,10 @@ buttons that add a corner, turn the line around, and let it find its own way aga
 “Pen” in the toolbar draws a form of your own. Press to put a point, or press and drag to bend the way through it. A
 press on the first point closes the form. A press on the last one, Enter or Esc ends it open. Shift keeps the next
 point in one of eight directions, Ctrl or ⌘ puts it past the grid, and Ctrl+Z takes back the last one.
+
+“Freehand” draws the way the mouse, the finger or the stylus goes, and stays for the next stroke until Esc. The line becomes a
+form with few points, so it can be changed like one of the pen. When it ends near where it began, it closes, and is not
+filled: a ring around something does not cover it.
 
 Double-click the form to change it, or press “Edit points” in the format panel:
 
