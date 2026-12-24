@@ -19,3 +19,18 @@ export function withRadius(page: Page, ids: readonly string[], radius: number): 
   );
   return { ...page, things };
 }
+
+const CORNERS: ReadonlySet<string> = new Set(['absoluteArcSize', 'arcSize']);
+const isCorner = ([name]: readonly [string, number]): boolean => CORNERS.has(name);
+
+/** The shape with corners as the other one has them, where both can be round. */
+export function sameCorners(shape: Shape, from: Shape): Shape {
+  if (!from.look.rounded || !canRound(from.shape) || !canRound(shape.shape)) return shape;
+  return {
+    ...shape,
+    params: Object.fromEntries([
+      ...Object.entries(shape.params).filter((entry) => !isCorner(entry)),
+      ...Object.entries(from.params).filter(isCorner),
+    ]),
+  };
+}

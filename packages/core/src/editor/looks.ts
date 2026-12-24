@@ -1,5 +1,6 @@
 /** The look of one thing for others, chosen by what they are, and shapes the other way around. */
 import type { Line, Page, Shape, Thing } from '../model';
+import { sameCorners } from '../shapes/corners';
 import { isLocked } from '../shapes/place';
 import type { Editor } from './editor';
 import { patched } from './edits';
@@ -11,7 +12,7 @@ type Drawn = Shape | Line;
 function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
   const { textLook } = from;
   const isLine = from.kind === 'line';
-  const { fill, gradient, gradientTo, body, rounded, ...drawn } =
+  const { fill, gradient, gradientTo, body, rounded, shade, ...drawn } =
     from.kind === 'shape' ? lookSeen(page, from) : from.look;
   const { beside, inset, sideways, align, valign, back, wraps, ...letters } = textLook;
   const kinds = new Map(page.things.map((thing) => [thing.id, thing.kind]));
@@ -19,7 +20,7 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
     ids.filter((id) => kinds.get(id) === from.kind),
     ids.filter((id) => kinds.get(id) !== from.kind),
   ];
-  const inside = isLine ? {} : { fill, gradient, gradientTo, body };
+  const inside = isLine ? {} : { fill, gradient, gradientTo, body, shade };
   let next = withTableLook(page, alike, { ...drawn, ...inside, rounded });
   next = withTableLook(next, others, drawn);
   next = withTableText(next, ids, letters);
@@ -31,6 +32,8 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
   return patched(next, alike, (thing): Thing => {
     if (thing.kind === 'layer') return thing;
     const { styled } = from;
+    if (thing.kind === 'shape' && from.kind === 'shape')
+      return { ...sameCorners(thing, from), styled };
     if (thing.kind === 'shape' || from.kind !== 'line') return { ...thing, styled };
     const { route, curved, start, end, flow } = from;
     return { ...thing, styled, route, curved, start, end, flow };
