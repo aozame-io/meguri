@@ -1,5 +1,5 @@
 /** What a page holds, as a list with things inside of things, and what is moved to another place in that list. */
-import type { Page, Thing } from '../model';
+import { richOf, type Page, type Thing } from '../model';
 import { familyOf, isLocked, isOnLine, isShown, withInner, type Family } from '../shapes/place';
 import { isTable, ROW, spotOf } from '../shapes/tables';
 import { nameOf } from './componentNames';
@@ -147,6 +147,23 @@ export function outlineCommands(editor: Editor) {
         return thing !== undefined && isShown(family, thing) && !isLocked(family, thing);
       });
       editor.edit(() => page, { select });
+    },
+    /** Gives an entry a name; an empty one takes it away again. The variants of a component have one name. */
+    nameEntry(id: string, name: string): void {
+      const thing = familyOf(editor.page().things).byId.get(id);
+      const set = thing?.kind === 'shape' ? thing.component?.set : undefined;
+      const called = (one: Thing): Thing => {
+        const component = one.kind === 'shape' ? one.component : undefined;
+        if (one.id !== id && (set === undefined || component?.set !== set)) return one;
+        if (one.kind === 'layer') return { ...one, text: richOf(name) };
+        if (one.kind === 'shape' && component !== undefined)
+          return { ...one, component: { ...component, name } };
+        return { ...one, name: name === '' ? undefined : name };
+      };
+      editor.editAll((diagram) => ({
+        ...diagram,
+        pages: diagram.pages.map((page) => ({ ...page, things: page.things.map(called) })),
+      }));
     },
     canMoveEntry: (id: string, to: Spot): boolean => {
       const page = editor.page();

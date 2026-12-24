@@ -39,7 +39,7 @@ const OWN = new Set([
   'role',
 ]);
 /** What a copy has for itself, wherever its component stands. */
-const PLACE = new Set(['parent', 'placed', 'rotation', 'hidden', 'locked']);
+const PLACE = new Set(['name', 'parent', 'placed', 'rotation', 'hidden', 'locked']);
 
 /** The value that a copy has after its component went from `was` to `is`. */
 const taken = (own: unknown, was: unknown, is: unknown, whole: boolean): unknown =>

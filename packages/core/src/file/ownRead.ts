@@ -195,6 +195,7 @@ const thing =
       styled: get('styled', readStyled, undefined),
       unruled: get('unruled', flag, undefined),
       kept: get('drawio', kept, undefined),
+      name: get('name', string, undefined),
       link: get('link', string, undefined),
       tooltip: get('tooltip', string, undefined),
       data: get('data', data, undefined),

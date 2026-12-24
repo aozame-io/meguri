@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { richOf } from '../../core/src/model';
 import { drawing, frame, made } from '../../core/tests/stackSamples';
 import { clear, click, open, press, shape, thing, thingsOf } from './editorStage';
@@ -73,4 +74,33 @@ test('the keys go through the list, choose, and change the order', async () => {
   expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(['frame', 'back', 'in']);
   await keyOn('frame', 'ArrowDown', true);
   expect(editor.edits()).toBe(1);
+});
+
+test('a line gets a name of its own, which files keep', async () => {
+  const editor = await open({ defaultDiagram: page() });
+  await contents();
+  const typed = async (key: string, name: string): Promise<void> => {
+    const field = one('[data-entry] input');
+    if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
+    field.value = name;
+    field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    await flush();
+  };
+  await keyOn('frame', 'F2');
+  await typed('Enter', 'Card');
+  expect(names()).toEqual(['Card', 'Back']);
+  await keyOn('back', 'F2');
+  await typed('Escape', 'Gone');
+  expect(names()).toEqual(['Card', 'Back']);
+  const kept = await Promise.all(
+    (['json', 'drawio'] as const).map((form) => readDiagram(writeDiagram(editor.now(), form))),
+  );
+  expect(kept.map((diagram) => shape(diagram, 'frame').name)).toEqual(['Card', 'Card']);
+  one('[data-entry="frame"] button').dispatchEvent(
+    new MouseEvent('click', { bubbles: true, detail: 2 }),
+  );
+  await flush();
+  await typed('Enter', '');
+  expect(names()).toEqual(['Rectangle', 'Back']);
+  expect(shape(editor.now(), 'frame').name).toBeUndefined();
 });
