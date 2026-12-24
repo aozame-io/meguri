@@ -599,6 +599,12 @@ a list of the variants. The copy becomes the one you choose and keeps what you c
 inside a copy of a card can be another variant than in the other cards. The variants do not follow each other: a new
 color goes into each of them, or into a [style](#styles) that they share.
 
+Variants can differ in more than one thing, such as a button in two states and two sizes. Choose a variant, type a name
+like “Size” into “New property” and press the plus sign. Each variant then has a name and a value for every property, and
+the panel of a copy has a list for each. When you choose “Large”, the copy becomes the large variant that is most like it
+in everything else, so a disabled button stays disabled if there is a large disabled one. You do not need a variant for
+every combination.
+
 Variants can react while you [try the screens](#screen-flows). Choose a variant and say in the panel what a copy of it
 becomes “When pressed” and “Under the pointer”. For a switch, let “Off” become “On” when pressed, and “On” become “Off”.
 What was pressed stays that way until you start again; what the pointer does ends when it leaves. A finger is never over

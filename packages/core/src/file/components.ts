@@ -1,16 +1,22 @@
 /** Components and their copies in a file. In a style they are words of our own, which diagrams.net keeps. */
 import type { Told } from '../about';
-import type { Component } from '../component';
+import type { Component, Trait } from '../component';
 import type { Thing } from '../model';
 import type { Find } from './find';
-import { partsOf, string, type Read } from './values';
+import { list, partsOf, string, type Read } from './values';
 
+const readTrait: Read<Trait> = (value, at) => {
+  const { need } = partsOf(value, at);
+  return { name: need('name', string), value: need('value', string) };
+};
 export const readComponent: Read<Component> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
     name: get('name', string, ''),
     set: get<string | undefined>('set', string, undefined),
     kind: get<string | undefined>('kind', string, undefined),
+    kindName: get<string | undefined>('kindName', string, undefined),
+    also: get<Trait[] | undefined>('also', list(readTrait), undefined),
     press: get<string | undefined>('press', string, undefined),
     hover: get<string | undefined>('hover', string, undefined),
   };
@@ -27,14 +33,25 @@ function heard(text: string): string {
   }
 }
 
+/** Names and values as in the address of a web page: either may hold any sign. */
+const traitsOf = (text: string): Trait[] =>
+  [...new URLSearchParams(text)].map(([name, value]) => ({ name, value }));
+const traitsIn = (traits: readonly Trait[] | undefined): string | undefined =>
+  traits === undefined || traits.length === 0
+    ? undefined
+    : new URLSearchParams(traits.map(({ name, value }) => [name, value])).toString();
+
 export function componentOf(find: Find): Component | undefined {
   if (find('meguriComponent') !== '1') return undefined;
   const [set, kind] = [find('meguriSet'), find('meguriKind')];
+  const [kindName, also] = [find('meguriKindName'), find('meguriTraits')];
   const [press, hover] = [find('meguriPress'), find('meguriHover')];
   return {
     name: heard(find('meguriName') ?? ''),
     ...(set === undefined ? {} : { set: heard(set) }),
     ...(kind === undefined ? {} : { kind: heard(kind) }),
+    ...(kindName === undefined ? {} : { kindName: heard(kindName) }),
+    ...(also === undefined ? {} : { also: traitsOf(heard(also)) }),
     ...(press === undefined ? {} : { press: heard(press) }),
     ...(hover === undefined ? {} : { hover: heard(hover) }),
   };
@@ -46,6 +63,8 @@ export const componentIn = (
   meguriName: component === undefined || component.name === '' ? undefined : said(component.name),
   meguriSet: said(component?.set),
   meguriKind: said(component?.kind),
+  meguriKindName: said(component?.kindName),
+  meguriTraits: said(traitsIn(component?.also)),
   meguriPress: said(component?.press),
   meguriHover: said(component?.hover),
 });

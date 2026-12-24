@@ -1,6 +1,6 @@
 /** The drawings of the stories, by the names that the stories have for them. */
 import { process } from './sampleBpmn';
-import { products } from './sampleComponents';
+import { products, sizes } from './sampleComponents';
 import { wired } from './sampleCrossings';
 import {
   around,
@@ -29,6 +29,7 @@ import { ticket } from './sampleTicket';
 export const samples = {
   process,
   products,
+  sizes,
   wired,
   around,
   drawn,
