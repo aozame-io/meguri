@@ -28,13 +28,17 @@ import { gateway } from './samplePorts';
 import { poster } from './samplePoster';
 import { relation } from './sampleRelation';
 import { search } from './sampleScreen';
+import { longPage } from './sampleScroll';
 import { running } from './sampleServices';
+import { shelf } from './sampleShelf';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
 
 export const samples = {
   phone,
+  shelf,
+  longPage,
   columns,
   process,
   poster,

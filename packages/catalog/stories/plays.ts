@@ -24,6 +24,8 @@ import { askOnTop } from './diagramPassages';
 import { ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
+import { scrollShop } from './diagramScroll';
+import { cutShelf } from './diagramShelf';
 import { ways } from './diagramWays';
 
 export const plays = {
@@ -39,6 +41,7 @@ export const plays = {
   chooseFirst,
   chooseSize,
   cropHills,
+  cutShelf,
   cutTicket,
   drawnThings,
   fillCard,
@@ -52,6 +55,7 @@ export const plays = {
   makePicture,
   readCard,
   ringShape,
+  scrollShop,
   settleComment,
   shapeCup,
   spreadLines,

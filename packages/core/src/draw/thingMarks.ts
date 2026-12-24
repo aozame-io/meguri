@@ -83,7 +83,7 @@ export function shapePath({ shape, box }: Placed): Path {
   );
 }
 
-function transformOf({ box, rotation }: Placed): string {
+export function transformOf({ box, rotation }: Placed): string {
   const [x, y] = [String(tidy(box.width / 2)), String(tidy(box.height / 2))];
   const turn = rotation === 0 ? '' : ` rotate(${String(tidy(rotation))} ${x} ${y})`;
   return `translate(${String(tidy(box.x))} ${String(tidy(box.y))})${turn}`;

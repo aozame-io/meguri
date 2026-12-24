@@ -28,3 +28,15 @@ export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },
   play: inEnglish(plays.askOnTop),
 };
+
+/** A frame that is a screen shows nothing beyond its edge: a row of cards that goes on, or a round form that is only half on it. */
+export const CutOff: Story = {
+  args: { label: 'A tea shop', defaultDiagram: samples.shelf },
+  play: inEnglish(plays.cutShelf),
+};
+
+/** A frame that scrolls: its page goes up and down in “Try the screens”, and a row of cards in it sideways. What is beside the frame stays. */
+export const Scrolling: Story = {
+  args: { label: 'A tea shop', defaultDiagram: samples.longPage },
+  play: inEnglish(plays.scrollShop),
+};
