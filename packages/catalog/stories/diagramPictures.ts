@@ -16,7 +16,8 @@ export async function cropHills(steps: Steps): Promise<void> {
   await userEvent.click(part.getByRole('button', { name: 'Crop' }));
   await waitFor(() => expect(drawing.querySelectorAll('[data-part="whole"]')).toHaveLength(1));
   const left = part.getByRole('spinbutton', { name: /^Cut off left/u });
-  await expect(left).toHaveValue(10);
+  // The field follows the chosen picture a moment after it is drawn
+  await waitFor(() => expect(left).toHaveValue(10));
   await userEvent.clear(left);
   await userEvent.type(left, '4');
   await waitFor(() =>

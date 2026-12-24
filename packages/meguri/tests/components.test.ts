@@ -157,3 +157,20 @@ test('a property is added to the variants, and a copy has a list for each', asyn
   await click('Remove the property “State”');
   expect(shape(editor.now(), variant).component).toMatchObject({ kind: 'Large', kindName: 'Size' });
 });
+
+test('components have their names over them, in short where there is no room, and not to a reader', async () => {
+  const kind = (id: string, name: string): Shape => ({
+    ...BUTTON,
+    id,
+    component: { name: 'Button', set: 's', kind: name },
+  });
+  const main: Shape = { ...BUTTON, id: 'card', component: { name: '' } };
+  const things = [main, kind('a', 'On'), kind('b', 'Pressed for a long time'), BUTTON];
+  const names = (): string[] =>
+    all('[data-part="component"]').map((sign) => sign.textContent.trim());
+  await open({ defaultDiagram: drawing(things) });
+  expect(names()).toEqual(['Buy', 'Button: On', 'Pressed for…']);
+  clear();
+  await open({ defaultDiagram: drawing(things), readOnly: true });
+  expect(names()).toEqual([]);
+});
