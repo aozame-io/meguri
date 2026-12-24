@@ -10,6 +10,7 @@ import type { XmlElement } from './file/xml';
 import { newId } from './id';
 import type { Rule } from './rule';
 import type { Sides, Sizing, Stack } from './stack';
+import type { Styled, Styles } from './style';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
 export type Run = {
@@ -116,6 +117,7 @@ type Common = About & {
   readonly text: RichText;
   /** The component it is a copy of, or the thing in it that this one stands for in a copy. */
   readonly copyOf?: string | undefined;
+  readonly styled?: Styled | undefined;
   readonly hidden: boolean;
   readonly locked: boolean;
   /** Whether the rules of the page leave it as it is. */
@@ -228,6 +230,7 @@ export type Page = {
 export type DiagramFormat = 'json' | 'drawio' | 'flow';
 export type Diagram = {
   readonly pages: readonly Page[];
+  readonly styles?: Styles | undefined;
   /** The form of the file it came from, in which it is saved again. Left out, it is `json`. */
   readonly format?: DiagramFormat | undefined;
   /** The `*.flow.json` file as it was read, so that writing changes only what was edited. */

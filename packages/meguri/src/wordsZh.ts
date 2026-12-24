@@ -11,6 +11,7 @@ import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { STACK_WORDS } from './stackWords';
+import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
 import type { DiagramWords } from './words';
 
@@ -39,6 +40,7 @@ export const zh: DiagramWords = {
   ...EFFECT_WORDS.zh,
   ...RULE_WORDS.zh,
   ...STACK_WORDS.zh,
+  ...STYLE_WORDS.zh,
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...COMMENT_WORDS.zh,

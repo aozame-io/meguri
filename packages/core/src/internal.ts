@@ -20,6 +20,7 @@ export { FRAME, formNameOf, iconParams, isRounded, LANE_ON_SIDE, sizeOf } from '
 export { PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
+export { type StyledPart, STYLED_PARTS } from './editor/styles';
 export { type TableAxis } from './editor/tableEdits';
 export { lookSeen, withTableLook, withTableText } from './editor/tableLooks';
 export { LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';

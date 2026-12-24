@@ -35,6 +35,7 @@ import { LayoutPart } from './layoutPart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
 import { StackPart } from './stackPart';
+import { StyledPart, StylesPart } from './stylesPart';
 import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
 
@@ -245,6 +246,7 @@ export function FormatPanel({
     return (
       <>
         <PagePart editor={editor} words={words} math={math} />
+        <StylesPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart commands={commands} words={words} />
         <LayersPart editor={editor} words={words} />
@@ -269,6 +271,7 @@ export function FormatPanel({
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       <LayerRow {...some} />
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
+      <StyledPart editor={editor} commands={commands} words={words} />
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}

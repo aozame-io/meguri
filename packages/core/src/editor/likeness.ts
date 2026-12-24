@@ -24,7 +24,17 @@ const partsOf = (value: unknown): Map<string, unknown> =>
   );
 
 /** What every thing has for itself. */
-const OWN = new Set(['id', 'kind', 'kept', 'copyOf', 'component', 'box', 'look', 'textLook']);
+const OWN = new Set([
+  'id',
+  'kind',
+  'kept',
+  'copyOf',
+  'component',
+  'box',
+  'look',
+  'textLook',
+  'styled',
+]);
 /** What a copy has for itself, wherever its component stands. */
 const PLACE = new Set(['parent', 'placed', 'rotation', 'hidden', 'locked']);
 
@@ -82,8 +92,12 @@ function followedPiece(
   if (next.kind === 'layer' || was.kind === 'layer' || is.kind === 'layer') return next;
   const look = mixed(next.look, [was.look, is.look], whole);
   const textLook = mixed(next.textLook, [was.textLook, is.textLook], whole);
+  const own = next.styled ?? {};
+  const styled = mixed(own, [was.styled ?? {}, is.styled ?? {}], whole);
   const drawn =
-    look === next.look && textLook === next.textLook ? next : { ...next, look, textLook };
+    look === next.look && textLook === next.textLook && styled === own
+      ? next
+      : { ...next, look, textLook, styled };
   if (drawn.kind !== 'shape' || was.kind !== 'shape' || is.kind !== 'shape') return drawn;
   const leaves = findsOwn(drawn, main.family, is, isRoot);
   const box = mixed(drawn.box, [was.box, is.box], whole, leaves);

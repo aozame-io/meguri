@@ -26,6 +26,7 @@ import { readHtml } from './html';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
+import { styledOf } from './styles';
 import { elementsOf, type XmlElement } from './xml';
 
 function dashOf(pattern: string | undefined): number[] {
@@ -231,6 +232,7 @@ export function readCell(kept: Kept): Thing {
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
     ...copyOf(find),
+    ...styledOf(find),
     ...(find('styleRules') === '0' ? { unruled: true } : {}),
     kept,
     ...aboutOf(around),

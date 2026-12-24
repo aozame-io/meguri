@@ -17,6 +17,7 @@ import {
 import { commentAs } from './comments';
 import { TYPE, VERSION } from './ownRead';
 import { ruleAs } from './rules';
+import { styledAs, stylesAs } from './styles';
 import { elementsOf, writeXml, type XmlElement } from './xml';
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -60,6 +61,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     hidden: set(hidden),
     locked: set(locked),
     copyOf: thing.copyOf,
+    styled: styledAs(thing.styled),
     unruled: set(thing.unruled === true),
     link: thing.link,
     tooltip: thing.tooltip,
@@ -210,6 +212,7 @@ export function writeOwn(diagram: Diagram): string {
         'drawio',
         diagram.kept === undefined ? undefined : writeXml(without(diagram.kept, 'diagram')),
       ),
+      part('styles', stylesAs(diagram.styles)),
       `"pages": [${pages.join(', ')}]`,
       all.length === 0 ? undefined : `"pictures": ${lines(all, '  ')}`,
     ],

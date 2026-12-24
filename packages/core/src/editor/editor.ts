@@ -19,6 +19,7 @@ import { layerOf } from './layers';
 import { withCopies } from './linking';
 import { placedAt } from './sizes';
 import { stacked } from './stacking';
+import { withStyles } from './styles';
 import { tidied } from './tableGrid';
 
 export type ToolName = 'select' | 'hand' | 'line' | 'comment';
@@ -125,9 +126,21 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
   /** The page after an edit, with its tables and stacks in order. */
   const inOrder = (next: Page, was = page()): Page =>
     stacked(was, tidied(was, next), drawing.measure);
-  /** The drawing after an edit, on all pages: copies follow their components. */
-  const inStep = (next: Diagram): Diagram =>
-    withCopies(now().diagram, next, (was, is) => inOrder(is, was));
+  /** The drawing after an edit, on all pages: things follow their styles, and copies their components. */
+  const inStep = (next: Diagram): Diagram => {
+    const before = now().diagram;
+    const styled = withStyles(before, next);
+    const pages = styled.pages.map((one, i) => {
+      const old = next.pages[i];
+      return old === undefined || old === one ? one : inOrder(one, old);
+    });
+    const ready = styled === next ? next : { ...styled, pages };
+    // A copy that has another look does not go by the style of its component
+    return withStyles(
+      ready,
+      withCopies(before, ready, (was, is) => inOrder(is, was)),
+    );
+  };
   /** The same for a drag, in which some shapes stay at the pointer: a stack only keeps their places free. */
   const inHand = (next: Page, held: readonly string[]): Page => {
     const ordered = inOrder(next);
@@ -201,6 +214,12 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       const known = new Set(next.things.map((thing) => thing.id));
       const selection = (options.select ?? now().selection).filter((id) => known.has(id));
       commit({ diagram: inStep(withPage(next)), selection }, options.group);
+    },
+    /** An edit of more than the page that is shown. */
+    editAll(change: (diagram: Diagram) => Diagram, group?: string): void {
+      const { diagram: before } = now();
+      const next = change(before);
+      if (next !== before) commit({ diagram: inStep(next) }, group);
     },
     /**
      * Changes the comments of the page, also of a drawing that is only looked at. It is no step to go back to: undo is

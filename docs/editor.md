@@ -447,6 +447,22 @@ is deleted stay on the page as normal shapes. So do those of one that you cut an
 A component can hold copies of others, such as a card with a button in it, but not a copy of itself. A `.drawio` file
 keeps components in words of its own. In diagrams.net the copies look the same, but do not follow the component.
 
+## Styles
+
+A style is a color or a text with a name. Use it in many places, change it once, and all of them change, on every page.
+
+- Choose a shape, and press the plus sign under “Styles” in the format panel to make a style of its fill, its line, the
+  color of its text, or its text. A style of a text has the font, its size, and whether it is bold, italic, underlined or
+  struck through.
+- Choose other things, and choose the style in the same place.
+- Choose nothing, and the panel lists all styles of the drawing. Change, rename or delete them there.
+
+Give a shape another color by hand, and it goes by the style no longer. A deleted style leaves everything as it looks. The
+copies of a [component](#components) go by the styles that the component goes by.
+
+Styles belong to one drawing: what you copy into another one keeps its look, but not the style. A `.drawio` file keeps
+them in words of its own.
+
 ## Tables
 
 The list of shapes has a table, one with a title, and one of lanes for a flow through several departments. The first

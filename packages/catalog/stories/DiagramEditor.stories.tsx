@@ -9,8 +9,10 @@ import {
   changeComponent,
   settleComment,
   changeRules,
+  changeStyle,
   changeTask,
   fillCard,
+  insertTemplate,
   keepShape,
   openFormat,
   tryScreens,
@@ -35,6 +37,7 @@ import { card } from './sampleFrames';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { running } from './sampleServices';
+import { shop } from './sampleStyles';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -180,16 +183,7 @@ export const Templates: Story = {
     defaultDiagram: empty,
     templates: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
   },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await canvas.findByRole('navigation', { name: 'Pages' });
-    await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
-    await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert a template' }));
-    const own = await canvas.findByRole('button', { name: 'Sign-in' });
-    await waitFor(() => expect(own).toBeEnabled());
-    await userEvent.click(canvas.getByRole('button', { name: 'Mind map' }));
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(25));
-  }),
+  play: inEnglish(insertTemplate),
 };
 
 /** The names in the text are filled in with data. With `readOnly`, a click opens the link of a shape. */
@@ -220,6 +214,12 @@ export const AutoLayout: Story = {
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: products },
   play: inEnglish(changeComponent),
+};
+
+/** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */
+export const Styles: Story = {
+  args: { label: 'A shop', defaultDiagram: shop },
+  play: inEnglish(changeStyle),
 };
 
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */

@@ -20,6 +20,7 @@ import { linkCommands } from './links';
 import { freshShape, sizeOf } from './newShapes';
 import { meant } from './picking';
 import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
+import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
 
@@ -106,6 +107,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
     ...componentCommands(editor, show),
     ...containing(editor),
     ...stacking(editor),
+    ...styleCommands(editor),
     ...tableCommands(editor),
     show,
     order,

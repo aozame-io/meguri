@@ -14,6 +14,7 @@ import type { LayoutWords } from './layoutWords';
 import type { PlayWords } from './playWords';
 import type { RuleWords } from './ruleWords';
 import type { StackWords } from './stackWords';
+import type { StyleWords } from './styleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
 import { en } from './wordsEn';
@@ -36,6 +37,7 @@ export type DiagramWords = AboutWords &
   PlayWords &
   RuleWords &
   StackWords &
+  StyleWords &
   TableWords & {
     /** The name of the bar of buttons. */
     tools: string;
@@ -251,6 +253,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     stackWays: { ...words.stackWays, ...own.stackWays },
     stackAligns: { ...words.stackAligns, ...own.stackAligns },
     sizings: { ...words.sizings, ...own.sizings },
+    stylesFrom: { ...words.stylesFrom, ...own.stylesFrom },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },

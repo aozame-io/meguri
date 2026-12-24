@@ -11,6 +11,7 @@ import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { STACK_WORDS } from './stackWords';
+import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
 import type { DiagramWords } from './words';
 
@@ -39,6 +40,7 @@ export const ja: DiagramWords = {
   ...EFFECT_WORDS.ja,
   ...RULE_WORDS.ja,
   ...STACK_WORDS.ja,
+  ...STYLE_WORDS.ja,
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...COMMENT_WORDS.ja,
