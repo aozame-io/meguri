@@ -1,5 +1,6 @@
 /** Edits of tables: more and fewer rows and columns, others in their place, and cells made one. */
-import { newId, type Page, type Shape, type Thing } from '../model';
+import { newId } from '../id';
+import type { Page, Shape, Thing } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import {
   cellAt,
@@ -81,6 +82,7 @@ const emptyLike = (cell: Shape, parent: string): Shape => ({
   parent,
   text: [],
   hidden: false,
+  copyOf: undefined,
   kept: undefined,
   box: { ...cell.box, ...cell.otherSize },
 });
@@ -140,7 +142,7 @@ export function withLine(
   }
   const model = grid.rows[like];
   if (model === undefined) return page;
-  const row: Shape = { ...model, id: newId(), text: [], kept: undefined };
+  const row: Shape = { ...model, id: newId(), text: [], copyOf: undefined, kept: undefined };
   const cells = (grid.cells[like] ?? []).map((cell) => emptyLike(cell, row.id));
   return besides(next, new Map([[model.id, [row, ...cells]]]), !isLast);
 }

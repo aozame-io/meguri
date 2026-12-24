@@ -19,6 +19,7 @@ import {
 } from '../model';
 import { isDataName } from './about';
 import { readComment } from './comments';
+import { readComponent } from './components';
 import { DiagramError } from './error';
 import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
@@ -181,6 +182,7 @@ const thing =
       text: get('text', richText, []),
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
+      copyOf: get('copyOf', string, undefined),
       unruled: get('unruled', flag, undefined),
       kept: get('drawio', kept, undefined),
       link: get('link', string, undefined),
@@ -211,6 +213,7 @@ const thing =
       ...looks,
       kind,
       shape: need('shape', string),
+      component: get('component', readComponent, undefined),
       box: need('box', box),
       rotation: get('rotation', number, 0),
       flipX: get('flipX', flag, false),

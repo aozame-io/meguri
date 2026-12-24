@@ -183,6 +183,9 @@ export function DiagramBar(props: DiagramBarProps) {
             {commands?.canStack() === true ? (
               <MenuItem title={words.makeStack} onClick={() => commands.stack()} />
             ) : null}
+            {commands?.canMakeComponent() === true ? (
+              <MenuItem title={words.makeComponent} onClick={() => commands.makeComponent()} />
+            ) : null}
             {commands?.hasGroup() === true ? (
               <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
             ) : null}

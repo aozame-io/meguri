@@ -5,7 +5,9 @@
  */
 import type { Box, Point } from './canvas/geometry';
 import type { Comment } from './comment';
+import type { Component } from './component';
 import type { XmlElement } from './file/xml';
+import { newId } from './id';
 import type { Rule } from './rule';
 import type { Sides, Sizing, Stack } from './stack';
 
@@ -112,6 +114,8 @@ type Common = About & {
   /** What it lies in: a layer, or another shape. */
   readonly parent: string | undefined;
   readonly text: RichText;
+  /** The component it is a copy of, or the thing in it that this one stands for in a copy. */
+  readonly copyOf?: string | undefined;
   readonly hidden: boolean;
   readonly locked: boolean;
   /** Whether the rules of the page leave it as it is. */
@@ -122,6 +126,7 @@ export type Layer = Common & { readonly kind: 'layer' };
 
 export type Shape = Common & {
   readonly kind: 'shape';
+  readonly component?: Component | undefined;
   /** The name of the form: `rectangle`, `ellipse`… One we do not know is drawn as a rectangle. */
   readonly shape: string;
   /** Its place in what it lies in. */
@@ -260,14 +265,6 @@ export const TEXT_LOOK: TextLook = {
   inset: { top: 2, right: 2, bottom: 2, left: 2 },
 };
 export const NO_ARROW: Arrow = { head: 'none', size: 6, filled: true };
-
-const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-/** An id that no other drawing has, so that things can be pasted from one into another. */
-export const newId = (): string =>
-  Array.from(
-    crypto.getRandomValues(new Uint8Array(12)),
-    (byte) => LETTERS[byte % LETTERS.length] ?? 'a',
-  ).join('');
 
 export const plain = (text: RichText): string => text.map((run) => run.text).join('');
 export const richOf = (text: string): RichText => (text === '' ? [] : [{ text }]);

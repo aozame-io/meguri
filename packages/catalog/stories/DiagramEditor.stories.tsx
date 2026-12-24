@@ -6,16 +6,19 @@ import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/prea
 
 import { inEnglish } from '../texts/language';
 import {
+  changeComponent,
   settleComment,
   changeRules,
   changeTask,
   fillCard,
+  keepShape,
   openFormat,
   tryScreens,
   turnFormulas,
   turnPaper,
 } from './diagramPanels';
 import { process } from './sampleBpmn';
+import { products } from './sampleComponents';
 import {
   around,
   drawn,
@@ -120,19 +123,7 @@ export const OwnShapes: Story = {
     defaultDiagram: order,
     defaultOwnShapes: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
   },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
-    if (canvas.queryByRole('region', { name: 'My shapes' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Sign-in' })).toBeEnabled());
-    drawing.focus();
-    await userEvent.keyboard('{Enter}');
-    const keep = canvas.getByRole('button', { name: 'Keep what is chosen as a shape' });
-    await waitFor(() => expect(keep).toBeEnabled());
-    await userEvent.click(keep);
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Customer' })).toBeEnabled());
-  }),
+  play: inEnglish(keepShape),
 };
 
 /** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
@@ -223,6 +214,12 @@ export const LinksAndData: Story = {
 export const AutoLayout: Story = {
   args: { label: 'A card', defaultDiagram: card },
   play: inEnglish(fillCard),
+};
+
+/** Change a component, and all its copies change with it. What a copy has of its own, like the names here, stays. */
+export const Components: Story = {
+  args: { label: 'Products', defaultDiagram: products },
+  play: inEnglish(changeComponent),
 };
 
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */

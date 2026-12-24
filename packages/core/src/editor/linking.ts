@@ -1,0 +1,187 @@
+/**
+ * Keeps copies like their components: what an edit changed in a component is changed in its copies too, on all pages. A
+ * copy that was changed itself keeps that: a value goes along only while it is the same as the component had before.
+ * So nothing has to be written down about what a copy has of its own.
+ */
+import type { Diagram, Page, Shape, Thing } from '../model';
+import { around, familyOf, withInner, type Family } from '../shapes/place';
+import { alike } from './likeness';
+
+/** A component with all that lies in it, in the order of the page. */
+export type Main = {
+  readonly page: string;
+  readonly shape: Shape;
+  readonly family: Family;
+  /** Itself first. */
+  readonly things: readonly Thing[];
+  readonly ids: ReadonlySet<string>;
+};
+type Known = {
+  readonly mains: ReadonlyMap<string, Main>;
+  /** What a copy can stand for. Those in a component come before others of the same id, on another page. */
+  readonly byId: ReadonlyMap<string, Thing>;
+};
+
+const isMain = (thing: Thing): thing is Shape =>
+  thing.kind === 'shape' && thing.component !== undefined;
+
+const found = new WeakMap<Page['things'], readonly Main[]>();
+function mainsOn(page: Page): readonly Main[] {
+  const before = found.get(page.things);
+  if (before?.every((main) => main.page === page.id) === true) return before;
+  const family = familyOf(page.things);
+  const mains = page.things.filter(isMain).map((shape): Main => {
+    const ids = withInner(family, [shape.id]);
+    const inside = page.things.filter((thing) => thing !== shape && ids.has(thing.id));
+    return { page: page.id, shape, family, things: [shape, ...inside], ids };
+  });
+  found.set(page.things, mains);
+  return mains;
+}
+const known = new WeakMap<Diagram['pages'], Known>();
+function knownIn({ pages }: Diagram): Known {
+  const before = known.get(pages);
+  if (before !== undefined) return before;
+  const all = pages.flatMap(mainsOn);
+  const mains = new Map(all.toReversed().map((main) => [main.shape.id, main]));
+  const byId = new Map(
+    [
+      ...pages.flatMap((page) => page.things),
+      ...[...mains.values()].flatMap((main) => main.things),
+    ].map((thing) => [thing.id, thing]),
+  );
+  const next = { mains, byId };
+  known.set(pages, next);
+  return next;
+}
+
+/** The components of a drawing by their ids, from the first page on. */
+export const mainsOf = (diagram: Diagram): Main[] => {
+  const { mains } = knownIn(diagram);
+  return diagram.pages.flatMap(mainsOn).filter((main) => mains.get(main.shape.id) === main);
+};
+
+/** The copy that a thing is or lies in, the nearest one, with its component. */
+export function copyAround(
+  diagram: Diagram,
+  family: Family,
+  thing: Thing,
+): { copy: Shape; main: Main } | undefined {
+  const { mains } = knownIn(diagram);
+  for (const one of [thing, ...around(family, thing)]) {
+    const main = mains.get(one.copyOf ?? '');
+    if (main !== undefined && one.kind === 'shape') return { copy: one, main };
+  }
+  return undefined;
+}
+
+/** Whether a component holds another one, or a copy of it, however deep. */
+function reaches(mains: Known['mains'], from: Main, to: string): boolean {
+  const seen = new Set<string>();
+  const left = [from];
+  for (let main = left.pop(); main !== undefined; main = left.pop()) {
+    if (main.ids.has(to)) return true;
+    if (seen.has(main.shape.id)) continue;
+    seen.add(main.shape.id);
+    left.push(...main.things.flatMap(({ copyOf }) => mains.get(copyOf ?? '') ?? []));
+  }
+  return false;
+}
+
+/** Whether a copy lies in a component that is itself made of the one it is a copy of. */
+const isEndless = (thing: Thing, own: string, outer: readonly Thing[], { mains }: Known): boolean =>
+  outer.some((one) => {
+    const [main, home] = [mains.get(own), mains.get(one.id)];
+    return main !== undefined && home?.ids.has(thing.id) === true && reaches(mains, main, one.id);
+  });
+
+/** What a thing is a copy of after an edit, that may have moved it or taken away what it was a copy of. */
+function linkOf(thing: Thing, family: Family, was: Known, is: Known): string | undefined {
+  const { copyOf } = thing;
+  if (copyOf === undefined) return undefined;
+  const outer = around(family, thing);
+  const own = is.mains.get(copyOf);
+  if (own !== undefined) {
+    if (!isEndless(thing, copyOf, outer, is)) return copyOf;
+    // Of those that make the circle, it is the one that has just come that has to go
+    const stood = outer
+      .filter(isMain)
+      .every(({ id }) => was.mains.get(id)?.ids.has(thing.id) === true);
+    const isSame = was.byId.get(thing.id)?.copyOf === copyOf;
+    if (stood && isSame && !isEndless(thing, copyOf, outer, was)) return copyOf;
+  }
+  const isPart =
+    own === undefined &&
+    outer.some(({ copyOf: whole = '' }) => {
+      const [before, main] = [was.mains.get(whole), is.mains.get(whole)];
+      return main !== undefined && (main.ids.has(copyOf) || before?.ids.has(copyOf) === true);
+    });
+  if (isPart) return copyOf;
+  // One that lay in another component is itself a copy of something there, which it goes by from now on
+  const original = is.byId.get(copyOf) ?? was.byId.get(copyOf);
+  return original === undefined ? copyOf : original.copyOf;
+}
+
+function linked(page: Page, was: Known, is: Known): Page {
+  const family = familyOf(page.things);
+  const things = page.things.map((thing) => {
+    const copyOf = linkOf(thing, family, was, is);
+    return copyOf === thing.copyOf ? thing : { ...thing, copyOf };
+  });
+  return things.every((thing, i) => thing === page.things[i]) ? page : { ...page, things };
+}
+
+const sameThings = (a: readonly Thing[], b: readonly Thing[]): boolean =>
+  a.length === b.length && a.every((thing, i) => thing === b[i]);
+
+function followed(before: Diagram, now: Diagram): Diagram {
+  const [was, is] = [knownIn(before), knownIn(now)];
+  const changed = [...is.mains.values()].flatMap((main) => {
+    const old = was.mains.get(main.shape.id);
+    return old === undefined || sameThings(old.things, main.things) ? [] : [{ old, main }];
+  });
+  const pages = now.pages.map((page) => {
+    if (!hasCopies(page)) return page;
+    let next = linked(page, was, is);
+    for (const { old, main } of changed)
+      for (const { id, copyOf } of next.things)
+        if (copyOf === main.shape.id) next = alike(next, id, { old, main });
+    return next;
+  });
+  return pages.every((page, i) => page === now.pages[i]) ? now : { ...now, pages };
+}
+
+const copies = new WeakMap<Page['things'], boolean>();
+function hasCopies({ things }: Page): boolean {
+  const before = copies.get(things);
+  if (before !== undefined) return before;
+  const has = things.some((thing) => thing.copyOf !== undefined);
+  copies.set(things, has);
+  return has;
+}
+
+/** Components in components are followed one after the other. A file may hold what never comes to an end. */
+const MOST = 12;
+/**
+ * The drawing after an edit, with the copies like their components again. `inOrder` puts a page in order that changed by
+ * that, as every edit of a page does.
+ */
+export function withCopies(
+  before: Diagram,
+  after: Diagram,
+  inOrder: (was: Page, now: Page) => Page,
+): Diagram {
+  let now = after;
+  if (before === after || !after.pages.some(hasCopies)) return after;
+  for (let i = 0; i < MOST; i += 1) {
+    const next = followed(before, now);
+    if (next === now) break;
+    const last = now;
+    const pages = next.pages.map((page, at) => {
+      const old = last.pages[at];
+      return old === undefined || old === page ? page : inOrder(old, page);
+    });
+    now = { ...next, pages };
+  }
+  return now;
+}

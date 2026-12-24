@@ -54,7 +54,13 @@ function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean 
 
 function withCtrl({ editor, commands, save, search }: KeyOptions, event: KeyboardEvent): boolean {
   const key = event.key.toLowerCase();
-  if (event.altKey) return false;
+  if (event.altKey) {
+    // With Alt a Mac writes another letter, so it is the place of the key that counts
+    if (event.code === 'KeyK' && commands.canMakeComponent()) commands.makeComponent();
+    else if (event.code === 'KeyB' && commands.component() !== undefined) commands.detach();
+    else return false;
+    return true;
+  }
   if (key === 'z') {
     if (event.shiftKey) editor.redo();
     else editor.undo();

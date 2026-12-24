@@ -2,6 +2,7 @@ import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { COMMENT_WORDS } from './commentWords';
+import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -41,6 +42,7 @@ export const zh: DiagramWords = {
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...COMMENT_WORDS.zh,
+  ...COMPONENT_WORDS.zh,
   ...PLAY_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,
   lineUps: {

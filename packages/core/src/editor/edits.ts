@@ -1,9 +1,9 @@
 /** The edits of a page. Each takes a page and gives a new one, and knows nothing of the screen. */
 import { add, turned, type Point } from '../canvas/geometry';
 import { newLine } from '../file/fresh';
+import { newId } from '../id';
 import {
   endAt,
-  newId,
   type Line,
   type Look,
   type Page,
@@ -147,14 +147,36 @@ export function copied(page: Page, ids: readonly string[]): Thing[] {
   return page.things.filter((thing) => thing.kind !== 'layer' && inside.has(thing.id));
 }
 
-/** The things under new ids, in `parent` where they lay in something that did not come along. */
-export function renamed(things: readonly Thing[], parent: string): Thing[] {
+/** Whether the drawing that copies come into has a component of that id. */
+export type IsMain = (id: string) => boolean;
+/**
+ * The things under new ids, in `parent` where they lay in something that did not come along. A second one of a component
+ * is a copy of it; in a drawing that does not have the component, it is the component.
+ */
+export function renamed(things: readonly Thing[], parent: string, isMain: IsMain): Thing[] {
   const ids = new Map(things.map((thing) => [thing.id, newId()]));
+  const mains = things.filter(
+    (thing) => thing.kind === 'shape' && thing.component !== undefined && isMain(thing.id),
+  );
+  const linked = withInner(
+    familyOf(things),
+    mains.map(({ id }) => id),
+  );
+  const originalOf = ({ id, copyOf }: Thing): string | undefined => {
+    if (linked.has(id)) return id;
+    return copyOf === undefined || linked.has(copyOf) ? copyOf : (ids.get(copyOf) ?? copyOf);
+  };
   const idOf = (id: string | undefined): string | undefined =>
     id === undefined ? undefined : ids.get(id);
   return things.map((thing): Thing => {
-    const common = { id: ids.get(thing.id) ?? newId(), parent: idOf(thing.parent) ?? parent };
-    if (thing.kind !== 'line') return { ...thing, ...common };
+    const common = {
+      id: ids.get(thing.id) ?? newId(),
+      parent: idOf(thing.parent) ?? parent,
+      copyOf: originalOf(thing),
+    };
+    if (thing.kind === 'layer') return { ...thing, ...common };
+    if (thing.kind === 'shape')
+      return { ...thing, ...common, component: linked.has(thing.id) ? undefined : thing.component };
     return {
       ...thing,
       ...common,
@@ -162,6 +184,31 @@ export function renamed(things: readonly Thing[], parent: string): Thing[] {
       to: { ...thing.to, thing: idOf(thing.to.thing) },
     };
   });
+}
+
+/** The page with other ids for some things, and all that names those going by the new ones. */
+export function renewed(
+  page: Page,
+  taken: readonly string[],
+): { page: Page; idOf: (id: string) => string } {
+  const fresh = new Map(taken.map((id) => [id, newId()]));
+  const idOf = (id: string): string => fresh.get(id) ?? id;
+  if (fresh.size === 0) return { page, idOf };
+  const maybe = (id: string | undefined): string | undefined =>
+    id === undefined ? undefined : idOf(id);
+  const things = page.things.map((thing): Thing => {
+    const common = { id: idOf(thing.id), parent: maybe(thing.parent) };
+    if (thing.kind !== 'line') return { ...thing, ...common };
+    const { from, to } = thing;
+    return {
+      ...thing,
+      ...common,
+      from: { ...from, thing: maybe(from.thing) },
+      to: { ...to, thing: maybe(to.thing) },
+    };
+  });
+  const comments = page.comments?.map((comment) => ({ ...comment, on: maybe(comment.on) }));
+  return { page: { ...page, things, comments }, idOf };
 }
 
 export const withLook = (page: Page, ids: readonly string[], look: Partial<Look>): Page =>
@@ -206,7 +253,14 @@ export function continuedTo(
   let spot = add(from.box, by);
   while (others.some(({ box }) => Math.hypot(box.x - spot.x, box.y - spot.y) < 1))
     spot = add(spot, across);
-  const copy: Shape = { ...from, id: newId(), text: [], box: { ...from.box, ...spot } };
+  const copy: Shape = {
+    ...from,
+    id: newId(),
+    text: [],
+    box: { ...from.box, ...spot },
+    component: undefined,
+    copyOf: from.component === undefined ? from.copyOf : from.id,
+  };
   const line = newLine(from.parent, endAt(id), endAt(copy.id), route);
   return { page: inserted(page, [copy, line]), id: copy.id };
 }

@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { OwnShape, Stage } from '@meguri-dev/core';
 
+import { ComponentList } from './componentList';
 import { OwnShapes } from './ownShapes';
 import { Palette } from './palette';
 import type { DiagramWords } from './words';
@@ -35,6 +36,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
           onAdded();
         }}
       />
+      {stage === undefined ? null : <ComponentList stage={stage} words={words} onAdded={onAdded} />}
       <OwnShapes
         shapes={own}
         onChange={onOwn}

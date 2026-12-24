@@ -288,7 +288,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         {words.canvasHelp}
       </div>
       <div className={s['said']} role="status">
-        {editor === undefined || editor.selection().length === 0 ? '' : describe(editor, words)}
+        {stage === undefined || stage.editor.selection().length === 0 ? '' : describe(stage, words)}
       </div>
     </section>
   );

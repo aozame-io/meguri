@@ -1,5 +1,5 @@
 /** What is chosen, in words: said to a screen reader as the choice changes. */
-import type { Editor, Thing } from '@meguri-dev/core';
+import type { Stage, Thing } from '@meguri-dev/core';
 import { plain, targetOf } from '@meguri-dev/core/internal';
 
 import type { DiagramWords } from './words';
@@ -9,7 +9,7 @@ function nameOf(thing: Thing, words: DiagramWords): string {
   return words.shapeNames[thing.shape] ?? words.otherShape;
 }
 
-export function describe(editor: Editor, words: DiagramWords): string {
+export function describe({ editor, commands }: Stage, words: DiagramWords): string {
   const chosen = editor.chosen();
   const [only] = chosen;
   if (only === undefined) return words.nothingChosen;
@@ -21,5 +21,14 @@ export function describe(editor: Editor, words: DiagramWords): string {
     at: all.findIndex((thing) => thing.id === only.id) + 1,
     count: all.length,
   });
-  return targetOf(only.link) === undefined ? said : `${said}, ${words.hasLink}`;
+  const component = commands.component();
+  const { name = words.unnamedComponent } = component ?? {};
+  const about = [
+    ...(component?.kind === 'main' ? [words.component] : []),
+    ...(component?.kind === 'copy' && component.shape.id === only.id
+      ? [words.copyOfComponent(name)]
+      : []),
+    ...(targetOf(only.link) === undefined ? [] : [words.hasLink]),
+  ];
+  return [said, ...about].join(', ');
 }

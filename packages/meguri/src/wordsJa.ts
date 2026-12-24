@@ -2,6 +2,7 @@ import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { COMMENT_WORDS } from './commentWords';
+import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -41,6 +42,7 @@ export const ja: DiagramWords = {
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...COMMENT_WORDS.ja,
+  ...COMPONENT_WORDS.ja,
   ...PLAY_WORDS.ja,
   ...FROM_TEXT_WORDS.ja,
   lineUps: {
