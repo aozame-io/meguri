@@ -9,12 +9,17 @@ export type Columns = {
   /** From the left and the right side of the frame. */
   readonly margin: number;
 };
+export type Scrolls = 'down' | 'across' | 'both';
 /** What a shape does with what lies in it, with its place in another, and with lines. */
 export type Arranged = {
   readonly stack?: Stack | undefined;
   readonly sizing?: Sizing | undefined;
   readonly anchors?: Anchors | undefined;
   readonly columns?: Columns | undefined;
+  /** Whether what lies in it is cut off where it reaches beyond it. */
+  readonly clips?: boolean | undefined;
+  /** Which way what is cut off comes into sight while the screens are tried. It counts only with `clips`. */
+  readonly scrolls?: Scrolls | undefined;
   /** Where lines can be fixed to it, as parts of its width and height; left out, the places that every shape has. */
   readonly ports?: readonly Point[] | undefined;
 };

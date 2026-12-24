@@ -130,6 +130,8 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     anchors: thing.anchors,
     ports: thing.ports?.map(pair),
     columns: thing.columns,
+    clips: set(thing.clips === true),
+    scrolls: thing.scrolls,
     ...looks,
   };
 }

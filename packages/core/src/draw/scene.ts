@@ -20,8 +20,10 @@ import {
 import { ruledThings } from '../shapes/ruling';
 import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
+import { cutBox, cutting } from './cutting';
 import { colored } from './dark';
 import { addHops } from './hops';
+import { painted } from './painted';
 import { stepFrom } from './sceneStep';
 import { measureOn } from './text';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
@@ -49,7 +51,9 @@ export type Scene = {
   readonly order: readonly Thing[];
   readonly placed: ReadonlyMap<string, Placed>;
   readonly lines: ReadonlyMap<string, Laid>;
-  /** What a thing looks like. Made when it is asked for first: of a large page, most is out of sight. */
+  /** What a thing looks like by itself, though what it lies in cuts it off. */
+  readonly wholeOf: (id: string) => Mark | undefined;
+  /** What is seen of it. Made when it is asked for first: of a large page, most is out of sight. */
   readonly markOf: (id: string) => Mark | undefined;
   /** All of them, from the back to the front. */
   readonly marks: readonly Mark[];
@@ -59,35 +63,6 @@ export type Scene = {
 const marked = new WeakMap<Placed | Laid, Mark>();
 
 const ZERO: Point = { x: 0, y: 0 };
-
-/** A line within a container that is folded, though it may itself lie outside of it. */
-function isFoldedIn(family: Family, { from, to }: Line): boolean {
-  if (from.thing === undefined || to.thing === undefined) return false;
-  const [a, b] = [seenAs(family, from.thing), seenAs(family, to.thing)];
-  return a === b && (a !== from.thing || b !== to.thing);
-}
-/** A line of which an end is at something hidden: it would lead to nothing that is seen. */
-const isLoose = (family: Family, { from, to }: Line): boolean =>
-  [from.thing, to.thing].some((id) => {
-    const end = id === undefined ? undefined : family.byId.get(id);
-    return end !== undefined && [end, ...around(family, end)].some(({ hidden }) => hidden);
-  });
-/** Things in the order they are painted: what lies in a thing comes right after it. */
-function painted(family: Family): Thing[] {
-  const out: Thing[] = [];
-  const seen = new Set<string>();
-  const left = [...(family.within.get(undefined) ?? [])].toReversed();
-  for (let thing = left.pop(); thing !== undefined; thing = left.pop()) {
-    if (seen.has(thing.id)) continue;
-    seen.add(thing.id);
-    if (thing.hidden) continue;
-    if (thing.kind === 'line' && (isFoldedIn(family, thing) || isLoose(family, thing))) continue;
-    out.push(thing);
-    if (thing.kind === 'shape' && thing.collapsed) continue;
-    left.push(...(family.within.get(thing.id) ?? []).toReversed());
-  }
-  return out;
-}
 
 const shiftedEnd = (end: End, by: Point): End =>
   end.point === undefined ? end : { ...end, point: add(end.point, by) };
@@ -106,9 +81,9 @@ const onSheet = (line: Line, origin: Point): Line =>
  * The scene with its marks. Made apart from `sceneOf`: a function made in there would hold the scene before, that one the
  * one before it, and so every step of a drag for good.
  */
-function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions): Scene {
+function withMarks(laid: Omit<Scene, 'wholeOf' | 'markOf' | 'marks'>, options: DrawOptions): Scene {
   const { order, placed, lines } = laid;
-  const markOf = (id: string): Mark | undefined => {
+  const wholeOf = (id: string): Mark | undefined => {
     const now = placed.get(id) ?? lines.get(id);
     if (now === undefined) return undefined;
     const known = marked.get(now);
@@ -119,9 +94,11 @@ function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions):
     marked.set(now, drawn);
     return drawn;
   };
+  const markOf = cutting(laid, wholeOf);
   let all: readonly Mark[] | undefined;
   return {
     ...laid,
+    wholeOf,
     markOf,
     get marks() {
       all ??= order.flatMap(({ id }) => markOf(id) ?? []);
@@ -291,9 +268,13 @@ export function boundsOf(scene: Scene, id: string): Box | undefined {
   if (placed !== undefined) return boxAround(cornersOn(placed));
   return boxAround(scene.lines.get(id)?.points ?? []);
 }
+/** The same without what is cut off; nothing when that is all of it. */
+export const seenBounds = (scene: Scene, id: string): Box | undefined =>
+  cutBox(scene, id, boundsOf(scene, id));
+/** Around all of the things as they are, or, with none given, around what is seen of the page. */
 export function boundsOfAll(scene: Scene, ids?: readonly string[]): Box | undefined {
   const boxes = (ids ?? scene.order.map((thing) => thing.id)).flatMap(
-    (id) => boundsOf(scene, id) ?? [],
+    (id) => (ids === undefined ? seenBounds(scene, id) : boundsOf(scene, id)) ?? [],
   );
   return boxAround(boxes.flatMap((box) => [box, { x: box.x + box.width, y: box.y + box.height }]));
 }

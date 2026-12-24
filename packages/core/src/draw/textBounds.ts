@@ -3,6 +3,7 @@ import { add, boxAround, grow, type Box } from '../canvas/geometry';
 import { besideLine } from '../lines/route';
 import { shadeReach } from '../shade';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
+import { cutBox } from './cutting';
 import { boundsOfAll, type Laid, type Scene } from './scene';
 import { broken, guessed, heightOf, type Measure } from './text';
 import { textAround } from './textMarks';
@@ -45,11 +46,10 @@ export const seenBox = (placed: Placed): Placed => {
 
 export function boundsWithTexts(scene: Scene, measure: Measure): Box | undefined {
   const texts = [
-    ...[...scene.lines.values()].map((line) => lineTextBox(line, measure)),
-    ...[...scene.placed.values()].flatMap((placed) => [
-      shapeTextBox(placed, measure),
-      shadowBox(placed),
-    ]),
+    ...[...scene.lines].map(([id, line]) => cutBox(scene, id, lineTextBox(line, measure))),
+    ...[...scene.placed].flatMap(([id, placed]) =>
+      [shapeTextBox(placed, measure), shadowBox(placed)].map((box) => cutBox(scene, id, box)),
+    ),
   ];
   const boxes = [boundsOfAll(scene), ...texts].flatMap((box) => box ?? []);
   return boxAround(boxes.flatMap((box) => [box, { x: box.x + box.width, y: box.y + box.height }]));

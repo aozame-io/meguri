@@ -5,7 +5,10 @@
  * They lie between the paper and what is drawn over it (`front.ts` draws what the drawing has before them), and a press goes through them to the shape below, so a screen is
  * chosen, moved and resized as any shape. Only the one that is in use takes the pointer and the keys itself.
  */
+import { sameBox } from '../canvas/geometry';
+import { tidy } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
+import { cutBox } from '../draw/cutting';
 import type { Scene } from '../draw/scene';
 import type { Shape, Thing } from '../model';
 import type { Placed } from '../shapes/place';
@@ -45,6 +48,19 @@ function spotOf({ box, rotation }: Placed, { x, y, scale }: View): string {
       ? ''
       : ` translate(${String(midX)}px, ${String(midY)}px) rotate(${String(rotation)}deg) translate(${String(-midX)}px, ${String(-midY)}px)`;
   return `translate(${String(left)}px, ${String(top)}px) scale(${String(scale)})${turn}`;
+}
+/** What the frames that it lies in leave of it, by their sides. One that is turned is left whole. */
+function cutOf(scene: Scene, id: string, { box, rotation }: Placed): string {
+  const left = rotation === 0 ? cutBox(scene, id, box) : box;
+  if (left === undefined) return 'inset(50%)';
+  if (left === box || sameBox(left, box)) return '';
+  const sides = [
+    left.y - box.y,
+    box.x + box.width - left.x - left.width,
+    box.y + box.height - left.y - left.height,
+    left.x - box.x,
+  ];
+  return `inset(${sides.map((side) => `${String(tidy(side))}px`).join(' ')})`;
 }
 /** Whether any of it may be in sight. A turned box is taken as the circle around it. */
 function isNear({ box, rotation }: Placed, view: View, screen: Size): boolean {
@@ -158,6 +174,7 @@ export function createScreens(
         style.width = `${String(placed.box.width)}px`;
         style.height = `${String(placed.box.height)}px`;
         style.transform = spotOf(placed, view);
+        style.clipPath = cutOf(scene, id, placed);
         // Not by their order in the page: an `<iframe>` that is put elsewhere loads anew
         style.zIndex = String(depth);
       }

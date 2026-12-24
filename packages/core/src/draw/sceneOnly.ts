@@ -1,6 +1,10 @@
+import { cutting } from './cutting';
 import type { Scene } from './scene';
 
-/** The scene with those things only, and all that lies in them. They stay as they are on the whole page. */
+/**
+ * The scene with those things only, and all that lies in them. They stay as they are on the whole page, but a frame that
+ * is left out cuts nothing off.
+ */
 export function sceneOfOnly(scene: Scene, ids: readonly string[]): Scene {
   const shown = new Set(ids);
   const order = scene.order.filter(({ id, kind, parent }) => {
@@ -10,13 +14,17 @@ export function sceneOfOnly(scene: Scene, ids: readonly string[]): Scene {
     return isShown && kind !== 'layer';
   });
   const isDrawn = ([id]: readonly [string, unknown]): boolean => shown.has(id);
+  const { page, family, wholeOf } = scene;
+  const placed = new Map([...scene.placed].filter(isDrawn));
+  const markOf = cutting({ family, placed }, wholeOf);
   return {
-    page: scene.page,
-    family: scene.family,
-    markOf: scene.markOf,
+    page,
+    family,
+    wholeOf,
+    markOf,
     order,
-    placed: new Map([...scene.placed].filter(isDrawn)),
+    placed,
     lines: new Map([...scene.lines].filter(isDrawn)),
-    marks: order.flatMap(({ id }) => scene.markOf(id) ?? []),
+    marks: order.flatMap(({ id }) => markOf(id) ?? []),
   };
 }

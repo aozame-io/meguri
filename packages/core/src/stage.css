@@ -343,25 +343,50 @@
     pointer-events: none;
   }
 
-  /* A place that leads on. It shows only when the pointer or the focus is there, as nothing marks it in the app */
-  .meguri-play > button {
-    inset-inline: auto;
+  /* It lies over what is drawn, and scrolls nothing itself. `ltr`: it begins at the left, as the drawing does */
+  .meguri-play > .meguri-play-scroll,
+  .meguri-play-scroll > .meguri-play-scroll {
+    position: absolute;
+    inset: 0 auto auto;
     /* stylelint-disable-next-line soroe/both-directions -- a place on the screen counts from the left, whichever way the page is written */
     left: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    direction: ltr;
+  }
+
+  .meguri-play-scroll:focus-visible {
+    outline: 3px solid light-dark(#2a5bd7, #7ba0ff);
+    outline-offset: -3px;
+  }
+
+  /* A place that leads on. It shows only when the pointer or the focus is there, as nothing marks it in the app */
+  .meguri-play > button,
+  .meguri-play-scroll > button {
+    position: absolute;
+    inset: 0 auto auto;
+    /* stylelint-disable-next-line soroe/both-directions -- a place on the screen counts from the left, whichever way the page is written */
+    left: 0;
+    box-sizing: border-box;
     padding: 0;
     cursor: pointer;
     background: transparent;
+    border: 0;
     border-radius: 4px;
   }
 
   .meguri-play > button:hover,
-  .meguri-play > button:focus-visible {
+  .meguri-play > button:focus-visible,
+  .meguri-play-scroll > button:hover,
+  .meguri-play-scroll > button:focus-visible {
     outline: 3px solid light-dark(#2a5bd7, #7ba0ff);
     background: light-dark(rgb(42 91 215 / 12%), rgb(123 160 255 / 16%));
   }
 
   /* One that turns a component looks as the component does under the pointer */
-  .meguri-play > button[data-turns]:hover:not(:focus-visible) {
+  .meguri-play > button[data-turns]:hover:not(:focus-visible),
+  .meguri-play-scroll > button[data-turns]:hover:not(:focus-visible) {
     outline: none;
     background: transparent;
   }
