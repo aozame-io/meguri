@@ -1,0 +1,44 @@
+/** Styles in the format panel: made of a shape, used by another, and changed for both. */
+import { afterEach, expect, test } from 'bun:test';
+
+import { flush, setupDom } from '../../../tests/dom';
+import { all, one } from '../../../tests/stage';
+import { drawing, made } from '../../core/tests/stackSamples';
+import { canvas, clear, click, key, open, press, shape, thing } from './editorStage';
+
+setupDom();
+afterEach(clear);
+
+test('a style of a text is used by another shape, and changed for both', async () => {
+  const editor = await open({
+    defaultDiagram: drawing([
+      made('a', [80, 40], { parent: 'layer' }),
+      made('b', [80, 40], { parent: 'layer', box: { x: 200, y: 0, width: 80, height: 40 } }),
+    ]),
+  });
+  await press(thing('a'), 20, 20);
+  const item = [...one('aside section[aria-label="Styles"]').querySelectorAll('button')].find(
+    (el) => el.textContent.trim() === 'Text',
+  );
+  item?.click();
+  await flush();
+  const { texts = [] } = editor.now().styles ?? {};
+  expect(texts.map(({ name }) => name)).toEqual(['Text 1']);
+  await press(thing('b'), 220, 20);
+  const select = one('aside section[aria-label="Styles"] select');
+  if (!(select instanceof HTMLSelectElement)) throw new TypeError('no field');
+  select.value = texts[0]?.id ?? '';
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+  canvas().focus();
+  await key('Escape');
+  const bold = one('aside [role="group"][aria-label="Text 1"] button[aria-label="Bold"]');
+  bold.click();
+  await flush();
+  expect(['a', 'b'].map((id) => shape(editor.now(), id).textLook.bold)).toEqual([true, true]);
+  await click('Add a color style');
+  expect(editor.now().styles?.colors).toHaveLength(1);
+  await click('Delete the style “Text 1”');
+  expect(editor.now().styles?.texts).toEqual([]);
+  expect(all('aside [role="group"][aria-label="Text 1"]')).toHaveLength(0);
+});

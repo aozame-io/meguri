@@ -131,3 +131,25 @@
 .layer .layer-name[aria-current] {
   font-weight: var(--soroe-weight-bold);
 }
+
+/* A title with a menu at the end of its line */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.style-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.style-name > * {
+  width: 100%;
+}
+
+.text-style {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-2xs);
+}

@@ -25,6 +25,7 @@ import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
 import { soundPage } from './sound';
 import { readSizing, readStack } from './stacks';
+import { readStyled, readStyles } from './styles';
 import {
   type Read,
   box,
@@ -183,6 +184,7 @@ const thing =
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
       copyOf: get('copyOf', string, undefined),
+      styled: get('styled', readStyled, undefined),
       unruled: get('unruled', flag, undefined),
       kept: get('drawio', kept, undefined),
       link: get('link', string, undefined),
@@ -273,5 +275,6 @@ export function readOwn(file: unknown): Diagram {
   const read = page(pictureOf(get('pictures', record(picture), {})));
   const pages = need('pages', list(read)).map(soundPage);
   if (pages.length === 0) throw wrong('pages', 'a list of at least one page');
-  return { pages, kept: get('drawio', xml, undefined), format: 'json' };
+  const styles = get('styles', readStyles, undefined);
+  return { pages, styles, kept: get('drawio', xml, undefined), format: 'json' };
 }

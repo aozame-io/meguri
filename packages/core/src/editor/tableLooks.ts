@@ -10,7 +10,7 @@ const hasTitle = (table: Shape): boolean =>
   titleOf(table.box.width, table.box.height, paramsOf(table)) > 0;
 
 /** The rows and cells of the tables among the things, and not what was put into the cells. */
-function partsOf(page: Page, ids: readonly string[]): string[] {
+export function partsOf(page: Page, ids: readonly string[]): string[] {
   const family = familyOf(page.things);
   const tables = ids.filter((id) => isTable(family.byId.get(id)));
   return [...withInner(family, tables)].filter(

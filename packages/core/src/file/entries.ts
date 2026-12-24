@@ -8,6 +8,7 @@ import { componentIn, copyIn } from './components';
 import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
 import { sizingIn, stackIn } from './stacks';
+import { styledIn } from './styles';
 
 export type Entries = Record<string, string | undefined>;
 
@@ -63,6 +64,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
   ...texts(thing.textLook),
   ...(thing.locked ? { locked: '1' } : {}),
   ...copyIn(thing.copyOf),
+  ...styledIn(thing.styled),
   ...(thing.unruled === true ? { styleRules: '0' } : {}),
   ...(thing.kind === 'shape'
     ? {
