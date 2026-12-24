@@ -23,6 +23,7 @@ import { colorOf } from './color';
 import { clipsOf, columnsOf } from './columns';
 import { componentOf, linksOf } from './components';
 import { inPicture, lyingOf } from './crops';
+import { darksOf } from './darks';
 import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
@@ -253,6 +254,7 @@ export function readCell(kept: Kept): Thing {
     locked: flag(find('locked')),
     ...linksOf(find),
     ...styledOf(find),
+    darks: darksOf(kept),
     ...(find('styleRules') === '0' ? { unruled: true } : {}),
     kept,
     ...aboutOf(around),

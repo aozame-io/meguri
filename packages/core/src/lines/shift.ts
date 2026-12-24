@@ -22,6 +22,7 @@ export function shiftOf(before: Placed | undefined, now: Placed | undefined): Po
     a.link === b.link &&
     a.tooltip === b.tooltip &&
     a.data === b.data &&
+    a.darks === b.darks &&
     before.said === now.said &&
     drawnA.look === drawnB.look &&
     drawnA.textLook === drawnB.textLook &&

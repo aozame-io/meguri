@@ -1,6 +1,6 @@
 /** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
 import { tidy } from '../canvas/marks';
-import type { Line, Look, Shape, TextLook } from '../model';
+import type { Line, Look, Shape } from '../model';
 import { SHADE, type Shade } from '../shade';
 import { cornerRadius } from '../shapes/corners';
 import { canRound, formOf } from '../shapes/forms';
@@ -110,9 +110,18 @@ function shadeRule({ color, opacity, x, y, blur }: Shade): string {
   return `${px(x)} ${px(y)} ${px(blur)} ${seen}`;
 }
 
+/** Both colors, where the thing has another one on dark paper. */
+const tonesOf =
+  ({ darks }: Shape | Line) =>
+  (color: string | undefined): string | undefined => {
+    const dark = color === undefined ? undefined : darks?.[color];
+    return color === undefined || dark === undefined ? color : `light-dark(${color}, ${dark})`;
+  };
+
 function lookRules(shape: Shape, named: Named): Rule[] {
   const { look } = shape;
-  const { fill, gradient, gradientTo, stroke, strokeWidth, opacity, shadow } = look;
+  const { gradientTo, strokeWidth, opacity, shadow } = look;
+  const [fill, gradient, stroke] = [look.fill, look.gradient, look.stroke].map(tonesOf(shape));
   const radius =
     shape.shape === 'ellipse'
       ? '50%'
@@ -145,23 +154,26 @@ const familyIn = (family: string): string =>
     .map((name) => (isWord(name) ? name : `"${name}"`))
     .join(', ');
 
-const textRules = (look: TextLook, named: Named): Rule[] => [
-  ['color', look.color, named('color')],
-  ['font-family', familyIn(look.family), named('text')],
-  ['font-size', px(look.size)],
-  ['font-weight', look.bold ? '700' : undefined],
-  ['font-style', look.italic ? 'italic' : undefined],
-  [
-    'text-decoration',
-    [look.underline ? 'underline' : [], look.strike ? 'line-through' : []].flat().join(' ') ||
-      undefined,
-  ],
-  ['line-height', String(tidy(look.lineHeight))],
-  ['letter-spacing', look.letterSpacing === 0 ? undefined : px(look.letterSpacing)],
-  ['text-align', look.align],
-  ['white-space', look.wraps ? undefined : 'nowrap'],
-  ['writing-mode', look.sideways ? 'sideways-lr' : undefined],
-];
+const textRules = (thing: Shape | Line, named: Named): Rule[] => {
+  const { textLook: look } = thing;
+  return [
+    ['color', tonesOf(thing)(look.color), named('color')],
+    ['font-family', familyIn(look.family), named('text')],
+    ['font-size', px(look.size)],
+    ['font-weight', look.bold ? '700' : undefined],
+    ['font-style', look.italic ? 'italic' : undefined],
+    [
+      'text-decoration',
+      [look.underline ? 'underline' : [], look.strike ? 'line-through' : []].flat().join(' ') ||
+        undefined,
+    ],
+    ['line-height', String(tidy(look.lineHeight))],
+    ['letter-spacing', look.letterSpacing === 0 ? undefined : px(look.letterSpacing)],
+    ['text-align', look.align],
+    ['white-space', look.wraps ? undefined : 'nowrap'],
+    ['writing-mode', look.sideways ? 'sideways-lr' : undefined],
+  ];
+};
 
 /** The name of the style that something goes by. */
 type Named = (what: keyof Styled) => string | undefined;
@@ -214,7 +226,7 @@ export function cssOfShape(placed: Placed, { family, styles }: Around): string {
     ...lookRules(shape, named),
     ['overflow', shape.clips === true ? OVERFLOWS[shape.scrolls ?? 'none'] : undefined],
     ['object-fit', shape.image === undefined ? undefined : FITS[shape.fit ?? 'whole']],
-    ...(hasText ? textRules(shape.textLook, named) : []),
+    ...(hasText ? textRules(shape, named) : []),
   ];
   return [
     ...(isBox(shape) ? [] : ['/* Not a box: take its form as an SVG */']),
@@ -229,11 +241,11 @@ export function cssOfLine(line: Line, { styles }: Around): string {
   const dash = look.dash.map((length) => px(length * Math.max(1, look.strokeWidth)));
   const rules: Rule[] = [
     ['fill', 'none'],
-    ['stroke', look.stroke ?? 'none', named('stroke')],
+    ['stroke', tonesOf(line)(look.stroke) ?? 'none', named('stroke')],
     ['stroke-width', px(look.strokeWidth)],
     ['stroke-dasharray', dash.length === 0 ? undefined : dash.join(' ')],
     ['opacity', look.opacity === 1 ? undefined : String(tidy(look.opacity))],
-    ...(line.text.length === 0 ? [] : textRules(line.textLook, named)),
+    ...(line.text.length === 0 ? [] : textRules(line, named)),
   ];
   return rules.flatMap(written).join('\n');
 }

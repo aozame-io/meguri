@@ -8,6 +8,7 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { clipsIn, columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
+import { withDarks } from './darks';
 import { flowIn, sketchIn } from './effects';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
@@ -70,7 +71,7 @@ const arrows = ({ head, size, filled }: Arrow, side: 'start' | 'end'): Entries =
 const imageIn = (image: string | undefined): string | undefined =>
   image?.replace(';base64,', ',').replaceAll(';', '%3B');
 
-export const entriesOf = (thing: Shape | Line): Entries => ({
+const ownEntries = (thing: Shape | Line): Entries => ({
   ...(thing.kind === 'shape' && thing.shape === 'image'
     ? asPicture(looks(thing.look))
     : looks(thing.look)),
@@ -123,6 +124,9 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         entryY: thing.to.at === undefined ? undefined : numbered(thing.to.at.y),
       }),
 });
+
+export const entriesOf = (thing: Shape | Line): Entries =>
+  withDarks(ownEntries(thing), thing.darks);
 
 /** What has to change in a style that says `before` for it to say `after`. */
 export const changesOf = (before: Entries, after: Entries): Entries =>

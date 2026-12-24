@@ -4,15 +4,23 @@
  */
 import { newId } from '../id';
 import { allStyles } from '../kit';
-import type { Diagram, Line, Page, Shape, Thing } from '../model';
+import type { Darks, Diagram, Line, Page, Shape, Thing } from '../model';
 import { isTable } from '../shapes/tables';
-import { NO_STYLES, type Styled, type Styles, type TextStyle, type TextStyleLook } from '../style';
+import {
+  NO_STYLES,
+  type ColorStyle,
+  type Styled,
+  type Styles,
+  type TextStyle,
+  type TextStyleLook,
+} from '../style';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { partsOf, withTableLook, withTableText } from './tableLooks';
 
 export type StyledPart = keyof Styled;
 export const STYLED_PARTS = ['fill', 'stroke', 'color', 'text'] as const satisfies StyledPart[];
+const COLOR_PARTS = ['fill', 'stroke', 'color'] as const;
 type Drawn = Shape | Line;
 
 /** What a style says of a text, without its name. */
@@ -38,8 +46,9 @@ const textStyleOf = ({
 const sameText = (a: TextStyleLook, b: TextStyleLook): boolean =>
   JSON.stringify(textStyleOf(a)) === JSON.stringify(textStyleOf(b));
 
-const colorIn = (styles: Styles, id: string): string | undefined =>
-  styles.colors.find((one) => one.id === id)?.color;
+const colorStyleIn = (styles: Styles, id: string): ColorStyle | undefined =>
+  styles.colors.find((one) => one.id === id);
+const colorIn = (styles: Styles, id: string): string | undefined => colorStyleIn(styles, id)?.color;
 const textIn = (styles: Styles, id: string): TextStyle | undefined =>
   styles.texts.find((one) => one.id === id);
 
@@ -56,6 +65,26 @@ const worded = (thing: Drawn, style: TextStyle): Drawn => ({
   ...thing,
   textLook: { ...thing.textLook, ...textStyleOf(style) },
 });
+
+/** The dark colors of the thing as its styles are now. A color that is no longer on it needs none. */
+function darksFor(thing: Drawn, was: Styles, is: Styles): Darks | undefined {
+  const { look, textLook, styled = {}, darks } = thing;
+  const now = new Map(Object.entries(darks ?? {}));
+  for (const part of COLOR_PARTS) {
+    const id = styled[part] ?? '';
+    const [before, style] = [colorStyleIn(was, id), colorStyleIn(is, id)];
+    if (style === undefined) continue;
+    if (before?.dark !== undefined && now.get(before.color) === before.dark)
+      now.delete(before.color);
+    if (style.dark !== undefined) now.set(style.color, style.dark);
+  }
+  const { fill, gradient, body, stroke } = look;
+  const used = new Set([fill, gradient, body, stroke, textLook.color, textLook.back]);
+  const next = Object.fromEntries([...now].filter(([light]) => used.has(light)));
+  if (JSON.stringify(next) === JSON.stringify(darks ?? {})) return darks;
+  // The cell of a file may say other ones, so that there are none has to be said too
+  return Object.keys(next).length === 0 && thing.kept === undefined ? undefined : next;
+}
 
 /** The thing as its styles are now, and going only by those that it looks like. */
 function restyled(thing: Thing, was: Styles, is: Styles): Thing {
@@ -78,6 +107,8 @@ function restyled(thing: Thing, was: Styles, is: Styles): Thing {
     if (before !== now && before === colorOf(next, part)) next = colored(next, part, now);
     if (colorOf(next, part) === now) styled[part] = id;
   }
+  const darks = darksFor(next, was, is);
+  if (darks !== next.darks) next = { ...next, darks };
   const { styled: old } = thing;
   if (STYLED_PARTS.every((part) => styled[part] === old[part])) return next;
   return { ...next, styled: Object.keys(styled).length === 0 ? undefined : styled };
@@ -137,7 +168,7 @@ export function styleCommands(editor: Editor) {
     addColorStyle(name: string, color: string): void {
       put((styles) => ({ ...styles, colors: [...styles.colors, { id: newId(), name, color }] }));
     },
-    changeColorStyle(id: string, change: { name?: string; color?: string }): void {
+    changeColorStyle(id: string, change: Partial<Omit<ColorStyle, 'id'>>): void {
       put(
         (styles) => ({
           ...styles,

@@ -40,3 +40,9 @@ export const Scrolling: Story = {
   args: { label: 'A tea shop', defaultDiagram: samples.longPage },
   play: inEnglish(plays.scrollShop),
 };
+
+/** A color style with another color for the dark theme: green on white paper, and amber on dark. Switch the theme of the catalog to see it. */
+export const ColorsForEachTheme: Story = {
+  args: { label: 'A shop', defaultDiagram: samples.shop },
+  play: inEnglish(plays.changeTheme),
+};

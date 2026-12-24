@@ -729,6 +729,10 @@ A style is a color or a text with a name. Use it in many places, change it once,
 - Choose other things, and choose the style in the same place.
 - Choose nothing, and the panel lists all styles of the drawing. Change, rename or delete them there.
 
+In the [dark theme](#size-words-and-theme) each color becomes one that suits dark paper. To choose it yourself, switch on
+“In the dark theme” under a color of the list, and pick one: a green brand may be amber there. Pictures for a dark page have
+it too, the CSS says `light-dark(…)`, and so does a `.drawio` file, which diagrams.net understands.
+
 Give a shape another color by hand, and it goes by the style no longer. A deleted style leaves everything as it looks. The
 copies of a [component](#components) go by the styles that the component goes by.
 
@@ -1092,7 +1096,7 @@ The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the l
 
 In the dark theme the paper is dark too, and each color of the drawing gets one that stands out from it about as much as
 before: white fills become dark, black lines light, and a blue stays a blue. The file keeps its colors, and so do the color
-fields in the format panel. Where a `.drawio` file has a dark color of its own, that one is used. A page whose background
+fields in the format panel. Where a [color style](#styles) or a `.drawio` file has a dark color of its own, that one is used. A page whose background
 is dark by itself looks the same in both themes, and pictures are not changed.
 
 With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light

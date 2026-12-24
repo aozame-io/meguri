@@ -23,6 +23,7 @@ import { readArranged } from './columns';
 import { readComment } from './comments';
 import { readComponent, readTold } from './components';
 import { readLying } from './crops';
+import { readGoesBy } from './darks';
 import { DiagramError } from './error';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -32,7 +33,7 @@ import { readRule } from './rules';
 import { readShade } from './shades';
 import { soundPage } from './sound';
 import { readSpacing } from './spacings';
-import { readStyled, readStyles } from './styles';
+import { readStyles } from './styles';
 import {
   type Read,
   box,
@@ -196,8 +197,7 @@ const thing =
       copyOf: get('copyOf', string, undefined),
       role: get('role', string, undefined),
       told: get('told', readTold, undefined),
-      styled: get('styled', readStyled, undefined),
-      unruled: get('unruled', flag, undefined),
+      ...readGoesBy(value, at),
       kept: get('drawio', kept, undefined),
       name: get('name', string, undefined),
       link: get('link', string, undefined),

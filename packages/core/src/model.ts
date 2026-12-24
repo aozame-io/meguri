@@ -113,6 +113,9 @@ export type Kept = {
   readonly around: XmlElement | undefined;
 };
 
+/** What stands for some of the colors of a thing on dark paper, by those colors. The others get one that is worked out. */
+export type Darks = Readonly<Record<string, string>>;
+
 type Common = About & {
   readonly id: string;
   /** What it lies in: a layer, or another shape. */
@@ -123,6 +126,7 @@ type Common = About & {
   /** The same for things that stand for each other in the variants of a component. */
   readonly role?: string | undefined;
   readonly styled?: Styled | undefined;
+  readonly darks?: Darks | undefined;
   readonly hidden: boolean;
   readonly locked: boolean;
   /** Whether the rules of the page leave it as it is. */

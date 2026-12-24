@@ -8,6 +8,8 @@ export type StyleWords = {
   /** The names that new ones begin with. */
   colorStyleName: (count: number) => string;
   textStyleName: (count: number) => string;
+  /** Its other color, on dark paper. */
+  darkColor: string;
   removeStyle: (name: string) => string;
   /** The field for the name of a style. */
   styleName: (name: string) => string;
@@ -24,6 +26,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
     addColorStyle: 'Add a color style',
     colorStyleName: (count) => `Color ${String(count)}`,
     textStyleName: (count) => `Text ${String(count)}`,
+    darkColor: 'In the dark theme',
     removeStyle: (name) => `Delete the style “${name}”`,
     styleName: (name) => `Name of the style “${name}”`,
     makeStyle: 'Make a style',
@@ -36,6 +39,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
     addColorStyle: '色のスタイルを足す',
     colorStyleName: (count) => `色 ${String(count)}`,
     textStyleName: (count) => `文字 ${String(count)}`,
+    darkColor: 'ダークテーマの色',
     removeStyle: (name) => `スタイル「${name}」を削除`,
     styleName: (name) => `スタイル「${name}」の名前`,
     makeStyle: 'スタイルを作る',
@@ -48,6 +52,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
     addColorStyle: '添加颜色样式',
     colorStyleName: (count) => `颜色 ${String(count)}`,
     textStyleName: (count) => `文字 ${String(count)}`,
+    darkColor: '深色主题的颜色',
     removeStyle: (name) => `删除样式“${name}”`,
     styleName: (name) => `样式“${name}”的名称`,
     makeStyle: '创建样式',
