@@ -776,6 +776,10 @@ At the end of the format panel, a shape or a line can be given a link, a tooltip
   `example.com` counts as `https://example.com`. Any other link stays in the file and does nothing. While you edit, the
   button beside the link opens it. With `readOnly`, a click on the shape does, and so does Enter once it is chosen. An
   address opens in a new tab.
+- Once the page has [tags](#tags), a link can also show or hide all that have one, such as the parts of a server that a
+  press on it brings up. While you edit, that is an edit like any other. With `readOnly` it only changes what the one who
+  looks sees, until another page is shown. In a `.drawio` file these are the actions of diagrams.net; of those that a file
+  brings along, `toggle`, `show`, `hide`, `select` and `open` work, and the others stay in the file.
 - A tooltip comes up while the pointer rests on the shape. Without one, the data comes up.
 - Data are values with a name, such as `owner` and `Mika`. A name begins with a letter and has no spaces.
 

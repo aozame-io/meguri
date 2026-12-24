@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { About, Commands, Datum, Thing } from '@meguri-dev/core';
-import { isDataName, patched, targetOf, toPage } from '@meguri-dev/core/internal';
+import { isDataName, patched, targetOf, toPage, toToggle } from '@meguri-dev/core/internal';
 
 import { ExternalIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
@@ -30,23 +30,28 @@ function LinkRows({
   const link = thing.link ?? '';
   const target = targetOf(link);
   const page = target !== undefined && 'page' in target ? target.page : undefined;
+  const isAddress = target === undefined || 'address' in target;
+  const tags = commands.tags().map(({ name }) => [toToggle(name), words.toggleTag(name)] as const);
+  const isOther = !isAddress && page === undefined && tags.every(([to]) => to !== link);
   const canOpen = target !== undefined && commands.hasLink(thing.id);
   return (
     <>
-      {pages.length < 2 && page === undefined ? null : (
+      {pages.length < 2 && tags.length === 0 && isAddress ? null : (
         <ChooseRow
           label={words.linkTo}
-          value={page === undefined ? ADDRESS : toPage(page)}
+          value={isAddress ? ADDRESS : page === undefined ? link : toPage(page)}
           options={[
             [ADDRESS, words.linkAddress],
             ...pages.map(({ id, name }) => [toPage(id), name] as const),
+            ...tags,
+            ...(isOther ? [[link, words.otherActions] as const] : []),
           ]}
           onChange={(to) => set({ link: to === ADDRESS ? undefined : to })}
         />
       )}
-      {page === undefined || canOpen ? (
+      {isAddress || canOpen ? (
         <div className={s['layer']}>
-          {page === undefined ? (
+          {isAddress ? (
             <TextRow
               mayBeEmpty
               label={words.link}

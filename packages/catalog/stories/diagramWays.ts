@@ -227,6 +227,16 @@ async function hideByTag({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(count()).toBe(10));
 }
 
+/** Presses the server, which shows what it is made of. */
+async function unfoldServer({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const count = (): number => drawing.querySelectorAll('.meguri-paper [data-thing]').length;
+  await waitFor(() => expect(count()).toBe(3));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}{Tab}{Enter}');
+  await waitFor(() => expect(count()).toBe(9));
+}
+
 /** By name, for `plays.ts`. */
 export const ways = {
   addRectangle,
@@ -242,4 +252,5 @@ export const ways = {
   hideByTag,
   hopLines,
   presentPages,
+  unfoldServer,
 };
