@@ -1,5 +1,6 @@
 /** Opens a `.drawio` file. Everything in it that we do not know is kept, and is written back. */
-import { newDiagram, newId, type Diagram, type Page, type Thing } from '../model';
+import { newId } from '../id';
+import { newDiagram, type Diagram, type Page, type Thing } from '../model';
 import { colorOf } from './color';
 import { commentsIn } from './comments';
 import { inflated } from './deflate';

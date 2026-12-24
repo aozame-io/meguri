@@ -4,6 +4,7 @@ import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
+import { componentIn, copyIn } from './components';
 import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
 import { sizingIn, stackIn } from './stacks';
@@ -61,6 +62,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
   ...looks(thing.look),
   ...texts(thing.textLook),
   ...(thing.locked ? { locked: '1' } : {}),
+  ...copyIn(thing.copyOf),
   ...(thing.unruled === true ? { styleRules: '0' } : {}),
   ...(thing.kind === 'shape'
     ? {
@@ -78,6 +80,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         image: imageIn(thing.image),
         container: bit(thing.container),
         collapsible: bit(thing.foldable),
+        ...componentIn(thing.component),
         ...stackIn(thing.stack),
         ...sizingIn(thing.sizing),
         // A lane takes things in without being told, so it has to be told not to

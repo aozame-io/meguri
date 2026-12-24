@@ -1,4 +1,5 @@
-import { newId, newLayer, type Page, type Thing } from '../model';
+import { newId } from '../id';
+import { newLayer, type Page, type Thing } from '../model';
 
 /** Things as an editor can work with them: each with an id of its own, and at least one layer. */
 export function soundThings(read: readonly Thing[]): Thing[] {

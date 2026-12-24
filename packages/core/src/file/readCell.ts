@@ -19,6 +19,7 @@ import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { colorOf } from './color';
+import { componentOf, copyOf } from './components';
 import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
@@ -198,6 +199,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     foldable: flag(find('collapsible'), true),
     otherSize: sizeOf(childAs(geometry, 'alternateBounds')),
     placed: placed ? place : undefined,
+    component: componentOf(find),
     stack: stackOf(find),
     sizing: sizingOf(find),
     look: lookOf(find, false),
@@ -228,6 +230,7 @@ export function readCell(kept: Kept): Thing {
     text: find('html') === '1' ? readHtml(value) : value === '' ? [] : [{ text: value }],
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
+    ...copyOf(find),
     ...(find('styleRules') === '0' ? { unruled: true } : {}),
     kept,
     ...aboutOf(around),

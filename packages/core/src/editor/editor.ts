@@ -16,6 +16,7 @@ import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { familyOf, placeOf } from '../shapes/place';
 import { withText } from './edits';
 import { layerOf } from './layers';
+import { withCopies } from './linking';
 import { placedAt } from './sizes';
 import { stacked } from './stacking';
 import { tidied } from './tableGrid';
@@ -122,10 +123,15 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     });
   };
   /** The page after an edit, with its tables and stacks in order. */
-  const inOrder = (next: Page): Page => stacked(page(), tidied(page(), next), drawing.measure);
+  const inOrder = (next: Page, was = page()): Page =>
+    stacked(was, tidied(was, next), drawing.measure);
+  /** The drawing after an edit, on all pages: copies follow their components. */
+  const inStep = (next: Diagram): Diagram =>
+    withCopies(now().diagram, next, (was, is) => inOrder(is, was));
   /** The same for a drag, in which some shapes stay at the pointer: a stack only keeps their places free. */
   const inHand = (next: Page, held: readonly string[]): Page => {
-    const laid = inOrder(next);
+    const ordered = inOrder(next);
+    const laid = inStep(withPage(ordered)).pages.find(({ id }) => id === next.id) ?? ordered;
     if (laid === next || held.length === 0) return laid;
     const { byId } = familyOf(next.things);
     const places = held.flatMap((id): [string, Box][] => {
@@ -194,7 +200,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       }
       const known = new Set(next.things.map((thing) => thing.id));
       const selection = (options.select ?? now().selection).filter((id) => known.has(id));
-      commit({ diagram: withPage(next), selection }, options.group);
+      commit({ diagram: inStep(withPage(next)), selection }, options.group);
     },
     /**
      * Changes the comments of the page, also of a drawing that is only looked at. It is no step to go back to: undo is
@@ -253,7 +259,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       if (at === -1 || all.pages.length < 2) return;
       const pages = all.pages.filter((one) => one.id !== id);
       const next = shown === id ? (pages[Math.max(0, at - 1)]?.id ?? '') : shown;
-      commit({ diagram: { ...all, pages }, page: next, selection: [] });
+      commit({ diagram: inStep({ ...all, pages }), page: next, selection: [] });
     },
     bounds(ids?: readonly string[]) {
       return boundsOfAll(this.scene(), ids);

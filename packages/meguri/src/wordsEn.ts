@@ -2,6 +2,7 @@ import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
 import { COMMENT_WORDS } from './commentWords';
+import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -41,6 +42,7 @@ export const en: DiagramWords = {
   ...TABLE_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
   ...COMMENT_WORDS.en,
+  ...COMPONENT_WORDS.en,
   ...PLAY_WORDS.en,
   ...FROM_TEXT_WORDS.en,
   lineUps: {

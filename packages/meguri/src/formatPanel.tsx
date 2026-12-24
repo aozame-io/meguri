@@ -26,6 +26,7 @@ import { AboutPart } from './aboutPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { BpmnPart } from './bpmnPart';
+import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
@@ -261,6 +262,7 @@ export function FormatPanel({
       {single === undefined || screens === undefined ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}
+      <ComponentPart editor={editor} commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />

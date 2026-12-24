@@ -3,15 +3,8 @@
  * and one drawn there look the same, in both programs.
  */
 import type { Box } from '../canvas/geometry';
-import {
-  newId,
-  type Diagram,
-  type End,
-  type Kept,
-  type Line,
-  type Shape,
-  type Thing,
-} from '../model';
+import { newId } from '../id';
+import type { Diagram, End, Kept, Line, Shape, Thing } from '../model';
 import { LINE_STYLE, styleOfNew } from './names';
 import { readCell } from './readCell';
 import { el } from './xml';

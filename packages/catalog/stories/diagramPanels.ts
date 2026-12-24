@@ -137,3 +137,36 @@ export async function fillCard({ canvas, canvasElement, userEvent }: Steps): Pro
   await userEvent.selectOptions(width, 'fill');
   await waitFor(() => expect(width).toHaveValue('fill'));
 }
+
+/** Keeps the chosen shape under “My shapes”. */
+export async function keepShape({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+  if (canvas.queryByRole('region', { name: 'My shapes' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await waitFor(() => expect(canvas.getByRole('button', { name: 'Sign-in' })).toBeEnabled());
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  const keep = canvas.getByRole('button', { name: 'Keep what is chosen as a shape' });
+  await waitFor(() => expect(keep).toBeEnabled());
+  await userEvent.click(keep);
+  await waitFor(() => expect(canvas.getByRole('button', { name: 'Customer' })).toBeEnabled());
+}
+
+/** Rounds the button that is a component, and with it those in all cards. */
+export async function changeComponent({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(13));
+  const buttons = (): (string | null | undefined)[] =>
+    ['buy', 'card-buy', 'cup-buy', 'tray-buy'].map((id) =>
+      canvasElement.querySelector(`[data-thing="${id}"] path`)?.getAttribute('d'),
+    );
+  const [before] = buttons();
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  await waitFor(() => expect(canvas.getByRole('textbox', { name: 'Name' })).toHaveValue('Button'));
+  await userEvent.click(await canvas.findByRole('checkbox', { name: 'Rounded corners' }));
+  await waitFor(() => expect(buttons()[0]).not.toBe(before));
+  await expect(new Set(buttons()).size).toBe(1);
+}

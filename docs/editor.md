@@ -425,6 +425,28 @@ direction, the frame becomes fixed there.
 A `.drawio` file keeps the auto layout in words of its own. In diagrams.net everything stands in the same place, and
 does not move by itself.
 
+## Components
+
+A component is a shape that you use in many places, such as a button or a card. Change the component, and all its copies
+change with it, on every page.
+
+- Choose a shape, a frame, or several things, and press “Make a component” in the menu “Order and groups”, or
+  Ctrl+Alt+K. Several things become a group.
+- Every copy that you make of it from then on belongs to it: with Ctrl+D, by copying and pasting, or from the list
+  “Components” below the shapes.
+- Change a copy, and only that copy changes. The other parts of it still follow the component.
+
+What you changed in a copy stays when the component changes. That goes for each value: a button with a text of its own
+still takes a new color. If you give a copy the same value as the component, it follows the component there again.
+Where a copy stands, how it is turned, and whether it is hidden or locked is never taken from the component.
+
+With a copy chosen, the format panel shows the component, takes back what the copy has of its own, or detaches the copy.
+With a component chosen, it has its name, and a button that makes it a normal shape again. The copies of a component that
+is deleted stay on the page as normal shapes. So do those of one that you cut and paste.
+
+A component can hold copies of others, such as a card with a button in it, but not a copy of itself. A `.drawio` file
+keeps components in words of its own. In diagrams.net the copies look the same, but do not follow the component.
+
 ## Tables
 
 The list of shapes has a table, one with a title, and one of lanes for a flow through several departments. The first
@@ -587,6 +609,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                    |
 | Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
 | Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
+| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                           |
 | Ctrl+L                     | Locks what is chosen                                                                         |
 | Ctrl+F                     | Finds a text                                                                                 |
 | Shift+1                    | Shows everything                                                                             |

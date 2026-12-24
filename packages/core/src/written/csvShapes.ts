@@ -2,7 +2,8 @@
 import { broken, heightOf, type Measure } from '../draw/text';
 import { readCell } from '../file/readCell';
 import { el, type XmlElement } from '../file/xml';
-import { newId, type Shape, type Thing } from '../model';
+import { newId } from '../id';
+import type { Shape, Thing } from '../model';
 import type { Csv, Row } from './csvText';
 import { boxFor } from './sizes';
 

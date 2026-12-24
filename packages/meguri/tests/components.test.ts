@@ -1,0 +1,77 @@
+/** Components in the editor: the menu, the list, the panel and the keys. */
+import { afterEach, expect, test } from 'bun:test';
+
+import { flush, setupDom, waitFor } from '../../../tests/dom';
+import { all, one } from '../../../tests/stage';
+import { richOf, type Shape } from '../../core/src/model';
+import { drawing, made } from '../../core/tests/stackSamples';
+import {
+  canvas,
+  clear,
+  click,
+  key,
+  open,
+  press,
+  said,
+  shape,
+  thing,
+  thingsOf,
+} from './editorStage';
+
+setupDom();
+afterEach(clear);
+
+const BUTTON: Shape = made('buy', [80, 40], { parent: 'layer', text: richOf('Buy') });
+const copies = (things: readonly { id: string; copyOf?: string | undefined }[]): string[] =>
+  things.flatMap(({ id, copyOf }) => (copyOf === undefined ? [] : [id]));
+
+async function turnShadow(): Promise<void> {
+  all('aside label')
+    .find((el) => el.textContent.trim() === 'Shadow')
+    ?.querySelector('input')
+    ?.click();
+  await flush();
+}
+
+test('a component from the menu, copies from the list, and a change that goes to them', async () => {
+  const editor = await open({ defaultDiagram: drawing([BUTTON]) });
+  expect(all('[aria-label="Components"]')).toHaveLength(0);
+  await press(thing('buy'), 40, 20);
+  await click('Order and groups');
+  await click('Make a component');
+  expect(shape(editor.now(), 'buy').component).toEqual({ name: '' });
+  expect(said()).toContain('Component');
+  const entry = one('[aria-label="Components"] li button');
+  expect(entry.title).toBe('Buy');
+  entry.click();
+  await flush();
+  const [copy = ''] = copies(thingsOf(editor.now()));
+  expect(said()).toContain('Copy of “Buy”');
+  await click('Show the component');
+  expect(said()).toContain('1 of 2');
+  await turnShadow();
+  expect(shape(editor.now(), copy).look.shadow).toBe(true);
+  const { x, y } = shape(editor.now(), copy).box;
+  await press(thing(copy), x + 20, y + 20);
+  await turnShadow();
+  expect(shape(editor.now(), copy).look.shadow).toBe(false);
+  await click('Undo its own changes');
+  expect(shape(editor.now(), copy).look.shadow).toBe(true);
+  await click('Detach the copy');
+  expect(copies(thingsOf(editor.now()))).toEqual([]);
+});
+
+test('the name is written in the panel, and the keys make a component and end it', async () => {
+  const editor = await open({ defaultDiagram: drawing([BUTTON]) });
+  await press(thing('buy'), 40, 20);
+  await key('k', { code: 'KeyK', ctrlKey: true, altKey: true });
+  const field = one('aside [aria-label="Component"] input');
+  if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
+  field.value = 'Main button';
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  await waitFor(() => all('li button[title="Main button"]').length === 1);
+  canvas().focus();
+  await key('b', { code: 'KeyB', ctrlKey: true, altKey: true });
+  expect(shape(editor.now(), 'buy').component).toBeUndefined();
+  expect(all('[aria-label="Components"]')).toHaveLength(0);
+});

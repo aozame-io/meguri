@@ -1,0 +1,182 @@
+/** Makes one copy like its component: what differs between the component before and now is changed in the copy. */
+import { newId } from '../id';
+import type { Page, Shape, Thing } from '../model';
+import { familyOf, withInner, type Family } from '../shapes/place';
+import { patched, removed } from './edits';
+import type { Main } from './linking';
+import { stackAround } from './stacking';
+
+type Step = {
+  /** The component as it was. */
+  readonly old: Main;
+  readonly main: Main;
+  /** Also takes away what the copy has of its own. */
+  readonly whole?: boolean;
+};
+/** The thing in the copy that stands for one in the component. */
+type TwinOf = (id: string | undefined) => string | undefined;
+
+const same = (a: unknown, b: unknown): boolean =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+const partsOf = (value: unknown): Map<string, unknown> =>
+  new Map<string, unknown>(
+    typeof value === 'object' && value !== null ? Object.entries(value) : [],
+  );
+
+/** What every thing has for itself. */
+const OWN = new Set(['id', 'kind', 'kept', 'copyOf', 'component', 'box', 'look', 'textLook']);
+/** What a copy has for itself, wherever its component stands. */
+const PLACE = new Set(['parent', 'placed', 'rotation', 'hidden', 'locked']);
+
+/** The value that a copy has after its component went from `was` to `is`. */
+const taken = (own: unknown, was: unknown, is: unknown, whole: boolean): unknown =>
+  !same(own, is) && (whole || (!same(was, is) && same(own, was))) ? is : own;
+
+function mixed<T extends object>(
+  own: T,
+  [was, is]: readonly [object, object],
+  whole: boolean,
+  leaves: (name: string) => boolean = () => false,
+): T {
+  const [mine, before, now] = [partsOf(own), partsOf(was), partsOf(is)];
+  const changes = [...new Set([...before.keys(), ...now.keys()])].flatMap(
+    (name): [string, unknown][] => {
+      if (leaves(name)) return [];
+      const next = taken(mine.get(name), before.get(name), now.get(name), whole);
+      return next === mine.get(name) ? [] : [[name, next]];
+    },
+  );
+  return changes.length === 0 ? own : { ...own, ...Object.fromEntries<unknown>(changes) };
+}
+
+/** The thing with its ties inside the copy instead of the component. */
+function tied(thing: Thing, twinOf: TwinOf): Thing {
+  const parent = twinOf(thing.parent);
+  if (thing.kind !== 'line') return { ...thing, parent };
+  return {
+    ...thing,
+    parent,
+    from: { ...thing.from, thing: twinOf(thing.from.thing) },
+    to: { ...thing.to, thing: twinOf(thing.to.thing) },
+  };
+}
+
+/** Sides that go by the content, and places in a stack, are found again when the page is put in order. */
+const findsOwn =
+  (piece: Shape, family: Family, original: Shape, isRoot: boolean) =>
+  (name: string): boolean => {
+    if (name === 'width' || name === 'height') return piece.sizing?.[name] !== undefined;
+    return isRoot || stackAround(family, original) !== undefined;
+  };
+
+function followedPiece(
+  piece: Thing,
+  [was, is]: readonly [Thing, Thing],
+  { main, whole = false }: Step,
+  twinOf: TwinOf,
+): Thing {
+  if (piece.kind !== is.kind || was.kind !== is.kind) return piece;
+  const isRoot = is.id === main.shape.id;
+  const ways = [tied(was, twinOf), tied(is, twinOf)] as const;
+  const next = mixed(piece, ways, whole, (name) => OWN.has(name) || (isRoot && PLACE.has(name)));
+  if (next.kind === 'layer' || was.kind === 'layer' || is.kind === 'layer') return next;
+  const look = mixed(next.look, [was.look, is.look], whole);
+  const textLook = mixed(next.textLook, [was.textLook, is.textLook], whole);
+  const drawn =
+    look === next.look && textLook === next.textLook ? next : { ...next, look, textLook };
+  if (drawn.kind !== 'shape' || was.kind !== 'shape' || is.kind !== 'shape') return drawn;
+  const leaves = findsOwn(drawn, main.family, is, isRoot);
+  const box = mixed(drawn.box, [was.box, is.box], whole, leaves);
+  return box === drawn.box ? drawn : { ...drawn, box };
+}
+
+/** The things of the page with those of the copy in the order that they have in the component. */
+function reordered(things: readonly Thing[], inside: ReadonlySet<string>, main: Main): Thing[] {
+  const rank = new Map(main.things.map(({ id }, i) => [id, i]));
+  const rankOf = ({ id, copyOf = '' }: Thing): number =>
+    inside.has(id) ? (rank.get(copyOf) ?? -1) : -1;
+  const sorted = things
+    .filter((thing) => rankOf(thing) > 0)
+    .toSorted((a, b) => rankOf(a) - rankOf(b));
+  let at = 0;
+  return things.map((thing) => {
+    if (rankOf(thing) <= 0) return thing;
+    const next = sorted[at];
+    at += 1;
+    return next ?? thing;
+  });
+}
+const orderIn = ({ things }: Main, other: Main): string[] =>
+  things.flatMap(({ id }) => (other.ids.has(id) ? [id] : []));
+
+/** The page with the copy of that id made like its component. */
+export function alike(page: Page, id: string, step: Step): Page {
+  const { old, main, whole = false } = step;
+  const inside = withInner(familyOf(page.things), [id]);
+  const pieces = page.things.filter(
+    (thing) =>
+      thing.id === id ||
+      (inside.has(thing.id) &&
+        (old.ids.has(thing.copyOf ?? '') || main.ids.has(thing.copyOf ?? ''))),
+  );
+  const root = pieces.find((piece) => piece.id === id);
+  if (root === undefined) return page;
+  const twins = new Map([
+    ...pieces.map((piece): [string, string] => [piece.copyOf ?? '', piece.id]),
+    [main.shape.id, id],
+  ]);
+  // What the copy does without was taken out of it, and only comes back when it is asked for
+  const missing = new Map(
+    main.things
+      .filter((thing) => !twins.has(thing.id) && (whole || !old.ids.has(thing.id)))
+      .map((thing) => [thing.id, thing]),
+  );
+  const hasHome = (thing: Thing): boolean => {
+    const { parent = '' } = thing;
+    const outer = missing.get(parent);
+    return outer === undefined ? twins.has(parent) : hasHome(outer);
+  };
+  const added = [...missing.values()].filter(hasHome);
+  const fresh = new Map(added.map((thing) => [thing.id, newId()]));
+  const twinOf: TwinOf = (one) =>
+    one === undefined ? undefined : (twins.get(one) ?? fresh.get(one));
+
+  const originals = new Map(main.things.map((thing) => [thing.id, thing]));
+  const before = new Map(old.things.map((thing) => [thing.id, thing]));
+  const gone: string[] = [];
+  let next = patched(
+    page,
+    pieces.map((piece) => piece.id),
+    (piece) => {
+      const from = piece.id === id ? main.shape.id : (piece.copyOf ?? '');
+      const original = originals.get(from);
+      if (original === undefined) {
+        gone.push(piece.id);
+        return piece;
+      }
+      return followedPiece(piece, [before.get(from) ?? original, original], step, twinOf);
+    },
+  );
+  const copied = (thing: Thing): Thing => {
+    const common = { id: fresh.get(thing.id) ?? newId(), copyOf: thing.id };
+    const piece = tied(thing, twinOf);
+    return piece.kind === 'shape'
+      ? { ...piece, ...common, component: undefined }
+      : { ...piece, ...common };
+  };
+  const news = added.map(copied);
+  if (news.length > 0) {
+    const last = next.things.findLastIndex((thing) => inside.has(thing.id)) + 1;
+    next = {
+      ...next,
+      things: [...next.things.slice(0, last), ...news, ...next.things.slice(last)],
+    };
+  }
+  // First what lay in it goes where it goes in the component
+  next = removed(next, gone);
+  const isMoved = !same(orderIn(old, main), orderIn(main, old));
+  if (news.length === 0 && !isMoved && !whole) return next;
+  const all = withInner(familyOf(next.things), [id]);
+  const things = reordered(next.things, all, main);
+  return things.every((thing, i) => thing === next.things[i]) ? next : { ...next, things };
+}

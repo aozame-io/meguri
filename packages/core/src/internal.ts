@@ -5,6 +5,7 @@
 export { mark, svgText } from './canvas/marks';
 export { measuring } from './draw/text';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
+export { componentsOf, type Listed, withComponentName } from './editor/components';
 export { isComposing } from './editor/composing';
 export { type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
@@ -26,7 +27,8 @@ export { isDataName } from './file/about';
 export { targetOf, toPage } from './file/address';
 export { routeFor } from './file/fresh';
 export { ARROW_KEYS, arrowOf, DASHES, dashName, keyOfArrow } from './looks';
-export { type Flow, newId, plain, richOf, SKETCH_FILLS, type SketchFill } from './model';
+export { newId } from './id';
+export { type Flow, plain, richOf, SKETCH_FILLS, type SketchFill } from './model';
 export { MOST_RULES, RULE_SIGNS } from './rule';
 export { isBpmn, numberFor, wordIn, type WordOf, type WordParam } from './shapes/bpmnWords';
 export { ink, type Params, type Part } from './shapes/form';

@@ -30,6 +30,7 @@ export {
   type TextLook,
   type Thing,
 } from './model';
+export type { Component } from './component';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Sizing, Stack } from './stack';

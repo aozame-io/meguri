@@ -9,11 +9,13 @@ import { familyOf, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
+import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
 import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
+import { mainsOf } from './linking';
 import { linkCommands } from './links';
 import { freshShape, sizeOf } from './newShapes';
 import { meant } from './picking';
@@ -35,6 +37,8 @@ type Copies = { readonly page: Page; readonly ids: readonly string[] };
 export type Commands = ReturnType<typeof createCommands>;
 
 export function createCommands(editor: Editor, { screen, newText, visit }: CommandOptions) {
+  const isMain = (id: string): boolean =>
+    mainsOf(editor.diagram()).some(({ shape }) => shape.id === id);
   const setView = (view: View): void => {
     editor.set({ view });
   };
@@ -79,7 +83,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
       const thing = made(what, point, home);
       return { page: inserted(page, [thing]), ids: [thing.id] };
     }
-    const { page: next, ids } = copiedInto(page, what, ZERO, editor.layer());
+    const { page: next, ids } = copiedInto(page, what, ZERO, editor.layer(), isMain);
     const box = editor.boundsIn(next, ids);
     const by = box === undefined ? ZERO : onGridBy(page, point, middle(box));
     return { page: rehomed(moved(next, ids, by), ids, home?.shape.id), ids };
@@ -99,6 +103,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
   return {
     ...arranging(editor),
     ...bendCommands(editor),
+    ...componentCommands(editor, show),
     ...containing(editor),
     ...stacking(editor),
     ...tableCommands(editor),
@@ -209,7 +214,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
       if (things.some((thing) => page.things.some((one) => one.id === thing.id))) {
         // Beside the ones it was copied from
         const by = { x: page.gridSize, y: page.gridSize };
-        const beside = copiedInto(page, things, by, editor.layer());
+        const beside = copiedInto(page, things, by, editor.layer(), isMain);
         editor.edit(() => beside.page, { select: beside.ids });
       } else {
         const { page: next, ids } = withNew(things, center(), undefined);

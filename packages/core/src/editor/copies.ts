@@ -6,7 +6,7 @@ import { readDrawio } from '../file/read';
 import { writeDrawio } from '../file/write';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf } from '../shapes/place';
-import { copied, inserted, moved, renamed } from './edits';
+import { copied, inserted, moved, renamed, type IsMain } from './edits';
 import { wholeTables } from './tableEdits';
 
 /** The things that were chosen themselves, and not something they lie in. For a cell that is its table. */
@@ -37,7 +37,7 @@ function untied(line: Line, points: readonly Point[], comes: (id: string) => boo
 const within = (thing: Thing, parent: string): Thing => ({ ...thing, parent });
 
 /** What is copied, with the chosen ones where they stand on the sheet and not in what they lay in. */
-function loose(page: Page, ids: readonly string[]): Thing[] {
+export function loose(page: Page, ids: readonly string[]): Thing[] {
   const family = familyOf(page.things);
   const top = new Set(topmost(page, ids));
   const things = copied(page, [...top]);
@@ -62,7 +62,8 @@ export function copyOf(
   by: Point,
   layer: string,
 ): { page: Page; ids: string[] } {
-  return copiedInto(page, loose(page, ids), by, layer);
+  // What is on the page is in the drawing
+  return copiedInto(page, loose(page, ids), by, layer, () => true);
 }
 
 /** The page with copies of things from this page or another. */
@@ -71,9 +72,10 @@ export function copiedInto(
   things: readonly Thing[],
   by: Point,
   layer: string,
+  isMain: IsMain,
 ): { page: Page; ids: string[] } {
   const inside = new Set(things.map((thing) => thing.id));
-  const fresh = renamed(things, layer);
+  const fresh = renamed(things, layer, isMain);
   const tops = fresh
     .filter((_, i) => !inside.has(things[i]?.parent ?? ''))
     .map((thing) => thing.id);
