@@ -87,6 +87,8 @@ const textLook: Arbitrary<TextLook> = record({
   italic: boolean(),
   underline: boolean(),
   strike: boolean(),
+  lineHeight: double({ min: 0.5, max: 5, noNaN: true }),
+  letterSpacing: double({ min: -20, max: 200, noNaN: true }),
   align: constantFrom('left', 'center', 'right'),
   valign: constantFrom('top', 'middle', 'bottom'),
   wraps: boolean(),

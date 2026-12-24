@@ -117,6 +117,8 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     flipY: set(thing.flipY),
     params: changed(thing.params, {}),
     image: thing.image === undefined ? undefined : pictures.nameOf(thing.image),
+    fit: thing.fit,
+    crop: thing.crop,
     container: set(thing.container),
     collapsed: set(thing.collapsed),
     foldable: set(thing.foldable),

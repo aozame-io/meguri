@@ -9,6 +9,8 @@ export type TextWords = {
   italic: string;
   underline: string;
   strike: string;
+  lineHeight: string;
+  letterSpacing: string;
   /** The name of the buttons beside the field a text is typed in, for the letters chosen there. */
   letters: string;
   smaller: string;
@@ -27,6 +29,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: 'Italic',
     underline: 'Underline',
     strike: 'Strikethrough',
+    lineHeight: 'Line height',
+    letterSpacing: 'Letter spacing',
     letters: 'Chosen letters',
     smaller: 'Smaller letters',
     larger: 'Larger letters',
@@ -41,6 +45,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下線',
     strike: '取り消し線',
+    lineHeight: '行間',
+    letterSpacing: '字間',
     letters: '選んだ文字',
     smaller: '文字を小さく',
     larger: '文字を大きく',
@@ -55,6 +61,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下划线',
     strike: '删除线',
+    lineHeight: '行高',
+    letterSpacing: '字间距',
     letters: '选中的文字',
     smaller: '缩小文字',
     larger: '放大文字',

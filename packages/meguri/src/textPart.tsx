@@ -124,6 +124,24 @@ export function TextPart({
         max={400}
         onChange={(size) => set({ size }, 'size')}
       />
+      <NumberRow
+        label={words.lineHeight}
+        value={look.lineHeight}
+        min={0.5}
+        max={5}
+        step={0.1}
+        unit="×"
+        onChange={(lineHeight) => set({ lineHeight }, 'lineHeight')}
+      />
+      <NumberRow
+        label={words.letterSpacing}
+        value={look.letterSpacing}
+        min={-20}
+        max={200}
+        step={0.1}
+        unit="px"
+        onChange={(letterSpacing) => set({ letterSpacing }, 'letterSpacing')}
+      />
       <ColorRow
         label={words.textColor}
         value={look.color}

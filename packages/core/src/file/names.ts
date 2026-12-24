@@ -74,7 +74,7 @@ const STYLES: Readonly<Record<string, string>> = {
   person: 'shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;',
   text: `text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;${WRAPS}`,
   line: 'line;strokeWidth=2;html=1;',
-  image: 'shape=image;html=1;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;',
+  image: 'shape=image;html=1;verticalLabelPosition=bottom;verticalAlign=top;',
   group: 'group;',
   swimlane: `swimlane;${WRAPS}`,
   table:

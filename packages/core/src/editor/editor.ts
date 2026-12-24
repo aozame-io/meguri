@@ -37,6 +37,8 @@ export type EditorState = {
   /** How the chosen letters of it look. */
   readonly letters: LettersSeen | undefined;
   readonly shaping: Shaping | undefined;
+  /** The picture that the handles cut now. */
+  readonly cropping: string | undefined;
   readonly fixed: boolean;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
@@ -71,6 +73,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     typing: undefined,
     letters: undefined,
     shaping: undefined,
+    cropping: undefined,
     fixed: false,
     whitePaper: false,
     still: false,

@@ -5,6 +5,7 @@ import { toSheet } from '../canvas/view';
 import { endAt } from '../model';
 import { bending, movingText } from './bending';
 import type { Commands } from './commands';
+import { croppingAt } from './cropping';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
 import { moving } from './moving';
@@ -78,11 +79,12 @@ export function beginPress(
   if (!fixed && tool === 'line') return newLine(tools, at);
   const grip = fixed
     ? undefined
-    : (shapingAt(tools, commands, at) ?? onHandle(tools, commands, at));
+    : (shapingAt(tools, commands, at) ?? croppingAt(tools, at) ?? onHandle(tools, commands, at));
   if (grip !== undefined) return grip;
   const id = thingAt(at.target);
   if (id === commands.shaped()?.placed.shape.id) commands.chooseKnot(undefined);
   else commands.endShaping();
+  commands.endCropping();
   const selection = editor.selection();
   const found = id === undefined ? undefined : meant(editor.scene(), id, selection);
   // A finger moves the sheet, until it has chosen the thing it is on

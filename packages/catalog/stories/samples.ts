@@ -20,6 +20,8 @@ import { kits, signUp } from './sampleKits';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { cup } from './samplePen';
+import { hills } from './samplePictures';
+import { poster } from './samplePoster';
 import { search } from './sampleScreen';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
@@ -28,6 +30,8 @@ import { ticket } from './sampleTicket';
 
 export const samples = {
   process,
+  poster,
+  hills,
   products,
   sizes,
   wired,

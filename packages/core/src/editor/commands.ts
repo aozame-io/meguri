@@ -13,6 +13,7 @@ import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
 import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
+import { cropCommands } from './cropping';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
@@ -136,6 +137,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...combineCommands(editor),
     ...componentCommands(editor, show),
     ...containing(editor),
+    ...cropCommands(editor),
     ...kindCommands(editor),
     ...kits,
     ...shapeCommands(editor),

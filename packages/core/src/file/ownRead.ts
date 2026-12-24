@@ -21,6 +21,7 @@ import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
 import { readComment } from './comments';
 import { readComponent, readTold } from './components';
+import { readLying } from './crops';
 import { DiagramError } from './error';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -28,6 +29,7 @@ import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
 import { readShade } from './shades';
 import { soundPage } from './sound';
+import { readSpacing } from './spacings';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { readStyled, readStyles } from './styles';
 import {
@@ -109,6 +111,7 @@ const textLook: Read<TextLook> = (value, at) => {
     italic: get('italic', flag, TEXT_LOOK.italic),
     underline: get('underline', flag, TEXT_LOOK.underline),
     strike: get('strike', flag, TEXT_LOOK.strike),
+    ...readSpacing(value, at),
     align: get('align', oneOf('left', 'center', 'right'), TEXT_LOOK.align),
     valign: get('valign', oneOf('top', 'middle', 'bottom'), TEXT_LOOK.valign),
     wraps: get('wraps', flag, TEXT_LOOK.wraps),
@@ -235,6 +238,7 @@ const thing =
       flipY: get('flipY', flag, false),
       params: get('params', record(number), {}),
       image: get('image', image, undefined),
+      ...readLying(value, at),
       container: get('container', flag, false),
       collapsed: get('collapsed', flag, false),
       foldable: get('foldable', flag, false),

@@ -33,6 +33,7 @@ const lettersOf = (look: TextLook): Mark['attrs'] => ({
   'font-size': look.size,
   'font-weight': look.bold ? 'bold' : undefined,
   'font-style': look.italic ? 'italic' : undefined,
+  'letter-spacing': look.letterSpacing === 0 ? undefined : look.letterSpacing,
   fill: look.color,
   'xml:space': 'preserve',
 });

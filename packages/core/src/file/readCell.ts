@@ -20,12 +20,14 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { colorOf } from './color';
 import { componentOf, linksOf } from './components';
+import { lyingOf } from './crops';
 import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { shadeOf } from './shades';
+import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
 import { styledOf } from './styles';
@@ -76,6 +78,7 @@ function textLookOf(find: Find, isLine: boolean): TextLook {
     italic: has(2),
     underline: has(4),
     strike: has(8),
+    ...spacingOf(find),
     align: oneOf(find('align'), ['left', 'center', 'right'], 'center'),
     valign: oneOf(find('verticalAlign'), ['top', 'middle', 'bottom'], 'middle'),
     wraps: find('whiteSpace') === 'wrap',
@@ -196,6 +199,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     flipY: flag(find('flipV')),
     params: Object.fromEntries(params),
     image: imageOf(find('image')),
+    ...lyingOf(find),
     // The cells of a table have their places from it, and nothing else can stand there
     container:
       find('childLayout') !== 'tableLayout' &&

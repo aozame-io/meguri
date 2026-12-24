@@ -1,0 +1,54 @@
+/** Pictures in shapes: which part of one is shown, and how that lies in the box of its shape. */
+import type { Box } from './canvas/geometry';
+import type { Sides } from './stack';
+
+/** `cover` fills the box and lets go of what does not fit, `stretch` pulls the picture to the form of the box. */
+export type Fit = 'cover' | 'stretch';
+export type Pictured = {
+  /** A picture, as a `data:` address. */
+  readonly image: string | undefined;
+  /** Left out, all of the picture is seen, and there may be room beside it. */
+  readonly fit?: Fit | undefined;
+  /** What is cut off at each side, as parts of the whole width and height. */
+  readonly crop?: Sides | undefined;
+};
+
+export const NO_CROP: Sides = { top: 0, right: 0, bottom: 0, left: 0 };
+/** Something of the picture has to stay. */
+const LEAST = 0.01;
+
+/** Two opposite sides, between nothing and nearly all. */
+function pair(first: number, second: number): [number, number] {
+  const start = Math.min(1 - LEAST, Math.max(0, first));
+  return [start, Math.min(1 - LEAST - start, Math.max(0, second))];
+}
+/** A crop that leaves something, or none where nothing is cut off. */
+export function soundCrop(crop: Sides): Sides | undefined {
+  const [top, bottom] = pair(crop.top, crop.bottom);
+  const [left, right] = pair(crop.left, crop.right);
+  return Math.max(top, bottom, left, right) < 1e-6 ? undefined : { top, right, bottom, left };
+}
+
+/** Where all of the picture would be, when the box shows what the crop leaves of it. */
+export function wholeOf(box: Box, crop: Sides = NO_CROP): Box {
+  const width = box.width / (1 - crop.left - crop.right);
+  const height = box.height / (1 - crop.top - crop.bottom);
+  return { x: box.x - crop.left * width, y: box.y - crop.top * height, width, height };
+}
+/** The box that shows what a crop leaves of the whole picture. */
+export const boxIn = (whole: Box, crop: Sides = NO_CROP): Box => ({
+  x: whole.x + crop.left * whole.width,
+  y: whole.y + crop.top * whole.height,
+  width: whole.width * (1 - crop.left - crop.right),
+  height: whole.height * (1 - crop.top - crop.bottom),
+});
+/** The crop with which a box shows its part of the whole picture. */
+export const cropFor = (whole: Box, box: Box): Sides | undefined =>
+  whole.width === 0 || whole.height === 0
+    ? undefined
+    : soundCrop({
+        left: (box.x - whole.x) / whole.width,
+        top: (box.y - whole.y) / whole.height,
+        right: (whole.x + whole.width - box.x - box.width) / whole.width,
+        bottom: (whole.y + whole.height - box.y - box.height) / whole.height,
+      });
