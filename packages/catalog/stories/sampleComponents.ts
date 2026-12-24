@@ -1,4 +1,7 @@
-/** Components, for the diagram editor: a button with two variants, a card with a copy of the button, and copies of the card. */
+/**
+ * Components, for the diagram editor: a button with two variants, a card with a copy of the button, and copies of the card. And one
+ * in two states and two sizes.
+ */
 import { readDrawio, type Diagram } from 'meguri/preact';
 
 const WRAP = 'whiteSpace=wrap;html=1;';
@@ -47,5 +50,33 @@ export const products: Diagram = await readDrawio(
     cardAt('card', 40, ['Teapot', '4,800 yen']),
     cardAt('cup', 280, ['Cup', '1,200 yen']),
     cardAt('tray', 520, ['Tray', '3,600 yen']),
+  ].join('')}</root></mxGraphModel></diagram></mxfile>`,
+);
+
+/** One of the buttons, the way a file has it: in what it differs from the others is written like in an address. */
+const sized = (state: string, size: string): string =>
+  `meguriComponent=1;meguriName=Button;meguriSet=sizes;meguriKind=${state};meguriKindName=State;meguriTraits=${encodeURIComponent(`Size=${size}`)};`;
+const WINDOW = `rounded=1;arcSize=6;verticalAlign=top;spacingTop=20;fontSize=16;fontStyle=1;strokeColor=#c4c9d1;${WRAP}`;
+
+export const sizes: Diagram = await readDrawio(
+  `<mxfile><diagram id="p" name="Buttons"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${[
+    cell(['small', '1'], 'Send', `${BUTTON}${sized('Default', 'Small')}`, [40, 60, 80, 32]),
+    cell(
+      ['large', '1'],
+      'Send',
+      `${BUTTON}fontSize=18;${sized('Default', 'Large')}`,
+      [140, 52, 140, 48],
+    ),
+    cell(['small-off', '1'], 'Send', `${SOLD}${sized('Disabled', 'Small')}`, [40, 128, 80, 32]),
+    cell(
+      ['large-off', '1'],
+      'Send',
+      `${SOLD}fontSize=18;${sized('Disabled', 'Large')}`,
+      [140, 120, 140, 48],
+    ),
+    cell(['first', '1'], 'A short note', WINDOW, [340, 40, 220, 140]),
+    cell(['first-button', '1'], 'Send', `${BUTTON}meguriCopyOf=small;`, [360, 100, 80, 32]),
+    cell(['second', '1'], 'A long letter', WINDOW, [340, 200, 220, 140]),
+    cell(['second-button', '1'], 'Send', `${BUTTON}meguriCopyOf=small;`, [360, 260, 80, 32]),
   ].join('')}</root></mxGraphModel></diagram></mxfile>`,
 );

@@ -110,3 +110,50 @@ test('a variant is added below, and a copy is switched to it in the panel', asyn
   await waitFor(() => all('.meguri-play button').length > 0);
   expect(one('.meguri-play button').getAttribute('aria-label')).toBe('Buy');
 });
+
+const field = (label: string): HTMLInputElement => {
+  const found = one(`aside section[aria-label="Component"] input[aria-label="${label}"]`);
+  if (!(found instanceof HTMLInputElement)) throw new TypeError('no field');
+  return found;
+};
+const write = async (label: string, text: string): Promise<void> => {
+  const into = field(label);
+  into.value = text;
+  into.dispatchEvent(new Event('input', { bubbles: true }));
+  await flush();
+};
+
+test('a property is added to the variants, and a copy has a list for each', async () => {
+  const editor = await open({ defaultDiagram: drawing([BUTTON]) });
+  await press(thing('buy'), 40, 20);
+  await key('k', { code: 'KeyK', ctrlKey: true, altKey: true });
+  expect(all('aside input[aria-label="New property, like Size"]')).toHaveLength(0);
+  await click('Add a variant');
+  const variant = thingsOf(editor.now()).find(({ id }) => id !== 'buy')?.id ?? '';
+  await click('Add a property');
+  expect(one('section[aria-label="Component"]').textContent).toContain(
+    'Type a name that no other property has.',
+  );
+  await write('New property, like Size', 'Size');
+  await click('Add a property');
+  await write('Size', 'Large');
+  await write('Name of the property “Variant”', 'State');
+  expect(shape(editor.now(), 'buy').component).toMatchObject({
+    kindName: 'State',
+    also: [{ name: 'Size', value: 'Default' }],
+  });
+  one('[aria-label="Components"] li button').click();
+  await flush();
+  const [copy = ''] = copies(thingsOf(editor.now()));
+  const lists = all('aside section[aria-label="Component"] select');
+  expect(lists).toHaveLength(2);
+  const [, size] = lists;
+  if (!(size instanceof HTMLSelectElement)) throw new TypeError('no field');
+  size.value = 'Large';
+  size.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+  expect(shape(editor.now(), copy).copyOf).toBe(variant);
+  await press(thing(variant), 5, 5);
+  await click('Remove the property “State”');
+  expect(shape(editor.now(), variant).component).toMatchObject({ kind: 'Large', kindName: 'Size' });
+});

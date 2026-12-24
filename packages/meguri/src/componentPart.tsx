@@ -5,6 +5,7 @@ import type { Commands } from '@meguri-dev/core';
 import { Button, Muted } from '#soroe-ui';
 
 import { ChooseRow, TextRow } from './fields';
+import { TraitChoices, TraitFields } from './traitRows';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -21,6 +22,7 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
   const { shape, name = words.unnamedComponent } = found;
   const variants = commands.variants();
   const all = variants?.all ?? [];
+  const traits = variants?.traits ?? [];
   const options = all.map(
     (one, i) => [one.id, one.kind === '' ? words.variantName(i + 1) : one.kind] as const,
   );
@@ -37,11 +39,12 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
             onChange={(typed) => commands.nameComponent(typed)}
           />
           {all.length === 0 ? null : (
-            <TextRow
+            <TraitFields
               key={`${shape.id} kind`}
-              label={words.variant}
-              value={shape.component?.kind ?? ''}
-              onChange={(typed) => commands.nameVariant(typed)}
+              commands={commands}
+              words={words}
+              traits={traits}
+              hasTwin={variants?.hasTwin ?? false}
             />
           )}
           {all.length < 2
@@ -69,7 +72,10 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
         <>
           <Muted>{words.copyOfComponent(name)}</Muted>
           {found.kit === undefined ? null : <Muted>{words.fromKit(found.kit)}</Muted>}
-          {variants === undefined || all.length < 2 ? null : (
+          {variants !== undefined && traits.length > 1 ? (
+            <TraitChoices commands={commands} words={words} traits={traits} />
+          ) : null}
+          {variants === undefined || all.length < 2 || traits.length > 1 ? null : (
             <ChooseRow
               label={words.variantOf(variants.name ?? words.unnamedComponent)}
               value={variants.now}

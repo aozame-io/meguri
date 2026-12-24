@@ -153,32 +153,6 @@ export async function keepShape({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Customer' })).toBeEnabled());
 }
 
-/** Rounds the button that is a component, and with it those in all cards. Then one card gets the other variant. */
-export async function changeComponent({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
-  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(14));
-  const buttons = (): (string | null | undefined)[] =>
-    ['buy', 'card-buy', 'cup-buy', 'tray-buy'].map((id) =>
-      canvasElement.querySelector(`[data-thing="${id}"] path`)?.getAttribute('d'),
-    );
-  const [before] = buttons();
-  drawing.focus();
-  await userEvent.keyboard('{Enter}');
-  await openFormat(canvas, userEvent);
-  await waitFor(() => expect(canvas.getByRole('textbox', { name: 'Name' })).toHaveValue('Button'));
-  await userEvent.click(await canvas.findByRole('checkbox', { name: 'Rounded corners' }));
-  await waitFor(() => expect(buttons()[0]).not.toBe(before));
-  await expect(new Set(buttons()).size).toBe(1);
-  const last = canvasElement.querySelector('[data-thing="tray-buy"]');
-  if (last === null) throw new Error('the last card has a button');
-  await userEvent.click(last);
-  const variant = await canvas.findByRole('combobox', { name: 'Variant of “Button”' });
-  await userEvent.selectOptions(variant, 'Sold out');
-  await waitFor(() =>
-    expect(canvasElement.querySelector('[data-thing="tray-buy"]')).toHaveTextContent('Sold out'),
-  );
-}
-
 /** Puts a template on the page. */
 export async function insertTemplate({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
@@ -189,18 +163,6 @@ export async function insertTemplate({ canvas, userEvent }: Steps): Promise<void
   await waitFor(() => expect(own).toBeEnabled());
   await userEvent.click(canvas.getByRole('button', { name: 'Mind map' }));
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(25));
-}
-
-/** Makes a text style italic, and with it all that goes by it. */
-export async function changeStyle({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
-  await canvas.findByRole('application', { name: 'Drawing' });
-  const slanted = (): number => canvasElement.querySelectorAll('text[font-style="italic"]').length;
-  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(5));
-  await expect(slanted()).toBe(0);
-  await openFormat(canvas, userEvent);
-  const style = within(await canvas.findByRole('group', { name: 'Heading' }));
-  await userEvent.click(style.getByRole('button', { name: 'Italic' }));
-  await waitFor(() => expect(slanted()).toBe(4));
 }
 
 /** Gives the data `owner` of the first shape another value, which its text shows. */
@@ -216,22 +178,6 @@ export async function changeOwner({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() =>
     expect(drawing.querySelector('[data-thing="shop"]')).toHaveTextContent('Aoi'),
   );
-}
-
-/** Turns one of the switches on, and goes on to the next screen. */
-export async function trySwitches({ canvas, userEvent }: Steps): Promise<void> {
-  await canvas.findByRole('application', { name: 'Drawing' });
-  await userEvent.click(await canvas.findByRole('button', { name: 'Try the screens' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Try the screens' }));
-  const screen = within(await window.findByRole('group', { name: 'Settings' }));
-  const [first] = await screen.findAllByRole('button', { name: 'Switch Off' });
-  if (first === undefined) throw new Error('there are two switches');
-  await userEvent.click(first);
-  await waitFor(() => expect(first).toHaveAccessibleName('Switch On'));
-  await expect(screen.getAllByRole('button', { name: 'Switch Off' })).toHaveLength(1);
-  await userEvent.click(screen.getByRole('button', { name: 'Saved' }));
-  await waitFor(() => expect(window.getByRole('status')).toHaveTextContent('Saved'));
-  await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }
 
 /** Lets go of the right side with “Close”, and holds it there again. */
@@ -250,17 +196,6 @@ export async function holdClose({ canvas, canvasElement, userEvent }: Steps): Pr
   await waitFor(() => expect(side).toHaveValue('start'));
   await userEvent.selectOptions(side, 'Right');
   await waitFor(() => expect(side).toHaveValue('end'));
-}
-
-/** Stops what flows along the lines, and lets it go again. */
-export async function stopFlow({ canvas, userEvent }: Steps): Promise<void> {
-  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  // A ring is drawn as two
-  await waitFor(() => expect(drawing.querySelectorAll('path[data-flow]')).toHaveLength(4));
-  await userEvent.click(canvas.getByRole('button', { name: 'Stop the flow' }));
-  await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
-  await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
-  await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
 }
 
 /** Puts all cards into one line, and lets them wrap again. */

@@ -5,13 +5,12 @@ import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/prea
 
 import { inEnglish } from '../texts/language';
 import { cutTicket } from './diagramCombine';
-import { switchShadow } from './diagramEdges';
+import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
+import { changeStyle, stopFlow, switchShadow } from './diagramEdges';
 import { drawnThings, updateKit } from './diagramKits';
 import {
-  changeComponent,
   changeOwner,
   changeRules,
-  changeStyle,
   changeTask,
   fillCard,
   foldOrder,
@@ -19,9 +18,7 @@ import {
   insertTemplate,
   keepShape,
   settleComment,
-  stopFlow,
   tryScreens,
-  trySwitches,
   turnFormulas,
   turnPaper,
   turnWrap,
@@ -185,6 +182,12 @@ export const HeldToSides: Story = {
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: samples.products },
   play: inEnglish(changeComponent),
+};
+
+/** Variants can differ in several properties, here in the state and the size of a button. A copy has a list for each. */
+export const VariantProperties: Story = {
+  args: { label: 'Buttons', defaultDiagram: samples.sizes },
+  play: inEnglish(chooseSize),
 };
 
 /** “Try the screens” brings components to life: a press turns the switches, and the button is darker under the pointer. */

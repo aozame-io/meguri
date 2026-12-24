@@ -24,6 +24,15 @@ export type ComponentWords = {
   /** What the first one and the others are called at first. */
   firstVariant: string;
   variantName: (count: number) => string;
+  /** The field with what the variants differ in, and the one for one more. */
+  traitName: (name: string) => string;
+  newTrait: string;
+  addTrait: string;
+  removeTrait: (name: string) => string;
+  /** The name for one more is taken or empty. */
+  traitRefused: string;
+  /** Two variants have the same values. */
+  hasTwin: string;
   /** What a copy becomes while the screens are tried. */
   onPress: string;
   onHover: string;
@@ -47,6 +56,12 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     variantOf: (name) => `Variant of “${name}”`,
     firstVariant: 'Default',
     variantName: (count) => `Variant ${String(count)}`,
+    traitName: (name) => `Name of the property “${name}”`,
+    newTrait: 'New property, like Size',
+    addTrait: 'Add a property',
+    removeTrait: (name) => `Remove the property “${name}”`,
+    traitRefused: 'Type a name that no other property has.',
+    hasTwin: 'Another variant has the same values. A copy can only become the first of them.',
     onPress: 'When pressed',
     onHover: 'Under the pointer',
     staysVariant: 'No change',
@@ -67,6 +82,12 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     variantOf: (name) => `「${name}」の種類`,
     firstVariant: '通常',
     variantName: (count) => `種類 ${String(count)}`,
+    traitName: (name) => `項目「${name}」の名前`,
+    newTrait: '新しい項目（大きさなど）',
+    addTrait: '項目を足す',
+    removeTrait: (name) => `項目「${name}」を消す`,
+    traitRefused: 'ほかの項目と違う名前を入れてください。',
+    hasTwin: '同じ値の種類がほかにもあります。コピーは、そのうち最初の種類にだけ切り替えられます。',
     onPress: '押したとき',
     onHover: 'マウスを乗せたとき',
     staysVariant: '変わらない',
@@ -87,6 +108,12 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     variantOf: (name) => `“${name}”的变体`,
     firstVariant: '默认',
     variantName: (count) => `变体 ${String(count)}`,
+    traitName: (name) => `属性“${name}”的名称`,
+    newTrait: '新属性（如尺寸）',
+    addTrait: '添加属性',
+    removeTrait: (name) => `删除属性“${name}”`,
+    traitRefused: '请输入与其他属性不同的名称。',
+    hasTwin: '还有取值相同的变体。副本只能切换到其中的第一个。',
     onPress: '点按时',
     onHover: '指针悬停时',
     staysVariant: '不变',
