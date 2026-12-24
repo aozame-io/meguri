@@ -4,6 +4,8 @@ import type { Commands } from './commands';
 import { isComposing } from './composing';
 import type { Editor } from './editor';
 import type { Side } from './edits';
+import type { Pen } from './pen';
+import { shapingKey } from './shaping';
 
 const ARROWS: Readonly<Record<string, Point & { side: Side }>> = {
   ArrowUp: { x: 0, y: -1, side: 'n' },
@@ -15,6 +17,7 @@ const ARROWS: Readonly<Record<string, Point & { side: Side }>> = {
 const SCROLL = 60;
 
 export type KeyOptions = {
+  pen: Pen;
   editor: Editor;
   commands: Commands;
   /** Takes back a drag; `false` when there is none. */
@@ -114,6 +117,7 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
       if (only === undefined) return commands.step(1);
       if (second !== undefined) return true;
       if (editor.state().fixed) commands.follow(only);
+      else if (event.key === 'Enter' && commands.shapedBy() === 'points') commands.shape();
       else commands.type(only);
       return true;
     }
@@ -125,8 +129,9 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
 
 /** Does what the key says. `true` when it was one of ours, which the browser then leaves alone. */
 export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
-  const { editor, commands } = options;
+  const { editor, commands, pen } = options;
   if (isComposing(event)) return false;
+  if (pen.key(event) || shapingKey(editor, commands, event)) return true;
   if (arrow(options, event)) return true;
   if (event.ctrlKey || event.metaKey) return withCtrl(options, event);
   if (event.altKey) return false;

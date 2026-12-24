@@ -7,10 +7,8 @@ import type { Point } from '../canvas/geometry';
 import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
 import { toSheet, type Size } from '../canvas/view';
-import type { CommentPlace } from '../comment';
 import { paperStyle } from '../draw/dark';
 import { measuring } from '../draw/text';
-import type { Diagram } from '../model';
 import { holdBringing } from './bringing';
 import { createCommands, type Commands, type Stamp } from './commands';
 import { doubleClicked } from './doubleClick';
@@ -18,41 +16,21 @@ import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
 import { gridMarks } from './gridMarks';
-import { visitFrom, type Lead } from './links';
+import { visitFrom } from './links';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
+import { createPen, type Pen } from './pen';
 import { thingAt } from './picking';
 import { commenting, createPins, type PinLayer, type PinOptions } from './pins';
 import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
-import { createScreens, type Screens } from './screens';
+import { createScreens } from './screens';
+import { shapedIn } from './shaping';
 import { createSight } from './sight';
 import { holdKeys } from './stageKeys';
+import type { StageOptions } from './stageOptions';
 import { createTyping } from './typing';
 
-export type StageOptions = {
-  diagram: Diagram;
-  /** Only to look at: nothing in it can be changed. */
-  fixed?: boolean;
-  /** What a new text says, and the name of the field a text is typed in. */
-  words?: () => { newText: string; typing: string };
-  onChange?: (diagram: Diagram) => void;
-  /** Something that the panels show is another now. */
-  onState?: () => void;
-  save?: () => (() => void) | undefined;
-  /** Files were let go or pasted, and none of them is a picture that can be shown. */
-  noPicture?: () => void;
-  /** Ctrl+F: the field to look for a text in. */
-  search?: () => void;
-  /** The tool `comment` was pressed on the drawing: where a new comment belongs. */
-  onComment?: (place: CommentPlace) => void;
-  /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
-  screens?: Screens;
-  /** What a press or Enter on a thing does while `fixed`, instead of opening its link. */
-  lead?: Lead;
-  /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
-  whole?: HTMLElement | null;
-};
 export type Stage = {
   readonly editor: Editor;
   readonly commands: Commands;
@@ -100,6 +78,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let isDragging = false;
   let hasAppeared = false;
   let frame = 0;
+  /** The last press was one of the pen. */
+  let isDrawn = false;
   let pressed: string | undefined;
   let map: Minimap | undefined;
   let pins: PinLayer | undefined;
@@ -131,6 +111,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           // What was undone a moment ago has no frame any more
           selection: editor.selection().filter((id) => scene.family.byId.has(id)),
           guides,
+          shaped: shapedIn(editor),
           handles:
             !fixed &&
             !isDragging &&
@@ -149,7 +130,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     options.onState?.();
   };
   let typed: string | undefined;
+  const held: { pen?: Pen } = {};
   const onDraw = (): void => {
+    held.pen?.settle();
     const { typing } = editor.state();
     if (typing !== typed) {
       // At once: the letter that began it is already on its way to the field
@@ -193,6 +176,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
   };
 
+  const pen = createPen(tools);
+  held.pen = pen;
+
   const gestures = holdGestures(host, {
     view: () => editor.state().view,
     setView(view) {
@@ -207,7 +193,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       pressed = thingAt(at.target);
       if (editor.state().tool === 'comment')
         return commenting(editor, at, (place) => options.onComment?.(place));
-      const answer = beginPress(tools, commands, at);
+      isDrawn = editor.state().tool === 'pen' && !editor.state().fixed;
+      const answer = isDrawn ? pen.press(at) : beginPress(tools, commands, at);
       return answer === undefined || 'pan' in answer
         ? answer
         : watched(answer, (isHeld) => {
@@ -218,7 +205,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     hover(at) {
       ({ touch } = at);
-      hovered(tools, commands, { at, host, target: guides.target });
+      if (editor.state().tool === 'pen') pen.hover(at);
+      else hovered(tools, commands, { at, host, target: guides.target });
     },
   });
 
@@ -231,7 +219,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   host.addEventListener(
     'dblclick',
     (event) => {
-      if (!isOwn(event.target))
+      if (!isOwn(event.target) && !isDrawn)
         doubleClicked({ editor, commands, screens, pressed, at: pointOf(event) });
     },
     { signal },
@@ -241,6 +229,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   holdKeys(host, {
     editor,
     commands,
+    pen,
     cancel: () => gestures.cancel(),
     save: () => options.save?.(),
     search,

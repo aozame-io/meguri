@@ -27,6 +27,7 @@ import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
 import { styledOf } from './styles';
+import { wayOf } from './ways';
 import { elementsOf, type XmlElement } from './xml';
 
 function dashOf(pattern: string | undefined): number[] {
@@ -201,6 +202,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     otherSize: sizeOf(childAs(geometry, 'alternateBounds')),
     placed: placed ? place : undefined,
     component: componentOf(find),
+    ...wayOf(find('meguriWay'), shape),
     stack: stackOf(find),
     sizing: sizingOf(find),
     anchors: anchorsOf(find),

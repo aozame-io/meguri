@@ -19,6 +19,7 @@ import {
   MapIcon,
   MessageIcon,
   MoveIcon,
+  PencilIcon,
   PanelLeftIcon,
   PanelRightIcon,
   PauseIcon,
@@ -146,6 +147,7 @@ export function DiagramBar(props: DiagramBarProps) {
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
       {readOnly ? null : tool('line', words.line, LineIcon)}
+      {readOnly ? null : tool('pen', words.pen, PencilIcon)}
       {between}
       {readOnly ? null : (
         <>

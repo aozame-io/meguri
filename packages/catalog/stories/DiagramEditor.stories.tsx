@@ -26,7 +26,8 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
-import { changeByText, exploreServices, findServer } from './diagramWays';
+import { shapeCup } from './diagramPen';
+import { changeByText, exploreServices, findServer, findText } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -45,11 +46,13 @@ import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
+import { cup } from './samplePen';
 import { search } from './sampleScreen';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 
+const LOCKED = { control: false } as const;
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
  *
@@ -64,11 +67,7 @@ const meta: Meta<DiagramEditorProps> = {
   title: 'Diagrams/DiagramEditor',
   component: DiagramEditor,
   args: { label: 'Sign-in flow', defaultDiagram: signIn },
-  argTypes: {
-    diagram: { control: false },
-    defaultDiagram: { control: false },
-    words: { control: false },
-  },
+  argTypes: { diagram: LOCKED, defaultDiagram: LOCKED, words: LOCKED },
 };
 export default meta;
 
@@ -104,14 +103,7 @@ export const Empty: Story = {
 
 /** Ctrl+F finds a text on any page, and the overview in the corner shows which part of the page is in sight. */
 export const Finding: Story = {
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
-    await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
-    await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
-    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
-    await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
-  }),
+  play: inEnglish(findText),
 };
 
 /** “Follow the lines” shows one shape with what it is joined with. A press on another one goes on to that, and the plus sign shows what is further away. */
@@ -233,6 +225,12 @@ export const Reactions: Story = {
 export const Kits: Story = {
   args: { label: 'Sign up', defaultDiagram: signUp, kits },
   play: inEnglish(updateKit),
+};
+
+/** Forms drawn with “Pen” in the toolbar. Double-click one to see its points: move them, add more, or make them round. */
+export const DrawnWithThePen: Story = {
+  args: { label: 'A cup of tea', defaultDiagram: cup },
+  play: inEnglish(shapeCup),
 };
 
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */

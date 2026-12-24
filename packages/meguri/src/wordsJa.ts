@@ -15,6 +15,7 @@ import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
+import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
 
 export const ja: DiagramWords = {
@@ -37,6 +38,7 @@ export const ja: DiagramWords = {
   unlockAll: 'すべてのロックを解除',
   lineUp: '整列',
   ...KIT_WORDS.ja,
+  ...WAY_WORDS.ja,
   ...LAYOUT_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,

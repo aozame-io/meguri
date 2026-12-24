@@ -52,3 +52,13 @@ export async function changeByText({ canvas, userEvent }: Steps): Promise<void> 
   await userEvent.click(within(second).getByRole('button', { name: 'Apply' }));
   await waitFor(() => expect(count()).toBe(6));
 }
+
+/** Finds a text, with the overview in the corner. */
+export async function findText({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+  await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
+  await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
+  await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
+}

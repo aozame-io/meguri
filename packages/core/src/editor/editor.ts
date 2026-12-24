@@ -18,10 +18,11 @@ import { withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
 import { settled } from './settling';
+import type { Shaping } from './shaping';
 import { placedAt } from './sizes';
 import { withStyles } from './styles';
 
-export type ToolName = 'select' | 'hand' | 'line' | 'comment';
+export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'comment';
 type Moment = { readonly diagram: Diagram; readonly page: string; readonly selection: Selection };
 export type EditorState = {
   readonly history: History<Moment>;
@@ -31,6 +32,7 @@ export type EditorState = {
   readonly tool: ToolName;
   /** The thing whose text is being typed. */
   readonly typing: string | undefined;
+  readonly shaping: Shaping | undefined;
   readonly fixed: boolean;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
@@ -79,6 +81,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     view: FIRST_VIEW,
     tool: 'select',
     typing: undefined,
+    shaping: undefined,
     fixed: false,
     whitePaper: false,
     still: false,
@@ -272,10 +275,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     renamePage(id: string, name: string): void {
       const { diagram: all } = now();
       commit({
-        diagram: {
-          ...all,
-          pages: all.pages.map((one) => named(one, id, name)),
-        },
+        diagram: { ...all, pages: all.pages.map((one) => named(one, id, name)) },
       });
     },
     removePage(id: string): void {
