@@ -71,6 +71,13 @@
   border-inline-start: 1px solid var(--soroe-border);
 }
 
+/* Around the drawing, for the menu of the right button */
+.drawing {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
 /* Without room beside the drawing, a panel lies over it */
 .is-narrow .shapes,
 .is-narrow .format {

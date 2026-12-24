@@ -195,6 +195,16 @@ export function DiagramBar(props: DiagramBarProps) {
             {commands?.hasGroup() === true ? (
               <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
             ) : null}
+            {nothing ? null : (
+              <>
+                <MenuItem title={words.flipAcross} onClick={() => commands?.flip('x')} />
+                <MenuItem title={words.flipDown} onClick={() => commands?.flip('y')} />
+                <MenuItem title={words.copyLook} onClick={() => commands?.copyLook()} />
+              </>
+            )}
+            {!nothing && commands?.hasLook() === true ? (
+              <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
+            ) : null}
             {nothing ? null : <MenuItem title={words.lock} onClick={() => commands?.lock()} />}
             {commands?.hasLocked() === true ? (
               <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />

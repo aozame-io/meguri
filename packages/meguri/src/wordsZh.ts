@@ -10,6 +10,7 @@ import { FROM_TEXT_WORDS } from './fromTextWords';
 import { INSPECT_WORDS } from './inspectWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { MENU_WORDS } from './menuWords';
 import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
@@ -42,6 +43,7 @@ export const zh: DiagramWords = {
   ...KIT_WORDS.zh,
   ...WAY_WORDS.zh,
   ...LAYOUT_WORDS.zh,
+  ...MENU_WORDS.zh,
   ...ABOUT_WORDS.zh,
   ...BPMN_WORDS.zh,
   ...EFFECT_WORDS.zh,

@@ -11,7 +11,7 @@ import { paperStyle } from '../draw/dark';
 import { measuring } from '../draw/text';
 import { holdBringing } from './bringing';
 import { createCommands, type Commands, type Stamp } from './commands';
-import { doubleClicked } from './doubleClick';
+import { holdClicks } from './doubleClick';
 import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
@@ -222,14 +222,18 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     const box = host.getBoundingClientRect();
     return toSheet(editor.state().view, { x: at.clientX - box.left, y: at.clientY - box.top });
   };
-  host.addEventListener(
-    'dblclick',
-    (event) => {
-      if (!isOwn(event.target) && !isDrawn)
-        doubleClicked({ editor, commands, screens, pressed, at: pointOf(event) });
-    },
-    { signal },
-  );
+  holdClicks(host, {
+    editor,
+    commands,
+    screens,
+    pressed: () => pressed,
+    pointOf,
+    isOwn,
+    isDrawing: () => isDrawn,
+    cancel: gestures.cancel,
+    onMenu: options.onMenu,
+    signal,
+  });
   watchFocus(host, signal);
   const { whole = null, search } = options;
   holdKeys(host, {
