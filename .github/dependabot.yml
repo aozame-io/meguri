@@ -1,5 +1,5 @@
 # 依存の定期更新。週に 1 回、出てから 7 日たった版だけを PR にする。マージは人が決める。
-# mise.toml のツールと packageManager は見ないので、手で上げる。
+# mise.toml のツール、rust-toolchain.toml、packageManager は見ないので、手で上げる。
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -16,6 +16,18 @@ updates:
     groups:
       actions:
         update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /packages/meguri/engine
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: '⬆️'
 
   - package-ecosystem: bun
     directory: /

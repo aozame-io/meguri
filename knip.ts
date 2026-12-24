@@ -1,0 +1,31 @@
+/** 未使用のファイル・export・依存の検査（`mise run lint:unused`）。 */
+import type { KnipConfig } from 'knip';
+
+export default {
+  // `#jsx/*` は、JSX の変換が作る import だけが使う
+  ignoreIssues: {
+    'packages/meguri/package.json': ['subpaths'],
+    'packages/app/package.json': ['subpaths'],
+  },
+  workspaces: {
+    '.': {
+      // oxfmt.config.ts は bun fmt が読む
+      entry: ['scripts/*.ts', 'tests/**/*.test.ts', 'oxfmt.config.ts'],
+      project: ['*.ts', 'config/**', 'scripts/**/*.ts', 'tests/**/*.ts'],
+      // packages/meguri/tests/sampleApp.ts が、試験のアプリに名前で入れる
+      ignoreDependencies: ['react', 'react-dom', '@types/react-dom'],
+      // `bun lint`
+      ignoreBinaries: ['lint'],
+    },
+    // pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
+    'packages/meguri': {
+      entry: ['src/runtime.*.ts', 'types.ts'],
+      project: ['**/*.{ts,tsx}'],
+    },
+    // build.ts が src/main.ts と src/sw.ts をパスで束ねる
+    'packages/app': {
+      entry: ['src/{main,sw}.ts'],
+      project: ['**/*.{ts,tsx}'],
+    },
+  },
+} satisfies KnipConfig;

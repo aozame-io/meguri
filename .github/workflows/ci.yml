@@ -24,7 +24,7 @@ jobs:
   check:
     name: 検査とテスト
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +38,12 @@ jobs:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
+      - name: Rust のビルド結果をキャッシュ
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/meguri/engine/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'packages/meguri/engine/**/*.rs', 'packages/meguri/engine/Cargo.*') }}
+          restore-keys: cargo-${{ runner.os }}-
       - name: mise（ツールと依存関係）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -49,6 +55,20 @@ jobs:
       - run: mise run lint:actions
       - run: mise run fmt:check
       - run: mise run lint
+      - run: mise run lint:unused
+      - run: mise run lint:rust
+      # コミットした Wasm が、今の Rust から作ったものか
+      - run: mise run lint:engine
       - run: mise run lint:files
       - run: mise run typecheck
+      - run: mise run test:rust
+      # まっさらなランナーでは Chrome の最初の起動が遅いので、試験が一斉に起こす前に 1 度だけ起こしておく。
+      # ここで失敗しても、使えるかどうかは試験が確かめる
+      - name: Chrome を温める
+        run: google-chrome --headless --user-data-dir="$RUNNER_TEMP/chrome-warm" --dump-dom about:blank
+        timeout-minutes: 3
+        continue-on-error: true
       - run: mise run test
+      # npm に出す形とアプリが作れるか
+      - run: mise run pack
+      - run: mise run build:app

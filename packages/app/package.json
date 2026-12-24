@@ -1,0 +1,17 @@
+{
+  "name": "@meguri-dev/app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The diagram editor as an app that is installed from the site and opens .drawio files on a Mac or a Windows PC",
+  "//": "npm には出さない。build.ts が静的なファイルにする（mise run build:app → dist/app）。エディターは meguri で、ここにはファイルを開く・上書きする・オフラインで開く所だけを書く",
+  "type": "module",
+  "imports": {
+    "#jsx": "./src/runtime.ts",
+    "#jsx/*": "./src/runtime.ts"
+  },
+  "devDependencies": {
+    "@soroe/ui": "0.1.0-alpha.8",
+    "meguri": "workspace:*",
+    "preact": "11.3.0"
+  }
+}
