@@ -9,6 +9,8 @@ export type MenuWords = {
   paste: string;
   copyLook: string;
   pasteLook: string;
+  /** Makes a shape as large as its text. */
+  fitText: string;
   selectAll: string;
   selectShapes: string;
   selectLines: string;
@@ -35,6 +37,7 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     paste: 'Paste here',
     copyLook: 'Copy the look',
     pasteLook: 'Paste the look',
+    fitText: 'Make as large as the text',
     selectAll: 'Select everything',
     selectShapes: 'Select all shapes',
     selectLines: 'Select all lines',
@@ -57,6 +60,7 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     paste: 'ここに貼り付け',
     copyLook: '見た目をコピー',
     pasteLook: '見た目を貼り付け',
+    fitText: '文字に合わせた大きさにする',
     selectAll: 'すべて選ぶ',
     selectShapes: '図形をすべて選ぶ',
     selectLines: '線をすべて選ぶ',
@@ -79,6 +83,7 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     paste: '粘贴到此处',
     copyLook: '复制样式',
     pasteLook: '粘贴样式',
+    fitText: '调整为文字的大小',
     selectAll: '全选',
     selectShapes: '选择所有图形',
     selectLines: '选择所有线',

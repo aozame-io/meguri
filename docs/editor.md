@@ -315,6 +315,9 @@ front. On an empty place it pastes there, and chooses all shapes or all lines.
 - “Use this look for new ones” makes the shapes that are drawn from then on look like the chosen shape, and the lines like
   the chosen line. It holds until another drawing is opened, or until “Reset the look of new ones” in the menu of an empty place.
 - “Copy as a picture” puts a PNG of what is chosen on the clipboard, for a chat or a document.
+- “Make as large as the text” gives the chosen shapes the size that their texts need, as Ctrl+Shift+Y does. The lines of a
+  text stay as they are, and its middle stays in its place. To keep it so when the text changes, choose “Fit the content” for the
+  [width and the height](#auto-layout); in `.drawio` files that is `autosize`.
 - With `readOnly`, the menu opens links and copies.
 
 “Order and groups” in the bar has the look and “Flip” too.
@@ -588,7 +591,7 @@ where the pointer is. The panel has the gap, the padding, and where things stand
 | Choice          | The side is as long as                          | For                              |
 | --------------- | ----------------------------------------------- | -------------------------------- |
 | Fixed           | You made it                                     | Every shape                      |
-| Fit the content | The text, or what lies in the frame             | Frames, rectangles and texts     |
+| Fit the content | The text, or what lies in the frame             | Frames, and shapes with a text   |
 | Fill the frame  | The room in the frame; several of them share it | Shapes in a frame, if not turned |
 
 Pull a side by hand, and it becomes fixed. A frame cannot fit what fills it: when you choose “Fill the frame” along its
@@ -910,6 +913,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Shift+F10, the menu key    | The menu of what is chosen                                                                   |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                    |
 | Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
+| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                    |
 | Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
 | Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                           |
 | Ctrl+L                     | Locks what is chosen                                                                         |

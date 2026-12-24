@@ -28,6 +28,10 @@
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
 
+## diagrams-diagrameditor--large-as-text
+
+按 Ctrl+Shift+Y，或使用右键菜单，把图形调整为其中文字的大小。
+
 ## diagrams-diagrameditor--tags
 
 标签是多个对象共用的名称。在格式面板中，可以一次选择、隐藏或重新显示带有同一标签的所有对象。

@@ -99,6 +99,11 @@ export const RightClick: Story = {
   play: inEnglish(plays.askForMenu),
 };
 
+/** Ctrl+Shift+Y, or the menu of the right button, makes shapes as large as their texts. */
+export const LargeAsText: Story = {
+  play: inEnglish(plays.fitTexts),
+};
+
 /** A shape gets another form in the format panel, and keeps its place, its text, its lines and its colors. */
 export const ChangeOfShape: Story = {
   args: { label: 'Another shape', defaultDiagram: samples.fromText },
