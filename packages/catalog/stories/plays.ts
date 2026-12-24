@@ -1,3 +1,4 @@
+import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
@@ -26,6 +27,7 @@ import { ways } from './diagramWays';
 
 export const plays = {
   ...ways,
+  changeColumns,
   changeComponent,
   changeOwner,
   changeRules,
