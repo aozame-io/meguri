@@ -1,0 +1,93 @@
+/* The panel with what people say about the page */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+  align-items: flex-start;
+  padding: var(--soroe-space-s);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+}
+
+.list,
+.replies {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-xs);
+  padding: var(--soroe-space-s);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.comment[data-open] {
+  box-shadow: inset 3px 0 var(--soroe-accent);
+}
+
+.replies {
+  gap: var(--soroe-space-s);
+  padding-inline-start: var(--soroe-space-s);
+  border-inline-start: 2px solid var(--soroe-border);
+}
+
+/* Two classes: a `Tool` is a square of its own size */
+.comment .open {
+  display: grid;
+  place-items: stretch;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  font: inherit;
+  color: var(--soroe-text);
+  text-align: start;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: baseline;
+}
+
+.by {
+  font-weight: var(--soroe-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.time {
+  color: var(--soroe-text-muted);
+}
+
+.text {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-xs);
+  align-items: flex-start;
+}
+
+.write .field {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+}

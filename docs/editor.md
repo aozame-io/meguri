@@ -548,6 +548,40 @@ that opens the field itself comes before the input method. Copies go through the
 
 A screen reader reads what is chosen, with its text and its place among the others.
 
+## Comments
+
+With `author`, the name of who is here, people can say what they think of a place in the drawing. “Comments” in the bar
+shows what was said about the page, with a numbered sign for each on the drawing. “Add a comment” puts one on the chosen
+shape, or on the place that is pressed next; one on a shape moves with it. A comment can be answered, settled and opened
+again, and who wrote it can delete it.
+
+```tsx file=src/Review.tsx
+import { DiagramEditor, type Diagram } from 'meguri/react';
+
+type ReviewProps = { diagram: Diagram; onChange: (diagram: Diagram) => void };
+
+export function Review({ diagram, onChange }: ReviewProps) {
+  return (
+    <DiagramEditor
+      label="Order flow"
+      diagram={diagram}
+      onChange={onChange}
+      author="Mika"
+      readOnly
+    />
+  );
+}
+```
+
+With `readOnly`, as here, only the comments can be changed. They are saved in the file, in each of its forms, and come
+with the diagram in `onChange`; a picture or a print does not have them. Undo leaves them alone.
+
+The editor takes the name as it is, and a file can be changed by whoever has it. Where it matters who said something,
+let your server check what is saved. Two people who write at the same time each have a file of their own: the editor
+does not put them together.
+
+Without `author`, the comments of a file can be read.
+
 ## To look at only
 
 `readOnly` leaves the zoom, the overview, the search, the pages, the button that stops the flow and the downloads, and takes
@@ -637,6 +671,7 @@ The icons of cloud services, and working on a drawing together.
 | `formulas`          | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                      |
 | `screens`           | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. |
 | `screenList`        | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                           |
+| `author`            | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                               |
 | `name`              | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                         |
 | `readOnly`          | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                      |
 | `paper`             | `"theme" \| "white"`                    | What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.                                                                                                                         |

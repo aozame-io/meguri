@@ -2,7 +2,7 @@
 import { RULE_SIGNS, type Rule } from '../rule';
 import { DiagramError } from './error';
 import { list, number, oneOf, partsOf, record, string, type Read } from './values';
-import { el, withAttrs, type XmlElement } from './xml';
+import { onOutermost, type XmlElement } from './xml';
 
 const RULES = 'styleRules';
 
@@ -71,9 +71,5 @@ export function withRulesIn(element: XmlElement, rules: readonly Rule[] = []): X
   const text = rules.length === 0 ? undefined : JSON.stringify(rules.map(ruleAs));
   const before = isCell ? undefined : rulesIn(element);
   if (text === (before && JSON.stringify(before.map(ruleAs)))) return element;
-  if (!isCell) return withAttrs(element, { [RULES]: text });
-  if (text === undefined) return element;
-  const { id = '0', value = '' } = element.attrs;
-  const inside = withAttrs(element, { id: undefined, value: undefined });
-  return el('object', { label: value, [RULES]: text, id }, [inside]);
+  return onOutermost(element, RULES, text);
 }

@@ -40,6 +40,8 @@ export {
   type RuleSign,
   type Run,
   type ScaleRule,
+  type Comment,
+  type Remark,
   type Screens,
   type Shape,
   type SvgOptions,

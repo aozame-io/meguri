@@ -9,7 +9,6 @@ import {
   type Diagram,
   type End,
   type Flow,
-  type Kept,
   type Look,
   type Page,
   type RichText,
@@ -19,8 +18,9 @@ import {
   type Thing,
 } from '../model';
 import { isDataName } from './about';
+import { readComment } from './comments';
 import { DiagramError } from './error';
-import { keptOf } from './readCell';
+import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
 import { soundPage } from './sound';
 import {
@@ -38,7 +38,6 @@ import {
   string,
   wrong,
 } from './values';
-import { elementsOf, parseXml, type XmlElement } from './xml';
 
 /** What the first line of a file says it is. */
 export const TYPE = 'meguri';
@@ -149,20 +148,6 @@ const size: Read<{ width: number; height: number }> = (value, at) => {
   return { width: need('width', number), height: need('height', number) };
 };
 
-const xml: Read<XmlElement> = (value, at) => {
-  try {
-    return parseXml(string(value, at));
-  } catch (error) {
-    throw error instanceof DiagramError ? error : wrong(at, 'XML');
-  }
-};
-/** The cell of a thing that came from a `.drawio` file, for the way back there. */
-const kept: Read<Kept | undefined> = (value, at) => {
-  const found = keptOf(xml(value, at));
-  if (found === undefined) throw wrong(at, 'a cell');
-  return found;
-};
-
 const datum: Read<Datum> = (value, at) => {
   const [name = '', said, ...more] = list(string)(value, at);
   if (said === undefined || more.length > 0) throw wrong(at, 'a name and a value');
@@ -247,13 +232,6 @@ const thing =
     };
   };
 
-/** The page of a `.drawio` file without its things. */
-const keptPage: Read<Page['kept']> = (value, at) => {
-  const page = xml(value, at);
-  const [model] = elementsOf(page, 'mxGraphModel');
-  if (page.name !== 'diagram' || model === undefined) throw wrong(at, 'a page');
-  return { page, model, root: undefined };
-};
 const page =
   (image: Read<string | undefined>): Read<Page> =>
   (value, at) => {
@@ -267,6 +245,7 @@ const page =
       background: get('background', color, undefined),
       math: get('math', flag, undefined),
       rules: get('rules', list(readRule), undefined),
+      comments: get('comments', list(readComment), undefined),
       kept: get('drawio', keptPage, undefined),
     };
   };

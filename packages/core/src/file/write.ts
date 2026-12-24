@@ -7,6 +7,7 @@ import { tidy } from '../canvas/marks';
 import type { Diagram, End, Line, Page, RichText, Shape, TextLook, Thing } from '../model';
 import { withAboutIn } from './about';
 import { colorOf } from './color';
+import { withCommentsIn } from './comments';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { blank } from './fresh';
 import { writeHtml } from './html';
@@ -216,12 +217,14 @@ function pageElement(page: Page): XmlElement {
     strange.delete(element);
     return found.flatMap((one) => ['\n', one]);
   };
-  const rows: XmlNode[] = hasTop ? [] : ['\n', withRulesIn(el('mxCell', { id: base }), page.rules)];
+  const withNotes = (outermost: XmlElement): XmlElement =>
+    withCommentsIn(withRulesIn(outermost, page.rules), page.comments);
+  const rows: XmlNode[] = hasTop ? [] : ['\n', withNotes(el('mxCell', { id: base }))];
   rows.push(...behind(undefined));
   // A line of the file for each thing: what changed can be seen in a version control system
   for (const thing of things) {
     const element = elementOf(thing);
-    rows.push('\n', hasTop && thing === top ? withRulesIn(element, page.rules) : element);
+    rows.push('\n', hasTop && thing === top ? withNotes(element) : element);
     if (thing.kept !== undefined) rows.push(...behind(thing.kept.around ?? thing.kept.cell));
   }
   const root = el('root', kept.root?.attrs ?? {}, rows);

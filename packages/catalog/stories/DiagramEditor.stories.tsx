@@ -5,7 +5,14 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { changeRules, openFormat, tryScreens, turnFormulas } from './diagramPanels';
+import {
+  settleComment,
+  changeRules,
+  changeTask,
+  openFormat,
+  tryScreens,
+  turnFormulas,
+} from './diagramPanels';
 import { process } from './sampleBpmn';
 import {
   around,
@@ -18,7 +25,7 @@ import {
   signIn,
   sequence,
 } from './sampleDiagram';
-import { screenList, screens, shopFlow } from './sampleFlow';
+import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { running } from './sampleServices';
@@ -226,20 +233,7 @@ export const HandDrawnAndFlow: Story = {
 /** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */
 export const BpmnProcess: Story = {
   args: { label: 'An order', defaultDiagram: process },
-  play: inEnglish(async ({ canvas, canvasElement, userEvent }) => {
-    await canvas.findByRole('application', { name: 'Drawing' });
-    const look = await waitFor(() => {
-      const found = canvasElement.querySelector('[data-thing="look"]');
-      if (found === null) throw new Error('nothing drawn yet');
-      return found;
-    });
-    await userEvent.click(look);
-    await openFormat(canvas, userEvent);
-    const task = await canvas.findByRole('combobox', { name: 'Task' });
-    await expect(task).toHaveValue('user');
-    await userEvent.selectOptions(task, 'script');
-    await waitFor(() => expect(task).toHaveValue('script'));
-  }),
+  play: inEnglish(changeTask),
 };
 
 /** The devices of an office and the cables between them. The list has more of them under “Network”. */
@@ -273,6 +267,12 @@ export const StyleRules: Story = {
 export const ScreenFlow: Story = {
   args: { label: 'From shop to order', defaultDiagram: shopFlow, screens, screenList },
   play: inEnglish(tryScreens),
+};
+
+/** With `author`, people say what they think of a place in the drawing, answer each other, and settle it. The comments are saved in the file. */
+export const Comments: Story = {
+  args: { label: 'From shop to order', defaultDiagram: reviewed, screens, author: 'Mika' },
+  play: inEnglish(settleComment),
 };
 
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */

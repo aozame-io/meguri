@@ -138,3 +138,16 @@ export const withAttrs = (
     ),
   ),
 });
+
+/** The outermost cell of a page with an attribute of the page. A cell alone gets an `object` around it for that. */
+export function onOutermost(
+  element: XmlElement,
+  name: string,
+  text: string | undefined,
+): XmlElement {
+  if (element.name !== 'mxCell') return withAttrs(element, { [name]: text });
+  if (text === undefined) return element;
+  const { id = '0', value = '' } = element.attrs;
+  const inside = withAttrs(element, { id: undefined, value: undefined });
+  return el('object', { label: value, [name]: text, id }, [inside]);
+}

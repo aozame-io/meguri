@@ -72,6 +72,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 这是一个 `*.flow.json` 文件。传入 `screens` 后，图形中会显示应用真正的页面；传入 `screenList` 后，可以在面板中选择显示哪个页面。点按“试用页面”，可以沿着连线逐页前进。
 
+## diagrams-diagrameditor--comments
+
+用 `author` 传入名字后，可以对图中的某个位置发表评论、回复评论，并标为已解决。评论保存在图的文件里。
+
 ## diagrams-diagrameditor--dark-paper
 
 深色主题下纸张也会变暗，每种颜色都会换成与纸张对比度和原来相近的颜色。`paper="white"` 则保持白纸。

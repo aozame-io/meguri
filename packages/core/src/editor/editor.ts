@@ -6,6 +6,7 @@ import type { Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
 import type { Selection } from '../canvas/selection';
 import type { View } from '../canvas/view';
+import type { Comment } from '../comment';
 import { isDarkPage } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
@@ -16,7 +17,7 @@ import { withText } from './edits';
 import { layerOf } from './layers';
 import { tidied } from './tableGrid';
 
-export type ToolName = 'select' | 'hand' | 'line';
+export type ToolName = 'select' | 'hand' | 'line' | 'comment';
 type Moment = { readonly diagram: Diagram; readonly page: string; readonly selection: Selection };
 export type EditorState = {
   readonly history: History<Moment>;
@@ -50,6 +51,18 @@ const momentOf = (now: Diagram, page?: string): Moment => {
   const shown = all.pages.find((one) => one.id === page) ?? all.pages[0];
   return { diagram: all, page: shown?.id ?? '', selection: [] };
 };
+/** The comments stay as they are now, whatever step of the drawing is shown. */
+const withCommentsOf = (moment: Moment, { diagram: { pages } }: Moment): Moment => {
+  const all = moment.diagram.pages.map((page) => {
+    const now = pages.find(({ id }) => id === page.id);
+    return now === undefined ? page : commented(page, now.comments);
+  });
+  // The same drawing stays the same object: apps know by it that nothing has changed
+  if (all.every((page, i) => page === moment.diagram.pages[i])) return moment;
+  return { ...moment, diagram: { ...moment.diagram, pages: all } };
+};
+const commented = (page: Page, comments: Page['comments']): Page =>
+  page.comments === comments ? page : { ...page, comments };
 const named = (page: Page, id: string, name: string): Page =>
   page.id === id ? { ...page, name } : page;
 
@@ -95,6 +108,15 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
   const withPage = (next: Page): Diagram => {
     const { diagram: all } = now();
     return { ...all, pages: all.pages.map((one) => (one.id === next.id ? next : one)) };
+  };
+  const step = (history: History<Moment>): void => {
+    if (state.fixed) return;
+    const value = withCommentsOf(history.now.value, now());
+    set({
+      draft: undefined,
+      typing: undefined,
+      history: { ...history, now: { ...history.now, value } },
+    });
   };
   const isPlain = (): boolean => state.whitePaper || isDarkPage(page());
 
@@ -155,16 +177,27 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       const selection = (options.select ?? now().selection).filter((id) => known.has(id));
       commit({ diagram: withPage(next), selection }, options.group);
     },
+    /**
+     * Changes the comments of the page, also of a drawing that is only looked at. It is no step to go back to: undo is
+     * for the drawing, and would take away what somebody said.
+     */
+    comment(change: (comments: readonly Comment[]) => readonly Comment[]): void {
+      const before = page().comments ?? [];
+      const next = change(before);
+      if (next === before) return;
+      const comments = next.length === 0 ? undefined : next;
+      aside({ diagram: withPage({ ...page(), comments }) });
+    },
     /** Shows a page that is no edit yet. */
     draft(next: Page | undefined): void {
       if (state.fixed && next !== undefined) return;
       set({ draft: next === undefined ? undefined : tidied(page(), next) });
     },
     undo(): void {
-      if (!state.fixed) set({ draft: undefined, typing: undefined, history: undo(state.history) });
+      step(undo(state.history));
     },
     redo(): void {
-      if (!state.fixed) set({ draft: undefined, typing: undefined, history: redo(state.history) });
+      step(redo(state.history));
     },
     canUndo: (): boolean => state.history.past.length > 0,
     canRedo: (): boolean => state.history.future.length > 0,
