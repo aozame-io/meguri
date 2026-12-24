@@ -28,6 +28,7 @@ import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { passageOf } from './passages';
 import { portsIn } from './ports';
 import { shadeOf } from './shades';
 import { spacingOf } from './spacings';
@@ -166,6 +167,7 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     end: arrowOf(find, 'end'),
     flow: flowOf(find),
     jump: jumpOf(find),
+    passage: passageOf(find),
     textAt: { x: numberOf(geometry?.attrs['x'], 0), y: numberOf(geometry?.attrs['y'], 0) },
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
     look: lookOf(find, true),

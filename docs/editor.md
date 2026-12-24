@@ -142,7 +142,22 @@ is what `screens` is asked for.
 
 “Try the screens” in the bar shows them one at a time, from the chosen one or the first, and goes on as the lines say.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
-seen while you try the screens. The other moves are buttons below the screen.
+seen while you try the screens. The other moves are buttons below the screen. A page of your own has the button too, as
+soon as a line leads from one frame to another.
+
+Choose a line, and “While you try the screens” in the format panel says how the next screen comes:
+
+| Choice                   | What you see                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Is there at once         | The next screen, without a motion                                               |
+| Fades in                 | One goes as the other comes                                                     |
+| Pushes the last one away | Both move, from the side that you choose                                        |
+| Slides over the last one | Only the next one moves                                                         |
+| Lies on the last one     | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
+
+What lies on a screen goes away with a press beside it, with “Back”, or with a line that leads to the screen behind it.
+You choose how long the motion takes, and “Back” shows it the other way around. For readers who asked their system for
+less motion, the screens change at once.
 
 Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
 drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with

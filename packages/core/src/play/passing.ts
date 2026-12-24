@@ -1,0 +1,67 @@
+/** The motion from one screen to the next. */
+import type { Passage, PassageSide } from '../passage';
+
+const WAYS: Readonly<Record<PassageSide, readonly [number, number]>> = {
+  right: [1, 0],
+  left: [-1, 0],
+  top: [0, -1],
+  bottom: [0, 1],
+};
+type Passing = {
+  readonly host: HTMLElement;
+  readonly passage: Passage;
+  /** From the screen that came to the one before it. */
+  readonly isBack: boolean;
+  readonly come: readonly HTMLElement[];
+  readonly gone: readonly HTMLElement[];
+  /** What lies between a screen and one that is laid over it, coming or going. */
+  readonly shades: readonly HTMLElement[];
+};
+
+const isStill = (view: Window | null): boolean =>
+  view === null || view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Moves them, and calls `done` when they stand still: at once where nothing is to move. Gives what ends it early. */
+export function pass(
+  { host, passage: { as, side, time }, isBack, come, gone, shades }: Passing,
+  done: () => void,
+): () => void {
+  // What has no animations shows the last screen at once
+  if (time === 0 || !('animate' in host) || isStill(host.ownerDocument.defaultView)) {
+    done();
+    return done;
+  }
+  const running: Animation[] = [];
+  const move = (all: readonly HTMLElement[], keyframes: PropertyIndexedKeyframes): void => {
+    // What goes away stays away until it is taken out; the others end where they stand
+    const fill = all === come || (all === shades && !isBack) ? 'none' : 'forwards';
+    for (const element of all)
+      running.push(element.animate(keyframes, { duration: time, easing: 'ease-out', fill }));
+  };
+  const seen = ['0', '1'];
+  const unseen = ['1', '0'];
+  const [across, down] = WAYS[side ?? 'right'];
+  const away = (by: number): string =>
+    `${String(across * by * host.clientWidth)}px ${String(down * by * host.clientHeight)}px`;
+  const [here, there, beyond] = ['0px 0px', away(1), away(-1)];
+  // Going back, the one that came is the one that goes
+  const [top, under] = isBack ? [gone, come] : [come, gone];
+  const isFading = as === 'fade' || (as === 'over' && side === undefined);
+  if (isFading) move(top, { opacity: isBack ? unseen : seen });
+  else move(top, { translate: isBack ? [here, there] : [there, here] });
+  if (as === 'fade') move(under, { opacity: isBack ? seen : unseen });
+  if (as === 'push') move(under, { translate: isBack ? [beyond, here] : [here, beyond] });
+  move(shades, { opacity: isBack ? unseen : seen });
+
+  let isDone = false;
+  const end = (): void => {
+    if (isDone) return;
+    isDone = true;
+    done();
+    for (const animation of running) animation.finish();
+  };
+  const [first] = running;
+  if (first === undefined) end();
+  else first.addEventListener('finish', end);
+  return end;
+}

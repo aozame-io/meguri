@@ -97,6 +97,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
       end: arrowAs(thing.end),
       flow: thing.flow,
       jump: thing.jump,
+      passage: thing.passage,
       ...common,
       textAt: textAt.x === 0 && textAt.y === 0 ? undefined : pair(textAt),
       textBy: textBy.x === 0 && textBy.y === 0 ? undefined : pair(textBy),

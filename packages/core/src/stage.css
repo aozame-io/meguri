@@ -299,11 +299,29 @@
   }
 
   /* One screen of a drawing that is played (play/player.ts) */
+  .meguri-player {
+    display: grid;
+    grid-template: 100% / 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .meguri-play,
+  .meguri-play-shade {
+    grid-area: 1 / 1;
+    place-self: start left;
+    transform-origin: 0 0;
+  }
+
+  /* Over the screen that a dialog is laid on */
+  .meguri-play-shade {
+    background: rgb(0 0 0 / 40%);
+  }
+
   .meguri-play {
     position: relative;
     overflow: hidden;
     outline: none;
-    transform-origin: 0 0;
   }
 
   /* Behind a page that has no color of its own. What is drawn stands without a box around it */

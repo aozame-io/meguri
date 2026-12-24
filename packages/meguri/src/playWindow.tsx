@@ -9,9 +9,8 @@ import {
   type Scenario,
   type Screens,
   type Stage,
-  type Thing,
 } from '@meguri-dev/core';
-import { hasTurns, screenOf } from '@meguri-dev/core/internal';
+import { isPlayable } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, PlayIcon, ResetIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
@@ -23,9 +22,6 @@ import type { DiagramWords } from './words';
 import s from './play.module.css';
 
 export type PlayProps = { stage: Stage; words: DiagramWords; screens: Screens | undefined };
-
-const hasScreen = (thing: Thing): boolean =>
-  thing.kind === 'shape' && screenOf(thing) !== undefined;
 
 /** What it began with: an edit of the app in between does not start it again. */
 type Began = {
@@ -119,7 +115,7 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
   );
 }
 
-/** A button that plays the drawing in a window. There is none on a page without screens of an app and components that do something. */
+/** A button that plays the drawing in a window. There is none on a page without screens, frames that lead on, and components that do something. */
 export function PlayButton(props: PlayProps) {
   const { stage, words } = props;
   const id = useId();
@@ -130,7 +126,7 @@ export function PlayButton(props: PlayProps) {
     if (isOpen && window instanceof HTMLDialogElement && !window.open) window.showModal();
   }, [id, isOpen]);
   const page = stage.editor.page();
-  if (!page.things.some(hasScreen) && !hasTurns(stage.editor.diagram(), page)) return null;
+  if (!isPlayable(stage.editor.diagram(), page)) return null;
   return (
     <>
       <ToolButton

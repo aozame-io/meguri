@@ -22,3 +22,9 @@ type Story = StoryObj<DiagramEditorProps>;
 export const ColumnGuides: Story = {
   play: inEnglish(plays.changeColumns),
 };
+
+/** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
+export const ScreenMotion: Story = {
+  args: { label: 'Orders', defaultDiagram: samples.phone },
+  play: inEnglish(plays.askOnTop),
+};

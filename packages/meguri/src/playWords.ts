@@ -1,3 +1,6 @@
+import type { Passage } from '@meguri-dev/core';
+import type { PassageSide } from '@meguri-dev/core/internal';
+
 /** The words of the window that plays the drawing, in each language. */
 export type PlayWords = {
   /** The button in the bar, and the title of the window. */
@@ -12,6 +15,15 @@ export type PlayWords = {
   /** On a screen that leads nowhere. */
   playEnd: string;
   playClose: string;
+  /** How the screen that a line leads to comes. */
+  passage: string;
+  passageAs: string;
+  passages: Readonly<Record<Passage['as'] | 'none', string>>;
+  passageFrom: string;
+  /** The same field for what is laid over the last screen. */
+  passageStands: string;
+  passageSides: Readonly<Record<PassageSide | 'middle', string>>;
+  passageTime: string;
 };
 
 export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
@@ -24,6 +36,25 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playMoves: 'Go on to',
     playEnd: 'Nothing leads on from here.',
     playClose: 'Close',
+    passage: 'While you try the screens',
+    passageAs: 'The next screen',
+    passages: {
+      none: 'Is there at once',
+      fade: 'Fades in',
+      push: 'Pushes the last one away',
+      slide: 'Slides over the last one',
+      over: 'Lies on the last one',
+    },
+    passageFrom: 'It comes from',
+    passageStands: 'It stands',
+    passageSides: {
+      middle: 'In the middle',
+      right: 'Right',
+      left: 'Left',
+      top: 'Top',
+      bottom: 'Bottom',
+    },
+    passageTime: 'Takes',
   },
   ja: {
     play: '画面を試す',
@@ -34,6 +65,19 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playMoves: '次に進む',
     playEnd: 'ここから進む先はありません。',
     playClose: '閉じる',
+    passage: '画面を試すときの動き',
+    passageAs: '次の画面の出方',
+    passages: {
+      none: 'すぐに切り替える',
+      fade: 'ふわっと切り替える',
+      push: '前の画面を押し出す',
+      slide: '前の画面にかぶさる',
+      over: '前の画面に重ねて出す',
+    },
+    passageFrom: '出てくる向き',
+    passageStands: '出す場所',
+    passageSides: { middle: '真ん中', right: '右', left: '左', top: '上', bottom: '下' },
+    passageTime: 'かける時間',
   },
   zh: {
     play: '试用页面',
@@ -44,5 +88,18 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playMoves: '前往',
     playEnd: '从这里没有后续页面。',
     playClose: '关闭',
+    passage: '试用页面时的动画',
+    passageAs: '下一页面的出现方式',
+    passages: {
+      none: '立即切换',
+      fade: '淡入',
+      push: '推开上一页面',
+      slide: '滑动覆盖上一页面',
+      over: '叠放在上一页面上',
+    },
+    passageFrom: '出现方向',
+    passageStands: '显示位置',
+    passageSides: { middle: '中间', right: '右', left: '左', top: '上', bottom: '下' },
+    passageTime: '用时',
   },
 };

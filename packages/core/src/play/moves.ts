@@ -5,7 +5,8 @@
 import { holdsBox, minus, type Box } from '../canvas/geometry';
 import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf } from '../editor/screens';
-import { plain, type Arrow, type Shape } from '../model';
+import { plain, type Arrow, type Line, type Shape } from '../model';
+import { turnedAround, type Passage } from '../passage';
 import { isLane } from '../shapes/lanes';
 import { scenariosAt } from './scenarios';
 
@@ -20,6 +21,8 @@ export type Move = {
   readonly at: string;
   /** Where on the screen it begins, from the corner of it. `undefined` for the screen as a whole. */
   readonly place: Box | undefined;
+  /** How that screen comes. `undefined` for at once. */
+  readonly passage?: Passage | undefined;
 };
 
 const area = ({ width, height }: Box): number => width * height;
@@ -91,7 +94,11 @@ export function prototypeOf(
   };
   const moves = new Map<string, Move[]>();
   const reached = new Set<string>();
-  const add = (line: string, label: string, [begin, end]: readonly [string, string]): void => {
+  const add = (
+    { id: line, passage }: Pick<Line, 'id' | 'passage'>,
+    label: string,
+    [begin, end]: readonly [string, string],
+  ): void => {
     const [from, to] = [whole(begin), whole(end)];
     if (from === undefined || to === undefined || from === to) return;
     const [box, outer] = [boundsOf(scene, begin), boundsOf(scene, from)];
@@ -101,7 +108,14 @@ export function prototypeOf(
         : { ...minus(box, outer), width: box.width, height: box.height };
     moves.set(from, [
       ...(moves.get(from) ?? []),
-      { line, label: label || nameOf(scene, to), to, at: begin, place },
+      {
+        line,
+        label: label || nameOf(scene, to),
+        to,
+        at: begin,
+        place,
+        ...(passage === undefined ? {} : { passage }),
+      },
     ]);
     reached.add(to);
   };
@@ -114,8 +128,8 @@ export function prototypeOf(
     if (!(own ?? (passes(whole(from)) && passes(whole(to))))) continue;
     const label = plain(line.text).trim();
     const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
-    if (isOn || !isBack) add(id, label, [from, to]);
-    if (isBack) add(id, label, [to, from]);
+    if (isOn || !isBack) add(line, label, [from, to]);
+    if (isBack) add({ id, passage: turnedAround(line.passage) }, label, [to, from]);
   }
   const isOn = (id: string): boolean => passes(id) || moves.has(id) || reached.has(id);
   // One that stands alone is a component beside the screens

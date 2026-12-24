@@ -21,6 +21,7 @@ import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
+import { phone } from './samplePassages';
 import { cup } from './samplePen';
 import { hills } from './samplePictures';
 import { gateway } from './samplePorts';
@@ -33,6 +34,7 @@ import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
 
 export const samples = {
+  phone,
   columns,
   process,
   poster,

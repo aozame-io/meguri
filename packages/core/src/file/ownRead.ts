@@ -27,6 +27,7 @@ import { DiagramError } from './error';
 import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
+import { readPassage } from './passages';
 import { readRule } from './rules';
 import { readShade } from './shades';
 import { soundPage } from './sound';
@@ -221,6 +222,7 @@ const thing =
         end: get('end', arrow, NO_ARROW),
         flow: get('flow', flow, undefined),
         jump: get('jump', readJump, undefined),
+        passage: get('passage', readPassage, undefined),
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),
       };

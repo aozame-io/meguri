@@ -11,6 +11,7 @@ import { asPicture, lyingIn } from './crops';
 import { flowIn, sketchIn } from './effects';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
+import { passageIn } from './passages';
 import { portsAs } from './ports';
 import { shadeIn } from './shades';
 import { spacingIn } from './spacings';
@@ -114,6 +115,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...arrows(thing.end, 'end'),
         ...flowIn(thing.flow),
         ...jumpIn(thing.jump),
+        ...passageIn(thing.passage),
         exitX: thing.from.at === undefined ? undefined : numbered(thing.from.at.x),
         exitY: thing.from.at === undefined ? undefined : numbered(thing.from.at.y),
         entryX: thing.to.at === undefined ? undefined : numbered(thing.to.at.x),
