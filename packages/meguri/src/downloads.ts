@@ -19,7 +19,7 @@ export type DownloadKind = DiagramFormat | 'svg' | 'png' | 'drawio.svg' | 'drawi
 export type Failure = 'bareKit' | 'notOpened' | 'tooNew' | 'noPicture' | 'notMade' | 'noFormulas';
 
 /** What the field for a file takes. */
-export const OPENED = '.megu,.drawio,.json,.xml,.svg,.png';
+export const OPENED = '.megu,.drawio,.json,.xml,.svg,.png,.vsdx,.vsdm,.vstx';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {

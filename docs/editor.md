@@ -65,8 +65,8 @@ With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call
 device; with `onOpen`, the app opens one in a way of its own instead.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
-compressed pages, a page alone (`<mxGraphModel>`), and an SVG or PNG that carries its drawing. For anything else it
-throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
+compressed pages, a page alone (`<mxGraphModel>`), an SVG or PNG that carries its drawing, and a
+[file of Visio](#files-of-visio). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
 is refused as a whole, so that saving it here takes nothing out of it.
 
 ## Two forms of files
@@ -88,6 +88,23 @@ form. The File menu downloads both.
 A drawing that goes from one form to the other and back is the same drawing, with the same shapes, lines, layers,
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
 again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
+
+## Files of Visio
+
+“Open” and `readDiagram` also take the files of Microsoft Visio (`.vsdx`, `.vsdm`, `.vstx`). The drawing becomes one of our
+own form and is saved as `.megu`, or downloaded as `.drawio`; the file of Visio stays as it is. Nothing is written in the
+form of Visio.
+
+- Pages, groups, shapes with their colors, gradients and text, and the colors of the theme are taken over. Shapes of a
+  form that this editor does not have are drawn as they are in Visio, and can be moved, resized and colored like others.
+- Connectors stay fastened to their shapes. One whose way cannot be laid here in the same way goes straight from point to
+  point, so that the page looks as it did.
+- The data of a shape becomes its [data](#links-and-data), and its link a link. In names, spaces and signs become `_`. What a background page shows lies on a
+  locked layer of each page that has it.
+- Pictures are taken over when a browser can show them. For others, such as EMF, there is a dashed frame.
+- Formulas, macros, comments and what a layer is called are not read. What is on hidden layers is there, and hidden.
+  Hatched fillings become one color.
+- The older `.vsd` files cannot be opened. Save them as `.vsdx` in Visio first.
 
 ## Screen flows
 
