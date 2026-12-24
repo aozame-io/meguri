@@ -22,10 +22,12 @@ export const patched = (
   change: (thing: Thing) => Thing,
 ): Page => {
   const chosen = new Set(ids);
-  const things = page.things.map((thing) => (chosen.has(thing.id) ? change(thing) : thing));
-  return things.every((thing, i) => thing === page.things[i]) ? page : { ...page, things };
+  return changedEach(page, (thing) => (chosen.has(thing.id) ? change(thing) : thing));
 };
-const allIds = (page: Page): string[] => page.things.map((thing) => thing.id);
+function changedEach(page: Page, change: (thing: Thing) => Thing): Page {
+  const things = page.things.map((thing) => change(thing));
+  return things.every((thing, i) => thing === page.things[i]) ? page : { ...page, things };
+}
 
 export const inserted = (page: Page, things: readonly Thing[]): Page =>
   things.length === 0 ? page : { ...page, things: [...page.things, ...things] };
@@ -56,9 +58,10 @@ export function moved(page: Page, ids: readonly string[], by: Point): Page {
   const family = familyOf(page.things);
   const chosen = new Set(ids);
   const going = withInner(family, ids);
-  return patched(page, allIds(page), (thing) => {
+  return changedEach(page, (thing) => {
     // What lies in something that moves goes along by itself
-    if (around(family, thing).some((outer) => chosen.has(outer.id))) return thing;
+    if (going.has(thing.id) && around(family, thing).some((outer) => chosen.has(outer.id)))
+      return thing;
     if (thing.kind === 'line') {
       const isBetween =
         thing.from.thing !== undefined &&

@@ -22,6 +22,7 @@ import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
 import { colored } from './dark';
 import { addHops } from './hops';
+import { stepFrom } from './sceneStep';
 import { measureOn } from './text';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
@@ -135,7 +136,8 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   const before = (last?.page.math === true) === (page.math === true) ? last : undefined;
   const family = familyOf(page.things);
   const looking = familyOf(ruledThings(page));
-  const order = painted(family);
+  const step = before && stepFrom(before, page, family);
+  const order = step?.order ?? painted(family);
   const placed = new Map<string, Placed>();
   const lines = new Map<string, Laid>();
   const place = (shape: Shape): Placed => {
@@ -160,10 +162,20 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     return kept;
   };
   const late: Shape[] = [];
-  for (const thing of family.byId.values()) {
-    if (thing.kind !== 'shape' || !isShown(family, thing)) continue;
-    if (isOnLine(family, thing)) late.push(thing);
-    else place(thing);
+  if (before === undefined || step === undefined) {
+    for (const thing of family.byId.values()) {
+      if (thing.kind !== 'shape' || !isShown(family, thing)) continue;
+      if (isOnLine(family, thing)) late.push(thing);
+      else place(thing);
+    }
+  } else {
+    for (const [id, was] of before.placed) {
+      const shape = step.near.has(id) ? family.byId.get(id) : was.shape;
+      if (shape?.kind !== 'shape') continue;
+      if (step.onLines.has(id)) late.push(shape);
+      else if (step.near.has(id)) place(shape);
+      else placed.set(id, was);
+    }
   }
 
   /** An end at something in a folded container is at that container. */
@@ -242,9 +254,23 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     [line.from.thing, line.to.thing].some(
       (id) => id !== undefined && family.byId.get(id)?.kind === 'line',
     );
-  const all = order.filter((thing): thing is Line => thing.kind === 'line');
-  for (const line of all) if (!endsOnLine(line)) lay(line);
-  for (const line of all) if (endsOnLine(line)) lay(line);
+  /** The way from before, for a line that nothing happened to. One that goes around shapes has to ask about them. */
+  const stillLaid = ({ id }: Line): Laid | undefined => {
+    const was = step === undefined || step.near.has(id) ? undefined : before?.lines.get(id);
+    const isNear = [was?.from, was?.to].some(
+      (end) => end !== undefined && step?.near.has(end.shape.id) === true,
+    );
+    return isNear || was?.asked !== undefined ? undefined : was;
+  };
+  const lastLines: Line[] = [];
+  for (const thing of order) {
+    if (thing.kind !== 'line') continue;
+    const still = stillLaid(thing);
+    if (endsOnLine(thing)) lastLines.push(thing);
+    else if (still === undefined) lay(thing);
+    else lines.set(thing.id, still);
+  }
+  for (const line of lastLines) lay(line);
   const isLaid = (thing: Thing): boolean => thing.kind !== 'line' || lines.has(thing.id);
   for (const shape of late) if (around(family, shape).every(isLaid)) place(shape);
 
