@@ -450,6 +450,12 @@ a list of the variants. The copy becomes the one you choose and keeps what you c
 inside a copy of a card can be another variant than in the other cards. The variants do not follow each other: a new
 color goes into each of them, or into a [style](#styles) that they share.
 
+Variants can react while you [try the screens](#screen-flows). Choose a variant and say in the panel what a copy of it
+becomes “When pressed” and “Under the pointer”. For a switch, let “Off” become “On” when pressed, and “On” become “Off”.
+What was pressed stays that way until you start again; what the pointer does ends when it leaves. A finger is never over
+something, so do not hide anything important there. A line that begins at a copy leads on when it is pressed, instead of
+changing it. In your own code, `createPlayer` needs the whole `diagram` for components that lie on another page.
+
 A component can hold copies of others, such as a card with a button in it, but not a copy of itself. A `.drawio` file
 keeps components in words of its own. In diagrams.net the copies look the same, but do not follow the component.
 

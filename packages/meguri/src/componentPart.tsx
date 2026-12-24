@@ -9,8 +9,10 @@ import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
 
+const TURNS = ['press', 'hover'] as const;
+
 /**
- * What the chosen shape has to do with components: its name and its variants when it is one, and when it is a copy, the
+ * What the chosen shape has to do with components: its name and its variants, with what makes a copy another one, when it is one, and when it is a copy, the
  * variant that it is and the way back.
  */
 export function ComponentPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
@@ -19,6 +21,9 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
   const { kind, shape, name = words.unnamedComponent } = found;
   const variants = commands.variants();
   const all = variants?.all ?? [];
+  const options = all.map(
+    (one, i) => [one.id, one.kind === '' ? words.variantName(i + 1) : one.kind] as const,
+  );
   return (
     <section className={s['part']} aria-label={words.component}>
       <h3 className={s['title']}>{words.component}</h3>
@@ -39,6 +44,17 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
               onChange={(typed) => commands.nameVariant(typed)}
             />
           )}
+          {all.length < 2
+            ? null
+            : TURNS.map((by) => (
+                <ChooseRow
+                  key={`${shape.id} ${by}`}
+                  label={by === 'press' ? words.onPress : words.onHover}
+                  value={variants?.turns[by] ?? ''}
+                  options={[['', words.staysVariant], ...options.filter(([id]) => id !== shape.id)]}
+                  onChange={(id) => commands.turnTo(by, id === '' ? undefined : id)}
+                />
+              ))}
           <Button
             onClick={() => {
               const count = Math.max(1, all.length) + 1;
@@ -56,10 +72,7 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
             <ChooseRow
               label={words.variantOf(variants.name ?? words.unnamedComponent)}
               value={variants.now}
-              options={all.map((one, i) => [
-                one.id,
-                one.kind === '' ? words.variantName(i + 1) : one.kind,
-              ])}
+              options={options}
               onChange={(id) => commands.switchVariant(id)}
             />
           )}

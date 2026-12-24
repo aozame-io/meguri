@@ -136,3 +136,28 @@ test('files, and other drawings that both are pasted into, keep what belongs tog
   other.commands.switchVariant(all.find(({ id }) => id !== now)?.id ?? '');
   expect(other.texts(last)).toEqual(['Buy', 'x']);
 });
+test('what a press and the pointer do goes into files, and along with copies of the variants', async () => {
+  const { editor, commands, off } = buttons();
+  editor.select(['button']);
+  commands.turnTo('hover', off);
+  editor.select([off]);
+  commands.turnTo('press', 'button');
+  expect(commands.variants()?.turns).toEqual({ press: 'button', hover: undefined });
+  const back = await Promise.all(
+    (['json', 'drawio'] as const).map((form) => readDiagram(writeDiagram(editor.diagram(), form))),
+  );
+  for (const { pages } of back) {
+    const things = new Map(pages[0]?.things.map((thing) => [thing.id, thing]));
+    expect(things.get('button')).toMatchObject({ component: { hover: off } });
+    expect(things.get(off)).toMatchObject({ component: { press: 'button' } });
+  }
+  editor.select(['button', off]);
+  const other = open(drawing([]));
+  await other.commands.paste(commands.copied() ?? '');
+  const [first, second] = other.inside('layer');
+  expect(first?.component?.hover).toBe(second?.id);
+  expect(second?.component?.press).toBe(first?.id);
+  editor.select(['button']);
+  commands.turnTo('hover', undefined);
+  expect(commands.variants()?.turns.hover).toBeUndefined();
+});

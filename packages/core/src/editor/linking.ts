@@ -39,7 +39,9 @@ function mainsOn(page: Page): readonly Main[] {
   return mains;
 }
 const known = new WeakMap<Diagram['pages'], Known>();
-function knownIn({ pages }: Diagram): Known {
+/** All that is needed of a drawing to find its components. */
+export type Pages = Pick<Diagram, 'pages'>;
+function knownIn({ pages }: Pages): Known {
   const before = known.get(pages);
   if (before !== undefined) return before;
   const all = pages.flatMap(mainsOn);
@@ -56,7 +58,7 @@ function knownIn({ pages }: Diagram): Known {
 }
 
 /** The components of a drawing by their ids, from the first page on. */
-export const mainsOf = (diagram: Diagram): Main[] => {
+export const mainsOf = (diagram: Pages): Main[] => {
   const { mains } = knownIn(diagram);
   return diagram.pages.flatMap(mainsOn).filter((main) => mains.get(main.shape.id) === main);
 };

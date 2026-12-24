@@ -3,6 +3,7 @@
 import {
   createPlayer,
   scenariosOf,
+  type Diagram,
   type Page,
   type Player,
   type Scenario,
@@ -10,7 +11,7 @@ import {
   type Stage,
   type Thing,
 } from '@meguri-dev/core';
-import { screenOf } from '@meguri-dev/core/internal';
+import { hasTurns, screenOf } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, PlayIcon, ResetIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
@@ -28,12 +29,14 @@ const hasScreen = (thing: Thing): boolean =>
 
 /** What it began with: an edit of the app in between does not start it again. */
 type Began = {
+  diagram: Diagram;
   page: Page;
   scenarios: readonly Scenario[];
   screens: Screens | undefined;
   start: string | undefined;
 };
 const beginning = ({ stage: { editor }, screens }: PlayProps): Began => ({
+  diagram: editor.diagram(),
   page: editor.page(),
   scenarios: scenariosOf(editor.diagram(), editor.page()),
   screens,
@@ -50,6 +53,7 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
     const host = ref.current;
     if (host === null) return undefined;
     const made = createPlayer(host, {
+      diagram: began.diagram,
       page: began.page,
       screens: began.screens,
       start: began.start,
@@ -77,7 +81,7 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
         <ToolButton
           icon={<ResetIcon />}
           label={words.playRestart}
-          disabled={player?.canGoBack() !== true}
+          disabled={player?.canRestart() !== true}
           onClick={() => player?.restart()}
         />
         <span className={s['name']} role="status">
@@ -115,7 +119,7 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
   );
 }
 
-/** A button that plays the drawing in a window. There is none on a page without screens of an app. */
+/** A button that plays the drawing in a window. There is none on a page without screens of an app and components that do something. */
 export function PlayButton(props: PlayProps) {
   const { stage, words } = props;
   const id = useId();
@@ -125,7 +129,8 @@ export function PlayButton(props: PlayProps) {
     const window = document.querySelector(`#${CSS.escape(id)}`);
     if (isOpen && window instanceof HTMLDialogElement && !window.open) window.showModal();
   }, [id, isOpen]);
-  if (!stage.editor.page().things.some(hasScreen)) return null;
+  const page = stage.editor.page();
+  if (!page.things.some(hasScreen) && !hasTurns(stage.editor.diagram(), page)) return null;
   return (
     <>
       <ToolButton

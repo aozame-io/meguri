@@ -95,4 +95,16 @@ test('a variant is added below, and a copy is switched to it in the panel', asyn
   select.dispatchEvent(new Event('change', { bubbles: true }));
   await flush();
   expect(shape(editor.now(), copy)).toMatchObject({ copyOf: variant, look: { shadow: true } });
+  await press(thing(variant), 5, 5);
+  const row = all('aside section[aria-label="Component"] label').find(({ textContent }) =>
+    textContent.startsWith('When pressed'),
+  );
+  const turns = row?.querySelector('select');
+  if (!turns) throw new Error('no field');
+  turns.value = 'buy';
+  turns.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+  expect(shape(editor.now(), variant).component?.press).toBe('buy');
+  await click('Try the screens');
+  expect(one('.meguri-play button').getAttribute('aria-label')).toBe('Buy');
 });

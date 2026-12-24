@@ -24,6 +24,10 @@ export type ComponentWords = {
   /** What the first one and the others are called at first. */
   firstVariant: string;
   variantName: (count: number) => string;
+  /** What a copy becomes while the screens are tried. */
+  onPress: string;
+  onHover: string;
+  staysVariant: string;
 };
 
 export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords>> = {
@@ -43,6 +47,9 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     variantOf: (name) => `Variant of “${name}”`,
     firstVariant: 'Default',
     variantName: (count) => `Variant ${String(count)}`,
+    onPress: 'When pressed',
+    onHover: 'Under the pointer',
+    staysVariant: 'No change',
   },
   ja: {
     component: '部品',
@@ -60,6 +67,9 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     variantOf: (name) => `「${name}」の種類`,
     firstVariant: '通常',
     variantName: (count) => `種類 ${String(count)}`,
+    onPress: '押したとき',
+    onHover: 'マウスを乗せたとき',
+    staysVariant: '変わらない',
   },
   zh: {
     component: '组件',
@@ -77,5 +87,8 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
     variantOf: (name) => `“${name}”的变体`,
     firstVariant: '默认',
     variantName: (count) => `变体 ${String(count)}`,
+    onPress: '点按时',
+    onHover: '指针悬停时',
+    staysVariant: '不变',
   },
 };

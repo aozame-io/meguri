@@ -10,6 +10,8 @@ export const readComponent: Read<Component> = (value, at) => {
     name: get('name', string, ''),
     set: get<string | undefined>('set', string, undefined),
     kind: get<string | undefined>('kind', string, undefined),
+    press: get<string | undefined>('press', string, undefined),
+    hover: get<string | undefined>('hover', string, undefined),
   };
 };
 
@@ -27,10 +29,13 @@ function heard(text: string): string {
 export function componentOf(find: Find): Component | undefined {
   if (find('meguriComponent') !== '1') return undefined;
   const [set, kind] = [find('meguriSet'), find('meguriKind')];
+  const [press, hover] = [find('meguriPress'), find('meguriHover')];
   return {
     name: heard(find('meguriName') ?? ''),
     ...(set === undefined ? {} : { set: heard(set) }),
     ...(kind === undefined ? {} : { kind: heard(kind) }),
+    ...(press === undefined ? {} : { press: heard(press) }),
+    ...(hover === undefined ? {} : { hover: heard(hover) }),
   };
 }
 export const componentIn = (
@@ -40,6 +45,8 @@ export const componentIn = (
   meguriName: component === undefined || component.name === '' ? undefined : said(component.name),
   meguriSet: said(component?.set),
   meguriKind: said(component?.kind),
+  meguriPress: said(component?.press),
+  meguriHover: said(component?.hover),
 });
 
 export function linksOf(find: Find): { copyOf?: string; role?: string } {

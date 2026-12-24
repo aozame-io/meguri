@@ -1,5 +1,6 @@
 /** The edits of a page. Each takes a page and gives a new one, and knows nothing of the screen. */
 import { add, turned, type Point } from '../canvas/geometry';
+import type { Component } from '../component';
 import { newLine } from '../file/fresh';
 import { newId } from '../id';
 import {
@@ -178,6 +179,12 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
   };
   const idOf = (id: string | undefined): string | undefined =>
     id === undefined ? undefined : ids.get(id);
+  const made = ({ component }: Shape): Component | undefined => {
+    if (component?.press === undefined && component?.hover === undefined) return component;
+    const { press = '', hover = '' } = component;
+    const [pressed, hovered] = [ids.get(press) ?? press, ids.get(hover) ?? hover];
+    return { ...component, press: pressed || undefined, hover: hovered || undefined };
+  };
   return things.map((thing): Thing => {
     const common = {
       id: ids.get(thing.id) ?? newId(),
@@ -187,7 +194,7 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
     };
     if (thing.kind === 'layer') return { ...thing, ...common };
     if (thing.kind === 'shape')
-      return { ...thing, ...common, component: linked.has(thing.id) ? undefined : thing.component };
+      return { ...thing, ...common, component: linked.has(thing.id) ? undefined : made(thing) };
     return {
       ...thing,
       ...common,
