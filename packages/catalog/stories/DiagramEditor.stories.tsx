@@ -9,10 +9,12 @@ import {
   changeComponent,
   changeOwner,
   settleComment,
+  stopFlow,
   changeRules,
   changeStyle,
   changeTask,
   fillCard,
+  holdClose,
   insertTemplate,
   keepShape,
   openFormat,
@@ -38,6 +40,7 @@ import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { card } from './sampleFrames';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
+import { search } from './sampleScreen';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
@@ -201,6 +204,12 @@ export const AutoLayout: Story = {
   play: inEnglish(fillCard),
 };
 
+/** Pull the screen larger: the button stays at the bottom, the field grows, and “Close” keeps to the right. */
+export const HeldToSides: Story = {
+  args: { label: 'Search', defaultDiagram: search },
+  play: inEnglish(holdClose),
+};
+
 /** Change a component, and all its copies change with it. What a copy has of its own, like the names here, stays. A copy can also be another variant, like the button of what is sold out. */
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: products },
@@ -222,15 +231,7 @@ export const Styles: Story = {
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */
 export const HandDrawnAndFlow: Story = {
   args: { label: 'From order to mail', defaultDiagram: drawn },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    // A ring is drawn as two
-    await waitFor(() => expect(drawing.querySelectorAll('path[data-flow]')).toHaveLength(4));
-    await userEvent.click(canvas.getByRole('button', { name: 'Stop the flow' }));
-    await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
-    await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
-    await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
-  }),
+  play: inEnglish(stopFlow),
 };
 
 /** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */

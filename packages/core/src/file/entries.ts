@@ -7,7 +7,7 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { componentIn, linksIn } from './components';
 import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
-import { sizingIn, stackIn } from './stacks';
+import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
 
 export type Entries = Record<string, string | undefined>;
@@ -85,6 +85,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...componentIn(thing.component),
         ...stackIn(thing.stack),
         ...sizingIn(thing.sizing),
+        ...anchorsIn(thing.anchors),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

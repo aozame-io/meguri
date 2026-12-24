@@ -233,3 +233,32 @@ export async function trySwitches({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(window.getByRole('status')).toHaveTextContent('Saved'));
   await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }
+
+/** Lets go of the right side with “Close”, and holds it there again. */
+export async function holdClose({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('application', { name: 'Drawing' });
+  const close = await waitFor(() => {
+    const found = canvasElement.querySelector('[data-thing="close"]');
+    if (found === null) throw new Error('nothing drawn yet');
+    return found;
+  });
+  await userEvent.click(close);
+  await openFormat(canvas, userEvent);
+  const side = await canvas.findByRole('combobox', { name: 'Hold sideways' });
+  await expect(side).toHaveValue('end');
+  await userEvent.selectOptions(side, 'Left');
+  await waitFor(() => expect(side).toHaveValue('start'));
+  await userEvent.selectOptions(side, 'Right');
+  await waitFor(() => expect(side).toHaveValue('end'));
+}
+
+/** Stops what flows along the lines, and lets it go again. */
+export async function stopFlow({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  // A ring is drawn as two
+  await waitFor(() => expect(drawing.querySelectorAll('path[data-flow]')).toHaveLength(4));
+  await userEvent.click(canvas.getByRole('button', { name: 'Stop the flow' }));
+  await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
+  await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
+}

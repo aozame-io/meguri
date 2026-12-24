@@ -152,3 +152,29 @@ test('a frame from the list takes in what is dropped on it', async () => {
   expect(thingsOf(editor.now())[1]?.parent).toBe(frame?.id);
   expect(shape(editor.now(), frame?.id ?? '').box).toMatchObject({ width: 152, height: 92 });
 });
+test('the panel says to which sides a shape in a plain container holds', async () => {
+  const screen = made('frame', 0, 0, {
+    box: { x: 0, y: 0, width: 200, height: 160 },
+    container: true,
+  });
+  const editor = await open({
+    defaultDiagram: drawing([screen, made('a', 100, 60, { parent: 'frame' }), made('c', 300, 20)]),
+  });
+  await press(thing('c'), 340, 40);
+  expect(all('aside [aria-label="With the container"]')).toHaveLength(0);
+  await press(thing('a'), 140, 80);
+  await choose('Hold sideways', 'end');
+  await choose('Hold up and down', 'both');
+  expect(shape(editor.now(), 'a').anchors).toEqual({ x: 'end', y: 'both' });
+  await press(thing('frame'), 10, 150);
+  const field = all('aside label')
+    .find((el) => el.textContent.startsWith('Width'))
+    ?.querySelector('input');
+  if (!field) throw new Error('no width');
+  for (const typed of ['3', '30', '300']) {
+    field.value = typed;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  await flush();
+  expect(shape(editor.now(), 'a').box).toEqual({ x: 200, y: 60, width: 80, height: 40 });
+});

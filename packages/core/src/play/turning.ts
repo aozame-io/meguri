@@ -5,8 +5,7 @@
 import type { Measure } from '../draw/text';
 import { nameOf } from '../editor/componentNames';
 import { mainsOf, type Main, type Pages } from '../editor/linking';
-import { stacked } from '../editor/stacking';
-import { tidied } from '../editor/tableGrid';
+import { settled } from '../editor/settling';
 import type { Turn } from '../editor/variants';
 import { originIn, switched } from '../editor/varying';
 import { plain, type Page, type Thing } from '../model';
@@ -76,7 +75,7 @@ export function turningOf(diagram: Pages, page: Page, measure: Measure) {
     const before = known.get(key);
     if (before !== undefined) return before;
     const next = switched(at, id, { diagram, from, to });
-    const ready = stacked(at, tidied(at, next), measure);
+    const ready = settled(at, next, measure);
     known.set(key, ready);
     return ready;
   };
