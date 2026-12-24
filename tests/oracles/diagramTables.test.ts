@@ -11,16 +11,16 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record } from 'fast-check';
 
-import { guessed } from '../../packages/meguri/src/draw/text';
-import { createCommands } from '../../packages/meguri/src/editor/commands';
-import { createEditor } from '../../packages/meguri/src/editor/editor';
-import { placedAt } from '../../packages/meguri/src/editor/sizes';
-import { LANE_TABLE, stampOf, TITLED_TABLE } from '../../packages/meguri/src/editor/templates';
-import { readDrawio } from '../../packages/meguri/src/file/read';
-import { writeDrawio } from '../../packages/meguri/src/file/write';
-import { newDiagram, type Shape, type Thing } from '../../packages/meguri/src/model';
-import { familyOf } from '../../packages/meguri/src/shapes/place';
-import { gridOf, isTable, type Grid } from '../../packages/meguri/src/shapes/tables';
+import { guessed } from '../../packages/core/src/draw/text';
+import { createCommands } from '../../packages/core/src/editor/commands';
+import { createEditor } from '../../packages/core/src/editor/editor';
+import { placedAt } from '../../packages/core/src/editor/sizes';
+import { LANE_TABLE, stampOf, TITLED_TABLE } from '../../packages/core/src/editor/templates';
+import { readDrawio } from '../../packages/core/src/file/read';
+import { writeDrawio } from '../../packages/core/src/file/write';
+import { newDiagram, type Shape, type Thing } from '../../packages/core/src/model';
+import { familyOf } from '../../packages/core/src/shapes/place';
+import { gridOf, isTable, type Grid } from '../../packages/core/src/shapes/tables';
 import { oracle } from './oracle';
 
 const STEPS = [

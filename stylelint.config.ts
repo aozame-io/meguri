@@ -30,5 +30,10 @@ export default {
       files: ['packages/meguri/**/*.css'],
       rules: { 'soroe/modules-only': true, 'soroe/both-directions': true },
     },
+    {
+      // Soroe UI の無いページでも使うので、紙の上の色と、トークンが無いときの値を書く
+      files: ['packages/core/src/stage.css'],
+      rules: { 'soroe/token-values': null, 'soroe/both-directions': true },
+    },
   ],
 } satisfies Config;

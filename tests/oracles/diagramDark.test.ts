@@ -10,7 +10,7 @@ import { expect } from 'bun:test';
 
 import { constantFrom, integer, oneof, record } from 'fast-check';
 
-import { darkOf } from '../../packages/meguri/src/draw/dark';
+import { darkOf } from '../../packages/core/src/draw/dark';
 import { oracle } from './oracle';
 
 const color = oneof(

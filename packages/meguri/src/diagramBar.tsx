@@ -1,5 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { formatOf, type OwnShape, type Stage, type Thing } from '@meguri-dev/core';
+import type { ToolName } from '@meguri-dev/core/internal';
+
 import {
   CopyIcon,
   ExpandIcon,
@@ -24,13 +27,8 @@ import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '#soroe-ui';
 
 import type { DownloadKind } from './downloads';
-import type { ToolName } from './editor/editor';
-import type { Stage } from './editor/stage';
-import type { OwnShape } from './file/library';
-import { formatOf } from './file/open';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
-import type { Thing } from './model';
 import { languageOf, percentOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';

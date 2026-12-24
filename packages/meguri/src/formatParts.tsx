@@ -1,13 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Editor, Line, Page, Shape } from '@meguri-dev/core';
+import {
+  ARROW_KEYS,
+  arrowOf,
+  keyOfArrow,
+  placedAt,
+  turnedTo,
+  withLine,
+} from '@meguri-dev/core/internal';
+
 import { Choice } from '#soroe-ui';
 
-import type { Editor } from './editor/editor';
-import { withLine } from './editor/edits';
-import { placedAt, turnedTo } from './editor/sizes';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
-import { ARROW_KEYS, arrowOf, keyOfArrow } from './looks';
-import type { Line, Page, Shape } from './model';
 import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 

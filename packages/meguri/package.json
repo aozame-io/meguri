@@ -21,11 +21,11 @@
     "url": "git+https://github.com/aozame-io/meguri.git",
     "directory": "packages/meguri"
   },
-  "//": "npm に出す形は pack.ts が作る（mise run pack → dist/meguri）。ここは元のファイルで、exports はアプリと試験が読む。まだ公開しないので private。色と文字は @soroe/ui のトークン、言葉は UiProvider から取る。src/canvas/ は図を知らない土台で、ほかのフォルダを import しない（tests/canvas.test.ts が確かめる）",
+  "//": "npm に出す形は pack.ts が作る（mise run pack → dist/meguri）。ここは元のファイルで、exports はアプリと試験が読む。まだ公開しないので private。色と文字は @soroe/ui のトークン、言葉は UiProvider から取る。図のデータ、ファイル、絵、画面の操作は @meguri-dev/core にあり、ここにはパネルと言葉だけを書く",
   "type": "module",
   "exports": {
     "./hono": "./src/index.ts",
-    "./math": "./src/math/mathjax.ts",
+    "./math": "./src/math.ts",
     "./preact": "./src/index.ts",
     "./react": "./src/index.ts"
   },
@@ -51,12 +51,14 @@
       "default": "@soroe/ui/preact"
     }
   },
+  "dependencies": {
+    "@meguri-dev/core": "workspace:*"
+  },
   "devDependencies": {
     "@soroe/icons": "0.1.0-alpha.8",
     "@soroe/ui": "0.1.0-alpha.8",
     "dts-bundle-generator": "10.0.0",
     "hono": "5.0.3",
-    "mathjax-full": "3.2.2",
     "preact": "11.3.0",
     "react": "19.3.1"
   }

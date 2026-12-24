@@ -12,14 +12,14 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, record, uniqueArray } from 'fast-check';
 
-import type { Box, Point } from '../../packages/meguri/src/canvas/geometry';
-import { sceneOf, type Scene } from '../../packages/meguri/src/draw/scene';
-import { guessed } from '../../packages/meguri/src/draw/text';
-import { moved, removed } from '../../packages/meguri/src/editor/edits';
-import { newLine, newShape } from '../../packages/meguri/src/file/fresh';
-import { around } from '../../packages/meguri/src/lines/around';
-import { orthogonal, type Port } from '../../packages/meguri/src/lines/orthogonal';
-import { endAt, newDiagram, type Page, type Shape } from '../../packages/meguri/src/model';
+import type { Box, Point } from '../../packages/core/src/canvas/geometry';
+import { sceneOf, type Scene } from '../../packages/core/src/draw/scene';
+import { guessed } from '../../packages/core/src/draw/text';
+import { moved, removed } from '../../packages/core/src/editor/edits';
+import { newLine, newShape } from '../../packages/core/src/file/fresh';
+import { around } from '../../packages/core/src/lines/around';
+import { orthogonal, type Port } from '../../packages/core/src/lines/orthogonal';
+import { endAt, newDiagram, type Page, type Shape } from '../../packages/core/src/model';
 import { oracle } from './oracle';
 
 const LOOK = { measure: guessed, live: false };

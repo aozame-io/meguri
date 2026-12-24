@@ -3,10 +3,11 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import type { Diagram, Line } from '../src/model';
-import { familyOf, placeOf } from '../src/shapes/place';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import type { Diagram, Line } from '../../core/src/model';
+import { familyOf, placeOf } from '../../core/src/shapes/place';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import {
   canvas,
   clear,
@@ -21,7 +22,6 @@ import {
   thing,
   thingsOf,
 } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 const child = (cell: string, parent: string): string =>

@@ -3,15 +3,15 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { drawSvg } from '../src/draw/svg';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import { plain, type Thing } from '../src/model';
-import { familyOf, placeOf } from '../src/shapes/place';
-import type { Language } from '../src/templates/template';
-import { drawnAlone, nameOf, TEMPLATES } from '../src/templates/templates';
+import { drawSvg } from '../../core/src/draw/svg';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import { plain, type Thing } from '../../core/src/model';
+import { familyOf, placeOf } from '../../core/src/shapes/place';
+import type { Language } from '../../core/src/templates/template';
+import { drawnAlone, nameOf, TEMPLATES } from '../../core/src/templates/templates';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, thingsOf } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

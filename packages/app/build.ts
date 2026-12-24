@@ -19,7 +19,7 @@ async function bundle(config: Bun.BuildConfig): Promise<Bun.BuildArtifact[]> {
 
 /** 束ねて配る、他の人のコードのライセンス。MathJax と、その化学式の読み取り（どちらも Apache-2.0）。 */
 async function licenses(): Promise<string> {
-  const mathjax = await Bun.resolve('mathjax-full/LICENSE', join(import.meta.dir, '../meguri'));
+  const mathjax = await Bun.resolve('mathjax-full/LICENSE', join(import.meta.dir, '../core'));
   const parser = await Bun.resolve('mhchemparser/LICENSE.txt', dirname(mathjax));
   const [first, second] = await Promise.all([Bun.file(mathjax).text(), Bun.file(parser).text()]);
   return [

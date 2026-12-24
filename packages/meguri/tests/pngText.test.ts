@@ -2,11 +2,11 @@
 import { expect, test } from 'bun:test';
 import { crc32, deflateSync } from 'node:zlib';
 
-import { DiagramError } from '../src/file/error';
-import { formatOf, readDiagram } from '../src/file/open';
-import { textInPng, withPngText } from '../src/file/pngText';
+import { DiagramError } from '../../core/src/file/error';
+import { formatOf, readDiagram } from '../../core/src/file/open';
+import { textInPng, withPngText } from '../../core/src/file/pngText';
+import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { textsOf } from './editorStage';
-import { cells, fileOf, PAIR } from './samples';
 
 /** A chunk as the standard has it, made without the code under test. */
 function chunk(type: string, data: Uint8Array): Buffer {

@@ -3,17 +3,17 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { mark } from '../src/canvas/marks';
-import { splitAtFormulas, type Formulas } from '../src/draw/formulas';
-import { drawSvg } from '../src/draw/svg';
-import { broken, heightOf, withFormulas, type TextLine } from '../src/draw/text';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import { mathjax } from '../src/math/mathjax';
-import { TEXT_LOOK, type Diagram } from '../src/model';
+import { mark } from '../../core/src/canvas/marks';
+import { splitAtFormulas, type Formulas } from '../../core/src/draw/formulas';
+import { drawSvg } from '../../core/src/draw/svg';
+import { broken, heightOf, withFormulas, type TextLine } from '../../core/src/draw/text';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import { mathjax } from '../../core/src/math/mathjax';
+import { TEXT_LOOK, type Diagram } from '../../core/src/model';
+import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import { printed } from '../src/printing';
 import { clear, open } from './editorStage';
-import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

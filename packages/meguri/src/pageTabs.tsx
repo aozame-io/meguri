@@ -1,10 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Editor } from '@meguri-dev/core';
+
 import { PencilIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { TextField, Tool, ToolButton } from '#soroe-ui';
 
-import type { Editor } from './editor/editor';
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import type { DiagramWords } from './words';
 

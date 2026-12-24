@@ -3,8 +3,9 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { one } from '../../../tests/stage';
-import { readDrawio } from '../src/file/read';
-import type { Diagram, Line } from '../src/model';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram, Line } from '../../core/src/model';
+import { cells, fileOf, PAIR, vertex } from '../../core/tests/samples';
 import {
   canvas,
   clear,
@@ -21,7 +22,6 @@ import {
   thing,
   thingsOf,
 } from './editorStage';
-import { cells, fileOf, PAIR, vertex } from './samples';
 
 setupDom();
 let pair: Diagram;

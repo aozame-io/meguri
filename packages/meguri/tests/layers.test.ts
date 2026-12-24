@@ -3,16 +3,16 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { sceneOf } from '../src/draw/scene';
-import { guessed } from '../src/draw/text';
-import { copyOf } from '../src/editor/copies';
-import { layerOf, layersOf, movedToLayer, withLayer } from '../src/editor/layers';
-import { placedAt } from '../src/editor/sizes';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import { newDiagram, plain, type Diagram, type Page } from '../src/model';
+import { sceneOf } from '../../core/src/draw/scene';
+import { guessed } from '../../core/src/draw/text';
+import { copyOf } from '../../core/src/editor/copies';
+import { layerOf, layersOf, movedToLayer, withLayer } from '../../core/src/editor/layers';
+import { placedAt } from '../../core/src/editor/sizes';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import { newDiagram, plain, type Diagram, type Page } from '../../core/src/model';
+import { cells, fileOf, PAIR, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, key, open, press, thing, thingsOf } from './editorStage';
-import { cells, fileOf, PAIR, vertex } from './samples';
 
 setupDom();
 const BOX = 'x="40" y="40" width="120" height="60"';

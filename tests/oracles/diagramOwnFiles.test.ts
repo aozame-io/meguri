@@ -25,7 +25,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { readDiagram, writeDiagram } from '../../packages/meguri/src/file/open';
+import { readDiagram, writeDiagram } from '../../packages/core/src/file/open';
 import {
   SKETCH_FILLS,
   type Arrow,
@@ -41,8 +41,8 @@ import {
   type Sketch,
   type TextLook,
   type Thing,
-} from '../../packages/meguri/src/model';
-import { RULE_SIGNS, type Rule } from '../../packages/meguri/src/rule';
+} from '../../packages/core/src/model';
+import { RULE_SIGNS, type Rule } from '../../packages/core/src/rule';
 import { oracle } from './oracle';
 
 const withId = (thing: Thing, i: number): Thing => ({ ...thing, id: `t${String(i)}` });

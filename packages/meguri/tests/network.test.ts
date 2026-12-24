@@ -1,18 +1,18 @@
 /** The devices of a network: what files say of them, and what is drawn. */
 import { expect, test } from 'bun:test';
 
-import { drawSvg } from '../src/draw/svg';
-import { sizeOf } from '../src/editor/newShapes';
-import { styleOfNew } from '../src/file/names';
-import { NETWORK_STYLES } from '../src/file/networkNames';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import type { Diagram, Shape } from '../src/model';
+import { drawSvg } from '../../core/src/draw/svg';
+import { sizeOf } from '../../core/src/editor/newShapes';
+import { styleOfNew } from '../../core/src/file/names';
+import { NETWORK_STYLES } from '../../core/src/file/networkNames';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import type { Diagram, Shape } from '../../core/src/model';
+import { formOf } from '../../core/src/shapes/forms';
+import { DEVICES } from '../../core/src/shapes/networkForms';
+import { flattened } from '../../core/src/shapes/path';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { OFFERED } from '../src/offered';
-import { formOf } from '../src/shapes/forms';
-import { DEVICES } from '../src/shapes/networkForms';
-import { flattened } from '../src/shapes/path';
-import { cells, fileOf, vertex } from './samples';
 
 const BOX = 'x="0" y="0" width="100" height="80"';
 const read = (style: string): Promise<Diagram> =>

@@ -3,12 +3,13 @@ import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { drawSvg } from '../src/draw/svg';
-import { patched } from '../src/editor/edits';
-import { readDiagram, writeDiagram } from '../src/file/open';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import type { About, Diagram, Thing } from '../src/model';
+import { drawSvg } from '../../core/src/draw/svg';
+import { patched } from '../../core/src/editor/edits';
+import { readDiagram, writeDiagram } from '../../core/src/file/open';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import type { About, Diagram, Thing } from '../../core/src/model';
+import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import {
   canvas,
   clear,
@@ -21,7 +22,6 @@ import {
   thing,
   thingsOf,
 } from './editorStage';
-import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

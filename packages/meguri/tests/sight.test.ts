@@ -3,9 +3,9 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
-import { readDrawio } from '../src/file/read';
+import { readDrawio } from '../../core/src/file/read';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, key, open, said, shape, thing } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

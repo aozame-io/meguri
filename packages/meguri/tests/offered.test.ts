@@ -3,18 +3,18 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { sceneOf } from '../src/draw/scene';
-import { guessed } from '../src/draw/text';
-import { aimAt } from '../src/editor/ports';
-import { newLine } from '../src/file/fresh';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import { routeOf } from '../src/lines/route';
-import { endAt, newDiagram, plain, type Shape } from '../src/model';
+import { sceneOf } from '../../core/src/draw/scene';
+import { guessed } from '../../core/src/draw/text';
+import { aimAt } from '../../core/src/editor/ports';
+import { newLine } from '../../core/src/file/fresh';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import { routeOf } from '../../core/src/lines/route';
+import { endAt, newDiagram, plain, type Shape } from '../../core/src/model';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { OFFERED, shapesFor } from '../src/offered';
 import { wordsOf } from '../src/words';
 import { clear, click, open, shape, thingsOf } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

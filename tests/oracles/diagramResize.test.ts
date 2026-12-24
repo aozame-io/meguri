@@ -9,8 +9,8 @@ import { expect } from 'bun:test';
 
 import { boolean, constantFrom, integer, record } from 'fast-check';
 
-import type { Box } from '../../packages/meguri/src/canvas/geometry';
-import { resized } from '../../packages/meguri/src/canvas/handles';
+import type { Box } from '../../packages/core/src/canvas/geometry';
+import { resized } from '../../packages/core/src/canvas/handles';
 import { oracle } from './oracle';
 
 /** Which way each handle looks from the middle: the point that stays looks the other way. */

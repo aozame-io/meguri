@@ -2,16 +2,16 @@
 import { describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
-import { drawSvg } from '../src/draw/svg';
-import { readDiagram, writeDiagram } from '../src/file/open';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import type { Diagram, Thing } from '../src/model';
-import type { Rule, RuleSign } from '../src/rule';
-import { isFor, styleBy } from '../src/shapes/ruling';
+import { drawSvg } from '../../core/src/draw/svg';
+import { readDiagram, writeDiagram } from '../../core/src/file/open';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import type { Diagram, Thing } from '../../core/src/model';
+import type { Rule, RuleSign } from '../../core/src/rule';
+import { isFor, styleBy } from '../../core/src/shapes/ruling';
+import { carried, LATE, LOAD, RED, THREE, withRules } from '../../core/tests/ruleSamples';
+import { cells, fileOf } from '../../core/tests/samples';
 import { thingsOf } from './editorStage';
-import { carried, LATE, LOAD, RED, THREE, withRules } from './ruleSamples';
-import { cells, fileOf } from './samples';
 
 setupDom();
 

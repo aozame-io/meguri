@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { AlignTo, Axis } from './editor/lineUp';
+import type { AlignTo, Axis } from '@meguri-dev/core/internal';
 
 type Bar = readonly [x: number, y: number, width: number, height: number];
 /** The line they stand along, and two shapes at it. Drawn for what goes across; the others are the same, turned. */

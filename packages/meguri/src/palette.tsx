@@ -1,13 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Stage } from '@meguri-dev/core';
+import { PICTURES, stampOf } from '@meguri-dev/core/internal';
+
 import { ImageIcon, TypeIcon } from '#icons';
 import { useRef, useState } from '#jsx';
 import { Accordion, Disclosure, SearchField, Tool } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
-import { PICTURES } from './editor/pictures';
-import type { Stage } from './editor/stage';
-import { stampOf } from './editor/templates';
 import { filesOf, valueOf, type FieldEvent, type PressEvent } from './events';
 import { OFFERED, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';

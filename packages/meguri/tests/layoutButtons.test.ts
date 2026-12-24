@@ -3,8 +3,8 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
-import { newLine, newShape } from '../src/file/fresh';
-import { endAt, newDiagram, type Diagram, type Shape } from '../src/model';
+import { newLine, newShape } from '../../core/src/file/fresh';
+import { endAt, newDiagram, type Diagram, type Shape } from '../../core/src/model';
 import { canvas, clear, click, key, open, press, shape, thing } from './editorStage';
 
 setupDom();

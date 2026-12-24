@@ -6,11 +6,12 @@
 
 ## 中身
 
-| 場所              | 中身                                                             |
-| ----------------- | ---------------------------------------------------------------- |
-| `packages/meguri` | エディター。React、Preact、hono/jsx で使える                     |
-| `packages/app`    | Mac や Windows に入れて使うアプリ。エディターでファイルを開く    |
-| `tests/oracles`   | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験 |
+| 場所              | 中身                                                                              |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `packages/core`   | 図の本体。読み書き、SVG と PNG、画面での操作。Soroe UI もフレームワークも使わない |
+| `packages/meguri` | `core` に、Soroe UI のパネルを付けたエディター。React、Preact、hono/jsx で使える  |
+| `packages/app`    | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                     |
+| `tests/oracles`   | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験                  |
 
 コードは [soroe の `packages/diagram`](https://github.com/aozame-io/soroe/tree/49fa2a7f/packages/diagram) から写しました。それより前の履歴は soroe にあります。使い方の説明も、いまは [soroe のドキュメント](https://aozame-io.github.io/soroe/ui/diagram)にあります。
 

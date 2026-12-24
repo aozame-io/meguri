@@ -1,17 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { About, Commands, Datum, Thing } from '@meguri-dev/core';
+import { isDataName, patched, targetOf, toPage } from '@meguri-dev/core/internal';
+
 import { ExternalIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { Choice, Muted, TextArea, TextField, ToolButton } from '#soroe-ui';
 
-import type { Commands } from './editor/commands';
-import { patched } from './editor/edits';
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, TextRow } from './fields';
-import { isDataName } from './file/about';
-import { targetOf, toPage } from './file/address';
 import type { PanelProps } from './formatParts';
-import type { About, Datum, Thing } from './model';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';

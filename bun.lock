@@ -30,15 +30,25 @@
         "preact": "11.3.0",
       },
     },
+    "packages/core": {
+      "name": "@meguri-dev/core",
+      "version": "0.0.0",
+      "devDependencies": {
+        "dts-bundle-generator": "10.0.0",
+        "mathjax-full": "3.2.2",
+      },
+    },
     "packages/meguri": {
       "name": "meguri",
       "version": "0.0.0",
+      "dependencies": {
+        "@meguri-dev/core": "workspace:*",
+      },
       "devDependencies": {
         "@soroe/icons": "0.1.0-alpha.8",
         "@soroe/ui": "0.1.0-alpha.8",
         "dts-bundle-generator": "10.0.0",
         "hono": "5.0.3",
-        "mathjax-full": "3.2.2",
         "preact": "11.3.0",
         "react": "19.3.1",
       },
@@ -68,6 +78,8 @@
     "@happy-dom/global-registrator": ["@happy-dom/global-registrator@21.0.4", "", { "dependencies": { "@types/node": ">=20.0.0", "happy-dom": "^21.0.4" } }, "sha512-Bbr0hW9hhDhBf3Jp0EyDlkCbFgbr0z2jd3BMKYOYW+fOkPM4Nx195GMXyCtRCGEgoNn6i09FabXrSkNFm2ONzg=="],
 
     "@meguri-dev/app": ["@meguri-dev/app@workspace:packages/app"],
+
+    "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 

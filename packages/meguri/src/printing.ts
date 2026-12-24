@@ -2,10 +2,8 @@
  * Prints the drawing through the browser, whose window for that also saves it as a PDF: with lines and letters that stay
  * sharp, and a text that can be searched.
  */
-import { svgText, mark } from './canvas/marks';
-import type { Formulas } from './draw/formulas';
-import { drawSvg } from './draw/svg';
-import type { Diagram } from './model';
+import { type Diagram, drawSvg, type Formulas } from '@meguri-dev/core';
+import { mark, svgText } from '@meguri-dev/core/internal';
 
 /** A PDF page cannot be longer than 200 inches. */
 const MOST = 200 * 96;

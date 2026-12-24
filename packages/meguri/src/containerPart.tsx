@@ -1,14 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Commands, Shape, Thing } from '@meguri-dev/core';
+import {
+  hasSideTitle,
+  isLane,
+  isTable,
+  paramsOf,
+  patched,
+  plain,
+  titleOf,
+  withLook,
+} from '@meguri-dev/core/internal';
+
 import { Button, Choice } from '#soroe-ui';
 
-import type { Commands } from './editor/commands';
-import { patched, withLook } from './editor/edits';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
-import { plain, type Shape, type Thing } from './model';
-import { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
-import { isTable } from './shapes/tables';
 import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';

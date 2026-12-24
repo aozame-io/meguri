@@ -1,0 +1,38 @@
+/**
+ * What the editor (`meguri`) needs besides what everyone may use (`index.ts`). It changes without notice: the two are
+ * released together, and each version of the editor asks for exactly its own version of this package.
+ */
+export { mark, svgText } from './canvas/marks';
+export { measuring } from './draw/text';
+export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
+export { isComposing } from './editor/composing';
+export { type ToolName } from './editor/editor';
+export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';
+export { layersOf, movedToLayer, withLayer } from './editor/layers';
+export { type LayoutName, LAYOUTS } from './editor/layouts';
+export { legendOf } from './editor/legend';
+export { type AlignTo, type Axis } from './editor/lineUp';
+export { formNameOf, iconParams, isRounded, LANE_ON_SIDE, sizeOf } from './editor/newShapes';
+export { PICTURES } from './editor/pictures';
+export { found } from './editor/search';
+export { placedAt, turnedTo } from './editor/sizes';
+export { type TableAxis } from './editor/tableEdits';
+export { lookSeen, withTableLook, withTableText } from './editor/tableLooks';
+export { LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
+export { isDataName } from './file/about';
+export { targetOf, toPage } from './file/address';
+export { routeFor } from './file/fresh';
+export { ARROW_KEYS, arrowOf, DASHES, dashName, keyOfArrow } from './looks';
+export { type Flow, plain, richOf, SKETCH_FILLS, type SketchFill } from './model';
+export { MOST_RULES, RULE_SIGNS } from './rule';
+export { isBpmn, numberFor, wordIn, type WordOf, type WordParam } from './shapes/bpmnWords';
+export { ink, type Params, type Part } from './shapes/form';
+export { BARE, canRound, formOf, radiusOf, rounded } from './shapes/forms';
+export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
+export { mapped, open, type Path, pathText } from './shapes/path';
+export { isOnLine } from './shapes/place';
+export { isFor } from './shapes/ruling';
+export { CELL, isTable, TABLE } from './shapes/tables';
+export { type Language, type Template, type TemplateKind } from './templates/template';
+export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
+export { writtenThings } from './written/written';

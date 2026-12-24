@@ -1,5 +1,5 @@
 /** The words of the window with the drawings to begin with, in each language. */
-import type { TemplateKind } from './templates/template';
+import type { TemplateKind } from '@meguri-dev/core/internal';
 
 export type FromTemplateWords = {
   /** The item of the File menu, and the title of the window. */

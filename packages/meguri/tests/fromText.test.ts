@@ -3,9 +3,9 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { one } from '../../../tests/stage';
-import { drawSvg } from '../src/draw/svg';
+import { drawSvg } from '../../core/src/draw/svg';
+import { diagramFromText } from '../../core/src/written/written';
 import { wordsOf } from '../src/words';
-import { diagramFromText } from '../src/written/written';
 import { clear, click, open, thingsOf } from './editorStage';
 
 setupDom();

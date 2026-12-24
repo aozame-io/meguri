@@ -1,9 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Commands } from '@meguri-dev/core';
+import { type LayoutName, LAYOUTS } from '@meguri-dev/core/internal';
+
 import { ToolButton } from '#soroe-ui';
 
-import type { Commands } from './editor/commands';
-import { LAYOUTS, type LayoutName } from './editor/layouts';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';

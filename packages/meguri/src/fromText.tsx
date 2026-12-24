@@ -1,14 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { DiagramError, type Stage } from '@meguri-dev/core';
+import { measuring, routeFor, writtenThings } from '@meguri-dev/core/internal';
+
 import { useRef, useState } from '#jsx';
 import { Button, Dialog, DialogActions, FormField, TextArea } from '#soroe-ui';
 
-import { measuring } from './draw/text';
-import type { Stage } from './editor/stage';
-import { DiagramError } from './file/error';
-import { routeFor } from './file/fresh';
 import type { DiagramWords } from './words';
-import { writtenThings } from './written/written';
 
 import s from './diagram.module.css';
 

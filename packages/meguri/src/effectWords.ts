@@ -1,5 +1,5 @@
 /** The words for the hand-drawn look and for what moves along lines. */
-import type { Flow, SketchFill } from './model';
+import type { Flow, SketchFill } from '@meguri-dev/core/internal';
 
 export type EffectWords = {
   sketch: string;

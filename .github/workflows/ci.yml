@@ -41,8 +41,8 @@ jobs:
       - name: Rust のビルド結果をキャッシュ
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: packages/meguri/engine/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'packages/meguri/engine/**/*.rs', 'packages/meguri/engine/Cargo.*') }}
+          path: packages/core/engine/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'packages/core/engine/**/*.rs', 'packages/core/engine/Cargo.*') }}
           restore-keys: cargo-${{ runner.os }}-
       - name: mise（ツールと依存関係）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2

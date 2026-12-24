@@ -1,0 +1,34 @@
+{
+  "name": "@meguri-dev/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Diagrams without a framework: read and write .megu and .drawio files, draw them as SVG or PNG, make them from a text, and show or edit them on a page",
+  "keywords": [
+    "diagram",
+    "flowchart",
+    "editor",
+    "drawio",
+    "svg",
+    "mermaid"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/aozame-io/meguri#readme",
+  "bugs": "https://github.com/aozame-io/meguri/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/meguri.git",
+    "directory": "packages/core"
+  },
+  "//": "npm に出す形は pack.ts が作る（mise run pack → dist/core）。ここは元のファイルで、exports はエディターと試験が読む。まだ公開しないので private。Soroe UI もフレームワークも import しない（tests/boundaries.test.ts が確かめる）。./internal は meguri だけが使う",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./internal": "./src/internal.ts",
+    "./math": "./src/math/mathjax.ts",
+    "./stage.css": "./src/stage.css"
+  },
+  "devDependencies": {
+    "dts-bundle-generator": "10.0.0",
+    "mathjax-full": "3.2.2"
+  }
+}

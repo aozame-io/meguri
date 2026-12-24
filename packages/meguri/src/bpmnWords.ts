@@ -1,6 +1,5 @@
 /** The words for the signs of BPMN shapes in the format panel. */
-import type { GatewayKind } from './editor/bpmnShapes';
-import type { WordOf } from './shapes/bpmnWords';
+import type { GatewayKind, WordOf } from '@meguri-dev/core/internal';
 
 /** The marks at the foot of a task, by their names in the files. */
 export const FOOT_MARKS = [

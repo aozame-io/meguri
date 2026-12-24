@@ -1,5 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { createStage, newDiagram, type OwnShape, type Stage } from '@meguri-dev/core';
+
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, useLocale } from '#soroe-ui';
 
@@ -9,11 +11,8 @@ import { DiagramBar } from './diagramBar';
 import type { DiagramEditorProps } from './diagramEditorProps';
 import { download, OPENED, openedFile, type DownloadKind, type Failure } from './downloads';
 import { createEchoes } from './echoes';
-import { createStage, type Stage } from './editor/stage';
 import { filesOf, type FieldEvent } from './events';
-import type { OwnShape } from './file/library';
 import { FormatPanel } from './formatPanel';
-import { newDiagram } from './model';
 import { PageTabs } from './pageTabs';
 import { printDiagram } from './printing';
 import { SearchBar } from './searchBar';
@@ -21,6 +20,7 @@ import { ShapesPanel } from './shapesPanel';
 import { useFormulas } from './useFormulas';
 import { wordsOf } from './words';
 
+import '@meguri-dev/core/stage.css';
 import s from './diagram.module.css';
 
 type Panels = { shapes: boolean; format: boolean; narrow: boolean };
@@ -73,7 +73,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const made = createStage(host, {
       diagram: first,
       fixed: now.props.readOnly === true,
-      classes: { paper: s['paper'], over: s['over'], field: s['field'] },
       words: () => ({ newText: now.words.newText, typing: now.words.typing }),
       save() {
         const { onSave } = now.props;
@@ -232,10 +231,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
             onFailed={setFailed}
           />
         )}
-        {/* The drawing is put in here by editor/stage.ts: nothing is drawn inside */}
+        {/* The drawing is put in here by the stage of @meguri-dev/core: nothing is drawn inside */}
         <div
           ref={hostRef}
-          className={s['canvas']}
+          className="meguri-canvas"
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the drawing takes the keyboard: it goes through the shapes and moves them
           tabIndex={0}
           role="application"
@@ -255,7 +254,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
             />
           ) : null}
           {/* For a mouse or a finger; the keyboard has the arrow keys and “Show everything” */}
-          {mapped ? <div ref={mapRef} className={s['map']} aria-hidden="true" /> : null}
+          {mapped ? (
+            <div ref={mapRef} className={cx('meguri-map', s['map'])} aria-hidden="true" />
+          ) : null}
         </div>
         {readOnly || !panels.format || stage === undefined || editor === undefined ? null : (
           <aside className={s['format']} aria-label={words.format}>

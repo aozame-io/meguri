@@ -22,12 +22,12 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { drawSvg } from '../../packages/meguri/src/draw/svg';
-import { targetOf } from '../../packages/meguri/src/file/address';
-import { readDrawio } from '../../packages/meguri/src/file/read';
-import { writeDrawio } from '../../packages/meguri/src/file/write';
-import type { About, Diagram, Thing } from '../../packages/meguri/src/model';
-import { cells, fileOf, vertex } from '../../packages/meguri/tests/samples';
+import { drawSvg } from '../../packages/core/src/draw/svg';
+import { targetOf } from '../../packages/core/src/file/address';
+import { readDrawio } from '../../packages/core/src/file/read';
+import { writeDrawio } from '../../packages/core/src/file/write';
+import type { About, Diagram, Thing } from '../../packages/core/src/model';
+import { cells, fileOf, vertex } from '../../packages/core/tests/samples';
 import { oracle } from './oracle';
 
 const maybe = <T>(of: Arbitrary<T>): Arbitrary<T | undefined> => option(of, { nil: undefined });

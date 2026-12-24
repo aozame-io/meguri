@@ -3,13 +3,13 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
-import { darkOf, DARK_PAPER, isDarkPage, paperStyle } from '../src/draw/dark';
-import { drawSvg } from '../src/draw/svg';
-import { patched } from '../src/editor/edits';
-import { readDrawio } from '../src/file/read';
-import type { Diagram } from '../src/model';
+import { darkOf, DARK_PAPER, isDarkPage, paperStyle } from '../../core/src/draw/dark';
+import { drawSvg } from '../../core/src/draw/svg';
+import { patched } from '../../core/src/editor/edits';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
+import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, inked, open, thing } from './editorStage';
-import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);
@@ -35,7 +35,7 @@ describe('a color on dark paper', () => {
     expect(darkOf(color)).toBe(dark);
   });
   test('the paper of the style sheet is the one of the drawing', async () => {
-    const css = await Bun.file(new URL('../src/diagram.module.css', import.meta.url)).text();
+    const css = await Bun.file(new URL('../../core/src/stage.css', import.meta.url)).text();
     expect(css.match(/light-dark\(#fff, #[\da-f]+\)/gu)?.length).toBeGreaterThan(3);
     expect(css.replaceAll(`light-dark(#fff, ${DARK_PAPER})`, '')).not.toContain('light-dark(#fff');
   });

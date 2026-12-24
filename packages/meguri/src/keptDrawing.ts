@@ -1,7 +1,5 @@
 /** Drawings that wait to be put on the page, each with a small picture. */
-import { drawSvg } from './draw/svg';
-import { readDrawio } from './file/read';
-import type { Diagram, Thing } from './model';
+import { type Diagram, drawSvg, readDrawio, type Thing } from '@meguri-dev/core';
 
 export type Read = { readonly things: readonly Thing[]; readonly picture: string };
 export const NOTHING: Read = { things: [], picture: '' };

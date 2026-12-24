@@ -11,14 +11,14 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, record } from 'fast-check';
 
-import type { Point } from '../../packages/meguri/src/canvas/geometry';
-import { sceneOf } from '../../packages/meguri/src/draw/scene';
-import { guessed } from '../../packages/meguri/src/draw/text';
-import { folded, rehomed } from '../../packages/meguri/src/editor/containers';
-import { newLine, newShape } from '../../packages/meguri/src/file/fresh';
-import { readDrawio } from '../../packages/meguri/src/file/read';
-import { writeDrawio } from '../../packages/meguri/src/file/write';
-import { endAt, newDiagram, type Diagram, type Page } from '../../packages/meguri/src/model';
+import type { Point } from '../../packages/core/src/canvas/geometry';
+import { sceneOf } from '../../packages/core/src/draw/scene';
+import { guessed } from '../../packages/core/src/draw/text';
+import { folded, rehomed } from '../../packages/core/src/editor/containers';
+import { newLine, newShape } from '../../packages/core/src/file/fresh';
+import { readDrawio } from '../../packages/core/src/file/read';
+import { writeDrawio } from '../../packages/core/src/file/write';
+import { endAt, newDiagram, type Diagram, type Page } from '../../packages/core/src/model';
 import { oracle } from './oracle';
 
 const place = integer({ min: -300, max: 300 });

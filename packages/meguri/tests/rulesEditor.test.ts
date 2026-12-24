@@ -3,12 +3,12 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { readDrawio } from '../src/file/read';
-import type { Rule } from '../src/rule';
+import { readDrawio } from '../../core/src/file/read';
+import type { Rule } from '../../core/src/rule';
+import { LATE, LOAD, THREE, withRules } from '../../core/tests/ruleSamples';
+import { cells, fileOf } from '../../core/tests/samples';
 import { wordsOf } from '../src/words';
 import { canvas, clear, click, drag, inked, open, press, thing, thingsOf } from './editorStage';
-import { LATE, LOAD, THREE, withRules } from './ruleSamples';
-import { cells, fileOf } from './samples';
 
 setupDom();
 afterEach(clear);

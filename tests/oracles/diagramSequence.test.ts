@@ -11,9 +11,9 @@ import { expect } from 'bun:test';
 
 import { array, integer, record } from 'fast-check';
 
-import type { Box, Point } from '../../packages/meguri/src/canvas/geometry';
-import { plain, type End, type Shape, type Thing } from '../../packages/meguri/src/model';
-import { diagramFromText } from '../../packages/meguri/src/written/written';
+import type { Box, Point } from '../../packages/core/src/canvas/geometry';
+import { plain, type End, type Shape, type Thing } from '../../packages/core/src/model';
+import { diagramFromText } from '../../packages/core/src/written/written';
 import { oracle } from './oracle';
 
 const KINDS = ['message', 'note', 'open', 'close', 'on', 'part'] as const;

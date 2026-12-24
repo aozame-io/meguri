@@ -11,8 +11,8 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record, string } from 'fast-check';
 
-import { plain, type Shape } from '../../packages/meguri/src/model';
-import { diagramFromText } from '../../packages/meguri/src/written/written';
+import { plain, type Shape } from '../../packages/core/src/model';
+import { diagramFromText } from '../../packages/core/src/written/written';
 import { oracle } from './oracle';
 
 const LAYOUTS = ['auto', 'horizontalflow', 'circle', 'organic'] as const;

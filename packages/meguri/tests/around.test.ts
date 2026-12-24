@@ -3,11 +3,12 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, draw, one } from '../../../tests/stage';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
+import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { DiagramEditor } from '../src/diagramEditor';
 import { valueOf } from '../src/events';
-import { readDrawio } from '../src/file/read';
 import { DiagramStyles as StyledPage } from '../src/index';
-import type { Diagram } from '../src/model';
 import { StyleTag } from '../src/styleTag';
 import { percentOf, wordsOf } from '../src/words';
 import {
@@ -22,7 +23,6 @@ import {
   shape,
   thing,
 } from './editorStage';
-import { cells, fileOf, PAIR } from './samples';
 
 setupDom();
 let pair: Diagram;

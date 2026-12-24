@@ -22,13 +22,13 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { drawSvg } from '../../packages/meguri/src/draw/svg';
-import { readDrawio } from '../../packages/meguri/src/file/read';
-import { writeDrawio } from '../../packages/meguri/src/file/write';
-import type { Diagram, Thing } from '../../packages/meguri/src/model';
-import { RULE_SIGNS, type MatchRule, type Rule } from '../../packages/meguri/src/rule';
-import { colorAlong, styleBy } from '../../packages/meguri/src/shapes/ruling';
-import { BOX, cells, fileOf } from '../../packages/meguri/tests/samples';
+import { drawSvg } from '../../packages/core/src/draw/svg';
+import { readDrawio } from '../../packages/core/src/file/read';
+import { writeDrawio } from '../../packages/core/src/file/write';
+import type { Diagram, Thing } from '../../packages/core/src/model';
+import { RULE_SIGNS, type MatchRule, type Rule } from '../../packages/core/src/rule';
+import { colorAlong, styleBy } from '../../packages/core/src/shapes/ruling';
+import { BOX, cells, fileOf } from '../../packages/core/tests/samples';
 import { oracle } from './oracle';
 
 const VALUES = ['late', 'done', '図'] as const;

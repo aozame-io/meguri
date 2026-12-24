@@ -37,6 +37,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 export function createMinimap(host: HTMLElement, editor: Editor, screen: () => Size): Minimap {
   const stop = new AbortController();
   const { signal } = stop;
+  host.classList.add('meguri-map');
   const layer = (): SVGSVGElement => {
     const svg = host.ownerDocument.createElementNS(SVG, 'svg');
     host.append(svg);

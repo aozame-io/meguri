@@ -1,10 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { MatchRule, Rule, ScaleRule } from '@meguri-dev/core';
+import { RULE_SIGNS } from '@meguri-dev/core/internal';
+
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '#icons';
 import { Choice, Muted, ToolButton } from '#soroe-ui';
 
 import { ChooseRow, ColorRow, NumberRow, TextRow } from './fields';
-import { RULE_SIGNS, type MatchRule, type Rule, type ScaleRule } from './rule';
 import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 

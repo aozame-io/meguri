@@ -1,12 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Stage } from '@meguri-dev/core';
+import { found, isComposing } from '@meguri-dev/core/internal';
+
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { SearchField, ToolButton } from '#soroe-ui';
 
-import { isComposing } from './editor/composing';
-import { found } from './editor/search';
-import type { Stage } from './editor/stage';
 import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';
 

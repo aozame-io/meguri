@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
-import { readDiagram } from '../src/file/open';
+import { readDiagram } from '../../core/src/file/open';
+import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import { textsOf } from './editorStage';
-import { BOX, cells, fileOf, vertex } from './samples';
 
 warmChrome();
 
@@ -26,13 +26,13 @@ const box = (color: string): string =>
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'meguri-png-'));
-  const from = (name: string): string => JSON.stringify(join(import.meta.dir, '../src', name));
+  const from = (name: string): string => JSON.stringify(join(import.meta.dir, '../..', name));
   await Bun.write(
     join(dir, 'page.ts'),
-    `import { drawPng } from ${from('draw/png.ts')};
-    import { mathjax } from ${from('math/mathjax.ts')};
-    import { readDiagram } from ${from('file/open.ts')};
-    import { printDiagram } from ${from('printing.ts')};
+    `import { drawPng } from ${from('core/src/draw/png.ts')};
+    import { mathjax } from ${from('core/src/math/mathjax.ts')};
+    import { readDiagram } from ${from('core/src/file/open.ts')};
+    import { printDiagram } from ${from('meguri/src/printing.ts')};
     const pixel = async (blob, x, y) => {
       const image = await createImageBitmap(blob);
       const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
