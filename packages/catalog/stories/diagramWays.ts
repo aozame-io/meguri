@@ -67,6 +67,11 @@ export async function findText({ canvas, userEvent }: Steps): Promise<void> {
 export async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
+  // The focus brings all of the drawing in sight, and a scroll would close the menu: it is over with the next frame
+  drawing.focus();
+  await new Promise((resolve) => {
+    requestAnimationFrame(resolve);
+  });
   const [first, second] = drawing.querySelectorAll('[data-thing]');
   const ask = async (thing: Element | undefined): Promise<void> => {
     if (thing === undefined) throw new Error('nothing is drawn');
