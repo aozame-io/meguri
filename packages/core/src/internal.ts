@@ -8,7 +8,7 @@ export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './edito
 export { componentsOf, type Listed } from './editor/components';
 export type { TraitState } from './editor/traits';
 export { isComposing } from './editor/composing';
-export { type ToolName } from './editor/editor';
+export { type EditorState, type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
 export { isBareKit, kitFrom, kitOnce, type KitState } from './editor/kits';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';

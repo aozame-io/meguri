@@ -4,28 +4,7 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { cutTicket } from './diagramCombine';
-import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
-import { changeStyle, stopFlow, switchShadow } from './diagramEdges';
-import { drawnThings, updateKit } from './diagramKits';
-import {
-  changeOwner,
-  changeRules,
-  changeTask,
-  fillCard,
-  foldOrder,
-  holdClose,
-  insertTemplate,
-  keepShape,
-  settleComment,
-  tryScreens,
-  turnFormulas,
-  turnPaper,
-  turnWrap,
-} from './diagramPanels';
-import { shapeCup } from './diagramPen';
-import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
-import { ways } from './diagramWays';
+import { plays } from './plays';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
@@ -50,35 +29,35 @@ export default meta;
 type Story = StoryObj<DiagramEditorProps>;
 
 export const Default: Story = {
-  play: inEnglish(chooseFirst),
+  play: inEnglish(plays.chooseFirst),
 };
 
 /** A new drawing. A press on a shape in the list puts it in the middle, a mouse can drag it to its place. */
 export const Empty: Story = {
   args: { label: 'New diagram', defaultDiagram: samples.empty },
-  play: inEnglish(ways.addRectangle),
+  play: inEnglish(plays.addRectangle),
 };
 
 /** Ctrl+F finds a text on any page, the pencil there puts other words in its place, and the overview in the corner shows which part of the page is in sight. */
 export const Finding: Story = {
-  play: inEnglish(ways.findText),
+  play: inEnglish(plays.findText),
 };
 
 /** “Follow the lines” shows one shape with what it is joined with. A press on another one goes on to that, and the plus sign shows what is further away. */
 export const Exploring: Story = {
   args: { label: 'Services', defaultDiagram: samples.running },
-  play: inEnglish(ways.exploreServices),
+  play: inEnglish(plays.exploreServices),
 };
 
 /** “Present the pages” in the File menu shows them one at a time over the whole window. The arrow keys turn them. */
 export const Presenting: Story = {
-  play: inEnglish(ways.presentPages),
+  play: inEnglish(plays.presentPages),
 };
 
 /** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
 export const Containers: Story = {
   args: { label: 'An order', defaultDiagram: samples.order },
-  play: inEnglish(foldOrder),
+  play: inEnglish(plays.foldOrder),
 };
 
 /** “My shapes” keeps what is used often: choose something, press the plus sign, and put it on any page. */
@@ -88,55 +67,60 @@ export const OwnShapes: Story = {
     defaultDiagram: samples.order,
     defaultOwnShapes: [{ name: 'Sign-in', drawing: writeDrawio(samples.signIn) }],
   },
-  play: inEnglish(keepShape),
+  play: inEnglish(plays.keepShape),
 };
 
 /** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
 export const SequenceDiagram: Story = {
   args: { label: 'Sign-in', defaultDiagram: samples.sequence },
-  play: inEnglish(ways.findLifeline),
+  play: inEnglish(plays.findLifeline),
 };
 
 /** New lines go around the shapes in between, and find another way when a shape is moved into theirs. */
 export const AroundShapes: Story = {
   args: { label: 'Around shapes', defaultDiagram: samples.around },
-  play: inEnglish(drawnThings(9)),
+  play: inEnglish(plays.drawnThings(9)),
 };
 
 /** A text of Mermaid or SQL becomes shapes and lines that can be edited, with “Insert from text” in the File menu. */
 export const FromText: Story = {
   args: { label: 'From a text', defaultDiagram: samples.fromText },
-  play: inEnglish(drawnThings(13)),
+  play: inEnglish(plays.drawnThings(13)),
 };
 
 /** A right click, a long press or the menu key brings up what can be done with the thing there. */
 export const RightClick: Story = {
   args: { label: 'An order', defaultDiagram: samples.fromText },
-  play: inEnglish(ways.askForMenu),
+  play: inEnglish(plays.askForMenu),
 };
 
 /** A shape gets another form in the format panel, and keeps its place, its text, its lines and its colors. */
 export const ChangeOfShape: Story = {
   args: { label: 'Another shape', defaultDiagram: samples.fromText },
-  play: inEnglish(ways.changeForm),
+  play: inEnglish(plays.changeForm),
+};
+
+/** While a text is typed, the buttons beside it make the chosen letters bold, larger or red, and leave the others as they are. */
+export const LettersOfText: Story = {
+  play: inEnglish(plays.changeLetters),
 };
 
 /** Where lines cross, one can hop over the other: “Crossings” in the format panel gives it a bow, a gap or a peak. */
 export const Crossings: Story = {
   args: { label: 'Wiring', defaultDiagram: samples.wired },
-  play: inEnglish(ways.hopLines),
+  play: inEnglish(plays.hopLines),
 };
 
 /** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */
 export const EditedByText: Story = {
   args: { label: 'Edited by its text', defaultDiagram: samples.empty },
-  play: inEnglish(ways.changeByText),
+  play: inEnglish(plays.changeByText),
 };
 
 /** The first press chooses a table, the next one a cell. Tab writes on in the next cell, and adds a row after the last. */
 export const Tables: Story = {
   args: { label: 'Prices', defaultDiagram: samples.prices },
-  play: inEnglish(ways.chooseTable),
+  play: inEnglish(plays.chooseTable),
 };
 
 /** “Insert a template” in the File menu has drawings to begin with. Those of the app, in `templates`, come first. */
@@ -146,115 +130,115 @@ export const Templates: Story = {
     defaultDiagram: samples.empty,
     templates: [{ name: 'Sign-in', drawing: writeDrawio(samples.signIn) }],
   },
-  play: inEnglish(insertTemplate),
+  play: inEnglish(plays.insertTemplate),
 };
 
 /** The names in the text are filled in with data. With `readOnly`, a click opens the link of a shape. */
 export const LinksAndData: Story = {
   args: { label: 'Services', defaultDiagram: samples.services },
-  play: inEnglish(changeOwner),
+  play: inEnglish(plays.changeOwner),
 };
 
 /** A frame with auto layout is as large as what lies in it. Write more in a button, and everything around it makes room. */
 export const AutoLayout: Story = {
   args: { label: 'A card', defaultDiagram: samples.card },
-  play: inEnglish(fillCard),
+  play: inEnglish(plays.fillCard),
 };
 
 /** Cards that go into another line when there is no room for them. Each line is filled, and no card gets too narrow. */
 export const Wrapping: Story = {
   args: { label: 'Teas', defaultDiagram: samples.teas },
-  play: inEnglish(turnWrap),
+  play: inEnglish(plays.turnWrap),
 };
 
 /** Pull the screen larger: the button stays at the bottom, the field grows, and “Close” keeps to the right. */
 export const HeldToSides: Story = {
   args: { label: 'Search', defaultDiagram: samples.search },
-  play: inEnglish(holdClose),
+  play: inEnglish(plays.holdClose),
 };
 
 /** Change a component, and all its copies change with it. What a copy has of its own, like the names here, stays. A copy can also be another variant, like the button of what is sold out. */
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: samples.products },
-  play: inEnglish(changeComponent),
+  play: inEnglish(plays.changeComponent),
 };
 
 /** The list of what is on the page: choose, hide and lock there, and drag a line to change the order. */
 export const Contents: Story = {
   args: { label: 'Products', defaultDiagram: samples.products },
-  play: inEnglish(listContents),
+  play: inEnglish(plays.listContents),
 };
 
 /** Variants can differ in several properties, here in the state and the size of a button. A copy has a list for each. */
 export const VariantProperties: Story = {
   args: { label: 'Buttons', defaultDiagram: samples.sizes },
-  play: inEnglish(chooseSize),
+  play: inEnglish(plays.chooseSize),
 };
 
 /** “Try the screens” brings components to life: a press turns the switches, and the button is darker under the pointer. */
 export const Reactions: Story = {
   args: { label: 'Settings', defaultDiagram: samples.settings },
-  play: inEnglish(trySwitches),
+  play: inEnglish(plays.trySwitches),
 };
 
 /** With `kits`, an app gives components and styles of other drawings. When there is a newer version, “Update” brings it to all copies. */
 export const Kits: Story = {
   args: { label: 'Sign up', defaultDiagram: samples.signUp, kits: samples.kits },
-  play: inEnglish(updateKit),
+  play: inEnglish(plays.updateKit),
 };
 
 /** Forms drawn with “Pen” in the toolbar. Double-click one to see its points: move them, add more, or make them round. */
 export const DrawnWithThePen: Story = {
   args: { label: 'A cup of tea', defaultDiagram: samples.cup },
-  play: inEnglish(shapeCup),
+  play: inEnglish(plays.shapeCup),
 };
 
 /** Choose several shapes to make one of them: put together, cut out of each other, or only where they overlap. */
 export const OneShapeOfSeveral: Story = {
   args: { label: 'A ticket', defaultDiagram: samples.ticket },
-  play: inEnglish(cutTicket),
+  play: inEnglish(plays.cutTicket),
 };
 
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */
 export const Styles: Story = {
   args: { label: 'A shop', defaultDiagram: samples.shop },
-  play: inEnglish(changeStyle),
+  play: inEnglish(plays.changeStyle),
 };
 
 /** Round corners in pixels, which stay the same at every size, and shadows with a color, a place and a soft edge. */
 export const CornersAndShadows: Story = {
   args: { label: 'A sign-in card', defaultDiagram: samples.notes },
-  play: inEnglish(switchShadow),
+  play: inEnglish(plays.switchShadow),
 };
 
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */
 export const HandDrawnAndFlow: Story = {
   args: { label: 'From order to mail', defaultDiagram: samples.drawn },
-  play: inEnglish(stopFlow),
+  play: inEnglish(plays.stopFlow),
 };
 
 /** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */
 export const BpmnProcess: Story = {
   args: { label: 'An order', defaultDiagram: samples.process },
-  play: inEnglish(changeTask),
+  play: inEnglish(plays.changeTask),
 };
 
 /** The devices of an office and the cables between them. The list has more of them under “Network”. */
 export const OfficeNetwork: Story = {
   args: { label: 'The office', defaultDiagram: samples.office },
-  play: inEnglish(ways.findServer),
+  play: inEnglish(plays.findServer),
 };
 
 /** Formulas in the texts, drawn by MathJax, which is loaded with the first page that has some. They are written as in draw.io. */
 export const Formulas: Story = {
   args: { label: 'The area of a circle', defaultDiagram: samples.circle, formulas: mathjax },
-  play: inEnglish(turnFormulas),
+  play: inEnglish(plays.turnFormulas),
 };
 
 /** The rules of the page color shapes and lines by their data: here a service that is down, and how busy the others are. */
 export const StyleRules: Story = {
   args: { label: 'Services', defaultDiagram: samples.running },
-  play: inEnglish(changeRules),
+  play: inEnglish(plays.changeRules),
 };
 
 /** A `*.flow.json` file. `screens` puts the real screens of the app into the shapes, and `screenList` lets the reader choose one. “Try the screens” goes from one to the next. */
@@ -265,7 +249,7 @@ export const ScreenFlow: Story = {
     screens: samples.screens,
     screenList: samples.screenList,
   },
-  play: inEnglish(tryScreens),
+  play: inEnglish(plays.tryScreens),
 };
 
 /** With `author`, people say what they think of a place in the drawing, answer each other, and settle it. The comments are saved in the file. */
@@ -276,23 +260,23 @@ export const Comments: Story = {
     screens: samples.screens,
     author: 'Mika',
   },
-  play: inEnglish(settleComment),
+  play: inEnglish(plays.settleComment),
 };
 
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */
 export const DarkPaper: Story = {
   args: { label: 'Prices', defaultDiagram: samples.prices },
-  play: inEnglish(turnPaper),
+  play: inEnglish(plays.turnPaper),
 };
 
 /** A drawing to read: the panel has the size and the CSS of what is chosen. Hold Alt over another shape to see how far it is. */
 export const MeasuresAndCss: Story = {
   args: { label: 'A card', defaultDiagram: samples.card, readOnly: true },
-  play: inEnglish(readCard),
+  play: inEnglish(plays.readCard),
 };
 
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   args: { readOnly: true },
-  play: inEnglish(findNoUndo),
+  play: inEnglish(plays.findNoUndo),
 };

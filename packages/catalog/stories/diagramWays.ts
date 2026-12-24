@@ -189,12 +189,33 @@ async function hopLines({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.keyboard('{Escape}');
 }
 
-/** By name, so that the file of the stories does not begin with a long list. */
+/** Makes the last word of “Open the app” bold and red. */
+async function changeLetters({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}{Enter}');
+  const field = await canvas.findByRole('textbox', { name: 'Text' });
+  const letters = field.querySelector('span')?.firstChild;
+  await expect(field).toHaveTextContent('Open the app');
+  if (letters) field.ownerDocument.getSelection()?.setBaseAndExtent(letters, 9, letters, 12);
+  const bar = within(await canvas.findByRole('toolbar', { name: 'Chosen letters' }));
+  await userEvent.click(bar.getByRole('button', { name: 'Bold' }));
+  await userEvent.click(bar.getByRole('button', { name: 'Red' }));
+  await waitFor(() => expect(within(field).getByText('app')).toHaveStyle({ fontWeight: '700' }));
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() =>
+    expect(within(drawing).getByText('app')).toHaveAttribute('font-weight', 'bold'),
+  );
+}
+
+/** By name, for `plays.ts`. */
 export const ways = {
   addRectangle,
   askForMenu,
   changeByText,
   changeForm,
+  changeLetters,
   chooseTable,
   exploreServices,
   findLifeline,

@@ -112,9 +112,8 @@ export async function key(name: string, mods: KeyboardEventInit = {}): Promise<b
   return event.defaultPrevented;
 }
 export async function type(text: string): Promise<void> {
-  const field = one('[role="application"] textarea');
-  if (!(field instanceof HTMLTextAreaElement)) throw new TypeError('no field');
-  field.value = text;
+  const field = one('[role="application"] [role="textbox"]');
+  field.textContent = text;
   field.dispatchEvent(new Event('input', { bubbles: true }));
   await flush();
 }

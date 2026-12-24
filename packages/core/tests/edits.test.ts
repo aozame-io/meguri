@@ -17,10 +17,10 @@ import {
 } from '../src/editor/edits';
 import { layerOf } from '../src/editor/layers';
 import { placedAt, turnedTo } from '../src/editor/sizes';
-import { retyped } from '../src/editor/typing';
 import { newLine } from '../src/file/fresh';
 import { readDrawio } from '../src/file/read';
 import type { Diagram, End, Line, Page, Shape, Thing } from '../src/model';
+import { keptLook } from '../src/runs';
 import { cells, fileOf, PAIR, vertex } from './samples';
 
 const pageOf = (diagram: Diagram): Page => {
@@ -153,9 +153,10 @@ describe('copies', () => {
 });
 
 test('a text keeps the look that all of it had, and loses one that only a part had', () => {
-  expect(retyped([{ text: 'a', bold: true }], 'b')).toEqual([{ text: 'b', bold: true }]);
-  expect(retyped([{ text: 'a', bold: true }, { text: 'c' }], 'b')).toEqual([{ text: 'b' }]);
-  expect(retyped([{ text: 'a' }], '')).toEqual([]);
+  const typed = [{ text: 'b' }];
+  expect(keptLook([{ text: 'a', bold: true }], typed)).toEqual([{ text: 'b', bold: true }]);
+  expect(keptLook([{ text: 'a', bold: true }, { text: 'c' }], typed)).toEqual(typed);
+  expect(keptLook([{ text: 'a', bold: true }], [])).toEqual([]);
 });
 
 test('looks are for shapes and lines, and the same look is no edit', async () => {

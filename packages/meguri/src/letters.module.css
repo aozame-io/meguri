@@ -1,0 +1,35 @@
+/* The page gives it its place beside the field */
+.letters {
+  position: absolute;
+  z-index: var(--soroe-layer-raised);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  width: max-content;
+  padding: var(--soroe-space-2xs);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.colors {
+  display: flex;
+}
+
+/* As large as a finger needs, with the color in the middle */
+.color {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  cursor: pointer;
+  background: radial-gradient(circle, currentcolor 0.5rem, transparent 0.55rem) border-box no-repeat;
+  border: 2px solid transparent;
+  border-radius: var(--soroe-radius-s);
+}
+
+.color[aria-pressed="true"] {
+  border-color: var(--soroe-accent);
+}

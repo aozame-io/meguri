@@ -13,6 +13,7 @@ import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import { withFormulas, type Measure } from '../draw/text';
 import type { DrawOptions } from '../draw/thingMarks';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
+import type { LettersSeen } from '../runs';
 import { familyOf, placeOf } from '../shapes/place';
 import { withText } from './edits';
 import { layerOf } from './layers';
@@ -33,6 +34,8 @@ export type EditorState = {
   readonly tool: ToolName;
   /** The thing whose text is being typed. */
   readonly typing: string | undefined;
+  /** How the chosen letters of it look. */
+  readonly letters: LettersSeen | undefined;
   readonly shaping: Shaping | undefined;
   readonly fixed: boolean;
   /** Whether the paper is white in the dark theme too. */
@@ -66,6 +69,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     view: FIRST_VIEW,
     tool: 'select',
     typing: undefined,
+    letters: undefined,
     shaping: undefined,
     fixed: false,
     whitePaper: false,
