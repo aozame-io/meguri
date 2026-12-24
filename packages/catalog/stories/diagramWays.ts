@@ -4,7 +4,7 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 import { openFormat, type Steps } from './diagramPanels';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
-export async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
+async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
   drawing.focus();
@@ -21,7 +21,7 @@ export async function exploreServices({ canvas, userEvent }: Steps): Promise<voi
 }
 
 /** Looks for a server in the list of shapes. */
-export async function findServer({ canvas, userEvent }: Steps): Promise<void> {
+async function findServer({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   // The lists of a narrow editor close once it knows its width, before it draws
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(19));
@@ -33,7 +33,7 @@ export async function findServer({ canvas, userEvent }: Steps): Promise<void> {
 }
 
 /** Makes a diagram of a text, and changes it by that text. */
-export async function changeByText({ canvas, userEvent }: Steps): Promise<void> {
+async function changeByText({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   const count = (): number => drawing.querySelectorAll('[data-thing]').length;
   await userEvent.click(await canvas.findByTitle('File'));
@@ -54,7 +54,7 @@ export async function changeByText({ canvas, userEvent }: Steps): Promise<void> 
 }
 
 /** Finds a text and replaces a part of it, with the overview in the corner. */
-export async function findText({ canvas, userEvent }: Steps): Promise<void> {
+async function findText({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
   await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
@@ -68,7 +68,7 @@ export async function findText({ canvas, userEvent }: Steps): Promise<void> {
 }
 
 /** Looks for the shapes of a sequence diagram in the list. */
-export async function findLifeline({ canvas, userEvent }: Steps): Promise<void> {
+async function findLifeline({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
   if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
@@ -81,7 +81,7 @@ export async function findLifeline({ canvas, userEvent }: Steps): Promise<void> 
 }
 
 /** Gives the look of one shape to another, with the menu of the right button. */
-export async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
+async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
   // The focus brings all of the drawing in sight, and a scroll would close the menu: it is over with the next frame
@@ -109,7 +109,7 @@ export async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
 }
 
 /** Puts a shape of the list on an empty page. */
-export async function addRectangle({ canvas, userEvent }: Steps): Promise<void> {
+async function addRectangle({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await canvas.findByRole('navigation', { name: 'Pages' });
   // On a phone the list is closed at first
@@ -122,7 +122,7 @@ export async function addRectangle({ canvas, userEvent }: Steps): Promise<void> 
 }
 
 /** Chooses a table, which the format panel then counts the rows of. */
-export async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
+async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
   drawing.focus();
@@ -132,7 +132,7 @@ export async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
 }
 
 /** Makes a hexagon of “Pack it”, which comes after the container and what is in front of it there. */
-export async function changeForm({ canvas, userEvent }: Steps): Promise<void> {
+async function changeForm({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
   drawing.focus();
@@ -143,3 +143,33 @@ export async function changeForm({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(await part.findByRole('button', { name: 'Hexagon' }));
   await waitFor(() => expect(canvas.getByText(/^Hexagon “Pack it”/u)).toBeInTheDocument());
 }
+
+/** Shows the pages to others, and goes on to the second and back. There it chooses the first shape. */
+async function presentPages({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Present the pages' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Present the pages' }));
+  await waitFor(() => expect(window.getByText('1 of 2: Sign in')).toBeVisible());
+  await userEvent.keyboard('{ArrowRight}');
+  await waitFor(() => expect(window.getByText('2 of 2: Tables')).toBeVisible());
+  await waitFor(() => expect(window.getByRole('button', { name: 'Next page' })).toBeDisabled());
+  await userEvent.keyboard('{ArrowLeft}{Enter}');
+  await waitFor(() => expect(window.getByText('1 of 2: Sign in')).toBeVisible());
+  await waitFor(() => expect(window.getByText(/^Ellipse “Open the app”/u)).toBeInTheDocument());
+}
+
+/** By name, so that the file of the stories does not begin with a long list. */
+export const ways = {
+  addRectangle,
+  askForMenu,
+  changeByText,
+  changeForm,
+  chooseTable,
+  exploreServices,
+  findLifeline,
+  findServer,
+  findText,
+  presentPages,
+};

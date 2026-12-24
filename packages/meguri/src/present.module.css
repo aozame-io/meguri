@@ -1,0 +1,48 @@
+/* The pages one at a time, over everything else */
+.window {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  color: var(--soroe-text);
+  background: var(--soroe-bg);
+  border: 0;
+}
+
+.whole {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--soroe-bg);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  justify-content: center;
+  padding: var(--soroe-space-2xs) var(--soroe-space-s);
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.at {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Only for screen readers */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

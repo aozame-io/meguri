@@ -150,6 +150,11 @@
     pointer-events: none;
   }
 
+  /* Shown to others (play/presenter.ts): the frame around what is chosen is only for the keyboard */
+  .meguri-canvas[data-presents]:not(:focus-visible) > .meguri-over {
+    display: none;
+  }
+
   .meguri-over [data-part="frame"],
   .meguri-over [data-part="way"],
   .meguri-over [data-part="around"],
