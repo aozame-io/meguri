@@ -756,6 +756,10 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to
 the next one, Shift+Enter to the one before, and Esc closes the search. What is hidden or locked is not found.
 
+The pencil in the search puts other words in their place: “Replace” in the text that is shown, before it goes on to the
+next, and “Replace all” in all of them, on every page. The new words take the look of the ones that were there, and undo
+brings all of them back in one step.
+
 “Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 

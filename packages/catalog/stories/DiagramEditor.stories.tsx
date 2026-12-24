@@ -92,7 +92,7 @@ export const Empty: Story = {
   play: inEnglish(addRectangle),
 };
 
-/** Ctrl+F finds a text on any page, and the overview in the corner shows which part of the page is in sight. */
+/** Ctrl+F finds a text on any page, the pencil there puts other words in its place, and the overview in the corner shows which part of the page is in sight. */
 export const Finding: Story = {
   play: inEnglish(findText),
 };

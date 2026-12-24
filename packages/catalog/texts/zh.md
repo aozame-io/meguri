@@ -14,7 +14,7 @@
 
 ## diagrams-diagrameditor--finding
 
-按 Ctrl+F 可以查找任何一页上的文字。角落里的全图显示页面的哪一部分正在显示。
+按 Ctrl+F 可以查找任何一页上的文字，用其中的铅笔按钮可以替换找到的文字。角落里的全图显示页面的哪一部分正在显示。
 
 ## diagrams-diagrameditor--exploring
 

@@ -9,6 +9,7 @@ import type { ComponentWords } from './componentWords';
 import type { DownloadKind } from './downloads';
 import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
+import type { FindWords } from './findWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { InspectWords } from './inspectWords';
@@ -44,6 +45,7 @@ export type DiagramWords = AboutWords &
   KitWords &
   WayWords &
   LayoutWords &
+  FindWords &
   KindWords &
   MenuWords &
   PlayWords &

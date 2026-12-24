@@ -5,6 +5,7 @@ import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
+import { FIND_WORDS } from './findWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { INSPECT_WORDS } from './inspectWords';
@@ -44,6 +45,7 @@ export const zh: DiagramWords = {
   ...KIT_WORDS.zh,
   ...WAY_WORDS.zh,
   ...LAYOUT_WORDS.zh,
+  ...FIND_WORDS.zh,
   ...KIND_WORDS.zh,
   ...MENU_WORDS.zh,
   ...ABOUT_WORDS.zh,

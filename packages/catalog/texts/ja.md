@@ -14,7 +14,7 @@
 
 ## diagrams-diagrameditor--finding
 
-Ctrl+F で、どのページの文字も探せます。隅の全体図には、ページのどこが見えているかが出ます。
+Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、見つけた文字を置き換えられます。隅の全体図には、ページのどこが見えているかが出ます。
 
 ## diagrams-diagrameditor--exploring
 

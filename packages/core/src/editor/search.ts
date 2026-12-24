@@ -4,7 +4,8 @@ import { familyOf, isLocked, isShown } from '../shapes/place';
 
 export type Found = { readonly page: string; readonly id: string };
 
-const folded = (text: string): string =>
+/** The text as it is compared: without case, width, and how much space there is. */
+export const folded = (text: string): string =>
   text.normalize('NFKC').toLowerCase().replaceAll(/\s+/gu, ' ');
 
 /** The things whose text has these words in it. What is hidden or locked cannot be gone to. */

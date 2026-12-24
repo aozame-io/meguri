@@ -53,7 +53,7 @@ export async function changeByText({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() => expect(count()).toBe(6));
 }
 
-/** Finds a text, with the overview in the corner. */
+/** Finds a text and replaces a part of it, with the overview in the corner. */
 export async function findText({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
@@ -61,6 +61,10 @@ export async function findText({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
   await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
+  await userEvent.click(canvas.getByRole('button', { name: 'Find and replace' }));
+  await userEvent.type(await canvas.findByRole('textbox', { name: 'Replace with' }), 'code');
+  await userEvent.click(canvas.getByRole('button', { name: 'Replace all' }));
+  await waitFor(() => expect(canvas.getByText('1 changed')).toBeVisible());
 }
 
 /** Gives the look of one shape to another, with the menu of the right button. */

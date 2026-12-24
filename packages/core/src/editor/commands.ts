@@ -24,6 +24,7 @@ import { lookCommands } from './looks';
 import { freshShape, sizeOf } from './newShapes';
 import { pageCommands } from './pages';
 import { meant } from './picking';
+import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
 import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, likeStandardLine, standardCommands } from './standard';
@@ -137,6 +138,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...lookCommands(editor),
     ...pageCommands(editor),
     ...readCommands(editor),
+    ...replaceCommands(editor),
     ...stacking(editor),
     ...standardCommands(editor),
     ...styleCommands(editor),
