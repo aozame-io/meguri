@@ -21,6 +21,7 @@ import type { Way } from '../shapes/knots';
 import { cornersOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { textSpot } from './bending';
+import { componentMarks } from './componentMarks';
 import type { Side } from './edits';
 import { foldSigns } from './foldSigns';
 import { gapMarks, type Gaps } from './gapMarks';
@@ -56,6 +57,8 @@ export type OverlayOptions = {
   cropped: Placed | undefined;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;
+  /** Whether components have their names over them. */
+  names: boolean;
   /** A finger needs more to hit than a mouse. */
   touch: boolean;
 };
@@ -263,6 +266,7 @@ export function overlayOf(options: OverlayOptions): Mark {
     });
   return mark('g', {}, [
     ...(options.cropped === undefined ? [] : [cutPicture(view, options.cropped)]),
+    ...(options.names ? componentMarks(options) : []),
     ...(handles ? foldSigns(options) : []),
     ...selection.filter(options.seen).flatMap((id) => outline(options, id)),
     ...(around === undefined ? [] : [frame(grow(around, 4), 'around')]),

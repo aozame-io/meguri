@@ -117,6 +117,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           guides,
           shaped: shapedIn(editor),
           cropped: croppedIn(editor),
+          names: !fixed,
           handles:
             !fixed &&
             !isDragging &&
