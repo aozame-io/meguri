@@ -23,6 +23,7 @@ import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
 import { lookCommands } from './looks';
 import { freshShape, sizeOf } from './newShapes';
+import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
 import { meant } from './picking';
 import { replaceCommands } from './replacing';
@@ -138,6 +139,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...kits,
     ...shapeCommands(editor),
     ...lookCommands(editor),
+    ...outlineCommands(editor),
     ...pageCommands(editor),
     ...readCommands(editor),
     ...replaceCommands(editor),

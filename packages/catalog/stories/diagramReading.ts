@@ -30,3 +30,22 @@ export async function findNoUndo({ canvas }: Steps): Promise<void> {
   await canvas.findByRole('button', { name: 'Zoom in' });
   await expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull();
 }
+
+/** Chooses the price of a card in the list of what is on the page, and hides the title of that card. */
+export async function listContents(steps: Steps): Promise<void> {
+  const { canvas, canvasElement, userEvent } = steps;
+  await drawnThings(14)(steps);
+  // On a phone the panel is closed at first
+  if (canvas.queryByRole('tab', { name: 'Contents' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.click(await canvas.findByRole('tab', { name: 'Contents' }));
+  const [last] = await canvas.findAllByRole('treeitem', { name: 'Product' });
+  if (last === undefined) throw new Error('the cards are in the list');
+  last.focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await userEvent.click(await canvas.findByRole('button', { name: '3,600 yen' }));
+  await userEvent.click(canvas.getByRole('button', { name: 'Hide “Tray”' }));
+  await waitFor(() =>
+    expect(canvasElement.querySelector('[data-thing="tray-title"]')).not.toBeInTheDocument(),
+  );
+}
