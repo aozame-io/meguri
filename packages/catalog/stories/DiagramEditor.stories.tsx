@@ -27,6 +27,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
+import { chooseFirst, readCard } from './diagramReading';
 import { changeByText, exploreServices, findServer, findText } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
@@ -74,15 +75,7 @@ export default meta;
 type Story = StoryObj<DiagramEditorProps>;
 
 export const Default: Story = {
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
-    drawing.focus();
-    await userEvent.keyboard('{Enter}');
-    await waitFor(() =>
-      expect(canvas.getByText('Ellipse “Open the app”, 1 of 12')).toBeInTheDocument(),
-    );
-  }),
+  play: inEnglish(chooseFirst),
 };
 
 /** A new drawing. A press on a shape in the list puts it in the middle, a mouse can drag it to its place. */
@@ -285,6 +278,12 @@ export const Comments: Story = {
 export const DarkPaper: Story = {
   args: { label: 'Prices', defaultDiagram: prices },
   play: inEnglish(turnPaper),
+};
+
+/** A drawing to read: the panel has the size and the CSS of what is chosen. Hold Alt over another shape to see how far it is. */
+export const MeasuresAndCss: Story = {
+  args: { label: 'A card', defaultDiagram: card, readOnly: true },
+  play: inEnglish(readCard),
 };
 
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */

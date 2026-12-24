@@ -15,6 +15,7 @@ import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copie
 import { boxAt } from './drags';
 import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
+import { readCommands } from './inspecting';
 import { kitCommands } from './kits';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
@@ -128,6 +129,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...containing(editor),
     ...kits,
     ...shapeCommands(editor),
+    ...readCommands(editor),
     ...stacking(editor),
     ...styleCommands(editor),
     ...tableCommands(editor),

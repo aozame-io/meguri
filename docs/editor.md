@@ -811,9 +811,24 @@ does not put them together.
 
 Without `author`, the comments of a file can be read.
 
+## Measures and CSS
+
+“Measures and CSS” in the toolbar opens a panel for whoever reviews or builds what was drawn. It is there with `readOnly`
+too, and changes nothing.
+
+- The panel has the place and the size of the chosen shape, and its place in the container that it lies in.
+- Hold Alt and point at another shape to see on the drawing how far it is from the chosen one. For a shape in another one,
+  that is the way to each edge.
+- Choose two shapes to read the distance in the panel, also without a mouse.
+- “Copy CSS” takes along the size, the colors, the border and the text. Auto layout is written as `flex`, a shape in
+  another container has the sides that it is held to, and a color or a text with a style has the name of that style beside it.
+
+The CSS is a beginning for the code, and not a copy of the drawing: a border is drawn on the edge of a shape here, and
+within it in CSS. A shape that is no box, such as a rhombus, says so in its first line; take that along as an SVG.
+
 ## To look at only
 
-`readOnly` leaves the zoom, the overview, the search, the window that follows the lines, the pages, the button that stops the flow and the downloads, and takes
+`readOnly` leaves the zoom, the overview, the search, the window that follows the lines, the pages, the button that stops the flow, the [measures and the CSS](#measures-and-css) and the downloads, and takes
 the rest away.
 
 ```tsx file=src/Shown.tsx

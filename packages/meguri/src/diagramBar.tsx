@@ -26,6 +26,7 @@ import {
   PlayIcon,
   PointerIcon,
   RedoIcon,
+  RulerIcon,
   SearchIcon,
   TrashIcon,
   UndoIcon,
@@ -67,6 +68,8 @@ export type DiagramBarProps = {
   commented: boolean;
   comments: boolean;
   onComments: () => void;
+  inspect: boolean;
+  onInspect: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
   onDownload: (kind: DownloadKind) => void;
@@ -236,7 +239,13 @@ export function DiagramBar(props: DiagramBarProps) {
           </>
         )}
       </span>
-      {readOnly && !hasComments ? null : <span className={s['space']} />}
+      <span className={s['space']} />
+      <ToolButton
+        icon={<RulerIcon />}
+        label={words.inspect}
+        pressed={props.inspect}
+        onClick={props.onInspect}
+      />
       {hasComments ? (
         <ToolButton
           icon={<MessageIcon />}

@@ -7,6 +7,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
+import { INSPECT_WORDS } from './inspectWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { PLAY_WORDS } from './playWords';
@@ -37,6 +38,7 @@ export const en: DiagramWords = {
   lock: 'Lock',
   unlockAll: 'Unlock everything',
   lineUp: 'Line up',
+  ...INSPECT_WORDS.en,
   ...KIT_WORDS.en,
   ...WAY_WORDS.en,
   ...LAYOUT_WORDS.en,

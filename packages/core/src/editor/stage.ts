@@ -16,6 +16,7 @@ import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
 import { gridMarks } from './gridMarks';
+import { createRuler } from './inspecting';
 import { visitFrom } from './links';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
@@ -176,6 +177,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
   };
 
+  const stop = new AbortController();
+  const { signal } = stop;
+  const ruler = createRuler(host, { ...tools, guides: () => guides, signal });
   const pen = createPen(tools);
   held.pen = pen;
 
@@ -188,6 +192,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     press(at) {
       if (isOwn(at.target)) return undefined;
       ({ touch } = at);
+      ruler.clear();
       Object.assign(host.dataset, { pointer: '' });
       host.focus({ preventScroll: true });
       pressed = thingAt(at.target);
@@ -206,7 +211,10 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     hover(at) {
       ({ touch } = at);
       if (editor.state().tool === 'pen') pen.hover(at);
-      else hovered(tools, commands, { at, host, target: guides.target });
+      else {
+        hovered(tools, commands, { at, host, target: guides.target });
+        ruler.hover(at);
+      }
     },
   });
 
@@ -214,8 +222,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     const box = host.getBoundingClientRect();
     return toSheet(editor.state().view, { x: at.clientX - box.left, y: at.clientY - box.top });
   };
-  const stop = new AbortController();
-  const { signal } = stop;
   host.addEventListener(
     'dblclick',
     (event) => {
