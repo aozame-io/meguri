@@ -48,7 +48,9 @@ The styles come with the editor when a bundler builds the app. A page that hono/
 bundler for CSS puts `<DiagramStyles />` on the page once; a page without a build at all links
 `meguri/styles.css` after `@soroe/ui/styles.css`.
 
-The guide is still at <https://aozame-io.github.io/soroe/ui/diagram>, under the name the editor had there.
+The [guide](https://github.com/aozame-io/meguri/blob/main/docs/editor.md) has all of it, also in
+[Japanese](https://github.com/aozame-io/meguri/blob/main/docs/ja/editor.md) and
+[Chinese](https://github.com/aozame-io/meguri/blob/main/docs/zh/editor.md).
 
 ## Licence
 

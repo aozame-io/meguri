@@ -35,5 +35,13 @@
     "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": true
   },
-  "include": ["config", "packages", "scripts", "tests", "*.ts"]
+  "include": [
+    "config",
+    "packages",
+    "packages/catalog/.soroe",
+    "packages/catalog/react/.soroe",
+    "scripts",
+    "tests",
+    "*.ts"
+  ]
 }

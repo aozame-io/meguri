@@ -1,0 +1,77 @@
+## diagrams-diagrameditor
+
+绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。
+
+- 它来自 `meguri`，是 `@soroe/ui` 之外的独立包
+- 从选中图形旁边的箭头拖到另一个图形，就会用线连接；点按箭头会添加一个已连接的图形
+- 双击图形可以写文字。键盘也能完成所有操作：Enter 选中第一个图形，Tab 选中下一个，方向键移动
+- 编辑器不认识的内容，保存后仍原样留在文件里
+- 在 `label` 中写明这是什么图，高度用 `className` 设置
+
+## diagrams-diagrameditor--empty
+
+一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
+
+## diagrams-diagrameditor--finding
+
+按 Ctrl+F 可以查找任何一页上的文字。角落里的全图显示页面的哪一部分正在显示。
+
+## diagrams-diagrameditor--containers
+
+容器中可以放置图形：把图形拖入或拖出，移动容器时其中的图形也会一起移动，点按标题上的标记可以折叠容器。
+
+## diagrams-diagrameditor--own-shapes
+
+“我的图形”可以保存常用的内容：选中后点按加号按钮，就可以放到任何一页上。
+
+## diagrams-diagrameditor--sequence-diagram
+
+“查找图形”会在所有类别的图形中查找。连接到生命线的消息会固定在松开时的高度。
+
+## diagrams-diagrameditor--around-shapes
+
+新画的线会绕过中间的图形；把图形移到线经过的位置时，线会改走另一条路。
+
+## diagrams-diagrameditor--from-text
+
+Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”菜单中的“从文本生成图”粘贴文本。
+
+## diagrams-diagrameditor--tables
+
+第一次点按选中表格，第二次选中单元格。按 Tab 会接着写下一个单元格，在最后一个单元格则会添加一行。
+
+## diagrams-diagrameditor--templates
+
+“文件”菜单的“从模板创建”中有可以作为起点的图。`templates` 中的应用自带模板排在最前面。
+
+## diagrams-diagrameditor--links-and-data
+
+文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
+
+## diagrams-diagrameditor--formulas
+
+文字中的公式由 MathJax 绘制。首次打开含有公式的页面时才会加载 MathJax。写法与 draw.io 相同。
+
+## diagrams-diagrameditor--style-rules
+
+页面的规则会根据数据改变图形和线条的颜色。在这个例子中，停止的服务显示为红色，其他服务按负载着色。
+
+## diagrams-diagrameditor--office-network
+
+办公室的设备以及连接它们的线缆。图形列表的“网络”中还有更多设备。
+
+## diagrams-diagrameditor--bpmn-process
+
+用 BPMN 绘制的业务流程。在右侧面板中可以更改所选事件、任务或网关的标记。
+
+## diagrams-diagrameditor--hand-drawn-and-flow
+
+像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。
+
+## diagrams-diagrameditor--dark-paper
+
+深色主题下纸张也会变暗，每种颜色都会换成与纸张对比度和原来相近的颜色。`paper="white"` 则保持白纸。
+
+## diagrams-diagrameditor--read-only
+
+加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。

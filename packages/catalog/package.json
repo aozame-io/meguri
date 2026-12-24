@@ -1,0 +1,27 @@
+{
+  "name": "@meguri-dev/catalog",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The catalog of meguri: the editor with different drawings, in Preact and in React",
+  "//": "npm には出さない。`.` は Preact、react/ は同じストーリーを React で描く。CI がここで、描画と操作、アクセシビリティ、見た目の差分を確かめる。エディターは、使う人と同じ公開の名前（meguri/preact）で読む",
+  "type": "module",
+  "imports": {
+    "#jsx": {
+      "react": "react",
+      "default": "preact"
+    },
+    "#jsx/*": {
+      "react": "react/*",
+      "default": "preact/*"
+    }
+  },
+  "devDependencies": {
+    "@soroe/addon-a11y": "0.1.0-alpha.8",
+    "@soroe/soroe": "0.1.0-alpha.8",
+    "@soroe/ui": "0.1.0-alpha.8",
+    "meguri": "workspace:*",
+    "preact": "11.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

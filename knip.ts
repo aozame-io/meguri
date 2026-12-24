@@ -6,6 +6,7 @@ export default {
   ignoreIssues: {
     'packages/meguri/package.json': ['subpaths'],
     'packages/app/package.json': ['subpaths'],
+    'packages/catalog/package.json': ['subpaths'],
   },
   workspaces: {
     '.': {
@@ -23,6 +24,20 @@ export default {
     'packages/meguri': {
       entry: ['src/runtime.*.ts', 'types.ts'],
       project: ['**/*.{ts,tsx}'],
+    },
+    // soroe が設定とストーリーを場所で読み、react/bunfig.toml が reactPlugin.ts を読む
+    'packages/catalog': {
+      entry: [
+        'soroe.config.ts',
+        'react/soroe.config.ts',
+        '.soroe/{manager,preview}.ts',
+        'react/.soroe/{manager,preview}.ts',
+        'react/reactPlugin.ts',
+        'stories/*.stories.tsx',
+      ],
+      project: ['**/*.{ts,tsx}', '.soroe/*.ts', 'react/.soroe/*.ts'],
+      // soroe.config.ts の addons に名前で書く
+      ignoreDependencies: ['@soroe/addon-a11y'],
     },
     // build.ts が src/main.ts と src/sw.ts をパスで束ねる
     'packages/app': {
