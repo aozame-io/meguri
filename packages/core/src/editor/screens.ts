@@ -7,7 +7,7 @@
  */
 import type { Size, View } from '../canvas/view';
 import type { Scene } from '../draw/scene';
-import type { Shape } from '../model';
+import type { Shape, Thing } from '../model';
 import type { Placed } from '../shapes/place';
 
 /**
@@ -18,9 +18,21 @@ export type Screens = (name: string) => HTMLElement | undefined;
 
 const NAME = 'screen';
 /** The name of the screen that a shape shows. */
-function screenOf({ data }: Shape): string | undefined {
+export function screenOf({ data }: Shape): string | undefined {
   const name = data?.find((datum) => datum.name === NAME)?.value;
   return name === '' ? undefined : name;
+}
+/** With another screen, or with none; the other data stays in its order. */
+export function withScreen<T extends Thing>(thing: T, value: string | undefined): T {
+  const data = thing.data ?? [];
+  const has = data.some(({ name }) => name === NAME);
+  const next =
+    value === undefined
+      ? data.filter(({ name }) => name !== NAME)
+      : has
+        ? data.map((datum) => (datum.name === NAME ? { name: NAME, value } : datum))
+        : [...data, { name: NAME, value }];
+  return { ...thing, data: next.length === 0 ? undefined : next };
 }
 
 /** On the screen from the corner of the drawing, before it is turned. */

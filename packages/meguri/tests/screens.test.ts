@@ -1,5 +1,5 @@
 /** Real screens in the editor: what the prop `screens` makes for the data of a shape. */
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
@@ -7,7 +7,7 @@ import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
 import { BOX, cells, fileOf } from '../../core/tests/samples';
-import { canvas, clear, open, press, thing } from './editorStage';
+import { canvas, clear, open, press, thing, thingsOf, type Opened } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -46,4 +46,63 @@ test('without the prop there is no screen, and the shape is as usual', async () 
   await open({ diagram: await withScreen() });
   expect(thing('a').textContent).toContain('One');
   expect(all('.meguri-screens')).toEqual([]);
+});
+
+describe('choosing a screen in the panel', () => {
+  const screenList = [
+    { name: 'sign-in', title: 'Sign in', group: 'Start' },
+    { name: 'home', title: 'Home' },
+  ];
+  beforeAll(() => {
+    // happy-dom has no popovers; the list of the field is one
+    Object.assign(HTMLElement.prototype, {
+      showPopover: () => undefined,
+      hidePopover: () => undefined,
+    });
+  });
+  const field = (): HTMLInputElement => {
+    const [found] = all('section[aria-label="Screen"] input[role="combobox"]');
+    if (!(found instanceof HTMLInputElement)) throw new Error('no field for the screen');
+    return found;
+  };
+  const typed = async (text: string): Promise<void> => {
+    field().focus();
+    field().value = text;
+    field().dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await flush();
+  };
+  const dataNow = ({ now }: Opened): unknown => thingsOf(now()).find(({ id }) => id === 'a')?.data;
+
+  test('shows the title of the screen, and puts another into the shape', async () => {
+    const opened = await open({ diagram: await withScreen(), screens, screenList });
+    await press(thing('a'), 60, 60);
+    expect(field().value).toBe('Sign in');
+    await typed('Hom');
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await flush();
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    expect(dataNow(opened)).toEqual([{ name: 'screen', value: 'home' }]);
+    expect(opened.edits()).toBe(1);
+    expect(all('.meguri-screen').map((place) => place.textContent)).toEqual(['screen home']);
+  });
+  test('an emptied field takes the screen away', async () => {
+    const opened = await open({ diagram: await withScreen(), screens, screenList });
+    await press(thing('a'), 60, 60);
+    await typed('');
+    expect(dataNow(opened)).toBeUndefined();
+    expect(all('.meguri-screen')).toEqual([]);
+  });
+  test('says when the app has no such screen, and keeps its name', async () => {
+    const opened = await open({ diagram: await withScreen(), screenList: [] });
+    await press(thing('a'), 60, 60);
+    expect(field().value).toBe('sign-in');
+    expect(one('section[aria-label="Screen"]').textContent).toContain('no such screen');
+    expect(opened.edits()).toBe(0);
+  });
+  test('without a list there is no field', async () => {
+    await open({ diagram: await withScreen(), screens });
+    await press(thing('a'), 60, 60);
+    expect(all('section[aria-label="Screen"]')).toEqual([]);
+  });
 });

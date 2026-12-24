@@ -5,7 +5,7 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { changeRules, openFormat, turnFormulas } from './diagramPanels';
+import { changeRules, chooseScreen, openFormat, turnFormulas } from './diagramPanels';
 import { process } from './sampleBpmn';
 import {
   around,
@@ -18,6 +18,7 @@ import {
   signIn,
   sequence,
 } from './sampleDiagram';
+import { screenList, screens, shopFlow } from './sampleFlow';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { running } from './sampleServices';
@@ -266,6 +267,12 @@ export const Formulas: Story = {
 export const StyleRules: Story = {
   args: { label: 'Services', defaultDiagram: running },
   play: inEnglish(changeRules),
+};
+
+/** A `*.flow.json` file. `screens` puts the real screens of the app into the shapes, and `screenList` lets the reader choose one. */
+export const ScreenFlow: Story = {
+  args: { label: 'From shop to order', defaultDiagram: shopFlow, screens, screenList },
+  play: inEnglish(chooseScreen),
 };
 
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */

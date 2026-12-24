@@ -102,6 +102,8 @@ export function Flow({ diagram }: { diagram: Diagram }) {
 
 名称来自文件，请在应用自己的列表中查找，不要直接当作地址使用。
 
+传入 `screenList`（`[{ name, title, group }]`）后，可以在格式面板中选择图形显示的页面，`name` 是传给 `screens` 的名称。
+
 ## 模板
 
 “文件”菜单的“从模板创建”中有 15 种可以作为起点的图：业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。
@@ -502,6 +504,7 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 | `templates`         | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                        |
 | `formulas`          | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                          |
 | `screens`           | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。 |
+| `screenList`        | `readonly ScreenChoice[]`               | 面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。                                                                                             |
 | `name`              | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                        |
 | `readOnly`          | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                           |
 | `paper`             | `"theme" \| "white"`                    | 深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。                                                                                                             |

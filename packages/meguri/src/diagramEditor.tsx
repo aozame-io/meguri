@@ -268,6 +268,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
               commands={stage.commands}
               words={words}
               math={props.formulas !== undefined}
+              screens={props.screenList}
             />
           </aside>
         )}
