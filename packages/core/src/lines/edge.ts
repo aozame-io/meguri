@@ -2,27 +2,29 @@
 import { add, distance, middle, minus, turned, type Point } from '../canvas/geometry';
 import { formOf, isBare } from '../shapes/forms';
 import { paramsOf } from '../shapes/lanes';
-import { flattened } from '../shapes/path';
+import { flattened, strokesOf } from '../shapes/path';
 import { cornersOn, drawnSize, pointOn, settled, type Placed } from '../shapes/place';
 
-const outlines = new WeakMap<Placed, readonly Point[]>();
+/** One or more, as a form can have holes, and parts that lie apart. */
+type Outline = readonly (readonly Point[])[];
+const outlines = new WeakMap<Placed, Outline>();
 
 /** The edge of the shape on the sheet, as straight pieces. */
-function outlineOf(placed: Placed): readonly Point[] {
+function outlineOf(placed: Placed): Outline {
   const known = outlines.get(placed);
   if (known !== undefined) return known;
   const { shape, box, rotation } = placed;
   const center = middle(box);
   const form = formOf(shape.shape);
   const edge = form.edge ?? (isBare(shape.shape) ? undefined : form.outline);
-  const points =
+  const rings =
     edge === undefined
-      ? [...cornersOn(placed), ...cornersOn(placed).slice(0, 1)]
-      : flattened(settled(shape, box, edge(...drawnSize(shape, box), paramsOf(shape)))).map(
-          (point) => turned(add(point, box), center, rotation),
+      ? [[...cornersOn(placed), ...cornersOn(placed).slice(0, 1)]]
+      : strokesOf(settled(shape, box, edge(...drawnSize(shape, box), paramsOf(shape)))).map(
+          (stroke) => flattened(stroke).map((point) => turned(add(point, box), center, rotation)),
         );
-  outlines.set(placed, points);
-  return points;
+  outlines.set(placed, rings);
+  return rings;
 }
 
 /** Where the way from `a` to `b` crosses the way from `c` to `d`. */
@@ -39,14 +41,17 @@ function crossing(a: Point, b: Point, c: Point, d: Point): Point | undefined {
 
 /** Where someone who comes from `from` and goes to `inner` first meets the shape. */
 export function meets(placed: Placed, from: Point, inner: Point): Point {
-  const outline = outlineOf(placed);
   let best: Point | undefined;
-  for (let i = 1; i < outline.length; i += 1) {
-    const [c, d] = [outline[i - 1], outline[i]];
-    const found = c === undefined || d === undefined ? undefined : crossing(from, inner, c, d);
-    if (found !== undefined && (best === undefined || distance(from, found) < distance(from, best)))
-      best = found;
-  }
+  for (const outline of outlineOf(placed))
+    for (let i = 1; i < outline.length; i += 1) {
+      const [c, d] = [outline[i - 1], outline[i]];
+      const found = c === undefined || d === undefined ? undefined : crossing(from, inner, c, d);
+      if (
+        found !== undefined &&
+        (best === undefined || distance(from, found) < distance(from, best))
+      )
+        best = found;
+    }
   return best ?? inner;
 }
 

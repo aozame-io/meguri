@@ -27,6 +27,7 @@ import { AnchorPart } from './anchorPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { BpmnPart } from './bpmnPart';
+import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
 import { EdgeRows } from './edgeRows';
@@ -277,6 +278,7 @@ export function FormatPanel({
       <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
+      <CombinePart key={ids.join(' ')} commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}

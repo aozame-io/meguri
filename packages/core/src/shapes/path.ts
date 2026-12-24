@@ -119,3 +119,12 @@ export function flattened(path: Path): Point[] {
   }
   return points;
 }
+
+/** The pieces of a path that are drawn without lifting the pen. */
+export function strokesOf(path: Path): Move[][] {
+  const strokes: Move[][] = [];
+  for (const move of path)
+    if (move.by === 'jump' || strokes.length === 0) strokes.push([move]);
+    else strokes.at(-1)?.push(move);
+  return strokes.filter((stroke) => stroke.length > 1);
+}

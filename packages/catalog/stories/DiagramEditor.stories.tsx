@@ -1,10 +1,10 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect } from '@soroe/soroe/test';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { cutTicket } from './diagramCombine';
 import { switchShadow } from './diagramEdges';
 import { drawnThings, updateKit } from './diagramKits';
 import {
@@ -27,7 +27,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
-import { chooseFirst, readCard } from './diagramReading';
+import { chooseFirst, findNoUndo, readCard } from './diagramReading';
 import { ways } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
@@ -53,6 +53,7 @@ import { search } from './sampleScreen';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
+import { ticket } from './sampleTicket';
 
 const LOCKED = { control: false } as const;
 /**
@@ -217,6 +218,12 @@ export const DrawnWithThePen: Story = {
   play: inEnglish(shapeCup),
 };
 
+/** Choose several shapes to make one of them: put together, cut out of each other, or only where they overlap. */
+export const OneShapeOfSeveral: Story = {
+  args: { label: 'A ticket', defaultDiagram: ticket },
+  play: inEnglish(cutTicket),
+};
+
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */
 export const Styles: Story = {
   args: { label: 'A shop', defaultDiagram: shop },
@@ -286,8 +293,5 @@ export const MeasuresAndCss: Story = {
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   args: { readOnly: true },
-  play: inEnglish(async ({ canvas }) => {
-    await canvas.findByRole('button', { name: 'Zoom in' });
-    await expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull();
-  }),
+  play: inEnglish(findNoUndo),
 };

@@ -95,3 +95,24 @@ test('an outline becomes points, unless it is drawn in several strokes', () => {
   expect(wayOfPath(pathOfWay(CORNERS))).toEqual(CORNERS);
   expect(wayOfPath([jump(0, 0), line(1, 1), jump(5, 5), line(6, 6)])).toBeUndefined();
 });
+
+test('a form with a hole: each ring goes around by itself, and goes with its last points', () => {
+  const box = (x: number, side: number) =>
+    [at(x, x), at(x + side, x), at(x + side, x + side), at(x, x + side)].map((point) => ({
+      at: point,
+    }));
+  const way: Way = { knots: [...box(0, 100), ...box(20, 30)], closed: true, starts: [4] };
+  expect(pathText(pathOfWay(way))).toBe('M0 0L100 0L100 100L0 100ZM20 20L50 20L50 50L20 50Z');
+  const more = dividedWay(way, 3);
+  expect(more.starts).toEqual([5]);
+  expect(more.knots[4]?.at).toEqual(at(0, 50));
+  expect(dividedWay(way, 7).knots[8]?.at).toEqual(at(20, 35));
+  let less: Way | undefined = way;
+  for (let i = 0; i < 2; i += 1) less &&= withoutKnot(less, 4);
+  expect(less?.knots).toHaveLength(6);
+  expect(less && withoutKnot(less, 4)).toEqual({ knots: box(0, 100), closed: true });
+  // Without the outer ring the other one is the first
+  let inner: Way | undefined = way;
+  for (let i = 0; i < 3; i += 1) inner &&= withoutKnot(inner, 0);
+  expect(inner).toEqual({ knots: box(20, 30), closed: true });
+});

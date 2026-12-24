@@ -1,6 +1,7 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
+import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
 import { EDGE_WORDS } from './edgeWords';
@@ -53,6 +54,7 @@ export const en: DiagramWords = {
   ...PRESENT_WORDS.en,
   ...ABOUT_WORDS.en,
   ...BPMN_WORDS.en,
+  ...COMBINE_WORDS.en,
   ...EDGE_WORDS.en,
   ...EFFECT_WORDS.en,
   ...EXPLORE_WORDS.en,

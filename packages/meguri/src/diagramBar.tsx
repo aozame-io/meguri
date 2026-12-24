@@ -33,8 +33,9 @@ import { ExploreButton } from './exploreWindow';
 import { FileMenu } from './fileMenu';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
+import { percentOf } from './percent';
 import { PlayButton } from './playWindow';
-import { languageOf, percentOf, type DiagramWords } from './words';
+import { languageOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
 
