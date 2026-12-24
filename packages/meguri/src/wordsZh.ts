@@ -63,7 +63,7 @@ export const zh: DiagramWords = {
   open: '打开…',
   save: '保存',
   downloads: {
-    json: '下载 .soroe',
+    json: '下载 .megu',
     drawio: '下载 .drawio',
     png: '下载 PNG',
     svg: '下载 SVG',

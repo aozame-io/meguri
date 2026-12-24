@@ -60,5 +60,5 @@ export function flowMarks(flow: Flow | undefined, d: string, ink: string, wide: 
 
 /** For a file, which has no other place for it. It stands still for whoever asked for less motion. */
 export const FLOW_STYLE =
-  '@keyframes soroe-flow{from{stroke-dashoffset:var(--flow)}to{stroke-dashoffset:0}}' +
-  '@media (prefers-reduced-motion:no-preference){[data-flow]{animation:soroe-flow var(--time) linear var(--wait) infinite var(--way)}}';
+  '@keyframes meguri-flow{from{stroke-dashoffset:var(--flow)}to{stroke-dashoffset:0}}' +
+  '@media (prefers-reduced-motion:no-preference){[data-flow]{animation:meguri-flow var(--time) linear var(--wait) infinite var(--way)}}';

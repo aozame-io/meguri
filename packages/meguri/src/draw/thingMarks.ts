@@ -42,7 +42,7 @@ const pen = (look: Edge): Mark['attrs'] => ({
 
 /** An id that means the same in every drawing with this gradient. */
 const gradientId = ({ fill = 'none', gradient = 'none', gradientTo }: Look): string =>
-  `soroe-diagram-${`${fill}-${gradient}-${gradientTo}`.replaceAll(/[^\w-]/gu, '_')}`;
+  `meguri-${`${fill}-${gradient}-${gradientTo}`.replaceAll(/[^\w-]/gu, '_')}`;
 
 function gradientMark(look: Look): Mark {
   const [x1, y1, x2, y2] = {

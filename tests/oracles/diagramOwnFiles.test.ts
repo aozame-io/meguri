@@ -1,5 +1,5 @@
 /**
- * The diagram editor's own file (`.soroe`) holds everything a drawing is made of. What is written and read again is the
+ * The diagram editor's own file (`.megu`) holds everything a drawing is made of. What is written and read again is the
  * drawing that went in, whatever is in it.
  *
  *   a shape without a fill, a line with three corners, a text in two colors, the same picture twice → the same

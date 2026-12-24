@@ -46,11 +46,11 @@ test('downloads the drawing and the picture of the page', async () => {
   await open({ diagram: pair, name: 'plan' });
   await menu('File', 'Download .drawio');
   await menu('File', 'Download SVG');
-  await menu('File', 'Download .soroe');
+  await menu('File', 'Download .megu');
   await menu('File', 'Download SVG that can be edited (.drawio.svg)');
   await waitFor(() => saved.size === 4);
   const again = await Promise.all(
-    ['plan.soroe', 'plan.drawio.svg'].map((name) => readDiagram(saved.get(name) ?? '')),
+    ['plan.megu', 'plan.drawio.svg'].map((name) => readDiagram(saved.get(name) ?? '')),
   );
   for (const drawing of again) expect(textsOf(drawing)).toEqual(['One', 'Two', 'goes']);
   const back = await readDrawio(saved.get('plan.drawio') ?? '');
@@ -68,11 +68,11 @@ test('the form that a drawing came in is the first in the menu', async () => {
       .filter((title) => title.startsWith('Download .'));
   await open({ diagram: pair });
   await click('File');
-  expect(items()).toEqual(['Download .drawio', 'Download .soroe']);
+  expect(items()).toEqual(['Download .drawio', 'Download .megu']);
   clear();
   await open({ defaultDiagram: newDiagram('One') });
   await click('File');
-  expect(items()).toEqual(['Download .soroe', 'Download .drawio']);
+  expect(items()).toEqual(['Download .megu', 'Download .drawio']);
 });
 test('an app with a way of its own to open files is asked', async () => {
   let asked = 0;
@@ -99,7 +99,7 @@ test('opens a file, and says so when it is none', async () => {
   await choose('hello');
   expect(one('[role="alert"]').textContent).toStartWith('This file could not be opened');
   expect(editor.edits()).toBe(0);
-  await choose('{"type":"soroe-diagram","version":99}');
+  await choose('{"type":"meguri","version":99}');
   expect(one('[role="alert"]').textContent).toStartWith('This file was made by a later version');
   await choose(fileOf(cells('')));
   expect(all('[role="alert"]')).toEqual([]);

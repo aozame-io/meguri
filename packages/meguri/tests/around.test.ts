@@ -73,8 +73,8 @@ test('the styles come with the editor here, and the element for them draws nothi
 });
 
 test('where the build put the CSS in, it is written with the nonce of the page', () => {
-  draw(StyleTag, { text: '.soroe-diagram{}', nonce: 'abc' });
-  expect(one('style').textContent).toBe('.soroe-diagram{}');
+  draw(StyleTag, { text: '.meguri{}', nonce: 'abc' });
+  expect(one('style').textContent).toBe('.meguri{}');
   expect(one('style').getAttribute('nonce')).toBe('abc');
 });
 

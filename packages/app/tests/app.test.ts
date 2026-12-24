@@ -124,7 +124,7 @@ test('saves under another name', async () => {
   await key('s', { shiftKey: true });
   button('Save').click();
   await flush();
-  expect(names).toEqual(['Untitled.soroe', 'b.drawio']);
+  expect(names).toEqual(['Untitled.megu', 'b.drawio']);
   delete platform().showSaveFilePicker;
 });
 

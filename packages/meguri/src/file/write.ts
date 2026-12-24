@@ -263,7 +263,7 @@ const newBase = (known: ReadonlySet<string>): string => {
 
 /** The drawing as the text of a `.drawio` file, in its plain form. */
 export function writeDrawio(diagram: Diagram): string {
-  const file = diagram.kept ?? el('mxfile', { host: 'soroe' });
+  const file = diagram.kept ?? el('mxfile', { host: 'meguri' });
   const inside = elementsOf(file);
   const others = inside.filter((node) => node.name !== 'diagram');
   const first = inside.findIndex((node) => node.name === 'diagram');

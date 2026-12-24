@@ -63,7 +63,7 @@ export const en: DiagramWords = {
   open: 'Open…',
   save: 'Save',
   downloads: {
-    json: 'Download .soroe',
+    json: 'Download .megu',
     drawio: 'Download .drawio',
     png: 'Download PNG',
     svg: 'Download SVG',

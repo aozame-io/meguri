@@ -9,7 +9,7 @@ import { writeDrawio } from './write';
 
 /** The end of the name and the type of the files in each form. */
 export const DIAGRAM_FILES = {
-  json: { extension: '.soroe', type: 'application/vnd.soroe+json' },
+  json: { extension: '.megu', type: 'application/vnd.meguri+json' },
   drawio: { extension: '.drawio', type: 'application/vnd.jgraph.mxfile' },
 } as const satisfies Record<DiagramFormat, { extension: string; type: string }>;
 

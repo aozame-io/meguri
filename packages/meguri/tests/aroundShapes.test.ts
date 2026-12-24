@@ -91,7 +91,7 @@ describe('lines around shapes', () => {
       );
       expect(routes).toEqual(['around', 'orthogonal']);
       expect(formatOf(read)).toBe(format);
-      expect(text.includes('soroeAround=0')).toBe(false);
+      expect(text.includes('meguriAround=0')).toBe(false);
     }
     expect(page.things).toHaveLength(5);
   });

@@ -63,7 +63,7 @@ export const ja: DiagramWords = {
   open: '開く…',
   save: '保存',
   downloads: {
-    json: '専用形式（.soroe）でダウンロード',
+    json: '専用形式（.megu）でダウンロード',
     drawio: 'drawio 形式でダウンロード',
     png: 'PNG でダウンロード',
     svg: 'SVG でダウンロード',

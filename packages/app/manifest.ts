@@ -11,7 +11,7 @@ export const ICONS = [
 export const manifest = {
   name: wordsIn('en').app,
   short_name: 'meguri',
-  description: 'Draws diagrams, and opens and saves .soroe and .drawio files',
+  description: 'Draws diagrams, and opens and saves .megu and .drawio files',
   start_url: './',
   scope: './',
   display: 'standalone',

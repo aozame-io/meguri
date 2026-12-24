@@ -75,7 +75,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
   const { classes } = options;
   count += 1;
-  const gridId = `soroe-diagram-grid-${String(count)}`;
+  const gridId = `meguri-grid-${String(count)}`;
   const [paper, over] = [classes.paper, classes.over].map((name) => {
     const svg = page.createElementNS(SVG, 'svg');
     svg.setAttribute('aria-hidden', 'true');

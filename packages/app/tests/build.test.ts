@@ -139,7 +139,7 @@ describe('the shelf', () => {
 });
 
 test('the name of a file says its form, and a picture gets a file beside it', async () => {
-  expect(['a.soroe', 'a.drawio', 'A.XML', 'a.drawio.svg', 'a.png', 'a'].map(formOf)).toEqual([
+  expect(['a.megu', 'a.drawio', 'A.XML', 'a.drawio.svg', 'a.png', 'a'].map(formOf)).toEqual([
     'json',
     'drawio',
     'drawio',
@@ -149,10 +149,10 @@ test('the name of a file says its form, and a picture gets a file beside it', as
   ]);
   const own = newDiagram('One');
   const theirs = await readDiagram(drawing('One'));
-  expect(['a.soroe', 'a.drawio', '図'].map((name) => savedName(name, own))).toEqual([
-    'a.soroe',
+  expect(['a.megu', 'a.drawio', '図'].map((name) => savedName(name, own))).toEqual([
+    'a.megu',
     'a.drawio',
-    '図.soroe',
+    '図.megu',
   ]);
   expect(['a.drawio.svg', 'v1.2.svg'].map((name) => savedName(name, theirs))).toEqual([
     'a.drawio',

@@ -12,14 +12,14 @@ bun add meguri @soroe/ui   # or npm i, pnpm add, yarn add
 ```tsx
 import { DiagramEditor, readDiagram, writeDiagram } from 'meguri/react';
 
-const drawing = await readDiagram(await (await fetch('/plan.soroe')).blob());
+const drawing = await readDiagram(await (await fetch('/plan.megu')).blob());
 
 export function Plan() {
   return (
     <DiagramEditor
       label="Sign-in flow"
       defaultDiagram={drawing}
-      onSave={(diagram) => fetch('/plan.soroe', { method: 'PUT', body: writeDiagram(diagram) })}
+      onSave={(diagram) => fetch('/plan.megu', { method: 'PUT', body: writeDiagram(diagram) })}
     />
   );
 }
@@ -31,7 +31,7 @@ export function Plan() {
 | Preact 11        | `meguri/preact` |
 | hono/jsx, hono 5 | `meguri/hono`   |
 
-- **A form of its own for files.** `.soroe` is JSON with one line for each shape, so a review shows what was changed.
+- **A form of its own for files.** `.megu` is JSON with one line for each shape, so a review shows what was changed.
 - **`.drawio` files in and out.** They can be opened here and in the programs that write them. What a file holds that
   this editor does not know stays in it when it is saved.
 - **Lines follow.** A line that ends at a shape moves with it and finds its way around the two shapes.

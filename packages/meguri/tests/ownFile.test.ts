@@ -9,7 +9,7 @@ import { cells, fileOf, PAIR } from './samples';
 
 /** A file as version 1 writes it. Files like this are on people's disks: it has to be read in every later version. */
 const FIRST = `{
-  "type": "soroe-diagram",
+  "type": "meguri",
   "version": 1,
   "pages": [{
       "id": "p",
@@ -79,7 +79,7 @@ test('a drawing is saved in the form it came in, and in the other when it is ask
   expect(writeDiagram(drawio)).toStartWith('<mxfile');
   const own = await readDiagram(writeDiagram(drawio, 'json'));
   expect(formatOf(own)).toBe('json');
-  expect(writeDiagram(newDiagram())).toStartWith('{\n  "type": "soroe-diagram"');
+  expect(writeDiagram(newDiagram())).toStartWith('{\n  "type": "meguri"');
   expect(formatOf(await readDrawio(''))).toBe('drawio');
 });
 test('a picture that is used twice is in the file once', async () => {
@@ -128,16 +128,16 @@ describe('what is refused, and where it says the file is wrong', () => {
     ['"gridSize": 20', '"drawio": "<other/>"', 'pages[0].drawio has to be a page'],
     ['"look":{"fill":null', '"look":[{"fill":null', undefined],
     ['"version": 1', '"version": 0', 'version has to be 1'],
-    ['soroe-diagram', 'other', 'type has to be one of soroe-diagram'],
+    ['meguri', 'other', 'type has to be one of meguri'],
   ])('%s → %s', async (before, after, message) => {
     const error = await refused(altered(before, after));
     expect(error.message).toContain(message ?? 'damaged');
     expect(error.isNewer).toBe(false);
   });
   test('no page, and a later version', async () => {
-    const none = await refused('{"type":"soroe-diagram","version":1,"pages":[]}');
+    const none = await refused('{"type":"meguri","version":1,"pages":[]}');
     expect(none.message).toContain('at least one page');
-    const later = await refused('{"type":"soroe-diagram","version":2}');
+    const later = await refused('{"type":"meguri","version":2}');
     expect(later.isNewer).toBe(true);
     const list = await refused('{"pages":[1]');
     expect(list.message).toBe('the drawing is damaged');

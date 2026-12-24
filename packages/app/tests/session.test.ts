@@ -80,12 +80,12 @@ describe('a file the app was started with', () => {
 
 describe('the two forms', () => {
   test('a file keeps its form, and the name chosen in “Save as” changes it', async () => {
-    const own = fakeFile('plan.soroe', writeDiagram(newDiagram('One')));
+    const own = fakeFile('plan.megu', writeDiagram(newDiagram('One')));
     await launched(own);
     await editTo('Two');
     // What was edited came from a .drawio here: the name of the file decides all the same
     await session.save();
-    expect(own.text).toContain('"type": "soroe-diagram"');
+    expect(own.text).toContain('"type": "meguri"');
     const theirs = fakeFile('plan.drawio', '');
     const offered: string[] = [];
     platform().showSaveFilePicker = async ({ types }) => {
@@ -93,15 +93,15 @@ describe('the two forms', () => {
       return theirs;
     };
     await session.saveAs();
-    expect(offered).toEqual(['.soroe', '.drawio']);
+    expect(offered).toEqual(['.megu', '.drawio']);
     expect(theirs.text).toContain('value="Two"');
     await session.saveAs();
-    expect(offered.slice(2)).toEqual(['.drawio', '.soroe']);
+    expect(offered.slice(2)).toEqual(['.drawio', '.megu']);
   });
 
   test('a file of a newer version is not opened, and so never written over', async () => {
     const text = writeDiagram(newDiagram('One')).replace(/"version": \d+/u, '"version": 999');
-    const file = fakeFile('later.soroe', text);
+    const file = fakeFile('later.megu', text);
     await launched(file);
     expect(session.state()).toMatchObject({ failed: 'newer', name: undefined });
     expect(file.text).toBe(text);
@@ -163,19 +163,19 @@ describe('saving', () => {
   });
 
   test('a new drawing asks where, and goes back there the next time', async () => {
-    const file = fakeFile('new.soroe', '');
+    const file = fakeFile('new.megu', '');
     let asked = 0;
     platform().showSaveFilePicker = async ({ suggestedName }) => {
       asked += 1;
-      expect(suggestedName).toBe('Untitled.soroe');
+      expect(suggestedName).toBe('Untitled.megu');
       return file;
     };
     session.edit(newDiagram('One'));
     await session.save();
     await session.save();
     expect(asked).toBe(1);
-    expect(file.text).toContain('"type": "soroe-diagram"');
-    expect(session.state().name).toBe('new.soroe');
+    expect(file.text).toContain('"type": "meguri"');
+    expect(session.state().name).toBe('new.megu');
   });
 
   test('changes nothing when the window is closed', async () => {
