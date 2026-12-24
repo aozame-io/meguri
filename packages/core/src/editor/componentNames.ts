@@ -2,7 +2,7 @@ import { plain } from '../model';
 import type { Main } from './linking';
 
 /** What a component is called: its own name, or the first line that is written in it. */
-export const nameOf = ({ shape, things }: Main): string | undefined => {
+export const nameOf = ({ shape, things }: Pick<Main, 'shape' | 'things'>): string | undefined => {
   const name = shape.component?.name.trim() ?? '';
   if (name !== '') return name;
   return things
