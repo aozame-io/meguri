@@ -35,6 +35,7 @@ import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '#soroe-ui';
 
 import type { DownloadKind } from './downloads';
+import { ExploreButton } from './exploreWindow';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { PlayButton } from './playWindow';
@@ -227,7 +228,10 @@ export function DiagramBar(props: DiagramBarProps) {
         ) : null}
         <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
         {stage === undefined ? null : (
-          <PlayButton stage={stage} words={words} screens={props.screens} />
+          <>
+            <ExploreButton stage={stage} words={words} screens={props.screens} />
+            <PlayButton stage={stage} words={words} screens={props.screens} />
+          </>
         )}
       </span>
       {readOnly && !hasComments ? null : <span className={s['space']} />}

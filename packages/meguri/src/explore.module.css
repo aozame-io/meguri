@@ -1,0 +1,50 @@
+/* The window that goes along the lines of the drawing */
+.explore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+}
+
+.name {
+  flex: 1;
+  min-width: 8em;
+  overflow-wrap: anywhere;
+}
+
+.levels {
+  display: inline-flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.way {
+  flex: none;
+  width: 10em;
+}
+
+.room {
+  display: flex;
+  height: 60vh;
+  overflow: hidden;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+/* Only for screen readers */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

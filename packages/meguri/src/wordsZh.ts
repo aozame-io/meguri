@@ -4,6 +4,7 @@ import { BPMN_WORDS } from './bpmnWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
+import { EXPLORE_WORDS } from './exploreWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
@@ -38,6 +39,7 @@ export const zh: DiagramWords = {
   ...ABOUT_WORDS.zh,
   ...BPMN_WORDS.zh,
   ...EFFECT_WORDS.zh,
+  ...EXPLORE_WORDS.zh,
   ...RULE_WORDS.zh,
   ...STACK_WORDS.zh,
   ...STYLE_WORDS.zh,

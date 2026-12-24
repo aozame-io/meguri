@@ -618,6 +618,23 @@ the next one, Shift+Enter to the one before, and Esc closes the search. What is 
 “Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 
+## Following the lines
+
+In a large drawing, “Follow the lines” in the bar opens a window with one shape and only what the lines join it with. It
+begins with the chosen shape, or else with the one that has the most lines. What leads to it stands on the left, and what
+it leads to on the right, as the arrows of the lines say.
+
+- Press another shape to go on from there, and “Back” to go back. With the keyboard, Tab chooses a shape and Enter goes
+  on to it.
+- The plus sign shows what is one more line away. The list beside it leaves only the lines that lead out, or in: all
+  that is reached by a change, or all that a shape depends on.
+- With more than 13 shapes beside one, 12 are shown, with a sign for the others. Press the sign to see them all.
+- “Show on the page” closes the window and brings the shape into sight in the drawing.
+
+A table, a class and a group count as one shape. A container is shown folded when lines lead to shapes in it. The drawing
+itself is not changed, and `readOnly` has the window too. In an app without the editor, `createExplorer` of
+`@meguri-dev/core` does the same.
+
 ## The keyboard
 
 Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing.
@@ -684,7 +701,7 @@ Without `author`, the comments of a file can be read.
 
 ## To look at only
 
-`readOnly` leaves the zoom, the overview, the search, the pages, the button that stops the flow and the downloads, and takes
+`readOnly` leaves the zoom, the overview, the search, the window that follows the lines, the pages, the button that stops the flow and the downloads, and takes
 the rest away.
 
 ```tsx file=src/Shown.tsx

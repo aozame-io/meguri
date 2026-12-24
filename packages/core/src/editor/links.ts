@@ -11,10 +11,15 @@ export const visitFrom =
     defaultView?.open(address, '_blank', 'noopener,noreferrer');
   };
 
-export function linkCommands(
-  editor: Editor,
-  { visit, fit }: { visit: (address: string) => void; fit: () => void },
-) {
+/** What a press on a thing does in a drawing that is only looked at, before its link is asked. */
+export type Lead = (id: string) => (() => void) | undefined;
+type LinkOptions = {
+  visit: (address: string) => void;
+  fit: () => void;
+  lead: Lead | undefined;
+};
+
+export function linkCommands(editor: Editor, { visit, fit, lead }: LinkOptions) {
   const isThere = (target: Target | undefined): target is Target =>
     target !== undefined &&
     ('address' in target || editor.diagram().pages.some((page) => page.id === target.page));
@@ -28,9 +33,14 @@ export function linkCommands(
       .find((target) => isThere(target));
   };
   return {
-    hasLink: (id: string): boolean => leadsTo(id) !== undefined,
+    hasLink: (id: string): boolean => lead?.(id) !== undefined || leadsTo(id) !== undefined,
     /** Goes where the link of the thing leads. `false` when it has none that may be opened. */
     follow: (id: string): boolean => {
+      const go = lead?.(id);
+      if (go !== undefined) {
+        go();
+        return true;
+      }
       const target = leadsTo(id);
       if (target === undefined) return false;
       if ('address' in target) visit(target.address);
