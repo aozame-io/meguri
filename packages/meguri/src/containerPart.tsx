@@ -62,6 +62,15 @@ export function ContainerPart({
           onChange={(id) => commands.putInto(id === '' ? undefined : id)}
         />
       )}
+      {all.find(({ id }) => id === now)?.scrolls === undefined ? null : (
+        <Choice
+          type="checkbox"
+          checked={shape.stays === true}
+          onChange={(stays: boolean) => set((one) => ({ ...one, stays: stays || undefined }))}
+        >
+          {words.stays}
+        </Choice>
+      )}
       {holds && !isLane(shape) ? (
         <Choice
           type="checkbox"

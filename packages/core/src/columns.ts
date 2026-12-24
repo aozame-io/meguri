@@ -20,6 +20,8 @@ export type Arranged = {
   readonly clips?: boolean | undefined;
   /** Which way what is cut off comes into sight while the screens are tried. It counts only with `clips`. */
   readonly scrolls?: Scrolls | undefined;
+  /** Whether it stays where it is while the frame around it scrolls. */
+  readonly stays?: boolean | undefined;
   /** Where lines can be fixed to it, as parts of its width and height; left out, the places that every shape has. */
   readonly ports?: readonly Point[] | undefined;
 };

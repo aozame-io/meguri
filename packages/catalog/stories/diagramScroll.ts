@@ -7,7 +7,7 @@ import type { Steps } from './diagramPanels';
 /** Goes down the page to its last line, and opens that. */
 export async function scrollShop(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
-  await drawnThings(14)(steps);
+  await drawnThings(15)(steps);
   await userEvent.click(canvas.getByRole('button', { name: 'Try the screens' }));
   const window = await canvas.findByRole('dialog', { name: 'Try the screens' });
   const inside = within(window);

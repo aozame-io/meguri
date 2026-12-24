@@ -6,6 +6,7 @@ import { flag, number, oneOf, partsOf, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
 const CLIPS = 'meguriClip';
+const STAYS = 'meguriStays';
 const SCROLLS = 'meguriScroll';
 const WAYS = ['down', 'across', 'both'] as const satisfies readonly Scrolls[];
 
@@ -26,6 +27,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     columns: get('columns', readColumns, undefined),
     clips: get('clips', flag, undefined),
     scrolls: get('scrolls', oneOf(...WAYS), undefined),
+    stays: get('stays', flag, undefined),
   };
 };
 
@@ -40,15 +42,21 @@ export const columnsIn = (columns: Columns | undefined): Record<string, string |
   [COLUMNS]: columns && [columns.count, columns.gap, columns.margin].join(' '),
 });
 
-export function clipsOf(find: Find): Pick<Arranged, 'clips' | 'scrolls'> {
+export function clipsOf(find: Find): Pick<Arranged, 'clips' | 'scrolls' | 'stays'> {
   const way = find(SCROLLS);
   const scrolls = WAYS.find((one) => one === way);
   return {
     ...(find(CLIPS) === '1' ? { clips: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
+    ...(find(STAYS) === '1' ? { stays: true } : {}),
   };
 }
-export const clipsIn = ({ clips, scrolls }: Arranged): Record<string, string | undefined> => ({
+export const clipsIn = ({
+  clips,
+  scrolls,
+  stays,
+}: Arranged): Record<string, string | undefined> => ({
   [CLIPS]: clips === true ? '1' : undefined,
   [SCROLLS]: scrolls,
+  [STAYS]: stays === true ? '1' : undefined,
 });

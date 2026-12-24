@@ -625,8 +625,9 @@ a word of its own, so diagrams.net shows all of it.
 
 With “Cut off what reaches beyond it” on, choose under “Scrolls when tried” whether the frame scrolls up and down,
 sideways or both ways. In “Try the screens”, a wheel, a finger or the arrow keys then bring the rest into sight, as far as
-the content goes. A frame may lie in another one that scrolls, such as a row of cards on a long page. Put what should stay
-where it is, such as a title or a bar with buttons, beside the frame and not in it.
+the content goes. A frame may lie in another one that scrolls, such as a row of cards on a long page.
+What should stay where it is, such as a title or a bar with buttons, lies beside the frame. Or it lies in the frame, before
+the rest of it: choose it, and switch on “Stays when the frame scrolls”. A round button over a long list is made that way.
 
 While you edit, nothing scrolls: make the frame larger for a while, or choose what is hidden in the list. A frame that is
 turned does not scroll.

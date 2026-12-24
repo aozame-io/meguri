@@ -3,7 +3,7 @@ import { minus, type Box, type Point } from '../canvas/geometry';
 import { cutBox, cutting } from '../draw/cutting';
 import { boundsOf, type Scene } from '../draw/scene';
 import type { Page, Shape, Thing } from '../model';
-import { withInner } from '../shapes/place';
+import { around, withInner, type Family } from '../shapes/place';
 
 export const NOWHERE: Point = { x: 0, y: 0 };
 
@@ -13,6 +13,20 @@ const doesScroll = ({ clips, scrolls, collapsed, rotation }: Shape): boolean =>
 /** The ids of the frames of a page that are made to scroll. */
 export const scrollingOn = ({ things }: Pick<Page, 'things'>): string[] =>
   things.flatMap((thing: Thing) => (thing.kind === 'shape' && doesScroll(thing) ? [thing.id] : []));
+
+/** Whether a thing stays where it is while that frame scrolls: itself, or something that it lies in, does. */
+export function staysIn(family: Family, id: string, frame: string): boolean {
+  const thing = family.byId.get(id);
+  let stays = false;
+  for (const one of thing === undefined ? [] : [thing, ...around(family, thing)]) {
+    if (one.id === frame) return stays;
+    if (one.kind !== 'shape') continue;
+    // What stays in a frame goes along with that one
+    if (doesScroll(one)) stays = false;
+    if (one.stays === true) stays = true;
+  }
+  return false;
+}
 
 /** How large the content of a frame is, from its corner; nothing when all of it is seen already. */
 export function contentOf(
@@ -27,6 +41,7 @@ export function contentOf(
   const inside = withInner(scene.family, [id]);
   inside.delete(id);
   for (const one of inside) {
+    if (staysIn(scene.family, one, id)) continue;
     const box = cutBox(scene, one, boundsOf(scene, one), { counts: (outer) => inside.has(outer) });
     if (box === undefined) continue;
     const { x, y } = minus(box, frame);
@@ -42,7 +57,8 @@ export function scrolledScreen(scene: Scene, screen: string, scrolledBy: (id: st
   const inside = withInner(scene.family, [screen]);
   const how = {
     counts: (id: string) => inside.has(id),
-    shiftOf: (id: string) => minus(NOWHERE, scrolledBy(id)),
+    shiftOf: (frame: string, id: string) =>
+      staysIn(scene.family, id, frame) ? NOWHERE : minus(NOWHERE, scrolledBy(frame)),
   };
   return {
     markOf: cutting(scene, scene.wholeOf, how),

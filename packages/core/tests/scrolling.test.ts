@@ -62,8 +62,25 @@ test('what is scrolled is seen elsewhere, and nothing of it beyond the frame', (
   expect(JSON.stringify(markOf('last'))).toContain('translate(-300 0)');
 });
 
+test('what stays goes with no scrolling of its frame, but with that around it', () => {
+  const bar = { box: { x: 0, y: 360, width: 200, height: 40 }, stays: true, container: true };
+  const scene = sceneWith(
+    ...LONG,
+    inFrame('bar', 'phone', bar),
+    inFrame('in bar', 'bar', { box: { x: 10, y: 5, width: 30, height: 30 } }),
+    inFrame('mark', 'row', { box: { x: 180, y: 0, width: 20, height: 20 }, stays: true }),
+    // Nothing that stays can be scrolled to
+    inFrame('low', 'phone', { box: { x: 0, y: 2000, width: 20, height: 20 }, stays: true }),
+  );
+  expect(contentOf(scene, 'phone')).toEqual({ width: 200, height: 1000 });
+  const { seenBox } = scrolledScreen(scene, 'phone', () => ({ x: 50, y: 60 }));
+  expect(seenBox('bar')).toMatchObject({ x: 300, y: 360 });
+  expect(seenBox('in bar')).toMatchObject({ x: 310, y: 365 });
+  expect(seenBox('mark')).toMatchObject({ x: 430, y: 40 });
+});
+
 test('both forms of files keep it, and such a page is one to try', async () => {
-  const page = pageOf(...LONG.slice(0, 2));
+  const page = pageOf(...LONG.slice(0, 2), inFrame('bar', 'phone', { stays: true }));
   expect(isPlayable({ pages: [page] }, page)).toBe(true);
   for (const form of ['json', 'drawio'] as const) {
     // oxlint-disable-next-line no-await-in-loop -- 2 つの形式を順番に試すだけ
@@ -72,6 +89,7 @@ test('both forms of files keep it, and such a page is one to try', async () => {
       clips: true,
       scrolls: 'down',
     });
+    expect(read.pages[0]?.things.find(({ id }) => id === 'bar')).toMatchObject({ stays: true });
   }
 });
 
@@ -102,5 +120,18 @@ describe('on the screen', () => {
     one('.meguri-play-scroll button').click();
     expect(player.now()?.id).toBe('next');
     expect(all('.meguri-play-scroll')).toHaveLength(0);
+  });
+
+  test('the place of what stays lies beside the area', () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const cart = inFrame('cart', 'phone', {
+      box: { x: 140, y: 340, width: 40, height: 40 },
+      stays: true,
+    });
+    const page = pageOf(...LONG, cart, line('cart', 'next'));
+    player = createPlayer(host, { page, start: 'phone' });
+    const [button] = all('.meguri-play > button');
+    expect(button?.style.translate).toBe('140px 340px');
   });
 });
