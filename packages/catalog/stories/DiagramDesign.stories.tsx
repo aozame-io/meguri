@@ -58,3 +58,9 @@ export const Exports: Story = {
   args: { label: 'Signs', defaultDiagram: samples.signs },
   play: inEnglish(plays.addPicture),
 };
+
+/** With several shapes chosen, the format panel lists their colors. Changing one changes it in all of them. */
+export const ColorsOfTheSelection: Story = {
+  args: { label: 'Rooms', defaultDiagram: samples.rooms },
+  play: inEnglish(plays.swapColor),
+};

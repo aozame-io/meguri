@@ -20,6 +20,10 @@ export type StyleWords = {
   makeStyle: string;
   stylesFrom: Readonly<Record<StylesFrom, string>>;
   noStyle: string;
+  /** The colors of all that is chosen. */
+  usedColors: string;
+  /** One of them, counted from 1, and in how many places it is. */
+  usedColor: (number: number, count: number) => string;
 };
 
 export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
@@ -47,6 +51,8 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
       radius: 'Corner radius',
     },
     noStyle: 'None',
+    usedColors: 'Colors in the selection',
+    usedColor: (number, count) => `Color ${String(number)} (${String(count)}×)`,
   },
   ja: {
     styles: 'スタイル',
@@ -71,6 +77,8 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
       radius: '角の半径',
     },
     noStyle: 'なし',
+    usedColors: '選んだ範囲の色',
+    usedColor: (number, count) => `色 ${String(number)}（${String(count)} か所）`,
   },
   zh: {
     styles: '样式',
@@ -95,5 +103,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
       radius: '圆角半径',
     },
     noStyle: '无',
+    usedColors: '所选内容的颜色',
+    usedColor: (number, count) => `颜色 ${String(number)}（${String(count)} 处）`,
   },
 };

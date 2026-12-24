@@ -1,0 +1,75 @@
+/** The colors of what is chosen: which there are, and what follows when one is changed. */
+import { expect, test } from 'bun:test';
+
+import { createCommands } from '../src/editor/commands';
+import { richOf, type Shape } from '../src/model';
+import { editing, get, made } from './stackSamples';
+
+const [RED, BLUE] = ['#c0303d', '#1f5fbf'];
+const colored = (id: string, fill: string, change: Partial<Shape> = {}): Shape => {
+  const shape = made(id, [80, 40], { parent: 'layer', ...change });
+  return { ...shape, look: { ...shape.look, fill, stroke: undefined } };
+};
+const open = (...things: Shape[]) => {
+  const editor = editing(things);
+  const commands = createCommands(editor, {
+    screen: () => ({ width: 800, height: 600 }),
+    newText: () => 'Text',
+    visit: () => undefined,
+  });
+  return { editor, commands, fill: (id: string) => get(editor.page(), id).look.fill };
+};
+
+test('they are counted with what lies in it, and only where they are seen', () => {
+  const { editor, commands } = open(
+    colored('card', '#FFFFFF', { container: true }),
+    colored('sign', RED, { parent: 'card', text: [{ text: 'a' }, { text: 'b', color: RED }] }),
+    colored('other', BLUE),
+  );
+  editor.select(['card']);
+  expect(commands.usedColors()).toEqual([
+    { color: '#ffffff', count: 1 },
+    { color: RED, count: 2 },
+    { color: get(editor.page(), 'sign').textLook.color, count: 1 },
+  ]);
+  editor.select(['other']);
+  expect(commands.usedColors()).toEqual([]);
+});
+test('one is changed wherever it is chosen, and nowhere else', () => {
+  const words = { text: [{ text: 'b', color: RED }] };
+  const { editor, commands, fill } = open(
+    colored('a', RED),
+    colored('b', '#ffffff', words),
+    colored('c', RED),
+  );
+  editor.select(['a', 'b']);
+  commands.changeUsedColor(0, BLUE);
+  expect([fill('a'), fill('b'), fill('c')]).toEqual([BLUE, '#ffffff', RED]);
+  expect(get(editor.page(), 'b').text).toEqual([{ text: 'b', color: BLUE }]);
+  editor.undo();
+  expect(fill('a')).toBe(RED);
+});
+test('a color that becomes another one on its way leaves that one alone, and it is one step back', () => {
+  const { editor, commands, fill } = open(colored('a', RED), colored('b', BLUE));
+  editor.select(['a', 'b']);
+  expect(commands.usedColors()).toHaveLength(2);
+  commands.changeUsedColor(0, BLUE);
+  expect(commands.usedColors()).toHaveLength(2);
+  commands.changeUsedColor(0, '#ffffff');
+  expect([fill('a'), fill('b')]).toEqual(['#ffffff', BLUE]);
+  editor.undo();
+  expect([fill('a'), fill('b')]).toEqual([RED, BLUE]);
+  commands.changeUsedColor(0, BLUE);
+  // Chosen anew, they are one
+  editor.select(['a']);
+  commands.usedColors();
+  editor.select(['a', 'b']);
+  expect(commands.usedColors()).toEqual([{ color: BLUE, count: 2 }]);
+});
+test('a shape that gets another color this way goes by its style no longer', () => {
+  const { editor, commands } = open(colored('a', RED, { text: richOf('') }));
+  editor.select(['a']);
+  commands.makeStyle('fill', 'Main');
+  commands.changeUsedColor(0, BLUE);
+  expect(get(editor.page(), 'a').styled).toBeUndefined();
+});

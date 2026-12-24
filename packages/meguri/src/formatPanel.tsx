@@ -18,6 +18,7 @@ import { AnchorPart } from './anchorPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { BpmnPart } from './bpmnPart';
+import { ColorsPart } from './colorsPart';
 import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
@@ -205,6 +206,7 @@ export function FormatPanel({
       <LayerRow {...some} />
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />
+      <ColorsPart commands={commands} words={words} />
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />

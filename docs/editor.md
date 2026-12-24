@@ -754,6 +754,13 @@ Styles belong to one drawing: what you copy into another one keeps its look, but
 drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
 
+### The colors of what is chosen
+
+Choose several shapes, or a frame with others in it, and the format panel lists the colors in them: fills, lines, shadings
+and texts, each with the number of places where it is. Change one, and it changes in all of them, so that a card or a whole
+page gets another color at once, without a style. What goes by a style there goes by it no longer. The list is left out
+where there are more than 24 colors or 2,000 shapes.
+
 ## Kits: components of other drawings
 
 A kit is a drawing whose components and styles are used in others. It is a file like any other: make the components of

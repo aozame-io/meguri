@@ -224,6 +224,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 用于交付的图片。每个图形都可以指定导出为哪些图片，例如两种大小的 PNG 和 SVG。通过“文件”菜单可将全部图片打包成一个 ZIP 下载。
 
+## diagrams-design--colors-of-the-selection
+
+选中多个图形时，格式面板会列出其中使用的颜色。修改其中一个，所有使用它的地方都会改变。
+
 ## diagrams-reading
 
 带 `readOnly` 的 `DiagramEditor`，用来看图。可以移动、缩放、查找和下载，链接也可以使用。
