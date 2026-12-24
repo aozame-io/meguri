@@ -45,4 +45,5 @@ export { scenariosOf, type Scenario } from './play/scenarios';
 export { createPlayer, type Player, type PlayerOptions } from './play/player';
 export { createExplorer, type Explorer, type ExplorerOptions } from './explore/explorer';
 export type { Way } from './explore/joins';
-export { createStage, type Stage, type StageOptions } from './editor/stage';
+export { createStage, type Stage } from './editor/stage';
+export type { StageOptions } from './editor/stageOptions';

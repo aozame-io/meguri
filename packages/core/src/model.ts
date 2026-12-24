@@ -9,6 +9,7 @@ import type { XmlElement } from './file/xml';
 import { newId } from './id';
 import type { Kit } from './kit';
 import type { Rule } from './rule';
+import type { Way } from './shapes/knots';
 import type { Anchors, Sides, Sizing, Stack } from './stack';
 import type { Styled, Styles } from './style';
 
@@ -156,6 +157,8 @@ export type Shape = Common & {
    * it; on a shape as parts of its width and height. `x` and `y` of the box are then a shift from there.
    */
   readonly placed: Point | undefined;
+  /** The points of a form that was drawn with the pen. `shape` holds the outline that they make. */
+  readonly way?: Way | undefined;
   readonly stack?: Stack | undefined;
   readonly sizing?: Sizing | undefined;
   readonly anchors?: Anchors | undefined;
@@ -281,17 +284,15 @@ export function newLayer(id: string = newId()): Layer {
 export const endAt = (thing: string, at?: Point): End => ({ thing, at, point: undefined });
 export const endOn = (point: Point): End => ({ thing: undefined, at: undefined, point });
 
-export function newPage(name: string): Page {
-  return {
-    id: newId(),
-    name,
-    things: [newLayer()],
-    grid: true,
-    gridSize: 10,
-    background: undefined,
-    kept: undefined,
-  };
-}
+export const newPage = (name: string): Page => ({
+  id: newId(),
+  name,
+  things: [newLayer()],
+  grid: true,
+  gridSize: 10,
+  background: undefined,
+  kept: undefined,
+});
 /** An empty drawing with one page. */
 export const newDiagram = (name = 'Page-1'): Diagram => ({
   pages: [newPage(name)],

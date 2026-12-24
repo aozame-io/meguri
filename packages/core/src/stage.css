@@ -16,7 +16,8 @@
     isolation: isolate;
   }
 
-  .meguri-canvas[data-tool="line"] {
+  .meguri-canvas[data-tool="line"],
+  .meguri-canvas[data-tool="pen"] {
     cursor: crosshair;
   }
 
@@ -123,6 +124,7 @@
   }
 
   .meguri-canvas[data-tool="line"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="pen"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="hand"] .meguri-paper [data-thing],
   .meguri-canvas[data-hand] .meguri-paper [data-thing] {
     cursor: inherit;
@@ -157,6 +159,19 @@
   .meguri-over [data-part="turn"] {
     fill: none;
     stroke: var(--ink);
+    stroke-width: 1.5px;
+  }
+
+  /* From a point to where its handle is */
+  .meguri-over [data-part="arm"] {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1px;
+  }
+
+  .meguri-over [data-part="chosen"] {
+    fill: var(--ink);
+    stroke: var(--paper);
     stroke-width: 1.5px;
   }
 

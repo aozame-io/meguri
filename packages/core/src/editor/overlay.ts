@@ -15,15 +15,20 @@ import type { GuideLine } from '../canvas/snapping';
 import { toScreen, type View } from '../canvas/view';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { bendsOf } from '../lines/bends';
+import type { Way } from '../shapes/knots';
 import { cornersOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { textSpot } from './bending';
 import type { Side } from './edits';
 import { foldSigns } from './foldSigns';
 import { grip, reachOf } from './grips';
+import { knotMarks } from './knotMarks';
 import { portsOf } from './ports';
+import type { Shaped } from './shaping';
 
 export type Guides = {
+  /** What is being drawn with the pen, on the sheet. */
+  readonly pen?: Way | undefined;
   /** The frame that is being drawn around things, on the sheet. */
   readonly marquee?: Box | undefined;
   /** The shape that a line would end at. */
@@ -40,6 +45,8 @@ export type OverlayOptions = {
   /** Whether a thing is near enough to what is in sight to be drawn. */
   seen: (id: string) => boolean;
   guides: Guides;
+  /** The shape whose points are shown in place of its handles. */
+  shaped: Shaped | undefined;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;
   /** A finger needs more to hit than a mouse. */
@@ -190,7 +197,9 @@ function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
 }
 
 function handlesOf(options: OverlayOptions): Mark[] {
-  const { scene, view, selection, touch } = options;
+  const { scene, view, selection, touch, shaped } = options;
+  if (shaped !== undefined)
+    return knotMarks(shaped.way, { view, touch, knot: shaped.knot, divides: true });
   const [only] = selection;
   if (only !== undefined && selection.length === 1 && scene.lines.has(only))
     return lineHandles(options, only);
@@ -213,8 +222,8 @@ function handlesOf(options: OverlayOptions): Mark[] {
 const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-part': part });
 
 export function overlayOf(options: OverlayOptions): Mark {
-  const { scene, view, selection, guides, handles } = options;
-  const { marquee, target, home, lines = [] } = guides;
+  const { scene, view, selection, guides, handles, touch } = options;
+  const { pen, marquee, target, home, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
   const placeOn = (box: Box): Box =>
     boxAround([
@@ -248,6 +257,9 @@ export function overlayOf(options: OverlayOptions): Mark {
       }),
     ),
     ...(handles ? handlesOf(options) : []),
+    ...(pen === undefined
+      ? []
+      : knotMarks(pen, { view, touch, knot: pen.knots.length - 1, divides: false })),
     ...(marquee === undefined ? [] : [frame(placeOn(marquee), 'marquee')]),
   ]);
 }

@@ -9,6 +9,7 @@ import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
+import { wayIn } from './ways';
 
 export type Entries = Record<string, string | undefined>;
 
@@ -83,6 +84,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         container: bit(thing.container),
         collapsible: bit(thing.foldable),
         ...componentIn(thing.component),
+        ...wayIn(thing.way),
         ...stackIn(thing.stack),
         ...sizingIn(thing.sizing),
         ...anchorsIn(thing.anchors),

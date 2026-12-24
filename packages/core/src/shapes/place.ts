@@ -144,7 +144,10 @@ export function placeOf(family: Family, shape: Shape, onLine?: OnLine): Placed {
 }
 
 /** How the points of a form, drawn from the corner of its box, get to their place on it. */
-function putting({ params, flipX, flipY }: Shape, { width, height }: Box): (point: Point) => Point {
+export function putting(
+  { params, flipX, flipY }: Shape,
+  { width, height }: Box,
+): (point: Point) => Point {
   const turns = params['turns'] ?? 0;
   const lies = turns % 2 === 1;
   // Drawn as wide as it is after the quarter turns, around the same middle
