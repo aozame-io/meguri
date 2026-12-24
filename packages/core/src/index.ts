@@ -43,6 +43,7 @@ export type { Screens } from './editor/screens';
 export type { Move } from './play/moves';
 export { scenariosOf, type Scenario } from './play/scenarios';
 export { createPlayer, type Player, type PlayerOptions } from './play/player';
+export { createPresenter, type Presenter, type PresenterOptions } from './play/presenter';
 export { createExplorer, type Explorer, type ExplorerOptions } from './explore/explorer';
 export type { Way } from './explore/joins';
 export { type MenuAsked } from './editor/doubleClick';

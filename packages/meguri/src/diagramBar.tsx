@@ -1,19 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import {
-  formatOf,
-  type DiagramFormat,
-  type OwnShape,
-  type Screens,
-  type Stage,
-  type Thing,
-} from '@meguri-dev/core';
+import type { OwnShape, Screens, Stage, Thing } from '@meguri-dev/core';
 import type { ToolName } from '@meguri-dev/core/internal';
 
 import {
   CopyIcon,
   ExpandIcon,
-  FileIcon,
   LayersIcon,
   LineIcon,
   MapIcon,
@@ -38,6 +30,7 @@ import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '
 
 import type { DownloadKind } from './downloads';
 import { ExploreButton } from './exploreWindow';
+import { FileMenu } from './fileMenu';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { PlayButton } from './playWindow';
@@ -77,17 +70,9 @@ export type DiagramBarProps = {
   onPrint: () => void;
 };
 
-/** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. */
-const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
-  json: ['json', 'drawio'],
-  drawio: ['drawio', 'json'],
-  flow: ['flow', 'json', 'drawio'],
-};
-const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg'];
-
 /** The bar above the drawing. */
 export function DiagramBar(props: DiagramBarProps) {
-  const { stage, words, locale, readOnly, narrow, shapes, format, onSave, onDownload } = props;
+  const { stage, words, locale, readOnly, narrow, shapes, format } = props;
   const editor = stage?.editor;
   const commands = stage?.commands;
   const state = editor?.state();
@@ -96,8 +81,6 @@ export function DiagramBar(props: DiagramBarProps) {
   const said = editor?.diagram().pages.flatMap(({ comments = [] }) => comments) ?? [];
   const hasComments = props.commented || said.length > 0;
   const waiting = said.filter(({ done }) => done !== true).length;
-  // The form that the drawing came in is the first
-  const files = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
   const fromTextId = useId();
   const fromTemplateId = useId();
   const [asked, setAsked] = useState(false);
@@ -123,36 +106,12 @@ export function DiagramBar(props: DiagramBarProps) {
           onClick={props.onShapes}
         />
       )}
-      <Menu label={words.file} icon={<FileIcon />}>
-        {readOnly ? null : <MenuItem title={words.open} onClick={props.onOpen} />}
-        {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
-        {readOnly ? null : (
-          <>
-            <MenuItem
-              title={words.fromTemplate}
-              opens={fromTemplateId}
-              onClick={() => setAsked(true)}
-            />
-            <MenuItem title={words.fromText} opens={fromTextId} />
-            <MenuSeparator />
-          </>
-        )}
-        {files.map((kind) => (
-          <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
-        ))}
-        <MenuSeparator />
-        {PICTURES.map((kind) => (
-          <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
-        ))}
-        {nothing ? null : (
-          <>
-            <MenuItem title={words.chosenPng} onClick={() => onDownload('png', true)} />
-            <MenuItem title={words.chosenSvg} onClick={() => onDownload('svg', true)} />
-          </>
-        )}
-        <MenuSeparator />
-        <MenuItem title={words.print} onClick={props.onPrint} />
-      </Menu>
+      <FileMenu
+        {...props}
+        fromTextId={fromTextId}
+        fromTemplateId={fromTemplateId}
+        onTemplates={() => setAsked(true)}
+      />
       {between}
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}

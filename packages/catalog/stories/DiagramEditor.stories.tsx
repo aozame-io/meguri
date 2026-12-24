@@ -1,6 +1,6 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect } from '@soroe/soroe/test';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
@@ -31,11 +31,13 @@ import {
   addRectangle,
   askForMenu,
   changeForm,
+  chooseStart,
   chooseTable,
   changeByText,
   exploreServices,
   findServer,
   findText,
+  presentPages,
 } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
@@ -103,6 +105,11 @@ export const Exploring: Story = {
   play: inEnglish(exploreServices),
 };
 
+/** “Present the pages” in the File menu shows them one at a time over the whole window. The arrow keys turn them. */
+export const Presenting: Story = {
+  play: inEnglish(presentPages),
+};
+
 /** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
 export const Containers: Story = {
   args: { label: 'An order', defaultDiagram: order },
@@ -122,17 +129,7 @@ export const OwnShapes: Story = {
 /** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
 export const SequenceDiagram: Story = {
   args: { label: 'Sign-in', defaultDiagram: sequence },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
-    if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
-    await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
-    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
-    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
-    await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
-  }),
+  play: inEnglish(chooseStart),
 };
 
 /** New lines go around the shapes in between, and find another way when a shape is moved into theirs. */

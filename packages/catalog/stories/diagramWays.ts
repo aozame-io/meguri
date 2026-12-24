@@ -130,3 +130,32 @@ export async function changeForm({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(await part.findByRole('button', { name: 'Hexagon' }));
   await waitFor(() => expect(canvas.getByText(/^Hexagon “Pack it”/u)).toBeInTheDocument());
 }
+
+/** Shows the pages to others, and goes on to the second and back. There it chooses the first shape. */
+export async function presentPages({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Present the pages' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Present the pages' }));
+  await waitFor(() => expect(window.getByText('1 of 2: Sign in')).toBeVisible());
+  await userEvent.keyboard('{ArrowRight}');
+  await waitFor(() => expect(window.getByText('2 of 2: Tables')).toBeVisible());
+  await waitFor(() => expect(window.getByRole('button', { name: 'Next page' })).toBeDisabled());
+  await userEvent.keyboard('{ArrowLeft}{Enter}');
+  await waitFor(() => expect(window.getByText('1 of 2: Sign in')).toBeVisible());
+  await waitFor(() => expect(window.getByText(/^Ellipse “Open the app”/u)).toBeInTheDocument());
+}
+
+/** Chooses the first shape with the keyboard. */
+export async function chooseStart({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+  if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
+  await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
+  await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
+  await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
+  await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
+}
