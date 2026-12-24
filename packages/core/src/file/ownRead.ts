@@ -22,6 +22,7 @@ import { isDataName } from './about';
 import { readComment } from './comments';
 import { readComponent, readTold } from './components';
 import { DiagramError } from './error';
+import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
@@ -214,6 +215,7 @@ const thing =
         start: get('start', arrow, NO_ARROW),
         end: get('end', arrow, NO_ARROW),
         flow: get('flow', flow, undefined),
+        jump: get('jump', readJump, undefined),
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),
       };

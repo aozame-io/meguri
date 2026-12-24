@@ -9,13 +9,14 @@ import type { Part, Pen } from '../shapes/form';
 import { canRound, formOf, isBare, radiusOf } from '../shapes/forms';
 import { pathOfWay, sizedWay } from '../shapes/knots';
 import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
-import { open, pathText, rounded, roundedCorners, type Path } from '../shapes/path';
+import { pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Edge, type Placed } from '../shapes/place';
 import type { Said } from '../shapes/saying';
 import { TABLE } from '../shapes/tables';
 import type { Colors } from './dark';
 import { flowingDashes, flowMarks } from './flow';
 import { gradientId, gradientMark } from './gradient';
+import { hopping, linePath } from './hops';
 import { laneMarks } from './laneMarks';
 import { shadowMarks } from './shadow';
 import { sketched } from './sketch';
@@ -205,21 +206,13 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   return linked(made, shape.link, live);
 }
 
-const SOFT = 0.5;
-/** The way as a pen draws it: with sharp or round corners, or as one curve through its points. */
-function linePath(points: readonly Point[], line: Line): Path {
-  if (line.curved && points.length > 2) return roundedCorners(points, 1e9 * SOFT, false);
-  return line.look.rounded
-    ? roundedCorners(points, 10, false)
-    : open(...points.map(({ x, y }) => [x, y] as const));
-}
-
 /** A line with its way, and with what it says when that is not what is written on it. */
 type Drawn = {
   readonly line: Line;
   readonly points: readonly Point[];
   readonly said: Said | undefined;
   readonly ruled?: Line | undefined;
+  readonly hops?: readonly Point[] | undefined;
 };
 export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark {
   const { points, said } = drawnLine;
@@ -231,10 +224,13 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
   const start = arrowAt(line.start, first, second, look.strokeWidth);
   const end = arrowAt(line.end, last, beforeLast, look.strokeWidth);
   const drawn = [start?.line ?? first, ...points.slice(1, -1), end?.line ?? last];
-  const d = pathText(linePath(drawn, line));
+  const path = linePath(drawn, line);
+  const d = pathText(path);
+  const { jump } = line;
+  const hops = drawnLine.hops ?? [];
   const ink = look.stroke ?? 'none';
   const way = mark('path', {
-    d,
+    d: jump === undefined ? d : pathText(hopping(path, hops, jump, look.strokeWidth)),
     fill: 'none',
     ...pen(look),
     ...flowingDashes(line.flow, dashes(look)),

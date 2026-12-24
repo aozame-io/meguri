@@ -1,5 +1,5 @@
-/** The words for the hand-drawn look and for what moves along lines. */
-import type { Flow, SketchFill } from '@meguri-dev/core/internal';
+/** The words for the hand-drawn look, for what moves along lines and for where lines cross. */
+import type { Flow, Jump, SketchFill } from '@meguri-dev/core/internal';
 
 export type EffectWords = {
   sketch: string;
@@ -11,6 +11,10 @@ export type EffectWords = {
   /** The buttons that stop what moves, and let it go on. */
   flowOff: string;
   flowOn: string;
+  /** What a line does where it crosses others. */
+  jump: string;
+  jumps: Readonly<Record<'none' | Jump['as'], string>>;
+  jumpSize: string;
 };
 const en: EffectWords = {
   sketch: 'Hand-drawn',
@@ -29,6 +33,9 @@ const en: EffectWords = {
   flowReverse: 'Flows backward',
   flowOff: 'Stop the flow',
   flowOn: 'Let it flow',
+  jump: 'Crossings',
+  jumps: { none: 'Straight over', arc: 'Bow', gap: 'Gap', sharp: 'Peak', line: 'Gap with strokes' },
+  jumpSize: 'Width of crossings',
 };
 const ja: EffectWords = {
   sketch: '手書き風',
@@ -47,6 +54,15 @@ const ja: EffectWords = {
   flowReverse: '逆向きに流す',
   flowOff: '流れを止める',
   flowOn: '流れを動かす',
+  jump: '線の交差',
+  jumps: {
+    none: 'そのまま',
+    arc: '弧で越える',
+    gap: 'すき間',
+    sharp: '山形で越える',
+    line: '縦棒とすき間',
+  },
+  jumpSize: '交差の幅',
 };
 const zh: EffectWords = {
   sketch: '手绘风格',
@@ -65,5 +81,14 @@ const zh: EffectWords = {
   flowReverse: '反向流动',
   flowOff: '停止流动',
   flowOn: '继续流动',
+  jump: '线条交叉',
+  jumps: {
+    none: '直接穿过',
+    arc: '弧形跨越',
+    gap: '断开',
+    sharp: '尖角跨越',
+    line: '断开并加竖线',
+  },
+  jumpSize: '交叉处宽度',
 };
 export const EFFECT_WORDS = { en, ja, zh };

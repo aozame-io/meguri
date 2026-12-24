@@ -8,6 +8,7 @@ import type { Comment } from './comment';
 import type { Component } from './component';
 import type { XmlElement } from './file/xml';
 import { newId } from './id';
+import type { Jump } from './jump';
 import type { Kit } from './kit';
 import type { Rule } from './rule';
 import type { Shade } from './shade';
@@ -191,6 +192,7 @@ export type Line = Common & {
   readonly start: Arrow;
   readonly end: Arrow;
   readonly flow?: Flow | undefined;
+  readonly jump?: Jump | undefined;
   /** Where its text stands along it, from -1 to 1, and how far beside; and how far that is moved. */
   readonly textAt: Point;
   readonly textBy: Point;

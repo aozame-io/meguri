@@ -23,6 +23,7 @@ import { componentOf, linksOf } from './components';
 import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
+import { jumpOf } from './jumps';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { shadeOf } from './shades';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
@@ -158,6 +159,7 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     start: arrowOf(find, 'start'),
     end: arrowOf(find, 'end'),
     flow: flowOf(find),
+    jump: jumpOf(find),
     textAt: { x: numberOf(geometry?.attrs['x'], 0), y: numberOf(geometry?.attrs['y'], 0) },
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
     look: lookOf(find, true),
