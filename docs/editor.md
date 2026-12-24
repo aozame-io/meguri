@@ -407,6 +407,16 @@ between. The file keeps the choice, and here the line goes around again.
 
 A line goes across groups and lifelines, and does not avoid what its ends lie in, or what lies in its ends.
 
+## Where lines cross
+
+“Crossings” in the format panel says what a line does where it crosses another: it goes straight over, or hops over it in a
+bow, a gap, a peak, or a gap between two strokes. “Width of crossings” makes the place wider. Of two lines, the one in front
+hops, so “Bring to front” turns that around. To let all lines of a page hop, choose them with “Select all lines” in the menu of a
+right click.
+
+A line does not hop right beside a corner or an end, and crosses lines that lie close together in one hop. Curved lines
+do not hop, but others hop over them. `.drawio` files say it as `jumpStyle` and `jumpSize`.
+
 ## Lines on which something moves
 
 “Flow” in the format panel lets dashes, dots or rings move along a line, to show which way something goes. “Flows backward”
@@ -438,6 +448,12 @@ behind the shape can be seen. A shape is drawn the same each time, and its text 
 In `.drawio` files this is the sketch style of diagrams.net. The strokes are not the same ones as there. The gap, the angle
 and the width of the lines of the filling, and how much the hand shakes, are taken from the file. The older comic style is
 drawn as a plain shape.
+
+## Letters
+
+Under “Text” in the format panel, make the text of the chosen things bold, italic, underlined or struck through, and choose
+its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
+place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
 
 ## Lining up, groups and layers
 

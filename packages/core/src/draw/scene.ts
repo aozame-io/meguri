@@ -21,6 +21,7 @@ import { ruledThings } from '../shapes/ruling';
 import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
 import { colored } from './dark';
+import { addHops } from './hops';
 import { measureOn } from './text';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
@@ -37,6 +38,8 @@ export type Laid = {
   readonly ruled: Line | undefined;
   /** What a line that goes around shapes asked about them. */
   readonly asked: readonly Asked[] | undefined;
+  /** Where it hops over the lines drawn before it. */
+  readonly hops?: readonly Point[] | undefined;
 };
 export type Scene = {
   readonly page: Page;
@@ -237,6 +240,8 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   for (const line of all) if (endsOnLine(line)) lay(line);
   const isLaid = (thing: Thing): boolean => thing.kind !== 'line' || lines.has(thing.id);
   for (const shape of late) if (around(family, shape).every(isLaid)) place(shape);
+
+  addHops(order, lines);
 
   for (const [id, now] of placed) {
     const was = before?.placed.get(id);

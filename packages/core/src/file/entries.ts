@@ -6,6 +6,7 @@ import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { componentIn, linksIn } from './components';
 import { flowIn, sketchIn } from './effects';
+import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
 import { shadeIn } from './shades';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
@@ -101,6 +102,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...arrows(thing.start, 'start'),
         ...arrows(thing.end, 'end'),
         ...flowIn(thing.flow),
+        ...jumpIn(thing.jump),
         exitX: thing.from.at === undefined ? undefined : numbered(thing.from.at.x),
         exitY: thing.from.at === undefined ? undefined : numbered(thing.from.at.y),
         entryX: thing.to.at === undefined ? undefined : numbered(thing.to.at.x),

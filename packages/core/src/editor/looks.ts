@@ -35,8 +35,8 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
     if (thing.kind === 'shape' && from.kind === 'shape')
       return { ...sameCorners(thing, from), styled };
     if (thing.kind === 'shape' || from.kind !== 'line') return { ...thing, styled };
-    const { route, curved, start, end, flow } = from;
-    return { ...thing, styled, route, curved, start, end, flow };
+    const { route, curved, start, end, flow, jump } = from;
+    return { ...thing, styled, route, curved, start, end, flow, jump };
   });
 }
 

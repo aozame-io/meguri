@@ -21,6 +21,7 @@ import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
+import { TEXT_WORDS } from './textWords';
 import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
 
@@ -60,6 +61,7 @@ export const en: DiagramWords = {
   ...STACK_WORDS.en,
   ...STYLE_WORDS.en,
   ...TABLE_WORDS.en,
+  ...TEXT_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
   ...COMMENT_WORDS.en,
   ...COMPONENT_WORDS.en,
@@ -122,11 +124,6 @@ export const en: DiagramWords = {
   opacity: 'Opacity',
   look: 'Look',
   text: 'Text',
-  textColor: 'Text color',
-  fontSize: 'Text size',
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
   align: 'Horizontal',
   aligns: { left: 'Left', center: 'Center', right: 'Right' },
   valign: 'Vertical',

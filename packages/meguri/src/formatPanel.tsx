@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Look, Shape, TextLook } from '@meguri-dev/core';
+import type { Commands, Look, Shape } from '@meguri-dev/core';
 import {
   canRound,
   CELL,
@@ -9,18 +9,9 @@ import {
   lookSeen,
   SKETCH_FILLS,
   withTableLook,
-  withTableText,
 } from '@meguri-dev/core/internal';
 
-import {
-  AlignCenterIcon,
-  AlignLeftIcon,
-  AlignRightIcon,
-  BoldIcon,
-  ItalicIcon,
-  UnderlineIcon,
-} from '#icons';
-import { Choice, Muted, ToolButton } from '#soroe-ui';
+import { Choice, Muted } from '#soroe-ui';
 
 import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';
@@ -42,6 +33,7 @@ import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
 import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
+import { TextPart } from './textPart';
 import { WayPart } from './wayPart';
 
 import s from './panel.module.css';
@@ -146,90 +138,6 @@ function LookPart({
           }}
         />
       )}
-    </section>
-  );
-}
-
-function TextPart({
-  editor,
-  words,
-  ids,
-  look,
-  shape,
-}: SomeProps & { look: TextLook; shape: Shape | undefined }) {
-  const set = (change: Partial<TextLook>, group?: string): void => {
-    editor.edit((page) => withTableText(page, ids, change), group === undefined ? {} : { group });
-  };
-  const aligns = [
-    { to: 'left', icon: <AlignLeftIcon /> },
-    { to: 'center', icon: <AlignCenterIcon /> },
-    { to: 'right', icon: <AlignRightIcon /> },
-  ] as const;
-  const { top, middle, bottom } = words.valigns;
-  return (
-    <section className={s['part']} aria-label={words.text}>
-      <h3 className={s['title']}>{words.text}</h3>
-      <div className={s['tools']}>
-        <ToolButton
-          icon={<BoldIcon />}
-          label={words.bold}
-          pressed={look.bold}
-          onClick={() => set({ bold: !look.bold })}
-        />
-        <ToolButton
-          icon={<ItalicIcon />}
-          label={words.italic}
-          pressed={look.italic}
-          onClick={() => set({ italic: !look.italic })}
-        />
-        <ToolButton
-          icon={<UnderlineIcon />}
-          label={words.underline}
-          pressed={look.underline}
-          onClick={() => set({ underline: !look.underline })}
-        />
-      </div>
-      <div className={s['tools']} role="group" aria-label={words.align}>
-        {aligns.map(({ to, icon }) => (
-          <ToolButton
-            key={to}
-            icon={icon}
-            label={words.aligns[to]}
-            pressed={look.align === to}
-            onClick={() => set({ align: to })}
-          />
-        ))}
-      </div>
-      {shape === undefined ? null : (
-        <ChooseRow
-          label={words.valign}
-          value={look.valign}
-          options={[
-            ['top', top],
-            ['middle', middle],
-            ['bottom', bottom],
-          ]}
-          onChange={(to) => {
-            if (to === 'top' || to === 'middle' || to === 'bottom') set({ valign: to });
-          }}
-        />
-      )}
-      <NumberRow
-        label={words.fontSize}
-        value={look.size}
-        min={1}
-        max={400}
-        onChange={(size) => set({ size }, 'size')}
-      />
-      <ColorRow
-        label={words.textColor}
-        value={look.color}
-        swatches={swatchesOf(words.colorNames)}
-        swatchesLabel={words.swatches}
-        onChange={(color) => {
-          if (color !== undefined) set({ color }, 'color');
-        }}
-      />
     </section>
   );
 }

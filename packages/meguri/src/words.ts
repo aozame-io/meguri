@@ -25,6 +25,7 @@ import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
+import type { TextWords } from './textWords';
 import type { WayWords } from './wayWords';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
@@ -56,7 +57,8 @@ export type DiagramWords = AboutWords &
   RuleWords &
   StackWords &
   StyleWords &
-  TableWords & {
+  TableWords &
+  TextWords & {
     /** The name of the bar of buttons. */
     tools: string;
     select: string;
@@ -123,11 +125,6 @@ export type DiagramWords = AboutWords &
     opacity: string;
     look: string;
     text: string;
-    textColor: string;
-    fontSize: string;
-    bold: string;
-    italic: string;
-    underline: string;
     align: string;
     aligns: { left: string; center: string; right: string };
     valign: string;
@@ -267,6 +264,8 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     gatewayKinds: { ...words.gatewayKinds, ...own.gatewayKinds },
     dataWays: { ...words.dataWays, ...own.dataWays },
     flows: { ...words.flows, ...own.flows },
+    fonts: { ...words.fonts, ...own.fonts },
+    jumps: { ...words.jumps, ...own.jumps },
     exploreWays: { ...words.exploreWays, ...own.exploreWays },
     gapSides: { ...words.gapSides, ...own.gapSides },
     ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },
