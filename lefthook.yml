@@ -22,6 +22,6 @@ pre-commit:
 
 pre-push:
   jobs:
-    # push 前の関門。いまは全部でも数秒で終わる
+    # push 前の関門。数秒で終わるものだけで、試験は CI が回す
     - name: check
-      run: mise run check
+      run: mise run check:push

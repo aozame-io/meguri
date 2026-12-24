@@ -11,3 +11,7 @@
 - リポジトリのスクリプトはシェルではなく、`bun <ファイル>.ts` で動く TypeScript で書く。例外は `.claude/hooks/session-start.sh` と `scripts/hook-env.sh` だけ。
 - lint と整形の決まり（`config/`）は soroe の写し。ここで変えず、soroe で直して写し直す。
 - draw.io のコード、図形の素材、アイコン、ひな形、名前、ロゴを使わない。`.drawio` を読み書きできるという説明にだけ名前を使う。
+- Rust（`packages/meguri/engine`）を直したら、`mise run build:engine` で `src/engine/wasm.ts` を作り直して一緒にコミットする。
+- `packages/meguri/src/canvas/` は図を知らない土台。ほかのフォルダを import しない（`tests/canvas.test.ts` が見張る）。
+- `.drawio` の読めない所を捨てない。編集せずに保存したら、同じ要素と属性が戻る。
+- CSS のレイヤー `soroe` は Soroe UI と同じ順番で効かせるための名前なので、変えない。

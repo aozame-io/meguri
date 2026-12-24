@@ -45,7 +45,9 @@ run = [
   "bun fmt --no-script .",
   "bun lint --no-script --type-aware --fix",
   "tombi format",
+  "bunx --bun stylelint --fix '**/*.css'",
   "shfmt --write $(git ls-files '*.sh')",
+  "bun scripts/rust.ts fmt",
 ]
 
 [tasks."fmt:check"]
@@ -55,12 +57,31 @@ run = [
   "bun fmt --no-script --check .",
   "tombi format --check",
   "shfmt --diff $(git ls-files '*.sh')",
+  "bun scripts/rust.ts fmt:check",
 ]
 
 [tasks.lint]
-description = "bun lint（型情報つき）。警告も 1 件で落とす"
+description = "bun lint（型情報つき）と CSS の検査（stylelint）。警告も 1 件で落とす"
 depends = ["setup"]
-run = "bun lint --no-script --type-aware --max-warnings=0"
+run = [
+  "bun lint --no-script --type-aware --max-warnings=0",
+  "bunx --bun stylelint --max-warnings=0 '**/*.css'",
+]
+
+[tasks."lint:unused"]
+description = "未使用のファイル・export・依存が無いか確かめる（knip）"
+depends = ["setup"]
+run = "bunx --bun knip --treat-config-hints-as-errors"
+
+[tasks."lint:rust"]
+description = "Rust の検査（clippy。警告も 1 件で落とす）"
+depends = ["setup"]
+run = "bun scripts/rust.ts lint"
+
+[tasks."lint:engine"]
+description = "コミットした Wasm（packages/meguri/src/engine/wasm.ts）が、今の Rust から作ったものかを見る"
+depends = ["setup"]
+run = "bun scripts/diagramEngine.ts check"
 
 [tasks."lint:staged"]
 description = "コミットしようとしているファイルだけ lint する（pre-commit）"
@@ -79,20 +100,50 @@ run = ["arbitre", "zizmor --offline --min-severity=low .github/workflows .github
 [tasks.typecheck]
 description = "型チェック（bun check）"
 depends = ["setup"]
-run = "bun check --no-script -p ."
+# エディターは 3 つのフレームワークで見る。ルートの tsconfig は Preact
+run = [
+  "bun check --no-script -p .",
+  "bun check --no-script -p packages/meguri/tsconfig.react.json",
+  "bun check --no-script -p packages/meguri/tsconfig.hono.json",
+]
 
 # --- テスト --------------------------------------------------------------------
 
+# --parallel は外さない。1 つのプロセスで全部動かすと、前のファイルの window を握り続けて関係のない失敗が出る。
+# 本物の Chrome を使う試験がある。自動で見つからなければ BUN_CHROME_PATH に置き場所を書く。
+
 [tasks.test]
-description = "bun test"
+description = "bun test（Chrome が要る）"
 depends = ["setup"]
 run = "bun test --parallel --timeout 20000"
+
+[tasks."test:rust"]
+description = "Rust の試験（cargo test）"
+depends = ["setup"]
+run = "bun scripts/rust.ts test"
+
+# --- ビルド --------------------------------------------------------------------
+
+[tasks."build:engine"]
+description = "計算（packages/meguri/engine の Rust）を WebAssembly にして、packages/meguri/src/engine/wasm.ts に入れる"
+depends = ["setup"]
+run = "bun scripts/diagramEngine.ts build"
+
+[tasks.pack]
+description = "エディター（packages/meguri）を、npm に出す形（JS・型・CSS）で dist/meguri に書き出す"
+depends = ["setup"]
+run = "bun packages/meguri/pack.ts dist/meguri"
+
+[tasks."build:app"]
+description = "インストールして使うアプリ（packages/app）を dist/app に書き出す"
+depends = ["setup"]
+run = "bun packages/app/build.ts dist/app"
 
 # --- 依存・シークレット --------------------------------------------------------
 
 [tasks.audit]
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner。api.osv.dev に届くこと）"
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/meguri/engine/Cargo.lock"
 
 [tasks."secrets:staged"]
 description = "コミットしようとしている差分に鍵が無いか調べる（pre-commit）"
@@ -106,4 +157,28 @@ run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"
 
 [tasks.check]
 description = "CI と同じ検査を手元でまとめて回す（ネットワークが要る audit を除く）"
-depends = ["fmt:check", "lint", "lint:files", "lint:actions", "typecheck", "test", "secrets"]
+depends = [
+  "fmt:check",
+  "lint",
+  "lint:unused",
+  "lint:rust",
+  "lint:engine",
+  "lint:files",
+  "lint:actions",
+  "typecheck",
+  "test",
+  "test:rust",
+  "secrets",
+]
+
+[tasks."check:push"]
+description = "push 前の関門（pre-push）。数秒で終わるものだけ。試験は CI が回す"
+depends = [
+  "fmt:check",
+  "lint",
+  "lint:unused",
+  "lint:rust",
+  "lint:engine",
+  "lint:files",
+  "typecheck",
+]

@@ -2,16 +2,29 @@
 
 図を描いて、画面もデザインできるエディター。Web アプリに組み込むことも、[Soroe](https://github.com/aozame-io/soroe) の中で画面の試作とレビューに使うこともできるようにします。
 
-いまは準備中です。エディターのコードは [soroe の `packages/diagram`](https://github.com/aozame-io/soroe/tree/main/packages/diagram) にあり、ここへ移します。
+まだ npm には出していません。名前や使い方は、これから変わることがあります。
+
+## 中身
+
+| 場所              | 中身                                                             |
+| ----------------- | ---------------------------------------------------------------- |
+| `packages/meguri` | エディター。React、Preact、hono/jsx で使える                     |
+| `packages/app`    | Mac や Windows に入れて使うアプリ。エディターでファイルを開く    |
+| `tests/oracles`   | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験 |
+
+コードは [soroe の `packages/diagram`](https://github.com/aozame-io/soroe/tree/49fa2a7f/packages/diagram) から写しました。それより前の履歴は soroe にあります。使い方の説明も、いまは [soroe のドキュメント](https://aozame-io.github.io/soroe/ui/diagram)にあります。
 
 ## 開発
 
-[mise](https://mise.jdx.dev/) を入れてから、次を実行します。
+[mise](https://mise.jdx.dev/)、[rustup](https://rustup.rs)、Chrome を入れてから、次を実行します。
 
 ```sh
-mise install    # ツールと依存関係
-mise run check  # CI と同じ検査
+mise install         # ツールと依存関係
+mise run check       # CI と同じ検査
+mise run build:app   # アプリを dist/app に書き出す
 ```
+
+Chrome が見つからないときは、`BUN_CHROME_PATH` に実行ファイルの場所を書きます。
 
 ## ライセンス
 

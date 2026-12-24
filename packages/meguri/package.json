@@ -1,0 +1,63 @@
+{
+  "name": "meguri",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An editor for diagrams for Preact, React and hono/jsx, in the look of Soroe UI: shapes joined by lines, on several pages, opened from and saved to .drawio files",
+  "keywords": [
+    "diagram",
+    "flowchart",
+    "editor",
+    "drawio",
+    "svg",
+    "react",
+    "preact",
+    "hono"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/aozame-io/meguri#readme",
+  "bugs": "https://github.com/aozame-io/meguri/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/meguri.git",
+    "directory": "packages/meguri"
+  },
+  "//": "npm に出す形は pack.ts が作る（mise run pack → dist/meguri）。ここは元のファイルで、exports はアプリと試験が読む。まだ公開しないので private。色と文字は @soroe/ui のトークン、言葉は UiProvider から取る。src/canvas/ は図を知らない土台で、ほかのフォルダを import しない（tests/canvas.test.ts が確かめる）",
+  "type": "module",
+  "exports": {
+    "./hono": "./src/index.ts",
+    "./math": "./src/math/mathjax.ts",
+    "./preact": "./src/index.ts",
+    "./react": "./src/index.ts"
+  },
+  "imports": {
+    "#icons": {
+      "react": "@soroe/icons/react",
+      "hono": "@soroe/icons/hono",
+      "default": "@soroe/icons/preact"
+    },
+    "#jsx": {
+      "react": "./src/runtime.react.ts",
+      "hono": "./src/runtime.hono.ts",
+      "default": "./src/runtime.preact.ts"
+    },
+    "#jsx/*": {
+      "react": "react/*",
+      "hono": "hono/jsx/*",
+      "default": "./src/runtime.preact.ts"
+    },
+    "#soroe-ui": {
+      "react": "@soroe/ui/react",
+      "hono": "@soroe/ui/hono",
+      "default": "@soroe/ui/preact"
+    }
+  },
+  "devDependencies": {
+    "@soroe/icons": "0.1.0-alpha.8",
+    "@soroe/ui": "0.1.0-alpha.8",
+    "dts-bundle-generator": "10.0.0",
+    "hono": "5.0.3",
+    "mathjax-full": "3.2.2",
+    "preact": "11.3.0",
+    "react": "19.3.1"
+  }
+}
