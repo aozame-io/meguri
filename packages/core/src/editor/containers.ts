@@ -58,7 +58,8 @@ export function standingIn({ box, rotation }: Placed, shape: Shape): Shape {
 const layerOver = (family: Family, thing: Thing): Thing | undefined =>
   around(family, thing).find((outer) => outer.kind === 'layer');
 /** What shapes can be taken out of, and put into. */
-const isHome = (thing: Thing | undefined): boolean => thing?.kind === 'layer' || isContainer(thing);
+export const isHome = (thing: Thing | undefined): boolean =>
+  thing?.kind === 'layer' || isContainer(thing);
 
 /** A line between two things of one container lies in that container too, so that it is folded and moved with it. */
 function settledLine(family: Family, line: Line): Line {

@@ -24,7 +24,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
-import { chooseFirst, findNoUndo, readCard } from './diagramReading';
+import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
 import { ways } from './diagramWays';
 import { samples } from './samples';
 
@@ -177,6 +177,12 @@ export const HeldToSides: Story = {
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: samples.products },
   play: inEnglish(changeComponent),
+};
+
+/** The list of what is on the page: choose, hide and lock there, and drag a line to change the order. */
+export const Contents: Story = {
+  args: { label: 'Products', defaultDiagram: samples.products },
+  play: inEnglish(listContents),
 };
 
 /** Variants can differ in several properties, here in the state and the size of a button. A copy has a list for each. */

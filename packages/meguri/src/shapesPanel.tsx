@@ -2,12 +2,19 @@
 /** @jsxImportSource #jsx */
 import type { Kit, OwnShape, Stage } from '@meguri-dev/core';
 
+import { useId, useState } from '#jsx';
+import { TabPanel, Tabs } from '#soroe-ui';
+
 import { ComponentList } from './componentList';
+import { cx } from './cx';
 import type { Failure } from './downloads';
 import { KitList } from './kitList';
+import { Outline } from './outline';
 import { OwnShapes } from './ownShapes';
 import { Palette } from './palette';
 import type { DiagramWords } from './words';
+
+import s from './outline.module.css';
 
 export type ShapesPanelProps = {
   className: string | undefined;
@@ -25,34 +32,62 @@ export type ShapesPanelProps = {
   onFailed: (what: Failure | undefined) => void;
 };
 
-/** What can be put on the page: the shapes of the editor, pictures, and the reader's own. */
+/** What can be put on the page: the shapes of the editor, pictures, and the reader's own. And what is there already. */
 export function ShapesPanel(props: ShapesPanelProps) {
   const { className, stage, words, kits, name, own, onOwn, onAdded, onFailed } = props;
+  const [tab, setTab] = useState<'shapes' | 'contents'>('shapes');
+  const id = useId();
   return (
-    <aside className={className} aria-label={words.shapes}>
-      <Palette
-        stage={() => stage}
-        words={words}
-        onAdded={onAdded}
-        onPictures={(files) => {
-          onFailed(undefined);
-          stage?.addPictures(files);
-          onAdded();
-        }}
+    <aside className={cx(className, tab === 'contents' && s['is-wide'])} aria-label={words.shapes}>
+      <Tabs
+        id={id}
+        className={s['tabs']}
+        label={words.leftPanel}
+        items={[
+          { id: 'shapes', title: words.shapes },
+          { id: 'contents', title: words.contents },
+        ]}
+        selected={tab}
+        onSelect={setTab}
       />
-      {stage === undefined ? null : <ComponentList stage={stage} words={words} onAdded={onAdded} />}
-      {stage === undefined ? null : (
-        <KitList stage={stage} words={words} offered={kits} onAdded={onAdded} onFailed={onFailed} />
-      )}
-      <OwnShapes
-        shapes={own}
-        onChange={onOwn}
-        stage={() => stage}
-        words={words}
-        name={name}
-        onAdded={onAdded}
-        onFailed={() => onFailed('notOpened')}
-      />
+      <TabPanel tabs={id} selected={tab}>
+        {tab === 'contents' && stage !== undefined ? <Outline stage={stage} words={words} /> : null}
+        {tab === 'shapes' ? (
+          <>
+            <Palette
+              stage={() => stage}
+              words={words}
+              onAdded={onAdded}
+              onPictures={(files) => {
+                onFailed(undefined);
+                stage?.addPictures(files);
+                onAdded();
+              }}
+            />
+            {stage === undefined ? null : (
+              <ComponentList stage={stage} words={words} onAdded={onAdded} />
+            )}
+            {stage === undefined ? null : (
+              <KitList
+                stage={stage}
+                words={words}
+                offered={kits}
+                onAdded={onAdded}
+                onFailed={onFailed}
+              />
+            )}
+            <OwnShapes
+              shapes={own}
+              onChange={onOwn}
+              stage={() => stage}
+              words={words}
+              name={name}
+              onAdded={onAdded}
+              onFailed={() => onFailed('notOpened')}
+            />
+          </>
+        ) : null}
+      </TabPanel>
     </aside>
   );
 }
