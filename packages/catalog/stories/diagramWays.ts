@@ -1,7 +1,11 @@
 /** What the stories of following lines and of looking for shapes do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { cutTicket } from './diagramCombine';
+import { changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { openFormat, type Steps } from './diagramPanels';
+import { shapeCup } from './diagramPen';
+import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
 async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
@@ -195,11 +199,21 @@ export const ways = {
   askForMenu,
   changeByText,
   changeForm,
+  changeStyle,
+  chooseFirst,
   chooseTable,
+  cutTicket,
   exploreServices,
   findLifeline,
+  findNoUndo,
   findServer,
   findText,
   hopLines,
+  listContents,
   presentPages,
+  readCard,
+  shapeCup,
+  spreadLines,
+  stopFlow,
+  switchShadow,
 };

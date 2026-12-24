@@ -81,10 +81,12 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       fontWeight: look.bold ? 'bold' : 'normal',
       fontStyle: look.italic ? 'italic' : 'normal',
       textAlign: look.align,
+      lineHeight: String(look.lineHeight),
+      letterSpacing: `${String(look.letterSpacing * view.scale)}px`,
       height: '0px',
     });
     // As high as what is typed, around the same middle as the text it stands for
-    const high = Math.max(field.scrollHeight, size * 1.2 + 6);
+    const high = Math.max(field.scrollHeight, size * look.lineHeight + 6);
     const spare = box.height * view.scale - high;
     const down = { top: 0, middle: spare / 2, bottom: spare }[look.valign];
     Object.assign(field.style, {

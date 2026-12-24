@@ -156,7 +156,8 @@ const textRules = (look: TextLook, named: Named): Rule[] => [
     [look.underline ? 'underline' : [], look.strike ? 'line-through' : []].flat().join(' ') ||
       undefined,
   ],
-  ['line-height', '1.2'],
+  ['line-height', String(tidy(look.lineHeight))],
+  ['letter-spacing', look.letterSpacing === 0 ? undefined : px(look.letterSpacing)],
   ['text-align', look.align],
   ['white-space', look.wraps ? undefined : 'nowrap'],
   ['writing-mode', look.sideways ? 'sideways-lr' : undefined],

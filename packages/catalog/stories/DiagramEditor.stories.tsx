@@ -4,9 +4,7 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
-import { changeStyle, stopFlow, switchShadow } from './diagramEdges';
 import { drawnThings, updateKit } from './diagramKits';
 import {
   changeOwner,
@@ -23,8 +21,6 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
-import { shapeCup } from './diagramPen';
-import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
 import { ways } from './diagramWays';
 import { samples } from './samples';
 
@@ -50,7 +46,7 @@ export default meta;
 type Story = StoryObj<DiagramEditorProps>;
 
 export const Default: Story = {
-  play: inEnglish(chooseFirst),
+  play: inEnglish(ways.chooseFirst),
 };
 
 /** A new drawing. A press on a shape in the list puts it in the middle, a mouse can drag it to its place. */
@@ -182,7 +178,7 @@ export const Components: Story = {
 /** The list of what is on the page: choose, hide and lock there, and drag a line to change the order. */
 export const Contents: Story = {
   args: { label: 'Products', defaultDiagram: samples.products },
-  play: inEnglish(listContents),
+  play: inEnglish(ways.listContents),
 };
 
 /** Variants can differ in several properties, here in the state and the size of a button. A copy has a list for each. */
@@ -206,31 +202,37 @@ export const Kits: Story = {
 /** Forms drawn with “Pen” in the toolbar. Double-click one to see its points: move them, add more, or make them round. */
 export const DrawnWithThePen: Story = {
   args: { label: 'A cup of tea', defaultDiagram: samples.cup },
-  play: inEnglish(shapeCup),
+  play: inEnglish(ways.shapeCup),
 };
 
 /** Choose several shapes to make one of them: put together, cut out of each other, or only where they overlap. */
 export const OneShapeOfSeveral: Story = {
   args: { label: 'A ticket', defaultDiagram: samples.ticket },
-  play: inEnglish(cutTicket),
+  play: inEnglish(ways.cutTicket),
 };
 
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */
 export const Styles: Story = {
   args: { label: 'A shop', defaultDiagram: samples.shop },
-  play: inEnglish(changeStyle),
+  play: inEnglish(ways.changeStyle),
+};
+
+/** Lines that stand further apart, and letters with more or less room between them. */
+export const LineAndLetterSpacing: Story = {
+  args: { label: 'A tea house', defaultDiagram: samples.poster },
+  play: inEnglish(ways.spreadLines),
 };
 
 /** Round corners in pixels, which stay the same at every size, and shadows with a color, a place and a soft edge. */
 export const CornersAndShadows: Story = {
   args: { label: 'A sign-in card', defaultDiagram: samples.notes },
-  play: inEnglish(switchShadow),
+  play: inEnglish(ways.switchShadow),
 };
 
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */
 export const HandDrawnAndFlow: Story = {
   args: { label: 'From order to mail', defaultDiagram: samples.drawn },
-  play: inEnglish(stopFlow),
+  play: inEnglish(ways.stopFlow),
 };
 
 /** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */
@@ -288,11 +290,11 @@ export const DarkPaper: Story = {
 /** A drawing to read: the panel has the size and the CSS of what is chosen. Hold Alt over another shape to see how far it is. */
 export const MeasuresAndCss: Story = {
   args: { label: 'A card', defaultDiagram: samples.card, readOnly: true },
-  play: inEnglish(readCard),
+  play: inEnglish(ways.readCard),
 };
 
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   args: { readOnly: true },
-  play: inEnglish(findNoUndo),
+  play: inEnglish(ways.findNoUndo),
 };

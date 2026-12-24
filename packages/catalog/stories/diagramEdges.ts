@@ -1,4 +1,4 @@
-/** What the stories of styles, corners, shadows and flowing lines do. */
+/** What the stories of styles, spacing, corners, shadows and flowing lines do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
@@ -42,4 +42,28 @@ export async function stopFlow({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
   await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
   await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
+}
+
+/** Puts the lines of the text close together, and apart again. */
+export async function spreadLines(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(4)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  const apart = (): number => {
+    const [first, second] = [...drawing.querySelectorAll('[data-thing="words"] text')].map((line) =>
+      Number(line.getAttribute('y')),
+    );
+    return Math.round((second ?? 0) - (first ?? 0));
+  };
+  drawing.focus();
+  await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}');
+  await openFormat(canvas, userEvent);
+  await expect(apart()).toBe(24);
+  const lines = await canvas.findByRole('spinbutton', { name: /^Line height/u });
+  await userEvent.clear(lines);
+  await userEvent.type(lines, '0.9');
+  await waitFor(() => expect(apart()).toBe(13));
+  await userEvent.clear(lines);
+  await userEvent.type(lines, '1.7');
+  await waitFor(() => expect(apart()).toBe(24));
 }

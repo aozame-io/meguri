@@ -28,6 +28,7 @@ import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
 import { readShade } from './shades';
 import { soundPage } from './sound';
+import { readSpacing } from './spacings';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { readStyled, readStyles } from './styles';
 import {
@@ -109,6 +110,7 @@ const textLook: Read<TextLook> = (value, at) => {
     italic: get('italic', flag, TEXT_LOOK.italic),
     underline: get('underline', flag, TEXT_LOOK.underline),
     strike: get('strike', flag, TEXT_LOOK.strike),
+    ...readSpacing(value, at),
     align: get('align', oneOf('left', 'center', 'right'), TEXT_LOOK.align),
     valign: get('valign', oneOf('top', 'middle', 'bottom'), TEXT_LOOK.valign),
     wraps: get('wraps', flag, TEXT_LOOK.wraps),

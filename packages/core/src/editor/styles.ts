@@ -23,7 +23,18 @@ const textStyleOf = ({
   italic,
   underline,
   strike,
-}: TextStyleLook): TextStyleLook => ({ size, family, bold, italic, underline, strike });
+  lineHeight,
+  letterSpacing,
+}: TextStyleLook): TextStyleLook => ({
+  size,
+  family,
+  bold,
+  italic,
+  underline,
+  strike,
+  lineHeight,
+  letterSpacing,
+});
 const sameText = (a: TextStyleLook, b: TextStyleLook): boolean =>
   JSON.stringify(textStyleOf(a)) === JSON.stringify(textStyleOf(b));
 

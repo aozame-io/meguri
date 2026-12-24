@@ -470,6 +470,10 @@ Under “Text” in the format panel, make the text of the chosen things bold, i
 its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
 place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
 
+“Line height” is how far it is from one line to the next, in text sizes: 1.2 is the usual, 1.6 or so reads well in longer
+texts. “Letter spacing” adds room between the letters, or takes some away when it is less than 0. Both are part of a text
+style. diagrams.net has neither: it keeps them in the file, and draws the text as usual.
+
 ## Lining up, groups and layers
 
 With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the

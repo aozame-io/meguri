@@ -84,6 +84,10 @@ export type TextLook = {
   readonly italic: boolean;
   readonly underline: boolean;
   readonly strike: boolean;
+  /** From one line to the next, in text sizes. */
+  readonly lineHeight: number;
+  /** Between the letters, in pixels. Less than 0, they stand closer. */
+  readonly letterSpacing: number;
   readonly align: 'left' | 'center' | 'right';
   readonly valign: 'top' | 'middle' | 'bottom';
   /** Whether long lines go on below; else they run over the edge. */
@@ -257,6 +261,8 @@ export const TEXT_LOOK: TextLook = {
   italic: false,
   underline: false,
   strike: false,
+  lineHeight: 1.2,
+  letterSpacing: 0,
   align: 'center',
   valign: 'middle',
   wraps: true,

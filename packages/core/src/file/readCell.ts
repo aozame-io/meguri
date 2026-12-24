@@ -26,6 +26,7 @@ import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { shadeOf } from './shades';
+import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
 import { styledOf } from './styles';
@@ -76,6 +77,7 @@ function textLookOf(find: Find, isLine: boolean): TextLook {
     italic: has(2),
     underline: has(4),
     strike: has(8),
+    ...spacingOf(find),
     align: oneOf(find('align'), ['left', 'center', 'right'], 'center'),
     valign: oneOf(find('verticalAlign'), ['top', 'middle', 'bottom'], 'middle'),
     wraps: find('whiteSpace') === 'wrap',

@@ -9,6 +9,7 @@ import { flowIn, sketchIn } from './effects';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
 import { shadeIn } from './shades';
+import { spacingIn } from './spacings';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
 import { wayIn } from './ways';
@@ -44,6 +45,7 @@ const texts = (look: TextLook): Entries => ({
       4 * Number(look.underline) +
       8 * Number(look.strike),
   ),
+  ...spacingIn(look),
   align: look.align,
   verticalAlign: look.valign,
   whiteSpace: look.wraps ? 'wrap' : 'nowrap',

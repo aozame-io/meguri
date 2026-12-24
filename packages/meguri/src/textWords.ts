@@ -9,6 +9,8 @@ export type TextWords = {
   italic: string;
   underline: string;
   strike: string;
+  lineHeight: string;
+  letterSpacing: string;
 };
 
 export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
@@ -21,6 +23,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: 'Italic',
     underline: 'Underline',
     strike: 'Strikethrough',
+    lineHeight: 'Line height',
+    letterSpacing: 'Letter spacing',
   },
   ja: {
     textColor: '文字の色',
@@ -31,6 +35,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下線',
     strike: '取り消し線',
+    lineHeight: '行間',
+    letterSpacing: '字間',
   },
   zh: {
     textColor: '文字颜色',
@@ -41,5 +47,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下划线',
     strike: '删除线',
+    lineHeight: '行高',
+    letterSpacing: '字间距',
   },
 };
