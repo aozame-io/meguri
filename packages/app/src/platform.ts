@@ -1,6 +1,6 @@
 /**
  * What Chrome and Edge have for apps that work on files, and TypeScript's DOM types do not know: windows to choose a
- * file, the files an installed app was opened with, and the offer to install it. Safari and Firefox have none of it.
+ * file, and the files an installed app was opened with. Safari and Firefox have none of it.
  */
 export type FileHandle = {
   readonly name: string;
@@ -18,9 +18,6 @@ type FileTypes = { types: { description: string; accept: Record<string, readonly
 type LaunchQueue = {
   setConsumer: (consumer: (launch: { files?: readonly FileHandle[] }) => void) => void;
 };
-
-/** The event of a browser that would install the app. */
-export type InstallOffer = Event & { prompt: () => Promise<unknown> };
 
 export type Platform = {
   showOpenFilePicker?: (options: FileTypes) => Promise<FileHandle[]>;

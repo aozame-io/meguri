@@ -17,7 +17,7 @@ Open the address of the app in Chrome or Edge and press “Install the app”. T
 | Edge    | … → More tools → Apps → Install this site as an app |
 
 The app opens without a network from the second time on. A new version is fetched while the app is open, and is there
-the next time you start it.
+the next time you start it. While no file is open, “Update the app” brings it at once.
 
 ## Open a file
 
