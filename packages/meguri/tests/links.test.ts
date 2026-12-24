@@ -237,6 +237,22 @@ describe('in the panel', () => {
     await click('Open the link');
     expect(shown()).toEqual(['z']);
   });
+  test('a link hides what has a tag, and shows it again', async () => {
+    const editor = await open({ diagram: drawing });
+    await press(thing('b'), 360, 30);
+    const list = one('section[aria-label="Link and data"] select');
+    if (!(list instanceof HTMLSelectElement)) throw new Error('no list');
+    const choice = [...list.options].find(({ textContent }) => textContent === 'Show or hide “x”');
+    list.value = choice?.value ?? '';
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(find(editor.now(), 'b').link).toContain('{"toggle":{"tags":["x"]}}');
+    await click('Open the link');
+    // The line to it goes along
+    expect(shown()).toEqual(['b']);
+    await click('Open the link');
+    expect(shown()).toHaveLength(3);
+  });
   test('data is added, written, filled in and deleted', async () => {
     const editor = await open({ diagram: drawing });
     await press(thing('b'), 360, 30);

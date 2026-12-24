@@ -284,3 +284,6 @@ export function continuedTo(
   const line = lineOf(from.parent, endAt(id), endAt(copy.id));
   return { page: inserted(page, [copy, line]), id: copy.id };
 }
+
+export const named = (page: Page, id: string, name: string): Page =>
+  page.id === id ? { ...page, name } : page;

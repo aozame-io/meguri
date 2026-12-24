@@ -24,6 +24,10 @@ Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、�
 
 「ファイル」メニューの「ページを発表する」で、ページを 1 枚ずつ画面いっぱいに見せられます。矢印キーでめくります。
 
+## diagrams-reading--link-actions
+
+リンクで、タグの付いたものを出したり隠したりできます。`readOnly` では見ている人の画面だけが変わり、図はそのままです。
+
 ## diagrams-diagrameditor--tags
 
 タグは、いくつかのものに共通で付ける名前です。書式パネルから、同じタグの付いたものをまとめて選んだり、隠したり、また出したりできます。
@@ -168,10 +172,14 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 
 ダークテーマでは紙も暗くなり、どの色も白い紙の上とほぼ同じくらい見分けられる色に変わります。`paper="white"` を渡すと、白い紙のままになります。
 
-## diagrams-diagrameditor--measures-and-css
+## diagrams-reading--measures-and-css
 
 読むための図です。選んだものの大きさと CSS がパネルに出ます。Alt を押しながらほかの図形を指すと、間の長さが出ます。
 
-## diagrams-diagrameditor--read-only
+## diagrams-reading--read-only
 
 `readOnly` を付けると、図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。
+
+## diagrams-reading
+
+`readOnly` を付けた `DiagramEditor` です。図を動かす、拡大する、探す、ダウンロードすることができ、リンクも使えます。

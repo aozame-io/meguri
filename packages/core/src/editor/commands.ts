@@ -1,5 +1,5 @@
 /** What the buttons and the keys do. */
-import { grow, middle, type Point } from '../canvas/geometry';
+import { grow, holdsBox, middle, type Point } from '../canvas/geometry';
 import { onGrid } from '../canvas/grid';
 import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
@@ -29,6 +29,7 @@ import { pageCommands } from './pages';
 import { meant } from './picking';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
+import { sightOf } from './sight';
 import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, likeStandardLine, standardCommands } from './standard';
 import { styleCommands } from './styles';
@@ -70,6 +71,16 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     if (box !== undefined && screen().width > 0) setView(reveal(view, box, screen()));
   };
   /** Shows everything, not larger than it is. */
+  /** Shows the whole page when some of these are out of sight. */
+  const bring = (ids: readonly string[]): void => {
+    const box = editor.bounds(ids);
+    if (
+      box !== undefined &&
+      screen().width > 0 &&
+      !holdsBox(sightOf(editor.state().view, screen()), box)
+    )
+      fit();
+  };
   const fit = (): void => {
     const box = editor.bounds();
     const size = screen();
@@ -272,7 +283,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       setView(zoomedAt(editor.state().view, { x: width / 2, y: height / 2 }, scale));
     },
     fit,
-    ...linkCommands(editor, { visit, fit, lead }),
+    ...linkCommands(editor, { visit, fit, bring, lead }),
   };
 }
 

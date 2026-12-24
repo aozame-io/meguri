@@ -25,7 +25,7 @@ function tagsOf(page: Page): readonly Tag[] {
 const having = (page: Page, tag: string): string[] =>
   page.things.flatMap(({ id, tags = [] }) => (tags.includes(tag) ? [id] : []));
 /** Those that can be chosen: they are seen, and not locked. */
-function open(page: Page, ids: readonly string[]): string[] {
+export function openOf(page: Page, ids: readonly string[]): string[] {
   const family = familyOf(page.things);
   return ids.filter((id) => {
     const thing = family.byId.get(id);
@@ -48,13 +48,13 @@ export function tagCommands(editor: Editor) {
     },
     chooseTag(tag: string): void {
       const page = editor.page();
-      editor.select(open(page, having(page, tag)));
+      editor.select(openOf(page, having(page, tag)));
     },
     /** Hides all that have the tag, or shows them. What is hidden is not chosen any more. */
     hideTag(tag: string, hidden: boolean): void {
       const before = editor.page();
       const page = patched(before, having(before, tag), (thing) => ({ ...thing, hidden }));
-      editor.edit(() => page, { select: open(page, editor.selection()) });
+      editor.edit(() => page, { select: openOf(page, editor.selection()) });
     },
   };
 }
