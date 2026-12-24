@@ -9,6 +9,12 @@ export type TextWords = {
   italic: string;
   underline: string;
   strike: string;
+  /** The name of the buttons beside the field a text is typed in, for the letters chosen there. */
+  letters: string;
+  smaller: string;
+  larger: string;
+  /** Makes the letters look as the rest of the text. */
+  plainLetters: string;
 };
 
 export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
@@ -21,6 +27,10 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: 'Italic',
     underline: 'Underline',
     strike: 'Strikethrough',
+    letters: 'Chosen letters',
+    smaller: 'Smaller letters',
+    larger: 'Larger letters',
+    plainLetters: 'As the rest of the text',
   },
   ja: {
     textColor: '文字の色',
@@ -31,6 +41,10 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下線',
     strike: '取り消し線',
+    letters: '選んだ文字',
+    smaller: '文字を小さく',
+    larger: '文字を大きく',
+    plainLetters: 'ほかの文字と同じにする',
   },
   zh: {
     textColor: '文字颜色',
@@ -41,5 +55,9 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下划线',
     strike: '删除线',
+    letters: '选中的文字',
+    smaller: '缩小文字',
+    larger: '放大文字',
+    plainLetters: '恢复成与其他文字相同',
   },
 };

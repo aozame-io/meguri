@@ -24,7 +24,7 @@ import { FormatPanel } from './formatPanel';
 import { InspectPanel } from './inspectPanel';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
-import { isNarrow, NARROW_PANELS, PANELS, toggled, type Panels } from './panels';
+import { isNarrow, NARROW_PANELS, PANELS, shownOf, toggled, type Panels } from './panels';
 import { printDiagram } from './printing';
 import { ShapesPanel } from './shapesPanel';
 import { useComments } from './useComments';
@@ -100,9 +100,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         now.props.onChange?.(next);
       },
       onState() {
-        // The panels show nothing of a drag that is going on, so they are not drawn with it
-        const { history, view, tool, fixed, whitePaper, still, shaping } = made.editor.state();
-        const next = [history, view.scale, tool, fixed, whitePaper, still, shaping];
+        const next = shownOf(made.editor.state());
         if (next.every((value, i) => value === before[i])) return;
         before = next;
         setVersion((version: number) => version + 1);

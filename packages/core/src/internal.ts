@@ -7,7 +7,7 @@ export { measuring } from './draw/text';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';
 export { isComposing } from './editor/composing';
-export { type ToolName } from './editor/editor';
+export { type EditorState, type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
 export { isBareKit, kitFrom, kitOnce, type KitState } from './editor/kits';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';

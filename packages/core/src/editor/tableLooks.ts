@@ -1,5 +1,6 @@
 /** How a chosen table looks and is changed: most of what is said of it is meant for its cells. */
 import type { Look, Page, Shape, TextLook, Thing } from '../model';
+import { withoutLetters } from '../runs';
 import { paramsOf, titleOf } from '../shapes/lanes';
 import { familyOf, withInner } from '../shapes/place';
 import { INHERIT } from '../shapes/tableEdges';
@@ -44,8 +45,10 @@ export function withTableLook(page: Page, ids: readonly string[], change: Partia
   );
 }
 
-export const withTableText = (
-  page: Page,
-  ids: readonly string[],
-  change: Partial<TextLook>,
-): Page => withTextLook(page, [...ids, ...partsOf(page, ids)], change);
+/** All of the text gets that look, also the letters that had another one of their own. */
+export function withTableText(page: Page, ids: readonly string[], change: Partial<TextLook>): Page {
+  const all = [...ids, ...partsOf(page, ids)];
+  return patched(withTextLook(page, all, change), all, (thing: Thing) =>
+    thing.text.length === 0 ? thing : { ...thing, text: withoutLetters(thing.text, change) },
+  );
+}

@@ -1,0 +1,98 @@
+/** A text with its letters as elements of the page: written there, read back, and chosen. */
+import { darkOf } from '../draw/dark';
+import { plain, type RichText, type Run, type TextLook } from '../model';
+import { joined, type Letters } from '../runs';
+
+/** How many letters lie before the first chosen one, and before the first after them. */
+export type Span = readonly [from: number, to: number];
+
+const isElement = (node: Node): node is HTMLElement => node.nodeType === 1;
+const lastIn = (node: Node): Node => (node.lastChild === null ? node : lastIn(node.lastChild));
+
+export function letterDom(element: HTMLElement, look: TextLook) {
+  const page = element.ownerDocument;
+  /** What the elements in the field say of their letters, by the number they carry. */
+  const known: Letters[] = [];
+
+  const styled = (run: Run): HTMLElement => {
+    const { text, ...letters } = run;
+    const span = page.createElement('span');
+    span.dataset['letters'] = String(known.push(letters) - 1);
+    span.textContent = text;
+    const { style } = span;
+    if (run.bold !== undefined) style.fontWeight = run.bold ? 'bold' : 'normal';
+    if (run.italic !== undefined) style.fontStyle = run.italic ? 'italic' : 'normal';
+    const lines = [
+      (run.underline ?? look.underline) ? 'underline' : '',
+      (run.strike ?? look.strike) ? 'line-through' : '',
+    ];
+    style.textDecoration = lines.join(' ').trim();
+    if (run.color !== undefined) style.color = `light-dark(${run.color}, ${darkOf(run.color)})`;
+    if (run.size !== undefined) style.fontSize = `${String(run.size / look.size)}em`;
+    return span;
+  };
+  const write = (now: RichText): void => {
+    known.length = 0;
+    const isOpen = now.length === 0 || now.at(-1)?.text.endsWith('\n') === true;
+    // An empty line at the end has no height without it
+    element.replaceChildren(...now.map(styled), ...(isOpen ? [page.createElement('br')] : []));
+  };
+
+  /** What stands in a part of the field. */
+  const readIn = (part: Node): Run[] => {
+    const runs: Run[] = [];
+    const walk = (node: Node, letters: Letters): void => {
+      if (node.nodeType === 3) runs.push({ ...letters, text: node.textContent ?? '' });
+      if (!isElement(node) && node !== part) return;
+      if (node.nodeName === 'BR') runs.push({ ...letters, text: '\n' });
+      if (node.nodeName === 'DIV' && node !== part && runs.length > 0) runs.push({ text: '\n' });
+      const number = isElement(node) ? node.dataset['letters'] : undefined;
+      const inside = number === undefined ? letters : (known[Number(number)] ?? letters);
+      for (const child of node.childNodes) walk(child, inside);
+    };
+    walk(part, {});
+    return runs;
+  };
+  /** The text, without the line break that only holds an empty line open. */
+  const read = (): RichText => {
+    const runs = readIn(element);
+    return joined(lastIn(element).nodeName === 'BR' ? runs.slice(0, -1) : runs);
+  };
+  /** The chosen letters, while they are in the field. */
+  const chosen = (): Span | undefined => {
+    const found = page.getSelection();
+    if (found === null || found.rangeCount === 0) return undefined;
+    const range = found.getRangeAt(0);
+    if (!element.contains(range.commonAncestorContainer)) return undefined;
+    const long = plain(read()).length;
+    const lettersTo = (node: Node, offset: number): number => {
+      const before = page.createRange();
+      before.setStart(element, 0);
+      before.setEnd(node, offset);
+      return Math.min(plain(readIn(before.cloneContents())).length, long);
+    };
+    return [
+      lettersTo(range.startContainer, range.startOffset),
+      lettersTo(range.endContainer, range.endOffset),
+    ];
+  };
+  /** The place that so many letters lie before, in what we wrote. */
+  const placeAt = (letters: number): [Node, number] => {
+    let left = letters;
+    for (const { firstChild } of element.childNodes) {
+      const long = firstChild?.textContent?.length ?? 0;
+      if (firstChild !== null && left <= long) return [firstChild, left];
+      left -= long;
+    }
+    return [element, 0];
+  };
+
+  return {
+    write,
+    read,
+    chosen,
+    choose: (span: Span): void => {
+      page.getSelection()?.setBaseAndExtent(...placeAt(span[0]), ...placeAt(span[1]));
+    },
+  };
+}

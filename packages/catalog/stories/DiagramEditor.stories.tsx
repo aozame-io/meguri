@@ -5,7 +5,6 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { switchShadow } from './diagramEdges';
 import { drawnThings, updateKit } from './diagramKits';
 import {
   changeComponent,
@@ -16,17 +15,10 @@ import {
   fillCard,
   foldOrder,
   holdClose,
-  insertTemplate,
-  keepShape,
-  settleComment,
-  stopFlow,
   tryScreens,
   trySwitches,
-  turnFormulas,
-  turnPaper,
   turnWrap,
 } from './diagramPanels';
-import { shapeCup } from './diagramPen';
 import { chooseFirst, readCard } from './diagramReading';
 import { ways } from './diagramWays';
 import { process } from './sampleBpmn';
@@ -115,7 +107,7 @@ export const OwnShapes: Story = {
     defaultDiagram: order,
     defaultOwnShapes: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
   },
-  play: inEnglish(keepShape),
+  play: inEnglish(ways.keepShape),
 };
 
 /** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
@@ -148,6 +140,11 @@ export const ChangeOfShape: Story = {
   play: inEnglish(ways.changeForm),
 };
 
+/** While a text is typed, the buttons beside it make the chosen letters bold, larger or red, and leave the others as they are. */
+export const LettersOfText: Story = {
+  play: inEnglish(ways.changeLetters),
+};
+
 /** Where lines cross, one can hop over the other: “Crossings” in the format panel gives it a bow, a gap or a peak. */
 export const Crossings: Story = {
   args: { label: 'Wiring', defaultDiagram: wired },
@@ -173,7 +170,7 @@ export const Templates: Story = {
     defaultDiagram: empty,
     templates: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
   },
-  play: inEnglish(insertTemplate),
+  play: inEnglish(ways.insertTemplate),
 };
 
 /** The names in the text are filled in with data. With `readOnly`, a click opens the link of a shape. */
@@ -221,7 +218,7 @@ export const Kits: Story = {
 /** Forms drawn with “Pen” in the toolbar. Double-click one to see its points: move them, add more, or make them round. */
 export const DrawnWithThePen: Story = {
   args: { label: 'A cup of tea', defaultDiagram: cup },
-  play: inEnglish(shapeCup),
+  play: inEnglish(ways.shapeCup),
 };
 
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */
@@ -233,13 +230,13 @@ export const Styles: Story = {
 /** Round corners in pixels, which stay the same at every size, and shadows with a color, a place and a soft edge. */
 export const CornersAndShadows: Story = {
   args: { label: 'A sign-in card', defaultDiagram: notes },
-  play: inEnglish(switchShadow),
+  play: inEnglish(ways.switchShadow),
 };
 
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */
 export const HandDrawnAndFlow: Story = {
   args: { label: 'From order to mail', defaultDiagram: drawn },
-  play: inEnglish(stopFlow),
+  play: inEnglish(ways.stopFlow),
 };
 
 /** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */
@@ -257,7 +254,7 @@ export const OfficeNetwork: Story = {
 /** Formulas in the texts, drawn by MathJax, which is loaded with the first page that has some. They are written as in draw.io. */
 export const Formulas: Story = {
   args: { label: 'The area of a circle', defaultDiagram: circle, formulas: mathjax },
-  play: inEnglish(turnFormulas),
+  play: inEnglish(ways.turnFormulas),
 };
 
 /** The rules of the page color shapes and lines by their data: here a service that is down, and how busy the others are. */
@@ -275,13 +272,13 @@ export const ScreenFlow: Story = {
 /** With `author`, people say what they think of a place in the drawing, answer each other, and settle it. The comments are saved in the file. */
 export const Comments: Story = {
   args: { label: 'From shop to order', defaultDiagram: reviewed, screens, author: 'Mika' },
-  play: inEnglish(settleComment),
+  play: inEnglish(ways.settleComment),
 };
 
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */
 export const DarkPaper: Story = {
   args: { label: 'Prices', defaultDiagram: prices },
-  play: inEnglish(turnPaper),
+  play: inEnglish(ways.turnPaper),
 };
 
 /** A drawing to read: the panel has the size and the CSS of what is chosen. Hold Alt over another shape to see how far it is. */

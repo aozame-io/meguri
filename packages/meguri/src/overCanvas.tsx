@@ -5,6 +5,7 @@ import type { Stage } from '@meguri-dev/core';
 import { useEffect, useRef } from '#jsx';
 
 import { cx } from './cx';
+import { LettersBar } from './lettersBar';
 import { SearchBar } from './searchBar';
 import type { DiagramWords } from './words';
 
@@ -19,14 +20,16 @@ export type OverCanvasProps = {
   mapped: boolean;
 };
 
-/** What lies over the drawing: the search, and the small map. */
+/** What lies over the drawing: the buttons for a text, the search, and the small map. */
 export function OverCanvas({ stage, words, searches, onSearchClose, mapped }: OverCanvasProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     stage?.mapOn(mapRef.current ?? undefined);
   }, [stage, mapped]);
+  const isTyping = stage?.editor.state().typing !== undefined;
   return (
     <div className={s['over-canvas']}>
+      {isTyping ? <LettersBar stage={stage} words={words} /> : null}
       {searches > 0 && stage !== undefined ? (
         <SearchBar asked={searches} stage={stage} words={words} onClose={onSearchClose} />
       ) : null}

@@ -4,6 +4,7 @@
  * safe to open.
  */
 import type { RichText, Run } from '../model';
+import { joined, type Letters } from '../runs';
 import { colorOf } from './color';
 import { decoded } from './xml';
 
@@ -43,8 +44,7 @@ const ENTITIES: Readonly<Record<string, string>> = {
   harr: '↔',
 };
 
-type Style = Omit<Run, 'text'>;
-type Open = { tag: string; style: Style; block: boolean };
+type Open = { tag: string; style: Letters; block: boolean };
 
 const TOKEN =
   /<!--[\s\S]*?-->|<(?<close>\/?)(?<tag>[a-zA-Z][\w:-]*)(?<attrs>(?:"[^"]*"|'[^']*'|[^>"'])*)>|(?<text>[^<]+|<)/gu;
@@ -67,8 +67,8 @@ const attrOf = (attrs: string, name: string): string | undefined => {
   return value === undefined ? undefined : decoded(value, ENTITIES);
 };
 
-function styleOf(tag: string, attrs: string): Style {
-  const style: { -readonly [K in keyof Style]: Style[K] } = {};
+function styleOf(tag: string, attrs: string): Letters {
+  const style: { -readonly [K in keyof Letters]: Letters[K] } = {};
   if (tag === 'b' || tag === 'strong' || /^h[1-6]$/u.test(tag)) style.bold = true;
   if (tag === 'i' || tag === 'em') style.italic = true;
   if (tag === 'u') style.underline = true;
@@ -95,23 +95,6 @@ function styleOf(tag: string, attrs: string): Style {
     }
   }
   return style;
-}
-
-const KEYS = ['bold', 'italic', 'underline', 'strike', 'color', 'size'] as const;
-const alike = (a: Style, b: Style): boolean =>
-  KEYS.every((key) => (a[key] ?? false) === (b[key] ?? false));
-
-/** Runs with the same look as one, and none that are empty. */
-function joined(runs: readonly Run[]): RichText {
-  const out: Run[] = [];
-  for (const run of runs) {
-    if (run.text === '') continue;
-    const last = out.at(-1);
-    if (last !== undefined && alike(last, run))
-      out[out.length - 1] = { ...last, text: last.text + run.text };
-    else out.push(run);
-  }
-  return out;
 }
 
 export function readHtml(html: string): RichText {
@@ -184,6 +167,8 @@ const inHtml = (text: string, before: string): string =>
 
 const css = (run: Run): string =>
   [
+    run.bold === false ? 'font-weight: normal;' : '',
+    run.italic === false ? 'font-style: normal;' : '',
     run.color === undefined ? '' : `color: ${run.color};`,
     run.size === undefined ? '' : `font-size: ${String(run.size)}px;`,
   ]
