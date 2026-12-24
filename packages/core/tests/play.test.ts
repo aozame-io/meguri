@@ -5,6 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { newLine, newShape } from '../src/file/fresh';
+import { readDiagram } from '../src/file/open';
 import {
   endAt,
   newLayer,
@@ -16,6 +17,7 @@ import {
 } from '../src/model';
 import { prototypeOf } from '../src/play/moves';
 import { createPlayer, type Player } from '../src/play/player';
+import { scenariosOf } from '../src/play/scenarios';
 
 setupDom();
 
@@ -171,5 +173,53 @@ describe('the player', () => {
   });
   test('begins with the screen of the shape that is chosen', () => {
     expect(open('cart').now()?.id).toBe('cart');
+  });
+});
+
+describe('scenarios', () => {
+  const FLOW = JSON.stringify({
+    scenarios: [
+      { id: 'buy', label: 'Buy coffee' },
+      { id: 'unused', label: 'Nobody goes here' },
+    ],
+    nodes: [
+      { id: 'news', data: { label: 'News', scenarios: ['read'] } },
+      { id: 'shop', data: { label: 'Shop', scenarios: ['read', 'buy'] } },
+      { id: 'cart', data: { label: 'Cart', scenarios: ['buy'] } },
+      { id: 'done', data: { label: 'Done', scenarios: ['buy', 'read'] } },
+    ],
+    edges: [
+      { id: 'a', source: 'news', target: 'shop' },
+      { id: 'b', source: 'shop', target: 'cart' },
+      { id: 'c', source: 'cart', target: 'done' },
+      { id: 'd', source: 'shop', target: 'done', data: { scenarios: ['read'] } },
+    ],
+  });
+  const opened = async () => {
+    const diagram = await readDiagram(FLOW);
+    const [page] = diagram.pages;
+    if (page === undefined) throw new Error('no page');
+    const scene = sceneOf(page, { measure: guessed, live: false });
+    return { diagram, page, scene };
+  };
+  test('are those that pass the page, with the names of the file', async () => {
+    const { diagram, page } = await opened();
+    expect(scenariosOf(diagram, page)).toEqual([
+      { id: 'buy', label: 'Buy coffee' },
+      { id: 'read', label: 'read' },
+    ]);
+  });
+  test('one has only its own screens and moves', async () => {
+    const { scene } = await opened();
+    const { from, start } = prototypeOf(scene, 'buy');
+    const next = (id: string): string[] => from(id).map(({ to }) => to);
+    expect(start()).toBe('shop');
+    // The chosen screen is on another way
+    expect(start('news')).toBe('shop');
+    expect(start('cart')).toBe('cart');
+    // Not to `done`: both screens are on the way, and the line says that it is not
+    expect(next('shop')).toEqual(['cart']);
+    expect(next('news')).toEqual([]);
+    expect(prototypeOf(scene).from('shop')).toHaveLength(2);
   });
 });

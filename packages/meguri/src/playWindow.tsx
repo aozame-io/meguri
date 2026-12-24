@@ -1,12 +1,22 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { createPlayer, type Player, type Screens, type Stage, type Thing } from '@meguri-dev/core';
+import {
+  createPlayer,
+  scenariosOf,
+  type Page,
+  type Player,
+  type Scenario,
+  type Screens,
+  type Stage,
+  type Thing,
+} from '@meguri-dev/core';
 import { screenOf } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, PlayIcon, ResetIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Muted, ToolButton } from '#soroe-ui';
+import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#soroe-ui';
 
+import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';
 
 import s from './play.module.css';
@@ -16,29 +26,42 @@ export type PlayProps = { stage: Stage; words: DiagramWords; screens: Screens | 
 const hasScreen = (thing: Thing): boolean =>
   thing.kind === 'shape' && screenOf(thing) !== undefined;
 
+/** What it began with: an edit of the app in between does not start it again. */
+type Began = {
+  page: Page;
+  scenarios: readonly Scenario[];
+  screens: Screens | undefined;
+  start: string | undefined;
+};
+const beginning = ({ stage: { editor }, screens }: PlayProps): Began => ({
+  page: editor.page(),
+  scenarios: scenariosOf(editor.diagram(), editor.page()),
+  screens,
+  start: editor.selection()[0],
+});
+
 /** The screens one at a time, from the chosen one or the first. */
-function Played({ stage, words, screens }: PlayProps) {
+function Played({ began, words }: { began: Began; words: DiagramWords }) {
   const ref = useRef<HTMLDivElement>(null);
-  // What it began with: an edit of the app in between does not start it again
-  const beganRef = useRef({
-    page: stage.editor.page(),
-    screens,
-    start: stage.editor.selection()[0],
-  });
+  const [scenario, setScenario] = useState('');
   const [player, setPlayer] = useState<Player | undefined>(undefined);
   const [, setTimes] = useState(0);
   useEffect(() => {
     const host = ref.current;
     if (host === null) return undefined;
     const made = createPlayer(host, {
-      ...beganRef.current,
+      page: began.page,
+      screens: began.screens,
+      start: began.start,
+      scenario: scenario === '' ? undefined : scenario,
       onChange: () => setTimes((times: number) => times + 1),
     });
     setPlayer(made);
     return () => {
       made.destroy();
     };
-  }, []);
+  }, [began, scenario]);
+  const { scenarios } = began;
   const moves = player?.moves() ?? [];
   // The others are places on the screen itself
   const beside = moves.filter(({ place }) => place === undefined);
@@ -60,6 +83,24 @@ function Played({ stage, words, screens }: PlayProps) {
         <span className={s['name']} role="status">
           {player?.now()?.name ?? ''}
         </span>
+        {scenarios.length === 0 ? null : (
+          <Select
+            aria-label={words.playScenario}
+            value={scenario}
+            onChange={(event: FieldEvent) => {
+              setScenario(valueOf(event));
+              // The buttons of the last one go at once, not with the effect
+              setPlayer(undefined);
+            }}
+          >
+            <option value="">{words.playAll}</option>
+            {scenarios.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        )}
       </div>
       <div ref={ref} className={s['screen']} />
       <div className={s['moves']} role="group" aria-label={words.playMoves}>
@@ -78,7 +119,8 @@ function Played({ stage, words, screens }: PlayProps) {
 export function PlayButton(props: PlayProps) {
   const { stage, words } = props;
   const id = useId();
-  const [isOpen, setIsOpen] = useState(false);
+  const [began, setBegan] = useState<Began | undefined>(undefined);
+  const isOpen = began !== undefined;
   useEffect(() => {
     const window = document.querySelector(`#${CSS.escape(id)}`);
     if (isOpen && window instanceof HTMLDialogElement && !window.open) window.showModal();
@@ -86,9 +128,13 @@ export function PlayButton(props: PlayProps) {
   if (!stage.editor.page().things.some(hasScreen)) return null;
   return (
     <>
-      <ToolButton icon={<PlayIcon />} label={words.play} onClick={() => setIsOpen(true)} />
-      <Dialog id={id} title={words.play} wide onClose={() => setIsOpen(false)}>
-        {isOpen ? <Played {...props} /> : null}
+      <ToolButton
+        icon={<PlayIcon />}
+        label={words.play}
+        onClick={() => setBegan(beginning(props))}
+      />
+      <Dialog id={id} title={words.play} wide onClose={() => setBegan(undefined)}>
+        {began === undefined ? null : <Played began={began} words={words} />}
         <DialogActions>
           <Button closes={id}>{words.playClose}</Button>
         </DialogActions>

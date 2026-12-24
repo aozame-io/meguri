@@ -53,15 +53,20 @@ const node = (id: string, label: string, ...stories: string[]) => ({
   id,
   data: { label, stories: stories.map((story) => ({ id: story })) },
 });
-const edge = (source: string, target: string, label: string) => ({
+const edge = (source: string, target: string, label: string, ...scenarios: string[]) => ({
   id: `${source}-${target}`,
   source,
   target,
   label,
+  data: { scenarios },
 });
 const flow = await readDiagram(
   JSON.stringify({
     title: 'From shop to order',
+    scenarios: [
+      { id: 'order', label: 'Order coffee' },
+      { id: 'typo', label: 'Mistype the email' },
+    ],
     nodes: [
       node('shop', 'Shop', 'shop--default', 'shop--filtered'),
       node('checkout', 'Checkout', 'checkout--default'),
@@ -70,10 +75,10 @@ const flow = await readDiagram(
       node('sent', 'Order sent', 'order--sent'),
     ],
     edges: [
-      edge('shop', 'checkout', 'Open the cart'),
-      edge('checkout', 'valid', 'Order'),
-      edge('valid', 'error', 'No'),
-      edge('valid', 'sent', 'Yes'),
+      edge('shop', 'checkout', 'Open the cart', 'order', 'typo'),
+      edge('checkout', 'valid', 'Order', 'order', 'typo'),
+      edge('valid', 'error', 'No', 'typo'),
+      edge('valid', 'sent', 'Yes', 'order'),
     ],
   }),
 );

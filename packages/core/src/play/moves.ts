@@ -7,6 +7,7 @@ import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf } from '../editor/screens';
 import { plain, type Arrow, type Shape } from '../model';
 import { isLane } from '../shapes/lanes';
+import { scenariosAt } from './scenarios';
 
 export type Move = {
   /** The id of the line. */
@@ -66,7 +67,15 @@ export type Prototype = {
   readonly inside: (id: string) => readonly string[];
 };
 
-export function prototypeOf(scene: Scene): Prototype {
+/** `scenario`: the id of the only one whose screens and moves count. */
+export function prototypeOf(scene: Scene, scenario?: string): Prototype {
+  const passes = (id: string | undefined): boolean => {
+    const shape = scene.placed.get(id ?? '')?.shape;
+    return (
+      scenario === undefined ||
+      (shape !== undefined && scenariosAt(shape)?.includes(scenario) === true)
+    );
+  };
   const wholes = new Map<string, string | undefined>();
   const whole = (id: string | undefined): string | undefined => {
     if (id === undefined) return undefined;
@@ -93,17 +102,23 @@ export function prototypeOf(scene: Scene): Prototype {
     const line = scene.lines.get(id)?.line;
     const [from, to] = [line?.from.thing, line?.to.thing];
     if (line === undefined || from === undefined || to === undefined) continue;
+    // One that says nothing of scenarios goes with the screens at its ends
+    const own = scenario === undefined ? undefined : scenariosAt(line)?.includes(scenario);
+    if (!(own ?? (passes(whole(from)) && passes(whole(to))))) continue;
     const label = plain(line.text).trim();
     const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
     if (isOn || !isBack) add(id, label, [from, to]);
     if (isBack) add(id, label, [to, from]);
   }
+  const isOn = (id: string): boolean => passes(id) || moves.has(id) || reached.has(id);
   return {
     from: (id) => moves.get(id) ?? [],
     start(id) {
       const wanted = whole(id);
-      if (wanted !== undefined) return wanted;
-      const shapes = scene.order.flatMap((thing) => (thing.kind === 'shape' ? [thing] : []));
+      if (wanted !== undefined && isOn(wanted)) return wanted;
+      const shapes = scene.order.flatMap((thing) =>
+        thing.kind === 'shape' && isOn(thing.id) ? [thing] : [],
+      );
       const [first] = [
         ...shapes.filter((shape) => moves.has(shape.id) && !reached.has(shape.id)),
         ...shapes.filter((shape) => screenOf(shape) !== undefined),

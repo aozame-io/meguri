@@ -139,6 +139,30 @@ describe('trying the screens', () => {
     expect(all('.meguri-play')).toEqual([]);
     expect(opened.edits()).toBe(0);
   });
+  test('a scenario begins at its own first screen', async () => {
+    const node = (id: string, ...scenarios: string[]): object => ({
+      id,
+      data: { label: id, stories: [{ id }], scenarios },
+    });
+    const flow = {
+      scenarios: [{ id: 'pay', label: 'Pay' }],
+      nodes: [node('shop'), node('cart', 'pay'), node('done', 'pay')],
+      edges: [
+        { id: 'a', source: 'shop', target: 'cart' },
+        { id: 'b', source: 'cart', target: 'done' },
+      ],
+    };
+    await open({ diagram: await readDiagram(JSON.stringify(flow)), screens });
+    button('Try the screens').click();
+    await waitFor(() => all('.meguri-play p')[0]?.textContent === 'screen shop');
+    const [list] = all('select[aria-label="Scenario"]');
+    if (!(list instanceof HTMLSelectElement)) throw new Error('no list of scenarios');
+    expect([...list.options].map((one_) => one_.textContent)).toEqual(['All screens', 'Pay']);
+    list.value = 'pay';
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+    await waitFor(() => all('.meguri-play p')[0]?.textContent === 'screen cart');
+    expect(one('.meguri-play p').textContent).toBe('screen cart');
+  });
   test('there is no button for a drawing without screens', async () => {
     await open({ diagram: await readDrawio(fileOf(cells(''))) });
     expect(all('button[aria-label="Try the screens"]')).toEqual([]);

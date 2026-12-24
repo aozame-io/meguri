@@ -12,6 +12,8 @@ export type PlayerOptions = {
   readonly screens?: Screens | undefined;
   /** The id of the shape to begin with, or of one on it. Left out, the first screen that no line leads to. */
   readonly start?: string | undefined;
+  /** The id of a scenario (`scenariosOf`): only its screens and moves are there. Left out, all of them. */
+  readonly scenario?: string | undefined;
   /** Another screen is shown. */
   readonly onChange?: () => void;
 };
@@ -38,7 +40,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     measure: measureOn(options.page, measuring(page)),
     live: true,
   });
-  const prototype = prototypeOf(scene);
+  const prototype = prototypeOf(scene, options.scenario);
   const frame = page.createElement('div');
   frame.className = 'meguri-play';
   // The focus goes here with each screen: what was pressed is gone with the last one
