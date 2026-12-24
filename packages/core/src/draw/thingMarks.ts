@@ -1,5 +1,5 @@
 /** What one thing of a page looks like, as marks. */
-import { add, type Point } from '../canvas/geometry';
+import { add, type Box, type Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import { addressOf } from '../file/address';
 import { arrowAt } from '../lines/arrows';
@@ -19,7 +19,7 @@ import { gradientId, gradientMark } from './gradient';
 import { hopping, linePath } from './hops';
 import { laneMarks } from './laneMarks';
 import { pictureMarks } from './pictureMarks';
-import { shadowMarks } from './shadow';
+import { shadowMarks, withShadow } from './shadow';
 import { sketched } from './sketch';
 import { tableMarks } from './tableMarks';
 import type { Measure } from './text';
@@ -187,11 +187,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   ];
   const children: Mark[] = [
     ...inStyle(forms, shape, live),
-    ...pictureMarks(
-      shape,
-      { width, height },
-      look.rounded && canRound(shape.shape) ? d : undefined,
-    ),
+    ...(shape.image === undefined ? [] : framed(shape, box, { d, fill, live })),
     ...boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
   ];
   const made = mark(
@@ -205,6 +201,27 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
     shape.id,
   );
   return linked(made, shape.link, live);
+}
+
+/** A picture with what is behind it, its border and its shadow. In other shapes these belong to the form. */
+function framed(
+  shape: Shape,
+  size: Box,
+  { d, fill, live }: { d: string; fill: string; live: boolean },
+): Mark[] {
+  const { look } = shape;
+  const { width, height } = size;
+  const edge = look.rounded && canRound(shape.shape) ? d : undefined;
+  const picture = pictureMarks(shape, { width, height }, edge);
+  if (shape.shape !== 'image') return picture;
+  const all = [
+    ...(look.fill === undefined ? [] : inStyle([mark('path', { d, fill })], shape, live)),
+    ...picture,
+    ...(look.stroke === undefined
+      ? []
+      : inStyle([mark('path', { d, fill: 'none', ...pen(look) })], shape, live)),
+  ];
+  return look.shadow ? withShadow(all, look, size) : all;
 }
 
 /** A line with its way, and with what it says when that is not what is written on it. */

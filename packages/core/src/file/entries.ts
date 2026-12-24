@@ -5,7 +5,7 @@ import { wordFor } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { componentIn, linksIn } from './components';
-import { lyingIn } from './crops';
+import { asPicture, lyingIn } from './crops';
 import { flowIn, sketchIn } from './effects';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
@@ -67,7 +67,9 @@ const imageIn = (image: string | undefined): string | undefined =>
   image?.replace(';base64,', ',').replaceAll(';', '%3B');
 
 export const entriesOf = (thing: Shape | Line): Entries => ({
-  ...looks(thing.look),
+  ...(thing.kind === 'shape' && thing.shape === 'image'
+    ? asPicture(looks(thing.look))
+    : looks(thing.look)),
   ...texts(thing.textLook),
   ...(thing.locked ? { locked: '1' } : {}),
   ...linksIn(thing),

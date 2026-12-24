@@ -11,7 +11,7 @@ const CELLS = [
   [
     'round',
     'Round',
-    'meguriFit=cover;rounded=1;absoluteArcSize=1;arcSize=200;',
+    'meguriFit=cover;rounded=1;absoluteArcSize=1;arcSize=200;imageBorder=#ffffff;strokeWidth=6;shadow=1;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=14;',
     'x="785" y="60" width="200" height="200"',
   ],
 ] as const;

@@ -27,6 +27,26 @@ export const lyingOf = (find: Find): Lying => ({
   fit: find(FIT) === 'cover' ? 'cover' : find('imageAspect') === '0' ? 'stretch' : undefined,
   crop: cropOf(find('clipPath')),
 });
+/** A picture has its background and its border under names of their own, and nothing is drawn for the usual ones. */
+const FRAME: Readonly<Record<string, string>> = {
+  fillColor: 'imageBackground',
+  strokeColor: 'imageBorder',
+};
+export const inPicture =
+  (find: Find): Find =>
+  (key) => {
+    const name = FRAME[key];
+    return name === undefined ? find(key) : (find(name) ?? 'none');
+  };
+export const asPicture = (
+  entries: Readonly<Record<string, string | undefined>>,
+): Record<string, string | undefined> =>
+  Object.fromEntries(
+    Object.entries(entries).map(([key, value]) => {
+      const name = FRAME[key];
+      return name === undefined ? [key, value] : [name, value === 'none' ? undefined : value];
+    }),
+  );
 const percent = (part: number): string => `${String(tidy(part * 100))}%`;
 export const lyingIn = ({ fit, crop }: Lying): Record<string, string | undefined> => ({
   [FIT]: fit === 'cover' ? fit : undefined,

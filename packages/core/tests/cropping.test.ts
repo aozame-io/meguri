@@ -6,6 +6,7 @@ import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
+import { withLook } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Diagram, Shape } from '../src/model';
@@ -114,6 +115,30 @@ test('round corners cut the picture, and a square with corners as round as can b
   expect(svg).toContain(`<g clip-path="url(#${id})"><image`);
   expect(drawSvg(await read(''))).not.toContain('clipPath');
   expect(cornerRadius(shapeOf(await read('rounded=1;absoluteArcSize=1;arcSize=9999;')))).toBe(50);
+});
+
+describe('the frame of a picture', () => {
+  test('has a background, a border and a shadow, in the words of diagrams.net', async () => {
+    const { editor, shape } = await open('imageBackground=#ffeecc;imageBorder=#112233;shadow=1;');
+    expect(shape().look).toMatchObject({ fill: '#ffeecc', stroke: '#112233' });
+    const svg = drawSvg(editor.diagram());
+    const [back, picture, border] = ['fill="#ffeecc"', '<image', 'stroke="#112233"'].map((part) =>
+      svg.indexOf(part),
+    );
+    expect(back).toBeGreaterThan(0);
+    expect(picture).toBeGreaterThan(back ?? 0);
+    expect(border).toBeGreaterThan(picture ?? 0);
+    expect(svg).toContain('<feDropShadow');
+    editor.edit((page) => withLook(page, ['a'], { stroke: '#445566', fill: undefined }));
+    const file = writeDiagram(editor.diagram(), 'drawio');
+    expect(file).toContain('imageBorder=#445566');
+    expect(file).not.toMatch(/imageBackground|strokeColor|fillColor/u);
+  });
+  test('has no border from a color that diagrams.net does not draw either', async () => {
+    const diagram = await read('strokeColor=#ff0000;fillColor=#00ff00;');
+    expect(shapeOf(diagram).look).toMatchObject({ fill: undefined, stroke: undefined });
+    expect(writeDiagram(diagram, 'drawio')).toContain('strokeColor=#ff0000');
+  });
 });
 
 describe('files', () => {
