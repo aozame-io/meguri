@@ -17,7 +17,7 @@ import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
 import { kitCommands } from './kits';
 import { mainsOf } from './linking';
-import { linkCommands } from './links';
+import { linkCommands, type Lead } from './links';
 import { freshShape, sizeOf } from './newShapes';
 import { meant } from './picking';
 import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
@@ -33,13 +33,14 @@ export type CommandOptions = {
   newText: () => string;
   /** Opens an address. */
   visit: (address: string) => void;
+  lead?: Lead | undefined;
 };
 /** What can be put on the page: a new shape by its name, or copies of things. */
 export type Stamp = string | readonly Thing[];
 type Copies = { readonly page: Page; readonly ids: readonly string[] };
 export type Commands = ReturnType<typeof createCommands>;
 
-export function createCommands(editor: Editor, { screen, newText, visit }: CommandOptions) {
+export function createCommands(editor: Editor, { screen, newText, visit, lead }: CommandOptions) {
   const kits = kitCommands(editor);
   const isMain = (id: string): boolean =>
     mainsOf(editor.diagram()).some(({ shape }) => shape.id === id) || kits.isOffered(id);
@@ -238,7 +239,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
       setView(zoomedAt(editor.state().view, { x: width / 2, y: height / 2 }, scale));
     },
     fit,
-    ...linkCommands(editor, { visit, fit }),
+    ...linkCommands(editor, { visit, fit, lead }),
   };
 }
 

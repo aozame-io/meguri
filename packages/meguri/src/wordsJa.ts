@@ -4,6 +4,7 @@ import { BPMN_WORDS } from './bpmnWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
+import { EXPLORE_WORDS } from './exploreWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { KIT_WORDS } from './kitWords';
@@ -40,6 +41,7 @@ export const ja: DiagramWords = {
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,
   ...EFFECT_WORDS.ja,
+  ...EXPLORE_WORDS.ja,
   ...RULE_WORDS.ja,
   ...STACK_WORDS.ja,
   ...STYLE_WORDS.ja,

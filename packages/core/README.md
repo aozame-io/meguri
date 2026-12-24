@@ -68,6 +68,25 @@ player.go(player.moves()[0]);
   are in the data `scenarios` of shapes and lines, with the names that a `*.flow.json` file gives them.
 - A shape without a real screen is shown as it is drawn, with what stands on it.
 
+## Following the lines
+
+`createExplorer` shows one shape of a page with what the lines join it with, laid out anew. A press on another shape goes
+on to that:
+
+```ts
+const explorer = createExplorer(host, {
+  page: drawing.pages[0],
+  start: 'orders',
+  onChange: showName,
+});
+explorer.setWay('out'); // only where the lines lead to; 'in' is what leads there
+explorer.setLevels(3); // up to three lines away
+explorer.now(); // { id: 'orders', name: 'Orders' }
+```
+
+- Without `start`, it begins at the shape with the most lines. `go(id)` and `back()` do what the reader can do too.
+- Of more than 13 shapes beside one, 12 are shown, and a sign for the others that `more` gives the words for.
+
 ## Screen flows
 
 `readDiagram` also opens a `*.flow.json` file, the form of

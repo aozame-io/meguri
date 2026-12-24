@@ -26,6 +26,7 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
+import { exploreServices, findServer } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -111,6 +112,12 @@ export const Finding: Story = {
     await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
     await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
   }),
+};
+
+/** “Follow the lines” shows one shape with what it is joined with. A press on another one goes on to that, and the plus sign shows what is further away. */
+export const Exploring: Story = {
+  args: { label: 'Services', defaultDiagram: running },
+  play: inEnglish(exploreServices),
 };
 
 /** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
@@ -243,16 +250,7 @@ export const BpmnProcess: Story = {
 /** The devices of an office and the cables between them. The list has more of them under “Network”. */
 export const OfficeNetwork: Story = {
   args: { label: 'The office', defaultDiagram: office },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    // The lists of a narrow editor close once it knows its width, before it draws
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(19));
-    // On a phone the list is closed at first
-    if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'server');
-    await expect(await canvas.findByRole('button', { name: 'Mail server' })).toBeVisible();
-  }),
+  play: inEnglish(findServer),
 };
 
 /** Formulas in the texts, drawn by MathJax, which is loaded with the first page that has some. They are written as in draw.io. */

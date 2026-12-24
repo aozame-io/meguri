@@ -2,7 +2,7 @@
 import type { StoryObj } from '@soroe/soroe';
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
+export type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
 /** Shows the format panel. On a phone it is closed at first. */
 export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent']): Promise<void> {
