@@ -1,6 +1,6 @@
-import { newId, newLayer, type Thing } from '../model';
+import { newId, newLayer, type Page, type Thing } from '../model';
 
-/** The things of a file as an editor can work with them: each with an id of its own, and at least one layer. */
+/** Things as an editor can work with them: each with an id of its own, and at least one layer. */
 export function soundThings(read: readonly Thing[]): Thing[] {
   const ids = new Set<string>();
   const things: Thing[] = [];
@@ -12,3 +12,5 @@ export function soundThings(read: readonly Thing[]): Thing[] {
   }
   return things.some((thing) => thing.kind === 'layer') ? things : [newLayer(), ...things];
 }
+
+export const soundPage = (page: Page): Page => ({ ...page, things: soundThings(page.things) });

@@ -65,6 +65,7 @@ export const zh: DiagramWords = {
   downloads: {
     json: '下载 .megu',
     drawio: '下载 .drawio',
+    flow: '下载 .flow.json',
     png: '下载 PNG',
     svg: '下载 SVG',
     'drawio.png': '下载可再编辑的 PNG（.drawio.png）',

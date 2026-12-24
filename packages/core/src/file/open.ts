@@ -1,7 +1,9 @@
 /** Opens and saves a drawing in any of the forms. */
 import type { Diagram, DiagramFormat } from '../model';
 import { DiagramError } from './error';
-import { isOwn, readOwn } from './ownRead';
+import { readFlow, isFlow } from './flowRead';
+import { writeFlow } from './flowWrite';
+import { isOwn, parseJson, readOwn } from './ownRead';
 import { writeOwn } from './ownWrite';
 import { isPng, textInPng } from './pngText';
 import { readDrawio } from './read';
@@ -11,6 +13,7 @@ import { writeDrawio } from './write';
 export const DIAGRAM_FILES = {
   json: { extension: '.megu', type: 'application/vnd.meguri+json' },
   drawio: { extension: '.drawio', type: 'application/vnd.jgraph.mxfile' },
+  flow: { extension: '.flow.json', type: 'application/json' },
 } as const satisfies Record<DiagramFormat, { extension: string; type: string }>;
 
 /** The name of the text in a PNG file that holds the drawing, in the way of `encodeURIComponent`. */
@@ -29,18 +32,23 @@ async function textOf(file: Blob): Promise<string> {
 }
 
 /**
- * Reads a drawing in the form of our own or in that of `.drawio`: from a text, or from a file, which can also be a
+ * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
  * picture that carries its drawing (`.drawio.svg`, `.drawio.png`). Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(source: string | Blob): Promise<Diagram> {
   const text = typeof source === 'string' ? source : await textOf(source);
-  return isOwn(text) ? readOwn(text) : readDrawio(text);
+  if (!isOwn(text)) return readDrawio(text);
+  const file = parseJson(text);
+  return isFlow(file) ? readFlow(file) : readOwn(file);
 }
 
+const WRITERS: Readonly<Record<DiagramFormat, (diagram: Diagram) => string>> = {
+  json: writeOwn,
+  drawio: writeDrawio,
+  flow: writeFlow,
+};
 /** The drawing as the text of a file: in the form it was opened from, and one that began here in our own. */
-export const writeDiagram = (
-  diagram: Diagram,
-  format: DiagramFormat = formatOf(diagram),
-): string => (format === 'json' ? writeOwn(diagram) : writeDrawio(diagram));
+export const writeDiagram = (diagram: Diagram, format: DiagramFormat = formatOf(diagram)): string =>
+  WRITERS[format](diagram);
 /** The form that a drawing is saved in when nothing else is asked for. */
 export const formatOf = (diagram: Diagram): DiagramFormat => diagram.format ?? 'json';

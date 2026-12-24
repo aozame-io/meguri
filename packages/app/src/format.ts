@@ -7,7 +7,7 @@ import {
   type DiagramFormat,
 } from 'meguri/preact';
 
-const { json, drawio } = DIAGRAM_FILES;
+const { json, drawio, flow } = DIAGRAM_FILES;
 
 /** What a computer opens with the app: only what is a drawing for certain. */
 export const HANDLED = {
@@ -18,6 +18,7 @@ export const HANDLED = {
 /** What can be chosen in the app. A picture is opened when it carries its drawing. */
 export const OPENS = {
   ...HANDLED,
+  [flow.type]: ['.json'],
   'application/xml': ['.xml'],
   'image/svg+xml': ['.svg'],
   'image/png': ['.png'],
@@ -27,6 +28,7 @@ export const OPENS = {
 export function formOf(name: string): DiagramFormat | undefined {
   const lower = name.toLowerCase();
   if (lower.endsWith(json.extension)) return 'json';
+  if (lower.endsWith(flow.extension)) return 'flow';
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
 }
 
@@ -45,9 +47,14 @@ export function kindsFor(
   name: string,
   description: string,
 ): { description: string; accept: Record<string, readonly string[]> }[] {
-  const kinds = [json, drawio].map(({ type, extension }) => ({
+  const form = formOf(name) ?? 'json';
+  const forms = {
+    json: [json, drawio],
+    drawio: [drawio, json],
+    flow: [flow, json, drawio],
+  } as const;
+  return forms[form].map(({ type, extension }) => ({
     description: `${description} (${extension})`,
     accept: { [type]: [extension] },
   }));
-  return formOf(name) === 'drawio' ? kinds.toReversed() : kinds;
 }

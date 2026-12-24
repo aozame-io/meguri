@@ -181,6 +181,15 @@ function pageAs(page: Page, pictures: Pictures): string {
   );
 }
 
+/** The pictures as they are, for where there is no list of them. */
+const PLAIN: Pictures = { nameOf: (picture) => picture, all: () => [] };
+/** A thing, and a page, as they are read back by `readThing` and `readPage`. */
+export function thingValue(thing: Thing): unknown {
+  const text = JSON.stringify(thingAs(thing, PLAIN));
+  return JSON.parse(text);
+}
+export const pageValue = (page: Page): unknown => JSON.parse(pageAs(page, PLAIN));
+
 /** The drawing as the text of a file of our own form. */
 export function writeOwn(diagram: Diagram): string {
   const pictures = pictureStore();

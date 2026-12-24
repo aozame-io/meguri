@@ -19,7 +19,7 @@ export type DownloadKind = DiagramFormat | 'svg' | 'png' | 'drawio.svg' | 'drawi
 export type Failure = 'notOpened' | 'tooNew' | 'noPicture' | 'notMade' | 'noFormulas';
 
 /** What the field for a file takes. */
-export const OPENED = '.megu,.drawio,.xml,.svg,.png';
+export const OPENED = '.megu,.drawio,.json,.xml,.svg,.png';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {
@@ -36,7 +36,7 @@ export async function download(
   { page, name, formulas }: { page: number; name: string; formulas: Formulas | undefined },
 ): Promise<Failure | undefined> {
   const embed = kind.startsWith('drawio.');
-  if (kind === 'json' || kind === 'drawio') {
+  if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
     const { extension, type } = DIAGRAM_FILES[kind];
     saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
   } else if (kind.endsWith('svg'))

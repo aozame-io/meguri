@@ -22,7 +22,7 @@ import { isDataName } from './about';
 import { DiagramError } from './error';
 import { keptOf } from './readCell';
 import { readRule } from './rules';
-import { soundThings } from './sound';
+import { soundPage } from './sound';
 import {
   type Read,
   box,
@@ -193,7 +193,7 @@ const pictureOf =
   };
 
 const thing =
-  (pictures: Pictures): Read<Thing> =>
+  (image: Read<string | undefined>): Read<Thing> =>
   (value, at) => {
     const { need, get } = partsOf(value, at);
     const kind = need('kind', oneOf('layer', 'shape', 'line'));
@@ -238,7 +238,7 @@ const thing =
       flipX: get('flipX', flag, false),
       flipY: get('flipY', flag, false),
       params: get('params', record(number), {}),
-      image: get('image', pictureOf(pictures), undefined),
+      image: get('image', image, undefined),
       container: get('container', flag, false),
       collapsed: get('collapsed', flag, false),
       foldable: get('foldable', flag, false),
@@ -255,13 +255,13 @@ const keptPage: Read<Page['kept']> = (value, at) => {
   return { page, model, root: undefined };
 };
 const page =
-  (pictures: Pictures): Read<Page> =>
+  (image: Read<string | undefined>): Read<Page> =>
   (value, at) => {
     const { need, get } = partsOf(value, at);
     return {
       id: need('id', string),
       name: need('name', string),
-      things: soundThings(need('things', list(thing(pictures)))),
+      things: need('things', list(thing(image))),
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),
       background: get('background', color, undefined),
@@ -271,24 +271,30 @@ const page =
     };
   };
 
+/** A thing, and a page, with the pictures in it as they are. */
+export const readThing: Read<Thing> = thing(picture);
+export const readPage: Read<Page> = page(picture);
+
 /** Whether the text looks like a file of our own form, and not like XML. */
 export const isOwn = (text: string): boolean => text.trimStart().startsWith('{');
 
-/** Reads the text of a file of our own form. Throws a `DiagramError` that says where the text is wrong. */
-export function readOwn(source: string): Diagram {
-  let file: unknown;
+export function parseJson(source: string): unknown {
   try {
-    file = JSON.parse(source);
+    return JSON.parse(source);
   } catch (error) {
     throw new DiagramError('the drawing is damaged', { cause: error });
   }
+}
+/** Reads a file of our own form. Throws a `DiagramError` that says where it is wrong. */
+export function readOwn(file: unknown): Diagram {
   const { need, get } = partsOf(file, '');
   need('type', oneOf(TYPE));
   const version = need('version', number);
   if (version > VERSION)
     throw new DiagramError('the drawing was made by a later version', { isNewer: true });
   if (version !== VERSION) throw wrong('version', String(VERSION));
-  const pages = need('pages', list(page(get('pictures', record(picture), {}))));
+  const read = page(pictureOf(get('pictures', record(picture), {})));
+  const pages = need('pages', list(read)).map(soundPage);
   if (pages.length === 0) throw wrong('pages', 'a list of at least one page');
   return { pages, kept: get('drawio', xml, undefined), format: 'json' };
 }

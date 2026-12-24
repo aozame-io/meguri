@@ -216,12 +216,17 @@ export type Page = {
       }
     | undefined;
 };
-/** `json` is the form of our own, and `drawio` that of diagrams.net. */
-export type DiagramFormat = 'json' | 'drawio';
+/**
+ * `json` is the form of our own, `drawio` that of diagrams.net, and `flow` a `*.flow.json` file: the screens of an app and
+ * the moves between them.
+ */
+export type DiagramFormat = 'json' | 'drawio' | 'flow';
 export type Diagram = {
   readonly pages: readonly Page[];
   /** The form of the file it came from, in which it is saved again. Left out, it is `json`. */
   readonly format?: DiagramFormat | undefined;
+  /** The `*.flow.json` file as it was read, so that writing changes only what was edited. */
+  readonly flow?: Readonly<Record<string, unknown>> | undefined;
   readonly kept: XmlElement | undefined;
 };
 

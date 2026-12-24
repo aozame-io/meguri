@@ -15,7 +15,7 @@ export const wrong = (at: string, wanted: string): DiagramError =>
 
 const isEntry = (value: unknown): value is Entry =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-const entry: Read<Entry> = (value, at) => {
+export const entry: Read<Entry> = (value, at) => {
   if (!isEntry(value)) throw wrong(at, 'an object');
   return value;
 };
