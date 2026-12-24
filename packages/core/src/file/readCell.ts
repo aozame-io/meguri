@@ -21,7 +21,7 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { colorOf } from './color';
 import { componentOf, linksOf } from './components';
-import { lyingOf } from './crops';
+import { inPicture, lyingOf } from './crops';
 import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
@@ -214,7 +214,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     ...wayOf(find('meguriWay'), shape),
     stack: stackOf(find),
     anchors: anchorsOf(find),
-    look: lookOf(find, false),
+    look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };
   const fitsText = made.stack === undefined && canFitText(made);

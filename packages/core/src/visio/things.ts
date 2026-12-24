@@ -184,7 +184,10 @@ export function thingsOf(page: PageSource): Thing[] {
           ...about,
           ...state,
           look,
-          ...(image === undefined ? {} : { shape: 'image', image }),
+          // A line around a picture is as often said by mistake as meant
+          ...(image === undefined
+            ? {}
+            : { shape: 'image', image, look: { ...look, fill: undefined, stroke: undefined } }),
         },
       ];
     }

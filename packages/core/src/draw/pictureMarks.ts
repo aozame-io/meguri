@@ -17,8 +17,18 @@ export function wholePicture({ image = '', fit }: Pictured, box: Box): Mark {
   });
 }
 
-/** The picture in a shape of that size, or the part of it that is left. */
-export function pictureMarks(shown: Pictured, size: Size): Mark[] {
+/** The picture in a shape of that size, or the part of it that is left. `edge`: the round form that it is cut to. */
+export function pictureMarks(shown: Pictured, size: Size, edge?: string): Mark[] {
+  const marks = inFrame(shown, size);
+  if (marks.length === 0 || edge === undefined) return marks;
+  // The same in every drawing with such a form
+  const id = `meguri-edge-${edge.replaceAll(/[^\w-]+/gu, '_')}`;
+  return [
+    mark('clipPath', { id }, [mark('path', { d: edge })]),
+    mark('g', { 'clip-path': `url(#${id})` }, marks),
+  ];
+}
+function inFrame(shown: Pictured, size: Size): Mark[] {
   if (shown.image === undefined) return [];
   const box = { x: 0, y: 0, ...size };
   if (shown.crop === undefined) return [wholePicture(shown, box)];

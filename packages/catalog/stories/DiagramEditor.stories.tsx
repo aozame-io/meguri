@@ -215,7 +215,7 @@ export const OneShapeOfSeveral: Story = {
   play: inEnglish(plays.cutTicket),
 };
 
-/** A picture can show all of itself, fill its frame, or be cut: double-click it, and its handles cut. */
+/** A picture can show all of itself, fill its frame, be cut, or be round: double-click it, and its handles cut. */
 export const PicturesInFrames: Story = {
   args: { label: 'Hills', defaultDiagram: samples.hills },
   play: inEnglish(plays.cropHills),
