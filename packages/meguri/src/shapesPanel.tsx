@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Stage } from './editor/stage';
-import type { OwnShape } from './file/library';
+import type { OwnShape, Stage } from '@meguri-dev/core';
+
 import { OwnShapes } from './ownShapes';
 import { Palette } from './palette';
 import type { DiagramWords } from './words';

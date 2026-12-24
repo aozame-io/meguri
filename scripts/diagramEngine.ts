@@ -1,14 +1,14 @@
 /**
- * Builds the sums that the diagram editor does in Rust (`packages/meguri/engine`) as WebAssembly, and puts them as text
- * into `packages/meguri/src/engine/wasm.ts`. That file is committed: the catalogs, the tests and the package read it, and
+ * Builds the sums that the diagram editor does in Rust (`packages/core/engine`) as WebAssembly, and puts them as text
+ * into `packages/core/src/engine/wasm.ts`. That file is committed: the catalogs, the tests and the package read it, and
  * nobody who does not change the Rust code needs Rust.
  *
  * usage: bun scripts/diagramEngine.ts <build | check>
  */
 import { join } from 'node:path';
 
-const ENGINE = join(import.meta.dir, '../packages/meguri/engine');
-const OUT = join(import.meta.dir, '../packages/meguri/src/engine/wasm.ts');
+const ENGINE = join(import.meta.dir, '../packages/core/engine');
+const OUT = join(import.meta.dir, '../packages/core/src/engine/wasm.ts');
 const TARGET = 'wasm32-unknown-unknown';
 
 const task = process.argv[2] ?? '';
@@ -26,7 +26,7 @@ await Bun.$`cargo build --release --locked --target ${TARGET}`.cwd(ENGINE).env({
 });
 const built = Bun.file(join(ENGINE, `target/${TARGET}/release/meguri_engine.wasm`));
 const text = Buffer.from(await built.arrayBuffer()).toString('base64');
-const module = `/** Made by \`mise run build:engine\` from \`packages/meguri/engine\`. Not to be edited. */
+const module = `/** Made by \`mise run build:engine\` from \`packages/core/engine\`. Not to be edited. */
 export const WASM =
   '${text}';
 `;

@@ -3,10 +3,11 @@ import { afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { DiagramError } from '../src/file/error';
-import { readLibrary, writeLibrary, type OwnShape } from '../src/file/library';
-import { readDrawio } from '../src/file/read';
-import type { Diagram } from '../src/model';
+import { DiagramError } from '../../core/src/file/error';
+import { readLibrary, writeLibrary, type OwnShape } from '../../core/src/file/library';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
+import { cells, fileOf, packed, PAIR } from '../../core/tests/samples';
 import {
   canvas,
   clear,
@@ -20,7 +21,6 @@ import {
   thing,
   thingsOf,
 } from './editorStage';
-import { cells, fileOf, packed, PAIR } from './samples';
 
 setupDom();
 let pair: Diagram;

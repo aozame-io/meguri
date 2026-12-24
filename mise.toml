@@ -79,7 +79,7 @@ depends = ["setup"]
 run = "bun scripts/rust.ts lint"
 
 [tasks."lint:engine"]
-description = "コミットした Wasm（packages/meguri/src/engine/wasm.ts）が、今の Rust から作ったものかを見る"
+description = "コミットした Wasm（packages/core/src/engine/wasm.ts）が、今の Rust から作ったものかを見る"
 depends = ["setup"]
 run = "bun scripts/diagramEngine.ts check"
 
@@ -125,14 +125,14 @@ run = "bun scripts/rust.ts test"
 # --- ビルド --------------------------------------------------------------------
 
 [tasks."build:engine"]
-description = "計算（packages/meguri/engine の Rust）を WebAssembly にして、packages/meguri/src/engine/wasm.ts に入れる"
+description = "計算（packages/core/engine の Rust）を WebAssembly にして、packages/core/src/engine/wasm.ts に入れる"
 depends = ["setup"]
 run = "bun scripts/diagramEngine.ts build"
 
 [tasks.pack]
-description = "エディター（packages/meguri）を、npm に出す形（JS・型・CSS）で dist/meguri に書き出す"
+description = "npm に出す 2 つ（packages/core と packages/meguri）を、出す形（JS・型・CSS）で dist/core と dist/meguri に書き出す"
 depends = ["setup"]
-run = "bun packages/meguri/pack.ts dist/meguri"
+run = ["bun packages/core/pack.ts dist/core", "bun packages/meguri/pack.ts dist/meguri"]
 
 [tasks."build:app"]
 description = "インストールして使うアプリ（packages/app）を dist/app に書き出す"
@@ -143,7 +143,7 @@ run = "bun packages/app/build.ts dist/app"
 
 [tasks.audit]
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner。api.osv.dev に届くこと）"
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/meguri/engine/Cargo.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock"
 
 [tasks."secrets:staged"]
 description = "コミットしようとしている差分に鍵が無いか調べる（pre-commit）"

@@ -2,11 +2,11 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { drawPng } from '../src/draw/png';
-import { readDrawio } from '../src/file/read';
-import type { Diagram } from '../src/model';
+import { drawPng } from '../../core/src/draw/png';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { printDiagram, printed } from '../src/printing';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 const box = cells(vertex('a', 'One', '', 'x="0" y="0" width="120" height="80"'));

@@ -1,6 +1,6 @@
 /** Dragging something from the list of shapes onto the page with a mouse. */
-import type { Stamp } from './editor/commands';
-import type { Stage } from './editor/stage';
+import type { Stage, Stamp } from '@meguri-dev/core';
+
 import type { PressEvent } from './events';
 
 /** Beside every drawing: takes what was dragged away again. */

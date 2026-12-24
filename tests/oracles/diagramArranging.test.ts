@@ -11,11 +11,11 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record, uniqueArray } from 'fast-check';
 
-import { grouped, ungrouped } from '../../packages/meguri/src/editor/groups';
-import { aligned, spreadOut } from '../../packages/meguri/src/editor/lineUp';
-import { newShape } from '../../packages/meguri/src/file/fresh';
-import { newDiagram, type Page } from '../../packages/meguri/src/model';
-import { familyOf, placeOf } from '../../packages/meguri/src/shapes/place';
+import { grouped, ungrouped } from '../../packages/core/src/editor/groups';
+import { aligned, spreadOut } from '../../packages/core/src/editor/lineUp';
+import { newShape } from '../../packages/core/src/file/fresh';
+import { newDiagram, type Page } from '../../packages/core/src/model';
+import { familyOf, placeOf } from '../../packages/core/src/shapes/place';
 import { oracle } from './oracle';
 
 type Box = { x: number; y: number; width: number; height: number };

@@ -1,0 +1,243 @@
+/*
+ * The drawing on the screen (editor/stage.ts), and the small picture of its page (editor/minimap.ts). Where Soroe UI is on
+ * the page, its tokens and its layer come first; without it the values here do.
+ */
+@layer soroe, meguri;
+
+@layer meguri {
+  .meguri-canvas {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+    isolation: isolate;
+  }
+
+  .meguri-canvas[data-tool="line"] {
+    cursor: crosshair;
+  }
+
+  .meguri-canvas[data-tool="hand"],
+  .meguri-canvas[data-hand] {
+    cursor: grab;
+  }
+
+  .meguri-canvas[data-panning] {
+    cursor: grabbing;
+  }
+
+  /* The colors of the drawing are light-dark() pairs (draw/dark.ts), so the scheme of the theme chooses them. On white paper it is light */
+  .meguri-canvas[data-paper="white"],
+  .meguri-map[data-paper="white"] {
+    color-scheme: light;
+  }
+
+  .meguri-paper,
+  .meguri-over {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .meguri-paper {
+    z-index: -1;
+    background: light-dark(#fff, #1a1a1a);
+  }
+
+  /* What moves along lines (draw/flow.ts, which has the same rule for files) */
+  @keyframes meguri-stage-flow {
+    from {
+      stroke-dashoffset: var(--flow);
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .meguri-canvas[data-flow="on"] .meguri-paper [data-flow] {
+      animation: meguri-stage-flow var(--time) linear var(--wait) infinite var(--way);
+    }
+  }
+
+  .meguri-paper [data-thing] {
+    cursor: move;
+  }
+
+  /* Looked at only, over something with a link */
+  .meguri-canvas[data-link] .meguri-paper [data-thing] {
+    cursor: pointer;
+  }
+
+  .meguri-canvas[data-tool="line"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="hand"] .meguri-paper [data-thing],
+  .meguri-canvas[data-hand] .meguri-paper [data-thing] {
+    cursor: inherit;
+  }
+
+  .meguri-paper [data-part="grid"],
+  .meguri-paper [data-part="grid-wide"] {
+    fill: none;
+    stroke: light-dark(#eef0f3, #242426);
+    stroke-width: 1px;
+  }
+
+  .meguri-paper [data-part="grid-wide"] {
+    stroke: light-dark(#dcdfe5, #333438);
+  }
+
+  /* What lies over the drawing is on its paper too */
+  .meguri-over {
+    --ink: light-dark(#2a5bd7, #7ba0ff);
+    --guide: light-dark(#c2257f, #f27ab8);
+    --paper: light-dark(#fff, #1a1a1a);
+
+    pointer-events: none;
+  }
+
+  .meguri-over [data-part="frame"],
+  .meguri-over [data-part="way"],
+  .meguri-over [data-part="around"],
+  .meguri-over [data-part="marquee"],
+  .meguri-over [data-part="guide"],
+  .meguri-over [data-part="target"],
+  .meguri-over [data-part="turn"] {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+  }
+
+  .meguri-over [data-part="way"] {
+    stroke-opacity: 0.4;
+    stroke-width: 3px;
+  }
+
+  .meguri-over [data-part="around"] {
+    stroke-width: 1px;
+    stroke-dasharray: 4 3;
+  }
+
+  .meguri-over [data-part="marquee"] {
+    fill: var(--ink);
+    fill-opacity: 0.08;
+  }
+
+  .meguri-over [data-part="guide"] {
+    stroke: var(--guide);
+    stroke-width: 1px;
+  }
+
+  .meguri-over [data-part="target"] {
+    stroke-width: 3px;
+  }
+
+  .meguri-over [data-part="handle"],
+  .meguri-over [data-part="port"] {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+  }
+
+  /* Where a line can be bent, and the place of its text: fainter than what is there already */
+  .meguri-over [data-part="bend"] {
+    fill: var(--ink);
+    fill-opacity: 0.45;
+  }
+
+  .meguri-over [data-part="text"] {
+    fill: var(--guide);
+    stroke: var(--paper);
+    stroke-width: 1.5px;
+  }
+
+  .meguri-over [data-text] {
+    cursor: move;
+  }
+
+  .meguri-over [data-part="side"] {
+    fill: var(--ink);
+    fill-opacity: 0.45;
+  }
+
+  .meguri-over [data-side] {
+    cursor: pointer;
+  }
+
+  .meguri-over [data-side]:hover [data-part="side"] {
+    fill-opacity: 1;
+  }
+
+  .meguri-over [data-part="fold"] {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.25px;
+  }
+
+  .meguri-over [data-fold] {
+    cursor: pointer;
+  }
+
+  .meguri-over [data-turn],
+  .meguri-over [data-end] {
+    cursor: grab;
+  }
+
+  /* Over the drawing and its overlay, inside the frame: neither may hide it. A press shows where it is by itself */
+  .meguri-canvas:focus-visible:not([data-pointer]) {
+    outline: 2px solid var(--soroe-accent-text, light-dark(#2a5bd7, #7ba0ff));
+    outline-offset: -2px;
+  }
+
+  /* The field a text is typed in, over its place on the paper */
+  .meguri-field {
+    position: absolute;
+    box-sizing: border-box;
+    padding: var(--soroe-space-2xs, 2px);
+    margin: 0;
+    overflow: hidden;
+    line-height: 1.2;
+    color: light-dark(#111, #eee);
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    resize: none;
+    user-select: text;
+    outline: 2px solid light-dark(#2a5bd7, #7ba0ff);
+    background: light-dark(#fff, #1a1a1a);
+    border: 0;
+    border-radius: var(--soroe-radius-s, 4px);
+  }
+
+  /* The page gives it a size and a place. A grid of one cell, so that this asks for no `position` */
+  .meguri-map {
+    --paper: light-dark(#fff, #1a1a1a);
+    --ink: light-dark(#2a5bd7, #7ba0ff);
+
+    display: grid;
+    grid-template: 100% / 100%;
+    touch-action: none;
+    cursor: pointer;
+    background: var(--paper);
+  }
+
+  .meguri-map svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+
+    /* A layer each: the things are not painted again for a frame that moves over them */
+    will-change: transform;
+  }
+
+  .meguri-map [data-part="sight"] {
+    fill: var(--ink);
+    fill-opacity: 0.08;
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+}

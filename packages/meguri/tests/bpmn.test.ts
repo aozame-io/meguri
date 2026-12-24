@@ -3,14 +3,14 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
-import { drawSvg } from '../src/draw/svg';
-import { BPMN_SHAPES } from '../src/editor/bpmnShapes';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import type { Diagram, Shape } from '../src/model';
-import { WORD_PARAMS } from '../src/shapes/bpmnWords';
+import { drawSvg } from '../../core/src/draw/svg';
+import { BPMN_SHAPES } from '../../core/src/editor/bpmnShapes';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import type { Diagram, Shape } from '../../core/src/model';
+import { WORD_PARAMS } from '../../core/src/shapes/bpmnWords';
+import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, press, shape, thing, thingsOf } from './editorStage';
-import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

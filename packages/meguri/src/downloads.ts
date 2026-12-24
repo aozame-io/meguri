@@ -1,10 +1,16 @@
 /** What the File menu makes of the drawing, and what it opens. */
-import type { Formulas } from './draw/formulas';
-import { drawPng } from './draw/png';
-import { drawSvg } from './draw/svg';
-import { DiagramError } from './file/error';
-import { DIAGRAM_FILES, readDiagram, writeDiagram } from './file/open';
-import type { Diagram, DiagramFormat } from './model';
+import {
+  type Diagram,
+  DIAGRAM_FILES,
+  DiagramError,
+  type DiagramFormat,
+  drawPng,
+  drawSvg,
+  type Formulas,
+  readDiagram,
+  writeDiagram,
+} from '@meguri-dev/core';
+
 import { saveBlob, saveText } from './save';
 
 /** The last two are pictures that carry the drawing, so that they can be opened again. */

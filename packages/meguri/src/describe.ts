@@ -1,7 +1,7 @@
 /** What is chosen, in words: said to a screen reader as the choice changes. */
-import type { Editor } from './editor/editor';
-import { targetOf } from './file/address';
-import { plain, type Thing } from './model';
+import type { Editor, Thing } from '@meguri-dev/core';
+import { plain, targetOf } from '@meguri-dev/core/internal';
+
 import type { DiagramWords } from './words';
 
 function nameOf(thing: Thing, words: DiagramWords): string {

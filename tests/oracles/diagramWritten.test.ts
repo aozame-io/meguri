@@ -11,8 +11,8 @@ import { expect } from 'bun:test';
 
 import { array, integer, record } from 'fast-check';
 
-import { plain, type Shape, type Thing } from '../../packages/meguri/src/model';
-import { diagramFromText } from '../../packages/meguri/src/written/written';
+import { plain, type Shape, type Thing } from '../../packages/core/src/model';
+import { diagramFromText } from '../../packages/core/src/written/written';
 import { oracle } from './oracle';
 
 type Chart = {

@@ -1,8 +1,8 @@
 /** Which drawings an app only gives back, and which it wants opened. */
 import { expect, test } from 'bun:test';
 
+import { newDiagram } from '../../core/src/model';
 import { createEchoes } from '../src/echoes';
-import { newDiagram } from '../src/model';
 
 const [a, b, c] = [newDiagram('a'), newDiagram('b'), newDiagram('c')];
 

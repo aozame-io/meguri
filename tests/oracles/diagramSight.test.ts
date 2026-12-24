@@ -11,11 +11,11 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, double, integer, record } from 'fast-check';
 
-import { sceneOf, type Scene } from '../../packages/meguri/src/draw/scene';
-import { guessed } from '../../packages/meguri/src/draw/text';
-import { createSight } from '../../packages/meguri/src/editor/sight';
-import { newShape } from '../../packages/meguri/src/file/fresh';
-import { newDiagram, TEXT_LOOK, type Thing } from '../../packages/meguri/src/model';
+import { sceneOf, type Scene } from '../../packages/core/src/draw/scene';
+import { guessed } from '../../packages/core/src/draw/text';
+import { createSight } from '../../packages/core/src/editor/sight';
+import { newShape } from '../../packages/core/src/file/fresh';
+import { newDiagram, TEXT_LOOK, type Thing } from '../../packages/core/src/model';
 import { oracle } from './oracle';
 
 type Item = {

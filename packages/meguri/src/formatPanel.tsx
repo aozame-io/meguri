@@ -1,5 +1,17 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Commands, Look, Shape, TextLook } from '@meguri-dev/core';
+import {
+  canRound,
+  CELL,
+  DASHES,
+  dashName,
+  lookSeen,
+  SKETCH_FILLS,
+  withTableLook,
+  withTableText,
+} from '@meguri-dev/core/internal';
+
 import {
   AlignCenterIcon,
   AlignLeftIcon,
@@ -15,17 +27,11 @@ import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { BpmnPart } from './bpmnPart';
 import { ContainerPart } from './containerPart';
-import type { Commands } from './editor/commands';
-import { lookSeen, withTableLook, withTableText } from './editor/tableLooks';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
-import { dashName, DASHES } from './looks';
-import { SKETCH_FILLS, type Look, type Shape, type TextLook } from './model';
 import { RulesPart } from './rulesPart';
-import { canRound } from './shapes/forms';
-import { CELL } from './shapes/tables';
 import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
 

@@ -8,11 +8,21 @@ import { join } from 'node:path';
 
 import { generateDtsBundle } from 'dts-bundle-generator';
 
+import { packCore } from '../core/pack';
+import core from '../core/package.json' with { type: 'json' };
 import { buildDiagram } from './build';
 import own from './package.json' with { type: 'json' };
 import { FRAMEWORKS, SOURCES, type Framework } from './shared';
 
 const HERE = import.meta.dir;
+
+/** Where the declarations of core lie while those of the editor are made, and which name reads which. */
+const CORE_AT = 'node_modules/@meguri-dev/core';
+const CORE = [
+  ['@meguri-dev/core', 'index.d.ts'],
+  ['@meguri-dev/core/internal', 'internal.d.ts'],
+  ['@meguri-dev/core/math', 'mathjax.d.ts'],
+] as const;
 
 /** The declarations of a source file and all it uses in one file, with the types of the framework. */
 async function declarations(framework: Framework, temp: string, source: string): Promise<string> {
@@ -32,6 +42,7 @@ async function declarations(framework: Framework, temp: string, source: string):
         skipLibCheck: true,
         customConditions: [framework],
         types: [],
+        paths: Object.fromEntries(CORE.map(([name, dts]) => [name, [join(temp, CORE_AT, dts)]])),
       },
       files: [file],
     }),
@@ -40,7 +51,10 @@ async function declarations(framework: Framework, temp: string, source: string):
     [
       {
         filePath: file,
-        libraries: { importedLibraries: [...FRAMEWORKS], allowedTypesLibraries: [] },
+        libraries: {
+          importedLibraries: [...FRAMEWORKS, '@meguri-dev/core'],
+          allowedTypesLibraries: [],
+        },
         output: { noBanner: true },
       },
     ],
@@ -79,13 +93,15 @@ export async function packDiagram(outdir: string): Promise<void> {
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
+    // As an app has them: the generator can't read the sources of a package that lies in `node_modules`
+    await packCore(join(temp, CORE_AT));
     const write = async (file: string, framework: Framework, source: string): Promise<void> => {
       await Bun.write(join(outdir, file), await declarations(framework, temp, source));
     };
     for (const framework of FRAMEWORKS)
       // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
       await write(`${framework}.d.ts`, framework, 'types.ts');
-    await write('math.d.ts', 'preact', 'src/math/mathjax.ts');
+    await write('math.d.ts', 'preact', 'src/math.ts');
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
@@ -102,7 +118,7 @@ export async function packDiagram(outdir: string): Promise<void> {
     repository,
     files: [
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
-      'math',
+      'math.js',
       'math.d.ts',
       'styles',
       'styles.css',
@@ -111,16 +127,18 @@ export async function packDiagram(outdir: string): Promise<void> {
     sideEffects: ['*.css'],
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
-      './math': { types: './math.d.ts', default: './math/mathjax.js' },
+      './math': { types: './math.d.ts', default: './math.js' },
       './styles.css': './styles.css',
       './package.json': './package.json',
     },
+    // The two are released together, and `@meguri-dev/core/internal` fits only its own version
+    dependencies: { '@meguri-dev/core': version },
     // The tokens and the provider are those of Soroe UI: from the version the editor is tested with
     peerDependencies: {
       '@soroe/ui': `>=${own.devDependencies['@soroe/ui']}`,
       ...Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),
-      // The next one has another name and other files
-      'mathjax-full': `^${own.devDependencies['mathjax-full']}`,
+      // The one core is tested with. The next one has another name and other files
+      'mathjax-full': `^${core.devDependencies['mathjax-full']}`,
     },
     peerDependenciesMeta: Object.fromEntries(
       // One of the frameworks is there anyway, and MathJax only in an app with formulas

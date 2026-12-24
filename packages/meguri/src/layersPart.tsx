@@ -1,5 +1,19 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Layer } from '@meguri-dev/core';
+import {
+  isOnLine,
+  layersOf,
+  movedToLayer,
+  ordered,
+  patched,
+  plain,
+  removed,
+  richOf,
+  withLayer,
+  withText,
+} from '@meguri-dev/core/internal';
+
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -11,12 +25,8 @@ import {
 } from '#icons';
 import { Tool, ToolButton } from '#soroe-ui';
 
-import { ordered, patched, removed, withText } from './editor/edits';
-import { layersOf, movedToLayer, withLayer } from './editor/layers';
 import { ChooseRow, TextRow } from './fields';
 import type { PanelProps, SomeProps } from './formatParts';
-import { plain, richOf, type Layer } from './model';
-import { isOnLine } from './shapes/place';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';

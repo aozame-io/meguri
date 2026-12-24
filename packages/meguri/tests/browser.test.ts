@@ -6,9 +6,9 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
-import { handsOn } from './handsOn';
+import { handsOn } from '../../../tests/handsOn';
+import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
-import { cells, fileOf, PAIR } from './samples';
 
 warmChrome();
 

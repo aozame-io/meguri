@@ -1,0 +1,36 @@
+/**
+ * The part of meguri that knows no framework and no design system: drawings and their files, pictures of them, drawings
+ * from a text, and the drawing on the screen.
+ */
+export { drawSvg, type SvgOptions } from './draw/svg';
+export type { Formula, FormulaKind, Formulas } from './draw/formulas';
+export type { Font, Measure } from './draw/text';
+export { drawPng, type PngOptions } from './draw/png';
+export { diagramFromText, type FromTextOptions } from './written/written';
+export { DiagramError } from './file/error';
+export { DIAGRAM_FILES, formatOf, readDiagram, writeDiagram } from './file/open';
+export { readDrawio } from './file/read';
+export { readLibrary, writeLibrary, type OwnShape } from './file/library';
+export { writeDrawio } from './file/write';
+export {
+  newDiagram,
+  type About,
+  type Arrow,
+  type Datum,
+  type Diagram,
+  type DiagramFormat,
+  type End,
+  type Layer,
+  type Line,
+  type Look,
+  type Page,
+  type RichText,
+  type Run,
+  type Shape,
+  type TextLook,
+  type Thing,
+} from './model';
+export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
+export type { Commands, Stamp } from './editor/commands';
+export type { Editor } from './editor/editor';
+export { createStage, type Stage, type StageOptions } from './editor/stage';

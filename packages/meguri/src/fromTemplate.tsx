@@ -1,16 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { OwnShape, Stage, Thing } from '@meguri-dev/core';
+import {
+  drawnAlone,
+  type Language,
+  measuring,
+  nameOf,
+  routeFor,
+  type Template,
+  TEMPLATE_KINDS,
+  TEMPLATES,
+} from '@meguri-dev/core/internal';
+
 import { useEffect, useRef, useState } from '#jsx';
 import { Button, Dialog, DialogActions, Tool } from '#soroe-ui';
 
-import { measuring } from './draw/text';
-import type { Stage } from './editor/stage';
-import { routeFor } from './file/fresh';
-import type { OwnShape } from './file/library';
 import { NOTHING, opened, pictured, type Read } from './keptDrawing';
-import type { Thing } from './model';
-import type { Language, Template } from './templates/template';
-import { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
 import type { DiagramWords } from './words';
 
 import s from './templates.module.css';

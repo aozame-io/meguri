@@ -5,33 +5,48 @@
 export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
 export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
-export { drawSvg, type SvgOptions } from './draw/svg';
-export type { Formula, FormulaKind, Formulas } from './draw/formulas';
-export type { Font, Measure } from './draw/text';
-export { drawPng, type PngOptions } from './draw/png';
-export { diagramFromText, type FromTextOptions } from './written/written';
-export { DiagramError } from './file/error';
-export { DIAGRAM_FILES, formatOf, readDiagram, writeDiagram } from './file/open';
-export { readDrawio } from './file/read';
-export { readLibrary, writeLibrary, type OwnShape } from './file/library';
-export { writeDrawio } from './file/write';
 export {
-  newDiagram,
   type About,
   type Arrow,
   type Datum,
   type Diagram,
+  DIAGRAM_FILES,
+  DiagramError,
   type DiagramFormat,
+  diagramFromText,
+  drawPng,
+  drawSvg,
   type End,
+  type Font,
+  formatOf,
+  type Formula,
+  type FormulaKind,
+  type Formulas,
+  type FromTextOptions,
   type Layer,
   type Line,
   type Look,
+  type MatchRule,
+  type Measure,
+  newDiagram,
+  type OwnShape,
   type Page,
+  type PngOptions,
+  readDiagram,
+  readDrawio,
+  readLibrary,
   type RichText,
+  type Rule,
+  type RuleSign,
   type Run,
+  type ScaleRule,
   type Shape,
+  type SvgOptions,
   type TextLook,
   type Thing,
-} from './model';
-export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
+  writeDiagram,
+  writeDrawio,
+  writeLibrary,
+} from '@meguri-dev/core';
+
 export type { DiagramOwnWords, DiagramWords } from './words';

@@ -1,8 +1,7 @@
+import type { Formulas, Stage } from '@meguri-dev/core';
+
 /** Loads what draws the formulas, with the first page that has some. */
 import { useEffect, useRef } from '#jsx';
-
-import type { Formulas } from './draw/formulas';
-import type { Stage } from './editor/stage';
 
 export function useFormulas(
   stage: Stage | undefined,

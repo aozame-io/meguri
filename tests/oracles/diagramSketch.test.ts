@@ -9,8 +9,8 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, double, integer, record, tuple } from 'fast-check';
 
-import { rows } from '../../packages/meguri/src/draw/rough';
-import { closed } from '../../packages/meguri/src/shapes/path';
+import { rows } from '../../packages/core/src/draw/rough';
+import { closed } from '../../packages/core/src/shapes/path';
 import { oracle } from './oracle';
 
 type Place = readonly [number, number];

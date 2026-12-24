@@ -11,10 +11,10 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record } from 'fast-check';
 
-import type { Box } from '../../packages/meguri/src/canvas/geometry';
-import { laidOut, LAYOUTS, type LayoutName } from '../../packages/meguri/src/editor/layouts';
-import { newLine, newShape } from '../../packages/meguri/src/file/fresh';
-import { endAt, newDiagram, type Page } from '../../packages/meguri/src/model';
+import type { Box } from '../../packages/core/src/canvas/geometry';
+import { laidOut, LAYOUTS, type LayoutName } from '../../packages/core/src/editor/layouts';
+import { newLine, newShape } from '../../packages/core/src/file/fresh';
+import { endAt, newDiagram, type Page } from '../../packages/core/src/model';
 import { oracle } from './oracle';
 
 type Drawing = { name: LayoutName; boxes: Box[]; lines: { from: number; to: number }[] };

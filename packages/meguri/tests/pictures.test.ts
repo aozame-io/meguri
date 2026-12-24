@@ -3,11 +3,11 @@ import { afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import { newDiagram, type Diagram } from '../src/model';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import { newDiagram, type Diagram } from '../../core/src/model';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, open, onScreen, thingsOf } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 const image = (name: string, type = 'image/png'): File => new File(['dots'], name, { type });

@@ -9,11 +9,11 @@ import { expect } from 'bun:test';
 
 import { array, integer, record, string } from 'fast-check';
 
-import { newShape } from '../../packages/meguri/src/file/fresh';
-import { readLibrary, writeLibrary } from '../../packages/meguri/src/file/library';
-import { readDrawio } from '../../packages/meguri/src/file/read';
-import { writeDrawio } from '../../packages/meguri/src/file/write';
-import { newDiagram, plain, richOf, type Diagram } from '../../packages/meguri/src/model';
+import { newShape } from '../../packages/core/src/file/fresh';
+import { readLibrary, writeLibrary } from '../../packages/core/src/file/library';
+import { readDrawio } from '../../packages/core/src/file/read';
+import { writeDrawio } from '../../packages/core/src/file/write';
+import { newDiagram, plain, richOf, type Diagram } from '../../packages/core/src/model';
 import { oracle } from './oracle';
 
 type Input = { name: string; texts: string[]; at: number }[];

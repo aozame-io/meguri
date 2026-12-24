@@ -1,4 +1,6 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
+import type { Language } from '@meguri-dev/core/internal';
+
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { BpmnWords } from './bpmnWords';
@@ -10,7 +12,6 @@ import type { LayoutWords } from './layoutWords';
 import type { RuleWords } from './ruleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
-import type { Language } from './templates/template';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
 import { zh } from './wordsZh';

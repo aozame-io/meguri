@@ -6,6 +6,7 @@ import { cp, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { packCore } from '../../core/pack';
 import { packDiagram } from '../pack';
 import { FRAMEWORKS, type Framework } from '../shared';
 
@@ -92,6 +93,7 @@ export async function sampleApp(file: string): Promise<SampleApp> {
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
   await mkdir(join(app, 'node_modules'), { recursive: true });
   await Promise.all([
+    packCore(join(app, 'node_modules/@meguri-dev/core')),
     packDiagram(join(app, 'node_modules/meguri')),
     // Copied, not linked: what it imports has to be found from the app
     cp(installed('@soroe/ui'), join(app, 'node_modules/@soroe/ui'), { recursive: true }),

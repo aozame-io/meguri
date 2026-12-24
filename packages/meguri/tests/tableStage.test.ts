@@ -3,10 +3,11 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { readDrawio } from '../src/file/read';
-import { plain, type Diagram } from '../src/model';
-import { familyOf } from '../src/shapes/place';
-import { gridOf } from '../src/shapes/tables';
+import { readDrawio } from '../../core/src/file/read';
+import { plain, type Diagram } from '../../core/src/model';
+import { familyOf } from '../../core/src/shapes/place';
+import { gridOf } from '../../core/src/shapes/tables';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import {
   canvas,
   clear,
@@ -22,7 +23,6 @@ import {
   type Opened,
   inked,
 } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

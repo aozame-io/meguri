@@ -1,5 +1,5 @@
 /** The names of the layouts, in each language. */
-import type { LayoutName } from './editor/layouts';
+import type { LayoutName } from '@meguri-dev/core/internal';
 
 export type LayoutWords = {
   /** The title over the buttons. */

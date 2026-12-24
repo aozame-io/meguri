@@ -11,20 +11,20 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, nat, record } from 'fast-check';
 
-import { distance, type Point } from '../../packages/meguri/src/canvas/geometry';
-import { sceneOf } from '../../packages/meguri/src/draw/scene';
-import { guessed } from '../../packages/meguri/src/draw/text';
-import { textSpot } from '../../packages/meguri/src/editor/bending';
-import { withLine } from '../../packages/meguri/src/editor/edits';
-import { newLine, newShape } from '../../packages/meguri/src/file/fresh';
+import { distance, type Point } from '../../packages/core/src/canvas/geometry';
+import { sceneOf } from '../../packages/core/src/draw/scene';
+import { guessed } from '../../packages/core/src/draw/text';
+import { textSpot } from '../../packages/core/src/editor/bending';
+import { withLine } from '../../packages/core/src/editor/edits';
+import { newLine, newShape } from '../../packages/core/src/file/fresh';
 import {
   awayFromWay,
   bendsOf,
   bentTo,
   textPlace,
   turnedAround,
-} from '../../packages/meguri/src/lines/bends';
-import { endAt, newDiagram, type Line, type Page } from '../../packages/meguri/src/model';
+} from '../../packages/core/src/lines/bends';
+import { endAt, newDiagram, type Line, type Page } from '../../packages/core/src/model';
 import { oracle } from './oracle';
 
 const place = integer({ min: -300, max: 300 });

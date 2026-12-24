@@ -2,7 +2,7 @@
  * Which drawings an app only gives back. An app that keeps the drawing hears of an edit and hands it in again a moment
  * later, and by then there may be another edit: that late one is not a drawing to open.
  */
-import type { Diagram } from './model';
+import type { Diagram } from '@meguri-dev/core';
 
 /** More than this many are on their way only in an app that never gives one back. */
 const MOST = 200;

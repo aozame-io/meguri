@@ -10,7 +10,7 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, record, string, type Arbitrary } from 'fast-check';
 
-import { splitAtFormulas, type FormulaKind } from '../../packages/meguri/src/draw/formulas';
+import { splitAtFormulas, type FormulaKind } from '../../packages/core/src/draw/formulas';
 import { oracle } from './oracle';
 
 type Part = { signs: 'none' | 'round' | 'dollars' | 'square' | 'ticks'; inside: string };

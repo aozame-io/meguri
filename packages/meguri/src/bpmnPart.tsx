@@ -1,15 +1,23 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Shape } from '@meguri-dev/core';
+import {
+  GATEWAY_KINDS,
+  type GatewayKind,
+  isBpmn,
+  numberFor,
+  type Params,
+  paramsFor,
+  patched,
+  wordIn,
+  type WordParam,
+} from '@meguri-dev/core/internal';
+
 import { Choice } from '#soroe-ui';
 
 import { FOOT_MARKS } from './bpmnWords';
-import { GATEWAY_KINDS, paramsFor, type GatewayKind } from './editor/bpmnShapes';
-import { patched } from './editor/edits';
 import { ChooseRow } from './fields';
 import type { SomeProps } from './formatParts';
-import type { Shape } from './model';
-import { isBpmn, numberFor, wordIn, type WordParam } from './shapes/bpmnWords';
-import type { Params } from './shapes/form';
 
 import s from './panel.module.css';
 

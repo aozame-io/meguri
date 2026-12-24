@@ -1,9 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Commands } from '@meguri-dev/core';
+import type { TableAxis } from '@meguri-dev/core/internal';
+
 import { ToolButton } from '#soroe-ui';
 
-import type { Commands } from './editor/commands';
-import type { TableAxis } from './editor/tableEdits';
 import { NumberRow } from './fields';
 import { TableIcon, type TableIconName } from './tableIcon';
 import type { DiagramWords } from './words';

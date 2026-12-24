@@ -3,9 +3,10 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, draw, named, one } from '../../../tests/stage';
+import { readDrawio } from '../../core/src/file/read';
+import { newDiagram, type Diagram, type Line } from '../../core/src/model';
+import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { DiagramEditor } from '../src/diagramEditor';
-import { readDrawio } from '../src/file/read';
-import { newDiagram, type Diagram, type Line } from '../src/model';
 import {
   canvas,
   clear,
@@ -21,7 +22,6 @@ import {
   thing,
   thingsOf,
 } from './editorStage';
-import { cells, fileOf, PAIR } from './samples';
 
 setupDom();
 let pair: Diagram;

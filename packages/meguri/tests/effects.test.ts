@@ -3,14 +3,20 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { drawSvg } from '../src/draw/svg';
-import { patched, withLine } from '../src/editor/edits';
-import { withTableLook } from '../src/editor/tableLooks';
-import { readDrawio } from '../src/file/read';
-import { writeDrawio } from '../src/file/write';
-import { SKETCH_FILLS, type Diagram, type Line, type Page, type Sketch } from '../src/model';
+import { drawSvg } from '../../core/src/draw/svg';
+import { patched, withLine } from '../../core/src/editor/edits';
+import { withTableLook } from '../../core/src/editor/tableLooks';
+import { readDrawio } from '../../core/src/file/read';
+import { writeDrawio } from '../../core/src/file/write';
+import {
+  SKETCH_FILLS,
+  type Diagram,
+  type Line,
+  type Page,
+  type Sketch,
+} from '../../core/src/model';
+import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, open, press, shape, thing, thingsOf } from './editorStage';
-import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();
 afterEach(clear);

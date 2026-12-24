@@ -12,9 +12,9 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, dictionary, integer, record, string } from 'fast-check';
 
-import { withText } from '../../packages/meguri/src/editor/edits';
-import { readDrawio } from '../../packages/meguri/src/file/read';
-import { writeDrawio } from '../../packages/meguri/src/file/write';
+import { withText } from '../../packages/core/src/editor/edits';
+import { readDrawio } from '../../packages/core/src/file/read';
+import { writeDrawio } from '../../packages/core/src/file/write';
 import { oracle } from './oracle';
 
 type Cell = {

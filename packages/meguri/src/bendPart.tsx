@@ -1,13 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Commands, Line } from '@meguri-dev/core';
+import { withLine } from '@meguri-dev/core/internal';
+
 import { ArrowUpDownIcon, PlusIcon, ResetIcon, TrashIcon } from '#icons';
 import { ToolButton } from '#soroe-ui';
 
-import type { Commands } from './editor/commands';
-import { withLine } from './editor/edits';
 import { NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
-import type { Line } from './model';
 
 import s from './panel.module.css';
 

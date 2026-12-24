@@ -3,11 +3,11 @@ import { afterEach, beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { readDiagram } from '../src/file/open';
-import { readDrawio } from '../src/file/read';
-import { newDiagram, type Diagram } from '../src/model';
+import { readDiagram } from '../../core/src/file/open';
+import { readDrawio } from '../../core/src/file/read';
+import { newDiagram, type Diagram } from '../../core/src/model';
+import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { clear, click, open, textsOf, thingsOf } from './editorStage';
-import { cells, fileOf, PAIR } from './samples';
 
 setupDom();
 let pair: Diagram;

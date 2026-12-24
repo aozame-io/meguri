@@ -1,6 +1,7 @@
 /**
  * The drawing on the screen, with everything that a pointer or a key does to it. It keeps its own elements inside
- * the one it is given, and knows no framework; the panels around it talk to `editor` and `commands`.
+ * the one it is given, and knows no framework; the panels around it talk to `editor` and `commands`. How they lie on each
+ * other is in `stage.css`, which the page needs too.
  */
 import type { Point } from '../canvas/geometry';
 import { holdGestures, type Drag } from '../canvas/gestures';
@@ -29,27 +30,22 @@ import { beginPress, hovered } from './pressing';
 import { createSight } from './sight';
 import { createTyping } from './typing';
 
-type StageClasses = {
-  paper: string | undefined;
-  over: string | undefined;
-  field: string | undefined;
-};
 export type StageOptions = {
   diagram: Diagram;
-  fixed: boolean;
-  classes: StageClasses;
+  /** Only to look at: nothing in it can be changed. */
+  fixed?: boolean;
   /** What a new text says, and the name of the field a text is typed in. */
-  words: () => { newText: string; typing: string };
-  onChange: (diagram: Diagram) => void;
+  words?: () => { newText: string; typing: string };
+  onChange?: (diagram: Diagram) => void;
   /** Something that the panels show is another now. */
-  onState: () => void;
-  save: () => (() => void) | undefined;
+  onState?: () => void;
+  save?: () => (() => void) | undefined;
   /** Files were let go or pasted, and none of them is a picture that can be shown. */
-  noPicture: () => void;
+  noPicture?: () => void;
   /** Ctrl+F: the field to look for a text in. */
-  search: () => void;
+  search?: () => void;
   /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
-  whole: HTMLElement | null;
+  whole?: HTMLElement | null;
 };
 export type Stage = {
   readonly editor: Editor;
@@ -69,17 +65,19 @@ const SVG = 'http://www.w3.org/2000/svg';
 const isField = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest('textarea') !== null;
 
+const WORDS = { newText: 'Text', typing: 'Text' };
+
 let count = 0;
 
 export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
-  const { classes } = options;
+  host.classList.add('meguri-canvas');
   count += 1;
   const gridId = `meguri-grid-${String(count)}`;
-  const [paper, over] = [classes.paper, classes.over].map((name) => {
+  const [paper, over] = ['meguri-paper', 'meguri-over'].map((name) => {
     const svg = page.createElementNS(SVG, 'svg');
     svg.setAttribute('aria-hidden', 'true');
-    if (name !== undefined) svg.setAttribute('class', name);
+    svg.setAttribute('class', name);
     host.append(svg);
     return svg;
   });
@@ -126,7 +124,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     field.draw();
     map?.draw();
     Object.assign(host.dataset, editor.signs());
-    options.onState();
+    options.onState?.();
   };
   let typed: string | undefined;
   const onDraw = (): void => {
@@ -142,19 +140,19 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   };
   const editor = createEditor(options.diagram, {
     measure: measuring(page),
-    onChange: options.onChange,
+    onChange: (diagram) => options.onChange?.(diagram),
     onDraw,
   });
-  editor.set({ fixed: options.fixed });
+  editor.set({ fixed: options.fixed ?? false });
   const screen = (): Size => ({ width: host.clientWidth, height: host.clientHeight });
   const commands = createCommands(editor, {
     screen,
     visit: visitFrom(page),
-    newText: () => options.words().newText,
+    newText: () => (options.words?.() ?? WORDS).newText,
   });
   const field = createTyping(host, editor, {
-    className: classes.field,
-    label: () => options.words().typing,
+    className: 'meguri-field',
+    label: () => (options.words?.() ?? WORDS).typing,
     done: () => {
       host.focus({ preventScroll: true });
     },
@@ -231,7 +229,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     { signal },
   );
   watchFocus(host, signal);
-  const { whole, search } = options;
+  const { whole = null, search } = options;
   (whole ?? host).addEventListener(
     'keydown',
     (event) => {
@@ -240,7 +238,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       const isShortcut = event.ctrlKey || event.metaKey;
       if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
       delete host.dataset['pointer'];
-      const save = options.save();
+      const save = options.save?.();
       if (pressKey({ editor, commands, cancel: gestures.cancel, save, search }, event))
         event.preventDefault();
     },
@@ -249,7 +247,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const addPictures = async (files: readonly Blob[], point?: Point): Promise<void> => {
     const things = await picturesOf(files, page);
     if (signal.aborted || editor.state().fixed) return;
-    if (things.length === 0) options.noPicture();
+    if (things.length === 0) options.noPicture?.();
     else commands.stamp(things, point);
   };
   const onPictures = (files: readonly Blob[], point?: Point): void => {

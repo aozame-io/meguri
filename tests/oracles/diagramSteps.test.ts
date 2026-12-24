@@ -11,14 +11,14 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record } from 'fast-check';
 
-import { guessed } from '../../packages/meguri/src/draw/text';
-import { copyOf } from '../../packages/meguri/src/editor/copies';
-import { createEditor } from '../../packages/meguri/src/editor/editor';
-import { inserted, moved, ordered, removed } from '../../packages/meguri/src/editor/edits';
-import { grouped, ungrouped } from '../../packages/meguri/src/editor/groups';
-import { layerOf } from '../../packages/meguri/src/editor/layers';
-import { newShape } from '../../packages/meguri/src/file/fresh';
-import { newDiagram, type Page } from '../../packages/meguri/src/model';
+import { guessed } from '../../packages/core/src/draw/text';
+import { copyOf } from '../../packages/core/src/editor/copies';
+import { createEditor } from '../../packages/core/src/editor/editor';
+import { inserted, moved, ordered, removed } from '../../packages/core/src/editor/edits';
+import { grouped, ungrouped } from '../../packages/core/src/editor/groups';
+import { layerOf } from '../../packages/core/src/editor/layers';
+import { newShape } from '../../packages/core/src/file/fresh';
+import { newDiagram, type Page } from '../../packages/core/src/model';
 import { oracle } from './oracle';
 
 type Step = {

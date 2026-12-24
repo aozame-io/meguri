@@ -1,5 +1,5 @@
 /** The words for the rules that change the look of things by their data, in each language. */
-import type { RuleSign } from './rule';
+import type { RuleSign } from '@meguri-dev/core';
 
 /** The ways in which a value can stand to another one, in words that follow the name of the value. */
 type SignWords = Readonly<Record<RuleSign | 'scale', string>>;

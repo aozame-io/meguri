@@ -3,12 +3,12 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
-import type { Box } from '../src/canvas/geometry';
-import { snapped } from '../src/canvas/snapping';
-import { readDrawio } from '../src/file/read';
-import type { Diagram } from '../src/model';
+import type { Box } from '../../core/src/canvas/geometry';
+import { snapped } from '../../core/src/canvas/snapping';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, onScreen, open, pointer, shape, thing } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 const box = (x: number, y: number, width = 40, height = 20): Box => ({ x, y, width, height });
 const both = { reach: 6, axes: ['x', 'y'] } as const;

@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { TableAxis } from './editor/tableEdits';
+import type { TableAxis } from '@meguri-dev/core/internal';
 
 type LineIconName = 'before' | 'after' | 'back' | 'on' | 'remove' | 'select';
 export type TableIconName = `${TableAxis}-${LineIconName}` | 'merge' | 'split' | 'table';

@@ -6,9 +6,10 @@
  * - `preact.server.js`, `react.server.js`, `hono.server.js`: everything in one file, for what runs it
  *   without a bundler. In hono's, `DiagramStyles` draws the CSS
  * - `styles.css`: all the CSS in one file, to link by hand
- * - `math/`: the formulas, the same for every framework. MathJax stays an import: only an app with formulas installs it
+ * - `math.js`: passes on the formulas of `@meguri-dev/core`
  *
- * The framework and `@soroe/ui` stay imports: the app brings them, and the editor reads the locale from
+ * `@meguri-dev/core` stays an import too: the drawing itself is there. The framework and `@soroe/ui` are brought by the
+ * app, and the editor reads the locale from
  * the same provider as the app's other components. The few icons of the bar are put in, as `@soroe/ui`
  * does with its own.
  */
@@ -32,6 +33,15 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
     }));
     build.onResolve({ filter: /^#soroe-ui$/u }, () => ({
       path: `@soroe/ui/${framework}`,
+      external: true,
+    }));
+    // The CSS of the drawing. What runs without a bundler cannot import it
+    build.onResolve({ filter: /^@meguri-dev\/core\/stage\.css$/u }, ({ path }) =>
+      styles === 'import' ? { path, external: true } : { path, namespace: 'no-css' },
+    );
+    build.onLoad({ filter: /.*/u, namespace: 'no-css' }, () => ({ contents: '', loader: 'js' }));
+    build.onResolve({ filter: /^@meguri-dev\/core(?:\/(?:internal|math))?$/u }, ({ path }) => ({
+      path,
       external: true,
     }));
     build.onResolve({ filter: /^\.\.\/styles\//u }, ({ path }) => ({ path, external: true }));
@@ -85,7 +95,7 @@ async function pieces(): Promise<[name: string, css: string][]> {
 const exportsOf = (js: string): string[] => new Bun.Transpiler({ loader: 'js' }).scan(js).exports;
 
 /** index.js of the build that imports its CSS: only `export … from`, each part from its own file. */
-function indexOf(files: ReadonlyMap<string, string>): string {
+function indexOf(files: ReadonlyMap<string, string>, core: ReadonlySet<string>): string {
   const left = new Set(exportsOf(files.get('index.js') ?? ''));
   const lines: string[] = [];
   for (const [file, js] of files) {
@@ -93,39 +103,21 @@ function indexOf(files: ReadonlyMap<string, string>): string {
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
   }
+  const passed = [...left].filter((name) => core.has(name));
+  for (const name of passed) left.delete(name);
+  if (passed.length > 0) lines.push(`export { ${passed.join(', ')} } from '@meguri-dev/core';`);
   if (left.size > 0) throw new Error(`not in a file of its own: ${[...left].join(', ')}`);
   return `${lines.toSorted().join('\n')}\n`;
-}
-
-async function buildMath(write: (path: string, text: string) => Promise<number>): Promise<void> {
-  const files = await outputs({
-    // What loads it, and what is loaded only then
-    entrypoints: ['mathjax.ts', 'mathjaxFormulas.ts'].map((file) => join(SRC, 'math', file)),
-    external: ['mathjax-full/*'],
-    splitting: true,
-    naming: '[name].[ext]',
-  });
-  await Promise.all(Array.from(files, ([name, js]) => write(`math/${name}`, js)));
 }
 
 export async function buildDiagram(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
   const [css, parts] = await Promise.all([pieces(), find('*.tsx')]);
-  // What index.ts passes on that is no component: an app may read and write files without the editor
-  const sources = [
-    ...parts,
-    'model.ts',
-    'draw/png.ts',
-    'draw/svg.ts',
-    'file/error.ts',
-    'file/library.ts',
-    'file/open.ts',
-    'file/read.ts',
-    'file/write.ts',
-    'written/written.ts',
-  ];
-  const allCss = layer(css.map(([, text]) => text).join('\n'));
+  /** What index.ts passes on from there. */
+  const core = new Set(Object.keys(await import('@meguri-dev/core')));
+  const stage = await Bun.file(await Bun.resolve('@meguri-dev/core/stage.css', SRC)).text();
+  const allCss = `${stage}${layer(css.map(([, text]) => text).join('\n'))}`;
 
   const compile = (
     framework: Framework,
@@ -146,16 +138,16 @@ export async function buildDiagram(outdir: string): Promise<void> {
   const marked = (framework: Framework, name: string, js: string): string =>
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
-    buildMath(write),
+    write('math.js', "export { mathjax } from '@meguri-dev/core/math';\n"),
     write('styles.css', allCss),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...FRAMEWORKS.flatMap((framework) => [
       compile(framework, framework === 'hono' ? 'component' : 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),
-      compile(framework, 'import', ...sources).then((files) =>
+      compile(framework, 'import', ...parts).then((files) =>
         Promise.all(
-          Array.from(new Map([...files, ['index.js', indexOf(files)]]), ([name, js]) =>
+          Array.from(new Map([...files, ['index.js', indexOf(files, core)]]), ([name, js]) =>
             write(`${framework}/${name}`, marked(framework, name, js)),
           ),
         ),

@@ -1,7 +1,6 @@
 /** What an app gives the editor. */
-import type { Formulas } from './draw/formulas';
-import type { OwnShape } from './file/library';
-import type { Diagram } from './model';
+import type { Diagram, Formulas, OwnShape } from '@meguri-dev/core';
+
 import type { DiagramOwnWords } from './words';
 
 export type DiagramEditorProps = {

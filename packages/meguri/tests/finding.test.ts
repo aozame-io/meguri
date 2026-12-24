@@ -3,11 +3,11 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { found } from '../src/editor/search';
-import { readDrawio } from '../src/file/read';
-import type { Diagram } from '../src/model';
+import { found } from '../../core/src/editor/search';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, key, onScreen, open, said } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
 
 setupDom();
 const at = (x: number, y: number): string =>

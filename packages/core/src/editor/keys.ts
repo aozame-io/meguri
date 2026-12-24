@@ -22,7 +22,7 @@ export type KeyOptions = {
   /** Ctrl+S. Left out, the key is the browser's. */
   save: (() => void) | undefined;
   /** Ctrl+F. */
-  search: () => void;
+  search: (() => void) | undefined;
 };
 
 function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean {
@@ -72,7 +72,7 @@ function withCtrl({ editor, commands, save, search }: KeyOptions, event: Keyboar
   else if (key === 'd') commands.duplicate();
   else if (key === 'g') commands.group();
   else if (key === 'l') commands.lock();
-  else if (key === 'f') search();
+  else if (key === 'f' && search !== undefined) search();
   else if (key === 's' && save !== undefined) save();
   else return false;
   return true;

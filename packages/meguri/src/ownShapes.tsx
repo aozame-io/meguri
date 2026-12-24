@@ -1,15 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { type OwnShape, readLibrary, type Stage, writeLibrary } from '@meguri-dev/core';
+import { plain } from '@meguri-dev/core/internal';
+
 import { EllipsisIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { Menu, MenuItem, Tool, ToolButton } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
-import type { Stage } from './editor/stage';
 import { filesOf, type FieldEvent, type PressEvent } from './events';
-import { readLibrary, writeLibrary, type OwnShape } from './file/library';
 import { NOTHING, opened, type Read } from './keptDrawing';
-import { plain } from './model';
 import { saveText } from './save';
 import type { DiagramWords } from './words';
 

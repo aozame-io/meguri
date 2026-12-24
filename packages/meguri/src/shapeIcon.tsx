@@ -1,11 +1,26 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { formNameOf, iconParams, isRounded, sizeOf } from './editor/newShapes';
-import { LANE_TABLE, TITLED_TABLE, UML_CLASS } from './editor/templates';
-import { ink, type Part } from './shapes/form';
-import { BARE, formOf, radiusOf, rounded } from './shapes/forms';
-import { mapped, open, pathText, type Path } from './shapes/path';
-import { TABLE } from './shapes/tables';
+
+import {
+  BARE,
+  formNameOf,
+  formOf,
+  iconParams,
+  ink,
+  isRounded,
+  LANE_TABLE,
+  mapped,
+  open,
+  type Part,
+  type Path,
+  pathText,
+  radiusOf,
+  rounded,
+  sizeOf,
+  TABLE,
+  TITLED_TABLE,
+  UML_CLASS,
+} from '@meguri-dev/core/internal';
 
 import s from './palette.module.css';
 

@@ -1,15 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Commands, Rule, Thing } from '@meguri-dev/core';
+import { isFor, legendOf, MOST_RULES } from '@meguri-dev/core/internal';
+
 import { useId, useRef } from '#jsx';
 import { Button, Dialog, DialogActions, Muted } from '#soroe-ui';
 
-import type { Commands } from './editor/commands';
-import { legendOf } from './editor/legend';
 import type { PanelProps } from './formatParts';
-import type { Thing } from './model';
-import { MOST_RULES, type Rule } from './rule';
 import { RuleCard } from './ruleCard';
-import { isFor } from './shapes/ruling';
 
 import p from './panel.module.css';
 import s from './rules.module.css';

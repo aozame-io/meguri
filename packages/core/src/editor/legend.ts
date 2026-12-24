@@ -4,7 +4,6 @@ import { newShape } from '../file/fresh';
 import { richOf, type Shape, type Thing } from '../model';
 import { MOST_RULES, type Rule } from '../rule';
 import { colorAlong, styled } from '../shapes/ruling';
-import type { DiagramWords } from '../words';
 
 const SIGNS: Readonly<Partial<Record<Rule['op'], string>>> = {
   '=': '=',
@@ -14,8 +13,14 @@ const SIGNS: Readonly<Partial<Record<Rule['op'], string>>> = {
   '>': '>',
   '>=': '≥',
 };
+/** The words in a legend. */
+export type LegendWords = {
+  /** Its title. */
+  legend: string;
+  ruleSigns: Readonly<Record<Rule['op'], string>>;
+};
 /** What a rule is for, in a few words: `status = late`. */
-function saidOf(rule: Rule, { ruleSigns }: DiagramWords): string {
+function saidOf(rule: Rule, { ruleSigns }: LegendWords): string {
   const { property, op } = rule;
   if (op === 'scale') return `${property} ${String(rule.min)} – ${String(rule.max)}`;
   const value = op === 'empty' || op === 'notEmpty' ? '' : ` ${rule.value}`;
@@ -51,7 +56,7 @@ function swatches(rule: Rule, parent: string, y: number): Thing[] {
 /** The legend of the rules, in a layer. */
 export function legendOf(
   rules: readonly Rule[],
-  words: DiagramWords,
+  words: LegendWords,
   { layer, measure }: { layer: string; measure: Measure },
 ): Thing[] {
   const shown = rules.slice(0, MOST_RULES).filter(({ property }) => property !== '');

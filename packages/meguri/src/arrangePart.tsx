@@ -1,9 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Commands } from '@meguri-dev/core';
+
 import { ToolButton } from '#soroe-ui';
 
 import { AlignIcon, type AlignIconName } from './alignIcon';
-import type { Commands } from './editor/commands';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
