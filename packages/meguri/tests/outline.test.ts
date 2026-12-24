@@ -1,7 +1,7 @@
 /** The list of what is on the page, in the panel on the left. */
 import { afterEach, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { richOf } from '../../core/src/model';
@@ -80,6 +80,8 @@ test('a line gets a name of its own, which files keep', async () => {
   const editor = await open({ defaultDiagram: page() });
   await contents();
   const typed = async (key: string, name: string): Promise<void> => {
+    // On a busy machine the field comes later than one wait
+    await waitFor(() => all('[data-entry] input').length > 0);
     const field = one('[data-entry] input');
     if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
     field.value = name;
