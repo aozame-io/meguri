@@ -1,0 +1,223 @@
+/** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
+import { tidy } from '../canvas/marks';
+import type { Line, Look, Shape, TextLook } from '../model';
+import { canRound, formOf, radiusOf } from '../shapes/forms';
+import { paramsOf } from '../shapes/lanes';
+import { asRuled, type Family, type Placed } from '../shapes/place';
+import type { Stack } from '../stack';
+import type { Styled, Styles } from '../style';
+import { stackAround } from './stackParts';
+
+/** What the CSS of a thing is written from, beside the thing. */
+type Around = { readonly family: Family; readonly styles: Styles };
+type Rule = readonly [name: string, value: string | undefined, style?: string | undefined];
+
+const px = (value: number): string => (tidy(value) === 0 ? '0' : `${String(tidy(value))}px`);
+const FLEX = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
+
+/** The four sides, as short as CSS has them. */
+function sides(values: readonly [number, number, number, number]): string {
+  const [top, right, bottom, left] = values.map(px);
+  if (top === bottom && right === left) return top === right ? `${top}` : `${top} ${right}`;
+  return [top, right, bottom, left].join(' ');
+}
+
+/** Where one side stands in a length: from the end that it moves with. */
+const sideRules = (
+  [start, end]: readonly [string, string],
+  [from, length, whole]: readonly [number, number, number],
+  anchor: 'end' | 'both' | 'center' | 'scale' | undefined,
+): Rule[] => {
+  const rest = px(whole - from - length);
+  if (anchor === 'end') return [[end, rest]];
+  if (anchor === 'both')
+    return [
+      [start, px(from)],
+      [end, rest],
+    ];
+  if (anchor === 'scale' && whole > 0) return [[start, `${String(tidy((from / whole) * 100))}%`]];
+  if (anchor !== 'center') return [[start, px(from)]];
+  const by = tidy(from - whole / 2);
+  return [[start, by === 0 ? '50%' : `calc(50% ${by < 0 ? '-' : '+'} ${px(Math.abs(by))})`]];
+};
+/** Where a shape is held to in what it lies in: from the sides that it moves with. */
+function placeRules({ box, anchors, rotation }: Shape, home: Shape): Rule[] {
+  return [
+    ['position', 'absolute'],
+    ...sideRules(['left', 'right'], [box.x, box.width, home.box.width], anchors?.x),
+    ...sideRules(['top', 'bottom'], [box.y, box.height, home.box.height], anchors?.y),
+    ['rotate', rotation === 0 ? undefined : `${String(tidy(rotation))}deg`],
+  ];
+}
+
+const limit = (name: string, value: number | undefined): Rule => [
+  name,
+  value === undefined ? undefined : px(value),
+];
+function sizeRules(shape: Shape, home: Shape | undefined, stack: Stack | undefined): Rule[] {
+  const { box, sizing = {}, anchors } = shape;
+  const side = (name: 'width' | 'height', axis: 'x' | 'y'): Rule[] => {
+    const isAlong = stack !== undefined && (stack.way === 'row') === (name === 'width');
+    if (sizing[name] === 'content') return [[name, 'fit-content']];
+    if (sizing[name] === 'fill' && stack !== undefined)
+      return [isAlong ? ['flex', '1'] : ['align-self', 'stretch']];
+    const whole = home?.box[name] ?? 0;
+    if (stack === undefined && whole > 0) {
+      if (anchors?.[axis] === 'both') return [];
+      if (anchors?.[axis] === 'scale')
+        return [[name, `${String(tidy((box[name] / whole) * 100))}%`]];
+    }
+    // What does not fit in is not pressed together here
+    return [[name, px(box[name])], ...(isAlong ? [['flex-shrink', '0'] as const] : [])];
+  };
+  return [
+    ...side('width', 'x'),
+    ...side('height', 'y'),
+    limit('min-width', sizing.leastWidth),
+    limit('max-width', sizing.mostWidth),
+    limit('min-height', sizing.leastHeight),
+    limit('max-height', sizing.mostHeight),
+  ];
+}
+
+const stackRules = ({ way, gap, wraps, lineGap, padding, align, along }: Stack): Rule[] => [
+  ['display', 'flex'],
+  ['flex-direction', way],
+  ['flex-wrap', wraps === true ? 'wrap' : undefined],
+  ['align-items', FLEX[align]],
+  ['justify-content', along === 'start' ? undefined : FLEX[along]],
+  [
+    'gap',
+    wraps === true && lineGap !== undefined && lineGap !== gap
+      ? `${px(lineGap)} ${px(gap)}`
+      : px(gap),
+  ],
+  ['padding', sides([padding.top, padding.right, padding.bottom, padding.left])],
+];
+
+const TOWARD = { north: 'top', south: 'bottom', east: 'right', west: 'left' } as const;
+const dashed = ({ dash }: Look): string =>
+  dash.length === 0 ? 'solid' : (dash[0] ?? 0) <= 1 ? 'dotted' : 'dashed';
+
+function lookRules(shape: Shape, named: Named): Rule[] {
+  const { look, box } = shape;
+  const { fill, gradient, gradientTo, stroke, strokeWidth, opacity, shadow } = look;
+  const radius =
+    shape.shape === 'ellipse'
+      ? '50%'
+      : look.rounded && canRound(shape.shape)
+        ? px(radiusOf(box.width, box.height, paramsOf(shape)))
+        : undefined;
+  const isPlain = fill === undefined || gradient === undefined;
+  return [
+    [
+      'background',
+      isPlain ? fill : `linear-gradient(to ${TOWARD[gradientTo]}, ${fill}, ${gradient})`,
+      isPlain ? named('fill') : undefined,
+    ],
+    [
+      'border',
+      stroke === undefined ? undefined : `${px(strokeWidth)} ${dashed(look)} ${stroke}`,
+      named('stroke'),
+    ],
+    ['border-radius', radius],
+    ['box-shadow', shadow ? '2px 3px 0 rgb(0 0 0 / 25%)' : undefined],
+    ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],
+  ];
+}
+
+const isWord = (name: string): boolean => /^[a-z][\w-]*$/iu.test(name);
+const familyIn = (family: string): string =>
+  family
+    .split(',')
+    .map((name) => name.trim().replaceAll(/["\\\n]/gu, ''))
+    .map((name) => (isWord(name) ? name : `"${name}"`))
+    .join(', ');
+
+const textRules = (look: TextLook, named: Named): Rule[] => [
+  ['color', look.color, named('color')],
+  ['font-family', familyIn(look.family), named('text')],
+  ['font-size', px(look.size)],
+  ['font-weight', look.bold ? '700' : undefined],
+  ['font-style', look.italic ? 'italic' : undefined],
+  [
+    'text-decoration',
+    [look.underline ? 'underline' : [], look.strike ? 'line-through' : []].flat().join(' ') ||
+      undefined,
+  ],
+  ['line-height', '1.2'],
+  ['text-align', look.align],
+  ['white-space', look.wraps ? undefined : 'nowrap'],
+  ['writing-mode', look.sideways ? 'sideways-lr' : undefined],
+];
+
+/** The name of the style that something goes by. */
+type Named = (what: keyof Styled) => string | undefined;
+const namesOf =
+  ({ styled }: Shape | Line, { colors, texts }: Styles): Named =>
+  (what) => {
+    const id = styled?.[what];
+    if (id === undefined) return undefined;
+    return (what === 'text' ? texts : colors).find((style) => style.id === id)?.name;
+  };
+
+/** A name is what somebody typed: it may not end the comment that it stands in. */
+const written = ([name, value, style]: Rule): string[] =>
+  value === undefined
+    ? []
+    : [
+        `${name}: ${value};${style === undefined ? '' : ` /* ${style.replaceAll('*/', '* /').replaceAll('\n', ' ')} */`}`,
+      ];
+
+/** Whether CSS has a box like it. Others are better taken along as a picture. */
+const isBox = ({ shape }: Shape): boolean =>
+  shape === 'ellipse' ||
+  shape === 'text' ||
+  shape === 'group' ||
+  shape === 'image' ||
+  (canRound(shape) && formOf(shape) === formOf('rectangle'));
+
+export function cssOfShape(placed: Placed, { family, styles }: Around): string {
+  const { shape } = asRuled(placed);
+  const parent = family.byId.get(shape.parent ?? '');
+  const home = parent?.kind === 'shape' && shape.placed === undefined ? parent : undefined;
+  const stack = stackAround(family, shape)?.stack;
+  const named = namesOf(shape, styles);
+  const { inset } = shape.textLook;
+  const hasText = shape.text.length > 0;
+  const rules: Rule[] = [
+    ...(home === undefined || stack !== undefined ? [] : placeRules(shape, home)),
+    ...sizeRules(shape, home, stack),
+    // The lengths here are from edge to edge
+    ['box-sizing', 'border-box'],
+    ...(shape.stack === undefined ? [] : stackRules(shape.stack)),
+    [
+      'padding',
+      hasText && shape.stack === undefined
+        ? sides([inset.top, inset.right, inset.bottom, inset.left])
+        : undefined,
+    ],
+    ...lookRules(shape, named),
+    ...(hasText ? textRules(shape.textLook, named) : []),
+  ];
+  return [
+    ...(isBox(shape) ? [] : ['/* Not a box: take its form as an SVG */']),
+    ...rules.flatMap(written),
+  ].join('\n');
+}
+
+/** A line is no box. In CSS there are the words of SVG for it. */
+export function cssOfLine(line: Line, { styles }: Around): string {
+  const { look } = line;
+  const named = namesOf(line, styles);
+  const dash = look.dash.map((length) => px(length * Math.max(1, look.strokeWidth)));
+  const rules: Rule[] = [
+    ['fill', 'none'],
+    ['stroke', look.stroke ?? 'none', named('stroke')],
+    ['stroke-width', px(look.strokeWidth)],
+    ['stroke-dasharray', dash.length === 0 ? undefined : dash.join(' ')],
+    ['opacity', look.opacity === 1 ? undefined : String(tidy(look.opacity))],
+    ...(line.text.length === 0 ? [] : textRules(line.textLook, named)),
+  ];
+  return rules.flatMap(written).join('\n');
+}

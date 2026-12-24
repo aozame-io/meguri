@@ -42,7 +42,8 @@ export function holdKeys(
       }
       if (isOwn(event.target)) return;
       if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
-      delete host.dataset['pointer'];
+      // With Alt the pointer goes on measuring
+      if (event.key !== 'Alt') delete host.dataset['pointer'];
       if (pressKey({ editor, commands, pen, cancel, save: save(), search }, event))
         event.preventDefault();
     },

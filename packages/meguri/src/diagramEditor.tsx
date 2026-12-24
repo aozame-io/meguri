@@ -21,9 +21,10 @@ import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import { filesOf, type FieldEvent } from './events';
 import { FormatPanel } from './formatPanel';
+import { InspectPanel } from './inspectPanel';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
-import { NARROW, NARROW_PANELS, PANELS, toggled, type Panels } from './panels';
+import { isNarrow, NARROW_PANELS, PANELS, toggled, type Panels } from './panels';
 import { printDiagram } from './printing';
 import { ShapesPanel } from './shapesPanel';
 import { useComments } from './useComments';
@@ -109,9 +110,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     });
     now.shown = made.editor.diagram();
     setStage(made);
-    const { width } = host.ownerDocument.documentElement.getBoundingClientRect();
-    const own = host.closest('section')?.getBoundingClientRect().width ?? width;
-    if (own < NARROW) setPanels(NARROW_PANELS);
+    if (isNarrow(host)) setPanels(NARROW_PANELS);
     return () => {
       made.destroy();
     };
@@ -160,7 +159,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const page = now.pages.indexOf(stage.editor.page());
     setFailed(await download(kind, now, { page, name, formulas: stage.editor.formulas() }));
   };
-  const toggle = (which: 'shapes' | 'format' | 'comments'): void => {
+  const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect'): void => {
     setPanels((before: Panels) => toggled(before, which));
   };
   /** Where the list lies over the drawing, it makes way for what was just put there. */
@@ -192,6 +191,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
         commented={props.author !== undefined}
         comments={panels.comments}
         onComments={() => toggle('comments')}
+        inspect={panels.inspect}
+        onInspect={() => toggle('inspect')}
         onOpen={props.onOpen ?? (() => fileRef.current?.click())}
         onSave={
           onSave === undefined
@@ -267,6 +268,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
               math={props.formulas !== undefined}
               screens={props.screenList}
             />
+          </aside>
+        )}
+        {!panels.inspect || stage === undefined ? null : (
+          <aside className={s['format']} aria-label={words.inspect}>
+            <InspectPanel commands={stage.commands} words={words} />
           </aside>
         )}
         {!panels.comments || editor === undefined ? null : (

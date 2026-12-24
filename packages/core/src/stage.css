@@ -195,6 +195,19 @@
     stroke-width: 1px;
   }
 
+  /* How long a way is, on a sign of its own */
+  .meguri-over [data-part="length"] {
+    fill: var(--guide);
+  }
+
+  .meguri-over [data-part="number"] {
+    font:
+      600 11px/1 ui-monospace,
+      monospace;
+    text-anchor: middle;
+    fill: var(--paper);
+  }
+
   .meguri-over [data-part="target"] {
     stroke-width: 3px;
   }
