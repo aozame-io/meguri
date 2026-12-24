@@ -22,20 +22,26 @@ export type Listed = {
 };
 export type ComponentState =
   | { readonly kind: 'main'; readonly shape: Shape; readonly name: string | undefined }
-  | { readonly kind: 'copy'; readonly shape: Shape; readonly name: string | undefined };
+  | {
+      readonly kind: 'copy';
+      readonly shape: Shape;
+      readonly name: string | undefined;
+      /** What the kit is called that its component comes from. */
+      readonly kit: string | undefined;
+    };
 
 const listed = new WeakMap<Main, Listed>();
-/** The components of a drawing, from the first page on. Of those that are variants, the first one stands for all. */
+/** The components of a drawing itself, from the first page on, and not of its kits. Of those that are variants, the first one stands for all. */
 export const componentsOf = (diagram: Diagram): Listed[] => {
   const sets = new Set<string>();
   return mainsOf(diagram).flatMap((main) => {
     const set = main.shape.component?.set;
     if (set !== undefined && sets.has(set)) return [];
     if (set !== undefined) sets.add(set);
-    const before = listed.get(main);
-    if (before !== undefined) return [before];
     const page = diagram.pages.find(({ id }) => id === main.page);
     if (page === undefined) return [];
+    const before = listed.get(main);
+    if (before !== undefined) return [before];
     const { id } = main.shape;
     const next = { id, name: nameOf(main), things: loose(page, [id]), page: page.id };
     listed.set(main, next);
@@ -106,7 +112,10 @@ export function componentCommands(editor: Editor, show: () => void) {
       const own = mainsOf(editor.diagram()).find(({ shape }) => shape.id === only.id);
       if (own !== undefined) return { kind: 'main', shape: own.shape, name: nameOf(own) };
       const found = copyChosen();
-      return found && { kind: 'copy', shape: found.copy, name: nameOf(found.main) };
+      if (found === undefined) return undefined;
+      const { copy, main } = found;
+      const kit = editor.diagram().kits?.find(({ page }) => page.id === main.page)?.name;
+      return { kind: 'copy', shape: copy, name: nameOf(main), kit };
     },
     /** Makes the copy like its component in everything. */
     resetCopy(): void {
@@ -130,11 +139,12 @@ export function componentCommands(editor: Editor, show: () => void) {
         ),
       );
     },
-    /** Shows the component that the chosen copy is one of. */
+    /** Shows the component that the chosen copy is one of. One of a kit is on no page. */
     showComponent(): void {
       const found = copyChosen();
       if (found === undefined) return;
       const { page, shape } = found.main;
+      if (editor.diagram().pages.every(({ id }) => id !== page)) return;
       if (page !== editor.page().id) editor.showPage(page);
       editor.select([shape.id]);
       show();

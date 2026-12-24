@@ -85,6 +85,18 @@
   font-weight: var(--soroe-weight-bold);
 }
 
+.kit-name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-normal);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
 .none {
   margin: 0;
   font-size: var(--soroe-text-s);

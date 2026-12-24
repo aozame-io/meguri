@@ -14,9 +14,9 @@ import { writeHtml } from './html';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
 import { withRulesIn } from './rules';
+import { withSharedIn } from './shared';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
-import { withStylesIn } from './styles';
 import { el, elementsOf, withAttrs, writeXml, type XmlElement, type XmlNode } from './xml';
 
 const numbered = (value: number): string => String(tidy(value));
@@ -178,7 +178,7 @@ function elementOf(thing: Thing): XmlElement {
   return { ...kept.around, attrs: withAboutIn(own, before, thing), children: inside };
 }
 
-function pageElement(page: Page, styles: Diagram['styles']): XmlElement {
+function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlElement {
   const kept = page.kept ?? {
     page: el('diagram', {}),
     model: el('mxGraphModel', {
@@ -219,7 +219,7 @@ function pageElement(page: Page, styles: Diagram['styles']): XmlElement {
     return found.flatMap((one) => ['\n', one]);
   };
   const withNotes = (outermost: XmlElement): XmlElement =>
-    withStylesIn(withCommentsIn(withRulesIn(outermost, page.rules), page.comments), styles);
+    withSharedIn(withCommentsIn(withRulesIn(outermost, page.rules), page.comments), shared);
   const rows: XmlNode[] = hasTop ? [] : ['\n', withNotes(el('mxCell', { id: base }))];
   rows.push(...behind(undefined));
   // A line of the file for each thing: what changed can be seen in a version control system
@@ -278,9 +278,7 @@ export function writeDrawio(diagram: Diagram): string {
         ...file,
         children: [
           ...others.slice(0, ahead),
-          ...diagram.pages.map((page, i) =>
-            pageElement(page, i === 0 ? diagram.styles : undefined),
-          ),
+          ...diagram.pages.map((page, i) => pageElement(page, i === 0 ? diagram : {})),
           ...others.slice(ahead),
         ],
       },

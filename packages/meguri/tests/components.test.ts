@@ -106,5 +106,7 @@ test('a variant is added below, and a copy is switched to it in the panel', asyn
   await flush();
   expect(shape(editor.now(), variant).component?.press).toBe('buy');
   await click('Try the screens');
+  // The window draws the screens a moment after it is open
+  await waitFor(() => all('.meguri-play button').length > 0);
   expect(one('.meguri-play button').getAttribute('aria-label')).toBe('Buy');
 });

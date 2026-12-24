@@ -378,7 +378,34 @@ const svg = drawSvg(diagram);
 
 手动更改图形的颜色后，它就不再使用该样式。删除样式后，图形的外观保持不变。[组件](#组件)的副本使用与组件相同的样式。
 
-样式属于单个图。粘贴到其他图中时，外观会保留，但样式会去除。`.drawio` 文件用自有的词保存样式。
+样式属于单个图。粘贴到其他图中时，外观会保留，但样式会去除。要在多个图中使用，请制作[组件集](#组件集使用其他图表的组件)。`.drawio` 文件用自有的词保存样式。
+
+## 组件集（使用其他图表的组件）
+
+组件集是一个图表，它的组件和样式可供其他图表使用。文件与普通图表相同：把团队的组件集中画在一个图表中并保存，然后在要使用它的图表中，点按图形列表下方“组件集”里的文件夹按钮打开。
+
+- 点按组件集中的组件，或将其拖到页面上。放置的是副本，与图表自身组件的副本一样，可以修改、切换变体或分离。
+- 为图形选择组件集中的样式，位置与图表自身的样式相同。
+- 组件集修改后，再次打开它的文件。所有副本和使用其样式的图形都会更新，自己修改过的部分会保留。即使文件改了名，编辑器也能通过页面识别。
+- 点按垃圾桶按钮可移除组件集，副本会作为普通图形保留。
+
+图表中保存着组件集的一份拷贝，因此没有组件集文件也能打开，而且在更新之前不会有任何变化。要修改组件集中的组件，请在它所在的原图表中修改。组件集自身从其他组件集使用的内容，会变成普通的图形和颜色。`.megu` 和 `.drawio` 文件会保存组件集，`*.flow.json` 文件不会。
+
+应用可以通过 `kits` 提供组件集。使用其中第一个组件时，该组件集就会加入图表。之后应用提供其他版本时，会出现“更新”按钮，由使用者决定何时更新图表。
+
+```tsx file=WithKits.tsx
+import { DiagramEditor, readDiagram } from 'meguri/preact';
+
+const parts = await readDiagram(await (await fetch('/parts.megu')).blob());
+
+export default function WithKits() {
+  return (
+    <DiagramEditor label="Sign up" kits={[{ id: 'team', name: 'Team parts', diagram: parts }]} />
+  );
+}
+```
+
+编辑器通过 `id` 识别新版本，因此所有版本请使用相同的 `id`。图表只需读取一次，不要在每次绘制页面时都读取。
 
 ## 表格
 
@@ -619,6 +646,7 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 | `ownShapes`         | `readonly OwnShape[]`                   | 用户自己的图形，显示在图形列表下方，用于由应用保存的情况。                                                                                                                                           |
 | `defaultOwnShapes`  | `readonly OwnShape[]`                   | 用户自己的图形的初始值，用于由编辑器自己保存的情况。                                                                                                                                                 |
 | `onOwnShapesChange` | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                               |
+| `kits`              | `readonly KitSource[]`                  | 应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。                                                  |
 | `templates`         | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                        |
 | `formulas`          | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                          |
 | `screens`           | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。 |

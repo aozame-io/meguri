@@ -19,6 +19,8 @@ export const PROPS_JA: Words = {
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
+  'Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.':
+    'アプリの部品集。部品とスタイルをこの図でも使えるようにする図です。使ったものはファイルに残ります。別の版を渡すと、使う人に更新のボタンが出ます。`id` はどの版でも同じにしてください。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
@@ -60,6 +62,8 @@ export const PROPS_ZH: Words = {
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
+  'Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.':
+    '应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':

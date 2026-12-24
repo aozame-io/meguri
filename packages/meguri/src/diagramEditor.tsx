@@ -20,6 +20,7 @@ import { printDiagram } from './printing';
 import { ShapesPanel } from './shapesPanel';
 import { useComments } from './useComments';
 import { useFormulas } from './useFormulas';
+import { useKits } from './useKits';
 import { wordsOf } from './words';
 
 import '@meguri-dev/core/stage.css';
@@ -134,6 +135,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     stage.commands.fit();
   }, [stage, diagram]);
 
+  const kits = useKits(stage, props.kits);
   useFormulas(stage, props.formulas, () => setFailed('noFormulas'));
 
   const open = async (event: FieldEvent): Promise<void> => {
@@ -230,6 +232,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             className={s['shapes']}
             stage={stage}
             words={words}
+            kits={kits}
             name={name}
             own={props.ownShapes ?? kept}
             onOwn={(shapes) => {

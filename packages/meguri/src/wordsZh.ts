@@ -6,6 +6,7 @@ import { COMPONENT_WORDS } from './componentWords';
 import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
+import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
@@ -34,6 +35,7 @@ export const zh: DiagramWords = {
   lock: '锁定',
   unlockAll: '全部解锁',
   lineUp: '对齐',
+  ...KIT_WORDS.zh,
   ...LAYOUT_WORDS.zh,
   ...ABOUT_WORDS.zh,
   ...BPMN_WORDS.zh,

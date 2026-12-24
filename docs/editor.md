@@ -496,8 +496,43 @@ A style is a color or a text with a name. Use it in many places, change it once,
 Give a shape another color by hand, and it goes by the style no longer. A deleted style leaves everything as it looks. The
 copies of a [component](#components) go by the styles that the component goes by.
 
-Styles belong to one drawing: what you copy into another one keeps its look, but not the style. A `.drawio` file keeps
+Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several
+drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
+
+## Kits: components of other drawings
+
+A kit is a drawing whose components and styles are used in others. It is a file like any other: make the components of
+your team in one drawing, save it, and open it in the next one with the folder button under “Kits”, below the shapes.
+
+- Press a component of the kit, or drag it onto the page. It is a copy, as one of the drawing's own components would be:
+  you can change it, switch its variant and detach it.
+- Choose a style of the kit for any shape, in the same place as the styles of the drawing.
+- When the kit has changed, open its file again. All copies and all that goes by its styles take what is new, and keep
+  what you changed in them. The file may have another name by then: the editor knows it by its pages.
+- Remove a kit with its bin button. Its copies stay as normal shapes.
+
+A drawing holds a copy of its kits, so its file is complete and opens without them, and nothing changes in it until you
+update. To change a component of a kit, change it in the drawing that it comes from. What a kit uses from other kits
+itself becomes normal shapes and colors. `.megu` and `.drawio` files keep kits; a `*.flow.json` file does not.
+
+An app gives kits with `kits`. A kit comes into the drawing with the first component that is used of it. When the app
+gives another version later, the kit has a button “Update”, so the reader says when their drawing changes.
+
+```tsx file=WithKits.tsx
+import { DiagramEditor, readDiagram } from 'meguri/preact';
+
+const parts = await readDiagram(await (await fetch('/parts.megu')).blob());
+
+export default function WithKits() {
+  return (
+    <DiagramEditor label="Sign up" kits={[{ id: 'team', name: 'Team parts', diagram: parts }]} />
+  );
+}
+```
+
+Keep the `id` the same for all versions, because the drawing finds the newer one by it, and read the drawing once, not
+each time the page is drawn.
 
 ## Tables
 
@@ -791,6 +826,7 @@ The icons of cloud services, and working on a drawing together.
 | `ownShapes`         | `readonly OwnShape[]`                   | The shapes of the reader's own below the list of shapes, when the app keeps them.                                                                                                                                                                                     |
 | `defaultOwnShapes`  | `readonly OwnShape[]`                   | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
 | `onOwnShapesChange` | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
+| `kits`              | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
 | `templates`         | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                  |
 | `formulas`          | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                      |
 | `screens`           | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. |

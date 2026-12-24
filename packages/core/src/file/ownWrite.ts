@@ -3,6 +3,7 @@
  * changed. Only what is not as usual is written, which keeps the lines short.
  */
 import type { Box, Point } from '../canvas/geometry';
+import type { Kit } from '../kit';
 import {
   LOOK,
   NO_ARROW,
@@ -15,6 +16,7 @@ import {
   type Thing,
 } from '../model';
 import { commentAs } from './comments';
+import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownRead';
 import { ruleAs } from './rules';
 import { styledAs, stylesAs } from './styles';
@@ -192,6 +194,20 @@ function pageAs(page: Page, pictures: Pictures): string {
   );
 }
 
+function kitLines(kit: Kit, pictures: Pictures): string {
+  const { id, name, styles, things } = kitAs(kit, (thing) => thingAs(thing, pictures));
+  const rows = things.map((thing) => `        ${JSON.stringify(thing)}`);
+  return lines(
+    [
+      part('id', id),
+      part('name', name),
+      part('styles', styles),
+      rows.length === 0 ? undefined : `"things": [\n${rows.join(',\n')}\n      ]`,
+    ],
+    '    ',
+  );
+}
+
 /** The pictures as they are, for where there is no list of them. */
 const PLAIN: Pictures = { nameOf: (picture) => picture, all: () => [] };
 /** A thing, and a page, as they are read back by `readThing` and `readPage`. */
@@ -205,6 +221,7 @@ export const pageValue = (page: Page): unknown => JSON.parse(pageAs(page, PLAIN)
 export function writeOwn(diagram: Diagram): string {
   const pictures = pictureStore();
   const pages = diagram.pages.map((page) => pageAs(page, pictures));
+  const kits = (diagram.kits ?? []).map((kit) => kitLines(kit, pictures));
   const all = pictures.all().map(([name, picture]) => part(name, picture));
   return `${lines(
     [
@@ -215,6 +232,7 @@ export function writeOwn(diagram: Diagram): string {
         diagram.kept === undefined ? undefined : writeXml(without(diagram.kept, 'diagram')),
       ),
       part('styles', stylesAs(diagram.styles)),
+      kits.length === 0 ? undefined : `"kits": [${kits.join(', ')}]`,
       `"pages": [${pages.join(', ')}]`,
       all.length === 0 ? undefined : `"pictures": ${lines(all, '  ')}`,
     ],

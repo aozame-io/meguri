@@ -7,6 +7,7 @@ import type { Comment } from './comment';
 import type { Component } from './component';
 import type { XmlElement } from './file/xml';
 import { newId } from './id';
+import type { Kit } from './kit';
 import type { Rule } from './rule';
 import type { Anchors, Sides, Sizing, Stack } from './stack';
 import type { Styled, Styles } from './style';
@@ -225,14 +226,12 @@ export type Page = {
       }
     | undefined;
 };
-/**
- * `json` is the form of our own, `drawio` that of diagrams.net, and `flow` a `*.flow.json` file: the screens of an app and
- * the moves between them.
- */
+/** `json` is the form of our own, `drawio` that of diagrams.net, and `flow` a `*.flow.json` file: screens and moves. */
 export type DiagramFormat = 'json' | 'drawio' | 'flow';
 export type Diagram = {
   readonly pages: readonly Page[];
   readonly styles?: Styles | undefined;
+  readonly kits?: readonly Kit[] | undefined;
   /** The form of the file it came from, in which it is saved again. Left out, it is `json`. */
   readonly format?: DiagramFormat | undefined;
   /** The `*.flow.json` file as it was read, so that writing changes only what was edited. */

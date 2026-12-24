@@ -3,6 +3,7 @@
  * copy that was changed itself keeps that: a value goes along only while it is the same as the component had before.
  * So nothing has to be written down about what a copy has of its own.
  */
+import type { Kit } from '../kit';
 import type { Diagram, Page, Shape, Thing } from '../model';
 import { around, familyOf, withInner, type Family } from '../shapes/place';
 import { alike } from './likeness';
@@ -38,14 +39,23 @@ function mainsOn(page: Page): readonly Main[] {
   found.set(page.things, mains);
   return mains;
 }
-const known = new WeakMap<Diagram['pages'], Known>();
+const known = new WeakMap<Diagram['pages'], WeakMap<readonly Kit[], Known>>();
+const NO_KITS: readonly Kit[] = [];
 /** All that is needed of a drawing to find its components. */
-export type Pages = Pick<Diagram, 'pages'>;
-function knownIn({ pages }: Pages): Known {
-  const before = known.get(pages);
+export type Pages = Pick<Diagram, 'kits' | 'pages'>;
+const allMains = ({ pages, kits = NO_KITS }: Pages): Main[] =>
+  [...pages, ...kits.map((kit) => kit.page)].flatMap(mainsOn);
+function knownIn(diagram: Pages): Known {
+  const { pages, kits = NO_KITS } = diagram;
+  const byKits = known.get(pages) ?? new WeakMap<readonly Kit[], Known>();
+  known.set(pages, byKits);
+  const before = byKits.get(kits);
   if (before !== undefined) return before;
-  const all = pages.flatMap(mainsOn);
-  const mains = new Map(all.toReversed().map((main) => [main.shape.id, main]));
+  const mains = new Map(
+    allMains(diagram)
+      .toReversed()
+      .map((main) => [main.shape.id, main]),
+  );
   const byId = new Map(
     [
       ...pages.flatMap((page) => page.things),
@@ -53,14 +63,14 @@ function knownIn({ pages }: Pages): Known {
     ].map((thing) => [thing.id, thing]),
   );
   const next = { mains, byId };
-  known.set(pages, next);
+  byKits.set(kits, next);
   return next;
 }
 
-/** The components of a drawing by their ids, from the first page on. */
+/** The components of a drawing by their ids, from the first page on, and then those of its kits. */
 export const mainsOf = (diagram: Pages): Main[] => {
   const { mains } = knownIn(diagram);
-  return diagram.pages.flatMap(mainsOn).filter((main) => mains.get(main.shape.id) === main);
+  return allMains(diagram).filter((main) => mains.get(main.shape.id) === main);
 };
 
 /** The copy that a thing is or lies in, the nearest one, with its component. */

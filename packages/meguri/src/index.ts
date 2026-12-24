@@ -23,6 +23,8 @@ export {
   type FormulaKind,
   type Formulas,
   type FromTextOptions,
+  type Kit,
+  type KitSource,
   type Layer,
   type Line,
   type Look,

@@ -1,5 +1,5 @@
 /** What an app gives the editor. */
-import type { Diagram, Formulas, OwnShape, Screens } from '@meguri-dev/core';
+import type { Diagram, Formulas, KitSource, OwnShape, Screens } from '@meguri-dev/core';
 
 import type { ScreenChoice } from './screenPart';
 import type { DiagramOwnWords } from './words';
@@ -23,6 +23,8 @@ export type DiagramEditorProps = {
   defaultOwnShapes?: readonly OwnShape[];
   /** A shape was kept, or taken out of them. */
   onOwnShapesChange?: (shapes: readonly OwnShape[]) => void;
+  /** Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions. */
+  kits?: readonly KitSource[];
   /** Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file. */
   templates?: readonly OwnShape[];
   /** What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written. */
