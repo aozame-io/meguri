@@ -1,9 +1,11 @@
 /** What the File menu makes of the drawing, and what it opens. */
 import {
+  archiveOf,
   type Diagram,
   DIAGRAM_FILES,
   DiagramError,
   type DiagramFormat,
+  drawExports,
   drawPng,
   drawSvg,
   type PngOptions,
@@ -14,8 +16,11 @@ import {
 
 import { saveBlob, saveText } from './save';
 
-/** The last two are pictures that carry the drawing, so that they can be opened again. */
-export type DownloadKind = DiagramFormat | 'svg' | 'png' | 'drawio.svg' | 'drawio.png';
+/**
+ * The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. `exports` are the pictures
+ * that shapes are exported as.
+ */
+export type DownloadKind = DiagramFormat | 'svg' | 'png' | 'drawio.svg' | 'drawio.png' | 'exports';
 /** What went wrong with a file, by the name of the words that say so. */
 export type Failure =
   | 'noClipboard'
@@ -76,6 +81,15 @@ export async function download(
   if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
     const { extension, type } = DIAGRAM_FILES[kind];
     saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
+  } else if (kind === 'exports') {
+    try {
+      const files = await drawExports(diagram, { only: shown.only, formulas: shown.formulas });
+      const [first] = files;
+      if (files.length === 1 && first !== undefined) saveBlob(first.file, first.name);
+      else if (files.length > 1) saveBlob(await archiveOf(files), `${name}.zip`);
+    } catch {
+      return 'notMade';
+    }
   } else if (kind.endsWith('svg'))
     saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {

@@ -37,6 +37,7 @@ const OWN = new Set([
   'textLook',
   'styled',
   'role',
+  'exports',
 ]);
 /** What a copy has for itself, wherever its component stands. */
 const PLACE = new Set(['name', 'parent', 'placed', 'rotation', 'hidden', 'locked']);
@@ -222,7 +223,13 @@ export function alike(page: Page, id: string, step: Step): Page {
     const common = { id: fresh.get(thing.id) ?? newId(), copyOf: thing.id, role: undefined };
     const piece = tied(thing, twinOf);
     return piece.kind === 'shape'
-      ? { ...piece, ...common, component: undefined, box: boxIn(thing.id) ?? piece.box }
+      ? {
+          ...piece,
+          ...common,
+          component: undefined,
+          exports: undefined,
+          box: boxIn(thing.id) ?? piece.box,
+        }
       : { ...piece, ...common };
   };
   const news = added.map(copied);

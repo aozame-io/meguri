@@ -276,6 +276,15 @@ along when it is chosen too.
 “Picture with settings…” shows the picture before it is downloaded. There you choose its size in pixels, the margin, whether
 something is behind it, and colors for a dark page. Pick “Transparent” for a picture that goes on a slide or a colored page.
 
+To hand over the same pictures again and again, such as the icons and banners of an app, say it at the shapes themselves.
+Choose a shape and press the plus sign under “Export” in the format panel: a PNG in one to four times its size, or an SVG,
+and as many of them as you need. “Download these” gives those of what is chosen, and “Download all exports” in the File menu
+those of all pages. More than one file comes as a ZIP archive.
+
+A picture has the shape with what lies in it, no margin, and nothing behind it. Its file is called like the shape in the
+list of contents, with `@2x` for one in twice the size. The copies of a [component](#components) are not exported with it.
+A `.drawio` file keeps the exports in a word of its own.
+
 “Print or save as PDF…” asks for the paper, shows how the drawing lies on it, and then opens the browser's window for
 printing. Choose “Save as PDF” there to get a file. Texts and lines stay sharp at any zoom.
 
@@ -1090,6 +1099,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 needs a browser. With `embed: true`, both `drawSvg` and `drawPng` put the drawing into the picture, for a `.drawio.svg`
 or a `.drawio.png`. `only` takes the ids of the things to draw, with all that lies in them; `embed` still puts all of the
 drawing into the file.
+
+`drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
+`archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a
+browser here too.
 
 ## Size, words and theme
 

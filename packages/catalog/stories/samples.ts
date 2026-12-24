@@ -16,6 +16,7 @@ import {
   sequence,
 } from './sampleDiagram';
 import { notes } from './sampleEdges';
+import { signs } from './sampleExports';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
@@ -39,6 +40,7 @@ import { ticket } from './sampleTicket';
 export const samples = {
   phone,
   rooms,
+  signs,
   shelf,
   longPage,
   columns,

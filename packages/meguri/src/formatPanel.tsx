@@ -22,7 +22,9 @@ import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
+import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
+import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
 import { ToldPart } from './fromText';
@@ -155,10 +157,12 @@ export function FormatPanel({
   words,
   math,
   screens,
+  onDownload,
 }: PanelProps & {
   commands: Commands;
   math: boolean;
   screens: readonly ScreenChoice[] | undefined;
+  onDownload: (...wanted: Wanted) => Promise<void>;
 }) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
@@ -215,6 +219,15 @@ export function FormatPanel({
         <OnLinePart {...some} shape={single} />
       ) : (
         <PlacePart {...some} shape={single} />
+      )}
+      {shape === undefined || isCell || isText ? null : (
+        <ExportPart
+          {...some}
+          shape={shape}
+          onDownload={() => {
+            void onDownload('exports', true);
+          }}
+        />
       )}
       <TagRows commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}

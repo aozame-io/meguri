@@ -7,6 +7,7 @@ import { COMPONENT_WORDS } from './componentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
+import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -52,6 +53,7 @@ export const ja: DiagramWords = {
   lineUp: '整列',
   ...INSPECT_WORDS.ja,
   ...KIT_WORDS.ja,
+  ...EXPORT_WORDS.ja,
   ...WAY_WORDS.ja,
   ...PICTURE_WORDS.ja,
   ...PICTURE_LOOK_WORDS.ja,
@@ -112,6 +114,7 @@ export const ja: DiagramWords = {
     svg: 'SVG でダウンロード',
     'drawio.png': 'あとで編集できる PNG（.drawio.png）',
     'drawio.svg': 'あとで編集できる SVG（.drawio.svg）',
+    exports: '書き出しをまとめてダウンロード',
   },
   shapes: '図形',
   format: '書式',

@@ -150,3 +150,21 @@ test('opens a file, and says so when it is none', async () => {
   expect(all('[role="alert"]')).toEqual([]);
   expect(thingsOf(editor.now())).toEqual([]);
 });
+
+test('gives a shape a picture to be exported as, and downloads what there is', async () => {
+  catchFiles();
+  const editor = await open({ defaultDiagram: pair, name: 'plan' });
+  await press(thing('a'), 20, 20);
+  await click('Add an export');
+  const field = one('aside section[aria-label="Export"] select');
+  if (!(field instanceof HTMLSelectElement)) throw new TypeError('no field');
+  field.value = 'svg 1';
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+  expect(
+    thingsOf(editor.now()).flatMap((found) => ('exports' in found ? found.exports : [])),
+  ).toEqual([{ kind: 'svg', scale: 1 }]);
+  await menu('File', 'Download all exports');
+  await waitFor(() => saved.size === 1);
+  expect(saved.get('One.svg')).toStartWith('<svg');
+});

@@ -11,6 +11,7 @@ import type { DownloadKind } from './downloads';
 import type { EdgeWords } from './edgeWords';
 import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
+import type { ExportWords } from './exportWords';
 import type { FindWords } from './findWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
@@ -50,6 +51,7 @@ export type DiagramWords = AboutWords &
   EdgeWords &
   EffectWords &
   ExploreWords &
+  ExportWords &
   FromTemplateWords &
   FromTextWords &
   InspectWords &

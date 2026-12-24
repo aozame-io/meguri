@@ -7,6 +7,7 @@ import { COMPONENT_WORDS } from './componentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
+import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -52,6 +53,7 @@ export const en: DiagramWords = {
   lineUp: 'Line up',
   ...INSPECT_WORDS.en,
   ...KIT_WORDS.en,
+  ...EXPORT_WORDS.en,
   ...WAY_WORDS.en,
   ...PICTURE_WORDS.en,
   ...PICTURE_LOOK_WORDS.en,
@@ -112,6 +114,7 @@ export const en: DiagramWords = {
     svg: 'Download SVG',
     'drawio.png': 'Download PNG that can be edited (.drawio.png)',
     'drawio.svg': 'Download SVG that can be edited (.drawio.svg)',
+    exports: 'Download all exports',
   },
   shapes: 'Shapes',
   format: 'Format',

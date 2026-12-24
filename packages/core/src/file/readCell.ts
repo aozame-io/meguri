@@ -25,6 +25,7 @@ import { componentOf, linksOf } from './components';
 import { inPicture, lyingOf } from './crops';
 import { darksOf } from './darks';
 import { flowOf, sketchOf } from './effects';
+import { exportsOf } from './exported';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
@@ -222,6 +223,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     ...portsIn(find),
     columns: columnsOf(find),
     ...clipsOf(find),
+    ...exportsOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };

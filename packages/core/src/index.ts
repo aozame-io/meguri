@@ -6,6 +6,8 @@ export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export type { Font, Measure } from './draw/text';
 export { drawPng, type PngOptions } from './draw/png';
+export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from './draw/exports';
+export type { Exported } from './exported';
 export { diagramFromText, type FromTextOptions } from './written/written';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, readDiagram, writeDiagram } from './file/open';
