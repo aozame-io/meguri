@@ -1,7 +1,7 @@
 import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
-import { changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
+import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { layOnPaper, makePicture, writeLook } from './diagramFiles';
 import { drawnThings, updateKit } from './diagramKits';
@@ -21,7 +21,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { askOnTop } from './diagramPassages';
-import { shapeCup } from './diagramPen';
+import { ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
 import { cutShelf } from './diagramShelf';
@@ -30,6 +30,7 @@ import { ways } from './diagramWays';
 export const plays = {
   ...ways,
   askOnTop,
+  addPort,
   changeColumns,
   changeComponent,
   changeOwner,
@@ -52,6 +53,7 @@ export const plays = {
   listContents,
   makePicture,
   readCard,
+  ringShape,
   settleComment,
   shapeCup,
   spreadLines,

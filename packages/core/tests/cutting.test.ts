@@ -80,8 +80,9 @@ describe('what is cut off', () => {
 test('a card that reaches beyond the screen is on it, and leads on', () => {
   const [card, next] = [inPhone('card', 150, 10), shape('next', 600)];
   const wide = inPhone('wide', -50, -50, { box: { x: -50, y: -50, width: 900, height: 900 } });
-  const prototype = of(phone(), wide, card, next, line('card', 'next'));
-  expect(prototype.inside('phone')).toEqual(['wide', 'card']);
+  const hidden = inPhone('hidden', 20, 900);
+  const prototype = of(phone(), wide, card, hidden, next, line('card', 'next'));
+  expect(prototype.inside('phone')).toEqual(['wide', 'card', 'hidden']);
   expect(prototype.from('phone').map(({ to }) => to)).toEqual(['next']);
   const open = of(phone({ clips: false }), card, next, {
     ...line('card', 'next'),

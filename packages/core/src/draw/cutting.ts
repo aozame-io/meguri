@@ -12,7 +12,7 @@ type Standing = Pick<Scene, 'family' | 'placed'>;
 const cuts = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
 
 /** The frames that cut a thing, from the nearest outwards. */
-function framesOf({ family, placed }: Standing, id: string): Placed[] {
+export function framesOf({ family, placed }: Standing, id: string): Placed[] {
   const thing = family.byId.get(id);
   if (thing === undefined) return [];
   return around(family, thing).flatMap((outer) => {

@@ -3,6 +3,7 @@
  * that begins at a shape on a screen begins at that place of it: a press there goes on.
  */
 import { holdsBox, minus, type Box } from '../canvas/geometry';
+import { framesOf } from '../draw/cutting';
 import { boundsOf, seenBounds, type Scene } from '../draw/scene';
 import { screenOf } from '../editor/screens';
 import { plain, type Arrow, type Line, type Shape } from '../model';
@@ -31,10 +32,11 @@ const area = ({ width, height }: Box): number => width * height;
 /** The shape that is the whole screen for this one: what it stands on, or itself. */
 function wholeOf(scene: Scene, id: string): string | undefined {
   const own = scene.placed.get(id);
-  // A picture that is larger than its screen, and cut off by that, is on it all the same
-  const box = seenBounds(scene, id) ?? boundsOf(scene, id);
-  if (own === undefined || box === undefined) return undefined;
+  if (own === undefined) return undefined;
   if (screenOf(own.shape) !== undefined) return id;
+  // A picture that is larger than its screen, and cut off by that, is on it all the same
+  const box = seenBounds(scene, id);
+  if (box === undefined) return wholeOf(scene, framesOf(scene, id)[0]?.shape.id ?? '');
   const under = scene.order.flatMap((thing): { shape: Shape; bounds: Box }[] => {
     const bounds = thing.kind === 'shape' ? seenBounds(scene, thing.id) : undefined;
     return thing.kind === 'shape' && bounds !== undefined && thing.id !== id && !isLane(thing)

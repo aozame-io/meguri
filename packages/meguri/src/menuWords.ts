@@ -14,6 +14,10 @@ export type MenuWords = {
   styleField: string;
   styleHint: string;
   takeStyle: string;
+  /** A place on a shape that lines can be fixed to, where the menu was asked for. */
+  addPort: string;
+  removePort: string;
+  resetPorts: string;
   /** Makes a shape as large as its text. */
   fitText: string;
   selectAll: string;
@@ -47,6 +51,9 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     styleHint:
       'A key and its value on each line, as in a .drawio file: fillColor=#fff2cc. With several shapes chosen, all of them get what you change.',
     takeStyle: 'Change the look',
+    addPort: 'Add a connection point here',
+    removePort: 'Remove this connection point',
+    resetPorts: 'Reset the connection points',
     fitText: 'Make as large as the text',
     selectAll: 'Select everything',
     selectShapes: 'Select all shapes',
@@ -75,6 +82,9 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     styleHint:
       '1 行に 1 つ、.drawio ファイルと同じ「キー=値;」の形で書きます（例: fillColor=#fff2cc;）。いくつも選んでいるときは、変えた所が全部に付きます。',
     takeStyle: '見た目を変える',
+    addPort: 'ここに線をつなぐ点を足す',
+    removePort: 'この線をつなぐ点を消す',
+    resetPorts: '線をつなぐ点を元に戻す',
     fitText: '文字に合わせた大きさにする',
     selectAll: 'すべて選ぶ',
     selectShapes: '図形をすべて選ぶ',
@@ -103,6 +113,9 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     styleHint:
       '每行一项，写法与 .drawio 文件相同，例如 fillColor=#fff2cc; 选中多个图形时，改动会应用到全部。',
     takeStyle: '更改外观',
+    addPort: '在此处添加连接点',
+    removePort: '删除此连接点',
+    resetPorts: '恢复默认连接点',
     fitText: '调整为文字的大小',
     selectAll: '全选',
     selectShapes: '选择所有图形',
