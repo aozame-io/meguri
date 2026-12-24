@@ -40,7 +40,7 @@ test('a double click goes into the screen, and types no text', async () => {
   canvas().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   await flush();
   expect(one('.meguri-screen').inert).toBe(false);
-  expect(all('[role="application"] textarea')).toEqual([]);
+  expect(all('[role="application"] [role="textbox"]')).toEqual([]);
 });
 test('without the prop there is no screen, and the shape is as usual', async () => {
   await open({ diagram: await withScreen() });

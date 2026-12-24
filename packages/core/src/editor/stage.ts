@@ -30,7 +30,7 @@ import { shapedIn } from './shaping';
 import { createSight } from './sight';
 import { holdKeys } from './stageKeys';
 import type { StageOptions } from './stageOptions';
-import { createTyping } from './typing';
+import { createTyping, type Typing } from './typing';
 
 export type Stage = {
   readonly editor: Editor;
@@ -47,6 +47,8 @@ export type Stage = {
   enter: (id: string | undefined) => boolean;
   /** Draws from now on: the place for the drawing has the size that it keeps. */
   appear: () => void;
+  /** The look of the letters that are chosen in the field for a text, and the place of the buttons for it. */
+  letters: Pick<Typing, 'barOn' | 'change'>;
   destroy: () => void;
 };
 
@@ -71,7 +73,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
   const isOwn = (target: EventTarget | null): boolean =>
     target instanceof Element &&
-    (target.closest('textarea') !== null ||
+    (target.closest('.meguri-field') !== null ||
       screens?.holds(target) === true ||
       pins?.holds(target) === true);
   let guides: Guides = {};
@@ -274,6 +276,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       pins = given && createPins(host, given);
       onDraw();
     },
+    letters: field,
     enter: (id) => screens?.enter(id) ?? false,
     appear() {
       hasAppeared = true;

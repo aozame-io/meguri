@@ -274,7 +274,6 @@ Some of it looks different here than in the program the file comes from:
 - A shape that somebody made in diagrams.net (“Edit Shape”) is drawn as it is. Letters and pictures within its form are left
   out.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
-- A label with several looks in it (one bold word, for example) becomes one look when its text is edited here.
 - Formulas are drawn as plain text, unless the app brings [MathJax](#formulas).
 
 ## With a mouse
@@ -473,6 +472,10 @@ place, and the lines of a text may break elsewhere. “Serif” and “Monospace
 “Line height” is how far it is from one line to the next, in text sizes: 1.2 is the usual, 1.6 or so reads well in longer
 texts. “Letter spacing” adds room between the letters, or takes some away when it is less than 0. Both are part of a text
 style. diagrams.net has neither: it keeps them in the file, and draws the text as usual.
+
+A part of a text can look another way. While you write, choose some letters: the buttons beside the field make them bold, larger, smaller or
+another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
+set in the format panel is for the whole text, and takes the place of what its parts had.
 
 ## Lining up, groups and layers
 
@@ -875,6 +878,8 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                |
 | F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen        |
 | Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                             |
+| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                        |
+| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                      |
 | Delete, Backspace          | Takes away what is chosen, with the lines that end there                                     |
 | Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                   |
 | Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                             |

@@ -128,7 +128,7 @@ describe('the pen', () => {
     await put([100, 100]);
     await twice(canvas(), 200, 100);
     expect(wayOf(editor.now()).knots).toHaveLength(2);
-    expect(all('[role="application"] textarea')).toHaveLength(0);
+    expect(all('[role="application"] [role="textbox"]')).toHaveLength(0);
   });
 });
 

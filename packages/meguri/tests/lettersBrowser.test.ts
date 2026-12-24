@@ -1,0 +1,102 @@
+/** Letters with a look of their own, typed in a real Chrome: with keys, with the buttons beside the field, and with an input method. */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+
+import { warmChrome } from '../../../tests/chrome';
+import { handsOn } from '../../../tests/handsOn';
+import { cells, fileOf, PAIR } from '../../core/tests/samples';
+import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
+
+warmChrome();
+
+let app: SampleApp;
+let view: Bun.WebView;
+
+beforeAll(async () => {
+  app = await sampleApp(fileOf(cells(PAIR)));
+  const path = process.env['BUN_CHROME_PATH'];
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  view = new Bun.WebView({
+    backend:
+      path === undefined || path === ''
+        ? { type: 'chrome', url: false, argv }
+        : { type: 'chrome', url: false, path, argv },
+    width: 1100,
+    height: 700,
+  });
+}, 180_000);
+afterAll(async () => {
+  view.close();
+  await app.stop();
+});
+
+const { seen, click } = handsOn(() => view);
+
+describe.each(FRAMEWORKS)('%s', (framework) => {
+  test('letters of a text get a look of their own while it is typed', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    const field = `document.querySelector('.meguri-field')`;
+    const inside = (text: string): Promise<unknown> =>
+      seen(
+        `${field}?.innerHTML.replace(/ data-letters="\\d+"/g, '') === ${JSON.stringify(text)}`,
+        '1',
+      );
+    const span = (text: string, style = ''): string =>
+      style === '' ? `<span>${text}</span>` : `<span style="${style}">${text}</span>`;
+    const bold = 'font-weight: bold;';
+    await click('[data-thing="a"]');
+    await view.press('Enter');
+    await seen(`document.activeElement.role === 'textbox'`, '1');
+    await inside(span('One'));
+    await view.press('End');
+    await view.type(' two');
+    await view.press('ArrowLeft', { modifiers: ['Shift'] });
+    await view.press('ArrowLeft', { modifiers: ['Shift'] });
+    await view.press('b', { modifiers: ['Control'] });
+    await inside(span('One t') + span('wo', bold));
+    // The button knows it, and a press on another one leaves the letters chosen
+    const pressed = (name: string): string =>
+      `document.querySelector('[role="toolbar"] [aria-label="${name}"]')?.getAttribute('aria-pressed') === 'true'`;
+    await seen(pressed('Bold'), '1');
+    await click('[role="toolbar"] [aria-label="Underline"]');
+    await seen(pressed('Underline'), '1');
+    await click('[role="toolbar"] [aria-label="Underline"]');
+    await inside(span('One t') + span('wo', bold));
+
+    await click('[role="toolbar"] [aria-label="Red"]');
+    await seen(pressed('Red'), '1');
+    await click('[role="toolbar"] [aria-label="As the rest of the text"]');
+    await inside(span('One two'));
+    await view.press('b', { modifiers: ['Control'] });
+    await inside(span('One t') + span('wo', bold));
+
+    // An input method writes on with the look before the caret, and then with one that was asked for
+    const compose = async (...steps: string[]): Promise<void> => {
+      for (const text of steps)
+        // oxlint-disable-next-line no-await-in-loop -- one after another, as a hand types
+        await view.cdp('Input.imeSetComposition', {
+          text,
+          selectionStart: text.length,
+          selectionEnd: text.length,
+        });
+      await view.cdp('Input.insertText', { text: steps.at(-1) ?? '' });
+    };
+    await view.press('End');
+    await compose('ず', 'ずけ', '図形');
+    await inside(span('One t') + span('wo図形', bold));
+    await view.press('b', { modifiers: ['Control'] });
+    await view.press('i', { modifiers: ['Control'] });
+    await compose('せ', '線');
+    await seen(`${field}?.textContent === 'One two図形線'`, '1');
+    await view.press('Enter');
+    await view.type('end');
+    await seen(`${field}?.textContent === 'One two図形線\\nend'`, '1');
+    await view.press('z', { modifiers: ['Control'] });
+    await seen(`${field}?.textContent === 'One two図形線\\n'`, '1');
+    await view.press('z', { modifiers: ['Control'] });
+    await seen(`${field}?.textContent === 'One two図形線'`, '1');
+    await view.press('Escape');
+    expect(await seen<string>('window.edits === 1', 'window.file')).toContain(
+      'value="One t&lt;b&gt;wo図形&lt;/b&gt;&lt;i&gt;線&lt;/i&gt;"',
+    );
+  }, 30_000);
+});
