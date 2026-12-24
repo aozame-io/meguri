@@ -34,6 +34,7 @@ export function Plan() {
 - **A form of its own for files.** `.megu` is JSON with one line for each shape, so a review shows what was changed.
 - **`.drawio` files in and out.** They can be opened here and in the programs that write them. What a file holds that
   this editor does not know stays in it when it is saved.
+- **Visio files in.** `.vsdx` files are opened with their shapes, connectors, text and theme colors.
 - **Lines follow.** A line that ends at a shape moves with it and finds its way around the two shapes.
 - **By mouse, finger and keyboard.** Every shape can be reached, moved, joined and written on with the keyboard.
 - **Pictures.** `drawSvg` makes an SVG of a page, also on a server, and `drawPng` a PNG in a browser. Both can carry
