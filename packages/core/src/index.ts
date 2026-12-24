@@ -30,7 +30,7 @@ export {
   type TextLook,
   type Thing,
 } from './model';
-export type { Component } from './component';
+export type { Component, Trait } from './component';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { Kit, KitSource } from './kit';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
