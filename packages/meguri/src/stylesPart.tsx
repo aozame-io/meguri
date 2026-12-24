@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
-import { darkOf, STYLED_PARTS } from '@meguri-dev/core/internal';
+import { darkOf, hasStyles, partsAt, stylesFor } from '@meguri-dev/core/internal';
 
 import { BoldIcon, ItalicIcon, PlusIcon, TrashIcon } from '#icons';
 import {
@@ -27,11 +27,28 @@ type StylesProps = { commands: Commands; words: DiagramWords };
 
 /** The styles of the drawing, while nothing on the page is chosen. What is changed here changes all that goes by it. */
 export function StylesPart({ commands, words }: StylesProps) {
-  const { colors, texts } = commands.styles();
+  const styles = commands.styles();
+  const { colors, texts, lengths = [] } = styles;
   return (
     <section className={s['part']} aria-label={words.styles}>
-      <h3 className={s['title']}>{words.styles}</h3>
-      {colors.length + texts.length === 0 ? <Muted>{words.noStyles}</Muted> : null}
+      <div className={s['head']}>
+        <h3 className={s['title']}>{words.styles}</h3>
+        <Menu label={words.addStyle} icon={<PlusIcon />}>
+          <MenuItem
+            title={words.styleOf.color}
+            onClick={() => {
+              commands.addColorStyle(words.colorStyleName(colors.length + 1), '#1f5fbf');
+            }}
+          />
+          <MenuItem
+            title={words.styleOf.length}
+            onClick={() => {
+              commands.addLengthStyle(words.lengthStyleName(lengths.length + 1), 16);
+            }}
+          />
+        </Menu>
+      </div>
+      {hasStyles(styles) ? null : <Muted>{words.noStyles}</Muted>}
       {colors.map(({ id, name, color, dark }) => (
         <div key={id} role="group" aria-label={name} className={s['text-style']}>
           <div className={s['layer']}>
@@ -101,35 +118,50 @@ export function StylesPart({ commands, words }: StylesProps) {
           />
         </div>
       ))}
-      <div className={s['tools']}>
-        <ToolButton
-          icon={<PlusIcon />}
-          label={words.addColorStyle}
-          onClick={() => {
-            commands.addColorStyle(words.colorStyleName(colors.length + 1), '#1f5fbf');
-          }}
-        />
-      </div>
+      {lengths.map(({ id, name, length }) => (
+        <div key={id} role="group" aria-label={name} className={s['text-style']}>
+          <div className={s['layer']}>
+            <NameField
+              label={words.styleName(name)}
+              name={name}
+              onChange={(typed) => commands.changeLengthStyle(id, { name: typed })}
+            />
+            <ToolButton
+              icon={<TrashIcon />}
+              label={words.removeStyle(name)}
+              onClick={() => commands.removeStyle(id)}
+            />
+          </div>
+          <NumberRow
+            label={words.styleOf.length}
+            value={length}
+            min={0}
+            max={1000}
+            onChange={(next) => commands.changeLengthStyle(id, { length: next })}
+          />
+        </div>
+      ))}
     </section>
   );
 }
 
 /** The styles that the chosen things go by, and a new one made of how the first of them looks. */
 export function StyledPart({ editor, commands, words }: PanelProps & { commands: Commands }) {
-  const { colors, texts } = commands.styles();
+  const own = commands.styles();
+  const { colors, texts, lengths = [] } = own;
   const { kits = [] } = editor.diagram();
   const chosen = editor.chosen();
   const first = chosen.find(({ kind }) => kind === 'shape') ?? chosen[0];
   if (first === undefined || first.kind === 'layer') return null;
-  const parts = STYLED_PARTS.filter((part) => part !== 'fill' || first.kind === 'shape');
+  const parts = partsAt(first);
   return (
     <section className={s['part']} aria-label={words.styles}>
       <div className={s['head']}>
         <h3 className={s['title']}>{words.styles}</h3>
         <Menu label={words.makeStyle} icon={<PlusIcon />}>
           {parts
-            .filter((part) => part === 'text' || part === 'color' || first.look[part] !== undefined)
-            .map((part) => (
+            .filter(({ isSet }) => isSet)
+            .map(({ part }) => (
               <MenuItem
                 key={part}
                 title={words.stylesFrom[part]}
@@ -137,21 +169,20 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
                   const name =
                     part === 'text'
                       ? words.textStyleName(texts.length + 1)
-                      : words.colorStyleName(colors.length + 1);
+                      : part === 'fill' || part === 'stroke' || part === 'color'
+                        ? words.colorStyleName(colors.length + 1)
+                        : words.lengthStyleName(lengths.length + 1);
                   commands.makeStyle(part, name);
                 }}
               />
             ))}
         </Menu>
       </div>
-      {parts.map((part) => {
-        const own = part === 'text' ? texts : colors;
+      {parts.map(({ part }) => {
         const all = [
-          ...own.map(({ id, name }) => [id, name] as const),
+          ...stylesFor(own, part).map(({ id, name }) => [id, name] as const),
           ...kits.flatMap(({ name: kit, styles }) =>
-            (part === 'text' ? styles.texts : styles.colors).map(
-              ({ id, name }) => [id, `${name} (${kit})`] as const,
-            ),
+            stylesFor(styles, part).map(({ id, name }) => [id, `${name} (${kit})`] as const),
           ),
         ];
         return all.length === 0 ? null : (

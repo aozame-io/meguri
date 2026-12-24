@@ -19,6 +19,7 @@ import { notes } from './sampleEdges';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
+import { rooms } from './sampleLengths';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { phone } from './samplePassages';
@@ -37,6 +38,7 @@ import { ticket } from './sampleTicket';
 
 export const samples = {
   phone,
+  rooms,
   shelf,
   longPage,
   columns,

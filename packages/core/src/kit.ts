@@ -4,7 +4,7 @@
  */
 import { soundThings } from './file/sound';
 import type { Diagram, Page, Thing } from './model';
-import { NO_STYLES, type Styled, type Styles } from './style';
+import { NO_STYLES, styledBy, type Styles } from './style';
 
 export type Kit = {
   readonly id: string;
@@ -35,12 +35,7 @@ const maybe = (id: string | undefined, idOf: IdOf): string | undefined =>
 /** The thing with other ids, for itself and for all that it names. */
 function called(thing: Thing, idOf: IdOf): Thing {
   const { styled } = thing;
-  const looks: Styled | undefined = styled && {
-    fill: maybe(styled.fill, idOf),
-    stroke: maybe(styled.stroke, idOf),
-    color: maybe(styled.color, idOf),
-    text: maybe(styled.text, idOf),
-  };
+  const looks = styled && styledBy((part) => maybe(styled[part], idOf));
   const common = {
     id: idOf(thing.id),
     parent: maybe(thing.parent, idOf),
@@ -72,9 +67,10 @@ const renamed = <T extends { readonly id: string }>(one: T, idOf: IdOf): T => ({
   ...one,
   id: idOf(one.id),
 });
-const calledStyles = ({ colors, texts }: Styles, idOf: IdOf): Styles => ({
+const calledStyles = ({ colors, texts, lengths }: Styles, idOf: IdOf): Styles => ({
   colors: colors.map((one) => renamed(one, idOf)),
   texts: texts.map((one) => renamed(one, idOf)),
+  ...(lengths === undefined ? {} : { lengths: lengths.map((one) => renamed(one, idOf)) }),
 });
 
 const within = (thing: Thing, parent: string | undefined): Thing => ({ ...thing, parent });

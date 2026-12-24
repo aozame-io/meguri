@@ -723,19 +723,22 @@ keeps components in words of its own. In diagrams.net the copies look the same, 
 
 ## Styles
 
-A style is a color or a text with a name. Use it in many places, change it once, and all of them change, on every page.
+A style is a color, a text or a length with a name. Use it in many places, change it once, and all of them change, on every page.
 
 - Choose a shape, and press the plus sign under “Styles” in the format panel to make a style of its fill, its line, the
   color of its text, or its text. A style of a text has the font, its size, and whether it is bold, italic, underlined or
   struck through.
+- A length is for the gap and the padding of a frame that lays out what is in it, and for the corner radius of a shape. Let
+  all cards go by one length, and change the room in them in one place.
 - Choose other things, and choose the style in the same place.
-- Choose nothing, and the panel lists all styles of the drawing. Change, rename or delete them there.
+- Choose nothing, and the panel lists all styles of the drawing. Change, rename or delete them there. The plus sign
+  adds a color or a length.
 
 In the [dark theme](#size-words-and-theme) each color becomes one that suits dark paper. To choose it yourself, switch on
 “In the dark theme” under a color of the list, and pick one: a green brand may be amber there. Pictures for a dark page have
 it too, the CSS says `light-dark(…)`, and so does a `.drawio` file, which diagrams.net understands.
 
-Give a shape another color by hand, and it goes by the style no longer. A deleted style leaves everything as it looks. The
+Give a shape another color or length by hand, and it goes by the style no longer. A deleted style leaves everything as it looks. The
 copies of a [component](#components) go by the styles that the component goes by.
 
 Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several

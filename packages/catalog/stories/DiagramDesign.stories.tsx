@@ -46,3 +46,9 @@ export const ColorsForEachTheme: Story = {
   args: { label: 'A shop', defaultDiagram: samples.shop },
   play: inEnglish(plays.changeTheme),
 };
+
+/** Lengths with a name: the gaps, the padding and the corners of these cards go by two of them. Change one in the list of styles, and all cards change. */
+export const NamedLengths: Story = {
+  args: { label: 'Rooms', defaultDiagram: samples.rooms },
+  play: inEnglish(plays.changeRoom),
+};

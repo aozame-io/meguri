@@ -3,6 +3,7 @@ import { styleChanges, styleTextOf, withStyleChanges } from '../file/styleText';
 import type { Line, Page, Shape, Thing } from '../model';
 import { sameCorners } from '../shapes/corners';
 import { isLocked } from '../shapes/place';
+import { styledBy } from '../style';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { lookSeen, withTableLook, withTableText } from './tableLooks';
@@ -34,7 +35,16 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
     if (thing.kind === 'layer') return thing;
     const { styled } = from;
     if (thing.kind === 'shape' && from.kind === 'shape')
-      return { ...sameCorners(thing, from), styled };
+      return {
+        ...sameCorners(thing, from),
+        // How things lie in it is no look, and stays its own
+        styled: styledBy(
+          (part) =>
+            (part === 'gap' || part === 'across' || part === 'down' ? thing.styled : styled)?.[
+              part
+            ],
+        ),
+      };
     if (thing.kind === 'shape' || from.kind !== 'line') return { ...thing, styled };
     const { route, curved, start, end, flow, jump } = from;
     return { ...thing, styled, route, curved, start, end, flow, jump };

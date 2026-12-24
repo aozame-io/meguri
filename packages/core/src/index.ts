@@ -37,7 +37,7 @@ export type { Kit, KitSource } from './kit';
 export type { Passage } from './passage';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Anchor, Anchors, Sizing, Stack } from './stack';
-export type { ColorStyle, Styled, Styles, TextStyle } from './style';
+export type { ColorStyle, LengthStyle, Styled, Styles, TextStyle } from './style';
 export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';

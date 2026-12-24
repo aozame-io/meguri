@@ -5,6 +5,7 @@ import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './dia
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { layOnPaper, makePicture, writeLook } from './diagramFiles';
 import { drawnThings, updateKit } from './diagramKits';
+import { changeRoom } from './diagramLengths';
 import {
   changeOwner,
   changeRules,
@@ -36,6 +37,7 @@ export const plays = {
   changeColumns,
   changeComponent,
   changeOwner,
+  changeRoom,
   changeRules,
   changeStyle,
   changeTask,

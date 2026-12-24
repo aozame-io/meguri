@@ -4,7 +4,7 @@ import { kitAs } from '../file/kits';
 import { thingValue } from '../file/ownWrite';
 import { kitOf, type Kit, type KitSource } from '../kit';
 import type { Diagram, Page, Thing } from '../model';
-import { NO_STYLES } from '../style';
+import { hasStyles, NO_STYLES, styledBy } from '../style';
 import { loose } from './copies';
 import type { Editor } from './editor';
 import { mainsOf } from './linking';
@@ -18,12 +18,7 @@ function cleaned(thing: Thing, things: ReadonlySet<string>, styles: ReadonlySet<
   return {
     ...thing,
     copyOf: copyOf !== undefined && things.has(copyOf) ? copyOf : undefined,
-    styled: styled && {
-      fill: known(styled.fill),
-      stroke: known(styled.stroke),
-      color: known(styled.color),
-      text: known(styled.text),
-    },
+    styled: styled && styledBy((part) => known(styled[part])),
     // The pages stay behind
     link: target !== undefined && 'page' in target ? undefined : link,
   };
@@ -47,7 +42,9 @@ export function kitFrom({ id, name, diagram }: KitSource): Kit {
     return all.filter((thing) => inside.has(thing.id));
   });
   const { styles = NO_STYLES } = diagram;
-  const known = new Set([...styles.colors, ...styles.texts].map((style) => style.id));
+  const known = new Set(
+    [...styles.colors, ...styles.texts, ...(styles.lengths ?? [])].map((style) => style.id),
+  );
   return kitOf({ id, name, styles, things: things.map((thing) => cleaned(thing, taken, known)) });
 }
 const made = new WeakMap<Diagram, Kit>();
@@ -60,7 +57,7 @@ export function kitOnce(source: KitSource): Kit {
   return next;
 }
 export const isBareKit = ({ page, styles }: Kit): boolean =>
-  page.things.length < 2 && styles.colors.length + styles.texts.length === 0;
+  page.things.length < 2 && !hasStyles(styles);
 
 /** One that was read from a file may name the same parts in another order. */
 const inOrder = (_: string, value: unknown): unknown =>

@@ -6,7 +6,7 @@ import { cornerRadius } from '../shapes/corners';
 import { canRound, formOf } from '../shapes/forms';
 import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
-import type { Styled, Styles } from '../style';
+import { stylesFor, type StyledPart, type Styles } from '../style';
 import { stackAround } from './stackParts';
 
 /** What the CSS of a thing is written from, beside the thing. */
@@ -81,7 +81,10 @@ function sizeRules(shape: Shape, home: Shape | undefined, stack: Stack | undefin
   ];
 }
 
-const stackRules = ({ way, gap, wraps, lineGap, padding, align, along }: Stack): Rule[] => [
+const stackRules = (
+  { way, gap, wraps, lineGap, padding, align, along }: Stack,
+  named: Named,
+): Rule[] => [
   ['display', 'flex'],
   ['flex-direction', way],
   ['flex-wrap', wraps === true ? 'wrap' : undefined],
@@ -92,8 +95,16 @@ const stackRules = ({ way, gap, wraps, lineGap, padding, align, along }: Stack):
     wraps === true && lineGap !== undefined && lineGap !== gap
       ? `${px(lineGap)} ${px(gap)}`
       : px(gap),
+    named('gap'),
   ],
-  ['padding', sides([padding.top, padding.right, padding.bottom, padding.left])],
+  [
+    'padding',
+    sides([padding.top, padding.right, padding.bottom, padding.left]),
+    // In the order of CSS
+    [...new Set([named('down'), named('across')])]
+      .filter((name) => name !== undefined)
+      .join(', ') || undefined,
+  ],
 ];
 
 const TOWARD = { north: 'top', south: 'bottom', east: 'right', west: 'left' } as const;
@@ -140,7 +151,7 @@ function lookRules(shape: Shape, named: Named): Rule[] {
       stroke === undefined ? undefined : `${px(strokeWidth)} ${dashed(look)} ${stroke}`,
       named('stroke'),
     ],
-    ['border-radius', radius],
+    ['border-radius', radius, named('radius')],
     ['box-shadow', shadow ? shadeRule(look.shade ?? SHADE) : undefined],
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],
   ];
@@ -176,13 +187,13 @@ const textRules = (thing: Shape | Line, named: Named): Rule[] => {
 };
 
 /** The name of the style that something goes by. */
-type Named = (what: keyof Styled) => string | undefined;
+type Named = (what: StyledPart) => string | undefined;
 const namesOf =
-  ({ styled }: Shape | Line, { colors, texts }: Styles): Named =>
+  ({ styled }: Shape | Line, styles: Styles): Named =>
   (what) => {
     const id = styled?.[what];
     if (id === undefined) return undefined;
-    return (what === 'text' ? texts : colors).find((style) => style.id === id)?.name;
+    return stylesFor(styles, what).find((style) => style.id === id)?.name;
   };
 
 /** A name is what somebody typed: it may not end the comment that it stands in. */
@@ -216,7 +227,7 @@ export function cssOfShape(placed: Placed, { family, styles }: Around): string {
     ...sizeRules(shape, home, stack),
     // The lengths here are from edge to edge
     ['box-sizing', 'border-box'],
-    ...(shape.stack === undefined ? [] : stackRules(shape.stack)),
+    ...(shape.stack === undefined ? [] : stackRules(shape.stack, named)),
     [
       'padding',
       hasText && shape.stack === undefined
