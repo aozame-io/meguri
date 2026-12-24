@@ -1,9 +1,8 @@
 /** A lane as it is drawn: its title filled, and the rest open, so that a press there means what lies in it. */
 import { mark, type Mark } from '../canvas/marks';
 import { box, type Params } from '../shapes/form';
-import { rounded } from '../shapes/forms';
 import { laneRadius, ON_SIDE, paramsOf, titleOf } from '../shapes/lanes';
-import { CLOSE, closed, pathText, roundedCorners, type Path } from '../shapes/path';
+import { CLOSE, closed, pathText, roundedCorners, type Path, rounded } from '../shapes/path';
 import { drawnSize, settled, type Placed } from '../shapes/place';
 
 export function titlePath(width: number, height: number, params: Params, radius: number): Path {

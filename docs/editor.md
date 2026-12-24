@@ -238,6 +238,8 @@ attributes back, and an edit changes only the things it is about.
 Some of it looks different here than in the program the file comes from:
 
 - Shapes from libraries, such as the icons of cloud services, are drawn as rectangles with their text.
+- A shape that somebody made in diagrams.net (“Edit Shape”) is drawn as it is. Letters and pictures within its form are left
+  out.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
 - A label with several looks in it (one bold word, for example) becomes one look when its text is edited here.
 - Formulas are drawn as plain text, unless the app brings [MathJax](#formulas).

@@ -64,6 +64,12 @@ export function roundedCorners(corners: readonly Point[], radius: number, isClos
   });
   return isClosed ? [...moves, CLOSE] : moves;
 }
+/** A closed form of straight pieces, with its corners rounded. */
+export const rounded = (outline: Path, radius: number): Path =>
+  roundedCorners(
+    outline.flatMap((move): Point[] => (move.by === 'close' ? [] : [move.to])),
+    radius,
+  );
 function cutFrom(corner: Point, other: Point, radius: number): Point {
   const long = Math.hypot(other.x - corner.x, other.y - corner.y);
   return long === 0 ? corner : between(corner, other, Math.min(radius, long / 2) / long);

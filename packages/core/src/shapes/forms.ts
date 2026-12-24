@@ -3,7 +3,6 @@
  * diagrams, drawn here from their description; the names of the numbers are those of `.drawio` files, so that a form
  * from there is bent in the same way.
  */
-import type { Point } from '../canvas/geometry';
 import { BPMN_FORMS } from './bpmnForms';
 import { FIGURES } from './figures';
 import { FLOW_FORMS } from './flowForms';
@@ -11,7 +10,8 @@ import { FLOW_SIGNS } from './flowSigns';
 import { box, cut, ink, lengthOf, type Form, type Params } from './form';
 import { ON_SIDE, titleOf } from './lanes';
 import { NETWORK_FORMS } from './networkForms';
-import { closed, CLOSE, curve, ellipse, jump, line, open, roundedCorners, type Path } from './path';
+import { closed, CLOSE, curve, ellipse, jump, line, open } from './path';
+import { stencilIn } from './stencil';
 import { UML_FORMS } from './umlForms';
 
 const cylinder: Form = {
@@ -176,7 +176,7 @@ export const FORMS = {
 } as const satisfies Record<string, Form>;
 
 /** Forms whose edge is not drawn: they are only what lies in them. */
-export const BARE: ReadonlySet<string> = new Set([
+const BARE: ReadonlySet<string> = new Set([
   'person',
   'image',
   'group',
@@ -212,12 +212,15 @@ const CORNERED: ReadonlySet<string> = new Set([
   'doubleArrow',
 ]);
 export const canRound = (shape: string): boolean =>
-  CORNERED.has(shape) || !Object.hasOwn(FORMS, shape);
+  CORNERED.has(shape) || (!Object.hasOwn(FORMS, shape) && stencilIn(shape) === undefined);
+/** Whether only what lies in the form is drawn, and not its outline. */
+export const isBare = (shape: string): boolean =>
+  BARE.has(shape) || stencilIn(shape)?.isBare === true;
 
-/** The form of that name; a rectangle for one that we do not know. */
+/** The form of that name, or the one that is in it; a rectangle for a name that we do not know. */
 export function formOf(shape: string): Form {
   const known: Readonly<Record<string, Form>> = FORMS;
-  return (Object.hasOwn(known, shape) ? known[shape] : undefined) ?? FORMS.rectangle;
+  return (Object.hasOwn(known, shape) ? known[shape] : stencilIn(shape)) ?? FORMS.rectangle;
 }
 
 /** How round the corners are, in the percent of a file: of the shorter side, and at most half of it. */
@@ -225,8 +228,3 @@ export function radiusOf(width: number, height: number, params: Params): number 
   const part = Math.min(50, Math.max(0, params['arcSize'] ?? 15)) / 100;
   return Math.min(width, height) * part;
 }
-export const rounded = (outline: Path, radius: number): Path =>
-  roundedCorners(
-    outline.flatMap((move): Point[] => (move.by === 'close' ? [] : [move.to])),
-    radius,
-  );

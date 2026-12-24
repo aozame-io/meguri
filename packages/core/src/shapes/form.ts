@@ -4,14 +4,31 @@ import { closed, type Path } from './path';
 
 export type Params = Readonly<Record<string, number>>;
 /** How a line is drawn where that says something: so many times as wide as the others, and with its own dashes. */
-export type Pen = { readonly wide?: number; readonly dash?: readonly number[] };
-/** A part of a form: `paper` is filled, `shade` a little darker, `ink` is only a line, and `solid` filled with its color. */
+export type Pen = {
+  readonly wide?: number;
+  readonly dash?: readonly number[];
+  /** Its width, whatever that of the shape is. */
+  readonly exact?: number;
+};
+/** Colors that a part has whatever those of the shape are. */
+export type Own = {
+  readonly fill?: string | undefined;
+  readonly stroke?: string | undefined;
+  readonly opacity?: number;
+};
+/**
+ * A part of a form: `paper` is filled, `plain` too but without a line around it, `shade` a little darker, `ink` is only a
+ * line, and `solid` filled with its color.
+ */
 export type Part = {
   readonly path: Path;
-  readonly as: 'paper' | 'shade' | 'ink' | 'solid';
+  readonly as: 'paper' | 'plain' | 'shade' | 'ink' | 'solid';
   readonly pen?: Pen | undefined;
+  readonly own?: Own;
 };
 export type Form = {
+  /** Whether the outline is only where it lies, and is not drawn. */
+  readonly isBare?: true;
   /** What is filled, and its edge, which lines end at. */
   readonly outline: (width: number, height: number, params: Params) => Path;
   /** The edge that lines end at, when that is not the outline: in one stroke. */

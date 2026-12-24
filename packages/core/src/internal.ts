@@ -37,9 +37,9 @@ export { type Flow, plain, richOf, SKETCH_FILLS, type SketchFill } from './model
 export { MOST_RULES, RULE_SIGNS } from './rule';
 export { isBpmn, numberFor, wordIn, type WordOf, type WordParam } from './shapes/bpmnWords';
 export { ink, type Params, type Part } from './shapes/form';
-export { BARE, canRound, formOf, radiusOf, rounded } from './shapes/forms';
+export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
-export { closed, mapped, open, type Path, pathText } from './shapes/path';
+export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
 export { isOnLine } from './shapes/place';
 export { hasTurns } from './play/turning';
 export { isFor } from './shapes/ruling';

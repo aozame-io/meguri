@@ -1,6 +1,6 @@
 /** Where a line meets the edge of a shape. */
 import { add, distance, middle, minus, turned, type Point } from '../canvas/geometry';
-import { BARE, formOf } from '../shapes/forms';
+import { formOf, isBare } from '../shapes/forms';
 import { paramsOf } from '../shapes/lanes';
 import { flattened } from '../shapes/path';
 import { cornersOn, drawnSize, pointOn, settled, type Placed } from '../shapes/place';
@@ -14,7 +14,7 @@ function outlineOf(placed: Placed): readonly Point[] {
   const { shape, box, rotation } = placed;
   const center = middle(box);
   const form = formOf(shape.shape);
-  const edge = form.edge ?? (BARE.has(shape.shape) ? undefined : form.outline);
+  const edge = form.edge ?? (isBare(shape.shape) ? undefined : form.outline);
   const points =
     edge === undefined
       ? [...cornersOn(placed), ...cornersOn(placed).slice(0, 1)]
