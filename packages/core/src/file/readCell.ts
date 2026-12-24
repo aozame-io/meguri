@@ -24,6 +24,7 @@ import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { shadeOf } from './shades';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
 import { styledOf } from './styles';
@@ -50,6 +51,7 @@ function lookOf(find: Find, isLine: boolean): Look {
     opacity: Math.min(1, Math.max(0, numberOf(find('opacity'), 100) / 100)),
     rounded: flag(find('rounded'), isLine),
     shadow: flag(find('shadow')),
+    shade: isLine ? undefined : shadeOf(find),
     sketch: sketchOf(find),
   };
 }

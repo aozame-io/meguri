@@ -53,3 +53,7 @@ export const lengthOf = (params: Params, name: string, standard: number, most: n
 export const ink = (path: Path): Part => ({ path, as: 'ink' });
 export const box = (width: number, height: number): Path =>
   closed([0, 0], [width, 0], [width, height], [0, height]);
+
+/** Files have twice the radius in pixels, when they do not have it in percent. */
+export const fixedRadius = (params: Params): number | undefined =>
+  params['absoluteArcSize'] === 1 ? Math.max(0, params['arcSize'] ?? 20) / 2 : undefined;

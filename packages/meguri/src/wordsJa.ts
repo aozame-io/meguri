@@ -3,6 +3,7 @@ import { ABOUT_WORDS } from './aboutWords';
 import { BPMN_WORDS } from './bpmnWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { FIND_WORDS } from './findWords';
@@ -52,6 +53,7 @@ export const ja: DiagramWords = {
   ...PRESENT_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,
+  ...EDGE_WORDS.ja,
   ...EFFECT_WORDS.ja,
   ...EXPLORE_WORDS.ja,
   ...RULE_WORDS.ja,
