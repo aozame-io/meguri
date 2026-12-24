@@ -1,8 +1,9 @@
 /** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
 import { tidy } from '../canvas/marks';
 import type { Line, Look, Shape, TextLook } from '../model';
-import { canRound, formOf, radiusOf } from '../shapes/forms';
-import { paramsOf } from '../shapes/lanes';
+import { SHADE, type Shade } from '../shade';
+import { cornerRadius } from '../shapes/corners';
+import { canRound, formOf } from '../shapes/forms';
 import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
 import type { Styled, Styles } from '../style';
@@ -99,14 +100,24 @@ const TOWARD = { north: 'top', south: 'bottom', east: 'right', west: 'left' } as
 const dashed = ({ dash }: Look): string =>
   dash.length === 0 ? 'solid' : (dash[0] ?? 0) <= 1 ? 'dotted' : 'dashed';
 
+function shadeRule({ color, opacity, x, y, blur }: Shade): string {
+  const percent = `${String(tidy(opacity * 100))}%`;
+  const parts = /^#(?<r>[\da-f]{2})(?<g>[\da-f]{2})(?<b>[\da-f]{2})$/iu.exec(color)?.slice(1);
+  const seen =
+    parts === undefined
+      ? `color-mix(in srgb, ${color} ${percent}, transparent)`
+      : `rgb(${parts.map((part) => Number.parseInt(part, 16)).join(' ')} / ${percent})`;
+  return `${px(x)} ${px(y)} ${px(blur)} ${seen}`;
+}
+
 function lookRules(shape: Shape, named: Named): Rule[] {
-  const { look, box } = shape;
+  const { look } = shape;
   const { fill, gradient, gradientTo, stroke, strokeWidth, opacity, shadow } = look;
   const radius =
     shape.shape === 'ellipse'
       ? '50%'
       : look.rounded && canRound(shape.shape)
-        ? px(radiusOf(box.width, box.height, paramsOf(shape)))
+        ? px(cornerRadius(shape))
         : undefined;
   const isPlain = fill === undefined || gradient === undefined;
   return [
@@ -121,7 +132,7 @@ function lookRules(shape: Shape, named: Named): Rule[] {
       named('stroke'),
     ],
     ['border-radius', radius],
-    ['box-shadow', shadow ? '2px 3px 0 rgb(0 0 0 / 25%)' : undefined],
+    ['box-shadow', shadow ? shadeRule(look.shade ?? SHADE) : undefined],
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],
   ];
 }

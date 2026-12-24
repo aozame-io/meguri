@@ -116,6 +116,26 @@ describe('the format panel', () => {
       shadow: false,
     });
   });
+  test('the radius of the corners and the look of the shadow', async () => {
+    const editor = await open({ diagram: pair });
+    await press(thing('a'), 100, 70);
+    expect(field('Corner radius').value).toBe('9');
+    expect(() => field('Shadow blur')).toThrow();
+    await check('Shadow');
+    await change('Corner radius', '5');
+    await change('Shadow blur', '12');
+    await change('Shadow Y', '-4');
+    await change('Shadow opacity', '40');
+    expect(shape(editor.now(), 'a')).toMatchObject({
+      params: { absoluteArcSize: 1, arcSize: 10 },
+      look: { shade: { color: '#000000', opacity: 0.4, x: 2, y: -4, blur: 12 } },
+    });
+    await click('Undo');
+    await click('Undo');
+    expect(shape(editor.now(), 'a').look.shade).toMatchObject({ opacity: 0.25, y: 3, blur: 12 });
+    await check('Rounded corners');
+    expect(() => field('Corner radius')).toThrow();
+  });
   test('text, place and turn', async () => {
     const editor = await open({ diagram: pair });
     await press(thing('b'), 350, 70);

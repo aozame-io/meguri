@@ -112,6 +112,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 带名称的颜色和文字。没有选中任何内容时，在面板中修改其中一个，使用它的所有图形都会随之改变。
 
+## diagrams-diagrameditor--corners-and-shadows
+
+圆角以像素设定，改变图形大小时保持不变；阴影可以设定颜色、位置和模糊程度。
+
 ## diagrams-diagrameditor--hand-drawn-and-flow
 
 像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。

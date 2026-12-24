@@ -67,6 +67,19 @@ export async function findText({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(canvas.getByText('1 changed')).toBeVisible());
 }
 
+/** Looks for the shapes of a sequence diagram in the list. */
+export async function findLifeline({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+  if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
+  await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
+  await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
+  await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
+  await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
+}
+
 /** Gives the look of one shape to another, with the menu of the right button. */
 export async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });

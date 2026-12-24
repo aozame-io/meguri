@@ -9,6 +9,7 @@ import { withLine, withLook, withTextLook } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { writeDrawio } from '../src/file/write';
 import type { Diagram, Thing } from '../src/model';
+import { withRadius } from '../src/shapes/corners';
 import { diagramFromText } from '../src/written/written';
 
 function open(diagram: Diagram) {
@@ -63,6 +64,28 @@ test('a shape gives its look to shapes, and of that its line and letters to line
   expect(get(line).look.fill).not.toBe('#ff0000');
   editor.undo();
   expect(get(b).look.fill).not.toBe('#ff0000');
+});
+
+test('the corners and the shadow go along, and the usual ones take the place of others', async () => {
+  const { editor, commands, get, ids } = flow();
+  const [a = '', b = '', c = ''] = ids;
+  const shade = { color: '#ff0000', opacity: 0.5, x: 0, y: 8, blur: 12 };
+  editor.edit((page) => withLook(page, [a, b, c], { rounded: true, shadow: true }));
+  editor.edit((page) => withRadius(withLook(page, [a], { shade }), [a], 7));
+  editor.select([a]);
+  commands.copyLook();
+  editor.select([b]);
+  commands.pasteLook();
+  expect(get(b)).toMatchObject({ look: { shade }, params: { absoluteArcSize: 1, arcSize: 14 } });
+  editor.select([c]);
+  commands.copyLook();
+  editor.select([b]);
+  commands.pasteLook();
+  expect(get(b).look.shade).toBeUndefined();
+  expect(get(b)).not.toHaveProperty('params.absoluteArcSize');
+  const file = writeDrawio(editor.diagram());
+  expect(file.match(/shadowBlur=/gu)).toHaveLength(1);
+  expect(file.match(/absoluteArcSize=/gu)).toHaveLength(1);
 });
 
 test('a line gives its ends and its way to lines only', () => {

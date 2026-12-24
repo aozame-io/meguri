@@ -7,7 +7,7 @@ import { BPMN_FORMS } from './bpmnForms';
 import { FIGURES } from './figures';
 import { FLOW_FORMS } from './flowForms';
 import { FLOW_SIGNS } from './flowSigns';
-import { box, cut, ink, lengthOf, type Form, type Params } from './form';
+import { box, cut, fixedRadius, ink, lengthOf, type Form, type Params } from './form';
 import { ON_SIDE, titleOf } from './lanes';
 import { NETWORK_FORMS } from './networkForms';
 import { closed, CLOSE, curve, ellipse, jump, line, open } from './path';
@@ -223,8 +223,11 @@ export function formOf(shape: string): Form {
   return (Object.hasOwn(known, shape) ? known[shape] : stencilIn(shape)) ?? FORMS.rectangle;
 }
 
-/** How round the corners are, in the percent of a file: of the shorter side, and at most half of it. */
+/** How round the corners are: in pixels, or in percent of the shorter side, and at most half of that. */
 export function radiusOf(width: number, height: number, params: Params): number {
+  const least = Math.min(width, height);
+  const fixed = fixedRadius(params);
+  if (fixed !== undefined) return Math.min(least / 2, fixed);
   const part = Math.min(50, Math.max(0, params['arcSize'] ?? 15)) / 100;
-  return Math.min(width, height) * part;
+  return least * part;
 }

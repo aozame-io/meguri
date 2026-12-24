@@ -76,6 +76,7 @@ function handDrawn(of: Mark, { sketch, wide, live }: Paint, chance: () => number
           : {
               d: pathText(filling(path, sketch, wide, hand)),
               transform: of.attrs['transform'],
+              filter: of.attrs['filter'],
               fill: 'none',
               stroke: fill,
               'stroke-width': sketch.fill === 'dots' ? weight * 2.5 : weight,

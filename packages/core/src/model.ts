@@ -10,6 +10,7 @@ import type { XmlElement } from './file/xml';
 import { newId } from './id';
 import type { Kit } from './kit';
 import type { Rule } from './rule';
+import type { Shade } from './shade';
 import type { Way } from './shapes/knots';
 import type { Anchors, Sides, Sizing, Stack } from './stack';
 import type { Styled, Styles } from './style';
@@ -68,6 +69,8 @@ export type Look = {
   readonly opacity: number;
   readonly rounded: boolean;
   readonly shadow: boolean;
+  /** Left out, it is the usual shadow. */
+  readonly shade?: Shade | undefined;
   /** Drawn as if by hand. */
   readonly sketch: Sketch | undefined;
 };

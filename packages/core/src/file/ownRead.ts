@@ -25,6 +25,7 @@ import { DiagramError } from './error';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
+import { readShade } from './shades';
 import { soundPage } from './sound';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { readStyled, readStyles } from './styles';
@@ -93,6 +94,7 @@ const look: Read<Look> = (value, at) => {
     opacity: get('opacity', number, LOOK.opacity),
     rounded: get('rounded', flag, LOOK.rounded),
     shadow: get('shadow', flag, LOOK.shadow),
+    shade: get('shade', readShade, undefined),
     sketch: get('sketch', maybe(sketch), LOOK.sketch),
   };
 };

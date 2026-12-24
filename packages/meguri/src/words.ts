@@ -7,6 +7,7 @@ import type { BpmnWords } from './bpmnWords';
 import type { CommentWords } from './commentWords';
 import type { ComponentWords } from './componentWords';
 import type { DownloadKind } from './downloads';
+import type { EdgeWords } from './edgeWords';
 import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
 import type { FindWords } from './findWords';
@@ -37,6 +38,7 @@ export type DiagramWords = AboutWords &
   BpmnWords &
   CommentWords &
   ComponentWords &
+  EdgeWords &
   EffectWords &
   ExploreWords &
   FromTemplateWords &
