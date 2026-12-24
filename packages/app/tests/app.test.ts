@@ -1,6 +1,8 @@
 /** The window around the editor. */
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
+import { startPwa, type PwaState } from 'okeru';
+
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, clear, draw, one } from '../../../tests/stage';
 import { App, type AppProps } from '../src/app';
@@ -12,6 +14,36 @@ import { drawing, fakeFile } from './fakes';
 setupDom();
 
 let launch: (files: FileHandle[]) => void;
+/** What the app asked of the browser, through okeru. */
+let asked: string[];
+let tell: (change: Partial<PwaState>) => void;
+
+/** What okeru says of the browser, told by the test. */
+function fakePwa(): AppProps['pwa'] {
+  let state = startPwa().get();
+  let listener: (now: PwaState) => void = () => {};
+  asked = [];
+  tell = (change) => {
+    state = { ...state, ...change };
+    listener(state);
+  };
+  return {
+    get: () => state,
+    subscribe(given) {
+      listener = given;
+      given(state);
+      return () => {
+        listener = () => {};
+      };
+    },
+    async install() {
+      asked.push('install');
+      tell({ way: undefined });
+      return true;
+    },
+    update: () => void asked.push('update'),
+  };
+}
 beforeEach(async () => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: 800, configurable: true });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { value: 600, configurable: true });
@@ -22,7 +54,7 @@ beforeEach(async () => {
     },
   };
   const words = wordsIn('en');
-  draw<AppProps>(App, { language: 'en', words, session: createSession(words) });
+  draw<AppProps>(App, { language: 'en', words, session: createSession(words), pwa: fakePwa() });
   await waitFor(() => all('g[transform^="scale"]').length > 0);
   await flush();
 });
@@ -90,9 +122,9 @@ test('asks before changes are thrown away, also when the window closes', async (
 });
 
 test('“Open” in the menu of the editor, the button and the key all choose a file', async () => {
-  let asked = 0;
+  let times = 0;
   platform().showOpenFilePicker = async () => {
-    asked += 1;
+    times += 1;
     throw new Error('broken');
   };
   button('Open').click();
@@ -104,7 +136,7 @@ test('“Open” in the menu of the editor, the button and the key all choose a 
   all('[role="menuitem"]')
     .find((el) => el.textContent.trim().startsWith('Open'))
     ?.click();
-  await waitFor(() => asked === 3);
+  await waitFor(() => times === 3);
   // The last refusal is told too, before the message is closed
   await flush();
   await waitFor(() => all('[role="alert"]').length === 1);
@@ -129,23 +161,24 @@ test('saves under another name', async () => {
 });
 
 test('offers to install itself while the browser would', async () => {
-  let prompted = 0;
-  const offer = (): Event =>
-    Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
-      async prompt() {
-        prompted += 1;
-      },
-    });
   const shown = (): boolean =>
     all('header button').some((el) => el.textContent === 'Install the app');
   expect(shown()).toBe(false);
-  dispatchEvent(offer());
+  tell({ way: 'prompt' });
   await waitFor(shown);
   button('Install the app').click();
   await waitFor(() => !shown());
-  expect(prompted).toBe(1);
-  dispatchEvent(offer());
+  expect(asked).toEqual(['install']);
+});
+
+test('offers a newer version only while no file and no change would be lost', async () => {
+  const shown = (): boolean =>
+    all('header button').some((el) => el.textContent === 'Update the app');
+  expect(shown()).toBe(false);
+  tell({ ready: true });
   await waitFor(shown);
-  dispatchEvent(new Event('appinstalled'));
-  await waitFor(() => !shown());
+  button('Update the app').click();
+  expect(asked).toEqual(['update']);
+  await addShape();
+  expect(shown()).toBe(false);
 });
