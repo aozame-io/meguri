@@ -1,11 +1,11 @@
 /** Pieces of an ellipse as the curves that a path is made of. */
-import { add, turned, type Point } from '../canvas/geometry';
+import { add, minus, turned, type Point } from '../canvas/geometry';
 import { curve, line, type Move } from './path';
 
 const HERE: Point = { x: 0, y: 0 };
 
 /** Around the ellipse from one angle to another, in radians and clockwise as on a screen. Its axes are turned by `turn` degrees. */
-function sweep(
+export function sweep(
   center: Point,
   size: Point,
   turn: number,
@@ -25,7 +25,7 @@ function sweep(
   });
 }
 
-type Arc = {
+export type Arc = {
   readonly rx: number;
   readonly ry: number;
   /** How far the axes are turned, in degrees. */
@@ -58,4 +58,14 @@ export function arcTo(from: Point, arc: Arc, to: Point): Move[] {
     from: start,
     by: arc.clockwise ? by : by - turn,
   });
+}
+
+/** The middle of the circle through three points; nothing when they lie in a row. */
+export function circleThrough(a: Point, b: Point, c: Point): Point | undefined {
+  const [p, q] = [minus(b, a), minus(c, a)];
+  const twice = 2 * (p.x * q.y - p.y * q.x);
+  if (Math.abs(twice) < 1e-9 * (Math.hypot(p.x, p.y) * Math.hypot(q.x, q.y) + 1e-9))
+    return undefined;
+  const [pp, qq] = [p.x * p.x + p.y * p.y, q.x * q.x + q.y * q.y];
+  return add(a, { x: (q.y * pp - p.y * qq) / twice, y: (p.x * qq - q.x * pp) / twice });
 }
