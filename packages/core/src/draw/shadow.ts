@@ -1,6 +1,7 @@
 /** What a shape casts on the paper. */
 import type { Box } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
+import type { Size } from '../canvas/view';
 import type { Look } from '../model';
 import { SHADE } from '../shade';
 
@@ -32,5 +33,30 @@ export function shadowMarks({ shade = SHADE }: Look, d: string, { width, height 
       [mark('feGaussianBlur', { stdDeviation: tidy(blur / 2) })],
     ),
     mark('path', { ...form, filter: `url(#${id})` }),
+  ];
+}
+
+/** A shadow of all that `marks` draw, also of what can be seen through: for pictures, whose form is not known. */
+export function withShadow(
+  marks: Mark[],
+  { shade = SHADE }: Look,
+  { width, height }: Size,
+): Mark[] {
+  const { color, opacity, x, y, blur } = shade;
+  const parts = [width, height, x, y, blur, opacity].map((part) => String(tidy(part)));
+  const id = `meguri-cast-${[...parts, color].join('_').replaceAll(/[^\w-]/gu, '_')}`;
+  const room = Math.max(Math.abs(x), Math.abs(y)) + blur * 2 + 2;
+  const place = { x: -room, y: -room, width: width + 2 * room, height: height + 2 * room };
+  return [
+    mark('filter', { id, filterUnits: 'userSpaceOnUse', ...place }, [
+      mark('feDropShadow', {
+        dx: tidy(x),
+        dy: tidy(y),
+        stdDeviation: tidy(blur / 2),
+        'flood-color': color,
+        'flood-opacity': tidy(opacity),
+      }),
+    ]),
+    mark('g', { filter: `url(#${id})` }, marks),
   ];
 }
