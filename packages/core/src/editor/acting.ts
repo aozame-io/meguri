@@ -1,0 +1,78 @@
+/** What the actions of a link do to the page. */
+import type { Action, Aim } from '../file/actions';
+import type { Page, Thing } from '../model';
+import type { Editor } from './editor';
+import { patched } from './edits';
+import { openOf } from './tags';
+
+/** Whether things are hidden for the one who looks, by id, where that is not as the drawing has it. */
+export type Veils = ReadonlyMap<string, boolean>;
+export const NO_VEILS: Veils = new Map();
+
+const isMeant = ({ id, kind, tags = [] }: Thing, aim: Aim): boolean =>
+  !aim.excludeCells.includes(id) &&
+  (aim.cells.includes(id) ||
+    (aim.cells.includes('*') && kind !== 'layer') ||
+    tags.some((tag) => aim.tags.includes(tag)));
+const meant = (page: Page, aim: Aim): Thing[] => page.things.filter((thing) => isMeant(thing, aim));
+
+/** Whether the action finds something on the page. */
+export const isFor = (page: Page, action: Action): boolean =>
+  action.does !== 'open' && page.things.some((thing) => isMeant(thing, action.aim));
+
+/** The page as the one who looks has it. As long as nothing changes, it is the same one. */
+export function createVeiling(pageNow: () => Page, veilsNow: () => Veils): () => Page {
+  let last: { page: Page; veils: Veils; shown: Page } | undefined;
+  return () => {
+    const [page, veils] = [pageNow(), veilsNow()];
+    if (veils.size === 0) return page;
+    if (last?.page !== page || last.veils !== veils) {
+      const shown = patched(page, [...veils.keys()], (thing) => ({
+        ...thing,
+        hidden: veils.get(thing.id) ?? thing.hidden,
+      }));
+      last = { page, veils, shown };
+    }
+    return last.shown;
+  };
+}
+
+/** Does all in their order, and gives what has come up; `open` is asked to open a link. */
+export function act(
+  editor: Editor,
+  actions: readonly Action[],
+  open: (link: string) => void,
+): readonly string[] {
+  const { fixed } = editor.state();
+  const shown = new Set<string>();
+  for (const action of actions) {
+    if (action.does === 'open') {
+      open(action.link);
+      continue;
+    }
+    const page = editor.seen();
+    const things = meant(page, action.aim);
+    const ids = things.map(({ id }) => id);
+    if (action.does === 'select') {
+      editor.select(openOf(page, ids));
+      continue;
+    }
+    const hides = new Map(
+      things.map(({ id, hidden }) => [
+        id,
+        action.does === 'toggle' ? !hidden : action.does === 'hide',
+      ]),
+    );
+    for (const [id, hidden] of hides)
+      if (hidden) shown.delete(id);
+      else shown.add(id);
+    const change = (one: Page): Page =>
+      patched(one, ids, (thing) => ({ ...thing, hidden: hides.get(thing.id) ?? thing.hidden }));
+    const select = openOf(change(page), editor.selection());
+    if (fixed) {
+      editor.set({ veils: new Map([...editor.state().veils, ...hides]) });
+      if (select.length !== editor.selection().length) editor.select(select);
+    } else editor.edit(change, { select });
+  }
+  return [...shown];
+}

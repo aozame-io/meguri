@@ -24,6 +24,10 @@
 
 用“文件”菜单中的“演示页面”，可以把页面一页一页地铺满窗口展示，用方向键翻页。
 
+## diagrams-reading--link-actions
+
+链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
+
 ## diagrams-diagrameditor--tags
 
 标签是多个对象共用的名称。在格式面板中，可以一次选择、隐藏或重新显示带有同一标签的所有对象。
@@ -168,10 +172,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 深色主题下纸张也会变暗，每种颜色都会换成与纸张对比度和原来相近的颜色。`paper="white"` 则保持白纸。
 
-## diagrams-diagrameditor--measures-and-css
+## diagrams-reading--measures-and-css
 
 供查看的图。面板显示所选内容的大小和 CSS；按住 Alt 指向另一个图形，会显示两者的距离。
 
-## diagrams-diagrameditor--read-only
+## diagrams-reading--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
+
+## diagrams-reading
+
+带 `readOnly` 的 `DiagramEditor`，用来看图。可以移动、缩放、查找和下载，链接也可以使用。
