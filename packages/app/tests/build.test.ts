@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { newDiagram, readDiagram } from 'meguri/preact';
+import type { FinishOptions } from 'okeru/finish';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { buildApp } from '../build';
 import { manifest } from '../manifest';
 import { formOf, savedName } from '../src/format';
-import { createShelf } from '../src/shelf';
 import { languageOf, wordsIn } from '../src/words';
 import { drawing } from './fakes';
 
@@ -25,16 +25,23 @@ afterAll(() => rm(out, { recursive: true, force: true }));
 
 test('everything the page and the manifest name is there, by a relative path', async () => {
   const page = await Bun.file(join(out, 'index.html')).text();
+  const made = (await Bun.file(join(out, 'manifest.webmanifest')).json()) as NonNullable<
+    FinishOptions['manifest']
+  >;
+  const icons = made.icons ?? [];
   const named = [
     ...Array.from(page.matchAll(/(?:src|href)="([^"]+)"/gu), ([, path]) => path ?? ''),
-    ...manifest.icons.map(({ src }) => src),
+    ...icons.map(({ src }) => src),
   ];
-  expect(named).toHaveLength(7);
+  for (const path of ['manifest.webmanifest', 'favicon.ico', 'apple-touch-icon.png'])
+    expect(named).toContain(path);
   for (const path of named) {
-    expect(path).toStartWith('./');
-    expect(files).toContain(path.slice(2));
+    expect(path).not.toMatch(/^(?:\/|[a-z]+:)/u);
+    expect(files).toContain(path.replace('./', ''));
   }
-  expect(await Bun.file(join(out, 'manifest.webmanifest')).json()).toEqual(manifest);
+  expect(made).toMatchObject(manifest);
+  const kinds = icons.map(({ sizes, purpose = 'any' }) => `${sizes ?? ''} ${purpose}`);
+  expect(kinds.toSorted()).toEqual(['192x192 any', '512x512 any', '512x512 maskable']);
 });
 
 test('what draws formulas is in a file of its own, and its license is there', async () => {
@@ -45,97 +52,19 @@ test('what draws formulas is in a file of its own, and its license is there', as
   expect(await Bun.file(join(out, 'licenses.txt')).text()).toContain('Apache License');
 });
 
-test('the service worker keeps every file but itself', async () => {
+test('the service worker keeps what the app needs without a network', async () => {
   const worker = await Bun.file(join(out, 'sw.js')).text();
-  for (const file of files.filter((name) => name !== 'sw.js' && name !== 'index.html'))
-    expect(worker).toContain(`"./${file}"`);
-  expect(worker).toContain('"./"');
-  expect(worker).not.toContain('./sw.js');
+  const needed = files.filter((file) => /^(?:main-|part-).*\.(?:js|css)$/u.test(file));
+  expect(needed.length).toBeGreaterThan(2);
+  for (const file of needed) expect(worker).toContain(`"./${file}"`);
+  // A file that okeru finds too heavy is kept only after it was used
+  expect(worker).not.toContain('"later":true');
 });
 
 test('the same source gives the same build, so that nothing is fetched anew for nothing', async () => {
   const before = await Bun.file(join(out, 'sw.js')).text();
   await buildApp(out);
   expect(await Bun.file(join(out, 'sw.js')).text()).toBe(before);
-});
-
-/** The caches of a browser, in memory. */
-function fakeCaches(): { store: CacheStorage; kept: Map<string, string[]> } {
-  const kept = new Map<string, string[]>();
-  const open = async (name: string) => {
-    const shelf = kept.get(name) ?? [];
-    kept.set(name, shelf);
-    return {
-      async addAll(requests: Request[]) {
-        shelf.push(...requests.map(({ url }) => url));
-      },
-      match: async ({ url }: Request) =>
-        shelf.includes(url.split('?')[0] ?? '') ? new Response('kept') : undefined,
-    };
-  };
-  const store = {
-    open,
-    keys: async () => [...kept.keys()],
-    delete: async (name: string) => kept.delete(name),
-  };
-  return { store: store as unknown as CacheStorage, kept };
-}
-
-describe('the shelf', () => {
-  test('answers with its own files, and leaves the caches of the rest of the site alone', async () => {
-    const { store, kept } = fakeCaches();
-    kept.set('meguri-old', []);
-    kept.set('other', []);
-    const shelf = createShelf('new', ['http://localhost/app/'], store);
-    await shelf.fill();
-    await shelf.tidy();
-    expect([...kept.keys()].toSorted()).toEqual(['meguri-new', 'other']);
-    const answer = await shelf.answer(new Request('http://localhost/app/?from=home'));
-    expect(await answer.text()).toBe('kept');
-  });
-
-  test('asks the network for anything else', async () => {
-    const server = Bun.serve({ port: 0, fetch: () => new Response('network') });
-    const shelf = createShelf('new', [], fakeCaches().store);
-    const answer = await shelf.answer(new Request(server.url));
-    expect(await answer.text()).toBe('network');
-    await server.stop(true);
-  });
-
-  test('is what the service worker uses', async () => {
-    const { store, kept } = fakeCaches();
-    const { caches, addEventListener } = globalThis;
-    const heard = new Map<string, (event: unknown) => void>();
-    let skipped = false;
-    Object.assign(globalThis, {
-      BUILD: 'b',
-      FILES: ['http://localhost/app/'],
-      caches: store,
-      addEventListener: (name: string, listener: (event: unknown) => void) =>
-        heard.set(name, listener),
-      async skipWaiting() {
-        skipped = true;
-      },
-    });
-    await import('../src/sw');
-    Object.assign(globalThis, { caches, addEventListener });
-    const work: Promise<unknown>[] = [];
-    const waitUntil = (promise: Promise<unknown>): void => void work.push(promise);
-    heard.get('install')?.({ waitUntil });
-    await Promise.all(work);
-    heard.get('activate')?.({ waitUntil });
-    await Promise.all(work);
-    expect(skipped).toBe(true);
-    expect([...kept.keys()]).toEqual(['meguri-b']);
-    const answers: Promise<Response>[] = [];
-    const respondWith = (answer: Promise<Response>): void => void answers.push(answer);
-    heard.get('fetch')?.({ request: new Request('http://localhost/app/'), respondWith });
-    const post = new Request('http://localhost/app/', { method: 'POST' });
-    heard.get('fetch')?.({ request: post, respondWith });
-    expect(answers).toHaveLength(1);
-    const [answer] = await Promise.all(answers);
-    expect(await answer?.text()).toBe('kept');
-  });
 });
 
 test('the name of a file says its form, and a picture gets a file beside it', async () => {

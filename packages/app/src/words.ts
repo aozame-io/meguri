@@ -12,6 +12,8 @@ export type Words = {
   readonly save: string;
   readonly saveAs: string;
   readonly install: string;
+  /** The button that loads the newer version that has arrived. */
+  readonly update: string;
   readonly notOpened: string;
   /** The file comes from a later version of the app. */
   readonly newer: string;
@@ -33,6 +35,7 @@ const en: Words = {
   save: 'Save',
   saveAs: 'Save as',
   install: 'Install the app',
+  update: 'Update the app',
   notOpened: 'This file could not be opened. It may be damaged, or no diagram.',
   newer:
     'This file was saved by a newer version of the app. Open the app again to update it, then try once more.',
@@ -60,6 +63,7 @@ const ja: Words = {
   save: '保存',
   saveAs: '名前を付けて保存',
   install: 'アプリをインストール',
+  update: 'アプリを更新',
   notOpened: 'このファイルは開けませんでした。壊れているか、図のファイルではない可能性があります。',
   newer:
     'このファイルは、新しいバージョンのアプリで保存されています。アプリを開き直して更新してから、もう一度開いてください。',
@@ -87,6 +91,7 @@ const zh: Words = {
   save: '保存',
   saveAs: '另存为',
   install: '安装应用',
+  update: '更新应用',
   notOpened: '无法打开此文件。文件可能已损坏，或者不是图表文件。',
   newer: '此文件由更新版本的应用保存。请重新打开应用以更新，然后再试一次。',
   notSaved: '无法保存文件。可以用“另存为”保存到其他位置。',
