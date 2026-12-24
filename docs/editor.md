@@ -131,6 +131,20 @@ Where the file has `scenarios`, a list in that window keeps to one of them: only
 drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with
 the screens at its ends.
 
+## In a Soroe catalog
+
+The addon `@meguri-dev/soroe-addon` gives each `*.flow.json` file of a Soroe catalog a page with this editor, where the
+shapes show the real stories:
+
+```ts nocheck
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
+```
+
+In `soroe dev`, “Save” writes the changes and the comments into the file. A built catalog has no server to save with, so
+the page is only looked at there. The files are looked for in `src/`; the option `flowGlob` names another place.
+
 ## Templates
 
 “Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and

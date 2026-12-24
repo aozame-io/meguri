@@ -1,0 +1,35 @@
+{
+  "epic": "Shop",
+  "title": "Shop/Order flow",
+  "scenarios": [{ "id": "order", "label": "Order coffee" }],
+  "nodes": [
+    {
+      "id": "coffee",
+      "data": {
+        "label": "Coffee",
+        "stories": [{ "id": "shop-pages--coffee" }],
+        "scenarios": ["order"]
+      }
+    },
+    {
+      "id": "checkout",
+      "data": {
+        "label": "Checkout",
+        "stories": [{ "id": "shop-pages--checkout" }],
+        "scenarios": ["order"]
+      }
+    },
+    {
+      "id": "thanks",
+      "data": {
+        "label": "Thank you",
+        "stories": [{ "id": "shop-pages--thanks" }],
+        "scenarios": ["order"]
+      }
+    }
+  ],
+  "edges": [
+    { "id": "buy", "source": "coffee", "target": "checkout", "label": "To the cart" },
+    { "id": "order", "source": "checkout", "target": "thanks", "label": "Order" }
+  ]
+}

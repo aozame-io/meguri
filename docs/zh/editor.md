@@ -108,6 +108,18 @@ export function Flow({ diagram }: { diagram: Diagram }) {
 
 如果文件中有 `scenarios`，可以在该窗口的列表中选择一个场景，之后只会出现这个场景的页面和跳转。在图中，图形和线的数据 `scenarios` 里写着场景的 ID，用逗号分隔。没有写的线，属于两端页面共同所在的场景。
 
+## 在 Soroe 目录中使用
+
+安装插件 `@meguri-dev/soroe-addon` 后，Soroe 目录中的每个 `*.flow.json` 文件都会成为一个页面。页面中会打开这个编辑器，图形里显示真正的 story。
+
+```ts nocheck
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
+```
+
+在 `soroe dev` 中点按“保存”，图的更改和评论会写入文件。构建后的目录没有可以保存的服务器，因此只能查看。文件从 `src/` 中查找，在其他位置时用 `flowGlob` 指定。
+
 ## 模板
 
 “文件”菜单的“从模板创建”中有 15 种可以作为起点的图：业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。

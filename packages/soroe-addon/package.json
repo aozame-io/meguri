@@ -1,0 +1,38 @@
+{
+  "name": "@meguri-dev/soroe-addon",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Screen flows in a Soroe catalog: real stories on a map, to edit, try out and comment on",
+  "keywords": [
+    "soroe",
+    "soroe-addon",
+    "prototype",
+    "review",
+    "user-flow"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/aozame-io/meguri#readme",
+  "bugs": "https://github.com/aozame-io/meguri/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/meguri.git",
+    "directory": "packages/soroe-addon"
+  },
+  "//": "soroe が preset を読み、図のページのコードを束ねる（TypeScript のまま渡せる）。エディターは Preact で動かすので、カタログのフレームワークは何でもよい。まだ公開しないので private。sample/ は試すためのカタログ（mise run dev:addon）",
+  "type": "module",
+  "exports": {
+    "./preset": "./src/preset.ts"
+  },
+  "dependencies": {
+    "@meguri-dev/core": "workspace:*",
+    "@soroe/ui": "0.1.0-alpha.8",
+    "meguri": "workspace:*",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@soroe/soroe": "0.1.0-alpha.8"
+  },
+  "peerDependencies": {
+    "@soroe/soroe": ">=0.1.0-alpha.8"
+  }
+}
