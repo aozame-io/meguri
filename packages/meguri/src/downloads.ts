@@ -6,7 +6,7 @@ import {
   type DiagramFormat,
   drawPng,
   drawSvg,
-  type Formulas,
+  type PngOptions,
   readDiagram,
   type Stage,
   writeDiagram,
@@ -38,13 +38,10 @@ export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   }
 }
 
-type Shown = {
-  page: number;
-  /** The ids of what the picture shows. Left out, all that is on the page. */
-  only?: readonly string[] | undefined;
-  formulas: Formulas | undefined;
-};
-
+/** How a picture looks, where that is not as usual. */
+export type PictureLook = Pick<PngOptions, 'margin' | 'scale' | 'background' | 'theme'>;
+/** What is asked for: `chosen` for a picture of what is chosen only. */
+export type Wanted = [kind: DownloadKind, chosen?: boolean, look?: PictureLook];
 /** Safari only takes a picture right after the press, so it gets the promise of one. */
 async function putPicture(picture: Promise<Blob>): Promise<void> {
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture })]);
@@ -64,10 +61,17 @@ export async function copyPicture({ editor }: Stage): Promise<Failure | undefine
 
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
-  kind: DownloadKind,
-  diagram: Diagram,
-  { name, ...shown }: Shown & { name: string },
+  { editor }: Stage,
+  name: string,
+  ...[kind, chosen = false, look]: Wanted
 ): Promise<Failure | undefined> {
+  const diagram = editor.diagram();
+  const shown = {
+    ...look,
+    page: diagram.pages.indexOf(editor.page()),
+    only: chosen ? editor.selection() : undefined,
+    formulas: editor.formulas(),
+  };
   const embed = kind.startsWith('drawio.');
   if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
     const { extension, type } = DIAGRAM_FILES[kind];

@@ -134,7 +134,7 @@ function wrapped(cell: XmlElement, thing: Thing): XmlElement {
   return el('object', { label: cell.attrs['value'] ?? '', ...about, id: thing.id }, [inside]);
 }
 
-function elementOf(thing: Thing): XmlElement {
+export function elementOf(thing: Thing): XmlElement {
   const kept = thing.kept ?? blank(thing);
   const before = readCell(kept);
   let { cell } = kept;

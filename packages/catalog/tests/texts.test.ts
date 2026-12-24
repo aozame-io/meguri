@@ -21,7 +21,7 @@ beforeAll(async () => {
   entries = Object.values(index.entries);
   type Described = { id: string; description?: string };
   // The editor's own is in the docgen, those of its stories in the story docs
-  const pages = ['diagrams-design', 'diagrams-diagrameditor', 'diagrams-reading'];
+  const pages = ['diagrams-design', 'diagrams-diagrameditor', 'diagrams-reading', 'diagrams-files'];
   const docs = await Promise.all(
     pages.map((page) =>
       read<{ components: Record<string, { stories: Record<string, Described> }> }>(
@@ -46,7 +46,7 @@ describe.each(['ja', 'zh'])('%s', (language) => {
     const parts = new Set(entries.flatMap(({ title }) => title.split('/')));
     // That is a name in the code
     parts.delete('DiagramEditor');
-    expect(Object.keys(TITLES[language] ?? {})).toEqual([...parts]);
+    expect(Object.keys(TITLES[language] ?? {}).toSorted()).toEqual([...parts].toSorted());
     const names = new Set(entries.map(({ name }) => name));
     expect(Object.keys(NAMES[language] ?? {}).toSorted()).toEqual([...names].toSorted());
   });

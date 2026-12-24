@@ -78,6 +78,34 @@ test('downloads a picture of what is chosen only', async () => {
   expect(saved.get('plan.svg')).not.toContain('>Two<');
 });
 
+test('a window makes a picture as it is asked for, and shows it first', async () => {
+  catchFiles();
+  await open({ diagram: pair, name: 'plan' });
+  await press(thing('a'), 10, 10);
+  await menu('File', 'Picture with settings…');
+  const rows = (): HTMLSelectElement[] =>
+    all('dialog select').filter((row) => row instanceof HTMLSelectElement);
+  const choose = async (title: string): Promise<void> => {
+    const row = rows().find(({ options }) => [...options].some((o) => o.textContent === title));
+    if (row === undefined) throw new Error(`no ${title}`);
+    row.value = [...row.options].find((o) => o.textContent === title)?.value ?? '';
+    row.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+  };
+  const preview = (): string =>
+    decodeURIComponent(one('img[alt="Preview"]').getAttribute('src') ?? '');
+  // What is chosen, as something is
+  expect(preview()).not.toContain('>Two<');
+  await choose('The whole page');
+  expect(preview()).toContain('>Two<');
+  await choose('SVG');
+  await choose('Transparent');
+  await choose('A dark page');
+  await click('Download');
+  await waitFor(() => saved.has('plan.svg'));
+  expect(saved.get('plan.svg')).toBe(preview().replace('data:image/svg+xml,', ''));
+  expect(saved.get('plan.svg')).toContain('fill="none"');
+});
 test('the form that a drawing came in is the first in the menu', async () => {
   const items = (): string[] =>
     all('[role="menuitem"]')

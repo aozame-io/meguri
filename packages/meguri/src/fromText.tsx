@@ -13,6 +13,8 @@ import p from './panel.module.css';
 type TextWindowProps = {
   id: string;
   title: string;
+  /** The name of the field. */
+  field?: string;
   hint: string;
   /** What stands in the field at first. */
   text: string;
@@ -21,10 +23,13 @@ type TextWindowProps = {
   /** Takes the text, or throws a `DiagramError`. */
   take: (text: string) => void;
   words: DiagramWords;
+  /** Another number puts `text` in the field again, whatever was typed there. */
+  turn?: number;
 };
 
-/** A window for the text of a diagram, which says what it cannot read. */
-function TextWindow({ id, title, hint, text, action, take, words }: TextWindowProps) {
+/** A window for a text, which says what it cannot read. */
+export function TextWindow(props: TextWindowProps) {
+  const { id, title, field: name, hint, text, action, take, words, turn = 0 } = props;
   const ref = useRef<HTMLDivElement>(null);
   const [wrong, setWrong] = useState('');
   const apply = (): void => {
@@ -46,10 +51,10 @@ function TextWindow({ id, title, hint, text, action, take, words }: TextWindowPr
   return (
     <Dialog id={id} title={title} wide>
       <div ref={ref}>
-        <FormField label={words.fromTextField} hint={hint} error={wrong}>
+        <FormField label={name ?? words.fromTextField} hint={hint} error={wrong}>
           {(control) => (
             <TextArea
-              key={text}
+              key={`${String(turn)} ${text}`}
               {...control}
               className={s['from-text']}
               code

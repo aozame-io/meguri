@@ -126,6 +126,8 @@ describe('the window', () => {
   });
   test('is not there to look at only', async () => {
     await open({ readOnly: true });
-    expect(all('dialog')).toHaveLength(0);
+    expect(all('[role="menuitem"]').map((item) => item.textContent)).not.toContain(
+      'Insert a template',
+    );
   });
 });
