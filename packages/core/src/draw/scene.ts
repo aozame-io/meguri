@@ -65,6 +65,12 @@ function isFoldedIn(family: Family, { from, to }: Line): boolean {
   const [a, b] = [seenAs(family, from.thing), seenAs(family, to.thing)];
   return a === b && (a !== from.thing || b !== to.thing);
 }
+/** A line of which an end is at something hidden: it would lead to nothing that is seen. */
+const isLoose = (family: Family, { from, to }: Line): boolean =>
+  [from.thing, to.thing].some((id) => {
+    const end = id === undefined ? undefined : family.byId.get(id);
+    return end !== undefined && [end, ...around(family, end)].some(({ hidden }) => hidden);
+  });
 /** Things in the order they are painted: what lies in a thing comes right after it. */
 function painted(family: Family): Thing[] {
   const out: Thing[] = [];
@@ -73,7 +79,8 @@ function painted(family: Family): Thing[] {
   for (let thing = left.pop(); thing !== undefined; thing = left.pop()) {
     if (seen.has(thing.id)) continue;
     seen.add(thing.id);
-    if (thing.hidden || (thing.kind === 'line' && isFoldedIn(family, thing))) continue;
+    if (thing.hidden) continue;
+    if (thing.kind === 'line' && (isFoldedIn(family, thing) || isLoose(family, thing))) continue;
     out.push(thing);
     if (thing.kind === 'shape' && thing.collapsed) continue;
     left.push(...(family.within.get(thing.id) ?? []).toReversed());

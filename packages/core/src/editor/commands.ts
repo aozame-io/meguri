@@ -33,6 +33,7 @@ import { likeStandard, likeStandardLine, standardCommands } from './standard';
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
+import { tagCommands } from './tags';
 import { tellingCommands } from './telling';
 import { variantCommands } from './variants';
 
@@ -147,6 +148,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...standardCommands(editor),
     ...styleCommands(editor),
     ...tableCommands(editor),
+    ...tagCommands(editor),
     ...tellingCommands(editor, (things) => stampBelow(things)),
     ...variantCommands(editor, show),
     show,

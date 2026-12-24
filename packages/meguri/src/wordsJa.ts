@@ -23,6 +23,7 @@ import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
+import { TAG_WORDS } from './tagWords';
 import { TEXT_WORDS } from './textWords';
 import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
@@ -64,6 +65,7 @@ export const ja: DiagramWords = {
   ...STACK_WORDS.ja,
   ...STYLE_WORDS.ja,
   ...TABLE_WORDS.ja,
+  ...TAG_WORDS.ja,
   ...TEXT_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...COMMENT_WORDS.ja,

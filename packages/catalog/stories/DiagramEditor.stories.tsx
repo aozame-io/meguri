@@ -54,6 +54,11 @@ export const Presenting: Story = {
   play: inEnglish(plays.presentPages),
 };
 
+/** Tags are names that things share. The format panel chooses, hides and shows all that have one. */
+export const Tags: Story = {
+  play: inEnglish(plays.hideByTag),
+};
+
 /** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
 export const Containers: Story = {
   args: { label: 'An order', defaultDiagram: samples.order },

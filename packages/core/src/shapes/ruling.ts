@@ -1,4 +1,5 @@
 /** How the things of a page look by its rules. What is written in the drawing stays: only the drawn things are other ones. */
+import { tagsIn } from '../about';
 import { colorOf } from '../file/color';
 import { flag, numberOf } from '../file/find';
 import {
@@ -22,7 +23,6 @@ function valueIn(thing: Thing, name: string): string {
   if (name === 'tooltip') return thing.tooltip ?? '';
   return thing.data?.find((one) => one.name === name)?.value ?? '';
 }
-const namesOf = (tags: string): string[] => tags.split(/\s+/u).filter((tag) => tag !== '');
 const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu;
 
 /** Large and small letters are the same, and numbers go by how much they are. Only of numbers one is less. */
@@ -68,9 +68,9 @@ const even = (text: string): string => text.trim().toLowerCase();
 export function isFor(rule: Rule, thing: Thing): boolean {
   const { property, tags = '' } = rule;
   if (property === '' || thing.kind === 'layer' || thing.unruled === true) return false;
-  const wanted = namesOf(tags);
+  const wanted = tagsIn(tags);
   if (wanted.length > 0) {
-    const own = namesOf(thing.kept?.around?.attrs['tags'] ?? '');
+    const { tags: own = [] } = thing;
     if (!wanted.some((tag) => own.includes(tag))) return false;
   }
   const value = even(valueIn(thing, property));

@@ -34,6 +34,7 @@ import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
 import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
+import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
 import { WayPart } from './wayPart';
 
@@ -167,6 +168,7 @@ export function FormatPanel({
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart commands={commands} words={words} />
         <LayersPart editor={editor} words={words} />
+        <TagsPart commands={commands} words={words} />
       </>
     );
   const ids = editor.selection();
@@ -202,6 +204,7 @@ export function FormatPanel({
         <ContainerPart {...some} commands={commands} shape={shape} />
       )}
       {single === undefined ? null : <PlacePart {...some} shape={single} />}
+      <TagRows commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>
   );

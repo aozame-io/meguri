@@ -71,6 +71,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     name: thing.name,
     link: thing.link,
     tooltip: thing.tooltip,
+    tags: thing.tags,
     data: some((thing.data ?? []).map(({ name, value }) => [name, value])),
     placeholders: set(thing.placeholders === true),
   };

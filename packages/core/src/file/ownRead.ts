@@ -198,6 +198,7 @@ const thing =
       name: get('name', string, undefined),
       link: get('link', string, undefined),
       tooltip: get('tooltip', string, undefined),
+      tags: get('tags', list(string), undefined),
       data: get('data', data, undefined),
       placeholders: get('placeholders', flag, undefined),
     };
