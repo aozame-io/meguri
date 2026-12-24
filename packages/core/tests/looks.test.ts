@@ -148,3 +148,17 @@ test.each([
   for (const thing of second.things)
     if (thing.kind === 'line') expect(own.has(thing.from.thing ?? '')).toBe(true);
 });
+
+test('the text of a look: others get what was changed in it, in one step', () => {
+  const { editor, commands, get, ids } = flow();
+  const [a = '', b = ''] = ids;
+  editor.edit((page) => withLook(page, [b], { stroke: '#00ff00' }));
+  editor.select([a, b]);
+  commands.setStyleText(`${commands.styleText() ?? ''}\nfillColor=#ff0000;`);
+  expect(get(a).look.fill).toBe('#ff0000');
+  expect(get(b).look).toMatchObject({ fill: '#ff0000', stroke: '#00ff00' });
+  editor.undo();
+  expect(get(a).look.fill).not.toBe('#ff0000');
+  editor.select([]);
+  expect(commands.styleText()).toBeUndefined();
+});

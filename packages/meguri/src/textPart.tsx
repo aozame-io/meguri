@@ -102,9 +102,7 @@ export function TextPart({
             ['middle', middle],
             ['bottom', bottom],
           ]}
-          onChange={(to) => {
-            if (to === 'top' || to === 'middle' || to === 'bottom') set({ valign: to });
-          }}
+          onChange={(valign) => set({ valign })}
         />
       )}
       <ChooseRow
