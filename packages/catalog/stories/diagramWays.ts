@@ -75,3 +75,44 @@ export async function findLifeline({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
   await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
 }
+
+/** Gives the look of one shape to another, with the menu of the right button. */
+export async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
+  // The focus brings all of the drawing in sight, and a scroll would close the menu: it is over with the next frame
+  drawing.focus();
+  await new Promise((resolve) => {
+    requestAnimationFrame(resolve);
+  });
+  const [first, second] = drawing.querySelectorAll('[data-thing]');
+  const ask = async (thing: Element | undefined): Promise<void> => {
+    if (thing === undefined) throw new Error('nothing is drawn');
+    const { left, top, width, height } = thing.getBoundingClientRect();
+    const coords = { clientX: left + width / 2, clientY: top + height / 2 };
+    await userEvent.pointer({ keys: '[MouseRight]', target: thing, coords });
+  };
+  // “Order and groups” in the bar has some of the same
+  const item = async (name: string): Promise<HTMLElement> => {
+    const menu = await canvas.findByRole('menu', { name: 'What to do here' });
+    return within(menu).findByRole('menuitem', { name });
+  };
+  await ask(first);
+  await userEvent.click(await item('Copy the look'));
+  await ask(second);
+  await userEvent.click(await item('Paste the look'));
+  await waitFor(() => expect(canvas.queryByRole('menu', { name: 'What to do here' })).toBeNull());
+}
+
+/** Puts a shape of the list on an empty page. */
+export async function addRectangle({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await canvas.findByRole('navigation', { name: 'Pages' });
+  // On a phone the list is closed at first
+  if (canvas.queryByRole('button', { name: 'Rectangle' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Rectangle' }));
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
+  // The drawing is drawn at once, the bar around it when the framework comes to it
+  await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled());
+}

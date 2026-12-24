@@ -1,20 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Editor } from '@meguri-dev/core';
+import type { Stage } from '@meguri-dev/core';
 
-import { PencilIcon, PlusIcon, TrashIcon } from '#icons';
+import { EllipsisIcon, PencilIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { TextField, Tool, ToolButton } from '#soroe-ui';
+import { Menu, MenuItem, TextField, Tool, ToolButton } from '#soroe-ui';
 
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
 
-export type PageTabsProps = { editor: Editor; words: DiagramWords; readOnly: boolean };
+export type PageTabsProps = { stage: Stage; words: DiagramWords; readOnly: boolean };
 
 /** The pages of the drawing, below it. */
-export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
+export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
+  const { editor, commands } = stage;
   const { pages } = editor.diagram();
   const now = editor.page();
   const [naming, setNaming] = useState(false);
@@ -91,6 +92,18 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
             disabled={pages.length < 2}
             onClick={() => editor.removePage(now.id)}
           />
+          <Menu label={words.pageMenu} icon={<EllipsisIcon />}>
+            <MenuItem
+              title={words.duplicatePage}
+              onClick={() => commands.duplicatePage(words.copiedPage(now.name))}
+            />
+            {commands.canMovePage(-1) ? (
+              <MenuItem title={words.pageBack} onClick={() => commands.movePage(-1)} />
+            ) : null}
+            {commands.canMovePage(1) ? (
+              <MenuItem title={words.pageOn} onClick={() => commands.movePage(1)} />
+            ) : null}
+          </Menu>
         </>
       )}
     </nav>

@@ -15,6 +15,12 @@ export const PANELS: Panels = {
 };
 /** Where there is no room they lie over the drawing, and are closed at first. */
 export const NARROW_PANELS: Panels = { ...PANELS, shapes: false, format: false, narrow: true };
+/** Below this width there is no room. */
+const NARROW = 720;
+export function isNarrow(host: Element): boolean {
+  const whole = host.closest('section') ?? host.ownerDocument.documentElement;
+  return whole.getBoundingClientRect().width < NARROW;
+}
 
 const RIGHT = { format: false, comments: false, inspect: false };
 /** Two on the same side, or any two where there is no room, take the place of each other. */

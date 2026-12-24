@@ -60,6 +60,8 @@ function withCtrl({ editor, commands, save, search }: KeyOptions, event: Keyboar
   if (event.altKey) {
     // With Alt a Mac writes another letter, so it is the place of the key that counts
     if (event.code === 'KeyK' && commands.canMakeComponent()) commands.makeComponent();
+    else if (event.code === 'KeyC' && editor.selection().length > 0) commands.copyLook();
+    else if (event.code === 'KeyV' && commands.hasLook()) commands.pasteLook();
     else if (event.code === 'KeyB' && commands.component() !== undefined) commands.detach();
     else return false;
     return true;

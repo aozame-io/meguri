@@ -40,6 +40,10 @@
 
 Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”菜单中的“从文本生成图”粘贴文本。
 
+## diagrams-diagrameditor--right-click
+
+点按右键、长按或按菜单键，会显示可以对该处内容进行的操作。也可以只复制样式，再粘贴到其他图形上。
+
 ## diagrams-diagrameditor--edited-by-text
 
 由文本生成的图，之后也可以用格式面板中的“编辑文本…”通过文本修改。

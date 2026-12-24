@@ -290,6 +290,7 @@ Some of it looks different here than in the program the file comes from:
 | Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays              |
 | Move the view                   | The wheel, the middle button, or Space and drag                            |
 | Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there |
+| See what can be done with it    | Press the right button, or hold a finger on it                             |
 
 A line that ends at a shape follows it, and finds its way around the two shapes. Let go near the middle of a side,
 it stays fixed there. A line that you let go beside every shape ends at that point.
@@ -299,6 +300,24 @@ shows with which.
 
 On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
+
+### The menu of the right button
+
+The menu has what can be done with the thing that was pressed: cut, copy and paste, delete, group, lock, and what is in
+front. On an empty place it pastes there, and chooses all shapes or all lines.
+
+- “Copy the look” keeps the colors, the line and the letters of a thing, and “Paste the look” gives them to whatever is
+  chosen then. Between two lines, the ends and the way go along too; a line takes only the line and the letters of a shape.
+- Copying and pasting from the menu needs a page with `https`, and the browser may ask first. Where it is not allowed, the
+  editor says so, and the keys still work.
+- With `readOnly`, the menu opens links and copies.
+
+“Order and groups” in the bar has the look and “Flip” too.
+
+## The pages
+
+The pages are below the drawing. Press one to show it, and press it twice to give it another name. The menu with the three
+dots duplicates the page, with everything on it but the comments, or moves it to the left or the right.
 
 ## The list of shapes
 
@@ -775,6 +794,8 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                   |
 | Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                             |
 | Ctrl+D, Ctrl+A             | Duplicate, choose everything                                                                 |
+| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                          |
+| Shift+F10, the menu key    | The menu of what is chosen                                                                   |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                    |
 | Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
 | Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
