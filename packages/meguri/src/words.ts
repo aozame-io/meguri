@@ -253,6 +253,8 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     stackWays: { ...words.stackWays, ...own.stackWays },
     stackAligns: { ...words.stackAligns, ...own.stackAligns },
     sizings: { ...words.sizings, ...own.sizings },
+    anchorsX: { ...words.anchorsX, ...own.anchorsX },
+    anchorsY: { ...words.anchorsY, ...own.anchorsY },
     stylesFrom: { ...words.stylesFrom, ...own.stylesFrom },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },

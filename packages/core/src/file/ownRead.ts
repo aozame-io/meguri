@@ -24,7 +24,7 @@ import { DiagramError } from './error';
 import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
 import { soundPage } from './sound';
-import { readSizing, readStack } from './stacks';
+import { readAnchors, readSizing, readStack } from './stacks';
 import { readStyled, readStyles } from './styles';
 import {
   type Read,
@@ -230,6 +230,7 @@ const thing =
       placed: get('placed', point, undefined),
       stack: get('stack', readStack, undefined),
       sizing: get('sizing', readSizing, undefined),
+      anchors: get('anchors', readAnchors, undefined),
     };
   };
 

@@ -25,3 +25,7 @@ export type Sizing = {
   readonly width?: 'content' | 'fill' | undefined;
   readonly height?: 'content' | 'fill' | undefined;
 };
+/** What a side of a container does with a shape in it, when it moves: both sides pull the shape long, `scale` in parts. */
+export type Anchor = 'end' | 'both' | 'center' | 'scale';
+/** For what lies in a container that is no stack. One that is left out is held to the left, or to the top. */
+export type Anchors = { readonly x?: Anchor | undefined; readonly y?: Anchor | undefined };

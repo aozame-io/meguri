@@ -1,7 +1,6 @@
 /**
- * What a drawing is made of. These are values: nothing in them ever changes, and an edit makes a new
- * page that shares everything else with the old one. The form is our own; file/ reads `.drawio` files
- * into it and writes it back.
+ * What a drawing is made of. These are values: nothing in them ever changes, and an edit makes a new page that shares
+ * everything else with the old one. The form is our own; file/ reads `.drawio` files into it and writes it back.
  */
 import type { Box, Point } from './canvas/geometry';
 import type { Comment } from './comment';
@@ -9,7 +8,7 @@ import type { Component } from './component';
 import type { XmlElement } from './file/xml';
 import { newId } from './id';
 import type { Rule } from './rule';
-import type { Sides, Sizing, Stack } from './stack';
+import type { Anchors, Sides, Sizing, Stack } from './stack';
 import type { Styled, Styles } from './style';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
@@ -158,6 +157,7 @@ export type Shape = Common & {
   readonly placed: Point | undefined;
   readonly stack?: Stack | undefined;
   readonly sizing?: Sizing | undefined;
+  readonly anchors?: Anchors | undefined;
   readonly look: Look;
   readonly textLook: TextLook;
 };

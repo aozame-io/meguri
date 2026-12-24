@@ -1,7 +1,9 @@
 /** Makes one copy like its component: what differs between the component before and now is changed in the copy. */
+import type { Box } from '../canvas/geometry';
 import { newId } from '../id';
 import type { Page, Shape, Thing } from '../model';
 import { familyOf, withInner, type Family } from '../shapes/place';
+import { anchoredBox } from './anchors';
 import { patched, removed } from './edits';
 import type { Main } from './linking';
 import { stackAround } from './stacking';
@@ -80,11 +82,21 @@ const findsOwn =
     return isRoot || stackAround(family, original) !== undefined;
   };
 
+/** Where a shape of the component is in the copy, before and now: a copy of another size holds things to its own sides. */
+type PlacesOf = (id: string, was: Shape, is: Shape) => readonly [Box, Box];
+/** The same where the difference is only one of counting. */
+const near = (box: Box, own: Box): Box => {
+  const at = (name: keyof Box): number =>
+    Math.abs(box[name] - own[name]) < 1e-6 ? own[name] : box[name];
+  return { x: at('x'), y: at('y'), width: at('width'), height: at('height') };
+};
+
 function followedPiece(
   piece: Thing,
   [was, is]: readonly [Thing, Thing],
   { main, whole = false }: Step,
   twinOf: TwinOf,
+  placesOf: PlacesOf,
 ): Thing {
   if (piece.kind !== is.kind || was.kind !== is.kind) return piece;
   const isRoot = is.id === main.shape.id;
@@ -101,7 +113,7 @@ function followedPiece(
       : { ...next, look, textLook, styled };
   if (drawn.kind !== 'shape' || was.kind !== 'shape' || is.kind !== 'shape') return drawn;
   const leaves = findsOwn(drawn, main.family, is, isRoot);
-  const box = mixed(drawn.box, [was.box, is.box], whole, leaves);
+  const box = mixed(drawn.box, placesOf(piece.id, was, is), whole, leaves);
   return box === drawn.box ? drawn : { ...drawn, box };
 }
 
@@ -123,6 +135,9 @@ function reordered(things: readonly Thing[], inside: ReadonlySet<string>, main: 
 }
 const orderIn = ({ things }: Main, other: Main): string[] =>
   things.flatMap(({ id }) => (other.ids.has(id) ? [id] : []));
+
+const boxOf = (thing: Thing | undefined): Box | undefined =>
+  thing?.kind === 'shape' ? thing.box : undefined;
 
 /** The page with the copy of that id made like its component. */
 export function alike(page: Page, id: string, step: Step): Page {
@@ -161,24 +176,53 @@ export function alike(page: Page, id: string, step: Step): Page {
   const own = new Set(pieces.map((piece) => piece.id));
   // Made like it in everything, the copy does without what was put into it
   const gone = whole ? [...inside].filter((one) => !own.has(one)) : [];
-  let next = patched(
-    page,
-    pieces.map((piece) => piece.id),
-    (piece) => {
-      const from = piece.id === id ? main.shape.id : (piece.copyOf ?? '');
-      const original = originals.get(from);
-      if (original === undefined) {
-        gone.push(piece.id);
-        return piece;
-      }
-      return followedPiece(piece, [before.get(from) ?? original, original], step, twinOf);
-    },
-  );
+  const here = new Map(pieces.map((piece) => [piece.id, piece]));
+  const followed = new Map<string, Thing>();
+  /** What it lies in comes first: that says how large the copy is there. */
+  const follow = (piece: Thing): Thing => {
+    const known = followed.get(piece.id);
+    if (known !== undefined) return known;
+    const from = piece.id === id ? main.shape.id : (piece.copyOf ?? '');
+    const original = originals.get(from);
+    const next =
+      original === undefined
+        ? piece
+        : followedPiece(piece, [before.get(from) ?? original, original], step, twinOf, placesOf);
+    if (original === undefined) gone.push(piece.id);
+    followed.set(piece.id, next);
+    return next;
+  };
+  const placesOf: PlacesOf = (one, was, is) => {
+    const piece = here.get(one);
+    const outer = one === id ? undefined : here.get(piece?.parent ?? '');
+    const [last, now] = [boxOf(outer), outer && boxOf(follow(outer))];
+    if (last === undefined || now === undefined) return [was.box, is.box];
+    const known = boxOf(piece) ?? is.box;
+    const [from, to] = [before.get(was.parent ?? ''), originals.get(is.parent ?? '')].map(boxOf);
+    return [
+      from === undefined ? was.box : near(anchoredBox(was, from, last), known),
+      to === undefined ? is.box : near(anchoredBox(is, to, now), known),
+    ];
+  };
+  let next = patched(page, here.keys(), follow);
+  const sizes = new Map<string, Box | undefined>();
+  /** How large something of the component is in the copy. */
+  const boxIn = (one: string | undefined): Box | undefined => {
+    const twin = twins.get(one ?? '');
+    if (twin !== undefined) return boxOf(followed.get(twin));
+    if (one === undefined || sizes.has(one)) return sizes.get(one ?? '');
+    const thing = missing.get(one);
+    if (thing?.kind !== 'shape') return undefined;
+    const [from, to] = [boxOf(originals.get(thing.parent ?? '')), boxIn(thing.parent)];
+    const box = from && to ? anchoredBox(thing, from, to) : thing.box;
+    sizes.set(one, box);
+    return box;
+  };
   const copied = (thing: Thing): Thing => {
     const common = { id: fresh.get(thing.id) ?? newId(), copyOf: thing.id, role: undefined };
     const piece = tied(thing, twinOf);
     return piece.kind === 'shape'
-      ? { ...piece, ...common, component: undefined }
+      ? { ...piece, ...common, component: undefined, box: boxIn(thing.id) ?? piece.box }
       : { ...piece, ...common };
   };
   const news = added.map(copied);

@@ -17,10 +17,9 @@ import { familyOf, placeOf } from '../shapes/place';
 import { withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
+import { settled } from './settling';
 import { placedAt } from './sizes';
-import { stacked } from './stacking';
 import { withStyles } from './styles';
-import { tidied } from './tableGrid';
 
 export type ToolName = 'select' | 'hand' | 'line' | 'comment';
 type Moment = { readonly diagram: Diagram; readonly page: string; readonly selection: Selection };
@@ -123,9 +122,13 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       history: { ...history, now: { ...history.now, value } },
     });
   };
-  /** The page after an edit, with its tables and stacks in order. */
-  const inOrder = (next: Page, was = page()): Page =>
-    stacked(was, tidied(was, next), drawing.measure);
+  /** The page after an edit, in order. With the `group` of the last edit, both are one step. */
+  const inOrder = (next: Page, was = page(), group?: string): Page => {
+    const { past, now: last } = state.history;
+    const isStep = group !== undefined && group === last.group;
+    const base = isStep ? past.at(-1)?.value.diagram.pages.find(({ id }) => id === was.id) : was;
+    return settled(was, next, drawing.measure, base);
+  };
   /** The drawing after an edit, on all pages: things follow their styles, and copies their components. */
   const inStep = (next: Diagram): Diagram => {
     const before = now().diagram;
@@ -205,7 +208,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     },
     /** An edit of the page. Edits with the same `group`, right after each other, are one step to go back. */
     edit(change: (page: Page) => Page, options: { select?: Selection; group?: string } = {}): void {
-      const next = inOrder(change(page()));
+      const next = inOrder(change(page()), page(), options.group);
       if (next === page()) {
         if (state.draft !== undefined) set({ draft: undefined });
         if (options.select !== undefined) aside({ selection: options.select });
