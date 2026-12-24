@@ -48,3 +48,9 @@
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-s);
 }
+
+/* It is scrolled with the keys */
+.css:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
