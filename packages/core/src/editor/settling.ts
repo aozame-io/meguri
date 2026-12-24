@@ -1,0 +1,21 @@
+/** Puts a page in order after an edit: tables, stacks, and what is held to the sides of its container. */
+import type { Measure } from '../draw/text';
+import type { Page } from '../model';
+import { anchored } from './anchors';
+import { stacked } from './stacking';
+import { tidied } from './tableGrid';
+
+/** One may change the other: a stack that is pulled wide by its container changes what lies in it. */
+const MOST = 8;
+/** `base` is the page before the first of several edits that are one step. */
+export function settled(before: Page, after: Page, measure: Measure, base = before): Page {
+  let last = before;
+  let now = stacked(before, tidied(before, after), measure);
+  for (let i = 0; i < MOST && now !== last; i += 1) {
+    const next = anchored(i === 0 ? base : last, last, now);
+    if (next === now) break;
+    last = now;
+    now = stacked(last, tidied(last, next), measure);
+  }
+  return now;
+}

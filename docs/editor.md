@@ -395,6 +395,23 @@ Without a mouse, choose a shape and pick its container under “Lies in” in th
 container, and has the side and the size of its title and the color below it. The size of a container follows
 what lies in it only with [auto layout](#auto-layout): without it, make it larger yourself when you need room.
 
+### When a container gets another size
+
+What lies in a container stays where it is, seen from the top left corner. Choose a shape in it and say under “With the
+container” in the format panel to which sides it holds instead:
+
+| Hold sideways, hold up and down | When the container gets larger, the shape         |
+| ------------------------------- | ------------------------------------------------- |
+| Left, top                       | Stays where it is                                 |
+| Right, bottom                   | Goes along with that side                         |
+| Left and right, top and bottom  | Grows, with the same room at both ends            |
+| Center, middle                  | Goes along with the middle                        |
+| In proportion                   | Gets another place and size as the container does |
+
+So you see how a screen looks on a phone and on a tablet by pulling one side of it. In a frame with auto layout, the
+frame finds the places, and there is nothing to choose here. A copy of a component that has another size than the
+component holds things to its own sides.
+
 ## Auto layout
 
 A frame with auto layout puts what lies in it side by side or from top to bottom, and is as large as that. Write more
@@ -421,6 +438,13 @@ where the pointer is. The panel has the gap, the padding, and where things stand
 
 Pull a side by hand, and it becomes fixed. A frame cannot fit what fills it: when you choose “Fill the frame” along its
 direction, the frame becomes fixed there.
+
+A side that fits the content or fills the frame can have a least and a most length; 0 is no limit. A text with a most
+width goes on in the next line there, if its text wraps.
+
+“Wrap into several lines” lets a frame that is laid out side by side go on below when it has no more room, as a list of
+tags does. The frame has to have a width for that: a fixed one, or a most width. For cards in a grid, let them fill the
+frame and give them a least width: as many as fit stand in a line, and share it.
 
 A `.drawio` file keeps the auto layout in words of its own. In diagrams.net everything stands in the same place, and
 does not move by itself.

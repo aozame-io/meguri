@@ -1,4 +1,4 @@
-/** Frames with auto layout, for the diagram editor: a card with buttons, as large as what is written in it. */
+/** Frames with auto layout, for the diagram editor: a card as large as what is written in it, and cards that wrap. */
 import { readDrawio, type Diagram } from 'meguri/preact';
 
 type Cell = readonly [id: string, parent: string, text: string, style: string];
@@ -50,5 +50,18 @@ export const card: Diagram = await readDrawio(
   `<mxfile><diagram id="c" name="Card"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${CELLS.map(
     ([id, parent, text, style]) =>
       `<mxCell id="${id}" value="${text}" style="${style}whiteSpace=wrap;html=1;" vertex="1" parent="${parent}"><mxGeometry ${PLACES[id] ?? ''} as="geometry"/></mxCell>`,
+  ).join('')}</root></mxGraphModel></diagram></mxfile>`,
+);
+
+const TEAS = ['Sencha', 'Hojicha', 'Matcha', 'Genmaicha', 'Oolong'];
+/** Where each card was when the drawing was saved: three in the first line, and two in the second. */
+const placeOf = (i: number): string =>
+  i < 3
+    ? `x="${String(16 + i * 156)}" y="16" width="144"`
+    : `x="${String(16 + (i - 3) * 234)}" y="108" width="222"`;
+export const teas: Diagram = await readDrawio(
+  `<mxfile><diagram id="t" name="Teas"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="list" value="" style="container=1;collapsible=0;rounded=1;arcSize=4;strokeColor=#c4c9d1;meguriStack=row;meguriWraps=1;meguriGap=12;meguriPadding=16 16 16 16;meguriHeight=content;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="488" height="204" as="geometry"/></mxCell>${TEAS.map(
+    (name, i) =>
+      `<mxCell id="tea${String(i)}" value="${name}" style="rounded=1;arcSize=8;fontStyle=1;fillColor=#eaf3ec;strokeColor=#15803d;fontColor=#14532d;meguriWidth=fill;meguriLeastWidth=130;whiteSpace=wrap;html=1;" vertex="1" parent="list"><mxGeometry ${placeOf(i)} height="80" as="geometry"/></mxCell>`,
   ).join('')}</root></mxGraphModel></diagram></mxfile>`,
 );

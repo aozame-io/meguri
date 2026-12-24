@@ -33,7 +33,7 @@ export {
 export type { Component } from './component';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
-export type { Sizing, Stack } from './stack';
+export type { Anchor, Anchors, Sizing, Stack } from './stack';
 export type { ColorStyle, Styled, Styles, TextStyle } from './style';
 export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';

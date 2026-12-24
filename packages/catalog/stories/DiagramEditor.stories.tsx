@@ -9,12 +9,13 @@ import {
   changeComponent,
   changeOwner,
   settleComment,
+  stopFlow,
   changeRules,
   changeStyle,
   changeTask,
-  exploreServices,
   fillCard,
-  findServer,
+  foldOrder,
+  holdClose,
   insertTemplate,
   keepShape,
   openFormat,
@@ -22,7 +23,9 @@ import {
   trySwitches,
   turnFormulas,
   turnPaper,
+  turnWrap,
 } from './diagramPanels';
+import { exploreServices, findServer } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -37,9 +40,10 @@ import {
   sequence,
 } from './sampleDiagram';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
-import { card } from './sampleFrames';
+import { card, teas } from './sampleFrames';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
+import { search } from './sampleScreen';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
@@ -117,17 +121,7 @@ export const Exploring: Story = {
 /** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
 export const Containers: Story = {
   args: { label: 'An order', defaultDiagram: order },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
-    drawing.focus();
-    await userEvent.keyboard('{Enter}');
-    await openFormat(canvas, userEvent);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
-    await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
-  }),
+  play: inEnglish(foldOrder),
 };
 
 /** “My shapes” keeps what is used often: choose something, press the plus sign, and put it on any page. */
@@ -209,6 +203,18 @@ export const AutoLayout: Story = {
   play: inEnglish(fillCard),
 };
 
+/** Cards that go into another line when there is no room for them. Each line is filled, and no card gets too narrow. */
+export const Wrapping: Story = {
+  args: { label: 'Teas', defaultDiagram: teas },
+  play: inEnglish(turnWrap),
+};
+
+/** Pull the screen larger: the button stays at the bottom, the field grows, and “Close” keeps to the right. */
+export const HeldToSides: Story = {
+  args: { label: 'Search', defaultDiagram: search },
+  play: inEnglish(holdClose),
+};
+
 /** Change a component, and all its copies change with it. What a copy has of its own, like the names here, stays. A copy can also be another variant, like the button of what is sold out. */
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: products },
@@ -230,15 +236,7 @@ export const Styles: Story = {
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */
 export const HandDrawnAndFlow: Story = {
   args: { label: 'From order to mail', defaultDiagram: drawn },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    // A ring is drawn as two
-    await waitFor(() => expect(drawing.querySelectorAll('path[data-flow]')).toHaveLength(4));
-    await userEvent.click(canvas.getByRole('button', { name: 'Stop the flow' }));
-    await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
-    await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
-    await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
-  }),
+  play: inEnglish(stopFlow),
 };
 
 /** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */

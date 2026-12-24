@@ -2,7 +2,7 @@
 import type { StoryObj } from '@soroe/soroe';
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
+export type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
 /** Shows the format panel. On a phone it is closed at first. */
 export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent']): Promise<void> {
@@ -234,31 +234,59 @@ export async function trySwitches({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }
 
-/** Goes along the lines from the first service to the next, and shows more of them. */
-export async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
+/** Lets go of the right side with “Close”, and holds it there again. */
+export async function holdClose({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('application', { name: 'Drawing' });
+  const close = await waitFor(() => {
+    const found = canvasElement.querySelector('[data-thing="close"]');
+    if (found === null) throw new Error('nothing drawn yet');
+    return found;
+  });
+  await userEvent.click(close);
+  await openFormat(canvas, userEvent);
+  const side = await canvas.findByRole('combobox', { name: 'Hold sideways' });
+  await expect(side).toHaveValue('end');
+  await userEvent.selectOptions(side, 'Left');
+  await waitFor(() => expect(side).toHaveValue('start'));
+  await userEvent.selectOptions(side, 'Right');
+  await waitFor(() => expect(side).toHaveValue('end'));
+}
+
+/** Stops what flows along the lines, and lets it go again. */
+export async function stopFlow({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  // A ring is drawn as two
+  await waitFor(() => expect(drawing.querySelectorAll('path[data-flow]')).toHaveLength(4));
+  await userEvent.click(canvas.getByRole('button', { name: 'Stop the flow' }));
+  await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
+  await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
+}
+
+/** Puts all cards into one line, and lets them wrap again. */
+export async function turnWrap({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(6));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const wrap = await canvas.findByRole('checkbox', { name: 'Wrap into several lines' });
+  await expect(wrap).toBeChecked();
+  await userEvent.click(wrap);
+  await waitFor(() => expect(wrap).not.toBeChecked());
+  await userEvent.click(wrap);
+  await waitFor(() => expect(wrap).toBeChecked());
+}
+
+/** Folds a container, and opens it again. */
+export async function foldOrder({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
   drawing.focus();
   await userEvent.keyboard('{Enter}');
-  await userEvent.click(await canvas.findByRole('button', { name: 'Follow the lines' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Follow the lines' }));
-  const near = await window.findByRole('application', { name: 'Drawing' });
-  await waitFor(() => expect(near.querySelectorAll('[data-thing]')).toHaveLength(7));
-  near.focus();
-  await userEvent.keyboard('{Tab}{Enter}');
-  await waitFor(() => expect(window.getByText('1 in, 1 out')).toBeVisible());
-  await userEvent.click(window.getByRole('button', { name: 'Show more' }));
-  await waitFor(() => expect(near.querySelectorAll('[data-thing]')).toHaveLength(9));
-}
-
-/** Looks for a server in the list of shapes. */
-export async function findServer({ canvas, userEvent }: Steps): Promise<void> {
-  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  // The lists of a narrow editor close once it knows its width, before it draws
-  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(19));
-  // On a phone the list is closed at first
-  if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'server');
-  await expect(await canvas.findByRole('button', { name: 'Mail server' })).toBeVisible();
+  await openFormat(canvas, userEvent);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
 }

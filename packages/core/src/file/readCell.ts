@@ -24,7 +24,7 @@ import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
-import { sizingOf, stackOf } from './stacks';
+import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
 import { styledOf } from './styles';
 import { elementsOf, type XmlElement } from './xml';
@@ -203,6 +203,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     component: componentOf(find),
     stack: stackOf(find),
     sizing: sizingOf(find),
+    anchors: anchorsOf(find),
     look: lookOf(find, false),
     textLook: textLookOf(find, false),
   };

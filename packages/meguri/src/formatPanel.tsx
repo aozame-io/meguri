@@ -23,6 +23,7 @@ import {
 import { Choice, Muted, ToolButton } from '#soroe-ui';
 
 import { AboutPart } from './aboutPart';
+import { AnchorPart } from './anchorPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { BpmnPart } from './bpmnPart';
@@ -269,6 +270,7 @@ export function FormatPanel({
       <ArrangePart commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
+      {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
       <LayerRow {...some} />
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />
