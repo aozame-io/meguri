@@ -31,7 +31,9 @@ beforeAll(async () => {
 afterEach(clear);
 
 const field = (label: string): HTMLInputElement | HTMLSelectElement => {
-  const row = all('label').find((el) => el.textContent.startsWith(label));
+  const rows = all('label').filter((el) => el.textContent.startsWith(label));
+  // “Width” is not “Width by”
+  const row = rows.find((el) => el.firstElementChild?.textContent === label) ?? rows[0];
   const found = row?.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
   if (found === null || found === undefined) throw new Error(`no field ${label}`);
   return found;

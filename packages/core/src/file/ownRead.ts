@@ -23,6 +23,7 @@ import { DiagramError } from './error';
 import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
 import { soundPage } from './sound';
+import { readSizing, readStack } from './stacks';
 import {
   type Read,
   box,
@@ -35,6 +36,7 @@ import {
   partsOf,
   point,
   record,
+  sides,
   string,
   wrong,
 } from './values';
@@ -89,15 +91,6 @@ const look: Read<Look> = (value, at) => {
     sketch: get('sketch', maybe(sketch), LOOK.sketch),
   };
 };
-const inset: Read<TextLook['inset']> = (value, at) => {
-  const { need } = partsOf(value, at);
-  return {
-    top: need('top', number),
-    right: need('right', number),
-    bottom: need('bottom', number),
-    left: need('left', number),
-  };
-};
 const textLook: Read<TextLook> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
@@ -114,7 +107,7 @@ const textLook: Read<TextLook> = (value, at) => {
     sideways: get('sideways', flag, TEXT_LOOK.sideways),
     back: get('back', maybe(color), TEXT_LOOK.back),
     beside: get('beside', point, TEXT_LOOK.beside),
-    inset: get('inset', inset, TEXT_LOOK.inset),
+    inset: get('inset', sides, TEXT_LOOK.inset),
   };
 };
 const end: Read<End> = (value, at) => {
@@ -229,6 +222,8 @@ const thing =
       foldable: get('foldable', flag, false),
       otherSize: get('otherSize', size, undefined),
       placed: get('placed', point, undefined),
+      stack: get('stack', readStack, undefined),
+      sizing: get('sizing', readSizing, undefined),
     };
   };
 

@@ -9,6 +9,7 @@ import { LAYOUT_WORDS } from './layoutWords';
 import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
+import { STACK_WORDS } from './stackWords';
 import { TABLE_WORDS } from './tableWords';
 import type { DiagramWords } from './words';
 
@@ -36,6 +37,7 @@ export const en: DiagramWords = {
   ...BPMN_WORDS.en,
   ...EFFECT_WORDS.en,
   ...RULE_WORDS.en,
+  ...STACK_WORDS.en,
   ...TABLE_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
   ...COMMENT_WORDS.en,

@@ -23,6 +23,7 @@ import { flowOf, sketchOf } from './effects';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
 import { elementsOf, type XmlElement } from './xml';
 
@@ -197,6 +198,8 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     foldable: flag(find('collapsible'), true),
     otherSize: sizeOf(childAs(geometry, 'alternateBounds')),
     placed: placed ? place : undefined,
+    stack: stackOf(find),
+    sizing: sizingOf(find),
     look: lookOf(find, false),
     textLook: textLookOf(find, false),
   };

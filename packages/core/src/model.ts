@@ -7,6 +7,7 @@ import type { Box, Point } from './canvas/geometry';
 import type { Comment } from './comment';
 import type { XmlElement } from './file/xml';
 import type { Rule } from './rule';
+import type { Sides, Sizing, Stack } from './stack';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
 export type Run = {
@@ -82,12 +83,7 @@ export type TextLook = {
   readonly back: string | undefined;
   /** Beside, above or below the shape rather than on it: -1, 0 or 1 on each axis. */
   readonly beside: Point;
-  readonly inset: {
-    readonly top: number;
-    readonly right: number;
-    readonly bottom: number;
-    readonly left: number;
-  };
+  readonly inset: Sides;
 };
 
 /** What was read from a file, so that writing changes only what was edited. */
@@ -151,6 +147,8 @@ export type Shape = Common & {
    * it; on a shape as parts of its width and height. `x` and `y` of the box are then a shift from there.
    */
   readonly placed: Point | undefined;
+  readonly stack?: Stack | undefined;
+  readonly sizing?: Sizing | undefined;
   readonly look: Look;
   readonly textLook: TextLook;
 };

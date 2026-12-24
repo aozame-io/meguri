@@ -11,6 +11,7 @@ import { copyOf, topmost } from './copies';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import { moved } from './edits';
 import { chosenBy, meant } from './picking';
+import { slotAt, slotted } from './stacks';
 
 /** How near a shape has to come to another to line up with it, in pixels. */
 const SNAP = 6;
@@ -26,9 +27,16 @@ function standing(scene: Scene, ids: readonly string[]): { all: Box[]; others: B
   return { all: boxes(new Set()), others: boxes(going) };
 }
 
-/** What is let go over a container goes into it, and what is let go beside its own comes out. */
-const settled = (next: Page, going: readonly string[], home: Placed | undefined): Page =>
-  rehomed(next, going, home?.shape.id);
+type Goal = {
+  /** What is let go over a container goes into it, and what is let go beside its own comes out. */
+  readonly home: Placed | undefined;
+  /** In a stack, the shape that it goes before. */
+  readonly slot: string | undefined;
+};
+const settled = (next: Page, going: readonly string[], { home, slot }: Goal): Page => {
+  const put = rehomed(next, going, home?.shape.id);
+  return home?.shape.stack === undefined ? put : slotted(put, going, home.shape.id, slot);
+};
 
 /** Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself. */
 export function moving({ editor, guide }: DragTools, from: Pressed, id: string): Drag {
@@ -64,12 +72,15 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
         x: onto?.x === undefined ? grid.x : to.x + onto.x,
         y: onto?.y === undefined ? grid.y : to.y + onto.y,
       };
-      const home = containerAt(still, sheetAt(editor, at), at.alt ? undefined : own);
-      guide({ lines: onto?.lines, home });
+      const going = at.alt ? undefined : own;
+      const home = containerAt(still, sheetAt(editor, at), going);
+      const slot = home && slotAt(still, home, sheetAt(editor, at), going);
+      // A stack finds the place, so there is nothing to line up with
+      guide({ lines: home?.shape.stack === undefined ? onto?.lines : undefined, home });
       last = at.alt
-        ? { page: settled(moved(copy.page, copy.ids, by), copy.ids, home), ids: copy.ids }
-        : { page: settled(moved(page, top, by), top, home), ids };
-      editor.draft(last.page);
+        ? { page: settled(moved(copy.page, copy.ids, by), copy.ids, { home, slot }), ids: copy.ids }
+        : { page: settled(moved(page, top, by), top, { home, slot }), ids };
+      editor.draft(last.page, at.alt ? copy.ids : top);
     },
     end(at, hasMoved) {
       guide({});

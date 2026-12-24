@@ -3,6 +3,8 @@
 
 import {
   BARE,
+  closed,
+  FRAME,
   formNameOf,
   formOf,
   iconParams,
@@ -31,6 +33,7 @@ const down = (top: number, height: number, ...at: readonly number[]): Part[] =>
   at.map((x) => ink(open([x, top], [x, height])));
 /** The lines of what is made of several things on the page. */
 const INSIDE: Readonly<Record<string, readonly Part[]>> = {
+  [FRAME]: [35, 85, 135].map((y) => ink(closed([30, y], [170, y], [170, y + 30], [30, y + 30]))),
   [UML_CLASS]: across(120, 22, 50),
   [TABLE]: [...across(180, 40, 80), ...down(0, 120, 60, 120)],
   [TITLED_TABLE]: [...across(180, 40, 95), ...down(40, 150, 60, 120)],

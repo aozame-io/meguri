@@ -76,6 +76,18 @@ export function turned(point: Point, around: Point, degrees: number): Point {
 export const turnedCorners = (box: Box, degrees: number): Point[] =>
   cornersOf(box).map((corner) => turned(corner, middle(box), degrees));
 
+/** The box in another size, with its upper left corner where it is seen while the box is turned. */
+export function boxFromCorner(
+  box: Box,
+  degrees: number,
+  { width, height }: Pick<Box, 'width' | 'height'>,
+): Box {
+  if (degrees === 0) return { x: box.x, y: box.y, width, height };
+  const corner = turned(box, middle(box), degrees);
+  const center = add(corner, turned({ x: width / 2, y: height / 2 }, { x: 0, y: 0 }, degrees));
+  return { x: center.x - width / 2, y: center.y - height / 2, width, height };
+}
+
 /** Which way `to` lies from `from`: 0 is up, 90 is to the right. */
 export const bearing = (from: Point, to: Point): number =>
   (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI + 90;

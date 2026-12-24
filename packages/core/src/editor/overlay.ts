@@ -230,7 +230,8 @@ export function overlayOf(options: OverlayOptions): Mark {
     ...(handles ? foldSigns(options) : []),
     ...selection.filter(options.seen).flatMap((id) => outline(options, id)),
     ...(around === undefined ? [] : [frame(grow(around, 4), 'around')]),
-    ...(home === undefined ? [] : [edgeOf(home)]),
+    // A frame with auto layout may have grown under the pointer
+    ...(home === undefined ? [] : [edgeOf(scene.placed.get(home.shape.id) ?? home)]),
     ...(target === undefined
       ? []
       : [

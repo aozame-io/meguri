@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands, Shape, Thing } from '@meguri-dev/core';
 import {
+  canHold,
   hasSideTitle,
   isLane,
   isTable,
@@ -20,9 +21,6 @@ import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
 
-/** Forms that are only what lies in them, or a text: nothing is put into those. */
-const NEVER: ReadonlySet<string> = new Set(['group', 'text', 'line', 'image']);
-
 /** The size that it was folded to is another one now. */
 const withTitle = (one: Shape, change: Partial<Shape>): Shape =>
   isLane(one) ? { ...one, ...change, otherSize: one.collapsed ? one.otherSize : undefined } : one;
@@ -36,8 +34,8 @@ export function ContainerPart({
   shape,
 }: SomeProps & { commands: Commands; shape: Shape }) {
   const { all, now } = commands.homes();
-  const canHold = !NEVER.has(shape.shape) && shape.placed === undefined;
-  if (all.length === 0 && !canHold) return null;
+  const holds = canHold(shape);
+  if (all.length === 0 && !holds) return null;
   const set = (change: (one: Shape) => Shape, group?: string): void => {
     const of = (thing: Thing): Thing => (thing.kind === 'shape' ? change(thing) : thing);
     editor.edit((page) => patched(page, ids, of), group === undefined ? {} : { group });
@@ -61,12 +59,12 @@ export function ContainerPart({
           onChange={(id) => commands.putInto(id === '' ? undefined : id)}
         />
       )}
-      {canHold && !isLane(shape) ? (
+      {holds && !isLane(shape) ? (
         <Choice
           type="checkbox"
           checked={shape.container}
           onChange={(container: boolean) =>
-            set((one) => (NEVER.has(one.shape) || isLane(one) ? one : { ...one, container }))
+            set((one) => (!canHold(one) || isLane(one) ? one : { ...one, container }))
           }
         >
           {words.holds}

@@ -9,9 +9,11 @@ import {
   settleComment,
   changeRules,
   changeTask,
+  fillCard,
   openFormat,
   tryScreens,
   turnFormulas,
+  turnPaper,
 } from './diagramPanels';
 import { process } from './sampleBpmn';
 import {
@@ -26,6 +28,7 @@ import {
   sequence,
 } from './sampleDiagram';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
+import { card } from './sampleFrames';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { running } from './sampleServices';
@@ -216,6 +219,12 @@ export const LinksAndData: Story = {
   }),
 };
 
+/** A frame with auto layout is as large as what lies in it. Write more in a button, and everything around it makes room. */
+export const AutoLayout: Story = {
+  args: { label: 'A card', defaultDiagram: card },
+  play: inEnglish(fillCard),
+};
+
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */
 export const HandDrawnAndFlow: Story = {
   args: { label: 'From order to mail', defaultDiagram: drawn },
@@ -278,16 +287,7 @@ export const Comments: Story = {
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */
 export const DarkPaper: Story = {
   args: { label: 'Prices', defaultDiagram: prices },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
-    await openFormat(canvas, userEvent);
-    const white = await canvas.findByRole('checkbox', { name: 'White paper in the dark theme' });
-    await userEvent.click(white);
-    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'white'));
-    await userEvent.click(white);
-    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
-  }),
+  play: inEnglish(turnPaper),
 };
 
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
