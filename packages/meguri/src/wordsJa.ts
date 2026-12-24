@@ -7,6 +7,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
+import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
@@ -35,6 +36,7 @@ export const ja: DiagramWords = {
   lock: 'ロック',
   unlockAll: 'すべてのロックを解除',
   lineUp: '整列',
+  ...KIT_WORDS.ja,
   ...LAYOUT_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,

@@ -32,6 +32,7 @@ export {
 } from './model';
 export type { Component } from './component';
 export type { Comment, CommentPlace, Remark } from './comment';
+export type { Kit, KitSource } from './kit';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Anchor, Anchors, Sizing, Stack } from './stack';
 export type { ColorStyle, Styled, Styles, TextStyle } from './style';

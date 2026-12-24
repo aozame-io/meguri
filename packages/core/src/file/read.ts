@@ -8,8 +8,8 @@ import { DiagramError } from './error';
 import { numberOf } from './find';
 import { keptOf, readCell } from './readCell';
 import { rulesIn } from './rules';
+import { sharedIn } from './shared';
 import { soundThings } from './sound';
-import { stylesIn } from './styles';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
 const thingsOf = (root: XmlElement | undefined): Thing[] =>
@@ -44,18 +44,15 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
   };
 }
 
-const stylesOf = (pages: readonly Page[]): Diagram['styles'] =>
-  pages.flatMap(({ things }) => stylesIn(things[0]?.kept?.around) ?? [])[0];
-
 async function read(text: string): Promise<Diagram> {
   const file = parseXml(text);
   if (file.name === 'mxfile') {
     const pages = await Promise.all(elementsOf(file, 'diagram').map(pageOf));
-    return pages.length === 0 ? newDiagram() : { pages, styles: stylesOf(pages), kept: file };
+    return pages.length === 0 ? newDiagram() : { pages, ...sharedIn(pages), kept: file };
   }
   if (file.name === 'mxGraphModel') {
     const pages = [await pageOf({ name: 'diagram', attrs: {}, children: [file] }, 0)];
-    return { pages, styles: stylesOf(pages), kept: undefined };
+    return { pages, ...sharedIn(pages), kept: undefined };
   }
   // A picture saved with its drawing in it (`.drawio.svg`)
   const content = file.name === 'svg' ? file.attrs['content'] : undefined;

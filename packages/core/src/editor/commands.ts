@@ -15,6 +15,7 @@ import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copie
 import { boxAt } from './drags';
 import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
+import { kitCommands } from './kits';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
 import { freshShape, sizeOf } from './newShapes';
@@ -40,8 +41,13 @@ type Copies = { readonly page: Page; readonly ids: readonly string[] };
 export type Commands = ReturnType<typeof createCommands>;
 
 export function createCommands(editor: Editor, { screen, newText, visit, lead }: CommandOptions) {
+  const kits = kitCommands(editor);
   const isMain = (id: string): boolean =>
-    mainsOf(editor.diagram()).some(({ shape }) => shape.id === id);
+    mainsOf(editor.diagram()).some(({ shape }) => shape.id === id) || kits.isOffered(id);
+  /** The page with something new on it, and the kits that this comes from. */
+  const put = ({ page, ids }: Copies): void => {
+    if (ids.length > 0) editor.edit(() => page, { select: ids, kits: kits.kitsFor(page) });
+  };
   const setView = (view: View): void => {
     editor.set({ view });
   };
@@ -93,8 +99,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
   };
   /** Puts something new there, into the container that it is let go over. */
   const add = (what: Stamp, point: Point): void => {
-    const { page, ids } = withNew(what, point, containerAt(editor.scene(), point));
-    if (ids.length > 0) editor.edit(() => page, { select: ids });
+    put(withNew(what, point, containerAt(editor.scene(), point)));
   };
 
   /** The chosen cells, which stay when their texts are taken away. */
@@ -108,6 +113,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...bendCommands(editor),
     ...componentCommands(editor, show),
     ...containing(editor),
+    ...kits,
     ...stacking(editor),
     ...styleCommands(editor),
     ...tableCommands(editor),
@@ -129,7 +135,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
         all === undefined || box === undefined
           ? ZERO
           : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
-      editor.edit(() => moved(page, ids, by), { select: ids });
+      put({ page: moved(page, ids, by), ids });
     },
     /** A new shape in the middle of what is seen; beside another one that stands just there. */
     addToMiddle(shape: string): void {
@@ -219,12 +225,8 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       if (things.some((thing) => page.things.some((one) => one.id === thing.id))) {
         // Beside the ones it was copied from
         const by = { x: page.gridSize, y: page.gridSize };
-        const beside = copiedInto(page, things, by, editor.layer(), isMain);
-        editor.edit(() => beside.page, { select: beside.ids });
-      } else {
-        const { page: next, ids } = withNew(things, center(), undefined);
-        if (ids.length > 0) editor.edit(() => next, { select: ids });
-      }
+        put(copiedInto(page, things, by, editor.layer(), isMain));
+      } else put(withNew(things, center(), undefined));
       show();
     },
     zoomBy(by: 1 | -1): void {

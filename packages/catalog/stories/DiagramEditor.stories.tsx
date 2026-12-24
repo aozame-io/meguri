@@ -5,6 +5,7 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { drawnThings, updateKit } from './diagramKits';
 import {
   changeComponent,
   changeOwner,
@@ -41,6 +42,7 @@ import {
 } from './sampleDiagram';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { card, teas } from './sampleFrames';
+import { kits, signUp } from './sampleKits';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { search } from './sampleScreen';
@@ -153,19 +155,13 @@ export const SequenceDiagram: Story = {
 /** New lines go around the shapes in between, and find another way when a shape is moved into theirs. */
 export const AroundShapes: Story = {
   args: { label: 'Around shapes', defaultDiagram: around },
-  play: inEnglish(async ({ canvas }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(9));
-  }),
+  play: inEnglish(drawnThings(9)),
 };
 
 /** A text of Mermaid or SQL becomes shapes and lines that can be edited, with “Insert from text” in the File menu. */
 export const FromText: Story = {
   args: { label: 'From a text', defaultDiagram: fromText },
-  play: inEnglish(async ({ canvas }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
-  }),
+  play: inEnglish(drawnThings(13)),
 };
 
 /** The first press chooses a table, the next one a cell. Tab writes on in the next cell, and adds a row after the last. */
@@ -225,6 +221,12 @@ export const Components: Story = {
 export const Reactions: Story = {
   args: { label: 'Settings', defaultDiagram: settings },
   play: inEnglish(trySwitches),
+};
+
+/** With `kits`, an app gives components and styles of other drawings. When there is a newer version, “Update” brings it to all copies. */
+export const Kits: Story = {
+  args: { label: 'Sign up', defaultDiagram: signUp, kits },
+  play: inEnglish(updateKit),
 };
 
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */

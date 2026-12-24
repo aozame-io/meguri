@@ -11,6 +11,7 @@ import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
+import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
 import type { PlayWords } from './playWords';
 import type { RuleWords } from './ruleWords';
@@ -35,6 +36,7 @@ export type DiagramWords = AboutWords &
   ExploreWords &
   FromTemplateWords &
   FromTextWords &
+  KitWords &
   LayoutWords &
   PlayWords &
   RuleWords &

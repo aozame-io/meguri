@@ -9,6 +9,7 @@ export { componentsOf, type Listed } from './editor/components';
 export { isComposing } from './editor/composing';
 export { type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
+export { isBareKit, kitFrom, kitOnce, type KitState } from './editor/kits';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';
 export { layersOf, movedToLayer, withLayer } from './editor/layers';
 export { anchorHome, withAnchor } from './editor/anchors';

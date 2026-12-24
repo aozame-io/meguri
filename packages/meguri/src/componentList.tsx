@@ -40,37 +40,43 @@ export type ComponentListProps = {
   words: DiagramWords;
   onAdded: () => void;
 };
+/** The components of a drawing, each to be pressed or dragged onto the page. */
+export function ComponentItems(props: ComponentListProps & { diagram: Diagram }) {
+  const { diagram, stage, words, onAdded } = props;
+  return (
+    <ul className={s['own-list']}>
+      {componentsOf(diagram).map((one) => {
+        const name = one.name ?? words.unnamedComponent;
+        return (
+          <li key={one.id} className={s['own']}>
+            <Tool
+              className={s['own-shape']}
+              title={name}
+              onPointerDown={(event: PressEvent) => dragIn(event, () => stage, one.things)}
+              onClick={() => {
+                stage.commands.stamp(one.things);
+                onAdded();
+              }}
+            >
+              <span className={s['own-picture']}>
+                <img src={pictureOf(one, diagram)} alt="" draggable={false} />
+              </span>
+              <span className={s['own-name']}>{name}</span>
+            </Tool>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 /** The components of the drawing, to put copies of them on the page. Left out while there are none. */
 export function ComponentList({ stage, words, onAdded }: ComponentListProps) {
   const diagram = stage.editor.diagram();
-  const all = componentsOf(diagram);
-  if (all.length === 0) return null;
+  if (componentsOf(diagram).length === 0) return null;
   return (
     <section className={s['owns']} aria-label={words.components}>
       <h3 className={s['title']}>{words.components}</h3>
-      <ul className={s['own-list']}>
-        {all.map((one) => {
-          const name = one.name ?? words.unnamedComponent;
-          return (
-            <li key={one.id} className={s['own']}>
-              <Tool
-                className={s['own-shape']}
-                title={name}
-                onPointerDown={(event: PressEvent) => dragIn(event, () => stage, one.things)}
-                onClick={() => {
-                  stage.commands.stamp(one.things);
-                  onAdded();
-                }}
-              >
-                <span className={s['own-picture']}>
-                  <img src={pictureOf(one, diagram)} alt="" draggable={false} />
-                </span>
-                <span className={s['own-name']}>{name}</span>
-              </Tool>
-            </li>
-          );
-        })}
-      </ul>
+      <ComponentItems diagram={diagram} stage={stage} words={words} onAdded={onAdded} />
     </section>
   );
 }

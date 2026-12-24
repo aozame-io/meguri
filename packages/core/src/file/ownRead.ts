@@ -21,6 +21,7 @@ import { isDataName } from './about';
 import { readComment } from './comments';
 import { readComponent } from './components';
 import { DiagramError } from './error';
+import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { readRule } from './rules';
 import { soundPage } from './sound';
@@ -274,9 +275,10 @@ export function readOwn(file: unknown): Diagram {
   if (version > VERSION)
     throw new DiagramError('the drawing was made by a later version', { isNewer: true });
   if (version !== VERSION) throw wrong('version', String(VERSION));
-  const read = page(pictureOf(get('pictures', record(picture), {})));
-  const pages = need('pages', list(read)).map(soundPage);
+  const image = pictureOf(get('pictures', record(picture), {}));
+  const pages = need('pages', list(page(image))).map(soundPage);
   if (pages.length === 0) throw wrong('pages', 'a list of at least one page');
   const styles = get('styles', readStyles, undefined);
-  return { pages, styles, kept: get('drawio', xml, undefined), format: 'json' };
+  const kits = get('kits', readKits(thing(image)), undefined);
+  return { pages, styles, kits, kept: get('drawio', xml, undefined), format: 'json' };
 }

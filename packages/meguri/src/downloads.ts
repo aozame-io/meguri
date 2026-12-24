@@ -16,7 +16,7 @@ import { saveBlob, saveText } from './save';
 /** The last two are pictures that carry the drawing, so that they can be opened again. */
 export type DownloadKind = DiagramFormat | 'svg' | 'png' | 'drawio.svg' | 'drawio.png';
 /** What went wrong with a file, by the name of the words that say so. */
-export type Failure = 'notOpened' | 'tooNew' | 'noPicture' | 'notMade' | 'noFormulas';
+export type Failure = 'bareKit' | 'notOpened' | 'tooNew' | 'noPicture' | 'notMade' | 'noFormulas';
 
 /** What the field for a file takes. */
 export const OPENED = '.megu,.drawio,.json,.xml,.svg,.png';

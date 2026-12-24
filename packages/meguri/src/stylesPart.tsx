@@ -140,6 +140,7 @@ export function StylesPart({ commands, words }: StylesProps) {
 /** The styles that the chosen things go by, and a new one made of how the first of them looks. */
 export function StyledPart({ editor, commands, words }: PanelProps & { commands: Commands }) {
   const { colors, texts } = commands.styles();
+  const { kits = [] } = editor.diagram();
   const chosen = editor.chosen();
   const first = chosen.find(({ kind }) => kind === 'shape') ?? chosen[0];
   if (first === undefined || first.kind === 'layer') return null;
@@ -167,13 +168,21 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
         </Menu>
       </div>
       {parts.map((part) => {
-        const all = part === 'text' ? texts : colors;
+        const own = part === 'text' ? texts : colors;
+        const all = [
+          ...own.map(({ id, name }) => [id, name] as const),
+          ...kits.flatMap(({ name: kit, styles }) =>
+            (part === 'text' ? styles.texts : styles.colors).map(
+              ({ id, name }) => [id, `${name} (${kit})`] as const,
+            ),
+          ),
+        ];
         return all.length === 0 ? null : (
           <ChooseRow
             key={part}
             label={words.stylesFrom[part]}
             value={first.styled?.[part] ?? ''}
-            options={[['', words.noStyle], ...all.map(({ id, name }) => [id, name] as const)]}
+            options={[['', words.noStyle], ...all]}
             onChange={(id) => commands.applyStyle(part, id === '' ? undefined : id)}
           />
         );

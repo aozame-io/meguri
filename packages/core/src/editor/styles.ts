@@ -3,6 +3,7 @@
  * with it, and one that is given another look by hand goes by the style no longer.
  */
 import { newId } from '../id';
+import { allStyles } from '../kit';
 import type { Diagram, Line, Page, Shape, Thing } from '../model';
 import { isTable } from '../shapes/tables';
 import { NO_STYLES, type Styled, type Styles, type TextStyle, type TextStyleLook } from '../style';
@@ -73,7 +74,7 @@ function restyled(thing: Thing, was: Styles, is: Styles): Thing {
 
 /** The drawing with its things as their styles say. */
 export function withStyles(before: Diagram, now: Diagram): Diagram {
-  const [was, is] = [before.styles ?? NO_STYLES, now.styles ?? NO_STYLES];
+  const [was, is] = [allStyles(before), allStyles(now)];
   const pages = now.pages.map((page, at) =>
     was === is && page === before.pages[at]
       ? page
@@ -120,6 +121,7 @@ export function styleCommands(editor: Editor) {
     );
   };
   return {
+    /** Those of the drawing itself, and not of its kits. */
     styles: stylesNow,
     addColorStyle(name: string, color: string): void {
       put((styles) => ({ ...styles, colors: [...styles.colors, { id: newId(), name, color }] }));
@@ -151,7 +153,9 @@ export function styleCommands(editor: Editor) {
     },
     /** Lets what is chosen go by a style. */
     applyStyle(part: StyledPart, style: string | undefined): void {
-      editor.edit((page) => withStyle(page, editor.selection(), part, style, stylesNow()));
+      editor.edit((page) =>
+        withStyle(page, editor.selection(), part, style, allStyles(editor.diagram())),
+      );
     },
     /** Makes a style of how the first chosen thing looks, that what is chosen goes by. */
     makeStyle(part: StyledPart, name: string): void {

@@ -1,12 +1,9 @@
-/**
- * Styles in a file, and what goes by them. In a `.drawio` file the styles are JSON in an attribute of the outermost cell of
- * the first page, as diagrams.net keeps those and not what else a file says of itself.
- */
+/** Styles in a file, and what goes by them. */
 import type { ColorStyle, Styled, Styles, TextStyle } from '../style';
-import { DiagramError } from './error';
+import { extraIn, withExtraIn } from './extras';
 import type { Find } from './find';
 import { color, flag, list, number, partsOf, string, type Read } from './values';
-import { onOutermost, type XmlElement } from './xml';
+import type { XmlElement } from './xml';
 
 const STYLES = 'meguriStyles';
 
@@ -42,22 +39,14 @@ export const readStyled: Read<Styled> = (value, at) => {
 export const stylesAs = (styles: Styles | undefined): Styles | undefined =>
   styles === undefined || styles.colors.length + styles.texts.length === 0 ? undefined : styles;
 
-/** The styles that the outermost cell of a page carries. A text that is none of ours is left alone. */
-export function stylesIn(around: XmlElement | undefined): Styles | undefined {
-  const text = around?.attrs[STYLES];
-  if (text === undefined) return undefined;
-  try {
-    return stylesAs(readStyles(JSON.parse(text), STYLES));
-  } catch (error) {
-    if (error instanceof DiagramError || error instanceof SyntaxError) return undefined;
-    throw error;
-  }
-}
-export function withStylesIn(element: XmlElement, styles: Styles | undefined): XmlElement {
-  const before = element.name === 'mxCell' ? undefined : stylesIn(element);
-  const [was, is] = [before, stylesAs(styles)].map((one) => one && JSON.stringify(one));
-  return was === is ? element : onOutermost(element, STYLES, is);
-}
+/** The styles that the outermost cell of a page carries. */
+export const stylesIn = (around: XmlElement | undefined): Styles | undefined =>
+  stylesAs(extraIn(around, STYLES, readStyles));
+export const withStylesIn = (element: XmlElement, styles: Styles | undefined): XmlElement =>
+  withExtraIn(element, STYLES, [
+    element.name === 'mxCell' ? undefined : stylesIn(element),
+    stylesAs(styles),
+  ]);
 
 const KEYS = {
   fill: 'meguriFill',

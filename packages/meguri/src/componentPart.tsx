@@ -18,7 +18,7 @@ const TURNS = ['press', 'hover'] as const;
 export function ComponentPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
   const found = commands.component();
   if (found === undefined) return null;
-  const { kind, shape, name = words.unnamedComponent } = found;
+  const { shape, name = words.unnamedComponent } = found;
   const variants = commands.variants();
   const all = variants?.all ?? [];
   const options = all.map(
@@ -27,7 +27,7 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
   return (
     <section className={s['part']} aria-label={words.component}>
       <h3 className={s['title']}>{words.component}</h3>
-      {kind === 'main' ? (
+      {found.kind === 'main' ? (
         <>
           <TextRow
             key={shape.id}
@@ -68,6 +68,7 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
       ) : (
         <>
           <Muted>{words.copyOfComponent(name)}</Muted>
+          {found.kit === undefined ? null : <Muted>{words.fromKit(found.kit)}</Muted>}
           {variants === undefined || all.length < 2 ? null : (
             <ChooseRow
               label={words.variantOf(variants.name ?? words.unnamedComponent)}
@@ -76,7 +77,9 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
               onChange={(id) => commands.switchVariant(id)}
             />
           )}
-          <Button onClick={() => commands.showComponent()}>{words.showComponent}</Button>
+          {found.kit === undefined ? (
+            <Button onClick={() => commands.showComponent()}>{words.showComponent}</Button>
+          ) : null}
           <Button onClick={() => commands.resetCopy()}>{words.resetCopy}</Button>
           <Button onClick={() => commands.detach()}>{words.detachCopy}</Button>
         </>

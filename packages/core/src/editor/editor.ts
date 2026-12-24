@@ -45,6 +45,8 @@ export type EditorOptions = {
   onChange: (diagram: Diagram) => void;
   onDraw: () => void;
 };
+/** `kits` are those that the drawing has from then on. */
+type EditOptions = { select?: Selection; group?: string; kits?: Diagram['kits'] };
 export type Editor = ReturnType<typeof createEditor>;
 
 const FIRST_VIEW: View = { x: -40, y: -40, scale: 1 };
@@ -207,7 +209,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       if (selection !== now().selection) aside({ selection });
     },
     /** An edit of the page. Edits with the same `group`, right after each other, are one step to go back. */
-    edit(change: (page: Page) => Page, options: { select?: Selection; group?: string } = {}): void {
+    edit(change: (page: Page) => Page, options: EditOptions = {}): void {
       const next = inOrder(change(page()), page(), options.group);
       if (next === page()) {
         if (state.draft !== undefined) set({ draft: undefined });
@@ -216,7 +218,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       }
       const known = new Set(next.things.map((thing) => thing.id));
       const selection = (options.select ?? now().selection).filter((id) => known.has(id));
-      commit({ diagram: inStep(withPage(next)), selection }, options.group);
+      const { kits = now().diagram.kits } = options;
+      commit({ diagram: inStep({ ...withPage(next), kits }), selection }, options.group);
     },
     /** An edit of more than the page that is shown. */
     editAll(change: (diagram: Diagram) => Diagram, group?: string): void {
