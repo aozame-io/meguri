@@ -1,4 +1,4 @@
-/** A shop on a phone: its page goes on below, and a row of cards in it to the right. The title stays where it is. */
+/** A shop on a phone: its page goes on below, and a row of cards in it to the right. The title stays where it is, and so does the button for the cart. */
 import { readDrawio, type Diagram } from 'meguri/preact';
 
 const WRAP = 'whiteSpace=wrap;html=1;';
@@ -36,6 +36,12 @@ export const longPage: Diagram = await readDrawio(
         208,
         64,
       ]),
+    ),
+    cell(
+      ['cart', 'page'],
+      'Cart',
+      `ellipse;meguriStays=1;fillColor=#1e7a3c;strokeColor=none;fontColor=#ffffff;fontStyle=1;${WRAP}`,
+      [172, 276, 56, 56],
     ),
     cell(['gift', '1'], 'Gift box', SCREEN, [420, 40, 240, 400]),
     `<mxCell id="open" style="html=1;edgeStyle=orthogonalEdgeStyle;meguriPassage=push 250;" edge="1" parent="1" source="pot4" target="gift"><mxGeometry relative="1" as="geometry"/></mxCell>`,

@@ -7,7 +7,7 @@ import { cutBox } from '../draw/cutting';
 import { boundsOf, type Scene } from '../draw/scene';
 import { around, withInner } from '../shapes/place';
 import { nameOf } from './moves';
-import { NOWHERE, contentOf } from './scrolling';
+import { NOWHERE, contentOf, staysIn } from './scrolling';
 import { px } from './sizes';
 
 type Area = { readonly place: HTMLElement; readonly room: HTMLElement };
@@ -29,10 +29,14 @@ export function createAreas(frame: HTMLElement, screen: string, onScroll: () => 
     areas.set(id, area);
     return area;
   };
-  /** The nearest frame that scrolls around a shape. */
+  /** The nearest frame around a shape that it scrolls with. */
   const homeOf = ({ family }: Scene, id: string): string | undefined => {
     const thing = family.byId.get(id);
-    return thing && around(family, thing).find((outer) => areas.has(outer.id))?.id;
+    return (
+      thing &&
+      around(family, thing).find((outer) => areas.has(outer.id) && !staysIn(family, id, outer.id))
+        ?.id
+    );
   };
   /** What there is of a shape to press; nothing for what no scrolling brings into sight. */
   const spotOf = (scene: Scene, id: string): Spot | undefined => {
