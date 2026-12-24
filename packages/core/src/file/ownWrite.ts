@@ -68,6 +68,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     told: thing.told,
     styled: styledAs(thing.styled),
     unruled: set(thing.unruled === true),
+    name: thing.name,
     link: thing.link,
     tooltip: thing.tooltip,
     data: some((thing.data ?? []).map(({ name, value }) => [name, value])),

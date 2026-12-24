@@ -175,6 +175,15 @@ export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing
   return (
     <section className={s['part']} aria-label={words.about}>
       <h3 className={s['title']}>{words.about}</h3>
+      {thing.kind === 'shape' && thing.component !== undefined ? null : (
+        <TextRow
+          key={thing.id}
+          mayBeEmpty
+          label={words.name}
+          value={thing.name ?? ''}
+          onChange={(name) => set({ name: name === '' ? undefined : name }, 'name')}
+        />
+      )}
       <LinkRows {...props} set={set} />
       <TooltipRow thing={thing} words={words} set={set} />
       <DataRows key={thing.id} thing={thing} words={words} set={set} />

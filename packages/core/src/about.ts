@@ -3,6 +3,8 @@
 /** One thing that is known about a thing: `owner`, `Mika`. */
 export type Datum = { readonly name: string; readonly value: string };
 export type About = {
+  /** What it is called in lists, where that is not its text. A component has a name of its own for that. */
+  readonly name?: string | undefined;
   /** Where a click leads: an address, or a page of the drawing. */
   readonly link?: string | undefined;
   /** Shown while the pointer rests on it. */

@@ -93,7 +93,9 @@ export function componentCommands(editor: Editor, show: () => void) {
       const [id] = made;
       if (id === undefined) return;
       const marked = patched(whole, [id], (thing) =>
-        thing.kind === 'shape' ? { ...thing, component: { name: '' } } : thing,
+        thing.kind === 'shape'
+          ? { ...thing, name: undefined, component: { name: thing.name ?? '' } }
+          : thing,
       );
       // Copies are found by the id alone, and pages of a file may hold the same ones
       const others = new Set(
