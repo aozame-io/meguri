@@ -70,6 +70,7 @@ const sameHops = (a: readonly Point[] = [], b: readonly Point[] = []): boolean =
 
 /** Tells the lines that hop where they do. One for which nothing changed stays the same, and so does its mark. */
 export function addHops(order: readonly Thing[], lines: Map<string, Laid>): void {
+  if (![...lines.values()].some(({ ruled, line }) => (ruled ?? line).jump !== undefined)) return;
   const before: Laid[] = [];
   for (const { id } of order) {
     const laid = lines.get(id);
