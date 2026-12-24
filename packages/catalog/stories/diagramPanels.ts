@@ -63,3 +63,33 @@ export async function tryScreens({ canvas, canvasElement, userEvent }: Steps): P
   await waitFor(() => expect(window.getByRole('status')).toHaveTextContent('Checkout'));
   await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }
+
+/** Makes a task of BPMN one that a script does. */
+export async function changeTask({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('application', { name: 'Drawing' });
+  const look = await waitFor(() => {
+    const found = canvasElement.querySelector('[data-thing="look"]');
+    if (found === null) throw new Error('nothing drawn yet');
+    return found;
+  });
+  await userEvent.click(look);
+  await openFormat(canvas, userEvent);
+  const task = await canvas.findByRole('combobox', { name: 'Task' });
+  await expect(task).toHaveValue('user');
+  await userEvent.selectOptions(task, 'script');
+  await waitFor(() => expect(task).toHaveValue('script'));
+}
+
+/** Opens the first comment in the list, reads the answer, and settles it. */
+export async function settleComment({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-screen]')).toHaveLength(4));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Comments (2 open)' }));
+  const panel = within(await canvas.findByRole('complementary', { name: 'Comments' }));
+  await userEvent.click(await panel.findByRole('button', { name: /The button says/u }));
+  await expect(await panel.findByText('“Open the cart”.')).toBeVisible();
+  await userEvent.click(panel.getByRole('button', { name: 'Settle' }));
+  await expect(await canvas.findByRole('button', { name: 'Comments (1 open)' })).toBeVisible();
+  await userEvent.click(panel.getByRole('checkbox', { name: 'Show settled ones' }));
+  await expect(await panel.findByText('Settled')).toBeVisible();
+}

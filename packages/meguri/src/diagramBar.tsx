@@ -17,6 +17,7 @@ import {
   LayersIcon,
   LineIcon,
   MapIcon,
+  MessageIcon,
   MoveIcon,
   PanelLeftIcon,
   PanelRightIcon,
@@ -60,6 +61,10 @@ export type DiagramBarProps = {
   onSearch: () => void;
   onShapes: () => void;
   onFormat: () => void;
+  /** Whether comments can be written here. Those that are there can always be read. */
+  commented: boolean;
+  comments: boolean;
+  onComments: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
   onDownload: (kind: DownloadKind) => void;
@@ -82,6 +87,9 @@ export function DiagramBar(props: DiagramBarProps) {
   const state = editor?.state();
   const count = editor?.selection().length ?? 0;
   const nothing = count === 0;
+  const said = editor?.diagram().pages.flatMap(({ comments = [] }) => comments) ?? [];
+  const hasComments = props.commented || said.length > 0;
+  const waiting = said.filter(({ done }) => done !== true).length;
   // The form that the drawing came in is the first
   const files = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
   const fromTextId = useId();
@@ -216,9 +224,17 @@ export function DiagramBar(props: DiagramBarProps) {
           <PlayButton stage={stage} words={words} screens={props.screens} />
         )}
       </span>
+      {readOnly && !hasComments ? null : <span className={s['space']} />}
+      {hasComments ? (
+        <ToolButton
+          icon={<MessageIcon />}
+          label={waiting === 0 ? words.comments : words.commentsOpen(waiting)}
+          pressed={props.comments}
+          onClick={props.onComments}
+        />
+      ) : null}
       {readOnly ? null : (
         <>
-          <span className={s['space']} />
           <ToolButton
             icon={<PanelRightIcon />}
             label={words.format}

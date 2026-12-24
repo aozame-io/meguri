@@ -4,6 +4,7 @@
  * into it and writes it back.
  */
 import type { Box, Point } from './canvas/geometry';
+import type { Comment } from './comment';
 import type { XmlElement } from './file/xml';
 import type { Rule } from './rule';
 
@@ -208,6 +209,7 @@ export type Page = {
   readonly math?: boolean | undefined;
   /** What changes the look of things by their data. The first rule that sets something wins. */
   readonly rules?: readonly Rule[] | undefined;
+  readonly comments?: readonly Comment[] | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;

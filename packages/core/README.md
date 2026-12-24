@@ -74,6 +74,13 @@ shapes whose `screen` is the id of the story, so `screens` can show the stories 
 form again: screens, branches and moves where every reader of such files looks for them, and what they have no place for,
 such as places and colors, under `x-meguri`.
 
+## Comments
+
+What people say about a page is in its `comments`: who, when and what, the place on a shape or on the sheet, and the
+replies. They are saved in each form of a file, and no picture shows them. On a stage, `stage.editor.comment(change)`
+changes them, also while the drawing is `fixed`; it is no step for undo. `stage.pinsOn({ pins, onPress })` puts signs
+on the drawing. With the tool `comment`, a press calls `onComment` of the stage with the place for a new one.
+
 ## Other entries
 
 - `@meguri-dev/core/math` draws formulas with MathJax. It needs `mathjax-full` installed.

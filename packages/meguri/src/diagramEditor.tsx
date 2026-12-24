@@ -5,6 +5,7 @@ import { createStage, newDiagram, type OwnShape, type Stage } from '@meguri-dev/
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, useLocale } from '#soroe-ui';
 
+import { CommentsPanel } from './commentsPanel';
 import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
@@ -13,17 +14,18 @@ import { download, OPENED, openedFile, type DownloadKind, type Failure } from '.
 import { createEchoes } from './echoes';
 import { filesOf, type FieldEvent } from './events';
 import { FormatPanel } from './formatPanel';
+import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
 import { printDiagram } from './printing';
-import { SearchBar } from './searchBar';
 import { ShapesPanel } from './shapesPanel';
+import { useComments } from './useComments';
 import { useFormulas } from './useFormulas';
 import { wordsOf } from './words';
 
 import '@meguri-dev/core/stage.css';
 import s from './diagram.module.css';
 
-type Panels = { shapes: boolean; format: boolean; narrow: boolean };
+type Panels = { shapes: boolean; format: boolean; comments: boolean; narrow: boolean };
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several. It has a form of its own for files, and opens
@@ -42,19 +44,21 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [panels, setPanels] = useState<Panels>({
     shapes: true,
     format: true,
+    comments: false,
     narrow: false,
   });
   // How often it was asked for since it was opened: again puts the focus back into its field
   const [searches, setSearches] = useState(0);
   const [mapped, setMapped] = useState(false);
-  const mapRef = useRef<HTMLDivElement>(null);
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
+  const commenting = useComments(stage, words, panels.comments);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
     props,
     words,
+    comment: commenting.setDraft,
     shown: diagram ?? defaultDiagram,
     given: diagram,
     echoes: createEchoes(),
@@ -83,6 +87,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         ? {}
         : { screens: (screen: string) => now.props.screens?.(screen) }),
       whole: host.closest('section'),
+      onComment: (place) => now.comment(place),
       noPicture: () => setFailed('noPicture'),
       onChange(next) {
         now.shown = next;
@@ -102,7 +107,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     setStage(made);
     const { width } = host.ownerDocument.documentElement.getBoundingClientRect();
     const own = host.parentElement?.getBoundingClientRect().width ?? width;
-    if (own < NARROW) setPanels({ shapes: false, format: false, narrow: true });
+    if (own < NARROW) setPanels({ shapes: false, format: false, comments: false, narrow: true });
     return () => {
       made.destroy();
     };
@@ -129,10 +134,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
     stage.commands.fit();
   }, [stage, diagram]);
 
-  useEffect(() => {
-    stage?.mapOn(mapRef.current ?? undefined);
-  }, [stage, mapped]);
-
   useFormulas(stage, props.formulas, () => setFailed('noFormulas'));
 
   const open = async (event: FieldEvent): Promise<void> => {
@@ -154,11 +155,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const page = now.pages.indexOf(stage.editor.page());
     setFailed(await download(kind, now, { page, name, formulas: stage.editor.formulas() }));
   };
-  /** Where there is no room for both beside the drawing, one takes the place of the other. */
-  const toggle = (which: 'shapes' | 'format'): void => {
+  /** Two on the same side, or any two where there is no room, take the place of each other. */
+  const toggle = (which: 'shapes' | 'format' | 'comments'): void => {
     setPanels((before: Panels) => ({
       ...before,
-      ...(before.narrow ? { shapes: false, format: false } : {}),
+      ...(before.narrow ? { shapes: false } : {}),
+      ...(before.narrow || which !== 'shapes' ? { format: false, comments: false } : {}),
       [which]: !before[which],
     }));
   };
@@ -189,6 +191,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
         onSearch={() => setSearches((times) => times + 1)}
         onShapes={() => toggle('shapes')}
         onFormat={() => toggle('format')}
+        commented={props.author !== undefined}
+        comments={panels.comments}
+        onComments={() => toggle('comments')}
         onOpen={props.onOpen ?? (() => fileRef.current?.click())}
         onSave={
           onSave === undefined
@@ -245,23 +250,16 @@ export function DiagramEditor(props: DiagramEditorProps) {
           aria-label={words.canvas}
           aria-describedby={readOnly ? undefined : helpId}
         />
-        <div className={s['over-canvas']}>
-          {searches > 0 && stage !== undefined ? (
-            <SearchBar
-              asked={searches}
-              stage={stage}
-              words={words}
-              onClose={() => {
-                setSearches(0);
-                hostRef.current?.focus({ preventScroll: true });
-              }}
-            />
-          ) : null}
-          {/* For a mouse or a finger; the keyboard has the arrow keys and “Show everything” */}
-          {mapped ? (
-            <div ref={mapRef} className={cx('meguri-map', s['map'])} aria-hidden="true" />
-          ) : null}
-        </div>
+        <OverCanvas
+          stage={stage}
+          words={words}
+          searches={searches}
+          mapped={mapped}
+          onSearchClose={() => {
+            setSearches(0);
+            hostRef.current?.focus({ preventScroll: true });
+          }}
+        />
         {readOnly || !panels.format || stage === undefined || editor === undefined ? null : (
           <aside className={s['format']} aria-label={words.format}>
             <FormatPanel
@@ -270,6 +268,17 @@ export function DiagramEditor(props: DiagramEditorProps) {
               words={words}
               math={props.formulas !== undefined}
               screens={props.screenList}
+            />
+          </aside>
+        )}
+        {!panels.comments || editor === undefined ? null : (
+          <aside className={s['format']} aria-label={words.comments}>
+            <CommentsPanel
+              editor={editor}
+              words={words}
+              locale={locale}
+              author={props.author}
+              commenting={commenting}
             />
           </aside>
         )}

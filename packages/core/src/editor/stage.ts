@@ -7,22 +7,22 @@ import type { Point } from '../canvas/geometry';
 import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
 import { toSheet, type Size } from '../canvas/view';
+import type { CommentPlace } from '../comment';
 import { paperStyle } from '../draw/dark';
 import { measuring } from '../draw/text';
 import type { Diagram } from '../model';
-import { holdClipboard } from './clipboard';
+import { holdBringing } from './bringing';
 import { createCommands, type Commands, type Stamp } from './commands';
-import { containerAt } from './containers';
+import { doubleClicked } from './doubleClick';
 import type { DragTools } from './drags';
-import { holdFiles } from './dropping';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
 import { gridMarks } from './gridMarks';
 import { visitFrom } from './links';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
-import { meant, thingAt } from './picking';
-import { picturesOf } from './pictures';
+import { thingAt } from './picking';
+import { commenting, createPins, type PinLayer, type PinOptions } from './pins';
 import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
 import { createScreens, type Screens } from './screens';
@@ -44,6 +44,8 @@ export type StageOptions = {
   noPicture?: () => void;
   /** Ctrl+F: the field to look for a text in. */
   search?: () => void;
+  /** The tool `comment` was pressed on the drawing: where a new comment belongs. */
+  onComment?: (place: CommentPlace) => void;
   /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
   screens?: Screens;
   /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
@@ -58,6 +60,8 @@ export type Stage = {
   addPictures: (files: readonly Blob[]) => void;
   /** Draws the small picture of the page there; nowhere with `undefined`. */
   mapOn: (place: HTMLElement | undefined) => void;
+  /** Shows these signs of comments; none with `undefined`. */
+  pinsOn: (options: PinOptions | undefined) => void;
   /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
   enter: (id: string | undefined) => boolean;
   /** Draws from now on: the place for the drawing has the size that it keeps. */
@@ -86,7 +90,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
   const isOwn = (target: EventTarget | null): boolean =>
     target instanceof Element &&
-    (target.closest('textarea') !== null || screens?.holds(target) === true);
+    (target.closest('textarea') !== null ||
+      screens?.holds(target) === true ||
+      pins?.holds(target) === true);
   let guides: Guides = {};
   let touch = false;
   let isDragging = false;
@@ -94,6 +100,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let frame = 0;
   let pressed: string | undefined;
   let map: Minimap | undefined;
+  let pins: PinLayer | undefined;
 
   const sight = createSight();
   const draw = (): void => {
@@ -133,6 +140,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       ]),
     );
     screens?.draw(scene, view, screen());
+    pins?.draw(scene, view);
     field.draw();
     map?.draw();
     Object.assign(host.dataset, editor.signs());
@@ -194,6 +202,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       Object.assign(host.dataset, { pointer: '' });
       host.focus({ preventScroll: true });
       pressed = thingAt(at.target);
+      if (editor.state().tool === 'comment')
+        return commenting(editor, at, (place) => options.onComment?.(place));
       const answer = beginPress(tools, commands, at);
       return answer === undefined || 'pan' in answer
         ? answer
@@ -218,17 +228,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   host.addEventListener(
     'dblclick',
     (event) => {
-      if (isOwn(event.target)) return;
-      if (pressed !== undefined && screens?.enter(pressed) === true) return;
-      if (editor.state().fixed) return;
-      const id =
-        pressed === undefined ? undefined : meant(editor.scene(), pressed, editor.selection());
-      if (id !== undefined) commands.type(id);
-      else if (pressed === undefined) {
-        commands.add('text', pointOf(event));
-        const [added] = editor.selection();
-        if (added !== undefined) commands.type(added);
-      }
+      if (!isOwn(event.target))
+        doubleClicked({ editor, commands, screens, pressed, at: pointOf(event) });
     },
     { signal },
   );
@@ -245,26 +246,12 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     whole,
     signal,
   });
-  const addPictures = async (files: readonly Blob[], point?: Point): Promise<void> => {
-    const things = await picturesOf(files, page);
-    if (signal.aborted || editor.state().fixed) return;
-    if (things.length === 0) options.noPicture?.();
-    else commands.stamp(things, point);
-  };
-  const onPictures = (files: readonly Blob[], point?: Point): void => {
-    void addPictures(files, point);
-  };
-  holdClipboard(host, { editor, commands, onPictures, whole, signal });
-  holdFiles(host, {
-    over(at) {
-      const isFree = at !== undefined && !editor.state().fixed;
-      tools.guide({ home: isFree ? containerAt(editor.scene(), pointOf(at)) : undefined });
-      return isFree;
-    },
-    drop(files, at) {
-      host.focus({ preventScroll: true });
-      onPictures(files, pointOf(at));
-    },
+  const addPictures = holdBringing(host, {
+    tools,
+    commands,
+    pointOf,
+    noPicture: () => options.noPicture?.(),
+    whole,
     signal,
   });
   const resize = new ResizeObserver(onDraw);
@@ -274,10 +261,15 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     editor,
     commands,
     place: placing(host, tools, commands, pointOf),
-    addPictures: onPictures,
+    addPictures,
     mapOn(place) {
       map?.destroy();
       map = place === undefined ? undefined : createMinimap(place, editor, screen);
+      onDraw();
+    },
+    pinsOn(given) {
+      pins?.destroy();
+      pins = given && createPins(host, given);
       onDraw();
     },
     enter: (id) => screens?.enter(id) ?? false,

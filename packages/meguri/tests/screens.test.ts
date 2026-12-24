@@ -1,7 +1,7 @@
 /** Real screens in the editor: what the prop `screens` makes for the data of a shape. */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
@@ -123,6 +123,7 @@ describe('trying the screens', () => {
     button('Try the screens').click();
     await flush();
     const played = (): string | null => one('.meguri-play p').textContent;
+    await waitFor(() => all('.meguri-play p').length > 0);
     expect(played()).toBe('screen shop');
     expect(next().map((one_) => one_.textContent)).toEqual(['Buy']);
     next()[0]?.click();

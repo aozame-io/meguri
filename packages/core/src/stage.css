@@ -332,4 +332,46 @@
     stroke-width: 1.5px;
     vector-effect: non-scaling-stroke;
   }
+
+  /* The signs of comments (editor/pins.ts), over all of the drawing. The point of each is its lower left corner */
+  .meguri-pins {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .meguri-pin {
+    position: absolute;
+    top: -28px;
+    /* stylelint-disable-next-line soroe/both-directions -- a place in the drawing counts from the left, whichever way the page is written */
+    left: 0;
+    box-sizing: border-box;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    font: bold 13px/1 var(--soroe-font, sans-serif);
+    color: light-dark(#fff, #1a1a1a);
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+    background: light-dark(#2a5bd7, #7ba0ff);
+    border: 2px solid light-dark(#fff, #1a1a1a);
+    border-radius: 14px 14px 14px 2px;
+  }
+
+  .meguri-pin[aria-pressed="true"] {
+    background: light-dark(#14347f, #c9d7ff);
+  }
+
+  .meguri-pin:focus-visible {
+    outline: 2px solid light-dark(#2a5bd7, #7ba0ff);
+    outline-offset: 1px;
+  }
+
+  .meguri-canvas[data-tool="comment"],
+  .meguri-canvas[data-tool="comment"] .meguri-paper [data-thing] {
+    cursor: crosshair;
+  }
 }

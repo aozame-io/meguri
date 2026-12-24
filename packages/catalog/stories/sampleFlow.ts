@@ -1,5 +1,12 @@
 /** The screens of a small shop, for the diagram editor. An app would show its real pages or stories in their place. */
-import { readDiagram, type Diagram, type Page, type ScreenChoice, type Thing } from 'meguri/preact';
+import {
+  readDiagram,
+  type Comment,
+  type Diagram,
+  type Page,
+  type ScreenChoice,
+  type Thing,
+} from 'meguri/preact';
 
 const PAGES: Readonly<Record<string, { title: string; lines: readonly string[]; next: string }>> = {
   'shop--default': { title: 'Shop', lines: ['Dark roast', 'Light roast', 'Decaf'], next: 'Cart' },
@@ -91,3 +98,28 @@ function marked(things: readonly Thing[]): readonly Thing[] {
 }
 const withMark = (page: Page): Page => ({ ...page, things: marked(page.things) });
 export const shopFlow: Diagram = { ...flow, pages: flow.pages.map(withMark) };
+
+const COMMENTS: readonly Comment[] = [
+  {
+    id: 'button',
+    by: 'Ken',
+    at: '2026-12-01T09:00:00.000Z',
+    text: 'The button says “Cart”, and the line says “Open the cart”. Which one is it?',
+    on: 'cart-button',
+    place: { x: 1, y: 0 },
+    replies: [
+      { id: 'answer', by: 'Mika', at: '2026-12-02T09:00:00.000Z', text: '“Open the cart”.' },
+    ],
+  },
+  {
+    id: 'email',
+    by: 'Mika',
+    at: '2026-12-01T09:00:00.000Z',
+    text: 'Could this be checked while the reader types?',
+    on: 'valid',
+    place: { x: 0.5, y: 0 },
+    replies: [],
+  },
+];
+const withComments = (page: Page): Page => ({ ...page, comments: COMMENTS });
+export const reviewed: Diagram = { ...shopFlow, pages: shopFlow.pages.map(withComments) };

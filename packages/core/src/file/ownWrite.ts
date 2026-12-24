@@ -14,6 +14,7 @@ import {
   type RichText,
   type Thing,
 } from '../model';
+import { commentAs } from './comments';
 import { TYPE, VERSION } from './ownRead';
 import { ruleAs } from './rules';
 import { elementsOf, writeXml, type XmlElement } from './xml';
@@ -164,6 +165,7 @@ function pageAs(page: Page, pictures: Pictures): string {
     kept === undefined
       ? undefined
       : writeXml({ ...kept.page, children: [without(kept.model, 'root')] });
+  const comments = (page.comments ?? []).map((one) => `        ${JSON.stringify(commentAs(one))}`);
   const things = page.things.map((thing) => `        ${JSON.stringify(thingAs(thing, pictures))}`);
   return lines(
     [
@@ -176,6 +178,7 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('rules', page.rules?.map(ruleAs)),
       part('drawio', drawio),
       `"things": [\n${things.join(',\n')}\n      ]`,
+      comments.length === 0 ? undefined : `"comments": [\n${comments.join(',\n')}\n      ]`,
     ],
     '    ',
   );

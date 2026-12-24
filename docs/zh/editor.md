@@ -435,6 +435,34 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 
 屏幕阅读器会读出所选内容的种类、文字，以及它是全部内容中的第几个。
 
+## 评论
+
+把使用者的名字传给 `author` 后，可以对图中的某个位置发表评论。点按工具栏的“评论”，会列出本页的评论，图上也会显示带编号的标记。点按“添加评论”，评论会附在所选图形上；没有选中图形时，附在接下来点按的位置。附在图形上的评论会随图形移动。评论可以回复、标为已解决或重新打开，只有作者本人可以删除。
+
+```tsx file=src/Review.tsx
+import { DiagramEditor, type Diagram } from 'meguri/react';
+
+type ReviewProps = { diagram: Diagram; onChange: (diagram: Diagram) => void };
+
+export function Review({ diagram, onChange }: ReviewProps) {
+  return (
+    <DiagramEditor
+      label="Order flow"
+      diagram={diagram}
+      onChange={onChange}
+      author="Mika"
+      readOnly
+    />
+  );
+}
+```
+
+像本例这样同时传入 `readOnly`，就只能写评论，不能修改图。无论哪种格式，评论都保存在图的文件里，也包含在 `onChange` 收到的图中。图片和打印件中没有评论。撤销不会影响评论。
+
+编辑器直接使用传入的名字，而拿到文件的人都可以改动内容。如果必须确认是谁写的，请在服务器上检查要保存的内容。两个人同时写评论时会得到两份文件，编辑器不会把它们合并。
+
+不传 `author` 时，只能阅读文件中已有的评论。
+
 ## 只供查看
 
 加上 `readOnly` 后，只能缩放、查看全图、查找、切换页面、停止线的流动和下载。
@@ -507,6 +535,7 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 | `formulas`          | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                          |
 | `screens`           | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。 |
 | `screenList`        | `readonly ScreenChoice[]`               | 面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。                                                                                             |
+| `author`            | `string`                                | 使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。                                                             |
 | `name`              | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                        |
 | `readOnly`          | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                           |
 | `paper`             | `"theme" \| "white"`                    | 深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。                                                                                                             |

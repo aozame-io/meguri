@@ -30,9 +30,11 @@ export {
   type TextLook,
   type Thing,
 } from './model';
+export type { Comment, CommentPlace, Remark } from './comment';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';
+export type { Pin, PinOptions } from './editor/pins';
 export type { Screens } from './editor/screens';
 export type { Move } from './play/moves';
 export { createPlayer, type Player, type PlayerOptions } from './play/player';

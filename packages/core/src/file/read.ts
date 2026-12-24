@@ -1,6 +1,7 @@
 /** Opens a `.drawio` file. Everything in it that we do not know is kept, and is written back. */
 import { newDiagram, newId, type Diagram, type Page, type Thing } from '../model';
 import { colorOf } from './color';
+import { commentsIn } from './comments';
 import { inflated } from './deflate';
 import { DiagramError } from './error';
 import { numberOf } from './find';
@@ -36,6 +37,7 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
     background: colorOf(model.attrs['background']),
     math: model.attrs['math'] === '1' ? true : undefined,
     rules: rulesIn(things[0]?.kept?.around),
+    comments: commentsIn(things[0]?.kept?.around),
     kept: { page, model, root },
   };
 }
