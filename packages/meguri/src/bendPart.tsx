@@ -1,13 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands, Line } from '@meguri-dev/core';
-import { withLine } from '@meguri-dev/core/internal';
 
 import { ArrowUpDownIcon, PlusIcon, ResetIcon, TrashIcon } from '#icons';
 import { ToolButton } from '#soroe-ui';
 
 import { NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { LineTexts } from './lineTextPart';
 
 import s from './panel.module.css';
 
@@ -21,11 +21,6 @@ export function BendPart({
 }: SomeProps & { commands: Commands; line: Line }) {
   const isOnly = ids.length === 1;
   const corners = commands.corners();
-  const setText = (change: Partial<Line['textAt']>): void => {
-    editor.edit((page) => withLine(page, ids, { textAt: { ...line.textAt, ...change } }), {
-      group: `${line.id} text`,
-    });
-  };
   return (
     <section className={s['part']} aria-label={words.way}>
       <h3 className={s['title']}>{words.way}</h3>
@@ -68,23 +63,7 @@ export function BendPart({
           onClick={() => commands.straighten()}
         />
       </div>
-      {isOnly && line.text.length > 0 ? (
-        <>
-          <NumberRow
-            label={words.textAlong}
-            value={Math.round((line.textAt.x + 1) * 500) / 10}
-            min={0}
-            max={100}
-            unit="%"
-            onChange={(value) => setText({ x: value / 50 - 1 })}
-          />
-          <NumberRow
-            label={words.textBeside}
-            value={line.textAt.y}
-            onChange={(y) => setText({ y })}
-          />
-        </>
-      ) : null}
+      {isOnly ? <LineTexts editor={editor} commands={commands} words={words} line={line} /> : null}
     </section>
   );
 }

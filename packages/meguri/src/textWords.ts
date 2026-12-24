@@ -17,6 +17,11 @@ export type TextWords = {
   larger: string;
   /** Makes the letters look as the rest of the text. */
   plainLetters: string;
+  /** The buttons that write at a place of a line, and those places. */
+  writeOnLine: string;
+  lineSpots: Readonly<Record<'start' | 'middle' | 'end', string>>;
+  /** What a text on a line is called, beside the own one of that. */
+  lineText: string;
 };
 
 export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
@@ -35,6 +40,9 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     smaller: 'Smaller letters',
     larger: 'Larger letters',
     plainLetters: 'As the rest of the text',
+    writeOnLine: 'Write on the line',
+    lineSpots: { start: 'At the start', middle: 'In the middle', end: 'At the end' },
+    lineText: 'Text on a line',
   },
   ja: {
     textColor: '文字の色',
@@ -51,6 +59,9 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     smaller: '文字を小さく',
     larger: '文字を大きく',
     plainLetters: 'ほかの文字と同じにする',
+    writeOnLine: '線に文字を書く',
+    lineSpots: { start: '始点', middle: '中央', end: '終点' },
+    lineText: '線の文字',
   },
   zh: {
     textColor: '文字颜色',
@@ -67,5 +78,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     smaller: '缩小文字',
     larger: '放大文字',
     plainLetters: '恢复成与其他文字相同',
+    writeOnLine: '在线上写文字',
+    lineSpots: { start: '起点', middle: '中间', end: '终点' },
+    lineText: '线上的文字',
   },
 };

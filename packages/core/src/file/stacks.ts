@@ -73,10 +73,18 @@ export const stackIn = (stack: Stack | undefined): Record<string, string | undef
   };
 };
 
-export function sizingOf(find: Find): Sizing | undefined {
-  const [width, height] = [find('meguriWidth'), find('meguriHeight')].map((said) =>
-    SIZINGS.find((one) => one === said),
-  );
+/**
+ * `autosize` is a word of diagrams.net: such a shape is as large as its text, and one whose text wraps only as high.
+ * Our own words stand beside it, and say where it is otherwise.
+ */
+export function sizingOf(find: Find, fitsText: boolean, wraps: boolean): Sizing | undefined {
+  const isAuto = fitsText && find('autosize') === '1';
+  const by = (name: string, standard: Sizing['width']): Sizing['width'] => {
+    const said = find(name);
+    return said === undefined ? standard : SIZINGS.find((one) => one === said);
+  };
+  const width = by('meguriWidth', isAuto && !wraps ? 'content' : undefined);
+  const height = by('meguriHeight', isAuto ? 'content' : undefined);
   if (width === undefined && height === undefined) return undefined;
   const limits = LIMITS.flatMap(([name, word]) => {
     const said = find(word);
@@ -84,16 +92,23 @@ export function sizingOf(find: Find): Sizing | undefined {
   });
   return { width, height, ...Object.fromEntries(limits) };
 }
-export const sizingIn = (sizing: Sizing | undefined): Record<string, string | undefined> => ({
-  meguriWidth: sizing?.width,
-  meguriHeight: sizing?.height,
-  ...Object.fromEntries(
-    LIMITS.map(([name, word]) => {
-      const limit = sizing?.[name];
-      return [word, limit === undefined ? undefined : String(limit)];
-    }),
-  ),
-});
+export const sizingIn = (
+  sizing: Sizing | undefined,
+  fitsText: boolean,
+): Record<string, string | undefined> => {
+  const isAuto = fitsText && (sizing?.width === 'content' || sizing?.height === 'content');
+  return {
+    autosize: isAuto ? '1' : undefined,
+    meguriWidth: sizing?.width ?? (isAuto ? 'fixed' : undefined),
+    meguriHeight: sizing?.height ?? (isAuto ? 'fixed' : undefined),
+    ...Object.fromEntries(
+      LIMITS.map(([name, word]) => {
+        const limit = sizing?.[name];
+        return [word, limit === undefined ? undefined : String(limit)];
+      }),
+    ),
+  };
+};
 
 export const readAnchors: Read<Anchors> = (value, at) => {
   const { get } = partsOf(value, at);

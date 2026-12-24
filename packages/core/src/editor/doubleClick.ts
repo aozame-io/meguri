@@ -44,8 +44,9 @@ function doubleClicked({ editor, commands, screens, pressed }: Clicks, at: Point
   else if (found !== undefined && commands.canCrop()) {
     if (commands.cropped() === undefined) commands.crop();
     else commands.endCropping();
-  } else if (found !== undefined) commands.type(found);
-  else if (id === undefined) {
+  } else if (found !== undefined) {
+    if (!commands.writeOnLineAt(found, at)) commands.type(found);
+  } else if (id === undefined) {
     commands.add('text', at);
     const [added] = editor.selection();
     if (added !== undefined) commands.type(added);

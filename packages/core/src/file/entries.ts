@@ -2,6 +2,7 @@
 import { tidy } from '../canvas/marks';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
+import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { componentIn, linksIn } from './components';
@@ -95,7 +96,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...componentIn(thing.component),
         ...wayIn(thing.way),
         ...stackIn(thing.stack),
-        ...sizingIn(thing.sizing),
+        ...sizingIn(thing.sizing, thing.stack === undefined && canFitText(thing)),
         ...anchorsIn(thing.anchors),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',

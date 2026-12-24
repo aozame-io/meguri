@@ -7,10 +7,12 @@
 import { boxFromCorner, sameBox, type Box } from '../canvas/geometry';
 import type { Measure } from '../draw/text';
 import type { Page, Shape, Thing } from '../model';
+import type { Side } from '../shapes/fitting';
 import { around, familyOf, type Family } from '../shapes/place';
 import { patched } from './edits';
-import { sideAlong, stackAround, withSide, type Side } from './stackParts';
+import { sideAlong, stackAround, withSide } from './stackParts';
 import { PART, roomOf, sizerOf } from './stackSizes';
+import { boxByText } from './textSizes';
 
 /** Where along the way each member of a line begins, counted from the edge of the stack. */
 function startsOf(shape: Shape, length: number, extents: readonly number[]): number[] {
@@ -44,6 +46,22 @@ function pulled(old: Thing | undefined, now: Thing): Thing {
 
 const sameList = (a: readonly Thing[] = [], b: readonly Thing[] = []): boolean =>
   a.length === b.length && a.every((thing, i) => thing === b[i]);
+/** What says how long a text is. A shape that is only moved or colored keeps the size it came with in a file. */
+const OF_TEXT = [
+  'shape',
+  'params',
+  'text',
+  'textLook',
+  'sizing',
+  'data',
+  'placeholders',
+  'container',
+] as const;
+const sameText = (old: Thing | undefined, now: Shape): boolean =>
+  old?.kind === 'shape' &&
+  old.box.width === now.box.width &&
+  old.box.height === now.box.height &&
+  OF_TEXT.every((name) => old[name] === now[name]);
 /** The shapes that an edit has to do with, and all that they lie in. */
 function touchedBy(was: Family, now: Family): Set<string> {
   const found = new Set<string>();
@@ -54,7 +72,9 @@ function touchedBy(was: Family, now: Family): Set<string> {
       was.byId.get(thing.id) === thing &&
       (thing.stack === undefined || sameList(was.within.get(thing.id), now.within.get(thing.id)));
     if (isSame) continue;
-    for (const one of [thing, ...around(now, thing)]) if (one.kind === 'shape') found.add(one.id);
+    const isKept = thing.stack === undefined && sameText(was.byId.get(thing.id), thing);
+    for (const one of [...(isKept ? [] : [thing]), ...around(now, thing)])
+      if (one.kind === 'shape') found.add(one.id);
   }
   return found;
 }
@@ -94,7 +114,16 @@ export function stacked(before: Page, after: Page, measure: Measure): Page {
   for (const side of ['width', 'height'] as const)
     for (const shape of outer) spread(shape, side, natural(shape, side));
   const boxes = new Map<string, Box>(
-    outer.map((shape) => [shape.id, boxFromCorner(shape.box, shape.rotation, sizeOf(shape))]),
+    outer.map((shape) => {
+      const { id, box, rotation, stack, textLook } = shape;
+      const size = sizeOf(shape);
+      return [
+        id,
+        stack === undefined
+          ? boxByText(box, rotation, textLook, size)
+          : boxFromCorner(box, rotation, size),
+      ];
+    }),
   );
   for (const shape of shapes()) {
     if (shape.stack === undefined || shape.collapsed) continue;

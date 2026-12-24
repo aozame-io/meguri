@@ -135,7 +135,7 @@ describe('keys', () => {
     expect(textsOf(editor.now())).toEqual(['Two', 'goes', 'One']);
     await key('B', { ctrlKey: true, shiftKey: true });
     expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes']);
-    expect(await key('Y', { ctrlKey: true, shiftKey: true })).toBe(false);
+    expect(await key('E', { ctrlKey: true, shiftKey: true })).toBe(false);
     expect(await key('p', { ctrlKey: true })).toBe(false);
     expect(await key('s', { ctrlKey: true, altKey: true })).toBe(false);
     expect(await key('ArrowLeft', { altKey: true })).toBe(false);

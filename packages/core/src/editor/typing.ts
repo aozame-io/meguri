@@ -4,7 +4,7 @@ import { toScreen } from '../canvas/view';
 import { besideLine } from '../lines/route';
 import { plain, type RichText, type TextLook, type Thing } from '../model';
 import { settledLetters, type Letters, type LetterSign } from '../runs';
-import { textBox } from '../shapes/place';
+import { familyOf, isOnLine, textBox } from '../shapes/place';
 import { isComposing } from './composing';
 import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
@@ -128,7 +128,10 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     field.destroy();
     editor.set({ typing: undefined });
     const thing = editor.page().things.find((one) => one.id === id);
-    const isGone = thing?.kind === 'shape' && thing.shape === 'text' && plain(text).trim() === '';
+    const isGone =
+      thing?.kind === 'shape' &&
+      plain(text).trim() === '' &&
+      (thing.shape === 'text' || isOnLine(familyOf(editor.page().things), thing));
     if (isGone) editor.edit((page) => removed(page, [id]));
     else if (thing !== undefined && JSON.stringify(text) !== JSON.stringify(before))
       editor.edit((page) => {

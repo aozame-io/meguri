@@ -23,6 +23,7 @@ import { office } from './sampleNetwork';
 import { cup } from './samplePen';
 import { hills } from './samplePictures';
 import { poster } from './samplePoster';
+import { relation } from './sampleRelation';
 import { search } from './sampleScreen';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
@@ -58,6 +59,7 @@ export const samples = {
   office,
   cup,
   search,
+  relation,
   running,
   shop,
   settings,
