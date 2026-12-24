@@ -24,6 +24,7 @@ import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
+import { TAG_WORDS } from './tagWords';
 import { TEXT_WORDS } from './textWords';
 import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
@@ -66,6 +67,7 @@ export const zh: DiagramWords = {
   ...STACK_WORDS.zh,
   ...STYLE_WORDS.zh,
   ...TABLE_WORDS.zh,
+  ...TAG_WORDS.zh,
   ...TEXT_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...COMMENT_WORDS.zh,

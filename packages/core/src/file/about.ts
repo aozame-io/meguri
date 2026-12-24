@@ -1,3 +1,4 @@
+import { tagsIn } from '../about';
 /** What a thing says beside its text. In a `.drawio` file these are attributes of the `object` around its cell. */
 import type { About, Datum } from '../model';
 import type { XmlElement } from './xml';
@@ -27,6 +28,7 @@ export const isDataName = (name: string): boolean => NAME.test(name) && !RESERVE
 export function aboutOf(around: XmlElement | undefined): About {
   if (around === undefined) return {};
   const { link, tooltip, placeholders } = around.attrs;
+  const tags = tagsIn(around.attrs['tags'] ?? '');
   const data = Object.entries(around.attrs).flatMap(([name, value]): Datum[] =>
     isDataName(name) ? [{ name, value }] : [],
   );
@@ -34,10 +36,13 @@ export function aboutOf(around: XmlElement | undefined): About {
     ...(link === undefined || link === '' ? {} : { link }),
     ...(tooltip === undefined || tooltip === '' ? {} : { tooltip }),
     ...(data.length === 0 ? {} : { data }),
+    ...(tags.length === 0 ? {} : { tags }),
     ...(placeholders === '1' ? { placeholders: true } : {}),
   };
 }
 
+const tagsAs = ({ tags = [] }: About): string | undefined =>
+  tags.length === 0 ? undefined : tags.join(' ');
 const namesIn = (data: About['data'] = []): string => data.map(({ name }) => name).join(' ');
 
 /** The attributes of the element with what a thing says now in place of what it said `before`. */
@@ -49,6 +54,7 @@ export function withAboutIn(
   const own: Record<string, string | undefined> = {
     ...(before.link === now.link ? {} : { link: now.link }),
     ...(before.tooltip === now.tooltip ? {} : { tooltip: now.tooltip }),
+    ...(tagsAs(before) === tagsAs(now) ? {} : { tags: tagsAs(now) }),
     ...((before.placeholders ?? false) === (now.placeholders ?? false)
       ? {}
       : { placeholders: now.placeholders === true ? '1' : undefined }),
