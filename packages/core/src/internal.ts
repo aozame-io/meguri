@@ -13,6 +13,14 @@ export { screenOf, withScreen } from './editor/screens';
 export { isBareKit, kitFrom, kitOnce, type KitState } from './editor/kits';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';
 export { layersOf, movedToLayer, withLayer } from './editor/layers';
+export {
+  LONGEST_PASSAGE,
+  PASSAGE_SIDES,
+  PASSAGE_TIME,
+  PASSAGES,
+  soundTime,
+  type PassageSide,
+} from './passage';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
@@ -54,7 +62,7 @@ export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
 export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
 export { around, familyOf, isOnLine } from './shapes/place';
-export { hasTurns } from './play/turning';
+export { isPlayable } from './play/playable';
 export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';

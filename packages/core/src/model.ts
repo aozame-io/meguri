@@ -8,9 +8,11 @@ import type { Arranged } from './columns';
 import type { Comment } from './comment';
 import type { Component } from './component';
 import type { XmlElement } from './file/xml';
+import type { Flow } from './flow';
 import { newId } from './id';
 import type { Jump } from './jump';
 import type { Kit } from './kit';
+import type { Passage } from './passage';
 import type { Pictured } from './picture';
 import type { Rule } from './rule';
 import type { Shade } from './shade';
@@ -19,6 +21,7 @@ import type { Sides } from './stack';
 import type { Styled, Styles } from './style';
 
 export type { About, Datum } from './about';
+export type { Flow } from './flow';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
 export type Run = {
@@ -171,16 +174,6 @@ export type End = {
   readonly point: Point | undefined;
 };
 export type Arrow = { readonly head: string; readonly size: number; readonly filled: boolean };
-/** What moves along a line, to show which way something goes. */
-export type Flow = {
-  readonly as: 'dash' | 'dot' | 'ring';
-  readonly reverse: boolean;
-  /** In milliseconds: for the dashes the time for 16 units of the way, and for the others that for the whole way. */
-  readonly time?: number | undefined;
-  /** How many dots or rings are on their way at once, and how wide they are. */
-  readonly count?: number | undefined;
-  readonly size?: number | undefined;
-};
 /** `around` has right angles too, and goes around the shapes in between. */
 type Route = 'straight' | 'orthogonal' | 'around';
 
@@ -196,6 +189,7 @@ export type Line = Common & {
   readonly end: Arrow;
   readonly flow?: Flow | undefined;
   readonly jump?: Jump | undefined;
+  readonly passage?: Passage | undefined;
   /** Where its text stands along it, from -1 to 1, and how far beside; and how far that is moved. */
   readonly textAt: Point;
   readonly textBy: Point;

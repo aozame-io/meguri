@@ -30,6 +30,7 @@ import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { OnLinePart } from './lineTextPart';
+import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -204,6 +205,7 @@ export function FormatPanel({
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
+      {line === undefined ? null : <PassagePart {...some} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />
       {shape === undefined || isCell ? null : (

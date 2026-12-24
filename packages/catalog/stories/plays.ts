@@ -20,6 +20,7 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
+import { askOnTop } from './diagramPassages';
 import { shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
@@ -27,6 +28,7 @@ import { ways } from './diagramWays';
 
 export const plays = {
   ...ways,
+  askOnTop,
   changeColumns,
   changeComponent,
   changeOwner,

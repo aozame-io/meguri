@@ -34,6 +34,7 @@ export type { Component, Trait } from './component';
 export type { Columns } from './columns';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { Kit, KitSource } from './kit';
+export type { Passage } from './passage';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Anchor, Anchors, Sizing, Stack } from './stack';
 export type { ColorStyle, Styled, Styles, TextStyle } from './style';
