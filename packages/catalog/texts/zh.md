@@ -70,7 +70,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--screen-flow
 
-这是一个 `*.flow.json` 文件。传入 `screens` 后，图形中会显示应用真正的页面；传入 `screenList` 后，可以在面板中选择显示哪个页面。
+这是一个 `*.flow.json` 文件。传入 `screens` 后，图形中会显示应用真正的页面；传入 `screenList` 后，可以在面板中选择显示哪个页面。点按“试用页面”，可以沿着连线逐页前进。
 
 ## diagrams-diagrameditor--dark-paper
 

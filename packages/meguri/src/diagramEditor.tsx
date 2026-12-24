@@ -180,6 +180,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         locale={locale}
         readOnly={readOnly}
         templates={props.templates ?? []}
+        screens={props.screens}
         narrow={panels.narrow}
         shapes={panels.shapes}
         format={panels.format}

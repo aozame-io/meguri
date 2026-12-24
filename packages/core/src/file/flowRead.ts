@@ -1,6 +1,7 @@
 /** Opens a `*.flow.json` file: the screens of an app and the moves between them. */
 import type { Datum, Diagram, Line, Page, Shape, Thing } from '../model';
 import { DiagramError } from './error';
+import { nodeUnder } from './flowNodes';
 import { flowPage, flowThings, NATIVE } from './flowThings';
 import { readPage, readThing, VERSION } from './ownRead';
 import { thingValue } from './ownWrite';
@@ -21,11 +22,14 @@ export const isFlow = (file: unknown): file is Entry =>
 const others = (data: readonly Datum[] | undefined): readonly Datum[] =>
   (data ?? []).filter(({ name }) => !NATIVE.has(name));
 
+/** Where a line ends: at the screen that the file names, or at the shape on it that is kept beside. */
+type EndOf = (node: string | undefined, own: string | undefined) => string | undefined;
+
 /**
  * The thing as the file shows it, with what is kept beside. `null` takes away what is usually there. What the file has a
  * place for is read from there, also when somebody changed it by hand.
  */
-function withOwn(usual: Shape | Line, own: Entry, at: string): Thing {
+function withOwn(usual: Shape | Line, own: Entry, at: string, endOf: EndOf = (id) => id): Thing {
   const value: Entry = { ...entry(thingValue(usual), at), ...own, kind: usual.kind, id: usual.id };
   const parts = Object.entries(value).filter(([, part]) => part !== null);
   const read = readThing(Object.fromEntries(parts), at);
@@ -36,8 +40,8 @@ function withOwn(usual: Shape | Line, own: Entry, at: string): Thing {
   return {
     ...read,
     data,
-    from: { ...read.from, thing: from.thing },
-    to: { ...read.to, thing: to.thing },
+    from: { ...read.from, thing: endOf(from.thing, read.from.thing) },
+    to: { ...read.to, thing: endOf(to.thing, read.to.thing) },
   };
 }
 
@@ -92,9 +96,6 @@ export function readFlow(file: Entry): Diagram {
     const thing = withOwn(shape, beside, `nodes[${String(i)}].${OWN}`);
     return thing.kind === 'shape' ? [thing] : [];
   });
-  const lines = usual.lines.map((line, i) =>
-    withOwn(line, ownOf('edges', i), `edges[${String(i)}].${OWN}`),
-  );
   const plain = flowPage(usual);
   const page = own.get(
     'page',
@@ -102,8 +103,17 @@ export function readFlow(file: Entry): Diagram {
       readPage({ id: plain.id, name: plain.name, things: [], ...entry(value, at) }, at),
     { ...plain, things: [] },
   );
+  const nodes = besides(shapes, places);
+  const extra = new Map(page.things.map((thing) => [thing.id, thing]));
+  const endOf: EndOf = (node, name) => {
+    const part = extra.get(name ?? '');
+    return part?.kind === 'shape' && nodeUnder(part, nodes)?.id === node ? name : node;
+  };
+  const lines = usual.lines.map((line, i) =>
+    withOwn(line, ownOf('edges', i), `edges[${String(i)}].${OWN}`, endOf),
+  );
   const things = ordered(
-    [usual.layer, ...besides(shapes, places), ...lines],
+    [usual.layer, ...nodes, ...lines],
     page.things,
     own.get('order', list(string), []),
   );

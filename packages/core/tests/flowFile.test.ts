@@ -239,3 +239,54 @@ describe('written', () => {
     });
   });
 });
+
+describe('a button drawn on a screen', () => {
+  const button = (diagram: Diagram): Shape => {
+    const { box, parent } = shapeOf(diagram, 'shop');
+    return {
+      ...newShape('rectangle', parent ?? '', { x: box.x + 9, y: box.y + 9, width: 80, height: 30 }),
+      id: 'buy',
+    };
+  };
+  const withButton = async (): Promise<Diagram> => {
+    const diagram = await open();
+    const { parent } = shapeOf(diagram, 'shop');
+    const line = { ...newLine(parent ?? '', endAt('buy'), endAt('cancel'), 'around'), id: 'off' };
+    return edited(diagram, (things) => [...things, button(diagram), line]);
+  };
+  test('is no screen of its own, and its line is a move of the screen', async () => {
+    const { nodes, edges } = written(await withButton());
+    expect(nodes.map(({ id }) => id)).toEqual(['shop', 'valid', 'cancel']);
+    expect(edges.at(-1)).toMatchObject({ id: 'off', source: 'shop', target: 'cancel' });
+  });
+  test('comes back with its line', async () => {
+    const text = writeDiagram(await withButton());
+    const again = await readDiagram(text);
+    const line = thingsOf(again).find(({ id }) => id === 'off');
+    expect(line?.kind === 'line' ? line.from.thing : undefined).toBe('buy');
+    expect(writeDiagram(again)).toBe(text);
+  });
+  test('loses the line that was put elsewhere by hand', async () => {
+    const file = written(await withButton());
+    const edges = file.edges.map((edge) =>
+      edge['id'] === 'off' ? { ...edge, source: 'valid' } : edge,
+    );
+    const line = thingsOf(await open({ ...file, edges })).find(({ id }) => id === 'off');
+    expect(line?.kind === 'line' ? line.from.thing : undefined).toBe('valid');
+  });
+  test('a frame around screens is none either', async () => {
+    const diagram = await open();
+    const { box, parent } = shapeOf(diagram, 'shop');
+    const around = {
+      ...newShape('rectangle', parent ?? '', {
+        x: box.x - 50,
+        y: box.y - 50,
+        width: box.width + 100,
+        height: box.height + 100,
+      }),
+      id: 'part',
+    };
+    const { nodes } = written(edited(diagram, (things) => [around, ...things]));
+    expect(nodes.map(({ id }) => id)).not.toContain('part');
+  });
+});

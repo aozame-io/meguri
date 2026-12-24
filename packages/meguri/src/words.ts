@@ -9,6 +9,7 @@ import type { EffectWords } from './effectWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
+import type { PlayWords } from './playWords';
 import type { RuleWords } from './ruleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
@@ -27,6 +28,7 @@ export type DiagramWords = AboutWords &
   FromTemplateWords &
   FromTextWords &
   LayoutWords &
+  PlayWords &
   RuleWords &
   TableWords & {
     /** The name of the bar of buttons. */

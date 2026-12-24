@@ -70,7 +70,7 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 
 ## diagrams-diagrameditor--screen-flow
 
-`*.flow.json` のファイルです。`screens` を渡すと図形の中にアプリの本物の画面が出ます。`screenList` を渡すと、どの画面を出すかをパネルで選べます。
+`*.flow.json` のファイルです。`screens` を渡すと図形の中にアプリの本物の画面が出ます。`screenList` を渡すと、どの画面を出すかをパネルで選べます。「画面を試す」を押すと、線の順に画面を進めます。
 
 ## diagrams-diagrameditor--dark-paper
 

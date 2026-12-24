@@ -5,6 +5,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import { TABLE_WORDS } from './tableWords';
@@ -36,6 +37,7 @@ export const en: DiagramWords = {
   ...RULE_WORDS.en,
   ...TABLE_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
+  ...PLAY_WORDS.en,
   ...FROM_TEXT_WORDS.en,
   lineUps: {
     left: 'Align left edges',

@@ -5,6 +5,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { TABLE_WORDS } from './tableWords';
@@ -36,6 +37,7 @@ export const ja: DiagramWords = {
   ...RULE_WORDS.ja,
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
+  ...PLAY_WORDS.ja,
   ...FROM_TEXT_WORDS.ja,
   lineUps: {
     left: '左端をそろえる',

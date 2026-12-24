@@ -48,8 +48,23 @@ createStage(host, {
 - The name comes from the file. Look it up in a list of your own; a file from elsewhere could name any address.
 - A screen moves with its shape. A double click, or Enter on the chosen shape, lets the reader use it; a press beside it
   ends that, and so does Escape when it is not an `<iframe>`.
-- It is made when it first comes into sight. Screens always lie over the shapes, and are not in the SVG, the PNG or the
-  print.
+- It is made when it first comes into sight. What stands before it in the order of the
+  drawing is seen over it. Screens are not in the SVG, the PNG or the print.
+
+## Playing a drawing
+
+`createPlayer` shows the screens of a page one at a time, and goes from one to the next as its lines say:
+
+```ts
+const player = createPlayer(host, { page: drawing.pages[0], screens, onChange: showMoves });
+player.moves(); // [{ label: 'Open the cart', … }]
+player.go(player.moves()[0]);
+```
+
+- A line from a shape that stands on a screen, such as a button, begins at that place: a press there goes on.
+- On a real screen, a shape without a text that a line begins at is only the mark of a place, and is not seen here.
+- A line from the screen itself has no place. `moves` tells it, for a button of your own beside the screen.
+- A shape without a real screen is shown as it is drawn, with what stands on it.
 
 ## Screen flows
 
