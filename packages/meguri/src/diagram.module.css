@@ -165,8 +165,9 @@
   box-shadow: var(--soroe-shadow-m);
 }
 
+/* On a phone the field gives way, as the buttons beside it cannot */
 .search .search-field {
-  width: 13em;
+  width: clamp(5.5rem, 100vw - 16.5rem, 13em);
 }
 
 .search-count {
