@@ -91,6 +91,23 @@ test('gives the look of one thing to another', async () => {
   expect(shape(editor.now(), b).look.fill).toBe('#ff0000');
 });
 
+test('changes the look as a text, and begins again with what is there', async () => {
+  const { diagram, a } = flow();
+  const editor = await open({ defaultDiagram: diagram });
+  const field = (): HTMLTextAreaElement => {
+    const found = all('dialog').find(({ textContent }) => textContent.startsWith('Edit the look'));
+    const area = found?.querySelector('textarea');
+    if (area === null || area === undefined) throw new Error('no field');
+    return area;
+  };
+  await ask(thing(a), 5, 5);
+  await choose('Edit the look as text…');
+  expect(field().value).toContain('fillColor=#ff0000;');
+  field().value = field().value.replace('#ff0000', '#00ff00');
+  await click('Change the look');
+  expect(shape(editor.now(), a).look.fill).toBe('#00ff00');
+});
+
 test('new shapes look like the one that was chosen for that, until it is taken back', async () => {
   const { diagram, a } = flow();
   const editor = await open({ defaultDiagram: diagram });

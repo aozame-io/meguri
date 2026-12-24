@@ -20,9 +20,11 @@ import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
 import type { MenuWords } from './menuWords';
 import type { OutlineWords } from './outlineWords';
+import type { PictureLookWords } from './pictureLookWords';
 import type { PictureWords } from './pictureWords';
 import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
+import type { PrintWords } from './printWords';
 import type { RuleWords } from './ruleWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
@@ -54,6 +56,8 @@ export type DiagramWords = AboutWords &
   KitWords &
   WayWords &
   PictureWords &
+  PictureLookWords &
+  PrintWords &
   LayoutWords &
   FindWords &
   KindWords &
@@ -106,8 +110,6 @@ export type DiagramWords = AboutWords &
     save: string;
     /** By what comes out: the drawing, a picture of the page, or a picture that carries the drawing. */
     downloads: Readonly<Record<DownloadKind, string>>;
-    /** Opens the browser's window for printing, which also makes a PDF. */
-    print: string;
     /** The name of the list of shapes, and of the button that shows it. */
     shapes: string;
     /** The name of the panel with the look, and of the button that shows it. */
@@ -252,49 +254,12 @@ export function languageOf(locale: string): Language {
 export function wordsOf(locale: string, own: DiagramOwnWords | undefined): DiagramWords {
   const words = KNOWN[languageOf(locale)];
   if (own === undefined) return words;
-  return {
-    ...words,
-    ...own,
-    downloads: { ...words.downloads, ...own.downloads },
-    dashes: { ...words.dashes, ...own.dashes },
-    lineUps: { ...words.lineUps, ...own.lineUps },
-    combines: { ...words.combines, ...own.combines },
-    tableActions: { ...words.tableActions, ...own.tableActions },
-    templateKinds: { ...words.templateKinds, ...own.templateKinds },
-    layouts: { ...words.layouts, ...own.layouts },
-    aligns: { ...words.aligns, ...own.aligns },
-    valigns: { ...words.valigns, ...own.valigns },
-    sketchFills: { ...words.sketchFills, ...own.sketchFills },
-    eventsAt: { ...words.eventsAt, ...own.eventsAt },
-    eventSigns: { ...words.eventSigns, ...own.eventSigns },
-    taskKinds: { ...words.taskKinds, ...own.taskKinds },
-    taskEdges: { ...words.taskEdges, ...own.taskEdges },
-    taskMarks: { ...words.taskMarks, ...own.taskMarks },
-    gatewayKinds: { ...words.gatewayKinds, ...own.gatewayKinds },
-    dataWays: { ...words.dataWays, ...own.dataWays },
-    flows: { ...words.flows, ...own.flows },
-    fonts: { ...words.fonts, ...own.fonts },
-    lineSpots: { ...words.lineSpots, ...own.lineSpots },
-    jumps: { ...words.jumps, ...own.jumps },
-    fits: { ...words.fits, ...own.fits },
-    cutOff: { ...words.cutOff, ...own.cutOff },
-    exploreWays: { ...words.exploreWays, ...own.exploreWays },
-    gapSides: { ...words.gapSides, ...own.gapSides },
-    ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },
-    stackWays: { ...words.stackWays, ...own.stackWays },
-    stackAligns: { ...words.stackAligns, ...own.stackAligns },
-    sizings: { ...words.sizings, ...own.sizings },
-    least: { ...words.least, ...own.least },
-    most: { ...words.most, ...own.most },
-    anchorsX: { ...words.anchorsX, ...own.anchorsX },
-    anchorsY: { ...words.anchorsY, ...own.anchorsY },
-    stylesFrom: { ...words.stylesFrom, ...own.stylesFrom },
-    routes: { ...words.routes, ...own.routes },
-    titleSides: { ...words.titleSides, ...own.titleSides },
-    shapeNames: { ...words.shapeNames, ...own.shapeNames },
-    shapeUses: { ...words.shapeUses, ...own.shapeUses },
-    shapeKinds: { ...words.shapeKinds, ...own.shapeKinds },
-    colorNames: { ...words.colorNames, ...own.colorNames },
-    arrowNames: { ...words.arrowNames, ...own.arrowNames },
-  };
+  // A group of words, such as the names of the shapes, may have some of its own too
+  const merged = Object.entries({ ...words, ...own }).map(([name, value]) => {
+    const group: unknown = Object.entries(words).find(([key]) => key === name)?.[1];
+    const isGroup = typeof value === 'object' && typeof group === 'object';
+    return [name, isGroup ? { ...group, ...value } : value] as const;
+  });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same names as in the words, each with the same kind of value
+  return Object.fromEntries(merged) as DiagramWords;
 }

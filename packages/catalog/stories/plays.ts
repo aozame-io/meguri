@@ -1,7 +1,8 @@
-/** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
+/** What the stories of the editor do, by name, so that their file does not begin with a long list. */
+import { layOnPaper, makePicture, writeLook } from './diagramFiles';
 import { drawnThings, updateKit } from './diagramKits';
 import {
   changeOwner,
@@ -41,7 +42,9 @@ export const plays = {
   holdClose,
   insertTemplate,
   keepShape,
+  layOnPaper,
   listContents,
+  makePicture,
   readCard,
   settleComment,
   shapeCup,
@@ -54,4 +57,5 @@ export const plays = {
   turnPaper,
   turnWrap,
   updateKit,
+  writeLook,
 };

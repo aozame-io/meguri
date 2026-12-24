@@ -16,9 +16,11 @@ import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
+import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { STACK_WORDS } from './stackWords';
@@ -52,6 +54,8 @@ export const ja: DiagramWords = {
   ...KIT_WORDS.ja,
   ...WAY_WORDS.ja,
   ...PICTURE_WORDS.ja,
+  ...PICTURE_LOOK_WORDS.ja,
+  ...PRINT_WORDS.ja,
   ...LAYOUT_WORDS.ja,
   ...FIND_WORDS.ja,
   ...KIND_WORDS.ja,
@@ -109,7 +113,6 @@ export const ja: DiagramWords = {
     'drawio.png': 'あとで編集できる PNG（.drawio.png）',
     'drawio.svg': 'あとで編集できる SVG（.drawio.svg）',
   },
-  print: '印刷・PDF で保存…',
   shapes: '図形',
   format: '書式',
   canvas: '図',

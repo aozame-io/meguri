@@ -9,6 +9,11 @@ export type MenuWords = {
   paste: string;
   copyLook: string;
   pasteLook: string;
+  /** The look as the text of a `.drawio` file. */
+  styleAsText: string;
+  styleField: string;
+  styleHint: string;
+  takeStyle: string;
   /** Makes a shape as large as its text. */
   fitText: string;
   selectAll: string;
@@ -37,6 +42,11 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     paste: 'Paste here',
     copyLook: 'Copy the look',
     pasteLook: 'Paste the look',
+    styleAsText: 'Edit the look as text…',
+    styleField: 'Look',
+    styleHint:
+      'A key and its value on each line, as in a .drawio file: fillColor=#fff2cc. With several shapes chosen, all of them get what you change.',
+    takeStyle: 'Change the look',
     fitText: 'Make as large as the text',
     selectAll: 'Select everything',
     selectShapes: 'Select all shapes',
@@ -60,6 +70,11 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     paste: 'ここに貼り付け',
     copyLook: '見た目をコピー',
     pasteLook: '見た目を貼り付け',
+    styleAsText: '見た目を文字で編集…',
+    styleField: '見た目',
+    styleHint:
+      '1 行に 1 つ、.drawio ファイルと同じ「キー=値;」の形で書きます（例: fillColor=#fff2cc;）。いくつも選んでいるときは、変えた所が全部に付きます。',
+    takeStyle: '見た目を変える',
     fitText: '文字に合わせた大きさにする',
     selectAll: 'すべて選ぶ',
     selectShapes: '図形をすべて選ぶ',
@@ -83,6 +98,11 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     paste: '粘贴到此处',
     copyLook: '复制样式',
     pasteLook: '粘贴样式',
+    styleAsText: '以文本编辑外观…',
+    styleField: '外观',
+    styleHint:
+      '每行一项，写法与 .drawio 文件相同，例如 fillColor=#fff2cc; 选中多个图形时，改动会应用到全部。',
+    takeStyle: '更改外观',
     fitText: '调整为文字的大小',
     selectAll: '全选',
     selectShapes: '选择所有图形',
