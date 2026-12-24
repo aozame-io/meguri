@@ -122,7 +122,7 @@ describe('a lifeline', () => {
     if (page === undefined) throw new Error('no page');
     return sceneOf(page, { measure: guessed, live: false });
   };
-  const near = { near: 5, grid: 10 };
+  const near = { near: 5, grid: 10, scale: 1 };
   test('takes a line at the height where it is let go, and on its head as a whole', async () => {
     const scene = await two();
     expect(aimAt(scene, { x: 230, y: 118 }, near).end).toEqual(endAt('b', { x: 0.5, y: 0.4 }));

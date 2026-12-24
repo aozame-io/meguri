@@ -8,6 +8,7 @@ import type { Commands } from './commands';
 import { croppingAt } from './cropping';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
+import { strokeAt } from './freehand';
 import { moving } from './moving';
 import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
@@ -59,6 +60,7 @@ function newLine(tools: DragTools, at: Pressed): Drag {
   const { grid, gridSize } = editor.page();
   const { end } = aimAt(editor.scene(), toSheet(editor.state().view, at.at), {
     near: nearOf(editor, at.touch),
+    scale: editor.state().view.scale,
     grid: grid ? gridSize : 0,
   });
   return linking(tools, end, {
@@ -77,6 +79,7 @@ export function beginPress(
   const { fixed, tool } = editor.state();
   if (tool === 'hand') return { pan: true };
   if (!fixed && tool === 'line') return newLine(tools, at);
+  if (!fixed && tool === 'freehand') return strokeAt(tools, at);
   const grip = fixed
     ? undefined
     : (shapingAt(tools, commands, at) ?? croppingAt(tools, at) ?? onHandle(tools, commands, at));
@@ -112,6 +115,10 @@ export function hovered(
   const on = fixed && tool !== 'hand' ? thingAt(at.target) : undefined;
   host.toggleAttribute('data-link', on !== undefined && commands.hasLink(on));
   if (tool !== 'line' || fixed) return;
-  const { over } = aimAt(editor.scene(), toSheet(view, at.at), { near: 0, grid: 0 });
+  const { over } = aimAt(editor.scene(), toSheet(view, at.at), {
+    near: 0,
+    grid: 0,
+    scale: view.scale,
+  });
   if (over !== target) tools.guide({ target: over });
 }

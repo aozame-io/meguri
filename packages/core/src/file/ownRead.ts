@@ -247,6 +247,7 @@ const thing =
       stack: get('stack', readStack, undefined),
       sizing: get('sizing', readSizing, undefined),
       anchors: get('anchors', readAnchors, undefined),
+      ports: get('ports', maybe(list(point)), undefined),
     };
   };
 

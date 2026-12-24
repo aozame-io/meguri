@@ -22,6 +22,7 @@ import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { cup } from './samplePen';
 import { hills } from './samplePictures';
+import { gateway } from './samplePorts';
 import { poster } from './samplePoster';
 import { relation } from './sampleRelation';
 import { search } from './sampleScreen';
@@ -59,6 +60,7 @@ export const samples = {
   office,
   cup,
   search,
+  gateway,
   relation,
   running,
   shop,

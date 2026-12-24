@@ -1,6 +1,7 @@
 /** What the stories of styles, spacing, corners, shadows and flowing lines do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { askFirst } from './asking';
 import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
 
@@ -66,4 +67,10 @@ export async function spreadLines(steps: Steps): Promise<void> {
   await userEvent.clear(lines);
   await userEvent.type(lines, '1.7');
   await waitFor(() => expect(apart()).toBe(24));
+}
+
+/** Makes one more place for lines, at the left of the upper edge. */
+export async function addPort(steps: Steps): Promise<void> {
+  const drawing = await askFirst(steps, 'Add a connection point here', [0.125, 0.04]);
+  await waitFor(() => expect(drawing.querySelectorAll('[data-part="port"]')).toHaveLength(5));
 }

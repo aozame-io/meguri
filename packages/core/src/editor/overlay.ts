@@ -28,7 +28,7 @@ import { foldSigns } from './foldSigns';
 import { gapMarks, type Gaps } from './gapMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
-import { portsOf } from './ports';
+import { ownPorts, portMarks } from './ports';
 import type { Shaped } from './shaping';
 
 export type Guides = {
@@ -271,18 +271,13 @@ export function overlayOf(options: OverlayOptions): Mark {
     ...(options.names ? componentMarks(options) : []),
     ...(handles ? foldSigns(options) : []),
     ...selection.filter(options.seen).flatMap((id) => outline(options, id)),
+    ...(handles && selection.length === 1
+      ? ownPorts(scene.placed.get(selection[0] ?? ''), view)
+      : []),
     ...(around === undefined ? [] : [frame(grow(around, 4), 'around')]),
     // A frame with auto layout may have grown under the pointer
     ...(home === undefined ? [] : [edgeOf(scene.placed.get(home.shape.id) ?? home)]),
-    ...(target === undefined
-      ? []
-      : [
-          edgeOf(target),
-          ...portsOf(target).map(({ point }) => {
-            const at = toScreen(view, point);
-            return mark('circle', { cx: at.x, cy: at.y, r: 4, 'data-part': 'port' });
-          }),
-        ]),
+    ...(target === undefined ? [] : [edgeOf(target), ...portMarks(target, view)]),
     ...lines.map(({ from, to }) =>
       mark('polyline', {
         points: text([from, to].map((point) => toScreen(view, point))),

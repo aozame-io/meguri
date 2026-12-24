@@ -157,6 +157,24 @@ function LookingItems(props: ItemsProps) {
   );
 }
 
+/** The places of the shape that lines are fixed to, where it was pressed. */
+function PortItems({ stage: { commands }, words, asked }: ItemsProps) {
+  const at = asked?.at;
+  const isThere = at && commands.hasPort(at);
+  return (
+    <>
+      {at === undefined || isThere === undefined ? null : isThere ? (
+        <MenuItem title={words.removePort} onClick={() => commands.removePort(at)} />
+      ) : (
+        <MenuItem title={words.addPort} onClick={() => commands.addPort(at)} />
+      )}
+      {commands.hasOwnPorts() ? (
+        <MenuItem title={words.resetPorts} onClick={() => commands.resetPorts()} />
+      ) : null}
+    </>
+  );
+}
+
 function EditingItems(props: ItemsProps) {
   const { stage, words } = props;
   const { editor, commands } = stage;
@@ -227,6 +245,7 @@ function EditingItems(props: ItemsProps) {
       {commands.canFitText() ? (
         <MenuItem title={words.fitText} onClick={() => commands.fitText()} />
       ) : null}
+      <PortItems {...props} />
       <MenuSeparator />
       <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />
       <MenuItem title={words.toBack} onClick={() => commands.arrange('back')} />

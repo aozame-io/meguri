@@ -21,7 +21,7 @@ beforeAll(async () => {
   entries = Object.values(index.entries);
   type Described = { id: string; description?: string };
   // The editor's own is in the docgen, those of its stories in the story docs
-  const pages = ['diagrams-diagrameditor', 'diagrams-reading', 'diagrams-files'];
+  const pages = ['diagrams-diagrameditor', 'diagrams-reading', 'diagrams-files', 'diagrams-lines'];
   const docs = await Promise.all(
     pages.map((page) =>
       read<{ components: Record<string, { stories: Record<string, Described> }> }>(
