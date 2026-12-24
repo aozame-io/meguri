@@ -76,6 +76,7 @@ function withCtrl({ editor, commands, save, search }: KeyOptions, event: Keyboar
     if (key === 'f') commands.arrange('front');
     else if (key === 'b') commands.arrange('back');
     else if (key === 'u') commands.ungroup();
+    else if (key === 'y' && commands.canFitText()) commands.fitText();
     else return false;
     return true;
   }

@@ -1,10 +1,11 @@
 /** How long the sides in stacks are, and which lines the shapes of one that wraps stand in. */
-import { broken, heightOf, measureOn, type Measure } from '../draw/text';
+import type { Measure } from '../draw/text';
 import type { Page, Shape } from '../model';
+import type { Side } from '../shapes/fitting';
 import { hasSideTitle, isLane, paramsOf, titleOf } from '../shapes/lanes';
 import type { Family } from '../shapes/place';
-import { saidOf } from '../shapes/saying';
-import { canFitText, isWrapped, LIMITS, membersOf, sideAlong, type Side } from './stackParts';
+import { isWrapped, LIMITS, membersOf, sideAlong } from './stackParts';
+import { textLength } from './textSizes';
 
 type Size = Readonly<Record<Side, number>>;
 type Room = { readonly start: number; readonly end: number };
@@ -64,7 +65,6 @@ export function roomOf(shape: Shape, side: Side): Room {
 
 export function sizerOf(page: Page, family: Family, marked: Set<string>, measure: Measure) {
   const sizes = new Map<string, Size>();
-  const measured = measureOn(page, measure);
   const sizeOf = (shape: Shape): Size => sizes.get(shape.id) ?? shape.box;
   /** How much of the stack a shape takes, which is more than its own side when it is turned. */
   const extent = (shape: Shape, side: Side, length = sizeOf(shape)[side]): number => {
@@ -72,19 +72,6 @@ export function sizerOf(page: Page, family: Family, marked: Set<string>, measure
     const angle = (shape.rotation * Math.PI) / 180;
     const other = sizeOf(shape)[side === 'width' ? 'height' : 'width'];
     return Math.abs(Math.cos(angle)) * length + Math.abs(Math.sin(angle)) * other;
-  };
-  const textLength = (shape: Shape, side: Side): number | undefined => {
-    const { textLook } = shape;
-    const { inset, wraps, size } = textLook;
-    const text = saidOf(family, page, shape)?.text ?? shape.text;
-    if (text.length === 0 || !canFitText(shape)) return undefined;
-    if (side === 'width') {
-      const lines = broken(text, textLook, measured);
-      return Math.ceil(Math.max(...lines.map(({ width }) => width))) + inset.left + inset.right;
-    }
-    const room = Math.max(size, sizeOf(shape).width - inset.left - inset.right);
-    const lines = broken(text, textLook, measured, wraps ? room : undefined);
-    return Math.ceil(heightOf(lines)) + inset.top + inset.bottom;
   };
   const lines = new Map<string, readonly Shape[][]>();
   /** What stands beside each other in a stack that wraps. Asked for only when its width is known. */
@@ -128,7 +115,11 @@ export function sizerOf(page: Page, family: Family, marked: Set<string>, measure
     const own = sizeOf(shape)[side];
     if (!marked.has(shape.id) || shape.collapsed || shape.sizing?.[side] !== 'content') return own;
     const { stack } = shape;
-    if (stack === undefined) return within(shape, side, textLength(shape, side) ?? own);
+    if (stack === undefined) {
+      const box = { ...shape.box, ...sizeOf(shape) };
+      const length = textLength(family, page, { ...shape, box }, side, measure);
+      return within(shape, side, length ?? own);
+    }
     const members = membersOf(family, shape);
     const asking = members.filter((member) => !fills(member, side));
     const isAlong = side === sideAlong(stack);

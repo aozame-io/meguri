@@ -31,6 +31,17 @@ export function newShape(shape: string, parent: string, box: Box): Shape {
   return { ...thing, id: newId(), parent, shape, box, kept: undefined };
 }
 
+/** As diagrams.net makes a further text of a line. It has no size of its own: the text stands around its place. */
+export function newLineText(line: string): Shape {
+  const style = 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];';
+  const cell = el('mxCell', { style, vertex: '1' }, [
+    el('mxGeometry', { relative: '1', as: 'geometry' }),
+  ]);
+  const thing = readCell({ cell, around: undefined });
+  if (thing.kind !== 'shape') throw new TypeError('not a shape');
+  return { ...thing, id: newId(), parent: line, kept: undefined };
+}
+
 /**
  * How a new line goes: around the shapes in between, save in a drawing from diagrams.net, where the next program that
  * opens it would draw it otherwise.

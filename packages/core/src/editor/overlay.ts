@@ -15,6 +15,7 @@ import type { GuideLine } from '../canvas/snapping';
 import { toScreen, type View } from '../canvas/view';
 import { wholePicture } from '../draw/pictureMarks';
 import { boundsOfAll, type Scene } from '../draw/scene';
+import { isBareText, seenBox } from '../draw/textBounds';
 import { bendsOf } from '../lines/bends';
 import { wholeOf } from '../picture';
 import type { Way } from '../shapes/knots';
@@ -194,7 +195,7 @@ function lineHandles({ scene, view, touch }: OverlayOptions, id: string): Mark[]
 function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
   const placed = scene.placed.get(id);
   if (placed !== undefined) {
-    const points = text(cornersOn(placed).map((corner) => toScreen(view, corner)));
+    const points = text(cornersOn(seenBox(placed)).map((corner) => toScreen(view, corner)));
     return [mark('polygon', { points, 'data-part': 'frame' })];
   }
   const points = scene.lines.get(id)?.points ?? [];
@@ -215,7 +216,8 @@ function handlesOf(options: OverlayOptions): Mark[] {
     return lineHandles(options, only);
   const hasShape = selection.some((id) => scene.placed.has(id));
   const own = frameOf(scene, view, selection);
-  if (own === undefined || !hasShape) return [];
+  const isBare = selection.every((id) => isBareText(scene.placed.get(id)));
+  if (own === undefined || !hasShape || isBare) return [];
   const around = roomy(own, touch);
   const inTable = selection.filter((id) => spotOf(scene.family, scene.family.byId.get(id)));
   // The right and the lower edge of a cell pull its column and its row

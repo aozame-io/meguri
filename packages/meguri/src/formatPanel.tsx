@@ -28,6 +28,7 @@ import { ToldPart } from './fromText';
 import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
+import { OnLinePart } from './lineTextPart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -179,6 +180,7 @@ export function FormatPanel({
   const isRuled = (placed.get(first.id) ?? lines.get(first.id))?.ruled !== undefined;
   const isCell = shape?.shape === CELL;
   const single = chosen.length === 1 && !isCell ? shape : undefined;
+  const isText = shape?.placed !== undefined && lines.has(shape.parent ?? '');
   return (
     <>
       {single === undefined || screens === undefined ? null : (
@@ -205,7 +207,11 @@ export function FormatPanel({
       {shape === undefined || isCell ? null : (
         <ContainerPart {...some} commands={commands} shape={shape} />
       )}
-      {single === undefined ? null : <PlacePart {...some} shape={single} />}
+      {single === undefined ? null : isText ? (
+        <OnLinePart {...some} shape={single} />
+      ) : (
+        <PlacePart {...some} shape={single} />
+      )}
       <TagRows commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>

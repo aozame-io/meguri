@@ -4,7 +4,7 @@ import { besideLine } from '../lines/route';
 import { shadeReach } from '../shade';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
 import { boundsOfAll, type Laid, type Scene } from './scene';
-import { broken, heightOf, type Measure } from './text';
+import { broken, guessed, heightOf, type Measure } from './text';
 import { textAround } from './textMarks';
 
 function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
@@ -33,6 +33,15 @@ function shapeTextBox(placed: Placed, measure: Measure): Box | undefined {
   if (text.length === 0 || rotation !== 0 || shape.textLook.sideways) return undefined;
   return textAround(text, shape.textLook, box, measure);
 }
+
+/** Whether it is all text, as one on a line is: without a size of its own, nothing of it can be pulled. */
+export const isBareText = (placed: Placed | undefined): boolean =>
+  placed?.shape.placed !== undefined && placed.box.width === 0 && placed.box.height === 0;
+/** What stands for the box of such a text. It is only a frame around it, so about is good enough. */
+export const seenBox = (placed: Placed): Placed => {
+  const box = isBareText(placed) ? shapeTextBox(placed, guessed) : undefined;
+  return box === undefined ? placed : { ...placed, box: grow(box, 3) };
+};
 
 export function boundsWithTexts(scene: Scene, measure: Measure): Box | undefined {
   const texts = [

@@ -194,6 +194,9 @@ function EditingItems(props: ItemsProps) {
       {commands.canSetStandard() ? (
         <MenuItem title={words.setStandard} onClick={() => commands.setStandard()} />
       ) : null}
+      {commands.canFitText() ? (
+        <MenuItem title={words.fitText} onClick={() => commands.fitText()} />
+      ) : null}
       <MenuSeparator />
       <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />
       <MenuItem title={words.toBack} onClick={() => commands.arrange('back')} />
