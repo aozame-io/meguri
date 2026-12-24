@@ -31,7 +31,7 @@ export function WayPart({ commands, words }: { commands: Commands; words: Diagra
           }}
         />
       </div>
-      {way === undefined ? null : (
+      {way === undefined || way.starts !== undefined ? null : (
         <div className={s['checks']}>
           <Choice
             type="checkbox"

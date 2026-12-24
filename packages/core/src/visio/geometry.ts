@@ -1,7 +1,7 @@
 /** The outlines of a shape. Here all is as Visio has it: in inches, from the lower left corner, and upwards. */
 import type { Point } from '../canvas/geometry';
 import { arcTo, circleThrough, sweep } from '../shapes/arcs';
-import { CLOSE, curve, jump, line, mapped, type Move, type Path } from '../shapes/path';
+import { CLOSE, curve, jump, line, mapped, strokesOf, type Move, type Path } from '../shapes/path';
 import { pointsOf } from './nurbs';
 import type { Rows, Sheet } from './sheet';
 
@@ -148,14 +148,6 @@ function movesOf(row: Rows, from: Point, size: Size): Move[] {
   }
 }
 
-/** The strokes of a path, each from where the pen is put down. */
-export function strokesOf(path: Path): Move[][] {
-  const strokes: Move[][] = [];
-  for (const move of path)
-    if (move.by === 'jump' || strokes.length === 0) strokes.push([move]);
-    else strokes.at(-1)?.push(move);
-  return strokes.filter((stroke) => stroke.length > 1);
-}
 /** A stroke that comes back to where it began is closed there. */
 function closing(stroke: Move[]): Move[] {
   const [first, last] = [stroke[0], stroke.at(-1)];

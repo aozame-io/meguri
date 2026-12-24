@@ -40,6 +40,7 @@ export { MOST_RULES, RULE_SIGNS } from './rule';
 export { isBpmn, numberFor, wordIn, type WordOf, type WordParam } from './shapes/bpmnWords';
 export { ink, type Params, type Part } from './shapes/form';
 export { MOST_SHADE, SHADE } from './shade';
+export { type Combine, COMBINES } from './shapes/combine';
 export { cornerRadius, withRadius } from './shapes/corners';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';

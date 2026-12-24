@@ -1,6 +1,7 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
+import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
 import { EDGE_WORDS } from './edgeWords';
@@ -54,6 +55,7 @@ export const ja: DiagramWords = {
   ...PRESENT_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,
+  ...COMBINE_WORDS.ja,
   ...EDGE_WORDS.ja,
   ...EFFECT_WORDS.ja,
   ...EXPLORE_WORDS.ja,

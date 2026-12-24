@@ -395,6 +395,21 @@ A drawn form can have a color, a text and lines like any other shape. In a `.dra
 diagrams.net shows and changes in its own way. When its outline is changed there, the points are gone here, and the
 new outline is shown.
 
+## Making one shape of several
+
+Choose two or more shapes that have an outline, and use “Make one shape” in the format panel:
+
+- **Unite** puts them together.
+- **Cut the front ones out of the back one** makes holes and bays.
+- **Keep only what overlaps** leaves what lies in all of them.
+- **Cut out what overlaps** leaves the rest.
+
+The shape furthest back keeps its look, its text and its lines, and gets the lines of the others. The others are gone,
+with their texts; Undo brings them back. Curves stay curves, and the points of the new shape can be moved as those of one
+that was drawn with the pen, also around its holes. Pictures, texts, containers, tables and open forms cannot be used.
+
+In a `.drawio` file the outline is part of the shape, so that other programs can draw it.
+
 ## Lines that go around shapes
 
 “Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved. A line around

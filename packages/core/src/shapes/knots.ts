@@ -17,13 +17,32 @@ export type Way = {
   readonly knots: readonly Knot[];
   /** Whether it goes back to its first point. */
   readonly closed: boolean;
+  /**
+   * Where in the knots further rings begin, after the first one: a hole, which goes the other way around, or a part that
+   * lies apart. Left out, there is only one.
+   */
+  readonly starts?: readonly number[] | undefined;
 };
+
+/** From where to where the knots are of one ring, for each ring. */
+const spansOf = ({ knots, starts = [] }: Way): [number, number][] =>
+  [0, ...starts].map((start, i) => [start, starts[i] ?? knots.length]);
+/** The knot before or after that one, in the same ring. Nothing beyond the ends of an open one. */
+export function besideKnot(way: Way, index: number, by: 1 | -1): number | undefined {
+  const span = spansOf(way).find(([from, to]) => index >= from && index < to);
+  if (span === undefined) return undefined;
+  const [from, to] = span;
+  const next = index + by;
+  if (next >= from && next < to) return next;
+  return way.closed && to - from > 1 ? (by === 1 ? from : to - 1) : undefined;
+}
 
 /** Two neighbors, and the place of the piece between them. */
 type Piece = { readonly index: number; readonly from: Knot; readonly to: Knot };
-export function piecesOf({ knots, closed }: Way): Piece[] {
-  return knots.flatMap((from, index) => {
-    const to = knots[index + 1] ?? (closed && knots.length > 1 ? knots[0] : undefined);
+export function piecesOf(way: Way): Piece[] {
+  return way.knots.flatMap((from, index) => {
+    const next = besideKnot(way, index, 1);
+    const to = next === undefined ? undefined : way.knots[next];
     return to === undefined ? [] : [{ index, from, to }];
   });
 }
@@ -39,16 +58,20 @@ const curveOf = ({ from, to }: Piece): readonly [Point, Point, Point, Point] => 
 ];
 
 export function pathOfWay(way: Way): Path {
-  const [first] = way.knots;
-  if (first === undefined) return [];
   const pieces = piecesOf(way);
-  const moves = pieces.flatMap((piece): Move[] => {
-    const [, one, two, to] = curveOf(piece);
-    // What closes a straight one is drawn by closing it
-    if (isStraight(piece)) return piece.to === first ? [] : [{ by: 'line', to }];
-    return [{ by: 'curve', one, two, to }];
+  return spansOf(way).flatMap(([start, end]): Move[] => {
+    const first = way.knots[start];
+    if (first === undefined) return [];
+    const moves: Move[] = [{ by: 'jump', to: first.at }];
+    for (const piece of pieces.filter(({ index }) => index >= start && index < end)) {
+      const [, one, two, to] = curveOf(piece);
+      if (!isStraight(piece)) moves.push({ by: 'curve', one, two, to });
+      // What closes a straight one is drawn by closing it
+      else if (piece.to !== first) moves.push({ by: 'line', to });
+    }
+    if (way.closed) moves.push(CLOSE);
+    return moves;
   });
-  return [{ by: 'jump', to: first.at }, ...moves, ...(way.closed ? [CLOSE] : [])];
 }
 
 const knotAt = ({ at, before, after }: Knot, put: (point: Point) => Point): Knot => ({
@@ -56,9 +79,9 @@ const knotAt = ({ at, before, after }: Knot, put: (point: Point) => Point): Knot
   ...(before === undefined ? {} : { before: put(before) }),
   ...(after === undefined ? {} : { after: put(after) }),
 });
-export const wayAt = ({ knots, closed }: Way, put: (point: Point) => Point): Way => ({
-  knots: knots.map((knot) => knotAt(knot, put)),
-  closed,
+export const wayAt = (way: Way, put: (point: Point) => Point): Way => ({
+  ...way,
+  knots: way.knots.map((knot) => knotAt(knot, put)),
 });
 
 type Curve = readonly [number, number, number, number];
@@ -145,13 +168,30 @@ export const movedKnot = (knot: Knot, by: Point): Knot => knotAt(knot, (point) =
 
 const replacedKnot = (way: Way, index: number, knots: readonly Knot[]): Way => ({
   ...way,
+  ...(way.starts === undefined
+    ? {}
+    : { starts: way.starts.map((start) => (start > index ? start + knots.length - 1 : start)) }),
   knots: way.knots.flatMap((knot, i) => (i === index ? knots : [knot])),
 });
+/** Without one of its rings. */
+function withoutRing(way: Way, [from, to]: readonly [number, number]): Way | undefined {
+  const starts = [0, ...(way.starts ?? [])]
+    .filter((start) => start !== from)
+    .map((start) => (start > from ? start - (to - from) : start))
+    .filter((start) => start > 0);
+  const knots = way.knots.filter((_, i) => i < from || i >= to);
+  return knots.length < 2
+    ? undefined
+    : { knots, closed: way.closed, ...(starts.length === 0 ? {} : { starts }) };
+}
 export const withKnot = (way: Way, index: number, knot: Knot): Way =>
   replacedKnot(way, index, [knot]);
-/** Fewer than two are no way any more. */
-export const withoutKnot = (way: Way, index: number): Way | undefined =>
-  way.knots.length < 3 ? undefined : replacedKnot(way, index, []);
+/** Fewer than two are no way any more, and in a form of several rings that one goes. */
+export function withoutKnot(way: Way, index: number): Way | undefined {
+  const span = spansOf(way).find(([from, to]) => index >= from && index < to);
+  if (span === undefined) return way;
+  return span[1] - span[0] < 3 ? withoutRing(way, span) : replacedKnot(way, index, []);
+}
 
 /** The point with a corner instead of its bend, or a bend that suits its neighbors. */
 export function turnedKnot(way: Way, index: number): Way {
@@ -159,9 +199,7 @@ export function turnedKnot(way: Way, index: number): Way {
   if (knot === undefined) return way;
   const { at } = knot;
   if (knot.before !== undefined || knot.after !== undefined) return withKnot(way, index, { at });
-  const count = way.knots.length;
-  const beside = (by: number): Point =>
-    (way.closed ? way.knots[(index + by + count) % count] : way.knots[index + by])?.at ?? at;
+  const beside = (by: 1 | -1): Point => way.knots[besideKnot(way, index, by) ?? index]?.at ?? at;
   const [last, next] = [beside(-1), beside(1)];
   const whole = distance(last, next);
   if (whole === 0) return way;

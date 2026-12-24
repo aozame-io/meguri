@@ -1,0 +1,55 @@
+/** Whether a place lies in an outline of closed rings. A ring in another one that goes the other way around is a hole. */
+import type { Point } from '../canvas/geometry';
+import { pointOf, type Piece } from './meeting';
+
+/** A part of a piece that goes only up or only down, or nothing of it does. */
+type Slope = { readonly piece: Piece; readonly from: number; readonly to: number };
+export type Outline = readonly Slope[];
+
+/** Where a curve is as high as nowhere beside it. */
+function turnsOf({ curve: [a, b, c, d], isStraight }: Piece): number[] {
+  if (isStraight) return [];
+  const [square, linear, fixed] = [
+    d.y - 3 * c.y + 3 * b.y - a.y,
+    2 * (c.y - 2 * b.y + a.y),
+    b.y - a.y,
+  ];
+  const root = Math.sqrt(linear * linear - 4 * square * fixed);
+  // Not with the difference of two numbers that are all but the same
+  const sum = -(linear + (linear < 0 ? -root : root)) / 2;
+  return [sum / square, fixed / sum].filter((t) => t > 0 && t < 1).toSorted((x, y) => x - y);
+}
+export const outlineOf = (pieces: readonly Piece[]): Outline =>
+  pieces.flatMap((piece) => {
+    const stops = [0, ...turnsOf(piece), 1];
+    return stops.slice(1).map((to, i) => ({ piece, from: stops[i] ?? 0, to }));
+  });
+
+/** Counts how often the outline goes around the point, along a line from there to the right. */
+export function isInside(outline: Outline, { x, y }: Point): boolean {
+  let around = 0;
+  for (const { piece, from, to } of outline) {
+    const [start, end] = [pointOf(piece, from), pointOf(piece, to)];
+    if (start.y <= y === end.y <= y) continue;
+    const isDown = start.y <= y;
+    let [low, high] = [from, to];
+    for (let i = 0; i < 40; i += 1) {
+      const middle = (low + high) / 2;
+      if (pointOf(piece, middle).y <= y === isDown) low = middle;
+      else high = middle;
+    }
+    if (pointOf(piece, low).x > x) around += isDown ? 1 : -1;
+  }
+  return around !== 0;
+}
+
+/** What counts as the same place among outlines that are so large. */
+export function nearFor(pieces: readonly Piece[]): number {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { curve } of pieces)
+    for (const { x, y } of curve) {
+      [left, right] = [Math.min(left, x), Math.max(right, x)];
+      [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
+    }
+  return pieces.length === 0 ? 0 : Math.max(right - left, bottom - top) / 100_000;
+}

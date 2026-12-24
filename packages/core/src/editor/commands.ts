@@ -9,6 +9,7 @@ import { familyOf, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
+import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
 import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
@@ -130,6 +131,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
   return {
     ...arranging(editor),
     ...bendCommands(editor),
+    ...combineCommands(editor),
     ...componentCommands(editor, show),
     ...containing(editor),
     ...kindCommands(editor),

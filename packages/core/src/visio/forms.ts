@@ -2,9 +2,9 @@
 import type { Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import { el, type XmlElement } from '../file/xml';
-import { flattened, roundedCorners, type Move, type Path } from '../shapes/path';
+import { flattened, roundedCorners, strokesOf, type Move, type Path } from '../shapes/path';
 import { stencilOf } from '../shapes/stencil';
-import { strokesOf, type Outline } from './geometry';
+import type { Outline } from './geometry';
 
 export type Drawn = {
   readonly shape: string;
