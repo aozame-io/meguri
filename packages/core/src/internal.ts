@@ -7,6 +7,7 @@ export { measuring } from './draw/text';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { isComposing } from './editor/composing';
 export { type ToolName } from './editor/editor';
+export { screenOf, withScreen } from './editor/screens';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';
 export { layersOf, movedToLayer, withLayer } from './editor/layers';
 export { type LayoutName, LAYOUTS } from './editor/layouts';

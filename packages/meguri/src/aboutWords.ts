@@ -1,5 +1,10 @@
 /** The words for links and data, in each language. */
 export type AboutWords = {
+  /** The title over the screen of the app that a shape shows. */
+  screen: string;
+  chooseScreen: string;
+  /** Below a screen that the app does not have. */
+  unknownScreen: string;
   /** The title over a link, a tooltip and data. */
   about: string;
   /** What a link goes to, where there is more than one page. */
@@ -24,6 +29,9 @@ export type AboutWords = {
 
 export const ABOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', AboutWords>> = {
   en: {
+    screen: 'Screen',
+    chooseScreen: 'Choose a screen',
+    unknownScreen: 'This app has no such screen.',
     about: 'Link and data',
     linkTo: 'Link to',
     linkAddress: 'An address',
@@ -40,6 +48,9 @@ export const ABOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', AboutWords>> = {
     hasLink: 'has a link',
   },
   ja: {
+    screen: '画面',
+    chooseScreen: '画面を選ぶ',
+    unknownScreen: 'この名前の画面はアプリにありません。',
     about: 'リンクとデータ',
     linkTo: 'リンク先',
     linkAddress: 'アドレス',
@@ -56,6 +67,9 @@ export const ABOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', AboutWords>> = {
     hasLink: 'リンクあり',
   },
   zh: {
+    screen: '页面',
+    chooseScreen: '选择页面',
+    unknownScreen: '应用中没有这个页面。',
     about: '链接和数据',
     linkTo: '链接到',
     linkAddress: '地址',

@@ -40,7 +40,7 @@ export function Plan() {
   the drawing, to be edited again. The editor also prints, or saves a PDF.
 - **Real screens.** With the prop `screens`, a shape shows a page of your app or a component, to lay out and try how the
   screens lead to each other. The [README of `@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core#real-screens-in-a-drawing)
-  says how.
+  says how. With `screenList`, the reader chooses the screen of a shape from a list.
 - **In the colors of Soroe UI.** The panels come from the tokens of `@soroe/ui`, in the light and the dark theme, in
   English, Japanese or Chinese as `UiProvider` says. The drawing keeps the colors of its file.
 

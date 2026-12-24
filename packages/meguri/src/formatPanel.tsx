@@ -32,6 +32,7 @@ import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from '
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { RulesPart } from './rulesPart';
+import { ScreenPart, type ScreenChoice } from './screenPart';
 import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
 
@@ -228,7 +229,12 @@ export function FormatPanel({
   commands,
   words,
   math,
-}: PanelProps & { commands: Commands; math: boolean }) {
+  screens,
+}: PanelProps & {
+  commands: Commands;
+  math: boolean;
+  screens: readonly ScreenChoice[] | undefined;
+}) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');
@@ -248,8 +254,12 @@ export function FormatPanel({
   const { placed, lines } = editor.scene();
   const isRuled = (placed.get(first.id) ?? lines.get(first.id))?.ruled !== undefined;
   const isCell = shape?.shape === CELL;
+  const single = chosen.length === 1 && !isCell ? shape : undefined;
   return (
     <>
+      {single === undefined || screens === undefined ? null : (
+        <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
+      )}
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
@@ -262,9 +272,7 @@ export function FormatPanel({
       {shape === undefined || isCell ? null : (
         <ContainerPart {...some} commands={commands} shape={shape} />
       )}
-      {shape !== undefined && chosen.length === 1 && !isCell ? (
-        <PlacePart {...some} shape={shape} />
-      ) : null}
+      {single === undefined ? null : <PlacePart {...some} shape={single} />}
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>
   );
