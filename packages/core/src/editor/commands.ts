@@ -18,7 +18,9 @@ import { continuedTo, inserted, moved, ordered, type Place, type Side } from './
 import { kitCommands } from './kits';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
+import { lookCommands } from './looks';
 import { freshShape, sizeOf } from './newShapes';
+import { pageCommands } from './pages';
 import { meant } from './picking';
 import { shapeCommands } from './shaping';
 import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
@@ -128,6 +130,8 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...containing(editor),
     ...kits,
     ...shapeCommands(editor),
+    ...lookCommands(editor),
+    ...pageCommands(editor),
     ...stacking(editor),
     ...styleCommands(editor),
     ...tableCommands(editor),
@@ -218,17 +222,19 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       editor.selection().length === 0
         ? undefined
         : toClipboard(editor.page(), editor.selection(), editor.layer()),
-    async paste(text: string): Promise<void> {
+    /** Puts a copied text on the page: at the point, or else in sight. */
+    async paste(text: string, point?: Point): Promise<void> {
       const things = await fromClipboard(text);
       if (things === undefined) {
         const clean = text.replaceAll('\r\n', '\n').trim();
         if (clean === '') return;
-        const thing = { ...made('text', center()), text: richOf(clean) };
+        const thing = { ...made('text', point ?? center()), text: richOf(clean) };
         editor.edit((page) => inserted(page, [thing]), { select: [thing.id] });
         return;
       }
       const page = editor.page();
-      if (things.some((thing) => page.things.some((one) => one.id === thing.id))) {
+      if (point !== undefined) add(things, point);
+      else if (things.some((thing) => page.things.some((one) => one.id === thing.id))) {
         // Beside the ones it was copied from
         const by = { x: page.gridSize, y: page.gridSize };
         put(copiedInto(page, things, by, editor.layer(), isMain));

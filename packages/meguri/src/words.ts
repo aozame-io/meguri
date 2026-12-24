@@ -13,6 +13,7 @@ import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
+import type { MenuWords } from './menuWords';
 import type { PlayWords } from './playWords';
 import type { RuleWords } from './ruleWords';
 import type { StackWords } from './stackWords';
@@ -40,6 +41,7 @@ export type DiagramWords = AboutWords &
   KitWords &
   WayWords &
   LayoutWords &
+  MenuWords &
   PlayWords &
   RuleWords &
   StackWords &

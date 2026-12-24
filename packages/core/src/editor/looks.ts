@@ -1,0 +1,77 @@
+/** The look of one thing for others, chosen by what they are, and shapes the other way around. */
+import type { Line, Page, Shape, Thing } from '../model';
+import { isLocked } from '../shapes/place';
+import type { Editor } from './editor';
+import { patched } from './edits';
+import { lookSeen, withTableLook, withTableText } from './tableLooks';
+
+type Drawn = Shape | Line;
+
+/** The page with the look of `from` on the things: what has no meaning for one of them is left out. */
+function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
+  const { textLook } = from;
+  const isLine = from.kind === 'line';
+  const { fill, gradient, gradientTo, body, rounded, ...drawn } =
+    from.kind === 'shape' ? lookSeen(page, from) : from.look;
+  const { beside, inset, sideways, align, valign, back, wraps, ...letters } = textLook;
+  const kinds = new Map(page.things.map((thing) => [thing.id, thing.kind]));
+  const [alike, others] = [
+    ids.filter((id) => kinds.get(id) === from.kind),
+    ids.filter((id) => kinds.get(id) !== from.kind),
+  ];
+  const inside = isLine ? {} : { fill, gradient, gradientTo, body };
+  let next = withTableLook(page, alike, { ...drawn, ...inside, rounded });
+  next = withTableLook(next, others, drawn);
+  next = withTableText(next, ids, letters);
+  next = withTableText(
+    next,
+    alike,
+    isLine ? { back } : { beside, inset, sideways, align, valign, back, wraps },
+  );
+  return patched(next, alike, (thing): Thing => {
+    if (thing.kind === 'layer') return thing;
+    const { styled } = from;
+    if (thing.kind === 'shape' || from.kind !== 'line') return { ...thing, styled };
+    const { route, curved, start, end, flow } = from;
+    return { ...thing, styled, route, curved, start, end, flow };
+  });
+}
+
+export function lookCommands(editor: Editor) {
+  let kept: Drawn | undefined;
+  const drawn = (): Drawn[] => editor.chosen().filter((thing) => thing.kind !== 'layer');
+  return {
+    /** Keeps the look of the chosen thing, for others. */
+    copyLook(): void {
+      [kept] = drawn();
+    },
+    hasLook: (): boolean => kept !== undefined,
+    /** Gives the chosen things the look that was kept. */
+    pasteLook(): void {
+      const from = kept;
+      if (from !== undefined) editor.edit((page) => dressed(page, editor.selection(), from));
+    },
+    /** Chooses all shapes, or all lines, that can be chosen and lie in no other shape. */
+    selectKind(kind: 'shape' | 'line'): void {
+      const { family, order } = editor.scene();
+      const free = order.filter(
+        (thing) =>
+          thing.kind === kind &&
+          !isLocked(family, thing) &&
+          family.byId.get(thing.parent ?? '')?.kind === 'layer',
+      );
+      editor.select(free.map(({ id }) => id));
+    },
+    /** Turns each chosen shape the other way around, in its own place. */
+    flip(axis: 'x' | 'y'): void {
+      editor.edit((page) =>
+        patched(page, editor.selection(), (thing) => {
+          if (thing.kind !== 'shape') return thing;
+          return axis === 'x'
+            ? { ...thing, flipX: !thing.flipX }
+            : { ...thing, flipY: !thing.flipY };
+        }),
+      );
+    },
+  };
+}

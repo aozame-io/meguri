@@ -1,0 +1,186 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
+
+import { useEffect } from '#jsx';
+import { ContextMenu, MenuItem, MenuSeparator } from '#soroe-ui';
+
+import type { DiagramWords } from './words';
+
+import s from './diagram.module.css';
+
+export type DrawingProps = {
+  hostRef: { current: HTMLDivElement | null };
+  /** The text that says how the keyboard is used. */
+  helpId: string;
+  stage: Stage | undefined;
+  words: DiagramWords;
+  readOnly: boolean;
+  /** How the menu was asked for last. */
+  asked: MenuAsked | undefined;
+  /** The browser does not let the menu use the clipboard. */
+  onNoClipboard: () => void;
+};
+type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & { stage: Stage };
+
+/** The place of the drawing, with what a right click, a long press or the menu key brings up there. */
+export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
+  const { asked } = rest;
+  useEffect(() => {
+    // Only now the menu has what fits to what was pressed, and its size with that
+    if (asked === undefined) return;
+    const { clientX, clientY } = asked;
+    hostRef.current?.parentElement?.dispatchEvent(
+      new MouseEvent('contextmenu', { clientX, clientY, button: 2, cancelable: true }),
+    );
+  }, [asked, hostRef]);
+  const menu =
+    stage === undefined ? null : rest.readOnly ? (
+      <LookingItems {...rest} stage={stage} />
+    ) : (
+      <EditingItems {...rest} stage={stage} />
+    );
+  return (
+    <ContextMenu className={s['drawing']} label={rest.words.drawingMenu} menu={menu}>
+      {/* The drawing is put in here by the stage of @meguri-dev/core: nothing is drawn inside */}
+      <div
+        ref={hostRef}
+        className="meguri-canvas"
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the drawing takes the keyboard: it goes through the shapes and moves them
+        tabIndex={0}
+        role="application"
+        aria-label={rest.words.canvas}
+        aria-describedby={rest.readOnly ? undefined : helpId}
+      />
+    </ContextMenu>
+  );
+}
+
+const clipping = ({ stage: { commands }, asked, onNoClipboard }: ItemsProps) => ({
+  /** Copies what is chosen, and only does `then` once that is safe. */
+  copy: async (then?: () => void): Promise<void> => {
+    const text = commands.copied();
+    if (text === undefined) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      then?.();
+    } catch {
+      // Not on a page with https, or somebody said no
+      onNoClipboard();
+    }
+  },
+  paste: async (): Promise<void> => {
+    let text = '';
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      onNoClipboard();
+      return;
+    }
+    try {
+      await commands.paste(text, asked?.at);
+    } catch {
+      // It began like a drawing and was none: nothing is pasted
+    }
+  },
+});
+
+function LinkItem({ commands, only, words }: OnlyProps) {
+  return only !== undefined && commands.hasLink(only) ? (
+    <MenuItem title={words.openLink} onClick={() => void commands.follow(only)} />
+  ) : null;
+}
+type OnlyProps = { commands: Commands; only: string | undefined; words: DiagramWords };
+
+function LookingItems(props: ItemsProps) {
+  const { stage, words } = props;
+  const { editor, commands } = stage;
+  const [only] = editor.selection();
+  return (
+    <>
+      <LinkItem commands={commands} only={only} words={words} />
+      {only === undefined ? null : (
+        <MenuItem
+          title={words.copy}
+          onClick={() => {
+            void clipping(props).copy();
+          }}
+        />
+      )}
+      <MenuItem title={words.fit} onClick={() => commands.fit()} />
+    </>
+  );
+}
+
+function EditingItems(props: ItemsProps) {
+  const { stage, words } = props;
+  const { editor, commands } = stage;
+  const [only, second] = editor.selection();
+  const { copy, paste } = clipping(props);
+  const pasteItem = (
+    <MenuItem
+      title={words.paste}
+      onClick={() => {
+        void paste();
+      }}
+    />
+  );
+  if (only === undefined)
+    return (
+      <>
+        {pasteItem}
+        <MenuSeparator />
+        <MenuItem title={words.selectAll} onClick={() => commands.selectAll()} />
+        <MenuItem title={words.selectShapes} onClick={() => commands.selectKind('shape')} />
+        <MenuItem title={words.selectLines} onClick={() => commands.selectKind('line')} />
+        {commands.hasLocked() ? (
+          <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />
+        ) : null}
+        <MenuSeparator />
+        <MenuItem title={words.fit} onClick={() => commands.fit()} />
+      </>
+    );
+  const chosen = editor.chosen();
+  const isGroup = chosen.some((thing) => thing.kind === 'shape' && thing.shape === 'group');
+  return (
+    <>
+      {second === undefined && !isGroup ? (
+        <MenuItem title={words.editTextOf} onClick={() => commands.type(only)} />
+      ) : null}
+      {second === undefined ? <LinkItem commands={commands} only={only} words={words} /> : null}
+      {second === undefined && chosen[0]?.kind === 'line' ? (
+        <MenuItem title={words.turnAround} onClick={() => commands.turnAround()} />
+      ) : null}
+      <MenuItem
+        title={words.cut}
+        onClick={() => {
+          void copy(() => commands.remove());
+        }}
+      />
+      <MenuItem
+        title={words.copy}
+        onClick={() => {
+          void copy();
+        }}
+      />
+      {pasteItem}
+      <MenuItem title={words.duplicate} onClick={() => commands.duplicate()} />
+      <MenuItem title={words.remove} onClick={() => commands.remove()} />
+      <MenuSeparator />
+      <MenuItem title={words.copyLook} onClick={() => commands.copyLook()} />
+      {commands.hasLook() ? (
+        <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
+      ) : null}
+      <MenuSeparator />
+      <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />
+      <MenuItem title={words.toBack} onClick={() => commands.arrange('back')} />
+      {second === undefined ? null : (
+        <MenuItem title={words.group} onClick={() => commands.group()} />
+      )}
+      {commands.hasGroup() ? (
+        <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
+      ) : null}
+      <MenuItem title={words.lock} onClick={() => commands.lock()} />
+    </>
+  );
+}

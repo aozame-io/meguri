@@ -27,7 +27,14 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
-import { changeByText, exploreServices, findServer, findText } from './diagramWays';
+import {
+  addRectangle,
+  askForMenu,
+  changeByText,
+  exploreServices,
+  findServer,
+  findText,
+} from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -88,17 +95,7 @@ export const Default: Story = {
 /** A new drawing. A press on a shape in the list puts it in the middle, a mouse can drag it to its place. */
 export const Empty: Story = {
   args: { label: 'New diagram', defaultDiagram: empty },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await canvas.findByRole('navigation', { name: 'Pages' });
-    // On a phone the list is closed at first
-    if (canvas.queryByRole('button', { name: 'Rectangle' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-    await userEvent.click(await canvas.findByRole('button', { name: 'Rectangle' }));
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
-    // The drawing is drawn at once, the bar around it when the framework comes to it
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled());
-  }),
+  play: inEnglish(addRectangle),
 };
 
 /** Ctrl+F finds a text on any page, and the overview in the corner shows which part of the page is in sight. */
@@ -154,6 +151,12 @@ export const AroundShapes: Story = {
 export const FromText: Story = {
   args: { label: 'From a text', defaultDiagram: fromText },
   play: inEnglish(drawnThings(13)),
+};
+
+/** A right click, a long press or the menu key brings up what can be done with the thing there. */
+export const RightClick: Story = {
+  args: { label: 'An order', defaultDiagram: fromText },
+  play: inEnglish(askForMenu),
 };
 
 /** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */

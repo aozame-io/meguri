@@ -1,6 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { createStage, newDiagram, type OwnShape, type Stage } from '@meguri-dev/core';
+import {
+  createStage,
+  newDiagram,
+  type MenuAsked,
+  type OwnShape,
+  type Stage,
+} from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, useLocale } from '#soroe-ui';
@@ -11,11 +17,13 @@ import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
 import type { DiagramEditorProps } from './diagramEditorProps';
 import { download, OPENED, openedFile, type DownloadKind, type Failure } from './downloads';
+import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import { filesOf, type FieldEvent } from './events';
 import { FormatPanel } from './formatPanel';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
+import { NARROW, NARROW_PANELS, PANELS, toggled, type Panels } from './panels';
 import { printDiagram } from './printing';
 import { ShapesPanel } from './shapesPanel';
 import { useComments } from './useComments';
@@ -25,8 +33,6 @@ import { wordsOf } from './words';
 
 import '@meguri-dev/core/stage.css';
 import s from './diagram.module.css';
-
-type Panels = { shapes: boolean; format: boolean; comments: boolean; narrow: boolean };
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several. It has a form of its own for files, and opens
@@ -42,15 +48,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage | undefined>(undefined);
   const [, setVersion] = useState(0);
-  const [panels, setPanels] = useState<Panels>({
-    shapes: true,
-    format: true,
-    comments: false,
-    narrow: false,
-  });
+  const [panels, setPanels] = useState<Panels>(PANELS);
   // How often it was asked for since it was opened: again puts the focus back into its field
   const [searches, setSearches] = useState(0);
   const [mapped, setMapped] = useState(false);
+  const [asked, setAsked] = useState<MenuAsked | undefined>(undefined);
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
@@ -89,6 +91,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         : { screens: (screen: string) => now.props.screens?.(screen) }),
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
+      onMenu: setAsked,
       noPicture: () => setFailed('noPicture'),
       onChange(next) {
         now.shown = next;
@@ -107,8 +110,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.shown = made.editor.diagram();
     setStage(made);
     const { width } = host.ownerDocument.documentElement.getBoundingClientRect();
-    const own = host.parentElement?.getBoundingClientRect().width ?? width;
-    if (own < NARROW) setPanels({ shapes: false, format: false, comments: false, narrow: true });
+    const own = host.closest('section')?.getBoundingClientRect().width ?? width;
+    if (own < NARROW) setPanels(NARROW_PANELS);
     return () => {
       made.destroy();
     };
@@ -157,14 +160,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const page = now.pages.indexOf(stage.editor.page());
     setFailed(await download(kind, now, { page, name, formulas: stage.editor.formulas() }));
   };
-  /** Two on the same side, or any two where there is no room, take the place of each other. */
   const toggle = (which: 'shapes' | 'format' | 'comments'): void => {
-    setPanels((before: Panels) => ({
-      ...before,
-      ...(before.narrow ? { shapes: false } : {}),
-      ...(before.narrow || which !== 'shapes' ? { format: false, comments: false } : {}),
-      [which]: !before[which],
-    }));
+    setPanels((before: Panels) => toggled(before, which));
   };
   /** Where the list lies over the drawing, it makes way for what was just put there. */
   const added = (): void => {
@@ -172,7 +169,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
   };
   const { onSave } = props;
   const editor = stage?.editor;
-
   return (
     <section
       className={cx(s['editor'], panels.narrow && s['is-narrow'], className)}
@@ -243,15 +239,14 @@ export function DiagramEditor(props: DiagramEditorProps) {
             onFailed={setFailed}
           />
         )}
-        {/* The drawing is put in here by the stage of @meguri-dev/core: nothing is drawn inside */}
-        <div
-          ref={hostRef}
-          className="meguri-canvas"
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the drawing takes the keyboard: it goes through the shapes and moves them
-          tabIndex={0}
-          role="application"
-          aria-label={words.canvas}
-          aria-describedby={readOnly ? undefined : helpId}
+        <Drawing
+          hostRef={hostRef}
+          helpId={helpId}
+          stage={stage}
+          words={words}
+          readOnly={readOnly}
+          asked={asked}
+          onNoClipboard={() => setFailed('noClipboard')}
         />
         <OverCanvas
           stage={stage}
@@ -286,7 +281,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           </aside>
         )}
       </div>
-      {editor === undefined ? null : <PageTabs editor={editor} words={words} readOnly={readOnly} />}
+      {stage === undefined ? null : <PageTabs stage={stage} words={words} readOnly={readOnly} />}
       <div className={s['said']} id={helpId}>
         {words.canvasHelp}
       </div>
@@ -296,5 +291,3 @@ export function DiagramEditor(props: DiagramEditorProps) {
     </section>
   );
 }
-/** Below this width the panels lie over the drawing, and are closed at first. */
-const NARROW = 720;

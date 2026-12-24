@@ -9,6 +9,7 @@ import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { MENU_WORDS } from './menuWords';
 import { PLAY_WORDS } from './playWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
@@ -40,6 +41,7 @@ export const en: DiagramWords = {
   ...KIT_WORDS.en,
   ...WAY_WORDS.en,
   ...LAYOUT_WORDS.en,
+  ...MENU_WORDS.en,
   ...ABOUT_WORDS.en,
   ...BPMN_WORDS.en,
   ...EFFECT_WORDS.en,

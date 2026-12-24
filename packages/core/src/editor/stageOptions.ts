@@ -1,6 +1,7 @@
 /** What the page around it gives the drawing on the screen. */
 import type { CommentPlace } from '../comment';
 import type { Diagram } from '../model';
+import type { MenuAsked } from './doubleClick';
 import type { Lead } from './links';
 import type { Screens } from './screens';
 
@@ -14,6 +15,8 @@ export type StageOptions = {
   /** Something that the panels show is another now. */
   onState?: () => void;
   save?: () => (() => void) | undefined;
+  /** The menu was asked for, on what is chosen now. Left out, the browser shows its own. */
+  onMenu?: (asked: MenuAsked) => void;
   /** Files were let go or pasted, and none of them is a picture that can be shown. */
   noPicture?: () => void;
   /** Ctrl+F: the field to look for a text in. */

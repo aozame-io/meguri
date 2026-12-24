@@ -1,0 +1,95 @@
+/** The words of the menu of the right button, and of the one for the page, in each language. */
+export type MenuWords = {
+  /** The name of the menu of the right button. */
+  drawingMenu: string;
+  editTextOf: string;
+  openLink: string;
+  cut: string;
+  copy: string;
+  paste: string;
+  copyLook: string;
+  pasteLook: string;
+  selectAll: string;
+  selectShapes: string;
+  selectLines: string;
+  flipAcross: string;
+  flipDown: string;
+  /** The browser did not let the menu copy or paste. */
+  noClipboard: string;
+  /** The name of the menu for the page that is shown. */
+  pageMenu: string;
+  duplicatePage: string;
+  /** What a second one of a page is called at first. */
+  copiedPage: (name: string) => string;
+  pageBack: string;
+  pageOn: string;
+};
+
+export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
+  en: {
+    drawingMenu: 'What to do here',
+    editTextOf: 'Edit its text',
+    openLink: 'Open the link',
+    cut: 'Cut',
+    copy: 'Copy',
+    paste: 'Paste here',
+    copyLook: 'Copy the look',
+    pasteLook: 'Paste the look',
+    selectAll: 'Select everything',
+    selectShapes: 'Select all shapes',
+    selectLines: 'Select all lines',
+    flipAcross: 'Flip left and right',
+    flipDown: 'Flip top and bottom',
+    noClipboard:
+      'The browser does not let this menu use the clipboard. Copy and paste with the keyboard instead: Ctrl+C and Ctrl+V, or ⌘C and ⌘V on a Mac.',
+    pageMenu: 'More for this page',
+    duplicatePage: 'Duplicate this page',
+    copiedPage: (name) => `${name} (copy)`,
+    pageBack: 'Move to the left',
+    pageOn: 'Move to the right',
+  },
+  ja: {
+    drawingMenu: 'ここでできること',
+    editTextOf: '文字を書く',
+    openLink: 'リンクを開く',
+    cut: '切り取り',
+    copy: 'コピー',
+    paste: 'ここに貼り付け',
+    copyLook: '見た目をコピー',
+    pasteLook: '見た目を貼り付け',
+    selectAll: 'すべて選ぶ',
+    selectShapes: '図形をすべて選ぶ',
+    selectLines: '線をすべて選ぶ',
+    flipAcross: '左右を反転',
+    flipDown: '上下を反転',
+    noClipboard:
+      'このメニューからのコピーと貼り付けを、ブラウザーが許可していません。キーボードの Ctrl+C と Ctrl+V（Mac では ⌘C と ⌘V）を使ってください。',
+    pageMenu: 'このページのほかの操作',
+    duplicatePage: 'このページを複製',
+    copiedPage: (name) => `${name}のコピー`,
+    pageBack: '左へ移動',
+    pageOn: '右へ移動',
+  },
+  zh: {
+    drawingMenu: '可在此处进行的操作',
+    editTextOf: '编辑文字',
+    openLink: '打开链接',
+    cut: '剪切',
+    copy: '复制',
+    paste: '粘贴到此处',
+    copyLook: '复制样式',
+    pasteLook: '粘贴样式',
+    selectAll: '全选',
+    selectShapes: '选择所有图形',
+    selectLines: '选择所有线',
+    flipAcross: '水平翻转',
+    flipDown: '垂直翻转',
+    noClipboard:
+      '浏览器不允许此菜单使用剪贴板。请改用键盘：Ctrl+C 和 Ctrl+V（Mac 上为 ⌘C 和 ⌘V）。',
+    pageMenu: '此页面的更多操作',
+    duplicatePage: '复制此页面',
+    copiedPage: (name) => `${name} 副本`,
+    pageBack: '向左移动',
+    pageOn: '向右移动',
+  },
+};
