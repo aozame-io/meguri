@@ -21,6 +21,7 @@ import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
+import { TEXT_WORDS } from './textWords';
 import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
 
@@ -60,6 +61,7 @@ export const zh: DiagramWords = {
   ...STACK_WORDS.zh,
   ...STYLE_WORDS.zh,
   ...TABLE_WORDS.zh,
+  ...TEXT_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...COMMENT_WORDS.zh,
   ...COMPONENT_WORDS.zh,
@@ -126,11 +128,6 @@ export const zh: DiagramWords = {
   opacity: '不透明度',
   look: '外观',
   text: '文字',
-  textColor: '文字颜色',
-  fontSize: '文字大小',
-  bold: '粗体',
-  italic: '斜体',
-  underline: '下划线',
   align: '水平位置',
   aligns: {
     left: '左',

@@ -31,6 +31,7 @@ import { chooseFirst, readCard } from './diagramReading';
 import { ways } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
+import { wired } from './sampleCrossings';
 import {
   around,
   drawn,
@@ -145,6 +146,12 @@ export const RightClick: Story = {
 export const ChangeOfShape: Story = {
   args: { label: 'Another shape', defaultDiagram: fromText },
   play: inEnglish(ways.changeForm),
+};
+
+/** Where lines cross, one can hop over the other: “Crossings” in the format panel gives it a bow, a gap or a peak. */
+export const Crossings: Story = {
+  args: { label: 'Wiring', defaultDiagram: wired },
+  play: inEnglish(ways.hopLines),
 };
 
 /** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */

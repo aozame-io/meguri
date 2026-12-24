@@ -30,7 +30,7 @@ export const closed = (...points: readonly (readonly [number, number])[]): Path 
 ];
 
 /** How far the two points between lie from the ends for a curve to be a quarter of a circle. */
-const ROUND = 0.5523;
+export const ROUND = 0.5523;
 
 export function ellipse(x: number, y: number, width: number, height: number): Path {
   const [rx, ry] = [width / 2, height / 2];

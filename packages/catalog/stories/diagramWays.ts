@@ -160,6 +160,35 @@ async function presentPages({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(window.getByText(/^Ellipse “Open the app”/u)).toBeInTheDocument());
 }
 
+/** Lets all lines hop over those they cross, strikes the texts through and takes that back, and gives them another font. */
+async function hopLines({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+  const bows = (): number =>
+    drawing.querySelectorAll('[data-thing] path[fill="none"][d*="C"]').length;
+  await expect(bows()).toBe(1);
+  drawing.focus();
+  await userEvent.keyboard('{Control>}a{/Control}');
+  await openFormat(canvas, userEvent);
+  const lines = within(await canvas.findByRole('region', { name: 'Line' }));
+  await userEvent.selectOptions(lines.getByRole('combobox', { name: 'Crossings' }), 'Bow');
+  // Of the line to the ground and the three over it, one hopped before
+  await waitFor(() => expect(bows()).toBe(3));
+  const letters = within(canvas.getByRole('region', { name: 'Text' }));
+  await userEvent.selectOptions(letters.getByRole('combobox', { name: 'Font' }), 'Georgia');
+  await userEvent.click(letters.getByRole('button', { name: 'Strikethrough' }));
+  await waitFor(() =>
+    expect(letters.getByRole('button', { name: 'Strikethrough' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    ),
+  );
+  await userEvent.click(letters.getByRole('button', { name: 'Strikethrough' }));
+  // Without the frames around what is chosen, the hops are seen
+  drawing.focus();
+  await userEvent.keyboard('{Escape}');
+}
+
 /** By name, so that the file of the stories does not begin with a long list. */
 export const ways = {
   addRectangle,
@@ -171,5 +200,6 @@ export const ways = {
   findLifeline,
   findServer,
   findText,
+  hopLines,
   presentPages,
 };

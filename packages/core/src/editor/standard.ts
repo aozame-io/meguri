@@ -24,8 +24,8 @@ export function likeStandard(shape: Shape, { shape: from }: Standard): Shape {
 /** The same for a new line, which also gets the ends and the way of the other one. */
 export function likeStandardLine(line: Line, { line: from }: Standard): Line {
   if (from === undefined) return line;
-  const { look, textLook, styled, route, curved, start, end, flow } = from;
-  return { ...line, styled, look, textLook, route, curved, start, end, flow };
+  const { look, textLook, styled, route, curved, start, end, flow, jump } = from;
+  return { ...line, styled, look, textLook, route, curved, start, end, flow, jump };
 }
 
 export function standardCommands(editor: Editor) {

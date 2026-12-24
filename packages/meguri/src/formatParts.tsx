@@ -4,6 +4,7 @@ import type { Editor, Line, Page, Shape } from '@meguri-dev/core';
 import {
   ARROW_KEYS,
   arrowOf,
+  JUMPS,
   keyOfArrow,
   placedAt,
   turnedTo,
@@ -62,10 +63,13 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
 const FLOWS = ['dash', 'dot', 'ring'] as const;
 const ROUTES = ['straight', 'orthogonal', 'around'] as const;
 
+/** Wide enough to be seen, where a file that says nothing means 6. */
+const HOP = 10;
+
 /** The way of lines, and what stands at their ends. */
 export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line }) {
-  const set = (change: Partial<Line>): void => {
-    editor.edit((page) => withLine(page, ids, change));
+  const set = (change: Partial<Line>, group?: string): void => {
+    editor.edit((page) => withLine(page, ids, change), group === undefined ? {} : { group });
   };
   const arrows = ARROW_KEYS.map((key) => [key, words.arrowNames[key] ?? key] as const);
   const route = line.curved ? 'curved' : line.route;
@@ -122,6 +126,26 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
         >
           {words.flowReverse}
         </Choice>
+      )}
+      {line.curved ? null : (
+        <ChooseRow
+          label={words.jump}
+          value={line.jump?.as ?? 'none'}
+          options={(['none', ...JUMPS] as const).map((as) => [as, words.jumps[as]])}
+          onChange={(to) => {
+            const as = JUMPS.find((one) => one === to);
+            set({ jump: as && { as, size: line.jump?.size ?? HOP } });
+          }}
+        />
+      )}
+      {line.curved || line.jump === undefined ? null : (
+        <NumberRow
+          label={words.jumpSize}
+          value={line.jump.size}
+          min={1}
+          max={100}
+          onChange={(size) => set({ jump: line.jump && { ...line.jump, size } }, 'jump')}
+        />
       )}
     </section>
   );
