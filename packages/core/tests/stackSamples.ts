@@ -4,7 +4,7 @@ import { createEditor, type Editor } from '../src/editor/editor';
 import { patched } from '../src/editor/edits';
 import { STACK } from '../src/editor/newShapes';
 import { newShape } from '../src/file/fresh';
-import { newDiagram, type Diagram, type Page, type Shape } from '../src/model';
+import { newDiagram, type Diagram, type Page, type Shape, type Thing } from '../src/model';
 import type { Sizing } from '../src/stack';
 
 export const HUG: Sizing = { width: 'content', height: 'content' };
@@ -21,7 +21,7 @@ export const frame = (change: Partial<Shape> = {}): Shape =>
     stack: STACK,
     ...change,
   });
-export function drawing(things: readonly Shape[]): Diagram {
+export function drawing(things: readonly Thing[]): Diagram {
   const diagram = newDiagram();
   const [page] = diagram.pages;
   if (page === undefined) throw new Error('a new drawing has a page');

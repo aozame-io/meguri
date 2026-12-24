@@ -202,3 +202,34 @@ export async function changeStyle({ canvas, canvasElement, userEvent }: Steps): 
   await userEvent.click(style.getByRole('button', { name: 'Italic' }));
   await waitFor(() => expect(slanted()).toBe(4));
 }
+
+/** Gives the data `owner` of the first shape another value, which its text shows. */
+export async function changeOwner({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(3));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const owner = await canvas.findByRole('textbox', { name: 'owner' });
+  await userEvent.clear(owner);
+  await userEvent.type(owner, 'Aoi');
+  await waitFor(() =>
+    expect(drawing.querySelector('[data-thing="shop"]')).toHaveTextContent('Aoi'),
+  );
+}
+
+/** Turns one of the switches on, and goes on to the next screen. */
+export async function trySwitches({ canvas, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('application', { name: 'Drawing' });
+  await userEvent.click(await canvas.findByRole('button', { name: 'Try the screens' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Try the screens' }));
+  const screen = within(await window.findByRole('group', { name: 'Settings' }));
+  const [first] = await screen.findAllByRole('button', { name: 'Switch Off' });
+  if (first === undefined) throw new Error('there are two switches');
+  await userEvent.click(first);
+  await waitFor(() => expect(first).toHaveAccessibleName('Switch On'));
+  await expect(screen.getAllByRole('button', { name: 'Switch Off' })).toHaveLength(1);
+  await userEvent.click(screen.getByRole('button', { name: 'Saved' }));
+  await waitFor(() => expect(window.getByRole('status')).toHaveTextContent('Saved'));
+  await userEvent.click(window.getByRole('button', { name: 'Close' }));
+}

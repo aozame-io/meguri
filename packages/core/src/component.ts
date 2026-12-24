@@ -8,4 +8,8 @@ export type Component = {
   readonly set?: string | undefined;
   /** What this one is called beside the other variants. */
   readonly kind?: string | undefined;
+  /** The id of the variant that a copy becomes when it is pressed while the screens are tried. */
+  readonly press?: string | undefined;
+  /** The id of the one that it is while the pointer is over it. */
+  readonly hover?: string | undefined;
 };

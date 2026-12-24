@@ -285,6 +285,12 @@
     background: light-dark(rgb(42 91 215 / 12%), rgb(123 160 255 / 16%));
   }
 
+  /* One that turns a component looks as the component does under the pointer */
+  .meguri-play > button[data-turns]:hover:not(:focus-visible) {
+    outline: none;
+    background: transparent;
+  }
+
   /* The field a text is typed in, over its place on the paper */
   .meguri-field {
     position: absolute;

@@ -37,6 +37,7 @@ export { BARE, canRound, formOf, radiusOf, rounded } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
 export { closed, mapped, open, type Path, pathText } from './shapes/path';
 export { isOnLine } from './shapes/place';
+export { hasTurns } from './play/turning';
 export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';

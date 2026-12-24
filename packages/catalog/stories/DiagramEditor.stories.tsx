@@ -7,6 +7,7 @@ import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/prea
 import { inEnglish } from '../texts/language';
 import {
   changeComponent,
+  changeOwner,
   settleComment,
   changeRules,
   changeStyle,
@@ -16,6 +17,7 @@ import {
   keepShape,
   openFormat,
   tryScreens,
+  trySwitches,
   turnFormulas,
   turnPaper,
 } from './diagramPanels';
@@ -38,6 +40,7 @@ import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { running } from './sampleServices';
 import { shop } from './sampleStyles';
+import { settings } from './sampleSwitches';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -189,19 +192,7 @@ export const Templates: Story = {
 /** The names in the text are filled in with data. With `readOnly`, a click opens the link of a shape. */
 export const LinksAndData: Story = {
   args: { label: 'Services', defaultDiagram: services },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(3));
-    drawing.focus();
-    await userEvent.keyboard('{Enter}');
-    await openFormat(canvas, userEvent);
-    const owner = await canvas.findByRole('textbox', { name: 'owner' });
-    await userEvent.clear(owner);
-    await userEvent.type(owner, 'Aoi');
-    await waitFor(() =>
-      expect(drawing.querySelector('[data-thing="shop"]')).toHaveTextContent('Aoi'),
-    );
-  }),
+  play: inEnglish(changeOwner),
 };
 
 /** A frame with auto layout is as large as what lies in it. Write more in a button, and everything around it makes room. */
@@ -214,6 +205,12 @@ export const AutoLayout: Story = {
 export const Components: Story = {
   args: { label: 'Products', defaultDiagram: products },
   play: inEnglish(changeComponent),
+};
+
+/** “Try the screens” brings components to life: a press turns the switches, and the button is darker under the pointer. */
+export const Reactions: Story = {
+  args: { label: 'Settings', defaultDiagram: settings },
+  play: inEnglish(trySwitches),
 };
 
 /** Colors and texts with a name. Change one in the panel while nothing is chosen, and all that goes by it follows. */

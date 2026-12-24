@@ -67,8 +67,15 @@ export type Prototype = {
   readonly inside: (id: string) => readonly string[];
 };
 
-/** `scenario`: the id of the only one whose screens and moves count. */
-export function prototypeOf(scene: Scene, scenario?: string): Prototype {
+/**
+ * `scenario`: the id of the only one whose screens and moves count. `living`: the ids of shapes that something can be
+ * done with, so that what they stand on is a screen, though nothing leads there.
+ */
+export function prototypeOf(
+  scene: Scene,
+  scenario?: string,
+  living: readonly string[] = [],
+): Prototype {
   const passes = (id: string | undefined): boolean => {
     const shape = scene.placed.get(id ?? '')?.shape;
     return (
@@ -111,6 +118,10 @@ export function prototypeOf(scene: Scene, scenario?: string): Prototype {
     if (isBack) add(id, label, [to, from]);
   }
   const isOn = (id: string): boolean => passes(id) || moves.has(id) || reached.has(id);
+  // One that stands alone is a component beside the screens
+  const lively = living
+    .map((id) => ({ id: whole(id) ?? id, isAlone: whole(id) === id }))
+    .toSorted((a, b) => Number(a.isAlone) - Number(b.isAlone));
   return {
     from: (id) => moves.get(id) ?? [],
     start(id) {
@@ -124,7 +135,7 @@ export function prototypeOf(scene: Scene, scenario?: string): Prototype {
         ...shapes.filter((shape) => screenOf(shape) !== undefined),
         ...shapes.filter((shape) => moves.has(shape.id)),
       ];
-      return first?.id;
+      return first?.id ?? lively.find(({ id: one }) => isOn(one))?.id;
     },
     inside: (id) =>
       scene.order.flatMap((thing) => {
