@@ -15,6 +15,7 @@ import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { MENU_WORDS } from './menuWords';
 import { PLAY_WORDS } from './playWords';
+import { PRESENT_WORDS } from './presentWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { STACK_WORDS } from './stackWords';
@@ -49,6 +50,7 @@ export const ja: DiagramWords = {
   ...FIND_WORDS.ja,
   ...KIND_WORDS.ja,
   ...MENU_WORDS.ja,
+  ...PRESENT_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,
   ...EDGE_WORDS.ja,

@@ -792,6 +792,20 @@ A table, a class and a group count as one shape. A container is shown folded whe
 itself is not changed, and `readOnly` has the window too. In an app without the editor, `createExplorer` of
 `@meguri-dev/core` does the same.
 
+## Presenting the pages
+
+“Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
+as there is room. The button there fills the screen too, where the browser can do that.
+
+- The right arrow, Page Down and Space go on to the next page, the left arrow, Page Up and Shift+Space back. Home and End
+  go to the first and the last. Esc ends it.
+- A shape with a link to a page leads there with a press. With the keyboard, Enter chooses the first
+  shape and Tab the next, and Enter on the one with the link goes there.
+- The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
+
+It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
+of `@meguri-dev/core` does the same.
+
 ## The keyboard
 
 Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing.

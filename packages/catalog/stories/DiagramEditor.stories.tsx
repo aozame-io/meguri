@@ -1,6 +1,6 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect } from '@soroe/soroe/test';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
@@ -10,8 +10,6 @@ import { drawnThings, updateKit } from './diagramKits';
 import {
   changeComponent,
   changeOwner,
-  settleComment,
-  stopFlow,
   changeRules,
   changeStyle,
   changeTask,
@@ -20,6 +18,8 @@ import {
   holdClose,
   insertTemplate,
   keepShape,
+  settleComment,
+  stopFlow,
   tryScreens,
   trySwitches,
   turnFormulas,
@@ -28,17 +28,7 @@ import {
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
 import { chooseFirst, readCard } from './diagramReading';
-import {
-  addRectangle,
-  askForMenu,
-  changeForm,
-  chooseTable,
-  changeByText,
-  exploreServices,
-  findLifeline,
-  findServer,
-  findText,
-} from './diagramWays';
+import { ways } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -92,18 +82,23 @@ export const Default: Story = {
 /** A new drawing. A press on a shape in the list puts it in the middle, a mouse can drag it to its place. */
 export const Empty: Story = {
   args: { label: 'New diagram', defaultDiagram: empty },
-  play: inEnglish(addRectangle),
+  play: inEnglish(ways.addRectangle),
 };
 
 /** Ctrl+F finds a text on any page, the pencil there puts other words in its place, and the overview in the corner shows which part of the page is in sight. */
 export const Finding: Story = {
-  play: inEnglish(findText),
+  play: inEnglish(ways.findText),
 };
 
 /** “Follow the lines” shows one shape with what it is joined with. A press on another one goes on to that, and the plus sign shows what is further away. */
 export const Exploring: Story = {
   args: { label: 'Services', defaultDiagram: running },
-  play: inEnglish(exploreServices),
+  play: inEnglish(ways.exploreServices),
+};
+
+/** “Present the pages” in the File menu shows them one at a time over the whole window. The arrow keys turn them. */
+export const Presenting: Story = {
+  play: inEnglish(ways.presentPages),
 };
 
 /** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
@@ -125,7 +120,7 @@ export const OwnShapes: Story = {
 /** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
 export const SequenceDiagram: Story = {
   args: { label: 'Sign-in', defaultDiagram: sequence },
-  play: inEnglish(findLifeline),
+  play: inEnglish(ways.findLifeline),
 };
 
 /** New lines go around the shapes in between, and find another way when a shape is moved into theirs. */
@@ -143,25 +138,25 @@ export const FromText: Story = {
 /** A right click, a long press or the menu key brings up what can be done with the thing there. */
 export const RightClick: Story = {
   args: { label: 'An order', defaultDiagram: fromText },
-  play: inEnglish(askForMenu),
+  play: inEnglish(ways.askForMenu),
 };
 
 /** A shape gets another form in the format panel, and keeps its place, its text, its lines and its colors. */
 export const ChangeOfShape: Story = {
   args: { label: 'Another shape', defaultDiagram: fromText },
-  play: inEnglish(changeForm),
+  play: inEnglish(ways.changeForm),
 };
 
 /** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */
 export const EditedByText: Story = {
   args: { label: 'Edited by its text', defaultDiagram: empty },
-  play: inEnglish(changeByText),
+  play: inEnglish(ways.changeByText),
 };
 
 /** The first press chooses a table, the next one a cell. Tab writes on in the next cell, and adds a row after the last. */
 export const Tables: Story = {
   args: { label: 'Prices', defaultDiagram: prices },
-  play: inEnglish(chooseTable),
+  play: inEnglish(ways.chooseTable),
 };
 
 /** “Insert a template” in the File menu has drawings to begin with. Those of the app, in `templates`, come first. */
@@ -249,7 +244,7 @@ export const BpmnProcess: Story = {
 /** The devices of an office and the cables between them. The list has more of them under “Network”. */
 export const OfficeNetwork: Story = {
   args: { label: 'The office', defaultDiagram: office },
-  play: inEnglish(findServer),
+  play: inEnglish(ways.findServer),
 };
 
 /** Formulas in the texts, drawn by MathJax, which is loaded with the first page that has some. They are written as in draw.io. */
