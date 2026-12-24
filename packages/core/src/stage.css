@@ -17,7 +17,8 @@
   }
 
   .meguri-canvas[data-tool="line"],
-  .meguri-canvas[data-tool="pen"] {
+  .meguri-canvas[data-tool="pen"],
+  .meguri-canvas[data-tool="freehand"] {
     cursor: crosshair;
   }
 
@@ -125,6 +126,7 @@
 
   .meguri-canvas[data-tool="line"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="pen"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="freehand"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="hand"] .meguri-paper [data-thing],
   .meguri-canvas[data-hand] .meguri-paper [data-thing] {
     cursor: inherit;

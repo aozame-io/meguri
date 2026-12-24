@@ -1,0 +1,29 @@
+/** @jsxImportSource #jsx */
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
+
+import { inEnglish } from '../texts/language';
+import { plays } from './plays';
+import { samples } from './samples';
+
+const LOCKED = { control: false } as const;
+/** The lines of `DiagramEditor`: where they end at shapes, and what a hand draws. */
+const meta: Meta<DiagramEditorProps> = {
+  title: 'Diagrams/Lines',
+  component: DiagramEditor,
+  args: { label: 'Services', defaultDiagram: samples.gateway },
+  argTypes: { diagram: LOCKED, defaultDiagram: LOCKED, words: LOCKED },
+};
+export default meta;
+
+type Story = StoryObj<DiagramEditorProps>;
+
+/** A shape can have connection points of its own. They are seen while it is chosen, and the menu of the right button adds one where it was pressed. */
+export const ConnectionPoints: Story = {
+  play: inEnglish(plays.addPort),
+};
+
+/** “Freehand” in the toolbar draws the way the pointer goes: here a ring around a shape, which does not cover it. */
+export const Freehand: Story = {
+  play: inEnglish(plays.ringShape),
+};

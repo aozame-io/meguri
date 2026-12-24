@@ -11,6 +11,7 @@ import { asPicture, lyingIn } from './crops';
 import { flowIn, sketchIn } from './effects';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
+import { portsAs } from './ports';
 import { shadeIn } from './shades';
 import { spacingIn } from './spacings';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
@@ -99,6 +100,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...stackIn(thing.stack),
         ...sizingIn(thing.sizing, thing.stack === undefined && canFitText(thing)),
         ...anchorsIn(thing.anchors),
+        ...portsAs(thing.ports),
         ...columnsIn(thing.columns),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',

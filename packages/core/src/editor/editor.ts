@@ -26,7 +26,7 @@ import { placedAt } from './sizes';
 import type { Standard } from './standard';
 import { withStyles } from './styles';
 
-export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'comment';
+export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
 export type EditorState = {
   readonly history: History<Moment>;
   /** The page as it looks in the middle of a drag, before that is an edit. */

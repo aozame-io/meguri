@@ -31,6 +31,7 @@ import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '
 import type { Wanted } from './downloads';
 import { ExploreButton } from './exploreWindow';
 import { FileMenu } from './fileMenu';
+import { FreehandIcon } from './freehandIcon';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { percentOf } from './percent';
@@ -87,7 +88,7 @@ export function DiagramBar(props: DiagramBarProps) {
   const fromTemplateId = useId();
   const [asked, setAsked] = useState(false);
   const between = narrow ? null : <ToolSeparator />;
-  const tool = (name: ToolName, label: string, icon: typeof MoveIcon) => {
+  const tool = (name: ToolName, label: string, icon: typeof MoveIcon | typeof FreehandIcon) => {
     const Icon = icon;
     return (
       <ToolButton
@@ -119,6 +120,7 @@ export function DiagramBar(props: DiagramBarProps) {
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
       {readOnly ? null : tool('line', words.line, LineIcon)}
       {readOnly ? null : tool('pen', words.pen, PencilIcon)}
+      {readOnly ? null : tool('freehand', words.freehand, FreehandIcon)}
       {between}
       {readOnly ? null : (
         <>

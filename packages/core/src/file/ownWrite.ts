@@ -127,6 +127,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     stack: thing.stack,
     sizing: thing.sizing,
     anchors: thing.anchors,
+    ports: thing.ports?.map(pair),
     columns: thing.columns,
     ...looks,
   };

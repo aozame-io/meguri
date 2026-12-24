@@ -1,5 +1,5 @@
 /** Columns that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
-import type { Box } from './canvas/geometry';
+import type { Box, Point } from './canvas/geometry';
 import type { Anchors, Sizing, Stack } from './stack';
 
 export type Columns = {
@@ -9,12 +9,14 @@ export type Columns = {
   /** From the left and the right side of the frame. */
   readonly margin: number;
 };
-/** What a shape does with what lies in it, and with its place in another. */
+/** What a shape does with what lies in it, with its place in another, and with lines. */
 export type Arranged = {
   readonly stack?: Stack | undefined;
   readonly sizing?: Sizing | undefined;
   readonly anchors?: Anchors | undefined;
   readonly columns?: Columns | undefined;
+  /** Where lines can be fixed to it, as parts of its width and height; left out, the places that every shape has. */
+  readonly ports?: readonly Point[] | undefined;
 };
 
 /** More would be no wider than the lines between them. */

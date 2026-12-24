@@ -193,6 +193,7 @@ export function linking(
     move(at) {
       const { end, over } = aimAt(scene, sheetAt(editor, at), {
         near: nearOf(editor, at.touch),
+        scale: editor.state().view.scale,
         grid: gridOf(page, at),
         without: hasLeft ? undefined : from.thing,
       });
@@ -233,6 +234,7 @@ export function reconnecting({ editor, guide }: DragTools, which: 'from' | 'to')
     move(at) {
       const { end, over } = aimAt(scene, sheetAt(editor, at), {
         near: nearOf(editor, at.touch),
+        scale: editor.state().view.scale,
         grid: gridOf(page, at),
       });
       // The points of a line are counted from the corner of what it lies in

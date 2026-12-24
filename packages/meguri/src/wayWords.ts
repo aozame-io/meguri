@@ -2,6 +2,8 @@
 export type WayWords = {
   /** The tool. */
   pen: string;
+  /** The tool that draws the way the pointer goes. */
+  freehand: string;
   /** What a screen reader calls a form that was drawn with it. */
   drawnForm: string;
   points: string;
@@ -18,6 +20,7 @@ export type WayWords = {
 export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
   en: {
     pen: 'Pen',
+    freehand: 'Freehand',
     drawnForm: 'Drawn shape',
     points: 'Points of the shape',
     editPoints: 'Edit points',
@@ -29,6 +32,7 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
   },
   ja: {
     pen: 'ペン',
+    freehand: 'フリーハンド',
     drawnForm: 'ペンで描いた図形',
     points: '図形の点',
     editPoints: '点を編集',
@@ -40,6 +44,7 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
   },
   zh: {
     pen: '钢笔',
+    freehand: '自由绘制',
     drawnForm: '用钢笔绘制的图形',
     points: '图形的点',
     editPoints: '编辑点',

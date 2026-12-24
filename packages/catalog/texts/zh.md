@@ -215,3 +215,15 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-files--look-as-text
 
 图形菜单中的“以文本编辑外观…”按 `.drawio` 文件中的写法显示外观，可以更改面板中没有的设置。
+
+## diagrams-lines
+
+`DiagramEditor` 中的线：连接到图形的位置，以及手绘的线。
+
+## diagrams-lines--connection-points
+
+图形可以有自己的连接点。选中图形时会显示这些点，用右键菜单可以在点按的位置添加。
+
+## diagrams-lines--freehand
+
+工具栏中的“自由绘制”会按指针的移动画线。这里圈起了一个图形，但不会遮住它。
