@@ -15,8 +15,8 @@ const ZERO: Point = { x: 0, y: 0 };
 export type Cutting = {
   /** Whether that frame counts. */
   readonly counts?: (id: string) => boolean;
-  /** How far what lies in that frame is moved. */
-  readonly shiftOf?: (id: string) => Point;
+  /** How far a thing that lies in that frame is moved. */
+  readonly shiftOf?: (frame: string, id: string) => Point;
 };
 const cuts = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
 
@@ -46,7 +46,7 @@ export function cutBox(
     const edge = boxAround(cornersOn(frame));
     if (left === undefined || edge === undefined) return undefined;
     const { width: wide, height: high } = left;
-    const at = add(left, how.shiftOf?.(frame.shape.id) ?? ZERO);
+    const at = add(left, how.shiftOf?.(frame.shape.id, id) ?? ZERO);
     const [x, y] = [Math.max(at.x, edge.x), Math.max(at.y, edge.y)];
     const width = Math.min(at.x + wide, edge.x + edge.width) - x;
     const height = Math.min(at.y + high, edge.y + edge.height) - y;
@@ -93,7 +93,7 @@ export function cutting(
     let made = whole;
     for (const frame of frames) {
       const { id: name, made: edge } = windowOf(frame);
-      const { x, y } = shiftOf?.(frame.shape.id) ?? ZERO;
+      const { x, y } = shiftOf?.(frame.shape.id, id) ?? ZERO;
       if (x !== 0 || y !== 0) {
         const transform = `translate(${String(tidy(x))} ${String(tidy(y))})`;
         made = mark('g', { transform }, [made], id);
