@@ -83,6 +83,7 @@ const emptyLike = (cell: Shape, parent: string): Shape => ({
   text: [],
   hidden: false,
   copyOf: undefined,
+  role: undefined,
   kept: undefined,
   box: { ...cell.box, ...cell.otherSize },
 });
@@ -142,7 +143,14 @@ export function withLine(
   }
   const model = grid.rows[like];
   if (model === undefined) return page;
-  const row: Shape = { ...model, id: newId(), text: [], copyOf: undefined, kept: undefined };
+  const row: Shape = {
+    ...model,
+    id: newId(),
+    text: [],
+    copyOf: undefined,
+    role: undefined,
+    kept: undefined,
+  };
   const cells = (grid.cells[like] ?? []).map((cell) => emptyLike(cell, row.id));
   return besides(next, new Map([[model.id, [row, ...cells]]]), !isLast);
 }

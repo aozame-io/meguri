@@ -23,6 +23,7 @@ import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stac
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
+import { variantCommands } from './variants';
 
 export type CommandOptions = {
   /** The size of the canvas on the screen. */
@@ -109,6 +110,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
     ...stacking(editor),
     ...styleCommands(editor),
     ...tableCommands(editor),
+    ...variantCommands(editor, show),
     show,
     order,
     add,

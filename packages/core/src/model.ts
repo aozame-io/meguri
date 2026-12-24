@@ -117,6 +117,8 @@ type Common = About & {
   readonly text: RichText;
   /** The component it is a copy of, or the thing in it that this one stands for in a copy. */
   readonly copyOf?: string | undefined;
+  /** The same for things that stand for each other in the variants of a component. */
+  readonly role?: string | undefined;
   readonly styled?: Styled | undefined;
   readonly hidden: boolean;
   readonly locked: boolean;

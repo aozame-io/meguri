@@ -4,7 +4,7 @@ import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
-import { componentIn, copyIn } from './components';
+import { componentIn, linksIn } from './components';
 import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
 import { sizingIn, stackIn } from './stacks';
@@ -63,7 +63,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
   ...looks(thing.look),
   ...texts(thing.textLook),
   ...(thing.locked ? { locked: '1' } : {}),
-  ...copyIn(thing.copyOf),
+  ...linksIn(thing),
   ...styledIn(thing.styled),
   ...(thing.unruled === true ? { styleRules: '0' } : {}),
   ...(thing.kind === 'shape'

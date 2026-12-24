@@ -1,7 +1,8 @@
 /** What is done with components: made out of what is chosen, put on the page as copies, and copies let go again. */
-import { plain, type Diagram, type Page, type Shape, type Thing } from '../model';
+import type { Diagram, Page, Shape, Thing } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
+import { nameOf } from './componentNames';
 import { loose, topmost } from './copies';
 import type { Editor } from './editor';
 import { patched, renewed } from './edits';
@@ -23,18 +24,14 @@ export type ComponentState =
   | { readonly kind: 'main'; readonly shape: Shape; readonly name: string | undefined }
   | { readonly kind: 'copy'; readonly shape: Shape; readonly name: string | undefined };
 
-const nameOf = ({ shape, things }: Main): string | undefined => {
-  const name = shape.component?.name.trim() ?? '';
-  if (name !== '') return name;
-  return things
-    .map(({ text }) => plain(text).split('\n')[0]?.trim())
-    .find((line) => line !== undefined && line !== '');
-};
-
 const listed = new WeakMap<Main, Listed>();
-/** The components of a drawing, from the first page on. */
-export const componentsOf = (diagram: Diagram): Listed[] =>
-  mainsOf(diagram).flatMap((main) => {
+/** The components of a drawing, from the first page on. Of those that are variants, the first one stands for all. */
+export const componentsOf = (diagram: Diagram): Listed[] => {
+  const sets = new Set<string>();
+  return mainsOf(diagram).flatMap((main) => {
+    const set = main.shape.component?.set;
+    if (set !== undefined && sets.has(set)) return [];
+    if (set !== undefined) sets.add(set);
     const before = listed.get(main);
     if (before !== undefined) return [before];
     const page = diagram.pages.find(({ id }) => id === main.page);
@@ -44,13 +41,7 @@ export const componentsOf = (diagram: Diagram): Listed[] =>
     listed.set(main, next);
     return [next];
   });
-
-export const withComponentName = (page: Page, id: string, name: string): Page =>
-  patched(page, [id], (thing) =>
-    thing.kind !== 'shape' || thing.component === undefined || thing.component.name === name
-      ? thing
-      : { ...thing, component: { name } },
-  );
+};
 
 /** The copy as a thing of its own. What lies in it and is a copy of another component stays one of that. */
 function released(page: Page, copy: Shape, main: Main): Page {

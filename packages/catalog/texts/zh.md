@@ -70,7 +70,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--components
 
-修改组件后，它的所有副本会随之改变。副本中单独修改过的内容（如这里的商品名）会保留。
+修改组件后，它的所有副本会随之改变。副本中单独修改过的内容（如这里的商品名）会保留。副本还可以切换为其他变体，例如“售罄”按钮。
 
 ## diagrams-diagrameditor--styles
 

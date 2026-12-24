@@ -162,6 +162,16 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
     familyOf(things),
     mains.map(({ id }) => id),
   );
+  const varied = withInner(
+    familyOf(things),
+    things.flatMap((thing) =>
+      thing.kind === 'shape' && thing.component?.set !== undefined && !linked.has(thing.id)
+        ? [thing.id]
+        : [],
+    ),
+  );
+  const roleOf = ({ id, role }: Thing): string | undefined =>
+    varied.has(id) ? (role ?? id) : undefined;
   const originalOf = ({ id, copyOf }: Thing): string | undefined => {
     if (linked.has(id)) return id;
     return copyOf === undefined || linked.has(copyOf) ? copyOf : (ids.get(copyOf) ?? copyOf);
@@ -173,6 +183,7 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
       id: ids.get(thing.id) ?? newId(),
       parent: idOf(thing.parent) ?? parent,
       copyOf: originalOf(thing),
+      role: roleOf(thing),
     };
     if (thing.kind === 'layer') return { ...thing, ...common };
     if (thing.kind === 'shape')
@@ -259,6 +270,7 @@ export function continuedTo(
     text: [],
     box: { ...from.box, ...spot },
     component: undefined,
+    role: undefined,
     copyOf: from.component === undefined ? from.copyOf : from.id,
   };
   const line = newLine(from.parent, endAt(id), endAt(copy.id), route);

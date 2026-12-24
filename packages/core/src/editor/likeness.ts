@@ -34,6 +34,7 @@ const OWN = new Set([
   'look',
   'textLook',
   'styled',
+  'role',
 ]);
 /** What a copy has for itself, wherever its component stands. */
 const PLACE = new Set(['parent', 'placed', 'rotation', 'hidden', 'locked']);
@@ -157,7 +158,9 @@ export function alike(page: Page, id: string, step: Step): Page {
 
   const originals = new Map(main.things.map((thing) => [thing.id, thing]));
   const before = new Map(old.things.map((thing) => [thing.id, thing]));
-  const gone: string[] = [];
+  const own = new Set(pieces.map((piece) => piece.id));
+  // Made like it in everything, the copy does without what was put into it
+  const gone = whole ? [...inside].filter((one) => !own.has(one)) : [];
   let next = patched(
     page,
     pieces.map((piece) => piece.id),
@@ -172,7 +175,7 @@ export function alike(page: Page, id: string, step: Step): Page {
     },
   );
   const copied = (thing: Thing): Thing => {
-    const common = { id: fresh.get(thing.id) ?? newId(), copyOf: thing.id };
+    const common = { id: fresh.get(thing.id) ?? newId(), copyOf: thing.id, role: undefined };
     const piece = tied(thing, twinOf);
     return piece.kind === 'shape'
       ? { ...piece, ...common, component: undefined }

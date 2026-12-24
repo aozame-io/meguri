@@ -75,3 +75,24 @@ test('the name is written in the panel, and the keys make a component and end it
   expect(shape(editor.now(), 'buy').component).toBeUndefined();
   expect(all('[aria-label="Components"]')).toHaveLength(0);
 });
+
+test('a variant is added below, and a copy is switched to it in the panel', async () => {
+  const editor = await open({ defaultDiagram: drawing([BUTTON]) });
+  await press(thing('buy'), 40, 20);
+  await key('k', { code: 'KeyK', ctrlKey: true, altKey: true });
+  await click('Add a variant');
+  const variant = thingsOf(editor.now()).find(({ id }) => id !== 'buy')?.id ?? '';
+  expect(shape(editor.now(), variant).component).toMatchObject({ name: 'Buy', kind: 'Variant 2' });
+  await turnShadow();
+  expect(all('[aria-label="Components"] li')).toHaveLength(1);
+  one('[aria-label="Components"] li button').click();
+  await flush();
+  const [copy = ''] = copies(thingsOf(editor.now()));
+  const select = one('aside section[aria-label="Component"] select');
+  if (!(select instanceof HTMLSelectElement)) throw new TypeError('no field');
+  expect([...select.options].map((option) => option.text)).toEqual(['Default', 'Variant 2']);
+  select.value = variant;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+  expect(shape(editor.now(), copy)).toMatchObject({ copyOf: variant, look: { shadow: true } });
+});

@@ -264,7 +264,7 @@ export function FormatPanel({
       {single === undefined || screens === undefined ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}
-      <ComponentPart editor={editor} commands={commands} words={words} />
+      <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
