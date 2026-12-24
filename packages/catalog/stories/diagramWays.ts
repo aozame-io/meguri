@@ -209,7 +209,7 @@ async function changeLetters({ canvas, userEvent }: Steps): Promise<void> {
   );
 }
 
-/** By name, so that the file of the stories does not begin with a long list. */
+/** By name, for `plays.ts`. */
 export const ways = {
   addRectangle,
   askForMenu,
