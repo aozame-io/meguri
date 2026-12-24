@@ -152,6 +152,11 @@ description = "同じカタログを React で開く"
 depends = ["setup"]
 run = "bunx --bun soroe dev --cwd packages/catalog/react"
 
+[tasks."dev:addon"]
+description = "soroe のアドオン（packages/soroe-addon）を、小さなカタログで開く"
+depends = ["setup"]
+run = "bunx --bun soroe dev --cwd packages/soroe-addon/sample"
+
 [tasks."docs:props"]
 description = "docs/ の props の表を、エディターのソースのコメントから書き直す"
 depends = ["setup"]
@@ -165,9 +170,13 @@ depends = ["setup"]
 run = "bun scripts/diagramEngine.ts build"
 
 [tasks.pack]
-description = "npm に出す 2 つ（packages/core と packages/meguri）を、出す形（JS・型・CSS）で dist/core と dist/meguri に書き出す"
+description = "npm に出す 3 つ（packages/core、packages/meguri、packages/soroe-addon）を、出す形で dist/ に書き出す"
 depends = ["setup"]
-run = ["bun packages/core/pack.ts dist/core", "bun packages/meguri/pack.ts dist/meguri"]
+run = [
+  "bun packages/core/pack.ts dist/core",
+  "bun packages/meguri/pack.ts dist/meguri",
+  "bun packages/soroe-addon/pack.ts dist/soroe-addon",
+]
 
 [tasks."build:app"]
 description = "インストールして使うアプリ（packages/app）を dist/app に書き出す"

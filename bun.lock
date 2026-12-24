@@ -66,6 +66,22 @@
         "react": "19.3.1",
       },
     },
+    "packages/soroe-addon": {
+      "name": "@meguri-dev/soroe-addon",
+      "version": "0.0.0",
+      "dependencies": {
+        "@meguri-dev/core": "workspace:*",
+        "@soroe/ui": "0.1.0-alpha.8",
+        "meguri": "workspace:*",
+        "preact": "11.3.0",
+      },
+      "devDependencies": {
+        "@soroe/soroe": "0.1.0-alpha.8",
+      },
+      "peerDependencies": {
+        "@soroe/soroe": ">=0.1.0-alpha.8",
+      },
+    },
   },
   "packages": {
     "@csstools/css-calc": ["@csstools/css-calc@3.4.4", "", { "peerDependencies": { "@csstools/css-parser-algorithms": "^4.0.3", "@csstools/css-tokenizer": "^4.0.3" } }, "sha512-Jwo1Z8DUsZ8xVOLBdLMfhjJFvWD6pqaUTlBNQZ+qIB2i9g7yG8kd/UBJj2c9J9Twr+u87cjy9BjkmfvMbyOk3Q=="],
@@ -95,6 +111,8 @@
     "@meguri-dev/catalog": ["@meguri-dev/catalog@workspace:packages/catalog"],
 
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
+
+    "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 

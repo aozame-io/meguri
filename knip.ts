@@ -39,6 +39,11 @@ export default {
       // soroe.config.ts の addons に名前で書く
       ignoreDependencies: ['@soroe/addon-a11y'],
     },
+    // soroe が preset と、試すためのカタログ（sample/）を場所で読む。page.ts は preset の書くファイルが読む
+    'packages/soroe-addon': {
+      entry: ['src/page.ts', 'sample/soroe.config.ts', 'sample/src/*.stories.ts'],
+      project: ['**/*.ts', '**/*.tsx'],
+    },
     // build.ts が src/main.ts と src/sw.ts をパスで束ねる
     'packages/app': {
       entry: ['src/{main,sw}.ts'],

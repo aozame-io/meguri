@@ -1,0 +1,26 @@
+/* As wide as the window: the text column of docs pages is too narrow for a map */
+.flow {
+  /* stylelint-disable-next-line soroe/token-values -- the width of the window, not a space */
+  margin-inline: calc(50% - 50vw + var(--soroe-space-xl));
+  font-size: var(--soroe-text-m);
+  color: var(--soroe-text);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-height: var(--soroe-control-l);
+  margin-block-end: var(--soroe-space-m);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--soroe-text-xl);
+}
+
+.editor {
+  height: max(420px, calc(100vh - 140px));
+}
