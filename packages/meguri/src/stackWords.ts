@@ -1,5 +1,5 @@
 /** What the panel says about frames that put what lies in them in a row, in each language. */
-import type { Anchor, Sizing, Stack } from '@meguri-dev/core';
+import type { Anchor, Scrolls, Sizing, Stack } from '@meguri-dev/core';
 
 type Named<T extends string> = Readonly<Record<T, string>>;
 export type StackWords = {
@@ -33,6 +33,9 @@ export type StackWords = {
   columnMargin: string;
   /** Whether a frame hides what lies in it beyond its edge. */
   clips: string;
+  /** Which way that comes into sight while the screens are tried. */
+  scrolls: string;
+  scrollWays: Named<Scrolls | 'none'>;
   /** What a shape does when its container gets another size. */
   anchor: string;
   anchorX: string;
@@ -44,6 +47,8 @@ export type StackWords = {
 export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   en: {
     clips: 'Cut off what reaches beyond it',
+    scrolls: 'Scrolls when tried',
+    scrollWays: { none: 'No', down: 'Up and down', across: 'Sideways', both: 'Both ways' },
     columnGuides: 'Column guides',
     showColumns: 'Show columns',
     columnCount: 'Columns',
@@ -86,6 +91,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   },
   ja: {
     clips: 'はみ出した部分を隠す',
+    scrolls: '試すときのスクロール',
+    scrollWays: { none: 'しない', down: '縦', across: '横', both: '縦と横' },
     columnGuides: '列のガイド',
     showColumns: '列を敷く',
     columnCount: '列の数',
@@ -128,6 +135,8 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   },
   zh: {
     clips: '隐藏超出的部分',
+    scrolls: '试用时滚动',
+    scrollWays: { none: '不滚动', down: '纵向', across: '横向', both: '纵向和横向' },
     columnGuides: '列参考线',
     showColumns: '显示列',
     columnCount: '列数',

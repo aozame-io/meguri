@@ -1,6 +1,6 @@
 /** Frames that cut off what reaches beyond them, as a screen does with a picture that is larger than itself. */
-import { boxAround, type Box } from '../canvas/geometry';
-import { mark, type Mark } from '../canvas/marks';
+import { add, boxAround, type Box, type Point } from '../canvas/geometry';
+import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Shape } from '../model';
 import { pathText } from '../shapes/path';
 import { around, asRuled, cornersOn, type Placed } from '../shapes/place';
@@ -9,27 +9,47 @@ import { shapePath, transformOf } from './thingMarks';
 
 type Standing = Pick<Scene, 'family' | 'placed'>;
 
+const ZERO: Point = { x: 0, y: 0 };
+
+/** Left out, all of the frames count, and what lies in them stands where it is drawn. */
+export type Cutting = {
+  /** Whether that frame counts. */
+  readonly counts?: (id: string) => boolean;
+  /** How far what lies in that frame is moved. */
+  readonly shiftOf?: (id: string) => Point;
+};
 const cuts = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
 
 /** The frames that cut a thing, from the nearest outwards. */
-export function framesOf({ family, placed }: Standing, id: string): Placed[] {
+export function framesOf(
+  { family, placed }: Standing,
+  id: string,
+  { counts }: Cutting = {},
+): Placed[] {
   const thing = family.byId.get(id);
   if (thing === undefined) return [];
   return around(family, thing).flatMap((outer) => {
     const frame = placed.get(outer.id);
-    return frame !== undefined && cuts(frame.shape) ? [frame] : [];
+    return frame !== undefined && cuts(frame.shape) && counts?.(outer.id) !== false ? [frame] : [];
   });
 }
 
 /** What is left of a box on the sheet; nothing when all of it is cut off. */
-export function cutBox(scene: Standing, id: string, box: Box | undefined): Box | undefined {
+export function cutBox(
+  scene: Standing,
+  id: string,
+  box: Box | undefined,
+  how: Cutting = {},
+): Box | undefined {
   let left = box;
-  for (const frame of framesOf(scene, id)) {
+  for (const frame of framesOf(scene, id, how)) {
     const edge = boxAround(cornersOn(frame));
     if (left === undefined || edge === undefined) return undefined;
-    const [x, y] = [Math.max(left.x, edge.x), Math.max(left.y, edge.y)];
-    const width = Math.min(left.x + left.width, edge.x + edge.width) - x;
-    const height = Math.min(left.y + left.height, edge.y + edge.height) - y;
+    const { width: wide, height: high } = left;
+    const at = add(left, how.shiftOf?.(frame.shape.id) ?? ZERO);
+    const [x, y] = [Math.max(at.x, edge.x), Math.max(at.y, edge.y)];
+    const width = Math.min(at.x + wide, edge.x + edge.width) - x;
+    const height = Math.min(at.y + high, edge.y + edge.height) - y;
     // A line that lies level has no height, and is seen all the same
     left = width < 0 || height < 0 ? undefined : { x, y, width, height };
   }
@@ -55,14 +75,16 @@ const cutBefore = new WeakMap<Mark, { readonly frames: readonly Placed[]; readon
 export function cutting(
   scene: Standing,
   wholeOf: (id: string) => Mark | undefined,
+  how: Cutting = {},
 ): (id: string) => Mark | undefined {
   const isCut = [...scene.placed.values()].some(({ shape }) => cuts(shape));
   if (!isCut) return wholeOf;
   return (id) => {
     const whole = wholeOf(id);
-    const frames = framesOf(scene, id);
+    const frames = framesOf(scene, id, how);
     if (whole === undefined || frames.length === 0) return whole;
-    const before = cutBefore.get(whole);
+    const { shiftOf } = how;
+    const before = shiftOf === undefined ? cutBefore.get(whole) : undefined;
     if (
       before?.frames.length === frames.length &&
       before.frames.every((one, i) => one === frames[i])
@@ -71,9 +93,14 @@ export function cutting(
     let made = whole;
     for (const frame of frames) {
       const { id: name, made: edge } = windowOf(frame);
+      const { x, y } = shiftOf?.(frame.shape.id) ?? ZERO;
+      if (x !== 0 || y !== 0) {
+        const transform = `translate(${String(tidy(x))} ${String(tidy(y))})`;
+        made = mark('g', { transform }, [made], id);
+      }
       made = mark('g', { 'clip-path': `url(#${name})` }, [edge, made], id);
     }
-    cutBefore.set(whole, { frames, made });
+    if (shiftOf === undefined) cutBefore.set(whole, { frames, made });
     return made;
   };
 }

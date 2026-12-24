@@ -181,6 +181,7 @@ const written = ([name, value, style]: Rule): string[] =>
         `${name}: ${value};${style === undefined ? '' : ` /* ${style.replaceAll('*/', '* /').replaceAll('\n', ' ')} */`}`,
       ];
 
+const OVERFLOWS = { none: 'hidden', both: 'auto', down: 'hidden auto', across: 'auto hidden' };
 const FITS = { whole: 'contain', cover: 'cover', stretch: 'fill' } as const;
 /** Whether CSS has a box like it. Others are better taken along as a picture. */
 const isBox = ({ shape }: Shape): boolean =>
@@ -211,7 +212,7 @@ export function cssOfShape(placed: Placed, { family, styles }: Around): string {
         : undefined,
     ],
     ...lookRules(shape, named),
-    ['overflow', shape.clips === true ? 'hidden' : undefined],
+    ['overflow', shape.clips === true ? OVERFLOWS[shape.scrolls ?? 'none'] : undefined],
     ['object-fit', shape.image === undefined ? undefined : FITS[shape.fit ?? 'whole']],
     ...(hasText ? textRules(shape.textLook, named) : []),
   ];

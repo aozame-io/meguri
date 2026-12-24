@@ -103,7 +103,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...anchorsIn(thing.anchors),
         ...portsAs(thing.ports),
         ...columnsIn(thing.columns),
-        ...clipsIn(thing.clips),
+        ...clipsIn(thing),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

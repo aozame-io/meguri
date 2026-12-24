@@ -34,3 +34,9 @@ export const CutOff: Story = {
   args: { label: 'A tea shop', defaultDiagram: samples.shelf },
   play: inEnglish(plays.cutShelf),
 };
+
+/** A frame that scrolls: its page goes up and down in “Try the screens”, and a row of cards in it sideways. What is beside the frame stays. */
+export const Scrolling: Story = {
+  args: { label: 'A tea shop', defaultDiagram: samples.longPage },
+  play: inEnglish(plays.scrollShop),
+};

@@ -1,11 +1,13 @@
 /** The columns of a frame in a file. A style has a word of our own for them, which diagrams.net keeps. */
-import { soundColumns, type Arranged, type Columns } from '../columns';
+import { soundColumns, type Arranged, type Columns, type Scrolls } from '../columns';
 import type { Find } from './find';
 import { readAnchors, readSizing, readStack } from './stacks';
-import { flag, number, partsOf, type Read } from './values';
+import { flag, number, oneOf, partsOf, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
 const CLIPS = 'meguriClip';
+const SCROLLS = 'meguriScroll';
+const WAYS = ['down', 'across', 'both'] as const satisfies readonly Scrolls[];
 
 const readColumns: Read<Columns> = (value, at) => {
   const { need, get } = partsOf(value, at);
@@ -23,6 +25,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
     clips: get('clips', flag, undefined),
+    scrolls: get('scrolls', oneOf(...WAYS), undefined),
   };
 };
 
@@ -37,8 +40,15 @@ export const columnsIn = (columns: Columns | undefined): Record<string, string |
   [COLUMNS]: columns && [columns.count, columns.gap, columns.margin].join(' '),
 });
 
-export const clipsOf = (find: Find): { clips?: true } =>
-  find(CLIPS) === '1' ? { clips: true } : {};
-export const clipsIn = (clips: boolean | undefined): Record<string, string | undefined> => ({
+export function clipsOf(find: Find): Pick<Arranged, 'clips' | 'scrolls'> {
+  const way = find(SCROLLS);
+  const scrolls = WAYS.find((one) => one === way);
+  return {
+    ...(find(CLIPS) === '1' ? { clips: true } : {}),
+    ...(scrolls === undefined ? {} : { scrolls }),
+  };
+}
+export const clipsIn = ({ clips, scrolls }: Arranged): Record<string, string | undefined> => ({
   [CLIPS]: clips === true ? '1' : undefined,
+  [SCROLLS]: scrolls,
 });

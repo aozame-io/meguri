@@ -7,9 +7,11 @@ import type { Diagram, Page } from '../model';
 import type { Passage } from '../passage';
 import { cornerRadius } from '../shapes/corners';
 import { canRound } from '../shapes/forms';
-import { createLayer, px, type Layer } from './layer';
+import { createLayer, type Layer } from './layer';
 import { nameOf, prototypeOf, type Move } from './moves';
 import { pass } from './passing';
+import { scrollingOn } from './scrolling';
+import { px } from './sizes';
 import { turningOf } from './turning';
 
 export type PlayerOptions = {
@@ -75,7 +77,11 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   };
   const viewOf = (shown: Page, before?: Scene) => {
     const [now, living] = [drawn(shown, before), turning.living()];
-    return { scene: now, prototype: prototypeOf(now, options.scenario, living), living };
+    return {
+      scene: now,
+      prototype: prototypeOf(now, options.scenario, [...living, ...scrollingOn(shown)]),
+      living,
+    };
   };
   let view = viewOf(turning.page());
   const stand = page.createElement('div');
@@ -153,7 +159,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
         living.includes(one) &&
         here.has(one) &&
         [scene, still].some((each) => {
-          const own = boundsOf(each, one);
+          const own = front.boxIn(each, one);
           return own !== undefined && holds(own, point);
         }),
     )?.id;

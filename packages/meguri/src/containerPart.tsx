@@ -22,6 +22,8 @@ import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
 
+const SCROLL_WAYS = ['none', 'down', 'across', 'both'] as const;
+
 /** The size that it was folded to is another one now. */
 const withTitle = (one: Shape, change: Partial<Shape>): Shape =>
   isLane(one) ? { ...one, ...change, otherSize: one.collapsed ? one.otherSize : undefined } : one;
@@ -81,6 +83,17 @@ export function ContainerPart({
         >
           {words.clips}
         </Choice>
+      ) : null}
+      {shape.container && canStack(shape) && shape.clips === true ? (
+        <ChooseRow
+          label={words.scrolls}
+          value={shape.scrolls ?? 'none'}
+          options={SCROLL_WAYS.map((way) => [way, words.scrollWays[way]] as const)}
+          onChange={(way) => {
+            const scrolls = way === 'none' ? undefined : way;
+            set((one) => (one.clips === true ? { ...one, scrolls } : one));
+          }}
+        />
       ) : null}
       {shape.container ? (
         <Button size="s" onClick={() => commands.fold(!shape.collapsed)}>

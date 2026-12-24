@@ -1,9 +1,12 @@
 /** One screen of a drawing that is played: the real one or what is drawn, and the places on it that can be pressed. */
-import { minus, type Box } from '../canvas/geometry';
+import type { Box } from '../canvas/geometry';
 import { mark, paint, tidy } from '../canvas/marks';
-import { boundsOf, seenBounds, type Scene } from '../draw/scene';
+import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
 import { nameOf, type Move, type Prototype } from './moves';
+import { createAreas, type Spot } from './scrollAreas';
+import { scrolledScreen } from './scrolling';
+import { px } from './sizes';
 
 export type LayerTools = {
   /** What there is now: a press may have changed it. */
@@ -19,10 +22,19 @@ export type Layer = {
   readonly frame: HTMLElement;
   /** Draws what the shapes look like now, and leaves a real screen as it is. */
   readonly draw: () => void;
+  /** Where a shape of that scene is seen, as far as things are scrolled now. */
+  readonly boxIn: (scene: Scene, id: string) => Box | undefined;
 };
 
 const SVG = 'http://www.w3.org/2000/svg';
-export const px = (value: number): string => `${String(tidy(value))}px`;
+
+const put = ({ style }: HTMLElement, { x, y, width, height }: Box) =>
+  Object.assign(style, {
+    translate: `${px(x)} ${px(y)}`,
+    width: px(width),
+    height: px(height),
+  });
+const sizeOf = ({ width, height }: Box): number => width * height;
 
 export function createLayer(page: Document, id: string, tools: LayerTools): Layer {
   const { view, screens, pressLabel } = tools;
@@ -38,9 +50,14 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   frame.toggleAttribute('data-real', real !== undefined);
   if (real !== undefined) frame.append(real);
 
-  const picture = (): Element => {
+  const svg = page.createElementNS(SVG, 'svg');
+  frame.append(svg);
+  const areas = createAreas(frame, id, () => {
+    picture();
+  });
+  const picture = (): void => {
     const { scene, prototype } = view();
-    const svg = page.createElementNS(SVG, 'svg');
+    const { markOf } = scrolledScreen(scene, id, (one) => areas.scrolledBy(one));
     const { x, y, width, height } = boundsOf(scene, id) ?? { x: 0, y: 0, width: 1, height: 1 };
     // On a real screen, a shape without a text that leads on only marks a place of it
     const places = new Set(real === undefined ? [] : prototype.from(id).map((move) => move.at));
@@ -48,52 +65,47 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
       .inside(id)
       .filter((one) => !places.has(one) || nameOf(scene, one) !== '');
     const marks = [...(real === undefined ? [id] : []), ...inside].flatMap(
-      (one) => scene.markOf(one) ?? [],
+      (one) => markOf(one) ?? [],
     );
     const viewBox = [x, y, width, height].map((value) => String(tidy(value))).join(' ');
     paint(svg, mark('svg', { viewBox, 'aria-hidden': 'true' }, marks));
-    return svg;
   };
   /** The places that can be pressed, by what they are for: the focus stays on one when the screen changes under it. */
   let buttons = new Map<string, HTMLButtonElement>();
   const presses = new Map<string, () => void>();
-  const placed = (key: string, label: string, place: Box, press: () => void): HTMLButtonElement => {
+  const placed = (
+    key: string,
+    { label, spot: { box } }: { label: string; spot: Spot },
+    press: () => void,
+  ): HTMLButtonElement => {
     presses.set(key, press);
     const known = buttons.get(key);
     const button = known ?? page.createElement('button');
     if (known === undefined) button.addEventListener('click', () => presses.get(key)?.());
     button.type = 'button';
     button.setAttribute('aria-label', label);
-    Object.assign(button.style, {
-      translate: `${px(place.x)} ${px(place.y)}`,
-      width: px(place.width),
-      height: px(place.height),
-    });
+    put(button, box);
     return button;
   };
   const draw = (): void => {
     const { scene, prototype } = view();
-    const box = boundsOf(scene, id);
-    /** What is seen of a shape, from the corner of the screen. What is cut off cannot be pressed. */
-    const spotOf = (one: string): Box | undefined => {
-      const own = seenBounds(scene, one);
-      return own && box && { ...own, ...minus(own, box) };
-    };
+    const inside = [...(real === undefined ? [id] : []), ...prototype.inside(id)];
+    const laid = areas.lay(scene, inside);
     const moves = prototype.from(id).flatMap((move) => {
-      const place = move.place && spotOf(move.at);
-      return place === undefined ? [] : [{ ...move, place }];
+      const spot = move.place && areas.spotOf(scene, move.at);
+      return spot === undefined ? [] : [{ ...move, spot }];
     });
     const leading = new Set(moves.map((move) => move.at));
     const turns = [id, ...prototype.inside(id)].flatMap((one) => {
       // A line that begins there goes before
       const label = leading.has(one) ? undefined : pressLabel(one);
-      const place = spotOf(one);
-      return label === undefined || place === undefined ? [] : [{ id: one, label, place }];
+      const spot = areas.spotOf(scene, one);
+      return label === undefined || spot === undefined ? [] : [{ id: one, label, spot }];
     });
     const next = new Map([
       ...turns.map((turn): [string, HTMLButtonElement] => {
         const key = `turn ${turn.id}`;
-        const button = placed(key, turn.label, turn.place, () => {
+        const button = placed(key, turn, () => {
           tools.press(turn.id);
         });
         button.dataset['turns'] = '';
@@ -103,26 +115,34 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
         const key = `move ${move.line} ${move.to}`;
         return [
           key,
-          placed(key, move.label, move.place, () => {
+          placed(key, move, () => {
             tools.go(move);
           }),
         ];
       }),
     ]);
     // The smaller one lies on the larger one, whichever comes first in the drawing
-    const sized = [...turns.map(({ place }) => place), ...moves.map(({ place }) => place)]
-      .map(({ width, height }, i) => ({ i, area: width * height }))
-      .toSorted((a, b) => b.area - a.area);
-    const all = [...next.values()];
-    for (const [rank, { i }] of sized.entries())
-      all[i]?.style.setProperty('z-index', String(rank + 1));
+    const spots = [...turns, ...moves].map(({ spot }) => spot);
+    const all = [...next.values()].flatMap((place, i) => {
+      const spot = spots[i];
+      return spot === undefined ? [] : [{ ...spot, place }];
+    });
+    const sized = [...all, ...laid].toSorted((a, b) => sizeOf(b.box) - sizeOf(a.box));
+    for (const [rank, { place }] of sized.entries())
+      place.style.setProperty('z-index', String(rank + 1));
+    for (const { place, box } of laid) put(place, box);
     const focused = [...buttons].find(([, button]) => button === page.activeElement)?.[0];
+    for (const old of buttons.values()) old.remove();
     buttons = next;
-    const others = [...frame.children].filter((old) => old !== real);
-    for (const old of others) old.remove();
-    frame.append(picture(), ...all);
+    for (const { on, place } of all) on.append(place);
+    picture();
     if (focused !== undefined) (next.get(focused) ?? frame).focus({ preventScroll: true });
   };
   draw();
-  return { id, frame, draw };
+  return {
+    id,
+    frame,
+    draw,
+    boxIn: (scene, one) => scrolledScreen(scene, id, (each) => areas.scrolledBy(each)).seenBox(one),
+  };
 }

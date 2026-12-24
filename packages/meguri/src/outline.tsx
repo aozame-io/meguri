@@ -4,7 +4,7 @@ import type { Stage, Thing } from '@meguri-dev/core';
 import { around, familyOf, plain, type Entry } from '@meguri-dev/core/internal';
 
 import { ChevronRightIcon, EyeIcon, EyeOffIcon, LockIcon } from '#icons';
-import { useEffect, useId, useRef, useState } from '#jsx';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
 import { Muted, Tool, Tree, type TreeItem, type TreeRow } from '#soroe-ui';
 
 import { cx } from './cx';
@@ -82,7 +82,8 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
     lineOf(ref.current, last)?.scrollIntoView({ block: 'nearest' });
   }, [last, open]);
 
-  useEffect(() => {
+  // Before anything is seen: a key that is pressed right then would else be lost
+  useLayoutEffect(() => {
     const list = ref.current;
     const onKeyDown = (event: KeyboardEvent): void => {
       const by = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : undefined;
