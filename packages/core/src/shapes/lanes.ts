@@ -1,6 +1,6 @@
 /** Lanes: containers with a title, on top of them or on their left side. */
 import type { Shape } from '../model';
-import { lengthOf, type Params } from './form';
+import { fixedRadius, lengthOf, type Params } from './form';
 
 /** The number of the form that says that the title is on the left side. A file says it by the way the text runs. */
 export const ON_SIDE = 'onSide';
@@ -27,6 +27,8 @@ export const titleOf = (width: number, height: number, params: Params): number =
 /** How round the corners of a lane are: they follow the title, so that a large lane has no large corners. */
 export function laneRadius(width: number, height: number, params: Params): number {
   const title = titleOf(width, height, params);
+  const fixed = fixedRadius(params);
+  if (fixed !== undefined) return Math.min(title / 2, fixed);
   const part = Math.min(50, Math.max(0, params['arcSize'] ?? 15)) / 100;
   return Math.min(title / 2, title * part * 3);
 }

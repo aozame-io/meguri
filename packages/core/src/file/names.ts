@@ -181,6 +181,7 @@ export function lookup(style: StyleMap): (key: string) => string | undefined {
 export const PARAMS = [
   'size',
   'arcSize',
+  'absoluteArcSize',
   'position',
   'position2',
   'base',

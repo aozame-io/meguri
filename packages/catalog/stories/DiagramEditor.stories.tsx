@@ -5,6 +5,7 @@ import { mathjax } from 'meguri/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { switchShadow } from './diagramEdges';
 import { drawnThings, updateKit } from './diagramKits';
 import {
   changeComponent,
@@ -28,7 +29,7 @@ import {
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
 import { chooseFirst, readCard } from './diagramReading';
-import { changeByText, exploreServices, findServer, findText } from './diagramWays';
+import { changeByText, exploreServices, findLifeline, findServer, findText } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -42,6 +43,7 @@ import {
   signIn,
   sequence,
 } from './sampleDiagram';
+import { notes } from './sampleEdges';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
@@ -124,17 +126,7 @@ export const OwnShapes: Story = {
 /** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
 export const SequenceDiagram: Story = {
   args: { label: 'Sign-in', defaultDiagram: sequence },
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
-    if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
-    await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
-    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
-    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
-    await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
-  }),
+  play: inEnglish(findLifeline),
 };
 
 /** New lines go around the shapes in between, and find another way when a shape is moved into theirs. */
@@ -230,6 +222,12 @@ export const DrawnWithThePen: Story = {
 export const Styles: Story = {
   args: { label: 'A shop', defaultDiagram: shop },
   play: inEnglish(changeStyle),
+};
+
+/** Round corners in pixels, which stay the same at every size, and shadows with a color, a place and a soft edge. */
+export const CornersAndShadows: Story = {
+  args: { label: 'A sign-in card', defaultDiagram: notes },
+  play: inEnglish(switchShadow),
 };
 
 /** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */

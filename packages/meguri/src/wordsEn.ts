@@ -3,6 +3,7 @@ import { ABOUT_WORDS } from './aboutWords';
 import { BPMN_WORDS } from './bpmnWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
@@ -44,6 +45,7 @@ export const en: DiagramWords = {
   ...LAYOUT_WORDS.en,
   ...ABOUT_WORDS.en,
   ...BPMN_WORDS.en,
+  ...EDGE_WORDS.en,
   ...EFFECT_WORDS.en,
   ...EXPLORE_WORDS.en,
   ...RULE_WORDS.en,

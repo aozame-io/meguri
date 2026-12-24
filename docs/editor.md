@@ -388,6 +388,18 @@ The button “Stop the flow” above the drawing holds everything still. For a p
 nothing moves in the first place. An SVG file moves too, and follows the same setting. In a PNG file and on paper, the dots
 stand still on the line.
 
+## Corners and shadows
+
+With “Rounded corners”, the format panel has the “Corner radius” in pixels. It stays the same when the shape gets another size, and
+is never more than half of the shorter side. A radius of 999 therefore makes a pill. Shapes that say nothing of it are
+rounded in proportion to their size, until you change the number. The corners of a lane go no further than its title.
+
+With “Shadow”, choose the color, the opacity, how far the shadow lies to the right (X) and below (Y), and how soft its edge
+is. “Measures and CSS” writes both as `border-radius` and `box-shadow`.
+
+In `.drawio` files the radius is `absoluteArcSize` with `arcSize`, and the shadow is `shadowColor`, `shadowOpacity`,
+`shadowOffsetX`, `shadowOffsetY` and `shadowBlur`.
+
 ## Hand-drawn shapes
 
 “Hand-drawn” in the format panel draws a shape or a line with strokes that are a little uneven. “Filling” says how the

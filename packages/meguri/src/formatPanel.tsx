@@ -29,6 +29,7 @@ import { BendPart } from './bendPart';
 import { BpmnPart } from './bpmnPart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
+import { EdgeRows } from './edgeRows';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
 import { ToldPart } from './fromText';
@@ -130,6 +131,9 @@ function LookPart({
           {words.sketch}
         </Choice>
       </div>
+      {shape === undefined ? null : (
+        <EdgeRows editor={editor} words={words} ids={ids} look={look} shape={shape} />
+      )}
       {shape === undefined || look.sketch === undefined ? null : (
         <ChooseRow
           label={words.sketchFill}

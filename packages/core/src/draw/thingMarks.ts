@@ -17,6 +17,7 @@ import type { Colors } from './dark';
 import { flowingDashes, flowMarks } from './flow';
 import { gradientId, gradientMark } from './gradient';
 import { laneMarks } from './laneMarks';
+import { shadowMarks } from './shadow';
 import { sketched } from './sketch';
 import { tableMarks } from './tableMarks';
 import type { Measure } from './text';
@@ -139,14 +140,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
     ...tooltipMarks(shape, said, live),
     ...(hasGradient ? [gradientMark(look)] : []),
     ...(look.shadow && (!hasNoOutline || (edge !== undefined && look.fill !== undefined))
-      ? [
-          mark('path', {
-            d: edge === undefined ? d : pathText(edge),
-            transform: 'translate(2 3)',
-            fill: '#000000',
-            'fill-opacity': 0.25,
-          }),
-        ]
+      ? shadowMarks(look, edge === undefined ? d : pathText(edge), box)
       : []),
     ...(live && edge !== undefined
       ? [

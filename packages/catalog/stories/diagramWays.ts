@@ -62,3 +62,16 @@ export async function findText({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
   await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
 }
+
+/** Looks for the shapes of a sequence diagram in the list. */
+export async function findLifeline({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+  if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
+  await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
+  await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
+  await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
+  await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
+}

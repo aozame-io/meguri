@@ -7,6 +7,7 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { componentIn, linksIn } from './components';
 import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
+import { shadeIn } from './shades';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
 import { wayIn } from './ways';
@@ -28,6 +29,7 @@ const looks = (look: Look): Entries => ({
   opacity: numbered(look.opacity * 100),
   rounded: bit(look.rounded),
   shadow: bit(look.shadow),
+  ...shadeIn(look.shade),
   ...sketchIn(look.sketch),
 });
 

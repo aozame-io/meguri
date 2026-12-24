@@ -7,6 +7,7 @@ import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import type { Laid, Scene } from '../draw/scene';
 import type { RichText, TextLook } from '../model';
+import { shadeReach } from '../shade';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
 
 /** With fewer things than this, all are drawn: leaving some out would save nothing. */
@@ -35,7 +36,11 @@ function shapeReach(placed: Placed): Box {
   const beside = x === 0 && y === 0 ? 0 : Math.max(box.width, box.height);
   return grow(
     boxAround(cornersOn({ shape, box, rotation })) ?? box,
-    EDGE + look.strokeWidth + beside + textRoom(said?.text ?? shape.text, textLook),
+    EDGE +
+      look.strokeWidth +
+      shadeReach(look) +
+      beside +
+      textRoom(said?.text ?? shape.text, textLook),
   );
 }
 function lineReach(laid: Laid): Box | undefined {
