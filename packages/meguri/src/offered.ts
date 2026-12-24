@@ -1,6 +1,7 @@
 /** The shapes of the list, by the kind of diagram they belong to, and how one is found by its name. */
 import {
   BPMN_SHAPES,
+  FRAME,
   LANE_ON_SIDE,
   LANE_TABLE,
   TABLE,
@@ -44,7 +45,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'message',
     ],
   ],
-  ['containers', ['swimlane', LANE_ON_SIDE, TITLED_TABLE, LANE_TABLE]],
+  ['containers', [FRAME, 'swimlane', LANE_ON_SIDE, TITLED_TABLE, LANE_TABLE]],
   [
     'flowchart',
     [

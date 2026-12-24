@@ -33,6 +33,7 @@ import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
+import { StackPart } from './stackPart';
 import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
 
@@ -263,6 +264,7 @@ export function FormatPanel({
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
+      {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       <LayerRow {...some} />
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />

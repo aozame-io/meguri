@@ -12,6 +12,7 @@ import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
 import type { PlayWords } from './playWords';
 import type { RuleWords } from './ruleWords';
+import type { StackWords } from './stackWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
 import { en } from './wordsEn';
@@ -32,6 +33,7 @@ export type DiagramWords = AboutWords &
   LayoutWords &
   PlayWords &
   RuleWords &
+  StackWords &
   TableWords & {
     /** The name of the bar of buttons. */
     tools: string;
@@ -244,6 +246,9 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     dataWays: { ...words.dataWays, ...own.dataWays },
     flows: { ...words.flows, ...own.flows },
     ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },
+    stackWays: { ...words.stackWays, ...own.stackWays },
+    stackAligns: { ...words.stackAligns, ...own.stackAligns },
+    sizings: { ...words.sizings, ...own.sizings },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },

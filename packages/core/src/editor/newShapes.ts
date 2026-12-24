@@ -6,6 +6,7 @@ import type { Shape } from '../model';
 import type { Params } from '../shapes/form';
 import { ON_SIDE } from '../shapes/lanes';
 import { DEVICES } from '../shapes/networkForms';
+import type { Stack } from '../stack';
 import { BPMN_SHAPES, paramsFor } from './bpmnShapes';
 
 const SIZES: Readonly<Record<string, Size>> = {
@@ -31,6 +32,7 @@ const SIZES: Readonly<Record<string, Size>> = {
   line: { width: 160, height: 10 },
   swimlane: { width: 200, height: 200 },
   swimlaneOnSide: { width: 320, height: 120 },
+  stackFrame: { width: 200, height: 200 },
   table: { width: 180, height: 120 },
   titledTable: { width: 180, height: 150 },
   laneTable: { width: 280, height: 240 },
@@ -66,9 +68,20 @@ export const sizeOf = (shape: string): Size =>
 /** Offered under a name of their own, though they are another form with its title elsewhere. */
 export const LANE_ON_SIDE = 'swimlaneOnSide';
 const ROUNDED = 'roundedRectangle';
+/** A container that is as large as what lies in it, one below the other. */
+export const FRAME = 'stackFrame';
+const PADDING = 16;
+export const STACK: Stack = {
+  way: 'column',
+  gap: 10,
+  padding: { top: PADDING, right: PADDING, bottom: PADDING, left: PADDING },
+  align: 'start',
+  along: 'start',
+};
 const FORM_OF: Readonly<Record<string, string>> = {
   [LANE_ON_SIDE]: 'swimlane',
   [ROUNDED]: 'rectangle',
+  [FRAME]: 'rectangle',
 };
 export const isRounded = (shape: string): boolean => shape === ROUNDED;
 export const formNameOf = (shape: string): string =>
@@ -91,6 +104,14 @@ export function freshShape(shape: string, layer: string, box: Box): Shape {
   const thing = newShape(formNameOf(shape), layer, box);
   const bpmn = BPMN_SHAPES[shape];
   if (bpmn !== undefined) return { ...thing, params: { ...thing.params, ...bpmn.params } };
+  if (shape === FRAME)
+    return {
+      ...thing,
+      container: true,
+      foldable: false,
+      stack: STACK,
+      sizing: { width: 'content', height: 'content' },
+    };
   if (isRounded(shape)) return { ...thing, look: { ...thing.look, rounded: true } };
   return shape === LANE_ON_SIDE
     ? { ...thing, textLook: { ...thing.textLook, sideways: true } }

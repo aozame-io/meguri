@@ -392,8 +392,38 @@ The sign at the title folds a container to its title and opens it again. A line 
 at the container for that time.
 
 Without a mouse, choose a shape and pick its container under “Lies in” in the format panel. The panel also folds a
-container, and has the side and the size of its title and the color below it. The size of a container does not follow
-what lies in it: make it larger yourself when you need room.
+container, and has the side and the size of its title and the color below it. The size of a container follows
+what lies in it only with [auto layout](#auto-layout): without it, make it larger yourself when you need room.
+
+## Auto layout
+
+A frame with auto layout puts what lies in it side by side or from top to bottom, and is as large as that. Write more
+on a button, and the button, the frame around it and everything beside it make room. Use it for cards, buttons, lists
+and whole screens.
+
+There are three ways to a frame:
+
+- Take “Frame, auto layout” from the containers in the list of shapes, and drag shapes into it.
+- Choose shapes on the page and press Shift+A, or “Frame with auto layout” in the menu “Order and groups”. The frame
+  goes around them where they stand, and takes over their direction and the gap between them.
+- Choose a container, and give it a “Direction” under “Auto layout” in the format panel.
+
+Drag a shape in the frame to change the order, or press an arrow key. What is dropped on the frame goes to the place
+where the pointer is. The panel has the gap, the padding, and where things stand when there is room to spare.
+
+“Width by” and “Height by” say how long each side of a shape is:
+
+| Choice          | The side is as long as                          | For                              |
+| --------------- | ----------------------------------------------- | -------------------------------- |
+| Fixed           | You made it                                     | Every shape                      |
+| Fit the content | The text, or what lies in the frame             | Frames, rectangles and texts     |
+| Fill the frame  | The room in the frame; several of them share it | Shapes in a frame, if not turned |
+
+Pull a side by hand, and it becomes fixed. A frame cannot fit what fills it: when you choose “Fill the frame” along its
+direction, the frame becomes fixed there.
+
+A `.drawio` file keeps the auto layout in words of its own. In diagrams.net everything stands in the same place, and
+does not move by itself.
 
 ## Tables
 
@@ -542,23 +572,24 @@ move the view.
 
 Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing.
 
-| Key                        | What it does                                                      |
-| -------------------------- | ----------------------------------------------------------------- |
-| Enter                      | Chooses the first shape, then writes on the one that is chosen    |
-| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page |
-| Arrow keys                 | Move by one step of the grid, with Shift by 1                     |
-| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                     |
-| F2, or a letter            | Writes on the chosen shape                                        |
-| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing  |
-| Delete, Backspace          | Takes away what is chosen, with the lines that end there          |
-| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                        |
-| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                  |
-| Ctrl+D, Ctrl+A             | Duplicate, choose everything                                      |
-| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                         |
-| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                    |
-| Ctrl+L                     | Locks what is chosen                                              |
-| Ctrl+F                     | Finds a text                                                      |
-| Shift+1                    | Shows everything                                                  |
+| Key                        | What it does                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| Enter                      | Chooses the first shape, then writes on the one that is chosen                               |
+| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                            |
+| Arrow keys                 | Move by one step of the grid, with Shift by 1; in a frame with auto layout, change the order |
+| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                |
+| F2, or a letter            | Writes on the chosen shape                                                                   |
+| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                             |
+| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                     |
+| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                   |
+| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                             |
+| Ctrl+D, Ctrl+A             | Duplicate, choose everything                                                                 |
+| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                    |
+| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
+| Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
+| Ctrl+L                     | Locks what is chosen                                                                         |
+| Ctrl+F                     | Finds a text                                                                                 |
+| Shift+1                    | Shows everything                                                                             |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
 that opens the field itself comes before the input method. Copies go through the clipboard as the text of a

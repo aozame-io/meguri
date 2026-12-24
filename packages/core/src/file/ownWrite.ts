@@ -109,6 +109,8 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     foldable: set(thing.foldable),
     otherSize: thing.otherSize,
     placed: pairMaybe(thing.placed),
+    stack: thing.stack,
+    sizing: thing.sizing,
     ...looks,
   };
 }

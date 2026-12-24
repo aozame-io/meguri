@@ -3,6 +3,7 @@
  * stands at, and nothing is guessed.
  */
 import type { Box, Point } from '../canvas/geometry';
+import type { Sides } from '../stack';
 import { colorOf } from './color';
 import { DiagramError } from './error';
 
@@ -74,6 +75,17 @@ export const box: Read<Box> = (value, at) => {
   const [x = 0, y = 0, width = 0, height = 0] = numbers(value, at, 4);
   if (width < 0 || height < 0) throw wrong(at, 'a box with a size');
   return { x, y, width, height };
+};
+
+/** A length for each side of a box. */
+export const sides: Read<Sides> = (value, at) => {
+  const { need } = partsOf(value, at);
+  return {
+    top: need('top', number),
+    right: need('right', number),
+    bottom: need('bottom', number),
+    left: need('left', number),
+  };
 };
 
 /** Reads the parts of an object by their names. One that is left out has the value it usually has. */

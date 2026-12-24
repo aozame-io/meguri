@@ -6,6 +6,7 @@ import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
+import { sizingIn, stackIn } from './stacks';
 
 export type Entries = Record<string, string | undefined>;
 
@@ -77,6 +78,8 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         image: imageIn(thing.image),
         container: bit(thing.container),
         collapsible: bit(thing.foldable),
+        ...stackIn(thing.stack),
+        ...sizingIn(thing.sizing),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

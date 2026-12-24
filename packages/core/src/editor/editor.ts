@@ -2,7 +2,7 @@
  * The state of an editor, without a screen: the drawing with its history, the page that is shown, what is chosen, and
  * what part is in sight. The canvas (stage.ts) and the panels read it and ask it to change.
  */
-import type { Point } from '../canvas/geometry';
+import type { Box, Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
 import type { Selection } from '../canvas/selection';
 import type { View } from '../canvas/view';
@@ -13,8 +13,11 @@ import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import { withFormulas, type Measure } from '../draw/text';
 import type { DrawOptions } from '../draw/thingMarks';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
+import { familyOf, placeOf } from '../shapes/place';
 import { withText } from './edits';
 import { layerOf } from './layers';
+import { placedAt } from './sizes';
+import { stacked } from './stacking';
 import { tidied } from './tableGrid';
 
 export type ToolName = 'select' | 'hand' | 'line' | 'comment';
@@ -118,6 +121,22 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       history: { ...history, now: { ...history.now, value } },
     });
   };
+  /** The page after an edit, with its tables and stacks in order. */
+  const inOrder = (next: Page): Page => stacked(page(), tidied(page(), next), drawing.measure);
+  /** The same for a drag, in which some shapes stay at the pointer: a stack only keeps their places free. */
+  const inHand = (next: Page, held: readonly string[]): Page => {
+    const laid = inOrder(next);
+    if (laid === next || held.length === 0) return laid;
+    const { byId } = familyOf(next.things);
+    const places = held.flatMap((id): [string, Box][] => {
+      const thing = byId.get(id);
+      const own = familyOf(laid.things).byId.get(id);
+      if (thing?.kind !== 'shape' || own?.kind !== 'shape') return [];
+      const { width, height } = own.box;
+      return [[id, { ...placeOf(familyOf(next.things), thing).box, width, height }]];
+    });
+    return placedAt(laid, new Map(places));
+  };
   const isPlain = (): boolean => state.whitePaper || isDarkPage(page());
 
   return {
@@ -167,7 +186,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     },
     /** An edit of the page. Edits with the same `group`, right after each other, are one step to go back. */
     edit(change: (page: Page) => Page, options: { select?: Selection; group?: string } = {}): void {
-      const next = tidied(page(), change(page()));
+      const next = inOrder(change(page()));
       if (next === page()) {
         if (state.draft !== undefined) set({ draft: undefined });
         if (options.select !== undefined) aside({ selection: options.select });
@@ -188,10 +207,10 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       const comments = next.length === 0 ? undefined : next;
       aside({ diagram: withPage({ ...page(), comments }) });
     },
-    /** Shows a page that is no edit yet. */
-    draft(next: Page | undefined): void {
+    /** Shows a page that is no edit yet. What is `held` stays where it is on that page. */
+    draft(next: Page | undefined, held: readonly string[] = []): void {
       if (state.fixed && next !== undefined) return;
-      set({ draft: next === undefined ? undefined : tidied(page(), next) });
+      set({ draft: next === undefined ? undefined : inHand(next, held) });
     },
     undo(): void {
       step(undo(state.history));

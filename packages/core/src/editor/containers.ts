@@ -1,5 +1,5 @@
 /** Shapes that hold others: what lies in them moves along with them, and is not seen while they are folded. */
-import { add, middle, minus, turned, wholeTurn, type Point } from '../canvas/geometry';
+import { boxFromCorner, middle, minus, turned, wholeTurn, type Point } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import type { Line, Page, Shape, Thing } from '../model';
 import { foldedSize } from '../shapes/lanes';
@@ -21,6 +21,11 @@ import { onSheet, shiftedLine } from './groups';
 
 const isContainer = (thing: Thing | undefined): thing is Shape =>
   thing?.kind === 'shape' && thing.container;
+
+/** Forms that are only what lies in them, or a text: nothing is put into those. */
+const NEVER: ReadonlySet<string> = new Set(['group', 'text', 'line', 'image']);
+export const canHold = ({ shape, placed }: Shape): boolean =>
+  !NEVER.has(shape) && placed === undefined;
 
 /** The front container at a point of the sheet that something can be put into. */
 export function containerAt(
@@ -119,13 +124,11 @@ export const folded = (page: Page, ids: readonly string[], collapsed: boolean): 
   patched(page, ids, (thing) => {
     if (!isContainer(thing) || thing.collapsed === collapsed) return thing;
     const { box, rotation } = thing;
-    const { width, height } = thing.otherSize ?? (collapsed ? foldedSize(thing) : box);
-    const corner = turned(box, middle(box), rotation);
-    const center = add(corner, turned({ x: width / 2, y: height / 2 }, { x: 0, y: 0 }, rotation));
+    const size = thing.otherSize ?? (collapsed ? foldedSize(thing) : box);
     return {
       ...thing,
       collapsed,
-      box: { x: center.x - width / 2, y: center.y - height / 2, width, height },
+      box: boxFromCorner(box, rotation, size),
       otherSize: { width: box.width, height: box.height },
     };
   });

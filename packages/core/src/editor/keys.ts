@@ -98,6 +98,11 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
       // Goes through the things once one is chosen, and after the last one on to what follows the drawing
       return only !== undefined && commands.step(event.shiftKey ? -1 : 1);
     }
+    case 'A': {
+      if (!event.shiftKey || !commands.canStack()) return false;
+      commands.stack();
+      return true;
+    }
     case 'Enter':
     case 'F2': {
       if (only === undefined) return commands.step(1);

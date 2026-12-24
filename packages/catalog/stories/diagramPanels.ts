@@ -105,3 +105,35 @@ export async function settleComment({ canvas, canvasElement, userEvent }: Steps)
   await userEvent.click(panel.getByRole('checkbox', { name: 'Show settled ones' }));
   await expect(await panel.findByText('Settled')).toBeVisible();
 }
+
+/** Keeps the paper white in the dark theme, and lets it go with the theme again. */
+export async function turnPaper({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
+  await openFormat(canvas, userEvent);
+  const white = await canvas.findByRole('checkbox', { name: 'White paper in the dark theme' });
+  await userEvent.click(white);
+  await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'white'));
+  await userEvent.click(white);
+  await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
+}
+
+/** Puts the buttons of the card below each other, and lets one of them be as wide as the other. */
+export async function fillCard({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(6));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}');
+  await openFormat(canvas, userEvent);
+  const way = await canvas.findByRole('combobox', { name: 'Direction' });
+  // The panel follows what is chosen a moment later
+  await waitFor(() => expect(way).toHaveValue('row'));
+  await userEvent.selectOptions(way, 'column');
+  await waitFor(() => expect(way).toHaveValue('column'));
+  drawing.focus();
+  await userEvent.keyboard('{Tab}{Tab}');
+  await waitFor(() => expect(canvas.getByText(/“Change the day”/u)).toBeInTheDocument());
+  const width = await canvas.findByRole('combobox', { name: 'Width by' });
+  await userEvent.selectOptions(width, 'fill');
+  await waitFor(() => expect(width).toHaveValue('fill'));
+}

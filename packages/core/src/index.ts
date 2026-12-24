@@ -32,6 +32,7 @@ export {
 } from './model';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
+export type { Sizing, Stack } from './stack';
 export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';

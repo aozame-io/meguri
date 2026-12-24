@@ -17,6 +17,7 @@ import { continuedTo, inserted, moved, ordered, type Place, type Side } from './
 import { linkCommands } from './links';
 import { freshShape, sizeOf } from './newShapes';
 import { meant } from './picking';
+import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
 
@@ -67,6 +68,12 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
   };
   /** The page with something new on it, with its middle at the point, in a container when there is one. */
   const withNew = (what: Stamp, point: Point, home: Placed | undefined): Copies => {
+    const { page, ids } = withStamp(what, point, home);
+    if (home?.shape.stack === undefined) return { page, ids };
+    const slot = slotAt(editor.scene(), home, point);
+    return { page: slotted(page, ids, home.shape.id, slot), ids };
+  };
+  const withStamp = (what: Stamp, point: Point, home: Placed | undefined): Copies => {
     const page = editor.page();
     if (typeof what === 'string') {
       const thing = made(what, point, home);
@@ -93,6 +100,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
     ...arranging(editor),
     ...bendCommands(editor),
     ...containing(editor),
+    ...stacking(editor),
     ...tableCommands(editor),
     show,
     order,
@@ -149,7 +157,7 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
       const copy = copyOf(page, editor.selection(), by, editor.layer());
       if (copy.ids.length === 0) return;
       const next = now === undefined ? copy.page : rehomed(copy.page, copy.ids, now);
-      editor.edit(() => next, { select: copy.ids });
+      editor.edit(() => behindInStack(next, editor.selection(), copy.ids), { select: copy.ids });
     },
     selectAll(): void {
       editor.select(order());
@@ -164,7 +172,9 @@ export function createCommands(editor: Editor, { screen, newText, visit }: Comma
     },
     nudge(by: Point): void {
       const ids = topmost(editor.page(), editor.selection());
-      editor.edit((page) => moved(page, ids, by), { group: `nudge ${ids.join(' ')}` });
+      editor.edit((page) => steppedInStack(page, ids, by) ?? moved(page, ids, by), {
+        group: `nudge ${ids.join(' ')}`,
+      });
       show();
     },
     arrange(to: Place): void {
