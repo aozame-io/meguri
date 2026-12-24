@@ -18,7 +18,7 @@ import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
 import { gridMarks } from './gridMarks';
-import { visitFrom } from './links';
+import { visitFrom, type Lead } from './links';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
 import { thingAt } from './picking';
@@ -48,6 +48,8 @@ export type StageOptions = {
   onComment?: (place: CommentPlace) => void;
   /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
   screens?: Screens;
+  /** What a press or Enter on a thing does while `fixed`, instead of opening its link. */
+  lead?: Lead;
   /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
   whole?: HTMLElement | null;
 };
@@ -169,6 +171,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     screen,
     visit: visitFrom(page),
     newText: () => (options.words?.() ?? WORDS).newText,
+    lead: options.lead,
   });
   const screens =
     options.screens && createScreens(host, { open: options.screens, before: over, onUse: onDraw });

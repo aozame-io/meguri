@@ -8,6 +8,7 @@ import type { CommentWords } from './commentWords';
 import type { ComponentWords } from './componentWords';
 import type { DownloadKind } from './downloads';
 import type { EffectWords } from './effectWords';
+import type { ExploreWords } from './exploreWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
@@ -31,6 +32,7 @@ export type DiagramWords = AboutWords &
   CommentWords &
   ComponentWords &
   EffectWords &
+  ExploreWords &
   FromTemplateWords &
   FromTextWords &
   LayoutWords &
@@ -249,6 +251,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     gatewayKinds: { ...words.gatewayKinds, ...own.gatewayKinds },
     dataWays: { ...words.dataWays, ...own.dataWays },
     flows: { ...words.flows, ...own.flows },
+    exploreWays: { ...words.exploreWays, ...own.exploreWays },
     ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },
     stackWays: { ...words.stackWays, ...own.stackWays },
     stackAligns: { ...words.stackAligns, ...own.stackAligns },
