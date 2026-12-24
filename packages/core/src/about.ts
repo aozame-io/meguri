@@ -1,0 +1,23 @@
+/** What is kept with a thing beside its text and its look. */
+
+/** One thing that is known about a thing: `owner`, `Mika`. */
+export type Datum = { readonly name: string; readonly value: string };
+export type About = {
+  /** Where a click leads: an address, or a page of the drawing. */
+  readonly link?: string | undefined;
+  /** Shown while the pointer rests on it. */
+  readonly tooltip?: string | undefined;
+  /** Each name once. */
+  readonly data?: readonly Datum[] | undefined;
+  /** Whether `%name%` in the text is filled in with the data of that name. */
+  readonly placeholders?: boolean | undefined;
+  readonly told?: Told | undefined;
+};
+
+/** How a thing came out of a text. */
+export type Told = {
+  /** The text itself, on the group that holds all that was made of it. */
+  readonly text?: string | undefined;
+  /** What a thing in there is called, so that it is found again when the text was changed. */
+  readonly key?: string | undefined;
+};

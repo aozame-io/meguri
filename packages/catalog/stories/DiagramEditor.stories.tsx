@@ -28,7 +28,7 @@ import {
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
 import { chooseFirst, readCard } from './diagramReading';
-import { exploreServices, findServer } from './diagramWays';
+import { changeByText, exploreServices, findServer, findText } from './diagramWays';
 import { process } from './sampleBpmn';
 import { products } from './sampleComponents';
 import {
@@ -96,14 +96,7 @@ export const Empty: Story = {
 
 /** Ctrl+F finds a text on any page, and the overview in the corner shows which part of the page is in sight. */
 export const Finding: Story = {
-  play: inEnglish(async ({ canvas, userEvent }) => {
-    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
-    await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
-    await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
-    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
-    await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
-  }),
+  play: inEnglish(findText),
 };
 
 /** “Follow the lines” shows one shape with what it is joined with. A press on another one goes on to that, and the plus sign shows what is further away. */
@@ -154,6 +147,12 @@ export const AroundShapes: Story = {
 export const FromText: Story = {
   args: { label: 'From a text', defaultDiagram: fromText },
   play: inEnglish(drawnThings(13)),
+};
+
+/** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */
+export const EditedByText: Story = {
+  args: { label: 'Edited by its text', defaultDiagram: empty },
+  play: inEnglish(changeByText),
 };
 
 /** The first press chooses a table, the next one a cell. Tab writes on in the next cell, and adds a row after the last. */

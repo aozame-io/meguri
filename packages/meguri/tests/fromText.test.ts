@@ -41,18 +41,42 @@ test('puts the diagram on the page as one step, and says what it cannot read', a
   await flush();
   expect(dialog.open).toBe(false);
   expect(dialog.textContent).not.toContain('none of these');
-  expect(kinds(thingsOf(editor.now()))).toBe('rectangle rectangle line');
+  expect(kinds(thingsOf(editor.now()))).toBe('group rectangle rectangle line');
   expect(editor.edits()).toBe(1);
   // Another one finds a place below it
   write('graph TD\n  c');
   await click('Insert');
   const all = thingsOf(editor.now());
-  const [a, c] = [all[0], all[3]];
+  const [a, c] = [all[0], all[4]];
   if (a?.kind !== 'shape' || c?.kind !== 'shape') throw new TypeError('no shapes');
   expect([c.box.x, c.box.y > a.box.y + 90]).toEqual([a.box.x, true]);
   await click('Undo');
   await click('Undo');
   expect(kinds(thingsOf(editor.now()))).toBe('');
+});
+test('the text can be edited later, and changes the diagram as one step', async () => {
+  const editor = await open();
+  const dialog = one('dialog:has(textarea)');
+  if (!(dialog instanceof HTMLDialogElement)) throw new TypeError('no dialog');
+  dialog.showModal();
+  write('graph TD\n  a --> b');
+  await click('Insert');
+  await flush();
+  const field = one('[aria-label="Made from a text"] textarea');
+  if (!(field instanceof HTMLTextAreaElement)) throw new TypeError('no field');
+  expect(field.value).toBe('graph TD\n  a --> b');
+  field.value = 'graph TD\n  a ->';
+  await click('Apply');
+  expect(field.closest('dialog')?.textContent).toContain('Line 2 could not be read.');
+  field.value = 'graph TD\n  a --> b --> c';
+  await click('Apply');
+  await flush();
+  expect(kinds(thingsOf(editor.now()))).toBe('group rectangle rectangle rectangle line line');
+  await click('Undo');
+  await flush();
+  expect(kinds(thingsOf(editor.now()))).toBe('group rectangle rectangle line');
+  const again = one('[aria-label="Made from a text"] textarea');
+  expect(again instanceof HTMLTextAreaElement && again.value).toBe('graph TD\n  a --> b');
 });
 test('is not there to look at only', async () => {
   await open({ readOnly: true });

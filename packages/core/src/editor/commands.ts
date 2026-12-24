@@ -26,6 +26,7 @@ import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stac
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
+import { tellingCommands } from './telling';
 import { variantCommands } from './variants';
 
 export type CommandOptions = {
@@ -104,6 +105,17 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     put(withNew(what, point, containerAt(editor.scene(), point)));
   };
 
+  /** Things from elsewhere, below all that is on the page. */
+  const stampBelow = (things: readonly Thing[]): void => {
+    const { page, ids } = withNew(things, center(), undefined);
+    const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
+    const by =
+      all === undefined || box === undefined
+        ? ZERO
+        : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
+    put({ page: moved(page, ids, by), ids });
+  };
+
   /** The chosen cells, which stay when their texts are taken away. */
   const tabled = (): string[] => {
     const { family } = editor.scene();
@@ -121,6 +133,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...stacking(editor),
     ...styleCommands(editor),
     ...tableCommands(editor),
+    ...tellingCommands(editor, (things) => stampBelow(things)),
     ...variantCommands(editor, show),
     show,
     order,
@@ -131,16 +144,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       add(things, point);
       show();
     },
-    /** Things from elsewhere, below all that is on the page. */
-    stampBelow(things: readonly Thing[]): void {
-      const { page, ids } = withNew(things, center(), undefined);
-      const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
-      const by =
-        all === undefined || box === undefined
-          ? ZERO
-          : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
-      put({ page: moved(page, ids, by), ids });
-    },
+    stampBelow,
     /** A new shape in the middle of what is seen; beside another one that stands just there. */
     addToMiddle(shape: string): void {
       const page = editor.page();

@@ -20,7 +20,7 @@ import {
 import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
 import { readComment } from './comments';
-import { readComponent } from './components';
+import { readComponent, readTold } from './components';
 import { DiagramError } from './error';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
@@ -188,6 +188,7 @@ const thing =
       locked: get('locked', flag, false),
       copyOf: get('copyOf', string, undefined),
       role: get('role', string, undefined),
+      told: get('told', readTold, undefined),
       styled: get('styled', readStyled, undefined),
       unruled: get('unruled', flag, undefined),
       kept: get('drawio', kept, undefined),
