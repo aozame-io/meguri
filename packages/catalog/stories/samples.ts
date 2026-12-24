@@ -1,0 +1,59 @@
+/** The drawings of the stories, by the names that the stories have for them. */
+import { process } from './sampleBpmn';
+import { products } from './sampleComponents';
+import { wired } from './sampleCrossings';
+import {
+  around,
+  drawn,
+  empty,
+  fromText,
+  order,
+  prices,
+  services,
+  signIn,
+  sequence,
+} from './sampleDiagram';
+import { notes } from './sampleEdges';
+import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
+import { card, teas } from './sampleFrames';
+import { kits, signUp } from './sampleKits';
+import { circle } from './sampleMath';
+import { office } from './sampleNetwork';
+import { cup } from './samplePen';
+import { search } from './sampleScreen';
+import { running } from './sampleServices';
+import { shop } from './sampleStyles';
+import { settings } from './sampleSwitches';
+import { ticket } from './sampleTicket';
+
+export const samples = {
+  process,
+  products,
+  wired,
+  around,
+  drawn,
+  empty,
+  fromText,
+  order,
+  prices,
+  services,
+  signIn,
+  sequence,
+  notes,
+  reviewed,
+  screenList,
+  screens,
+  shopFlow,
+  card,
+  teas,
+  kits,
+  signUp,
+  circle,
+  office,
+  cup,
+  search,
+  running,
+  shop,
+  settings,
+  ticket,
+};
