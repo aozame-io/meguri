@@ -7,9 +7,9 @@ import { maybe, oneOf, partsOf, sides, type Read } from './values';
 type Lying = Pick<Pictured, 'fit' | 'crop'>;
 /** Of our own: diagrams.net shows all of a picture, or stretches it. */
 const FIT = 'meguriFit';
-const INSET = /^inset\((?<sides>[^)]*)\)$/u;
+const INSET = /^inset\((?<sides>[^)]*?)(?:\s+round\s[^)]*)?\)$/u;
 
-/** Like the `inset()` of CSS: one to four parts in percent. Other ways to cut are left as they are. */
+/** Like the `inset()` of CSS: one to four parts in percent. Its round corners are not drawn. Other ways to cut are left as they are. */
 function cropOf(found: string | undefined): Lying['crop'] {
   const parts =
     INSET.exec(found?.trim() ?? '')

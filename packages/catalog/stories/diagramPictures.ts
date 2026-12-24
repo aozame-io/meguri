@@ -7,7 +7,7 @@ import { openFormat, type Steps } from './diagramPanels';
 /** Lets the picture that is cut show more to its left, with all of it seen around the frame for a while. */
 export async function cropHills(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
-  await drawnThings(3)(steps);
+  await drawnThings(4)(steps);
   const drawing = canvas.getByRole('application', { name: 'Drawing' });
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}');

@@ -10,6 +10,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Diagram, Shape } from '../src/model';
 import { boxIn, cropFor, soundCrop, wholeOf } from '../src/picture';
+import { cornerRadius } from '../src/shapes/corners';
 import { cells, fileOf, vertex } from './samples';
 
 const DOTS = 'data:image/png,ZG90cw==';
@@ -106,6 +107,15 @@ describe('the drawing', () => {
   });
 });
 
+test('round corners cut the picture, and a square with corners as round as can be is a circle', async () => {
+  const svg = drawSvg(await read('rounded=1;absoluteArcSize=1;arcSize=20;'));
+  const [, id = ''] = /<clipPath id="(?<id>[^"]+)"/u.exec(svg) ?? [];
+  expect(id).not.toBe('');
+  expect(svg).toContain(`<g clip-path="url(#${id})"><image`);
+  expect(drawSvg(await read(''))).not.toContain('clipPath');
+  expect(cornerRadius(shapeOf(await read('rounded=1;absoluteArcSize=1;arcSize=9999;')))).toBe(50);
+});
+
 describe('files', () => {
   test('of both kinds keep the crop and the fit', async () => {
     const { commands, editor } = await open('');
@@ -135,6 +145,12 @@ describe('files', () => {
     };
     expect(await crop('10%')).toEqual({ top: 0.1, right: 0.1, bottom: 0.1, left: 0.1 });
     expect(await crop('10% 20%')).toEqual({ top: 0.1, right: 0.2, bottom: 0.1, left: 0.2 });
+    expect(await crop('10% 20% round 5%')).toEqual({
+      top: 0.1,
+      right: 0.2,
+      bottom: 0.1,
+      left: 0.2,
+    });
     expect(await crop('10% auto')).toBeUndefined();
   });
 });

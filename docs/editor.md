@@ -717,6 +717,9 @@ handles cut, and a drag on the picture pushes it along behind the frame. Escape,
 “Show all again” takes the crop back. The file keeps the whole picture: when a part of it is not for others to see, cut the picture itself before you put it in. To write under a picture,
 choose it and type.
 
+“Rounded corners” cuts the corners of a picture. For a circle, as for the face of somebody, make the frame a square, choose
+“Fill the frame”, and give it a “Corner radius” of half its width or more.
+
 In `.drawio` files a stretched picture and a crop are kept in the words of diagrams.net. “Fill the frame” is our own: there
 all of the picture is seen. A picture in SVG that has no `viewBox` is stretched instead of filling the frame.
 

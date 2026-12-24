@@ -187,7 +187,11 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   ];
   const children: Mark[] = [
     ...inStyle(forms, shape, live),
-    ...pictureMarks(shape, { width, height }),
+    ...pictureMarks(
+      shape,
+      { width, height },
+      look.rounded && canRound(shape.shape) ? d : undefined,
+    ),
     ...boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
   ];
   const made = mark(
