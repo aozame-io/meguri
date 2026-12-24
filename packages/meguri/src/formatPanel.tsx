@@ -28,6 +28,7 @@ import { ToldPart } from './fromText';
 import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
+import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
 import { StackPart } from './stackPart';
@@ -194,6 +195,7 @@ export function FormatPanel({
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
+      {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}

@@ -1,7 +1,7 @@
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
-import { changeStyle, stopFlow, switchShadow } from './diagramEdges';
+import { changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { drawnThings, updateKit } from './diagramKits';
 import {
   changeOwner,
@@ -19,6 +19,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { shapeCup } from './diagramPen';
+import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
 import { ways } from './diagramWays';
 
@@ -31,6 +32,7 @@ export const plays = {
   changeTask,
   chooseFirst,
   chooseSize,
+  cropHills,
   cutTicket,
   drawnThings,
   fillCard,
@@ -43,6 +45,7 @@ export const plays = {
   readCard,
   settleComment,
   shapeCup,
+  spreadLines,
   stopFlow,
   switchShadow,
   tryScreens,

@@ -469,6 +469,10 @@ Under “Text” in the format panel, make the text of the chosen things bold, i
 its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
 place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
 
+“Line height” is how far it is from one line to the next, in text sizes: 1.2 is the usual, 1.6 or so reads well in longer
+texts. “Letter spacing” adds room between the letters, or takes some away when it is less than 0. Both are part of a text
+style. diagrams.net has neither: it keeps them in the file, and draws the text as usual.
+
 A part of a text can look another way. While you write, choose some letters: the buttons beside the field make them bold, larger, smaller or
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
 set in the format panel is for the whole text, and takes the place of what its parts had.
@@ -704,6 +708,17 @@ cell, and Delete empties the cells that are chosen. Tables are written to `.draw
 Paste a picture, let its file go over the drawing, or press “Picture from a file” in the list of shapes. PNG, JPEG,
 GIF, WebP, AVIF and SVG can be shown. A picture larger than 400 pixels is made smaller on the page, and goes into the
 file as it is, so large pictures make large files. The text of a picture stands below it.
+
+With a picture chosen, “Picture” in the format panel says how it lies in its frame: all of it, filling the frame, or stretched to
+the form of the frame.
+
+Double-click a picture, or press “Crop” in the panel, to cut a part out. All of the picture is then seen faintly, the
+handles cut, and a drag on the picture pushes it along behind the frame. Escape, Enter or a press elsewhere is the end of it, and
+“Show all again” takes the crop back. The file keeps the whole picture: when a part of it is not for others to see, cut the picture itself before you put it in. To write under a picture,
+choose it and type.
+
+In `.drawio` files a stretched picture and a crop are kept in the words of diagrams.net. “Fill the frame” is our own: there
+all of the picture is seen. A picture in SVG that has no `viewBox` is stretched instead of filling the frame.
 
 ## Shapes of your own
 

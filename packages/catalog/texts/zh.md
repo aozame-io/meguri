@@ -136,6 +136,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 带名称的颜色和文字。没有选中任何内容时，在面板中修改其中一个，使用它的所有图形都会随之改变。
 
+## diagrams-diagrameditor--pictures-in-frames
+
+同一张图片的三种显示方式：显示全部、填满边框、裁剪一部分。双击图片后，可用控制点裁剪。
+
+## diagrams-diagrameditor--line-and-letter-spacing
+
+行距更宽的正文，以及字间距加大或收紧的标题。可在格式面板的“行高”和“字间距”中修改。
+
 ## diagrams-diagrameditor--corners-and-shadows
 
 圆角以像素设定，改变图形大小时保持不变；阴影可以设定颜色、位置和模糊程度。

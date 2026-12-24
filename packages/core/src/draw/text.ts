@@ -35,9 +35,6 @@ export type TextLine = {
   readonly height: number;
   readonly base: number;
 };
-/** From one line to the next, in font sizes. */
-const LINE_HEIGHT = 1.2;
-
 const WIDE =
   /[\u{1100}-\u{115F}\u{2E80}-\u{A4CF}\u{AC00}-\u{D7A3}\u{F900}-\u{FAFF}\u{FE30}-\u{FE6F}\u{FF00}-\u{FF60}\u{FFE0}-\u{FFE6}\u{1F300}-\u{1FAFF}\u{20000}-\u{3FFFD}]/u;
 
@@ -94,16 +91,20 @@ const PARTS = new RegExp(
   'gu',
 );
 
+const LETTERS = new Intl.Segmenter();
+const lettersIn = (text: string): number => [...LETTERS.segment(text)].length;
+
 /** The room above and below a formula, in font sizes. */
 const AIR = 0.1;
-function lineOf(all: readonly Piece[], standard: number): TextLine {
+function lineOf(all: readonly Piece[], look: TextLook): TextLine {
   const pieces = [...all];
   // A space at the end of a line takes no room
   while (pieces.at(-1)?.text.trim() === '') pieces.pop();
-  const size = Math.max(0, ...all.map((piece) => piece.size)) || standard;
+  const size = all.length === 0 ? look.size : Math.max(...all.map((piece) => piece.size));
+  const height = size * look.lineHeight;
   // The letters stand on a line that is about a third of their size below the middle
-  let base = (size * LINE_HEIGHT) / 2 + size * 0.35;
-  let below = size * LINE_HEIGHT - base;
+  let base = height / 2 + size * 0.35;
+  let below = height - base;
   for (const { formula, size: own } of pieces) {
     if (formula === undefined) continue;
     base = Math.max(base, (formula.up / 1000 + AIR) * own);
@@ -121,13 +122,18 @@ export function broken(
   width?: number,
 ): TextLine[] {
   const { formulas } = measure;
+  /** The room between the letters comes after each of them, as in a browser. */
+  const spacedWidth = (part: string, font: Font): number =>
+    look.letterSpacing === 0
+      ? measure(part, font)
+      : Math.max(0, measure(part, font) + lettersIn(part) * look.letterSpacing);
   const lines: TextLine[] = [];
   let pieces: Piece[] = [];
   let long = 0;
   /** After a formula on a line of its own, what comes next begins another. */
   let isFull = false;
   const finish = (): void => {
-    lines.push(lineOf(pieces, look.size));
+    lines.push(lineOf(pieces, look));
     pieces = [];
     long = 0;
     isFull = false;
@@ -144,7 +150,7 @@ export function broken(
   const addWords = (words: string, run: Run, font: Font): void => {
     for (const [part] of words.matchAll(PARTS))
       if (part === '\n') finish();
-      else add({ run, text: part, width: measure(part, font), size: font.size });
+      else add({ run, text: part, width: spacedWidth(part, font), size: font.size });
   };
   for (const run of text) {
     const font = fontOf(run, look);

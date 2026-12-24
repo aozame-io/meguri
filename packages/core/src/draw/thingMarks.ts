@@ -18,6 +18,7 @@ import { flowingDashes, flowMarks } from './flow';
 import { gradientId, gradientMark } from './gradient';
 import { hopping, linePath } from './hops';
 import { laneMarks } from './laneMarks';
+import { pictureMarks } from './pictureMarks';
 import { shadowMarks } from './shadow';
 import { sketched } from './sketch';
 import { tableMarks } from './tableMarks';
@@ -186,11 +187,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   ];
   const children: Mark[] = [
     ...inStyle(forms, shape, live),
-    ...(shape.image === undefined
-      ? []
-      : [
-          mark('image', { href: shape.image, width, height, preserveAspectRatio: 'xMidYMid meet' }),
-        ]),
+    ...pictureMarks(shape, { width, height }),
     ...boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
   ];
   const made = mark(

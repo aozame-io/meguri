@@ -5,7 +5,7 @@ export type ColorStyle = { readonly id: string; readonly name: string; readonly 
 /** What a style says of a text. Its color has a style of its own. */
 export type TextStyleLook = Pick<
   TextLook,
-  'size' | 'family' | 'bold' | 'italic' | 'underline' | 'strike'
+  'size' | 'family' | 'bold' | 'italic' | 'underline' | 'strike' | 'lineHeight' | 'letterSpacing'
 >;
 export type TextStyle = TextStyleLook & { readonly id: string; readonly name: string };
 /** The styles of a drawing. */

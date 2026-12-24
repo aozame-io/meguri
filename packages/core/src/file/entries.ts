@@ -5,10 +5,12 @@ import { wordFor } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { componentIn, linksIn } from './components';
+import { lyingIn } from './crops';
 import { flowIn, sketchIn } from './effects';
 import { jumpIn } from './jumps';
 import { AROUND, TURNS } from './names';
 import { shadeIn } from './shades';
+import { spacingIn } from './spacings';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
 import { wayIn } from './ways';
@@ -44,6 +46,7 @@ const texts = (look: TextLook): Entries => ({
       4 * Number(look.underline) +
       8 * Number(look.strike),
   ),
+  ...spacingIn(look),
   align: look.align,
   verticalAlign: look.valign,
   whiteSpace: look.wraps ? 'wrap' : 'nowrap',
@@ -84,6 +87,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         flipH: bit(thing.flipX),
         flipV: bit(thing.flipY),
         image: imageIn(thing.image),
+        ...lyingIn(thing),
         container: bit(thing.container),
         collapsible: bit(thing.foldable),
         ...componentIn(thing.component),

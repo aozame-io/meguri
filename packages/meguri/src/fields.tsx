@@ -35,13 +35,17 @@ const shown = (value: number): string => String(Math.round(value * 100) / 100);
 /** A number with its name before it. What is typed counts at once; an empty field changes nothing. */
 export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: NumberRowProps) {
   const ref = useRef<HTMLLabelElement>(null);
+  /** What the typing has given since the field was entered: on the way to 0.8 it is 0, and the least there may be. */
+  const givenRef = useRef<number[]>([]);
   // Set here and not drawn, so that a draw in between does not take away a half-typed number
   useEffect(() => {
     const field = fieldIn(ref.current);
     if (field === null) return;
+    const isActive = field === field.ownerDocument.activeElement;
+    if (isActive && (field.value === '' || givenRef.current.includes(value))) return;
     // Empty is 0 as a number; hono/jsx draws the field empty, as it knows no `defaultValue`
-    const isEmpty = field.value === '' && field !== field.ownerDocument.activeElement;
-    if (isEmpty || Number(field.value) !== Number(shown(value))) field.value = shown(value);
+    if (field.value === '' || Number(field.value) !== Number(shown(value)))
+      field.value = shown(value);
   }, [value]);
   return (
     <label ref={ref} className={s['row']}>
@@ -58,9 +62,12 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
           const typed = valueOf(event);
           const next = Number(typed);
           if (typed === '' || !Number.isFinite(next)) return;
-          onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next)));
+          const sound = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next));
+          givenRef.current = [...givenRef.current, sound];
+          onChange(sound);
         }}
         onBlur={() => {
+          givenRef.current = [];
           const field = fieldIn(ref.current);
           if (field !== null) field.value = shown(value);
         }}

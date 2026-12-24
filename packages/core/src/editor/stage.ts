@@ -11,6 +11,7 @@ import { paperStyle } from '../draw/dark';
 import { measuring } from '../draw/text';
 import { holdBringing } from './bringing';
 import { createCommands, type Commands, type Stamp } from './commands';
+import { croppedIn } from './cropping';
 import { holdClicks } from './doubleClick';
 import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
@@ -115,6 +116,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           selection: editor.selection().filter((id) => scene.family.byId.has(id)),
           guides,
           shaped: shapedIn(editor),
+          cropped: croppedIn(editor),
           handles:
             !fixed &&
             !isDragging &&

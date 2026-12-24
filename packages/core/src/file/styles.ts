@@ -2,6 +2,7 @@
 import type { ColorStyle, Styled, Styles, TextStyle } from '../style';
 import { extraIn, withExtraIn } from './extras';
 import type { Find } from './find';
+import { readSpacing } from './spacings';
 import { color, flag, list, number, partsOf, string, type Read } from './values';
 import type { XmlElement } from './xml';
 
@@ -22,6 +23,7 @@ const textStyle: Read<TextStyle> = (value, at) => {
     italic: get('italic', flag, false),
     underline: get('underline', flag, false),
     strike: get('strike', flag, false),
+    ...readSpacing(value, at),
   };
 };
 export const readStyles: Read<Styles> = (value, at) => {

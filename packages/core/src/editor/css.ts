@@ -156,7 +156,8 @@ const textRules = (look: TextLook, named: Named): Rule[] => [
     [look.underline ? 'underline' : [], look.strike ? 'line-through' : []].flat().join(' ') ||
       undefined,
   ],
-  ['line-height', '1.2'],
+  ['line-height', String(tidy(look.lineHeight))],
+  ['letter-spacing', look.letterSpacing === 0 ? undefined : px(look.letterSpacing)],
   ['text-align', look.align],
   ['white-space', look.wraps ? undefined : 'nowrap'],
   ['writing-mode', look.sideways ? 'sideways-lr' : undefined],
@@ -180,6 +181,7 @@ const written = ([name, value, style]: Rule): string[] =>
         `${name}: ${value};${style === undefined ? '' : ` /* ${style.replaceAll('*/', '* /').replaceAll('\n', ' ')} */`}`,
       ];
 
+const FITS = { whole: 'contain', cover: 'cover', stretch: 'fill' } as const;
 /** Whether CSS has a box like it. Others are better taken along as a picture. */
 const isBox = ({ shape }: Shape): boolean =>
   shape === 'ellipse' ||
@@ -209,6 +211,7 @@ export function cssOfShape(placed: Placed, { family, styles }: Around): string {
         : undefined,
     ],
     ...lookRules(shape, named),
+    ['object-fit', shape.image === undefined ? undefined : FITS[shape.fit ?? 'whole']],
     ...(hasText ? textRules(shape.textLook, named) : []),
   ];
   return [
