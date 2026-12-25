@@ -24,12 +24,12 @@ const titles = (): string[] => all('aside button[title]').map((el) => el.title);
 describe('the list', () => {
   test('every shape stands there once, with a name in each language', () => {
     expect(new Set(SHAPES).size).toBe(SHAPES.length);
-    for (const locale of ['en', 'ja', 'zh']) {
+    ['en', 'ja', 'zh'].forEach((locale) => {
       const { shapeNames } = wordsOf(locale, undefined);
       const names = SHAPES.map((name) => shapeNames[name]);
       expect(names).not.toContain(undefined);
       expect(new Set(names).size).toBe(names.length);
-    }
+    });
   });
   test.each(SHAPES)('%s is the same shape again when it was written and read', async (name) => {
     const words = wordsOf('en', undefined);

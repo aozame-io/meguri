@@ -83,7 +83,9 @@ export function turningOf(diagram: Pages, page: Page, measure: Measure) {
   const settle = (): boolean => {
     const before = shown;
     shown = base;
-    for (const id of over) shown = turned(shown, id, targetOf(mainIn(shown, id), 'hover'));
+    over.forEach((id) => {
+      shown = turned(shown, id, targetOf(mainIn(shown, id), 'hover'));
+    });
     return shown !== before;
   };
   const pressOf = (id: string): Main | undefined => {

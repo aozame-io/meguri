@@ -47,6 +47,7 @@ export const byNumber = (element: XmlElement): Map<string, XmlElement> =>
 function shapesDeep(element: XmlElement): XmlElement[] {
   const found = shapesIn(element);
   // The list grows while it is gone through
+  // oxlint-disable-next-line no-restricted-syntax -- the list grows while it is gone through
   for (const shape of found) found.push(...shapesIn(shape));
   return found;
 }

@@ -171,10 +171,10 @@ test('the panel says to which sides a shape in a plain container holds', async (
     .find((el) => el.textContent.startsWith('Width'))
     ?.querySelector('input');
   if (!field) throw new Error('no width');
-  for (const typed of ['3', '30', '300']) {
+  ['3', '30', '300'].forEach((typed) => {
     field.value = typed;
     field.dispatchEvent(new Event('input', { bubbles: true }));
-  }
+  });
   await flush();
   expect(shape(editor.now(), 'a').box).toEqual({ x: 200, y: 60, width: 80, height: 40 });
 });

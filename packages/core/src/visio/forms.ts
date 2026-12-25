@@ -98,6 +98,7 @@ const areaOf = (points: readonly Point[]): number =>
   }, 0);
 function isInside({ x, y }: Point, around: readonly Point[]): boolean {
   let isIn = false;
+  // oxlint-disable-next-line no-restricted-syntax -- asked for every ring and every other one in it
   for (let i = 0; i < around.length; i += 1) {
     const [a, b] = [around[i], around[(i + 1) % around.length]];
     if (a === undefined || b === undefined || a.y > y === b.y > y) continue;
@@ -107,6 +108,7 @@ function isInside({ x, y }: Point, around: readonly Point[]): boolean {
 }
 function backwards(stroke: Path): Move[] {
   const out: Move[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- goes from the last move to the first, and looks at the one before
   for (let i = stroke.length - 1; i >= 0; i -= 1) {
     const [move, before] = [stroke[i], stroke[i - 1]];
     if (move === undefined || move.by === 'close') continue;

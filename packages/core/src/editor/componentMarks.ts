@@ -18,6 +18,7 @@ const LETTERS = new Intl.Segmenter();
 export function fitted(name: string, room: number): string {
   if (guessed(name, FONT) <= room) return name;
   const letters = Array.from(LETTERS.segment(name), ({ segment }) => segment);
+  // oxlint-disable-next-line no-restricted-syntax -- takes letters away until the rest has room
   while (letters.length > 0 && guessed(`${letters.join('')}…`, FONT) > room) letters.pop();
   return letters.length === 0 ? '' : `${letters.join('').trimEnd()}…`;
 }

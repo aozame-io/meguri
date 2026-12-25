@@ -58,7 +58,9 @@ describe('words', () => {
     expect(words.hideLayer('Notes')).toContain('Notes');
     expect(words.lockLayer('Notes')).toContain('Notes');
     const chosen = words.chosen({ name: 'N', text: 'T', at: 1, count: 4 });
-    for (const part of ['N', 'T', '1', '4']) expect(chosen).toContain(part);
+    ['N', 'T', '1', '4'].forEach((part) => {
+      expect(chosen).toContain(part);
+    });
     expect(words.chosen({ name: 'N', text: '', at: 1, count: 4 })).not.toContain('T');
     const names = Object.keys(wordsOf('en', undefined).shapeNames);
     expect(Object.keys(words.shapeNames).toSorted()).toEqual(names.toSorted());

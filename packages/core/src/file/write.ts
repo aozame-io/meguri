@@ -81,9 +81,9 @@ function lineGeometry(geometry: XmlElement, before: Line, now: Line): XmlElement
     ['sourcePoint', before.from, now.from],
     ['targetPoint', before.to, now.to],
   ];
-  for (const [as, was, is] of ends)
-    if (!sameMaybe(was.point, is.point))
-      out = withChild(out, as, is.point === undefined ? undefined : pointAs(is.point, as));
+  out = ends
+    .filter(([, was, is]) => !sameMaybe(was.point, is.point))
+    .reduce((all, [as, , { point }]) => withChild(all, as, point && pointAs(point, as)), out);
   if (samePoints(before.via, now.via)) return out;
   return withChild(
     out,
@@ -232,11 +232,11 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
   const rows: XmlNode[] = hasTop ? [] : ['\n', withNotes(el('mxCell', { id: base }))];
   rows.push(...behind(undefined));
   // A line of the file for each thing: what changed can be seen in a version control system
-  for (const thing of things) {
+  things.forEach((thing) => {
     const element = elementOf(thing);
     rows.push('\n', hasTop && thing === top ? withNotes(element) : element);
     if (thing.kept !== undefined) rows.push(...behind(thing.kept.around ?? thing.kept.cell));
-  }
+  });
   const root = el('root', kept.root?.attrs ?? {}, rows);
   const model = withAttrs(
     {
@@ -268,11 +268,8 @@ const replaced = (
   before !== undefined && all.includes(before)
     ? all.map((one) => (one === before ? now : one))
     : [now, ...all];
-const newBase = (known: ReadonlySet<string>): string => {
-  let id = 'base';
-  while (known.has(id)) id += '-';
-  return id;
-};
+const newBase = (known: ReadonlySet<string>, id = 'base'): string =>
+  known.has(id) ? newBase(known, `${id}-`) : id;
 
 /** The drawing as the text of a `.drawio` file, in its plain form. */
 export function writeDrawio(diagram: Diagram): string {

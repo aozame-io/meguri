@@ -63,12 +63,14 @@ export function pathOfWay(way: Way): Path {
     const first = way.knots[start];
     if (first === undefined) return [];
     const moves: Move[] = [{ by: 'jump', to: first.at }];
-    for (const piece of pieces.filter(({ index }) => index >= start && index < end)) {
-      const [, one, two, to] = curveOf(piece);
-      if (!isStraight(piece)) moves.push({ by: 'curve', one, two, to });
-      // What closes a straight one is drawn by closing it
-      else if (piece.to !== first) moves.push({ by: 'line', to });
-    }
+    pieces
+      .filter(({ index }) => index >= start && index < end)
+      .forEach((piece) => {
+        const [, one, two, to] = curveOf(piece);
+        if (!isStraight(piece)) moves.push({ by: 'curve', one, two, to });
+        // What closes a straight one is drawn by closing it
+        else if (piece.to !== first) moves.push({ by: 'line', to });
+      });
     if (way.closed) moves.push(CLOSE);
     return moves;
   });
@@ -238,6 +240,7 @@ const near = (a: Point, b: Point): boolean => distance(a, b) < 1e-3;
 export function wayOfPath(path: Path): Way | undefined {
   const knots: Knot[] = [];
   let closed = false;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at a move that is no part of a single ring
   for (const [i, move] of path.entries()) {
     if (move.by === 'close') {
       if (i !== path.length - 1) return undefined;

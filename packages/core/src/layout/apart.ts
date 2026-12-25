@@ -13,8 +13,10 @@ function* closePairs(
   const left = (i: number): number => (places[i]?.x ?? 0) - (sizes[i]?.width ?? 0) / 2;
   const order = [...places.keys()].toSorted((a, b) => left(a) - left(b));
   let open: number[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- the open ones change from one shape to the next
   for (const b of order) {
     open = open.filter((a) => left(a) + (sizes[a]?.width ?? 0) + gap > left(b));
+    // oxlint-disable-next-line no-restricted-syntax -- a yield cannot be in a callback
     for (const a of open) {
       const [p, q, s, t] = [places[a], places[b], sizes[a], sizes[b]];
       if (p === undefined || q === undefined || s === undefined || t === undefined) continue;
@@ -28,8 +30,10 @@ function* closePairs(
 
 export function apart(sizes: readonly Size[], from: readonly Point[], gap: number): Places {
   const places = from.map(({ x, y }) => ({ x, y }));
+  // oxlint-disable-next-line no-restricted-syntax -- goes on until no two are too close
   for (let round = 0; round < ROUNDS; round += 1) {
     let isDone = true;
+    // oxlint-disable-next-line no-restricted-syntax -- the shapes move while the pairs are being found
     for (const { a, b, x, y } of closePairs(sizes, places, gap)) {
       isDone = false;
       const [p, q] = [places[a], places[b]];
@@ -53,22 +57,25 @@ export function apart(sizes: readonly Size[], from: readonly Point[], gap: numbe
 /** For a crowd that finds no rest: one after another, each goes down until it is free. */
 function inTurn(sizes: readonly Size[], places: Places, gap: number): Places {
   const done: number[] = [];
-  for (const i of [...places.keys()].toSorted(
-    (a, b) => (places[a]?.y ?? 0) - (places[b]?.y ?? 0),
-  )) {
-    const [p, s] = [places[i], sizes[i]];
-    if (p === undefined || s === undefined) continue;
-    const lowest = done.flatMap((other) => {
-      const [q, t] = [places[other], sizes[other]];
-      if (q === undefined || t === undefined) return [];
-      const isBeside = Math.abs(p.x - q.x) >= (s.width + t.width) / 2 + gap - 1e-6;
-      return isBeside ? [] : [{ y: q.y, room: (s.height + t.height) / 2 + gap }];
+  [...places.keys()]
+    .toSorted((a, b) => (places[a]?.y ?? 0) - (places[b]?.y ?? 0))
+    .forEach((i) => {
+      const [p, s] = [places[i], sizes[i]];
+      if (p === undefined || s === undefined) return;
+      const lowest = done.flatMap((other) => {
+        const [q, t] = [places[other], sizes[other]];
+        if (q === undefined || t === undefined) return [];
+        const isBeside = Math.abs(p.x - q.x) >= (s.width + t.width) / 2 + gap - 1e-6;
+        return isBeside ? [] : [{ y: q.y, room: (s.height + t.height) / 2 + gap }];
+      });
+      let { y } = p;
+      lowest
+        .toSorted((a, b) => a.y - a.room - (b.y - b.room))
+        .forEach((one) => {
+          if (y > one.y - one.room && y < one.y + one.room) y = one.y + one.room;
+        });
+      places[i] = { x: p.x, y };
+      done.push(i);
     });
-    let { y } = p;
-    for (const one of lowest.toSorted((a, b) => a.y - a.room - (b.y - b.room)))
-      if (y > one.y - one.room && y < one.y + one.room) y = one.y + one.room;
-    places[i] = { x: p.x, y };
-    done.push(i);
-  }
   return places;
 }

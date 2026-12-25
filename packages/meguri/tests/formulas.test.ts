@@ -118,12 +118,13 @@ describe('MathJax', () => {
   });
   test('gives nothing for what it cannot read, or must not', async () => {
     const formulas = await mathjax();
-    for (const source of [
+    [
       String.raw`\frac{a`,
       String.raw`\href{https://example.com}{x}`,
       String.raw`\newcommand{\x}{y}`,
-    ])
+    ].forEach((source) => {
       expect(formulas(source, 'line')).toBeUndefined();
+    });
   });
   test('draws a formula the same whatever was drawn before it', async () => {
     const formulas = await mathjax();

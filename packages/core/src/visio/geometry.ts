@@ -81,6 +81,7 @@ function nurbs(row: Rows, from: Point, to: Point, { width, height }: Size): Move
   const [wide, high] = [scaled(kindX, width), scaled(kindY, height)];
   const controls = [{ ...from, weight: row.number('D', 1) }];
   const knots = [row.number('C')];
+  // oxlint-disable-next-line no-restricted-syntax -- takes four numbers at a time
   for (let i = 0; i + 3 < rest.length; i += 4) {
     const [x = 0, y = 0, knot = 0, weight = 1] = rest.slice(i, i + 4);
     controls.push({ x: x * wide, y: y * high, weight });
@@ -94,9 +95,10 @@ function nurbs(row: Rows, from: Point, to: Point, { width, height }: Size): Move
 function polyline(row: Rows, to: Point, { width, height }: Size): Move[] {
   const [kindX, kindY, ...rest] = numbersIn(row.text('A'));
   const [wide, high] = [scaled(kindX, width), scaled(kindY, height)];
-  const moves: Move[] = [];
-  for (let i = 0; i + 1 < rest.length; i += 2)
-    moves.push(line((rest[i] ?? 0) * wide, (rest[i + 1] ?? 0) * high));
+  const moves = rest.flatMap((x, i) => {
+    const y = rest[i + 1];
+    return i % 2 === 1 || y === undefined ? [] : [line(x * wide, y * high)];
+  });
   return [...moves, lineTo(to)];
 }
 
@@ -160,14 +162,14 @@ function closing(stroke: Move[]): Move[] {
 function pathOf(rows: readonly Rows[], size: Size): Path {
   const moves: Move[] = [];
   let at: Point = { x: 0, y: 0 };
-  for (const row of rows) {
+  rows.forEach((row) => {
     if (moves.length === 0 && !/MoveTo|Ellipse$|SplineStart/u.test(row.type))
       moves.push(jump(0, 0));
-    for (const move of movesOf(row, at, size)) {
+    movesOf(row, at, size).forEach((move) => {
       moves.push(move);
       if (move.by !== 'close') at = move.to;
-    }
-  }
+    });
+  });
   return strokesOf(moves).flatMap(closing);
 }
 

@@ -14,11 +14,12 @@ export type Tag = {
 
 function tagsOf(page: Page): readonly Tag[] {
   const found = new Map<string, Tag>();
-  for (const { tags = [], hidden } of page.things)
-    for (const name of tags) {
+  page.things.forEach(({ tags = [], hidden }) => {
+    tags.forEach((name) => {
       const before = found.get(name) ?? { name, count: 0, hidden: true };
       found.set(name, { name, count: before.count + 1, hidden: before.hidden && hidden });
-    }
+    });
+  });
   return [...found.values()].toSorted((a, b) => a.name.localeCompare(b.name));
 }
 

@@ -24,10 +24,12 @@ function entriesOf(bytes: Uint8Array): Map<string, Entry> {
   // The list stands at the end, and behind it only a comment
   let end = bytes.length - 22;
   const first = Math.max(0, end - 0xff_ff);
+  // oxlint-disable-next-line no-restricted-syntax -- looks back from the end for the sign
   while (end >= first && view.getUint32(end, true) !== END) end -= 1;
   if (end < first) throw damaged();
   const entries = new Map<string, Entry>();
   let at = view.getUint32(end + 16, true);
+  // oxlint-disable-next-line no-restricted-syntax -- each entry says where the next one begins
   for (let left = view.getUint16(end + 10, true); left > 0; left -= 1) {
     if (view.getUint32(at, true) !== ENTRY) throw damaged();
     const name = view.getUint16(at + 28, true);
@@ -56,6 +58,7 @@ export function readZip(bytes: Uint8Array<ArrayBuffer>): Zip {
     const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     const reader = stream.getReader();
     const pieces: Uint8Array<ArrayBuffer>[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- reads piece by piece, and stops when it is too much
     for (;;) {
       // Each piece says whether there is a next one
       // oxlint-disable-next-line no-await-in-loop

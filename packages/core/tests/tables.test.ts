@@ -209,16 +209,18 @@ describe('the keyboard', () => {
     choose('10', '11');
     commands.mergeCells();
     choose('01');
-    for (const [by, wanted] of [
-      [{ x: 0, y: 1 }, '10'],
-      [{ x: 1, y: 0 }, '12'],
-      [{ x: 1, y: 0 }, '12'],
-      [{ x: -1, y: 0 }, '10'],
-      [{ x: 0, y: -1 }, '00'],
-    ] as const) {
+    (
+      [
+        [{ x: 0, y: 1 }, '10'],
+        [{ x: 1, y: 0 }, '12'],
+        [{ x: 1, y: 0 }, '12'],
+        [{ x: -1, y: 0 }, '10'],
+        [{ x: 0, y: -1 }, '00'],
+      ] as const
+    ).forEach(([by, wanted]) => {
       expect(commands.stepInTable(by)).toBe(true);
       expect(editor.selection()).toEqual([cell(wanted).id]);
-    }
+    });
     editor.select([]);
     expect(commands.stepInTable({ x: 1, y: 0 })).toBe(false);
   });

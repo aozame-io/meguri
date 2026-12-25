@@ -162,13 +162,13 @@ export const isGroup = (thing: Thing | undefined): thing is Shape =>
 export function ungrouped(page: Page, ids: readonly string[]): Outcome | undefined {
   let next = page;
   const chosen: string[] = [];
-  for (const id of ids) {
+  ids.forEach((id) => {
     const thing = familyOf(next.things).byId.get(id);
     if (isGroup(thing)) {
       const found = apart(next, thing);
       next = found.page;
       chosen.push(...found.ids);
     } else chosen.push(id);
-  }
+  });
   return next === page ? undefined : { page: next, ids: chosen };
 }

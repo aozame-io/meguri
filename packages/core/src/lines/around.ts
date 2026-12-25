@@ -46,6 +46,7 @@ function wayBetween(
 ): Point[] | undefined {
   const ends = [placeOf(from), placeOf(to)].flatMap((box) => box ?? []);
   const numbers = [...portNumbers(from), ...portNumbers(to), walls.length];
+  // oxlint-disable-next-line no-restricted-syntax -- fills one list of numbers for every line that is laid
   for (const wall of walls) {
     // Beside an end, half of the room is left to the line
     const room = Math.min(away, ...ends.map((end) => gap(end, wall) / 2));
@@ -54,6 +55,7 @@ function wayBetween(
   const found = calculated('around', numbers);
   if (found === undefined) return undefined;
   const points: Point[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- two numbers for each point
   for (let i = 0; i + 1 < found.length; i += 2)
     points.push({ x: found[i] ?? 0, y: found[i + 1] ?? 0 });
   return withoutStraight(points);
@@ -68,6 +70,7 @@ function wayBetween(
  */
 export function around(from: Port, to: Port, walls: Walls): Point[] {
   const known = new Set<Box>();
+  // oxlint-disable-next-line no-restricted-syntax -- looks again with more walls until the way is free
   for (let i = 0; i < TRIES; i += 1) {
     const now = [...known];
     const way = wayBetween(from, to, now, AWAY) ?? wayBetween(from, to, now, CLOSE);
@@ -77,7 +80,9 @@ export function around(from: Port, to: Port, walls: Walls): Point[] {
       .flatMap((point, at) => walls(grow(boxFrom(way[at] ?? point, point), AWAY)))
       .filter((box) => !known.has(box));
     if (met.length === 0) return way;
-    for (const box of met) known.add(box);
+    met.forEach((box) => {
+      known.add(box);
+    });
   }
   return orthogonal(from, to);
 }

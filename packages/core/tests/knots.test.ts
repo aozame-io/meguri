@@ -34,7 +34,9 @@ const ARCH: Way = {
 
 const awayFrom = (way: Way, point: Point): number => {
   let fine = way;
+  // oxlint-disable-next-line no-restricted-syntax -- each round begins with the knots of the one before
   for (let i = 0; i < 6; i += 1)
+    // oxlint-disable-next-line no-restricted-syntax -- from the last to the first, as each new knot moves those after it
     for (let index = fine.knots.length - 2; index >= 0; index -= 1) fine = dividedWay(fine, index);
   return Math.min(...fine.knots.map((knot) => distance(knot.at, point)));
 };
@@ -58,7 +60,9 @@ test('one more point in a piece does not change where the way goes', () => {
   const next = dividedWay(ARCH, 0, 0.25);
   expect(next.knots).toHaveLength(3);
   expect(boundsOfWay(next).y).toBeCloseTo(boundsOfWay(ARCH).y);
-  for (const point of flattened(pathOfWay(next))) expect(awayFrom(ARCH, point)).toBeLessThan(2);
+  flattened(pathOfWay(next)).forEach((point) => {
+    expect(awayFrom(ARCH, point)).toBeLessThan(2);
+  });
   const closing = dividedWay(CORNERS, 2);
   expect(closing.knots.at(-1)?.at).toEqual(at(35, 35));
   const round = dividedWay(
@@ -107,12 +111,12 @@ test('a form with a hole: each ring goes around by itself, and goes with its las
   expect(more.starts).toEqual([5]);
   expect(more.knots[4]?.at).toEqual(at(0, 50));
   expect(dividedWay(way, 7).knots[8]?.at).toEqual(at(20, 35));
-  let less: Way | undefined = way;
-  for (let i = 0; i < 2; i += 1) less &&= withoutKnot(less, 4);
+  const without = (from: Way | undefined, index: number): Way | undefined =>
+    from && withoutKnot(from, index);
+  const less = [4, 4].reduce(without, way);
   expect(less?.knots).toHaveLength(6);
   expect(less && withoutKnot(less, 4)).toEqual({ knots: box(0, 100), closed: true });
   // Without the outer ring the other one is the first
-  let inner: Way | undefined = way;
-  for (let i = 0; i < 3; i += 1) inner &&= withoutKnot(inner, 0);
+  const inner = [0, 0, 0].reduce(without, way);
   expect(inner).toEqual({ knots: box(20, 30), closed: true });
 });

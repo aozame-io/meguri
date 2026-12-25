@@ -118,12 +118,12 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     const shape = 'real' in back.frame.dataset ? undefined : view.scene.placed.get(back.id)?.shape;
     const isRound = shape !== undefined && shape.look.rounded && canRound(shape.shape);
     const borderRadius = px(isRound ? cornerRadius(shape) : 0);
-    for (const layer of layers) {
+    layers.forEach((layer) => {
       put(layer.frame, layer === back ? base : placeOf(layer.id, base, layer.step.by));
-      if (layer.shade === undefined) continue;
+      if (layer.shade === undefined) return;
       put(layer.shade, base);
       Object.assign(layer.shade.style, { borderRadius });
-    }
+    });
   };
   const back = (): void => {
     if (way.length > 1) follow(way.slice(0, -1), way.at(-1)?.by);
@@ -200,18 +200,23 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     const kept = layers.slice(0, differs === -1 ? steps.length : differs);
     const gone = layers.slice(kept.length);
     const come = steps.slice(kept.length).map(made);
-    for (const { draw } of kept) draw();
+    kept.forEach(({ draw }) => {
+      draw();
+    });
     layers = [...kept, ...come];
     const next = partsOf(come);
     // Going back, what goes away lies in front
     if (undone === undefined) stand.append(...next);
     else (partsOf(kept).at(-1) ?? stand)[kept.length === 0 ? 'prepend' : 'after'](...next);
-    for (const { frame } of [...layers, ...gone])
+    [...layers, ...gone].forEach(({ frame }) => {
       frame.toggleAttribute('inert', frame !== layers.at(-1)?.frame);
+    });
     fit();
     const passage = undone ?? (gone.length > 0 || kept.length > 0 ? way.at(-1)?.by : undefined);
     const clear = (): void => {
-      for (const old of partsOf(gone)) old.remove();
+      partsOf(gone).forEach((old) => {
+        old.remove();
+      });
     };
     if (passage === undefined) {
       clear();
@@ -236,7 +241,9 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   /** Takes the page as it is after something on it became another variant. */
   const redraw = (): void => {
     refresh();
-    for (const { draw } of layers) draw();
+    layers.forEach(({ draw }) => {
+      draw();
+    });
     fit();
   };
   function follow(next: readonly Step[], undone?: Passage): void {

@@ -145,8 +145,9 @@ test.each([
   const known = new Set(first.things.map(({ id }) => id));
   expect(second.things.filter(({ id }) => known.has(id))).toEqual([]);
   const own = new Set(second.things.map(({ id }) => id));
-  for (const thing of second.things)
+  second.things.forEach((thing) => {
     if (thing.kind === 'line') expect(own.has(thing.from.thing ?? '')).toBe(true);
+  });
 });
 
 test('the text of a look: others get what was changed in it, in one step', () => {

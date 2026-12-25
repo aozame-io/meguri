@@ -102,7 +102,9 @@ export function readClasses(whole: string): Sketch {
         if (label !== undefined) one.label = labelOf(label);
         if (worn !== undefined) looks.wear(idOf(name), worn);
         if (kind !== undefined) one.kind = kind.trim();
-        for (const member of inner.split(';')) addTo(one, member);
+        inner.split(';').forEach((member) => {
+          addTo(one, member);
+        });
         if (open !== undefined && close === undefined) current = one;
       },
     ],
@@ -144,12 +146,14 @@ export function readClasses(whole: string): Sketch {
     [MEMBER, ({ name = '', member = '' }) => addTo(classOf(name), member)],
   ]);
   const looksOf = looks.looksOf(draft.nodes.keys());
-  for (const [id, { label = id, kind, fields, methods }] of known)
+  known.forEach(({ label: own, kind, fields, methods }, id) => {
+    const label = own ?? id;
     draft.node(id, {
       label: kind === undefined ? label : `«${kind}»\n${label}`,
       shape: 'swimlane',
       rows: [fields, methods].filter((rows) => rows.length > 0),
       look: looksOf.get(id),
     });
+  });
   return draft.finish();
 }

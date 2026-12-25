@@ -83,11 +83,11 @@ export function slotAt(
   if (!isWrapped(shape)) return members.find(isBehind)?.id;
   // The first in its line that is behind the point, or else the first of the next line
   const lines: Shape[][] = [];
-  for (const member of members) {
+  members.forEach((member) => {
     const last = lines.at(-1);
     if (last === undefined || member.box.x <= (last.at(-1)?.box.x ?? 0)) lines.push([member]);
     else last.push(member);
-  }
+  });
   const at = lines.findIndex((line) => spot.y < bottom(line));
   if (at === -1) return undefined;
   return (lines[at]?.find(isBehind) ?? lines[at + 1]?.[0])?.id;
@@ -150,17 +150,17 @@ const unstacked = (shape: Shape): Shape => {
 /** Makes shapes a stack, or with no way one no more: then everything stays where it is. */
 export function withWay(page: Page, ids: readonly string[], way: Way | undefined): Page {
   let next = page;
-  for (const id of ids) {
+  ids.forEach((id) => {
     const thing = familyOf(page.things).byId.get(id);
-    if (thing?.kind !== 'shape' || !canStack(thing)) continue;
+    if (thing?.kind !== 'shape' || !canStack(thing)) return;
     const { stack } = thing;
     if (way === undefined) {
       next = reshaped(next, [id], unstacked);
-      continue;
+      return;
     }
     if (stack !== undefined) {
       next = withStack(next, [id], { way });
-      continue;
+      return;
     }
     const row = membersOf(familyOf(page.things), thing).map(
       ({ id: one, box }) => [one, box] as const,
@@ -171,8 +171,10 @@ export function withWay(page: Page, ids: readonly string[], way: Way | undefined
       sizing: row.length === 0 ? thing.sizing : { width: 'content', height: 'content' },
     };
     next = reshaped(next, [id], (one) => ({ ...one, ...made }));
-    for (const [one] of along(row, way)) next = slotted(next, [one], id);
-  }
+    along(row, way).forEach(([one]) => {
+      next = slotted(next, [one], id);
+    });
+  });
   return next;
 }
 export const withStack = (page: Page, ids: readonly string[], change: Partial<Stack>): Page =>
@@ -264,7 +266,9 @@ export function stacking(editor: Editor) {
       // Into the same container first, at the place of the first one: what lies in the frame then comes along
       if (parents.size === 1 && home?.kind === 'shape') next = rehomed(next, [frame.id], home.id);
       next = slotted(next, [frame.id], '', ids[0]);
-      for (const id of ids) next = rehomed(next, [id], frame.id);
+      ids.forEach((id) => {
+        next = rehomed(next, [id], frame.id);
+      });
       editor.edit(() => next, { select: [frame.id] });
     },
   };

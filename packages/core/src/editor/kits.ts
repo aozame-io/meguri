@@ -34,7 +34,9 @@ export function kitFrom({ id, name, diagram }: KitSource): Kit {
       (main) => main.page === page.id && [...main.ids].every((one) => !taken.has(one)),
     );
     const inside = new Set(here.flatMap((main) => [...main.ids]));
-    for (const one of inside) taken.add(one);
+    inside.forEach((one) => {
+      taken.add(one);
+    });
     const all = loose(
       page,
       here.map(({ shape }) => shape.id),

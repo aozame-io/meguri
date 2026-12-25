@@ -82,15 +82,16 @@ test('what stays goes with no scrolling of its frame, but with that around it', 
 test('both forms of files keep it, and such a page is one to try', async () => {
   const page = pageOf(...LONG.slice(0, 2), inFrame('bar', 'phone', { stays: true }));
   expect(isPlayable({ pages: [page] }, page)).toBe(true);
-  for (const form of ['json', 'drawio'] as const) {
-    // oxlint-disable-next-line no-await-in-loop -- 2 つの形式を順番に試すだけ
-    const read = await readDiagram(writeDiagram({ pages: [page], kept: undefined }, form));
-    expect(read.pages[0]?.things.find(({ id }) => id === 'phone')).toMatchObject({
-      clips: true,
-      scrolls: 'down',
-    });
-    expect(read.pages[0]?.things.find(({ id }) => id === 'bar')).toMatchObject({ stays: true });
-  }
+  await Promise.all(
+    (['json', 'drawio'] as const).map(async (form) => {
+      const read = await readDiagram(writeDiagram({ pages: [page], kept: undefined }, form));
+      expect(read.pages[0]?.things.find(({ id }) => id === 'phone')).toMatchObject({
+        clips: true,
+        scrolls: 'down',
+      });
+      expect(read.pages[0]?.things.find(({ id }) => id === 'bar')).toMatchObject({ stays: true });
+    }),
+  );
 });
 
 describe('on the screen', () => {

@@ -11,12 +11,12 @@ export type CellTexts = readonly (readonly string[])[];
 const ONE = /(?<ends>^|\t|\n)(?:"(?<quoted>(?:[^"]|"")*)"(?=\t|\n|$)|(?<bare>[^\t\n]*))/gu;
 export function cellTextsOf(text: string): CellTexts {
   const rows: string[][] = [];
-  for (const { groups } of text.matchAll(ONE)) {
+  text.matchAll(ONE).forEach(({ groups }) => {
     const cell = groups?.['quoted']?.replaceAll('""', '"') ?? groups?.['bare'] ?? '';
     const row = groups?.['ends'] === '\t' ? rows.at(-1) : undefined;
     if (row === undefined) rows.push([cell]);
     else row.push(cell);
-  }
+  });
   return rows;
 }
 
@@ -60,6 +60,7 @@ export function withCellTexts(
   let next = page;
   let { grid } = part;
   const grown = (axis: TableAxis, from: number): void => {
+    // oxlint-disable-next-line no-restricted-syntax -- each new line is added to the table with the one before
     for (let at = from; at < wanted[axis]; at += 1) {
       next = withLine(next, { grid }, axis, at);
       grid = partOf(next, [id])?.grid ?? grid;

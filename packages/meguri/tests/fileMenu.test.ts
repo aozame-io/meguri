@@ -52,7 +52,9 @@ test('downloads the drawing and the picture of the page', async () => {
   const again = await Promise.all(
     ['plan.megu', 'plan.drawio.svg'].map((name) => readDiagram(saved.get(name) ?? '')),
   );
-  for (const drawing of again) expect(textsOf(drawing)).toEqual(['One', 'Two', 'goes']);
+  again.forEach((drawing) => {
+    expect(textsOf(drawing)).toEqual(['One', 'Two', 'goes']);
+  });
   const back = await readDrawio(saved.get('plan.drawio') ?? '');
   expect(textsOf(back)).toEqual(['One', 'Two', 'goes']);
   expect(saved.get('plan.svg')).toStartWith('<svg');

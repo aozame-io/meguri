@@ -34,6 +34,7 @@ export function asideOf(scene: Scene, beside: Box, box: Box, grid: number): Poin
   const { y } = beside;
   let x = pastGrid(beside.x + beside.width + APART, grid);
   // Each step goes past one of them, so that it ends
+  // oxlint-disable-next-line no-restricted-syntax -- goes past one shape after the other until there is room
   for (;;) {
     const at = { ...box, x, y };
     const before = others.find((other) => overlaps(other, at));
@@ -47,6 +48,7 @@ function free(name: string, taken: ReadonlySet<string>): string {
   if (!taken.has(name)) return name;
   const stem = name.replace(/\s+\d+$/u, '');
   let number = 2;
+  // oxlint-disable-next-line no-restricted-syntax -- counts up to the first free name
   while (taken.has(`${stem} ${String(number)}`)) number += 1;
   return `${stem} ${String(number)}`;
 }

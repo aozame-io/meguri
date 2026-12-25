@@ -27,11 +27,9 @@ const APART = 10;
 function nodeAt(family: Family, nodes: ReadonlyMap<string, number>, { thing }: End) {
   const at = thing === undefined ? undefined : family.byId.get(thing);
   if (at === undefined) return undefined;
-  for (const one of [at, ...around(family, at)]) {
-    const node = nodes.get(one.id);
-    if (node !== undefined) return node;
-  }
-  return undefined;
+  return [at, ...around(family, at)]
+    .map((one) => nodes.get(one.id))
+    .find((node) => node !== undefined);
 }
 
 /** Those that find their own place: a lifeline stands where its messages need it. */
@@ -56,11 +54,11 @@ export function laidOut(page: Page, boxes: ReadonlyMap<string, Box>, name: Layou
   const numbers = new Map([...boxes.keys()].map((id, i) => [id, i]));
   /** The lines between two of them, and those that lie within one. */
   const joins = new Map<string, readonly [number, number]>();
-  for (const thing of page.things) {
-    if (thing.kind !== 'line') continue;
+  page.things.forEach((thing) => {
+    if (thing.kind !== 'line') return;
     const [from, to] = [thing.from, thing.to].map((end) => nodeAt(family, numbers, end));
     if (from !== undefined && to !== undefined) joins.set(thing.id, [from, to]);
-  }
+  });
   const places =
     name === 'apart'
       ? apart(nodes, nodes.map(middle), APART)

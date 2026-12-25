@@ -77,11 +77,11 @@ describe('who takes part', () => {
     const front = named(all, 'The front');
     expect(front.look.fill).toBe('rgb(200, 220, 255)');
     expect(named(all, 'Back office').look.fill).toBeUndefined();
-    for (const name of ['A', 'B']) {
+    ['A', 'B'].forEach((name) => {
       const { box } = named(all, name);
       expect(box.x).toBeGreaterThan(front.box.x);
       expect(box.x + box.width).toBeLessThan(front.box.x + front.box.width);
-    }
+    });
     expect(all.filter(({ shape }) => shape === 'rectangle')).toHaveLength(2);
   });
 });

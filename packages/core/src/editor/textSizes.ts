@@ -74,15 +74,15 @@ export function fittedToText(page: Page, ids: readonly string[], measure: Measur
     let { box } = thing;
     const lengthOf = (side: Side, now: Box, fit: Fit): number | undefined =>
       textLength(family, page, { ...thing, box: now }, side, measure, { keepsLines: true, ...fit });
-    for (const side of ['width', 'height'] as const) {
-      if (thing.sizing?.[side] !== undefined) continue;
+    (['width', 'height'] as const).forEach((side) => {
+      if (thing.sizing?.[side] !== undefined) return;
       let length = lengthOf(side, box, { air: thing.shape === 'text' ? 0 : AIR[side] });
       // With more room than now, words would go up into the line before
       if (side === 'width' && thing.textLook.wraps && length !== undefined && length > box.width)
         length = Math.max(box.width, lengthOf(side, box, { isTight: true }) ?? 0);
       if (length !== undefined && length !== box[side])
         box = boxByText(box, thing.rotation, thing.textLook, { ...box, [side]: length });
-    }
+    });
     return box === thing.box ? thing : { ...thing, box };
   });
 }

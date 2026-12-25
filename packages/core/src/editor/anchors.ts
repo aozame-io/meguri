@@ -83,8 +83,8 @@ export function anchored(base: Page, before: Page, after: Page): Page {
     const isSame = old?.box.width === size.width && old.box.height === size.height;
     // Folding hides what lies in it, and changes nothing there
     const isOpen = [old, start, shape].every((one) => one !== undefined && !one.collapsed);
-    for (const inner of now.within.get(shape.id) ?? []) {
-      if (inner.kind !== 'shape') continue;
+    (now.within.get(shape.id) ?? []).forEach((inner) => {
+      if (inner.kind !== 'shape') return;
       const [last, own] = [shapeIn(was, inner.id), shapeIn(first, inner.id)];
       if (
         !isSame &&
@@ -101,10 +101,11 @@ export function anchored(base: Page, before: Page, after: Page): Page {
         if (!sameBox(box, inner.box)) boxes.set(inner.id, box);
       }
       visit(inner);
-    }
+    });
   };
-  for (const thing of after.things)
+  after.things.forEach((thing) => {
     if (thing.kind === 'shape' && now.byId.get(thing.parent ?? '')?.kind !== 'shape') visit(thing);
+  });
   return patched(after, boxes.keys(), (thing) => {
     const box = boxes.get(thing.id);
     return thing.kind === 'shape' && box !== undefined ? { ...thing, box } : thing;

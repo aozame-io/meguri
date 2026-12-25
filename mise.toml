@@ -43,7 +43,7 @@ description = "整形し、lint で直せるものを直す（TypeScript・JSON�
 depends = ["setup"]
 run = [
   "bun fmt --no-script .",
-  "bun lint --no-script --type-aware --fix --prune-suppressions",
+  "bun lint --no-script --type-aware --fix",
   "tombi format",
   "bunx --bun stylelint --fix '**/*.css'",
   "shfmt --write $(git ls-files '*.sh')",
@@ -60,8 +60,6 @@ run = [
   "bun scripts/rust.ts fmt:check",
 ]
 
-# 共通の決まりより前からあるループの文は、oxlint-suppressions.json にファイルごとの数で控えてある。増えても減っても落ちるので、
-# 減らしたら `mise run fmt` で控えも減らす。新しいループを控えに足さない（要るときは、その行に理由を書いて外す）
 [tasks.lint]
 description = "bun lint（型情報つき）と CSS の検査（stylelint）。警告も 1 件で落とす"
 depends = ["setup"]

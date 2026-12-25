@@ -15,13 +15,9 @@ export function saidOf(family: Family, page: Page, thing: Thing): Said | undefin
   const { placeholders, text, tooltip } = thing;
   if (placeholders !== true) return undefined;
   const whose = [thing, ...around(family, thing)];
-  const valueOf = (name: string): string | undefined => {
-    for (const one of whose) {
-      const value = valueIn(one, name);
-      if (value !== undefined) return value;
-    }
-    return name === 'page' ? page.name : undefined;
-  };
+  const valueOf = (name: string): string | undefined =>
+    whose.map((one) => valueIn(one, name)).find((value) => value !== undefined) ??
+    (name === 'page' ? page.name : undefined);
   const filled = (words: string): string =>
     words.replaceAll(HOLDER, (all, kept, name) =>
       kept === '%' ? all.slice(1) : (valueOf(String(name)) ?? all),

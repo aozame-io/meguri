@@ -198,10 +198,13 @@ describe('library files', () => {
     expect(await readLibrary(file)).toMatchObject([{ name: 'Good' }]);
   });
   test('a text that is no library is an error', async () => {
-    for (const text of ['', 'text', '<mxfile/>', '<mxlibrary>{}</mxlibrary>', '<mxlibrary>[']) {
-      // eslint-disable-next-line no-await-in-loop -- a few, one after the other
-      expect(await readLibrary(text).catch((error: unknown) => error)).toBeInstanceOf(DiagramError);
-    }
+    await Promise.all(
+      ['', 'text', '<mxfile/>', '<mxlibrary>{}</mxlibrary>', '<mxlibrary>['].map(async (text) => {
+        expect(await readLibrary(text).catch((error: unknown) => error)).toBeInstanceOf(
+          DiagramError,
+        );
+      }),
+    );
   });
   test('it is written with a page alone and its size, as other programs read it', async () => {
     const file = await writeLibrary([{ name: 'A <b> & "c"', drawing: DRAWING }]);

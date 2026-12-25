@@ -76,7 +76,11 @@ export function classes() {
   const own: [id: string, look: SketchLook][] = [];
   return {
     wear(ids: string, names: string): void {
-      for (const id of list(ids)) for (const name of list(names)) wearers.push([id, name]);
+      list(ids).forEach((id) => {
+        list(names).forEach((name) => {
+          wearers.push([id, name]);
+        });
+      });
     },
     /** Reads a line about looks. `false` when it is about something else. */
     read(line: string): boolean {
@@ -86,8 +90,14 @@ export function classes() {
         ) ?? [];
       if (word === undefined) return false;
       const ids = names.replaceAll('"', '');
-      if (word === 'classDef') for (const name of list(ids)) looks.set(name, lookIn(rest));
-      else if (word === 'style') for (const id of list(ids)) own.push([id, lookIn(rest)]);
+      if (word === 'classDef')
+        list(ids).forEach((name) => {
+          looks.set(name, lookIn(rest));
+        });
+      else if (word === 'style')
+        list(ids).forEach((id) => {
+          own.push([id, lookIn(rest)]);
+        });
       else this.wear(ids, rest);
       return true;
     },
@@ -95,9 +105,12 @@ export function classes() {
     looksOf(ids: Iterable<string>): Map<string, SketchLook> {
       const standard = looks.get('default') ?? {};
       const found = new Map([...ids].map((id) => [id, standard]));
-      for (const [id, name] of wearers)
+      wearers.forEach(([id, name]) => {
         if (found.has(id)) found.set(id, { ...found.get(id), ...looks.get(name) });
-      for (const [id, look] of own) if (found.has(id)) found.set(id, { ...found.get(id), ...look });
+      });
+      own.forEach(([id, look]) => {
+        if (found.has(id)) found.set(id, { ...found.get(id), ...look });
+      });
       return found;
     },
   };

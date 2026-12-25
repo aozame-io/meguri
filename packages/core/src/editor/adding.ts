@@ -69,6 +69,7 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
       const at = boxAt(page, { x, y }, sizeOf(what));
       return placed.some(({ box }) => Math.abs(box.x - at.x) < 1 && Math.abs(box.y - at.y) < 1);
     };
+    // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free
     while (isTaken()) {
       x += 20;
       y += 20;

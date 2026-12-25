@@ -175,7 +175,9 @@ describe('written', () => {
     const diagram = await open();
     const moved = changed(diagram, 'shop', { box: { x: -700, y: 30, width: 390, height: 720 } });
     const file = await expectKept(moved);
-    for (const node of file.nodes) expect(node['x-meguri']).toHaveProperty('box');
+    file.nodes.forEach((node) => {
+      expect(node['x-meguri']).toHaveProperty('box');
+    });
     // One that is added to the file by hand stands below them
     const more = { ...file, nodes: [...file.nodes, { id: 'new', data: { label: 'New' } }] };
     const again = await open(more);

@@ -26,9 +26,13 @@ test('a text is saved under the name, and its address is given back a while late
     expect(document.querySelectorAll('a')).toHaveLength(0);
     // Safari still reads the address right after the click
     expect(revoke).not.toHaveBeenCalled();
-    for (const work of later) work();
+    later.forEach((work) => {
+      work();
+    });
     expect(revoke).toHaveBeenCalledWith('blob:saved');
   } finally {
-    for (const spy of [timer, create, revoke, click]) spy.mockRestore();
+    [timer, create, revoke, click].forEach((spy) => {
+      spy.mockRestore();
+    });
   }
 });

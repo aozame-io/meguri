@@ -40,6 +40,7 @@ export function placing(sketch: Sketch, measure: Measure) {
   /** What stands for a thing within a group: itself, or the group in between that it lies in. */
   const seenIn = (id: string, group: string | undefined): string | undefined => {
     let one: string | undefined = id;
+    // oxlint-disable-next-line no-restricted-syntax -- goes up from group to group
     while (one !== undefined && homes.get(one) !== group) one = homes.get(one);
     return one;
   };
@@ -96,13 +97,13 @@ export function placing(sketch: Sketch, measure: Measure) {
       height: Math.max(0, ...corners.map(({ y }, i) => y - top + (inner[i]?.height ?? 0))),
     };
     const by = group === undefined ? { x: 0, y: 0 } : { x: PAD, y: TITLE + PAD };
-    for (const [i, { id, width, height }] of inner.entries()) {
+    inner.forEach(({ id, width, height }, i) => {
       let { x = 0, y = 0 } = corners[i] ?? {};
       [x, y] = [x - left, y - top];
       if (direction === 'left') x = whole.width - x - width;
       if (direction === 'up') y = whole.height - y - height;
       boxes.set(id, { x: Math.round(x + by.x), y: Math.round(y + by.y), width, height });
-    }
+    });
     // A line that goes back does so beside the others
     const along = isAcross ? ('x' as const) : ('y' as const);
     const isBack = edges.some(([a, b]) => (middles[a]?.[along] ?? 0) > (middles[b]?.[along] ?? 0));
@@ -151,19 +152,19 @@ function tableOf(node: SketchNode, parent: string, box: Box): Shape[] {
   const lane = looked(newShape('swimlane', parent, box), node.look);
   const rows: Shape[] = [];
   let y = title;
-  for (const [i, block] of (node.rows ?? []).entries()) {
+  (node.rows ?? []).forEach((block, i) => {
     if (i > 0) {
       const rule = newShape('line', lane.id, { x: 0, y, width: box.width, height: RULE });
       rows.push({ ...rule, look: { ...rule.look, strokeWidth: 1 } });
       y += RULE;
     }
-    for (const row of block) {
+    block.forEach((row) => {
       const text = newShape('text', lane.id, { x: 0, y, width: box.width, height: ROW });
       const inset = { ...text.textLook.inset, left: 6 };
       rows.push(written(text, row, { align: 'left', inset }));
       y += ROW;
-    }
-  }
+    });
+  });
   const named = written(lane, node.label);
   return [{ ...named, params: { ...lane.params, startSize: title } }, ...rows];
 }
@@ -223,25 +224,25 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
   const ids = new Map<string, string>();
   const boxOf = (id: string): Box => boxes.get(id) ?? { x: 0, y: 0, width: 80, height: 40 };
   // Groups come before what lies in them, as the text opens them first
-  for (const group of sketch.groups) {
+  sketch.groups.forEach((group) => {
     const parent = ids.get(group.group ?? '') ?? layer;
     const shape = written(newShape('swimlane', parent, boxOf(group.id)), group.label);
     ids.set(group.id, shape.id);
     home.name?.(shape.id, group.id);
     things.push({ ...shape, params: { ...shape.params, startSize: TITLE } });
-  }
-  for (const node of sketch.nodes) {
+  });
+  sketch.nodes.forEach((node) => {
     const shapes = shapesOf(node, ids.get(node.group ?? '') ?? layer, boxOf(node.id));
     ids.set(node.id, shapes[0]?.id ?? '');
     home.name?.(shapes[0]?.id ?? '', node.id);
     things.push(...shapes);
-  }
+  });
   const ports = portsOf(sketch, boxes);
-  for (const edge of sketch.edges) {
+  sketch.edges.forEach((edge) => {
     const at = ports.get(edge);
     const [from, to] = [ids.get(edge.from), ids.get(edge.to)];
-    if (edge.hidden === true || from === undefined || to === undefined) continue;
+    if (edge.hidden === true || from === undefined || to === undefined) return;
     things.push(...linesOf(edge, home, [endAt(from, at?.from), endAt(to, at?.to)]));
-  }
+  });
   return things;
 }

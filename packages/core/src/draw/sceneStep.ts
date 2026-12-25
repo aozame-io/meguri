@@ -67,9 +67,11 @@ function tiesOf({ family, placed, lines }: Laying): Ties {
   if (before !== undefined) return before;
   const at = new Map<string, string[]>();
   const [atLines, asking] = [new Set<string>(), new Set<string>()];
+  // oxlint-disable-next-line no-restricted-syntax -- goes through all lines of the page during a drag
   for (const [id, laid] of lines) {
     if (endsOnLine(family, laid.line)) atLines.add(id);
     if (laid.asked !== undefined) asking.add(id);
+    // oxlint-disable-next-line no-restricted-syntax -- one or two shapes for each line of the page
     for (const shape of new Set([laid.from?.shape.id, laid.to?.shape.id])) {
       if (shape === undefined) continue;
       const list = at.get(shape);
@@ -153,6 +155,7 @@ export function stepFrom(before: Scene, page: Page, family: Family): Step | unde
   if (changed.length > page.things.length * MOST) return undefined;
   const places = placesIn(before.order);
   const order = new Map<number, Thing>();
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first thing that changed too much for a step
   for (const i of changed) {
     const [was, now] = [things[i], page.things[i]];
     // The cells of a table draw their lines together

@@ -76,7 +76,9 @@ function watch(host: HTMLElement, look: () => void): void {
     isLooking = true;
     requestAnimationFrame(frame);
   };
-  for (const name of STIRS) addEventListener(name, wake, { capture: true, passive: true });
+  STIRS.forEach((name) => {
+    addEventListener(name, wake, { capture: true, passive: true });
+  });
   new ResizeObserver(wake).observe(host);
   new MutationObserver(wake).observe(document, {
     subtree: true,
@@ -94,8 +96,12 @@ function follow(host: HTMLElement, place: PageElement): void {
     const all = [...host.attributes].filter(
       ({ name }) => name === 'class' || name.startsWith('data-'),
     );
-    for (const { name, value } of all) place.setAttribute(name, value);
-    for (const name of copied) if (!host.hasAttribute(name)) place.removeAttribute(name);
+    all.forEach(({ name, value }) => {
+      place.setAttribute(name, value);
+    });
+    copied.forEach((name) => {
+      if (!host.hasAttribute(name)) place.removeAttribute(name);
+    });
     copied = all.map(({ name }) => name);
   };
   copy();
@@ -127,8 +133,9 @@ function passOn(host: HTMLElement, say: (asked: Asked) => void): void {
     const at = [event.clientX - left, event.clientY - top, dx, dy] as const;
     say(['pointer', kind, Math.max(0, event.button), at, { shift, ctrl, meta, alt }]);
   };
-  for (const name of [...Object.keys(KINDS), 'dblclick', 'contextmenu'])
+  [...Object.keys(KINDS), 'dblclick', 'contextmenu'].forEach((name) => {
     host.addEventListener(name, pass, { capture: true, passive: false });
+  });
   // The drawing tells of the pointer until it is let go, wherever it is
   host.setPointerCapture = () => undefined;
 }
@@ -161,8 +168,9 @@ function* eventsOf(told: Exclude<Told, { type: 'leave' }>, { left, top }: DOMRec
 }
 /** A real press beside a menu would close it. Those that are told of are not real to the browser. */
 function closeMenus(): void {
-  for (const menu of document.querySelectorAll<HTMLElement>('[popover]:popover-open'))
+  document.querySelectorAll<HTMLElement>('[popover]:popover-open').forEach((menu) => {
     if (menu.popover === 'auto') menu.hidePopover();
+  });
 }
 
 /** Lets the window draw what is put into the element that this gives, in the place of `host`. */
@@ -225,12 +233,12 @@ export function drawOver(host: HTMLElement, { rules, over, veil }: LayerOptions)
     if (told.type === 'down') closeMenus();
     // Only the host knows the elements of the small page. Everybody else sees the host
     const drawn = page.numbered(told.on) ?? host;
-    for (const event of eventsOf(told, host.getBoundingClientRect())) {
+    eventsOf(told, host.getBoundingClientRect()).forEach((event) => {
       Object.defineProperty(event, 'target', {
         get: () => (event.currentTarget === host ? drawn : host),
       });
       host.dispatchEvent(event);
-    }
+    });
   };
   window.tell = (told) => {
     act(told);

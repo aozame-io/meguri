@@ -26,8 +26,9 @@ function draw(host: HTMLElement): void {
   const page = place.ownerDocument;
   const svg = page.createElement('svg');
   const square = page.createElement('rect');
-  for (const [name, value] of Object.entries({ x: 40, y: 30, width: 50, height: 50 }))
+  Object.entries({ x: 40, y: 30, width: 50, height: 50 }).forEach(([name, value]) => {
     square.setAttribute(name, String(value));
+  });
   square.dataset['part'] = 'square';
   svg.append(square);
   place.append(svg);

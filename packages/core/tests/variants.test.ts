@@ -146,11 +146,11 @@ test('what a press and the pointer do goes into files, and along with copies of 
   const back = await Promise.all(
     (['json', 'drawio'] as const).map((form) => readDiagram(writeDiagram(editor.diagram(), form))),
   );
-  for (const { pages } of back) {
+  back.forEach(({ pages }) => {
     const things = new Map(pages[0]?.things.map((thing) => [thing.id, thing]));
     expect(things.get('button')).toMatchObject({ component: { hover: off } });
     expect(things.get(off)).toMatchObject({ component: { press: 'button' } });
-  }
+  });
   editor.select(['button', off]);
   const other = open(drawing([]));
   await other.commands.paste(commands.copied() ?? '');

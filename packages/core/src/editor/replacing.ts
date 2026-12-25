@@ -14,6 +14,7 @@ function spansOf(text: string, words: string): Span[] {
   let all = '';
   // Where each letter that is seen begins, by its place in the folded text: “㍿” becomes four, and many spaces one
   const begins = new Map<number, number>();
+  // oxlint-disable-next-line no-restricted-syntax -- each sign has its place in the text that was folded so far
   for (const { segment, index } of new Intl.Segmenter().segment(text)) {
     const next = folded(segment);
     if (next === ' ' && all.endsWith(' ')) continue;
@@ -22,6 +23,7 @@ function spansOf(text: string, words: string): Span[] {
   }
   begins.set(all.length, text.length);
   const spans: Span[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- goes on from the end of each place that was found
   for (let at = all.indexOf(wanted); at !== -1;) {
     const [from, to] = [begins.get(at), begins.get(at + wanted.length)];
     const isWhole = from !== undefined && to !== undefined;
@@ -41,12 +43,12 @@ export function replaced(text: RichText, words: string, by: string): RichText {
     start = last;
     let out = '';
     let at = first;
-    for (const { from, to } of spans) {
-      if (to <= first || from >= last) continue;
+    spans.forEach(({ from, to }) => {
+      if (to <= first || from >= last) return;
       out += plain(text).slice(at, Math.max(at, from));
       if (from >= first) out += by;
       at = Math.min(last, to);
-    }
+    });
     return { ...run, text: out + plain(text).slice(at, last) };
   });
   return runs.filter((run) => run.text !== '');

@@ -105,10 +105,11 @@ test('is chosen for shapes in a container, and kept in both forms of files', asy
   expect(get(editor.page(), 'out').anchors).toBeUndefined();
   const files = (['json', 'drawio'] as const).map((form) => writeDiagram(editor.diagram(), form));
   const again = await Promise.all(files.map((file) => readDiagram(file)));
-  for (const { pages } of again)
+  again.forEach(({ pages }) => {
     expect(pages[0]?.things.find(({ id }) => id === 'a')).toMatchObject({
       anchors: { x: 'both', y: 'end' },
     });
+  });
   editor.edit((page) => withAnchor(withAnchor(page, ['a'], 'x', undefined), ['a'], 'y', undefined));
   expect(get(editor.page(), 'a').anchors).toBeUndefined();
 });

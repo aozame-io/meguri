@@ -153,16 +153,17 @@ export function tidied(before: Page, after: Page): Page {
   if (before === after || !hasTables(after.things)) return after;
   const [was, now] = [familyOf(before.things), familyOf(after.things)];
   const changed = new Map<string, Thing>();
-  for (const table of after.things) {
-    if (!isTable(table)) continue;
+  after.things.forEach((table) => {
+    if (!isTable(table)) return;
     const old = was.byId.get(table.id);
     // One that is new came with all of its places
-    if (!isTable(old)) continue;
+    if (!isTable(old)) return;
     const [from, to] = [gridOf(was, old), gridOf(now, table)];
-    if (to.rows.length === 0 || isSame(from, to)) continue;
-    for (const shape of settledTable(was, from, to))
+    if (to.rows.length === 0 || isSame(from, to)) return;
+    settledTable(was, from, to).forEach((shape) => {
       if (shape !== now.byId.get(shape.id)) changed.set(shape.id, shape);
-  }
+    });
+  });
   return changed.size === 0
     ? after
     : { ...after, things: after.things.map((thing) => changed.get(thing.id) ?? thing) };

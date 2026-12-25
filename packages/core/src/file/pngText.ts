@@ -7,19 +7,24 @@ export const isPng = (bytes: Uint8Array): boolean =>
 
 const CRCS = Uint32Array.from({ length: 256 }, (_, n) => {
   let crc = n;
+  // oxlint-disable-next-line no-restricted-syntax -- works through the eight bits
   for (let bit = 0; bit < 8; bit += 1)
     crc = (crc & 1) === 1 ? 0xed_b8_83_20 ^ (crc >>> 1) : crc >>> 1;
   return crc;
 });
 export function crcOf(bytes: Uint8Array): number {
   let crc = 0xff_ff_ff_ff;
-  for (const byte of bytes) crc = (CRCS[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
+  bytes.forEach((byte) => {
+    crc = (CRCS[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
+  });
   return (crc ^ 0xff_ff_ff_ff) >>> 0;
 }
 
 const latin = (bytes: Uint8Array): string => {
   let text = '';
-  for (const byte of bytes) text += String.fromCodePoint(byte);
+  bytes.forEach((byte) => {
+    text += String.fromCodePoint(byte);
+  });
   return text;
 };
 const viewOf = (bytes: Uint8Array): DataView =>
@@ -29,6 +34,7 @@ type Chunk = { readonly type: string; readonly data: Uint8Array<ArrayBuffer> };
 function* chunksOf(bytes: Uint8Array<ArrayBuffer>): Generator<Chunk> {
   const view = viewOf(bytes);
   let at = SIGNATURE.length;
+  // oxlint-disable-next-line no-restricted-syntax -- each chunk says where the next one begins
   while (at + 12 <= bytes.length) {
     const length = view.getUint32(at);
     yield {

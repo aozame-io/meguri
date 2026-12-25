@@ -92,20 +92,23 @@ describe('the way of a line', () => {
     expect(loop[1]?.x).toBeGreaterThan(100);
   });
   test('shapes that lie on each other still have a line', () => {
-    for (const [x, y] of [
-      [10, 10],
-      [50, 0],
-      [50, 30],
-      [0, 0],
-      [100, 0],
-    ] as const)
-      for (const at of [undefined, { x: 0.5, y: 0.5 }, { x: 0, y: 0 }]) {
+    (
+      [
+        [10, 10],
+        [50, 0],
+        [50, 30],
+        [0, 0],
+        [100, 0],
+      ] as const
+    ).forEach(([x, y]) => {
+      [undefined, { x: 0.5, y: 0.5 }, { x: 0, y: 0 }].forEach((at) => {
         const [a, b] = [box(0, 0), box(x, y)];
         const way = wayOf(a, b, { from: endAt(a.id, at), to: endAt(b.id, at) });
         expect(way.length).toBeGreaterThan(0);
         expect(isSquare(way)).toBe(true);
         expect(JSON.stringify(way)).not.toContain('null');
-      }
+      });
+    });
   });
   test('the point in the middle is counted along the way', () => {
     const way = [
@@ -121,14 +124,17 @@ describe('the way of a line', () => {
 
 test('the cheapest comes out of the heap first', () => {
   const list = heap<string>();
-  for (const [cost, value] of [
-    [5, 'e'],
-    [1, 'a'],
-    [3, 'c'],
-    [2, 'b'],
-    [4, 'd'],
-  ] as const)
+  (
+    [
+      [5, 'e'],
+      [1, 'a'],
+      [3, 'c'],
+      [2, 'b'],
+      [4, 'd'],
+    ] as const
+  ).forEach(([cost, value]) => {
     list.put(cost, value);
+  });
   expect(Array.from({ length: 6 }, () => list.take()?.value).join('')).toBe('abcde');
 });
 
@@ -170,7 +176,9 @@ describe('the scene', () => {
     const first = sceneOf(before, options);
     const after = sceneOf(moved(before, ['b'], { x: 0, y: 100 }), options, first);
     expect(after.marks[1]).not.toBe(first.marks[1] ?? mark('g', {}));
-    for (const at of [0, 3]) expect(after.marks[at]).toBe(first.marks[at] ?? mark('g', {}));
+    [0, 3].forEach((at) => {
+      expect(after.marks[at]).toBe(first.marks[at] ?? mark('g', {}));
+    });
     expect(after.lines.get('l')?.points.at(-1)).not.toEqual(first.lines.get('l')?.points.at(-1));
   });
   test('moved together, a line has the way it would have if it were looked for again', async () => {
@@ -186,6 +194,7 @@ describe('the scene', () => {
     const passed: WeakRef<Scene>[] = [];
     const dragged = (): Scene => {
       let last = sceneOf(before, options);
+      // oxlint-disable-next-line no-restricted-syntax -- each step begins with the scene of the one before, as in a drag
       for (let i = 1; i <= 100; i += 1) {
         last = sceneOf(moved(before, ['b'], { x: i, y: 0 }), options, last);
         expect(last.marks).toHaveLength(3);
@@ -228,7 +237,9 @@ describe('the SVG file', () => {
     expect(svg).toStartWith(
       '<svg xmlns="http://www.w3.org/2000/svg" width="380" height="80" viewBox="30 30 380 80">',
     );
-    for (const text of ['One', 'Two', 'goes']) expect(svg).toContain(`>${text}</tspan>`);
+    ['One', 'Two', 'goes'].forEach((text) => {
+      expect(svg).toContain(`>${text}</tspan>`);
+    });
     expect(svg).not.toContain('data-thing');
     expect(() => drawSvg({ pages: [], kept: undefined })).toThrow(RangeError);
   });
@@ -239,10 +250,12 @@ describe('the SVG file', () => {
       text: richOf('x'),
       look: { ...box(0, 0).look, gradient: '#ff0000', shadow: true },
     };
-    for (const [width, height] of [
-      [100, 60],
-      [1, 1],
-    ] as const) {
+    (
+      [
+        [100, 60],
+        [1, 1],
+      ] as const
+    ).forEach(([width, height]) => {
       const things = [
         ...page.things,
         { ...thing, parent: page.things[0]?.id, box: { x: 0, y: 0, width, height } },
@@ -250,6 +263,6 @@ describe('the SVG file', () => {
       expect(drawSvg({ pages: [{ ...page, things }], kept: undefined })).not.toMatch(
         /NaN|Infinity|undefined/u,
       );
-    }
+    });
   });
 });

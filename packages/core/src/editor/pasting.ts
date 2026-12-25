@@ -70,6 +70,7 @@ export const pasteInto =
       Math.abs(other.x - x) < 1 && Math.abs(other.y - y) < 1;
     const step = Math.max(page.gridSize, 1);
     const all = [...placed.values()].filter(({ shape }) => shape.id !== home?.shape.id);
+    // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free
     while (all.some(isTaken)) {
       x += step;
       y += step;

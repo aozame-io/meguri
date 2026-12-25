@@ -63,10 +63,10 @@ test('both forms of files keep it, and diagrams.net can read it', async () => {
     readDiagram(file),
     readDiagram(writeDiagram(editor.diagram(), 'json')),
   ]);
-  for (const read of all) {
+  all.forEach((read) => {
     expect(inDark(read)).toContain('fill="#0000ff"');
     expect(read.styles).toEqual(commands.styles());
-  }
+  });
 });
 
 test('a pair that the file came with goes when the style says nothing of it', async () => {

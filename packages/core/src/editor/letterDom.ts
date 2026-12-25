@@ -57,7 +57,9 @@ export function letterDom(element: HTMLElement, look: TextLook) {
       if (node.nodeName === 'DIV' && node !== part && runs.length > 0) runs.push({ text: '\n' });
       const number = isElement(node) ? node.dataset['letters'] : undefined;
       const inside = number === undefined ? letters : (known[Number(number)] ?? letters);
-      for (const child of node.childNodes) walk(child, inside);
+      node.childNodes.forEach((child) => {
+        walk(child, inside);
+      });
     };
     walk(part, {});
     return runs;
@@ -88,6 +90,7 @@ export function letterDom(element: HTMLElement, look: TextLook) {
   /** The place that so many letters lie before, in what we wrote. */
   const placeAt = (letters: number): [Node, number] => {
     let left = letters;
+    // oxlint-disable-next-line no-restricted-syntax -- stops at the text that holds the letter
     for (const { firstChild } of element.childNodes) {
       const long = firstChild?.textContent?.length ?? 0;
       if (firstChild !== null && left <= long) return [firstChild, left];

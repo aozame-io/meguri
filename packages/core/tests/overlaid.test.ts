@@ -16,21 +16,21 @@ test('a map over another one is in every way like a copy of it', () => {
       let real = new Map(Array.from({ length: size }, (_, i) => [i, i]));
       let over = new Overlaid(real);
       real = new Map(real);
-      for (const [what, key, value] of steps) {
+      steps.forEach(([what, key, value]) => {
         if (what === 'over') over = new Overlaid(over);
         else if (what === 'set') expect(over.set(key, value).get(key)).toBe(value);
         else expect(over.delete(key)).toBe(real.has(key));
         if (what === 'set') real.set(key, value);
         if (what === 'delete') real.delete(key);
-      }
+      });
       expect([...over]).toEqual([...real]);
       expect([...over.keys()]).toEqual([...real.keys()]);
       expect([...over.values()]).toEqual([...real.values()]);
       expect(over.size).toBe(real.size);
-      for (let key = 0; key < 201; key += 1) {
+      Array.from({ length: 201 }, (_, key) => key).forEach((key) => {
         expect(over.has(key)).toBe(real.has(key));
         expect(over.get(key)).toBe(real.get(key));
-      }
+      });
     }),
   );
 });

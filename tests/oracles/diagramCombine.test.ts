@@ -121,7 +121,9 @@ oracle<Input>({
   async check({ forms, how }) {
     const rings = ringsOf(combined(forms.map(pathOf), how));
     const says = (point: Point): boolean => RULES[how](forms.map((form) => isIn(form, point)));
+    // oxlint-disable-next-line no-restricted-syntax -- a grid of points over the whole form
     for (let x = -60.37; x < 290; x += 11.13)
+      // oxlint-disable-next-line no-restricted-syntax -- a grid of points over the whole form
       for (let y = -60.71; y < 290; y += 11.39) {
         const expected = says({ x, y });
         if (BESIDE.every((by) => says({ x: x + by.x, y: y + by.y }) === expected))

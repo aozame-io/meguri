@@ -139,6 +139,7 @@ function readNode(from: Reader, draft: Draft, looks: Classes): string | undefine
   const props = from.take(PROPS)?.['props'];
   if (props === undefined) {
     draft.node(id);
+    // oxlint-disable-next-line no-restricted-syntax -- stops at the first pair of brackets that fits
     for (const [open, close, shape, flipped] of BRACKETS) {
       const label = from.between(open, close);
       if (label === undefined) continue;
@@ -154,6 +155,7 @@ function readNode(from: Reader, draft: Draft, looks: Classes): string | undefine
 /** `A & B` */
 function readNodes(from: Reader, draft: Draft, looks: Classes): string[] {
   const ids: string[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- reads on while there is one more after an &
   do {
     from.take(SPACE);
     const id = readNode(from, draft, looks);
@@ -185,14 +187,14 @@ function readLink(from: Reader): Link | undefined {
 
 /** `linkStyle 0,2 stroke:red` or `linkStyle default …` */
 function restyled(draft: Draft, styles: readonly (readonly [string, string])[]): void {
-  for (const [which, style] of styles) {
+  styles.forEach(([which, style]) => {
     const numbers = which === 'default' ? draft.edges.keys() : which.split(',').map(Number);
-    for (const i of numbers) {
+    numbers.forEach((i) => {
       const edge = draft.edges[i];
       if (edge !== undefined)
         draft.edges[i] = { ...edge, look: { ...edge.look, ...lookIn(style) } };
-    }
-  }
+    });
+  });
 }
 
 const HEADER = /\s*(?:flowchart(?:-elk)?|graph)\b[^\S\n]*(?<to>TB|TD|BT|LR|RL)?/uy;
@@ -220,12 +222,18 @@ export function readFlow(whole: string): Sketch {
   };
   const readChain = (): void => {
     let before = readNodes(from, draft, looks);
+    // oxlint-disable-next-line no-restricted-syntax -- reads on from link to link
     for (let link = readLink(from); link !== undefined; link = readLink(from)) {
       const next = readNodes(from, draft, looks);
-      for (const a of before) for (const b of next) draft.edges.push({ ...link, from: a, to: b });
+      before.forEach((a) => {
+        next.forEach((b) => {
+          draft.edges.push({ ...link, from: a, to: b });
+        });
+      });
       before = next;
     }
   };
+  // oxlint-disable-next-line no-restricted-syntax -- reads on to the end of the text
   while (!from.isDone()) {
     const group = from.take(GROUP);
     const to = group === undefined ? directionOf(from.take(DIRECTION)?.['to']) : undefined;
@@ -242,7 +250,9 @@ export function readFlow(whole: string): Sketch {
     }
     if (from.take(END) === undefined) throw from.fail();
   }
-  for (const [id, look] of looks.looksOf(draft.nodes.keys())) draft.node(id, { look });
+  looks.looksOf(draft.nodes.keys()).forEach((look, id) => {
+    draft.node(id, { look });
+  });
   restyled(draft, styles);
   return draft.finish();
 }

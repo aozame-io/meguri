@@ -25,7 +25,9 @@ function lanes(ports: readonly Port[], axis: 'x' | 'y', length: 'width' | 'heigh
   /** Those beside a box, which are left out where they would run close along the other one. */
   const beside: number[] = [];
   const edges: [number, number][] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every line that is laid, at each step of a drag
   for (const { exits, box } of ports) {
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every line that is laid, at each step of a drag
     for (const { point, way } of exits) {
       found.push(point[axis]);
       if (way !== undefined) beside.push(point[axis] + wayOf(way)[axis] * JETTY);
@@ -114,10 +116,12 @@ export function orthogonal(from: Port, to: Port): Point[] {
     j: ys.indexOf(point.y),
     way,
   });
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every line that is laid, at each step of a drag
   for (const { point, way } of from.exits) reach(spotOf(point, way), 0, undefined);
   /** What it costs to come in: the last piece must go into the shape, not along it. */
   const arrival = (spot: Spot): number | undefined => {
     const point = pointAt(spot);
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every place that is reached, and stops at the exit
     for (const exit of to.exits) {
       if (exit.point.x !== point.x || exit.point.y !== point.y) continue;
       if (exit.way === undefined || spot.way === undefined || BACK[exit.way] === spot.way) return 0;
@@ -125,6 +129,7 @@ export function orthogonal(from: Port, to: Port): Point[] {
     return undefined;
   };
 
+  // oxlint-disable-next-line no-restricted-syntax -- goes on with the cheapest place until the end is reached
   for (;;) {
     const next = open.take();
     if (next === undefined) return straightOut(from, to);
@@ -133,6 +138,7 @@ export function orthogonal(from: Port, to: Port): Point[] {
     if (known.get(id) !== now) continue;
     if (arrival(now.spot) !== undefined) return corners(known, id, pointAt);
     const here = pointAt(now.spot);
+    // oxlint-disable-next-line no-restricted-syntax -- the inner part of the search, for every place that is reached
     for (const way of WAYS) {
       if (now.spot.way !== undefined && BACK[now.spot.way] === way) continue;
       const step = wayOf(way);
@@ -181,6 +187,7 @@ function corners(
   pointAt: (spot: Spot) => Point,
 ): Point[] {
   const points: Point[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- goes back from place to place to the beginning
   for (let id: number | undefined = last; id !== undefined;) {
     const now: Known | undefined = known.get(id);
     if (now === undefined) break;
@@ -201,6 +208,7 @@ const isBetween = (a: number, b: number, c: number): boolean => (b - a) * (c - b
 /** The points without those where the way goes straight on. Where it turns back it stays: someone put a point there. */
 export function withoutStraight(points: readonly Point[]): Point[] {
   const out: Point[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- each point may take the place of the last one
   for (const point of points) {
     const [a, b] = [out.at(-2), out.at(-1)];
     if (b !== undefined && b.x === point.x && b.y === point.y) continue;

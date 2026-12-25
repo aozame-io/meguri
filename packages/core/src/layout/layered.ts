@@ -13,7 +13,9 @@ const SWEEPS = 12;
 type Edges = readonly (readonly [number, number])[];
 const listsOf = (count: number, edges: Edges, from: 0 | 1): number[][] => {
   const lists: number[][] = Array.from({ length: count }, () => []);
-  for (const edge of edges) lists[edge[from]]?.push(edge[1 - from] ?? 0);
+  edges.forEach((edge) => {
+    lists[edge[from]]?.push(edge[1 - from] ?? 0);
+  });
   return lists;
 };
 
@@ -25,10 +27,11 @@ function withoutCircles(count: number, edges: Edges): Edges {
   const back = new Set<string>();
   const nodes = [...next.keys()];
   // From where nothing leads to, and then from whatever is left, which is on a circle
-  for (const start of [...nodes.filter((node) => !isEnd.has(node)), ...nodes]) {
-    if (state[start] !== 0) continue;
+  [...nodes.filter((node) => !isEnd.has(node)), ...nodes].forEach((start) => {
+    if (state[start] !== 0) return;
     const path: { node: number; at: number }[] = [{ node: start, at: 0 }];
     state[start] = 1;
+    // oxlint-disable-next-line no-restricted-syntax -- a stack that grows while it is worked off
     for (let top = path.at(-1); top !== undefined; top = path.at(-1)) {
       const to = next[top.node]?.[top.at];
       top.at += 1;
@@ -41,7 +44,7 @@ function withoutCircles(count: number, edges: Edges): Edges {
         path.push({ node: to, at: 0 });
       }
     }
-  }
+  });
   return edges.flatMap(([from, to]): [number, number][] => {
     if (from === to) return [];
     return [back.has(`${String(from)} ${String(to)}`) ? [to, from] : [from, to]];
@@ -52,21 +55,24 @@ function withoutCircles(count: number, edges: Edges): Edges {
 function rowsOf(count: number, edges: Edges): number[] {
   const next = listsOf(count, edges, 0);
   const waits = Array.from({ length: count }, () => 0);
-  for (const [, to] of edges) waits[to] = (waits[to] ?? 0) + 1;
+  edges.forEach(([, to]) => {
+    waits[to] = (waits[to] ?? 0) + 1;
+  });
   const isStart = waits.map((wait) => wait === 0);
   const order = [...waits.keys()].filter((node) => isStart[node] === true);
   const rows = waits.map(() => 0);
+  // oxlint-disable-next-line no-restricted-syntax -- the list grows while it is gone through
   for (const node of order) {
-    for (const to of next[node] ?? []) {
+    (next[node] ?? []).forEach((to) => {
       rows[to] = Math.max(rows[to] ?? 0, (rows[node] ?? 0) + 1);
       waits[to] = (waits[to] ?? 0) - 1;
       if (waits[to] === 0) order.push(to);
-    }
+    });
   }
-  for (const node of order.toReversed()) {
+  order.toReversed().forEach((node) => {
     const below = (next[node] ?? []).map((to) => rows[to] ?? 0);
     if (isStart[node] === true && below.length > 0) rows[node] = Math.min(...below) - 1;
-  }
+  });
   return rows;
 }
 
@@ -78,12 +84,14 @@ function crossings(upper: readonly number[], down: readonly number[][], at: Floa
   const most = Math.max(0, ...ends) + 2;
   const tree = new Uint32Array(most + 1);
   let found = 0;
-  for (const [seen, end] of ends.entries()) {
+  ends.forEach((end, seen) => {
     let atMost = 0;
+    // oxlint-disable-next-line no-restricted-syntax -- goes through the tree of counts in steps of its bits
     for (let i = end + 1; i > 0; i -= i & -i) atMost += tree[i] ?? 0;
     found += seen - atMost;
+    // oxlint-disable-next-line no-restricted-syntax -- goes through the tree of counts in steps of its bits
     for (let i = end + 1; i <= most; i += i & -i) tree[i] = (tree[i] ?? 0) + 1;
-  }
+  });
   return found;
 }
 
@@ -91,15 +99,20 @@ function crossings(upper: readonly number[], down: readonly number[][], at: Floa
 function ordered(rows: number[][], up: readonly number[][], down: readonly number[][]): number[][] {
   const at = new Float64Array(up.length);
   const number = (row: readonly number[]): void => {
-    for (const [i, node] of row.entries()) at[node] = i;
+    row.forEach((node, i) => {
+      at[node] = i;
+    });
   };
-  for (const row of rows) number(row);
+  rows.forEach((row) => {
+    number(row);
+  });
   const count = (): number => rows.reduce((sum, row) => sum + crossings(row, down, at), 0);
   let best = { rows: rows.map((row) => [...row]), count: count() };
+  // oxlint-disable-next-line no-restricted-syntax -- each sweep begins with the order of the one before, and ends early without crossings
   for (let sweep = 0; sweep < SWEEPS && best.count > 0; sweep += 1) {
     const isDown = sweep % 2 === 0;
     const joined = isDown ? up : down;
-    for (const row of isDown ? rows : rows.toReversed()) {
+    (isDown ? rows : rows.toReversed()).forEach((row) => {
       const wanted = new Map(
         row.map((node) => {
           const ends = joined[node] ?? [];
@@ -109,7 +122,7 @@ function ordered(rows: number[][], up: readonly number[][], down: readonly numbe
       );
       row.sort((a, b) => (wanted.get(a) ?? 0) - (wanted.get(b) ?? 0));
       number(row);
-    }
+    });
     const now = count();
     if (now < best.count) best = { rows: rows.map((row) => [...row]), count: now };
   }
@@ -125,8 +138,9 @@ function settled(
   offsets: readonly number[],
 ): number[] {
   const groups: { sum: number; weight: number; count: number }[] = [];
-  for (const [i, { at, weight }] of wanted.entries()) {
+  wanted.forEach(({ at, weight }, i) => {
     let group = { sum: (at - (offsets[i] ?? 0)) * weight, weight, count: 1 };
+    // oxlint-disable-next-line no-restricted-syntax -- joins with the groups before it until they are apart
     for (let last = groups.at(-1); last !== undefined; last = groups.at(-1)) {
       if (last.sum / last.weight < group.sum / group.weight) break;
       groups.pop();
@@ -137,7 +151,7 @@ function settled(
       };
     }
     groups.push(group);
-  }
+  });
   return groups
     .flatMap(({ sum, weight, count }) => Array.from({ length: count }, () => sum / weight))
     .map((place, i) => place + (offsets[i] ?? 0));
@@ -152,11 +166,14 @@ function layeredPart({ nodes, edges, between = BETWEEN_ROWS }: Graph): Places {
   const put = (node: number, row: number): void => {
     (rows[row - first] ??= []).push(node);
   };
-  for (const [node, row] of rowOf.entries()) put(node, row);
+  rowOf.forEach((row, node) => {
+    put(node, row);
+  });
   /** Each goes from one row to the next. */
   const steps: [number, number][] = [];
-  for (const [from, to] of straight) {
+  straight.forEach(([from, to]) => {
     let last = from;
+    // oxlint-disable-next-line no-restricted-syntax -- one more node for each row between the two
     for (let row = (rowOf[from] ?? 0) + 1; row < (rowOf[to] ?? 0); row += 1) {
       const node = widths.push(LINE) - 1;
       put(node, row);
@@ -164,7 +181,7 @@ function layeredPart({ nodes, edges, between = BETWEEN_ROWS }: Graph): Places {
       last = node;
     }
     steps.push([last, to]);
-  }
+  });
   const [up, down] = [listsOf(widths.length, steps, 1), listsOf(widths.length, steps, 0)];
   const order = ordered(rows, up, down);
 
@@ -179,14 +196,17 @@ function layeredPart({ nodes, edges, between = BETWEEN_ROWS }: Graph): Places {
     });
   });
   const x = new Float64Array(widths.length);
-  for (const [r, row] of order.entries())
-    for (const [i, node] of row.entries())
+  order.forEach((row, r) => {
+    row.forEach((node, i) => {
       x[node] = (offsets[r]?.[i] ?? 0) - (offsets[r]?.at(-1) ?? 0) / 2;
+    });
+  });
   // Down, up, and at last by both sides
+  // oxlint-disable-next-line no-restricted-syntax -- each sweep begins with the places of the one before
   for (let sweep = 0; sweep < SWEEPS; sweep += 1) {
     const isDown = sweep % 2 === 0;
     const isLast = sweep >= SWEEPS - 4;
-    for (const r of isDown ? order.keys() : [...order.keys()].toReversed()) {
+    (isDown ? order.keys() : [...order.keys()].toReversed()).forEach((r) => {
       const row = order[r] ?? [];
       const wanted = row.map((node) => {
         const ends = [
@@ -194,26 +214,29 @@ function layeredPart({ nodes, edges, between = BETWEEN_ROWS }: Graph): Places {
           ...(!isDown || isLast ? (down[node] ?? []) : []),
         ];
         let [sum, weight] = [0, 0];
-        for (const end of ends) {
+        ends.forEach((end) => {
           // Long lines are to be straight before all
           const pull = isLine(node) && isLine(end) ? 8 : isLine(node) || isLine(end) ? 2 : 1;
           sum += (x[end] ?? 0) * pull;
           weight += pull;
-        }
+        });
         return weight === 0 ? { at: x[node] ?? 0, weight: 0.01 } : { at: sum / weight, weight };
       });
-      for (const [i, place] of settled(wanted, offsets[r] ?? []).entries()) x[row[i] ?? 0] = place;
-    }
+      settled(wanted, offsets[r] ?? []).forEach((place, i) => {
+        x[row[i] ?? 0] = place;
+      });
+    });
   }
 
   const places: Places = [];
   let top = 0;
-  for (const row of order) {
+  order.forEach((row) => {
     const high = Math.max(0, ...row.map((node) => nodes[node]?.height ?? 0));
-    for (const node of row)
+    row.forEach((node) => {
       if (!isLine(node)) places[node] = { x: x[node] ?? 0, y: top + high / 2 };
+    });
     top += high + between;
-  }
+  });
   return places;
 }
 

@@ -132,18 +132,18 @@ export function prototypeOf(
     ]);
     reached.add(to);
   };
-  for (const { id } of scene.order) {
+  scene.order.forEach(({ id }) => {
     const line = scene.lines.get(id)?.line;
     const [from, to] = [line?.from.thing, line?.to.thing];
-    if (line === undefined || from === undefined || to === undefined) continue;
+    if (line === undefined || from === undefined || to === undefined) return;
     // One that says nothing of scenarios goes with the screens at its ends
     const own = scenario === undefined ? undefined : scenariosAt(line)?.includes(scenario);
-    if (!(own ?? (passes(whole(from)) && passes(whole(to))))) continue;
+    if (!(own ?? (passes(whole(from)) && passes(whole(to))))) return;
     const label = plain(line.text).trim();
     const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
     if (isOn || !isBack) add(line, label, [from, to]);
     if (isBack) add({ id, passage: turnedAround(line.passage) }, label, [to, from]);
-  }
+  });
   const isOn = (id: string): boolean => passes(id) || moves.has(id) || reached.has(id);
   // One that stands alone is a component beside the screens
   const lively = living

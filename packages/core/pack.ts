@@ -76,6 +76,7 @@ export async function packCore(outdir: string): Promise<void> {
   if (!success) throw new Error('nothing was built');
   const types = await declarations();
   // Their names change with what is in them, so the ones of the last time would stay beside the new
+  // oxlint-disable-next-line no-restricted-syntax -- the files come one by one from an async iterator
   for await (const old of new Bun.Glob('part-*.js').scan({
     cwd: await folder(outdir),
     absolute: true,

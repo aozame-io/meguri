@@ -145,6 +145,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
 /** A short name that goes by what is in the text: the same picture has the same name in every file. */
 function nameFor(text: string): string {
   let [a, b] = [0xde_ad_be_ef, 0x41_c6_ce_57];
+  // oxlint-disable-next-line no-restricted-syntax -- mixes the text sign by sign, and a picture is a long one
   for (let i = 0; i < text.length; i += 1) {
     const code = text.codePointAt(i) ?? 0;
     a = Math.imul(a ^ code, 2_654_435_761);
@@ -165,6 +166,7 @@ function pictureStore(): Pictures {
       const before = names.get(picture);
       if (before !== undefined) return before;
       let name = nameFor(picture);
+      // oxlint-disable-next-line no-restricted-syntax -- goes on until a name is free
       while (taken.has(name)) name += '-';
       taken.add(name);
       names.set(picture, name);

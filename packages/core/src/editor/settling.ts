@@ -11,6 +11,7 @@ const MOST = 8;
 export function settled(before: Page, after: Page, measure: Measure, base = before): Page {
   let last = before;
   let now = stacked(before, tidied(before, after), measure);
+  // oxlint-disable-next-line no-restricted-syntax -- settles again until nothing changes
   for (let i = 0; i < MOST && now !== last; i += 1) {
     const next = anchored(i === 0 ? base : last, last, now);
     if (next === now) break;

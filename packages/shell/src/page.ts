@@ -146,7 +146,8 @@ const added = {
     void ask('closing', JSON.stringify(!isFree));
   },
 };
-for (const [name, value] of Object.entries(added))
+Object.entries(added).forEach(([name, value]) => {
   Object.defineProperty(globalThis, name, { value, configurable: true });
+});
 // There is nothing to keep for when there is no network: the page is on the computer
 Reflect.deleteProperty(Navigator.prototype, 'serviceWorker');

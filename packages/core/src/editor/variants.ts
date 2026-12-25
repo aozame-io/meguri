@@ -66,12 +66,12 @@ export function variantCommands(editor: Editor, show: () => void) {
     if (own !== undefined) return { main: own, copy: undefined };
     const family: Family = familyOf(editor.page().things);
     const originOf = originIn(diagram);
-    for (const one of [only, ...around(family, only)]) {
+    return [only, ...around(family, only)].flatMap((one) => {
       const main = originOf(one);
-      if (one.kind === 'shape' && setOf(main) !== undefined && main !== undefined)
-        return { main, copy: one };
-    }
-    return undefined;
+      return one.kind === 'shape' && setOf(main) !== undefined && main !== undefined
+        ? [{ main, copy: one }]
+        : [];
+    })[0];
   };
   /** Changes what makes some shapes components, on all pages. */
   const renameAll = (

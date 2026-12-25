@@ -145,8 +145,9 @@ describe('drawn', () => {
   test('a picture has the links that may be opened', () => {
     const hrefs = Array.from(drawSvg(drawing).matchAll(/<a href="([^"]*)"/gu), ([, href]) => href);
     expect(hrefs).toEqual(['https://a.example/?q=1&amp;r=2', 'https://b.example/']);
-    for (const link of [SCRIPT, 'data:page/id,p1', 'file:///etc/passwd', 'some words'])
+    [SCRIPT, 'data:page/id,p1', 'file:///etc/passwd', 'some words'].forEach((link) => {
       expect(drawSvg(changed('b', { link })).match(/<a /gu)).toHaveLength(2);
+    });
   });
 });
 

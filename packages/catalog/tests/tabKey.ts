@@ -54,6 +54,7 @@ export async function tabThrough(view: Bun.WebView): Promise<string[]> {
 
 async function tabOn(view: Bun.WebView): Promise<string[]> {
   const wrong = new Set<string>();
+  // oxlint-disable-next-line no-restricted-syntax -- Tab を 1 回ずつ押し、一周したら止める
   for (let i = 0; i < MOST_STOPS; i += 1) {
     // oxlint-disable-next-line no-await-in-loop -- 1 つずつ進む
     await view.press('Tab');

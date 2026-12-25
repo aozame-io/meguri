@@ -79,6 +79,7 @@ export function createExplorer(host: HTMLElement, options: ExplorerOptions): Exp
   const lead = (id: string): (() => void) | undefined => {
     const family = familyOf(stage.editor.page().things);
     let top = family.byId.get(id);
+    // oxlint-disable-next-line no-restricted-syntax -- goes up from parent to parent
     for (let next = top; next?.kind === 'shape'; next = family.byId.get(next.parent ?? ''))
       top = next;
     if (top?.kind !== 'shape' || top.id === at()) return undefined;

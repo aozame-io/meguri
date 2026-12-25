@@ -71,7 +71,9 @@ export async function buildApp(outdir: string): Promise<void> {
     icon: 'src/icons/icon.png',
     manifest,
   });
-  for (const warning of warnings) console.warn(`okeru: ${warning}`);
+  warnings.forEach((warning) => {
+    console.warn(`okeru: ${warning}`);
+  });
 }
 
 if (import.meta.main) {

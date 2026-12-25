@@ -34,7 +34,9 @@ export function aligned(page: Page, boxes: Boxes, to: AlignTo): Page {
   );
   if (all === undefined || boxes.size < 2) return page;
   let next = page;
-  for (const [id, box] of boxes) next = moved(next, [id], wayTo(box, all, to));
+  boxes.forEach((box, id) => {
+    next = moved(next, [id], wayTo(box, all, to));
+  });
   return next;
 }
 
@@ -50,12 +52,12 @@ export function spreadOut(page: Page, boxes: Boxes, axis: Axis): Page {
   const gap = (last[axis] + last[size] - first[axis] - filled) / (row.length - 1);
   let next = page;
   let at = first[axis];
-  for (const [id, box] of row) {
+  row.forEach(([id, box]) => {
     const by = at - box[axis];
     // The sum of many gaps is a hair off
     if (Math.abs(by) > 1e-6) next = moved(next, [id], along(axis, by));
     at += box[size] + gap;
-  }
+  });
   return next;
 }
 

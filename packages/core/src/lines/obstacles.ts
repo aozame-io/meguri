@@ -35,7 +35,9 @@ function squaresOf({ x, y, width, height }: Box): readonly string[] | undefined 
   const down = Math.floor((y + height) / SQUARE) - top + 1;
   if (across * down > MANY) return undefined;
   const names: string[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- goes through the squares under every shape of the page
   for (let i = 0; i < across; i += 1)
+    // oxlint-disable-next-line no-restricted-syntax -- goes through the squares under every shape of the page
     for (let j = 0; j < down; j += 1) names.push(`${String(left + i)} ${String(top + j)}`);
   return names;
 }
@@ -45,6 +47,7 @@ export function obstaclesOf(family: Family, places: Iterable<Placed>): Obstacles
   const all: Obstacle[] = [];
   /** Those over too many squares, looked at for every box. */
   const wide: Obstacle[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every shape of the page during a drag
   for (const placed of places) {
     if (OPEN.has(placed.shape.shape)) continue;
     const box = placed.rotation === 0 ? placed.box : boxAround(cornersOn(placed));
@@ -53,6 +56,7 @@ export function obstaclesOf(family: Family, places: Iterable<Placed>): Obstacles
     all.push(one);
     const names = squaresOf(box);
     if (names === undefined) wide.push(one);
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every square under every shape
     for (const name of names ?? []) {
       const list = squares.get(name);
       if (list === undefined) squares.set(name, [one]);
@@ -135,6 +139,7 @@ export function askedAgain(
 ): Asked[] | undefined {
   const find = finder(obstacles, line, ends);
   const again: Asked[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first answer that is another one
   for (const { within, found } of asked) {
     const moved = shifted(within, by);
     const now = find(moved);

@@ -41,6 +41,7 @@ export const boxFrom = (a: Point, b: Point): Box => ({
 export function boxAround(points: readonly Point[]): Box | undefined {
   if (points.length === 0) return undefined;
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  // oxlint-disable-next-line no-restricted-syntax -- asked for every shape at each step of a drag; one pass for the four sides
   for (const { x, y } of points) {
     left = Math.min(left, x);
     top = Math.min(top, y);

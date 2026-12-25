@@ -53,12 +53,14 @@ export function columnsOf(
     .filter(([left, right]) => left >= 0 && right < players.length)
     // What is needed between neighbors helps those further apart
     .toSorted((a, b) => a[1] - a[0] - (b[1] - b[0]));
-  for (const [left, right, room] of needs) {
+  needs.forEach(([left, right, room]) => {
     const between = gaps.slice(left, right);
     const missing = room - between.reduce((sum, gap) => sum + gap, 0);
     if (missing > 0)
-      for (let i = left; i < right; i += 1) gaps[i] = (gaps[i] ?? 0) + missing / between.length;
-  }
+      between.forEach((gap, i) => {
+        gaps[left + i] = gap + missing / between.length;
+      });
+  });
   let x = 0;
   return new Map(
     players.map(({ id }, i) => {

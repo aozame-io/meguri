@@ -35,18 +35,18 @@ export function placedAt(page: Page, boxes: ReadonlyMap<string, Box>): Page {
   const family = familyOf(page.things);
   const scales = new Map<string, Point>();
   const spread = (id: string, by: Point): void => {
-    for (const inner of family.within.get(id) ?? []) {
+    (family.within.get(id) ?? []).forEach((inner) => {
       scales.set(inner.id, by);
       if (inner.kind === 'shape' && inner.shape === 'group') spread(inner.id, by);
-    }
+    });
   };
-  for (const [id, box] of boxes) {
+  boxes.forEach((box, id) => {
     const thing = family.byId.get(id);
-    if (thing?.kind !== 'shape' || thing.shape !== 'group') continue;
+    if (thing?.kind !== 'shape' || thing.shape !== 'group') return;
     const { width, height } = thing.box;
     if (width > 0 && height > 0 && (width !== box.width || height !== box.height))
       spread(id, { x: box.width / width, y: box.height / height });
-  }
+  });
   let laid: Scene | undefined;
   /** Where a text on a line is depends on the way of the line. */
   const seen = (shape: Shape): Placed => {

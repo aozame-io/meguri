@@ -1,5 +1,5 @@
 /** Cells of a table made one, and taken apart again. */
-import type { Page, Shape } from '../model';
+import type { Page } from '../model';
 import { cellAt, columnsOf, coveredIn, isMerged, spanOf } from '../shapes/tables';
 import { byIds, withSpan, type Part } from './tableEdits';
 
@@ -8,9 +8,12 @@ export function wholePart(part: Part): Part {
   const { grid } = part;
   let { row, column } = part;
   const covered = coveredIn(grid);
+  // oxlint-disable-next-line no-restricted-syntax -- grows the part until no merged cell sticks out
   for (let isDone = false; !isDone;) {
     isDone = true;
+    // oxlint-disable-next-line no-restricted-syntax -- the rows may become more while it goes
     for (let r = row[0]; r <= row[1]; r += 1)
+      // oxlint-disable-next-line no-restricted-syntax -- the columns may become more while it goes
       for (let c = column[0]; c <= column[1]; c += 1) {
         const cell = cellAt(grid, r, c);
         if (cell === undefined) continue;
@@ -59,13 +62,12 @@ export function merged(page: Page, part: Part): { page: Page; id: string } | und
 export function split(page: Page, part: Part): Page {
   const { grid, row, column } = wholePart(part);
   const covered = coveredIn(grid);
-  const changed: Shape[] = [];
-  for (let r = row[0]; r <= row[1]; r += 1)
-    for (let c = column[0]; c <= column[1]; c += 1) {
-      const cell = cellAt(grid, r, c);
-      if (cell === undefined) continue;
-      if (covered.has(cell)) changed.push({ ...cell, hidden: false });
-      else if (isMerged(cell)) changed.push(withSpan(cell, 1, 1));
-    }
+  const changed = grid.cells
+    .slice(row[0], row[1] + 1)
+    .flatMap((cells) => cells.slice(column[0], column[1] + 1))
+    .flatMap((cell) => {
+      if (covered.has(cell)) return [{ ...cell, hidden: false }];
+      return isMerged(cell) ? [withSpan(cell, 1, 1)] : [];
+    });
   return byIds(page, changed);
 }

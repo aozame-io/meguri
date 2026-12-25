@@ -31,6 +31,7 @@ export class PageNode {
   }
   get childNodes(): PageNode[] {
     const all: PageNode[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- the nodes hang on each other, and there is no list of them
     for (let one = this.firstChild; one !== null; one = one.nextSibling) all.push(one);
     return all;
   }
@@ -44,14 +45,21 @@ export class PageNode {
     return other instanceof PageNode && outward(other).includes(this);
   }
   append(...nodes: PageNode[]): void {
-    for (const node of nodes) this.#put(node, null);
+    nodes.forEach((node) => {
+      this.#put(node, null);
+    });
   }
   before(...nodes: PageNode[]): void {
     const { parentNode } = this;
-    if (parentNode !== null) for (const node of nodes) parentNode.#put(node, this);
+    if (parentNode !== null)
+      nodes.forEach((node) => {
+        parentNode.#put(node, this);
+      });
   }
   replaceChildren(...nodes: PageNode[]): void {
-    for (const node of this.childNodes) node.remove();
+    this.childNodes.forEach((node) => {
+      node.remove();
+    });
     this.append(...nodes);
   }
   remove(): void {
@@ -88,6 +96,7 @@ export class PageNode {
 /** The node and all that it lies in, from the inner one out. */
 export function outward(from: PageNode): PageNode[] {
   const all: PageNode[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- goes up from parent to parent
   for (let one: PageNode | null = from; one !== null; one = one.parentNode) all.push(one);
   return all;
 }

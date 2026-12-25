@@ -114,27 +114,27 @@ oracle<{ items: Item[]; looks: Look[] }>({
   async check({ items, looks }) {
     const { scene, ids } = sceneWith(items);
     const sight = createSight();
-    for (const { x, y, scale, width, height } of looks) {
+    looks.forEach(({ x, y, scale, width, height }) => {
       const view = { x, y, scale };
       const seen = sight(scene, view, { width, height });
       const drawn = seen.marks.map(({ key }) => key);
       const [right, bottom] = [x + width / scale, y + height / scale];
-      for (const [i, one] of items.entries()) {
+      items.forEach((one, i) => {
         const touches = inked(one).some(
           ([px, py]) => px >= x && px <= right && py >= y && py <= bottom,
         );
         if (touches) expect(drawn).toContain(ids[i]);
-      }
+      });
       expect(drawn).toEqual(scene.order.map(({ id }) => id).filter((id) => drawn.includes(id)));
       // The row of 300 begins 10,000 beside everything else: a small window has none of it
       if (width > 0 && height > 0 && right < 9000) expect(drawn.length).toBeLessThan(MANY);
       expect(sight(scene, view, { width, height }).marks).toBe(seen.marks);
-    }
+    });
     // A thing that is dragged comes into sight and goes out of it, as if all were looked at anew
     const [stepping, whole] = [createSight(), createSight()];
     let last = scene;
-    for (const [i, { x, y, scale, width, height }] of looks.entries())
-      for (const by of [0, 40, width, 4 * width]) {
+    looks.forEach(({ x, y, scale, width, height }, i) => {
+      [0, 40, width, 4 * width].forEach((by) => {
         const to = { x: by, y: by / 2 };
         const page = moved(scene.page, [ids[i % ids.length] ?? ''], to);
         last = sceneOf(page, OPTIONS, last);
@@ -142,6 +142,7 @@ oracle<{ items: Item[]; looks: Look[] }>({
         const drawn = stepping(last, view, { width, height }).marks.map(({ key }) => key);
         const all = whole(sceneOf(page, OPTIONS), view, { width, height }).marks;
         expect(drawn).toEqual(all.map(({ key }) => key));
-      }
+      });
+    });
   },
 });

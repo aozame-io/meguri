@@ -53,8 +53,9 @@ describe('AsciiMath', () => {
     expect(texOf('[[a,b],[c,d]]')).toContain(table);
     expect(texOf('((a,b),(c,d))')).toContain(table);
     expect(texOf('{(a,b),(c,d):}')).toContain(`{ ${table.replace('{cc}', '{ll}')}\\right.`);
-    for (const list of ['[[a,b],[c]]', '(a,b)', '[[a,b]]', '(a,(b,c))'])
+    ['[[a,b],[c]]', '(a,b)', '[[a,b]]', '(a,(b,c))'].forEach((list) => {
       expect(texOf(list)).not.toContain('array');
+    });
   });
 
   test('whatever is written, MathJax can draw it', async () => {
@@ -91,8 +92,9 @@ describe('AsciiMath', () => {
       'sin',
       "x'",
     ];
-    for (const ascii of [...odd, ...signs])
+    [...odd, ...signs].forEach((ascii) => {
       expect([ascii, formulas(ascii, 'ascii')]).not.toContain(undefined);
+    });
   });
 
   test('bars that are never closed are looked for once', () => {

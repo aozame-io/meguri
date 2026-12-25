@@ -11,11 +11,12 @@ import { canvas, clear, click, key, onScreen, open, shape, textsOf, thing } from
 setupDom();
 beforeAll(() => {
   // happy-dom has no popovers
-  for (const name of ['showPopover', 'hidePopover'])
+  ['showPopover', 'hidePopover'].forEach((name) => {
     Object.defineProperty(HTMLElement.prototype, name, {
       value: () => undefined,
       configurable: true,
     });
+  });
 });
 afterEach(clear);
 

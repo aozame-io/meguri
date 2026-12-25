@@ -80,7 +80,7 @@ export function csvThings(csv: Csv, home: Home): Thing[] {
 
   const nodes: SketchNode[] = [];
   const groups: SketchGroup[] = [];
-  for (const [i, shape] of shapes.entries()) {
+  shapes.forEach((shape, i) => {
     const common = {
       id: idOf(i),
       label: plain(shape.text),
@@ -88,7 +88,7 @@ export function csvThings(csv: Csv, home: Home): Thing[] {
     };
     if (holders.has(i)) groups.push(common);
     else nodes.push({ ...common, shape: shape.shape, size: sizes[i]?.room });
-  }
+  });
   const edges = joins.map(({ from, to, label }): SketchEdge => ({
     from: idOf(from),
     to: idOf(to),

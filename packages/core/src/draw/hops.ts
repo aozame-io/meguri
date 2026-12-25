@@ -72,6 +72,7 @@ const sameHops = (a: readonly Point[] = [], b: readonly Point[] = []): boolean =
 /** Tells the lines that hop where they do. One for which nothing changed stays the same, and so does its mark. */
 export function addHops(order: readonly Thing[], lines: Overlaid<string, Laid>): void {
   const before: Laid[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- each line is held against those before it; runs at each step of a drag
   for (const { id } of order) {
     const laid = lines.get(id);
     if (laid === undefined) continue;
@@ -130,6 +131,7 @@ export function hopping(path: Path, hops: readonly Point[], jump: Jump, width: n
       .filter(({ far, off }) => off - long < 1e-6 && far >= half && far <= long - half)
       .map(({ far }) => far)
       .toSorted((a, b) => a - b);
+    // oxlint-disable-next-line no-restricted-syntax -- each place may make the span before it longer
     for (const far of places) {
       const last = spans.at(-1);
       if (last !== undefined && last[1] >= far - half) last[1] = far + half;
@@ -138,6 +140,7 @@ export function hopping(path: Path, hops: readonly Point[], jump: Jump, width: n
     if (spans.length === 0) return [move];
     const side = sideOf(start, end);
     const over: Move[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every piece of a line that hops, at each step of a drag
     for (const [out, back] of spans) {
       const [a, b] = [between(start, end, out / long), between(start, end, back / long)];
       over.push(go(lineTo, a), ...hop(a, b, jump.as, half, side));

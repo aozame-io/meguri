@@ -35,10 +35,10 @@ function source(): Diagram {
       made('other', [80, 40], { parent: 'layer' }),
     ]),
   );
-  for (const id of ['button', 'card']) {
+  ['button', 'card'].forEach((id) => {
     editor.select([id]);
     commands.makeComponent();
-  }
+  });
   editor.edit((page) => withLook(page, ['button'], { fill: '#ff0000' }));
   editor.select(['button']);
   commands.makeStyle('fill', 'Main');

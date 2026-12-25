@@ -51,10 +51,13 @@ test('both kinds of files keep the spacing, and say nothing of the usual one', a
   const diagram = await changed({ lineHeight: 1.6, letterSpacing: -0.5 });
   const files = (['json', 'drawio'] as const).map((format) => writeDiagram(diagram, format));
   const read = await Promise.all(files.map(async (file) => lookOf(await readDiagram(file))));
-  for (const look of read) expect(look).toMatchObject({ lineHeight: 1.6, letterSpacing: -0.5 });
+  read.forEach((look) => {
+    expect(look).toMatchObject({ lineHeight: 1.6, letterSpacing: -0.5 });
+  });
   const usual = await open('');
-  for (const format of ['json', 'drawio'] as const)
+  (['json', 'drawio'] as const).forEach((format) => {
     expect(writeDiagram(usual, format)).not.toMatch(/lineHeight|letterSpacing/iu);
+  });
 });
 
 test('a file cannot ask for lines on top of each other', async () => {

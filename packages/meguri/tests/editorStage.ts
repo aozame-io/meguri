@@ -91,7 +91,9 @@ export async function drag(
   const places = path.map(([x, y]) => onScreen(x, y));
   const [first = [0, 0], ...rest] = places;
   send('pointerdown', target, first, mods);
-  for (const place of rest) send('pointermove', canvas(), place, mods);
+  rest.forEach((place) => {
+    send('pointermove', canvas(), place, mods);
+  });
   send('pointerup', canvas(), places.at(-1) ?? first, mods);
   await flush();
 }

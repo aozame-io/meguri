@@ -119,10 +119,10 @@ describe('a shape drawn by hand', () => {
     ]);
     expect(places.length).toBeGreaterThan(3);
     // Of BOX, with a little room for the hand
-    for (const [x = 0, y = 0] of places) {
+    places.forEach(([x = 0, y = 0]) => {
       expect(x).toBeWithin(-5, 125.01);
       expect(y).toBeWithin(-5, 65.01);
-    }
+    });
   });
   test('without a shaking hand every stroke is straight', async () => {
     const [, outline] = pathsIn(drawSvg(await box('sketch=1;jiggle=0;')));

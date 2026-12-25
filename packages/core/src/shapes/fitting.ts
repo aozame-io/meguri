@@ -40,6 +40,7 @@ export function sideFor(shape: Shape, side: Side, room: number, isTight = false)
   if (formOf(shape.shape).inside === undefined)
     return Math.ceil(room * (isTight ? 1 : (CUT[shape.shape]?.[side] ?? 1)));
   let [low, high] = [0, LONG];
+  // oxlint-disable-next-line no-restricted-syntax -- halves the room until it is small enough
   while (high - low > 0.01) {
     const half = (low + high) / 2;
     if (roomIn(shape, side, half) < room) low = half;

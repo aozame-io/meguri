@@ -39,9 +39,10 @@ function pulled(old: Thing | undefined, now: Thing): Thing {
   if (now.kind !== 'shape' || now.sizing === undefined || old?.kind !== 'shape') return now;
   if (old.sizing !== now.sizing || old.collapsed !== now.collapsed) return now;
   let sizing: Shape['sizing'] = now.sizing;
-  for (const side of ['width', 'height'] as const)
+  (['width', 'height'] as const).forEach((side) => {
     if (sizing?.[side] !== undefined && Math.abs(old.box[side] - now.box[side]) > 1e-6)
       sizing = withSide(sizing, side, undefined);
+  });
   return sizing === now.sizing ? now : { ...now, sizing };
 }
 
@@ -66,17 +67,17 @@ const sameText = (old: Thing | undefined, now: Shape): boolean =>
 /** The shapes that an edit has to do with, and all that they lie in. */
 function touchedBy(was: Family, now: Family): Set<string> {
   const found = new Set<string>();
-  for (const thing of now.byId.values()) {
-    if (thing.kind !== 'shape' || (thing.stack === undefined && thing.sizing === undefined))
-      continue;
+  now.byId.forEach((thing) => {
+    if (thing.kind !== 'shape' || (thing.stack === undefined && thing.sizing === undefined)) return;
     const isSame =
       was.byId.get(thing.id) === thing &&
       (thing.stack === undefined || sameList(was.within.get(thing.id), now.within.get(thing.id)));
-    if (isSame) continue;
+    if (isSame) return;
     const isKept = thing.stack === undefined && sameText(was.byId.get(thing.id), thing);
-    for (const one of [...(isKept ? [] : [thing]), ...around(now, thing)])
+    [...(isKept ? [] : [thing]), ...around(now, thing)].forEach((one) => {
       if (one.kind === 'shape') found.add(one.id);
-  }
+    });
+  });
   return found;
 }
 
@@ -112,8 +113,11 @@ export function stacked(before: Page, after: Page, measure: Measure): Page {
     });
   const { sizeOf, extent, natural, spread, bandsOf } = sizerOf(page, family, marked, measure);
   const outer = shapes().filter((shape) => stackAround(family, shape) === undefined);
-  for (const side of ['width', 'height'] as const)
-    for (const shape of outer) spread(shape, side, natural(shape, side));
+  (['width', 'height'] as const).forEach((side) => {
+    outer.forEach((shape) => {
+      spread(shape, side, natural(shape, side));
+    });
+  });
   const boxes = new Map<string, Box>(
     outer.map((shape) => {
       const { id, box, rotation, stack, textLook } = shape;
@@ -126,16 +130,16 @@ export function stacked(before: Page, after: Page, measure: Measure): Page {
       ];
     }),
   );
-  for (const shape of shapes()) {
-    if (shape.stack === undefined || shape.collapsed) continue;
+  shapes().forEach((shape) => {
+    if (shape.stack === undefined || shape.collapsed) return;
     const { stack } = shape;
     const [along, across]: readonly Side[] =
       stack.way === 'row' ? ['width', 'height'] : ['height', 'width'];
-    if (along === undefined || across === undefined) continue;
-    for (const { members, start, length } of bandsOf(shape)) {
+    if (along === undefined || across === undefined) return;
+    bandsOf(shape).forEach(({ members, start, length }) => {
       const extents = members.map((member) => extent(member, along));
       const starts = startsOf(shape, sizeOf(shape)[along], extents);
-      for (const [i, member] of members.entries()) {
+      members.forEach((member, i) => {
         const size = sizeOf(member);
         const deep = extent(member, across);
         // A shape that is turned stands in the middle of what it takes
@@ -144,9 +148,9 @@ export function stacked(before: Page, after: Page, measure: Measure): Page {
           start + Math.max(0, length - deep) * PART[stack.align] + (deep - size[across]) / 2;
         const [x, y] = stack.way === 'row' ? [first, other] : [other, first];
         boxes.set(member.id, { ...size, x, y });
-      }
-    }
-  }
+      });
+    });
+  });
   const things = page.things.map((thing): Thing => {
     const box = boxes.get(thing.id);
     if (box === undefined || thing.kind !== 'shape')

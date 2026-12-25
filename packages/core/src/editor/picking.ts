@@ -28,6 +28,7 @@ export function meant(scene: Scene, id: string, selection: Selection): string | 
     (outer) => outer === table || (outer.kind === 'shape' && outer.shape === 'group'),
   );
   let found = id;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the group that the selection is in
   for (const group of groups) {
     const isInside =
       selection.includes(group.id) ||
@@ -61,6 +62,7 @@ export function chosenBy(
 
 /** The front shape at a point of the sheet that a line can end at. */
 export function shapeAt(scene: Scene, point: Point, without?: string): Placed | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the topmost shape under the pointer, at each move of it
   for (const { id } of scene.order.toReversed()) {
     const placed = scene.placed.get(id);
     if (placed === undefined || id === without || placed.shape.shape === 'group') continue;

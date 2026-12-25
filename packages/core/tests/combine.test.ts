@@ -29,7 +29,9 @@ function wrongPlaces(paths: readonly Path[], how: Combine, way: Way | undefined)
   const made = inside(way === undefined ? [] : pathOfWay(way));
   const forms = paths.map(inside);
   const wrong: Point[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- a grid of points over the whole form
   for (let x = -20.37; x < 220; x += 7.13)
+    // oxlint-disable-next-line no-restricted-syntax -- a grid of points over the whole form
     for (let y = -20.71; y < 220; y += 7.39) {
       const says = (dx: number, dy: number): boolean =>
         RULES[how](forms.map((form) => form({ x: x + dx, y: y + dy })));
@@ -64,10 +66,12 @@ describe('two forms', () => {
   });
   test('the same form twice stays, and nothing is left of it without itself', () => {
     const round = ellipse(10, 10, 90, 60);
-    for (const how of ['unite', 'intersect'] as const)
+    (['unite', 'intersect'] as const).forEach((how) => {
       expect(combined([round, round], how)?.knots).toHaveLength(4);
-    for (const how of ['subtract', 'exclude'] as const)
+    });
+    (['subtract', 'exclude'] as const).forEach((how) => {
       expect(combined([round, round], how)).toBeUndefined();
+    });
     expect(combined([box(0, 0, 10, 10), box(50, 0, 10, 10)], 'intersect')).toBeUndefined();
   });
   test('what lies apart is one form of two parts', () => {
@@ -77,11 +81,12 @@ describe('two forms', () => {
   test('a curve that crosses itself, and one that comes back to its beginning', () => {
     const loop: Path = [jump(100, 180), curve(-60, 0, 260, 0, 100, 180), CLOSE];
     const eight: Path = [jump(20, 20), curve(200, 200, 0, 200, 180, 20), CLOSE];
-    for (const how of COMBINES)
-      for (const form of [loop, eight]) {
+    COMBINES.forEach((how) => {
+      [loop, eight].forEach((form) => {
         const paths = [form, box(60, 60, 100, 60)];
         expect(wrongPlaces(paths, how, combined(paths, how))).toEqual([]);
-      }
+      });
+    });
   });
 });
 

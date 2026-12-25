@@ -52,6 +52,7 @@ export function joinsOf({ family, order }: Scene): Joins {
     // The rows of a class are texts in a lane
     const isRow = thing.shape === 'text' && parent?.kind === 'shape' && isLane(parent);
     let found: Shape = spotOf(family, thing)?.grid.table ?? (isRow ? parent : thing);
+    // oxlint-disable-next-line no-restricted-syntax -- stops at the first group that is open
     for (const outer of around(family, found)) {
       if (!isGroup(outer) || isOpen.has(outer.id)) break;
       found = outer;
@@ -71,28 +72,30 @@ export function joinsOf({ family, order }: Scene): Joins {
     }
     own[way].add(other);
   };
-  for (const { line, from, to } of all) {
+  all.forEach(({ line, from, to }) => {
     const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
     // With heads at both ends or at none, it leads both ways
     const [leadsOn, leadsBack] = [isOn || !isBack, isBack || !isOn];
-    for (const [id, other, leaves, comes] of [
-      [from, to, leadsOn, leadsBack],
-      [to, from, leadsBack, leadsOn],
-    ] as const) {
+    (
+      [
+        [from, to, leadsOn, leadsBack],
+        [to, from, leadsBack, leadsOn],
+      ] as const
+    ).forEach(([id, other, leaves, comes]) => {
       add(id, other, 'both');
       if (leaves) add(id, other, 'out');
       if (comes) add(id, other, 'in');
-    }
-  }
+    });
+  });
   return { all, whole, beside: (id, way) => [...(found.get(id)?.[way] ?? [])] };
 }
 
 /** The shape with the most others beside it. Of a drawing without lines, nothing. */
 export function busiest({ all, beside }: Joins): string | undefined {
   let best: { id: string; count: number } | undefined;
-  for (const id of new Set(all.flatMap(({ from, to }) => [from, to]))) {
+  new Set(all.flatMap(({ from, to }) => [from, to])).forEach((id) => {
     const count = beside(id, 'both').length;
     if (best === undefined || count > best.count) best = { id, count };
-  }
+  });
   return best?.id;
 }

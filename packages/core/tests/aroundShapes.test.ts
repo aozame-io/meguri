@@ -97,17 +97,18 @@ describe('lines around shapes', () => {
   });
   test('are kept in both kinds of files', async () => {
     const { page, ...diagram } = drawing(...ENDS, line(), line({ id: 'm', route: 'orthogonal' }));
-    for (const format of ['json', 'drawio'] as const) {
-      const text = writeDiagram({ ...diagram, format });
-      // eslint-disable-next-line no-await-in-loop
-      const read = await readDiagram(text);
-      const routes = read.pages[0]?.things.flatMap((one) =>
-        one.kind === 'line' ? [one.route] : [],
-      );
-      expect(routes).toEqual(['around', 'orthogonal']);
-      expect(formatOf(read)).toBe(format);
-      expect(text.includes('meguriAround=0')).toBe(false);
-    }
+    await Promise.all(
+      (['json', 'drawio'] as const).map(async (format) => {
+        const text = writeDiagram({ ...diagram, format });
+        const read = await readDiagram(text);
+        const routes = read.pages[0]?.things.flatMap((one) =>
+          one.kind === 'line' ? [one.route] : [],
+        );
+        expect(routes).toEqual(['around', 'orthogonal']);
+        expect(formatOf(read)).toBe(format);
+        expect(text.includes('meguriAround=0')).toBe(false);
+      }),
+    );
     expect(page.things).toHaveLength(5);
   });
   test('are what is drawn anew, save in a drawing of diagrams.net', () => {

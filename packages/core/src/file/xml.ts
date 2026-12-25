@@ -54,6 +54,7 @@ export class XmlError extends Error {
 
 function attrsOf(text: string): Record<string, string> {
   const found: [string, string][] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every element of a file
   for (const { groups } of text.matchAll(ATTR))
     if (groups?.['name'] !== undefined)
       // A line break counts as a space here, unless it is written as a number
@@ -69,6 +70,7 @@ function attrsOf(text: string): Record<string, string> {
 export function parseXml(text: string): XmlElement {
   const top: Open = { name: '', attrs: {}, children: [] };
   const open: Open[] = [top];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every sign and text of a file
   for (const { groups = {} } of text.matchAll(TOKEN)) {
     const at = open.at(-1) ?? top;
     if (groups['bad'] !== undefined) throw new XmlError('a "<" that begins nothing');

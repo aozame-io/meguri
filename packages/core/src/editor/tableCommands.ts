@@ -35,6 +35,7 @@ export type TableState = {
 
 /** The next cell that is seen in a direction. */
 function cellBeside(grid: Grid, id: string, { x, y }: Point): string | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the row that holds the cell
   for (const [row, cells] of grid.cells.entries()) {
     const column = cells.findIndex((cell) => cell.id === id);
     const cell = cells[column];
@@ -126,6 +127,7 @@ export function tableCommands(editor: Editor) {
       editor.edit(
         (page) => {
           let next = page;
+          // oxlint-disable-next-line no-restricted-syntax -- each new line is added to the table with the one before
           for (let i = countOf(now, axis); i < count; i += 1) {
             const all = partOf(next, [id]);
             if (all !== undefined) next = withLine(next, all, axis, i);

@@ -100,12 +100,12 @@ test('files of both kinds keep them, and so does a kit', async () => {
       readDiagram(writeDiagram(editor.diagram(), format)),
     ),
   );
-  for (const read of all) {
+  all.forEach((read) => {
     expect(read.styles).toEqual(commands.styles());
     const again = open(read);
     expect(again.shape('frame').styled).toMatchObject({ gap: id, across: id });
     expect(again.shape('a').styled).toMatchObject({ radius: id });
-  }
+  });
   const kit = kitFrom({ id: 'team', name: 'Team', diagram: editor.diagram() });
   expect(kit.styles.lengths).toMatchObject([{ id: `team/${id}`, length: 16 }]);
 });

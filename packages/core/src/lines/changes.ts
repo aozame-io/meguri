@@ -30,6 +30,7 @@ export function changesIn(
   let together: Point | undefined;
   let isTogether = true;
   let count = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- stops as soon as more changed than is worth telling, at each step of a drag
   for (const id of near ?? now.keys()) {
     const [was, placed] = [before.get(id), now.get(id)];
     if (placed === undefined) continue;
@@ -52,6 +53,7 @@ export function changesIn(
   }
   if (near === undefined) {
     // `now` has no labels of lines yet: those are placed after the lines
+    // oxlint-disable-next-line no-restricted-syntax -- runs over all shapes from before, at each step of a drag
     for (const { shape } of before.values()) if (!isOnLine(family, shape)) count -= 1;
     if (count !== 0) return MANY;
   } else isTogether &&= count === now.size;

@@ -53,8 +53,9 @@ const wheel = (init: Partial<WheelEvent>): boolean => {
     metaKey: false,
     shiftKey: false,
   };
-  for (const [name, value] of Object.entries({ ...all, clientX: 110, clientY: 120, ...init }))
+  Object.entries({ ...all, clientX: 110, clientY: 120, ...init }).forEach(([name, value]) => {
     Object.defineProperty(event, name, { value });
+  });
   element.dispatchEvent(event);
   return event.defaultPrevented;
 };

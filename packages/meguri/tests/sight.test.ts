@@ -59,7 +59,9 @@ test('all are chosen and moved, also those that are out of sight', async () => {
   expect(said()).toBe(`${String(COUNT)} selected`);
   expect(all('[data-part="frame"]').length).toBe(drawn());
   await key('ArrowDown');
-  for (const id of ['v0', 'v399']) expect(shape(editor.now(), id).box.y).toBe(10);
+  ['v0', 'v399'].forEach((id) => {
+    expect(shape(editor.now(), id).box.y).toBe(10);
+  });
   const [one] = all('[data-thing]');
   expect(thing(one?.dataset['thing'] ?? '').getAttribute('transform')).toEndWith(' 10)');
 });

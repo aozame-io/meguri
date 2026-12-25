@@ -35,8 +35,10 @@ export function splitAtFormulas(text: string): (string | Found)[] {
   let from = 0;
   /** Where each sign comes next, so that a long text is not looked through again for each of them. */
   const next = new Map(SIGNS.map((sign) => [sign, text.indexOf(sign.open)]));
+  // oxlint-disable-next-line no-restricted-syntax -- goes on from the end of each formula until there is none
   for (;;) {
     let first: { sign: (typeof SIGNS)[number]; at: number } | undefined;
+    // oxlint-disable-next-line no-restricted-syntax -- changes the places while it looks for the first of them
     for (const [sign, known] of next) {
       const at = known !== -1 && known < from ? text.indexOf(sign.open, from) : known;
       next.set(sign, at);

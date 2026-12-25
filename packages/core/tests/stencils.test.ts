@@ -80,13 +80,15 @@ test('what is packed in any way is unpacked, and nothing that is too long', () =
     '<shape>'.repeat(9000),
     Array.from({ length: 9000 }, (_, i) => (i * 7919) % 10_007).join(''),
   ];
-  for (const text of texts) {
+  texts.forEach((text) => {
     const bytes = new TextEncoder().encode(text);
-    for (const level of [0, 1, 9])
-      for (const strategy of [0, 4])
+    [0, 1, 9].forEach((level) => {
+      [0, 4].forEach((strategy) => {
         expect(inflate(deflateRawSync(bytes, { level, strategy }), 1e6)).toEqual(bytes);
+      });
+    });
     expect(inflate(stored(bytes), 1e6)).toEqual(bytes);
-  }
+  });
   expect(() => inflate(deflateRawSync(new Uint8Array(5000)), 1000)).toThrow(RangeError);
   expect(() => inflate(Uint8Array.of(7), 1000)).toThrow(RangeError);
 });

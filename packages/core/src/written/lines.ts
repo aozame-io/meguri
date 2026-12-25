@@ -10,7 +10,7 @@ export function bare(text: string): string {
   const first = lines.findIndex((line) => line.trim() !== '');
   if (lines[first]?.trim() === '---') {
     const end = lines.findIndex((line, i) => i > first && line.trim() === '---');
-    for (let i = first; i <= end; i += 1) lines[i] = '';
+    lines.fill('', first, end + 1);
   }
   return lines.map((line) => (/^\s*%%/u.test(line) ? '' : line)).join('\n');
 }
@@ -34,13 +34,13 @@ type Rule = readonly [
 /** Goes through the lines after the first with something on it. The first rule that takes a line reads it. */
 export function readLines(text: string, rules: readonly Rule[]): void {
   let isFirst = true;
-  for (const [i, whole] of text.split('\n').entries()) {
+  text.split('\n').forEach((whole, i) => {
     // One space at a time: the rules have many places for spaces, and would try every way to share out a long run
     const line = whole.replaceAll(/\s+/gu, ' ').trim().replace(/;$/u, '').trim();
-    if (line === '') continue;
+    if (line === '') return;
     if (isFirst) {
       isFirst = false;
-      continue;
+      return;
     }
     const found = rules.some(([pattern, read]) => {
       const match = pattern.exec(line);
@@ -49,5 +49,5 @@ export function readLines(text: string, rules: readonly Rule[]): void {
       return answer !== false;
     });
     if (!found) throw cannotRead(i + 1, line);
-  }
+  });
 }

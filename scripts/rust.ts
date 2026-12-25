@@ -34,6 +34,7 @@ async function rustFiles(): Promise<string[]> {
 
 /** True when a Cargo.toml is beside the file or above it. */
 function inCrate(file: string, manifests: ReadonlySet<string>): boolean {
+  // oxlint-disable-next-line no-restricted-syntax -- 上のフォルダへ 1 つずつ上がる
   for (let folder = dirname(file); ; folder = dirname(folder)) {
     if (manifests.has(folder)) return true;
     if (folder === '.') return false;
@@ -95,6 +96,7 @@ if (task === 'fmt' || task === 'fmt:check') {
   // so that a new crate cannot leave it out
   const args = await Bun.file(`${SHARED}/clippy.args`).text();
   const lints = args.split('\n').filter((line) => line !== '');
+  // oxlint-disable-next-line no-restricted-syntax -- 順に: cargo は 1 つで全部のコアを使う
   for (const manifest of await workspaces(manifests)) {
     // oxlint-disable-next-line no-await-in-loop -- 一瞬で終わる
     if (!(await canBuild(manifest))) continue;

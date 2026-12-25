@@ -38,8 +38,9 @@ async function stage(): Promise<void> {
   if (version === '0.0.0') fail('先に mise run release:version で版を決めます');
   // 試しの版は、印を書かないと npm が断る。印の名前は版に書いてある（0.1.0-alpha.0 → alpha）
   const tag = VERSION.exec(version)?.groups?.['channel'] ?? 'latest';
+  // oxlint-disable-next-line no-restricted-syntax -- 順に: 途中で止まったら、残りは出さない
   for (const name of PACKAGES)
-    // oxlint-disable-next-line no-await-in-loop -- 順に: 途中で止まったら、残りは出さない
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.$`npm stage publish --access public --tag ${tag}`.cwd(join(ROOT, 'dist', name));
 }
 

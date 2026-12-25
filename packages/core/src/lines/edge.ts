@@ -42,7 +42,9 @@ function crossing(a: Point, b: Point, c: Point, d: Point): Point | undefined {
 /** Where someone who comes from `from` and goes to `inner` first meets the shape. */
 export function meets(placed: Placed, from: Point, inner: Point): Point {
   let best: Point | undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for both ends of every line, at each step of a drag
   for (const outline of outlineOf(placed))
+    // oxlint-disable-next-line no-restricted-syntax -- runs for both ends of every line, at each step of a drag
     for (let i = 1; i < outline.length; i += 1) {
       const [c, d] = [outline[i - 1], outline[i]];
       const found = c === undefined || d === undefined ? undefined : crossing(from, inner, c, d);

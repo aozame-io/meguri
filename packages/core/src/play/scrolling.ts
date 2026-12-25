@@ -18,6 +18,7 @@ export const scrollingOn = ({ things }: Pick<Page, 'things'>): string[] =>
 export function staysIn(family: Family, id: string, frame: string): boolean {
   const thing = family.byId.get(id);
   let stays = false;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the frame, on the way out
   for (const one of thing === undefined ? [] : [thing, ...around(family, thing)]) {
     if (one.id === frame) return stays;
     if (one.kind !== 'shape') continue;
@@ -40,14 +41,14 @@ export function contentOf(
   const { padding = { right: 0, bottom: 0 } } = shape.stack ?? {};
   const inside = withInner(scene.family, [id]);
   inside.delete(id);
-  for (const one of inside) {
-    if (staysIn(scene.family, one, id)) continue;
+  inside.forEach((one) => {
+    if (staysIn(scene.family, one, id)) return;
     const box = cutBox(scene, one, boundsOf(scene, one), { counts: (outer) => inside.has(outer) });
-    if (box === undefined) continue;
+    if (box === undefined) return;
     const { x, y } = minus(box, frame);
     if (shape.scrolls !== 'down') width = Math.max(width, x + box.width + padding.right);
     if (shape.scrolls !== 'across') height = Math.max(height, y + box.height + padding.bottom);
-  }
+  });
   return width > frame.width || height > frame.height ? { width, height } : undefined;
 }
 

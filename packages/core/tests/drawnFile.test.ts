@@ -133,8 +133,9 @@ test('a text keeps its rules, its cells and its small letters, also when it is w
   const written = writeHtml(text);
   expect(written).toEndWith('<table><tr><td>a</td><td>b</td></tr></table>');
   expect(readHtml(written)).toEqual(text);
-  for (const one of [RULE, `${RULE}\n${RULE}`, `a\n${RULE}\n`, `\n${RULE}\n\nb`, `a ${RULE} b`])
+  [RULE, `${RULE}\n${RULE}`, `a\n${RULE}\n`, `\n${RULE}\n\nb`, `a ${RULE} b`].forEach((one) => {
     expect(plain(readHtml(writeHtml(richOf(one))))).toBe(one);
+  });
 });
 test('letters of HTML have their size, font, color behind and number', () => {
   const said = (html: string): unknown => readHtml(html, 10)[0];
@@ -226,7 +227,9 @@ test('a text that nobody changed stays as the file has it, also by way of our ow
   const file = shape('html=1;', value);
   const own = await readDiagram(writeDiagram(await readDiagram(file), 'json'));
   const written = writeDiagram(own, 'drawio');
-  for (const part of ['class=', '18pt', 'face=']) expect(written).toContain(part);
+  ['class=', '18pt', 'face='].forEach((part) => {
+    expect(written).toContain(part);
+  });
 });
 
 test('a line of a text can stand at another side than the others', async () => {
@@ -243,8 +246,9 @@ test('a line of a text can stand at another side than the others', async () => {
   const again = readHtml(writeHtml(text));
   expect(plain(again)).toBe(plain(text));
   expect(again.at(-1)?.align).toBe('right');
-  for (const one of ['\na', 'a\n', 'a\n\n', '\n', `${RULE}\na`])
+  ['\na', 'a\n', 'a\n\n', '\n', `${RULE}\na`].forEach((one) => {
     expect(plain(readHtml(writeHtml([{ text: one, align: 'right' }])))).toBe(one);
+  });
   const value = '&lt;div style=&quot;text-align: center&quot;&gt;x&lt;/div&gt;y';
   const diagram = await readDiagram(shape('html=1;align=left;spacing=0;', value));
   const drawn = drawSvg(diagram);

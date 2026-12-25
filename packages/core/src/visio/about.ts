@@ -12,13 +12,16 @@ function nameFrom(label: string): string {
 
 function dataIn(sheet: Sheet): Datum[] {
   const found = new Map<string, string>();
-  for (const row of sheet.sections('Property').flatMap(({ rows }) => rows)) {
-    const value = row.text('Value') ?? '';
-    if (value === '' || row.number('Invisible') === 1) continue;
-    const label = row.text('Label') ?? '';
-    const name = nameFrom(label === '' ? row.name : label);
-    if (isDataName(name) && !found.has(name)) found.set(name, value);
-  }
+  sheet
+    .sections('Property')
+    .flatMap(({ rows }) => rows)
+    .forEach((row) => {
+      const value = row.text('Value') ?? '';
+      if (value === '' || row.number('Invisible') === 1) return;
+      const label = row.text('Label') ?? '';
+      const name = nameFrom(label === '' ? row.name : label);
+      if (isDataName(name) && !found.has(name)) found.set(name, value);
+    });
   return [...found].map(([name, value]) => ({ name, value }));
 }
 

@@ -33,6 +33,7 @@ export const ruleLines = (text: string): number[] =>
 /** Runs with the same look as one, and none that are empty. */
 export function joined(runs: readonly Run[]): RichText {
   const out: Run[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- each run may join the last one; runs for every text of a file
   for (const run of runs) {
     if (run.text === '') continue;
     const last = out.at(-1);

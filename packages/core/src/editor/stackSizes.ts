@@ -37,6 +37,7 @@ const gapBetween = ({ stack }: Shape): number => stack?.lineGap ?? stack?.gap ??
 function sharedOut(room: number, members: readonly Shape[], side: Side): Map<string, number> {
   const lengths = new Map<string, number>();
   let left = [...members];
+  // oxlint-disable-next-line no-restricted-syntax -- shares out the room again until every member has its length
   while (left.length > 0) {
     const share = (room - sum([...lengths.values()])) / left.length;
     const off = left.map((member) => within(member, side, share) - share);
@@ -46,7 +47,9 @@ function sharedOut(room: number, members: readonly Shape[], side: Side): Map<str
       const by = off[i] ?? 0;
       return Math.abs(all) < NEARLY || (all > 0 ? by > 0 : by < 0);
     });
-    for (const member of settled) lengths.set(member.id, within(member, side, share));
+    settled.forEach((member) => {
+      lengths.set(member.id, within(member, side, share));
+    });
     left = left.filter((member) => !settled.includes(member));
   }
   return lengths;
@@ -84,7 +87,7 @@ export function sizerOf(page: Page, family: Family, marked: Set<string>, measure
     const gap = shape.stack?.gap ?? 0;
     const made: Shape[][] = [];
     let taken = Infinity;
-    for (const member of members) {
+    members.forEach((member) => {
       const length = fills(member, 'width')
         ? leastOf(member, 'width')
         : extent(member, 'width', natural(member, 'width'));
@@ -96,7 +99,7 @@ export function sizerOf(page: Page, family: Family, marked: Set<string>, measure
         last.push(member);
         taken += gap + length;
       }
-    }
+    });
     lines.set(shape.id, made);
     return made;
   };
@@ -171,7 +174,7 @@ export function sizerOf(page: Page, family: Family, marked: Set<string>, measure
     const bands = isAlong
       ? linesOf(shape).map((members) => ({ members, length: length - start - end }))
       : bandsOf(shape);
-    for (const { members, length: room } of bands) {
+    bands.forEach(({ members, length: room }) => {
       const filling = members.filter((member) => fills(member, side));
       const taken = members
         .filter((member) => !filling.includes(member))
@@ -179,9 +182,10 @@ export function sizerOf(page: Page, family: Family, marked: Set<string>, measure
       const shares = isAlong
         ? sharedOut(room - sum(taken) - stack.gap * (members.length - 1), filling, side)
         : new Map(filling.map((member) => [member.id, within(member, side, room)]));
-      for (const member of members)
+      members.forEach((member) => {
         spread(member, side, Math.max(LEAST, shares.get(member.id) ?? natural(member, side)));
-    }
+      });
+    });
   };
   return { sizeOf, extent, natural, spread, bandsOf };
 }

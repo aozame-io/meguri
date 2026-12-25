@@ -28,6 +28,7 @@ const PICTURES: Readonly<Record<string, string>> = {
 
 function addressOf(bytes: Uint8Array, type: string): string {
   let binary = '';
+  // oxlint-disable-next-line no-restricted-syntax -- in pieces, as a call takes only so many arguments
   for (let at = 0; at < bytes.length; at += 8192)
     binary += String.fromCodePoint(...bytes.subarray(at, at + 8192));
   return `data:${type};base64,${btoa(binary)}`;
@@ -144,6 +145,7 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Diagram> {
   const behind = (page: Listed): Listed[] => {
     const found: Listed[] = [];
     let next = page.entry.attrs['BackPage'];
+    // oxlint-disable-next-line no-restricted-syntax -- goes from background to background until there is none
     while (next !== undefined) {
       const name = next;
       const back = pages.find(({ entry }) => entry.attrs['ID'] === name);
@@ -156,10 +158,10 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Diagram> {
 
   const pageOf = (page: Listed, at: number): Page => {
     const things: Thing[] = [];
-    for (const back of behind(page)) {
+    behind(page).forEach((back) => {
       const layer = newLayer(`back-${back.entry.attrs['ID'] ?? ''}`);
       things.push({ ...layer, locked: true }, ...thingsIn(back, layer.id, `${layer.id}-`));
-    }
+    });
     const layer = newLayer('layer');
     things.push(layer, ...thingsIn(page, layer.id, 'v'));
     const name = page.entry.attrs['Name'] ?? `Page-${String(at + 1)}`;
@@ -171,15 +173,16 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Diagram> {
 
 function fasteningsIn(inside: XmlElement): Fastenings {
   const found = new Map<string, { from?: Fastened; to?: Fastened }>();
-  for (const list of elementsOf(inside, 'Connects'))
-    for (const { attrs } of elementsOf(list, 'Connect')) {
+  elementsOf(inside, 'Connects').forEach((list) => {
+    elementsOf(list, 'Connect').forEach(({ attrs }) => {
       const side =
         attrs['FromCell'] === 'BeginX' ? 'from' : attrs['FromCell'] === 'EndX' ? 'to' : '';
       const [line, to] = [attrs['FromSheet'], attrs['ToSheet']];
-      if (side === '' || line === undefined || to === undefined) continue;
+      if (side === '' || line === undefined || to === undefined) return;
       const isLoose = !(attrs['ToCell'] ?? '').startsWith('Connections');
       found.set(line, { ...found.get(line), [side]: { to, isLoose } });
-    }
+    });
+  });
   return found;
 }
 

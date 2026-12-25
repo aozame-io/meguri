@@ -44,30 +44,40 @@ export class Overlaid<K, V> implements ReadonlyMap<K, V> {
     if (this.#under.has(key)) this.#gone.add(key);
     return had;
   }
+  drop(keys: Iterable<K>): void {
+    // oxlint-disable-next-line no-restricted-syntax -- takes any iterable, at each step of a drag
+    for (const key of keys) this.delete(key);
+  }
   get size(): number {
     let size = this.#under.size - this.#gone.size;
+    // oxlint-disable-next-line no-restricted-syntax -- counts without a list of the keys
     for (const key of this.#own.keys()) if (!this.#isInPlace(key)) size += 1;
     return size;
   }
   *entries(): MapIterator<[K, V]> {
+    // oxlint-disable-next-line no-restricted-syntax -- yields one after the other, so that a step of a drag copies nothing
     for (const entry of this.#under) {
       const [key] = entry;
       if (this.#gone.has(key)) continue;
       const own = this.#own.get(key);
       yield own === undefined ? entry : [key, own];
     }
+    // oxlint-disable-next-line no-restricted-syntax -- a yield cannot be in a callback
     for (const entry of this.#own) if (!this.#isInPlace(entry[0])) yield entry;
   }
   *keys(): MapIterator<K> {
+    // oxlint-disable-next-line no-restricted-syntax -- a yield cannot be in a callback
     for (const [key] of this.entries()) yield key;
   }
   *values(): MapIterator<V> {
+    // oxlint-disable-next-line no-restricted-syntax -- a yield cannot be in a callback
     for (const [, value] of this.entries()) yield value;
   }
   [Symbol.iterator](): MapIterator<[K, V]> {
     return this.entries();
   }
   forEach(each: (value: V, key: K, map: ReadonlyMap<K, V>) => void): void {
+    // oxlint-disable-next-line no-restricted-syntax -- goes through its own iterator without a list
     for (const [key, value] of this.entries()) each(value, key, this);
   }
 }

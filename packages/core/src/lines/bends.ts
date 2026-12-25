@@ -77,6 +77,7 @@ export function textPlace(
   const all = long.reduce((sum, one) => sum + one, 0);
   let best = { away: Infinity, part: 0.5, beside: 0 };
   let done = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- adds up the length on the way, at each move of the pointer
   for (let i = 1; i < points.length; i += 1) {
     const [a, b, size] = [points[i - 1] ?? HERE, points[i] ?? HERE, long[i] ?? 0];
     if (size === 0) continue;

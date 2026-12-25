@@ -66,8 +66,10 @@ const fits = (node: Node, of: Mark | string): boolean => {
 };
 
 function setAttrs(element: Element, before: Mark['attrs'], after: Mark['attrs']): void {
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every element that is painted again, at each step of a drag
   for (const name of Object.keys(before))
     if (after[name] === undefined) element.removeAttribute(name);
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every element that is painted again, at each step of a drag
   for (const [name, value] of Object.entries(after))
     if (value !== undefined && value !== before[name]) element.setAttribute(name, shown(value));
 }
@@ -81,11 +83,13 @@ export function paint(element: Node, of: Mark): void {
   drawnAs.set(element, of);
   if (typeof before === 'object' && before.children === of.children) return;
   const keyed = new Map<string, ChildNode>();
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every element that is painted again, at each step of a drag
   for (const node of element.childNodes) {
     const was = drawnAs.get(node);
     if (typeof was === 'object' && was.key !== undefined) keyed.set(was.key, node);
   }
   let at: ChildNode | null = element.firstChild;
+  // oxlint-disable-next-line no-restricted-syntax -- walks the children beside the marks, for every element that is painted again
   for (const child of of.children) {
     const key = typeof child === 'string' ? undefined : child.key;
     const known = key === undefined ? at : keyed.get(key);
@@ -96,6 +100,7 @@ export function paint(element: Node, of: Mark): void {
     else if (at === null) element.append(node);
     else at.before(node);
   }
+  // oxlint-disable-next-line no-restricted-syntax -- removes what is left while it goes on to the next
   while (at !== null) {
     const next: ChildNode | null = at.nextSibling;
     at.remove();
