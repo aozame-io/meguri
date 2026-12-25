@@ -4,18 +4,9 @@ import type { Commands } from '@meguri-dev/core';
 import { darkOf, hasStyles, partsAt, stylesFor } from '@meguri-dev/core/internal';
 
 import { BoldIcon, ItalicIcon, PlusIcon, TrashIcon } from '#icons';
-import {
-  ColorPlane,
-  ColorPopover,
-  ColorSlider,
-  ColorSwatches,
-  Menu,
-  MenuItem,
-  Muted,
-  ToolButton,
-} from '#soroe-ui';
+import { Menu, MenuItem, Muted, ToolButton } from '#soroe-ui';
 
-import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { ChooseRow, ColorChooser, ColorRow, NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
 import { NameField } from './nameField';
 import { swatchesOf } from './swatches';
@@ -57,16 +48,13 @@ export function StylesPart({ commands, words }: StylesProps) {
               name={name}
               onChange={(typed) => commands.changeColorStyle(id, { name: typed })}
             />
-            <ColorPopover
+            <ColorChooser
               label={name}
               value={color}
-              align="end"
-              onChange={(next: string) => commands.changeColorStyle(id, { color: next })}
-            >
-              <ColorPlane />
-              <ColorSlider channel="hue" />
-              <ColorSwatches label={words.swatches} swatches={swatchesOf(words.colorNames)} />
-            </ColorPopover>
+              onChange={(next) => commands.changeColorStyle(id, { color: next })}
+              swatches={swatchesOf(words.colorNames)}
+              swatchesLabel={words.swatches}
+            />
             <ToolButton
               icon={<TrashIcon />}
               label={words.removeStyle(name)}

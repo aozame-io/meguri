@@ -198,6 +198,11 @@ export function FormatPanel({
       <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
+      {single === undefined ? null : isText ? (
+        <OnLinePart {...some} shape={single} />
+      ) : (
+        <PlacePart {...some} shape={single} />
+      )}
       <CombinePart key={ids.join(' ')} commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
@@ -216,11 +221,6 @@ export function FormatPanel({
       <TextPart {...some} look={first.textLook} shape={shape} />
       {shape === undefined || isCell ? null : (
         <ContainerPart {...some} commands={commands} shape={shape} />
-      )}
-      {single === undefined ? null : isText ? (
-        <OnLinePart {...some} shape={single} />
-      ) : (
-        <PlacePart {...some} shape={single} />
       )}
       {shape === undefined || isCell || isText ? null : (
         <ExportPart

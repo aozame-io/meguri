@@ -152,6 +152,12 @@ describe('the format panel', () => {
       textLook: { bold: true, align: 'left', size: 24, valign: 'bottom' },
     });
   });
+  test('two numbers of the place that change at once are both kept', async () => {
+    const editor = await open({ diagram: pair });
+    await press(thing('b'), 350, 70);
+    await Promise.all([change('Width', '360'), change('Height', '640')]);
+    expect(shape(editor.now(), 'b').box).toMatchObject({ width: 360, height: 640 });
+  });
   test('corners, and how much shows through', async () => {
     const editor = await open({ diagram: pair });
     await press(thing('a'), 60, 60);
