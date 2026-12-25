@@ -58,12 +58,14 @@ export function createAreas(frame: HTMLElement, screen: string, onScroll: () => 
     /** Makes an area for each of the shapes that has more in it than is seen, and gives them back. */
     lay(scene: Scene, ids: readonly string[]): (Spot & { readonly place: HTMLElement })[] {
       const contents = new Map(ids.map((id) => [id, contentOf(scene, id)] as const));
-      for (const [id, { place }] of areas) {
-        if (contents.get(id) !== undefined) continue;
+      areas.forEach(({ place }, id) => {
+        if (contents.get(id) !== undefined) return;
         place.remove();
         areas.delete(id);
-      }
-      for (const [id, content] of contents) if (content !== undefined && !areas.has(id)) made(id);
+      });
+      contents.forEach((content, id) => {
+        if (content !== undefined && !areas.has(id)) made(id);
+      });
       return [...areas].flatMap(([id, { place, room }]) => {
         const content = contents.get(id);
         const spot = spotOf(scene, id);

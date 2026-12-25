@@ -11,13 +11,16 @@ function pointAt(
   t: number,
 ): Point {
   let span = degree;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the span that holds the place
   while (span < controls.length - 1 && (knots[span + 1] ?? 0) <= t) span += 1;
   let points = Array.from({ length: degree + 1 }, (_, i) => {
     const { x, y, weight } = controls[span - degree + i] ?? { x: 0, y: 0, weight: 1 };
     return { x: x * weight, y: y * weight, weight };
   });
+  // oxlint-disable-next-line no-restricted-syntax -- each round begins with the points of the one before
   for (let round = 1; round <= degree; round += 1) {
     const next = [...points];
+    // oxlint-disable-next-line no-restricted-syntax -- from the end, by the degree of the curve
     for (let i = degree; i >= round; i -= 1) {
       const from = knots[span - degree + i] ?? 0;
       const to = knots[span + 1 + i - round] ?? 0;
@@ -48,6 +51,7 @@ export function pointsOf(
   const order = Math.max(1, Math.min(degree, count - 1, 25));
   const knots = known.slice(0, count + order + 1);
   // The last knot is said once, and stands for all that are left
+  // oxlint-disable-next-line no-restricted-syntax -- fills up to the length that the curve needs
   while (knots.length < count + order + 1) knots.push(knots.at(-1) ?? 0);
   const [from, to] = [knots[order] ?? 0, knots[count] ?? 0];
   if (!(to > from)) return controls.slice(1).map(({ x, y }) => ({ x, y }));

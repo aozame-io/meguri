@@ -42,6 +42,7 @@ export function cutBox(
   how: Cutting = {},
 ): Box | undefined {
   let left = box;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first frame that leaves nothing
   for (const frame of framesOf(scene, id, how)) {
     const edge = boxAround(cornersOn(frame));
     if (left === undefined || edge === undefined) return undefined;
@@ -89,7 +90,7 @@ export function cutting(
     )
       return before.made;
     let made = whole;
-    for (const frame of frames) {
+    frames.forEach((frame) => {
       const { id: name, made: edge } = windowOf(frame);
       const { x, y } = shiftOf?.(frame.shape.id, id) ?? ZERO;
       if (x !== 0 || y !== 0) {
@@ -97,7 +98,7 @@ export function cutting(
         made = mark('g', { transform }, [made], id);
       }
       made = mark('g', { 'clip-path': `url(#${name})` }, [edge, made], id);
-    }
+    });
     if (shiftOf === undefined) cutBefore.set(whole, { frames, made });
     return made;
   };

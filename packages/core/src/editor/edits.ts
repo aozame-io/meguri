@@ -98,7 +98,7 @@ export function ordered(page: Page, ids: readonly string[], to: Place): Page {
     page.things.filter((thing) => chosen.has(thing.id)).map((thing) => thing.parent),
   );
   const things = [...page.things];
-  for (const parent of parents) {
+  parents.forEach((parent) => {
     const spots = things.flatMap((thing, at) => (thing.parent === parent ? [at] : []));
     const now = spots.flatMap((at) => things[at] ?? []);
     const next = arranged(now, chosen, to);
@@ -106,7 +106,7 @@ export function ordered(page: Page, ids: readonly string[], to: Place): Page {
       const thing = next[i];
       if (thing !== undefined) things[at] = thing;
     });
-  }
+  });
   return things.every((thing, at) => thing === page.things[at]) ? page : { ...page, things };
 }
 function arranged(now: readonly Thing[], chosen: ReadonlySet<string>, to: Place): Thing[] {
@@ -118,6 +118,7 @@ function arranged(now: readonly Thing[], chosen: ReadonlySet<string>, to: Place)
   if (to === 'back') return [...mine, ...others];
   // One step: each changes places with its neighbor, from the side they go to
   const list = to === 'forward' ? now.toReversed() : [...now];
+  // oxlint-disable-next-line no-restricted-syntax -- swaps neighbors in the list, and each swap counts for the next
   for (let i = 1; i < list.length; i += 1) {
     const [a, b] = [list[i - 1], list[i]];
     if (a !== undefined && b !== undefined && chosen.has(b.id) && !chosen.has(a.id)) {
@@ -132,7 +133,7 @@ function arranged(now: readonly Thing[], chosen: ReadonlySet<string>, to: Place)
 export function copied(page: Page, ids: readonly string[]): Thing[] {
   const family = familyOf(page.things);
   const inside = withInner(family, ids);
-  for (const thing of page.things)
+  page.things.forEach((thing) => {
     if (
       thing.kind === 'line' &&
       thing.from.thing !== undefined &&
@@ -140,7 +141,10 @@ export function copied(page: Page, ids: readonly string[]): Thing[] {
       inside.has(thing.from.thing) &&
       inside.has(thing.to.thing)
     )
-      for (const id of withInner(family, [thing.id])) inside.add(id);
+      withInner(family, [thing.id]).forEach((id) => {
+        inside.add(id);
+      });
+  });
   return page.things.filter((thing) => thing.kind !== 'layer' && inside.has(thing.id));
 }
 
@@ -271,6 +275,7 @@ export function continuedTo(
   const across = { x: Math.abs(way.y) * (width + 20), y: Math.abs(way.x) * (height + 20) };
   const others = (family.within.get(from.parent) ?? []).filter((thing) => thing.kind === 'shape');
   let spot = add(from.box, by);
+  // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free
   while (others.some(({ box }) => Math.hypot(box.x - spot.x, box.y - spot.y) < 1))
     spot = add(spot, across);
   const copy: Shape = {

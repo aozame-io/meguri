@@ -44,10 +44,10 @@ test('a drawing is read from a plain and from a packed text', async () => {
   const drawings = await Promise.all(
     [plain, packed].map((one) => readDiagram(new Blob([png(one)]))),
   );
-  for (const drawing of drawings) {
+  drawings.forEach((drawing) => {
     expect(textsOf(drawing)).toEqual(['One', 'Two', 'goes']);
     expect(formatOf(drawing)).toBe('drawio');
-  }
+  });
 });
 test('a picture without a drawing, or with a damaged one, is refused', async () => {
   const other = png(chunk('tEXt', Buffer.from('Title\0mxfile', 'latin1')));
@@ -56,8 +56,9 @@ test('a picture without a drawing, or with a damaged one, is refused', async () 
   const answers = await Promise.allSettled(
     [other, damaged].map((bytes) => readDiagram(new Blob([bytes]))),
   );
-  for (const answer of answers)
+  answers.forEach((answer) => {
     expect(answer.status === 'rejected' && answer.reason instanceof DiagramError).toBe(true);
+  });
 });
 test('a file with a text in it is read by what is in it, whatever its name', async () => {
   const file = new File([fileOf(cells(PAIR))], 'a.txt');

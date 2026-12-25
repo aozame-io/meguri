@@ -45,10 +45,10 @@ export function finder({ rows, columns }: Csv, wanted: readonly (string | undefi
   const names = [...wanted.flatMap((name) => name ?? []), 'id', 'name', columns[0] ?? ''];
   const indexes = names.map((column) => {
     const index = new Map<string, number>();
-    for (const [i, row] of rows.entries()) {
+    rows.forEach((row, i) => {
       const value = row.get(column);
       if (value !== undefined && value !== '' && !index.has(value)) index.set(value, i);
-    }
+    });
     return index;
   });
   return (value: string): number | undefined =>
@@ -112,7 +112,7 @@ export function shapesOf(csv: Csv, layer: string): RowShapes {
     return own ?? unknown ?? said('style') ?? STYLE;
   };
   const shapes: Shape[] = [];
-  for (const [i, row] of rows.entries()) {
+  rows.forEach((row, i) => {
     const style = holders.has(i) ? (said('parentstyle') ?? PARENT_STYLE) : styleFor(row);
     const ownLabel =
       byLabel === undefined ? undefined : named('labels').get(row.get(byLabel) ?? '');
@@ -127,6 +127,6 @@ export function shapesOf(csv: Csv, layer: string): RowShapes {
     const shape = carried(filled(ownLabel ?? label, row, values), cell, data);
     if (shape.kind !== 'shape') throw new TypeError('not a shape');
     shapes.push({ ...shape, parent: shapes[parents[i] ?? -1]?.id ?? layer });
-  }
+  });
   return { shapes, parents, holders };
 }

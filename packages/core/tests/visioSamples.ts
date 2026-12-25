@@ -12,7 +12,7 @@ export function zipOf(
 ): Uint8Array<ArrayBuffer> {
   const [locals, entries]: [Uint8Array[], Uint8Array[]] = [[], []];
   let at = 0;
-  for (const [name, content] of Object.entries(files)) {
+  Object.entries(files).forEach(([name, content]) => {
     const plain = typeof content === 'string' ? encoded(content) : content;
     const data = isPacked ? deflateRawSync(plain) : plain;
     const label = encoded(name);
@@ -32,7 +32,7 @@ export function zipOf(
     locals.push(local, label, data);
     entries.push(entry, label);
     at += local.length + label.length + data.length;
-  }
+  });
   const end = new Uint8Array(22);
   const view = new DataView(end.buffer);
   view.setUint32(0, 0x06_05_4b_50, true);

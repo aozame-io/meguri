@@ -105,8 +105,9 @@ export async function packDiagram(outdir: string): Promise<void> {
     const write = async (file: string, framework: Framework, source: string): Promise<void> => {
       await Bun.write(join(outdir, file), await declarations(framework, temp, source));
     };
+    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
     for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await write(`${framework}.d.ts`, framework, 'types.ts');
     await write('math.d.ts', 'preact', 'src/math.ts');
     await write('resvg.d.ts', 'preact', 'src/resvg.ts');

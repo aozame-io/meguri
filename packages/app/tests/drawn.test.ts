@@ -61,7 +61,7 @@ afterAll(async () => {
 
 async function until(script: string): Promise<void> {
   const end = performance.now() + 10_000;
-  // oxlint-disable-next-line no-await-in-loop -- ポーリングなので順番に待つ
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- ポーリングなので順番に待つ
   while (!(await view.evaluate<boolean>(script))) {
     if (performance.now() > end) throw new Error(`not in time: ${script}`);
     // oxlint-disable-next-line no-await-in-loop -- 同上

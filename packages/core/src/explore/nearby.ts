@@ -44,17 +44,20 @@ export function reachedFrom(joins: Joins, { start, levels, way, opened }: Nearby
   const ids = new Set([start]);
   const cut: [string, readonly string[]][] = [];
   let last = [start];
+  // oxlint-disable-next-line no-restricted-syntax -- each level begins at what the one before found
   for (let level = 0; level < levels; level += 1) {
     const next: string[] = [];
-    for (const id of last) {
+    last.forEach((id) => {
       const fresh = joins.beside(id, way).filter((other) => !ids.has(other));
       // One alone is shown itself: the sign for it would take as much room
       const isCut = !opened.has(id) && fresh.length > MOST + 1;
       const shown = isCut ? fresh.slice(0, MOST) : fresh;
       if (isCut) cut.push([id, fresh.slice(MOST)]);
-      for (const other of shown) ids.add(other);
+      shown.forEach((other) => {
+        ids.add(other);
+      });
       next.push(...shown);
-    }
+    });
     last = next;
   }
   const left = cut.flatMap(([id, others]): [string, number][] => {

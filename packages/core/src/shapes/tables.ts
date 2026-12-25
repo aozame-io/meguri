@@ -88,11 +88,12 @@ export function coveredIn(grid: Grid): Owners {
     cells.forEach((cell, column) => {
       if (!isMerged(cell) || covered.has(cell)) return;
       const span = spanOf(cell);
-      for (let r = row; r < Math.min(grid.rows.length, row + span.rows); r += 1)
-        for (let c = column; c < Math.min(cells.length, column + span.columns); c += 1) {
-          const under = cellAt(grid, r, c);
-          if (under !== undefined && under !== cell) covered.set(under, [row, column]);
-        }
+      const right = Math.min(cells.length, column + span.columns);
+      grid.cells.slice(row, row + span.rows).forEach((line) => {
+        line.slice(column, right).forEach((under) => {
+          if (under !== cell) covered.set(under, [row, column]);
+        });
+      });
     });
   });
   owners.set(grid, covered);

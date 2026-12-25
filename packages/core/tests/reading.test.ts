@@ -48,7 +48,9 @@ const cssOf = (things: readonly Thing[], id: string, styles: Styles = NO_STYLES)
 const one = (change: Partial<Shape>): Shape =>
   made('one', [120, 40], { parent: 'layer', ...change });
 const has = (css: readonly string[], rules: readonly string[]): void => {
-  for (const rule of rules) expect(css).toContain(rule);
+  rules.forEach((rule) => {
+    expect(css).toContain(rule);
+  });
 };
 const { look, textLook } = made('any', [1, 1]);
 
@@ -70,7 +72,7 @@ describe('CSS', () => {
       ],
       'one',
     );
-    for (const rule of [
+    [
       'width: 120px;',
       'height: 40px;',
       'background: #3355ff;',
@@ -82,8 +84,9 @@ describe('CSS', () => {
       'font-family: "Noto Sans", serif;',
       'font-size: 14px;',
       'font-weight: 700;',
-    ])
+    ].forEach((rule) => {
       expect(css).toContain(rule);
+    });
     expect(css.join('\n')).not.toContain('position');
   });
   test('a style is named, and its name cannot end the comment', () => {

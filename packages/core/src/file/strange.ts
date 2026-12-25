@@ -10,9 +10,9 @@ export function strangeOf(page: Page): Map<XmlElement | undefined, XmlElement[]>
   if (root === undefined) return found;
   const there = new Set(page.things.map(({ kept }) => kept?.around ?? kept?.cell));
   let last: XmlElement | undefined;
-  for (const element of elementsOf(root)) {
+  elementsOf(root).forEach((element) => {
     if (there.has(element)) last = element;
     else if (keptOf(element) === undefined) found.set(last, [...(found.get(last) ?? []), element]);
-  }
+  });
   return found;
 }

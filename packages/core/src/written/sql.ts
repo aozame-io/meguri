@@ -28,17 +28,18 @@ type Reference = { from: string; to: string; columns: readonly string[] };
 function split(tokens: readonly string[]): string[][] {
   const parts: string[][] = [[]];
   let depth = 0;
-  for (const token of tokens) {
+  tokens.forEach((token) => {
     if (token === '(') depth += 1;
     if (token === ')') depth -= 1;
     if (token === ',' && depth === 0) parts.push([]);
     else parts.at(-1)?.push(token);
-  }
+  });
   return parts;
 }
 /** What stands in the brackets that open at a token, and where they close. */
 function inBrackets(tokens: readonly string[], at: number): { inner: string[]; end: number } {
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- stops where the bracket is closed
   for (let i = at; i < tokens.length; i += 1) {
     if (tokens[i] === '(') depth += 1;
     if (tokens[i] === ')') depth -= 1;
@@ -50,6 +51,7 @@ function inBrackets(tokens: readonly string[], at: number): { inner: string[]; e
 function nameAt(tokens: readonly string[], at: number): { name: string; end: number } {
   let end = at + 1;
   const parts = [bareName(tokens[at] ?? '')];
+  // oxlint-disable-next-line no-restricted-syntax -- reads on while there is one more part after a dot
   while (tokens[end] === '.' && tokens[end + 1] !== undefined) {
     parts.push(bareName(tokens[end + 1] ?? ''));
     end += 2;
@@ -67,8 +69,9 @@ const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowe
 /** A key that is told apart from the columns. `false` when the entry is none. */
 function readKey(table: Table, tokens: readonly string[], references: Reference[]): boolean {
   const mark = (names: readonly string[], key: string): void => {
-    for (const column of table.columns)
+    table.columns.forEach((column) => {
       if (names.some((name) => sameName(name, column.name))) column.keys.add(key);
+    });
   };
   const columnsFrom = (at: number): string[] => {
     const open = tokens.indexOf('(', at);
@@ -117,17 +120,19 @@ function readTable(statement: readonly string[], references: Reference[]): Table
   const table: Table = { name, columns: [] };
   if (statement[end] !== '(') return undefined;
   const keys: string[][] = [];
-  for (const entry of split(inBrackets(statement, end).inner)) {
+  split(inBrackets(statement, end).inner).forEach((entry) => {
     const isNamed = upper(entry[0]) === 'CONSTRAINT';
     const rest = isNamed ? entry.slice(2) : entry;
     const first = upper(rest[0]);
-    if (rest.length === 0) continue;
+    if (rest.length === 0) return;
     // A column may be called `key` or `index` as well: then a type follows
     if (isNamed || ['PRIMARY', 'FOREIGN', 'UNIQUE'].includes(first) || NO_COLUMN.has(first))
       keys.push(rest);
     else readColumn(rest, table, references);
-  }
-  for (const key of keys) readKey(table, key, references);
+  });
+  keys.forEach((key) => {
+    readKey(table, key, references);
+  });
   return table;
 }
 
@@ -135,9 +140,10 @@ export const isSql = (text: string): boolean => /\bCREATE\s+(?:\w+\s+){0,3}TABLE
 
 export function readSql(text: string): Sketch {
   const statements: string[][] = [[]];
-  for (const token of tokensOf(text))
+  tokensOf(text).forEach((token) => {
     if (token === ';' || upper(token) === 'GO') statements.push([]);
     else statements.at(-1)?.push(token);
+  });
   const references: Reference[] = [];
   const tables = statements.flatMap((statement) => readTable(statement, references) ?? []);
   if (tables.length === 0) throw new DiagramError('there is no CREATE TABLE in the text');
@@ -148,18 +154,21 @@ export function readSql(text: string): Sketch {
     tables.find((table) =>
       sameName(table.name.split('.').at(-1) ?? '', name.split('.').at(-1) ?? ''),
     );
-  for (const statement of statements) {
-    if (upper(statement[0]) !== 'ALTER' || upper(statement[1]) !== 'TABLE') continue;
+  statements.forEach((statement) => {
+    if (upper(statement[0]) !== 'ALTER' || upper(statement[1]) !== 'TABLE') return;
     let at = 2;
+    // oxlint-disable-next-line no-restricted-syntax -- goes past the words before the name
     while (['ONLY', 'IF', 'EXISTS'].includes(upper(statement[at]))) at += 1;
     const { name, end } = nameAt(statement, at);
     const table = find(name);
     if (table !== undefined)
-      for (const entry of split(statement.slice(end))) readKey(table, entry, references);
-  }
+      split(statement.slice(end)).forEach((entry) => {
+        readKey(table, entry, references);
+      });
+  });
 
   const draft = drafting();
-  for (const { name, columns } of tables)
+  tables.forEach(({ name, columns }) => {
     draft.node(name, {
       shape: 'swimlane',
       rows:
@@ -167,9 +176,10 @@ export function readSql(text: string): Sketch {
           ? []
           : [columns.map((one) => fieldRow(one.name, one.type, [...one.keys]))],
     });
-  for (const { from, to, columns } of references) {
+  });
+  references.forEach(({ from, to, columns }) => {
     const [child, parent] = [find(from), find(to)];
-    if (child === undefined || parent === undefined) continue;
+    if (child === undefined || parent === undefined) return;
     const own = child.columns.filter((one) => columns.some((name) => sameName(name, one.name)));
     const isNeeded = own.every((one) => one.isNeeded || one.keys.has('PK'));
     const isOnly =
@@ -181,7 +191,7 @@ export function readSql(text: string): Sketch {
       start: isNeeded ? 'ERmandOne' : 'ERzeroToOne',
       end: isOnly ? 'ERzeroToOne' : 'ERzeroToMany',
     });
-  }
+  });
   return draft.finish();
 }
 /** Whether the column is the whole of the key of its table. */

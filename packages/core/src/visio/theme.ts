@@ -32,6 +32,7 @@ function deep(
   const [name, ...rest] = names;
   if (name === undefined || element === undefined) return element;
   const left = [...elementsOf(element)];
+  // oxlint-disable-next-line no-restricted-syntax -- a list that grows while it is worked off
   for (let one = left.shift(); one !== undefined; one = left.shift()) {
     if (localName(one) === name) return deep(one, ...rest);
     left.push(...elementsOf(one));
@@ -60,7 +61,7 @@ function colorIn(
   if (element === undefined) return undefined;
   const value = element.attrs['val'] ?? '';
   const kind = localName(element);
-  let color =
+  const color =
     kind === 'srgbClr'
       ? /^[\da-f]{6}$/iu.test(value)
         ? `#${value.toLowerCase()}`
@@ -71,16 +72,15 @@ function colorIn(
           ? own
           : named(value);
   if (color === undefined) return undefined;
-  for (const change of elementsOf(element)) {
+  return elementsOf(element).reduce((now, change) => {
     const part = numberOf(change.attrs['val'], 100_000) / 100_000;
     const by = localName(change);
-    if (by === 'tint') color = mixed('#ffffff', color, part);
-    else if (by === 'shade') color = mixed('#000000', color, part);
-    else if (by === 'lumMod') color = changed(color, 1, part);
-    else if (by === 'lumOff') color = changed(color, 1, 1, part);
-    else if (by === 'satMod') color = changed(color, part, 1);
-  }
-  return color;
+    if (by === 'tint') return mixed('#ffffff', now, part);
+    if (by === 'shade') return mixed('#000000', now, part);
+    if (by === 'lumMod') return changed(now, 1, part);
+    if (by === 'lumOff') return changed(now, 1, 1, part);
+    return by === 'satMod' ? changed(now, part, 1) : now;
+  }, color);
 }
 
 const variantOf = (sheet: Sheet, name: string): number => {

@@ -139,11 +139,11 @@ describe('sizes and places', () => {
       [10, 0],
       [10, 500],
     ]);
-    for (const layout of ['circle', 'organic', 'elkOrganic', 'verticaltree', 'horizontaltree']) {
+    ['circle', 'organic', 'elkOrganic', 'verticaltree', 'horizontaltree'].forEach((layout) => {
       const boxes = shapes(by(layout)).map(({ box }) => box);
       expect(Math.min(...boxes.map(({ x }) => x))).toBe(0);
       expect(new Set(boxes.map(({ x, y }) => `${String(x)} ${String(y)}`)).size).toBe(3);
-    }
+    });
     expect(lines(by('circle'))[0]?.route).toBe('straight');
     expect(lines(by('auto'))[0]?.route).toBe('around');
     const down = (space: number): number =>

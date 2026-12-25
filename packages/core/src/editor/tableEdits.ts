@@ -55,12 +55,12 @@ export function partOf(page: Page, ids: readonly string[]): Part | undefined {
   if (grid === undefined || spots.some(({ spot }) => spot?.grid !== grid)) return undefined;
   const rows: number[] = [];
   const columns: number[] = [];
-  for (const { thing, spot } of spots) {
-    if (thing?.kind !== 'shape' || spot === undefined) continue;
+  spots.forEach(({ thing, spot }) => {
+    if (thing?.kind !== 'shape' || spot === undefined) return;
     const span = spot.column === undefined ? { rows: 1, columns: columnsOf(grid) } : spanOf(thing);
     rows.push(spot.row, spot.row + span.rows - 1);
     columns.push(spot.column ?? 0, (spot.column ?? 0) + span.columns - 1);
-  }
+  });
   return {
     grid,
     row: [Math.min(...rows), Math.min(grid.rows.length - 1, Math.max(...rows))],
@@ -187,6 +187,7 @@ export function withoutLines(page: Page, part: Part, axis: TableAxis): Page {
   const count = axis === 'row' ? grid.rows.length : columnsOf(grid);
   if (to - from + 1 >= count) return removed(page, [grid.table.id]);
   let next = page;
+  // oxlint-disable-next-line no-restricted-syntax -- from the last to the first, as each one that goes moves those after it
   for (let at = to; at >= from; at -= 1) next = withoutLine(next, grid.table.id, axis, at);
   return next;
 }
@@ -212,17 +213,17 @@ export function movedLines(page: Page, part: Part, axis: TableAxis, by: 1 | -1):
   if (![from, to + 1, other, other + 1].every((at) => isFree(grid, axis, at))) return page;
   const lists = axis === 'row' ? [grid.rows] : grid.cells;
   const places = new Map<string, Thing>();
-  for (const list of lists) {
+  lists.forEach((list) => {
     const mine = list.slice(from, to + 1);
     const next = list[other];
-    if (next === undefined || mine.length === 0) continue;
+    if (next === undefined || mine.length === 0) return;
     const now = by === 1 ? [...mine, next] : [next, ...mine];
     const then = by === 1 ? [next, ...mine] : [...mine, next];
     now.forEach((shape, i) => {
       const comes = then[i];
       if (comes !== undefined) places.set(shape.id, comes);
     });
-  }
+  });
   return { ...page, things: page.things.map((thing) => places.get(thing.id) ?? thing) };
 }
 

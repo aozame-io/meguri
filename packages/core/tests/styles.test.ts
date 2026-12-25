@@ -107,13 +107,13 @@ test('files of both kinds keep styles, and a drawing without any says nothing of
   const read = async (format: 'json' | 'drawio'): Promise<Diagram> =>
     readDiagram(writeDiagram(editor.diagram(), format));
   const all = await Promise.all([read('json'), read('drawio')]);
-  for (const diagram of all) {
+  all.forEach((diagram) => {
     expect(diagram.styles).toEqual(commands.styles());
     const [page] = diagram.pages;
     if (page === undefined) throw new Error('no page');
     expect(get(page, 'b').styled).toMatchObject({ fill: id });
     expect(open(diagram).commands.styles().texts).toHaveLength(1);
-  }
+  });
   // Taken away again, also from a file that had them
   const [, second] = all;
   const again = writeDiagram({ ...second, styles: undefined }, 'drawio');

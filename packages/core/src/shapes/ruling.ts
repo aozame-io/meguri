@@ -146,6 +146,7 @@ export function styleBy(rules: Rules, thing: Thing): ReadonlyMap<string, string>
   const set = (name: string, value: string): void => {
     if (!found.has(name) && CHANGES.get(name)?.(value) !== undefined) found.set(name, value);
   };
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every rule and every thing of the page
   for (const rule of rules.slice(0, MOST_RULES)) {
     if (!isFor(rule, thing)) continue;
     if (rule.op === 'scale') {
@@ -153,7 +154,9 @@ export function styleBy(rules: Rules, thing: Thing): ReadonlyMap<string, string>
       const value = Number(valueIn(thing, rule.property));
       const color = colorAlong(colors, min === max ? 0 : (value - min) / (max - min));
       if (color !== undefined && target.endsWith('Color')) set(target, color);
-    } else for (const [name, value] of Object.entries(rule.style)) set(name, value);
+    } else
+      // oxlint-disable-next-line no-restricted-syntax -- runs for every rule and every thing of the page
+      for (const [name, value] of Object.entries(rule.style)) set(name, value);
   }
   return found;
 }
@@ -171,6 +174,7 @@ function changing<T extends object>(): (look: T, key: string, changes: readonly 
     const before = known.get(key);
     if (before !== undefined) return before;
     const next = { ...look };
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every look that a rule changes
     for (const change of changes) Object.assign(next, change);
     known.set(key, next);
     return next;

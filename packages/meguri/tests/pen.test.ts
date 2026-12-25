@@ -36,9 +36,9 @@ const wayOf = (diagram: Diagram): Way => {
   return way;
 };
 const put = async (...points: [number, number][]): Promise<void> => {
+  // oxlint-disable-next-line no-restricted-syntax -- one after the other, as a hand does it
   for (const [x, y] of points) {
-    // One after the other, as a hand does it
-    // eslint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- as above
     await press(canvas(), x, y);
   }
 };

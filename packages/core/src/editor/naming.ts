@@ -20,11 +20,9 @@ export function nameAt({ target, clientX, clientY }: MouseEvent): SVGElement | u
     target instanceof Element
       ? [target.ownerDocument.elementFromPoint(clientX, clientY), target]
       : [];
-  for (const one of under) {
-    const found = one?.closest<SVGElement>('[data-name]');
-    if (found !== null && found !== undefined) return found;
-  }
-  return undefined;
+  return under
+    .map((one) => one?.closest<SVGElement>('[data-name]'))
+    .find((found) => found !== null && found !== undefined);
 }
 
 export function rename(

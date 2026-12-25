@@ -81,8 +81,9 @@ describe('a shadow of its own', () => {
     expect(look).toMatchObject({ shadow: false, shade: { blur: 20 } });
     const shade = { color: '#ff0000', opacity: 0.5, x: 1, y: 2, blur: 3 };
     const next = { ...diagram, pages: [withLook(pageOf(diagram), ['a'], { shadow: true, shade })] };
-    for (const again of [await readDrawio(writeDrawio(next)), readOwn(JSON.parse(writeOwn(next)))])
+    [await readDrawio(writeDrawio(next)), readOwn(JSON.parse(writeOwn(next)))].forEach((again) => {
       expect(shapeOf(pageOf(again)).look).toMatchObject({ shadow: true, shade });
+    });
   });
   test('is drawn with its color and a soft edge, and the picture has room for it', async () => {
     const svg = drawSvg(await open(SOFT));

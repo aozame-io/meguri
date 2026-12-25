@@ -115,6 +115,8 @@ export function readStates(whole: string): Sketch {
       },
     ],
   ]);
-  for (const [id, look] of looks.looksOf(draft.nodes.keys())) draft.node(id, { look });
+  looks.looksOf(draft.nodes.keys()).forEach((look, id) => {
+    draft.node(id, { look });
+  });
   return draft.finish();
 }

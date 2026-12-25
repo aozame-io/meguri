@@ -131,8 +131,10 @@ describe('history', () => {
     expect(record(steps, 3)).toBe(steps);
   });
   test('keeps 200 steps', () => {
-    let steps = begin(0);
-    for (let i = 1; i <= 250; i += 1) steps = record(steps, i);
+    const steps = Array.from({ length: 250 }, (_, i) => i + 1).reduce(
+      (all, value) => record(all, value),
+      begin(0),
+    );
     expect(steps.past).toHaveLength(200);
   });
 });

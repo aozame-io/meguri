@@ -84,9 +84,9 @@ export function createPins(host: HTMLElement, { pins, onPress }: PinOptions): Pi
   return {
     draw(scene, view) {
       const left = new Set(shown.keys());
-      for (const pin of pins()) {
+      pins().forEach((pin) => {
         const spot = spotOfComment(scene, pin);
-        if (spot === undefined) continue;
+        if (spot === undefined) return;
         left.delete(pin.id);
         const button = shown.get(pin.id) ?? add(pin.id);
         if (button.textContent !== pin.sign) button.textContent = pin.sign;
@@ -94,11 +94,11 @@ export function createPins(host: HTMLElement, { pins, onPress }: PinOptions): Pi
         button.setAttribute('aria-pressed', String(pin.isOpen));
         const { x, y } = toScreen(view, spot);
         button.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      }
-      for (const id of left) {
+      });
+      left.forEach((id) => {
         shown.get(id)?.remove();
         shown.delete(id);
-      }
+      });
     },
     holds: (target) => target instanceof Node && layer.contains(target),
     destroy() {

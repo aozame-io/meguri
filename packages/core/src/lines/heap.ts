@@ -16,6 +16,7 @@ export function heap<T>(): Heap<T> {
   return {
     put(cost, value) {
       list.push({ cost, value });
+      // oxlint-disable-next-line no-restricted-syntax -- climbs until the order is right
       for (let i = list.length - 1; i > 0;) {
         const up = (i - 1) >> 1;
         if (costAt(up) <= cost) return;
@@ -28,6 +29,7 @@ export function heap<T>(): Heap<T> {
       const last = list.pop();
       if (first === undefined || last === undefined || list.length === 0) return first;
       list[0] = last;
+      // oxlint-disable-next-line no-restricted-syntax -- sinks until the order is right
       for (let i = 0; ;) {
         const [left, right] = [2 * i + 1, 2 * i + 2];
         const down = costAt(right) < costAt(left) ? right : left;

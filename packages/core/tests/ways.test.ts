@@ -37,12 +37,13 @@ const placedIn = ({ pages: [page] }: Diagram, id: string): Placed => {
 const near = (way: Way | undefined, other: Way): void => {
   expect(way?.closed).toBe(other.closed);
   expect(way?.knots).toHaveLength(other.knots.length);
-  for (const [i, knot] of other.knots.entries())
-    for (const name of ['at', 'before', 'after'] as const) {
+  other.knots.forEach((knot, i) => {
+    (['at', 'before', 'after'] as const).forEach((name) => {
       const [a, b] = [way?.knots[i]?.[name], knot[name]];
       if (a === undefined || b === undefined) expect(a).toBe(b);
       else expect(distance(a, b)).toBeLessThan(0.01);
-    }
+    });
+  });
 };
 
 test('the points are where they were drawn, and stay there while one of them moves', () => {
@@ -57,14 +58,14 @@ test('the points are where they were drawn, and stay there while one of them mov
     { rotation: 200, flipX: true },
     { params: { turns: 1 }, flipY: true },
   ];
-  for (const look of looks) {
+  looks.forEach((look) => {
     const placed = placedIn(withLeaf(look), 'leaf');
     const before = wayOnSheet(placed);
     const [page] = withLeaf(look).pages;
     if (before === undefined || page === undefined) throw new Error('no way');
     const next = { ...withLeaf(look), pages: [reshaped(page, placed, moved)] };
     near(wayOnSheet(placedIn(next, 'leaf')), moved);
-  }
+  });
 });
 
 test('the outline of another shape is where that is, turned as it is', () => {
@@ -115,10 +116,11 @@ describe('in a file', () => {
     const changed = await readDrawio(text.replace(shapeIn(withLeaf(), 'leaf').shape, other));
     expect(shapeIn(changed, 'leaf')).toMatchObject({ shape: other });
     expect(shapeIn(changed, 'leaf').way).toBeUndefined();
-    for (const bad of ['%', '{', '%7B%7D']) {
-      const damaged = text.replace(/meguriWay=[^;"]*/u, `meguriWay=${bad}`);
-      // eslint-disable-next-line no-await-in-loop
-      expect(shapeIn(await readDrawio(damaged), 'leaf').way).toBeUndefined();
-    }
+    await Promise.all(
+      ['%', '{', '%7B%7D'].map(async (bad) => {
+        const damaged = text.replace(/meguriWay=[^;"]*/u, `meguriWay=${bad}`);
+        expect(shapeIn(await readDrawio(damaged), 'leaf').way).toBeUndefined();
+      }),
+    );
   });
 });

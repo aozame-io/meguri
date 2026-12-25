@@ -59,6 +59,7 @@ function cellsOf(text: string, separator: string): string[][] {
   const lines: string[][] = [[]];
   let cell = '';
   let isQuoted = false;
+  // oxlint-disable-next-line no-restricted-syntax -- reads sign by sign, and takes two at once in a quoted cell
   for (let i = 0; i < text.length; i += 1) {
     const char = text[i] ?? '';
     if (isQuoted) {
@@ -105,11 +106,13 @@ export function readCsv(text: string): Csv {
   const settings = new Map<string, string>();
   const tables = new Map<string, ReadonlyMap<string, string>>();
   const connections: Connection[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- a setting may take several lines
   for (let i = 0; i < head.length; i += 1) {
     const at = i;
     let line = head[i]?.trim() ?? '';
     if (line.startsWith('##')) continue;
     // A line that ends with a backslash goes on in the next one
+    // oxlint-disable-next-line no-restricted-syntax -- goes on while a line says that it does
     while (line.endsWith('\\') && i + 1 < head.length) {
       i += 1;
       line = line.slice(0, -1) + (head[i]?.trim().replace(/^#\s*/u, '') ?? '');

@@ -14,6 +14,7 @@ const lines = (step: number, count: number, long: number): string =>
 /** `id` is that of the pattern, which has to be another one for each drawing on a page. */
 export function gridMarks({ x, y, scale }: View, size: number, id: string): Mark[] {
   let step = size * scale;
+  // oxlint-disable-next-line no-restricted-syntax -- doubles until the dots are far enough apart
   while (step < 8) step *= 2;
   const wide = step * WIDE;
   const place = {

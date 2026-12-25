@@ -40,12 +40,12 @@ test.each(NAMES)('%s stays in its box', (name) => {
     ...(form.on?.(width, height, {}) ?? []).map(({ path }) => path),
   ];
   // A curve may reach a little further than the box, but not so far that it is seen
-  for (const { x, y } of paths.flatMap(flattened)) {
+  paths.flatMap(flattened).forEach(({ x, y }) => {
     expect(x).toBeGreaterThanOrEqual(-1);
     expect(x).toBeLessThanOrEqual(width + 1);
     expect(y).toBeGreaterThanOrEqual(-1);
     expect(y).toBeLessThanOrEqual(height + 1);
-  }
+  });
 });
 test('every device looks different', async () => {
   const seen = await Promise.all(NAMES.map(async (name) => drawSvg(await read(styleOfNew(name)))));

@@ -108,8 +108,9 @@ test('what is locked cannot be chosen until everything is unlocked', async () =>
 test('the menu offers only what can be done', async () => {
   await open({ diagram: row });
   await click('Order and groups');
-  for (const title of ['Group', 'Ungroup', 'Lock', 'Unlock everything'])
+  ['Group', 'Ungroup', 'Lock', 'Unlock everything'].forEach((title) => {
     expect(items()).not.toContain(title);
+  });
   await key('Escape');
   await chooseAll();
   await item('Group');

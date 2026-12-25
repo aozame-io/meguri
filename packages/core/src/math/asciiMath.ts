@@ -50,6 +50,7 @@ class Reader {
   #next(): ReturnType<typeof symbolAt> {
     this.#all.looks += 1;
     if (this.#all.looks > MOST_LOOKS) throw new RangeError('the formula is too deep');
+    // oxlint-disable-next-line no-restricted-syntax -- goes on to the next sign that is no space
     while (/\s/u.test(this.#text[this.#at] ?? '')) this.#at += 1;
     return symbolAt(this.#text, this.#at);
   }
@@ -62,6 +63,7 @@ class Reader {
   /** Everything up to a closing bracket, or to a bar when the text is between two of them. */
   all(inBars = false): string {
     const pieces: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- reads on until the group is closed
     for (;;) {
       const next = this.#next();
       if (this.#at >= this.#text.length || next?.kind === 'close') break;
@@ -74,6 +76,7 @@ class Reader {
   /** Closing brackets without an opening one are drawn as they are. */
   whole(): string {
     const pieces: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- reads on to the end of the text
     while (this.#at < this.#text.length) {
       pieces.push(this.all());
       const next = this.#next();
@@ -234,6 +237,7 @@ function cut(text: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let from = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- keeps how deep it is from sign to sign
   for (let i = 0; i < text.length; i += 1) {
     const sign = text.charAt(i);
     if ('([{'.includes(sign)) depth += 1;

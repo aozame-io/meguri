@@ -74,6 +74,7 @@ const PAPER = 0.01033 + 0.05;
 /** The number from 0 to 1 at which `isBelow` ends to hold. */
 function edgeOf(isBelow: (at: number) => boolean): number {
   let [least, most] = [0, 1];
+  // oxlint-disable-next-line no-restricted-syntax -- halves the room a fixed number of times
   for (let step = 0; step < 14; step += 1) {
     const at = (least + most) / 2;
     if (isBelow(at)) least = at;

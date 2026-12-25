@@ -16,6 +16,7 @@ const LONGEST = 15;
 type Codes = { readonly counts: readonly number[]; readonly signs: readonly number[] };
 function codesOf(lengths: readonly number[]): Codes {
   const counts = Array.from({ length: LONGEST + 1 }, () => 0);
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every block of packed data
   for (const length of lengths) if (length > 0) counts[length] = (counts[length] ?? 0) + 1;
   const signs = lengths
     .map((length, sign) => ({ length, sign }))
@@ -46,6 +47,7 @@ class Bits {
   }
   many(count: number): number {
     let value = 0;
+    // oxlint-disable-next-line no-restricted-syntax -- reads bit by bit
     for (let i = 0; i < count; i += 1) value += this.one() * 2 ** i;
     return value;
   }
@@ -54,6 +56,7 @@ class Bits {
   }
   sign({ counts, signs }: Codes): number {
     let [code, first, index] = [0, 0, 0];
+    // oxlint-disable-next-line no-restricted-syntax -- stops at the length whose code fits
     for (let length = 1; length <= LONGEST; length += 1) {
       code += this.one();
       const count = counts[length] ?? 0;
@@ -69,9 +72,11 @@ class Bits {
 function tables(bits: Bits): [Codes, Codes] {
   const [near, far, count] = [bits.many(5) + 257, bits.many(5) + 1, bits.many(4) + 4];
   const small = Array.from({ length: 19 }, () => 0);
+  // oxlint-disable-next-line no-restricted-syntax -- reads from the bits in this order
   for (const at of ORDER.slice(0, count)) small[at] = bits.many(3);
   const codes = codesOf(small);
   const lengths: number[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- a repeat adds several lengths at once
   while (lengths.length < near + far) {
     const sign = bits.sign(codes);
     if (sign < 16) lengths.push(sign);
@@ -79,6 +84,7 @@ function tables(bits: Bits): [Codes, Codes] {
       const again = sign === 16 ? (lengths.at(-1) ?? 0) : 0;
       const times =
         sign === 16 ? bits.many(2) + 3 : sign === 17 ? bits.many(3) + 3 : bits.many(7) + 11;
+      // oxlint-disable-next-line no-restricted-syntax -- puts in a number of the same length
       for (let i = 0; i < times; i += 1) lengths.push(again);
     }
   }
@@ -91,8 +97,10 @@ export function inflate(packed: Uint8Array, most: number): Uint8Array {
   const out: number[] = [];
   const copy = (length: number, far: number): void => {
     if (far > out.length) throw bad();
+    // oxlint-disable-next-line no-restricted-syntax -- may copy what it has just written, byte by byte
     for (let i = 0; i < length; i += 1) out.push(out[out.length - far] ?? 0);
   };
+  // oxlint-disable-next-line no-restricted-syntax -- a block says itself whether it is the last
   for (let isLast = false; !isLast;) {
     isLast = bits.one() === 1;
     const kind = bits.many(2);
@@ -101,11 +109,13 @@ export function inflate(packed: Uint8Array, most: number): Uint8Array {
       const length = bits.many(16);
       bits.many(16);
       if (out.length + length > most) throw bad();
+      // oxlint-disable-next-line no-restricted-syntax -- reads byte by byte
       for (let i = 0; i < length; i += 1) out.push(bits.many(8));
       continue;
     }
     if (kind === 3) throw bad();
     const [near, far] = kind === 1 ? [FIXED, FIXED_FAR] : tables(bits);
+    // oxlint-disable-next-line no-restricted-syntax -- reads sign by sign up to the one that ends the block
     for (let sign = bits.sign(near); sign !== 256; sign = bits.sign(near)) {
       if (out.length > most) throw bad();
       if (sign < 256) out.push(sign);
@@ -124,11 +134,13 @@ const BLOCK = 0xff_ff;
 /** The data in the same form, but as long as it was: packing it well is not worth the code. */
 export function stored(bytes: Uint8Array): Uint8Array {
   const out: number[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- goes on in steps of a block, and writes one also for no bytes
   for (let at = 0; at === 0 || at < bytes.length; at += BLOCK) {
     const piece = bytes.subarray(at, at + BLOCK);
     const { length } = piece;
     const not = BLOCK - length;
     out.push(at + BLOCK >= bytes.length ? 1 : 0, length & 0xff, length >> 8, not & 0xff, not >> 8);
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every byte, and a spread would be too long for a call
     for (const byte of piece) out.push(byte);
   }
   return Uint8Array.from(out);

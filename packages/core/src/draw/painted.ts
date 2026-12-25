@@ -19,6 +19,7 @@ export function painted(family: Family): Thing[] {
   const out: Thing[] = [];
   const seen = new Set<string>();
   const left = [...(family.within.get(undefined) ?? [])].toReversed();
+  // oxlint-disable-next-line no-restricted-syntax -- a stack that grows while it is worked off
   for (let thing = left.pop(); thing !== undefined; thing = left.pop()) {
     if (seen.has(thing.id)) continue;
     seen.add(thing.id);

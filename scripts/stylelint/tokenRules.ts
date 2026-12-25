@@ -89,14 +89,16 @@ const tokenValues = rule('soroe/token-values', (root, report) => {
   root.walkDecls((decl) => {
     // トークンに無い変数（部品の中だけの --dot など）にも色は書かせない
     const value = withoutVars(decl.value);
-    for (const [found] of value.matchAll(COLORS))
+    value.matchAll(COLORS).forEach(([found]) => {
       report(decl, `色「${found}」を直に書かない。--soroe-* の色のトークンを使う`);
-    for (const { prop, raw, use, except } of LIMITS) {
-      if (!prop.test(decl.prop)) continue;
-      for (const [found] of value.matchAll(new RegExp(raw, 'giu')))
+    });
+    LIMITS.forEach(({ prop, raw, use, except }) => {
+      if (!prop.test(decl.prop)) return;
+      value.matchAll(new RegExp(raw, 'giu')).forEach(([found]) => {
         if (except?.test(found) !== true && !/^-?0(?:px|s)?$/u.test(found))
           report(decl, `${decl.prop} に「${found}」を直に書かない。${use} を使う`);
-    }
+      });
+    });
     if (
       decl.prop === 'box-shadow' &&
       /\d+px\s+[1-9]\d*px|[1-9]\d*px\s+\d+px\s+\d+px\s+var/u.test(value) &&
@@ -113,12 +115,12 @@ const knownTokens = rule('soroe/known-tokens', (root, report) => {
       (purpose.has(decl.prop) || decl.prop.startsWith('--soroe-base-'))
     )
       report(decl, `トークン ${decl.prop} をここで上書きしない。値は @soroe/ui が決める`);
-    for (const m of decl.value.matchAll(/--soroe-[\w-]+/gu)) {
+    decl.value.matchAll(/--soroe-[\w-]+/gu).forEach((m) => {
       const [name] = m;
       if (name.startsWith('--soroe-base-'))
         report(decl, `元の値 ${name} を直に使わない。使い道のトークン（tokens/purpose.css）を使う`);
       else if (!purpose.has(name)) report(decl, `トークン ${name} は無い`);
-    }
+    });
   });
 });
 

@@ -75,14 +75,14 @@ const worded = (thing: Drawn, style: TextStyle): Drawn => ({
 function darksFor(thing: Drawn, was: Styles, is: Styles): Darks | undefined {
   const { look, textLook, styled = {}, darks } = thing;
   const now = new Map(Object.entries(darks ?? {}));
-  for (const part of COLOR_PARTS) {
+  COLOR_PARTS.forEach((part) => {
     const id = styled[part] ?? '';
     const [before, style] = [colorStyleIn(was, id), colorStyleIn(is, id)];
-    if (style === undefined) continue;
+    if (style === undefined) return;
     if (before?.dark !== undefined && now.get(before.color) === before.dark)
       now.delete(before.color);
     if (style.dark !== undefined) now.set(style.color, style.dark);
-  }
+  });
   const { fill, gradient, body, stroke } = look;
   const used = new Set([fill, gradient, body, stroke, textLook.color, textLook.back]);
   const next = Object.fromEntries([...now].filter(([light]) => used.has(light)));
@@ -94,32 +94,33 @@ function darksFor(thing: Drawn, was: Styles, is: Styles): Darks | undefined {
 /** The thing as its styles are now, and going only by those that it looks like. */
 function restyled(thing: Thing, was: Styles, is: Styles): Thing {
   if (thing.kind === 'layer' || thing.styled === undefined) return thing;
+  const { styled: ids } = thing;
   let next: Drawn = thing;
   const styled: Record<string, string> = {};
-  for (const part of STYLED_PARTS) {
-    const id = thing.styled[part];
-    if (id === undefined) continue;
+  STYLED_PARTS.forEach((part) => {
+    const id = ids[part];
+    if (id === undefined) return;
     if (part === 'text') {
       const [before, now] = [textIn(was, id), textIn(is, id)];
-      if (now === undefined) continue;
+      if (now === undefined) return;
       if (before !== undefined && sameText(before, next.textLook) && !sameText(before, now))
         next = worded(next, now);
       if (sameText(now, next.textLook)) styled[part] = id;
-      continue;
+      return;
     }
     if (isLength(part)) {
       const [before, now] = [lengthIn(was, id), lengthIn(is, id)];
-      if (now === undefined) continue;
+      if (now === undefined) return;
       if (before !== now && before === lengthOf(next, part) && next.kind === 'shape')
         next = lengthened(next, part, now);
       if (lengthOf(next, part) === now) styled[part] = id;
-      continue;
+      return;
     }
     const [before, now] = [colorIn(was, id), colorIn(is, id)];
-    if (now === undefined) continue;
+    if (now === undefined) return;
     if (before !== now && before === colorOf(next, part)) next = colored(next, part, now);
     if (colorOf(next, part) === now) styled[part] = id;
-  }
+  });
   const darks = darksFor(next, was, is);
   if (darks !== next.darks) next = { ...next, darks };
   const { styled: old } = thing;

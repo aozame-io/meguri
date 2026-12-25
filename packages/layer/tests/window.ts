@@ -14,6 +14,7 @@ const EXPECTED = { onSquare: 'pointerdown square', beside: 'pointerdown nothing'
 
 async function untilWritten(path: string): Promise<unknown> {
   const end = Date.now() + LONGEST;
+  // oxlint-disable-next-line no-restricted-syntax -- いつ書かれるか分からないので、書かれるまで待つ
   while (Date.now() < end) {
     // oxlint-disable-next-line no-await-in-loop -- 窓が書くのを待つ
     const text = await Bun.file(path).text();

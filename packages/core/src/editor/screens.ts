@@ -143,8 +143,9 @@ export function createScreens(
   const leave = ({ target }: Event): void => {
     if (used !== undefined && !holds(target)) enter(undefined);
   };
-  for (const name of ['pointerdown', 'focusin'])
+  ['pointerdown', 'focusin'].forEach((name) => {
     page.addEventListener(name, leave, { signal: stop.signal, capture: true });
+  });
 
   return {
     enter,
@@ -153,10 +154,10 @@ export function createScreens(
     draw(scene, view, screen) {
       const left = new Set(shown.keys());
       let depth = 0;
-      for (const { id } of scene.order) {
+      scene.order.forEach(({ id }) => {
         const placed = scene.placed.get(id);
         const name = placed === undefined ? undefined : screenOf(placed.shape);
-        if (placed === undefined || name === undefined) continue;
+        if (placed === undefined || name === undefined) return;
         left.delete(id);
         depth += 1;
         let now = shown.get(id);
@@ -167,18 +168,20 @@ export function createScreens(
         }
         // One that was never in sight is not loaded; one that was keeps what was done in it
         if (now === undefined && near) now = add(id, name);
-        if (now?.place === undefined) continue;
+        if (now?.place === undefined) return;
         const { style } = now.place;
         style.display = near ? '' : 'none';
-        if (!near) continue;
+        if (!near) return;
         style.width = `${String(placed.box.width)}px`;
         style.height = `${String(placed.box.height)}px`;
         style.transform = spotOf(placed, view);
         style.clipPath = cutOf(scene, id, placed);
         // Not by their order in the page: an `<iframe>` that is put elsewhere loads anew
         style.zIndex = String(depth);
-      }
-      for (const id of left) drop(id);
+      });
+      left.forEach((id) => {
+        drop(id);
+      });
       drawFront(
         scene,
         view,

@@ -156,8 +156,9 @@ test('every button for rows and columns does what it says', async () => {
     ['Move the column left', '00 01 02 10 11 12'],
     ['Delete the column', '00 02 10 12'],
   ];
+  // oxlint-disable-next-line no-restricted-syntax -- one after the other, as a person presses them
   for (const [name, wanted] of steps) {
-    // eslint-disable-next-line no-await-in-loop -- one after the other, as a person presses them
+    // oxlint-disable-next-line no-await-in-loop -- as above
     await click(name);
     expect(texts(now()).join(' ')).toBe(wanted);
   }

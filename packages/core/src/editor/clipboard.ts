@@ -48,6 +48,7 @@ export function holdClipboard(
     if (event.type === 'cut' && !isFixed) commands.remove();
   };
   // Only the page as a whole is sure to get them
-  for (const name of ['copy', 'cut', 'paste'] as const)
+  (['copy', 'cut', 'paste'] as const).forEach((name) => {
     page.addEventListener(name, act, { signal });
+  });
 }

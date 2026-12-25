@@ -69,31 +69,30 @@ export type Sheet = Group & {
 };
 
 function groupOf(all: readonly Cells[]): Group {
-  const text = (name: string): string | undefined => {
-    for (const cells of all) {
-      const value = cells.get(name);
-      if (value !== undefined) return value;
-    }
-    return undefined;
-  };
+  const text = (name: string): string | undefined =>
+    all.map((cells) => cells.get(name)).find((value) => value !== undefined);
   return { text, number: (name, standard = 0) => numberOf(text(name), standard) };
 }
 
 /** Sections of one name and place, from the shape outwards, as one. */
 function partOf(sections: readonly Section[]): Part {
   const known = new Set<string>();
-  for (const { rows } of sections.toReversed()) for (const name of rows.keys()) known.add(name);
+  sections.toReversed().forEach(({ rows }) => {
+    rows.keys().forEach((name) => {
+      known.add(name);
+    });
+  });
   const names = [...known];
   if (names.every((name) => /^\d+$/u.test(name))) names.sort((a, b) => Number(a) - Number(b));
   const rows: Rows[] = [];
-  for (const name of names) {
+  names.forEach((name) => {
     const found = sections.flatMap((section) => section.rows.get(name) ?? []);
-    if (found[0]?.isGone === true) continue;
+    if (found[0]?.isGone === true) return;
     const type = found.find((row) => row.type !== undefined)?.type ?? '';
     // A row that became another one has nothing from what it was
     const same = found.filter((row) => row.type === undefined || row.type === type);
     rows.push({ ...groupOf(same.map(({ cells }) => cells)), type, name });
-  }
+  });
   return { ...groupOf(sections.map(({ cells }) => cells)), rows };
 }
 
@@ -149,6 +148,7 @@ export function stylesIn(
       const found: XmlElement[] = [];
       const seen = new Set<string>();
       let name = own.find(({ attrs }) => attrs[kind] !== undefined)?.attrs[kind];
+      // oxlint-disable-next-line no-restricted-syntax -- goes from style to style until there is none
       while (name !== undefined && !seen.has(name)) {
         seen.add(name);
         const style = sheets.get(name);

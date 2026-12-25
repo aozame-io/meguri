@@ -72,10 +72,10 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
     if (color !== undefined) style.color = colorOf(color);
     if (size >= 1 && size <= 7) style.size = FONT_SIZES[size - 1];
   }
-  for (const part of (attrOf(attrs, 'style') ?? '').split(';')) {
+  (attrOf(attrs, 'style') ?? '').split(';').forEach((part) => {
     const at = part.indexOf(':');
     const [name, value] = [part.slice(0, at).trim().toLowerCase(), part.slice(at + 1).trim()];
-    if (at === -1 || value === '') continue;
+    if (at === -1 || value === '') return;
     if (name === 'text-align' && BLOCKS.has(tag)) style.align = sideOf(value) ?? style.align;
     if (name === 'color') style.color = colorOf(value) ?? style.color;
     if (name === 'background' || name === 'background-color') style.back = colorOf(value);
@@ -92,7 +92,7 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
       const size = sizeOf(value, around);
       if (size !== undefined) style.size = size;
     }
-  }
+  });
   return style;
 }
 
@@ -122,18 +122,18 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
     if (!isLineEmpty) isOwed = true;
     isLineEmpty = true;
   };
-  for (const { groups = {} } of html.matchAll(TOKEN)) {
+  html.matchAll(TOKEN).forEach(({ groups = {} }) => {
     const tag = groups['tag']?.toLowerCase();
     if (silent !== undefined) {
       if (tag === silent && groups['close'] === '/') silent = undefined;
-      continue;
+      return;
     }
     if (tag === undefined) {
       // White space in HTML is one space, and none at the start of a line
       const words = decoded((groups['text'] ?? '').replaceAll(/[ \t\r\n]+/gu, ' '), ENTITIES);
       const text = isLineEmpty ? words.replace(/^ +/u, '') : words;
       // Nor is there any between the cells of a table
-      if (text === '' || (text === ' ' && open.at(-1)?.tag === 'tr')) continue;
+      if (text === '' || (text === ' ' && open.at(-1)?.tag === 'tr')) return;
       write(text);
       isLineEmpty = false;
     } else if (groups['close'] === '/') {
@@ -164,14 +164,14 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
         isLineEmpty = true;
         row.count += 1;
       }
-      if (tag === 'hr' || /\/\s*$/u.test(groups['attrs'] ?? '')) continue;
+      if (tag === 'hr' || /\/\s*$/u.test(groups['attrs'] ?? '')) return;
       open.push({ tag, style: styleOf(tag, groups['attrs'] ?? '', sizeNow()), count: 0 });
       if (tag === 'li') {
         write(point());
         isLineEmpty = false;
       }
     }
-  }
+  });
   const text = joined(runs);
   // A `<br>` at the very end is how an editor holds an empty line open, and is not seen
   const last = text.at(-1);

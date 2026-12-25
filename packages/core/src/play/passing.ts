@@ -35,8 +35,9 @@ export function pass(
   const move = (all: readonly HTMLElement[], keyframes: PropertyIndexedKeyframes): void => {
     // What goes away stays away until it is taken out; the others end where they stand
     const fill = all === come || (all === shades && !isBack) ? 'none' : 'forwards';
-    for (const element of all)
+    all.forEach((element) => {
       running.push(element.animate(keyframes, { duration: time, easing: 'ease-out', fill }));
+    });
   };
   const seen = ['0', '1'];
   const unseen = ['1', '0'];
@@ -58,7 +59,9 @@ export function pass(
     if (isDone) return;
     isDone = true;
     done();
-    for (const animation of running) animation.finish();
+    running.forEach((animation) => {
+      animation.finish();
+    });
   };
   const [first] = running;
   if (first === undefined) end();

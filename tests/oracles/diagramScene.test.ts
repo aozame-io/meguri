@@ -119,24 +119,27 @@ function pageOf({ shapes, lines }: Made): Page {
       rotation: turned ? 30 : 0,
     };
   });
-  for (const [i, { from, to, way, jumps, says }] of lines.entries()) {
+  lines.forEach(({ from, to, way, jumps, says }, i) => {
     const ends = things.map(({ id }) => id).filter((id) => !slanted.has(id));
     const end = (at: number) => endAt(ends[at % ends.length] ?? layer);
     const id = `l${String(i)}`;
     const line: Line = { ...newLine(layer, end(from), end(to), way), id };
     things.push(jumps ? { ...line, jump: { as: 'arc', size: 6 } } : line);
-    if (!says) continue;
+    if (!says) return;
     const box = { x: 0, y: 0, width: 40, height: 20 };
-    for (const [name, x] of [
-      ['t', 0],
-      ['u', 0.5],
-    ] as const)
+    (
+      [
+        ['t', 0],
+        ['u', 0.5],
+      ] as const
+    ).forEach(([name, x]) => {
       things.push({
         ...newShape('rectangle', id, box),
         id: `${name}${String(i)}`,
         placed: { x, y: 0 },
       });
-  }
+    });
+  });
   return { ...page, things: [...page.things, ...things] };
 }
 const isStraight = (page: Page, { rotation, parent }: Shape): boolean => {
@@ -224,7 +227,7 @@ oracle<Made>({
     const options = { measure: guessed, live: true, colors: 'both' } as const;
     let page = pageOf(made);
     let scene = sceneOf(page, options);
-    for (const step of made.steps) {
+    made.steps.forEach((step) => {
       // As in a drag, each step of which begins at the page from before the drag
       const aside = after(page, { ...step, x: -step.x, y: step.y + 1 });
       scene = sceneOf(aside, options, scene);
@@ -232,6 +235,6 @@ oracle<Made>({
       page = after(page, step);
       scene = sceneOf(page, options, scene);
       expect(seenIn(scene)).toEqual(seenIn(sceneOf(page, options)));
-    }
+    });
   },
 });

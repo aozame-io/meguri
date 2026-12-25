@@ -46,10 +46,10 @@ test('a shape of a name that the list does not offer has its form', async () => 
   const rectangle = await drawnFrom(shape('shape=nobodyknows;'));
   const names = [...FILE_FORMS.keys()];
   const drawn = await Promise.all(names.map((name) => drawnFrom(shape(`shape=${name};`))));
-  for (const [i, one] of drawn.entries()) {
+  drawn.forEach((one, i) => {
     expect([names[i], one === rectangle]).toEqual([names[i], false]);
     expect(one).not.toContain('NaN');
-  }
+  });
   const words = 'shape=mxgraph.basic.pie;startAngle=0.1;endAngle=0.4;';
   expect(await drawnFrom(shape(words))).not.toBe(
     await drawnFrom(shape('shape=mxgraph.basic.pie;')),

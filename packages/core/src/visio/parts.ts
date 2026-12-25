@@ -19,9 +19,10 @@ const textOf = (bytes: Uint8Array): string =>
 /** The name of a part that is given from where another one is. */
 function nameFrom(base: string, target: string): string {
   const folder = target.startsWith('/') ? [] : base.split('/').slice(0, -1);
-  for (const step of target.split('/'))
+  target.split('/').forEach((step) => {
     if (step === '..') folder.pop();
     else if (step !== '.' && step !== '') folder.push(step);
+  });
   return folder.join('/');
 }
 

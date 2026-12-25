@@ -116,16 +116,17 @@ export function flowThings(file: Entry): FlowThings {
   /** A node and an edge may have the same id, and two things of a drawing may not. */
   const free = (id: string): string => {
     let name = id;
+    // oxlint-disable-next-line no-restricted-syntax -- goes on until a name is free
     while (taken.has(name)) name += '~';
     taken.add(name);
     return name;
   };
   const usual = usualSize(file);
-  for (const [i, node] of nodes.entries()) {
+  nodes.forEach((node, i) => {
     const id = partsOf(node, `nodes[${String(i)}]`).need('id', string);
     if (id === '' || taken.has(id)) throw wrong(`nodes[${String(i)}].id`, 'an id of its own');
     taken.add(id);
-  }
+  });
   const known = new Set(taken);
   const layer = newLayer(free('layer'));
   const shapes = nodes.map((node, i) =>

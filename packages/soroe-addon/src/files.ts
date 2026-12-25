@@ -27,6 +27,7 @@ function titleOf(content: unknown, file: string): string {
 
 /** `node_modules/.cache/meguri` of the project that the file is in. */
 async function cacheOf(file: string): Promise<string> {
+  // oxlint-disable-next-line no-restricted-syntax -- goes up from folder to folder, and the nearest one wins
   for (let dir = dirname(file); dirname(dir) !== dir; dir = dirname(dir)) {
     // oxlint-disable-next-line no-await-in-loop -- the nearest one wins
     if (await Bun.file(join(dir, 'package.json')).exists())

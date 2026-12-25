@@ -14,6 +14,7 @@ export function originIn(diagram: Pages): (thing: Thing) => Main | undefined {
   return (thing) => {
     const seen = new Set<string>();
     let id = thing.copyOf;
+    // oxlint-disable-next-line no-restricted-syntax -- goes from copy to copy up to the component
     while (id !== undefined && !seen.has(id)) {
       const main = mains.get(id);
       if (main !== undefined) return main;
@@ -32,6 +33,7 @@ function direct(page: Page, copy: string, main: Main, diagram: Pages): Page {
   const inside = withInner(familyOf(page.things), [copy]);
   let next = page;
   const linkNow = (): string | undefined => next.things.find(({ id }) => id === copy)?.copyOf;
+  // oxlint-disable-next-line no-restricted-syntax -- follows the copies one level at a time
   for (let link = linkNow(); link !== undefined && link !== main.shape.id; link = linkNow())
     next = patched(next, inside, (thing) =>
       thing.copyOf === undefined ? thing : { ...thing, copyOf: parts.get(thing.copyOf)?.copyOf },
@@ -49,13 +51,13 @@ function seenAs(from: Main, to: Main): { main: Main; idOf: (id: string) => strin
       .map((thing) => [roleOf(thing), thing.id]),
   );
   const ids = new Map([[from.shape.id, to.shape.id]]);
-  for (const thing of from.things.slice(1)) {
+  from.things.slice(1).forEach((thing) => {
     const id = known.get(roleOf(thing));
-    if (id === undefined) continue;
+    if (id === undefined) return;
     ids.set(thing.id, id);
     // Each stands for one, though something in a variant may have been copied there
     known.delete(roleOf(thing));
-  }
+  });
   const idOf = (id: string): string => ids.get(id) ?? id;
   const maybe = (id: string | undefined): string | undefined =>
     id === undefined ? undefined : idOf(id);

@@ -60,7 +60,9 @@ export function nearest(piece: Piece, point: Point): { t: number; away: number }
     const away = awayAt(t);
     if (away < best.away) best = { t, away };
   };
+  // oxlint-disable-next-line no-restricted-syntax -- tries fixed steps along the curve, for every piece
   for (let i = 1; i <= STEPS; i += 1) tried(i / STEPS);
+  // oxlint-disable-next-line no-restricted-syntax -- halves the step until it is small enough
   for (let step = 0.5 / STEPS; step > 1e-9; step /= 2) {
     const { t } = best;
     tried(Math.max(0, t - step));
@@ -110,6 +112,7 @@ const evenly = ({ curve, isStraight }: Piece): Curve => {
 /** From close by to the very place, with both curves taken as straight there. */
 function settledAt(one: Piece, other: Piece, first: Meeting): Meeting {
   let [t, u] = first;
+  // oxlint-disable-next-line no-restricted-syntax -- comes closer in each round, and stops where the two run side by side
   for (let i = 0; i < 20; i += 1) {
     const [r, s] = [speedOf(one, t), speedOf(other, u)];
     const apart = minus(pointOf(other, u), pointOf(one, t));
@@ -143,6 +146,7 @@ function crossings(one: Piece, other: Piece, near: number): Meeting[] {
       { curve: evenly(other), from: 0, to: 1 },
     ],
   ];
+  // oxlint-disable-next-line no-restricted-syntax -- a stack that grows while it is worked off
   for (let tries = 0; tries < MOST; tries += 1) {
     const pair = left.pop();
     if (pair === undefined) break;

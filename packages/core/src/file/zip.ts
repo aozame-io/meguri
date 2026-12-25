@@ -22,7 +22,9 @@ function saidOf(name: Uint8Array, bytes: Uint8Array): Uint8Array {
 }
 const words = (...values: readonly number[]): Uint8Array => {
   const view = new DataView(new ArrayBuffer(values.length * 4));
-  for (const [i, value] of values.entries()) view.setUint32(i * 4, value, true);
+  values.forEach((value, i) => {
+    view.setUint32(i * 4, value, true);
+  });
   return new Uint8Array(view.buffer);
 };
 
@@ -30,7 +32,7 @@ export function zipOf(files: readonly Packed[]): Uint8Array<ArrayBuffer> {
   const pieces: Uint8Array[] = [];
   const list: Uint8Array[] = [];
   let at = 0;
-  for (const { name, bytes } of files) {
+  files.forEach(({ name, bytes }) => {
     const named = new TextEncoder().encode(name);
     const said = saidOf(named, bytes);
     const file = [words(0x04_03_4b_50), said, named, bytes];
@@ -45,15 +47,15 @@ export function zipOf(files: readonly Packed[]): Uint8Array<ArrayBuffer> {
       named,
     );
     at += file.reduce((sum, piece) => sum + piece.length, 0);
-  }
+  });
   const listed = list.reduce((sum, piece) => sum + piece.length, 0);
   const count = files.length * 0x1_00_01;
   const all = [...pieces, ...list, words(0x06_05_4b_50, 0, count, listed, at), new Uint8Array(2)];
   const out = new Uint8Array(at + listed + 22);
   let to = 0;
-  for (const piece of all) {
+  all.forEach((piece) => {
     out.set(piece, to);
     to += piece.length;
-  }
+  });
   return out;
 }

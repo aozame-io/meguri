@@ -70,8 +70,9 @@ export function catalogPage(): CatalogPage {
     async onEach(theme, look) {
       if (stories.length === 0) return ['the catalog has no stories'];
       const wrong: string[] = [];
+      // oxlint-disable-next-line no-restricted-syntax -- 1 つのページで順に描く
       for (const id of stories) {
-        // oxlint-disable-next-line no-await-in-loop -- 1 つのページで順に描く
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         const { status, error, ...rest } = await view.evaluate<Result>(
           `globalThis.__SOROE__.test(${JSON.stringify(id)}, ${JSON.stringify({ theme })})`,
         );

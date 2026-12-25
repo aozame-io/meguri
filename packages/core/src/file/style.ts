@@ -34,6 +34,7 @@ export function patchStyle(
     return [[key, now]];
   });
   const all = kept.toReversed();
+  // oxlint-disable-next-line no-restricted-syntax -- runs for the style of every cell of a file
   for (const [key, value] of left)
     if (value !== undefined && !seen.has(key)) {
       if (key === NAME) all.unshift([key, value]);

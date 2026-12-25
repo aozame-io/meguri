@@ -70,6 +70,8 @@ test('the server answers only for files that have a page, and says who writes', 
   await experimental_serverChannel(channel, { author: 'Mika' });
   const ask = listeners.get(EVENTS.ask);
   if (ask === undefined) throw new Error('nobody listens');
-  for (const one of ['other', key]) Reflect.apply(ask, undefined, [{ key: one }]);
+  ['other', key].forEach((one) => {
+    Reflect.apply(ask, undefined, [{ key: one }]);
+  });
   expect(sent).toEqual([[EVENTS.here, { key, author: 'Mika' }]]);
 });

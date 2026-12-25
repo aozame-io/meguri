@@ -14,11 +14,13 @@ function awayFrom(point: Point, from: Point, to: Point): number {
 function fewer(points: readonly Point[], off: number): Point[] {
   const kept = new Set([0, points.length - 1]);
   const open: [number, number][] = [[0, points.length - 1]];
+  // oxlint-disable-next-line no-restricted-syntax -- a stack that grows while it is worked off
   for (let span = open.pop(); span !== undefined; span = open.pop()) {
     const [start, end] = span;
     const [from, to] = [points[start], points[end]];
     if (from === undefined || to === undefined) continue;
     let [farthest, away] = [start, off];
+    // oxlint-disable-next-line no-restricted-syntax -- looks at every point of a stroke many times
     for (let i = start + 1; i < end; i += 1) {
       const by = awayFrom(points[i] ?? from, from, to);
       if (by > away) [farthest, away] = [i, by];

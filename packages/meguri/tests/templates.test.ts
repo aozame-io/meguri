@@ -22,18 +22,21 @@ const cases = TEMPLATES.flatMap((template) =>
 
 describe('each template', () => {
   test('has a name of its own in every language, and as many words', () => {
-    for (const language of LANGUAGES)
+    LANGUAGES.forEach((language) => {
       expect(new Set(TEMPLATES.map((one_) => nameOf(one_, language))).size).toBe(TEMPLATES.length);
-    for (const { words } of TEMPLATES)
+    });
+    TEMPLATES.forEach(({ words }) => {
       expect([words.ja.length, words.zh.length]).toEqual([words.en.length, words.en.length]);
+    });
   });
   test.each(cases)('$language: $name', async ({ template, language }) => {
     const diagram = drawnAlone(template, language);
     const things = thingsOf(diagram);
     const said = things.map((thing) => plain(thing.text));
     // Every word stands somewhere, and no place for one was left over
-    for (const word of template.words[language].slice(1))
+    template.words[language].slice(1).forEach((word) => {
       expect(said.some((text) => text.includes(word))).toBe(true);
+    });
     expect(said.join(' ')).not.toMatch(/\$\d/u);
     expect(drawSvg(diagram)).not.toContain('NaN');
     // What stands side by side does not lie on each other

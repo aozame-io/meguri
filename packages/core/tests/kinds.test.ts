@@ -84,10 +84,12 @@ test('a rectangle becomes one with round corners and back, and a task of BPMN ha
 });
 
 test('what holds others, texts and lines have no other form', async () => {
-  for (const name of ['text', 'line', 'swimlane', 'stackFrame', 'table', 'umlClass', 'titledTable'])
+  ['text', 'line', 'swimlane', 'stackFrame', 'table', 'umlClass', 'titledTable'].forEach((name) => {
     expect([name, isForm(name)]).toEqual([name, false]);
-  for (const name of ['rectangle', 'cylinder', 'bpmnTask', 'netServer'])
+  });
+  ['rectangle', 'cylinder', 'bpmnTask', 'netServer'].forEach((name) => {
     expect([name, isForm(name)]).toEqual([name, true]);
+  });
   const { editor, commands, shape, chosen } = open(await readDrawio(cells(PAIR)));
   commands.addToMiddle('swimlane');
   expect(commands.canReform()).toBe(false);

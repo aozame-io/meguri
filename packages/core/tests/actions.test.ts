@@ -110,7 +110,8 @@ test('an action opens no more than a link may, and leads to other pages', async 
 });
 
 test('what is no list of actions is no such link', () => {
-  for (const text of ['', '{', '[]', 'null', '{"actions":{}}', '{"actions":[1,{"wait":3}]}'])
+  ['', '{', '[]', 'null', '{"actions":{}}', '{"actions":[1,{"wait":3}]}'].forEach((text) => {
     expect(actionsOf(`data:action/json,${text}`)).toBeUndefined();
+  });
   expect(actionsOf('https://example.com')).toBeUndefined();
 });

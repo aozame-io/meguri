@@ -22,7 +22,9 @@ export class Page {
   /** An element that is no longer there cannot be under the pointer. */
   gone(node: PageNode): void {
     this.#elements.delete(node.number);
-    for (const inner of node.childNodes) this.gone(inner);
+    node.childNodes.forEach((inner) => {
+      this.gone(inner);
+    });
   }
   createElement(tag: string): PageElement {
     const element = new PageElement(this, tag);

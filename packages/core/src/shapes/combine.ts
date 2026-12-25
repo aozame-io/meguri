@@ -30,7 +30,7 @@ export function piecesIn(path: Path): Piece[] {
     if (at !== undefined && start !== undefined) straight(at, start);
     at = start;
   };
-  for (const move of path) {
+  path.forEach((move) => {
     if (move.by === 'close') close();
     else if (move.by === 'jump') {
       close();
@@ -43,7 +43,7 @@ export function piecesIn(path: Path): Piece[] {
       else straight(from, move.to);
       at = move.to;
     }
-  }
+  });
   close();
   return pieces;
 }
@@ -70,33 +70,33 @@ function gathering(near: number): (point: Point) => Point {
 
 function cutUp(pieces: readonly Piece[], near: number): Cut[] {
   const place = gathering(near * 2);
-  for (const { curve } of pieces) place(curve[0]);
+  pieces.forEach(({ curve }) => {
+    place(curve[0]);
+  });
   const cuts = pieces.map((piece) => [...crossesItself(piece)]);
   pieces.forEach((one, i) => {
-    for (let j = i + 1; j < pieces.length; j += 1) {
-      const other = pieces[j];
-      if (other === undefined) continue;
+    pieces.slice(i + 1).forEach((other, past) => {
       const met = meetings(one, other, near);
       cuts[i]?.push(...met.map(([t]) => t));
-      cuts[j]?.push(...met.map(([, t]) => t));
-    }
+      cuts[i + 1 + past]?.push(...met.map(([, t]) => t));
+    });
   });
   return pieces.flatMap((source, i) => {
     const stops = [0, ...(cuts[i] ?? []).toSorted((a, b) => a - b), 1];
     const found: Cut[] = [];
     let from = 0;
     let start = place(source.curve[0]);
-    for (const to of stops) {
+    stops.forEach((to) => {
       const end = place(pointOf(source, to));
-      if (to <= from) continue;
+      if (to <= from) return;
       const piece = sliced(source, from, to);
       const [, one, two] = piece.curve;
       // A piece may come back to where it began, as a loop does
       const isLoop = Math.max(distance(one, start), distance(two, start)) > near * 8;
-      if (end === start && !isLoop) continue;
+      if (end === start && !isLoop) return;
       found.push({ source, from, to, piece, start, end });
       [from, start] = [to, end];
-    }
+    });
     return found;
   });
 }
@@ -124,17 +124,18 @@ const back = (cut: Cut): Cut => {
 function once(cuts: readonly Cut[], near: number): Map<Cut, number> {
   const found = new Map<Cut, number>();
   const byEnd = new Map<Point, Cut[]>();
-  for (const cut of cuts) {
+  cuts.forEach((cut) => {
     const others = byEnd.get(cut.start) ?? [];
     const known = others.find((one) => (apart(one, cut) ?? Infinity) <= near * 8);
     if (known !== undefined) {
       found.set(known, Math.max(found.get(known) ?? 0, apart(known, cut) ?? 0));
-      continue;
+      return;
     }
     found.set(cut, 0);
-    for (const end of new Set([cut.start, cut.end]))
+    new Set([cut.start, cut.end]).forEach((end) => {
       byEnd.set(end, [...(byEnd.get(end) ?? []), cut]);
-  }
+    });
+  });
   return found;
 }
 
@@ -178,7 +179,9 @@ function nextOf(cut: Cut, open: readonly Cut[]): Cut | undefined {
 /** Nothing when an edge is missing: then the outlines lie too close to each other to say what is what. */
 function ringsOf(edges: readonly Cut[]): Cut[][] | undefined {
   const left = new Map<Point, Cut[]>();
-  for (const edge of edges) left.set(edge.start, [...(left.get(edge.start) ?? []), edge]);
+  edges.forEach((edge) => {
+    left.set(edge.start, [...(left.get(edge.start) ?? []), edge]);
+  });
   const take = (cut: Cut): void => {
     left.set(
       cut.start,
@@ -186,11 +189,13 @@ function ringsOf(edges: readonly Cut[]): Cut[][] | undefined {
     );
   };
   const rings: Cut[][] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- stops when a ring cannot be closed, and takes edges that later ones look for
   for (const edge of edges) {
     if (left.get(edge.start)?.includes(edge) !== true) continue;
     const ring = [edge];
     take(edge);
     let last = edge;
+    // oxlint-disable-next-line no-restricted-syntax -- goes from edge to edge until the ring is closed
     while (last.end !== edge.start) {
       const next = nextOf(last, left.get(last.end) ?? []);
       if (next === undefined) return undefined;
@@ -224,12 +229,12 @@ function joined(a: Cut, b: Cut): Cut | undefined {
 }
 function tidied(ring: readonly Cut[]): Cut[] {
   const found: Cut[] = [];
-  for (const cut of ring) {
+  ring.forEach((cut) => {
     const last = found.at(-1);
     const whole = last === undefined ? undefined : joined(last, cut);
     if (whole === undefined) found.push(cut);
     else found[found.length - 1] = whole;
-  }
+  });
   const [first, last] = [found[0], found.at(-1)];
   const whole =
     first === undefined || last === undefined || found.length < 3 ? undefined : joined(last, first);

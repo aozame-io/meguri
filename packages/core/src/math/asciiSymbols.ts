@@ -99,7 +99,9 @@ export type AsciiSymbol = {
 };
 const symbols = new Map<string, AsciiSymbol>();
 const put = (kind: AsciiSymbol['kind'], all: Iterable<readonly [string, string]>): void => {
-  for (const [name, tex] of all) symbols.set(name, { name, kind, tex });
+  [...all].forEach(([name, tex]) => {
+    symbols.set(name, { name, kind, tex });
+  });
 };
 put(
   'sign',
@@ -146,6 +148,7 @@ put('other', [
 const LONGEST = Math.max(...Array.from(symbols.keys(), (name) => name.length));
 /** The longest name that begins at a place of a text. */
 export function symbolAt(text: string, at: number): AsciiSymbol | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- the longest one that fits wins
   for (let length = LONGEST; length > 0; length -= 1) {
     const symbol = symbols.get(text.slice(at, at + length));
     if (symbol?.name.length === length) return symbol;

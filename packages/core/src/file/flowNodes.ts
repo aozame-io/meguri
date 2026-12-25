@@ -15,8 +15,11 @@ export function nodesAmong(shapes: readonly Shape[], isSure: (shape: Shape) => b
   const sure = shapes.filter(isSure);
   const found = new Set(sure);
   const others = shapes.filter((shape) => !found.has(shape));
-  for (const shape of others.toSorted((a, b) => area(b) - area(a)))
-    if (!sure.some((node) => isOn(node, shape)) && nodeUnder(shape, [...found]) === undefined)
-      found.add(shape);
+  others
+    .toSorted((a, b) => area(b) - area(a))
+    .forEach((shape) => {
+      if (!sure.some((node) => isOn(node, shape)) && nodeUnder(shape, [...found]) === undefined)
+        found.add(shape);
+    });
   return shapes.filter((shape) => found.has(shape));
 }

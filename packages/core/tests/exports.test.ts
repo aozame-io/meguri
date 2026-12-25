@@ -25,11 +25,11 @@ test('both kinds of files keep them', async () => {
   const texts = (['json', 'drawio'] as const).map((format) => writeDiagram(diagram, format));
   expect(texts[1]).toContain('meguriExport=png 1,png 1.5,svg;');
   const all = await Promise.all(texts.map((text) => readDiagram(text)));
-  for (const { pages } of all) {
+  all.forEach(({ pages }) => {
     const [page] = pages;
     if (page === undefined) throw new Error('no page');
     expect(get(page, 'a').exports).toEqual(exports);
-  }
+  });
 });
 test('the same one counts once, and a size that no browser draws is made one that it does', () => {
   expect(soundExports([...SVG, { kind: 'svg', scale: 3 }, { kind: 'png', scale: 99 }])).toEqual([

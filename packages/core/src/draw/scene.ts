@@ -128,7 +128,7 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   // Over those from before, or empty: what nothing happened to is not touched
   const placed = new Overlaid<string, Placed>(taken?.placed ?? new Map());
   const lines = new Overlaid<string, Laid>(taken?.lines ?? new Map());
-  const place = (shape: Shape): Placed => {
+  const place = (shape: Shape): void => {
     const at = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
     const drawn = looking.byId.get(shape.id);
     const ruled = drawn === shape || drawn?.kind !== 'shape' ? undefined : drawn;
@@ -145,9 +145,7 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
       was.rotation === now.rotation &&
       sameBox(was.box, now.box) &&
       sameEdges(was.edges, edges);
-    const kept = isSame ? was : now;
-    placed.set(shape.id, kept);
-    return kept;
+    placed.set(shape.id, isSame ? was : now);
   };
   const shapesAt = (id: string): Shape[] => {
     const thing = family.byId.get(id);
@@ -155,15 +153,18 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   };
   const late: Shape[] = [];
   if (step === undefined) {
-    for (const thing of family.byId.values()) {
-      if (thing.kind !== 'shape' || !isShown(family, thing)) continue;
+    family.byId.forEach((thing) => {
+      if (thing.kind !== 'shape' || !isShown(family, thing)) return;
       if (isOnLine(family, thing)) late.push(thing);
       else place(thing);
-    }
+    });
   } else {
     // They get their places after the lines, so for those they are not there yet
-    for (const id of step.onLines) placed.delete(id);
-    for (const id of step.near) if (placed.has(id)) for (const shape of shapesAt(id)) place(shape);
+    placed.drop(step.onLines);
+    [...step.near]
+      .filter((id) => placed.has(id))
+      .flatMap(shapesAt)
+      .forEach((shape) => place(shape));
     late.push(...step.onLines.flatMap(shapesAt));
   }
 
@@ -248,25 +249,26 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   const again: Line[] = [];
   if (step === undefined) {
     const all = order.filter((thing) => thing.kind === 'line');
-    for (const line of all) if (!endsOnLine(family, line)) lay(line);
-    for (const line of all) if (endsOnLine(family, line)) lay(line);
+    all.filter((line) => !endsOnLine(family, line)).forEach((line) => lay(line));
+    all.filter((line) => endsOnLine(family, line)).forEach((line) => lay(line));
   } else {
     // Until they are laid again, they are not there for those that end at them
-    for (const id of step.atLines) lines.delete(id);
-    for (const id of [...step.lines, ...[...step.asking].filter(asksAgain), ...step.atLines]) {
+    lines.drop(step.atLines);
+    [...step.lines, ...[...step.asking].filter(asksAgain), ...step.atLines].forEach((id) => {
       const line = family.byId.get(id);
-      if (line?.kind !== 'line') continue;
+      if (line?.kind !== 'line') return;
       lay(line);
       again.push(line);
-    }
+    });
   }
   const isLaid = (thing: Thing): boolean => thing.kind !== 'line' || lines.has(thing.id);
-  for (const shape of late) if (around(family, shape).every(isLaid)) place(shape);
+  late.filter((shape) => around(family, shape).every(isLaid)).forEach((shape) => place(shape));
 
   const laid = { family, placed, lines };
   if (before !== undefined && step !== undefined) keepTies(before, laid, step, again);
   if (step === undefined ? lines.values().some(jumps) : signsOf(laid).hops) addHops(order, lines);
 
+  // oxlint-disable-next-line no-restricted-syntax -- goes through the keys of the whole page without a list of them
   for (const id of step === undefined ? placed.keys() : [...step.near, ...step.onLines]) {
     const [was, now] = [before?.placed.get(id), placed.get(id)];
     if (was === undefined || now === undefined) continue;

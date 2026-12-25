@@ -33,13 +33,15 @@ function lettersOf(
 function piecesOf(element: XmlElement): { text: string; row: string; paragraph: string }[] {
   const pieces: { text: string; row: string; paragraph: string }[] = [];
   let [row, paragraph] = ['0', '0'];
-  for (const node of element.children) {
+  element.children.forEach((node) => {
     if (typeof node === 'string') pieces.push({ text: node, row, paragraph });
     else if (node.name === 'cp') row = node.attrs['IX'] ?? row;
     else if (node.name === 'pp') paragraph = node.attrs['IX'] ?? paragraph;
     else if (node.name === 'fld') pieces.push({ text: textIn(node), row, paragraph });
-  }
-  for (const piece of pieces) piece.text = piece.text.replaceAll(/\r\n?|\u2028/gu, '\n');
+  });
+  pieces.forEach((piece) => {
+    piece.text = piece.text.replaceAll(/\r\n?|\u2028/gu, '\n');
+  });
   return pieces.filter(({ text }) => text !== '');
 }
 

@@ -94,10 +94,10 @@ test('both kinds of files keep them, whatever signs they have', async () => {
   const back = await Promise.all(
     (['json', 'drawio'] as const).map((form) => readDiagram(writeDiagram(diagram, form))),
   );
-  for (const { pages } of back) {
+  back.forEach(({ pages }) => {
     const [page] = pages;
     if (page === undefined) throw new Error('no page');
     expect(get(page, 'one').component).toMatchObject(own);
     expect(get(page, 'two').component?.also).toEqual([{ name: 'Size', value: '' }]);
-  }
+  });
 });

@@ -21,7 +21,9 @@ const MOST = 1 / 8;
 /** The list with other things at some places. Each has to have the id of the one that was there. */
 export function withChanged(things: Things, changes: ReadonlyMap<number, Thing>): Things {
   const next = [...things];
-  for (const [i, thing] of changes) next[i] = thing;
+  changes.forEach((thing, i) => {
+    next[i] = thing;
+  });
   const { root, at } = kinOf(things);
   const all = new Set([...at, ...changes.keys()]);
   if (all.size <= Math.max(FEW, things.length * MOST)) kin.set(next, { root, at: all });
@@ -31,6 +33,7 @@ export function withChanged(things: Things, changes: ReadonlyMap<number, Thing>)
 /** Looks only at the things at those places: a drag asks at each step, and a page may have many. */
 export function changedAt(page: Page, at: Iterable<number>, change: (thing: Thing) => Thing): Page {
   const changes = new Map<number, Thing>();
+  // oxlint-disable-next-line no-restricted-syntax -- takes any iterable, at each step of a drag
   for (const i of at) {
     const thing = page.things[i];
     const next = thing === undefined ? undefined : change(thing);
@@ -90,15 +93,15 @@ function endsIn(root: Things): ReadonlyMap<string, readonly number[]> {
   const known = ends.get(root);
   if (known !== undefined) return known;
   const now = new Map<string, number[]>();
-  for (const [i, thing] of root.entries()) {
-    if (thing.kind !== 'line') continue;
-    for (const id of new Set([thing.from.thing, thing.to.thing])) {
-      if (id === undefined) continue;
+  root.forEach((thing, i) => {
+    if (thing.kind !== 'line') return;
+    new Set([thing.from.thing, thing.to.thing]).forEach((id) => {
+      if (id === undefined) return;
       const list = now.get(id);
       if (list === undefined) now.set(id, [i]);
       else list.push(i);
-    }
-  }
+    });
+  });
   ends.set(root, now);
   return now;
 }

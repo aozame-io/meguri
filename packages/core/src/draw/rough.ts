@@ -5,6 +5,7 @@ import { curve, flattened, jump, line, type Path } from '../shapes/path';
 /** Numbers from 0 to 1 that are the same each time for the same text: a drawing must not twitch when it is drawn again. */
 export function chanceOf(text: string): () => number {
   let state = 0x9e_37_79_b9;
+  // oxlint-disable-next-line no-restricted-syntax -- mixes the text sign by sign, for every shape drawn by hand
   for (let i = 0; i < text.length; i += 1)
     state = Math.imul(state ^ (text.codePointAt(i) ?? 0), 0x01_00_01_93);
   return () => {
@@ -45,6 +46,7 @@ function once(path: Path, hand: Hand): Path {
   ];
   const reach = (to: Point, long: number): Point =>
     near(to, hand.jiggle * Math.min(0.9, long * 0.04), hand);
+  // oxlint-disable-next-line no-restricted-syntax -- each move begins where the hand was after the last one
   for (const move of path) {
     if (move.by === 'jump') {
       now = reach(move.to, 20);
@@ -96,6 +98,7 @@ export function rows(path: Path, degrees: number, wanted: number): Pair[][] {
   if (!(bottom > top)) return [];
   const gap = Math.max(wanted, (bottom - top) / MOST_ROWS);
   const found: Pair[][] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- goes down line by line from the top to the bottom
   for (let y = (Math.floor(top / gap) + 0.5) * gap; y < bottom; y += gap) {
     const met = forms
       .flatMap((points) =>
@@ -108,6 +111,7 @@ export function rows(path: Path, degrees: number, wanted: number): Pair[][] {
       .toSorted((a, b) => a.x - b.x);
     const row: Pair[] = [];
     let depth = 0;
+    // oxlint-disable-next-line no-restricted-syntax -- counts how deep it is from one crossing to the next, for every line of the hatching
     for (const [i, { x, way }] of met.entries()) {
       depth += way;
       const next = met[i + 1];

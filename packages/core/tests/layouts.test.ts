@@ -98,12 +98,14 @@ describe('the layouts', () => {
     };
     const places = flowDown(graph);
     const joins = graph.edges.map(([a, b]) => [places[a], places[b]] as const);
-    for (const [a, b] of joins)
-      for (const [c, d] of joins)
+    joins.forEach(([a, b]) => {
+      joins.forEach(([c, d]) => {
         if (a?.y === c?.y && b?.y === d?.y)
           expect(((a?.x ?? 0) - (c?.x ?? 0)) * ((b?.x ?? 0) - (d?.x ?? 0))).toBeGreaterThanOrEqual(
             0,
           );
+      });
+    });
   });
   test('groups by their lines come out as groups, also without WebAssembly', () => {
     const edges: [number, number][] = [
@@ -116,18 +118,17 @@ describe('the layouts', () => {
       [2, 3],
     ];
     const start = edges.slice(0, 6).map((_, i) => ({ x: i * 10, y: (i % 2) * 10 }));
-    for (const places of [
-      settled(start, edges, 160),
-      organic({ nodes: start.map(() => size), edges }),
-    ]) {
-      const away = (a: number, b: number): number =>
-        Math.hypot(
-          (places[a]?.x ?? 0) - (places[b]?.x ?? 0),
-          (places[a]?.y ?? 0) - (places[b]?.y ?? 0),
-        );
-      expect(away(0, 1)).toBeLessThan(away(0, 4));
-      expect(away(4, 5)).toBeLessThan(away(1, 5));
-    }
+    [settled(start, edges, 160), organic({ nodes: start.map(() => size), edges })].forEach(
+      (places) => {
+        const away = (a: number, b: number): number =>
+          Math.hypot(
+            (places[a]?.x ?? 0) - (places[b]?.x ?? 0),
+            (places[a]?.y ?? 0) - (places[b]?.y ?? 0),
+          );
+        expect(away(0, 1)).toBeLessThan(away(0, 4));
+        expect(away(4, 5)).toBeLessThan(away(1, 5));
+      },
+    );
   });
   test('a crowd that finds no rest is put one below the other', () => {
     const sizes = Array.from({ length: 300 }, () => size);
@@ -136,8 +137,10 @@ describe('the layouts', () => {
       sizes.map((_, i) => ({ x: i % 7, y: i % 5 })),
       10,
     );
-    for (const [i, a] of places.entries())
-      for (const b of places.slice(i + 1))
+    places.forEach((a, i) => {
+      places.slice(i + 1).forEach((b) => {
         expect(Math.abs(a.x - b.x) > 109.9 || Math.abs(a.y - b.y) > 49.9).toBe(true);
+      });
+    });
   });
 });

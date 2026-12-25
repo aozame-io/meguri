@@ -152,14 +152,14 @@ describe('limits', () => {
     expect(get(editor.page(), 'a').box.width).toBe(50);
     const files = (['json', 'drawio'] as const).map((form) => writeDiagram(editor.diagram(), form));
     const again = await Promise.all(files.map((file) => readDiagram(file)));
-    for (const { pages } of again) {
+    again.forEach(({ pages }) => {
       const things = new Map(pages[0]?.things.map((thing) => [thing.id, thing]));
       expect(things.get('a')).toMatchObject({ sizing: { width: 'fill', mostWidth: 50 } });
       expect(things.get('frame')).toMatchObject({
         stack: { way: 'row', wraps: true, lineGap: 6 },
         sizing: { height: 'content', leastHeight: 70 },
       });
-    }
+    });
     editor.edit((page) =>
       patched(page, ['a'], (thing) =>
         thing.kind === 'shape' ? { ...thing, box: { ...thing.box, width: 90 } } : thing,

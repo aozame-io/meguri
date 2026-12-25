@@ -45,17 +45,17 @@ export function act(
 ): readonly string[] {
   const { fixed } = editor.state();
   const shown = new Set<string>();
-  for (const action of actions) {
+  actions.forEach((action) => {
     if (action.does === 'open') {
       open(action.link);
-      continue;
+      return;
     }
     const page = editor.seen();
     const things = meant(page, action.aim);
     const ids = things.map(({ id }) => id);
     if (action.does === 'select') {
       editor.select(openOf(page, ids));
-      continue;
+      return;
     }
     const hides = new Map(
       things.map(({ id, hidden }) => [
@@ -63,9 +63,10 @@ export function act(
         action.does === 'toggle' ? !hidden : action.does === 'hide',
       ]),
     );
-    for (const [id, hidden] of hides)
+    hides.forEach((hidden, id) => {
       if (hidden) shown.delete(id);
       else shown.add(id);
+    });
     const change = (one: Page): Page =>
       patched(one, ids, (thing) => ({ ...thing, hidden: hides.get(thing.id) ?? thing.hidden }));
     const select = openOf(change(page), editor.selection());
@@ -73,6 +74,6 @@ export function act(
       editor.set({ veils: new Map([...editor.state().veils, ...hides]) });
       if (select.length !== editor.selection().length) editor.select(select);
     } else editor.edit(change, { select });
-  }
+  });
   return [...shown];
 }

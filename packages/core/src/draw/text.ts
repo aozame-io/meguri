@@ -44,6 +44,7 @@ const WIDE =
 /** About how wide a text is, where there is no canvas to ask: on a server. */
 export const guessed: Measure = (text, { size, bold }) => {
   let ems = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- measures every letter of every text
   for (const char of text)
     ems += WIDE.test(char)
       ? 1
@@ -108,12 +109,14 @@ const AIR = 0.1;
 function lineOf(all: readonly Piece[], look: TextLook): TextLine {
   const pieces = [...all];
   // A space at the end of a line takes no room
+  // oxlint-disable-next-line no-restricted-syntax -- takes from the end until there is no space
   while (pieces.at(-1)?.text.trim() === '') pieces.pop();
   const size = all.length === 0 ? look.size : Math.max(...all.map((piece) => piece.size));
   const height = size * look.lineHeight;
   // The letters stand on a line that is about a third of their size below the middle
   let base = height / 2 + size * 0.35;
   let below = height - base;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every line of every text
   for (const { formula, size: own } of pieces) {
     if (formula === undefined) continue;
     base = Math.max(base, (formula.up / 1000 + AIR) * own);
@@ -135,6 +138,7 @@ const isTab = ({ text }: Piece): boolean => text === '\t';
 /** From where each cell of a line goes, and how wide it is: the cells are apart by tabs. */
 function cellsOf({ pieces }: TextLine): number[] {
   const wide = [0];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every line of every text
   for (const piece of pieces)
     if (isTab(piece)) wide.push(0);
     else wide.push((wide.pop() ?? 0) + piece.width);
@@ -152,6 +156,7 @@ function inColumns(lines: readonly TextLine[], look: TextLook): TextLine[] {
     );
     const gap = COLUMN_GAP * look.size;
     const width = wide.reduce((sum, one) => sum + one, 0) + gap * (count - 1);
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every line of every text
     for (const [i, line] of table.entries()) {
       let column = -1;
       const pieces = line.pieces.map((piece) => {
@@ -163,6 +168,7 @@ function inColumns(lines: readonly TextLine[], look: TextLook): TextLine[] {
     }
     table = [];
   };
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every line of every text
   for (const line of lines)
     if (line.pieces.some(isTab)) table.push(line);
     else {
@@ -207,13 +213,16 @@ export function broken(
     long += piece.width;
   };
   const addWords = (words: string, run: Run, font: Font): void => {
+    // oxlint-disable-next-line no-restricted-syntax -- breaks every text of the page into its words
     for (const [part] of words.matchAll(PARTS))
       if (part === '\n') finish();
       else add({ run, text: part, width: spacedWidth(part, font), size: font.size });
   };
+  // oxlint-disable-next-line no-restricted-syntax -- breaks every text of the page into its words
   for (const run of text) {
     const font = fontOf(run, look);
     const { size } = font;
+    // oxlint-disable-next-line no-restricted-syntax -- breaks every text of the page into its words
     for (const part of formulas === undefined ? [run.text] : splitAtFormulas(run.text)) {
       const formula =
         typeof part === 'string' ? undefined : formulas?.(part.source.trim(), part.kind);
@@ -234,6 +243,7 @@ export function broken(
 /** Pieces of one run beside each other as one, so that the letters stand as the font has them. */
 function merged(pieces: readonly Piece[]): Piece[] {
   const out: Piece[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every line of every text
   for (const piece of pieces) {
     const last = out.at(-1);
     const isLetters = piece.formula === undefined && last?.formula === undefined;

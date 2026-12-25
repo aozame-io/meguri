@@ -71,8 +71,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
 
     // An input method writes on with the look before the caret, and then with one that was asked for
     const compose = async (...steps: string[]): Promise<void> => {
+      // oxlint-disable-next-line no-restricted-syntax -- one after another, as a hand types
       for (const text of steps)
-        // oxlint-disable-next-line no-await-in-loop -- one after another, as a hand types
+        // oxlint-disable-next-line no-await-in-loop -- as above
         await view.cdp('Input.imeSetComposition', {
           text,
           selectionStart: text.length,

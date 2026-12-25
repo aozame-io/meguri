@@ -70,10 +70,10 @@ export function staged(
   let y = headHeight + 10;
 
   const reach = (left: number, right: number): void => {
-    for (const frame of open) {
+    open.forEach((frame) => {
       frame.left = Math.min(frame.left, left);
       frame.right = Math.max(frame.right, right);
-    }
+    });
   };
   /** Takes part here. So one does who was there before they came, or is still there after they went. */
   const seen = new Set<string>();
@@ -86,12 +86,12 @@ export function staged(
 
   const reachPlayer = (id: string): void => {
     const x = xOf(id);
-    for (const frame of open) {
+    open.forEach((frame) => {
       const before = frame.step.fill === undefined ? BEFORE : REACH;
       frame.left = Math.min(frame.left, x - before);
       frame.right = Math.max(frame.right, x + REACH);
       frame.said = Math.min(frame.said, x + BAR + SHIFT);
-    }
+    });
   };
   const begin = (id: string): void => {
     takePart(id);
@@ -133,14 +133,15 @@ export function staged(
     reachPlayer(from);
     reachPlayer(to);
     if (isOwn) reach(xOf(from), xOf(from) + LOOP.out + text.width + 2 * PAD);
-    for (const id of new Set([from, to])) {
+    new Set([from, to]).forEach((id) => {
       const life = lives.get(id);
-      if (life === undefined || !going.delete(id)) continue;
+      if (life === undefined || !going.delete(id)) return;
+      // oxlint-disable-next-line no-restricted-syntax -- each end takes one away until none is left
       while ((working.get(id)?.length ?? 0) > 0) end(id);
       // To the end of the cross
       life.bottom = y + CROSS / 2;
       life.goes = true;
-    }
+    });
     if (comes) y += headHeight / 2;
   };
   const write = (note: Note): void => {
@@ -195,7 +196,7 @@ export function staged(
     reach(frame.left - PAD, frame.right + PAD);
   };
 
-  for (const step of steps) {
+  steps.forEach((step) => {
     if (step.kind === 'message') send(step);
     else if (step.kind === 'note') write(step);
     else if (step.kind === 'work') (step.begins ? begin : end)(step.id);
@@ -209,10 +210,15 @@ export function staged(
       open.at(-1)?.parts.push({ y, label: step.label });
       y += TAG.height;
     }
-  }
+  });
   y += 10;
-  for (const id of working.keys()) while ((working.get(id)?.length ?? 0) > 0) end(id);
+  working.keys().forEach((id) => {
+    // oxlint-disable-next-line no-restricted-syntax -- each end takes one away until none is left
+    while ((working.get(id)?.length ?? 0) > 0) end(id);
+  });
   y += 20;
-  for (const life of lives.values()) if (!life.goes) life.bottom = y;
+  lives.forEach((life) => {
+    if (!life.goes) life.bottom = y;
+  });
   return { lives, bars, sent, notes, frames };
 }

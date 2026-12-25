@@ -143,13 +143,20 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
       return spot === undefined ? [] : [{ ...spot, place }];
     });
     const sized = [...all, ...laid].toSorted((a, b) => sizeOf(b.box) - sizeOf(a.box));
-    for (const [rank, { place }] of sized.entries())
+    sized.forEach(({ place }, rank) => {
       place.style.setProperty('z-index', String(rank + 1));
-    for (const { place, box } of laid) put(place, box);
+    });
+    laid.forEach(({ place, box }) => {
+      put(place, box);
+    });
     const focused = [...buttons].find(([, button]) => button === page.activeElement)?.[0];
-    for (const old of buttons.values()) old.remove();
+    buttons.forEach((old) => {
+      old.remove();
+    });
     buttons = next;
-    for (const { on, place } of all) on.append(place);
+    all.forEach(({ on, place }) => {
+      on.append(place);
+    });
     picture();
     if (focused !== undefined) (next.get(focused) ?? frame).focus({ preventScroll: true });
   };

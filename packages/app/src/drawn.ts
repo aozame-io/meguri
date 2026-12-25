@@ -8,6 +8,7 @@ import { stageRules } from './stageRules' with { type: 'macro' };
 function* over(host: HTMLElement): Iterable<Element> {
   yield* document.querySelectorAll('[popover]:popover-open, dialog[open]');
   // The field for a text, the signs of comments, and real screens
+  // oxlint-disable-next-line no-restricted-syntax -- yield は forEach の中に書けない
   for (const own of host.children)
     if (own.classList.contains('meguri-screens')) yield* own.querySelectorAll('.meguri-screen');
     else yield own;

@@ -28,28 +28,30 @@ export const outlineOf = (pieces: readonly Piece[]): Outline =>
 /** Counts how often the outline goes around the point, along a line from there to the right. */
 export function isInside(outline: Outline, { x, y }: Point): boolean {
   let around = 0;
-  for (const { piece, from, to } of outline) {
+  outline.forEach(({ piece, from, to }) => {
     const [start, end] = [pointOf(piece, from), pointOf(piece, to)];
-    if (start.y <= y === end.y <= y) continue;
+    if (start.y <= y === end.y <= y) return;
     const isDown = start.y <= y;
     let [low, high] = [from, to];
+    // oxlint-disable-next-line no-restricted-syntax -- halves the room a fixed number of times, for every line of a text
     for (let i = 0; i < 40; i += 1) {
       const middle = (low + high) / 2;
       if (pointOf(piece, middle).y <= y === isDown) low = middle;
       else high = middle;
     }
     if (pointOf(piece, low).x > x) around += isDown ? 1 : -1;
-  }
+  });
   return around !== 0;
 }
 
 /** What counts as the same place among outlines that are so large. */
 export function nearFor(pieces: readonly Piece[]): number {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const { curve } of pieces)
-    for (const { x, y } of curve) {
+  pieces.forEach(({ curve }) => {
+    curve.forEach(({ x, y }) => {
       [left, right] = [Math.min(left, x), Math.max(right, x)];
       [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
-    }
+    });
+  });
   return pieces.length === 0 ? 0 : Math.max(right - left, bottom - top) / 100_000;
 }

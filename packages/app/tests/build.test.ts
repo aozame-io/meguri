@@ -33,12 +33,13 @@ test('everything the page and the manifest name is there, by a relative path', a
     ...Array.from(page.matchAll(/(?:src|href)="([^"]+)"/gu), ([, path]) => path ?? ''),
     ...icons.map(({ src }) => src),
   ];
-  for (const path of ['manifest.webmanifest', 'favicon.ico', 'apple-touch-icon.png'])
+  ['manifest.webmanifest', 'favicon.ico', 'apple-touch-icon.png'].forEach((path) => {
     expect(named).toContain(path);
-  for (const path of named) {
+  });
+  named.forEach((path) => {
     expect(path).not.toMatch(/^(?:\/|[a-z]+:)/u);
     expect(files).toContain(path.replace('./', ''));
-  }
+  });
   expect(made).toMatchObject(manifest);
   const kinds = icons.map(({ sizes, purpose = 'any' }) => `${sizes ?? ''} ${purpose}`);
   expect(kinds.toSorted()).toEqual(['192x192 any', '512x512 any', '512x512 maskable']);
@@ -58,7 +59,9 @@ test('the service worker keeps what the app needs without a network', async () =
   const worker = await Bun.file(join(out, 'sw.js')).text();
   const needed = files.filter((file) => /^(?:main-|part-).*\.(?:js|css)$/u.test(file));
   expect(needed.length).toBeGreaterThan(2);
-  for (const file of needed) expect(worker).toContain(`"./${file}"`);
+  needed.forEach((file) => {
+    expect(worker).toContain(`"./${file}"`);
+  });
   // A file that okeru finds too heavy is kept only after it was used
   expect(worker).not.toContain('"later":true');
 });

@@ -105,6 +105,7 @@ const onCurve = (from: Point, one: Point, two: Point, to: Point, t: number): Poi
 export function flattened(path: Path): Point[] {
   const points: Point[] = [];
   let first: Point | undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- each move begins where the one before ended; runs for every shape
   for (const move of path) {
     const from = points.at(-1);
     if (move.by === 'close') {
@@ -113,6 +114,7 @@ export function flattened(path: Path): Point[] {
     }
     if (move.by === 'jump') first = move.to;
     if (move.by === 'curve' && from !== undefined)
+      // oxlint-disable-next-line no-restricted-syntax -- a fixed number of points on each curve
       for (let i = 1; i < PIECES; i += 1)
         points.push(onCurve(from, move.one, move.two, move.to, i / PIECES));
     points.push(move.to);
@@ -123,6 +125,7 @@ export function flattened(path: Path): Point[] {
 /** The pieces of a path that are drawn without lifting the pen. */
 export function strokesOf(path: Path): Move[][] {
   const strokes: Move[][] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every shape that is drawn
   for (const move of path)
     if (move.by === 'jump' || strokes.length === 0) strokes.push([move]);
     else strokes.at(-1)?.push(move);

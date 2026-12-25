@@ -86,7 +86,9 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
       }),
     ];
     return () => {
-      for (const stop of stops) stop();
+      stops.forEach((stop) => {
+        stop();
+      });
     };
   }, [key, onHeld]);
   const words = wordsFor(document.documentElement.lang);

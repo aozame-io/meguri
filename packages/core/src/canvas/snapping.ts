@@ -26,9 +26,12 @@ function nearest(box: Box, others: readonly Box[], axis: Axis, reach: number): n
   let least = reach;
   const own = spots(box, axis);
   const size = SIZE[axis];
+  // oxlint-disable-next-line no-restricted-syntax -- asked for every shape at each step of a drag, and makes nothing on the way
   for (const other of others)
+    // oxlint-disable-next-line no-restricted-syntax -- three places of one shape, without a list for them
     for (let i = 0; i < 3; i += 1) {
       const to = other[axis] + (other[size] * i) / 2;
+      // oxlint-disable-next-line no-restricted-syntax -- three places of the other, without a list for them
       for (let j = 0; j < 3; j += 1) {
         const by = to - (own[j] ?? 0);
         // A middle on an edge is seldom what is meant

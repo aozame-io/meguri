@@ -111,6 +111,7 @@ function squared([from, to]: readonly [Known, Known], { via, leans }: Line, wall
   const stops = [...via.map(free), goal];
   const points: Point[] = [];
   let port = start;
+  // oxlint-disable-next-line no-restricted-syntax -- each piece begins where the one before ended
   for (const stop of stops) {
     const piece = around(port, stop, walls);
     points.push(...piece.slice(points.length === 0 ? 0 : 1));
@@ -161,6 +162,7 @@ const lengthOf = (points: readonly Point[]): number =>
 /** The point at a part of the way, from 0 to 1, and the way it goes there. */
 export function pointAlong(points: readonly Point[], part: number): { point: Point; to: Point } {
   let left = lengthOf(points) * Math.min(1, Math.max(0, part));
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the piece that holds the place
   for (let i = 1; i < points.length; i += 1) {
     const [a, b] = [points[i - 1] ?? HERE, points[i] ?? HERE];
     const long = distance(a, b);

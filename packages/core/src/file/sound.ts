@@ -5,12 +5,12 @@ import { newLayer, type Page, type Thing } from '../model';
 export function soundThings(read: readonly Thing[]): Thing[] {
   const ids = new Set<string>();
   const things: Thing[] = [];
-  for (const thing of read) {
+  read.forEach((thing) => {
     // Two of one id cannot be told apart: the first keeps it
     const id = thing.id === '' || ids.has(thing.id) ? newId() : thing.id;
     ids.add(id);
     things.push(id === thing.id ? thing : { ...thing, id });
-  }
+  });
   return things.some((thing) => thing.kind === 'layer') ? things : [newLayer(), ...things];
 }
 

@@ -59,6 +59,7 @@ function familyLike(things: Page['things']): Family | undefined {
   const base = familyOf(kin.root);
   const byId = new Overlaid(base.byId);
   const within = new Overlaid(base.within);
+  // oxlint-disable-next-line no-restricted-syntax -- stops when a thing has another parent now, at each step of a drag
   for (const i of kin.at) {
     const [was, now] = [kin.root[i], things[i]];
     if (was === now) continue;
@@ -79,6 +80,7 @@ export function familyOf(things: Page['things']): Family {
   }
   const byId = new Map(things.map((thing) => [thing.id, thing]));
   const within = new Map<string | undefined, Thing[]>();
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every thing of the page after each edit
   for (const thing of things) {
     // What lies in something that is not there would never be seen
     const parent = thing.parent !== undefined && byId.has(thing.parent) ? thing.parent : undefined;
@@ -95,6 +97,7 @@ export function familyOf(things: Page['things']): Family {
 export function around(family: Family, thing: Thing): Thing[] {
   const found: Thing[] = [];
   let parent = thing.parent === undefined ? undefined : family.byId.get(thing.parent);
+  // oxlint-disable-next-line no-restricted-syntax -- goes up from parent to parent, for every thing
   while (parent !== undefined && !found.includes(parent) && parent !== thing) {
     found.push(parent);
     parent = parent.parent === undefined ? undefined : family.byId.get(parent.parent);
@@ -106,6 +109,7 @@ export function around(family: Family, thing: Thing): Thing[] {
 export function withInner(family: Family, ids: Iterable<string>): Set<string> {
   const found = new Set<string>();
   const left = [...ids];
+  // oxlint-disable-next-line no-restricted-syntax -- a stack that grows while it is worked off
   for (let id = left.pop(); id !== undefined; id = left.pop()) {
     if (found.has(id)) continue;
     found.add(id);
@@ -137,6 +141,7 @@ export function placeOf(family: Family, shape: Shape, onLine?: OnLine): Placed {
   let { box } = shape;
   let { rotation } = shape;
   let inner: Shape = shape;
+  // oxlint-disable-next-line no-restricted-syntax -- goes out from parent to parent and stops at the layer, for every shape
   for (const outer of around(family, shape)) {
     if (outer.kind === 'layer') break;
     if (outer.kind === 'line') {

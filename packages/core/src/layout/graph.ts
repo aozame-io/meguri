@@ -18,10 +18,10 @@ export const GAP = 40;
 /** The nodes that each is joined with, whichever way the line goes. */
 export function neighborsIn({ nodes, edges }: Graph): number[][] {
   const found: number[][] = nodes.map(() => []);
-  for (const [from, to] of edges) {
+  edges.forEach(([from, to]) => {
     found[from]?.push(to);
     found[to]?.push(from);
-  }
+  });
   return found;
 }
 
@@ -34,13 +34,14 @@ export function walkFrom(
   const before = new Map<number, number>();
   const order = [...depth.keys()];
   // It grows while it is gone through
+  // oxlint-disable-next-line no-restricted-syntax -- the list grows while it is gone through
   for (const node of order) {
-    for (const other of next[node] ?? []) {
-      if (depth.has(other)) continue;
+    (next[node] ?? []).forEach((other) => {
+      if (depth.has(other)) return;
       depth.set(other, (depth.get(node) ?? 0) + 1);
       before.set(other, node);
       order.push(other);
-    }
+    });
   }
   return { order, depth, before };
 }
@@ -50,12 +51,14 @@ function partsOf(graph: Graph): number[][] {
   const next = neighborsIn(graph);
   const seen = new Set<number>();
   const parts: number[][] = [];
-  for (const node of graph.nodes.keys()) {
-    if (seen.has(node)) continue;
+  graph.nodes.keys().forEach((node) => {
+    if (seen.has(node)) return;
     const part = walkFrom([node], next).order.toSorted((a, b) => a - b);
-    for (const one of part) seen.add(one);
+    part.forEach((one) => {
+      seen.add(one);
+    });
     parts.push(part);
-  }
+  });
   return parts;
 }
 
@@ -76,13 +79,13 @@ export function inParts(graph: Graph, layout: (part: Graph) => Places): Places {
   const made = partsOf(graph).map((part) => {
     const places = layout(partOf(graph, part));
     let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const [i, { x, y }] of places.entries()) {
+    places.forEach(({ x, y }, i) => {
       const { width = 0, height = 0 } = graph.nodes[part[i] ?? -1] ?? {};
       left = Math.min(left, x - width / 2);
       right = Math.max(right, x + width / 2);
       top = Math.min(top, y - height / 2);
       bottom = Math.max(bottom, y + height / 2);
-    }
+    });
     return { part, places, left, top, width: right - left, height: bottom - top };
   });
   const area = made.reduce((sum, { width, height }) => sum + (width + GAP) * (height + GAP), 0);
@@ -90,14 +93,17 @@ export function inParts(graph: Graph, layout: (part: Graph) => Places): Places {
   const all: Places = graph.nodes.map(() => ({ x: 0, y: 0 }));
   let [x, y, high] = [0, 0, 0];
   // The large ones first: the small ones fill the last rows
-  for (const one of made.toSorted((a, b) => b.part.length - a.part.length)) {
-    if (x > 0 && x + one.width > most) [x, y, high] = [0, y + high + GAP, 0];
-    for (const [i, node] of one.part.entries()) {
-      const place = one.places[i];
-      if (place !== undefined) all[node] = { x: place.x - one.left + x, y: place.y - one.top + y };
-    }
-    x += one.width + GAP;
-    high = Math.max(high, one.height);
-  }
+  made
+    .toSorted((a, b) => b.part.length - a.part.length)
+    .forEach((one) => {
+      if (x > 0 && x + one.width > most) [x, y, high] = [0, y + high + GAP, 0];
+      one.part.forEach((node, i) => {
+        const place = one.places[i];
+        if (place !== undefined)
+          all[node] = { x: place.x - one.left + x, y: place.y - one.top + y };
+      });
+      x += one.width + GAP;
+      high = Math.max(high, one.height);
+    });
   return all;
 }

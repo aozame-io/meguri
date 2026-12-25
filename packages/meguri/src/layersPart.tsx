@@ -129,6 +129,7 @@ export function LayerRow({ editor, words, ids }: SomeProps) {
   const { family } = editor.scene();
   // A text on a line is where its line is
   let on = ids.flatMap((id) => family.byId.get(id) ?? []).find((thing) => !isOnLine(family, thing));
+  // oxlint-disable-next-line no-restricted-syntax -- goes up from parent to parent
   while (on !== undefined && on.kind !== 'layer')
     on = on.parent === undefined ? undefined : family.byId.get(on.parent);
   if (layers.length < 2 || on === undefined) return null;

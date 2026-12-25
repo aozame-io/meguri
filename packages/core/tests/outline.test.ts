@@ -48,12 +48,15 @@ test('before, after and into another one, at the same place of the sheet', () =>
 });
 test('what cannot be there stays where it is', () => {
   const page = pageWith(box(), made('in', [40, 20]), free('a'));
-  for (const [id, spot] of [
-    ['frame', { id: 'in', where: 'after' }],
-    ['frame', { id: 'frame', where: 'inside' }],
-    ['frame', { id: 'a', where: 'inside' }],
-    ['gone', { id: 'a', where: 'after' }],
-    ['a', { id: 'gone', where: 'after' }],
-  ] satisfies [string, Spot][])
+  (
+    [
+      ['frame', { id: 'in', where: 'after' }],
+      ['frame', { id: 'frame', where: 'inside' }],
+      ['frame', { id: 'a', where: 'inside' }],
+      ['gone', { id: 'a', where: 'after' }],
+      ['a', { id: 'gone', where: 'after' }],
+    ] satisfies [string, Spot][]
+  ).forEach(([id, spot]) => {
     expect(movedInList(page, id, spot)).toBe(page);
+  });
 });

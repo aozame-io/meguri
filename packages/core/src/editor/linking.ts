@@ -81,17 +81,17 @@ export function copyAround(
   thing: Thing,
 ): { copy: Shape; main: Main } | undefined {
   const { mains } = knownIn(diagram);
-  for (const one of [thing, ...around(family, thing)]) {
+  return [thing, ...around(family, thing)].flatMap((one) => {
     const main = mains.get(one.copyOf ?? '');
-    if (main !== undefined && one.kind === 'shape') return { copy: one, main };
-  }
-  return undefined;
+    return main !== undefined && one.kind === 'shape' ? [{ copy: one, main }] : [];
+  })[0];
 }
 
 /** Whether a component holds another one, or a copy of it, however deep. */
 function reaches(mains: Known['mains'], from: Main, to: string): boolean {
   const seen = new Set<string>();
   const left = [from];
+  // oxlint-disable-next-line no-restricted-syntax -- a stack that grows while it is worked off
   for (let main = left.pop(); main !== undefined; main = left.pop()) {
     if (main.ids.has(to)) return true;
     if (seen.has(main.shape.id)) continue;
@@ -156,9 +156,11 @@ function followed(before: Diagram, now: Diagram): Diagram {
   const pages = now.pages.map((page) => {
     if (!hasCopies(page)) return page;
     let next = linked(page, was, is);
-    for (const { old, main } of changed)
-      for (const { id, copyOf } of next.things)
+    changed.forEach(({ old, main }) => {
+      next.things.forEach(({ id, copyOf }) => {
         if (copyOf === main.shape.id) next = alike(next, id, { old, main });
+      });
+    });
     return next;
   });
   return pages.every((page, i) => page === now.pages[i]) ? now : { ...now, pages };
@@ -180,6 +182,7 @@ export function withCopies(
 ): Diagram {
   let now = after;
   if (before === after || !after.pages.some(hasCopies)) return after;
+  // oxlint-disable-next-line no-restricted-syntax -- follows components in components until nothing changes
   for (let i = 0; i < MOST; i += 1) {
     const next = followed(before, now);
     if (next === now) break;

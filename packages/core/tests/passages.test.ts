@@ -88,11 +88,14 @@ describe('the ways from screen to screen', () => {
       start: { head: 'classic', size: 6, filled: true },
     });
     const page = pageOf(shape('order', 0), shape('list', 400), both);
-    for (const form of ['json', 'drawio'] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- 2 つの形式を順番に試すだけ
-      const read = await readDiagram(writeDiagram({ pages: [page], kept: undefined }, form));
-      expect(read.pages[0]?.things.find(({ kind }) => kind === 'line')).toMatchObject({ passage });
-    }
+    await Promise.all(
+      (['json', 'drawio'] as const).map(async (form) => {
+        const read = await readDiagram(writeDiagram({ pages: [page], kept: undefined }, form));
+        expect(read.pages[0]?.things.find(({ kind }) => kind === 'line')).toMatchObject({
+          passage,
+        });
+      }),
+    );
     const { from } = of(...page.things.slice(1));
     expect(from('order')[0]?.passage).toEqual(passage);
     expect(from('list')[0]?.passage).toEqual({ ...passage, side: 'bottom' });

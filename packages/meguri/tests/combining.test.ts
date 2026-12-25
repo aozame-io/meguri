@@ -49,11 +49,12 @@ test('the shape at the back is cut by the others, and keeps its look, its text a
     way: { starts: [4], closed: true },
   });
   expect(made.way?.knots).toHaveLength(8);
-  for (const again of [
+  [
     await readDrawio(writeDrawio(editor.now())),
     await readDiagram(writeDiagram(editor.now())),
-  ])
+  ].forEach((again) => {
     expect(shape(again, 'back').way).toEqual(made.way);
+  });
   await click('Undo');
   expect(thingsOf(editor.now())).toHaveLength(2);
 });

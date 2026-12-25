@@ -10,7 +10,7 @@
 
 - リポジトリのスクリプトはシェルではなく、`bun <ファイル>.ts` で動く TypeScript で書く。例外は `.claude/hooks/session-start.sh` だけ。
 - lint・整形・型・CSS・Markdown・Rust などの決まりは `@aozame/dev-tools`（aozame-io で共通）。共通の決まりを変えたいときは dev-tools で直し、版を上げる。ルートの設定ファイルには、このリポジトリだけのことを書く。
-- `for` や `while` は使わず、`map`・`filter`・`find` などで書く。要るときは、その行の無効化コメントに理由を書く。前からあるループの数は `oxlint-suppressions.json` にあり、減らしたら `mise run fmt` で控えも減らす。増やさない。
+- `for` や `while` は使わず、`map`・`filter`・`find`・`forEach` などで書く。要るとき（途中で止める、伸びる列をたどる、順に `await` する、ドラッグのたびに全部の図形で動くなど）は、直前の行の無効化コメントに、その場所の理由を書く。`oxlint-suppressions.json` に控えて済ませない。
 - draw.io のコード、図形の素材、アイコン、ひな形、名前、ロゴを使わない。`.drawio` を読み書きできるという説明にだけ名前を使う。
 - Rust（`packages/core/engine`）を直したら、`mise run build:engine` で `src/engine/wasm.ts` を作り直して一緒にコミットする。
 - `packages/core/src/canvas/` は図を知らない土台。ほかのフォルダを import しない（`tests/canvas.test.ts` が見張る）。

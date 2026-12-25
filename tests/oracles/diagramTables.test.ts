@@ -57,22 +57,24 @@ const near = (one: number, other: number): boolean => Math.abs(one - other) < 0.
 function expectWhole({ table, rows, cells }: Grid, columns: number, left: number): void {
   const held = cells.map((row) => row.map(() => 0));
   expect(cells.map((row) => row.length)).toEqual(rows.map(() => columns));
-  const xs = [left];
   // A column is as wide as its cells that are not merged; the last edge is the table's
-  for (let j = 1; j <= columns; j += 1) {
+  const edges = Array.from({ length: columns }, (_, j) => {
     const lone = cells.find(
-      (row) => row[j - 1]?.hidden === false && row[j - 1]?.params['colspan'] === undefined,
+      (row) => row[j]?.hidden === false && row[j].params['colspan'] === undefined,
     );
-    const own = lone?.[j - 1]?.box;
-    xs.push(own === undefined ? Number.NaN : own.x + own.width);
-  }
+    const own = lone?.[j]?.box;
+    return own === undefined ? Number.NaN : own.x + own.width;
+  });
+  const xs = [left, ...edges];
   xs[columns] = table.box.width;
   cells.forEach((row, i) => {
     row.forEach((cell, j) => {
       if (cell.hidden) return;
       const high = cell.params['rowspan'] ?? 1;
       const wide = cell.params['colspan'] ?? 1;
+      // oxlint-disable-next-line no-restricted-syntax -- goes through the rows that the cell covers
       for (let y = i; y < i + high; y += 1)
+        // oxlint-disable-next-line no-restricted-syntax -- goes through the columns that the cell covers
         for (let x = j; x < j + wide; x += 1) {
           const line = held[y];
           const times = line?.[x];
@@ -127,6 +129,7 @@ oracle({
     const left = first?.cells[0]?.[0]?.box.x ?? 0;
     const past: [number, number][] = [];
     let size: [number, number] = [first?.rows.length ?? 0, first?.cells[0]?.length ?? 0];
+    // oxlint-disable-next-line no-restricted-syntax -- stops when the table is gone, and each step begins with what the one before left
     for (const { act, a, b, by } of steps) {
       const grid = gridIn(editor.page().things);
       if (grid === undefined) break;

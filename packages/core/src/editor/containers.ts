@@ -102,17 +102,17 @@ export function rehomed(page: Page, ids: readonly string[], home: string | undef
   const to = home === undefined ? undefined : family.byId.get(home);
   const own = to === undefined ? new Set<string>() : withInner(family, ids);
   const going = new Map<string, Thing>();
-  for (const id of ids) {
+  ids.forEach((id) => {
     const thing = family.byId.get(id);
-    if (thing?.kind !== 'shape' || thing.placed !== undefined) continue;
+    if (thing?.kind !== 'shape' || thing.placed !== undefined) return;
     const from = family.byId.get(thing.parent ?? '');
     const target = to ?? (isContainer(from) ? layerOver(family, from) : undefined);
-    if (target === undefined || target === from || own.has(target.id) || !isHome(from)) continue;
+    if (target === undefined || target === from || own.has(target.id) || !isHome(from)) return;
     const loose = onSheet(family, thing);
-    if (loose.kind !== 'shape') continue;
+    if (loose.kind !== 'shape') return;
     const put = target.kind === 'shape' ? standingIn(placeOf(family, target), loose) : loose;
     going.set(id, { ...put, parent: target.id });
-  }
+  });
   if (going.size === 0) return page;
   const next = inFront(page, going);
   const after = familyOf(next.things);

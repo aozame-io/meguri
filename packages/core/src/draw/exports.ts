@@ -44,6 +44,7 @@ function jobsOf({ pages }: Diagram, only: readonly string[] | undefined): Job[] 
     const names = [componentName(shape), shape.name ?? '', plain(shape.text), page];
     const base = names.map(fileName).find((one) => one !== '') ?? 'shape';
     let [found, count] = [base, 1];
+    // oxlint-disable-next-line no-restricted-syntax -- counts up to the first free name
     while (taken.has(found.toLowerCase())) {
       count += 1;
       found = `${base} ${String(count)}`;
@@ -73,6 +74,7 @@ export async function drawExports(
   { only, formulas, painter }: ExportOptions = {},
 ): Promise<ExportedFile[]> {
   const files: ExportedFile[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- one after the other: a browser has room for few large canvases at once
   for (const { kind, scale, page, id, name } of jobsOf(diagram, only)) {
     const look = { page, only: [id], margin: 0, background: 'none', formulas };
     const file =

@@ -135,7 +135,9 @@ describe('groups', () => {
     expect(back?.ids).toEqual(['i', 'r', 'o']);
     const after = back?.page ?? page;
     const [was, now] = [seen(page), seen(after)];
-    for (const id of ['i', 'r', 'o']) expect(now.get(id)).toEqual(was.get(id));
+    ['i', 'r', 'o'].forEach((id) => {
+      expect(now.get(id)).toEqual(was.get(id));
+    });
     expect(after.things.find(({ id }) => id === 'l')).toMatchObject({
       to: { thing: undefined, point: { x: 150, y: 130 } },
     });

@@ -22,15 +22,15 @@ const shadeIn = (scene: Scene, id: string): number => {
 function marksOver(scene: Scene, screens: ReadonlySet<string>): Mark[] {
   const below: Box[] = [];
   const found: Mark[] = [];
-  for (const { id } of scene.order) {
+  scene.order.forEach(({ id }) => {
     const bounds = boundsOf(scene, id);
-    if (bounds === undefined) continue;
+    if (bounds === undefined) return;
     if (screens.has(id)) below.push(bounds);
     else if (below.some((box) => overlaps(grow(bounds, EDGE + shadeIn(scene, id)), box))) {
       const look = scene.markOf(id);
       if (look !== undefined) found.push(look);
     }
-  }
+  });
   return found;
 }
 /** Where there are screens. */

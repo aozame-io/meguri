@@ -130,12 +130,14 @@ const zh: Words = {
 export type Language = 'en' | 'ja' | 'zh-Hans';
 export const wordsIn = (language: Language): Words => ({ en, ja, 'zh-Hans': zh })[language];
 
+/** By the first part of the names that browsers give. */
+const LANGUAGES = new Map<string, Language>([
+  ['en', 'en'],
+  ['ja', 'ja'],
+  ['zh', 'zh-Hans'],
+]);
 /** The first of the reader's languages that we have. */
-export function languageOf(wanted: readonly string[]): Language {
-  for (const tag of wanted) {
-    const [base] = tag.toLowerCase().split('-');
-    if (base === 'en' || base === 'ja') return base;
-    if (base === 'zh') return 'zh-Hans';
-  }
-  return 'en';
-}
+export const languageOf = (wanted: readonly string[]): Language =>
+  wanted
+    .map((tag) => LANGUAGES.get(tag.toLowerCase().split('-')[0] ?? ''))
+    .find((language) => language !== undefined) ?? 'en';

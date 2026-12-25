@@ -21,12 +21,12 @@ function pathIn(path: XmlElement): Path {
   const moves: Path[number][] = [];
   let at: Point = { x: 0, y: 0 };
   let start = at;
-  for (const step of elementsOf(path)) {
+  elementsOf(path).forEach((step) => {
     const to = { x: n(step, 'x'), y: n(step, 'y') };
     if (step.name === 'close') {
       moves.push(CLOSE);
       at = start;
-      continue;
+      return;
     }
     if (step.name === 'move') {
       moves.push(jump(to.x, to.y));
@@ -47,15 +47,15 @@ function pathIn(path: XmlElement): Path {
       ];
       moves.push(curve(...near(at), ...near(end), end.x, end.y));
       at = end;
-      continue;
+      return;
     } else if (step.name === 'curve') {
       const end = { x: n(step, 'x3'), y: n(step, 'y3') };
       moves.push(curve(n(step, 'x1'), n(step, 'y1'), n(step, 'x2'), n(step, 'y2'), end.x, end.y));
       at = end;
-      continue;
-    } else continue;
+      return;
+    } else return;
     at = to;
-  }
+  });
   return moves;
 }
 
@@ -111,7 +111,7 @@ function painted(steps: readonly XmlElement[], before: Path | undefined, first: 
   const parts: Part[] = [];
   const saved: Brush[] = [];
   let [figure, brush] = [before, first];
-  for (const step of steps) {
+  steps.forEach((step) => {
     const as = PAINTS[step.name];
     if (as !== undefined) {
       if (figure !== undefined) parts.push({ path: figure, as, ...brush });
@@ -121,7 +121,7 @@ function painted(steps: readonly XmlElement[], before: Path | undefined, first: 
       figure = figureIn(step) ?? figure;
       brush = dipped(brush, step);
     }
-  }
+  });
   return parts;
 }
 
@@ -192,7 +192,8 @@ export function stencilIn(shape: string): Form | undefined {
 /** The name of a shape for a form that is written in XML. */
 export function stencilOf(shape: XmlElement): string {
   let binary = '';
-  for (const byte of stored(new TextEncoder().encode(encodeURIComponent(writeXml(shape)))))
+  stored(new TextEncoder().encode(encodeURIComponent(writeXml(shape)))).forEach((byte) => {
     binary += String.fromCodePoint(byte);
+  });
   return `stencil(${btoa(binary)})`;
 }

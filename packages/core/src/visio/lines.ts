@@ -39,13 +39,13 @@ const isSquare = (points: readonly Point[]): boolean =>
 /** Straight pieces that are a hair off are made straight, so that no corner is left between them. */
 function straightened(points: readonly Point[]): Point[] {
   const out: Point[] = [];
-  for (const { x, y } of points) {
+  points.forEach(({ x, y }) => {
     const before = out.at(-1);
     out.push({
       x: before !== undefined && near(before.x, x) ? before.x : x,
       y: before !== undefined && near(before.y, y) ? before.y : y,
     });
-  }
+  });
   return withoutStraight(out);
 }
 

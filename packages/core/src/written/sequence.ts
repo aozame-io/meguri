@@ -30,6 +30,7 @@ const valueIn = (config: string, key: string): string | undefined =>
 
 type Sides = { from: string; arrow: string; to: string };
 function sidesOf(text: string): Sides | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first arrow that fits
   for (const pattern of ARROWS) {
     const found = pattern.exec(text);
     if (found === null) continue;
@@ -146,7 +147,9 @@ export function readSequence(whole: string): Script {
       /^note (?<side>left of|right of|over) (?<of>[^:]+):(?<text>.*)$/iu,
       ({ side = '', of = '', text = '' }) => {
         const names = of.split(',').map((name) => name.trim());
-        for (const name of names) add(name);
+        names.forEach((name) => {
+          add(name);
+        });
         const where = side.toLowerCase();
         steps.push({
           kind: 'note',
@@ -223,9 +226,6 @@ export function readSequence(whole: string): Script {
     ],
   ]);
   // What is still open ends with the text
-  while (depth > 0) {
-    depth -= 1;
-    steps.push({ kind: 'close' });
-  }
+  steps.push(...Array.from({ length: depth }, () => ({ kind: 'close' as const })));
   return { ...all(), steps };
 }

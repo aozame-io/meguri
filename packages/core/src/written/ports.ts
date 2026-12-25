@@ -25,6 +25,7 @@ export function portsOf(sketch: Sketch, boxes: ReadonlyMap<string, Box>): Map<Sk
   const turns = new Map(sketch.groups.map(({ id, direction }) => [id, direction]));
   const holders = (id: string): string[] => {
     const found: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- goes up from group to group
     for (let one = homes.get(id); one !== undefined; one = homes.get(one)) found.push(one);
     return found;
   };
@@ -51,10 +52,10 @@ export function portsOf(sketch: Sketch, boxes: ReadonlyMap<string, Box>): Map<Sk
     if (known === undefined) stops.set(key, { side, list: [stop] });
     else known.list.push(stop);
   };
-  for (const edge of sketch.edges) {
+  sketch.edges.forEach((edge) => {
     // One in the other has no way that all can see, nor has a line to itself
-    if (edge.from === edge.to || holders(edge.from).includes(edge.to)) continue;
-    if (holders(edge.to).includes(edge.from)) continue;
+    if (edge.from === edge.to || holders(edge.from).includes(edge.to)) return;
+    if (holders(edge.to).includes(edge.from)) return;
     const [a, b] = [onSheet(edge.from), onSheet(edge.to)];
     const flow = flowOf(edge);
     const [out, into, back] = SIDES[flow];
@@ -62,20 +63,22 @@ export function portsOf(sketch: Sketch, boxes: ReadonlyMap<string, Box>): Map<Sk
     const isLyingDown = isUpright(out);
     const gap = isLyingDown ? last.x - first.x - first.width : last.y - first.y - first.height;
     const over = isLyingDown ? first.x - last.x - last.width : first.y - last.y - last.height;
-    if (gap < 0 && over < 0) continue;
+    if (gap < 0 && over < 0) return;
     const [outOf, comesTo] = gap >= 0 ? [out, into] : [back, back];
     const across = (box: Box, side: Side): number =>
       isUpright(side) ? box.y + box.height / 2 : box.x + box.width / 2;
     stopAt(edge.from, outOf, { edge, end: 'from', other: across(b, outOf) });
     stopAt(edge.to, comesTo, { edge, end: 'to', other: across(a, comesTo) });
-  }
+  });
 
   const ports = new Map<SketchEdge, Ports>();
-  for (const { side, list } of stops.values()) {
-    for (const [i, { edge, end }] of list.toSorted((x, y) => x.other - y.other).entries()) {
-      const known = ports.get(edge) ?? { from: undefined, to: undefined };
-      ports.set(edge, { ...known, [end]: spot(side, (i + 1) / (list.length + 1)) });
-    }
-  }
+  stops.forEach(({ side, list }) => {
+    list
+      .toSorted((x, y) => x.other - y.other)
+      .forEach(({ edge, end }, i) => {
+        const known = ports.get(edge) ?? { from: undefined, to: undefined };
+        ports.set(edge, { ...known, [end]: spot(side, (i + 1) / (list.length + 1)) });
+      });
+  });
   return ports;
 }

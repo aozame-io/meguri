@@ -161,10 +161,11 @@ describe('files', () => {
       writeDiagram(editor.diagram(), format),
     );
     expect(files[1]).toContain('clipPath=inset(0% 0% 12.5% 25%)');
-    for (const again of await Promise.all(files.map((file) => readDiagram(file)))) {
+    const all = await Promise.all(files.map((file) => readDiagram(file)));
+    all.forEach((again) => {
       expect(shapeOf(again).fit).toBe('cover');
       expect(shapeOf(again).crop).toEqual({ top: 0, right: 0, bottom: 0.125, left: 0.25 });
-    }
+    });
   });
   test('keep another way to cut that is not known here', async () => {
     const { commands, editor, shape } = await open('clipPath=circle(40%);');

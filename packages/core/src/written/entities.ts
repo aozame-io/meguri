@@ -106,11 +106,12 @@ export function readEntities(whole: string): Sketch {
     ],
   ]);
   const looksOf = looks.looksOf(draft.nodes.keys());
-  for (const [id, rows] of tables)
+  tables.forEach((rows, id) => {
     draft.node(id, {
       shape: 'swimlane',
       rows: rows.length === 0 ? [] : [rows],
       look: looksOf.get(id),
     });
+  });
   return draft.finish();
 }
