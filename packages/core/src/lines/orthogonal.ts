@@ -14,7 +14,7 @@ export type Port = {
 };
 
 /** How far a line goes straight before its first corner. */
-const JETTY = 20;
+export const JETTY = 20;
 const CORNER = 1000;
 
 const between = (a: number, b: number): number => (a + b) / 2;
