@@ -43,6 +43,20 @@ export const foreign = await readDrawio(
       `shape=label;rounded=1;fontStyle=1;align=left;spacingLeft=40;imageWidth=26;imageHeight=26;image=data:image/svg+xml,${LEAF};`,
       [40, 220, 160, 50],
     ),
+    box(
+      'prices',
+      '<b>Prices</b><table><tr><th>Plant</th><th>Pots</th><th>Yen</th></tr><tr><td>Fern</td><td>12</td><td>800</td></tr><tr><td>Lemon balm</td><td>3</td><td>450</td></tr></table>',
+      'align=left;spacingLeft=8;fillColor=#ffffff;',
+      [40, 310, 200, 90],
+    ),
+    box(
+      'open',
+      'Open',
+      'rounded=1;glass=1;fillColor=#1976d2;fontColor=#ffffff;',
+      [280, 330, 90, 40],
+    ),
+    box('sun', '', 'shape=mxgraph.basic.sun;fillColor=#fff176;', [400, 320, 60, 60]),
+    box('love', '', 'shape=mxgraph.basic.heart;fillColor=#f8bbd0;', [480, 325, 50, 50]),
     line(
       'bed',
       'plant',

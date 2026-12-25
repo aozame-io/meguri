@@ -94,8 +94,8 @@ Looks of a `.drawio` file that the panel has no field for are drawn all the same
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
 beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
 
-Some things look different here: a table in a text has no columns, and the shine of `glass` is not there. Pictures from other
-servers are not loaded. All of it stays in the file, until you write the text anew: then the table is gone from it.
+Some things look different here: a cell of a table in a text has one line, and its borders are not drawn. Pictures from other
+servers are not loaded. All of it stays in the file, until you write the text anew: then those borders are gone from it.
 
 ## Files of Visio
 

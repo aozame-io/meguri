@@ -10,7 +10,7 @@ import { colorOf } from './color';
 import { ENTITIES } from './entities';
 import { decoded } from './xml';
 
-/** `count` is how many points a list has so far. */
+/** `count` is how many points a list has so far, or cells a row. */
 type Open = { tag: string; style: Letters; count: number };
 
 const TOKEN =
@@ -26,7 +26,7 @@ const SILENT = new Set(['script', 'style', 'title', 'template', 'noscript']);
 const FONT_SIZES = [10, 13, 16, 18, 24, 32, 48];
 /** From `h1` on, by how much their letters are larger than those around them. */
 const HEADINGS = [2, 1.5, 1.17, 1, 0.83, 0.67];
-/** Between two cells of a table, which stand beside each other. */
+/** Before the points of a list in a list. */
 const GAP = '\u{2003}';
 
 /** A size of CSS in pixels, for letters among others that are `around` pixels large. */
@@ -58,7 +58,7 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
   const style: { -readonly [K in keyof Letters]: Letters[K] } = {};
   const heading = HEADINGS[Number(/^h(?<level>[1-6])$/u.exec(tag)?.groups?.['level']) - 1];
   if (heading !== undefined && heading !== 1) style.size = tidy(around * heading);
-  if (tag === 'b' || tag === 'strong' || /^h[1-6]$/u.test(tag)) style.bold = true;
+  if (/^(?:b|strong|th|h[1-6])$/u.test(tag)) style.bold = true;
   if (tag === 'i' || tag === 'em') style.italic = true;
   if (tag === 'u') style.underline = true;
   if (tag === 's' || tag === 'strike' || tag === 'del') style.strike = true;
@@ -132,13 +132,19 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       // White space in HTML is one space, and none at the start of a line
       const words = decoded((groups['text'] ?? '').replaceAll(/[ \t\r\n]+/gu, ' '), ENTITIES);
       const text = isLineEmpty ? words.replace(/^ +/u, '') : words;
-      if (text === '') continue;
+      // Nor is there any between the cells of a table
+      if (text === '' || (text === ' ' && open.at(-1)?.tag === 'tr')) continue;
       write(text);
       isLineEmpty = false;
     } else if (groups['close'] === '/') {
       const at = open.findLastIndex((one) => one.tag === tag);
       if (at !== -1) open.splice(at);
       if (BLOCKS.has(tag)) block();
+      if (tag === 'td' || tag === 'th') {
+        // What is a block of its own in a cell ends no line of the text
+        isOwed = false;
+        isLineEmpty = false;
+      }
     } else if (tag === 'br') {
       write('\n');
       isLineEmpty = true;
@@ -150,7 +156,14 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
         isLineEmpty = false;
         block();
       }
-      if ((tag === 'td' || tag === 'th') && !isLineEmpty) write(GAP);
+      const row =
+        tag === 'td' || tag === 'th' ? open.findLast((one) => one.tag === 'tr') : undefined;
+      if (row !== undefined) {
+        // The break after the row before is written even when this cell is empty
+        write(row.count > 0 ? '\t' : '');
+        isLineEmpty = true;
+        row.count += 1;
+      }
       if (tag === 'hr' || /\/\s*$/u.test(groups['attrs'] ?? '')) continue;
       open.push({ tag, style: styleOf(tag, groups['attrs'] ?? '', sizeNow()), count: 0 });
       if (tag === 'li') {
@@ -219,22 +232,34 @@ const runHtml = (run: Run, before: string): string => {
 const runsHtml = (text: RichText): string =>
   text.map((run, i) => runHtml(run, text[i - 1]?.text.slice(-1) ?? '')).join('');
 
-/** Each line in a block of its own, which is what can say where it stands. */
+/** Each line in a block of its own, which is what can say where it stands, and those with tabs as rows of a table. */
 function linesHtml(text: RichText): string {
   let at = 0;
-  return plain(text)
+  const lines = plain(text)
     .split('\n')
     .map((line) => {
       const inside = sliced(text, at, at + line.length);
       at += line.length + 1;
       const align = inside[0]?.align;
       const style = align === undefined ? '' : ` style="text-align: ${align};"`;
+      if (line.includes('\t')) return `<tr>${cellsHtml(inside, style)}</tr>`;
       return `<div${style}>${line === '' ? '<br>' : runsHtml(marked(inside))}</div>`;
+    });
+  return lines.join('').replaceAll(/(?:<tr>.*?<\/tr>)+/gsu, '<table>$&</table>');
+}
+function cellsHtml(line: RichText, style: string): string {
+  let at = 0;
+  return plain(line)
+    .split('\t')
+    .map((cell) => {
+      const inside = sliced(line, at, at + cell.length);
+      at += cell.length + 1;
+      return `<td${style}>${runsHtml(inside)}</td>`;
     })
     .join('');
 }
 export const writeHtml = (text: RichText): string =>
-  text.some((run) => run.align !== undefined)
+  text.some((run) => run.align !== undefined || run.text.includes('\t'))
     ? linesHtml(text)
     : runsHtml(marked(text)) + (plainEnd(text) ? '<br>' : '');
 /** Whether the text ends with a line break, which HTML would not show without another one. */
