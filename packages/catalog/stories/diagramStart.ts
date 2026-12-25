@@ -47,7 +47,7 @@ export async function startButton(steps: Steps): Promise<void> {
   await canvas.findByRole('region', { name: 'Component' });
 }
 
-/** Looks for a screen in the list, puts it on the page, makes a copy, and puts a button into that. */
+/** Looks for a screen in the list, puts it on the page, makes a copy with a name of its own, and puts a button into that. */
 export async function layScreens(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   const drawing = await openShapes(steps);
@@ -59,7 +59,10 @@ export async function layScreens(steps: Steps): Promise<void> {
   await waitFor(() => expect(drawing).toHaveFocus());
   await userEvent.keyboard('{Control>}d{/Control}');
   await drawn(2);
-  await expect(drawing).toHaveTextContent('Phone screen 2');
+  await userEvent.dblClick(within(drawing).getByText('Phone screen 2'));
+  await waitFor(() => expect(within(drawing).getByRole('textbox', { name: 'Name' })).toHaveFocus());
+  await userEvent.keyboard('Checkout{Enter}');
+  await waitFor(() => expect(drawing).toHaveTextContent('Checkout'));
   await openShapes(steps);
   const field = (): HTMLElement => canvas.getByRole('searchbox', { name: 'Find a shape' });
   await userEvent.clear(field());

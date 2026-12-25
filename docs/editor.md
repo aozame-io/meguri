@@ -378,8 +378,8 @@ English name in any language. A shape that you press lands in the middle of what
 its text.
 
 “Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app. Each new one, and
-each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click its line in
-[the list of what is on the page](#the-list-of-what-is-on-the-page). The names are only seen while you edit, and tell the
+each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click the name or its line in
+[the list of what is on the page](#the-list-of-what-is-on-the-page). A press on the name chooses the screen. The names are only seen while you edit, and tell the
 way in “Try the screens”.
 
 To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its

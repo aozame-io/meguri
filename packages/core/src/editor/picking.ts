@@ -7,11 +7,11 @@ import { spotOf } from '../shapes/tables';
 import { cellsIn, partOf } from './tableEdits';
 import { wholePart } from './tableMerge';
 
-/** The id that the drawn element under the pointer belongs to. */
+/** The id that the drawn element under the pointer belongs to; the name over a screen belongs to that. */
 export function thingAt(target: EventTarget | null): string | undefined {
-  return target instanceof Element
-    ? target.closest<SVGElement>('[data-thing]')?.dataset['thing']
-    : undefined;
+  if (!(target instanceof Element)) return undefined;
+  const { thing, name } = target.closest<SVGElement>('[data-thing],[data-name]')?.dataset ?? {};
+  return thing ?? name;
 }
 
 /**

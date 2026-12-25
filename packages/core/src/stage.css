@@ -237,12 +237,18 @@
     fill: light-dark(#7a3fc4, #c9a6ff);
   }
 
+  .meguri-over [data-part="component"][data-name] {
+    pointer-events: auto;
+    cursor: default;
+  }
+
   /* The name over a screen */
   .meguri-over [data-part="frame-name"] {
     font:
       500 11px/1 system-ui,
       sans-serif;
-    pointer-events: none;
+    pointer-events: auto;
+    cursor: default;
     fill: light-dark(#5f6673, #a9b0bd);
   }
 

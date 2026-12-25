@@ -66,6 +66,7 @@ export function componentMarks({ scene, view, seen, selection }: OverlayOptions)
         'g',
         {
           'data-part': 'component',
+          'data-name': thing.id,
           transform: `translate(${x.toFixed(1)} ${(y - 12).toFixed(1)})`,
         },
         [mark('path', { d: FOUR }), mark('text', { x: SIGN, y: 5 }, [said])],
