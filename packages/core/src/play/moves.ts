@@ -15,7 +15,7 @@ import { scenariosAt } from './scenarios';
 export type Move = {
   /** The id of the line. */
   readonly line: string;
-  /** What the line says, or else the name of where it leads. */
+  /** What the line says, or else the shape that is pressed, or else the name of where it leads. */
   readonly label: string;
   /** The id of the shape that it leads to. */
   readonly to: string;
@@ -118,11 +118,12 @@ export function prototypeOf(
       begin === from || box === undefined || outer === undefined
         ? undefined
         : { ...minus(box, outer), width: box.width, height: box.height };
+    const pressed = place === undefined ? '' : plain(scene.placed.get(begin)?.shape.text ?? []);
     moves.set(from, [
       ...(moves.get(from) ?? []),
       {
         line,
-        label: label || nameOf(scene, to),
+        label: label || pressed.trim() || nameOf(scene, to),
         to,
         at: begin,
         place,

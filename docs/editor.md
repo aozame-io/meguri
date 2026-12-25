@@ -142,7 +142,7 @@ is what `screens` is asked for.
 
 “Try the screens” in the bar shows them one at a time, from the chosen one or the first, and goes on as the lines say.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
-seen while you try the screens. The other moves are buttons below the screen. A page of your own has the button too, as
+seen while you try the screens. Press beside the buttons, and for a moment you see where they are. The other moves are buttons below the screen. A page of your own has the button too, as
 soon as there is a screen from the list of shapes, or a line that leads from one frame to another.
 
 Choose a line, and “While you try the screens” in the format panel says how the next screen comes:

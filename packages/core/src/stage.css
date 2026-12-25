@@ -391,6 +391,7 @@
     border-radius: 4px;
   }
 
+  .meguri-play[data-shows] button,
   .meguri-play > button:hover,
   .meguri-play > button:focus-visible,
   .meguri-play-scroll > button:hover,
