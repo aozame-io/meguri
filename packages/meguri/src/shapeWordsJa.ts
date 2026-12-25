@@ -28,6 +28,9 @@ export const SHAPE_NAMES: ShapeWords = {
   callout: '吹き出し',
   person: '人',
   doubleEllipse: '二重の楕円',
+  phoneScreen: 'スマホの画面',
+  tabletScreen: 'タブレットの画面',
+  desktopScreen: 'パソコンの画面',
   stackFrame: 'フレーム（自動レイアウト）',
   swimlane: 'コンテナー',
   swimlaneOnSide: 'コンテナー（見出しが左）',
@@ -137,7 +140,8 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
-  rectangle: '処理 四角 しかく',
+  rectangle: '処理 四角 しかく 入力欄 カード',
+  roundedRectangle: 'ボタン',
   rhombus: '判断 分岐 条件 ひしがた',
   ellipse: '円 丸 開始 終了',
   terminator: '開始 終了 端',
@@ -145,6 +149,9 @@ export const SHAPE_USES: ShapeWords = {
   cylinder: 'データベース DB 保存',
   process: 'サブルーチン 関数',
   person: 'アクター 利用者 ユーザー',
+  phoneScreen: '画面 スマートフォン 携帯 アプリ 試作',
+  tabletScreen: '画面 アイパッド アプリ 試作',
+  desktopScreen: '画面 PC デスクトップ ブラウザー ウェブ サイト 試作',
   stackFrame: 'オートレイアウト 自動レイアウト カード ボタン スタック',
   swimlane: 'レーン 枠',
   swimlaneOnSide: 'レーン 担当',

@@ -183,6 +183,21 @@ run = [
   "bun packages/soroe-addon/pack.ts dist/soroe-addon",
 ]
 
+[tasks."test:packed"]
+description = "固めた 3 つを空のプロジェクトに入れ、React・Preact・hono のアプリと soroe のカタログが作れるか確かめる（npm に届くこと）"
+depends = ["pack"]
+run = "bun scripts/tryPacked.ts"
+
+[tasks."release:version"]
+description = "npm に出す 3 つの版をそろえて書く: mise run release:version 0.1.0-alpha.0"
+depends = ["setup"]
+run = "bun scripts/release.ts version"
+
+[tasks."release:stage"]
+description = "固めた 3 つを npm の承認待ちに置く。公開されるのは、人が 2 段階認証で承認したあと（RELEASING.md）"
+depends = ["test:packed"]
+run = "bun scripts/release.ts stage"
+
 [tasks."build:app"]
 description = "インストールして使うアプリ（packages/app）を dist/app に書き出す"
 depends = ["setup"]

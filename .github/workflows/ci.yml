@@ -75,8 +75,8 @@ jobs:
       - run: mise run test
       # ドキュメントのサンプルと、props の表と、訳
       - run: mise run test:docs
-      # npm に出す形とアプリが作れるか
-      - run: mise run pack
+      # npm に出す形が作れて、空のプロジェクトに入れて動くか。アプリが作れるか
+      - run: mise run test:packed
       - run: mise run build:app
       # 本物の窓で、渡したファイルだけに触れるか
       - run: xvfb-run --auto-servernum mise run test:shell

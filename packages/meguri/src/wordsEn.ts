@@ -214,6 +214,7 @@ export const en: DiagramWords = {
   shapeUses: SHAPE_USES,
   shapeKinds: {
     general: 'General',
+    screens: 'Screens',
     containers: 'Containers',
     flowchart: 'Flowchart',
     uml: 'UML',

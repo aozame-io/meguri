@@ -19,4 +19,5 @@
 - CSS のレイヤー `soroe` は Soroe UI と同じ順番で効かせるための名前なので、変えない。
 - エディターの見た目や操作を足したら、`packages/catalog/stories` にストーリーを足す。名前と説明の訳は `packages/catalog/texts` に書く（`tests/texts.test.ts` が見張る）。
 - CI は、カタログの見た目を PR の向き先と比べ、違いがあれば落とす。`visual-report` を見て、わざと変えたものなら PR に「見た目の変更」のラベルを付け、落ちたジョブだけ回し直す。
+- npm への公開は `RELEASING.md` の手順で行い、最後の承認は人がする。
 - 使い方が変わったら `docs/`（英語が原文）と、`docs/ja`、`docs/zh` を一緒に直す。props のコメントを変えたら `packages/catalog/texts/props.ts` の訳も直し、`mise run docs:props` で表を書き直す。
