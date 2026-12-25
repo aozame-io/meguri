@@ -9,6 +9,7 @@ import type { Measure } from '../draw/text';
 import type { Page, Shape, Thing } from '../model';
 import type { Side } from '../shapes/fitting';
 import { around, familyOf, type Family } from '../shapes/place';
+import { anyOf } from '../shapes/things';
 import { patched } from './edits';
 import { sideAlong, stackAround, withSide } from './stackParts';
 import { PART, roomOf, sizerOf } from './stackSizes';
@@ -89,12 +90,12 @@ function unchanged(old: Thing | undefined, now: Thing): Thing {
   return isSame ? old : now;
 }
 
+const hasStacks = anyOf(
+  (thing) => thing.kind === 'shape' && (thing.stack !== undefined || thing.sizing !== undefined),
+);
 /** The page after an edit, with the stacks in order that the edit changed. */
 export function stacked(before: Page, after: Page, measure: Measure): Page {
-  const hasAny = after.things.some(
-    (thing) => thing.kind === 'shape' && (thing.stack !== undefined || thing.sizing !== undefined),
-  );
-  if (before === after || !hasAny) return after;
+  if (before === after || !hasStacks(after.things)) return after;
   const was = familyOf(before.things);
   const page = patched(
     after,

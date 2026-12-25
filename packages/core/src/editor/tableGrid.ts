@@ -16,6 +16,7 @@ import {
   titlesOf,
   type Grid,
 } from '../shapes/tables';
+import { anyOf } from '../shapes/things';
 
 /** No row and no column gets smaller than this. */
 const LEAST = 10;
@@ -146,9 +147,10 @@ function settledTable(before: Family, old: Grid, now: Grid): Shape[] {
   return laid(now, widths, heights);
 }
 
+const hasTables = anyOf(isTable);
 /** The page after an edit, with the tables in order that the edit changed. */
 export function tidied(before: Page, after: Page): Page {
-  if (before === after || !after.things.some(isTable)) return after;
+  if (before === after || !hasTables(after.things)) return after;
   const [was, now] = [familyOf(before.things), familyOf(after.things)];
   const changed = new Map<string, Thing>();
   for (const table of after.things) {

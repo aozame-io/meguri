@@ -6,6 +6,7 @@ import { boxAround, grow, holdsBox, type Box } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import type { Laid, Scene } from '../draw/scene';
+import { changedSince } from '../draw/sceneStep';
 import type { RichText, TextLook } from '../model';
 import { shadeReach } from '../shade';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
@@ -79,7 +80,7 @@ export type Seen = {
 export function createSight(): (scene: Scene, view: View, screen: Size) => Seen {
   /** The part that is drawn, and the scale it was chosen at. */
   let part: { area: Box; scale: number } | undefined;
-  let last: { scene: Scene; part: typeof part; seen: Seen } | undefined;
+  let last: { scene: Scene; part: typeof part; seen: Seen; ids: ReadonlySet<string> } | undefined;
   /** It is larger than what is in sight, so that a small move of the view draws nothing anew. */
   const partFor = (view: View, screen: Size): typeof part => {
     const sight = sightOf(view, screen);
@@ -98,11 +99,17 @@ export function createSight(): (scene: Scene, view: View, screen: Size) => Seen 
       const reach = reachOf(scene, id);
       return reach === undefined || meets(reach, area);
     };
+    // A step of a drag mostly brings nothing into sight, and takes nothing out of it
+    const like = area !== undefined && last?.part === part ? last : undefined;
+    const isLike =
+      like && changedSince(like.scene, scene)?.every((id) => like.ids.has(id) === has(id));
+    const ids =
+      like !== undefined && isLike === true
+        ? like.ids
+        : new Set(scene.order.flatMap(({ id }) => (has(id) ? [id] : [])));
     const marks =
-      area === undefined
-        ? scene.marks
-        : scene.order.flatMap(({ id }) => (has(id) ? (scene.markOf(id) ?? []) : []));
-    last = { scene, part, seen: { marks, has } };
+      area === undefined ? scene.marks : [...ids].flatMap((id) => scene.markOf(id) ?? []);
+    last = { scene, part, seen: { marks, has }, ids };
     return last.seen;
   };
 }
