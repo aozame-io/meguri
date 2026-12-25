@@ -11,6 +11,9 @@ export type TextWords = {
   strike: string;
   lineHeight: string;
   letterSpacing: string;
+  /** How far the text stays from the edges of its shape. */
+  textSides: string;
+  textEnds: string;
   /** The name of the buttons beside the field a text is typed in, for the letters chosen there. */
   letters: string;
   smaller: string;
@@ -36,6 +39,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     strike: 'Strikethrough',
     lineHeight: 'Line height',
     letterSpacing: 'Letter spacing',
+    textSides: 'Room at the sides',
+    textEnds: 'Room above and below',
     letters: 'Chosen letters',
     smaller: 'Smaller letters',
     larger: 'Larger letters',
@@ -55,6 +60,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     strike: '取り消し線',
     lineHeight: '行間',
     letterSpacing: '字間',
+    textSides: '文字の左右の余白',
+    textEnds: '文字の上下の余白',
     letters: '選んだ文字',
     smaller: '文字を小さく',
     larger: '文字を大きく',
@@ -74,6 +81,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     strike: '删除线',
     lineHeight: '行高',
     letterSpacing: '字间距',
+    textSides: '文字左右边距',
+    textEnds: '文字上下边距',
     letters: '选中的文字',
     smaller: '缩小文字',
     larger: '放大文字',
