@@ -11,6 +11,7 @@
 | `packages/core`        | 図の本体。読み書き、SVG と PNG、画面での操作。Soroe UI もフレームワークも使わない                          |
 | `packages/meguri`      | `core` に、Soroe UI のパネルを付けたエディター。React、Preact、hono/jsx で使える                           |
 | `packages/app`         | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                                              |
+| `packages/shell`       | 作ってある Web アプリを、OS の WebView を使って自分の窓で開く小さな枠（試作）                              |
 | `packages/soroe-addon` | [Soroe](https://github.com/aozame-io/soroe) のカタログで、本物のストーリーを並べた画面遷移図を開くアドオン |
 | `packages/catalog`     | エディターのストーリーを並べたカタログ。[Soroe](https://github.com/aozame-io/soroe) で動く                 |
 | `tests/oracles`        | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験                                           |
@@ -31,6 +32,7 @@ mise install         # ツールと依存関係
 mise run check       # CI と同じ検査
 mise run dev:catalog # カタログを開く
 mise run build:app   # アプリを dist/app に書き出す
+mise run build:native # アプリを自分の窓で開くプログラムにして dist/native に書き出す（試作）
 ```
 
 Chrome が見つからないときは、`BUN_CHROME_PATH` に実行ファイルの場所を書きます。

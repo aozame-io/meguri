@@ -1,0 +1,11 @@
+{
+  "name": "@meguri-dev/shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Puts a built web app into a window of its own, on the web view that the system has. The app stays as it is",
+  "//": "meguri のことは何も知らない。あとで okeru に移すので、このリポジトリのほかのパッケージを import しない（tests/boundaries.test.ts が見張る）。host/ が窓（Rust）、src/page.ts が画面に足す分、src/pack.ts が両方と画面を 1 つのフォルダにする",
+  "type": "module",
+  "exports": {
+    ".": "./src/pack.ts"
+  }
+}

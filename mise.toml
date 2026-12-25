@@ -122,6 +122,11 @@ description = "Rust の試験（cargo test）"
 depends = ["setup"]
 run = "bun scripts/rust.ts test"
 
+[tasks."test:shell"]
+description = "小さなアプリを本物の窓（packages/shell）で開き、渡したファイルだけを読み書きできるか見る（画面が要る。無ければ xvfb-run で）"
+depends = ["setup"]
+run = "bun packages/shell/tests/window.ts"
+
 [tasks."test:stories"]
 description = "カタログの全ストーリーを Preact と React で描き、操作とアクセシビリティを確かめる（soroe test）"
 depends = ["setup"]
@@ -183,11 +188,16 @@ description = "インストールして使うアプリ（packages/app）を dist
 depends = ["setup"]
 run = "bun packages/app/build.ts dist/app"
 
+[tasks."build:native"]
+description = "アプリを、自分の窓で開くプログラムにして dist/native に書き出す（いまの OS 向け。Linux では libwebkit2gtk-4.1-dev が要る）"
+depends = ["setup"]
+run = "bun packages/app/native.ts dist/native"
+
 # --- 依存・シークレット --------------------------------------------------------
 
 [tasks.audit]
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner。api.osv.dev に届くこと）"
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock -L packages/shell/host/Cargo.lock"
 
 [tasks."secrets:staged"]
 description = "コミットしようとしている差分に鍵が無いか調べる（pre-commit）"
