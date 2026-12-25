@@ -5,7 +5,7 @@
 > `meguri` 还没有发布到 npm。第一个版本发布之前，它在本仓库的 `packages/meguri` 中。
 
 ```sh
-bun add meguri @soroe/ui
+bun add meguri@alpha @soroe/ui@alpha
 ```
 
 ```tsx file=src/Plan.tsx

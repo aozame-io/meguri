@@ -5,6 +5,10 @@ writes `.megu`, `.drawio` and `*.flow.json` files, draws them as SVG or PNG, mak
 
 This is an early version: names and options can still change. For an editor with panels, take `meguri`.
 
+```sh
+bun add @meguri-dev/core@alpha   # or npm i, pnpm add, yarn add
+```
+
 ```ts
 import { drawSvg, readDiagram } from '@meguri-dev/core';
 

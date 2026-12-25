@@ -5,7 +5,7 @@
 > `meguri` はまだ npm にありません。最初の版が出るまでは、このリポジトリの `packages/meguri` にあります。
 
 ```sh
-bun add meguri @soroe/ui
+bun add meguri@alpha @soroe/ui@alpha
 ```
 
 ```tsx file=src/Plan.tsx

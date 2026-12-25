@@ -1,0 +1,37 @@
+# npm に出す 3 つを、npm の承認待ちに置く。手で動かしたときだけ動く。
+#
+# これだけでは公開されない。人が npm で中身を見て、2 段階認証で承認したものだけが公開される。
+# 鍵は使わない。npm の「trusted publisher」にこのファイルの名前を登録しておく（手順は RELEASING.md）。
+name: 公開の準備
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    name: npm の承認待ちに置く
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # npm が、このワークフローから来たことを確かめる
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # 出す物に古いキャッシュが混ざらないように、ここではキャッシュを使わない
+      - name: mise（ツールと依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.13
+          cache: false
+      - run: mise run release:stage

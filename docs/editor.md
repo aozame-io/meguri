@@ -7,7 +7,7 @@ own, so an app without diagrams carries none of it.
 > `meguri` is not on npm yet. Until its first version it is in this repository, in `packages/meguri`.
 
 ```sh
-bun add meguri @soroe/ui
+bun add meguri@alpha @soroe/ui@alpha
 ```
 
 ```tsx file=src/Plan.tsx
