@@ -2,6 +2,7 @@
 import { between, boxAround, distance, overlaps, type Box, type Point } from '../canvas/geometry';
 import type { Jump } from '../jump';
 import type { Line, Thing } from '../model';
+import type { Overlaid } from '../shapes/overlaid';
 import {
   flattened,
   jump as jumpTo,
@@ -69,8 +70,7 @@ const sameHops = (a: readonly Point[] = [], b: readonly Point[] = []): boolean =
   a.length === b.length && a.every(({ x, y }, i) => x === b[i]?.x && y === b[i].y);
 
 /** Tells the lines that hop where they do. One for which nothing changed stays the same, and so does its mark. */
-export function addHops(order: readonly Thing[], lines: Map<string, Laid>): void {
-  if (![...lines.values()].some(({ ruled, line }) => (ruled ?? line).jump !== undefined)) return;
+export function addHops(order: readonly Thing[], lines: Overlaid<string, Laid>): void {
   const before: Laid[] = [];
   for (const { id } of order) {
     const laid = lines.get(id);

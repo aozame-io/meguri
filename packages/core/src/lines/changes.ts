@@ -20,17 +20,20 @@ const MANY: Changes = {
   together: undefined,
 };
 
+/** With `near`, only those can have changed, and none came, went or lies in another container. */
 export function changesIn(
   { placed: before, family }: Before,
   now: ReadonlyMap<string, Placed>,
+  near?: ReadonlySet<string>,
 ): Changes {
   const corners: Point[] = [];
   let together: Point | undefined;
   let isTogether = true;
   let count = 0;
-  for (const [id, placed] of now) {
+  for (const id of near ?? now.keys()) {
+    const [was, placed] = [before.get(id), now.get(id)];
+    if (placed === undefined) continue;
     count += 1;
-    const was = before.get(id);
     if (was === placed) {
       isTogether = false;
       continue;
@@ -47,9 +50,11 @@ export function changesIn(
       was.box.width === placed.box.width &&
       was.box.height === placed.box.height;
   }
-  // `now` has no labels of lines yet: those are placed after the lines
-  for (const { shape } of before.values()) if (!isOnLine(family, shape)) count -= 1;
-  if (count !== 0) return MANY;
+  if (near === undefined) {
+    // `now` has no labels of lines yet: those are placed after the lines
+    for (const { shape } of before.values()) if (!isOnLine(family, shape)) count -= 1;
+    if (count !== 0) return MANY;
+  } else isTogether &&= count === now.size;
   return { over: boxAround(corners), together: isTogether ? together : undefined };
 }
 
