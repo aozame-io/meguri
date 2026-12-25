@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Comment, Editor, Remark } from '@meguri-dev/core';
-import { newId } from '@meguri-dev/core/internal';
+import { isComposing, newId } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 import { Badge, Button, Choice, Muted, RelativeTime, TextArea, Tool } from '#soroe-ui';
 
+import type { KeyEvent } from './events';
 import type { Commenting } from './useComments';
 import type { DiagramWords } from './words';
 
@@ -28,24 +29,33 @@ function Write({ label, send, onSend, begins = false, onCancel, cancel }: WriteP
   useEffect(() => {
     if (begins) field()?.focus();
   }, [begins]);
+  const give = (): void => {
+    const now = field();
+    const text = now?.value.trim() ?? '';
+    if (now === null) return;
+    if (text === '') {
+      now.focus();
+      return;
+    }
+    now.value = '';
+    onSend(text);
+  };
   return (
     <div ref={ref} className={s['write']}>
-      <TextArea className={s['field']} aria-label={label} placeholder={label} rows={2} />
+      <TextArea
+        className={s['field']}
+        aria-label={label}
+        placeholder={label}
+        rows={2}
+        onKeyDown={(event: KeyEvent & { ctrlKey: boolean; metaKey: boolean }) => {
+          if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || isComposing(event))
+            return;
+          event.preventDefault();
+          give();
+        }}
+      />
       <div className={s['actions']}>
-        <Button
-          size="s"
-          onClick={() => {
-            const now = field();
-            const text = now?.value.trim() ?? '';
-            if (now === null) return;
-            if (text === '') {
-              now.focus();
-              return;
-            }
-            now.value = '';
-            onSend(text);
-          }}
-        >
+        <Button size="s" onClick={give}>
           {send}
         </Button>
         {onCancel === undefined ? null : (

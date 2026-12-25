@@ -5,6 +5,7 @@ import { richOf, type Shape, type Thing } from '../model';
 import { INHERIT } from '../shapes/tableEdges';
 import { CELL, ROW, TABLE } from '../shapes/tables';
 import type { Stamp } from './commands';
+import { freshShape, isScreen, sizeOf } from './newShapes';
 
 export const UML_CLASS = 'umlClass';
 export const TITLED_TABLE = 'titledTable';
@@ -90,5 +91,7 @@ export function tableOf(
 export function stampOf(shape: string, name: string): Stamp {
   const table = TABLES[shape];
   if (table !== undefined) return tableOf(name, table);
+  if (isScreen(shape))
+    return [{ ...freshShape(shape, '', { x: 0, y: 0, ...sizeOf(shape) }), name }];
   return shape === UML_CLASS ? umlClass(name) : shape;
 }

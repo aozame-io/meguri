@@ -4,17 +4,22 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 import { askFirst } from './asking';
 import { openFormat, type Steps } from './diagramPanels';
 
-/** Puts a shape on the empty page, writes on it at once, gives it a color by its code, and makes a component of it. */
-export async function startButton(steps: Steps): Promise<void> {
-  const { canvas, userEvent } = steps;
+/** The list of shapes, which a narrow place closes once the drawing is there. */
+async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElement> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  // In a narrow place the list is closed once the drawing is there
   await waitFor(() => expect(drawing.querySelector('svg')).not.toBeNull());
   await new Promise((resolve) => {
     setTimeout(resolve, 100);
   });
-  const isListed = (): boolean => canvas.queryByRole('tab', { name: 'Shapes' }) !== null;
-  if (!isListed()) await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  if (canvas.queryByRole('tab', { name: 'Shapes' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  return drawing;
+}
+
+/** Puts a shape on the empty page, writes on it at once, gives it a color by its code, and makes a component of it. */
+export async function startButton(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  const drawing = await openShapes(steps);
   await userEvent.click(await canvas.findByRole('button', { name: 'Rounded rectangle' }));
   await waitFor(() => expect(drawing).toHaveFocus());
   await userEvent.keyboard('Order');
@@ -34,4 +39,25 @@ export async function startButton(steps: Steps): Promise<void> {
   await userEvent.keyboard('{Escape}');
   await askFirst(steps, 'Make a component');
   await canvas.findByRole('region', { name: 'Component' });
+}
+
+/** Looks for a screen in the list, puts it on the page, makes a copy, and puts a button into that. */
+export async function layScreens(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  const drawing = await openShapes(steps);
+  const drawn = (count: number): Promise<void> =>
+    waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(count));
+  await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'iphone');
+  await userEvent.click(await canvas.findByRole('button', { name: 'Phone screen' }));
+  await drawn(1);
+  await waitFor(() => expect(drawing).toHaveFocus());
+  await userEvent.keyboard('{Control>}d{/Control}');
+  await drawn(2);
+  await expect(drawing).toHaveTextContent('Phone screen 2');
+  await openShapes(steps);
+  const field = canvas.getByRole('searchbox', { name: 'Find a shape' });
+  await userEvent.clear(field);
+  await userEvent.type(field, 'button');
+  await userEvent.click(await canvas.findByRole('button', { name: 'Rounded rectangle' }));
+  await drawn(3);
 }
