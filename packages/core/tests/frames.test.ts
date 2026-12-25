@@ -112,3 +112,72 @@ describe('screens', () => {
     expect(inside.map(({ id }) => id)).toEqual(ids);
   });
 });
+
+describe('pasting', () => {
+  test('goes to the same place in the screen that is chosen, and beside what is there already', async () => {
+    const { editor, commands, add, shape } = started();
+    const first = add('phoneScreen', 'Phone');
+    const button = add('roundedRectangle', '');
+    const second = add('phoneScreen', 'Phone');
+    editor.select([button]);
+    const text = commands.copied() ?? '';
+    editor.select([second]);
+    await commands.paste(text);
+    const [copy = ''] = editor.selection();
+    expect(shape(copy)).toMatchObject({ parent: second, box: shape(button).box });
+    await commands.paste(text);
+    const { box, parent } = shape(editor.selection()[0] ?? '');
+    expect(parent).toBe(second);
+    expect(box).toMatchObject({ x: shape(button).box.x + 10, y: shape(button).box.y + 10 });
+    // With the first one still chosen it stays in the same screen
+    editor.select([button]);
+    await commands.paste(text);
+    expect(shape(editor.selection()[0] ?? '').parent).toBe(first);
+  });
+  test('a screen stands beside the others, also while one is chosen', async () => {
+    const { editor, commands, add, shape } = started();
+    const first = add('phoneScreen', 'Phone');
+    editor.select([first]);
+    const text = commands.copied() ?? '';
+    await commands.paste(text);
+    const [copy = ''] = editor.selection();
+    expect(shape(copy).parent).toBe(shape(first).parent);
+    expect(shape(copy).name).toBe('Phone 2');
+    expect(shape(copy).box.x).toBeGreaterThan(shape(first).box.x + shape(first).box.width);
+    const other = started();
+    other.add('phoneScreen', 'Phone');
+    await other.commands.paste(text);
+    expect(other.shape(other.editor.selection()[0] ?? '')).toMatchObject({
+      name: 'Phone 2',
+      box: { width: 390 },
+    });
+  });
+  test('in an auto layout it comes after the one it was copied from, or else last', async () => {
+    const { editor, commands, add, shape } = started();
+    const frame = add('stackFrame', '');
+    const [one, two] = [add('rectangle', ''), add('ellipse', '')];
+    const inside = (): string[] =>
+      editor
+        .page()
+        .things.filter(({ parent }) => parent === frame)
+        .map(({ id }) => id);
+    editor.select([one]);
+    const text = commands.copied() ?? '';
+    await commands.paste(text);
+    const [copy = ''] = editor.selection();
+    expect(inside()).toEqual([one, copy, two]);
+    editor.select([frame]);
+    await commands.paste(text);
+    expect(inside().at(-1)).toBe(editor.selection()[0]);
+    // A card is not put into itself
+    editor.select([frame]);
+    await commands.paste(commands.copied() ?? '');
+    expect(shape(editor.selection()[0] ?? '').parent).not.toBe(frame);
+  });
+  test('a text goes into what is chosen too', async () => {
+    const { editor, commands, add, shape } = started();
+    const screen = add('phoneScreen', 'Phone');
+    await commands.paste('Order');
+    expect(shape(editor.selection()[0] ?? '').parent).toBe(screen);
+  });
+});

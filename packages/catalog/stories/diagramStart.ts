@@ -16,7 +16,7 @@ async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElement> {
   return drawing;
 }
 
-/** Puts a shape on the empty page, writes on it at once, gives it a color by its code, and makes a component of it. */
+/** Puts a shape on the empty page, writes on it at once, gives it a color by its code and that color a name, and makes a component of it. */
 export async function startButton(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   const drawing = await openShapes(steps);
@@ -37,6 +37,12 @@ export async function startButton(steps: Steps): Promise<void> {
     ),
   );
   await userEvent.keyboard('{Escape}');
+  const styles = within(await canvas.findByRole('region', { name: 'Styles' }));
+  await userEvent.click(styles.getByLabelText('Make a style', { selector: 'summary' }));
+  await userEvent.click(await styles.findByRole('menuitem', { name: 'Fill' }));
+  await waitFor(() => expect(styles.getByRole('textbox')).toHaveFocus());
+  await userEvent.keyboard('Brand');
+  await waitFor(() => expect(styles.getAllByRole('option', { name: 'Brand' })).not.toHaveLength(0));
   await askFirst(steps, 'Make a component');
   await canvas.findByRole('region', { name: 'Component' });
 }

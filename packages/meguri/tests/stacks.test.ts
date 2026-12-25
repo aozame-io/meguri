@@ -194,6 +194,13 @@ test('the panel lets a frame wrap, and limits the sides that go by something', a
     field.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
   };
+  // Most sides have no limits, so the fields come when they are asked for
+  expect(label('Max. width')).toBeUndefined();
+  const limits = async (): Promise<void> => {
+    label('Limit how small and large it gets')?.querySelector('input')?.click();
+    await flush();
+  };
+  await limits();
   await type('Max. width', '150');
   await type('Gap between lines', '20');
   expect(shape(editor.now(), 'frame')).toMatchObject({
@@ -203,4 +210,8 @@ test('the panel lets a frame wrap, and limits the sides that go by something', a
   });
   await type('Max. width', '0');
   expect(shape(editor.now(), 'frame').sizing?.mostWidth).toBeUndefined();
+  await type('Max. width', '150');
+  await limits();
+  expect(label('Max. width')).toBeUndefined();
+  expect(shape(editor.now(), 'frame').sizing).toEqual({ width: 'content', height: 'content' });
 });

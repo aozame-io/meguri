@@ -24,6 +24,17 @@ test('a style of a text is used by another shape, and changed for both', async (
   await flush();
   const { texts = [] } = editor.now().styles ?? {};
   expect(texts.map(({ name }) => name)).toEqual(['Text 1']);
+  // Its name is there to be typed over
+  await new Promise((resolve) => {
+    setTimeout(resolve, 5);
+  });
+  const field = one('aside section[aria-label="Styles"] input');
+  if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
+  expect(document.activeElement).toBe(field);
+  field.value = 'Heading';
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  await flush();
+  expect(editor.now().styles?.texts.map(({ name }) => name)).toEqual(['Heading']);
   await press(thing('b'), 220, 20);
   const select = one('aside section[aria-label="Styles"] select');
   if (!(select instanceof HTMLSelectElement)) throw new TypeError('no field');
@@ -32,7 +43,7 @@ test('a style of a text is used by another shape, and changed for both', async (
   await flush();
   canvas().focus();
   await key('Escape');
-  const bold = one('aside [role="group"][aria-label="Text 1"] button[aria-label="Bold"]');
+  const bold = one('aside [role="group"][aria-label="Heading"] button[aria-label="Bold"]');
   bold.click();
   await flush();
   expect(['a', 'b'].map((id) => shape(editor.now(), id).textLook.bold)).toEqual([true, true]);
@@ -45,7 +56,7 @@ test('a style of a text is used by another shape, and changed for both', async (
   expect(editor.now().styles?.lengths).toMatchObject([{ name: 'Length 1', length: 16 }]);
   await add('Color');
   expect(editor.now().styles?.colors).toHaveLength(1);
-  await click('Delete the style “Text 1”');
+  await click('Delete the style “Heading”');
   expect(editor.now().styles?.texts).toEqual([]);
-  expect(all('aside [role="group"][aria-label="Text 1"]')).toHaveLength(0);
+  expect(all('aside [role="group"][aria-label="Heading"]')).toHaveLength(0);
 });

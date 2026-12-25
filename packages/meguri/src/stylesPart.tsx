@@ -4,6 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { darkOf, hasStyles, partsAt, stylesFor } from '@meguri-dev/core/internal';
 
 import { BoldIcon, ItalicIcon, PlusIcon, TrashIcon } from '#icons';
+import { useState } from '#jsx';
 import { Menu, MenuItem, Muted, ToolButton } from '#soroe-ui';
 
 import { ChooseRow, ColorChooser, ColorRow, NumberRow } from './fields';
@@ -135,6 +136,7 @@ export function StylesPart({ commands, words }: StylesProps) {
 
 /** The styles that the chosen things go by, and a new one made of how the first of them looks. */
 export function StyledPart({ editor, commands, words }: PanelProps & { commands: Commands }) {
+  const [made, setMade] = useState<string | undefined>(undefined);
   const own = commands.styles();
   const { colors, texts, lengths = [] } = own;
   const { kits = [] } = editor.diagram();
@@ -161,27 +163,46 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
                         ? words.colorStyleName(colors.length + 1)
                         : words.lengthStyleName(lengths.length + 1);
                   commands.makeStyle(part, name);
+                  setMade(
+                    editor.chosen().find(({ id }) => id === first.id)?.styled?.[part] ?? undefined,
+                  );
                 }}
               />
             ))}
         </Menu>
       </div>
-      {parts.map(({ part }) => {
+      {parts.flatMap(({ part }) => {
         const all = [
           ...stylesFor(own, part).map(({ id, name }) => [id, name] as const),
           ...kits.flatMap(({ name: kit, styles }) =>
             stylesFor(styles, part).map(({ id, name }) => [id, `${name} (${kit})`] as const),
           ),
         ];
-        return all.length === 0 ? null : (
+        const now = first.styled?.[part];
+        const fresh =
+          now !== undefined && now === made ? all.find(([id]) => id === now) : undefined;
+        if (all.length === 0) return [];
+        const row = (
           <ChooseRow
             key={part}
             label={words.stylesFrom[part]}
-            value={first.styled?.[part] ?? ''}
+            value={now ?? ''}
             options={[['', words.noStyle], ...all]}
             onChange={(id) => commands.applyStyle(part, id === '' ? undefined : id)}
           />
         );
+        if (fresh === undefined) return [row];
+        const [id, called] = fresh;
+        return [
+          row,
+          <NameField
+            key={`${part} name`}
+            begins
+            label={words.styleName(called)}
+            name={called}
+            onChange={(name) => commands.renameStyle(id, name)}
+          />,
+        ];
       })}
     </section>
   );

@@ -687,7 +687,8 @@ where the pointer is. The panel has the gap, the padding, and where things stand
 Pull a side by hand, and it becomes fixed. A frame cannot fit what fills it: when you choose “Fill the frame” along its
 direction, the frame becomes fixed there.
 
-A side that fits the content or fills the frame can have a least and a most length; 0 is no limit. A text with a most
+A side that fits the content or fills the frame can have a least and a most length: switch on “Limit how small and large
+it gets”. 0 is no limit. A text with a most
 width goes on in the next line there, if its text wraps.
 
 “Wrap into several lines” lets a frame that is laid out side by side go on below when it has no more room, as a list of
@@ -746,7 +747,7 @@ A style is a color, a text or a length with a name. Use it in many places, chang
 
 - Choose a shape, and press the plus sign under “Styles” in the format panel to make a style of its fill, its line, the
   color of its text, or its text. A style of a text has the font, its size, and whether it is bold, italic, underlined or
-  struck through.
+  struck through. Its name can be typed at once.
 - A length is for the gap and the padding of a frame that lays out what is in it, and for the corner radius of a shape. Let
   all cards go by one length, and change the room in them in one place.
 - Choose other things, and choose the style in the same place.
@@ -1037,6 +1038,10 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
 that opens the field itself comes before the input method. Copies go through the clipboard as the text of a
 `.drawio` file.
+
+What you paste goes into the screen or the container that is chosen, to the place that it had in its own one; in an auto
+layout it comes last. So a button of one screen is soon on the next, at the same place. A copied screen stands beside the
+others.
 
 A screen reader reads what is chosen, with its text and its place among the others.
 
