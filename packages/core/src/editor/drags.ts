@@ -23,6 +23,7 @@ import { topmost } from './copies';
 import type { Editor } from './editor';
 import { inserted, withLine } from './edits';
 import type { Guides } from './overlay';
+import { withPassage } from './passageFor';
 import { meant } from './picking';
 import { aimAt } from './ports';
 import { placedAt, turnedTo } from './sizes';
@@ -199,7 +200,7 @@ export function linking(
       });
       const self = from.thing === undefined ? undefined : scene.placed.get(from.thing);
       hasLeft ||= self !== undefined && over !== self && isAway(self.box, sheetAt(editor, at));
-      last = { page: inserted(page, [{ ...line, to: end }]), to: end };
+      last = { page: inserted(page, [withPassage(scene, { ...line, to: end })]), to: end };
       guide({ target: over });
       editor.draft(last.page);
     },

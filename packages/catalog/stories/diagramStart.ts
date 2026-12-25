@@ -47,6 +47,40 @@ export async function startButton(steps: Steps): Promise<void> {
   await canvas.findByRole('region', { name: 'Component' });
 }
 
+/** Puts a screen and a dialog on the page, and draws a line from one to the other, which shows the dialog on top. */
+export async function layDialog(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  const drawing = await openShapes(steps);
+  const drawn = (count: number): Promise<void> =>
+    waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(count));
+  const put = async (name: string): Promise<void> => {
+    await openShapes(steps);
+    const field = canvas.getByRole('searchbox', { name: 'Find a shape' });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'prototype');
+    await userEvent.click(await canvas.findByRole('button', { name }));
+  };
+  await put('Tablet screen');
+  await drawn(1);
+  await put('Dialog');
+  await drawn(2);
+  await userEvent.click(canvas.getByRole('button', { name: 'Draw a line' }));
+  const [from, to] = Array.from(drawing.querySelectorAll('[data-thing]'), (thing) => {
+    const { left, top, width, height } = thing.getBoundingClientRect();
+    return { thing, coords: { clientX: left + width / 2, clientY: top + height / 2 } };
+  });
+  if (from === undefined || to === undefined) return;
+  await userEvent.pointer([
+    { keys: '[MouseLeft>]', target: from.thing, coords: from.coords },
+    { target: drawing, coords: to.coords },
+    { keys: '[/MouseLeft]', target: drawing, coords: to.coords },
+  ]);
+  await drawn(3);
+  await openFormat(canvas, userEvent);
+  const next = await canvas.findByRole('combobox', { name: 'The next screen' });
+  await expect(next).toHaveValue('over');
+}
+
 /** Looks for a screen in the list, puts it on the page, makes a copy with a name of its own, and puts a button into that. */
 export async function layScreens(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;

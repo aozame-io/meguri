@@ -45,7 +45,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'message',
     ],
   ],
-  ['screens', ['phoneScreen', 'tabletScreen', 'desktopScreen', FRAME]],
+  ['screens', ['phoneScreen', 'tabletScreen', 'desktopScreen', 'dialogScreen', FRAME]],
   ['containers', ['swimlane', LANE_ON_SIDE, TITLED_TABLE, LANE_TABLE]],
   [
     'flowchart',

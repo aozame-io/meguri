@@ -76,3 +76,9 @@ export const FirstScreens: Story = {
   args: { label: 'New app', defaultDiagram: samples.empty },
   play: inEnglish(plays.layScreens),
 };
+
+/** A line from a screen to a dialog shows the dialog on top of the screen while the screens are tried. */
+export const FirstDialog: Story = {
+  args: { label: 'New app', defaultDiagram: samples.empty },
+  play: inEnglish(plays.layDialog),
+};
