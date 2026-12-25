@@ -7,12 +7,13 @@ import { newLine, routeFor } from '../file/fresh';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
+import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
-import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
+import { copiedInto, fromClipboard, toClipboard, topmost } from './copies';
 import { cropCommands } from './cropping';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
@@ -32,7 +33,7 @@ import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
-import { behindInStack, slotAt, slotted, stacking, steppedInStack } from './stacks';
+import { slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, likeStandardLine, standardCommands } from './standard';
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
@@ -72,7 +73,6 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     const { view } = editor.state();
     if (box !== undefined && screen().width > 0) setView(reveal(view, box, screen()));
   };
-  /** Shows everything, not larger than it is. */
   /** Shows the whole page when some of these are out of sight. */
   const bring = (ids: readonly string[]): void => {
     const box = editor.bounds(ids);
@@ -83,6 +83,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     )
       fit();
   };
+  /** Shows everything, not larger than it is. */
   const fit = (): void => {
     const box = editor.bounds();
     const size = screen();
@@ -145,6 +146,14 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
   };
 
   return {
+    ...addingCommands(editor, {
+      withNew,
+      put,
+      add,
+      show,
+      bring,
+      sight: () => sightOf(editor.state().view, screen()),
+    }),
     ...arranging(editor),
     ...bendCommands(editor),
     ...combineCommands(editor),
@@ -172,29 +181,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     order,
     add,
     withNew,
-    /** Things from elsewhere, there or in the middle of what is seen. */
-    stamp(things: readonly Thing[], point = center()): void {
-      add(things, point);
-      show();
-    },
     stampBelow,
-    /** A new shape in the middle of what is seen; beside another one that stands just there. */
-    addToMiddle(shape: string): void {
-      const page = editor.page();
-      const point = center();
-      let { x, y } = point;
-      const placed = [...editor.scene().placed.values()];
-      const isTaken = (): boolean => {
-        const at = boxAt(page, { x, y }, sizeOf(shape));
-        return placed.some(({ box }) => Math.abs(box.x - at.x) < 1 && Math.abs(box.y - at.y) < 1);
-      };
-      while (isTaken()) {
-        x += 20;
-        y += 20;
-      }
-      add(shape, { x, y });
-      show();
-    },
     type(id: string): void {
       const thing = editor.page().things.find((one) => one.id === id);
       if (editor.state().fixed || thing === undefined || thing.kind === 'layer') return;
@@ -205,16 +192,6 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     },
     remove(): void {
       editor.edit((page) => cleared(page, editor.selection()), { select: tabled() });
-    },
-    duplicate(): void {
-      const page = editor.page();
-      const { gridSize } = page;
-      const by = { x: gridSize, y: gridSize };
-      const { now } = containing(editor).homes();
-      const copy = copyOf(page, editor.selection(), by, editor.layer());
-      if (copy.ids.length === 0) return;
-      const next = now === undefined ? copy.page : rehomed(copy.page, copy.ids, now);
-      editor.edit(() => behindInStack(next, editor.selection(), copy.ids), { select: copy.ids });
     },
     selectAll(): void {
       editor.select(order());

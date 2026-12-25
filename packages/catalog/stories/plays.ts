@@ -29,12 +29,13 @@ import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
-import { startButton } from './diagramStart';
+import { layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { ways } from './diagramWays';
 
 export const plays = {
   startButton,
+  layScreens,
   ...ways,
   askOnTop,
   addPicture,

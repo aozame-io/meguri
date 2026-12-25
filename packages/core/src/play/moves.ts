@@ -67,7 +67,8 @@ function wholeOf(scene: Scene, id: string): string | undefined {
 
 export const nameOf = (scene: Scene, id: string): string => {
   const shape = scene.placed.get(id)?.shape;
-  return shape === undefined ? '' : plain(shape.text).trim() || (screenOf(shape) ?? '');
+  if (shape === undefined) return '';
+  return shape.name ?? (plain(shape.text).trim() || (screenOf(shape) ?? ''));
 };
 
 const hasHead = ({ head }: Arrow): boolean => head !== 'none' && head !== '';

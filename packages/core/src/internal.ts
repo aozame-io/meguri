@@ -32,7 +32,15 @@ export { isForm } from './editor/kinds';
 export { type LayoutName, LAYOUTS } from './editor/layouts';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
-export { FRAME, formNameOf, iconParams, isRounded, LANE_ON_SIDE, sizeOf } from './editor/newShapes';
+export {
+  FRAME,
+  formNameOf,
+  iconParams,
+  isRounded,
+  isScreen,
+  LANE_ON_SIDE,
+  sizeOf,
+} from './editor/newShapes';
 export { PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';

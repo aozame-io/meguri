@@ -28,6 +28,9 @@ export const SHAPE_NAMES: ShapeWords = {
   callout: '标注',
   person: '人物',
   doubleEllipse: '双椭圆',
+  phoneScreen: '手机页面',
+  tabletScreen: '平板页面',
+  desktopScreen: '电脑页面',
   stackFrame: '框架（自动布局）',
   swimlane: '容器',
   swimlaneOnSide: '容器（标题在左侧）',
@@ -137,7 +140,8 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
-  rectangle: '处理 方框',
+  rectangle: '处理 方框 输入框 卡片',
+  roundedRectangle: '按钮',
   rhombus: '判断 分支 条件',
   ellipse: '圆 开始 结束',
   terminator: '开始 结束',
@@ -145,6 +149,9 @@ export const SHAPE_USES: ShapeWords = {
   cylinder: '数据库 存储',
   process: '子程序 函数',
   person: '参与者 用户',
+  phoneScreen: '页面 屏幕 智能手机 应用 原型',
+  tabletScreen: '页面 屏幕 应用 原型',
+  desktopScreen: '页面 屏幕 桌面 浏览器 网页 原型',
   stackFrame: '自动布局 卡片 按钮',
   swimlane: '泳道',
   swimlaneOnSide: '泳道 角色',

@@ -1,0 +1,81 @@
+/** Screens of an app on the sheet: where new ones and copies stand, what they are called, and what is put into them. */
+import { describe, expect, test } from 'bun:test';
+
+import { guessed } from '../src/draw/text';
+import { createCommands } from '../src/editor/commands';
+import { createEditor } from '../src/editor/editor';
+import { stampOf } from '../src/editor/templates';
+import { newDiagram, type Shape } from '../src/model';
+
+function started() {
+  const editor = createEditor(newDiagram(), {
+    measure: guessed,
+    onChange: () => undefined,
+    onDraw: () => undefined,
+  });
+  const commands = createCommands(editor, {
+    screen: () => ({ width: 800, height: 600 }),
+    newText: () => 'Text',
+    visit: () => undefined,
+  });
+  const add = (shape: string, name: string): string => {
+    const what = stampOf(shape, name);
+    if (typeof what === 'string') commands.addToMiddle(what);
+    else commands.addScreen(what);
+    return editor.selection()[0] ?? '';
+  };
+  const shape = (id: string): Shape => {
+    const found = editor.page().things.find((thing) => thing.id === id);
+    if (found?.kind !== 'shape') throw new Error(`no shape ${id}`);
+    return found;
+  };
+  return { editor, commands, add, shape };
+}
+
+describe('screens', () => {
+  test('stand side by side, each with a name of its own', () => {
+    const { add, shape } = started();
+    const one = shape(add('phoneScreen', 'Phone'));
+    const two = shape(add('phoneScreen', 'Phone'));
+    const three = shape(add('desktopScreen', 'Desktop'));
+    expect([one, two, three].map(({ name }) => name)).toEqual(['Phone', 'Phone 2', 'Desktop']);
+    expect([one.box.y, two.box.y, three.box.y]).toEqual([one.box.y, one.box.y, one.box.y]);
+    expect(two.box.x).toBeGreaterThanOrEqual(one.box.x + one.box.width + 80);
+    expect(three.box.x).toBeGreaterThanOrEqual(two.box.x + two.box.width + 80);
+    expect(one).toMatchObject({ container: true, clips: true, stack: undefined });
+  });
+  test('a copy stands beside the one it is made from, past what is there', () => {
+    const { editor, commands, add, shape } = started();
+    const first = add('phoneScreen', 'Phone');
+    const second = add('phoneScreen', 'Phone');
+    editor.select([first]);
+    commands.duplicate();
+    const [copy = ''] = editor.selection();
+    const { box, name } = shape(copy);
+    expect(name).toBe('Phone 3');
+    expect(box.y).toBe(shape(first).box.y);
+    expect(box.x).toBeGreaterThan(shape(second).box.x + shape(second).box.width);
+  });
+  test('what is pressed in the list goes into the chosen screen, also when another one is in the middle', () => {
+    const { editor, commands, add, shape } = started();
+    const first = add('phoneScreen', 'Phone');
+    add('phoneScreen', 'Phone');
+    editor.select([first]);
+    const button = add('roundedRectangle', '');
+    expect(shape(button).parent).toBe(first);
+    // Beside the one that was just put there, and not over it
+    const next = add('roundedRectangle', '');
+    expect(shape(next).parent).toBe(first);
+    expect(shape(next).box).not.toEqual(shape(button).box);
+    commands.duplicate();
+    expect(shape(editor.selection()[0] ?? '').box.x).toBe(shape(next).box.x + 10);
+  });
+  test('in an auto layout it comes last', () => {
+    const { editor, add, shape } = started();
+    const frame = add('stackFrame', '');
+    const ids = [add('rectangle', ''), add('ellipse', '')];
+    expect(ids.map((id) => shape(id).parent)).toEqual([frame, frame]);
+    const inside = editor.page().things.filter((thing) => thing.parent === frame);
+    expect(inside.map(({ id }) => id)).toEqual(ids);
+  });
+});
