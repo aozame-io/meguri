@@ -2,7 +2,7 @@
 import type { Box, Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { RichText, Run, TextLook } from '../model';
-import { broken, familyOf, heightOf, type Measure, type TextLine } from './text';
+import { broken, dropOf, familyOf, heightOf, sizeOf, type Measure, type TextLine } from './text';
 
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
 
@@ -14,11 +14,14 @@ const decoration = (run: Run, look: TextLook): string | undefined => {
   return lines.length === 0 ? undefined : lines.join(' ');
 };
 
-const pieceMark = (run: Run, text: string, look: TextLook): Mark =>
+/** `dy` is how far it stands below the piece before it. */
+const pieceMark = (run: Run, text: string, look: TextLook, dy = 0): Mark =>
   mark(
     'tspan',
     {
-      'font-size': run.size,
+      dy: dy === 0 ? undefined : tidy(dy),
+      'font-family': run.family === undefined ? undefined : familyOf(run.family),
+      'font-size': run.level === undefined ? run.size : tidy(sizeOf(run, look)),
       'font-weight': run.bold === undefined ? undefined : run.bold ? 'bold' : 'normal',
       'font-style': run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal',
       fill: run.color,
@@ -45,7 +48,9 @@ function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: n
     const at = x;
     x += width;
     if (formula === undefined)
-      return mark('text', { x: at, y: base, ...lettersOf(look) }, [pieceMark(run, text, look)]);
+      return mark('text', { x: at, y: base, ...lettersOf(look) }, [
+        pieceMark(run, text, look, dropOf(run, look)),
+      ]);
     const color = run.color ?? look.color;
     return mark(
       'g',
@@ -62,22 +67,54 @@ function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: n
   });
 }
 
-function linesMarks(lines: readonly TextLine[], look: TextLook, x: number, top: number): Mark[] {
+/** What stands behind some of the letters of a line. */
+function backsOf({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
+  let x = left;
+  return pieces.flatMap(({ run, width, size }) => {
+    const at = x;
+    x += width;
+    if (run.back === undefined) return [];
+    const box = {
+      x: tidy(at),
+      y: tidy(base + dropOf(run, look) - size * 0.95),
+      width: tidy(width),
+    };
+    return [backMark({ ...box, height: tidy(size * 1.2) }, run.back)];
+  });
+}
+function lettersMark({ pieces }: TextLine, look: TextLook, x: number, base: number): Mark {
+  let drop = 0;
+  return mark(
+    'text',
+    { x, y: base, 'text-anchor': ANCHORS[look.align], ...lettersOf(look) },
+    pieces.map(({ run, text }) => {
+      const before = drop;
+      drop = dropOf(run, look);
+      return pieceMark(run, text, look, drop - before);
+    }),
+  );
+}
+/** `room` is from where to where the rules go. */
+function linesMarks(
+  lines: readonly TextLine[],
+  look: TextLook,
+  { x, top, room }: { x: number; top: number; room: { x: number; width: number } },
+): Mark[] {
   let y = top;
   return lines.flatMap((line) => {
-    const base = y + line.base;
+    const [from, base] = [y, y + line.base];
     y += line.height;
-    if (line.pieces.some(({ formula }) => formula !== undefined)) {
-      const before = { left: 0, center: line.width / 2, right: line.width }[look.align];
-      return piecesMarks(line, look, x - before, base);
+    if (line.isRule) {
+      const middle = tidy(from + line.height / 2);
+      const d = `M${String(tidy(room.x))} ${String(middle)}H${String(tidy(room.x + room.width))}`;
+      const stroke = line.pieces[0]?.run.color ?? look.color;
+      return [mark('path', { d, fill: 'none', stroke, 'stroke-width': 1 })];
     }
-    return [
-      mark(
-        'text',
-        { x, y: base, 'text-anchor': ANCHORS[look.align], ...lettersOf(look) },
-        line.pieces.map((piece) => pieceMark(piece.run, piece.text, look)),
-      ),
-    ];
+    const before = { left: 0, center: line.width / 2, right: line.width }[look.align];
+    const backs = backsOf(line, look, x - before, base);
+    if (line.pieces.some(({ formula }) => formula !== undefined))
+      return [...backs, ...piecesMarks(line, look, x - before, base)];
+    return [...backs, lettersMark(line, look, x, base)];
   });
 }
 
@@ -132,7 +169,7 @@ export const textAround = (text: RichText, look: TextLook, box: Box, measure: Me
   textArea(text, look, besideBox(box, look.beside), measure).around;
 
 export function boxText(text: RichText, look: TextLook, box: Box, measure: Measure): Mark[] {
-  if (text.length === 0) return [];
+  if (text.length === 0 || look.unseen === true) return [];
   const outer = besideBox(box, look.beside);
   const { area, lines, around } = textArea(text, look, outer, measure);
   const x = { left: area.x, center: area.x + area.width / 2, right: area.x + area.width }[
@@ -140,7 +177,7 @@ export function boxText(text: RichText, look: TextLook, box: Box, measure: Measu
   ];
   const marks = [
     ...(look.back === undefined || around.width === 0 ? [] : [backMark(around, look.back)]),
-    ...linesMarks(lines, look, x, around.y),
+    ...linesMarks(lines, look, { x, top: around.y, room: area }),
   ];
   if (!look.sideways) return marks;
   // Written in a box that lies on its side, around the same corner, and turned up from there
@@ -159,7 +196,7 @@ const backMark = ({ x, y, width, height }: Box, fill: string): Mark =>
 
 /** The text of a line, around a point on it. */
 export function lineText(text: RichText, look: TextLook, at: Point, measure: Measure): Mark[] {
-  if (text.length === 0) return [];
+  if (text.length === 0 || look.unseen === true) return [];
   const lines = broken(text, look, measure);
   const width = Math.max(0, ...lines.map((line) => line.width));
   const height = heightOf(lines);
@@ -168,6 +205,6 @@ export function lineText(text: RichText, look: TextLook, at: Point, measure: Mea
   const x = { left: box.x, center: box.x + width / 2, right: box.x + width }[look.align];
   return [
     ...(look.back === undefined ? [] : [backMark(box, look.back)]),
-    ...linesMarks(lines, look, x, box.y),
+    ...linesMarks(lines, look, { x, top: box.y, room: box }),
   ];
 }

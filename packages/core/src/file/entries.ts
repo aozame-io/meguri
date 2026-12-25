@@ -5,16 +5,19 @@ import { wordFor } from '../shapes/bpmnWords';
 import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
+import { bodyIn } from './bodies';
 import { clipsIn, columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
 import { withDarks } from './darks';
 import { flowIn, sketchIn } from './effects';
 import { exportsIn } from './exported';
+import { fadeIn, unseenIn } from './fades';
 import { jumpIn } from './jumps';
-import { AROUND, TURNS } from './names';
+import { TURNS } from './names';
 import { passageIn } from './passages';
 import { portsAs } from './ports';
+import { routeAs } from './routes';
 import { shadeIn } from './shades';
 import { spacingIn } from './spacings';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
@@ -35,7 +38,9 @@ const looks = (look: Look): Entries => ({
   strokeWidth: numbered(look.strokeWidth),
   dashed: bit(look.dash.length > 0),
   dashPattern: look.dash.length > 0 ? look.dash.join(' ') : undefined,
+  fixDash: look.dashStays === true ? '1' : undefined,
   opacity: numbered(look.opacity * 100),
+  ...fadeIn(look.fade),
   rounded: bit(look.rounded),
   shadow: bit(look.shadow),
   ...shadeIn(look.shade),
@@ -57,6 +62,7 @@ const texts = (look: TextLook): Entries => ({
   verticalAlign: look.valign,
   whiteSpace: look.wraps ? 'wrap' : 'nowrap',
   horizontal: bit(!look.sideways),
+  ...unseenIn(look.unseen),
   labelBackgroundColor: look.back ?? 'none',
   labelPosition: ['left', 'center', 'right'][look.beside.x + 1],
   verticalLabelPosition: ['top', 'middle', 'bottom'][look.beside.y + 1],
@@ -95,7 +101,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         flipH: bit(thing.flipX),
         flipV: bit(thing.flipY),
         image: imageIn(thing.image),
-        ...lyingIn(thing),
+        ...lyingIn(thing, thing.shape),
         container: bit(thing.container),
         collapsible: bit(thing.foldable),
         ...componentIn(thing.component),
@@ -111,15 +117,14 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         dropTarget: thing.container ? undefined : '0',
       }
     : {
-        edgeStyle: thing.route === 'straight' ? 'none' : 'orthogonalEdgeStyle',
-        // A word of our own: diagrams.net keeps it, and draws a line with right angles
-        [AROUND]: thing.route === 'around' ? '1' : undefined,
+        ...routeAs(thing),
         curved: bit(thing.curved),
         ...arrows(thing.start, 'start'),
         ...arrows(thing.end, 'end'),
         ...flowIn(thing.flow),
         ...jumpIn(thing.jump),
         ...passageIn(thing.passage),
+        ...bodyIn(thing.body),
         exitX: thing.from.at === undefined ? undefined : numbered(thing.from.at.x),
         exitY: thing.from.at === undefined ? undefined : numbered(thing.from.at.y),
         entryX: thing.to.at === undefined ? undefined : numbered(thing.to.at.x),

@@ -89,6 +89,15 @@ A drawing that goes from one form to the other and back is the same drawing, wit
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
 again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
 
+Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity`, broad arrows
+(`shape=flexArrow`), double lines (`shape=link`) and the small picture of a `label`; “Edit the look as text…” changes
+them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
+beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
+
+Some things look different here: a table in a text has no columns, a text has one alignment for all of its lines,
+gradients from the middle outwards go from one side to the other, and the shine of `glass` is not there. Pictures from other
+servers are not loaded. All of it stays in the file, until you write the text anew: then the table is gone from it.
+
 ## Files of Visio
 
 “Open” and `readDiagram` also take the files of Microsoft Visio (`.vsdx`, `.vsdm`, `.vstx`). The drawing becomes one of our

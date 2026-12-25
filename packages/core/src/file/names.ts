@@ -166,7 +166,7 @@ const DEFAULTS: Readonly<Record<string, StyleMap>> = Object.fromEntries(
     line: 'strokeWidth=4;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=default;',
     image: 'fillColor=none;strokeColor=none;verticalAlign=top;verticalLabelPosition=bottom;',
     icon: 'fillColor=none;strokeColor=none;verticalAlign=top;verticalLabelPosition=bottom;',
-    label: 'align=left;fontStyle=1;rounded=1;',
+    label: 'align=left;fontStyle=1;rounded=1;spacingLeft=52;imageWidth=42;imageHeight=42;',
   }).map(([name, style]) => [name, parseStyle(style)]),
 );
 
@@ -218,5 +218,3 @@ export const PARAMS = [
 export const FIXED = 'fixedSize';
 /** Which way the form points, as quarter turns from the one it is drawn in. */
 export const TURNS: readonly string[] = ['east', 'south', 'west', 'north'];
-/** Of our own: the line goes around the shapes in between. */
-export const AROUND = 'meguriAround';

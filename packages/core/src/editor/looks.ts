@@ -14,8 +14,10 @@ type Drawn = Shape | Line;
 function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
   const { textLook } = from;
   const isLine = from.kind === 'line';
-  const { fill, gradient, gradientTo, body, rounded, shade, ...drawn } =
+  const { fill, gradient, gradientTo, body, rounded, shade, ...rest } =
     from.kind === 'shape' ? lookSeen(page, from) : from.look;
+  // What it does not say goes from the others too
+  const drawn = { fade: undefined, dashStays: undefined, ...rest };
   const { beside, inset, sideways, align, valign, back, wraps, ...letters } = textLook;
   const kinds = new Map(page.things.map((thing) => [thing.id, thing.kind]));
   const [alike, others] = [
@@ -46,8 +48,9 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
         ),
       };
     if (thing.kind === 'shape' || from.kind !== 'line') return { ...thing, styled };
-    const { route, curved, start, end, flow, jump } = from;
-    return { ...thing, styled, route, curved, start, end, flow, jump };
+    const { route, leans, curved, start, end, flow, jump } = from;
+    const way = { route, leans, curved, start, end, flow, jump, body: from.body };
+    return { ...thing, styled, ...way };
   });
 }
 

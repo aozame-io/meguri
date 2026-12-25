@@ -18,6 +18,7 @@ import {
 import { notes } from './sampleEdges';
 import { signs } from './sampleExports';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
+import { foreign } from './sampleForeign';
 import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
 import { rooms } from './sampleLengths';
@@ -53,6 +54,7 @@ export const samples = {
   around,
   drawn,
   empty,
+  foreign,
   fromText,
   order,
   prices,

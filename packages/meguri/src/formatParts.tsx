@@ -93,6 +93,7 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
           set({
             curved: to === 'curved',
             route: ROUTES.find((one) => one === to) ?? 'orthogonal',
+            leans: undefined,
           })
         }
       />

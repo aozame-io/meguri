@@ -1,6 +1,6 @@
 /** The way of a line on the sheet: from what it begins at to what it ends at, through the points in between. */
 import { between, distance, middle, minus, type Box, type Point } from '../canvas/geometry';
-import type { End, Line } from '../model';
+import type { End, Leaning, Line } from '../model';
 import type { Placed } from '../shapes/place';
 import { around, type Walls } from './around';
 import { fixedOn, leaves, meets, sideOf, type Way } from './edge';
@@ -32,7 +32,7 @@ const tip = (one: Known, towards: Point): Point =>
     : meets(one.placed, towards, middle(one.placed.box));
 
 /** The box around the shape as it stands, for ways that go around it. */
-function portOf(one: Known): Port {
+function portOf(one: Known, leans?: Leaning): Port {
   if (one.placed === undefined)
     return { exits: [{ point: aim(one), way: undefined }], box: undefined };
   const { placed, end } = one;
@@ -63,7 +63,12 @@ function portOf(one: Known): Port {
     };
   }
   return end.at === undefined
-    ? { exits: [north, east, south, west].flatMap((exit) => exit ?? []), box }
+    ? {
+        exits: { across: [east, west], down: [north, south], any: [north, east, south, west] }[
+          leans ?? 'any'
+        ].flatMap((exit) => exit ?? []),
+        box,
+      }
     : { exits: [{ point: fixedOn(placed, end.at), way: sideOf(placed, end.at) }], box };
 }
 
@@ -78,10 +83,10 @@ function onwards(points: readonly Point[]): Way | undefined {
   return by.y > 0 ? 's' : 'n';
 }
 
-function squared(from: Known, to: Known, via: readonly Point[], walls: Walls): Point[] {
-  const stops = [...via.map(free), portOf(to)];
+function squared([from, to]: readonly [Known, Known], { via, leans }: Line, walls: Walls): Point[] {
+  const stops = [...via.map(free), portOf(to, leans)];
   const points: Point[] = [];
-  let port = portOf(from);
+  let port = portOf(from, leans);
   for (const stop of stops) {
     const piece = around(port, stop, walls);
     points.push(...piece.slice(points.length === 0 ? 0 : 1));
@@ -120,7 +125,7 @@ export function routeOf(line: Line, find: Find, walls: Walls = NO_WALLS): Point[
   if (from.placed !== undefined && from.placed === to.placed && isLoose) return looped(from.placed);
   return line.route === 'straight'
     ? straight(from, to, line.via)
-    : squared(from, to, line.via, walls);
+    : squared([from, to], line, walls);
 }
 
 const lengthOf = (points: readonly Point[]): number =>

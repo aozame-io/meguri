@@ -56,7 +56,11 @@ function attrsOf(text: string): Record<string, string> {
   const found: [string, string][] = [];
   for (const { groups } of text.matchAll(ATTR))
     if (groups?.['name'] !== undefined)
-      found.push([groups['name'], decoded(groups['double'] ?? groups['single'] ?? '')]);
+      // A line break counts as a space here, unless it is written as a number
+      found.push([
+        groups['name'],
+        decoded((groups['double'] ?? groups['single'] ?? '').replaceAll(/\r\n|[\n\r\t]/gu, ' ')),
+      ]);
   // Not by assignment: a file may name an attribute `__proto__`
   return Object.fromEntries(found);
 }
