@@ -194,6 +194,13 @@ test('the panel lets a frame wrap, and limits the sides that go by something', a
     field.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
   };
+  // Most sides have no limits, so the fields come when they are asked for
+  expect(label('Max. width')).toBeUndefined();
+  const limits = async (): Promise<void> => {
+    label('Limit how small and large it gets')?.querySelector('input')?.click();
+    await flush();
+  };
+  await limits();
   await type('Max. width', '150');
   await type('Gap between lines', '20');
   expect(shape(editor.now(), 'frame')).toMatchObject({
@@ -203,4 +210,27 @@ test('the panel lets a frame wrap, and limits the sides that go by something', a
   });
   await type('Max. width', '0');
   expect(shape(editor.now(), 'frame').sizing?.mostWidth).toBeUndefined();
+  await type('Max. width', '150');
+  await limits();
+  expect(label('Max. width')).toBeUndefined();
+  expect(shape(editor.now(), 'frame').sizing).toEqual({ width: 'content', height: 'content' });
+});
+test('in a column no arrow lies over the next one, and Shift+Enter goes out to the frame', async () => {
+  const editor = await open({ defaultDiagram: FRAMED });
+  await press(thing('a'), 50, 30);
+  const sides = (): (string | undefined)[] => all('[data-side]').map((el) => el.dataset['side']);
+  expect(sides()).toEqual(['e', 'w']);
+  await key('Enter', { shiftKey: true });
+  expect(sides()).toEqual(['n', 'e', 's', 'w']);
+  expect(all('aside label').some((el) => el.textContent.startsWith('Gap'))).toBe(true);
+  expect(editor.now()).toBe(FRAMED);
+});
+test('a frame that is to scroll cuts off what reaches beyond it too', async () => {
+  const editor = await open({ defaultDiagram: FRAMED });
+  await press(thing('frame'), 5, 5);
+  await choose('Scrolls when tried', 'down');
+  expect(shape(editor.now(), 'frame')).toMatchObject({ clips: true, scrolls: 'down' });
+  await choose('Scrolls when tried', 'none');
+  expect(shape(editor.now(), 'frame').clips).toBe(true);
+  expect(shape(editor.now(), 'frame').scrolls).toBeUndefined();
 });

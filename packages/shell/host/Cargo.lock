@@ -3049,6 +3049,7 @@ version = "0.0.0"
 dependencies = [
  "layer",
  "muda",
+ "png",
  "pollster",
  "rfd",
  "serde",

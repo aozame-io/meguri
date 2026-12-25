@@ -89,6 +89,14 @@ A drawing that goes from one form to the other and back is the same drawing, wit
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
 again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
 
+Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity`, broad arrows
+(`shape=flexArrow`), double lines (`shape=link`) and the small picture of a `label`; “Edit the look as text…” changes
+them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
+beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
+
+Some things look different here: a table in a text has no columns, and the shine of `glass` is not there. Pictures from other
+servers are not loaded. All of it stays in the file, until you write the text anew: then the table is gone from it.
+
 ## Files of Visio
 
 “Open” and `readDiagram` also take the files of Microsoft Visio (`.vsdx`, `.vsdm`, `.vstx`). The drawing becomes one of our
@@ -142,8 +150,8 @@ is what `screens` is asked for.
 
 “Try the screens” in the bar shows them one at a time, from the chosen one or the first, and goes on as the lines say.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
-seen while you try the screens. The other moves are buttons below the screen. A page of your own has the button too, as
-soon as a line leads from one frame to another.
+seen while you try the screens. Press beside the buttons, and for a moment you see where they are. The other moves are buttons below the screen. A page of your own has the button too, as
+soon as there is a screen from the list of shapes, or a line that leads from one frame to another.
 
 Choose a line, and “While you try the screens” in the format panel says how the next screen comes:
 
@@ -338,13 +346,13 @@ as `points`.
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
 shows with which. A side that you pull stops at the edges of others too.
 
-On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
+Where there is little room, as on a phone, the bar has some of its tools under “More tools”. On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
 
 ### The menu of the right button
 
 The menu has what can be done with the thing that was pressed: cut, copy and paste, delete, group, lock, what is in front,
-and making an auto layout or a component of it. On an empty place it pastes there, and chooses all shapes or all lines.
+and making an auto layout or a component of it, and choosing the frame around it. On an empty place it pastes there, and chooses all shapes or all lines.
 
 - “Copy the look” keeps the colors, the line and the letters of a thing, and “Paste the look” gives them to whatever is
   chosen then. Between two lines, the ends and the way go along too; a line takes only the line and the letters of a shape.
@@ -378,8 +386,8 @@ English name in any language. A shape that you press lands in the middle of what
 its text.
 
 “Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app. Each new one, and
-each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click its line in
-[the list of what is on the page](#the-list-of-what-is-on-the-page). The names are only seen while you edit, and tell the
+each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click the name or its line in
+[the list of what is on the page](#the-list-of-what-is-on-the-page). A press on the name chooses the screen. The names are only seen while you edit, and tell the
 way in “Try the screens”.
 
 To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its
@@ -524,6 +532,9 @@ drawn as a plain shape.
 
 ## Letters
 
+A new text is ready to be written on, and is as wide as its longest line. Pull a side of it, and it keeps that width, where its
+lines break. A text that you paste gets a width right away when its lines are long.
+
 Under “Text” in the format panel, make the text of the chosen things bold, italic, underlined or struck through, and choose
 its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
 place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
@@ -586,7 +597,7 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
   between them, by as little as it can.
 
 With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
-which keeps its size. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
+which keeps its size, as long as lines join it there and it has no auto layout. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
 a line to such a shape counts as a line to the container.
 
 The lines between the shapes find new ways, without the corners that were put in by hand. Moving apart leaves those
@@ -639,8 +650,8 @@ a word of its own, so diagrams.net shows all of it.
 
 ### Frames that scroll
 
-With “Cut off what reaches beyond it” on, choose under “Scrolls when tried” whether the frame scrolls up and down,
-sideways or both ways. In “Try the screens”, a wheel, a finger or the arrow keys then bring the rest into sight, as far as
+Choose under “Scrolls when tried” whether the frame scrolls up and down, sideways or both ways. That cuts off what
+reaches beyond it too. In “Try the screens”, a wheel, a finger or the arrow keys then bring the rest into sight, as far as
 the content goes. A frame may lie in another one that scrolls, such as a row of cards on a long page.
 What should stay where it is, such as a title or a bar with buttons, lies beside the frame. Or it lies in the frame, before
 the rest of it: choose it, and switch on “Stays when the frame scrolls”. A round button over a long list is made that way.
@@ -684,7 +695,8 @@ where the pointer is. The panel has the gap, the padding, and where things stand
 Pull a side by hand, and it becomes fixed. A frame cannot fit what fills it: when you choose “Fill the frame” along its
 direction, the frame becomes fixed there.
 
-A side that fits the content or fills the frame can have a least and a most length; 0 is no limit. A text with a most
+A side that fits the content or fills the frame can have a least and a most length: switch on “Limit how small and large
+it gets”. 0 is no limit. A text with a most
 width goes on in the next line there, if its text wraps.
 
 “Wrap into several lines” lets a frame that is laid out side by side go on below when it has no more room, as a list of
@@ -706,7 +718,7 @@ change with it, on every page.
 - Change a copy, and only that copy changes. The other parts of it still follow the component.
 
 While you edit, a component has a sign and its name over it, so that you can tell it from its copies. Of a variant you see
-which one it is too. Pictures and prints do not have the names.
+which one it is too. In a frame, where the name would lie on what is above, only the sign is there until you choose it. Pictures and prints do not have the names.
 
 What you changed in a copy stays when the component changes. That goes for each value: a button with a text of its own
 still takes a new color. If you give a copy the same value as the component, it follows the component there again.
@@ -743,7 +755,7 @@ A style is a color, a text or a length with a name. Use it in many places, chang
 
 - Choose a shape, and press the plus sign under “Styles” in the format panel to make a style of its fill, its line, the
   color of its text, or its text. A style of a text has the font, its size, and whether it is bold, italic, underlined or
-  struck through.
+  struck through. Its name can be typed at once.
 - A length is for the gap and the padding of a frame that lays out what is in it, and for the corner radius of a shape. Let
   all cards go by one length, and change the room in them in one place.
 - Choose other things, and choose the style in the same place.
@@ -1026,6 +1038,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
 | Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                    |
 | Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
+| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                  |
 | Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                           |
 | Ctrl+L                     | Locks what is chosen                                                                         |
 | Ctrl+F                     | Finds a text                                                                                 |
@@ -1034,6 +1047,10 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
 that opens the field itself comes before the input method. Copies go through the clipboard as the text of a
 `.drawio` file.
+
+What you paste goes into the screen or the container that is chosen, to the place that it had in its own one; in an auto
+layout it comes last. So a button of one screen is soon on the next, at the same place. A copied screen stands beside the
+others.
 
 A screen reader reads what is chosen, with its text and its place among the others.
 

@@ -28,31 +28,32 @@ export type AddingOptions = {
 };
 
 /** The middle of the part that is seen, or of the whole when nothing of it is. */
-function middleSeen(box: Box, sight: Box): Point {
+export function middleSeen(box: Box, sight: Box): Point {
   const [x, y] = [Math.max(box.x, sight.x), Math.max(box.y, sight.y)];
   const width = Math.min(box.x + box.width, sight.x + sight.width) - x;
   const height = Math.min(box.y + box.height, sight.y + sight.height) - y;
   return middle(width > 0 && height > 0 ? { x, y, width, height } : box);
 }
 
+/** The container that is chosen, or else the one that the chosen thing lies in; what is `without` is no such container. */
+export function chosenHome(editor: Editor, without?: ReadonlySet<string>): Placed | undefined {
+  const { family, placed } = editor.scene();
+  const [id = ''] = topmost(editor.page(), editor.selection());
+  const thing = family.byId.get(id);
+  if (thing === undefined) return undefined;
+  const home = [thing, ...around(family, thing)].find(
+    (one) =>
+      one.kind === 'shape' && one.container && !one.collapsed && without?.has(one.id) !== true,
+  );
+  return home === undefined || isLocked(family, home) ? undefined : placed.get(home.id);
+}
+
 export function addingCommands(editor: Editor, options: AddingOptions) {
   const { withNew, put, add, show, bring, sight } = options;
 
-  /** The container that is chosen, or else the one that the chosen thing lies in. */
-  const chosenHome = (): Placed | undefined => {
-    const { family, placed } = editor.scene();
-    const [id = ''] = topmost(editor.page(), editor.selection());
-    const thing = family.byId.get(id);
-    if (thing === undefined) return undefined;
-    const home = [thing, ...around(family, thing)].find(
-      (one) => one.kind === 'shape' && one.container && !one.collapsed,
-    );
-    return home === undefined || isLocked(family, home) ? undefined : placed.get(home.id);
-  };
-
   /** Something from a list, by a press: into the chosen container, or to the middle of what is seen. */
   const addToMiddle = (what: Stamp): void => {
-    const home = chosenHome();
+    const home = chosenHome(editor);
     if (home?.shape.stack !== undefined) {
       // Far below and to the right of all that is in it: it comes last
       const { x, y, width, height } = home.box;

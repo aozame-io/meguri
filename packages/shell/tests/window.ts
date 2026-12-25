@@ -6,7 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { pack } from '../src/pack';
+import { pack, programIn } from '../src/pack';
 
 const SAMPLE = join(import.meta.dir, 'sample');
 const LONGEST = 60_000;
@@ -40,7 +40,9 @@ const path = join(folder, EXPECTED.name);
 const page = join(folder, 'page');
 await Bun.build({ entrypoints: [join(SAMPLE, 'index.html')], outdir: page });
 await Bun.write(join(page, 'manifest.webmanifest'), Bun.file(join(SAMPLE, 'manifest.webmanifest')));
-const program = await pack({ page, outdir: join(folder, 'app') });
+const program = programIn(
+  await pack({ page, outdir: join(folder, 'app'), id: 'io.example.shell' }),
+);
 // After the build, which may take longer than what the page takes for "just now"
 await Bun.write(path, EXPECTED.text);
 const window = Bun.spawn([program, path], {

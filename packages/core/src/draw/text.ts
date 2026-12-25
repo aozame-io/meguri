@@ -3,6 +3,7 @@
  * saved SVG file is the same everywhere: a file with HTML in it is shown by few programs besides browsers.
  */
 import type { Page, RichText, Run, TextLook } from '../model';
+import { RULE } from '../runs';
 import { splitAtFormulas, type Formula, type Formulas } from './formulas';
 
 export type Font = { size: number; family: string; bold: boolean; italic: boolean };
@@ -34,6 +35,8 @@ export type TextLine = {
   /** From the top of this line to that of the next, and to what the letters stand on. */
   readonly height: number;
   readonly base: number;
+  /** It is a rule, as wide as the text may be. */
+  readonly isRule: boolean;
 };
 const WIDE =
   /[\u{1100}-\u{115F}\u{2E80}-\u{A4CF}\u{AC00}-\u{D7A3}\u{F900}-\u{FAFF}\u{FE30}-\u{FE6F}\u{FF00}-\u{FF60}\u{FFE0}-\u{FFE6}\u{1F300}-\u{1FAFF}\u{20000}-\u{3FFFD}]/u;
@@ -73,9 +76,15 @@ export function measuring(page: Document): Measure {
   };
 }
 
+/** How large the letters of a run are in the end: those below or above the others are smaller. */
+export const sizeOf = ({ size, level }: Run, look: TextLook): number =>
+  (size ?? look.size) * (level === undefined ? 1 : 0.75);
+/** How far they stand below the line of the others. */
+export const dropOf = ({ size, level }: Run, look: TextLook): number =>
+  level === undefined ? 0 : (size ?? look.size) * (level === 'sub' ? 0.2 : -0.35);
 const fontOf = (run: Run, look: TextLook): Font => ({
-  size: run.size ?? look.size,
-  family: look.family,
+  size: sizeOf(run, look),
+  family: run.family ?? look.family,
   bold: run.bold ?? look.bold,
   italic: run.italic ?? look.italic,
 });
@@ -110,8 +119,9 @@ function lineOf(all: readonly Piece[], look: TextLook): TextLine {
     base = Math.max(base, (formula.up / 1000 + AIR) * own);
     below = Math.max(below, (formula.down / 1000 + AIR) * own);
   }
-  const width = pieces.reduce((sum, piece) => sum + piece.width, 0);
-  return { pieces: merged(pieces), width, height: base + below, base };
+  const isRule = pieces.length === 1 && pieces[0]?.text === RULE;
+  const width = isRule ? 0 : pieces.reduce((sum, piece) => sum + piece.width, 0);
+  return { pieces: merged(pieces), width, height: base + below, base, isRule };
 }
 
 /**

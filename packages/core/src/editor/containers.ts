@@ -33,13 +33,22 @@ export function containerAt(
   point: Point,
   without?: ReadonlySet<string>,
 ): Placed | undefined {
-  for (const { id } of scene.order.toReversed()) {
+  return containersOf(scene).find(
+    (placed) => without?.has(placed.shape.id) !== true && isOn(placed, point),
+  );
+}
+/** All that something can be put into, from the front to the back. A drag asks one scene at each of its steps. */
+const open = new WeakMap<Scene, readonly Placed[]>();
+function containersOf(scene: Scene): readonly Placed[] {
+  const known = open.get(scene);
+  if (known !== undefined) return known;
+  const now = scene.order.toReversed().flatMap(({ id }) => {
     const placed = scene.placed.get(id);
-    if (placed === undefined || !placed.shape.container || placed.shape.collapsed) continue;
-    if (without?.has(id) === true || isLocked(scene.family, placed.shape)) continue;
-    if (isOn(placed, point)) return placed;
-  }
-  return undefined;
+    if (placed === undefined || !placed.shape.container || placed.shape.collapsed) return [];
+    return isLocked(scene.family, placed.shape) ? [] : [placed];
+  });
+  open.set(scene, now);
+  return now;
 }
 
 /** A shape that stands on the sheet, as it stands in a container there. */

@@ -46,6 +46,10 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
         if (typeof what !== 'string' && isScreen(shape)) stage()?.commands.addScreen(what);
         else stage()?.commands.addToMiddle(what);
         onAdded(event);
+        // A text is there to be written. In its field, an input method has the first letter too
+        const [added] = stage()?.editor.selection() ?? [];
+        if (shape === 'text' && event.detail > 0 && added !== undefined)
+          stage()?.commands.type(added);
       }}
     >
       {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}

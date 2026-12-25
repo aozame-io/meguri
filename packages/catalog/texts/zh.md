@@ -230,7 +230,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-design--first-button
 
-制作第一个按钮的步骤：点按列表中的图形并直接输入文字，输入颜色代码，再用右键菜单把它创建为组件。
+制作第一个按钮的步骤：点按列表中的图形并直接输入文字，输入颜色代码，为该颜色命名，再用右键菜单把它创建为组件。
 
 ## diagrams-design--first-screens
 
@@ -251,6 +251,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-files--look-as-text
 
 图形菜单中的“以文本编辑外观…”按 `.drawio` 文件中的写法显示外观，可以更改面板中没有的设置。
+
+## diagrams-files--from-drawio
+
+`.drawio` 文件会按原来的样子显示，包括面板中没有对应设置的外观：类图中的分隔线、宽箭头、双线，以及文字旁的小图片。
 
 ## diagrams-lines
 

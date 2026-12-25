@@ -6,7 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { pack } from '@meguri-dev/shell';
+import { pack, programIn } from '@meguri-dev/shell';
 
 const SAMPLE = join(import.meta.dir, 'sample');
 const LONGEST = 60_000;
@@ -29,7 +29,9 @@ const path = join(folder, 'found.json');
 const page = join(folder, 'page');
 await Bun.build({ entrypoints: [join(SAMPLE, 'index.html')], outdir: page });
 await Bun.write(join(page, 'manifest.webmanifest'), Bun.file(join(SAMPLE, 'manifest.webmanifest')));
-const program = await pack({ page, outdir: join(folder, 'app'), layer: true });
+const program = programIn(
+  await pack({ page, outdir: join(folder, 'app'), id: 'io.example.layer', layer: true }),
+);
 await Bun.write(path, '');
 const window = Bun.spawn([program, path], {
   stdio: ['ignore', 'inherit', 'inherit'],

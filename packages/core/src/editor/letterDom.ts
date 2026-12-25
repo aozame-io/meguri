@@ -1,5 +1,6 @@
 /** A text with its letters as elements of the page: written there, read back, and chosen. */
 import { darkOf } from '../draw/dark';
+import { familyOf, sizeOf } from '../draw/text';
 import { plain, type RichText, type Run, type TextLook } from '../model';
 import { joined, type Letters } from '../runs';
 
@@ -29,6 +30,14 @@ export function letterDom(element: HTMLElement, look: TextLook) {
     style.textDecoration = lines.join(' ').trim();
     if (run.color !== undefined) style.color = `light-dark(${run.color}, ${darkOf(run.color)})`;
     if (run.size !== undefined) style.fontSize = `${String(run.size / look.size)}em`;
+    if (run.family !== undefined) style.fontFamily = familyOf(run.family);
+    if (run.back !== undefined)
+      style.backgroundColor = `light-dark(${run.back}, ${darkOf(run.back)})`;
+    if (run.level !== undefined) {
+      style.verticalAlign = run.level === 'sub' ? 'sub' : 'super';
+      style.fontSize = `${String(sizeOf(run, look) / look.size)}em`;
+      style.lineHeight = '0';
+    }
     return span;
   };
   const write = (now: RichText): void => {

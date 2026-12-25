@@ -6,6 +6,7 @@ import { sameBox, type Box } from '../canvas/geometry';
 import type { Page, Shape } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
+import { anyOf } from '../shapes/things';
 import type { Anchor, Anchors, Sizing } from '../stack';
 import { patched } from './edits';
 import { stackAround } from './stackParts';
@@ -65,16 +66,14 @@ const shapeIn = (family: Family, id: string): Shape | undefined => {
   return thing?.kind === 'shape' ? thing : undefined;
 };
 
+const hasAnchors = anyOf((thing) => thing.kind === 'shape' && thing.anchors !== undefined);
 /**
  * The page after an edit, with what is held to the sides of a container that got another size. `base` is the page that
  * the sizes are counted from: before the first of several edits that are one step, so that a number that is typed digit
  * by digit does not squeeze things for good.
  */
 export function anchored(base: Page, before: Page, after: Page): Page {
-  const isHeld = after.things.some(
-    (thing) => thing.kind === 'shape' && thing.anchors !== undefined,
-  );
-  if (before === after || !isHeld) return after;
+  if (before === after || !hasAnchors(after.things)) return after;
   const [first, was, now] = [base, before, after].map((page) => familyOf(page.things));
   if (first === undefined || was === undefined || now === undefined) return after;
   const boxes = new Map<string, Box>();

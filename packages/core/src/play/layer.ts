@@ -28,6 +28,9 @@ export type Layer = {
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+/** How long the places are shown, in milliseconds. */
+const SHOWN = 800;
+
 const put = ({ style }: HTMLElement, { x, y, width, height }: Box) =>
   Object.assign(style, {
     translate: `${px(x)} ${px(y)}`,
@@ -49,6 +52,18 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   frame.setAttribute('aria-label', nameOf(view().scene, id));
   frame.toggleAttribute('data-real', real !== undefined);
   if (real !== undefined) frame.append(real);
+
+  let shown: ReturnType<typeof setTimeout> | undefined;
+  // Nothing marks the places that lead on, so a press beside them shows for a moment where they are
+  frame.addEventListener('click', ({ target }) => {
+    if (!(target instanceof Element) || target.closest('button') !== null) return;
+    if (real?.contains(target) === true) return;
+    clearTimeout(shown);
+    frame.dataset['shows'] = '';
+    shown = setTimeout(() => {
+      delete frame.dataset['shows'];
+    }, SHOWN);
+  });
 
   const svg = page.createElementNS(SVG, 'svg');
   frame.append(svg);

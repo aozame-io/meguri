@@ -247,6 +247,9 @@ function EditingItems(props: ItemsProps) {
       ) : null}
       <PortItems {...props} />
       <MenuSeparator />
+      {commands.hasHome() ? (
+        <MenuItem title={words.selectHome} onClick={() => commands.chooseHome()} />
+      ) : null}
       <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />
       <MenuItem title={words.toBack} onClick={() => commands.arrange('back')} />
       {second === undefined ? null : (

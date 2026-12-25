@@ -17,7 +17,8 @@ if (outdir === undefined) throw new Error('usage: bun packages/app/native.ts <fo
 const page = await mkdtemp(join(tmpdir(), 'meguri-page-'));
 try {
   await buildApp(page);
-  console.error(await pack({ page, outdir, layer: flag === '--layer' }));
+  const id = 'io.github.aozame-io.meguri';
+  console.error(await pack({ page, outdir, id, layer: flag === '--layer' }));
 } finally {
   await rm(page, { recursive: true, force: true });
 }

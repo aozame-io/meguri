@@ -31,7 +31,13 @@ function shapeTextBox(placed: Placed, measure: Measure): Box | undefined {
   const { shape, box, rotation, said } = asRuled(placed);
   // One that is turned mostly stays within the box of its shape
   const text = said?.text ?? shape.text;
-  if (text.length === 0 || rotation !== 0 || shape.textLook.sideways) return undefined;
+  if (
+    text.length === 0 ||
+    shape.textLook.unseen === true ||
+    rotation !== 0 ||
+    shape.textLook.sideways
+  )
+    return undefined;
   return textAround(text, shape.textLook, box, measure);
 }
 

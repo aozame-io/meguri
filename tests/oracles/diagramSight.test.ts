@@ -13,6 +13,7 @@ import { array, constantFrom, double, integer, record } from 'fast-check';
 
 import { sceneOf, type Scene } from '../../packages/core/src/draw/scene';
 import { guessed } from '../../packages/core/src/draw/text';
+import { moved } from '../../packages/core/src/editor/edits';
 import { createSight } from '../../packages/core/src/editor/sight';
 import { newShape } from '../../packages/core/src/file/fresh';
 import { newDiagram, TEXT_LOOK, type Thing } from '../../packages/core/src/model';
@@ -48,6 +49,7 @@ const look = record({
 /** So many that some are left out. */
 const MANY = 300;
 
+const OPTIONS = { measure: guessed, live: true };
 function sceneWith(items: readonly Item[]): { scene: Scene; ids: string[] } {
   const [page] = newDiagram('One').pages;
   const layer = page?.things.find(({ kind }) => kind === 'layer')?.id;
@@ -63,7 +65,7 @@ function sceneWith(items: readonly Item[]): { scene: Scene; ids: string[] } {
   }));
   const things = [...page.things, ...far, ...shapes];
   return {
-    scene: sceneOf({ ...page, things }, { measure: guessed, live: true }),
+    scene: sceneOf({ ...page, things }, OPTIONS),
     ids: shapes.map(({ id }) => id),
   };
 }
@@ -128,5 +130,18 @@ oracle<{ items: Item[]; looks: Look[] }>({
       if (width > 0 && height > 0 && right < 9000) expect(drawn.length).toBeLessThan(MANY);
       expect(sight(scene, view, { width, height }).marks).toBe(seen.marks);
     }
+    // A thing that is dragged comes into sight and goes out of it, as if all were looked at anew
+    const [stepping, whole] = [createSight(), createSight()];
+    let last = scene;
+    for (const [i, { x, y, scale, width, height }] of looks.entries())
+      for (const by of [0, 40, width, 4 * width]) {
+        const to = { x: by, y: by / 2 };
+        const page = moved(scene.page, [ids[i % ids.length] ?? ''], to);
+        last = sceneOf(page, OPTIONS, last);
+        const view = { x, y, scale };
+        const drawn = stepping(last, view, { width, height }).marks.map(({ key }) => key);
+        const all = whole(sceneOf(page, OPTIONS), view, { width, height }).marks;
+        expect(drawn).toEqual(all.map(({ key }) => key));
+      }
   },
 });

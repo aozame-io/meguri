@@ -1,6 +1,7 @@
 //! The windows of the app, each with a web view that fills it.
 use crate::asked::{Answer, Asked, Choice, Given, answer, failed, is_from_page, json};
 use crate::files::Files;
+use crate::layer::Drawn;
 use crate::page::Page;
 use crate::system;
 use std::collections::HashMap;
@@ -11,7 +12,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 use tao::dpi::LogicalSize;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
-use tao::window::{Window, WindowBuilder, WindowId};
+#[cfg(windows)]
+use tao::platform::windows::WindowBuilderExtWindows;
+use tao::window::{Icon, Window, WindowBuilder, WindowId};
 use wry::http::{Request, StatusCode};
 use wry::{NewWindowResponse, RequestAsyncResponder, WebContext, WebView, WebViewBuilder};
 
@@ -26,8 +29,7 @@ pub enum News {
 
 struct Shown {
     /// Gone before the window that it is in.
-    #[cfg(feature = "layer")]
-    _layer: Option<layer::Layer>,
+    _drawn: Drawn,
     window: Window,
     view: Rc<WebView>,
     files: Arc<Files>,
@@ -36,6 +38,7 @@ struct Shown {
 }
 pub struct App {
     name: String,
+    icon: Option<Icon>,
     page: Arc<Page>,
     added: String,
     news: EventLoopProxy<News>,
@@ -135,6 +138,7 @@ impl Host {
 impl App {
     pub fn new(
         name: String,
+        icon: Option<Icon>,
         page: Arc<Page>,
         added: String,
         news: EventLoopProxy<News>,
@@ -143,6 +147,7 @@ impl App {
             context: WebContext::new(Some(system::kept_in(&name)?)),
             language: system::language(),
             name,
+            icon,
             page,
             added,
             news,
@@ -159,8 +164,12 @@ impl App {
     ) -> Result<(), Box<dyn Error>> {
         let window = WindowBuilder::new()
             .with_title(&self.name)
-            .with_inner_size(LogicalSize::new(1280.0, 800.0))
-            .build(events)?;
+            .with_window_icon(self.icon.clone())
+            .with_inner_size(LogicalSize::new(1280.0, 800.0));
+        // Windows has another one for the taskbar
+        #[cfg(windows)]
+        let window = window.with_taskbar_icon(self.icon.clone());
+        let window = window.build(events)?;
         let id = window.id();
         let files = Arc::new(Files::default());
         let host = Arc::new(Host {
@@ -175,8 +184,7 @@ impl App {
             "(() => {{ const PASS = \"{}\";\n{}\n}})();",
             host.pass, self.added
         );
-        #[cfg(feature = "layer")]
-        let drawn = crate::layer::begin(&window, &self.language, &host.pass);
+        let drawn = Drawn::new(&window, &self.language, &host.pass);
         let titled = host.clone();
         let builder = WebViewBuilder::new_with_web_context(&mut self.context)
             .with_asynchronous_custom_protocol("app".into(), move |_, request, responder| {
@@ -200,13 +208,7 @@ impl App {
                 NewWindowResponse::Deny
             })
             .with_url(ADDRESS);
-        #[cfg(feature = "layer")]
-        let builder = match &drawn {
-            Some(layer) => builder
-                .with_initialization_script_for_main_only(layer.script(), true)
-                .with_ipc_handler(crate::layer::hears(layer)),
-            None => builder,
-        };
+        let builder = drawn.say_to(builder);
         #[cfg(target_os = "linux")]
         let view = {
             use tao::platform::unix::WindowExtUnix;
@@ -216,13 +218,9 @@ impl App {
         #[cfg(not(target_os = "linux"))]
         let view = builder.build(&window)?;
         let view = Rc::new(view);
-        #[cfg(feature = "layer")]
-        if let Some(layer) = &drawn {
-            crate::layer::lay_over(layer, &view);
-        }
+        drawn.lay_over(&view);
         let shown = Shown {
-            #[cfg(feature = "layer")]
-            _layer: drawn,
+            _drawn: drawn,
             window,
             view,
             files,
