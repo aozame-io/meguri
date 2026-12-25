@@ -225,6 +225,10 @@ oracle<Made>({
     let page = pageOf(made);
     let scene = sceneOf(page, options);
     for (const step of made.steps) {
+      // As in a drag, each step of which begins at the page from before the drag
+      const aside = after(page, { ...step, x: -step.x, y: step.y + 1 });
+      scene = sceneOf(aside, options, scene);
+      expect(seenIn(scene)).toEqual(seenIn(sceneOf(aside, options)));
       page = after(page, step);
       scene = sceneOf(page, options, scene);
       expect(seenIn(scene)).toEqual(seenIn(sceneOf(page, options)));

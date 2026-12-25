@@ -6,6 +6,7 @@
 import type { Kit } from '../kit';
 import type { Diagram, Page, Shape, Thing } from '../model';
 import { around, familyOf, withInner, type Family } from '../shapes/place';
+import { anyOf } from '../shapes/things';
 import { alike } from './likeness';
 
 /** A component with all that lies in it, in the order of the page. */
@@ -163,14 +164,8 @@ function followed(before: Diagram, now: Diagram): Diagram {
   return pages.every((page, i) => page === now.pages[i]) ? now : { ...now, pages };
 }
 
-const copies = new WeakMap<Page['things'], boolean>();
-function hasCopies({ things }: Page): boolean {
-  const before = copies.get(things);
-  if (before !== undefined) return before;
-  const has = things.some((thing) => thing.copyOf !== undefined);
-  copies.set(things, has);
-  return has;
-}
+const areCopies = anyOf((thing) => thing.copyOf !== undefined);
+const hasCopies = ({ things }: Page): boolean => areCopies(things);
 
 /** Components in components are followed one after the other. A file may hold what never comes to an end. */
 const MOST = 12;
