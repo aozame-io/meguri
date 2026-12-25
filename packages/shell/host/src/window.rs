@@ -1,11 +1,11 @@
 //! The windows of the app, each with a web view that fills it.
-use crate::asked::{Answer, Asked, Choice, Given, answer, failed, is_from_page, json};
+use crate::asked::{Choice, Given, json};
 use crate::files::Files;
+use crate::host::{Host, Hosts, pass};
 use crate::page::Page;
 use crate::system;
 use std::collections::HashMap;
 use std::error::Error;
-use std::hash::{BuildHasher, Hasher, RandomState};
 use std::path::PathBuf;
 use std::sync::Arc;
 use tao::dpi::LogicalSize;
@@ -13,7 +13,6 @@ use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
 #[cfg(windows)]
 use tao::platform::windows::WindowBuilderExtWindows;
 use tao::window::{Icon, Window, WindowBuilder, WindowId};
-use wry::http::{Request, StatusCode};
 use wry::{NewWindowResponse, RequestAsyncResponder, WebContext, WebView, WebViewBuilder};
 
 /// What has to be done on the first thread, where the windows are.
@@ -41,94 +40,22 @@ pub struct App {
     /// Where the web view keeps what the page stores.
     context: WebContext,
     language: String,
+    hosts: Hosts,
     windows: HashMap<WindowId, Shown>,
 }
 
 /// The page has this address in every web view; `app.localhost` is how Windows writes it.
 const ADDRESS: &str = "app://localhost/";
 const ON_WINDOWS: &str = "http://app.localhost/";
-const QUESTIONS: &str = "/~shell/";
 
-/// A word that nobody can guess: `RandomState` begins with numbers from the system.
-fn pass() -> String {
-    let some = || RandomState::new().build_hasher().finish();
-    format!("{:016x}{:016x}", some(), some())
+/// What the web view of a window is called where requests come in.
+fn name_of(id: WindowId) -> String {
+    format!("{id:?}")
 }
 fn is_own(address: &str) -> bool {
     [ADDRESS, ON_WINDOWS]
         .iter()
         .any(|own| address.starts_with(own))
-}
-
-/// What a window answers to its page.
-struct Host {
-    id: WindowId,
-    page: Arc<Page>,
-    files: Arc<Files>,
-    launched: Option<PathBuf>,
-    pass: String,
-    news: EventLoopProxy<News>,
-}
-impl Host {
-    fn answer(self: &Arc<Self>, request: Request<Vec<u8>>, responder: RequestAsyncResponder) {
-        let host = self.clone();
-        // A large file must not hold the windows up
-        std::thread::spawn(move || {
-            if let Some((answer, responder)) = host.now(&request, responder) {
-                responder.respond(answer);
-            }
-        });
-    }
-    /// Nothing when the first thread will answer.
-    fn now(
-        &self,
-        request: &Request<Vec<u8>>,
-        responder: RequestAsyncResponder,
-    ) -> Option<(Answer, RequestAsyncResponder)> {
-        let path = request.uri().path();
-        let Some(name) = path.strip_prefix(QUESTIONS) else {
-            let read = self.page.read(path);
-            let answer = read.map(|(body, kind)| answer(StatusCode::OK, kind, body));
-            return Some((answer.unwrap_or_else(|error| failed(&error)), responder));
-        };
-        let empty = |status| answer(status, "text/plain", vec![]);
-        if !is_from_page(request, &self.pass) {
-            return Some((empty(StatusCode::FORBIDDEN), responder));
-        }
-        let answer = match Asked::read(name, request.body()) {
-            None => empty(StatusCode::BAD_REQUEST),
-            Some(Asked::Launched) => {
-                let given = self.launched.iter();
-                let given: Vec<_> = given.map(|path| Given::new(&self.files, path)).collect();
-                json(&given)
-            }
-            Some(Asked::Read(number)) => match self.files.read(number) {
-                Ok((body, at)) => {
-                    let mut answer = answer(StatusCode::OK, "application/octet-stream", body);
-                    answer.headers_mut().insert("x-written", at.into());
-                    answer
-                }
-                Err(error) => failed(&error),
-            },
-            Some(Asked::Write(number)) => match self.files.write(number, request.body()) {
-                Ok(()) => empty(StatusCode::OK),
-                Err(error) => failed(&error),
-            },
-            Some(Asked::Choose(choice)) => {
-                self.tell(News::Choose(self.id, choice, responder));
-                return None;
-            }
-            Some(Asked::Closing(loses)) => {
-                self.tell(News::Closing(self.id, loses));
-                empty(StatusCode::OK)
-            }
-        };
-        Some((answer, responder))
-    }
-    fn tell(&self, news: News) {
-        // An app that has ended has nothing more to do
-        let _ = self.news.send_event(news);
-    }
 }
 
 impl App {
@@ -147,6 +74,7 @@ impl App {
             page,
             added,
             news,
+            hosts: Hosts::default(),
             windows: HashMap::new(),
         })
     }
@@ -181,10 +109,19 @@ impl App {
             host.pass, self.added
         );
         let titled = host.clone();
-        let builder = WebViewBuilder::new_with_web_context(&mut self.context)
-            .with_asynchronous_custom_protocol("app".into(), move |_, request, responder| {
-                host.answer(request, responder);
-            })
+        let name = name_of(id);
+        self.hosts.add(name.clone(), host);
+        // On Linux the first window takes the requests of all, for they share the context
+        let is_taken = self.context.is_custom_protocol_registered("app");
+        let mut builder = WebViewBuilder::new_with_web_context(&mut self.context).with_id(&name);
+        if !is_taken {
+            let hosts = self.hosts.clone();
+            builder = builder.with_asynchronous_custom_protocol(
+                "app".into(),
+                move |name, request, responder| hosts.answer(name, request, responder),
+            );
+        }
+        let builder = builder
             .with_initialization_script_for_main_only(added, true)
             .with_clipboard(true)
             .with_devtools(cfg!(debug_assertions))
@@ -227,8 +164,12 @@ impl App {
         };
         let is_silent = std::mem::replace(&mut shown.is_asked, true);
         if is_silent || shown.view.evaluate_script("shellMayClose()").is_err() {
-            self.windows.remove(&id);
+            self.close(id);
         }
+    }
+    fn close(&mut self, id: WindowId) {
+        self.windows.remove(&id);
+        self.hosts.remove(&name_of(id));
     }
     pub fn hear(&mut self, news: News) {
         match news {
@@ -249,7 +190,7 @@ impl App {
                     responder.respond(json(&given.collect::<Vec<_>>()));
                 });
             }
-            News::Closing(id, false) | News::Close(id) => drop(self.windows.remove(&id)),
+            News::Closing(id, false) | News::Close(id) => self.close(id),
             News::Closing(id, true) => {
                 let Some(shown) = self.windows.get_mut(&id) else {
                     return;
