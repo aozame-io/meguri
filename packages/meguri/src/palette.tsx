@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
-import { PICTURES, stampOf } from '@meguri-dev/core/internal';
+import { isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
 
 import { ImageIcon, TypeIcon } from '#icons';
 import { useRef, useState } from '#jsx';
@@ -43,8 +43,8 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
       onPointerDown={(event: PressEvent) => dragIn(event, stage, stampOf(shape, name))}
       onClick={(event: ClickEvent) => {
         const what = stampOf(shape, name);
-        if (typeof what === 'string') stage()?.commands.addToMiddle(what);
-        else stage()?.commands.stamp(what);
+        if (typeof what !== 'string' && isScreen(shape)) stage()?.commands.addScreen(what);
+        else stage()?.commands.addToMiddle(what);
         onAdded(event);
       }}
     >

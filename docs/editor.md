@@ -371,11 +371,16 @@ dots duplicates the page, with everything on it but the comments, or moves it to
 
 ## The list of shapes
 
-The list has the shapes in seven kinds: general ones, containers, the signs of flowcharts, those of
+The list has the shapes in eight kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, those of BPMN, the devices of a network, and arrows.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
-English name in any language. A shape that you press lands in the middle of what you see, and the next letters you type are
+English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen, and the next letters you type are
 its text.
+
+“Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app. Each new one, and
+each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click its line in
+[the list of what is on the page](#the-list-of-what-is-on-the-page). The names are only seen while you edit, and tell the
+way in “Try the screens”.
 
 To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its
 place, its size, its text, its lines, and the look that was given to it. Several can be changed at once. Containers,
@@ -659,7 +664,7 @@ and whole screens.
 
 There are three ways to a frame:
 
-- Take “Frame, auto layout” from the containers in the list of shapes, and drag shapes into it.
+- Take “Frame, auto layout” from the screens in the list of shapes, and drag shapes into it.
 - Choose shapes on the page and press Shift+A, or “Frame with auto layout” in the menu “Order and groups”. The frame
   goes around them where they stand, and takes over their direction and the gap between them.
 - Choose a container, and give it a “Direction” under “Auto layout” in the format panel.
