@@ -5,6 +5,7 @@
  */
 import { BPMN_FORMS } from './bpmnForms';
 import { FIGURES } from './figures';
+import { FILE_FORMS, rectangle } from './fileForms';
 import { FLOW_FORMS } from './flowForms';
 import { FLOW_SIGNS } from './flowSigns';
 import { box, cut, fixedRadius, ink, lengthOf, type Form, type Params } from './form';
@@ -52,7 +53,7 @@ const swimlane: Form = {
 };
 
 export const FORMS = {
-  rectangle: { outline: box },
+  rectangle,
   text: { outline: box },
   image: { outline: box },
   group: { outline: box },
@@ -214,15 +215,19 @@ const CORNERED: ReadonlySet<string> = new Set([
   'doubleArrow',
 ]);
 export const canRound = (shape: string): boolean =>
-  CORNERED.has(shape) || (!Object.hasOwn(FORMS, shape) && stencilIn(shape) === undefined);
+  CORNERED.has(shape) ||
+  (!Object.hasOwn(FORMS, shape) && !FILE_FORMS.has(shape) && stencilIn(shape) === undefined);
 /** Whether only what lies in the form is drawn, and not its outline. */
 export const isBare = (shape: string): boolean =>
-  BARE.has(shape) || stencilIn(shape)?.isBare === true;
+  BARE.has(shape) || (FILE_FORMS.get(shape) ?? stencilIn(shape))?.isBare === true;
 
 /** The form of that name, or the one that is in it; a rectangle for a name that we do not know. */
 export function formOf(shape: string): Form {
   const known: Readonly<Record<string, Form>> = FORMS;
-  return (Object.hasOwn(known, shape) ? known[shape] : stencilIn(shape)) ?? FORMS.rectangle;
+  return (
+    (Object.hasOwn(known, shape) ? known[shape] : (FILE_FORMS.get(shape) ?? stencilIn(shape))) ??
+    FORMS.rectangle
+  );
 }
 
 /** How round the corners are: in pixels, or in percent of the shorter side, and at most half of that. */
