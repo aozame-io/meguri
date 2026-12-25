@@ -6,21 +6,8 @@
  */
 import { dirname } from 'node:path';
 
-/**
- * What clippy stops besides its defaults. Given here and not in each Cargo.toml (`[lints]`), so that
- * a new crate cannot leave it out.
- */
-const LINTS = [
-  // 警告も 1 件で落とす（bun lint・stylelint と同じ）
-  'warnings',
-  // 既定より細かい検査。合わない所は、理由を書いて外す
-  'clippy::pedantic',
-  // `unsafe` には、なぜ安全かを `// SAFETY:` で書く
-  'clippy::undocumented_unsafe_blocks',
-  // 外すときは `#[allow]` ではなく `#[expect(…, reason = "…")]`。理由が要り、効かなくなった `expect` は警告になる
-  'clippy::allow_attributes',
-  'clippy::allow_attributes_without_reason',
-];
+/** The rules shared by the repositories of aozame-io. */
+const SHARED = 'node_modules/@aozame/dev-tools';
 
 /** `Cargo.lock` has to be committed and up to date, as bun.lock in CI. */
 const EVERYTHING = ['--workspace', '--all-features', '--locked'];
@@ -101,16 +88,19 @@ await run(['rustup', 'toolchain', 'install']);
 if (task === 'fmt' || task === 'fmt:check') {
   // `cargo fmt` は mod で辿れるファイルしか見ないので、一覧を渡す
   const check = task === 'fmt:check' ? ['--check'] : [];
-  if (sources.length > 0) await run(['rustfmt', ...check, ...sources]);
+  if (sources.length > 0)
+    await run(['rustfmt', ...check, '--config-path', `${SHARED}/rustfmt.toml`, ...sources]);
 } else {
+  // What clippy stops besides its defaults. Given to cargo and not written in each Cargo.toml (`[lints]`),
+  // so that a new crate cannot leave it out
+  const args = await Bun.file(`${SHARED}/clippy.args`).text();
+  const lints = args.split('\n').filter((line) => line !== '');
   for (const manifest of await workspaces(manifests)) {
     // oxlint-disable-next-line no-await-in-loop -- 一瞬で終わる
     if (!(await canBuild(manifest))) continue;
     const where = ['--manifest-path', manifest, ...EVERYTHING];
     const command =
-      task === 'lint'
-        ? ['clippy', ...where, '--all-targets', '--', ...LINTS.flatMap((name) => ['-D', name])]
-        : ['test', ...where];
+      task === 'lint' ? ['clippy', ...where, '--all-targets', '--', ...lints] : ['test', ...where];
     // oxlint-disable-next-line no-await-in-loop -- 順に: cargo は 1 つで全部のコアを使う
     await run(['cargo', ...command]);
   }

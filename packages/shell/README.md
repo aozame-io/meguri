@@ -14,7 +14,7 @@ await pack({ page: 'dist/app', outdir: 'dist/native', id: 'io.example.app' });
 
 `page` は、`index.html` と `manifest.webmanifest` のあるフォルダーです。`id` は、ほかのアプリと重ならない名前で、Mac がアプリを見分けるのに使います。設定ファイルはありません。名前、アイコン、開けるファイルの種類は manifest から取ります。
 
-```
+```text
 dist/native/
   meguri    窓。`./meguri 図.megu` でファイルを開く
   page/     Web アプリ。渡したものと同じ

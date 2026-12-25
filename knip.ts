@@ -1,7 +1,9 @@
 /** 未使用のファイル・export・依存の検査（`mise run lint:unused`）。 */
+import shared from '@aozame/dev-tools/knip';
 import type { KnipConfig } from 'knip';
 
 export default {
+  ...shared,
   // `#jsx/*` は、JSX の変換が作る import だけが使う
   ignoreIssues: {
     'packages/meguri/package.json': ['subpaths'],
@@ -13,11 +15,9 @@ export default {
     '.': {
       // oxfmt.config.ts は bun fmt が読む
       entry: ['scripts/*.ts', 'tests/**/*.test.ts', 'oxfmt.config.ts'],
-      project: ['*.ts', 'config/**', 'scripts/**/*.ts', 'tests/**/*.ts'],
+      project: ['*.ts', 'scripts/**/*.ts', 'tests/**/*.ts'],
       // packages/meguri/tests/sampleApp.ts が、試験のアプリに名前で入れる
       ignoreDependencies: ['react', 'react-dom', '@types/react-dom'],
-      // `bun lint`
-      ignoreBinaries: ['lint'],
     },
     // pack.ts が 3 つの入口を束ねる
     'packages/core': { project: ['**/*.ts'] },
