@@ -30,6 +30,7 @@ import { ShapesPanel } from './shapesPanel';
 import { useComments } from './useComments';
 import { useFormulas } from './useFormulas';
 import { useKits } from './useKits';
+import { useSheet } from './useSheet';
 import { wordsOf } from './words';
 
 import '@meguri-dev/core/stage.css';
@@ -58,6 +59,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
   const commenting = useComments(stage, words, panels.comments);
+  useSheet(stage, panels);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
     props,

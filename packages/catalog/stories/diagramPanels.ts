@@ -100,6 +100,12 @@ export async function settleComment({ canvas, canvasElement, userEvent }: Steps)
   const panel = within(await canvas.findByRole('complementary', { name: 'Comments' }));
   await userEvent.click(await panel.findByRole('button', { name: /The button says/u }));
   await expect(await panel.findByText('“Open the cart”.')).toBeVisible();
+  // The place that it is about is in sight, also on a phone, where the panel is below the drawing
+  await waitFor(() => {
+    const sign = canvas.getByRole('button', { name: /^Comment 1,/u }).getBoundingClientRect();
+    const [x, y] = [sign.x + sign.width / 2, sign.y + sign.height / 2];
+    void expect(document.elementFromPoint(x, y)).toHaveTextContent('1');
+  });
   await userEvent.click(panel.getByRole('button', { name: 'Settle' }));
   await expect(await canvas.findByRole('button', { name: 'Comments (1 open)' })).toBeVisible();
   await userEvent.click(panel.getByRole('checkbox', { name: 'Show settled ones' }));

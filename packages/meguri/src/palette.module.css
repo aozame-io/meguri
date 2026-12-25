@@ -3,6 +3,11 @@
   padding: var(--soroe-space-s);
 }
 
+/* The button that empties it is not there yet, and the column has no room to spare for the words */
+.find input:placeholder-shown {
+  padding-inline-end: var(--soroe-space-2xs);
+}
+
 .nothing {
   margin: 0;
   font-size: var(--soroe-text-s);
