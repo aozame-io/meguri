@@ -10,6 +10,7 @@ import {
   withWay,
 } from '@meguri-dev/core/internal';
 
+import { useState } from '#jsx';
 import { Choice } from '#soroe-ui';
 
 import { ChooseRow, NumberRow } from './fields';
@@ -98,40 +99,76 @@ const LIMITS = {
   height: { least: 'leastHeight', most: 'mostHeight' },
 } as const;
 
-/** What one side of a shape goes by, and how short and long that may make it. */
-function SideRows({ editor, words, ids, side, sizing, can }: SideProps) {
+const ENDS = ['least', 'most'] as const;
+
+/** What one side of a shape goes by. */
+function SideRow({ editor, words, ids, side, sizing, can }: SideProps) {
+  return (
+    <ChooseRow
+      label={{ width: words.widthBy, height: words.heightBy }[side]}
+      value={sizing?.[side] ?? 'fixed'}
+      options={[
+        ['fixed', words.sizings.fixed],
+        ...(can.content ? [['content', words.sizings.content] as const] : []),
+        ...(can.fill ? [['fill', words.sizings.fill] as const] : []),
+      ]}
+      onChange={(to) => {
+        const now = to === 'content' || to === 'fill' ? to : undefined;
+        editor.edit((page) => withSizing(page, ids, side, now));
+      }}
+    />
+  );
+}
+
+/** How short and how long the sides may get that go by something. Most have no limits, and do not show the fields. */
+function LimitRows({ editor, words, ids, sizing }: SomeProps & { sizing: Sizing | undefined }) {
+  const [isAsked, setIsAsked] = useState(false);
+  const sides = SIDES.filter((side) => sizing?.[side] !== undefined);
+  if (sizing === undefined || sides.length === 0) return null;
+  const set = SIDES.flatMap((side) =>
+    ENDS.flatMap((limit) =>
+      sizing[LIMITS[side][limit]] === undefined ? [] : [[side, limit] as const],
+    ),
+  );
+  const isShown = isAsked || set.length > 0;
   return (
     <>
-      <ChooseRow
-        label={{ width: words.widthBy, height: words.heightBy }[side]}
-        value={sizing?.[side] ?? 'fixed'}
-        options={[
-          ['fixed', words.sizings.fixed],
-          ...(can.content ? [['content', words.sizings.content] as const] : []),
-          ...(can.fill ? [['fill', words.sizings.fill] as const] : []),
-        ]}
-        onChange={(to) => {
-          const now = to === 'content' || to === 'fill' ? to : undefined;
-          editor.edit((page) => withSizing(page, ids, side, now));
-        }}
-      />
-      {sizing?.[side] === undefined
-        ? null
-        : (['least', 'most'] as const).map((limit) => (
-            <NumberRow
-              key={limit}
-              label={words[limit][side]}
-              value={sizing[LIMITS[side][limit]] ?? 0}
-              min={0}
-              max={10_000}
-              onChange={(length) => {
-                const to = length === 0 ? undefined : length;
-                editor.edit((page) => withLimit(page, ids, [side, limit], to), {
-                  group: `${limit} ${side}`,
-                });
-              }}
-            />
-          ))}
+      <div className={s['checks']}>
+        <Choice
+          type="checkbox"
+          checked={isShown}
+          onChange={(on: boolean) => {
+            setIsAsked(on);
+            if (!on && set.length > 0)
+              editor.edit((page) =>
+                set.reduce((next, which) => withLimit(next, ids, which, undefined), page),
+              );
+          }}
+        >
+          {words.limits}
+        </Choice>
+      </div>
+      {isShown
+        ? sides.flatMap((side) =>
+            ENDS.map((limit) => (
+              <NumberRow
+                key={`${side} ${limit}`}
+                label={words[limit][side]}
+                value={sizing[LIMITS[side][limit]] ?? 0}
+                min={0}
+                max={10_000}
+                onChange={(length) => {
+                  // While 0 is typed the fields stay
+                  setIsAsked(true);
+                  const to = length === 0 ? undefined : length;
+                  editor.edit((page) => withLimit(page, ids, [side, limit], to), {
+                    group: `${limit} ${side}`,
+                  });
+                }}
+              />
+            )),
+          )
+        : null}
     </>
   );
 }
@@ -161,9 +198,10 @@ export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Sh
       )}
       {can.content || can.fill
         ? SIDES.map((side) => (
-            <SideRows key={side} {...{ editor, words, ids, side, can }} sizing={shape.sizing} />
+            <SideRow key={side} {...{ editor, words, ids, side, can }} sizing={shape.sizing} />
           ))
         : null}
+      <LimitRows key={shape.id} {...{ editor, words, ids }} sizing={shape.sizing} />
     </section>
   );
 }

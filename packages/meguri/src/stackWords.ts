@@ -20,6 +20,8 @@ export type StackWords = {
   widthBy: string;
   heightBy: string;
   sizings: Named<NonNullable<Sizing['width']> | 'fixed'>;
+  /** Shows the fields for that. */
+  limits: string;
   /** How short and how long such a side may get; 0 is no limit. */
   least: Named<'width' | 'height'>;
   most: Named<'width' | 'height'>;
@@ -71,6 +73,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     widthBy: 'Width by',
     heightBy: 'Height by',
     sizings: { fixed: 'Fixed', content: 'Fit the content', fill: 'Fill the frame' },
+    limits: 'Limit how small and large it gets',
     least: { width: 'Min. width', height: 'Min. height' },
     most: { width: 'Max. width (0: none)', height: 'Max. height (0: none)' },
     makeStack: 'Frame with auto layout',
@@ -116,6 +119,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     widthBy: '幅の決め方',
     heightBy: '高さの決め方',
     sizings: { fixed: '固定', content: '中身に合う', fill: 'いっぱい' },
+    limits: '最小と最大を決める',
     least: { width: '最小の幅', height: '最小の高さ' },
     most: { width: '最大の幅（0 はなし）', height: '最大の高さ（0 はなし）' },
     makeStack: '自動レイアウトの枠で囲む',
@@ -161,6 +165,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     widthBy: '宽度方式',
     heightBy: '高度方式',
     sizings: { fixed: '固定', content: '适应内容', fill: '填满框架' },
+    limits: '限制最小和最大尺寸',
     least: { width: '最小宽度', height: '最小高度' },
     most: { width: '最大宽度（0 为不限）', height: '最大高度（0 为不限）' },
     makeStack: '用自动布局框架包住',

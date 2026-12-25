@@ -1,5 +1,5 @@
 /** Texts of which each piece can look another way: parts of them, and what is changed about those. */
-import type { RichText, Run, TextLook } from './model';
+import type { RichText, Run, TextLook, Thing } from './model';
 
 /** How letters look, where that is not as the whole text. */
 export type Letters = Omit<Run, 'text'>;
@@ -15,8 +15,20 @@ export type LettersSeen = {
 
 const SIGNS = ['bold', 'italic', 'underline', 'strike'] as const;
 export type LetterSign = (typeof SIGNS)[number];
-const KEYS = [...SIGNS, 'color', 'size'] as const;
+const KEYS = [...SIGNS, 'color', 'size', 'family', 'back', 'level', 'align'] as const;
 const alike = (a: Letters, b: Letters): boolean => KEYS.every((key) => a[key] === b[key]);
+export const sameLetters = (a: RichText, b: RichText): boolean =>
+  a.length === b.length &&
+  a.every((run, i) => {
+    const other = b[i];
+    return other?.text === run.text && alike(run, other);
+  });
+
+/** A line with nothing but this is drawn as a rule, from one side of the text to the other. */
+export const RULE = '\u{2E3B}';
+/** Where those lines begin. */
+export const ruleLines = (text: string): number[] =>
+  [...text.matchAll(new RegExp(`^${RULE}$`, 'gmu'))].map(({ index }) => index);
 
 /** Runs with the same look as one, and none that are empty. */
 export function joined(runs: readonly Run[]): RichText {
@@ -51,7 +63,8 @@ function lettersBefore(text: RichText, at: number): Letters {
 }
 
 /** Without what is as the whole text is anyway. */
-function bare(run: Run, look: TextLook): Run {
+function bare(run: Run, whole: TextLook): Run {
+  const look: Letters = whole;
   const own = Object.entries(lettersOf(run)).filter(
     ([key, value]) => value !== undefined && KEYS.some((one) => one === key && look[one] !== value),
   );
@@ -138,3 +151,9 @@ export function settledLetters(
     look: Object.fromEntries(mixed.map((key) => [key, false])),
   };
 }
+
+/** The thing with another text. What somebody writes is there to be seen. */
+export const worded = (thing: Thing, text: RichText): Thing =>
+  thing.kind === 'layer' || thing.textLook.unseen !== true
+    ? { ...thing, text }
+    : { ...thing, text, textLook: { ...thing.textLook, unseen: undefined } };

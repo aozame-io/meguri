@@ -2,23 +2,16 @@
 import {
   LOOK,
   NO_ARROW,
-  SKETCH_FILLS,
   TEXT_LOOK,
-  type Arrow,
   type Datum,
   type Diagram,
   type End,
-  type Flow,
-  type Look,
   type Page,
-  type RichText,
-  type Run,
-  type Sketch,
-  type TextLook,
   type Thing,
 } from '../model';
 import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
+import { readBody } from './bodies';
 import { readArranged } from './columns';
 import { readComment } from './comments';
 import { readComponent, readTold } from './components';
@@ -28,11 +21,10 @@ import { DiagramError } from './error';
 import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
+import { arrow, flow, look, richText, textLook } from './ownLooks';
 import { readPassage } from './passages';
 import { readRule } from './rules';
-import { readShade } from './shades';
 import { soundPage } from './sound';
-import { readSpacing } from './spacings';
 import { readStyles } from './styles';
 import {
   type Read,
@@ -46,7 +38,6 @@ import {
   partsOf,
   point,
   record,
-  sides,
   string,
   wrong,
 } from './values';
@@ -60,93 +51,12 @@ export const TYPE = 'meguri';
  */
 export const VERSION = 1;
 
-const run: Read<Run> = (value, at) => {
-  const { need, get } = partsOf(value, at);
-  return {
-    text: need('text', string),
-    bold: get('bold', flag, undefined),
-    italic: get('italic', flag, undefined),
-    underline: get('underline', flag, undefined),
-    strike: get('strike', flag, undefined),
-    color: get('color', color, undefined),
-    size: get('size', number, undefined),
-  };
-};
-/** A text of one look is written as it is, and else as a list of its pieces. */
-const richText: Read<RichText> = (value, at) =>
-  typeof value === 'string' ? (value === '' ? [] : [{ text: value }]) : list(run)(value, at);
-
-const sketch: Read<Sketch> = (value, at) => {
-  const { get } = partsOf(value, at);
-  return {
-    fill: get('fill', oneOf(...SKETCH_FILLS), 'hachure'),
-    gap: get('gap', number, undefined),
-    angle: get('angle', number, undefined),
-    weight: get('weight', number, undefined),
-    jiggle: get('jiggle', number, undefined),
-  };
-};
-const look: Read<Look> = (value, at) => {
-  const { get } = partsOf(value, at);
-  return {
-    fill: get('fill', maybe(color), LOOK.fill),
-    gradient: get('gradient', maybe(color), LOOK.gradient),
-    gradientTo: get('gradientTo', oneOf('north', 'east', 'south', 'west'), LOOK.gradientTo),
-    body: get('body', maybe(color), LOOK.body),
-    stroke: get('stroke', maybe(color), LOOK.stroke),
-    strokeWidth: get('strokeWidth', number, LOOK.strokeWidth),
-    dash: get('dash', list(number), LOOK.dash),
-    opacity: get('opacity', number, LOOK.opacity),
-    rounded: get('rounded', flag, LOOK.rounded),
-    shadow: get('shadow', flag, LOOK.shadow),
-    shade: get('shade', readShade, undefined),
-    sketch: get('sketch', maybe(sketch), LOOK.sketch),
-  };
-};
-const textLook: Read<TextLook> = (value, at) => {
-  const { get } = partsOf(value, at);
-  return {
-    size: get('size', number, TEXT_LOOK.size),
-    family: get('family', string, TEXT_LOOK.family),
-    color: get('color', color, TEXT_LOOK.color),
-    bold: get('bold', flag, TEXT_LOOK.bold),
-    italic: get('italic', flag, TEXT_LOOK.italic),
-    underline: get('underline', flag, TEXT_LOOK.underline),
-    strike: get('strike', flag, TEXT_LOOK.strike),
-    ...readSpacing(value, at),
-    align: get('align', oneOf('left', 'center', 'right'), TEXT_LOOK.align),
-    valign: get('valign', oneOf('top', 'middle', 'bottom'), TEXT_LOOK.valign),
-    wraps: get('wraps', flag, TEXT_LOOK.wraps),
-    sideways: get('sideways', flag, TEXT_LOOK.sideways),
-    back: get('back', maybe(color), TEXT_LOOK.back),
-    beside: get('beside', point, TEXT_LOOK.beside),
-    inset: get('inset', sides, TEXT_LOOK.inset),
-  };
-};
 const end: Read<End> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
     thing: get('thing', string, undefined),
     at: get('at', point, undefined),
     point: get('point', point, undefined),
-  };
-};
-const flow: Read<Flow> = (value, at) => {
-  const { get } = partsOf(value, at);
-  return {
-    as: get('as', oneOf('dash', 'dot', 'ring'), 'dash'),
-    reverse: get('reverse', flag, false),
-    time: get('time', number, undefined),
-    count: get('count', number, undefined),
-    size: get('size', number, undefined),
-  };
-};
-const arrow: Read<Arrow> = (value, at) => {
-  const { get } = partsOf(value, at);
-  return {
-    head: get('head', string, NO_ARROW.head),
-    size: get('size', number, NO_ARROW.size),
-    filled: get('filled', flag, NO_ARROW.filled),
   };
 };
 const size: Read<{ width: number; height: number }> = (value, at) => {
@@ -208,7 +118,8 @@ const thing =
     };
     if (kind === 'layer') return { ...common, kind };
     const looks = { look: get('look', look, LOOK), textLook: get('textLook', textLook, TEXT_LOOK) };
-    if (kind === 'line')
+    if (kind === 'line') {
+      const leans = get('leans', maybe(oneOf('across', 'down')), undefined);
       return {
         ...common,
         ...looks,
@@ -217,15 +128,18 @@ const thing =
         to: need('to', end),
         via: get('via', list(point), []),
         route: get('route', oneOf('straight', 'orthogonal', 'around'), 'straight'),
+        ...(leans === undefined ? {} : { leans }),
         curved: get('curved', flag, false),
         start: get('start', arrow, NO_ARROW),
         end: get('end', arrow, NO_ARROW),
         flow: get('flow', flow, undefined),
         jump: get('jump', readJump, undefined),
         passage: get('passage', readPassage, undefined),
+        body: get('body', readBody, undefined),
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),
       };
+    }
     const way = get('way', readWay, undefined);
     return {
       ...common,

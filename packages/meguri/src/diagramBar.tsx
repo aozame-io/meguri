@@ -1,47 +1,36 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { OwnShape, Screens, Stage, Thing } from '@meguri-dev/core';
+import type { OwnShape, Screens, Stage } from '@meguri-dev/core';
 import type { ToolName } from '@meguri-dev/core/internal';
 
 import {
   CopyIcon,
-  ExpandIcon,
   LayersIcon,
   LineIcon,
-  MapIcon,
   MessageIcon,
   MoveIcon,
   PencilIcon,
   PanelLeftIcon,
   PanelRightIcon,
-  PauseIcon,
-  PlayIcon,
   PointerIcon,
   RedoIcon,
   RulerIcon,
-  SearchIcon,
   TrashIcon,
   UndoIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
 } from '#icons';
 import { useId, useState } from '#jsx';
-import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '#soroe-ui';
+import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#soroe-ui';
 
 import type { Wanted } from './downloads';
-import { ExploreButton } from './exploreWindow';
 import { FileMenu } from './fileMenu';
 import { FreehandIcon } from './freehandIcon';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
-import { percentOf } from './percent';
-import { PlayButton } from './playWindow';
 import type { PrintLook } from './printing';
+import { MoreTools, ViewTools } from './viewTools';
 import { languageOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
-
-const hasFlow = (thing: Thing): boolean => thing.kind === 'line' && thing.flow !== undefined;
 
 export type DiagramBarProps = {
   stage: Stage | undefined;
@@ -87,6 +76,8 @@ export function DiagramBar(props: DiagramBarProps) {
   const fromTextId = useId();
   const fromTemplateId = useId();
   const [asked, setAsked] = useState(false);
+  // What only looks at a drawing has few tools, and room for all of them
+  const isShort = narrow && !readOnly;
   const between = narrow ? null : <ToolSeparator />;
   const tool = (name: ToolName, label: string, icon: typeof MoveIcon | typeof FreehandIcon) => {
     const Icon = icon;
@@ -119,7 +110,7 @@ export function DiagramBar(props: DiagramBarProps) {
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
       {readOnly ? null : tool('line', words.line, LineIcon)}
-      {readOnly ? null : tool('pen', words.pen, PencilIcon)}
+      {readOnly || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
       {readOnly ? null : tool('freehand', words.freehand, FreehandIcon)}
       {between}
       {readOnly ? null : (
@@ -183,49 +174,16 @@ export function DiagramBar(props: DiagramBarProps) {
           {between}
         </>
       )}
-      <span className={s['zoom']}>
+      <ViewTools {...props} short={isShort} />
+      {isShort ? null : <span className={s['space']} />}
+      {isShort ? null : (
         <ToolButton
-          icon={<ZoomOutIcon />}
-          label={words.zoomOut}
-          onClick={() => commands?.zoomBy(-1)}
+          icon={<RulerIcon />}
+          label={words.inspect}
+          pressed={props.inspect}
+          onClick={props.onInspect}
         />
-        <Tool className={s['scale']} title={words.actualSize} onClick={() => commands?.zoomTo(1)}>
-          {percentOf(state?.view.scale ?? 1, locale)}
-        </Tool>
-        <ToolButton
-          icon={<ZoomInIcon />}
-          label={words.zoomIn}
-          onClick={() => commands?.zoomBy(1)}
-        />
-        <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
-        <ToolButton
-          icon={<MapIcon />}
-          label={words.map}
-          pressed={props.map}
-          onClick={props.onMap}
-        />
-        {editor?.page().things.some(hasFlow) === true ? (
-          <ToolButton
-            icon={state?.still === true ? <PlayIcon /> : <PauseIcon />}
-            label={state?.still === true ? words.flowOn : words.flowOff}
-            onClick={() => editor.set({ still: state?.still !== true })}
-          />
-        ) : null}
-        <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
-        {stage === undefined ? null : (
-          <>
-            <ExploreButton stage={stage} words={words} screens={props.screens} />
-            <PlayButton stage={stage} words={words} screens={props.screens} />
-          </>
-        )}
-      </span>
-      <span className={s['space']} />
-      <ToolButton
-        icon={<RulerIcon />}
-        label={words.inspect}
-        pressed={props.inspect}
-        onClick={props.onInspect}
-      />
+      )}
       {hasComments ? (
         <ToolButton
           icon={<MessageIcon />}
@@ -242,6 +200,7 @@ export function DiagramBar(props: DiagramBarProps) {
             pressed={format}
             onClick={props.onFormat}
           />
+          {isShort ? <MoreTools {...props} /> : null}
           {stage === undefined ? null : (
             <>
               <FromTemplate

@@ -1,0 +1,97 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import type { Thing } from '@meguri-dev/core';
+
+import {
+  EllipsisIcon,
+  ExpandIcon,
+  MapIcon,
+  PauseIcon,
+  PlayIcon,
+  SearchIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from '#icons';
+import { Menu, MenuItem, MenuSeparator, Tool, ToolButton } from '#soroe-ui';
+
+import type { DiagramBarProps } from './diagramBar';
+import { ExploreButton } from './exploreWindow';
+import { percentOf } from './percent';
+import { PlayButton } from './playWindow';
+
+import s from './diagram.module.css';
+
+const hasFlow = (thing: Thing): boolean => thing.kind === 'line' && thing.flow !== undefined;
+
+/** How much of the drawing is seen, and other ways to look at it. `short` leaves out what `MoreTools` has. */
+export function ViewTools(props: DiagramBarProps & { short: boolean }) {
+  const { stage, words, locale, short } = props;
+  const editor = stage?.editor;
+  const commands = stage?.commands;
+  const state = editor?.state();
+  return (
+    <span className={s['zoom']}>
+      {short ? null : (
+        <>
+          <ToolButton
+            icon={<ZoomOutIcon />}
+            label={words.zoomOut}
+            onClick={() => commands?.zoomBy(-1)}
+          />
+          <Tool className={s['scale']} title={words.actualSize} onClick={() => commands?.zoomTo(1)}>
+            {percentOf(state?.view.scale ?? 1, locale)}
+          </Tool>
+          <ToolButton
+            icon={<ZoomInIcon />}
+            label={words.zoomIn}
+            onClick={() => commands?.zoomBy(1)}
+          />
+        </>
+      )}
+      <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
+      {short ? null : (
+        <ToolButton
+          icon={<MapIcon />}
+          label={words.map}
+          pressed={props.map}
+          onClick={props.onMap}
+        />
+      )}
+      {editor?.page().things.some(hasFlow) === true ? (
+        <ToolButton
+          icon={state?.still === true ? <PlayIcon /> : <PauseIcon />}
+          label={state?.still === true ? words.flowOn : words.flowOff}
+          onClick={() => editor.set({ still: state?.still !== true })}
+        />
+      ) : null}
+      {short ? null : (
+        <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
+      )}
+      {stage === undefined ? null : (
+        <>
+          <ExploreButton stage={stage} words={words} screens={props.screens} />
+          <PlayButton stage={stage} words={words} screens={props.screens} />
+        </>
+      )}
+    </span>
+  );
+}
+
+/** The tools that a phone has no room for beside the others. Two fingers zoom there, but a keyboard cannot. */
+export function MoreTools(props: DiagramBarProps) {
+  const { stage, words } = props;
+  const commands = stage?.commands;
+  return (
+    <Menu label={words.moreTools} icon={<EllipsisIcon />}>
+      <MenuItem title={words.pen} onClick={() => stage?.editor.set({ tool: 'pen' })} />
+      <MenuSeparator />
+      <MenuItem title={words.search} onClick={props.onSearch} />
+      <MenuItem title={words.map} onClick={props.onMap} />
+      <MenuItem title={words.inspect} onClick={props.onInspect} />
+      <MenuSeparator />
+      <MenuItem title={words.zoomIn} onClick={() => commands?.zoomBy(1)} />
+      <MenuItem title={words.zoomOut} onClick={() => commands?.zoomBy(-1)} />
+      <MenuItem title={words.actualSize} onClick={() => commands?.zoomTo(1)} />
+    </Menu>
+  );
+}

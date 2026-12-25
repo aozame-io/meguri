@@ -1,7 +1,8 @@
-/** What the stories of following lines and of looking for shapes do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { openFormat, type Steps } from './diagramPanels';
+/** What the stories of following lines and of looking for shapes do. */
+import { pressTool } from './pressTool';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
 async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
@@ -54,11 +55,12 @@ async function changeByText({ canvas, userEvent }: Steps): Promise<void> {
 }
 
 /** Finds a text and replaces a part of it, with the overview in the corner. */
-async function findText({ canvas, userEvent }: Steps): Promise<void> {
+async function findText(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
-  await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
-  await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
+  await pressTool(steps, 'Overview');
+  await pressTool(steps, 'Find a text');
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
   await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
   await userEvent.click(canvas.getByRole('button', { name: 'Find and replace' }));

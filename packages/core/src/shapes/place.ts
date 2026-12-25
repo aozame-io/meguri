@@ -14,8 +14,10 @@ import {
 import type { Look, Page, Shape, Thing } from '../model';
 import { formOf } from './forms';
 import { isLane, paramsOf } from './lanes';
+import { Overlaid } from './overlaid';
 import { mapped, type Path } from './path';
 import type { Said } from './saying';
+import { placesIn, rootOf, withChanged } from './things';
 
 export type Placed = {
   readonly shape: Shape;
@@ -35,7 +37,7 @@ export const asRuled = (placed: Placed): Placed =>
   placed.ruled === undefined ? placed : { ...placed, shape: placed.ruled };
 
 /** How one side of a cell is drawn. */
-export type Edge = Pick<Look, 'stroke' | 'strokeWidth' | 'dash'>;
+export type Edge = Pick<Look, 'stroke' | 'strokeWidth' | 'dash' | 'dashStays'>;
 export type Edges = Readonly<
   Record<'top' | 'right' | 'bottom' | 'left', Edge | undefined> & {
     /** Around the title of a row, or below the one of a cell. */
@@ -50,9 +52,31 @@ export type Family = {
 };
 const families = new WeakMap<Page['things'], Family>();
 
+/** Made from the family of the list that this one came from, where every thing still lies in the same one. */
+function familyLike(things: Page['things']): Family | undefined {
+  const kin = rootOf(things);
+  if (kin === undefined || placesIn(kin.root).size !== things.length) return undefined;
+  const base = familyOf(kin.root);
+  const byId = new Overlaid(base.byId);
+  const within = new Overlaid(base.within);
+  for (const i of kin.at) {
+    const [was, now] = [kin.root[i], things[i]];
+    if (was === now) continue;
+    if (was === undefined || now === undefined || was.parent !== now.parent) return undefined;
+    byId.set(now.id, now);
+    const parent = now.parent !== undefined && base.byId.has(now.parent) ? now.parent : undefined;
+    const list = within.get(parent) ?? [];
+    within.set(parent, withChanged(list, new Map([[placesIn(list).get(now.id) ?? 0, now]])));
+  }
+  return { byId, within };
+}
+
 export function familyOf(things: Page['things']): Family {
-  const known = families.get(things);
-  if (known !== undefined) return known;
+  const known = families.get(things) ?? familyLike(things);
+  if (known !== undefined) {
+    families.set(things, known);
+    return known;
+  }
   const byId = new Map(things.map((thing) => [thing.id, thing]));
   const within = new Map<string | undefined, Thing[]>();
   for (const thing of things) {

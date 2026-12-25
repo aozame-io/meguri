@@ -6,6 +6,7 @@ import { middle, type Point } from '../canvas/geometry';
 import { toScreen } from '../canvas/view';
 import type { Commands } from './commands';
 import type { Editor } from './editor';
+import { nameAt, rename } from './naming';
 import { meant, thingAt } from './picking';
 import type { ScreenLayer } from './screens';
 
@@ -29,6 +30,8 @@ type Clicks = {
   isDrawing: () => boolean;
   /** Takes back the drag that a long press began. */
   cancel: () => boolean;
+  /** What the field for the name of a screen is called. */
+  naming: () => string;
   onMenu: ((asked: MenuAsked) => void) | undefined;
   signal: AbortSignal;
 };
@@ -93,7 +96,10 @@ export function holdClicks(host: HTMLElement, clicks: Clicks): void {
   host.addEventListener(
     'dblclick',
     (event) => {
-      if (!isOwn(event.target) && !isDrawing()) doubleClicked(clicks, pointOf(event));
+      if (isOwn(event.target) || isDrawing()) return;
+      const name = clicks.editor.state().fixed ? undefined : nameAt(event);
+      if (name === undefined) doubleClicked(clicks, pointOf(event));
+      else rename(host, name, { ...clicks, label: clicks.naming() });
     },
     { signal },
   );

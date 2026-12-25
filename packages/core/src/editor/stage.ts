@@ -55,12 +55,12 @@ export type Stage = {
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-const WORDS = { newText: 'Text', typing: 'Text' };
-
+const WORDS = { newText: 'Text', typing: 'Text', naming: 'Name' };
 let count = 0;
 
 export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
+  const words = () => ({ ...WORDS, ...options.words?.() });
   host.classList.add('meguri-canvas');
   count += 1;
   const gridId = `meguri-grid-${String(count)}`;
@@ -159,17 +159,15 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const commands = createCommands(editor, {
     screen,
     visit: visitFrom(page),
-    newText: () => (options.words?.() ?? WORDS).newText,
+    newText: () => words().newText,
     lead: options.lead,
   });
   const screens =
     options.screens && createScreens(host, { open: options.screens, before: over, onUse: onDraw });
   const field = createTyping(host, editor, {
     className: 'meguri-field',
-    label: () => (options.words?.() ?? WORDS).typing,
-    done: () => {
-      host.focus({ preventScroll: true });
-    },
+    label: () => words().typing,
+    done: () => host.focus({ preventScroll: true }),
     next: (id, by) => {
       commands.typeNext(id, by);
     },
@@ -236,6 +234,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     isOwn,
     isDrawing: () => isDrawn,
     cancel: gestures.cancel,
+    naming: () => words().naming,
     onMenu: options.onMenu,
     signal,
   });

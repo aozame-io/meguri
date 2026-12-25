@@ -93,14 +93,15 @@ export function ContainerPart({
           {words.clips}
         </Choice>
       ) : null}
-      {shape.container && canStack(shape) && shape.clips === true ? (
+      {shape.container && canStack(shape) ? (
         <ChooseRow
           label={words.scrolls}
-          value={shape.scrolls ?? 'none'}
+          value={(shape.clips === true ? shape.scrolls : undefined) ?? 'none'}
           options={SCROLL_WAYS.map((way) => [way, words.scrollWays[way]] as const)}
           onChange={(way) => {
-            const scrolls = way === 'none' ? undefined : way;
-            set((one) => (one.clips === true ? { ...one, scrolls } : one));
+            // What scrolls is cut off at the edges too
+            const change = way === 'none' ? { scrolls: undefined } : { scrolls: way, clips: true };
+            set((one) => (one.container && canStack(one) ? { ...one, ...change } : one));
           }}
         />
       ) : null}

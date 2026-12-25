@@ -38,6 +38,7 @@ const cylinder: Form = {
 const swimlane: Form = {
   outline: box,
   on(w, h, params) {
+    if (params['swimlaneLine'] === 0) return [];
     const title = titleOf(w, h, params);
     return [
       ink(params[ON_SIDE] === 1 ? open([title, 0], [title, h]) : open([0, title], [w, title])),

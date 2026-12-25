@@ -152,7 +152,8 @@ export const SHAPE_USES: ShapeWords = {
   phoneScreen: '画面 スマートフォン 携帯 アプリ 試作',
   tabletScreen: '画面 アイパッド アプリ 試作',
   desktopScreen: '画面 PC デスクトップ ブラウザー ウェブ サイト 試作',
-  stackFrame: 'オートレイアウト 自動レイアウト カード ボタン スタック',
+  stackFrame:
+    'オートレイアウト 自動レイアウト 枠 並べる リスト 一覧 メニュー スクロール カード ボタン スタック',
   swimlane: 'レーン 枠',
   swimlaneOnSide: 'レーン 担当',
   umlLifeline: 'シーケンス図',

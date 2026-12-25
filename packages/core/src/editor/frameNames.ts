@@ -18,6 +18,8 @@ export function frameNames({ scene, view, seen }: OverlayOptions): Mark[] {
     if (thing.name === undefined || around === undefined) return [];
     const { x, y } = toScreen(view, around);
     const name = fitted(thing.name, Math.max(60, around.width * view.scale));
-    return [mark('text', { 'data-part': 'frame-name', x, y: y - 7 }, [name])];
+    return [
+      mark('text', { 'data-part': 'frame-name', 'data-name': thing.id, x, y: y - 7 }, [name]),
+    ];
   });
 }

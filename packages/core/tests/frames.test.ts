@@ -4,9 +4,13 @@ import { describe, expect, test } from 'bun:test';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
+import { inserted, withText } from '../src/editor/edits';
 import { stampOf } from '../src/editor/templates';
-import { newDiagram, type Shape } from '../src/model';
+import { newLine } from '../src/file/fresh';
+import { newDiagram, richOf, type End, type Shape } from '../src/model';
+import { isPlayable } from '../src/play/playable';
 
+const endOn = (thing: string): End => ({ thing, at: undefined, point: undefined });
 function started() {
   const editor = createEditor(newDiagram(), {
     measure: guessed,
@@ -31,6 +35,36 @@ function started() {
   };
   return { editor, commands, add, shape };
 }
+
+test('a new text is as wide as what is written, and a long one that is pasted breaks its lines', async () => {
+  const { editor, commands, add, shape } = started();
+  const text = add('text', '');
+  const before = editor.scene().placed.get(text)?.box.width ?? 0;
+  editor.edit((page) => withText(page, text, richOf('A text that is much longer than that')));
+  const after = editor.scene().placed.get(text)?.box;
+  expect(after?.width).toBeGreaterThan(before * 3);
+  expect(after?.height).toBeLessThan(30);
+  await commands.paste('Short');
+  expect(shape(editor.selection()[0] ?? '').sizing).toEqual({
+    width: 'content',
+    height: 'content',
+  });
+  await commands.paste('One long line. '.repeat(10));
+  const long = editor.selection()[0] ?? '';
+  expect(shape(long)).toMatchObject({ sizing: { height: 'content' }, box: { width: 360 } });
+  expect(editor.scene().placed.get(long)?.box.height).toBeGreaterThan(30);
+});
+
+test('what lies in a chosen frame is only laid out by its lines when there are some', () => {
+  const { editor, commands, add } = started();
+  const screen = add('phoneScreen', 'Phone');
+  const [one, two] = [add('rectangle', ''), add('ellipse', '')];
+  editor.select([screen]);
+  expect(commands.inLayout()).toBe(0);
+  const line = newLine(screen, endOn(one), endOn(two), 'around');
+  editor.edit((page) => inserted(page, [line]), { select: [screen] });
+  expect(commands.inLayout()).toBe(2);
+});
 
 describe('screens', () => {
   test('stand side by side, each with a name of its own', () => {
@@ -77,5 +111,93 @@ describe('screens', () => {
     expect(ids.map((id) => shape(id).parent)).toEqual([frame, frame]);
     const inside = editor.page().things.filter((thing) => thing.parent === frame);
     expect(inside.map(({ id }) => id)).toEqual(ids);
+  });
+});
+
+test('a screen can be tried at once, and a plain container cannot', () => {
+  const { editor, add } = started();
+  add('container', '');
+  expect(isPlayable(editor.diagram(), editor.page())).toBe(false);
+  editor.select([]);
+  add('phoneScreen', 'Phone');
+  expect(isPlayable(editor.diagram(), editor.page())).toBe(true);
+});
+
+test('a chosen line offers no layout of all the screens', () => {
+  const { editor, commands, add, shape } = started();
+  const [one, two] = [add('phoneScreen', 'Phone'), add('phoneScreen', 'Phone')];
+  const line = newLine(shape(one).parent ?? '', endOn(one), endOn(two), 'around');
+  editor.edit((page) => inserted(page, [line]), { select: [line.id] });
+  expect(commands.inLayout()).toBe(0);
+  editor.select([]);
+  expect(commands.inLayout()).toBe(2);
+});
+
+describe('pasting', () => {
+  test('goes to the same place in the screen that is chosen, and beside what is there already', async () => {
+    const { editor, commands, add, shape } = started();
+    const first = add('phoneScreen', 'Phone');
+    const button = add('roundedRectangle', '');
+    const second = add('phoneScreen', 'Phone');
+    editor.select([button]);
+    const text = commands.copied() ?? '';
+    editor.select([second]);
+    await commands.paste(text);
+    const [copy = ''] = editor.selection();
+    expect(shape(copy)).toMatchObject({ parent: second, box: shape(button).box });
+    await commands.paste(text);
+    const { box, parent } = shape(editor.selection()[0] ?? '');
+    expect(parent).toBe(second);
+    expect(box).toMatchObject({ x: shape(button).box.x + 10, y: shape(button).box.y + 10 });
+    // With the first one still chosen it stays in the same screen
+    editor.select([button]);
+    await commands.paste(text);
+    expect(shape(editor.selection()[0] ?? '').parent).toBe(first);
+  });
+  test('a screen stands beside the others, also while one is chosen', async () => {
+    const { editor, commands, add, shape } = started();
+    const first = add('phoneScreen', 'Phone');
+    editor.select([first]);
+    const text = commands.copied() ?? '';
+    await commands.paste(text);
+    const [copy = ''] = editor.selection();
+    expect(shape(copy).parent).toBe(shape(first).parent);
+    expect(shape(copy).name).toBe('Phone 2');
+    expect(shape(copy).box.x).toBeGreaterThan(shape(first).box.x + shape(first).box.width);
+    const other = started();
+    other.add('phoneScreen', 'Phone');
+    await other.commands.paste(text);
+    expect(other.shape(other.editor.selection()[0] ?? '')).toMatchObject({
+      name: 'Phone 2',
+      box: { width: 390 },
+    });
+  });
+  test('in an auto layout it comes after the one it was copied from, or else last', async () => {
+    const { editor, commands, add, shape } = started();
+    const frame = add('stackFrame', '');
+    const [one, two] = [add('rectangle', ''), add('ellipse', '')];
+    const inside = (): string[] =>
+      editor
+        .page()
+        .things.filter(({ parent }) => parent === frame)
+        .map(({ id }) => id);
+    editor.select([one]);
+    const text = commands.copied() ?? '';
+    await commands.paste(text);
+    const [copy = ''] = editor.selection();
+    expect(inside()).toEqual([one, copy, two]);
+    editor.select([frame]);
+    await commands.paste(text);
+    expect(inside().at(-1)).toBe(editor.selection()[0]);
+    // A card is not put into itself
+    editor.select([frame]);
+    await commands.paste(commands.copied() ?? '');
+    expect(shape(editor.selection()[0] ?? '').parent).not.toBe(frame);
+  });
+  test('a text goes into what is chosen too', async () => {
+    const { editor, commands, add, shape } = started();
+    const screen = add('phoneScreen', 'Phone');
+    await commands.paste('Order');
+    expect(shape(editor.selection()[0] ?? '').parent).toBe(screen);
   });
 });

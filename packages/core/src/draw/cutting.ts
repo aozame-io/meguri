@@ -18,7 +18,7 @@ export type Cutting = {
   /** How far a thing that lies in that frame is moved. */
   readonly shiftOf?: (frame: string, id: string) => Point;
 };
-const cuts = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
+export const cuts = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
 
 /** The frames that cut a thing, from the nearest outwards. */
 export function framesOf(
@@ -77,8 +77,6 @@ export function cutting(
   wholeOf: (id: string) => Mark | undefined,
   how: Cutting = {},
 ): (id: string) => Mark | undefined {
-  const isCut = [...scene.placed.values()].some(({ shape }) => cuts(shape));
-  if (!isCut) return wholeOf;
   return (id) => {
     const whole = wholeOf(id);
     const frames = framesOf(scene, id, how);
