@@ -1,0 +1,1167 @@
+{
+  "packages/app/build.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/app/src/drawn.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/app/src/words.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/app/tests/build.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/app/tests/drawn.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/catalog/tests/catalogPage.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/catalog/tests/tabKey.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/pack.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/canvas/geometry.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/canvas/marks.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/canvas/snapping.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/draw/cutting.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/draw/dark.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/draw/exports.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/draw/formulas.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/draw/hops.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/draw/painted.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/draw/rough.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/draw/scene.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "packages/core/src/draw/sceneStep.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/draw/text.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "packages/core/src/editor/acting.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/adding.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/anchors.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/cellTexts.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/clipboard.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/componentMarks.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/containers.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/edits.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/editor/frames.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/front.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/gridMarks.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/groups.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/kits.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/layouts.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/letterDom.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/lineUp.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/linking.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/editor/naming.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/pasting.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/picking.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/pins.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/replacing.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/editor/screens.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/editor/settling.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/sizes.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/stackSizes.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/editor/stacking.ts": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "packages/core/src/editor/stacks.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/editor/styles.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/tableCommands.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/tableEdits.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/editor/tableGrid.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/tableMerge.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/editor/tags.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/editor/textSizes.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/variants.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/editor/varying.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/explore/explorer.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/explore/joins.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/explore/nearby.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/file/flowNodes.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/file/flowThings.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/file/html.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/file/inflate.ts": {
+    "no-restricted-syntax": {
+      "count": 12
+    }
+  },
+  "packages/core/src/file/ownWrite.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/file/pngText.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/file/sound.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/file/strange.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/file/style.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/file/write.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/file/xml.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/file/zip.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/layout/apart.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "packages/core/src/layout/graph.ts": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "packages/core/src/layout/layered.ts": {
+    "no-restricted-syntax": {
+      "count": 27
+    }
+  },
+  "packages/core/src/layout/organic.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/layout/round.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "packages/core/src/lines/around.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/lines/bends.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/lines/changes.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/lines/edge.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/lines/heap.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/lines/obstacles.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/lines/orthogonal.ts": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "packages/core/src/lines/route.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/math/asciiMath.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/math/asciiSymbols.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/play/layer.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/play/moves.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/play/passing.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/play/player.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/play/scrollAreas.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/play/scrolling.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/play/turning.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/runs.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/shapes/combine.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "packages/core/src/shapes/fitting.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/shapes/inside.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/shapes/knots.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/shapes/meeting.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/shapes/overlaid.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "packages/core/src/shapes/path.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/shapes/place.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/shapes/ruling.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/shapes/saying.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/shapes/stencil.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/shapes/stroke.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/shapes/tables.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/shapes/things.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/visio/about.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/visio/forms.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/visio/geometry.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/visio/lines.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/visio/nurbs.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/visio/parts.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/visio/read.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/visio/sheet.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/src/visio/text.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/visio/theme.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/visio/things.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/visio/zip.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/written/classes.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/written/columns.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/written/csv.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/written/csvShapes.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/written/csvText.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/written/entities.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/written/flow.ts": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "packages/core/src/written/lines.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/src/written/ports.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/src/written/sequence.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/src/written/sql.ts": {
+    "no-restricted-syntax": {
+      "count": 12
+    }
+  },
+  "packages/core/src/written/staging.ts": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "packages/core/src/written/states.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/src/written/things.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "packages/core/src/written/words.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "packages/core/tests/actions.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/anchors.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/aroundShapes.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/asciiMath.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/tests/canvas.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/combine.test.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "packages/core/tests/cropping.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/darkStyles.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/draw.test.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "packages/core/tests/drawnFile.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/tests/drawnForms.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/edges.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/exports.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/flowFile.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/gestures.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/kinds.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/tests/kits.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/knots.test.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/tests/layouts.test.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/core/tests/lengthStyles.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/lineUp.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/looks.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/outline.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/overlaid.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/tests/passages.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/reading.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/tests/scrolling.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/spacing.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/tests/stencils.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/core/tests/styles.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/tables.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/traits.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/variants.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/visioSamples.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/ways.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/core/tests/wraps.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/written.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/core/tests/writtenCsv.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/writtenSequence.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/demo/src/words.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/layer/src/index.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "packages/layer/src/page/nodes.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/layer/src/page/page.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/layer/tests/sample/main.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/layer/tests/window.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/build.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/meguri/pack.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/src/layersPart.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/around.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/arranging.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/combining.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/echoes.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/meguri/tests/editorStage.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/effects.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/fileMenu.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/formulas.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/lettersBrowser.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/links.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/menu.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/network.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/offered.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/ownShapes.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/pen.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/pngText.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/meguri/tests/save.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/meguri/tests/sight.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/stacks.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/tableStage.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/meguri/tests/templates.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/shell/src/page.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/shell/tests/window.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/soroe-addon/src/files.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/soroe-addon/src/flowEditor.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/soroe-addon/tests/files.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "scripts/docs.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "scripts/release.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "scripts/rust.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "scripts/stylelint/tokenRules.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "tests/dom.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/oracles/diagramAround.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "tests/oracles/diagramArranging.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/oracles/diagramCombine.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "tests/oracles/diagramContainers.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "tests/oracles/diagramCsv.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "tests/oracles/diagramFormulas.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/oracles/diagramLayouts.test.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "tests/oracles/diagramLinks.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "tests/oracles/diagramOwnFiles.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/oracles/diagramRules.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "tests/oracles/diagramScene.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "tests/oracles/diagramSequence.test.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "tests/oracles/diagramSight.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "tests/oracles/diagramSketch.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "tests/oracles/diagramSteps.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "tests/oracles/diagramTables.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "tests/oracles/diagramWritten.test.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  }
+}

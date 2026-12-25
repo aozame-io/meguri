@@ -1,42 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  // 型チェックは `bun check`（`mise run typecheck`）。厳しさは soroe と同じ
-  "compilerOptions": {
-    "target": "ES2026",
-    "lib": ["ES2026", "DOM", "DOM.Iterable"],
-    "module": "preserve",
-    "moduleResolution": "bundler",
-    "moduleDetection": "force",
-    "jsx": "react-jsx",
-
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noImplicitReturns": true,
-    "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
-    "exactOptionalPropertyTypes": true,
-    "noErrorTruncation": true,
-    "noPropertyAccessFromIndexSignature": true,
-
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-
-    "noEmit": true,
-    "types": ["bun"],
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "allowJs": true,
-    "checkJs": true,
-    "forceConsistentCasingInFileNames": true,
-    "useDefineForClassFields": true
-  },
+  // 型チェックは `bun check`（`mise run typecheck`）。厳しさは @aozame/dev-tools（aozame-io で共通）
+  "extends": "@aozame/dev-tools/tsconfig.json",
   "include": [
-    "config",
     "packages",
     "packages/catalog/.soroe",
     "packages/catalog/react/.soroe",
