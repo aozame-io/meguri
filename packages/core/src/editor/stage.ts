@@ -30,6 +30,7 @@ import { createScreens } from './screens';
 import { shapedIn } from './shaping';
 import { createSight } from './sight';
 import { holdKeys } from './stageKeys';
+import { layersOf } from './stageLayers';
 import type { StageOptions } from './stageOptions';
 import { createTyping, type Typing } from './typing';
 
@@ -53,8 +54,6 @@ export type Stage = {
   destroy: () => void;
 };
 
-const SVG = 'http://www.w3.org/2000/svg';
-
 const WORDS = { newText: 'Text', typing: 'Text' };
 
 let count = 0;
@@ -64,13 +63,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   host.classList.add('meguri-canvas');
   count += 1;
   const gridId = `meguri-grid-${String(count)}`;
-  const [paper, over] = ['meguri-paper', 'meguri-over'].map((name) => {
-    const svg = page.createElementNS(SVG, 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('class', name);
-    host.append(svg);
-    return svg;
-  });
+  const [paper, over] = layersOf(host);
   /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
   const isOwn = (target: EventTarget | null): boolean =>
     target instanceof Element &&
@@ -91,7 +84,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const sight = createSight();
   const draw = (): void => {
     frame = 0;
-    if (paper === undefined || over === undefined || !hasAppeared) return;
+    if (!hasAppeared) return;
     const { view, typing, fixed, tool } = editor.state();
     const scene = editor.scene();
     const shown = editor.page();
@@ -163,7 +156,12 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     lead: options.lead,
   });
   const screens =
-    options.screens && createScreens(host, { open: options.screens, before: over, onUse: onDraw });
+    options.screens &&
+    createScreens(host, {
+      open: options.screens,
+      before: over.parentNode === host ? over : undefined,
+      onUse: onDraw,
+    });
   const field = createTyping(host, editor, {
     className: 'meguri-field',
     label: () => (options.words?.() ?? WORDS).typing,
@@ -293,8 +291,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       resize.disconnect();
       field.destroy();
       page.defaultView?.cancelAnimationFrame(frame);
-      paper?.remove();
-      over?.remove();
+      paper.remove();
+      over.remove();
     },
   };
 }

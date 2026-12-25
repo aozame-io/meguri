@@ -52,4 +52,5 @@ export { createExplorer, type Explorer, type ExplorerOptions } from './explore/e
 export type { Way } from './explore/joins';
 export { type MenuAsked } from './editor/doubleClick';
 export { createStage, type Stage } from './editor/stage';
+export { paintInto, type StageLayers } from './editor/stageLayers';
 export type { StageOptions } from './editor/stageOptions';

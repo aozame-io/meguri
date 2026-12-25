@@ -1,0 +1,13 @@
+{
+  "name": "@meguri-dev/native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The diagram editor as an app of its own, in a window that is drawn by the graphics card",
+  "//": "npm には出さない。build.ts が実行ファイルにする（mise run build:native → dist/native）。窓は packages/window、図の計算は @meguri-dev/core で、ここは 2 つをつなぐ所とファイルの読み書きだけ",
+  "type": "module",
+  "devDependencies": {
+    "@meguri-dev/core": "workspace:*",
+    "@meguri-dev/window": "workspace:*",
+    "@soroe/ui": "0.1.0-alpha.8"
+  }
+}
