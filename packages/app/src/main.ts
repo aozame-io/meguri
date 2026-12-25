@@ -1,7 +1,7 @@
 /** Starts the app in its page. */
 import '@soroe/ui/fonts.css';
 import '@soroe/ui/styles.css';
-import { startPwa } from 'okeru';
+import { startPwa } from '@okeru/okeru';
 
 import { jsx, render } from '#jsx';
 

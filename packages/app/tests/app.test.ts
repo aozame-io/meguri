@@ -1,7 +1,7 @@
 /** The window around the editor. */
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
-import { startPwa, type PwaState } from 'okeru';
+import { startPwa, type PwaState } from '@okeru/okeru';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, clear, draw, one } from '../../../tests/stage';

@@ -6,7 +6,6 @@
 
 ## 最初の公開の前に 1 度だけ
 
-- [ ] `packages/app` が使う `vendor/okeru-*.tgz` を npm の okeru に差し替え、`vendor/` を消す。リポジトリの履歴には残るので、okeru を先に公開する
 - [ ] 名前の商標を確かめる
 - [ ] npm に `meguri-dev` という organization を[作る](https://www.npmjs.com/org/create)
 - [ ] リポジトリを公開にする。README のリンクが開けるようになり、npm に「このリポジトリから作った」という証明（provenance）も付く。非公開のままだと証明は付かない
