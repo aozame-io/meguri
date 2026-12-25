@@ -37,11 +37,12 @@ async function untilFound(path: string): Promise<unknown> {
 
 const folder = await mkdtemp(join(tmpdir(), 'shell-'));
 const path = join(folder, EXPECTED.name);
-await Bun.write(path, EXPECTED.text);
 const page = join(folder, 'page');
 await Bun.build({ entrypoints: [join(SAMPLE, 'index.html')], outdir: page });
 await Bun.write(join(page, 'manifest.webmanifest'), Bun.file(join(SAMPLE, 'manifest.webmanifest')));
 const program = await pack({ page, outdir: join(folder, 'app') });
+// After the build, which may take longer than what the page takes for "just now"
+await Bun.write(path, EXPECTED.text);
 const window = Bun.spawn([program, path], {
   stdio: ['ignore', 'inherit', 'inherit'],
   // What the page stores goes with the folder
