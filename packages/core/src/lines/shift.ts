@@ -18,6 +18,7 @@ export function shiftOf(before: Placed | undefined, now: Placed | undefined): Po
     a.image === b.image &&
     a.fit === b.fit &&
     a.crop === b.crop &&
+    a.small === b.small &&
     a.text === b.text &&
     a.link === b.link &&
     a.tooltip === b.tooltip &&

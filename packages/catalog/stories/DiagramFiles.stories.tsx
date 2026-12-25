@@ -32,3 +32,8 @@ export const OnPaper: Story = {
 export const LookAsText: Story = {
   play: inEnglish(plays.writeLook),
 };
+
+/** A `.drawio` file looks as it was drawn, also where the panel has no field for it: rules between the parts of a class, broad arrows, double lines, small pictures beside a text. */
+export const FromDrawio: Story = {
+  args: { label: 'Greenhouse', defaultDiagram: samples.foreign },
+};

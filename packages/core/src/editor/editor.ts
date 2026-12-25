@@ -11,7 +11,7 @@ import { isDarkPage } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import { withFormulas, type Measure } from '../draw/text';
-import type { DrawOptions } from '../draw/thingMarks';
+import type { DrawOptions } from '../draw/thingParts';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import type { LettersSeen } from '../runs';
 import { familyOf, placeOf } from '../shapes/place';

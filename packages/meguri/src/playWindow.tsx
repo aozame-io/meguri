@@ -30,6 +30,8 @@ type Began = {
   scenarios: readonly Scenario[];
   screens: Screens | undefined;
   start: string | undefined;
+  /** Whether the drawing is only read. */
+  isFixed: boolean;
 };
 const beginning = ({ stage: { editor }, screens }: PlayProps): Began => ({
   diagram: editor.diagram(),
@@ -37,6 +39,7 @@ const beginning = ({ stage: { editor }, screens }: PlayProps): Began => ({
   scenarios: scenariosOf(editor.diagram(), editor.page()),
   screens,
   start: editor.selection()[0],
+  isFixed: editor.state().fixed,
 });
 
 /** The screens one at a time, from the chosen one or the first. */
@@ -109,13 +112,15 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
             {move.label}
           </Button>
         ))}
-        {player !== undefined && moves.length === 0 ? <Muted>{words.playEnd}</Muted> : null}
+        {player !== undefined && moves.length === 0 ? (
+          <Muted>{began.isFixed ? words.playEnd : `${words.playEnd} ${words.playHint}`}</Muted>
+        ) : null}
       </div>
     </div>
   );
 }
 
-/** A button that plays the drawing in a window. There is none on a page without screens, frames that lead on, and components that do something. */
+/** A button that plays the drawing in a window. There is none on a page without screens, frames that lead on or scroll, and components that do something. */
 export function PlayButton(props: PlayProps) {
   const { stage, words } = props;
   const id = useId();

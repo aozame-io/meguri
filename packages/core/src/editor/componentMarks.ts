@@ -22,7 +22,11 @@ export function fitted(name: string, room: number): string {
   return letters.length === 0 ? '' : `${letters.join('').trimEnd()}…`;
 }
 
-export function componentMarks({ scene, view, seen }: OverlayOptions): Mark[] {
+/** Four small squares that stand on a corner. */
+const FOUR =
+  'M4 -4 l2 2 l-2 2 l-2 -2z M1 -1 l2 2 l-2 2 l-2 -2z M7 -1 l2 2 l-2 2 l-2 -2z M4 2 l2 2 l-2 2 l-2 -2z';
+
+export function componentMarks({ scene, view, seen, selection }: OverlayOptions): Mark[] {
   if (view.scale < FAR) return [];
   return scene.order.flatMap((thing) => {
     const placed = scene.placed.get(thing.id);
@@ -31,13 +35,28 @@ export function componentMarks({ scene, view, seen }: OverlayOptions): Mark[] {
     const around =
       placed === undefined || !seen(thing.id) ? undefined : boxAround(cornersOn(placed));
     if (around === undefined) return [];
+    const { x, y } = toScreen(view, around);
+    // On a screen the name would lie over what stands above it: there, only the sign tells it, on the corner
+    if (
+      scene.family.byId.get(thing.parent ?? '')?.kind === 'shape' &&
+      !selection.includes(thing.id)
+    )
+      return [
+        mark(
+          'g',
+          {
+            'data-part': 'component',
+            transform: `translate(${(x - 4).toFixed(1)} ${y.toFixed(1)})`,
+          },
+          [mark('path', { d: FOUR })],
+        ),
+      ];
     const ids = withInner(scene.family, [thing.id]);
     const things = [thing, ...scene.order.filter((one) => one !== thing && ids.has(one.id))];
     const name = nameOf({ shape: thing, things }) ?? '';
     const kinds = set === undefined ? [] : [kind, ...also.map(({ value }) => value)];
     const own = kinds.filter((one) => one !== '').join(', ');
     const whole = [name, own].filter((one) => one !== '').join(': ');
-    const { x, y } = toScreen(view, around);
     const room = Math.max(60, around.width * view.scale - SIGN);
     // Beside each other, variants are told apart by what they do not share
     const said =
@@ -47,15 +66,10 @@ export function componentMarks({ scene, view, seen }: OverlayOptions): Mark[] {
         'g',
         {
           'data-part': 'component',
+          'data-name': thing.id,
           transform: `translate(${x.toFixed(1)} ${(y - 12).toFixed(1)})`,
         },
-        [
-          // Four small squares that stand on a corner
-          mark('path', {
-            d: 'M4 -4 l2 2 l-2 2 l-2 -2z M1 -1 l2 2 l-2 2 l-2 -2z M7 -1 l2 2 l-2 2 l-2 -2z M4 2 l2 2 l-2 2 l-2 -2z',
-          }),
-          mark('text', { x: SIGN, y: 5 }, [said]),
-        ],
+        [mark('path', { d: FOUR }), mark('text', { x: SIGN, y: 5 }, [said])],
       ),
     ];
   });

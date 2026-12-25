@@ -13,6 +13,7 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
+import { worded } from '../runs';
 import { around, familyOf, withInner } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { changedAt, linesAt, placesOf } from '../shapes/things';
@@ -239,7 +240,7 @@ export const withTextLook = (page: Page, ids: readonly string[], look: Partial<T
     thing.kind === 'layer' ? thing : { ...thing, textLook: { ...thing.textLook, ...look } },
   );
 export const withText = (page: Page, id: string, text: RichText): Page =>
-  patched(page, [id], (thing) => ({ ...thing, text }));
+  patched(page, [id], (thing) => worded(thing, text));
 export const withLine = (page: Page, ids: readonly string[], change: Partial<Line>): Page =>
   patched(page, ids, (thing) => (thing.kind === 'line' ? { ...thing, ...change } : thing));
 

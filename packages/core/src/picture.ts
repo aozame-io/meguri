@@ -11,7 +11,31 @@ export type Pictured = {
   readonly fit?: Fit | undefined;
   /** What is cut off at each side, as parts of the whole width and height. */
   readonly crop?: Sides | undefined;
+  /** It is as large as this and stands at a side of the shape, beside its text. Left out, it is as large as the shape. */
+  readonly small?: Small | undefined;
 };
+export const ACROSS = ['left', 'center', 'right'] as const;
+export const DOWN = ['top', 'middle', 'bottom'] as const;
+export type Small = {
+  readonly width: number;
+  readonly height: number;
+  readonly align: (typeof ACROSS)[number];
+  readonly valign: (typeof DOWN)[number];
+};
+/** How far a small one stays away from the edge. */
+const ROOM = 7;
+const placed = (at: number, room: number): number => [ROOM, room / 2, room - ROOM][at] ?? 0;
+/** Where the picture stands in a shape of that size, from its corner. */
+export function pictureBox({ small }: Pictured, size: { width: number; height: number }): Box {
+  if (small === undefined) return { x: 0, y: 0, width: size.width, height: size.height };
+  const { width, height } = small;
+  return {
+    x: placed(ACROSS.indexOf(small.align), size.width - width),
+    y: placed(DOWN.indexOf(small.valign), size.height - height),
+    width,
+    height,
+  };
+}
 
 export const NO_CROP: Sides = { top: 0, right: 0, bottom: 0, left: 0 };
 /** Something of the picture has to stay. */

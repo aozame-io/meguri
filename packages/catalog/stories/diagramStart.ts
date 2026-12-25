@@ -16,7 +16,7 @@ async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElement> {
   return drawing;
 }
 
-/** Puts a shape on the empty page, writes on it at once, gives it a color by its code, and makes a component of it. */
+/** Puts a shape on the empty page, writes on it at once, gives it a color by its code and that color a name, and makes a component of it. */
 export async function startButton(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   const drawing = await openShapes(steps);
@@ -37,11 +37,17 @@ export async function startButton(steps: Steps): Promise<void> {
     ),
   );
   await userEvent.keyboard('{Escape}');
+  const styles = within(await canvas.findByRole('region', { name: 'Styles' }));
+  await userEvent.click(styles.getByLabelText('Make a style', { selector: 'summary' }));
+  await userEvent.click(await styles.findByRole('menuitem', { name: 'Fill' }));
+  await waitFor(() => expect(styles.getByRole('textbox')).toHaveFocus());
+  await userEvent.keyboard('Brand');
+  await waitFor(() => expect(styles.getAllByRole('option', { name: 'Brand' })).not.toHaveLength(0));
   await askFirst(steps, 'Make a component');
   await canvas.findByRole('region', { name: 'Component' });
 }
 
-/** Looks for a screen in the list, puts it on the page, makes a copy, and puts a button into that. */
+/** Looks for a screen in the list, puts it on the page, makes a copy with a name of its own, and puts a button into that. */
 export async function layScreens(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   const drawing = await openShapes(steps);
@@ -53,11 +59,34 @@ export async function layScreens(steps: Steps): Promise<void> {
   await waitFor(() => expect(drawing).toHaveFocus());
   await userEvent.keyboard('{Control>}d{/Control}');
   await drawn(2);
-  await expect(drawing).toHaveTextContent('Phone screen 2');
+  await userEvent.dblClick(within(drawing).getByText('Phone screen 2'));
+  await waitFor(() => expect(within(drawing).getByRole('textbox', { name: 'Name' })).toHaveFocus());
+  await userEvent.keyboard('Checkout{Enter}');
+  await waitFor(() => expect(drawing).toHaveTextContent('Checkout'));
   await openShapes(steps);
-  const field = canvas.getByRole('searchbox', { name: 'Find a shape' });
-  await userEvent.clear(field);
-  await userEvent.type(field, 'button');
+  const field = (): HTMLElement => canvas.getByRole('searchbox', { name: 'Find a shape' });
+  await userEvent.clear(field());
+  await userEvent.type(field(), 'button');
   await userEvent.click(await canvas.findByRole('button', { name: 'Rounded rectangle' }));
   await drawn(3);
+  // A text is written at once, and is as wide as that
+  await openShapes(steps);
+  await userEvent.clear(field());
+  await userEvent.click(await canvas.findByRole('button', { name: 'Text' }));
+  const text = await within(drawing).findByRole('textbox');
+  await waitFor(() => expect(text).toHaveFocus());
+  await userEvent.keyboard('Order your coffee here{Escape}');
+  await drawn(4);
+  // From what lies in the screen out to the screen itself
+  const frame = (): string | null | undefined =>
+    drawing.querySelector('[data-part="frame"]')?.getAttribute('points');
+  const before = frame();
+  await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+  await waitFor(() => expect(frame()).not.toBe(before));
+  // They can be tried at once, and the window says how to go on
+  await userEvent.click(canvas.getByRole('button', { name: 'Try the screens' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Try the screens' }));
+  await window.findByText(/Draw a line from a button/u);
+  await userEvent.click(window.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
 }

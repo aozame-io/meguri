@@ -28,7 +28,7 @@ describe('moves', () => {
     expect(from('shop')).toEqual([
       {
         line: 'buy-cart',
-        label: 'cart',
+        label: 'buy',
         to: 'cart',
         at: 'buy',
         place: { x: 20, y: 300, width: 80, height: 30 },
@@ -101,7 +101,7 @@ describe('the player', () => {
     const { now, back, canGoBack, restart, moves, go } = open();
     expect([now()?.name, canGoBack()]).toEqual(['shop', false]);
     expect(shown()).toEqual(['buy']);
-    one('.meguri-play button[aria-label="cart"]').click();
+    one('.meguri-play button[aria-label="buy"]').click();
     await flush();
     expect(one('.meguri-play p').textContent).toBe('real cart');
     expect(document.activeElement).toBe(one('.meguri-play'));
@@ -115,6 +115,14 @@ describe('the player', () => {
     restart();
     expect([now()?.id, canGoBack()]).toEqual(['shop', false]);
     expect(asked).toEqual(['shop', 'cart', 'cart', 'shop']);
+  });
+  test('a press beside the places shows where they are', () => {
+    open();
+    const frame = one('.meguri-play');
+    one('.meguri-play p').click();
+    expect(frame.dataset['shows']).toBeUndefined();
+    frame.click();
+    expect(frame.dataset['shows']).toBe('');
   });
   test('a place without a text is not drawn on a real screen', () => {
     const host = document.createElement('div');

@@ -65,7 +65,7 @@ export const ColorsOfTheSelection: Story = {
   play: inEnglish(plays.swapColor),
 };
 
-/** The way to a first button: press a shape in the list and type its text at once, type the code of its color, and make a component of it with the right button. */
+/** The way to a first button: press a shape in the list and type its text at once, type the code of its color, give that color a name, and make a component of it with the right button. */
 export const FirstButton: Story = {
   args: { label: 'New screen', defaultDiagram: samples.empty },
   play: inEnglish(plays.startButton),

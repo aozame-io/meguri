@@ -143,7 +143,11 @@ function lookRules(shape: Shape, named: Named): Rule[] {
   return [
     [
       'background',
-      isPlain ? fill : `linear-gradient(to ${TOWARD[gradientTo]}, ${fill}, ${gradient})`,
+      isPlain
+        ? fill
+        : gradientTo === 'radial'
+          ? `radial-gradient(${fill}, ${gradient})`
+          : `linear-gradient(to ${TOWARD[gradientTo]}, ${fill}, ${gradient})`,
       isPlain ? named('fill') : undefined,
     ],
     [

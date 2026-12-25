@@ -11,7 +11,8 @@ const maybe = (value: number | undefined): string | undefined =>
   value === undefined ? undefined : String(value);
 
 export function sketchOf(find: Find): Sketch | undefined {
-  if (!flag(find('sketch'))) return undefined;
+  // `comic` is the word of older files
+  if (!flag(find('sketch') ?? find('comic'))) return undefined;
   const angle = numberOf(find('hachureAngle'), Number.NaN);
   const jiggle = numberOf(find('jiggle'), -1);
   return {

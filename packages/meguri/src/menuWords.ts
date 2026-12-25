@@ -23,12 +23,16 @@ export type MenuWords = {
   selectAll: string;
   selectShapes: string;
   selectLines: string;
+  /** The container or the group that the chosen thing lies in. */
+  selectHome: string;
   flipAcross: string;
   flipDown: string;
   /** The browser did not let the menu copy or paste. */
   noClipboard: string;
   /** The name of the menu for the page that is shown. */
   pageMenu: string;
+  /** The tools that a narrow bar has no room for. */
+  moreTools: string;
   duplicatePage: string;
   /** What a second one of a page is called at first. */
   copiedPage: (name: string) => string;
@@ -58,11 +62,13 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     selectAll: 'Select everything',
     selectShapes: 'Select all shapes',
     selectLines: 'Select all lines',
+    selectHome: 'Select the frame around it',
     flipAcross: 'Flip left and right',
     flipDown: 'Flip top and bottom',
     noClipboard:
       'The browser does not let this menu use the clipboard. Copy and paste with the keyboard instead: Ctrl+C and Ctrl+V, or ⌘C and ⌘V on a Mac.',
     pageMenu: 'More for this page',
+    moreTools: 'More tools',
     duplicatePage: 'Duplicate this page',
     copiedPage: (name) => `${name} (copy)`,
     pageBack: 'Move to the left',
@@ -89,11 +95,13 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     selectAll: 'すべて選ぶ',
     selectShapes: '図形をすべて選ぶ',
     selectLines: '線をすべて選ぶ',
+    selectHome: '入っている枠を選ぶ',
     flipAcross: '左右を反転',
     flipDown: '上下を反転',
     noClipboard:
       'このメニューからのコピーと貼り付けを、ブラウザーが許可していません。キーボードの Ctrl+C と Ctrl+V（Mac では ⌘C と ⌘V）を使ってください。',
     pageMenu: 'このページのほかの操作',
+    moreTools: 'ほかの道具',
     duplicatePage: 'このページを複製',
     copiedPage: (name) => `${name}のコピー`,
     pageBack: '左へ移動',
@@ -120,11 +128,13 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     selectAll: '全选',
     selectShapes: '选择所有图形',
     selectLines: '选择所有线',
+    selectHome: '选择外面的框架',
     flipAcross: '水平翻转',
     flipDown: '垂直翻转',
     noClipboard:
       '浏览器不允许此菜单使用剪贴板。请改用键盘：Ctrl+C 和 Ctrl+V（Mac 上为 ⌘C 和 ⌘V）。',
     pageMenu: '此页面的更多操作',
+    moreTools: '更多工具',
     duplicatePage: '复制此页面',
     copiedPage: (name) => `${name} 副本`,
     pageBack: '向左移动',
