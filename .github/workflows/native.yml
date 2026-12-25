@@ -1,0 +1,61 @@
+# 自分の窓で開くアプリ（packages/shell）を、3 つの OS で試し、作って残す。Actions の画面から手で動かす。
+#
+# Mac と Windows の実行は Linux より高いので、PR ごとには回さない。署名はしていない。
+name: ネイティブ版
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      # 1 つの OS で落ちても、ほかの結果は見たい
+      fail-fast: false
+      matrix:
+        include:
+          - { name: mac, os: macos-15 }
+          - { name: windows, os: windows-2025 }
+          - { name: linux, os: ubuntu-24.04 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 窓が Linux で使う WebView
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev
+      # 検査の道具は Windows で動かないものがあり、ここでは要らない。`mise run` は全部入れようとするので、bun を直接呼ぶ
+      - name: mise（bun と node だけ）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.13
+          install_args: bun node
+          cache: false
+      - run: bun install --frozen-lockfile
+      - name: 本物の窓で試す
+        if: runner.os != 'Linux'
+        run: bun packages/shell/tests/window.ts
+      - name: 本物の窓で試す（Linux）
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum bun packages/shell/tests/window.ts
+      - run: bun packages/app/native.ts dist/native
+      # そのまま残すと、実行してよい印が消えて開けなくなる
+      - run: tar -czf "meguri-${{ matrix.name }}.tar.gz" -C dist/native .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: meguri-${{ matrix.name }}
+          path: meguri-${{ matrix.name }}.tar.gz
+          retention-days: 14
+          if-no-files-found: error

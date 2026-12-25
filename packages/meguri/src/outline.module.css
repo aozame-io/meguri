@@ -13,6 +13,7 @@ aside.is-wide.is-wide {
 }
 
 .tree {
+  -webkit-user-select: none;
   user-select: none;
 }
 

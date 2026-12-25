@@ -65,6 +65,19 @@ async function workspaces(manifests: readonly string[]): Promise<string[]> {
   return [...new Set(roots)].toSorted();
 }
 
+/**
+ * The window (packages/shell) is built on the web view of the system. On a Linux without its files it is left to CI, so that
+ * the rest can be checked.
+ */
+async function canBuild(manifest: string): Promise<boolean> {
+  if (!manifest.includes('/packages/shell/')) return true;
+  if (process.platform !== 'linux' || process.env['CI'] !== undefined) return true;
+  const found = await Bun.$`pkg-config --exists webkit2gtk-4.1`.nothrow().quiet();
+  if (found.exitCode === 0) return true;
+  console.warn(`rust: libwebkit2gtk-4.1-dev が無いので ${manifest} は CI に任せます`);
+  return false;
+}
+
 const task = process.argv[2] ?? '';
 if (!['fmt', 'fmt:check', 'lint', 'test'].includes(task)) {
   fail('usage: bun scripts/rust.ts <fmt | fmt:check | lint | test>');
@@ -91,6 +104,8 @@ if (task === 'fmt' || task === 'fmt:check') {
   if (sources.length > 0) await run(['rustfmt', ...check, ...sources]);
 } else {
   for (const manifest of await workspaces(manifests)) {
+    // oxlint-disable-next-line no-await-in-loop -- 一瞬で終わる
+    if (!(await canBuild(manifest))) continue;
     const where = ['--manifest-path', manifest, ...EVERYTHING];
     const command =
       task === 'lint'
