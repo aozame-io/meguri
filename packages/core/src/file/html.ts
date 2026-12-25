@@ -5,7 +5,7 @@
  */
 import { tidy } from '../canvas/marks';
 import { plain, TEXT_LOOK, type RichText, type Run } from '../model';
-import { joined, RULE, ruleLines, spliced, type Letters } from '../runs';
+import { joined, RULE, ruleLines, sliced, spliced, type Letters } from '../runs';
 import { colorOf } from './color';
 import { ENTITIES } from './entities';
 import { decoded } from './xml';
@@ -16,7 +16,7 @@ type Open = { tag: string; style: Letters; count: number };
 const TOKEN =
   /<!--[\s\S]*?-->|<(?<close>\/?)(?<tag>[a-zA-Z][\w:-]*)(?<attrs>(?:"[^"]*"|'[^']*'|[^>"'])*)>|(?<text>[^<]+|<)/gu;
 const BLOCKS = new Set(
-  'address article blockquote dd div dl dt figure footer h1 h2 h3 h4 h5 h6 header hr li ol p pre section table tr ul'.split(
+  'address article blockquote center dd div dl dt figure footer h1 h2 h3 h4 h5 h6 header hr li ol p pre section table tr ul'.split(
     ' ',
   ),
 );
@@ -46,6 +46,8 @@ const attrOf = (attrs: string, name: string): string | undefined => {
   return value === undefined ? undefined : decoded(value, ENTITIES);
 };
 
+const sideOf = (value: string | undefined): Letters['align'] =>
+  (['left', 'center', 'right'] as const).find((side) => side === value);
 /** The first of the fonts asked for, unless it is only what the letters have around them. */
 function familyIn(value: string | undefined): string | undefined {
   const name = value?.split(',')[0]?.replaceAll(/["']/gu, '').trim();
@@ -60,6 +62,8 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
   if (tag === 'i' || tag === 'em') style.italic = true;
   if (tag === 'u') style.underline = true;
   if (tag === 's' || tag === 'strike' || tag === 'del') style.strike = true;
+  const align = attrOf(attrs, 'align');
+  if (BLOCKS.has(tag)) style.align = tag === 'center' ? tag : sideOf(align);
   if (tag === 'sub' || tag === 'sup') style.level = tag;
   if (tag === 'mark') style.back = '#ffff00';
   if (tag === 'font') {
@@ -72,6 +76,7 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
     const at = part.indexOf(':');
     const [name, value] = [part.slice(0, at).trim().toLowerCase(), part.slice(at + 1).trim()];
     if (at === -1 || value === '') continue;
+    if (name === 'text-align' && BLOCKS.has(tag)) style.align = sideOf(value) ?? style.align;
     if (name === 'color') style.color = colorOf(value) ?? style.color;
     if (name === 'background' || name === 'background-color') style.back = colorOf(value);
     if (name === 'font-family') style.family = familyIn(value);
@@ -201,22 +206,36 @@ const css = (run: Run): string =>
     .filter((part) => part !== '')
     .join(' ');
 
-export const writeHtml = (written: RichText): string => {
-  const last = plainEnd(written) ? '<br>' : '';
-  const text = marked(written);
-  const html = text
-    .map((run, i) => {
-      let inside = inHtml(run.text, text[i - 1]?.text.slice(-1) ?? '');
-      if (run.level !== undefined) inside = `<${run.level}>${inside}</${run.level}>`;
-      if (run.strike === true) inside = `<s>${inside}</s>`;
-      if (run.underline === true) inside = `<u>${inside}</u>`;
-      if (run.italic === true) inside = `<i>${inside}</i>`;
-      if (run.bold === true) inside = `<b>${inside}</b>`;
-      const style = css(run);
-      return style === '' ? inside : `<span style="${style}">${inside}</span>`;
+const runHtml = (run: Run, before: string): string => {
+  let inside = inHtml(run.text, before);
+  if (run.level !== undefined) inside = `<${run.level}>${inside}</${run.level}>`;
+  if (run.strike === true) inside = `<s>${inside}</s>`;
+  if (run.underline === true) inside = `<u>${inside}</u>`;
+  if (run.italic === true) inside = `<i>${inside}</i>`;
+  if (run.bold === true) inside = `<b>${inside}</b>`;
+  const style = css(run);
+  return style === '' ? inside : `<span style="${style}">${inside}</span>`;
+};
+const runsHtml = (text: RichText): string =>
+  text.map((run, i) => runHtml(run, text[i - 1]?.text.slice(-1) ?? '')).join('');
+
+/** Each line in a block of its own, which is what can say where it stands. */
+function linesHtml(text: RichText): string {
+  let at = 0;
+  return plain(text)
+    .split('\n')
+    .map((line) => {
+      const inside = sliced(text, at, at + line.length);
+      at += line.length + 1;
+      const align = inside[0]?.align;
+      const style = align === undefined ? '' : ` style="text-align: ${align};"`;
+      return `<div${style}>${line === '' ? '<br>' : runsHtml(marked(inside))}</div>`;
     })
     .join('');
-  return html + last;
-};
+}
+export const writeHtml = (text: RichText): string =>
+  text.some((run) => run.align !== undefined)
+    ? linesHtml(text)
+    : runsHtml(marked(text)) + (plainEnd(text) ? '<br>' : '');
 /** Whether the text ends with a line break, which HTML would not show without another one. */
 const plainEnd = (text: RichText): boolean => text.at(-1)?.text.endsWith('\n') === true;

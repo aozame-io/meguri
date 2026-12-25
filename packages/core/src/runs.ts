@@ -15,7 +15,7 @@ export type LettersSeen = {
 
 const SIGNS = ['bold', 'italic', 'underline', 'strike'] as const;
 export type LetterSign = (typeof SIGNS)[number];
-const KEYS = [...SIGNS, 'color', 'size', 'family', 'back', 'level'] as const;
+const KEYS = [...SIGNS, 'color', 'size', 'family', 'back', 'level', 'align'] as const;
 const alike = (a: Letters, b: Letters): boolean => KEYS.every((key) => a[key] === b[key]);
 export const sameLetters = (a: RichText, b: RichText): boolean =>
   a.length === b.length &&

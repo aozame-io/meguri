@@ -82,11 +82,15 @@ function backsOf({ pieces }: TextLine, look: TextLook, left: number, base: numbe
     return [backMark({ ...box, height: tidy(size * 1.2) }, run.back)];
   });
 }
-function lettersMark({ pieces }: TextLine, look: TextLook, x: number, base: number): Mark {
+function lettersMark(
+  { pieces }: TextLine,
+  look: TextLook,
+  { x, base, align }: { x: number; base: number; align: TextLook['align'] },
+): Mark {
   let drop = 0;
   return mark(
     'text',
-    { x, y: base, 'text-anchor': ANCHORS[look.align], ...lettersOf(look) },
+    { x, y: base, 'text-anchor': ANCHORS[align], ...lettersOf(look) },
     pieces.map(({ run, text }) => {
       const before = drop;
       drop = dropOf(run, look);
@@ -94,11 +98,11 @@ function lettersMark({ pieces }: TextLine, look: TextLook, x: number, base: numb
     }),
   );
 }
-/** `room` is from where to where the rules go. */
+/** `room` is from where to where the lines go: those of a text that runs over it stay beside each other. */
 function linesMarks(
   lines: readonly TextLine[],
   look: TextLook,
-  { x, top, room }: { x: number; top: number; room: { x: number; width: number } },
+  { top, room }: { top: number; room: { x: number; width: number } },
 ): Mark[] {
   let y = top;
   return lines.flatMap((line) => {
@@ -110,11 +114,13 @@ function linesMarks(
       const stroke = line.pieces[0]?.run.color ?? look.color;
       return [mark('path', { d, fill: 'none', stroke, 'stroke-width': 1 })];
     }
-    const before = { left: 0, center: line.width / 2, right: line.width }[look.align];
+    const align = line.pieces[0]?.run.align ?? look.align;
+    const x = room.x + { left: 0, center: room.width / 2, right: room.width }[align];
+    const before = { left: 0, center: line.width / 2, right: line.width }[align];
     const backs = backsOf(line, look, x - before, base);
     if (line.pieces.some(({ formula }) => formula !== undefined))
       return [...backs, ...piecesMarks(line, look, x - before, base)];
-    return [...backs, lettersMark(line, look, x, base)];
+    return [...backs, lettersMark(line, look, { x, base, align })];
   });
 }
 
@@ -172,12 +178,9 @@ export function boxText(text: RichText, look: TextLook, box: Box, measure: Measu
   if (text.length === 0 || look.unseen === true) return [];
   const outer = besideBox(box, look.beside);
   const { area, lines, around } = textArea(text, look, outer, measure);
-  const x = { left: area.x, center: area.x + area.width / 2, right: area.x + area.width }[
-    look.align
-  ];
   const marks = [
-    ...(look.back === undefined || around.width === 0 ? [] : [backMark(around, look.back)]),
-    ...linesMarks(lines, look, { x, top: around.y, room: area }),
+    ...behind(look, around),
+    ...linesMarks(lines, look, { top: around.y, room: area }),
   ];
   if (!look.sideways) return marks;
   // Written in a box that lies on its side, around the same corner, and turned up from there
@@ -191,6 +194,12 @@ export function boxText(text: RichText, look: TextLook, box: Box, measure: Measu
     ),
   ];
 }
+/** What stands behind the whole of a text. */
+const behind = ({ back, edge }: TextLook, box: Box): Mark[] => {
+  if (box.width === 0 || (back === undefined && edge === undefined)) return [];
+  const { x, y, width, height } = box;
+  return [mark('rect', { x, y, width, height, fill: back ?? 'none', stroke: edge })];
+};
 const backMark = ({ x, y, width, height }: Box, fill: string): Mark =>
   mark('rect', { x, y, width, height, fill });
 
@@ -202,9 +211,5 @@ export function lineText(text: RichText, look: TextLook, at: Point, measure: Mea
   const height = heightOf(lines);
   const shift = { left: 1, center: 0, right: -1 }[look.align];
   const box = { x: at.x - width / 2 + (shift * width) / 2, y: at.y - height / 2, width, height };
-  const x = { left: box.x, center: box.x + width / 2, right: box.x + width }[look.align];
-  return [
-    ...(look.back === undefined ? [] : [backMark(box, look.back)]),
-    ...linesMarks(lines, look, { x, top: box.y, room: box }),
-  ];
+  return [...behind(look, box), ...linesMarks(lines, look, { top: box.y, room: box })];
 }

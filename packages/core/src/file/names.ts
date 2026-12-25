@@ -188,6 +188,7 @@ export const PARAMS = [
   'dx',
   'dy',
   'startSize',
+  'swimlaneLine',
   'arrowWidth',
   'arrowSize',
   'tabWidth',

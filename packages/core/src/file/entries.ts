@@ -64,6 +64,7 @@ const texts = (look: TextLook): Entries => ({
   horizontal: bit(!look.sideways),
   ...unseenIn(look.unseen),
   labelBackgroundColor: look.back ?? 'none',
+  labelBorderColor: look.edge ?? 'none',
   labelPosition: ['left', 'center', 'right'][look.beside.x + 1],
   verticalLabelPosition: ['top', 'middle', 'bottom'][look.beside.y + 1],
 });

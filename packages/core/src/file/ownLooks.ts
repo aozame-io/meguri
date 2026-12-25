@@ -41,6 +41,7 @@ const run: Read<Run> = (value, at) => {
     size: get('size', number, undefined),
     family: get('family', string, undefined),
     back: get('back', color, undefined),
+    align: get('align', oneOf('left', 'center', 'right'), undefined),
     level: get('level', maybe(oneOf('sub', 'sup')), undefined),
   };
 };
@@ -64,7 +65,11 @@ export const look: Read<Look> = (value, at) => {
   return {
     fill: get('fill', maybe(color), LOOK.fill),
     gradient: get('gradient', maybe(color), LOOK.gradient),
-    gradientTo: get('gradientTo', oneOf('north', 'east', 'south', 'west'), LOOK.gradientTo),
+    gradientTo: get(
+      'gradientTo',
+      oneOf('north', 'east', 'south', 'west', 'radial'),
+      LOOK.gradientTo,
+    ),
     body: get('body', maybe(color), LOOK.body),
     stroke: get('stroke', maybe(color), LOOK.stroke),
     strokeWidth: get('strokeWidth', number, LOOK.strokeWidth),
@@ -95,6 +100,7 @@ export const textLook: Read<TextLook> = (value, at) => {
     sideways: get('sideways', flag, TEXT_LOOK.sideways),
     ...(get('unseen', flag, false) ? { unseen: true } : {}),
     back: get('back', maybe(color), TEXT_LOOK.back),
+    edge: get('edge', color, undefined),
     beside: get('beside', point, TEXT_LOOK.beside),
     inset: get('inset', sides, TEXT_LOOK.inset),
   };

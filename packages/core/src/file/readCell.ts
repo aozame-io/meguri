@@ -55,7 +55,11 @@ function lookOf(find: Find, isLine: boolean): Look {
   return {
     fill: isLine ? undefined : colorOf(find('fillColor'), LOOK.fill),
     gradient: isLine ? undefined : colorOf(find('gradientColor')),
-    gradientTo: oneOf(find('gradientDirection'), ['north', 'east', 'south', 'west'], 'south'),
+    gradientTo: oneOf(
+      find('gradientDirection'),
+      ['north', 'east', 'south', 'west', 'radial'],
+      'south',
+    ),
     body: isLine ? undefined : colorOf(find('swimlaneFillColor')),
     stroke: colorOf(find('strokeColor'), LOOK.stroke),
     strokeWidth: Math.max(0, numberOf(find('strokeWidth'), 1)),
@@ -96,6 +100,7 @@ function textLookOf(find: Find, isLine: boolean): TextLook {
     sideways: find('horizontal') === '0',
     ...unseenOf(find),
     back: colorOf(find('labelBackgroundColor') ?? (isLine ? 'default' : 'none'), '#ffffff'),
+    edge: colorOf(find('labelBorderColor')),
     beside: { x: across, y: down },
     inset: {
       top: inset('Top'),

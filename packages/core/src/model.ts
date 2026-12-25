@@ -16,7 +16,7 @@ import type { Kit } from './kit';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
 import type { Rule } from './rule';
-import type { Shade } from './shade';
+import type { Fade, Shade } from './shade';
 import type { Way } from './shapes/knots';
 import type { Sketch } from './sketch';
 import type { Sides } from './stack';
@@ -24,6 +24,7 @@ import type { Styled, Styles } from './style';
 
 export type { About, Datum } from './about';
 export type { Flow } from './flow';
+export type { Fade } from './shade';
 export { SKETCH_FILLS, type Sketch, type SketchFill } from './sketch';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
@@ -40,22 +41,18 @@ export type Run = {
   readonly back?: string | undefined;
   /** Small, below or above the others. */
   readonly level?: 'sub' | 'sup' | undefined;
+  /** For the line that begins with it. */
+  readonly align?: 'left' | 'center' | 'right' | undefined;
 };
 /** A text with its line breaks (`\n`) in it. */
 export type RichText = readonly Run[];
 
-/** How much of a fill, an edge and a text is there, from 0 to 1. What is left out is there as a whole. */
-export type Fade = {
-  readonly fill?: number | undefined;
-  readonly stroke?: number | undefined;
-  readonly text?: number | undefined;
-};
 export type Look = {
   /** A CSS color, or nothing for no fill. */
   readonly fill: string | undefined;
   /** A second color that the fill runs into. */
   readonly gradient: string | undefined;
-  readonly gradientTo: 'north' | 'east' | 'south' | 'west';
+  readonly gradientTo: 'north' | 'east' | 'south' | 'west' | 'radial';
   /** The color of a lane below its title; nothing lets the paper be seen. */
   readonly body: string | undefined;
   readonly stroke: string | undefined;
@@ -97,6 +94,7 @@ export type TextLook = {
   readonly unseen?: boolean | undefined;
   /** A color behind the letters. */
   readonly back: string | undefined;
+  readonly edge?: string | undefined;
   /** Beside, above or below the shape rather than on it: -1, 0 or 1 on each axis. */
   readonly beside: Point;
   readonly inset: Sides;

@@ -21,20 +21,20 @@ export const foreign = await readDrawio(
   `<mxfile><diagram id="f" name="Greenhouse"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${[
     box(
       'plant',
-      '<b>Plant</b><hr>name: string<br>water: number<hr>grow()',
+      '<div style="text-align: center"><b>Plant</b></div><hr>name: string<br>water: number<hr>grow()',
       `${CLASS}fillColor=#e8f5e9;`,
       [40, 40, 160, 120],
     ),
     box(
       'bed',
-      '<b>Bed</b><hr>plants: Plant[]<br>size: number, m<sup>2</sup>',
+      '<div style="text-align: center"><b>Bed</b></div><hr>plants: Plant[]<br>size: number, m<sup>2</sup>',
       `${CLASS}fillColor=#fff8e1;`,
       [320, 40, 180, 100],
     ),
     box(
       'air',
       'CO<sub>2</sub> and <span style="background-color: #fff176">warm</span> air',
-      'ellipse;fillColor=#90caf9;fillOpacity=40;strokeOpacity=50;',
+      'ellipse;fillColor=#ffffff;gradientColor=#64b5f6;gradientDirection=radial;fillOpacity=70;strokeOpacity=50;',
       [340, 210, 140, 70],
     ),
     box(

@@ -228,3 +228,42 @@ test('a text that nobody changed stays as the file has it, also by way of our ow
   const written = writeDiagram(own, 'drawio');
   for (const part of ['class=', '18pt', 'face=']) expect(written).toContain(part);
 });
+
+test('a line of a text can stand at another side than the others', async () => {
+  const text = readHtml(
+    '<p style="text-align:center"><b>A</b></p><hr>b<br><br><div align="right">c</div>',
+  );
+  expect(plain(text)).toBe(`A\n${RULE}\nb\n\nc`);
+  expect(text.filter((run) => run.align !== undefined).map((run) => [run.text, run.align])).toEqual(
+    [
+      ['A', 'center'],
+      ['c', 'right'],
+    ],
+  );
+  const again = readHtml(writeHtml(text));
+  expect(plain(again)).toBe(plain(text));
+  expect(again.at(-1)?.align).toBe('right');
+  for (const one of ['\na', 'a\n', 'a\n\n', '\n', `${RULE}\na`])
+    expect(plain(readHtml(writeHtml([{ text: one, align: 'right' }])))).toBe(one);
+  const value = '&lt;div style=&quot;text-align: center&quot;&gt;x&lt;/div&gt;y';
+  const diagram = await readDiagram(shape('html=1;align=left;spacing=0;', value));
+  const drawn = drawSvg(diagram);
+  expect(drawn).toMatch(/<text x="50" [^>]*text-anchor="middle"/u);
+  expect(drawn).toMatch(/<text x="0" [^>]*text-anchor="start"/u);
+  expect(shapeOf(await anew(diagram)).text).toEqual(shapeOf(diagram).text);
+});
+test('gradients from the middle, lanes without a line, and edges of texts are drawn and kept', async () => {
+  const radial = await readDiagram(
+    shape('html=1;fillColor=#ff0000;gradientColor=#ffffff;gradientDirection=radial;'),
+  );
+  expect(drawSvg(radial)).toContain('<radialGradient');
+  expect(shapeOf(await anew(radial)).look.gradientTo).toBe('radial');
+  const [lined, bare] = await Promise.all(
+    ['', 'swimlaneLine=0;'].map(async (more) => drawnFrom(shape(`swimlane;html=1;${more}`))),
+  );
+  expect(lined).toContain('M0 23L100 23"');
+  expect(bare).not.toContain('M0 23L100 23"');
+  const edged = await readDiagram(shape('html=1;labelBorderColor=#00ff00;'));
+  expect(drawSvg(edged)).toContain('fill="none" stroke="#00ff00"');
+  expect(shapeOf(await anew(edged)).textLook.edge).toBe('#00ff00');
+});

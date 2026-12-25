@@ -18,7 +18,7 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
     from.kind === 'shape' ? lookSeen(page, from) : from.look;
   // What it does not say goes from the others too
   const drawn = { fade: undefined, dashStays: undefined, ...rest };
-  const { beside, inset, sideways, align, valign, back, wraps, ...letters } = textLook;
+  const { beside, inset, sideways, align, valign, back, edge, wraps, ...letters } = textLook;
   const kinds = new Map(page.things.map((thing) => [thing.id, thing.kind]));
   const [alike, others] = [
     ids.filter((id) => kinds.get(id) === from.kind),
@@ -31,7 +31,7 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
   next = withTableText(
     next,
     alike,
-    isLine ? { back } : { beside, inset, sideways, align, valign, back, wraps },
+    isLine ? { back, edge } : { beside, inset, sideways, align, valign, back, edge, wraps },
   );
   return patched(next, alike, (thing): Thing => {
     if (thing.kind === 'layer') return thing;
