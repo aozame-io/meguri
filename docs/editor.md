@@ -163,6 +163,9 @@ Choose a line, and “While you try the screens” in the format panel says how 
 | Slides over the last one | Only the next one moves                                                         |
 | Lies on the last one     | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
 
+A line that you draw from a screen to a dialog, or to another frame that is much lower than the screen, lies on the last one from
+the start.
+
 What lies on a screen goes away with a press beside it, with “Back”, or with a line that leads to the screen behind it.
 You choose how long the motion takes, and “Back” shows it the other way around. For readers who asked their system for
 less motion, the screens change at once.
@@ -385,7 +388,7 @@ UML, those of BPMN, the devices of a network, and arrows.
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen, and the next letters you type are
 its text.
 
-“Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app. Each new one, and
+“Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app, and a dialog that comes on top of them. Each new one, and
 each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click the name or its line in
 [the list of what is on the page](#the-list-of-what-is-on-the-page). A press on the name chooses the screen. The names are only seen while you edit, and tell the
 way in “Try the screens”.

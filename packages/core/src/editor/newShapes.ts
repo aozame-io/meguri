@@ -71,11 +71,15 @@ const ROUNDED = 'roundedRectangle';
 /** A container that is as large as what lies in it, one below the other. */
 export const FRAME = 'stackFrame';
 const PADDING = 16;
+/** What comes on top of a screen, such as a question. */
+const DIALOG = 'dialogScreen';
 /** Frames with the size of a screen, whose things have places of their own. */
 const SCREENS: Readonly<Record<string, Size>> = {
   phoneScreen: { width: 390, height: 844 },
   tabletScreen: { width: 820, height: 1180 },
   desktopScreen: { width: 1440, height: 1024 },
+  // It has room on a phone too
+  [DIALOG]: { width: 320, height: 200 },
 };
 export const isScreen = (shape: string): boolean => Object.hasOwn(SCREENS, shape);
 export const STACK: Stack = {
@@ -143,7 +147,12 @@ export function freshShape(shape: string, layer: string, box: Box): Shape {
       stack: STACK,
       sizing: { width: 'content', height: 'content' },
     };
-  if (isScreen(shape)) return { ...thing, container: true, foldable: false, clips: true };
+  if (isScreen(shape)) {
+    const screen = { ...thing, container: true, foldable: false, clips: true };
+    if (shape !== DIALOG) return screen;
+    const params = { ...thing.params, absoluteArcSize: 1, arcSize: 24 };
+    return { ...screen, params, look: { ...thing.look, rounded: true } };
+  }
   if (isRounded(shape)) return { ...thing, look: { ...thing.look, rounded: true } };
   return shape === LANE_ON_SIDE
     ? { ...thing, textLook: { ...thing.textLook, sideways: true } }

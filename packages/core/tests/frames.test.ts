@@ -5,9 +5,11 @@ import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { inserted, withText } from '../src/editor/edits';
+import { withPassage } from '../src/editor/passageFor';
 import { stampOf } from '../src/editor/templates';
 import { newLine } from '../src/file/fresh';
 import { newDiagram, richOf, type End, type Shape } from '../src/model';
+import type { Passage } from '../src/passage';
 import { isPlayable } from '../src/play/playable';
 
 const endOn = (thing: string): End => ({ thing, at: undefined, point: undefined });
@@ -64,6 +66,24 @@ test('what lies in a chosen frame is only laid out by its lines when there are s
   const line = newLine(screen, endOn(one), endOn(two), 'around');
   editor.edit((page) => inserted(page, [line]), { select: [screen] });
   expect(commands.inLayout()).toBe(2);
+});
+
+describe('a line from a screen', () => {
+  const passageTo = (kind: string): Passage | undefined => {
+    const { editor, add } = started();
+    const screen = add('desktopScreen', 'Orders');
+    const button = add('rectangle', '');
+    editor.select([]);
+    const line = newLine(screen, endOn(button), endOn(add(kind, 'Next')), 'around');
+    return withPassage(editor.scene(), line).passage;
+  };
+  test('to a dialog shows that on top of the screen', () => {
+    expect(passageTo('dialogScreen')).toEqual({ as: 'over', time: 300 });
+  });
+  test('to another screen, also a smaller one, shows that in its place', () => {
+    expect(passageTo('desktopScreen')).toBeUndefined();
+    expect(passageTo('phoneScreen')).toBeUndefined();
+  });
 });
 
 describe('screens', () => {
