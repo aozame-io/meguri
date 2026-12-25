@@ -22,6 +22,8 @@ export default {
       { message: (selector: string) => `クラス名はケバブケースにする: ${selector}` },
     ],
     'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],
+    // Safari と、Mac と Linux の WebView は、前置きの付いた名前しか知らない
+    'property-no-vendor-prefix': [true, { ignoreProperties: ['-webkit-user-select'] }],
     'soroe/token-values': true,
     'soroe/known-tokens': true,
   },

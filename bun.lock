@@ -25,6 +25,7 @@
       "name": "@meguri-dev/app",
       "version": "0.0.0",
       "devDependencies": {
+        "@meguri-dev/shell": "workspace:*",
         "@soroe/ui": "0.1.0-alpha.8",
         "meguri": "workspace:*",
         "okeru": "file:../../vendor/okeru-0.0.0.tgz",
@@ -67,6 +68,10 @@
         "preact": "11.3.0",
         "react": "19.3.1",
       },
+    },
+    "packages/shell": {
+      "name": "@meguri-dev/shell",
+      "version": "0.0.0",
     },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
@@ -113,6 +118,8 @@
     "@meguri-dev/catalog": ["@meguri-dev/catalog@workspace:packages/catalog"],
 
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
+
+    "@meguri-dev/shell": ["@meguri-dev/shell@workspace:packages/shell"],
 
     "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
 
