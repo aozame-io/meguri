@@ -1886,6 +1886,7 @@ name = "shell-host"
 version = "0.0.0"
 dependencies = [
  "muda",
+ "png",
  "pollster",
  "rfd",
  "serde",

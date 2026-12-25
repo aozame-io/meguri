@@ -7,6 +7,7 @@ license = "MIT"
 publish = false
 
 [dependencies]
+png = "0.18"
 pollster = "1"
 rfd = { version = "0.18", default-features = false, features = ["gtk3"] }
 serde = { version = "1", features = ["derive"] }

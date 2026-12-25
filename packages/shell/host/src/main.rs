@@ -3,12 +3,14 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod asked;
 mod files;
+mod icon;
 mod page;
 mod system;
 mod window;
 
 use page::Page;
 use serde::Deserialize;
+use std::cell::Cell;
 use std::error::Error;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -21,11 +23,25 @@ use window::{App, News};
 #[derive(Deserialize)]
 struct Manifest {
     name: String,
+    #[serde(default)]
+    icons: Vec<icon::Picture>,
+}
+/// Beside the program, or where an app of a Mac has what belongs to it.
+fn folder() -> Result<PathBuf, Box<dyn Error>> {
+    let own = std::env::current_exe()?.canonicalize()?;
+    let beside = own.parent().ok_or("the program lies nowhere")?;
+    let inside = beside.join("../Resources");
+    Ok(
+        if cfg!(target_os = "macos") && inside.join("page.js").exists() {
+            inside
+        } else {
+            beside.to_owned()
+        },
+    )
 }
 
 fn run() -> Result<(), Box<dyn Error>> {
-    let own = std::env::current_exe()?.canonicalize()?;
-    let beside = own.parent().ok_or("the program lies nowhere")?;
+    let beside = folder()?;
     let page = Page::new(beside.join("page"));
     let manifest: Manifest = serde_json::from_str(&page.text("manifest.webmanifest")?)?;
     let added = std::fs::read_to_string(beside.join("page.js"))?;
@@ -35,17 +51,28 @@ fn run() -> Result<(), Box<dyn Error>> {
         .collect();
 
     let events = EventLoopBuilder::<News>::with_user_event().build();
-    let mut app = App::new(manifest.name, Arc::new(page), added, events.create_proxy())?;
+    let icon = icon::from_page(&page, &manifest.icons);
+    let mut app = App::new(
+        manifest.name,
+        icon,
+        Arc::new(page),
+        added,
+        events.create_proxy(),
+    )?;
     #[cfg(target_os = "macos")]
     let _menu = window::menu()?;
-    if paths.is_empty() {
-        app.open(&events, None)?;
-    }
+    let has_begun = Cell::new(!paths.is_empty());
     for path in paths {
         app.open(&events, Some(path))?;
     }
     events.run(move |event, target, flow| {
         *flow = ControlFlow::Wait;
+        let open = |app: &mut App, path| {
+            has_begun.set(true);
+            if let Err(error) = app.open(target, path) {
+                eprintln!("shell: {error}");
+            }
+        };
         match event {
             Event::UserEvent(news) => app.hear(news),
             Event::WindowEvent {
@@ -56,14 +83,14 @@ fn run() -> Result<(), Box<dyn Error>> {
             // A Mac tells of the files that are opened with the app this way
             Event::Opened { urls } => {
                 for path in urls.iter().filter_map(|url| url.to_file_path().ok()) {
-                    if let Err(error) = app.open(target, Some(path)) {
-                        eprintln!("shell: {error}");
-                    }
+                    open(&mut app, Some(path));
                 }
             }
+            // Only now is it known that a Mac opened the app without a file
+            Event::MainEventsCleared if !has_begun.get() => open(&mut app, None),
             _ => {}
         }
-        if app.is_done() {
+        if has_begun.get() && app.is_done() {
             *flow = ControlFlow::Exit;
         }
     })

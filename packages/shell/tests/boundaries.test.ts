@@ -14,5 +14,5 @@ test('it imports only its own files and what Bun has', async () => {
     ),
   );
   expect(paths.length).toBeGreaterThan(0);
-  expect(paths.filter((path) => path?.startsWith('node:') !== true)).toEqual([]);
+  expect(paths.filter((path) => !/^(?:node:|\.\/)/u.test(path ?? ''))).toEqual([]);
 });

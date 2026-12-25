@@ -9,10 +9,10 @@ meguri のことは何も知らない作りにしてあり、あとで okeru に
 ```ts
 import { pack } from '@meguri-dev/shell';
 
-await pack({ page: 'dist/app', outdir: 'dist/native' });
+await pack({ page: 'dist/app', outdir: 'dist/native', id: 'io.example.app' });
 ```
 
-`page` は、`index.html` と `manifest.webmanifest` のあるフォルダーです。設定ファイルはありません。名前は manifest から取ります。
+`page` は、`index.html` と `manifest.webmanifest` のあるフォルダーです。`id` は、ほかのアプリと重ならない名前で、Mac がアプリを見分けるのに使います。設定ファイルはありません。名前、アイコン、開けるファイルの種類は manifest から取ります。
 
 ```
 dist/native/
@@ -20,6 +20,8 @@ dist/native/
   page/     Web アプリ。渡したものと同じ
   page.js   窓が画面に足す分
 ```
+
+Mac では、同じ中身を `meguri.app` にまとめます。manifest の `file_handlers` にある種類のファイルは、Finder の「このアプリケーションで開く」に出ます。いつも使うアプリは変えません。
 
 meguri では `mise run build:native` で作れます。
 
@@ -56,11 +58,11 @@ OS の WebView を直接呼ばないのは、Mac、Windows、Linux の 3 つを�
 
 わざと入れていません。要ると分かったものから足します。
 
-- 配るための形（Mac の `.app`、Windows のインストーラー、署名）と自動の更新
-- ファイルのダブルクリックで開くための登録、窓とプログラムのアイコン
+- 配るための署名（Mac の公証も）、Windows のインストーラー、自動の更新。署名が無いので、ダウンロードした Mac と Windows では、開く前に警告が出ます
+- Windows と Linux で、ファイルのダブルクリックで開くための登録と、プログラムそのもののアイコン（窓のアイコンは出ます）
 - メニュー（Mac だけ、コピーや終了のキーのために最小限を出す）、トレイ、通知
 - 画面から新しい窓を開くこと、窓の大きさと場所を覚えること
 - フォルダーを開くこと、`createWritable` での途中からの書き込み
 - 画面の中に、ほかのサイトを枠（`iframe`）で出すこと
 
-試したのは Linux だけです。Windows と Mac は、コンパイルのエラーが無いことだけ確かめました。
+試したのは Linux だけです。Windows と Mac は、コンパイルのエラーが無いことだけ確かめました。GitHub の Actions で「ネイティブ版」を手で動かすと、3 つの OS で試験してから、アプリを作って残します。

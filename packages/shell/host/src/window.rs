@@ -10,7 +10,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use tao::dpi::LogicalSize;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
-use tao::window::{Window, WindowBuilder, WindowId};
+#[cfg(windows)]
+use tao::platform::windows::WindowBuilderExtWindows;
+use tao::window::{Icon, Window, WindowBuilder, WindowId};
 use wry::http::{Request, StatusCode};
 use wry::{NewWindowResponse, RequestAsyncResponder, WebContext, WebView, WebViewBuilder};
 
@@ -32,6 +34,7 @@ struct Shown {
 }
 pub struct App {
     name: String,
+    icon: Option<Icon>,
     page: Arc<Page>,
     added: String,
     news: EventLoopProxy<News>,
@@ -131,6 +134,7 @@ impl Host {
 impl App {
     pub fn new(
         name: String,
+        icon: Option<Icon>,
         page: Arc<Page>,
         added: String,
         news: EventLoopProxy<News>,
@@ -139,6 +143,7 @@ impl App {
             context: WebContext::new(Some(system::kept_in(&name)?)),
             language: system::language(),
             name,
+            icon,
             page,
             added,
             news,
@@ -155,8 +160,12 @@ impl App {
     ) -> Result<(), Box<dyn Error>> {
         let window = WindowBuilder::new()
             .with_title(&self.name)
-            .with_inner_size(LogicalSize::new(1280.0, 800.0))
-            .build(events)?;
+            .with_window_icon(self.icon.clone())
+            .with_inner_size(LogicalSize::new(1280.0, 800.0));
+        // Windows has another one for the taskbar
+        #[cfg(windows)]
+        let window = window.with_taskbar_icon(self.icon.clone());
+        let window = window.build(events)?;
         let id = window.id();
         let files = Arc::new(Files::default());
         let host = Arc::new(Host {
