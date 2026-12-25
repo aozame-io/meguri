@@ -10,7 +10,7 @@ import { pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/place';
 import { TABLE } from '../shapes/tables';
 import { fadedWords } from './fading';
-import { gradientId, gradientMark } from './gradient';
+import { gradientId, gradientMark, shineMarks } from './gradient';
 import { laneMarks } from './laneMarks';
 import { pictureMarks } from './pictureMarks';
 import { shadowMarks, withShadow } from './shadow';
@@ -131,6 +131,9 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
           }),
         ]),
     ...parts,
+    ...(shape.params['glass'] === 1 && look.fill !== undefined && !hasNoOutline
+      ? shineMarks(d)
+      : []),
   ];
   const children: Mark[] = [
     ...inStyle(forms, shape, live),

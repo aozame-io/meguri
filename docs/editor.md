@@ -94,8 +94,8 @@ Looks of a `.drawio` file that the panel has no field for are drawn all the same
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
 beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
 
-Some things look different here: a table in a text has no columns, and the shine of `glass` is not there. Pictures from other
-servers are not loaded. All of it stays in the file, until you write the text anew: then the table is gone from it.
+Some things look different here: a cell of a table in a text has one line, and its borders are not drawn. Pictures from other
+servers are not loaded. All of it stays in the file, until you write the text anew: then those borders are gone from it.
 
 ## Files of Visio
 
@@ -346,7 +346,7 @@ as `points`.
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
 shows with which. A side that you pull stops at the edges of others too.
 
-Where there is little room, as on a phone, the bar has some of its tools under “More tools”. On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
+Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
 
 ### The menu of the right button
@@ -1057,7 +1057,8 @@ A screen reader reads what is chosen, with its text and its place among the othe
 ## Comments
 
 With `author`, the name of who is here, people can say what they think of a place in the drawing. “Comments” in the bar
-shows what was said about the page, with a numbered sign for each on the drawing. “Add a comment” puts one on the chosen
+shows what was said about the page, with a numbered sign for each on the drawing. Press one in the list, and the drawing moves
+to where its sign is seen. “Add a comment” puts one on the chosen
 shape, or on the place that is pressed next; one on a shape moves with it. A comment can be answered, settled and opened
 again, and who wrote it can delete it. Ctrl+Enter sends what was written.
 

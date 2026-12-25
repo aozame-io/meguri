@@ -128,10 +128,10 @@ test('a text keeps its rules, its cells and its small letters, also when it is w
   const html =
     '<b>User</b><hr>name<br>H<sub>2</sub>O<hr><table><tr><td>a</td><td>b</td></tr></table>';
   const text = readHtml(html);
-  expect(plain(text)).toBe(`User\n${RULE}\nname\nH2O\n${RULE}\na\u{2003}b`);
+  expect(plain(text)).toBe(`User\n${RULE}\nname\nH2O\n${RULE}\na\tb`);
   expect(text.find((run) => run.level === 'sub')?.text).toBe('2');
   const written = writeHtml(text);
-  expect(written).toStartWith('<b>User</b><br><hr>name<br>H<sub>2</sub>O<br><hr>a');
+  expect(written).toEndWith('<table><tr><td>a</td><td>b</td></tr></table>');
   expect(readHtml(written)).toEqual(text);
   for (const one of [RULE, `${RULE}\n${RULE}`, `a\n${RULE}\n`, `\n${RULE}\n\nb`, `a ${RULE} b`])
     expect(plain(readHtml(writeHtml(richOf(one))))).toBe(one);

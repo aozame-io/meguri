@@ -72,6 +72,10 @@ export function useComments(
       setDraft(undefined);
     };
   }, [stage, on]);
+  useEffect(() => {
+    const comment = stage?.editor.page().comments?.find(({ id }) => id === open);
+    if (comment !== undefined) stage?.commands.showComment(comment);
+  }, [stage, open]);
   // What is chosen in the panel shows on the drawing too
   useEffect(() => {
     stage?.editor.set({});

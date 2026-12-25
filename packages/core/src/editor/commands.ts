@@ -3,6 +3,7 @@ import { grow, holdsBox, middle, type Point } from '../canvas/geometry';
 import { onGrid } from '../canvas/grid';
 import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
+import type { CommentPlace } from '../comment';
 import { newLine, routeFor } from '../file/fresh';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
@@ -30,6 +31,7 @@ import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
 import { pasteInto } from './pasting';
 import { meant } from './picking';
+import { spotOfComment } from './pins';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
@@ -73,6 +75,13 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     const box = editor.bounds(editor.selection());
     const { view } = editor.state();
     if (box !== undefined && screen().width > 0) setView(reveal(view, box, screen()));
+  };
+  /** Moves it just as far as is needed to see where a comment is. */
+  const showComment = (place: CommentPlace): void => {
+    const spot = spotOfComment(editor.scene(), place);
+    if (spot === undefined || screen().width === 0) return;
+    const { view } = editor.state();
+    setView(reveal(view, { ...spot, width: 0, height: 0 }, screen(), 40));
   };
   /** Shows the whole page when some of these are out of sight. */
   const bring = (ids: readonly string[]): void => {
@@ -262,6 +271,12 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       setView(zoomedAt(editor.state().view, { x: width / 2, y: height / 2 }, scale));
     },
     fit,
+    showComment,
+    /** After its height has changed: what was in the middle when it was `times` as high is there again. */
+    keepMiddle(times: number): void {
+      const { x, y, scale } = editor.state().view;
+      setView({ scale, x, y: y + ((times - 1) * screen().height) / 2 / scale });
+    },
     ...linkCommands(editor, { visit, fit, bring, lead }),
   };
 }

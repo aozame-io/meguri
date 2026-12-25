@@ -57,3 +57,10 @@ export const box = (width: number, height: number): Path =>
 /** Files have twice the radius in pixels, when they do not have it in percent. */
 export const fixedRadius = (params: Params): number | undefined =>
   params['absoluteArcSize'] === 1 ? Math.max(0, params['arcSize'] ?? 20) / 2 : undefined;
+
+/** Straight all around, with corners given as parts of the width and the height. */
+export const corners =
+  (...parts: readonly (readonly [x: number, y: number])[]) =>
+  (w: number, h: number): Path =>
+    closed(...parts.map(([x, y]) => [x * w, y * h] as const));
+export const inks = (...paths: readonly Path[]) => paths.map(ink);
