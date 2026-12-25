@@ -308,6 +308,18 @@ pub mod tests {
     }
 
     #[test]
+    fn a_piece_of_a_text_stands_below_the_one_before_it() {
+        let mut tree = tree_of(
+            r#"[["make",1,"text"],["root",1],["set",1,"y","50"],["set",1,"font-size","10"],
+                ["make",2,"tspan"],["put",2,1,0],["make",3,""],["write",3,"H"],["put",3,2,0],
+                ["make",4,"tspan"],["set",4,"dy","3"],["put",4,1,0],["make",5,""],["write",5,"2"],["put",5,4,0]]"#,
+        );
+        settle(&mut tree);
+        let bounds = bounds(&tree, 1).unwrap();
+        assert_eq!((bounds.y0, bounds.y1), (40.0, 56.0));
+    }
+
+    #[test]
     fn a_name_is_free_again_when_its_element_is_gone() {
         let mut tree = tree_of(TWO);
         hear(

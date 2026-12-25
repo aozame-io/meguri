@@ -2,15 +2,68 @@
 use data_encoding::BASE64_MIME_PERMISSIVE;
 use resvg::{tiny_skia, usvg};
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::rc::Rc;
 use vello_common::kurbo::{Affine, Rect, Size};
 use vello_common::pixmap::Pixmap;
+
+/// A picture, and the same one smaller and smaller: the card skips dots when it makes one much smaller itself.
+#[derive(Debug)]
+pub struct Picture {
+    /// Another one for each picture.
+    number: u64,
+    sizes: Vec<Pixmap>,
+}
+impl Picture {
+    /// The most sizes that there are.
+    const SIZES: u64 = 16;
+
+    fn new(number: u64, whole: Pixmap) -> Self {
+        let mut sizes = vec![whole];
+        while let Some(small) = sizes.last().and_then(halved) {
+            sizes.push(small);
+        }
+        Self { number, sizes }
+    }
+    pub fn size(&self) -> Size {
+        size_of(&self.sizes[0])
+    }
+    /// What to paint where a dot of the whole picture is `scale` dots of the screen: its name on the card, and its dots.
+    pub fn for_scale(&self, scale: f64) -> (u64, &Pixmap) {
+        let smaller = (1.0 / scale).log2().max(0.0) as usize;
+        let which = smaller.min(self.sizes.len() - 1);
+        (self.number * Self::SIZES + which as u64, &self.sizes[which])
+    }
+}
+pub fn size_of(dots: &Pixmap) -> Size {
+    Size::new(dots.width().into(), dots.height().into())
+}
+/// Each dot is the middle of four. Nothing when there is no smaller one.
+fn halved(from: &Pixmap) -> Option<Pixmap> {
+    let (wide, high) = (usize::from(from.width()), usize::from(from.height()));
+    if wide.min(high) < 2 {
+        return None;
+    }
+    let dots = from.data_as_u8_slice();
+    let mut all = Vec::with_capacity(wide * high);
+    for y in 0..high / 2 {
+        for x in 0..wide / 2 {
+            let first = (y * 2 * wide + x * 2) * 4;
+            for part in first..first + 4 {
+                let below = part + wide * 4;
+                let four = [part, part + 4, below, below + 4];
+                let sum: u16 = four.iter().map(|at| u16::from(dots[*at])).sum();
+                all.push(((sum + 2) / 4) as u8);
+            }
+        }
+    }
+    filled((wide / 2) as u16, (high / 2) as u16, &all)
+}
 
 /// A picture in its place.
 #[derive(Debug)]
 pub struct Shown {
     /// Nothing where it cannot be read.
-    pub picture: Option<Arc<Pixmap>>,
+    pub picture: Option<Rc<Picture>>,
     /// What there is room for. What the picture has beside it is cut off.
     pub place: Rect,
     /// From the dots of the picture to its place.
@@ -19,7 +72,7 @@ pub struct Shown {
 
 #[derive(Default)]
 pub struct Pictures {
-    known: HashMap<String, Option<Arc<Pixmap>>>,
+    known: HashMap<String, Option<Rc<Picture>>>,
 }
 
 /// The longest side that a picture is kept with.
@@ -29,12 +82,14 @@ impl Pictures {
     /// `fits`: as `preserveAspectRatio` says it.
     pub fn shown(&mut self, address: &str, place: Rect, fits: &str) -> Shown {
         if !self.known.contains_key(address) {
-            self.known.insert(address.to_owned(), read(address));
+            let number = self.known.len() as u64;
+            let picture = read(address).map(|dots| Rc::new(Picture::new(number, dots)));
+            self.known.insert(address.to_owned(), picture);
         }
         let picture = self.known[address].clone();
-        let size = picture.as_ref().map_or(Size::new(1.0, 1.0), |picture| {
-            Size::new(picture.width().into(), picture.height().into())
-        });
+        let size = picture
+            .as_ref()
+            .map_or(Size::new(1.0, 1.0), |picture| picture.size());
         let (across, down) = (place.width() / size.width, place.height() / size.height);
         let (across, down) = match fits {
             "none" => (across, down),
@@ -51,7 +106,7 @@ impl Pictures {
     }
 }
 
-fn read(address: &str) -> Option<Arc<Pixmap>> {
+fn read(address: &str) -> Option<Pixmap> {
     let (kind, rest) = address.strip_prefix("data:")?.split_once(',')?;
     // The files of draw.io leave out `;base64`
     let is_text = kind.starts_with("image/svg") && rest.trim_start().starts_with(['<', '%']);
@@ -60,12 +115,11 @@ fn read(address: &str) -> Option<Arc<Pixmap>> {
     } else {
         BASE64_MIME_PERMISSIVE.decode(rest.as_bytes()).ok()?
     };
-    let picture = if kind.starts_with("image/svg") {
+    if kind.starts_with("image/svg") {
         vector(&bytes)
     } else {
         dots(&bytes)
-    };
-    picture.map(Arc::new)
+    }
 }
 /// `%3Csvg` is `<svg`.
 fn unescaped(text: &str) -> Vec<u8> {
@@ -144,13 +198,29 @@ mod tests {
         let mut around = |fits: &str| {
             let shown = pictures.shown(SQUARE, place, fits);
             let picture = shown.picture.expect("it can be read");
-            assert_eq!(picture.sample(5, 5).to_u8_array(), [255, 0, 0, 255]);
-            let whole = Rect::new(0.0, 0.0, picture.width().into(), picture.height().into());
-            shown.at.transform_rect_bbox(whole)
+            let (_, dots) = picture.for_scale(1.0);
+            assert_eq!(dots.sample(5, 5).to_u8_array(), [255, 0, 0, 255]);
+            shown.at.transform_rect_bbox(picture.size().to_rect())
         };
         assert_eq!(around("xMidYMid meet"), Rect::new(10.0, 0.0, 30.0, 40.0));
         assert_eq!(around("xMidYMid slice"), Rect::new(0.0, -20.0, 40.0, 60.0));
         assert_eq!(around("none"), place);
+    }
+
+    #[test]
+    fn a_picture_seen_small_is_painted_from_a_smaller_one() {
+        let checks: Vec<u8> = (0..64)
+            .flat_map(|i| [[0; 4], [255; 4]][(i + i / 8) % 2])
+            .collect();
+        let picture = Picture::new(3, filled(8, 8, &checks).expect("it is as large as it says"));
+        let wide = |scale: f64| picture.for_scale(scale).1.width();
+        assert_eq!(
+            [4.0, 1.0, 0.6, 0.5, 0.2, 0.01].map(wide),
+            [8, 8, 8, 4, 2, 1]
+        );
+        let (name, dots) = picture.for_scale(0.5);
+        assert_eq!(dots.sample(1, 1).to_u8_array(), [128; 4]);
+        assert_ne!(name, picture.for_scale(1.0).0);
     }
 
     #[test]

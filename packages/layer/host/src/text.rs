@@ -30,6 +30,8 @@ pub struct Text {
 struct Piece<'a> {
     text: &'a str,
     look: Look,
+    /// How far it stands below the piece before it.
+    down: f64,
 }
 fn pieces<'a>(tree: &'a Tree, inside: &[Id], look: &Look, all: &mut Vec<Piece<'a>>) {
     for child in inside.iter().filter_map(|id| tree.get(*id)) {
@@ -37,10 +39,15 @@ fn pieces<'a>(tree: &'a Tree, inside: &[Id], look: &Look, all: &mut Vec<Piece<'a
             all.push(Piece {
                 text: &child.text,
                 look: look.clone(),
+                down: 0.0,
             });
         } else {
             let own = look.within(tree.sheet.all(tree, child), tree.is_dark());
+            let first = all.len();
             pieces(tree, &child.children, &own, all);
+            if let Some(first) = all.get_mut(first) {
+                first.down += child.get("dy").and_then(number).unwrap_or(0.0);
+            }
         }
     }
 }
@@ -49,10 +56,18 @@ pub fn lay(tree: &Tree, element: &Element, look: &Look, fonts: &mut Fonts) -> Te
     let mut all = vec![];
     pieces(tree, &element.children, look, &mut all);
     let at = |name: &str| element.get(name).and_then(number).unwrap_or(0.0) as f32;
-    let (left, base) = (at("x"), at("y"));
+    let (left, mut base) = (at("x"), at("y"));
     let mut text = Text::default();
     let mut x = 0.0_f32;
-    for Piece { text: said, look } in &all {
+    let (mut highest, mut lowest) = (base, base);
+    for Piece {
+        text: said,
+        look,
+        down,
+    } in &all
+    {
+        base += *down as f32;
+        (highest, lowest) = (highest.min(base), lowest.max(base));
         let face = Rc::new(Face::new(&look.family, look.bold, look.italic));
         let ink = paint(tree, &look.fill, look.fill_faint);
         let from = x;
@@ -100,8 +115,9 @@ pub fn lay(tree: &Tree, element: &Element, look: &Look, fonts: &mut Fonts) -> Te
     for (line, _) in &mut text.lines {
         (line.x0, line.x1) = (line.x0 + f64::from(start), line.x1 + f64::from(start));
     }
-    let (base, size) = (f64::from(base), f64::from(text.size));
+    let size = f64::from(text.size);
+    let (highest, lowest) = (f64::from(highest), f64::from(lowest));
     let (start, end) = (f64::from(start), f64::from(start + x));
-    text.bounds = Rect::new(start, base - size, end, base + size * 0.3);
+    text.bounds = Rect::new(start, highest - size, end, lowest + size * 0.3);
     text
 }

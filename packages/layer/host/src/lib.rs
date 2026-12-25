@@ -21,6 +21,7 @@ mod screen;
 mod sheet;
 mod talk;
 mod text;
+mod textures;
 mod tree;
 mod values;
 

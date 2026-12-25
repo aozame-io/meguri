@@ -2,12 +2,12 @@
 use crate::board::Board;
 use crate::fonts::Fonts;
 use crate::painting::Painting;
+use crate::textures::Textures;
 use crate::tree::Tree;
 use std::error::Error;
 use vello_common::kurbo::{Affine, Rect};
 use vello_gpu::{
     RenderOptions, RenderSize, RenderTarget, RenderTargetConfig, Renderer, Resources, Scene,
-    TextureBindings,
 };
 
 pub struct Screen {
@@ -19,6 +19,7 @@ pub struct Screen {
     resources: Resources,
     depth: wgpu::TextureView,
     scene: Scene,
+    textures: Textures,
     pub veil: f32,
 }
 
@@ -74,6 +75,7 @@ impl Screen {
         Ok(Self {
             depth: renderer.create_depth_texture_view(&size),
             scene: Scene::new(size.width, size.height),
+            textures: Textures::new(device.clone(), queue.clone()),
             veil: 0.0,
             surface,
             config,
@@ -122,6 +124,7 @@ impl Screen {
             resources: &mut self.resources,
             sight,
             veil: self.veil,
+            textures: &mut self.textures,
         };
         painting.paint(Affine::scale(scale));
         let Some(frame) = self.frame() else {
@@ -141,7 +144,7 @@ impl Screen {
                 view: &view,
                 depth_view: Some(&self.depth),
             },
-            &TextureBindings::new(),
+            &self.textures.all,
             RenderOptions::default(),
         )?;
         self.queue.submit([encoder.finish()]);

@@ -240,7 +240,8 @@ pub fn paint(tree: &Tree, ink: &Ink, faint: f32) -> Option<Paint> {
         Ink::Color(color) => Some(Paint::Color(color.multiply_alpha(faint))),
         Ink::Named(name) => {
             let named = tree.get(tree.named(name)?)?;
-            if named.tag != "linearGradient" {
+            let is_round = named.tag == "radialGradient";
+            if !is_round && named.tag != "linearGradient" {
                 return Some(Paint::Pattern(name.clone()));
             }
             let at = |x: &str, y: &str| (real(named, x), real(named, y));
@@ -251,10 +252,16 @@ pub fn paint(tree: &Tree, ink: &Ink, faint: f32) -> Option<Paint> {
                     let stop = tree.get(*stop)?;
                     let color = color(stop.get("stop-color")?, tree.is_dark());
                     let color = color.unwrap_or(Color::TRANSPARENT).multiply_alpha(faint);
+                    let seen = stop.get("stop-opacity").and_then(number).unwrap_or(1.0);
+                    let color = color.multiply_alpha(seen as f32);
                     Some((real(stop, "offset") as f32, color))
                 })
                 .collect();
-            let gradient = Gradient::new_linear(at("x1", "y1"), at("x2", "y2"));
+            let gradient = if is_round {
+                Gradient::new_radial((0.5, 0.5), 0.5)
+            } else {
+                Gradient::new_linear(at("x1", "y1"), at("x2", "y2"))
+            };
             Some(Paint::Gradient(Rc::new(gradient.with_stops(&stops[..]))))
         }
     }

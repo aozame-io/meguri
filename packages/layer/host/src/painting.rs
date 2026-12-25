@@ -1,12 +1,13 @@
 //! Puts what was made of the elements into a scene for the graphics card.
 use crate::fonts::Fonts;
 use crate::made::{Form, Made, Paint, What};
+use crate::pictures::{Shown, size_of};
 use crate::text::Text;
+use crate::textures::Textures;
 use crate::tree::{Element, Id, Tree};
 use crate::values::{number, transform};
 use glifo::FontEmbolden;
 use vello_common::kurbo::{Affine, BezPath, Diagonal2, PathEl, Point, Rect, Shape};
-use vello_common::paint::ImageSource;
 use vello_common::peniko::{Color, Extend, Fill, ImageBrush, ImageQuality, ImageSampler};
 use vello_gpu::{Resources, Scene};
 
@@ -21,6 +22,7 @@ pub struct Painting<'a> {
     /// All that is seen, in the dots of the screen.
     pub sight: Rect,
     pub veil: f32,
+    pub textures: &'a mut Textures,
 }
 
 fn is_apart(a: Rect, b: Rect) -> bool {
@@ -92,26 +94,30 @@ impl Painting<'_> {
             }
             What::Form(form) => self.form(form, at),
             What::Text(text) => self.text(text, at),
-            What::Picture(shown) => {
-                let Some(picture) = &shown.picture else {
-                    return;
-                };
-                let whole = Rect::new(0.0, 0.0, picture.width().into(), picture.height().into());
-                let seen = shown.at.transform_rect_bbox(whole).intersect(shown.place);
-                self.scene.set_paint(ImageBrush {
-                    image: ImageSource::Pixmap(picture.clone()),
-                    sampler: ImageSampler {
-                        x_extend: Extend::Pad,
-                        y_extend: Extend::Pad,
-                        quality: ImageQuality::Medium,
-                        alpha: 1.0,
-                    },
-                });
-                self.scene.set_paint_transform(shown.at);
-                self.scene.fill_rect(&seen);
-                self.scene.reset_paint_transform();
-            }
+            What::Picture(shown) => self.picture(shown, at),
         }
+    }
+    fn picture(&mut self, shown: &Shown, at: Affine) {
+        let Some(picture) = &shown.picture else {
+            return;
+        };
+        let scale = (at * shown.at).determinant().abs().sqrt();
+        let (name, dots) = picture.for_scale(scale);
+        let (whole, own) = (picture.size(), size_of(dots));
+        let larger = Affine::scale_non_uniform(whole.width / own.width, whole.height / own.height);
+        let seen = shown.at.transform_rect_bbox(whole.to_rect());
+        self.scene.set_paint(ImageBrush {
+            image: self.textures.of(name, dots),
+            sampler: ImageSampler {
+                x_extend: Extend::Pad,
+                y_extend: Extend::Pad,
+                quality: ImageQuality::Medium,
+                alpha: 1.0,
+            },
+        });
+        self.scene.set_paint_transform(shown.at * larger);
+        self.scene.fill_rect(&seen.intersect(shown.place));
+        self.scene.reset_paint_transform();
     }
     /// Takes the paint. `false` for a pattern, which is no paint of the card.
     fn take(&mut self, paint: &Paint, around: Rect) -> bool {
