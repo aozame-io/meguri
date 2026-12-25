@@ -143,6 +143,13 @@ async function samples(pages: readonly string[]): Promise<string[]> {
 const pages = await Array.fromAsync(new Bun.Glob('*.md').scan({ cwd: DOCS }));
 const isWriting = process.argv.includes('--write');
 const problems = await propsTables(isWriting);
+// はじめかたのコードは、examples/react と同じもの
+for (const { info, code } of isWriting ? [] : blocksOf(await read('start.md'))) {
+  const file = /\bfile=(?<file>\S+)/u.exec(info)?.groups?.['file'];
+  // oxlint-disable-next-line no-await-in-loop -- 2 つだけ
+  if (file !== undefined && (await Bun.file(join(ROOT, 'examples/react', file)).text()) !== code)
+    problems.push(`docs/start.md: ${file} が examples/react と違う`);
+}
 if (!isWriting) problems.push(...(await translations(pages)), ...(await samples(pages)));
 for (const problem of problems) console.error(problem);
 process.exitCode = problems.length === 0 ? 0 : 1;
