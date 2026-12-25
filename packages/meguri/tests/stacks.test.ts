@@ -225,3 +225,12 @@ test('in a column no arrow lies over the next one, and Shift+Enter goes out to t
   expect(all('aside label').some((el) => el.textContent.startsWith('Gap'))).toBe(true);
   expect(editor.now()).toBe(FRAMED);
 });
+test('a frame that is to scroll cuts off what reaches beyond it too', async () => {
+  const editor = await open({ defaultDiagram: FRAMED });
+  await press(thing('frame'), 5, 5);
+  await choose('Scrolls when tried', 'down');
+  expect(shape(editor.now(), 'frame')).toMatchObject({ clips: true, scrolls: 'down' });
+  await choose('Scrolls when tried', 'none');
+  expect(shape(editor.now(), 'frame').clips).toBe(true);
+  expect(shape(editor.now(), 'frame').scrolls).toBeUndefined();
+});

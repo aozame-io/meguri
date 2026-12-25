@@ -33,6 +33,8 @@ export function arranging(editor: Editor) {
     const { byId, within } = familyOf(page.things);
     const chosen = topmost(page, editor.selection()).filter((id) => canBeLaidOut(byId.get(id)));
     if (chosen.length > 1) return chosen;
+    // Only a line, or a text on one, is chosen: that is not about all that stands on the layer
+    if (chosen.length === 0 && editor.selection().length > 0) return [];
     const [home] = chosen;
     const inside = within.get(home ?? editor.layer()) ?? [];
     if (home !== undefined) {

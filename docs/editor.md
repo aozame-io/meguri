@@ -143,7 +143,7 @@ is what `screens` is asked for.
 “Try the screens” in the bar shows them one at a time, from the chosen one or the first, and goes on as the lines say.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
 seen while you try the screens. The other moves are buttons below the screen. A page of your own has the button too, as
-soon as a line leads from one frame to another.
+soon as there is a screen from the list of shapes, or a line that leads from one frame to another.
 
 Choose a line, and “While you try the screens” in the format panel says how the next screen comes:
 
@@ -642,8 +642,8 @@ a word of its own, so diagrams.net shows all of it.
 
 ### Frames that scroll
 
-With “Cut off what reaches beyond it” on, choose under “Scrolls when tried” whether the frame scrolls up and down,
-sideways or both ways. In “Try the screens”, a wheel, a finger or the arrow keys then bring the rest into sight, as far as
+Choose under “Scrolls when tried” whether the frame scrolls up and down, sideways or both ways. That cuts off what
+reaches beyond it too. In “Try the screens”, a wheel, a finger or the arrow keys then bring the rest into sight, as far as
 the content goes. A frame may lie in another one that scrolls, such as a row of cards on a long page.
 What should stay where it is, such as a title or a bar with buttons, lies beside the frame. Or it lies in the frame, before
 the rest of it: choose it, and switch on “Stays when the frame scrolls”. A round button over a long list is made that way.

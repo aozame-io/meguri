@@ -80,4 +80,10 @@ export async function layScreens(steps: Steps): Promise<void> {
   const before = frame();
   await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
   await waitFor(() => expect(frame()).not.toBe(before));
+  // They can be tried at once, and the window says how to go on
+  await userEvent.click(canvas.getByRole('button', { name: 'Try the screens' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Try the screens' }));
+  await window.findByText(/Draw a line from a button/u);
+  await userEvent.click(window.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
 }

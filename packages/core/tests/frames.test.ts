@@ -8,6 +8,7 @@ import { inserted, withText } from '../src/editor/edits';
 import { stampOf } from '../src/editor/templates';
 import { newLine } from '../src/file/fresh';
 import { newDiagram, richOf, type End, type Shape } from '../src/model';
+import { isPlayable } from '../src/play/playable';
 
 const endOn = (thing: string): End => ({ thing, at: undefined, point: undefined });
 function started() {
@@ -111,6 +112,25 @@ describe('screens', () => {
     const inside = editor.page().things.filter((thing) => thing.parent === frame);
     expect(inside.map(({ id }) => id)).toEqual(ids);
   });
+});
+
+test('a screen can be tried at once, and a plain container cannot', () => {
+  const { editor, add } = started();
+  add('container', '');
+  expect(isPlayable(editor.diagram(), editor.page())).toBe(false);
+  editor.select([]);
+  add('phoneScreen', 'Phone');
+  expect(isPlayable(editor.diagram(), editor.page())).toBe(true);
+});
+
+test('a chosen line offers no layout of all the screens', () => {
+  const { editor, commands, add, shape } = started();
+  const [one, two] = [add('phoneScreen', 'Phone'), add('phoneScreen', 'Phone')];
+  const line = newLine(shape(one).parent ?? '', endOn(one), endOn(two), 'around');
+  editor.edit((page) => inserted(page, [line]), { select: [line.id] });
+  expect(commands.inLayout()).toBe(0);
+  editor.select([]);
+  expect(commands.inLayout()).toBe(2);
 });
 
 describe('pasting', () => {
