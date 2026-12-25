@@ -6,6 +6,7 @@ import { askedAgain, askingFor, obstaclesOf, type Asked, type Obstacles } from '
 import { routeOf, besideLine } from '../lines/route';
 import { shiftOf, wayShift } from '../lines/shift';
 import type { End, Line, Page, Shape, Thing } from '../model';
+import { Overlaid } from '../shapes/overlaid';
 import {
   cornersOn,
   familyOf,
@@ -24,7 +25,7 @@ import { cutBox, cutting } from './cutting';
 import { colored } from './dark';
 import { addHops } from './hops';
 import { painted } from './painted';
-import { stepFrom } from './sceneStep';
+import { endsOnLine, jumps, keepTies, signsOf, stepFrom } from './sceneStep';
 import { measureOn } from './text';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
@@ -94,7 +95,11 @@ function withMarks(laid: Omit<Scene, 'wholeOf' | 'markOf' | 'marks'>, options: D
     marked.set(now, drawn);
     return drawn;
   };
-  const markOf = cutting(laid, wholeOf);
+  let cut: typeof wholeOf | undefined;
+  const markOf = (id: string): Mark | undefined => {
+    cut ??= signsOf(laid).cuts ? cutting(laid, wholeOf) : wholeOf;
+    return cut(id);
+  };
   let all: readonly Mark[] | undefined;
   return {
     ...laid,
@@ -115,8 +120,10 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   const looking = familyOf(ruledThings(page));
   const step = before && stepFrom(before, page, family);
   const order = step?.order ?? painted(family);
-  const placed = new Map<string, Placed>();
-  const lines = new Map<string, Laid>();
+  const taken = step === undefined ? undefined : before;
+  // Over those from before, or empty: what nothing happened to is not touched
+  const placed = new Overlaid<string, Placed>(taken?.placed ?? new Map());
+  const lines = new Overlaid<string, Laid>(taken?.lines ?? new Map());
   const place = (shape: Shape): Placed => {
     const at = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
     const drawn = looking.byId.get(shape.id);
@@ -138,21 +145,22 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     placed.set(shape.id, kept);
     return kept;
   };
+  const shapesAt = (id: string): Shape[] => {
+    const thing = family.byId.get(id);
+    return thing?.kind === 'shape' ? [thing] : [];
+  };
   const late: Shape[] = [];
-  if (before === undefined || step === undefined) {
+  if (step === undefined) {
     for (const thing of family.byId.values()) {
       if (thing.kind !== 'shape' || !isShown(family, thing)) continue;
       if (isOnLine(family, thing)) late.push(thing);
       else place(thing);
     }
   } else {
-    for (const [id, was] of before.placed) {
-      const shape = step.near.has(id) ? family.byId.get(id) : was.shape;
-      if (shape?.kind !== 'shape') continue;
-      if (step.onLines.has(id)) late.push(shape);
-      else if (step.near.has(id)) place(shape);
-      else placed.set(id, was);
-    }
+    // They get their places after the lines, so for those they are not there yet
+    for (const id of step.onLines) placed.delete(id);
+    for (const id of step.near) if (placed.has(id)) for (const shape of shapesAt(id)) place(shape);
+    late.push(...step.onLines.flatMap(shapesAt));
   }
 
   /** An end at something in a folded container is at that container. */
@@ -168,7 +176,7 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   };
   let changes: Changes | undefined;
   const changesSince = (scene: Scene): Changes => {
-    changes ??= changesIn(scene, placed);
+    changes ??= changesIn(scene, placed, step?.near);
     return changes;
   };
   /** How far the way of a line is from where it was; none when it has to be looked for. */
@@ -176,7 +184,7 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     was: Laid,
     now: Pick<Laid, 'line' | 'from' | 'to' | 'origin'>,
   ): Point | undefined => {
-    if (was.line !== now.line || endsOnLine(now.line)) return undefined;
+    if (was.line !== now.line || endsOnLine(family, now.line)) return undefined;
     const isStill =
       was.from === now.from &&
       was.to === now.to &&
@@ -227,39 +235,46 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     const points = routeOf(settled, (id) => placed.get(id), asking?.walls);
     lines.set(line.id, { line, points, from, to, origin, asked: asking?.asked, said, ruled });
   };
-  const endsOnLine = (line: Line): boolean =>
-    [line.from.thing, line.to.thing].some(
-      (id) => id !== undefined && family.byId.get(id)?.kind === 'line',
-    );
-  /** The way from before, for a line that nothing happened to. One that goes around shapes has to ask about them. */
-  const stillLaid = ({ id }: Line): Laid | undefined => {
-    const was = step === undefined || step.near.has(id) ? undefined : before?.lines.get(id);
-    const isNear = [was?.from, was?.to].some(
-      (end) => end !== undefined && step?.near.has(end.shape.id) === true,
-    );
-    return isNear || was?.asked !== undefined ? undefined : was;
+  /** Whether a line, to which nothing else happened, may be told something else now of what is in its way. */
+  const asksAgain = (id: string): boolean => {
+    const asked = step?.lines.has(id) === true ? undefined : before?.lines.get(id)?.asked;
+    if (before === undefined || asked === undefined) return false;
+    return answersAfter(changesSince(before), asked, ZERO) === undefined;
   };
-  const lastLines: Line[] = [];
-  for (const thing of order) {
-    if (thing.kind !== 'line') continue;
-    const still = stillLaid(thing);
-    if (endsOnLine(thing)) lastLines.push(thing);
-    else if (still === undefined) lay(thing);
-    else lines.set(thing.id, still);
+  const again: Line[] = [];
+  if (step === undefined) {
+    const lastLines: Line[] = [];
+    for (const thing of order) {
+      if (thing.kind !== 'line') continue;
+      if (endsOnLine(family, thing)) lastLines.push(thing);
+      else lay(thing);
+    }
+    for (const line of lastLines) lay(line);
+  } else {
+    // Until they are laid again, they are not there for those that end at them
+    for (const id of step.atLines) lines.delete(id);
+    for (const id of [...step.lines, ...[...step.asking].filter(asksAgain), ...step.atLines]) {
+      const line = family.byId.get(id);
+      if (line?.kind !== 'line') continue;
+      lay(line);
+      again.push(line);
+    }
   }
-  for (const line of lastLines) lay(line);
   const isLaid = (thing: Thing): boolean => thing.kind !== 'line' || lines.has(thing.id);
   for (const shape of late) if (around(family, shape).every(isLaid)) place(shape);
 
-  addHops(order, lines);
+  const laid = { family, placed, lines };
+  if (before !== undefined && step !== undefined) keepTies(before, laid, step, again);
+  if (step === undefined ? lines.values().some(jumps) : signsOf(laid).hops) addHops(order, lines);
 
-  for (const [id, now] of placed) {
-    const was = before?.placed.get(id);
-    const old = was === undefined || was === now ? undefined : marked.get(was);
+  for (const id of step === undefined ? placed.keys() : [...step.near, ...step.onLines]) {
+    const [was, now] = [before?.placed.get(id), placed.get(id)];
+    if (was === undefined || now === undefined) continue;
+    const old = was === now ? undefined : marked.get(was);
     if (old !== undefined && shiftOf(was, now) !== undefined) marked.set(now, movedMark(old, now));
   }
   const measure = measureOn(page, options.measure);
-  return withMarks({ page, family, order, placed, lines }, { ...options, measure });
+  return withMarks({ ...laid, page, order }, { ...options, measure });
 }
 
 /** The box around a thing as it is seen on the sheet. */

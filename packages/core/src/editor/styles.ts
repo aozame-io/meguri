@@ -6,6 +6,7 @@ import { newId } from '../id';
 import { allStyles } from '../kit';
 import type { Darks, Diagram, Line, Page, Shape, Thing } from '../model';
 import { isTable } from '../shapes/tables';
+import { anyOf } from '../shapes/things';
 import {
   NO_STYLES,
   STYLED_PARTS,
@@ -126,11 +127,12 @@ function restyled(thing: Thing, was: Styles, is: Styles): Thing {
   return { ...next, styled: Object.keys(styled).length === 0 ? undefined : styled };
 }
 
+const areStyled = anyOf((thing) => thing.styled !== undefined);
 /** The drawing with its things as their styles say. */
 export function withStyles(before: Diagram, now: Diagram): Diagram {
   const [was, is] = [allStyles(before), allStyles(now)];
   const pages = now.pages.map((page, at) =>
-    was === is && page === before.pages[at]
+    (was === is && page === before.pages[at]) || !areStyled(page.things)
       ? page
       : patched(
           page,

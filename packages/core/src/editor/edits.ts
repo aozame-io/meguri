@@ -15,19 +15,10 @@ import {
 } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
+import { changedAt, linesAt, placesOf } from '../shapes/things';
 
-export const patched = (
-  page: Page,
-  ids: Iterable<string>,
-  change: (thing: Thing) => Thing,
-): Page => {
-  const chosen = new Set(ids);
-  return changedEach(page, (thing) => (chosen.has(thing.id) ? change(thing) : thing));
-};
-function changedEach(page: Page, change: (thing: Thing) => Thing): Page {
-  const things = page.things.map((thing) => change(thing));
-  return things.every((thing, i) => thing === page.things[i]) ? page : { ...page, things };
-}
+export const patched = (page: Page, ids: Iterable<string>, change: (thing: Thing) => Thing): Page =>
+  changedAt(page, placesOf(page.things, ids), change);
 
 export const inserted = (page: Page, things: readonly Thing[]): Page =>
   things.length === 0 ? page : { ...page, things: [...page.things, ...things] };
@@ -58,7 +49,8 @@ export function moved(page: Page, ids: readonly string[], by: Point): Page {
   const family = familyOf(page.things);
   const chosen = new Set(ids);
   const going = withInner(family, ids);
-  return changedEach(page, (thing) => {
+  const at = placesOf(page.things, ids).union(linesAt(page.things, going));
+  return changedAt(page, at, (thing) => {
     // What lies in something that moves goes along by itself
     if (going.has(thing.id) && around(family, thing).some((outer) => chosen.has(outer.id)))
       return thing;
