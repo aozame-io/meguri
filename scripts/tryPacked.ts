@@ -1,0 +1,135 @@
+/**
+ * Installs what `mise run pack` wrote into an empty project, as from npm, and uses it there: types and a bundle for each
+ * framework, a page drawn on a server, and a catalog of Soroe with the addon. The tests of `packages/` put the folders
+ * in place by hand, so a file or a dependency that the manifests leave out shows only here.
+ *
+ * usage: bun scripts/tryPacked.ts
+ */
+import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import root from '../package.json' with { type: 'json' };
+import core from '../packages/core/package.json' with { type: 'json' };
+import editor from '../packages/meguri/package.json' with { type: 'json' };
+import addon from '../packages/soroe-addon/package.json' with { type: 'json' };
+
+const ROOT = join(import.meta.dir, '..');
+const JSX = { react: 'react', preact: 'preact', hono: 'hono/jsx' } as const;
+type Framework = keyof typeof JSX;
+const FRAMEWORKS = ['react', 'preact', 'hono'] as const satisfies Framework[];
+
+const plan = (framework: Framework): string => `/** @jsxImportSource ${JSX[framework]} */
+import { DiagramEditor, diagramFromText } from 'meguri/${framework}';
+
+const drawing = diagramFromText('flowchart LR\\n  a[Cart] --> b[Pay]');
+export const Plan = () => <DiagramEditor label="Order" defaultDiagram={drawing} />;
+`;
+
+/** Run by Node, which takes another way through `exports` than Bun and a bundler. */
+const SERVER = `
+import { drawSvg } from '@meguri-dev/core';
+import { DiagramEditor, diagramFromText } from 'meguri/react';
+import 'meguri/preact';
+import 'meguri/hono';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+
+const defaultDiagram = diagramFromText('flowchart LR\\n  a[Cart] --> b[Pay]');
+if (!drawSvg(defaultDiagram).includes('Cart')) throw new Error('no drawing');
+const html = renderToString(createElement(DiagramEditor, { label: 'Order', defaultDiagram }));
+if (!html.includes('Order')) throw new Error('no editor');
+`;
+
+const CATALOG = `import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  title: 'Shop',
+  renderer: 'vanilla',
+  stories: ['src/**/*.stories.ts'],
+  addons: ['@meguri-dev/soroe-addon'],
+});
+`;
+
+/** The three as npm would hand them out, by their names. */
+async function tarballs(app: string): Promise<Record<string, string>> {
+  const folders = { core, meguri: editor, 'soroe-addon': addon };
+  const packed = await Promise.all(
+    Object.entries(folders).map(async ([folder, { name }]): Promise<[string, string]> => {
+      const file = join(app, `${folder}.tgz`);
+      await Bun.$`bun pm pack --quiet --filename ${file}`.cwd(join(ROOT, 'dist', folder)).quiet();
+      return [name, `file:${file}`];
+    }),
+  );
+  return Object.fromEntries(packed);
+}
+
+async function install(app: string): Promise<void> {
+  const ours = await tarballs(app);
+  const { devDependencies: tested } = editor;
+  const manifest = {
+    name: 'empty',
+    private: true,
+    type: 'module',
+    dependencies: {
+      ...ours,
+      '@soroe/soroe': addon.devDependencies['@soroe/soroe'],
+      '@soroe/ui': tested['@soroe/ui'],
+      hono: tested.hono,
+      preact: tested.preact,
+      react: tested.react,
+      'react-dom': root.devDependencies['react-dom'],
+      '@types/react': root.devDependencies['@types/react'],
+    },
+    // They ask for each other by version, which is not on npm yet
+    overrides: ours,
+  };
+  await Bun.write(join(app, 'package.json'), JSON.stringify(manifest));
+  await Bun.$`bun install`.cwd(app).quiet();
+}
+
+async function tryApps(app: string): Promise<void> {
+  await Promise.all(FRAMEWORKS.map((name) => Bun.write(join(app, `plan/${name}.tsx`), plan(name))));
+  const compilerOptions = {
+    target: 'ESNext',
+    lib: ['ESNext', 'DOM', 'DOM.Iterable'],
+    module: 'preserve',
+    moduleResolution: 'bundler',
+    jsx: 'react-jsx',
+    strict: true,
+    noEmit: true,
+    types: [],
+  };
+  const config = { compilerOptions, include: ['plan'] };
+  await Bun.write(join(app, 'tsconfig.json'), JSON.stringify(config));
+  await Bun.$`bun check --no-script -p .`.cwd(app);
+  await Promise.all(
+    FRAMEWORKS.map(async (name) => {
+      const { outputs } = await Bun.build({
+        entrypoints: [join(app, `plan/${name}.tsx`)],
+        target: 'browser',
+      });
+      if (!outputs.some(({ path }) => path.endsWith('.css'))) throw new Error(`no CSS: ${name}`);
+    }),
+  );
+  await Bun.write(join(app, 'server.js'), SERVER);
+  await Bun.$`node server.js`.cwd(app);
+}
+
+async function tryCatalog(app: string): Promise<void> {
+  await cp(join(ROOT, 'packages/soroe-addon/sample/src'), join(app, 'src'), { recursive: true });
+  await Bun.write(join(app, 'soroe.config.ts'), CATALOG);
+  await Bun.$`bunx --bun soroe build`.cwd(app);
+  const index = await Bun.file(join(app, 'catalog-static/index.json')).text();
+  if (!index.includes('shop-order-flow--docs')) throw new Error('no page for the flow');
+}
+
+const app = await mkdtemp(join(tmpdir(), 'meguri-packed-'));
+try {
+  await install(app);
+  await tryApps(app);
+  await tryCatalog(app);
+  console.log('固めた 3 つは、空のプロジェクトで動きました');
+} finally {
+  await rm(app, { recursive: true, force: true });
+}
