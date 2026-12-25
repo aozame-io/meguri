@@ -4,7 +4,8 @@
  */
 import { sameBox, samePoint, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
-import type { Diagram, End, Line, Page, RichText, Shape, TextLook, Thing } from '../model';
+import type { Diagram, End, Line, Page, Shape, TextLook, Thing } from '../model';
+import { sameLetters } from '../runs';
 import { withAboutIn } from './about';
 import { colorOf } from './color';
 import { withCommentsIn } from './comments';
@@ -13,6 +14,7 @@ import { blank } from './fresh';
 import { writeHtml } from './html';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
+import { STRAIGHT } from './routes';
 import { withRulesIn } from './rules';
 import { withSharedIn } from './shared';
 import { strangeOf } from './strange';
@@ -23,7 +25,6 @@ const numbered = (value: number): string => String(tidy(value));
 const pointAs = ({ x, y }: Point, as?: string): XmlElement =>
   el('mxPoint', { x: numbered(x), y: numbered(y), ...(as === undefined ? {} : { as }) });
 
-const sameText = (a: RichText, b: RichText): boolean => JSON.stringify(a) === JSON.stringify(b);
 const sameMaybe = (a: Point | undefined, b: Point | undefined): boolean =>
   a === undefined || b === undefined ? a === b : samePoint(a, b);
 const samePoints = (a: readonly Point[], b: readonly Point[]): boolean =>
@@ -114,16 +115,24 @@ function styleFor(style: string, before: Thing, now: Thing): string {
     return before.locked === now.locked
       ? style
       : patchStyle(style, { locked: now.locked ? '1' : undefined });
-  const changes = {
+  const changes: Entries = {
     ...changesOf(entriesOf(before), entriesOf(now)),
     ...insetChanges(before.textLook, now.textLook),
+    ...(before.kind === 'line' && now.kind === 'line' && before.route !== now.route
+      ? { [STRAIGHT]: undefined }
+      : {}),
   };
   if (before.kind !== 'shape' || now.kind !== 'shape' || before.shape === now.shape)
     return patchStyle(style, changes);
   // Another form: its name, and what the old form alone had, go
   const form = Object.fromEntries(parseStyle(styleOfNew(now.shape)));
   const gone = { [NAME]: undefined, shape: undefined, perimeter: undefined };
-  return patchStyle(style, { ...gone, ...form, ...changes });
+  return patchStyle(style, {
+    ...gone,
+    ...form,
+    ...changes,
+    shape: changes['shape'] ?? form['shape'],
+  });
 }
 
 /** A cell alone has no place for a link or data: an `object` around it carries them, with its text and its id. */
@@ -141,7 +150,7 @@ export function elementOf(thing: Thing): XmlElement {
   let style = styleFor(cell.attrs['style'] ?? '', before, thing);
   const attrs: Record<string, string | undefined> = {};
   const owner: Record<string, string | undefined> = { id: thing.id };
-  if (!sameText(before.text, thing.text)) {
+  if (!sameLetters(before.text, thing.text)) {
     // A plain cell shows its text as it is written: one with parts of several looks has to become HTML
     const isHtml = parseStyle(style).get('html') === '1';
     const isPlain = !isHtml && thing.text.every((run) => Object.keys(run).length === 1);

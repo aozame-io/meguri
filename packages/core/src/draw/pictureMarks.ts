@@ -2,7 +2,7 @@
 import type { Box } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
-import { wholeOf, type Pictured } from '../picture';
+import { pictureBox, wholeOf, type Pictured } from '../picture';
 import { svgRatio } from './svgRatio';
 
 const ASPECTS = { whole: 'xMidYMid meet', cover: 'xMidYMid slice', stretch: 'none' } as const;
@@ -35,8 +35,12 @@ export function pictureMarks(shown: Pictured, size: Size, edge?: string): Mark[]
 }
 function inFrame(shown: Pictured, size: Size): Mark[] {
   if (shown.image === undefined) return [];
-  const box = { x: 0, y: 0, ...size };
+  const box = pictureBox(shown, size);
   if (shown.crop === undefined) return [wholePicture(shown, box)];
   // What is outside of an inner `svg` is not seen, and this needs no id
-  return [mark('svg', { ...size }, [wholePicture(shown, wholeOf(box, shown.crop))])];
+  return [
+    mark('svg', shown.small === undefined ? { ...size } : { ...box }, [
+      wholePicture(shown, wholeOf({ ...box, x: 0, y: 0 }, shown.crop)),
+    ]),
+  ];
 }
