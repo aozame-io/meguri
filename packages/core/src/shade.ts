@@ -31,3 +31,10 @@ export const shadeReach = ({ shadow, shade }: Shaded): number =>
   shadow && shade !== undefined
     ? Math.max(Math.abs(shade.x), Math.abs(shade.y)) + shade.blur * 1.5
     : 0;
+
+/** How much of a fill, an edge and a text is there, from 0 to 1. What is left out is there as a whole. */
+export type Fade = {
+  readonly fill?: number | undefined;
+  readonly stroke?: number | undefined;
+  readonly text?: number | undefined;
+};

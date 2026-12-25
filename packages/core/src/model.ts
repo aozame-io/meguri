@@ -3,6 +3,7 @@
  * everything else with the old one. The form is our own; file/ reads `.drawio` files into it and writes it back.
  */
 import type { About } from './about';
+import type { Body } from './body';
 import type { Box, Point } from './canvas/geometry';
 import type { Arranged } from './columns';
 import type { Comment } from './comment';
@@ -15,13 +16,16 @@ import type { Kit } from './kit';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
 import type { Rule } from './rule';
-import type { Shade } from './shade';
+import type { Fade, Shade } from './shade';
 import type { Way } from './shapes/knots';
+import type { Sketch } from './sketch';
 import type { Sides } from './stack';
 import type { Styled, Styles } from './style';
 
 export type { About, Datum } from './about';
 export type { Flow } from './flow';
+export type { Fade } from './shade';
+export { SKETCH_FILLS, type Sketch, type SketchFill } from './sketch';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
 export type Run = {
@@ -32,47 +36,34 @@ export type Run = {
   readonly strike?: boolean | undefined;
   readonly color?: string | undefined;
   readonly size?: number | undefined;
+  readonly family?: string | undefined;
+  /** A color behind these letters. */
+  readonly back?: string | undefined;
+  /** Small, below or above the others. */
+  readonly level?: 'sub' | 'sup' | undefined;
+  /** For the line that begins with it. */
+  readonly align?: 'left' | 'center' | 'right' | undefined;
 };
 /** A text with its line breaks (`\n`) in it. */
 export type RichText = readonly Run[];
-
-/** How the inside of a thing drawn by hand is filled. */
-export const SKETCH_FILLS = [
-  'hachure',
-  'cross-hatch',
-  'zigzag',
-  'zigzag-line',
-  'dashed',
-  'dots',
-  'solid',
-] as const;
-export type SketchFill = (typeof SKETCH_FILLS)[number];
-export type Sketch = {
-  readonly fill: SketchFill;
-  /** From one line of the filling to the next. Left out, it goes by the width of the outline, as `weight` does. */
-  readonly gap?: number | undefined;
-  /** In degrees, clockwise. Left out, the lines rise to the right. */
-  readonly angle?: number | undefined;
-  /** How wide the lines of the filling are. */
-  readonly weight?: number | undefined;
-  /** How much the hand shakes: 1 is as usual. */
-  readonly jiggle?: number | undefined;
-};
 
 export type Look = {
   /** A CSS color, or nothing for no fill. */
   readonly fill: string | undefined;
   /** A second color that the fill runs into. */
   readonly gradient: string | undefined;
-  readonly gradientTo: 'north' | 'east' | 'south' | 'west';
+  readonly gradientTo: 'north' | 'east' | 'south' | 'west' | 'radial';
   /** The color of a lane below its title; nothing lets the paper be seen. */
   readonly body: string | undefined;
   readonly stroke: string | undefined;
   readonly strokeWidth: number;
   /** The lengths of the dashes and the gaps, for a line of width 1; none for a whole line. */
   readonly dash: readonly number[];
+  /** Those lengths are for a line of any width. */
+  readonly dashStays?: boolean | undefined;
   /** From 0 to 1. */
   readonly opacity: number;
+  readonly fade?: Fade | undefined;
   readonly rounded: boolean;
   readonly shadow: boolean;
   /** Left out, it is the usual shadow. */
@@ -99,8 +90,11 @@ export type TextLook = {
   readonly wraps: boolean;
   /** Written from the bottom to the top. */
   readonly sideways: boolean;
+  /** It is not shown. */
+  readonly unseen?: boolean | undefined;
   /** A color behind the letters. */
   readonly back: string | undefined;
+  readonly edge?: string | undefined;
   /** Beside, above or below the shape rather than on it: -1, 0 or 1 on each axis. */
   readonly beside: Point;
   readonly inset: Sides;
@@ -180,6 +174,7 @@ export type End = {
 export type Arrow = { readonly head: string; readonly size: number; readonly filled: boolean };
 /** `around` has right angles too, and goes around the shapes in between. */
 type Route = 'straight' | 'orthogonal' | 'around';
+export type Leaning = 'across' | 'down';
 
 export type Line = Common & {
   readonly kind: 'line';
@@ -188,12 +183,16 @@ export type Line = Common & {
   /** The points it goes through on its way. */
   readonly via: readonly Point[];
   readonly route: Route;
+  /** The way that a line with right angles leaves and comes in. Left out, the shorter one. */
+  readonly leans?: Leaning | undefined;
   readonly curved: boolean;
   readonly start: Arrow;
   readonly end: Arrow;
   readonly flow?: Flow | undefined;
   readonly jump?: Jump | undefined;
   readonly passage?: Passage | undefined;
+  /** Left out, it is one stroke with signs at its ends. */
+  readonly body?: Body | undefined;
   /** Where its text stands along it, from -1 to 1, and how far beside; and how far that is moved. */
   readonly textAt: Point;
   readonly textBy: Point;

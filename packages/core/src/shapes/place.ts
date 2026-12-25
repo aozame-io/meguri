@@ -35,7 +35,7 @@ export const asRuled = (placed: Placed): Placed =>
   placed.ruled === undefined ? placed : { ...placed, shape: placed.ruled };
 
 /** How one side of a cell is drawn. */
-export type Edge = Pick<Look, 'stroke' | 'strokeWidth' | 'dash'>;
+export type Edge = Pick<Look, 'stroke' | 'strokeWidth' | 'dash' | 'dashStays'>;
 export type Edges = Readonly<
   Record<'top' | 'right' | 'bottom' | 'left', Edge | undefined> & {
     /** Around the title of a row, or below the one of a cell. */

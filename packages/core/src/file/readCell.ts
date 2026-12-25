@@ -19,6 +19,7 @@ import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
+import { bodyOf } from './bodies';
 import { colorOf } from './color';
 import { clipsOf, columnsOf } from './columns';
 import { componentOf, linksOf } from './components';
@@ -26,12 +27,14 @@ import { inPicture, lyingOf } from './crops';
 import { darksOf } from './darks';
 import { flowOf, sketchOf } from './effects';
 import { exportsOf } from './exported';
+import { fadeOf, unseenOf } from './fades';
 import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
-import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { passageOf } from './passages';
 import { portsIn } from './ports';
+import { routeIn } from './routes';
 import { shadeOf } from './shades';
 import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
@@ -52,12 +55,18 @@ function lookOf(find: Find, isLine: boolean): Look {
   return {
     fill: isLine ? undefined : colorOf(find('fillColor'), LOOK.fill),
     gradient: isLine ? undefined : colorOf(find('gradientColor')),
-    gradientTo: oneOf(find('gradientDirection'), ['north', 'east', 'south', 'west'], 'south'),
+    gradientTo: oneOf(
+      find('gradientDirection'),
+      ['north', 'east', 'south', 'west', 'radial'],
+      'south',
+    ),
     body: isLine ? undefined : colorOf(find('swimlaneFillColor')),
     stroke: colorOf(find('strokeColor'), LOOK.stroke),
     strokeWidth: Math.max(0, numberOf(find('strokeWidth'), 1)),
     dash: flag(find('dashed')) ? dashOf(find('dashPattern')) : [],
+    ...(flag(find('fixDash')) ? { dashStays: true } : {}),
     opacity: Math.min(1, Math.max(0, numberOf(find('opacity'), 100) / 100)),
+    ...fadeOf(find),
     rounded: flag(find('rounded'), isLine),
     shadow: flag(find('shadow')),
     shade: isLine ? undefined : shadeOf(find),
@@ -89,7 +98,9 @@ function textLookOf(find: Find, isLine: boolean): TextLook {
     valign: oneOf(find('verticalAlign'), ['top', 'middle', 'bottom'], 'middle'),
     wraps: find('whiteSpace') === 'wrap',
     sideways: find('horizontal') === '0',
+    ...unseenOf(find),
     back: colorOf(find('labelBackgroundColor') ?? (isLine ? 'default' : 'none'), '#ffffff'),
+    edge: colorOf(find('labelBorderColor')),
     beside: { x: across, y: down },
     inset: {
       top: inset('Top'),
@@ -148,31 +159,30 @@ function imageOf(value: string | undefined): string | undefined {
 
 type Common = Omit<Layer, 'kind'>;
 
-function routeIn(style: string | undefined, around: string | undefined): Line['route'] {
-  if (style === undefined || style === '' || style === 'none') return 'straight';
-  return flag(around) ? 'around' : 'orthogonal';
-}
-
 function lineOf(common: Common, cell: XmlElement, find: Find): Line {
   const geometry = geometryOf(cell);
   const points = childAs(geometry, 'points');
-  const style = find('edgeStyle');
+  const body = bodyOf(find);
   return {
     ...common,
     kind: 'line',
     from: endOf(find, cell, 'source'),
     to: endOf(find, cell, 'target'),
     via: points === undefined ? [] : elementsOf(points).flatMap((one) => pointOf(one) ?? []),
-    route: routeIn(style, find(AROUND)),
+    ...routeIn(find),
     curved: flag(find('curved')),
     start: arrowOf(find, 'start'),
     end: arrowOf(find, 'end'),
     flow: flowOf(find),
     jump: jumpOf(find),
     passage: passageOf(find),
+    body,
     textAt: { x: numberOf(geometry?.attrs['x'], 0), y: numberOf(geometry?.attrs['y'], 0) },
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
-    look: lookOf(find, true),
+    look: {
+      ...lookOf(find, true),
+      fill: body?.as === 'arrow' ? colorOf(find('fillColor')) : undefined,
+    },
     textLook: { ...textLookOf(find, true), wraps: false },
   };
 }
@@ -251,7 +261,12 @@ export function readCell(kept: Kept): Thing {
   const common: Common = {
     id: (around ?? cell).attrs['id'] ?? '',
     parent: cell.attrs['parent'],
-    text: find('html') === '1' ? readHtml(value) : value === '' ? [] : [{ text: value }],
+    text:
+      find('html') === '1'
+        ? readHtml(value, numberOf(find('fontSize'), TEXT_LOOK.size))
+        : value === ''
+          ? []
+          : [{ text: value }],
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
     ...linksOf(find),

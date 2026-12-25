@@ -1,7 +1,7 @@
 /** The signs at the ends of a line. Each is drawn at its tip and points to the right, and is then turned. */
 import { add, bearing, turned, type Point } from '../canvas/geometry';
 import type { Arrow } from '../model';
-import { closed, ellipse, mapped, open, type Path } from '../shapes/path';
+import { closed, curve, ellipse, jump, mapped, open, ROUND, type Path } from '../shapes/path';
 
 type Head = {
   readonly path: (long: number) => Path;
@@ -31,6 +31,11 @@ const circle: Head = {
   back: 1,
 };
 
+/** Three toes that spread to the tip. There and back, so that nothing between them is filled. */
+const toes = (long: number): Path =>
+  open([0, -long / 2], [-long, 0], [0, long / 2], [-long, 0], [0, -long / 2]);
+const bar = (long: number, at: number): Path => open([at, -long / 2], [at, long / 2]);
+
 const HEADS: Readonly<Record<string, Head>> = {
   classic: wedge(0.5, 0.75),
   classicThin: wedge(0.33, 0.75),
@@ -42,7 +47,46 @@ const HEADS: Readonly<Record<string, Head>> = {
   circle,
   diamond: lozenge(0.6),
   diamondThin: lozenge(0.35),
-  dash: { path: (long) => open([0, -long / 2], [0, long / 2]), fills: false, back: 0 },
+  dash: { path: (long) => bar(long, 0), fills: false, back: 0 },
+  baseDash: { path: (long) => bar(long, 0), fills: false, back: 0 },
+  // Half of an arrow: a message that nobody waits for
+  async: {
+    path: (long) => closed([0, 0], [-long, -long / 2], [-long, 0]),
+    fills: true,
+    back: 1,
+  },
+  openAsync: { path: (long) => open([-long, -long / 2], [0, 0]), fills: false, back: 0 },
+  doubleBlock: {
+    path: (long) =>
+      [-long, 0].flatMap((at) =>
+        mapped(wedge(0.5, 1).path(long), ({ x, y }) => ({ x: x + at, y })),
+      ),
+    fills: true,
+    back: 2,
+  },
+  box: {
+    path: (long) => closed([0, -long / 2], [-long, -long / 2], [-long, long / 2], [0, long / 2]),
+    fills: true,
+    back: 1,
+  },
+  // What takes in the ball of another line
+  halfCircle: {
+    path: (long) => [
+      jump(0, -long / 2),
+      curve(-long / 1.5, -long / 2, -long / 1.5, long / 2, 0, long / 2),
+    ],
+    fills: false,
+    back: ROUND * 0.9,
+  },
+  circlePlus: {
+    path: (long) => [
+      ...circle.path(long),
+      ...open([-long, 0], [0, 0]),
+      ...open([-long / 2, -long / 2], [-long / 2, long / 2]),
+    ],
+    fills: true,
+    back: 1,
+  },
   cross: {
     path: (long) => [
       ...open([-long, -long / 2], [0, long / 2]),
@@ -61,15 +105,17 @@ const HEADS: Readonly<Record<string, Head>> = {
     back: 0,
   },
   ERmany: {
-    path: (long) => open([0, -long / 2], [-long, 0], [0, long / 2]),
+    path: toes,
     fills: false,
     back: 0,
   },
+  manyOptional: {
+    path: (long) => [...toes(long), ...ellipse(-long * 2, -long / 2, long, long)],
+    fills: true,
+    back: 0,
+  },
   ERoneToMany: {
-    path: (long) => [
-      ...open([0, -long / 2], [-long, 0], [0, long / 2]),
-      ...open([-long, -long / 2], [-long, long / 2]),
-    ],
+    path: (long) => [...toes(long), ...bar(long, -long)],
     fills: false,
     back: 0,
   },
@@ -82,10 +128,7 @@ const HEADS: Readonly<Record<string, Head>> = {
     back: 0,
   },
   ERzeroToMany: {
-    path: (long) => [
-      ...open([0, -long / 2], [-long, 0], [0, long / 2]),
-      ...ellipse(-long * 2, -long / 2, long, long),
-    ],
+    path: (long) => [...toes(long), ...ellipse(-long * 2, -long / 2, long, long)],
     fills: true,
     back: 0,
   },

@@ -1,5 +1,6 @@
 /** A page as it is drawn: where everything is, the ways of the lines, and the marks. */
-import { add, boxAround, sameBox, wholeTurn, type Box, type Point } from '../canvas/geometry';
+import { reachOf } from '../body';
+import { grow, add, boxAround, sameBox, wholeTurn, type Box, type Point } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import { answersAfter, changesIn, type Changes } from '../lines/changes';
 import { askedAgain, askingFor, obstaclesOf, type Asked, type Obstacles } from '../lines/obstacles';
@@ -22,11 +23,14 @@ import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
 import { cutBox, cutting } from './cutting';
 import { colored } from './dark';
+import { faded } from './fading';
 import { addHops } from './hops';
+import { lineMark } from './lineMark';
 import { painted } from './painted';
 import { stepFrom } from './sceneStep';
 import { measureOn } from './text';
-import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
+import { movedMark, shapeMark } from './thingMarks';
+import type { DrawOptions } from './thingParts';
 
 export type Laid = {
   readonly line: Line;
@@ -90,7 +94,7 @@ function withMarks(laid: Omit<Scene, 'wholeOf' | 'markOf' | 'marks'>, options: D
     if (known !== undefined) return known;
     const [thing, made] =
       'line' in now ? [now.line, lineMark(now, options)] : [now.shape, shapeMark(now, options)];
-    const drawn = colored(made, options.colors ?? 'light', thing);
+    const drawn = faded(colored(made, options.colors ?? 'light', thing), now.ruled ?? thing);
     marked.set(now, drawn);
     return drawn;
   };
@@ -266,7 +270,10 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
 export function boundsOf(scene: Scene, id: string): Box | undefined {
   const placed = scene.placed.get(id);
   if (placed !== undefined) return boxAround(cornersOn(placed));
-  return boxAround(scene.lines.get(id)?.points ?? []);
+  const laid = scene.lines.get(id);
+  const box = boxAround(laid?.points ?? []);
+  const reach = reachOf((laid?.ruled ?? laid?.line)?.body);
+  return box === undefined || reach === 0 ? box : grow(box, reach);
 }
 /** The same without what is cut off; nothing when that is all of it. */
 export const seenBounds = (scene: Scene, id: string): Box | undefined =>
