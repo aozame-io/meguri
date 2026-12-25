@@ -63,7 +63,7 @@ const SIZES: Readonly<Record<string, Size>> = {
 };
 const STANDARD: Size = { width: 120, height: 60 };
 export const sizeOf = (shape: string): Size =>
-  SIZES[shape] ?? BPMN_SHAPES[shape]?.size ?? DEVICES[shape]?.size ?? STANDARD;
+  SIZES[shape] ?? SCREENS[shape] ?? BPMN_SHAPES[shape]?.size ?? DEVICES[shape]?.size ?? STANDARD;
 
 /** Offered under a name of their own, though they are another form with its title elsewhere. */
 export const LANE_ON_SIDE = 'swimlaneOnSide';
@@ -71,6 +71,13 @@ const ROUNDED = 'roundedRectangle';
 /** A container that is as large as what lies in it, one below the other. */
 export const FRAME = 'stackFrame';
 const PADDING = 16;
+/** Frames with the size of a screen, whose things have places of their own. */
+const SCREENS: Readonly<Record<string, Size>> = {
+  phoneScreen: { width: 390, height: 844 },
+  tabletScreen: { width: 820, height: 1180 },
+  desktopScreen: { width: 1440, height: 1024 },
+};
+export const isScreen = (shape: string): boolean => Object.hasOwn(SCREENS, shape);
 export const STACK: Stack = {
   way: 'column',
   gap: 10,
@@ -85,7 +92,10 @@ const FORM_OF: Readonly<Record<string, string>> = {
 };
 export const isRounded = (shape: string): boolean => shape === ROUNDED;
 export const formNameOf = (shape: string): string =>
-  FORM_OF[shape] ?? BPMN_SHAPES[shape]?.form ?? shape;
+  FORM_OF[shape] ??
+  (isScreen(shape) ? 'rectangle' : undefined) ??
+  BPMN_SHAPES[shape]?.form ??
+  shape;
 const ROUND = paramsFor({ rectStyle: 'rounded' });
 /** The numbers to draw the small picture of a shape by, on which details have to be larger. */
 export function iconParams(shape: string): Params {
@@ -112,6 +122,7 @@ export function freshShape(shape: string, layer: string, box: Box): Shape {
       stack: STACK,
       sizing: { width: 'content', height: 'content' },
     };
+  if (isScreen(shape)) return { ...thing, container: true, foldable: false, clips: true };
   if (isRounded(shape)) return { ...thing, look: { ...thing.look, rounded: true } };
   return shape === LANE_ON_SIDE
     ? { ...thing, textLook: { ...thing.textLook, sideways: true } }

@@ -54,7 +54,7 @@ export function ComponentItems(props: ComponentListProps & { diagram: Diagram })
               title={name}
               onPointerDown={(event: PressEvent) => dragIn(event, () => stage, one.things)}
               onClick={(event: ClickEvent) => {
-                stage.commands.stamp(one.things);
+                stage.commands.addToMiddle(one.things);
                 onAdded(event);
               }}
             >

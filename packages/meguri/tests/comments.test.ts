@@ -76,6 +76,20 @@ describe('writing', () => {
     await write('Comment', 'Here', 'Add');
     expect(commentsOf(opened)[0]?.on).toBe('a');
   });
+  test('Ctrl+Enter sends it, and Enter alone begins a line', async () => {
+    const opened = await open({ diagram: await pair(), author: 'Mika' });
+    await press(thing('a'), 60, 60);
+    await click('Comments');
+    await click('Add a comment');
+    const field = document.querySelector<HTMLTextAreaElement>(`${PANEL} textarea`);
+    if (field === null) throw new Error('no field');
+    field.value = 'Here';
+    field.focus();
+    await key('Enter');
+    expect(commentsOf(opened)).toEqual([]);
+    await key('Enter', { ctrlKey: true });
+    expect(commentsOf(opened)[0]?.text).toBe('Here');
+  });
   test('Escape or another press on the button leaves it, and an empty text is none', async () => {
     const opened = await open({ diagram: await pair(), author: 'Mika' });
     await click('Comments');

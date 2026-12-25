@@ -221,7 +221,10 @@ export type DiagramWords = AboutWords &
     shapeUses: ShapeWords;
     /** The titles in the list of shapes. */
     shapeKinds: Readonly<
-      Record<'general' | 'containers' | 'flowchart' | 'uml' | 'bpmn' | 'network' | 'arrows', string>
+      Record<
+        'general' | 'screens' | 'containers' | 'flowchart' | 'uml' | 'bpmn' | 'network' | 'arrows',
+        string
+      >
     >;
     /** The field to look for a shape in, and what stands there when there is none. */
     findShape: string;

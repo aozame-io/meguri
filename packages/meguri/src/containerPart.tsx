@@ -44,7 +44,7 @@ export function ContainerPart({
     editor.edit((page) => patched(page, ids, of), group === undefined ? {} : { group });
   };
   const nameOf = (one: Shape, at: number): string => {
-    const name = plain(one.text).replaceAll('\n', ' ').trim();
+    const name = one.name ?? plain(one.text).replaceAll('\n', ' ').trim();
     return name === '' ? words.containerName(at + 1) : name;
   };
   const side = hasSideTitle(shape) ? 'left' : 'top';

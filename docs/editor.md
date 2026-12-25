@@ -371,11 +371,16 @@ dots duplicates the page, with everything on it but the comments, or moves it to
 
 ## The list of shapes
 
-The list has the shapes in seven kinds: general ones, containers, the signs of flowcharts, those of
+The list has the shapes in eight kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, those of BPMN, the devices of a network, and arrows.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
-English name in any language. A shape that you press lands in the middle of what you see, and the next letters you type are
+English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen, and the next letters you type are
 its text.
+
+“Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app. Each new one, and
+each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click its line in
+[the list of what is on the page](#the-list-of-what-is-on-the-page). The names are only seen while you edit, and tell the
+way in “Try the screens”.
 
 To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its
 place, its size, its text, its lines, and the look that was given to it. Several can be changed at once. Containers,
@@ -592,6 +597,7 @@ as they are. One press of “Undo” brings everything back.
 A container holds shapes under a title: a lane of a flow, for example, or the parts of a system. The list of shapes
 has one with its title on top and one with its title on the left side. Any other shape becomes a container with “Holds
 shapes” in the format panel.
+The “Position and size” of what lies in a container are told from the corner of that.
 
 Drag a shape over a container, and an outline shows that it would go in; let go beside it, and the shape comes out.
 What lies in a container moves with it, is copied with it, and is deleted with it. Take hold of the container by its
@@ -659,7 +665,7 @@ and whole screens.
 
 There are three ways to a frame:
 
-- Take “Frame, auto layout” from the containers in the list of shapes, and drag shapes into it.
+- Take “Frame, auto layout” from the screens in the list of shapes, and drag shapes into it.
 - Choose shapes on the page and press Shift+A, or “Frame with auto layout” in the menu “Order and groups”. The frame
   goes around them where they stand, and takes over their direction and the gap between them.
 - Choose a container, and give it a “Direction” under “Auto layout” in the format panel.
@@ -1036,7 +1042,7 @@ A screen reader reads what is chosen, with its text and its place among the othe
 With `author`, the name of who is here, people can say what they think of a place in the drawing. “Comments” in the bar
 shows what was said about the page, with a numbered sign for each on the drawing. “Add a comment” puts one on the chosen
 shape, or on the place that is pressed next; one on a shape moves with it. A comment can be answered, settled and opened
-again, and who wrote it can delete it.
+again, and who wrote it can delete it. Ctrl+Enter sends what was written.
 
 ```tsx file=src/Review.tsx
 import { DiagramEditor, type Diagram } from 'meguri/react';

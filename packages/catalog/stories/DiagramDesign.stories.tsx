@@ -70,3 +70,9 @@ export const FirstButton: Story = {
   args: { label: 'New screen', defaultDiagram: samples.empty },
   play: inEnglish(plays.startButton),
 };
+
+/** Screens of an app: frames with the size of a phone, a tablet or a computer from the list of shapes. A copy stands beside the first, and what is pressed in the list goes into the chosen one. */
+export const FirstScreens: Story = {
+  args: { label: 'New app', defaultDiagram: samples.empty },
+  play: inEnglish(plays.layScreens),
+};
