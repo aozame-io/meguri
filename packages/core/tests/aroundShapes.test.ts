@@ -46,6 +46,21 @@ describe('lines around shapes', () => {
     ]);
     expect(wayIn(drawing(...ENDS, between, line({ route: 'orthogonal' })))).toEqual(STRAIGHT);
   });
+  test('a line from the slope of a wide diamond comes straight out of it', () => {
+    const wide = shape('a', { x: 0, y: 0, width: 170, height: 70 }, { shape: 'rhombus' });
+    const next = shape('b', { x: 400, y: 60, width: 110, height: 40 });
+    const from = { ...endAt('a'), at: { x: 1, y: 2 / 3 } };
+    const to = { ...endAt('b'), at: { x: 0, y: 0.5 } };
+    const there = wayIn(drawing(wide, next, line({ from, to }))) ?? [];
+    expect(there).toHaveLength(4);
+    expect(there[0]?.x).toBeLessThan(150);
+    expect(there[1]?.x).toBeGreaterThan(170);
+    expect(there[1]?.y).toBe(there[0]?.y ?? 0);
+    const back = wayIn(drawing(wide, next, line({ from: to, to: from }))) ?? [];
+    expect(back.at(-1)).toEqual(there[0]);
+    expect(back.at(-2)?.x).toBeGreaterThan(170);
+    expect(back.at(-2)?.y).toBe(there[0]?.y ?? 0);
+  });
   test('what an end lies in, what lies in an end and what is only a group is not in the way', () => {
     const sheet = shape('sheet', { x: -50, y: -50, width: 600, height: 200 });
     expect(wayIn(drawing(sheet, ...ENDS, line()))).toEqual(STRAIGHT);

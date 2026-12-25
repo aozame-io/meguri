@@ -56,6 +56,15 @@
         "mathjax-full": "3.2.2",
       },
     },
+    "packages/demo": {
+      "name": "@meguri-dev/demo",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@soroe/ui": "0.1.0-alpha.8",
+        "meguri": "workspace:*",
+        "preact": "11.3.0",
+      },
+    },
     "packages/layer": {
       "name": "@meguri-dev/layer",
       "version": "0.0.0",
@@ -127,6 +136,8 @@
     "@meguri-dev/catalog": ["@meguri-dev/catalog@workspace:packages/catalog"],
 
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
+
+    "@meguri-dev/demo": ["@meguri-dev/demo@workspace:packages/demo"],
 
     "@meguri-dev/layer": ["@meguri-dev/layer@workspace:packages/layer"],
 

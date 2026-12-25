@@ -71,6 +71,28 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await seen(`document.querySelectorAll('[data-thing]').length === 4`, '1');
   }, 30_000);
 
+  // Vite puts them in another order while an app is written than in what it builds
+  test('looks the same whichever stylesheet comes last', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    // With the panel of a shape and the list of the page, which have the most parts of Soroe UI
+    await click('[data-thing="a"]');
+    await click('[role="tab"]:nth-of-type(2)');
+    await seen(`document.querySelector('[role="treeitem"]') !== null`, '1');
+    const css = await Bun.file(join(app.dir, 'node_modules/@soroe/ui/styles.css')).text();
+    const changed = await view.evaluate<string[]>(`(() => {
+      const all = [...document.querySelectorAll('.meguri-ui-diagram-editor, .meguri-ui-diagram-editor *')];
+      const looks = () => all.map((element) => {
+        const style = getComputedStyle(element);
+        return [...style].map((name) => name + ': ' + style.getPropertyValue(name));
+      });
+      const before = looks();
+      document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }));
+      return looks().flatMap((look, i) =>
+        look.filter((line, at) => line !== before[i][at]).map((line) => all[i].getAttribute('class') + ' ' + line));
+    })()`);
+    expect(changed).toEqual([]);
+  }, 30_000);
+
   // An app hears of an edit before it has given the one before it back
   test.each([
     ['a timer', 'new Promise((next) => setTimeout(next))'],
@@ -263,38 +285,4 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     })()`);
     expect(off).toBeLessThan(1.5);
   }, 30_000);
-});
-
-test('hono/jsx on a server without a bundler writes the styles where the app asks for them', async () => {
-  const script = `
-    import { jsx } from 'hono/jsx';
-    import { DiagramStyles } from 'meguri/hono';
-    console.log(String(jsx(DiagramStyles, { nonce: 'abc' })));`;
-  await Bun.write(join(app.dir, 'styles.ts'), script);
-  const run = Bun.spawn([process.execPath, 'styles.ts'], { cwd: app.dir, stdout: 'pipe' });
-  const out = await new Response(run.stdout).text();
-  expect(out).toStartWith('<style nonce="abc">');
-  expect(out).toContain('--soroe-accent');
-});
-
-test('the package is drawn on a server without a page, and the rest of it runs there', async () => {
-  const script = `
-    import { renderToString } from 'react-dom/server';
-    import { createElement } from 'react';
-    import { DiagramEditor, drawSvg, readDrawio, writeDrawio } from 'meguri/react';
-    const drawing = await readDrawio(await Bun.file('sample.drawio').text());
-    console.log(renderToString(createElement(DiagramEditor, { label: 'On a server', defaultDiagram: drawing })).includes('On a server'));
-    console.log(drawSvg(drawing).startsWith('<svg'), writeDrawio(drawing).startsWith('<mxfile'));`;
-  await Bun.write(join(app.dir, 'server.ts'), script);
-  const run = Bun.spawn([process.execPath, 'server.ts'], {
-    cwd: app.dir,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  });
-  const [out, err] = await Promise.all([
-    new Response(run.stdout).text(),
-    new Response(run.stderr).text(),
-  ]);
-  expect(err).toBe('');
-  expect(out).toBe('true\ntrue true\n');
 });

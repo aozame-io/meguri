@@ -1,6 +1,6 @@
 /**
  * Installs what `mise run pack` wrote into an empty project, as from npm, and uses it there: types and a bundle for each
- * framework, a page drawn on a server, and a catalog of Soroe with the addon. The tests of `packages/` put the folders
+ * framework, a page drawn on a server, a catalog of Soroe with the addon, and the app in `examples/`. The tests of `packages/` put the folders
  * in place by hand, so a file or a dependency that the manifests leave out shows only here.
  *
  * usage: bun scripts/tryPacked.ts
@@ -9,6 +9,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import example from '../examples/react/package.json' with { type: 'json' };
 import root from '../package.json' with { type: 'json' };
 import core from '../packages/core/package.json' with { type: 'json' };
 import editor from '../packages/meguri/package.json' with { type: 'json' };
@@ -64,8 +65,7 @@ async function tarballs(app: string): Promise<Record<string, string>> {
   return Object.fromEntries(packed);
 }
 
-async function install(app: string): Promise<void> {
-  const ours = await tarballs(app);
+async function install(app: string, ours: Record<string, string>): Promise<void> {
   const { devDependencies: tested } = editor;
   const manifest = {
     name: 'empty',
@@ -116,6 +116,24 @@ async function tryApps(app: string): Promise<void> {
   await Bun.$`node server.js`.cwd(app);
 }
 
+/** The app of `docs/start.md`, with its own Vite and TypeScript. */
+async function tryExample(app: string, ours: Record<string, string>): Promise<void> {
+  const at = join(app, 'example');
+  await cp(join(ROOT, 'examples/react'), at, { recursive: true });
+  const manifest = {
+    ...example,
+    dependencies: {
+      ...example.dependencies,
+      '@soroe/ui': editor.devDependencies['@soroe/ui'],
+      meguri: ours['meguri'],
+    },
+    overrides: ours,
+  };
+  await Bun.write(join(at, 'package.json'), JSON.stringify(manifest));
+  await Bun.$`bun install`.cwd(at).quiet();
+  await Bun.$`bun run build`.cwd(at).quiet();
+}
+
 async function tryCatalog(app: string): Promise<void> {
   await cp(join(ROOT, 'packages/soroe-addon/sample/src'), join(app, 'src'), { recursive: true });
   await Bun.write(join(app, 'soroe.config.ts'), CATALOG);
@@ -126,9 +144,11 @@ async function tryCatalog(app: string): Promise<void> {
 
 const app = await mkdtemp(join(tmpdir(), 'meguri-packed-'));
 try {
-  await install(app);
+  const ours = await tarballs(app);
+  await install(app, ours);
   await tryApps(app);
   await tryCatalog(app);
+  await tryExample(app, ours);
   console.log('固めた 3 つは、空のプロジェクトで動きました');
 } finally {
   await rm(app, { recursive: true, force: true });

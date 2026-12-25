@@ -1,0 +1,69 @@
+/* A few lines about the demo, and the editor in the rest of the window */
+.demo {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: var(--soroe-safe-top) var(--soroe-safe-end) var(--soroe-safe-bottom)
+    var(--soroe-safe-start);
+  font-family: var(--soroe-font);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+}
+
+.head,
+.choose {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs) var(--soroe-space-m);
+  align-items: baseline;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+}
+
+.choose {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.name,
+.about,
+.kept,
+.hint {
+  margin: 0;
+}
+
+.name {
+  font-size: var(--soroe-text-m);
+  font-weight: var(--soroe-weight-bold);
+}
+
+.about,
+.hint {
+  font-size: var(--soroe-text-s);
+}
+
+.kept {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.demo [role="tabpanel"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.hint {
+  flex: none;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+}
+
+.demo .editor {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}

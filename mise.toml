@@ -208,6 +208,11 @@ description = "インストールして使うアプリ（packages/app）を dist
 depends = ["setup"]
 run = "bun packages/app/build.ts dist/app"
 
+[tasks."build:demo"]
+description = "入れる前に試せるページ（packages/demo）を、1 つの HTML で dist/demo に書き出す"
+depends = ["setup"]
+run = "bun packages/demo/build.ts dist/demo"
+
 [tasks."build:native"]
 description = "アプリを、自分の窓で開くプログラムにして dist/native に書き出す（いまの OS 向け。Linux では libwebkit2gtk-4.1-dev が要る）"
 depends = ["setup"]

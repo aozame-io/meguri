@@ -1,0 +1,17 @@
+{
+  "name": "@meguri-dev/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A page to try the diagram editor on, before it is installed",
+  "//": "npm には出さない。build.ts が 1 つの HTML にする（mise run build:demo → dist/demo/index.html）。サーバーなしで、ファイルのまま開ける",
+  "type": "module",
+  "imports": {
+    "#jsx": "./src/runtime.ts",
+    "#jsx/*": "./src/runtime.ts"
+  },
+  "devDependencies": {
+    "@soroe/ui": "0.1.0-alpha.8",
+    "meguri": "workspace:*",
+    "preact": "11.3.0"
+  }
+}

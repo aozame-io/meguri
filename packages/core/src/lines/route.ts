@@ -3,8 +3,8 @@ import { between, distance, middle, minus, type Box, type Point } from '../canva
 import type { End, Leaning, Line } from '../model';
 import type { Placed } from '../shapes/place';
 import { around, type Walls } from './around';
-import { fixedOn, leaves, meets, sideOf, type Way } from './edge';
-import { withoutStraight, type Port } from './orthogonal';
+import { fixedOn, leaves, meets, sideOf, wayOf, type Way } from './edge';
+import { JETTY, withoutStraight, type Port } from './orthogonal';
 
 export type Find = (id: string) => Placed | undefined;
 
@@ -72,6 +72,24 @@ function portOf(one: Known, leans?: Leaning): Port {
     : { exits: [{ point: fixedOn(placed, end.at), way: sideOf(placed, end.at) }], box };
 }
 
+/**
+ * A fixed place far inside the box, such as on the slope of a wide diamond. A first corner as near as usual would lie in
+ * the shape, so the way begins where it comes out of the box.
+ */
+function broughtOut(port: Port): Port {
+  const { box, exits } = port;
+  const [exit] = exits;
+  if (box === undefined || exit?.way === undefined || exits.length > 1) return port;
+  const { point, way } = exit;
+  const to = wayOf(way);
+  const edge = {
+    x: to.x === 0 ? point.x : box.x + (to.x > 0 ? box.width : 0),
+    y: to.y === 0 ? point.y : box.y + (to.y > 0 ? box.height : 0),
+  };
+  const isFar = (edge.x - point.x) * to.x + (edge.y - point.y) * to.y >= JETTY;
+  return isFar ? { exits: [{ point: edge, way }], box } : port;
+}
+
 const free = (point: Point): Port => ({ exits: [{ point, way: undefined }], box: undefined });
 
 /** Which way a line goes on after a point, so that the next piece does not turn back over it. */
@@ -83,10 +101,16 @@ function onwards(points: readonly Point[]): Way | undefined {
   return by.y > 0 ? 's' : 'n';
 }
 
+/** The place itself, where the way began outside of it. */
+const tipOf = (own: Port, out: Port): Point[] =>
+  own === out ? [] : own.exits.map(({ point }) => point);
+
 function squared([from, to]: readonly [Known, Known], { via, leans }: Line, walls: Walls): Point[] {
-  const stops = [...via.map(free), portOf(to, leans)];
+  const [first, end] = [portOf(from, leans), portOf(to, leans)];
+  const [start, goal] = [broughtOut(first), broughtOut(end)];
+  const stops = [...via.map(free), goal];
   const points: Point[] = [];
-  let port = portOf(from, leans);
+  let port = start;
   for (const stop of stops) {
     const piece = around(port, stop, walls);
     points.push(...piece.slice(points.length === 0 ? 0 : 1));
@@ -96,7 +120,7 @@ function squared([from, to]: readonly [Known, Known], { via, leans }: Line, wall
       port = { exits: [{ point: last.point, way }], box: undefined };
     }
   }
-  return withoutStraight(points);
+  return withoutStraight([...tipOf(first, start), ...points, ...tipOf(end, goal)]);
 }
 
 /** A loop beside a shape, for a line that comes back to where it began. */

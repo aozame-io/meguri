@@ -2,7 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
   // 決まりは config/oxlint.json（soroe と共通）。ここにはこのリポジトリだけのことを書く
   "extends": ["./config/oxlint.json"],
-  "ignorePatterns": ["**/node_modules", "**/coverage", "dist"],
+  // examples/ は、入れた人の手元の依存で書く見本。型とビルドは `mise run test:packed` が確かめる
+  "ignorePatterns": ["**/node_modules", "**/coverage", "dist", "examples"],
   "overrides": [
     {
       // Preact の `onChange` は DOM の change（欄を離れたとき）。打つたびに動かすなら `onInput` と書く。

@@ -182,7 +182,7 @@ export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing
       <h3 className={s['title']}>{words.about}</h3>
       {thing.kind === 'shape' && thing.component !== undefined ? null : (
         <TextRow
-          key={thing.id}
+          key={`${thing.id} name`}
           mayBeEmpty
           label={words.name}
           value={thing.name ?? ''}

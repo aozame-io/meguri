@@ -41,8 +41,8 @@
   border-inline-start: 2px solid var(--soroe-border);
 }
 
-/* Two classes: a `Tool` is a square of its own size */
-.comment .open {
+/* A `Tool` is a square of its own size, and has another color under the pointer: that takes three classes */
+.comment .open.open {
   display: grid;
   place-items: stretch;
   width: 100%;

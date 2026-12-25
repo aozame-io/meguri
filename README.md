@@ -11,6 +11,7 @@
 | `packages/core`        | 図の本体。読み書き、SVG と PNG、画面での操作。Soroe UI もフレームワークも使わない                          |
 | `packages/meguri`      | `core` に、Soroe UI のパネルを付けたエディター。React、Preact、hono/jsx で使える                           |
 | `packages/app`         | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                                              |
+| `packages/demo`        | 入れる前に試せるページ。1 つの HTML で、サーバーなしで開ける（`mise run build:demo`）                      |
 | `packages/shell`       | 作ってある Web アプリを、OS の WebView を使って自分の窓で開く小さな枠（試作）                              |
 | `packages/layer`       | その窓の中で、図だけを Rust と GPU で描く部分（試作）                                                      |
 | `packages/soroe-addon` | [Soroe](https://github.com/aozame-io/soroe) のカタログで、本物のストーリーを並べた画面遷移図を開くアドオン |
@@ -21,6 +22,7 @@
 
 ## 使い方
 
+- [はじめかた: 5 分で自分のアプリに入れる](docs/ja/start.md)（[English](docs/start.md)、[简体中文](docs/zh/start.md)）。そのまま動く見本は [examples/react](examples/react)
 - [図のエディター](docs/ja/editor.md)（[English](docs/editor.md)、[简体中文](docs/zh/editor.md)）
 - [Mac や Windows に入れるアプリ](docs/ja/app.md)（[English](docs/app.md)、[简体中文](docs/zh/app.md)）
 

@@ -1,5 +1,5 @@
-/* The panel on the left, and in it the list of what is on the page */
-.tabs {
+/* The panel on the left, and in it the list of what is on the page. Twice, to come before the look of `Tabs` */
+.tabs.tabs {
   padding: 0 var(--soroe-space-s);
 }
 
@@ -48,8 +48,8 @@ aside.is-wide.is-wide {
   rotate: 90deg;
 }
 
-/* Two classes: a `Tool` is a square of its own size */
-.entry .name {
+/* A `Tool` is a square of its own size, and has other colors under the pointer: that takes three classes */
+.tree .entry .name {
   display: block;
   flex: 1;
   width: auto;
@@ -65,8 +65,8 @@ aside.is-wide.is-wide {
   background: none;
 }
 
-.is-out .name,
-.is-locked .name {
+.tree .is-out .name,
+.tree .is-locked .name {
   color: var(--soroe-text-muted);
 }
 
