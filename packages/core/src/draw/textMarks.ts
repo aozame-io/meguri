@@ -41,12 +41,13 @@ const lettersOf = (look: TextLook): Mark['attrs'] => ({
   'xml:space': 'preserve',
 });
 
-/** A line with formulas in it: each piece has a place of its own, as we know how wide they are. */
+/** A line with formulas or tabs in it: each piece has a place of its own, as we know how wide they are. */
 function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
   let x = left;
-  return pieces.map(({ run, text, width, size, formula }) => {
+  return pieces.flatMap(({ run, text, width, size, formula }) => {
     const at = x;
     x += width;
+    if (text === '\t') return [];
     if (formula === undefined)
       return mark('text', { x: at, y: base, ...lettersOf(look) }, [
         pieceMark(run, text, look, dropOf(run, look)),
@@ -118,7 +119,7 @@ function linesMarks(
     const x = room.x + { left: 0, center: room.width / 2, right: room.width }[align];
     const before = { left: 0, center: line.width / 2, right: line.width }[align];
     const backs = backsOf(line, look, x - before, base);
-    if (line.pieces.some(({ formula }) => formula !== undefined))
+    if (line.pieces.some(({ formula, text }) => formula !== undefined || text === '\t'))
       return [...backs, ...piecesMarks(line, look, x - before, base)];
     return [...backs, lettersMark(line, look, { x, base, align })];
   });

@@ -6,6 +6,17 @@ import type { Look } from '../model';
 export const gradientId = ({ fill = 'none', gradient = 'none', gradientTo }: Look): string =>
   `meguri-${`${fill}-${gradient}-${gradientTo}`.replaceAll(/[^\w-]/gu, '_')}`;
 
+const SHINE = 'meguri-shine';
+/** Light that falls on the upper half of a shape, on every paper the same. */
+export const shineMarks = (d: string): Mark[] => [
+  mark('linearGradient', { id: SHINE, x1: 0, y1: 0, x2: 0, y2: 1 }, [
+    // With an opacity said beside it, a color is not made another one for dark paper
+    mark('stop', { offset: 0, 'stop-color': '#ffffff', 'stop-opacity': 0.7, 'fill-opacity': 1 }),
+    mark('stop', { offset: 0.5, 'stop-color': '#ffffff', 'stop-opacity': 0.1, 'fill-opacity': 1 }),
+    mark('stop', { offset: 0.5, 'stop-color': '#ffffff', 'stop-opacity': 0, 'fill-opacity': 1 }),
+  ]),
+  mark('path', { d, fill: `url(#${SHINE})`, 'pointer-events': 'none' }),
+];
 export function gradientMark(look: Look): Mark {
   const id = gradientId(look);
   const stops = [

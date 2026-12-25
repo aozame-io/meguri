@@ -96,7 +96,7 @@ const fontOf = (run: Run, look: TextLook): Font => ({
 const CLOSING = String.raw`、。，．・：；？！ー」』）】〕〉》ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々…‥,.:;?!)\]}`;
 const OPENING = '「『（【〔〈《([{';
 const PARTS = new RegExp(
-  `\\n|[^\\S\\n]+|[${OPENING}]*${WIDE.source}[${CLOSING}]*|(?:(?!${WIDE.source})\\S)+`,
+  `\\n|\\t|[^\\S\\n\\t]+|[${OPENING}]*${WIDE.source}[${CLOSING}]*|(?:(?!${WIDE.source})\\S)+`,
   'gu',
 );
 
@@ -129,6 +129,50 @@ function lineOf(all: readonly Piece[], look: TextLook): TextLine {
  * large as its text in one would have a second line in another.
  */
 const GIVE = 1.02;
+/** Between two columns of a text, in font sizes. */
+const COLUMN_GAP = 1;
+const isTab = ({ text }: Piece): boolean => text === '\t';
+/** From where each cell of a line goes, and how wide it is: the cells are apart by tabs. */
+function cellsOf({ pieces }: TextLine): number[] {
+  const wide = [0];
+  for (const piece of pieces)
+    if (isTab(piece)) wide.push(0);
+    else wide.push((wide.pop() ?? 0) + piece.width);
+  return wide;
+}
+/** Lines with tabs below each other are a table: their tabs reach to where the next column begins. */
+function inColumns(lines: readonly TextLine[], look: TextLook): TextLine[] {
+  const out: TextLine[] = [];
+  let table: TextLine[] = [];
+  const settle = (): void => {
+    const cells = table.map(cellsOf);
+    const count = Math.max(0, ...cells.map((one) => one.length));
+    const wide = Array.from({ length: count }, (_, i) =>
+      Math.max(0, ...cells.map((one) => one[i] ?? 0)),
+    );
+    const gap = COLUMN_GAP * look.size;
+    const width = wide.reduce((sum, one) => sum + one, 0) + gap * (count - 1);
+    for (const [i, line] of table.entries()) {
+      let column = -1;
+      const pieces = line.pieces.map((piece) => {
+        if (!isTab(piece)) return piece;
+        column += 1;
+        return { ...piece, width: (wide[column] ?? 0) - (cells[i]?.[column] ?? 0) + gap };
+      });
+      out.push({ ...line, pieces, width });
+    }
+    table = [];
+  };
+  for (const line of lines)
+    if (line.pieces.some(isTab)) table.push(line);
+    else {
+      settle();
+      out.push(line);
+    }
+  settle();
+  return out;
+}
+
 /** Breaks the text at its line breaks, and at `width` when that is given. */
 export function broken(
   text: RichText,
@@ -184,7 +228,7 @@ export function broken(
     }
   }
   if (text.length > 0) finish();
-  return lines;
+  return lines.some(({ pieces: all }) => all.some(isTab)) ? inColumns(lines, look) : lines;
 }
 
 /** Pieces of one run beside each other as one, so that the letters stand as the font has them. */
@@ -193,7 +237,8 @@ function merged(pieces: readonly Piece[]): Piece[] {
   for (const piece of pieces) {
     const last = out.at(-1);
     const isLetters = piece.formula === undefined && last?.formula === undefined;
-    if (isLetters && last?.run === piece.run)
+    if (last !== undefined && (isTab(piece) || isTab(last))) out.push(piece);
+    else if (isLetters && last?.run === piece.run)
       out[out.length - 1] = {
         ...last,
         text: last.text + piece.text,
