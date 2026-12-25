@@ -338,7 +338,7 @@ as `points`.
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
 shows with which. A side that you pull stops at the edges of others too.
 
-On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
+Where there is little room, as on a phone, the bar has some of its tools under “More tools”. On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
 
 ### The menu of the right button

@@ -1,8 +1,9 @@
-/** What the stories of a drawing that is read do. */
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
 import type { Steps } from './diagramPanels';
+/** What the stories of a drawing that is read do. */
+import { pressTool } from './pressTool';
 
 /** Enter chooses the first shape, which a screen reader then says. */
 export async function chooseFirst(steps: Steps): Promise<void> {
@@ -19,7 +20,7 @@ export async function chooseFirst(steps: Steps): Promise<void> {
 export async function readCard(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   await drawnThings(6)(steps);
-  await userEvent.click(canvas.getByRole('button', { name: 'Measures and CSS' }));
+  await pressTool(steps, 'Measures and CSS');
   canvas.getByRole('application', { name: 'Drawing' }).focus();
   await userEvent.keyboard('{Enter}');
   await expect(await canvas.findByText(/display: flex;/u)).toBeVisible();
