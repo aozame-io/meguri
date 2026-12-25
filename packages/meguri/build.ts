@@ -139,6 +139,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('math.js', "export { mathjax } from '@meguri-dev/core/math';\n"),
+    write('resvg.js', "export { resvg } from '@meguri-dev/core/resvg';\n"),
     write('styles.css', allCss),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...FRAMEWORKS.flatMap((framework) => [

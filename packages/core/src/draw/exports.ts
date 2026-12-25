@@ -4,7 +4,7 @@ import { zipOf } from '../file/zip';
 import { plain, type Diagram, type Shape } from '../model';
 import { around, familyOf } from '../shapes/place';
 import type { Formulas } from './formulas';
-import { drawPng } from './png';
+import { drawPng, type Painter } from './png';
 import { drawSvg } from './svg';
 
 export type ExportOptions = {
@@ -12,6 +12,8 @@ export type ExportOptions = {
   readonly only?: readonly string[] | undefined;
   /** What draws the formulas in the texts: `await mathjax()` from `meguri/math`. Left out, they stay as they are written. */
   readonly formulas?: Formulas | undefined;
+  /** What draws the PNG files where there is no browser: `await resvg()` from `meguri/resvg`. */
+  readonly painter?: Painter | undefined;
 };
 export type ExportedFile = { readonly name: string; readonly file: Blob };
 
@@ -65,10 +67,10 @@ export const hasExports = ({ pages }: Diagram): boolean =>
     things.some((thing) => thing.kind === 'shape' && thing.exports !== undefined),
   );
 
-/** The files for the exports of the shapes: nothing behind a shape is on its picture, and nothing around it. Only in a browser. */
+/** The files for the exports of the shapes: nothing behind a shape is on its picture, and nothing around it. PNG files need a browser or a `painter`. */
 export async function drawExports(
   diagram: Diagram,
-  { only, formulas }: ExportOptions = {},
+  { only, formulas, painter }: ExportOptions = {},
 ): Promise<ExportedFile[]> {
   const files: ExportedFile[] = [];
   for (const { kind, scale, page, id, name } of jobsOf(diagram, only)) {
@@ -78,7 +80,7 @@ export async function drawExports(
         ? new Blob([drawSvg(diagram, look)], { type: 'image/svg+xml' })
         : // One after the other: a browser has room for few large canvases at once
           // oxlint-disable-next-line no-await-in-loop
-          await drawPng(diagram, { ...look, scale });
+          await drawPng(diagram, { ...look, scale, painter });
     const size = kind === 'svg' || scale === 1 ? '' : `@${String(scale)}x`;
     files.push({ name: `${name}${size}.${kind}`, file });
   }

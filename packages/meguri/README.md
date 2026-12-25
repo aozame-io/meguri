@@ -39,7 +39,7 @@ export function Plan() {
 - **Visio files in.** `.vsdx` files are opened with their shapes, connectors, text and theme colors.
 - **Lines follow.** A line that ends at a shape moves with it and finds its way around the two shapes.
 - **By mouse, finger and keyboard.** Every shape can be reached, moved, joined and written on with the keyboard.
-- **Pictures.** `drawSvg` makes an SVG of a page, also on a server, and `drawPng` a PNG in a browser. Both can carry
+- **Pictures.** `drawSvg` makes an SVG of a page, also on a server, and `drawPng` a PNG, in a browser or with resvg in Bun and Node.js. Both can carry
   the drawing, to be edited again. The editor also prints, or saves a PDF.
 - **Real screens.** With the prop `screens`, a shape shows a page of your app or a component, to lay out and try how the
   screens lead to each other. The [README of `@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core#real-screens-in-a-drawing)
