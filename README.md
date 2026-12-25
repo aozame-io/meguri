@@ -35,6 +35,8 @@ mise run build:app   # アプリを dist/app に書き出す
 
 Chrome が見つからないときは、`BUN_CHROME_PATH` に実行ファイルの場所を書きます。
 
+`mise run test:packed` は、npm に出す形を空のプロジェクトに入れて、動くか確かめます。公開の手順は [RELEASING.md](RELEASING.md) にあります。
+
 ## ライセンス
 
-MIT
+[MIT](LICENSE)

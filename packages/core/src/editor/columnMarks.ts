@@ -4,6 +4,7 @@ import { mark, type Mark } from '../canvas/marks';
 import { toScreen } from '../canvas/view';
 import { columnBoxes } from '../columns';
 import { componentMarks } from './componentMarks';
+import { frameNames } from './frameNames';
 import type { OverlayOptions } from './overlay';
 
 function columnMarks({ scene, view, seen }: OverlayOptions): Mark[] {
@@ -37,4 +38,6 @@ function columnMarks({ scene, view, seen }: OverlayOptions): Mark[] {
 
 /** What frames and components have over them that is no part of the drawing. */
 export const frameMarks = (options: OverlayOptions): Mark[] =>
-  options.names ? [...columnMarks(options), ...componentMarks(options)] : [];
+  options.names
+    ? [...columnMarks(options), ...componentMarks(options), ...frameNames(options)]
+    : [];

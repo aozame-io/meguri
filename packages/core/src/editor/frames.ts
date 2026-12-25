@@ -1,0 +1,64 @@
+/** Frames that stand on the sheet by themselves, such as the screens of an app: they have names, and stand side by side. */
+import { overlaps, type Box, type Point } from '../canvas/geometry';
+import type { Scene } from '../draw/scene';
+import type { Page, Shape, Thing } from '../model';
+import type { Family } from '../shapes/place';
+import { patched } from './edits';
+
+/** Between two screens there is room for the lines that lead from one to the other. */
+const APART = 80;
+
+/** A container without a title of its own, in nothing but a layer. */
+export const isFrame = (family: Family, thing: Thing | undefined): thing is Shape =>
+  thing?.kind === 'shape' &&
+  thing.container &&
+  thing.shape === 'rectangle' &&
+  family.byId.get(thing.parent ?? '')?.kind !== 'shape';
+
+export const framesIn = ({ order, family, placed }: Scene): Box[] =>
+  order.flatMap((thing) => {
+    const box = isFrame(family, thing) ? placed.get(thing.id)?.box : undefined;
+    return box === undefined ? [] : [box];
+  });
+
+const pastGrid = (value: number, size: number): number =>
+  size > 0 ? Math.ceil(value / size) * size : value;
+
+/** How far something goes to stand on the right of a box, past all that stands there already. */
+export function asideOf(scene: Scene, beside: Box, box: Box, grid: number): Point {
+  const { family, placed } = scene;
+  const others = scene.order.flatMap((thing) => {
+    const isOwn = thing.kind === 'shape' && family.byId.get(thing.parent ?? '')?.kind !== 'shape';
+    return (isOwn ? placed.get(thing.id)?.box : undefined) ?? [];
+  });
+  const { y } = beside;
+  let x = pastGrid(beside.x + beside.width + APART, grid);
+  // Each step goes past one of them, so that it ends
+  for (;;) {
+    const at = { ...box, x, y };
+    const before = others.find((other) => overlaps(other, at));
+    if (before === undefined) return { x: x - box.x, y: y - box.y };
+    x = pastGrid(before.x + before.width + APART, grid);
+  }
+}
+
+/** The name with the first number after it that nothing else has: “Phone”, “Phone 2”, “Phone 3”. */
+function free(name: string, taken: ReadonlySet<string>): string {
+  if (!taken.has(name)) return name;
+  const stem = name.replace(/\s+\d+$/u, '');
+  let number = 2;
+  while (taken.has(`${stem} ${String(number)}`)) number += 1;
+  return `${stem} ${String(number)}`;
+}
+
+/** The page, where these new things have names that nothing else has. Without a name they stay so. */
+export function namedApart(page: Page, ids: readonly string[]): Page {
+  const fresh = new Set(ids);
+  const taken = new Set(page.things.flatMap(({ id, name }) => (fresh.has(id) ? [] : (name ?? []))));
+  return patched(page, ids, (thing) => {
+    if (thing.name === undefined) return thing;
+    const name = free(thing.name, taken);
+    taken.add(name);
+    return { ...thing, name };
+  });
+}

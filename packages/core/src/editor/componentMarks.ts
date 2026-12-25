@@ -9,13 +9,13 @@ import type { OverlayOptions } from './overlay';
 
 const FONT = { size: 11, family: '', bold: true, italic: false };
 /** Below this zoom the names would be in the way of each other. */
-const FAR = 0.4;
+export const FAR = 0.4;
 /** The room for the sign before the name. */
 const SIGN = 13;
 
 const LETTERS = new Intl.Segmenter();
 /** As much of a name as there is room for. */
-function fitted(name: string, room: number): string {
+export function fitted(name: string, room: number): string {
   if (guessed(name, FONT) <= room) return name;
   const letters = Array.from(LETTERS.segment(name), ({ segment }) => segment);
   while (letters.length > 0 && guessed(`${letters.join('')}…`, FONT) > room) letters.pop();

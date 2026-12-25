@@ -3,6 +3,10 @@
 Screen flows in a [Soroe](https://github.com/aozame-io/soroe) catalog. Each `*.flow.json` file gets a page where the real
 stories stand on a map, with the moves between them, to edit, try out and comment on.
 
+```sh
+bun add -d @meguri-dev/soroe-addon@alpha   # or npm i -D, pnpm add -D, yarn add -D
+```
+
 ```ts
 // soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

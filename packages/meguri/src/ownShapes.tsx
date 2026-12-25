@@ -43,7 +43,7 @@ function OneShape({ shape, stage, words, onAdded, onRemove }: OneProps) {
         disabled={read.things.length === 0}
         onPointerDown={(event: PressEvent) => dragIn(event, stage, read.things)}
         onClick={(event: ClickEvent) => {
-          stage()?.commands.stamp(read.things);
+          stage()?.commands.addToMiddle(read.things);
           onAdded(event);
         }}
       >

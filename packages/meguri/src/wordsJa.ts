@@ -226,6 +226,7 @@ export const ja: DiagramWords = {
   shapeUses: SHAPE_USES,
   shapeKinds: {
     general: '基本',
+    screens: '画面',
     containers: 'コンテナー',
     flowchart: 'フローチャート',
     uml: 'UML',

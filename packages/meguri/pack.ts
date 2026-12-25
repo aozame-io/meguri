@@ -89,6 +89,12 @@ const entry = (framework: Framework): Record<string, string> => {
 const TEXTS = ['README.md', 'LICENSE'];
 
 export async function packDiagram(outdir: string): Promise<void> {
+  // The names of the parts change with what is in them, so those of the last time would be published with the new
+  await Promise.all(
+    [...FRAMEWORKS, 'math', 'styles'].map((folder) =>
+      rm(join(outdir, folder), { recursive: true, force: true }),
+    ),
+  );
   await buildDiagram(outdir);
   // Not there until something is installed for this package alone
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
