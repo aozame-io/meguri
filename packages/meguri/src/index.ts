@@ -33,6 +33,7 @@ export {
   newDiagram,
   type OwnShape,
   type Page,
+  type Painter,
   type PngOptions,
   readDiagram,
   readDrawio,

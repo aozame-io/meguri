@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import { generateDtsBundle } from 'dts-bundle-generator';
 
-import { packCore } from '../core/pack';
+import { BROUGHT, packCore } from '../core/pack';
 import core from '../core/package.json' with { type: 'json' };
 import { buildDiagram } from './build';
 import own from './package.json' with { type: 'json' };
@@ -22,6 +22,7 @@ const CORE = [
   ['@meguri-dev/core', 'index.d.ts'],
   ['@meguri-dev/core/internal', 'internal.d.ts'],
   ['@meguri-dev/core/math', 'mathjax.d.ts'],
+  ['@meguri-dev/core/resvg', 'resvg.d.ts'],
 ] as const;
 
 /** The declarations of a source file and all it uses in one file, with the types of the framework. */
@@ -102,6 +103,7 @@ export async function packDiagram(outdir: string): Promise<void> {
       // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
       await write(`${framework}.d.ts`, framework, 'types.ts');
     await write('math.d.ts', 'preact', 'src/math.ts');
+    await write('resvg.d.ts', 'preact', 'src/resvg.ts');
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
@@ -120,6 +122,8 @@ export async function packDiagram(outdir: string): Promise<void> {
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
       'math.js',
       'math.d.ts',
+      'resvg.js',
+      'resvg.d.ts',
       'styles',
       'styles.css',
       ...TEXTS,
@@ -128,6 +132,7 @@ export async function packDiagram(outdir: string): Promise<void> {
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
       './math': { types: './math.d.ts', default: './math.js' },
+      './resvg': { types: './resvg.d.ts', default: './resvg.js' },
       './styles.css': './styles.css',
       './package.json': './package.json',
     },
@@ -137,12 +142,12 @@ export async function packDiagram(outdir: string): Promise<void> {
     peerDependencies: {
       '@soroe/ui': `>=${own.devDependencies['@soroe/ui']}`,
       ...Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),
-      // The one core is tested with. The next one has another name and other files
-      'mathjax-full': `^${core.devDependencies['mathjax-full']}`,
+      // The ones core is tested with. The next one of MathJax has another name and other files
+      ...Object.fromEntries(BROUGHT.map((peer) => [peer, `^${core.devDependencies[peer]}`])),
     },
     peerDependenciesMeta: Object.fromEntries(
-      // One of the frameworks is there anyway, and MathJax only in an app with formulas
-      [...FRAMEWORKS, 'mathjax-full'].map((peer) => [peer, { optional: true }]),
+      // One of the frameworks is there anyway, and the others only in an app that uses them
+      [...FRAMEWORKS, ...BROUGHT].map((peer) => [peer, { optional: true }]),
     ),
   };
   await Promise.all(TEXTS.map((file) => Bun.write(join(outdir, file), Bun.file(join(HERE, file)))));

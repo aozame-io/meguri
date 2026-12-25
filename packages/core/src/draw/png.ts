@@ -1,4 +1,4 @@
-/** A page as a PNG file, drawn by the browser from the SVG file. */
+/** A page as a PNG file, drawn from the SVG file: by the browser, or by what the app brings where there is none. */
 import { PNG_NAME } from '../file/open';
 import { withPngText } from '../file/pngText';
 import { writeDrawio } from '../file/write';
@@ -6,9 +6,14 @@ import type { Diagram } from '../model';
 import { DARK_PAPER } from './dark';
 import { drawSvg, type SvgOptions } from './svg';
 
+/** Makes a PNG file of an SVG file, with that many pixels for each one of it. */
+export type Painter = (svg: string, scale: number) => Promise<Uint8Array<ArrayBuffer>>;
+
 export type PngOptions = SvgOptions & {
   /** How many pixels stand for one of the drawing. A picture that is too large for the browser gets fewer. */
   readonly scale?: number | undefined;
+  /** What draws it where there is no browser: `await resvg()` from `meguri/resvg`. Left out, the browser does. */
+  readonly painter?: Painter | undefined;
 };
 
 /** The largest canvas that this browser draws on, at the scale or below it. A larger one stays empty, without an error. */
@@ -39,16 +44,10 @@ const blobOf = (canvas: HTMLCanvasElement): Promise<Blob> =>
     }, 'image/png');
   });
 
-/** The drawing as a PNG file. Only in a browser. It is white behind, or dark in the dark `theme`, unless `background` says another color. */
-export async function drawPng(diagram: Diagram, options: PngOptions = {}): Promise<Blob> {
-  const { embed = false, scale = 2, ...rest } = options;
-  const shown = diagram.pages[options.page ?? 0];
-  const paper = options.theme === 'dark' ? DARK_PAPER : '#ffffff';
-  const svg = drawSvg(diagram, {
-    ...rest,
-    // Left out, it is the color of the page
-    background: options.background ?? (shown?.background === undefined ? paper : undefined),
-  });
+/** The browser draws it. */
+async function browserPicture(svg: string, scale: number): Promise<Uint8Array<ArrayBuffer>> {
+  if (typeof document === 'undefined')
+    throw new Error('drawPng needs a painter where there is no browser: see meguri/resvg');
   const image = document.createElement('img');
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
@@ -57,12 +56,26 @@ export async function drawPng(diagram: Diagram, options: PngOptions = {}): Promi
     const context = canvasFor(document, image.naturalWidth, image.naturalHeight, scale);
     const { canvas } = context;
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await blobOf(canvas);
-    if (!embed) return blob;
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    const drawing = encodeURIComponent(writeDrawio(diagram));
-    return new Blob([withPngText(bytes, PNG_NAME, drawing)], { type: 'image/png' });
+    const picture = await blobOf(canvas);
+    return new Uint8Array(await picture.arrayBuffer());
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** The drawing as a PNG file. Without a browser it takes a `painter`. It is white behind, or dark in the dark `theme`, unless `background` says another color. */
+export async function drawPng(diagram: Diagram, options: PngOptions = {}): Promise<Blob> {
+  const { embed = false, scale = 2, painter = browserPicture, ...rest } = options;
+  const shown = diagram.pages[options.page ?? 0];
+  const paper = options.theme === 'dark' ? DARK_PAPER : '#ffffff';
+  const svg = drawSvg(diagram, {
+    ...rest,
+    // Left out, it is the color of the page
+    background: options.background ?? (shown?.background === undefined ? paper : undefined),
+  });
+  const bytes = await painter(svg, scale);
+  const named = embed
+    ? withPngText(bytes, PNG_NAME, encodeURIComponent(writeDrawio(diagram)))
+    : bytes;
+  return new Blob([named], { type: 'image/png' });
 }

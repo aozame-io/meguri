@@ -25,9 +25,11 @@
     ".": "./src/index.ts",
     "./internal": "./src/internal.ts",
     "./math": "./src/math/mathjax.ts",
+    "./resvg": "./src/server/resvg.ts",
     "./stage.css": "./src/stage.css"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "dts-bundle-generator": "10.0.0",
     "mathjax-full": "3.2.2"
   }

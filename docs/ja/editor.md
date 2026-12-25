@@ -820,9 +820,24 @@ const drawing = await readDiagram(Bun.file('plan.megu'));
 await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 ```
 
-`drawPng` はページを PNG ファイル（`Blob`）にします。図の 1 ピクセルを 2 ピクセルで描き、倍率は `scale` で変えられます。`drawPng` はブラウザーでだけ動きます。`drawSvg` と `drawPng` に `embed: true` を渡すと、画像に図のデータも入り、`.drawio.svg` や `.drawio.png` として使えます。`only` に id を渡すと、それとその中身だけを描きます。`embed` と一緒に使っても、図のデータは全部入ります。
+`drawPng` はページを PNG ファイル（`Blob`）にします。図の 1 ピクセルを 2 ピクセルで描き、倍率は `scale` で変えられます。ブラウザーでは、ほかに何も要りません。`drawSvg` と `drawPng` に `embed: true` を渡すと、画像に図のデータも入り、`.drawio.svg` や `.drawio.png` として使えます。`only` に id を渡すと、それとその中身だけを描きます。`embed` と一緒に使っても、図のデータは全部入ります。
 
-`drawExports(diagram)` は、図形に付けた書き出しの設定どおりに画像を作り、`name` と `file`（`Blob`）の組を返します。`archiveOf(files)` でそれを ZIP にまとめられます。`only` に id を渡すと、その図形の分だけを作ります。PNG を作れるのは、ここでもブラウザーだけです。
+`drawExports(diagram)` は、図形に付けた書き出しの設定どおりに画像を作り、`name` と `file`（`Blob`）の組を返します。`archiveOf(files)` でそれを ZIP にまとめられます。`only` に id を渡すと、その図形の分だけを作ります。PNG を作るには、ここでもブラウザーか `painter` が要ります。
+
+### Bun で PNG を作る
+
+ブラウザーの無い所では、[resvg](https://github.com/thx/resvg-js) が PNG を描きます。`bun add @resvg/resvg-js` で入れて、`drawPng` か `drawExports` に `painter` として渡します。Node.js でも動きます。
+
+```ts file=pictureInBun.ts
+import { drawPng, readDiagram } from 'meguri/react';
+import { resvg } from 'meguri/resvg';
+
+const drawing = await readDiagram(Bun.file('plan.megu'));
+const painter = await resvg();
+await Bun.write('plan.png', await drawPng(drawing, { painter }));
+```
+
+文字は、そのコンピューターのフォントで描きます。サーバーには日本語のフォントが無いことが多いので、入れておくか、`resvg({ fontFiles: ['NotoSansJP.ttf'] })` のようにファイルを指定してください。色付きの絵文字は描かれません。文字の幅は `drawSvg` と同じく見積もりなので、エディターとは違う所で行が折り返すことがあります。
 
 ## 大きさと言葉とテーマ
 

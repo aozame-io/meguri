@@ -15,7 +15,10 @@ const ENTRIES = {
   index: 'src/index.ts',
   internal: 'src/internal.ts',
   mathjax: 'src/math/mathjax.ts',
+  resvg: 'src/server/resvg.ts',
 } as const;
+/** What an app installs only when it uses it. */
+export const BROUGHT = ['mathjax-full', '@resvg/resvg-js'] as const;
 const TEXTS = ['README.md', 'LICENSE'];
 
 /** The declarations of each entry, and all it uses, in one file. */
@@ -65,8 +68,8 @@ async function folder(path: string): Promise<string> {
 export async function packCore(outdir: string): Promise<void> {
   const { outputs, success } = await Bun.build({
     entrypoints: Object.values(ENTRIES).map((source) => join(HERE, source)),
-    // MathJax is loaded with the first page that has formulas, and only an app with some installs it
-    external: ['mathjax-full/*'],
+    // MathJax is loaded with the first page that has formulas, and only an app with some installs it. So it is with resvg
+    external: ['mathjax-full/*', '@resvg/resvg-js'],
     splitting: true,
     naming: { entry: '[name].[ext]', chunk: 'part-[hash].[ext]' },
   });
@@ -103,12 +106,15 @@ export async function packCore(outdir: string): Promise<void> {
       '.': exported('index'),
       './internal': exported('internal'),
       './math': exported('mathjax'),
+      './resvg': exported('resvg'),
       './stage.css': './stage.css',
       './package.json': './package.json',
     },
-    // The next one has another name and other files
-    peerDependencies: { 'mathjax-full': `^${own.devDependencies['mathjax-full']}` },
-    peerDependenciesMeta: { 'mathjax-full': { optional: true } },
+    // The next one of MathJax has another name and other files
+    peerDependencies: Object.fromEntries(
+      BROUGHT.map((peer) => [peer, `^${own.devDependencies[peer]}`]),
+    ),
+    peerDependenciesMeta: Object.fromEntries(BROUGHT.map((peer) => [peer, { optional: true }])),
   };
   await Bun.write(join(outdir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 }

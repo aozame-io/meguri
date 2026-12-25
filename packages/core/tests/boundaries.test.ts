@@ -6,7 +6,7 @@ const SRC = join(import.meta.dir, '../src');
 const IMPORTED =
   /^(?:import|export)\b[^;'=]*'(?<path>[^'\n]+)';$|\bimport\('(?<loaded>[^'\n]+)'\)/gmu;
 
-test('it imports only its own files, and MathJax for the formulas', async () => {
+test('it imports only its own files, MathJax for the formulas and resvg for pictures without a browser', async () => {
   const files = await Array.fromAsync(new Bun.Glob('**/*.{ts,tsx}').scan({ cwd: SRC }));
   expect(files.length).toBeGreaterThan(100);
   const found = await Promise.all(
@@ -21,6 +21,7 @@ test('it imports only its own files, and MathJax for the formulas', async () => 
   expect(found.flat().length).toBeGreaterThan(300);
   const outside = found.flat().filter(({ file, path }) => {
     if (path.startsWith('mathjax-full/')) return !file.startsWith('math/');
+    if (path === '@resvg/resvg-js') return file !== 'server/resvg.ts';
     return !path.startsWith('.') || !join(SRC, file, '..', path).startsWith(`${SRC}/`);
   });
   expect(outside).toEqual([]);
