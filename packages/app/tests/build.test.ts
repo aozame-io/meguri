@@ -4,8 +4,8 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { FinishOptions } from '@okeru/okeru/finish';
 import { newDiagram, readDiagram } from 'meguri/preact';
-import type { FinishOptions } from 'okeru/finish';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { buildApp } from '../build';

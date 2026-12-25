@@ -1,9 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Pwa } from '@okeru/okeru';
 import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@soroe/ui/preact';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor } from 'meguri/preact';
-import type { Pwa } from 'okeru';
 
 import { useEffect, useState } from '#jsx';
 
