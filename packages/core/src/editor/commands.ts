@@ -11,6 +11,7 @@ import { spotOf } from '../shapes/tables';
 import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
+import { cellTextsOf, tableWith } from './cellTexts';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
@@ -61,6 +62,7 @@ export type Commands = ReturnType<typeof createCommands>;
 
 export function createCommands(editor: Editor, { screen, newText, visit, lead }: CommandOptions) {
   const kits = kitCommands(editor);
+  const tables = tableCommands(editor);
   const isMain = (id: string): boolean =>
     mainsOf(editor.diagram()).some(({ shape }) => shape.id === id) || kits.isOffered(id);
   /** The page with something new on it, and the kits that this comes from. */
@@ -186,7 +188,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...stacking(editor),
     ...standardCommands(editor),
     ...styleCommands(editor),
-    ...tableCommands(editor),
+    ...tables,
     ...tagCommands(editor),
     ...tellingCommands(editor, (things) => stampBelow(things)),
     ...variantCommands(editor, show),
@@ -252,9 +254,10 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     async paste(text: string, point?: Point): Promise<void> {
       const things = await fromClipboard(text);
       if (things === undefined) {
-        const clean = text.replaceAll('\r\n', '\n').trim();
-        if (clean === '') return;
-        const fresh = [pastedText(made('text', center()), clean)];
+        const lines = text.replaceAll('\r\n', '\n').replaceAll(/^\n+|\n+$/gu, '');
+        const clean = lines.trim();
+        if (clean === '' || tables.fillCells(lines)) return;
+        const fresh = tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), clean)];
         if (point === undefined) pasting(fresh);
         else add(fresh, point);
       } else if (point === undefined) pasting(things);

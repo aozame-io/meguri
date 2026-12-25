@@ -41,11 +41,17 @@ function umlClass(title: string): Thing[] {
 type TableForm = {
   rows: number;
   columns: number;
-  cell: { width: number; height: number };
+  cell: {
+    width: number;
+    height: number /** What a cell says. */;
+    readonly says?: (row: number, column: number) => string;
+  };
   /** How high the titles are; 0 for none. */
   head: number;
   /** With titles on the left of the rows and at the top of the columns, and cells that others are put into. */
   lanes?: boolean;
+  /** What a cell says. */
+  says?: (row: number, column: number) => string;
 };
 const CELL_SIZE = { width: 60, height: 40 };
 const TABLES: Readonly<Record<string, TableForm>> = {
@@ -70,7 +76,7 @@ function laneCell(row: string, at: Box, title: number): Shape {
 /** A table with rows of cells, all empty. */
 export function tableOf(
   title: string,
-  { rows, columns, cell, head, lanes = false }: TableForm,
+  { rows, columns, cell, head, lanes = false, says = () => '' }: TableForm,
 ): Thing[] {
   const left = lanes ? head : 0;
   const width = left + columns * cell.width;
@@ -80,7 +86,9 @@ export function tableOf(
     const row = titled(newShape(ROW, table.id, at), left);
     const cells = Array.from({ length: columns }, (__, j): Shape => {
       const place = { ...cell, x: left + j * cell.width, y: 0 };
-      return lanes ? laneCell(row.id, place, i === 0 ? head : 0) : newShape(CELL, row.id, place);
+      return lanes
+        ? laneCell(row.id, place, i === 0 ? head : 0)
+        : { ...newShape(CELL, row.id, place), text: richOf(says(i, j)) };
     });
     return [row, ...cells];
   });
