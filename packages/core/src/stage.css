@@ -237,6 +237,15 @@
     fill: light-dark(#7a3fc4, #c9a6ff);
   }
 
+  /* The name over a screen */
+  .meguri-over [data-part="frame-name"] {
+    font:
+      500 11px/1 system-ui,
+      sans-serif;
+    pointer-events: none;
+    fill: light-dark(#5f6673, #a9b0bd);
+  }
+
   .meguri-over [data-part="target"] {
     stroke-width: 3px;
   }

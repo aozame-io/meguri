@@ -19,7 +19,7 @@ import type { DiagramEditorProps } from './diagramEditorProps';
 import { download, OPENED, openedFile, type Failure, type Wanted } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
-import { filesOf, type FieldEvent } from './events';
+import { filesOf, type ClickEvent, type FieldEvent } from './events';
 import { FormatPanel } from './formatPanel';
 import { InspectPanel } from './inspectPanel';
 import { OverCanvas } from './overCanvas';
@@ -158,7 +158,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
     setPanels((before: Panels) => toggled(before, which));
   };
   /** Where the list lies over the drawing, it makes way for what was just put there. */
-  const added = (): void => {
+  const added = (by?: ClickEvent): void => {
+    // After a press the next key is for the new shape. Who uses the keyboard stays in the list
+    if (by?.detail !== 0) hostRef.current?.focus({ preventScroll: true });
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
   const { onSave } = props;

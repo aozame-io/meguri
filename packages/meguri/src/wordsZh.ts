@@ -226,6 +226,7 @@ export const zh: DiagramWords = {
   shapeUses: SHAPE_USES,
   shapeKinds: {
     general: '基本',
+    screens: '页面',
     containers: '容器',
     flowchart: '流程图',
     uml: 'UML',

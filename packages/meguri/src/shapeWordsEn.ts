@@ -28,6 +28,9 @@ export const SHAPE_NAMES: ShapeWords = {
   callout: 'Callout',
   person: 'Person',
   doubleEllipse: 'Double ellipse',
+  phoneScreen: 'Phone screen',
+  tabletScreen: 'Tablet screen',
+  desktopScreen: 'Desktop screen',
   stackFrame: 'Frame, auto layout',
   swimlane: 'Container',
   swimlaneOnSide: 'Container, title on the side',
@@ -137,7 +140,8 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
-  rectangle: 'process step box square',
+  rectangle: 'process step box square input field',
+  roundedRectangle: 'button field input',
   netMobile: 'phone mobile',
   netWireless: 'wifi access point',
   netPc: 'desktop pc',
@@ -153,6 +157,9 @@ export const SHAPE_USES: ShapeWords = {
   cylinder: 'database storage',
   process: 'predefined function',
   person: 'actor user',
+  phoneScreen: 'screen mobile smartphone iphone android app prototype',
+  tabletScreen: 'screen ipad app prototype',
+  desktopScreen: 'screen laptop computer browser web page prototype',
   stackFrame: 'auto layout stack card button',
   swimlane: 'lane pool frame',
   swimlaneOnSide: 'lane pool role',

@@ -6,7 +6,7 @@ import { componentsOf, type Listed } from '@meguri-dev/core/internal';
 import { Tool } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
-import type { PressEvent } from './events';
+import type { ClickEvent, OnAdded, PressEvent } from './events';
 import { pictured } from './keptDrawing';
 import type { DiagramWords } from './words';
 
@@ -38,7 +38,7 @@ function pictureOf(listed: Listed, diagram: Diagram): string {
 export type ComponentListProps = {
   stage: Stage;
   words: DiagramWords;
-  onAdded: () => void;
+  onAdded: OnAdded;
 };
 /** The components of a drawing, each to be pressed or dragged onto the page. */
 export function ComponentItems(props: ComponentListProps & { diagram: Diagram }) {
@@ -53,9 +53,9 @@ export function ComponentItems(props: ComponentListProps & { diagram: Diagram })
               className={s['own-shape']}
               title={name}
               onPointerDown={(event: PressEvent) => dragIn(event, () => stage, one.things)}
-              onClick={() => {
-                stage.commands.stamp(one.things);
-                onAdded();
+              onClick={(event: ClickEvent) => {
+                stage.commands.addToMiddle(one.things);
+                onAdded(event);
               }}
             >
               <span className={s['own-picture']}>

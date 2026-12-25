@@ -152,6 +152,21 @@ describe('the format panel', () => {
       textLook: { bold: true, align: 'left', size: 24, valign: 'bottom' },
     });
   });
+  test('the place in a container is told from its corner', async () => {
+    const inner = `<mxCell id="i" value="" style="rounded=0;" vertex="1" parent="s"><mxGeometry x="20" y="30" width="60" height="40" as="geometry"/></mxCell>`;
+    const outer = `<mxCell id="s" value="" style="rounded=0;container=1;" vertex="1" parent="1"><mxGeometry x="100" y="50" width="200" height="200" as="geometry"/></mxCell>`;
+    const editor = await open({ diagram: await readDrawio(fileOf(cells(outer + inner))) });
+    await press(thing('i'), 130, 90);
+    expect(field('X').value).toBe('20');
+    await change('Y', '10');
+    expect(shape(editor.now(), 'i').box).toMatchObject({ x: 20, y: 10 });
+  });
+  test('two numbers of the place that change at once are both kept', async () => {
+    const editor = await open({ diagram: pair });
+    await press(thing('b'), 350, 70);
+    await Promise.all([change('Width', '360'), change('Height', '640')]);
+    expect(shape(editor.now(), 'b').box).toMatchObject({ width: 360, height: 640 });
+  });
   test('corners, and how much shows through', async () => {
     const editor = await open({ diagram: pair });
     await press(thing('a'), 60, 60);

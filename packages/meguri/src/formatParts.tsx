@@ -27,15 +27,25 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
   const placed = editor.scene().placed.get(shape.id);
   if (placed === undefined) return null;
   const { box } = placed;
+  // In a container the place is told from its corner, as long as that is not turned
+  const { family } = editor.scene();
+  const outer = editor.scene().placed.get(family.byId.get(shape.parent ?? '')?.id ?? '');
+  const from = outer?.rotation === 0 ? outer.box : { x: 0, y: 0 };
+  const start = { x: from.x, y: from.y, width: 0, height: 0 };
   const row = (name: 'x' | 'y' | 'width' | 'height') => (
     <NumberRow
       label={words[name]}
-      value={box[name]}
+      value={box[name] - start[name]}
       {...(name === 'x' || name === 'y' ? {} : { min: 1 })}
       onChange={(value) => {
-        editor.edit((page) => placedAt(page, new Map([[shape.id, { ...box, [name]: value }]])), {
-          group: `${shape.id} ${name}`,
-        });
+        // Where it is by now: two fields can change before the panel is drawn again
+        const now = editor.scene().placed.get(shape.id)?.box ?? box;
+        editor.edit(
+          (page) => placedAt(page, new Map([[shape.id, { ...now, [name]: value + start[name] }]])),
+          {
+            group: `${shape.id} ${name}`,
+          },
+        );
       }}
     />
   );
