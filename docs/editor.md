@@ -597,6 +597,7 @@ as they are. One press of “Undo” brings everything back.
 A container holds shapes under a title: a lane of a flow, for example, or the parts of a system. The list of shapes
 has one with its title on top and one with its title on the left side. Any other shape becomes a container with “Holds
 shapes” in the format panel.
+The “Position and size” of what lies in a container are told from the corner of that.
 
 Drag a shape over a container, and an outline shows that it would go in; let go beside it, and the shape comes out.
 What lies in a container moves with it, is copied with it, and is deleted with it. Take hold of the container by its
@@ -1041,7 +1042,7 @@ A screen reader reads what is chosen, with its text and its place among the othe
 With `author`, the name of who is here, people can say what they think of a place in the drawing. “Comments” in the bar
 shows what was said about the page, with a numbered sign for each on the drawing. “Add a comment” puts one on the chosen
 shape, or on the place that is pressed next; one on a shape moves with it. A comment can be answered, settled and opened
-again, and who wrote it can delete it.
+again, and who wrote it can delete it. Ctrl+Enter sends what was written.
 
 ```tsx file=src/Review.tsx
 import { DiagramEditor, type Diagram } from 'meguri/react';
