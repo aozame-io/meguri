@@ -15,7 +15,7 @@ import { ToolButton } from '#soroe-ui';
 
 import { ComponentItems } from './componentList';
 import { OPENED, openedFile, type Failure } from './downloads';
-import { filesOf, type FieldEvent } from './events';
+import { filesOf, type FieldEvent, type OnAdded } from './events';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
@@ -31,7 +31,7 @@ async function kitIn(file: File, taken: readonly Kit[]): Promise<Kit | Failure> 
   return isBareKit(kit) ? 'bareKit' : kit;
 }
 
-type OneProps = { state: KitState; stage: Stage; words: DiagramWords; onAdded: () => void };
+type OneProps = { state: KitState; stage: Stage; words: DiagramWords; onAdded: OnAdded };
 function OneKit({ state, stage, words, onAdded }: OneProps) {
   const { kit, isTaken, newer } = state;
   const { id, name, page, styles } = kit;
@@ -77,7 +77,7 @@ export type KitListProps = {
   words: DiagramWords;
   /** Those of the app. */
   offered: readonly Kit[];
-  onAdded: () => void;
+  onAdded: OnAdded;
   onFailed: (what: Failure | undefined) => void;
 };
 /** Components of other drawings, to put copies of them on the page. */

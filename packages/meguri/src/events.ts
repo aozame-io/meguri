@@ -8,6 +8,11 @@ export type PressEvent = {
   clientY: number;
 };
 
+/** A click: `detail` is 0 when it came from the keyboard. */
+export type ClickEvent = { detail: number };
+/** Something was put on the page, by that click if there was one. */
+export type OnAdded = (by?: ClickEvent) => void;
+
 export const valueOf = ({ currentTarget }: FieldEvent): string =>
   currentTarget instanceof HTMLInputElement ||
   currentTarget instanceof HTMLTextAreaElement ||

@@ -4,6 +4,7 @@ import { useEffect, useRef } from '#jsx';
 import {
   Choice,
   ColorPlane,
+  ColorInput,
   ColorPopover,
   ColorSlider,
   ColorSwatches,
@@ -113,6 +114,27 @@ export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: Te
   );
 }
 
+export type ColorChooserProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  swatches: readonly ColorSwatch[];
+  swatchesLabel: string;
+};
+
+/** A button with a color, that opens what it is chosen with: its code first, to type or paste one. */
+export function ColorChooser(props: ColorChooserProps) {
+  const { label, value, onChange, swatches, swatchesLabel } = props;
+  return (
+    <ColorPopover label={label} value={value} align="end" onChange={onChange}>
+      <ColorInput />
+      <ColorPlane />
+      <ColorSlider channel="hue" />
+      <ColorSwatches label={swatchesLabel} swatches={swatches} />
+    </ColorPopover>
+  );
+}
+
 export type ColorRowProps = {
   label: string;
   /** Nothing is no color at all, where that is allowed. */
@@ -143,11 +165,13 @@ export function ColorRow(props: ColorRowProps) {
         </span>
       )}
       {value === undefined ? null : (
-        <ColorPopover label={label} value={value} align="end" onChange={onChange}>
-          <ColorPlane />
-          <ColorSlider channel="hue" />
-          <ColorSwatches label={swatchesLabel} swatches={swatches} />
-        </ColorPopover>
+        <ColorChooser
+          label={label}
+          value={value}
+          onChange={onChange}
+          swatches={swatches}
+          swatchesLabel={swatchesLabel}
+        />
       )}
     </div>
   );

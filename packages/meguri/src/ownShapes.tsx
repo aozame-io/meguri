@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from '#jsx';
 import { Menu, MenuItem, Tool, ToolButton } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
-import { filesOf, type FieldEvent, type PressEvent } from './events';
+import { filesOf, type ClickEvent, type FieldEvent, type OnAdded, type PressEvent } from './events';
 import { NOTHING, opened, type Read } from './keptDrawing';
 import { saveText } from './save';
 import type { DiagramWords } from './words';
@@ -19,7 +19,7 @@ type OneProps = {
   shape: OwnShape;
   stage: () => Stage | undefined;
   words: DiagramWords;
-  onAdded: () => void;
+  onAdded: OnAdded;
   onRemove: () => void;
 };
 function OneShape({ shape, stage, words, onAdded, onRemove }: OneProps) {
@@ -42,9 +42,9 @@ function OneShape({ shape, stage, words, onAdded, onRemove }: OneProps) {
         title={shape.name}
         disabled={read.things.length === 0}
         onPointerDown={(event: PressEvent) => dragIn(event, stage, read.things)}
-        onClick={() => {
+        onClick={(event: ClickEvent) => {
           stage()?.commands.stamp(read.things);
-          onAdded();
+          onAdded(event);
         }}
       >
         <span className={s['own-picture']}>
@@ -64,7 +64,7 @@ export type OwnShapesProps = {
   words: DiagramWords;
   /** The name of the library that is downloaded. */
   name: string;
-  onAdded: () => void;
+  onAdded: OnAdded;
   /** The chosen file is no library. */
   onFailed: () => void;
 };
