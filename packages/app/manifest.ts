@@ -1,5 +1,5 @@
 /** The web app manifest: what the browser tells the computer about the app when it is installed. okeru adds the icons. */
-import type { FinishOptions } from 'okeru/finish';
+import type { FinishOptions } from '@okeru/okeru/finish';
 
 import { HANDLED } from './src/format';
 import { wordsIn } from './src/words';
