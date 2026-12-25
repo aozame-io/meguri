@@ -10,6 +10,7 @@ import {
   spotOf,
   type Grid,
 } from '../shapes/tables';
+import { cellTextsOf, withCellTexts } from './cellTexts';
 import type { Editor } from './editor';
 import {
   cellsIn,
@@ -157,6 +158,17 @@ export function tableCommands(editor: Editor) {
     selectTable: (): void => {
       const now = part();
       if (now !== undefined) editor.select([now.grid.table.id]);
+    },
+    /** Puts a text from elsewhere into the chosen cells, or into those from there on. `false` where none is chosen. */
+    fillCells(text: string): boolean {
+      const now = part();
+      if (now === undefined) return false;
+      const rows = cellTextsOf(text);
+      // On the table as a whole a text without columns is a thing of its own
+      if (isWhole(now) && rows[0]?.length === 1) return false;
+      const { page, ids } = withCellTexts(editor.page(), now, rows);
+      editor.edit(() => page, { select: ids });
+      return true;
     },
     /** An arrow key goes to the next cell. `false` where no cell is chosen. */
     stepInTable(by: Point): boolean {

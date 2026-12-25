@@ -540,8 +540,8 @@ its font, size and color. A drawing keeps only the name of a font. On a computer
 place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
 
 “Line height” is how far it is from one line to the next, in text sizes: 1.2 is the usual, 1.6 or so reads well in longer
-texts. “Letter spacing” adds room between the letters, or takes some away when it is less than 0. Both are part of a text
-style. diagrams.net has neither: it keeps them in the file, and draws the text as usual.
+texts. “Room at the sides” and “Room above and below” keep a text away from the edges of its shape, as in a field or a cell. “Letter spacing” adds room between the letters, or takes some away when it is less than 0. Line height and letter spacing are part of a text
+style. diagrams.net has neither of these two: it keeps them in the file, and draws the text as usual.
 
 A part of a text can look another way. While you write, choose some letters: the buttons beside the field make them bold, larger, smaller or
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
@@ -827,6 +827,9 @@ again. A merged cell shows the text of its first cell; the others come back when
 
 Pull a cell at its right or lower edge to make its column or row larger, and the table grows with it. A table that is
 pulled itself shares its new size among its cells. Dragging a cell moves the whole table.
+
+Cells that you copied in a spreadsheet can be pasted. With a cell chosen they go into the table from there on, and it gets
+the rows and columns that are missing. With no table chosen they become a new one.
 
 Tab ends the writing in a cell and goes on in the next; after the last cell it adds a row. The arrow keys go from cell to
 cell, and Delete empties the cells that are chosen. Tables are written to `.drawio` files as diagrams.net has them.

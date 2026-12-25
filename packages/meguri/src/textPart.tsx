@@ -53,6 +53,7 @@ export function TextPart({
     ['monospace', words.fonts.monospace],
   ];
   const { top, middle, bottom } = words.valigns;
+  const { inset } = look;
   return (
     <section className={s['part']} aria-label={words.text}>
       <h3 className={s['title']}>{words.text}</h3>
@@ -104,6 +105,26 @@ export function TextPart({
           ]}
           onChange={(valign) => set({ valign })}
         />
+      )}
+      {shape === undefined ? null : (
+        <>
+          <NumberRow
+            label={words.textSides}
+            value={look.align === 'right' ? inset.right : inset.left}
+            min={0}
+            max={400}
+            unit="px"
+            onChange={(room) => set({ inset: { ...inset, left: room, right: room } }, 'sides')}
+          />
+          <NumberRow
+            label={words.textEnds}
+            value={look.valign === 'bottom' ? inset.bottom : inset.top}
+            min={0}
+            max={400}
+            unit="px"
+            onChange={(room) => set({ inset: { ...inset, top: room, bottom: room } }, 'ends')}
+          />
+        </>
       )}
       <ChooseRow
         label={words.font}

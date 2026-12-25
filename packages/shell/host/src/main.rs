@@ -3,6 +3,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod asked;
 mod files;
+mod host;
 mod icon;
 mod layer;
 mod page;
