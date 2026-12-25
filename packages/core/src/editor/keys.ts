@@ -119,6 +119,10 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
     case 'Enter':
     case 'F2': {
       if (only === undefined) return commands.step(1);
+      if (event.key === 'Enter' && event.shiftKey && commands.hasHome()) {
+        commands.chooseHome();
+        return true;
+      }
       if (second !== undefined) return true;
       if (editor.state().fixed) commands.follow(only);
       else if (event.key === 'Enter' && commands.shapedBy() === 'points') commands.shape();

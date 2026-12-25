@@ -152,7 +152,7 @@ export const SHAPE_USES: ShapeWords = {
   phoneScreen: '页面 屏幕 智能手机 应用 原型',
   tabletScreen: '页面 屏幕 应用 原型',
   desktopScreen: '页面 屏幕 桌面 浏览器 网页 原型',
-  stackFrame: '自动布局 卡片 按钮',
+  stackFrame: '自动布局 列表 菜单 滚动 卡片 按钮',
   swimlane: '泳道',
   swimlaneOnSide: '泳道 角色',
   umlLifeline: '时序图 序列图',

@@ -215,3 +215,13 @@ test('the panel lets a frame wrap, and limits the sides that go by something', a
   expect(label('Max. width')).toBeUndefined();
   expect(shape(editor.now(), 'frame').sizing).toEqual({ width: 'content', height: 'content' });
 });
+test('in a column no arrow lies over the next one, and Shift+Enter goes out to the frame', async () => {
+  const editor = await open({ defaultDiagram: FRAMED });
+  await press(thing('a'), 50, 30);
+  const sides = (): (string | undefined)[] => all('[data-side]').map((el) => el.dataset['side']);
+  expect(sides()).toEqual(['e', 'w']);
+  await key('Enter', { shiftKey: true });
+  expect(sides()).toEqual(['n', 'e', 's', 'w']);
+  expect(all('aside label').some((el) => el.textContent.startsWith('Gap'))).toBe(true);
+  expect(editor.now()).toBe(FRAMED);
+});

@@ -344,7 +344,7 @@ view, and two fingers zoom.
 ### The menu of the right button
 
 The menu has what can be done with the thing that was pressed: cut, copy and paste, delete, group, lock, what is in front,
-and making an auto layout or a component of it. On an empty place it pastes there, and chooses all shapes or all lines.
+and making an auto layout or a component of it, and choosing the frame around it. On an empty place it pastes there, and chooses all shapes or all lines.
 
 - “Copy the look” keeps the colors, the line and the letters of a thing, and “Paste the look” gives them to whatever is
   chosen then. Between two lines, the ends and the way go along too; a line takes only the line and the letters of a shape.
@@ -1030,6 +1030,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
 | Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                    |
 | Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
+| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                  |
 | Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                           |
 | Ctrl+L                     | Locks what is chosen                                                                         |
 | Ctrl+F                     | Finds a text                                                                                 |

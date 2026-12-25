@@ -74,4 +74,10 @@ export async function layScreens(steps: Steps): Promise<void> {
   await waitFor(() => expect(text).toHaveFocus());
   await userEvent.keyboard('Order your coffee here{Escape}');
   await drawn(4);
+  // From what lies in the screen out to the screen itself
+  const frame = (): string | null | undefined =>
+    drawing.querySelector('[data-part="frame"]')?.getAttribute('points');
+  const before = frame();
+  await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+  await waitFor(() => expect(frame()).not.toBe(before));
 }

@@ -23,13 +23,13 @@ import { cornersOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { textSpot } from './bending';
 import { frameMarks } from './columnMarks';
-import type { Side } from './edits';
 import { foldSigns } from './foldSigns';
 import { gapMarks, type Gaps } from './gapMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
 import { ownPorts, portMarks } from './ports';
 import type { Shaped } from './shaping';
+import { AWAY, sideArrows, type Frame } from './sideArrows';
 
 export type Guides = {
   /** How far something is from what is chosen. */
@@ -67,8 +67,6 @@ export type OverlayOptions = {
 const text = (points: readonly Point[]): string =>
   points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
-/** The frame of the chosen things, on the screen: turned with the shape when it is only one. */
-type Frame = { readonly box: Box; readonly rotation: number };
 function frameOf(scene: Scene, view: View, selection: readonly string[]): Frame | undefined {
   const only = selection.length === 1 ? scene.placed.get(selection[0] ?? '') : undefined;
   const box = only?.box ?? boundsOfAll(scene, selection);
@@ -119,30 +117,6 @@ function sizeHandles({ box, rotation }: Frame, touch: boolean): Mark[] {
     });
     const cursor = `cursor: ${cursorOf(name, rotation)}`;
     return [grip(at, { 'data-handle': name, style: cursor }, touch, square)];
-  });
-}
-
-const SIDES: readonly { side: Side; handle: Handle; by: Point; turn: number }[] = [
-  { side: 'n', handle: 'n', by: { x: 0, y: -1 }, turn: 0 },
-  { side: 'e', handle: 'e', by: { x: 1, y: 0 }, turn: 90 },
-  { side: 's', handle: 's', by: { x: 0, y: 1 }, turn: 180 },
-  { side: 'w', handle: 'w', by: { x: -1, y: 0 }, turn: 270 },
-];
-/** How far beside the frame the arrows stand that begin a line. */
-const AWAY = 24;
-
-function sideArrows({ box, rotation }: Frame, touch: boolean): Mark[] {
-  const center = middle(box);
-  const away = touch ? AWAY + 10 : AWAY;
-  return SIDES.map(({ side, handle, by, turn }) => {
-    const flat = add(handleAt(box, handle), { x: by.x * away, y: by.y * away });
-    const at = turned(flat, center, rotation);
-    const arrow = mark('path', {
-      d: 'M0 -7 L6 0 H2.5 V7 H-2.5 V0 H-6 Z',
-      'data-part': 'side',
-      transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) rotate(${String(turn + rotation)})`,
-    });
-    return grip(at, { 'data-side': side }, touch, arrow);
   });
 }
 
@@ -228,7 +202,11 @@ function handlesOf(options: OverlayOptions): Mark[] {
           ['e', 's', 'se'].includes(String(attrs['data-handle'])),
         );
   if (selection.length > 1 || cropped !== undefined) return sizeHandles(around, touch);
-  return [...sideArrows(around, touch), turnHandle(around, touch), ...sizeHandles(around, touch)];
+  return [
+    ...sideArrows(scene, only, around, touch),
+    turnHandle(around, touch),
+    ...sizeHandles(around, touch),
+  ];
 }
 
 /** All of the picture that is being cut, faintly around what is left of it. */

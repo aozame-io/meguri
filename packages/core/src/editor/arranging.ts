@@ -1,7 +1,8 @@
 /** The commands that bring several things in order: lined up, in groups, locked. */
 import type { Box } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
-import { familyOf } from '../shapes/place';
+import { around, familyOf, isLocked } from '../shapes/place';
+import { CELL, ROW } from '../shapes/tables';
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
@@ -46,7 +47,22 @@ export function arranging(editor: Editor) {
     }
     return inside.flatMap((thing) => (canBeLaidOut(thing) ? [thing.id] : []));
   };
+  /** The container or the group that the chosen thing lies in. */
+  const home = (): string | undefined => {
+    const { family } = editor.scene();
+    const [thing] = editor.chosen();
+    if (thing === undefined) return undefined;
+    return around(family, thing).find(
+      (one) =>
+        one.kind === 'shape' && one.shape !== ROW && one.shape !== CELL && !isLocked(family, one),
+    )?.id;
+  };
   return {
+    hasHome: (): boolean => home() !== undefined,
+    chooseHome(): void {
+      const id = home();
+      if (id !== undefined) editor.select([id]);
+    },
     inLayout: (): number => forLayout().length,
     layOut(name: LayoutName): void {
       const { placed } = editor.scene();
