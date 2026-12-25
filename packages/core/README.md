@@ -105,6 +105,7 @@ on the drawing. With the tool `comment`, a press calls `onComment` of the stage 
 ## Other entries
 
 - `@meguri-dev/core/math` draws formulas with MathJax. It needs `mathjax-full` installed.
+- `@meguri-dev/core/resvg` lets `drawPng` work without a browser. It needs `@resvg/resvg-js` installed.
 - `@meguri-dev/core/internal` is for `meguri` alone, and changes without notice.
 
 ## Licence

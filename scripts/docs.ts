@@ -131,6 +131,8 @@ async function samples(pages: readonly string[]): Promise<string[]> {
     entrypoints: files,
     conditions: ['react'],
     target: 'browser',
+    // Bun や Node.js だけで動く、機械語の部品
+    external: ['@resvg/resvg-js'],
     throw: false,
   });
   problems.push(...built.logs.filter(({ level }) => level === 'error').map(String));
