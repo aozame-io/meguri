@@ -156,7 +156,7 @@ async function addRectangle({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled());
 }
 
-/** Chooses a table, which the format panel then counts the rows of. */
+/** Chooses a table, which the format panel then counts the rows of, and keeps the texts of its cells off the lines. */
 async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
@@ -164,6 +164,10 @@ async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.keyboard('{Enter}');
   await openFormat(canvas, userEvent);
   await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
+  const room = await canvas.findByRole('spinbutton', { name: /^Room at the sides/u });
+  await userEvent.clear(room);
+  await userEvent.type(room, '12{Enter}');
+  await expect(room).toHaveValue(12);
 }
 
 /** Makes a hexagon of “Pack it”, which comes after the container and what is in front of it there. */
