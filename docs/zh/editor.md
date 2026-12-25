@@ -819,9 +819,24 @@ const drawing = await readDiagram(Bun.file('plan.megu'));
 await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 ```
 
-`drawPng` 把一页变成 PNG 文件（`Blob`），图中的一个像素用两个像素绘制，可以用 `scale` 改变。它只能在浏览器中运行。给 `drawSvg` 或 `drawPng` 传入 `embed: true`，图片中就会带上绘图数据，可用作 `.drawio.svg` 或 `.drawio.png`。`only` 接收要绘制的内容的 id，只画它们及其内部内容；与 `embed` 一起使用时，文件中仍会带上完整的绘图数据。
+`drawPng` 把一页变成 PNG 文件（`Blob`），图中的一个像素用两个像素绘制，可以用 `scale` 改变。在浏览器中不需要其他东西。给 `drawSvg` 或 `drawPng` 传入 `embed: true`，图片中就会带上绘图数据，可用作 `.drawio.svg` 或 `.drawio.png`。`only` 接收要绘制的内容的 id，只画它们及其内部内容；与 `embed` 一起使用时，文件中仍会带上完整的绘图数据。
 
-`drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样只能在浏览器中生成。
+`drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样需要浏览器或 `painter`。
+
+### 在 Bun 中生成 PNG
+
+没有浏览器时，由 [resvg](https://github.com/thx/resvg-js) 绘制 PNG。用 `bun add @resvg/resvg-js` 安装，再作为 `painter` 传给 `drawPng` 或 `drawExports`。在 Node.js 中也能运行。
+
+```ts file=pictureInBun.ts
+import { drawPng, readDiagram } from 'meguri/react';
+import { resvg } from 'meguri/resvg';
+
+const drawing = await readDiagram(Bun.file('plan.megu'));
+const painter = await resvg();
+await Bun.write('plan.png', await drawPng(drawing, { painter }));
+```
+
+文字使用这台计算机上的字体。服务器上常常没有中文字体，请先安装，或用 `resvg({ fontFiles: ['NotoSansSC.ttf'] })` 指定文件。彩色表情符号不会画出来。文字宽度和 `drawSvg` 一样是估算的，所以换行的位置可能与编辑器不同。
 
 ## 大小、文字与主题
 

@@ -27,7 +27,8 @@
     "./hono": "./src/index.ts",
     "./math": "./src/math.ts",
     "./preact": "./src/index.ts",
-    "./react": "./src/index.ts"
+    "./react": "./src/index.ts",
+    "./resvg": "./src/resvg.ts"
   },
   "imports": {
     "#icons": {

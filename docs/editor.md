@@ -1105,14 +1105,32 @@ const drawing = await readDiagram(Bun.file('plan.megu'));
 await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 ```
 
-`drawPng` gives a page as a PNG file (a `Blob`), with two pixels for each one of the drawing; `scale` changes that. It
-needs a browser. With `embed: true`, both `drawSvg` and `drawPng` put the drawing into the picture, for a `.drawio.svg`
+`drawPng` gives a page as a PNG file (a `Blob`), with two pixels for each one of the drawing; `scale` changes that. In
+a browser it needs nothing else. With `embed: true`, both `drawSvg` and `drawPng` put the drawing into the picture, for a `.drawio.svg`
 or a `.drawio.png`. `only` takes the ids of the things to draw, with all that lies in them; `embed` still puts all of the
 drawing into the file.
 
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
 `archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a
-browser here too.
+browser or a `painter` here too.
+
+### PNG files in Bun
+
+Where there is no browser, [resvg](https://github.com/thx/resvg-js) draws the PNG file: install it with
+`bun add @resvg/resvg-js`, and give it to `drawPng` or `drawExports` as `painter`. It also works in Node.js.
+
+```ts file=pictureInBun.ts
+import { drawPng, readDiagram } from 'meguri/react';
+import { resvg } from 'meguri/resvg';
+
+const drawing = await readDiagram(Bun.file('plan.megu'));
+const painter = await resvg();
+await Bun.write('plan.png', await drawPng(drawing, { painter }));
+```
+
+It writes with the fonts of the computer. A server often has none for Japanese or Chinese: install one there, or name the
+files with `resvg({ fontFiles: ['NotoSansJP.ttf'] })`. Emoji in color are left out. The widths of texts are estimated as
+in `drawSvg`, so a line can break at another word than in the editor.
 
 ## Size, words and theme
 
