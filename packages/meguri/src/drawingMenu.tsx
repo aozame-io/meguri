@@ -255,6 +255,12 @@ function EditingItems(props: ItemsProps) {
       {commands.hasGroup() ? (
         <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
       ) : null}
+      {commands.canStack() ? (
+        <MenuItem title={words.makeStack} onClick={() => commands.stack()} />
+      ) : null}
+      {commands.canMakeComponent() ? (
+        <MenuItem title={words.makeComponent} onClick={() => commands.makeComponent()} />
+      ) : null}
       <MenuItem title={words.lock} onClick={() => commands.lock()} />
     </>
   );

@@ -8,6 +8,7 @@ import { TabPanel, Tabs } from '#soroe-ui';
 import { ComponentList } from './componentList';
 import { cx } from './cx';
 import type { Failure } from './downloads';
+import type { OnAdded } from './events';
 import { KitList } from './kitList';
 import { Outline } from './outline';
 import { OwnShapes } from './ownShapes';
@@ -27,7 +28,7 @@ export type ShapesPanelProps = {
   own: readonly OwnShape[];
   onOwn: (shapes: readonly OwnShape[]) => void;
   /** Something was put on the page. */
-  onAdded: () => void;
+  onAdded: OnAdded;
   /** A chosen file is not what it has to be; nothing when another one is tried. */
   onFailed: (what: Failure | undefined) => void;
 };

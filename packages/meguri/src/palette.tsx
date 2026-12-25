@@ -8,7 +8,14 @@ import { useRef, useState } from '#jsx';
 import { Accordion, Disclosure, SearchField, Tool } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
-import { filesOf, valueOf, type FieldEvent, type PressEvent } from './events';
+import {
+  filesOf,
+  valueOf,
+  type ClickEvent,
+  type FieldEvent,
+  type OnAdded,
+  type PressEvent,
+} from './events';
 import { OFFERED, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
@@ -19,7 +26,7 @@ type OfferProps = {
   stage: () => Stage | undefined;
   words: DiagramWords;
   /** Shapes were put on the page by a press. */
-  onAdded: () => void;
+  onAdded: OnAdded;
 };
 export type PaletteProps = OfferProps & {
   /** Files were chosen to be put on the page as pictures. */
@@ -34,11 +41,11 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
       title={name}
       aria-label={name}
       onPointerDown={(event: PressEvent) => dragIn(event, stage, stampOf(shape, name))}
-      onClick={() => {
+      onClick={(event: ClickEvent) => {
         const what = stampOf(shape, name);
         if (typeof what === 'string') stage()?.commands.addToMiddle(what);
         else stage()?.commands.stamp(what);
-        onAdded();
+        onAdded(event);
       }}
     >
       {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}

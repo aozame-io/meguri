@@ -343,8 +343,8 @@ view, and two fingers zoom.
 
 ### The menu of the right button
 
-The menu has what can be done with the thing that was pressed: cut, copy and paste, delete, group, lock, and what is in
-front. On an empty place it pastes there, and chooses all shapes or all lines.
+The menu has what can be done with the thing that was pressed: cut, copy and paste, delete, group, lock, what is in front,
+and making an auto layout or a component of it. On an empty place it pastes there, and chooses all shapes or all lines.
 
 - “Copy the look” keeps the colors, the line and the letters of a thing, and “Paste the look” gives them to whatever is
   chosen then. Between two lines, the ends and the way go along too; a line takes only the line and the letters of a shape.
@@ -374,7 +374,8 @@ dots duplicates the page, with everything on it but the comments, or moves it to
 The list has the shapes in seven kinds: general ones, containers, the signs of flowcharts, those of
 UML, those of BPMN, the devices of a network, and arrows.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
-English name in any language.
+English name in any language. A shape that you press lands in the middle of what you see, and the next letters you type are
+its text.
 
 To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its
 place, its size, its text, its lines, and the look that was given to it. Several can be changed at once. Containers,
@@ -760,6 +761,8 @@ Choose several shapes, or a frame with others in it, and the format panel lists 
 and texts, each with the number of places where it is. Change one, and it changes in all of them, so that a card or a whole
 page gets another color at once, without a style. What goes by a style there goes by it no longer. The list is left out
 where there are more than 24 colors or 2,000 shapes.
+
+Every color opens with its code on top. Type or paste one there: `#1f5fbf`, `rgb(31 95 191)`, `hsl(…)` or `oklch(…)`.
 
 ## Kits: components of other drawings
 

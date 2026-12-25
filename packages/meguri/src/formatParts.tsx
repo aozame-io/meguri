@@ -33,7 +33,9 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
       value={box[name]}
       {...(name === 'x' || name === 'y' ? {} : { min: 1 })}
       onChange={(value) => {
-        editor.edit((page) => placedAt(page, new Map([[shape.id, { ...box, [name]: value }]])), {
+        // Where it is by now: two fields can change before the panel is drawn again
+        const now = editor.scene().placed.get(shape.id)?.box ?? box;
+        editor.edit((page) => placedAt(page, new Map([[shape.id, { ...now, [name]: value }]])), {
           group: `${shape.id} ${name}`,
         });
       }}
