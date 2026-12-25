@@ -171,6 +171,11 @@ test('components have their names over them, in short where there is no room, an
   await open({ defaultDiagram: drawing(things) });
   expect(names()).toEqual(['Buy', 'Button: On', 'Pressed for…']);
   clear();
+  // In a frame the name would lie on what is above it
+  const frame: Shape = { ...BUTTON, id: 'frame', container: true };
+  await open({ defaultDiagram: drawing([frame, { ...main, parent: 'frame' }]) });
+  expect(names()).toEqual(['']);
+  clear();
   await open({ defaultDiagram: drawing(things), readOnly: true });
   expect(names()).toEqual([]);
 });

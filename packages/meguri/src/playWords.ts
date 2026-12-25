@@ -14,6 +14,8 @@ export type PlayWords = {
   playMoves: string;
   /** On a screen that leads nowhere. */
   playEnd: string;
+  /** What to do about that, for whoever can edit the drawing. */
+  playHint: string;
   playClose: string;
   /** How the screen that a line leads to comes. */
   passage: string;
@@ -35,6 +37,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playAll: 'All screens',
     playMoves: 'Go on to',
     playEnd: 'Nothing leads on from here.',
+    playHint: 'Draw a line from a button to another screen, and a press on it leads there.',
     playClose: 'Close',
     passage: 'While you try the screens',
     passageAs: 'The next screen',
@@ -64,6 +67,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playAll: 'すべての画面',
     playMoves: '次に進む',
     playEnd: 'ここから進む先はありません。',
+    playHint: 'ボタンからほかの画面へ線を引くと、押して進めるようになります。',
     playClose: '閉じる',
     passage: '画面を試すときの動き',
     passageAs: '次の画面の出方',
@@ -87,6 +91,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playAll: '所有页面',
     playMoves: '前往',
     playEnd: '从这里没有后续页面。',
+    playHint: '从按钮向其他页面画一条线，点按按钮即可前往。',
     playClose: '关闭',
     passage: '试用页面时的动画',
     passageAs: '下一页面的出现方式',

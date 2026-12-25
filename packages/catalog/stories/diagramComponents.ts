@@ -41,7 +41,7 @@ export async function trySwitches({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(first);
   await waitFor(() => expect(first).toHaveAccessibleName('Switch On'));
   await expect(screen.getAllByRole('button', { name: 'Switch Off' })).toHaveLength(1);
-  await userEvent.click(screen.getByRole('button', { name: 'Saved' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(window.getByRole('status')).toHaveTextContent('Saved'));
   await userEvent.click(window.getByRole('button', { name: 'Close' }));
 }

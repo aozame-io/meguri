@@ -86,6 +86,18 @@ test('on a phone the panels are closed, and one takes the place of the other', a
   await waitFor(() => all('nav').length > 0);
   await flush();
   expect(asides()).toEqual([]);
+  // The bar has no room for all tools: the others are in a menu, and the pen comes out while it is held
+  const labels = (): (string | null)[] =>
+    all('[role="group"][aria-label="Diagram tools"] > button').map((el) =>
+      el.getAttribute('aria-label'),
+    );
+  expect(labels()).not.toContain('Pen');
+  expect(labels()).not.toContain('Measures and CSS');
+  await item('More tools', 'Pen');
+  expect(labels()).toContain('Pen');
+  await click('Select');
+  await item('More tools', 'Measures and CSS');
+  expect(asides()).toEqual(['Measures and CSS']);
   await click('Shapes');
   expect(asides()).toEqual(['Shapes']);
   await click('Format');
