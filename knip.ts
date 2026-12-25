@@ -49,12 +49,15 @@ export default {
       entry: ['src/main.ts'],
       project: ['**/*.{ts,tsx}'],
     },
-    // page/build.ts が page/main.ts をパスで束ねる
-    'packages/native': {
-      entry: ['page/build.ts', 'page/main.ts', 'src/main.ts'],
+    // tests/window.ts が sample/ をパスで束ねる
+    'packages/layer': {
+      entry: ['tests/sample/main.ts'],
       project: ['**/*.ts'],
-      // page/build.ts が stage.css から作る
-      ignoreDependencies: ['stage-rules'],
+    },
+    // pack.ts が page.ts をパスで束ねる
+    'packages/shell': {
+      entry: ['src/page.ts', 'tests/sample/main.ts'],
+      project: ['**/*.ts'],
     },
   },
 } satisfies KnipConfig;

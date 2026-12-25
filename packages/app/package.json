@@ -10,6 +10,9 @@
     "#jsx/*": "./src/runtime.ts"
   },
   "devDependencies": {
+    "@meguri-dev/core": "workspace:*",
+    "@meguri-dev/layer": "workspace:*",
+    "@meguri-dev/shell": "workspace:*",
     "@soroe/ui": "0.1.0-alpha.8",
     "meguri": "workspace:*",
     "okeru": "file:../../vendor/okeru-0.0.0.tgz",

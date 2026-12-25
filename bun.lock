@@ -25,6 +25,9 @@
       "name": "@meguri-dev/app",
       "version": "0.0.0",
       "devDependencies": {
+        "@meguri-dev/core": "workspace:*",
+        "@meguri-dev/layer": "workspace:*",
+        "@meguri-dev/shell": "workspace:*",
         "@soroe/ui": "0.1.0-alpha.8",
         "meguri": "workspace:*",
         "okeru": "file:../../vendor/okeru-0.0.0.tgz",
@@ -53,6 +56,13 @@
         "mathjax-full": "3.2.2",
       },
     },
+    "packages/layer": {
+      "name": "@meguri-dev/layer",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@meguri-dev/shell": "workspace:*",
+      },
+    },
     "packages/meguri": {
       "name": "meguri",
       "version": "0.0.0",
@@ -68,14 +78,9 @@
         "react": "19.3.1",
       },
     },
-    "packages/native": {
-      "name": "@meguri-dev/native",
+    "packages/shell": {
+      "name": "@meguri-dev/shell",
       "version": "0.0.0",
-      "devDependencies": {
-        "@meguri-dev/core": "workspace:*",
-        "@meguri-dev/window": "workspace:*",
-        "@soroe/ui": "0.1.0-alpha.8",
-      },
     },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
@@ -92,10 +97,6 @@
       "peerDependencies": {
         "@soroe/soroe": ">=0.1.0-alpha.8",
       },
-    },
-    "packages/window": {
-      "name": "@meguri-dev/window",
-      "version": "0.0.0",
     },
   },
   "packages": {
@@ -127,11 +128,11 @@
 
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
 
-    "@meguri-dev/native": ["@meguri-dev/native@workspace:packages/native"],
+    "@meguri-dev/layer": ["@meguri-dev/layer@workspace:packages/layer"],
+
+    "@meguri-dev/shell": ["@meguri-dev/shell@workspace:packages/shell"],
 
     "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
-
-    "@meguri-dev/window": ["@meguri-dev/window@workspace:packages/window"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 

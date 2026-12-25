@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@soroe/ui/preact';
 import { mathjax } from 'meguri/math';
-import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
+import { DiagramEditor } from 'meguri/preact';
 import type { Pwa } from 'okeru';
 
 import { useEffect, useState } from '#jsx';
@@ -19,7 +19,6 @@ export type AppProps = {
   session: Session;
   /** Whether it can be installed, or has a newer version. */
   pwa: Pick<Pwa, 'get' | 'subscribe' | 'install' | 'update'>;
-  screens?: DiagramEditorProps['screens'];
 };
 
 /** What the parts of Soroe UI say themselves, such as the name of a button that closes. */
@@ -38,7 +37,7 @@ function onKey(session: Session, event: KeyboardEvent): void {
 }
 
 /** The app: the name of the file and what is done with it, above the editor. */
-export function App({ language, words, session, pwa, screens }: AppProps) {
+export function App({ language, words, session, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed } = state;
@@ -122,7 +121,6 @@ export function App({ language, words, session, pwa, screens }: AppProps) {
           onOpen={() => session.open()}
           onSave={() => void session.save()}
           formulas={mathjax}
-          {...(screens === undefined ? {} : { screens })}
         />
         {asked === undefined ? null : (
           <ConfirmDialog

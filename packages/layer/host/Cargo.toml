@@ -1,0 +1,59 @@
+# 図を描く板。Web の画面を出している窓の上に置き、画面から聞いた SVG を画面の部品（GPU）で描く。packages/shell の窓に入る
+[package]
+name = "layer"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+data-encoding = "2"
+fontique = "0.14"
+glifo = "0.6.0"
+image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+pollster = "1"
+raw-window-handle = "0.6"
+resvg = { version = "0.51", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+skrifa = "0.50.0"
+unicode-script = "0.5"
+vello_common = "0.5.0"
+vello_gpu = "0.5.0"
+wgpu = "30"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gdkx11 = "0.19"
+glib-unix = "0.22"
+gtk = "0.19"
+x11rb = {
+  version = "0.13",
+  features = [
+    "allow-unsafe-code",
+    "cursor",
+    "resource_manager",
+    "shape",
+  ]
+}
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-foundation = "0.3"
+objc2-quartz-core = "0.3"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = {
+  version = "0.62",
+  features = [
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemServices",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+  ]
+}

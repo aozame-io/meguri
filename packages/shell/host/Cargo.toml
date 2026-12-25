@@ -1,0 +1,29 @@
+# 窓。OS の WebView に、隣のフォルダーの画面（作ってある Web アプリ）を出す
+[package]
+name = "shell-host"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[features]
+# 画面の一部を、窓が画面の部品（GPU）で描く（packages/layer）。使うアプリだけが付ける。無ければ、窓は小さいまま
+layer = ["dep:layer"]
+
+[dependencies]
+layer = { path = "../../layer/host", optional = true }
+pollster = "1"
+rfd = { version = "0.18", default-features = false, features = ["gtk3"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sys-locale = "0.3"
+tao = "0.38"
+wry = { version = "0.58", features = ["linux-body"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = { version = "0.22.3", default-features = false }
+
+[profile.release]
+strip = true
+lto = "thin"
+panic = "abort"
