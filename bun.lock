@@ -25,6 +25,8 @@
       "name": "@meguri-dev/app",
       "version": "0.0.0",
       "devDependencies": {
+        "@meguri-dev/core": "workspace:*",
+        "@meguri-dev/layer": "workspace:*",
         "@meguri-dev/shell": "workspace:*",
         "@soroe/ui": "0.1.0-alpha.8",
         "meguri": "workspace:*",
@@ -52,6 +54,13 @@
         "@resvg/resvg-js": "2.6.2",
         "dts-bundle-generator": "10.0.0",
         "mathjax-full": "3.2.2",
+      },
+    },
+    "packages/layer": {
+      "name": "@meguri-dev/layer",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@meguri-dev/shell": "workspace:*",
       },
     },
     "packages/meguri": {
@@ -118,6 +127,8 @@
     "@meguri-dev/catalog": ["@meguri-dev/catalog@workspace:packages/catalog"],
 
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
+
+    "@meguri-dev/layer": ["@meguri-dev/layer@workspace:packages/layer"],
 
     "@meguri-dev/shell": ["@meguri-dev/shell@workspace:packages/shell"],
 

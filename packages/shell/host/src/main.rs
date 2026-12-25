@@ -5,6 +5,7 @@ mod asked;
 mod files;
 mod host;
 mod icon;
+mod layer;
 mod page;
 mod system;
 mod window;

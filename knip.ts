@@ -49,6 +49,11 @@ export default {
       entry: ['src/main.ts'],
       project: ['**/*.{ts,tsx}'],
     },
+    // tests/window.ts が sample/ をパスで束ねる
+    'packages/layer': {
+      entry: ['tests/sample/main.ts'],
+      project: ['**/*.ts'],
+    },
     // pack.ts が page.ts をパスで束ねる
     'packages/shell': {
       entry: ['src/page.ts', 'tests/sample/main.ts'],

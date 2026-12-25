@@ -1,0 +1,15 @@
+{
+  "name": "@meguri-dev/layer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Draws the SVG of a page with the graphics card, in a window that has the page in a web view",
+  "//": "meguri のことは何も知らない（tests/boundaries.test.ts が見張る）。host/ が描く側（Rust。packages/shell の窓に入る）、src/ が画面の側、src/page/ はその中の小さな DOM",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./rules": "./src/rules.ts"
+  },
+  "devDependencies": {
+    "@meguri-dev/shell": "workspace:*"
+  }
+}

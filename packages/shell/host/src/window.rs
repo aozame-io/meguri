@@ -2,11 +2,13 @@
 use crate::asked::{Choice, Given, json};
 use crate::files::Files;
 use crate::host::{Host, Hosts, pass};
+use crate::layer::Drawn;
 use crate::page::Page;
 use crate::system;
 use std::collections::HashMap;
 use std::error::Error;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::Arc;
 use tao::dpi::LogicalSize;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
@@ -25,8 +27,10 @@ pub enum News {
 }
 
 struct Shown {
+    /// Gone before the window that it is in.
+    _drawn: Drawn,
     window: Window,
-    view: WebView,
+    view: Rc<WebView>,
     files: Arc<Files>,
     /// The page was asked whether it may be closed, and has not said it yet.
     is_asked: bool,
@@ -108,6 +112,7 @@ impl App {
             "(() => {{ const PASS = \"{}\";\n{}\n}})();",
             host.pass, self.added
         );
+        let drawn = Drawn::new(&window, &self.language, &host.pass);
         let titled = host.clone();
         let name = name_of(id);
         self.hosts.add(name.clone(), host);
@@ -140,6 +145,7 @@ impl App {
                 NewWindowResponse::Deny
             })
             .with_url(ADDRESS);
+        let builder = drawn.say_to(builder);
         #[cfg(target_os = "linux")]
         let view = {
             use tao::platform::unix::WindowExtUnix;
@@ -148,7 +154,10 @@ impl App {
         };
         #[cfg(not(target_os = "linux"))]
         let view = builder.build(&window)?;
+        let view = Rc::new(view);
+        drawn.lay_over(&view);
         let shown = Shown {
+            _drawn: drawn,
             window,
             view,
             files,

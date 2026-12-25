@@ -12,6 +12,7 @@
 | `packages/meguri`      | `core` に、Soroe UI のパネルを付けたエディター。React、Preact、hono/jsx で使える                           |
 | `packages/app`         | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                                              |
 | `packages/shell`       | 作ってある Web アプリを、OS の WebView を使って自分の窓で開く小さな枠（試作）                              |
+| `packages/layer`       | その窓の中で、図だけを Rust と GPU で描く部分（試作）                                                      |
 | `packages/soroe-addon` | [Soroe](https://github.com/aozame-io/soroe) のカタログで、本物のストーリーを並べた画面遷移図を開くアドオン |
 | `packages/catalog`     | エディターのストーリーを並べたカタログ。[Soroe](https://github.com/aozame-io/soroe) で動く                 |
 | `tests/oracles`        | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験                                           |

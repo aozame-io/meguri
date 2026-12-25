@@ -66,11 +66,11 @@ async function workspaces(manifests: readonly string[]): Promise<string[]> {
 }
 
 /**
- * The window (packages/shell) is built on the web view of the system. On a Linux without its files it is left to CI, so that
- * the rest can be checked.
+ * The window (packages/shell) and what it draws (packages/layer) are built on the web view of the system. On a Linux without its
+ * files they are left to CI, so that the rest can be checked.
  */
 async function canBuild(manifest: string): Promise<boolean> {
-  if (!manifest.includes('/packages/shell/')) return true;
+  if (!/\/packages\/(?:shell|layer)\//u.test(manifest)) return true;
   if (process.platform !== 'linux' || process.env['CI'] !== undefined) return true;
   const found = await Bun.$`pkg-config --exists webkit2gtk-4.1`.nothrow().quiet();
   if (found.exitCode === 0) return true;

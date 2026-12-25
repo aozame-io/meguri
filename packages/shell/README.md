@@ -25,6 +25,8 @@ Mac では、同じ中身を `meguri.app` にまとめます。manifest の `fil
 
 meguri では `mise run build:native` で作れます。
 
+画面の一部だけを窓が Rust で描く形もあります（`layer: true`、[packages/layer](../layer/README.md)）。付けなければ、窓は小さいままです。
+
 ## 画面の側は変えない
 
 この枠だけの命令は作っていません。インストールした Web アプリが Chrome と Edge で使えるものを、同じ名前で用意します。だから、PWA として動くアプリは、書き直さずに動きます。
