@@ -49,7 +49,9 @@ test('what draws formulas is in a file of its own, and its license is there', as
   expect(Bun.file(join(out, main)).size).toBeLessThan(1_000_000);
   const parts = files.filter((file) => file.startsWith('part-'));
   expect(parts.some((file) => Bun.file(join(out, file)).size > 1_000_000)).toBe(true);
-  expect(await Bun.file(join(out, 'licenses.txt')).text()).toContain('Apache License');
+  const licenses = await Bun.file(join(out, 'licenses.txt')).text();
+  expect(licenses).toContain('Apache License');
+  expect(licenses).toContain('Jason Miller');
 });
 
 test('the service worker keeps what the app needs without a network', async () => {

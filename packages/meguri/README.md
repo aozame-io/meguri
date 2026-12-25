@@ -6,8 +6,10 @@ React, Preact and hono/jsx: shapes that are joined by lines, on one page or seve
 This is an early version: names and props can still change.
 
 ```sh
-bun add meguri @soroe/ui   # or npm i, pnpm add, yarn add
+bun add meguri@alpha @soroe/ui@alpha   # or npm i, pnpm add, yarn add
 ```
+
+Write `@alpha` on both: without it some package managers take an older `@soroe/ui`, which the editor does not work with.
 
 ```tsx
 import { DiagramEditor, readDiagram, writeDiagram } from 'meguri/react';
