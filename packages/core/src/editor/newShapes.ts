@@ -2,7 +2,7 @@
 import type { Box } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
 import { newShape } from '../file/fresh';
-import type { Shape } from '../model';
+import { richOf, type Shape } from '../model';
 import type { Params } from '../shapes/form';
 import { ON_SIDE } from '../shapes/lanes';
 import { DEVICES } from '../shapes/networkForms';
@@ -110,10 +110,31 @@ export function iconParams(shape: string): Params {
   return formNameOf(shape) === 'swimlane' ? { startSize: 60 } : {};
 }
 
+/** Lines longer than this are broken when a text is pasted, at a width that reads well. */
+const [LONG, READABLE] = [60, 360];
+/** A new text with what was pasted, around the same middle. */
+export function pastedText(thing: Shape, text: string): Shape {
+  const { box } = thing;
+  const isLong = text.split('\n').some((line) => line.length > LONG);
+  return {
+    ...thing,
+    text: richOf(text),
+    ...(isLong
+      ? {
+          sizing: { height: 'content' },
+          box: { ...box, x: box.x + (box.width - READABLE) / 2, width: READABLE },
+          textLook: { ...thing.textLook, align: 'left' },
+        }
+      : {}),
+  };
+}
+
 export function freshShape(shape: string, layer: string, box: Box): Shape {
   const thing = newShape(formNameOf(shape), layer, box);
   const bpmn = BPMN_SHAPES[shape];
   if (bpmn !== undefined) return { ...thing, params: { ...thing.params, ...bpmn.params } };
+  // As wide as what is written, until it gets a width by hand: then its lines break there
+  if (shape === 'text') return { ...thing, sizing: { width: 'content', height: 'content' } };
   if (shape === FRAME)
     return {
       ...thing,

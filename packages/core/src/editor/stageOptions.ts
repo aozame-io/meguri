@@ -10,7 +10,7 @@ export type StageOptions = {
   /** Only to look at: nothing in it can be changed. */
   fixed?: boolean;
   /** What a new text says, and the name of the field a text is typed in. */
-  words?: () => { newText: string; typing: string };
+  words?: () => { newText: string; typing: string; naming?: string };
   onChange?: (diagram: Diagram) => void;
   /** Something that the panels show is another now. */
   onState?: () => void;

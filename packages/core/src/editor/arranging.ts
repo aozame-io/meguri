@@ -1,7 +1,8 @@
 /** The commands that bring several things in order: lined up, in groups, locked. */
 import type { Box } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
-import { familyOf } from '../shapes/place';
+import { around, familyOf, isLocked } from '../shapes/place';
+import { CELL, ROW } from '../shapes/tables';
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
@@ -32,10 +33,38 @@ export function arranging(editor: Editor) {
     const { byId, within } = familyOf(page.things);
     const chosen = topmost(page, editor.selection()).filter((id) => canBeLaidOut(byId.get(id)));
     if (chosen.length > 1) return chosen;
-    const inside = within.get(chosen[0] ?? editor.layer()) ?? [];
+    // Only a line, or a text on one, is chosen: that is not about all that stands on the layer
+    if (chosen.length === 0 && editor.selection().length > 0) return [];
+    const [home] = chosen;
+    const inside = within.get(home ?? editor.layer()) ?? [];
+    if (home !== undefined) {
+      const thing = byId.get(home);
+      const ids = new Set(inside.map(({ id }) => id));
+      // A frame of a screen has places of its own, or goes by its auto layout: only what is joined is laid out
+      const isJoined = page.things.some(
+        (one) =>
+          one.kind === 'line' && ids.has(one.from.thing ?? '') && ids.has(one.to.thing ?? ''),
+      );
+      if (!isJoined || (thing?.kind === 'shape' && thing.stack !== undefined)) return [];
+    }
     return inside.flatMap((thing) => (canBeLaidOut(thing) ? [thing.id] : []));
   };
+  /** The container or the group that the chosen thing lies in. */
+  const home = (): string | undefined => {
+    const { family } = editor.scene();
+    const [thing] = editor.chosen();
+    if (thing === undefined) return undefined;
+    return around(family, thing).find(
+      (one) =>
+        one.kind === 'shape' && one.shape !== ROW && one.shape !== CELL && !isLocked(family, one),
+    )?.id;
+  };
   return {
+    hasHome: (): boolean => home() !== undefined,
+    chooseHome(): void {
+      const id = home();
+      if (id !== undefined) editor.select([id]);
+    },
     inLayout: (): number => forLayout().length,
     layOut(name: LayoutName): void {
       const { placed } = editor.scene();

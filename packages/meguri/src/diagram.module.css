@@ -36,6 +36,11 @@
   align-items: center;
 }
 
+/* Each tool goes to the next line by itself, so that no line stays half empty */
+.is-narrow .zoom {
+  display: contents;
+}
+
 /* A `Tool` with words in it */
 .zoom .scale {
   width: auto;

@@ -160,7 +160,7 @@ export const SHAPE_USES: ShapeWords = {
   phoneScreen: 'screen mobile smartphone iphone android app prototype',
   tabletScreen: 'screen ipad app prototype',
   desktopScreen: 'screen laptop computer browser web page prototype',
-  stackFrame: 'auto layout stack card button',
+  stackFrame: 'auto layout stack list menu row scroll card button',
   swimlane: 'lane pool frame',
   swimlaneOnSide: 'lane pool role',
   umlLifeline: 'sequence',

@@ -215,6 +215,19 @@ export function styleCommands(editor: Editor) {
     addColorStyle(name: string, color: string): void {
       put((styles) => ({ ...styles, colors: [...styles.colors, { id: newId(), name, color }] }));
     },
+    /** Of a color, a text or a length: the ids are of all of them together. */
+    renameStyle(id: string, name: string): void {
+      const named = <T extends { id: string }>(one: T): T =>
+        one.id === id ? { ...one, name } : one;
+      put(
+        ({ colors, texts, lengths }) => ({
+          colors: colors.map(named),
+          texts: texts.map(named),
+          lengths: lengths?.map(named),
+        }),
+        `style ${id} name`,
+      );
+    },
     changeColorStyle(id: string, change: Partial<Omit<ColorStyle, 'id'>>): void {
       put(
         (styles) => ({

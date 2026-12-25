@@ -25,9 +25,10 @@ import { lineTextCommands } from './lineTexts';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
 import { lookCommands } from './looks';
-import { freshShape, sizeOf } from './newShapes';
+import { freshShape, pastedText, sizeOf } from './newShapes';
 import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
+import { pasteInto } from './pasting';
 import { meant } from './picking';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
@@ -145,15 +146,18 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     return editor.selection().filter((id) => spotOf(family, family.byId.get(id)) !== undefined);
   };
 
+  const adding = {
+    withNew,
+    put,
+    add,
+    show,
+    bring,
+    sight: () => sightOf(editor.state().view, screen()),
+  };
+  const pasting = pasteInto(editor, { ...adding, isMain });
+
   return {
-    ...addingCommands(editor, {
-      withNew,
-      put,
-      add,
-      show,
-      bring,
-      sight: () => sightOf(editor.state().view, screen()),
-    }),
+    ...addingCommands(editor, adding),
     ...arranging(editor),
     ...bendCommands(editor),
     ...combineCommands(editor),
@@ -241,17 +245,11 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       if (things === undefined) {
         const clean = text.replaceAll('\r\n', '\n').trim();
         if (clean === '') return;
-        const thing = { ...made('text', point ?? center()), text: richOf(clean) };
-        editor.edit((page) => inserted(page, [thing]), { select: [thing.id] });
-        return;
-      }
-      const page = editor.page();
-      if (point !== undefined) add(things, point);
-      else if (things.some((thing) => page.things.some((one) => one.id === thing.id))) {
-        // Beside the ones it was copied from
-        const by = { x: page.gridSize, y: page.gridSize };
-        put(copiedInto(page, things, by, editor.layer(), isMain));
-      } else put(withNew(things, center(), undefined));
+        const fresh = [pastedText(made('text', center()), clean)];
+        if (point === undefined) pasting(fresh);
+        else add(fresh, point);
+      } else if (point === undefined) pasting(things);
+      else add(things, point);
       show();
     },
     zoomBy(by: 1 | -1): void {
