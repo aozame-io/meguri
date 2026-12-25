@@ -247,13 +247,9 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   };
   const again: Line[] = [];
   if (step === undefined) {
-    const lastLines: Line[] = [];
-    for (const thing of order) {
-      if (thing.kind !== 'line') continue;
-      if (endsOnLine(family, thing)) lastLines.push(thing);
-      else lay(thing);
-    }
-    for (const line of lastLines) lay(line);
+    const all = order.filter((thing) => thing.kind === 'line');
+    for (const line of all) if (!endsOnLine(family, line)) lay(line);
+    for (const line of all) if (endsOnLine(family, line)) lay(line);
   } else {
     // Until they are laid again, they are not there for those that end at them
     for (const id of step.atLines) lines.delete(id);
