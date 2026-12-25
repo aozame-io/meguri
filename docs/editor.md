@@ -524,6 +524,9 @@ drawn as a plain shape.
 
 ## Letters
 
+A new text is ready to be written on, and is as wide as its longest line. Pull a side of it, and it keeps that width, where its
+lines break. A text that you paste gets a width right away when its lines are long.
+
 Under “Text” in the format panel, make the text of the chosen things bold, italic, underlined or struck through, and choose
 its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
 place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
@@ -586,7 +589,7 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
   between them, by as little as it can.
 
 With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
-which keeps its size. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
+which keeps its size, as long as lines join it there and it has no auto layout. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
 a line to such a shape counts as a line to the container.
 
 The lines between the shapes find new ways, without the corners that were put in by hand. Moving apart leaves those
@@ -706,7 +709,7 @@ change with it, on every page.
 - Change a copy, and only that copy changes. The other parts of it still follow the component.
 
 While you edit, a component has a sign and its name over it, so that you can tell it from its copies. Of a variant you see
-which one it is too. Pictures and prints do not have the names.
+which one it is too. In a frame, where the name would lie on what is above, only the sign is there until you choose it. Pictures and prints do not have the names.
 
 What you changed in a copy stays when the component changes. That goes for each value: a button with a text of its own
 still takes a new color. If you give a copy the same value as the component, it follows the component there again.

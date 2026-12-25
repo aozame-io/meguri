@@ -32,7 +32,18 @@ export function arranging(editor: Editor) {
     const { byId, within } = familyOf(page.things);
     const chosen = topmost(page, editor.selection()).filter((id) => canBeLaidOut(byId.get(id)));
     if (chosen.length > 1) return chosen;
-    const inside = within.get(chosen[0] ?? editor.layer()) ?? [];
+    const [home] = chosen;
+    const inside = within.get(home ?? editor.layer()) ?? [];
+    if (home !== undefined) {
+      const thing = byId.get(home);
+      const ids = new Set(inside.map(({ id }) => id));
+      // A frame of a screen has places of its own, or goes by its auto layout: only what is joined is laid out
+      const isJoined = page.things.some(
+        (one) =>
+          one.kind === 'line' && ids.has(one.from.thing ?? '') && ids.has(one.to.thing ?? ''),
+      );
+      if (!isJoined || (thing?.kind === 'shape' && thing.stack !== undefined)) return [];
+    }
     return inside.flatMap((thing) => (canBeLaidOut(thing) ? [thing.id] : []));
   };
   return {

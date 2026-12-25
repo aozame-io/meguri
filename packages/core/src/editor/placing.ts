@@ -29,5 +29,7 @@ export const placing =
     if (drops) {
       host.focus({ preventScroll: true });
       commands.add(what, point);
+      const [added] = editor.selection();
+      if (what === 'text' && added !== undefined) commands.type(added);
     } else editor.draft(commands.withNew(what, point, home).page);
   };

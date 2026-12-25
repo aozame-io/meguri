@@ -4,9 +4,12 @@ import { describe, expect, test } from 'bun:test';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
+import { inserted, withText } from '../src/editor/edits';
 import { stampOf } from '../src/editor/templates';
-import { newDiagram, type Shape } from '../src/model';
+import { newLine } from '../src/file/fresh';
+import { newDiagram, richOf, type End, type Shape } from '../src/model';
 
+const endOn = (thing: string): End => ({ thing, at: undefined, point: undefined });
 function started() {
   const editor = createEditor(newDiagram(), {
     measure: guessed,
@@ -31,6 +34,36 @@ function started() {
   };
   return { editor, commands, add, shape };
 }
+
+test('a new text is as wide as what is written, and a long one that is pasted breaks its lines', async () => {
+  const { editor, commands, add, shape } = started();
+  const text = add('text', '');
+  const before = editor.scene().placed.get(text)?.box.width ?? 0;
+  editor.edit((page) => withText(page, text, richOf('A text that is much longer than that')));
+  const after = editor.scene().placed.get(text)?.box;
+  expect(after?.width).toBeGreaterThan(before * 3);
+  expect(after?.height).toBeLessThan(30);
+  await commands.paste('Short');
+  expect(shape(editor.selection()[0] ?? '').sizing).toEqual({
+    width: 'content',
+    height: 'content',
+  });
+  await commands.paste('One long line. '.repeat(10));
+  const long = editor.selection()[0] ?? '';
+  expect(shape(long)).toMatchObject({ sizing: { height: 'content' }, box: { width: 360 } });
+  expect(editor.scene().placed.get(long)?.box.height).toBeGreaterThan(30);
+});
+
+test('what lies in a chosen frame is only laid out by its lines when there are some', () => {
+  const { editor, commands, add } = started();
+  const screen = add('phoneScreen', 'Phone');
+  const [one, two] = [add('rectangle', ''), add('ellipse', '')];
+  editor.select([screen]);
+  expect(commands.inLayout()).toBe(0);
+  const line = newLine(screen, endOn(one), endOn(two), 'around');
+  editor.edit((page) => inserted(page, [line]), { select: [screen] });
+  expect(commands.inLayout()).toBe(2);
+});
 
 describe('screens', () => {
   test('stand side by side, each with a name of its own', () => {
