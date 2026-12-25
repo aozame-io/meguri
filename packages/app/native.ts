@@ -1,0 +1,22 @@
+/**
+ * アプリを、自分の窓で開くプログラムにする: `bun packages/app/native.ts <フォルダ>`（`mise run build:native`）。
+ *
+ * 中身は build.ts が作るものと同じで、1 行も変えない。窓は packages/shell。
+ */
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { pack } from '@meguri-dev/shell';
+
+import { buildApp } from './build';
+
+const outdir = process.argv[2];
+if (outdir === undefined) throw new Error('usage: bun packages/app/native.ts <folder>');
+const page = await mkdtemp(join(tmpdir(), 'meguri-page-'));
+try {
+  await buildApp(page);
+  console.error(await pack({ page, outdir, id: 'io.github.aozame-io.meguri' }));
+} finally {
+  await rm(page, { recursive: true, force: true });
+}
