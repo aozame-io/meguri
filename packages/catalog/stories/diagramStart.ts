@@ -55,9 +55,17 @@ export async function layScreens(steps: Steps): Promise<void> {
   await drawn(2);
   await expect(drawing).toHaveTextContent('Phone screen 2');
   await openShapes(steps);
-  const field = canvas.getByRole('searchbox', { name: 'Find a shape' });
-  await userEvent.clear(field);
-  await userEvent.type(field, 'button');
+  const field = (): HTMLElement => canvas.getByRole('searchbox', { name: 'Find a shape' });
+  await userEvent.clear(field());
+  await userEvent.type(field(), 'button');
   await userEvent.click(await canvas.findByRole('button', { name: 'Rounded rectangle' }));
   await drawn(3);
+  // A text is written at once, and is as wide as that
+  await openShapes(steps);
+  await userEvent.clear(field());
+  await userEvent.click(await canvas.findByRole('button', { name: 'Text' }));
+  const text = await within(drawing).findByRole('textbox');
+  await waitFor(() => expect(text).toHaveFocus());
+  await userEvent.keyboard('Order your coffee here{Escape}');
+  await drawn(4);
 }

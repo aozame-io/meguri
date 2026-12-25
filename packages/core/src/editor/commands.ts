@@ -25,7 +25,7 @@ import { lineTextCommands } from './lineTexts';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
 import { lookCommands } from './looks';
-import { freshShape, sizeOf } from './newShapes';
+import { freshShape, pastedText, sizeOf } from './newShapes';
 import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
 import { meant } from './picking';
@@ -241,7 +241,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       if (things === undefined) {
         const clean = text.replaceAll('\r\n', '\n').trim();
         if (clean === '') return;
-        const thing = { ...made('text', point ?? center()), text: richOf(clean) };
+        const thing = pastedText(made('text', point ?? center()), clean);
         editor.edit((page) => inserted(page, [thing]), { select: [thing.id] });
         return;
       }
