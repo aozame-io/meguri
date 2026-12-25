@@ -9,7 +9,12 @@
   overflow: hidden;
   font-family: var(--soroe-font);
   font-size: var(--soroe-text-s);
+
+  /* As UiProvider of Soroe UI has it, whatever the page around says */
+  line-height: 1.45;
   color: var(--soroe-text);
+  text-align: start;
+  letter-spacing: normal;
   background: var(--soroe-surface);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
@@ -76,8 +81,11 @@
   border-inline-start: 1px solid var(--soroe-border);
 }
 
-/* Around the drawing, for the menu of the right button */
-.drawing {
+/*
+ * Around the drawing, for the menu of the right button. Two classes, as wherever a part of Soroe UI gets another look here:
+ * which stylesheet comes last is up to the bundler of the app
+ */
+.editor .drawing {
   display: flex;
   flex: 1;
   min-width: 0;

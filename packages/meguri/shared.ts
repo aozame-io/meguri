@@ -5,9 +5,11 @@ export const SOURCES = { preact: 'preact', react: 'react', hono: 'hono/jsx' } as
 export type Framework = keyof typeof SOURCES;
 export const FRAMEWORKS = ['preact', 'react', 'hono'] as const satisfies Framework[];
 
-/** `btn` in button.module.css → `soroe-button-btn`; the file's name is not said twice. */
+/** `btn` in button.module.css → `meguri-ui-button-btn`; the file's name is not said twice. Not `soroe-`: Soroe UI has a `panel` of its own, and `@meguri-dev/core` a `meguri-play` */
 function fixedName(file: string, name: string): string {
-  return name === file || name.startsWith(`${file}-`) ? `soroe-${name}` : `soroe-${file}-${name}`;
+  return name === file || name.startsWith(`${file}-`)
+    ? `meguri-ui-${name}`
+    : `meguri-ui-${file}-${name}`;
 }
 
 /** Renames the classes in the selectors of a CSS Module, and gives the map for the script. */
