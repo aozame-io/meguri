@@ -44,8 +44,9 @@ function colored(thing: Drawn, part: 'fill' | 'stroke' | 'color', color: string)
   return { ...thing, look: { ...thing.look, [part]: color, ...(body ? { body: color } : {}) } };
 }
 
+/** A length can be said too, as a number. */
 const wordsIn = (styles: Styles, id: string): string | undefined =>
-  styles.words?.find((one) => one.id === id)?.words;
+  styles.words?.find((one) => one.id === id)?.words ?? lengthIn(styles, id)?.toString();
 const switchIn = (styles: Styles, id: string): boolean | undefined =>
   styles.switches?.find((one) => one.id === id)?.on;
 /** With these words, which look as its first ones did. */

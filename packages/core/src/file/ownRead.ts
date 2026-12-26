@@ -19,6 +19,7 @@ import { readComment } from './comments';
 import { readAsks, readComponent, readTold } from './components';
 import { readLying } from './crops';
 import { readGoesBy } from './darks';
+import { readCheck, readTrigger } from './deeds';
 import { readEntrance } from './entrances';
 import { DiagramError } from './error';
 import { readJump } from './jumps';
@@ -26,7 +27,7 @@ import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
 import { readGuides } from './pageGuides';
-import { readPassage, readTrigger } from './passages';
+import { readPassage } from './passages';
 import { readApart } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
@@ -147,6 +148,7 @@ const thing =
         jump: get('jump', readJump, undefined),
         passage: get('passage', readPassage, undefined),
         trigger: get('trigger', readTrigger, undefined),
+        when: get('when', readCheck, undefined),
         body: get('body', readBody, undefined),
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),

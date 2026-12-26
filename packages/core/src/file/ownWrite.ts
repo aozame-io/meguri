@@ -106,6 +106,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
       jump: thing.jump,
       passage: thing.passage,
       trigger: thing.trigger,
+      when: thing.when,
       body: thing.body,
       ...common,
       textAt: textAt.x === 0 && textAt.y === 0 ? undefined : pair(textAt),

@@ -29,7 +29,7 @@ export const hands: Diagram = await readDrawio(
     cell(
       ['thanks', '1'],
       'Thank you!',
-      `${SCREEN}meguriDeeds=back wait 900,back key Escape;`,
+      `${SCREEN}meguriDeeds=back @ wait 900,back @ key Escape;`,
       [680, 40, 220, 380],
     ),
     move(

@@ -1,8 +1,10 @@
 import type { Passage } from '@meguri-dev/core';
 import type { CueName, PassageEase, PassagePlace } from '@meguri-dev/core/internal';
 
+import { DEED_WORDS, type DeedWords } from './deedWords';
+
 /** The words of the window that plays the drawing, in each language. */
-export type PlayWords = {
+export type PlayWords = DeedWords & {
   /** The button in the bar, and the title of the window. */
   play: string;
   playBack: string;
@@ -39,12 +41,11 @@ export type PlayWords = {
   triggers: Readonly<Record<CueName | 'press', string>>;
   triggerKey: string;
   triggerWait: string;
-  /** What a shape does by itself. */
-  goesBack: string;
 };
 
 export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   en: {
+    ...DEED_WORDS.en,
     play: 'Try the screens',
     playBack: 'Back',
     playRestart: 'Start again',
@@ -107,9 +108,9 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     },
     triggerKey: 'Key (press it here)',
     triggerWait: 'After',
-    goesBack: 'Goes back to the last screen',
   },
   ja: {
+    ...DEED_WORDS.ja,
     play: '画面を試す',
     playBack: '戻る',
     playRestart: '最初から',
@@ -172,9 +173,9 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     },
     triggerKey: 'キー（ここで押す）',
     triggerWait: '待つ時間',
-    goesBack: '前の画面に戻る',
   },
   zh: {
+    ...DEED_WORDS.zh,
     play: '试用页面',
     playBack: '返回',
     playRestart: '重新开始',
@@ -237,6 +238,5 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     },
     triggerKey: '按键（在此按下）',
     triggerWait: '等待时间',
-    goesBack: '返回上一页面',
   },
 };

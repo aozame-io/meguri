@@ -14,6 +14,7 @@ import { clipsIn, columnsIn } from './columns';
 import { asksIn, componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
 import { withDarks } from './darks';
+import { deedsIn } from './deeds';
 import { flowIn, sketchIn } from './effects';
 import { entersIn } from './entrances';
 import { exportsIn } from './exported';
@@ -23,7 +24,7 @@ import { jumpIn } from './jumps';
 import { effectsIn } from './mixing';
 import { TURNS } from './names';
 import { paintsIn } from './paints';
-import { deedsIn, leadingIn } from './passages';
+import { leadingIn } from './passages';
 import { portsAs } from './ports';
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
@@ -145,7 +146,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...arrows(thing.end, 'end'),
         ...flowIn(thing.flow),
         ...jumpIn(thing.jump),
-        ...leadingIn(thing.passage, thing.trigger),
+        ...leadingIn(thing),
         ...bodyIn(thing.body),
         exitX: thing.from.at === undefined ? undefined : parted(thing.from.at.x),
         exitY: thing.from.at === undefined ? undefined : parted(thing.from.at.y),

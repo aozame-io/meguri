@@ -5,11 +5,13 @@
 import type { Measure } from '../draw/text';
 import { nameOf } from '../editor/componentNames';
 import { mainsOf, type Main, type Pages } from '../editor/linking';
+import { withStyles } from '../editor/restyling';
 import { settled } from '../editor/settling';
 import type { Turn } from '../editor/variants';
 import { originIn, switched } from '../editor/varying';
-import { plain, type Page, type Thing } from '../model';
+import { plain, type Diagram, type Page, type Thing } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
+import { NO_STYLES, type Styles } from '../style';
 
 const turnsAtAll = ({ shape: { component } }: Main): boolean =>
   component?.set !== undefined && (component.press !== undefined || component.hover !== undefined);
@@ -43,10 +45,20 @@ export function hasTurns(diagram: Pages, page: Page): boolean {
   });
 }
 
-export function turningOf(diagram: Pages, page: Page, measure: Measure) {
-  const mains = new Map(mainsOf(diagram).map((main) => [main.shape.id, main]));
-  const originOf = originIn(diagram);
-  const first = [...mains.values()].some(turnsAtAll) ? asCopies(page) : page;
+/** The parts of a drawing that count while it is tried. */
+export type Played = Pages & Partial<Pick<Diagram, 'styles' | 'kits'>>;
+
+export function turningOf(diagram: Played, page: Page, measure: Measure) {
+  const knownIn = (all: Played) => ({
+    diagram: all,
+    styles: all.styles ?? NO_STYLES,
+    mains: new Map(mainsOf(all).map((main) => [main.shape.id, main])),
+    originOf: originIn(all),
+  });
+  const beginning = knownIn(diagram);
+  /** With the values that the styles have by now. */
+  let now = beginning;
+  const first = [...beginning.mains.values()].some(turnsAtAll) ? asCopies(page) : page;
   /** With what was pressed. */
   let base = first;
   /** What the pointer is over, from the outside in. */
@@ -55,11 +67,11 @@ export function turningOf(diagram: Pages, page: Page, measure: Measure) {
 
   const mainIn = (at: Page, id: string): Main | undefined => {
     const thing = familyOf(at.things).byId.get(id);
-    return thing?.kind === 'shape' ? originOf(thing) : undefined;
+    return thing?.kind === 'shape' ? now.originOf(thing) : undefined;
   };
   const targetOf = (main: Main | undefined, by: Turn): Main | undefined => {
     const component = main?.shape.component;
-    const to = mains.get(component?.[by] ?? '');
+    const to = now.mains.get(component?.[by] ?? '');
     return component?.set !== undefined && to?.shape.component?.set === component.set
       ? to
       : undefined;
@@ -74,7 +86,7 @@ export function turningOf(diagram: Pages, page: Page, measure: Measure) {
     const key = JSON.stringify([id, to.shape.id]);
     const before = known.get(key);
     if (before !== undefined) return before;
-    const next = switched(at, id, { diagram, from, to });
+    const next = switched(at, id, { diagram: now.diagram, from, to });
     const ready = settled(at, next, measure);
     known.set(key, ready);
     return ready;
@@ -137,13 +149,25 @@ export function turningOf(diagram: Pages, page: Page, measure: Measure) {
         thing === undefined
           ? []
           : [thing, ...around(family, thing)].flatMap((one) =>
-              one.kind === 'shape' && originOf(one) !== undefined ? [one.id] : [],
+              one.kind === 'shape' && now.originOf(one) !== undefined ? [one.id] : [],
             );
       over = next.toReversed();
       return settle();
     },
-    isChanged: (): boolean => base !== first,
+    styles: (): Styles => now.styles,
+    /** Gives the styles other values, and says whether that is another page than before. */
+    restyle(styles: Styles): boolean {
+      if (styles === now.styles) return false;
+      const before = { ...now.diagram, pages: [...now.diagram.pages, base], kept: undefined };
+      const { pages } = withStyles(before, { ...before, styles });
+      base = settled(base, pages.at(-1) ?? base, measure);
+      now = knownIn({ ...now.diagram, styles, pages: pages.slice(0, -1) });
+      settle();
+      return true;
+    },
+    isChanged: (): boolean => base !== first || now !== beginning,
     reset(): void {
+      now = beginning;
       base = first;
       over = [];
       settle();

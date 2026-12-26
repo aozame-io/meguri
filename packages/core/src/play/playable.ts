@@ -1,4 +1,4 @@
-/** Whether a page is one to try: with real screens, with components that do something, with a frame that is a screen or scrolls, or with a line between frames. */
+/** Whether a page is one to try: with real screens, with shapes and components that do something, with a frame that is a screen or scrolls, or with a line between frames. */
 import { isFrame } from '../editor/frames';
 import { screenOf } from '../editor/screens';
 import type { Page, Thing } from '../model';
@@ -18,6 +18,7 @@ export function isPlayable(diagram: Parameters<typeof hasTurns>[0], page: Page):
   if (page.things.some((thing) => thing.kind === 'shape' && screenOf(thing) !== undefined))
     return true;
   if (scrollingOn(page).length > 0) return true;
+  if (page.things.some((thing) => thing.kind === 'shape' && thing.deeds !== undefined)) return true;
   const family = familyOf(page.things);
   if (!page.things.some(isOuter)) return hasTurns(diagram, page);
   if (page.things.some((thing) => isFrame(family, thing) && isCut(thing))) return true;

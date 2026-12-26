@@ -1,9 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Deed, Line, Passage, Shape } from '@meguri-dev/core';
+import type { Commands, Line, Passage } from '@meguri-dev/core';
 import {
   isOneScreen,
-  isOnScreen,
   isPlayable,
   LONGEST_PASSAGE,
   PASSAGE_EASES,
@@ -17,6 +16,7 @@ import {
 
 import { Choice } from '#najimu-ui';
 
+import { CheckRows } from './checkRows';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { TriggerRows } from './triggerRows';
@@ -90,11 +90,12 @@ function MotionRows({ words, passage, set }: MotionProps) {
   );
 }
 
+type PassageProps = SomeProps & { commands: Commands; line: Line };
 /** What begins the move that a line is, and how the screen comes that it leads to, while the screens are tried. */
-export function PassagePart({ editor, words, ids, line }: SomeProps & { line: Line }) {
+export function PassagePart({ editor, commands, words, ids, line }: PassageProps) {
   const [from, to] = [line.from.thing, line.to.thing];
   if (from === undefined || to === undefined) return null;
-  const { passage, trigger } = line;
+  const { passage, trigger, when } = line;
   if (
     passage === undefined &&
     trigger === undefined &&
@@ -144,48 +145,19 @@ export function PassagePart({ editor, words, ids, line }: SomeProps & { line: Li
         <MotionRows words={words} passage={passage} set={set} />
       )}
       {isHere && now === undefined ? null : (
-        <TriggerRows
-          words={words}
-          trigger={trigger}
-          onChange={(next, group) => edit(() => ({ trigger: next }), group)}
-        />
-      )}
-    </section>
-  );
-}
-
-/** What a shape on a screen does by itself while the screens are tried. */
-export function DeedPart({ editor, words, ids, shape }: SomeProps & { shape: Shape }) {
-  const [deed] = shape.deeds ?? [];
-  const isShown =
-    deed !== undefined ||
-    (isPlayable(editor.diagram(), editor.page()) && isOnScreen(editor.scene(), shape.id));
-  if (!isShown) return null;
-  const set = (next: Deed | undefined, group?: string): void => {
-    editor.edit(
-      (page) =>
-        patched(page, ids, (thing) =>
-          thing.kind === 'shape' ? { ...thing, deeds: next && [next] } : thing,
-        ),
-      group === undefined ? {} : { group },
-    );
-  };
-  return (
-    <section className={s['part']} aria-label={words.passage}>
-      <h3 className={s['title']}>{words.passage}</h3>
-      <Choice
-        type="checkbox"
-        checked={deed !== undefined}
-        onChange={(on: boolean) => set(on ? { does: 'back' } : undefined)}
-      >
-        {words.goesBack}
-      </Choice>
-      {deed === undefined ? null : (
-        <TriggerRows
-          words={words}
-          trigger={deed.trigger}
-          onChange={(trigger, group) => set({ ...deed, trigger }, group)}
-        />
+        <>
+          <TriggerRows
+            words={words}
+            trigger={trigger}
+            onChange={(next, group) => edit(() => ({ trigger: next }), group)}
+          />
+          <CheckRows
+            styles={commands.styles()}
+            words={words}
+            check={when}
+            onChange={(next, group) => edit(() => ({ when: next }), group)}
+          />
+        </>
       )}
     </section>
   );

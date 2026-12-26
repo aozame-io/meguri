@@ -1,7 +1,7 @@
 /** Modes: other values for the styles of a drawing. A frame can show all that lies in it in a mode of its own. */
 import type { Page } from './model';
 import { familyOf } from './shapes/place';
-import type { ColorStyle, Styles } from './style';
+import { eachStyle, type AnyStyle, type ColorStyle, type Styles } from './style';
 
 type Moded = { readonly modes?: Readonly<Record<string, object>> | undefined };
 
@@ -58,3 +58,18 @@ export function modesOn(page: Page, styles: Styles): (id: string) => Styles {
   };
   return (id) => inMode(styles, modeOf(id, new Set()));
 }
+/** The style with other values: those that it has in the mode, if there is one. Its name is the same in all of them. */
+function changed<T extends AnyStyle>(one: T, change: { name?: string }, mode?: string): T {
+  const { name = one.name, ...values } = change;
+  if (mode === undefined || Object.keys(values).length === 0) return { ...one, ...values, name };
+  return { ...one, name, modes: { ...one.modes, [mode]: { ...one.modes?.[mode], ...values } } };
+}
+/** The styles with other values for one of them, in the mode that the drawing is in. */
+export const altered = (
+  styles: Styles,
+  id: string,
+  change: Readonly<Record<string, unknown>> & { readonly name?: string },
+): Styles =>
+  eachStyle(styles, (those) =>
+    those.map((one) => (one.id === id ? changed(one, change, styles.mode) : one)),
+  );

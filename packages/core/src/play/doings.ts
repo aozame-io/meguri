@@ -2,9 +2,15 @@
 import type { Scene } from '../draw/scene';
 import { addressOf } from '../file/address';
 import { plain } from '../model';
-import type { Trigger } from '../trigger';
+import type { Check, Setting, Trigger } from '../trigger';
 import { nameOf, type Move, type Prototype } from './moves';
 
+/** One of the things that happen, one after the other. */
+type Act =
+  | { readonly go: Move }
+  | { readonly back: true }
+  | { readonly visit: string }
+  | { readonly set: Setting };
 export type Doing = {
   /** Another one for each, and the same as long as it is there. */
   readonly key: string;
@@ -13,47 +19,60 @@ export type Doing = {
   readonly at: string;
   /** What begins it. `undefined` for a press. */
   readonly trigger: Trigger | undefined;
-  readonly does: { readonly go: Move } | { readonly back: true } | { readonly visit: string };
+  readonly does: readonly Act[];
 };
+type Group = Pick<Doing, 'at' | 'trigger'> & { readonly acts: Act[]; readonly moves: Move[] };
 
-/** A sign that every reader knows, for a button without a text. */
-const BACK = '←';
+/** Signs that every reader knows, for a button without a text. */
+const [BACK, OTHER] = ['←', '•'] as const;
 
-export function doingsOf(scene: Scene, prototype: Prototype, screen: string): readonly Doing[] {
-  const moves = prototype.from(screen);
-  // A line that begins with a press goes before the link
-  const pressed = new Set(moves.flatMap(({ at, trigger }) => (trigger === undefined ? [at] : [])));
-  const own = [screen, ...prototype.inside(screen)].flatMap((at): Doing[] => {
-    const shape = scene.placed.get(at)?.shape;
-    if (shape === undefined) return [];
-    const said = plain(shape.text).trim() || shape.name;
-    const deeds = (shape.deeds ?? []).map(({ trigger }, i): Doing => ({
-      key: `deed ${at} ${String(i)}`,
-      label: said ?? BACK,
-      at,
-      trigger,
-      does: { back: true },
-    }));
-    const address = pressed.has(at) ? undefined : addressOf(shape.link);
-    if (address === undefined) return deeds;
-    const link: Doing = {
-      key: `link ${at}`,
-      label: said ?? address,
-      at,
-      trigger: undefined,
-      does: { visit: address },
-    };
-    deeds.push(link);
-    return deeds;
+export function doingsOf(
+  scene: Scene,
+  prototype: Prototype,
+  screen: string,
+  isMet: (check: Check | undefined) => boolean,
+): readonly Doing[] {
+  /** What the same thing begins at the same place happens together. */
+  const groups = new Map<string, Group>();
+  const groupOf = (at: string, trigger: Trigger | undefined): Group => {
+    const key = `${at} ${JSON.stringify(trigger ?? null)}`;
+    const found = groups.get(key) ?? { at, trigger, acts: [], moves: [] };
+    groups.set(key, found);
+    return found;
+  };
+  [screen, ...prototype.inside(screen)].forEach((at) => {
+    scene.placed.get(at)?.shape.deeds?.forEach((deed) => {
+      if (!isMet(deed.when)) return;
+      groupOf(at, deed.trigger).acts.push(deed.does === 'back' ? { back: true } : { set: deed });
+    });
   });
-  return [
-    ...own,
-    ...moves.map((move): Doing => ({
-      key: `move ${move.line} ${move.to}`,
-      label: move.label || nameOf(scene, move.to),
-      at: move.at,
-      trigger: move.trigger,
-      does: { go: move },
-    })),
-  ];
+  prototype.from(screen).forEach((move) => {
+    if (isMet(move.when)) groupOf(move.at, move.trigger).moves.push(move);
+  });
+  [screen, ...prototype.inside(screen)].forEach((at) => {
+    const address = addressOf(scene.placed.get(at)?.shape.link);
+    if (address === undefined) return;
+    const { moves, acts } = groupOf(at, undefined);
+    // A line that begins with a press goes before the link
+    if (moves.length === 0) acts.push({ visit: address });
+  });
+  return [...groups].flatMap(([key, { at, trigger, acts, moves }]): Doing[] => {
+    // The first whose check holds, before those without one: “if the cart is empty, there, else here”
+    const checked = moves.find(({ when }) => when !== undefined);
+    const ways = checked === undefined ? moves : [checked];
+    if (ways.length > 0)
+      return ways.map((move) => ({
+        key: `move ${move.line} ${move.to}`,
+        label: move.label || nameOf(scene, move.to),
+        at,
+        trigger,
+        does: [...acts, { go: move }],
+      }));
+    const shape = scene.placed.get(at)?.shape;
+    const said = plain(shape?.text ?? []).trim() || shape?.name;
+    const sign = acts.some((act) => 'back' in act) ? BACK : OTHER;
+    return acts.length === 0
+      ? []
+      : [{ key: `deed ${key}`, label: said ?? sign, at, trigger, does: acts }];
+  });
 }

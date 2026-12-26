@@ -24,10 +24,32 @@ export const soundWait = (time: number): number =>
 export const triggerFor = (on: CueName): Trigger =>
   on === 'key' ? { on, key: 'Enter' } : on === 'wait' ? { on, time: WAIT_TIME } : { on };
 
+/** What a style can be: words, a number, on or off, a color. */
+export type Worth = string | number | boolean;
+export const CHECKS = ['is', 'isNot', 'more', 'less'] as const;
+/** What a style has to be for something to happen. One of a style that is gone always holds. */
+export type Check = {
+  /** The id of the style. */
+  readonly style: string;
+  readonly how: (typeof CHECKS)[number];
+  readonly than: Worth;
+};
+/** Something that gives a style another value, for as long as the screens are tried. */
+export type Setting =
+  | { readonly does: 'set'; readonly style: string; readonly to: Worth }
+  /** Makes a number so much larger, or smaller. */
+  | { readonly does: 'add'; readonly style: string; readonly by: number }
+  /** Turns a switch on or off. */
+  | { readonly does: 'turn'; readonly style: string }
+  /** Shows all in a mode, or as it is without one. */
+  | { readonly does: 'mode'; readonly mode: string | undefined };
 /** What a shape does by itself while the screens are tried, without a line that leads anywhere. */
 export type Deed = {
   readonly trigger?: Trigger | undefined;
-  /** `back` goes to the screen before, or takes away what lies on it. */
-  readonly does: (typeof DEEDS)[number];
-};
-export const DEEDS = ['back'] as const;
+  readonly when?: Check | undefined;
+} & (
+  | Setting
+  /** Goes to the screen before, or takes away what lies on it. */
+  | { readonly does: 'back' }
+);
+export const DEEDS = ['back', 'set', 'add', 'turn', 'mode'] as const;

@@ -73,6 +73,9 @@ player.go(player.moves()[0]);
 - A line from the screen itself has no place. `moves` tells it, for a button of your own beside the screen.
 - `trigger` of a move says what begins it when that is no press: the pointer over the place, a drag, a key, or time. The player
   sees to that by itself.
+- `deeds` of a shape are what it does without a line: it goes back, or gives a style of the drawing another value. `when`, of a
+  deed or a line, is what a style has to be for it. Give the whole `diagram` beside `page`, because its styles are in it. The
+  drawing stays as it is, and `restart` gives the styles their first values again.
 - A shape with a link opens it in a new tab. Give `visit` to open it in another way.
 - With `scenario`, only the screens and moves of that way are there. `scenariosOf(drawing, page)` lists the ways: the ids
   are in the data `scenarios` of shapes and lines, with the names that a `*.flow.json` file gives them.

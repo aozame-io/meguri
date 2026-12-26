@@ -9,9 +9,9 @@ import {
 } from '../columns';
 import { soundExports } from '../exported';
 import { SLOTS } from '../slide';
+import { readDeed } from './deeds';
 import { readExported } from './exported';
 import { heard, said, type Find } from './find';
-import { readDeed } from './passages';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { flag, list, number, oneOf, partsOf, string, type Read } from './values';
 

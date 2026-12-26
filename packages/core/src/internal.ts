@@ -39,7 +39,16 @@ export {
   type PassageEase,
   type PassagePlace,
 } from './passage';
-export { CUES, LONGEST_WAIT, SHORTEST_WAIT, soundWait, triggerFor, type CueName } from './trigger';
+export {
+  CHECKS,
+  CUES,
+  DEEDS,
+  LONGEST_WAIT,
+  SHORTEST_WAIT,
+  soundWait,
+  triggerFor,
+  type CueName,
+} from './trigger';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
 export { MOST_EXPORTS, soundExports } from './exported';
@@ -147,6 +156,7 @@ export { closed, mapped, open, type Path, pathText, rounded } from './shapes/pat
 export { around, familyOf, isOnLine } from './shapes/place';
 export { isOneScreen, isOnScreen } from './play/moves';
 export { isPlayable } from './play/playable';
+export { valuedIn, worthOf } from './play/values';
 export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';
