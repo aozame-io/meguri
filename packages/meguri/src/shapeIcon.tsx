@@ -11,6 +11,7 @@ import {
   ink,
   isBare,
   isRounded,
+  DATA_TABLE,
   ITEM_LIST,
   LANE_TABLE,
   mapped,
@@ -37,6 +38,8 @@ const down = (top: number, height: number, ...at: readonly number[]): Part[] =>
 const INSIDE: Readonly<Record<string, readonly Part[]>> = {
   [FRAME]: [35, 85, 135].map((y) => ink(closed([30, y], [170, y], [170, y + 30], [30, y + 30]))),
   [ITEM_LIST]: across(120, 22, 41, 60),
+  // The title, and the keys on the left of the columns
+  [DATA_TABLE]: [...across(120, 18), ...down(18, 60, 34)],
   [UML_CLASS]: across(120, 22, 50),
   [TABLE]: [...across(180, 40, 80), ...down(0, 120, 60, 120)],
   [TITLED_TABLE]: [...across(180, 40, 95), ...down(40, 150, 60, 120)],

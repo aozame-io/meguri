@@ -28,6 +28,7 @@
       "name": "@meguri-dev/app",
       "version": "0.0.0",
       "devDependencies": {
+        "@meguri-dev/aws-icons": "workspace:*",
         "@meguri-dev/shell": "workspace:*",
         "@najimu/theme": "0.1.4",
         "@najimu/ui": "0.1.4",
@@ -36,10 +37,18 @@
         "preact": "11.3.0",
       },
     },
+    "packages/aws-icons": {
+      "name": "@meguri-dev/aws-icons",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@meguri-dev/core": "workspace:*",
+      },
+    },
     "packages/catalog": {
       "name": "@meguri-dev/catalog",
       "version": "0.0.0",
       "devDependencies": {
+        "@meguri-dev/aws-icons": "workspace:*",
         "@najimu/theme": "0.1.4",
         "@najimu/ui": "0.1.4",
         "@soroe/addon-a11y": "0.1.0-alpha.10",
@@ -161,6 +170,8 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
     "@meguri-dev/app": ["@meguri-dev/app@workspace:packages/app"],
+
+    "@meguri-dev/aws-icons": ["@meguri-dev/aws-icons@workspace:packages/aws-icons"],
 
     "@meguri-dev/catalog": ["@meguri-dev/catalog@workspace:packages/catalog"],
 

@@ -507,9 +507,58 @@ ER 图有两种画法：为每个实体放一张[表](#数据库表)，或者使
 
 列表中的“云”有构成云上系统的部件：虚拟机、函数、容器、存储、队列、网关等。“Kubernetes”有 Pod、Service、PersistentVolume 等集群中的对象。这些图案不属于任何一家厂商，但“查找图形”也认识许多服务的名称，例如输入“s3”会找到“对象存储”。
 
-meguri 不包含 AWS、Azure、Google Cloud 和 Kubernetes 的图标。打开含有这些图标的 `.drawio` 文件时，会用同类的 meguri 图案按图标的颜色显示，并保留原来的名称：再用 draw.io 打开时，显示的仍是原来的图标。没有对应图案的图标显示为矩形。“云”中的新图形在 draw.io 中是带文字的方框，“Kubernetes”中的图形则显示为 Kubernetes 的图标。
+打开含有 AWS、Azure、Google Cloud 或 Kubernetes 图标的 `.drawio` 文件时，会用同类的 meguri 图案按图标的颜色显示，并保留原来的名称：再用 draw.io 打开时，显示的仍是原来的图标。没有对应图案的图标显示为矩形。“云”中的新图形在 draw.io 中是带文字的方框，“Kubernetes”中的图形则显示为 Kubernetes 的图标。
 
-如果您有权使用官方图标，可以把它们的文件作为自己的图形列表打开。
+meguri 不包含 Azure、Google Cloud 和 Kubernetes 的图标。如果您有权使用官方图标，可以把它们的文件作为自己的图形列表打开。
+
+### AWS 徽标
+
+在应用中，列表的“AWS”里有 [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/)。“查找图形”可以按简称、全称或用途找到它们，例如“s3”“负载均衡”“队列”。打开“AWS”或查找图形时才会加载这些图标。
+
+- **服务**：点击即可把徽标放到页面上，下方带有名称。按住 Alt 点击，会用线与所选图形相连。
+- **分组框**：AWS 云、账户、区域、可用区、VPC、子网、安全组、Auto Scaling 组等，使用 AWS 的颜色。放入其中的内容会随它一起移动。先选中图形再点击，分组框就会围住所选图形，例如选中服务器后点击“私有子网”。没有选中图形时，会在已有图形的后面放一个空的分组框。
+- **常见架构**：部署在两个可用区的 Web 应用、在 Fargate 上运行的容器、无服务器 API、静态网站、通过队列处理任务、数据湖。它们都是普通的图形和线，可以随意修改。
+
+“人员、设备与物品”中有深色和白色两种图标，各自带有能看清它的底色，在深色主题中也一样。
+
+这些图片由 AWS 以 [CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary) 许可发布。meguri 原样收录，meguri 自己的许可证不适用于它们。AWS 允许客户和合作伙伴用它们制作架构图。meguri 并非由 AWS 制作，也未获其认可。
+
+应用通过 `iconSets` 提供这样的图标集，内容可以是图标、分组框，以及由两者组成的架构。AWS 的图标集在 [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons)，尚未发布到 npm。自己的图标集可以这样写：
+
+```tsx file=src/WithIconSet.tsx
+import { DiagramEditor, type IconSet } from 'meguri/react';
+
+const team: IconSet = {
+  name: 'Our services',
+  read: async () => [
+    {
+      kind: 'icon',
+      id: 'pay',
+      name: 'Payments',
+      group: 'Services',
+      uses: 'money',
+      image: 'data:image/svg+xml;base64,…',
+    },
+    {
+      kind: 'frame',
+      id: 'zone',
+      name: 'Zone',
+      group: 'Frames',
+      color: '#1f5fbf',
+      width: 300,
+      height: 200,
+    },
+  ],
+};
+
+export function WithIconSet() {
+  return (
+    <div style={{ height: '40rem' }}>
+      <DiagramEditor label="Our services" iconSets={[team]} />
+    </div>
+  );
+}
+```
 
 ## 弯折线
 
@@ -1478,6 +1527,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `defaultOwnShapes`    | `readonly OwnShape[]`                   | 用户自己的图形的初始值，用于由编辑器自己保存的情况。                                                                                                                                                 |
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | 应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。                                                  |
+| `iconSets`            | `readonly IconSet[]`                    | 由他人绘制的图片集，例如云服务的徽标，以及围住它们的分组框和可作为起点的架构。它们列在图形下方，也可以用“查找图形”找到。使用者首次打开或查找时才会读取。                                             |
 | `templates`           | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                        |
 | `colors`              | `readonly ColorChoice[]`                | 颜色栏中最先列出的颜色，例如品牌颜色，用来代替内置的颜色：`{ value: '#1f5fbf', name: 'Sea' }`。仍可选择其他任何颜色。                                                                                |
 | `fonts`               | `readonly string[]`                     | 可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。                                                                                                                            |

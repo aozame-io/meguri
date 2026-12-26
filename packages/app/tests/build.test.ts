@@ -79,6 +79,18 @@ test('what draws formulas is in a file of its own, and its license is there', as
   expect(licenses).toContain('Jason Miller');
 });
 
+test('the logos of AWS are not loaded at the start, and their license is there', async () => {
+  const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
+  const needed = await neededBy(main, new Set());
+  const scripts = files.filter((file) => file.endsWith('.js') && file !== 'sw.js');
+  const codes = await Promise.all(scripts.map((file) => Bun.file(join(out, file)).text()));
+  const withLogos = scripts.filter((_, i) => codes[i]?.includes('simple-storage-service') === true);
+  expect(withLogos.length).toBeGreaterThan(0);
+  expect(withLogos.filter((file) => needed.has(file))).toEqual([]);
+  const licenses = await Bun.file(join(out, 'licenses.txt')).text();
+  expect(licenses).toContain('Attribution-NoDerivs 2.0');
+});
+
 test('the service worker keeps what the app needs without a network', async () => {
   const worker = await Bun.file(join(out, 'sw.js')).text();
   const needed = files.filter((file) => /^(?:main-|part-).*\.(?:js|css)$/u.test(file));

@@ -38,6 +38,56 @@
   padding: 0 var(--najimu-space-s) var(--najimu-space-s);
 }
 
+/* Parts of a set that were found, with their names */
+.found {
+  padding: 0 var(--najimu-space-s) var(--najimu-space-s);
+}
+
+/* The groups of a set begin where those of the shapes do */
+.kind-rows {
+  margin-inline-start: calc(-1 * (var(--najimu-icon-m) + var(--najimu-space-s)));
+}
+
+/* A part of a set. Its name takes as many lines as it needs, and its picture stays as it was drawn */
+.own .part {
+  height: auto;
+  min-height: 2.5rem;
+  padding-block: var(--najimu-space-2xs);
+  text-align: start;
+}
+
+.part-picture {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+.part-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.part-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* A whole drawing says nothing when it is as small as an icon */
+.own .plan {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.plan .part-picture {
+  width: 100%;
+  height: 5rem;
+  /* stylelint-disable-next-line najimu/token-values -- the paper of the drawing, white in both themes */
+  background: #fff;
+}
+
 /* In the format panel, which has edges of its own, and other parts below */
 .forms {
   max-height: 14rem;

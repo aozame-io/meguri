@@ -697,12 +697,73 @@ keeps the name it had: opened in draw.io again, it has the pictures of draw.io.
 gateways and more. “Kubernetes” has pods, services, volumes and the rest of a cluster. They belong to no provider, but
 “Find a shape” knows the names of many services too: “s3” finds “Object storage”.
 
-The icons of AWS, Azure, Google Cloud and Kubernetes are not in meguri. A `.drawio` file that has them shows the picture of
-ours for the same kind of thing, in the color of the icon, and keeps the name: opened in draw.io again, it has its icons.
-Icons that have no such picture are rectangles. In draw.io a new shape of “Cloud” is a plain box with its text, and one
-of “Kubernetes” has the icon of Kubernetes.
+A `.drawio` file with icons of AWS, Azure, Google Cloud or Kubernetes shows the picture of ours for the same kind of thing, in
+the color of the icon, and keeps the name: opened in draw.io again, it has its icons. Icons that have no such picture are
+rectangles. In draw.io a new shape of “Cloud” is a plain box with its text, and one of “Kubernetes” has the icon of
+Kubernetes.
 
-If you may use the official icons, open their files as a list of shapes of your own.
+The icons of Azure, Google Cloud and Kubernetes are not in meguri. If you may use the official ones, open their files as a list
+of shapes of your own.
+
+### The logos of AWS
+
+The app has the [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) under “AWS” in the list. “Find a shape”
+finds them by their names, short or long, and by what they are for: “s3”, “load balancer”, “queue”. They are loaded when you
+open “AWS” or look for something.
+
+- **Services**: a press puts the logo on the page, with its name below it. Alt and a press joins it to the chosen shape.
+- **Groups**: AWS Cloud, account, Region, Availability Zone, VPC, subnets, security group, Auto Scaling group and more, in the
+  colors of AWS. What you put into one moves along with it. A group goes around the shapes that are chosen, so choose the
+  servers and press “Private subnet”. With nothing chosen it is empty, and goes behind what is there.
+- **Common architectures**: a web application in two zones, containers on Fargate, an API without servers, a static website, work
+  through a queue, and a data lake. They are normal shapes and lines to change as you like.
+
+“People, devices and things” has dark icons and white ones. Each has the paper behind it that it can be seen on, also in the
+dark theme.
+
+AWS gives these pictures out under the license
+[CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary). meguri has them unchanged, and its own
+license does not cover them. AWS lets its customers and partners make architecture diagrams with them. meguri is not made or
+endorsed by AWS.
+
+An app gives the editor such sets with `iconSets`: icons, frames, and plans made of both. The set of AWS is in
+[`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons), which is not on npm yet. A set of
+your own looks like this:
+
+```tsx file=src/WithIconSet.tsx
+import { DiagramEditor, type IconSet } from 'meguri/react';
+
+const team: IconSet = {
+  name: 'Our services',
+  read: async () => [
+    {
+      kind: 'icon',
+      id: 'pay',
+      name: 'Payments',
+      group: 'Services',
+      uses: 'money',
+      image: 'data:image/svg+xml;base64,…',
+    },
+    {
+      kind: 'frame',
+      id: 'zone',
+      name: 'Zone',
+      group: 'Frames',
+      color: '#1f5fbf',
+      width: 300,
+      height: 200,
+    },
+  ],
+};
+
+export function WithIconSet() {
+  return (
+    <div style={{ height: '40rem' }}>
+      <DiagramEditor label="Our services" iconSets={[team]} />
+    </div>
+  );
+}
+```
 
 ## Bending a line
 
@@ -2056,6 +2117,7 @@ Working on a drawing together.
 | `defaultOwnShapes`    | `readonly OwnShape[]`                   | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
+| `iconSets`            | `readonly IconSet[]`                    | Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.       |
 | `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                  |
 | `colors`              | `readonly ColorChoice[]`                | The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.                                                                                                             |
 | `fonts`               | `readonly string[]`                     | The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.                                                                                                                                                             |

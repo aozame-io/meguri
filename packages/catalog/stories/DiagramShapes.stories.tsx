@@ -1,10 +1,11 @@
 /** @jsxImportSource #jsx */
+import { aws } from '@meguri-dev/aws-icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { DiagramEditor, DiagramView, type DiagramEditorProps } from 'meguri/preact';
+import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
 import { referToMember } from './diagramDatabase';
-import { findEntities, findStorage, lineCells, pullTail } from './diagramShapes';
+import { drawOnAws, findEntities, findStorage, lineCells, pullTail } from './diagramShapes';
 import { allForms } from './sampleAllForms';
 import { shopInCloud } from './sampleCloud';
 import { lending } from './sampleDatabase';
@@ -49,6 +50,12 @@ export const LinesOfCells: Story = {
 export const CloudServices: Story = {
   args: { label: 'A shop', defaultDiagram: shopInCloud },
   play: inEnglish(findStorage),
+};
+
+/** An architecture with the logos and the groups of AWS. Put them on the page from “AWS” in the list, or look for a service by its name. They are loaded when they are needed first. */
+export const LogosOfAws: Story = {
+  args: { label: 'An architecture', defaultDiagram: newDiagram(), iconSets: [aws] },
+  play: inEnglish(drawOnAws),
 };
 
 /** Every form that a shape can have, with the signs of BPMN. A form that changes is seen here. */

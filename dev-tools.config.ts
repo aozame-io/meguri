@@ -2,6 +2,15 @@
 import type { DevToolsConfig } from '@aozame/dev-tools';
 
 export default {
+  conventions: {
+    except: [
+      {
+        rule: 'license',
+        file: 'packages/aws-icons/package.json',
+        why: '中の AWS のアイコンは CC BY-ND 2.0 で、MIT では配れない',
+      },
+    ],
+  },
   rust: {
     needs: [
       {

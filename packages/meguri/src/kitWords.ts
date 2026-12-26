@@ -14,6 +14,9 @@ export type KitWords = {
   fromKit: (name: string) => string;
   /** The file that was opened has nothing to share. */
   bareKit: string;
+  /** The pictures of a set, such as the logos of a cloud, are on their way. */
+  readingSet: string;
+  unreadSet: (name: string) => string;
 };
 
 export const KIT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KitWords>> = {
@@ -27,6 +30,9 @@ export const KIT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KitWords>> = {
     onlyStyles: 'Only styles',
     fromKit: (name) => `From the kit “${name}”`,
     bareKit: 'This file has no components and no styles to use here.',
+    readingSet: 'Loading…',
+    unreadSet: (name) =>
+      `“${name}” could not be loaded. Close it and open it again to try once more.`,
   },
   ja: {
     kits: '部品集',
@@ -38,6 +44,8 @@ export const KIT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KitWords>> = {
     onlyStyles: 'スタイルだけ',
     fromKit: (name) => `部品集「${name}」から`,
     bareKit: 'このファイルには、ここで使える部品もスタイルもありません。',
+    readingSet: '読み込んでいます…',
+    unreadSet: (name) => `「${name}」を読み込めませんでした。閉じて開き直すと、もう一度試します。`,
   },
   zh: {
     kits: '组件集',
@@ -49,5 +57,7 @@ export const KIT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KitWords>> = {
     onlyStyles: '仅样式',
     fromKit: (name) => `来自组件集“${name}”`,
     bareKit: '此文件中没有可在此使用的组件或样式。',
+    readingSet: '正在加载…',
+    unreadSet: (name) => `无法加载“${name}”。关闭后重新打开即可再试一次。`,
   },
 };
