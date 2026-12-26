@@ -1,26 +1,17 @@
 /** Figures that belong to no kind of diagram, and wide arrows. */
 import { ink, lengthOf, type Form, type Params } from './form';
-import { closed, curve, jump, line, open, type Path } from './path';
+import { closed, curve, jump, line, open } from './path';
+import { POLYGON, raysForm } from './rays';
 
 const part = (params: Params, name: string, standard: number): number =>
   Math.min(1, Math.max(0, params[name] ?? standard));
 
-/** The points of a star, from the top around, in a box that it fills. */
-function star(w: number, h: number): Path {
-  const spots = Array.from({ length: 10 }, (_, i): [number, number] => {
-    const [turn, far] = [(Math.PI * i) / 5, i % 2 === 0 ? 1 : 0.382];
-    return [Math.sin(turn) * far, -Math.cos(turn) * far];
-  });
-  // The lowest points of a star in a circle are higher than the circle is
-  const [wide, high] = [2 * Math.sin((Math.PI * 2) / 5), 1 + Math.cos(Math.PI / 5)];
-  return closed(...spots.map(([x, y]) => [w / 2 + (x / wide) * w, ((y + 1) / high) * h] as const));
-}
-
 export const FIGURES = {
   star: {
-    outline: star,
+    ...raysForm('star'),
     inside: (w, h) => ({ x: w * 0.25, y: h * 0.35, width: w * 0.5, height: h * 0.4 }),
   },
+  polygon: POLYGON,
   cross: {
     outline(w, h, params) {
       const arm = Math.min(w, h) * part(params, 'size', 0.2);

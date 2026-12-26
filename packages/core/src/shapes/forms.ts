@@ -207,6 +207,7 @@ const CORNERED: ReadonlySet<string> = new Set([
   'loopLimit',
   'manualOperation',
   'star',
+  'polygon',
   'cross',
   'corner',
   'tee',

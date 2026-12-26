@@ -1,6 +1,7 @@
 /** Frames whose content moves while the screens are tried, as a long page does under a finger. */
 import { minus, type Box, type Point } from '../canvas/geometry';
 import { cutBox, cutting } from '../draw/cutting';
+import { doesMask } from '../draw/masks';
 import { boundsOf, type Scene } from '../draw/scene';
 import type { Page, Shape, Thing } from '../model';
 import { around, withInner, type Family } from '../shapes/place';
@@ -56,10 +57,17 @@ export function contentOf(
 export function scrolledScreen(scene: Scene, screen: string, scrolledBy: (id: string) => Point) {
   // What the screen itself lies in is not there while it is tried
   const inside = withInner(scene.family, [screen]);
+  // What it cuts moves along with it
+  const isMaskHere = (one: string): boolean => {
+    const thing = scene.family.byId.get(one);
+    return thing !== undefined && doesMask(scene.family, thing);
+  };
   const how = {
     counts: (id: string) => inside.has(id),
     shiftOf: (frame: string, id: string) =>
-      staysIn(scene.family, id, frame) ? NOWHERE : minus(NOWHERE, scrolledBy(frame)),
+      isMaskHere(frame) || staysIn(scene.family, id, frame)
+        ? NOWHERE
+        : minus(NOWHERE, scrolledBy(frame)),
   };
   return {
     markOf: cutting(scene, scene.wholeOf, how),

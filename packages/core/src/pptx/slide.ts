@@ -2,6 +2,7 @@
 import { holdsBox, grow, type Box } from '../canvas/geometry';
 import { cuts } from '../draw/cutting';
 import type { Formulas } from '../draw/formulas';
+import { doesMask } from '../draw/masks';
 import { drawPng, type Painter } from '../draw/png';
 import { boundsOf, sceneOf, type Scene } from '../draw/scene';
 import { sceneOfOnly } from '../draw/sceneOnly';
@@ -52,7 +53,7 @@ async function shotOf(
   return { bytes: new Uint8Array(await picture.arrayBuffer()), at };
 }
 
-/** The frames that cut something off. The format has no word for that, so each is one picture with all that is in it. */
+/** The frames that cut something off, and the groups in which a shape does. The format has no word for that, so each is one picture with all that is in it. */
 function cutFrames(scene: Scene): Set<string> {
   const { family, placed, order } = scene;
   const inside = (frame: Shape): string[] =>
@@ -61,8 +62,11 @@ function cutFrames(scene: Scene): Set<string> {
     const bounds = boundsOf(scene, id);
     return bounds !== undefined && !holdsBox(grow(box, 1), bounds);
   };
+  const holdsMask = ({ id }: Thing): boolean =>
+    (family.within.get(id) ?? []).some((one) => doesMask(family, one));
   return new Set(
     order.flatMap((thing) => {
+      if (thing.kind === 'shape' && holdsMask(thing)) return [thing.id];
       const box = placed.get(thing.id)?.box;
       if (thing.kind !== 'shape' || box === undefined || !cuts(thing)) return [];
       return inside(thing).some((id) => isCut(box, id)) ? [thing.id] : [];

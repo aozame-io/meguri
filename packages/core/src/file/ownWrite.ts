@@ -139,6 +139,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     rows: thing.rows,
     squares: thing.squares,
     clips: set(thing.clips === true),
+    masks: set(thing.masks === true),
     scrolls: thing.scrolls,
     stays: set(thing.stays === true),
     exports: thing.exports,

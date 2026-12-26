@@ -1,5 +1,6 @@
 /** The names of forms in `.drawio` files, and the style that a new thing of each form gets there. */
 import { CORNER_RADII, CORNER_SMOOTH } from '../shapes/form';
+import { CORNER_COUNT, INNER, pointsFor, POINTS } from '../shapes/rays';
 import { CLOUD_STYLES, cloudColor, cloudFor } from './cloudNames';
 import { deviceFor, NETWORK_STYLES } from './networkNames';
 import { NAME, parseStyle, type StyleMap } from './style';
@@ -9,6 +10,8 @@ const WRAPS = 'whiteSpace=wrap;html=1;';
 const BELOW =
   'verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=none;outlineConnect=0;';
 const named = (shape: string, rest = ''): string => `shape=${shape};${WRAPS}${rest}`;
+
+const POLYGON = 'mxgraph.basic.polygon';
 
 /** Our name → the style of a new one, as draw.io reads it. */
 const STYLES: Readonly<Record<string, string>> = {
@@ -46,6 +49,7 @@ const STYLES: Readonly<Record<string, string>> = {
   sumEllipse: named('sumEllipse', 'perimeter=ellipsePerimeter;backgroundOutline=1;'),
   sortShape: named('sortShape', 'perimeter=rhombusPerimeter;'),
   star: named('mxgraph.basic.star'),
+  polygon: named(POLYGON, `${POINTS}=${pointsFor({})};${CORNER_COUNT}=6;`),
   singleArrow: named('singleArrow', 'arrowWidth=0.4;arrowSize=0.4;'),
   doubleArrow: named('doubleArrow', 'arrowWidth=0.4;arrowSize=0.3;'),
   module: named('module', 'jettyWidth=20;jettyHeight=10;'),
@@ -152,6 +156,8 @@ export function shapeOf(style: StyleMap): string {
   // Of older files: one name for events and gateways, told apart by their edge
   if (name === 'mxgraph.bpmn.shape')
     return style.get('perimeter') === 'rhombusPerimeter' ? 'bpmnGateway' : 'bpmnEvent';
+  // One that was drawn elsewhere has only its points
+  if (name === POLYGON) return style.has(CORNER_COUNT) ? 'polygon' : name;
   if (name.startsWith(FLOWCHART_NAMES)) {
     const sign = name.slice(FLOWCHART_NAMES.length);
     return Object.hasOwn(FLOWCHART, sign) ? (FLOWCHART[sign] ?? name) : name;
@@ -188,6 +194,8 @@ export const PARAMS = [
   'absoluteArcSize',
   ...CORNER_RADII,
   CORNER_SMOOTH,
+  CORNER_COUNT,
+  INNER,
   'position',
   'position2',
   'base',

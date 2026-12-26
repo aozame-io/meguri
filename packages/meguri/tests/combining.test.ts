@@ -75,3 +75,16 @@ test('is not there for a text, a container or a line', async () => {
   await chooseAll();
   expect(all('button').some((one) => one.getAttribute('aria-label') === 'Unite')).toBe(false);
 });
+
+test('the menu makes a mask of the shape furthest back, and takes it away again', async () => {
+  const editor = await open({ defaultDiagram: await drawing() });
+  await chooseAll();
+  await click('Order and groups');
+  await click('Mask with the back one');
+  expect(shape(editor.now(), 'back').masks).toBe(true);
+  expect(all('[data-thing="back"]')).toHaveLength(0);
+  expect(all('[id^="meguri-cut-"]').length).toBeGreaterThan(0);
+  await click('Remove the mask');
+  expect(shape(editor.now(), 'back').masks).toBeUndefined();
+  expect(all('[data-thing="back"]')).toHaveLength(1);
+});

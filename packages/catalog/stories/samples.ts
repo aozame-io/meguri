@@ -29,6 +29,7 @@ import { guides } from './sampleGuides';
 import { kits, signUp } from './sampleKits';
 import { rooms } from './sampleLengths';
 import { steps } from './sampleLists';
+import { masked } from './sampleMasks';
 import { circle } from './sampleMath';
 import { mermaid } from './sampleMermaid';
 import { office } from './sampleNetwork';
@@ -70,6 +71,7 @@ export const samples = {
   process,
   poster,
   hills,
+  masked,
   products,
   sizes,
   wired,

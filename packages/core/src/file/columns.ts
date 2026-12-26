@@ -11,6 +11,7 @@ const COLUMNS = 'meguriColumns';
 const ROWS = 'meguriRows';
 const SQUARES = 'meguriSquares';
 const CLIPS = 'meguriClip';
+const MASKS = 'meguriMask';
 const STAYS = 'meguriStays';
 const SCROLLS = 'meguriScroll';
 const WAYS = ['down', 'across', 'both'] as const satisfies readonly Scrolls[];
@@ -34,6 +35,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     rows: get('rows', readColumns, undefined),
     squares: get('squares', (size, on) => soundSquares(number(size, on)), undefined),
     clips: get('clips', flag, undefined),
+    masks: get('masks', flag, undefined),
     scrolls: get('scrolls', oneOf(...WAYS), undefined),
     stays: get('stays', flag, undefined),
     slot: get('slot', oneOf(...SLOTS), undefined),
@@ -70,21 +72,24 @@ export const columnsIn = ({
   [SQUARES]: squares === undefined ? undefined : String(squares),
 });
 
-export function clipsOf(find: Find): Pick<Arranged, 'clips' | 'scrolls' | 'stays'> {
+export function clipsOf(find: Find): Pick<Arranged, 'clips' | 'masks' | 'scrolls' | 'stays'> {
   const way = find(SCROLLS);
   const scrolls = WAYS.find((one) => one === way);
   return {
     ...(find(CLIPS) === '1' ? { clips: true } : {}),
+    ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
     ...(find(STAYS) === '1' ? { stays: true } : {}),
   };
 }
 export const clipsIn = ({
   clips,
+  masks,
   scrolls,
   stays,
 }: Arranged): Record<string, string | undefined> => ({
   [CLIPS]: clips === true ? '1' : undefined,
+  [MASKS]: masks === true ? '1' : undefined,
   [SCROLLS]: scrolls,
   [STAYS]: stays === true ? '1' : undefined,
 });

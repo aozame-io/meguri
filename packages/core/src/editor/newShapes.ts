@@ -47,6 +47,7 @@ const SIZES: Readonly<Record<string, Size>> = {
   collate: { width: 60, height: 60 },
   sortShape: { width: 80, height: 80 },
   star: { width: 80, height: 80 },
+  polygon: { width: 80, height: 80 },
   cross: { width: 80, height: 80 },
   corner: { width: 80, height: 80 },
   tee: { width: 80, height: 80 },

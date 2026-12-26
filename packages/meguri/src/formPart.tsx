@@ -1,7 +1,17 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Shape } from '@meguri-dev/core';
-import { isBare, leversOf, patched, pulledTo, type LeverName } from '@meguri-dev/core/internal';
+import {
+  FEWEST_CORNERS,
+  isBare,
+  leversOf,
+  MOST_CORNERS,
+  patched,
+  pulledTo,
+  raysOf,
+  withRays,
+  type LeverName,
+} from '@meguri-dev/core/internal';
 
 import { Choice, Disclosure } from '#najimu-ui';
 
@@ -48,6 +58,7 @@ export function FormPart({ editor, words, ids, shape }: SomeProps & { shape: Sha
     </Choice>
   );
   const piece = PIECES[shape.shape];
+  const rays = raysOf(shape);
   const degrees = (name: 'startAngle' | 'endAngle', standard: number) => (
     <NumberRow
       label={words[name]}
@@ -64,7 +75,7 @@ export function FormPart({ editor, words, ids, shape }: SomeProps & { shape: Sha
       <Disclosure
         title={words.formDetails}
         level={3}
-        open={levers.length > 0 || piece !== undefined}
+        open={levers.length > 0 || piece !== undefined || rays !== undefined}
       >
         <div className={s['inside']}>
           {levers.map(({ name, value, most, unit }) => (
@@ -78,6 +89,27 @@ export function FormPart({ editor, words, ids, shape }: SomeProps & { shape: Sha
               onChange={(next) => pull(name, unit === 'px' ? next : next / 100)}
             />
           ))}
+          {rays === undefined ? null : (
+            <>
+              <NumberRow
+                label={words.cornerCount}
+                value={rays.corners}
+                min={FEWEST_CORNERS}
+                max={MOST_CORNERS}
+                onChange={(corners) => change((now) => withRays(now, { corners }), 'corners')}
+              />
+              <NumberRow
+                label={words.starDepth}
+                value={Math.round(rays.inner * 100)}
+                min={1}
+                max={100}
+                unit="%"
+                onChange={(percent) =>
+                  change((now) => withRays(now, { inner: percent / 100 }), 'inner')
+                }
+              />
+            </>
+          )}
           {piece === undefined ? null : (
             <>
               {degrees('startAngle', piece[0])}

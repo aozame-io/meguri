@@ -41,6 +41,12 @@ export const ScaleWithLines: Story = {
   play: inEnglish(plays.growBadge),
 };
 
+/** A star gets more corners in the panel, and then becomes the mask of a picture: that is seen only within its form. */
+export const Masks: Story = {
+  args: { label: 'Trip', defaultDiagram: samples.masked },
+  play: inEnglish(plays.maskPicture),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

@@ -16,6 +16,7 @@ import { addGuideLine } from './diagramGuides';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
+import { maskPicture } from './diagramMasks';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -58,6 +59,7 @@ export const plays = {
   addGuideLine,
   changeCards,
   growBadge,
+  maskPicture,
   changeBorder,
   showFormat,
   startButton,

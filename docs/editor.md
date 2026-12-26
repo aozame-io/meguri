@@ -632,6 +632,14 @@ that was drawn with the pen, also around its holes. Pictures, texts, containers,
 
 In a `.drawio` file the outline is part of the shape, so that other programs can draw it.
 
+### Masks
+
+To see a picture or some shapes only within the form of another one, put that form behind them, choose all of them, and use “Mask with the
+back one” in the menu “Order and groups” or of the right button. They become a group, where the shape furthest back is not seen itself any more, but
+cuts the others. Double-click in the group to move what is cut. “Remove the mask” shows all of it again.
+
+A mask cuts by its outline, and its color and its opacity do not count. In diagrams.net nothing is cut, and the shape is seen behind the others.
+
 ## Lines that go around shapes
 
 “Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved, or in one of the
@@ -691,6 +699,8 @@ follows. A rectangle with rounded corners has one for its radius. Escape takes t
 “Details of the form” in the format panel has the same measures in numbers, and sets them for all chosen shapes that have them.
 It also has:
 
+- “Corners” of a polygon or a star, from 3 to 60, and their “Inner radius”: 100% is a polygon, and less makes a sharper star. The
+  polygon is among “Figures and signs” in the list of shapes
 - the angles of a pie, an arc and a piece of a ring, and the slope of an isometric cube
 - “Gap to the lines”, which lets lines end a little before the shape
 - “Glass shine”, a light over the upper half of the fill

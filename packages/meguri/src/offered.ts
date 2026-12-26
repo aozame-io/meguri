@@ -184,6 +184,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
   [
     'signs',
     [
+      'polygon',
       'pentagon',
       'octagon',
       'starOfFour',

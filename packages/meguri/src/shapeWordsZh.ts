@@ -141,6 +141,7 @@ export const SHAPE_NAMES: ShapeWords = {
   netUsb: 'U 盘',
   netGamepad: '游戏手柄',
   itemList: '列表',
+  polygon: '多边形',
   pentagon: '五边形',
   octagon: '八边形',
   starOfFour: '四角星',

@@ -269,6 +269,10 @@ function EditingItems(props: ItemsProps) {
       {commands.hasGroup() ? (
         <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
       ) : null}
+      {commands.canMask() ? <MenuItem title={words.mask} onClick={() => commands.mask()} /> : null}
+      {commands.hasMask() ? (
+        <MenuItem title={words.unmask} onClick={() => commands.unmask()} />
+      ) : null}
       {commands.canStack() ? (
         <MenuItem title={words.makeStack} onClick={() => commands.stack()} />
       ) : null}

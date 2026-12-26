@@ -23,6 +23,8 @@ export type Arranged = {
   readonly squares?: number | undefined;
   /** Whether what lies in it is cut off where it reaches beyond it. */
   readonly clips?: boolean | undefined;
+  /** Whether its form cuts what stands in front of it in the same thing, and is not seen itself. */
+  readonly masks?: boolean | undefined;
   /** Which way what is cut off comes into sight while the screens are tried. It counts only with `clips`. */
   readonly scrolls?: Scrolls | undefined;
   /** Whether it stays where it is while the frame around it scrolls. */
