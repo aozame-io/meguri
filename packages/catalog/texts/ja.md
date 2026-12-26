@@ -340,6 +340,10 @@ Markdown のファイルを開くと、中の Mermaid の図が 1 つずつペ�
 
 「線のつながりで並べる」のボタンは、すべての図形をまとめて並べ直します。流れ、木の形、組織図、マインドマップ、輪から選べます。組織図では、いちばん先の人が縦に並びます。
 
+## diagrams-lines--tree-by-keyboard
+
+マウスを使わずに木を伸ばせます。Alt+Enter で選んだ図形の下に、Alt+Shift+Enter で横に、同じ見た目の線でつながった図形を足します。Alt+矢印キーでは、近くの図形へ移れます。
+
 ## diagrams-shapes
 
 `DiagramEditor` の図形の一覧にある図形です。
@@ -347,6 +351,18 @@ Markdown のファイルを開くと、中の Mermaid の図が 1 つずつペ�
 ## diagrams-shapes--entities-and-signs
 
 実体と属性、関連をつないだ ER 図と、いくつかの記号です。「図形を探す」で、描きたい図に使う図形だけを出せます。
+
+## diagrams-shapes--details-of-the-form
+
+寸法を持つ図形です。1 つ選ぶと小さなひし形が出て、引っぱると形が変わります。書式のパネルの「形の調整」では、同じ寸法を数字で決められます。
+
+## diagrams-shapes--lines-of-cells
+
+下だけに線がある表です。「表」の欄のボタンで、選んだセルの線を引いたり消したりできます。表全体を選んでいるときは、すべてのセルに効きます。
+
+## diagrams-shapes--cloud-services
+
+クラウドとクラスターで動くものを、どの会社のものでもない絵で描いた図です。一覧では、サービスの名前でも見つかります。
 
 ## diagrams-design--lists
 

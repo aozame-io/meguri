@@ -1,4 +1,4 @@
-/** What the story of an organization chart does. */
+/** What the stories of trees do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { openFormat, type Steps } from './diagramPanels';
@@ -18,4 +18,32 @@ export async function makeChart({ canvas, userEvent }: Steps): Promise<void> {
   // Those that nobody answers to stand one under the other
   await waitFor(() => expect(topOf('Jun')).toBeGreaterThan(topOf('Nao')));
   await expect(topOf('Yui')).toBeLessThan(topOf('Aoi'));
+}
+
+/** Three more people without the pointer: one beside the last, one under that, and one beside this. */
+export async function growTree({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(within(drawing).getByText('Build')).toBeVisible());
+  drawing.focus();
+  await userEvent.keyboard('{Enter}{Alt>}{ArrowDown}{/Alt}');
+  const write = async (text: string): Promise<void> => {
+    await userEvent.keyboard('{F2}');
+    const field = await within(drawing).findByRole('textbox');
+    await waitFor(() => expect(field).toHaveFocus());
+    // The simulated keyboard does not write into a field that is no `input`
+    field.textContent = text;
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(drawing).getByText(text)).toBeVisible());
+  };
+  await userEvent.keyboard('{Alt>}{Shift>}{Enter}{/Shift}{/Alt}');
+  await write('Test');
+  await userEvent.keyboard('{Alt>}{Enter}{/Alt}');
+  await write('By hand');
+  await userEvent.keyboard('{Alt>}{Shift>}{Enter}{/Shift}{/Alt}');
+  await write('By machine');
+  const leftOf = (name: string): number =>
+    within(drawing).getByText(name).getBoundingClientRect().left;
+  await waitFor(() => expect(leftOf('By machine')).toBeGreaterThan(leftOf('By hand')));
+  await expect(leftOf('Test')).toBeGreaterThan(leftOf('Build'));
 }

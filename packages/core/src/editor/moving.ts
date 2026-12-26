@@ -9,6 +9,7 @@ import { containerAt, rehomed } from './containers';
 import { copyOf, topmost } from './copies';
 import { gridOf, sheetAt, SNAP, type DragTools } from './drags';
 import { moved } from './edits';
+import { beneath } from './nearby';
 import { chosenBy, meant } from './picking';
 import { slotAt, slotted } from './stacks';
 import { guidesSeen, standing } from './standing';
@@ -24,7 +25,10 @@ const settled = (next: Page, going: readonly string[], { home, slot }: Goal): Pa
   return home?.shape.stack === undefined ? put : slotted(put, going, home.shape.id, slot);
 };
 
-/** Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself. */
+/**
+ * Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself, and with Alt what
+ * lies under the chosen one.
+ */
 export function moving({ editor, guide }: DragTools, from: Pressed, id: string): Drag {
   const before = editor.selection();
   const isChosen = before.includes(id);
@@ -75,7 +79,11 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
     end(at, hasMoved) {
       guide({});
       if (hasMoved) editor.edit(() => last.page, { select: last.ids });
-      else if (at.shift && isChosen) editor.select(before.filter((other) => other !== id));
+      else if (at.alt && !at.shift) {
+        const reach = SNAP / editor.state().view.scale;
+        const under = beneath(still, start, before, reach);
+        editor.select(under === undefined ? before : [under]);
+      } else if (at.shift && isChosen) editor.select(before.filter((other) => other !== id));
       else if (isChosen && !at.shift) editor.select([meant(editor.scene(), id, [id]) ?? id]);
     },
     cancel() {

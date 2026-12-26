@@ -340,6 +340,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 “按连线排列”下面的按钮一次为所有图形找好位置：流程、树形、组织结构图、思维导图或环形。在组织结构图中，最末一级上下叠放。
 
+## diagrams-lines--tree-by-keyboard
+
+不用鼠标也能扩展树形图：按 Alt+Enter 在所选图形的下级添加图形，按 Alt+Shift+Enter 在同级添加，连线与其他的一致。按 Alt+方向键可以移到附近的图形。
+
 ## diagrams-shapes
 
 `DiagramEditor` 图形列表中的图形。
@@ -347,6 +351,18 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-shapes--entities-and-signs
 
 由实体、属性和联系组成的 ER 图，以及几个符号。通过“查找图形”可以只列出某类图所需的图形。
+
+## diagrams-shapes--details-of-the-form
+
+带有尺寸的图形。选中其中一个，会出现小菱形，拖动即可改变形状。在格式面板的“形状调整”中，可以用数字设置同样的尺寸。
+
+## diagrams-shapes--lines-of-cells
+
+只有下方有线的表格。“表格”部分的按钮可以添加或去掉所选单元格的线条；选中整个表格时，对所有单元格生效。
+
+## diagrams-shapes--cloud-services
+
+用不属于任何厂商的图案画出在云和集群中运行的部件。在列表中也可以用服务的名称查找。
 
 ## diagrams-design--lists
 
