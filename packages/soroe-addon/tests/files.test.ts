@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { newDiagram, readDiagram, writeDiagram } from '@meguri-dev/core';
 import type { ServerChannel } from '@soroe/soroe/core-server';
 
-import { EVENTS } from '../src/events';
-import { pageFor, saved } from '../src/files';
+import { EVENTS, playsFile, playsKey } from '../src/events';
+import { heldBy, pageFor, previewFor, saved } from '../src/files';
 import { experimental_serverChannel } from '../src/preset';
 
 const FLOW = { epic: 'Shop', nodes: [{ id: 'a', data: { label: 'A' } }], edges: [] };
@@ -40,7 +40,10 @@ test('what was changed on the page is written', async () => {
 test('nothing is written over what somebody else has written since', async () => {
   const theirs = BASE.replace('Shop', 'Store');
   await Bun.write(file, theirs);
-  expect(await saved({ key, base: BASE, text: await renamed() })).toBe('changed');
+  expect(await saved({ key, base: BASE, text: await renamed() })).toMatchObject({
+    problem: 'changed',
+    theirs,
+  });
   expect(await now()).toBe(theirs);
 });
 test.each([
@@ -48,7 +51,9 @@ test.each([
   ['a text that is no drawing', { text: 'rm -rf' }],
   ['a drawing in another form', { text: writeDiagram(newDiagram('Page')) }],
 ])('%s is refused', async (_, wrong) => {
-  expect(await saved({ key, base: BASE, text: await renamed(), ...wrong })).toBe('failed');
+  expect(await saved({ key, base: BASE, text: await renamed(), ...wrong })).toEqual({
+    problem: 'failed',
+  });
   expect(await now()).toBe(BASE);
 });
 test('the server answers only for files that have a page, and says who writes', async () => {
@@ -73,5 +78,39 @@ test('the server answers only for files that have a page, and says who writes', 
   ['other', key].forEach((one) => {
     Reflect.apply(ask, undefined, [{ key: one }]);
   });
+  await Bun.sleep(20);
   expect(sent).toEqual([[EVENTS.here, { key, author: 'Mika' }]]);
+});
+
+test.each([
+  ['./src/Form.stories.tsx', './src/Form.plays.json'],
+  ['../ui/Form.story.js', '../ui/Form.plays.json'],
+  ['./src/Form.svelte', './src/Form.plays.json'],
+])('the diagram of the play functions in %s is saved beside it', (stories, plays) => {
+  expect(playsFile(playsKey(stories))?.file).toBe(plays);
+});
+test('a diagram of play functions is saved for stories that are there, and for nothing else', async () => {
+  const stories = join(dir, 'Form.stories.ts');
+  const plays = join(dir, 'Form.plays.json');
+  await Bun.write(stories, '');
+  const own = playsKey(stories);
+  expect(await heldBy(own)).toEqual({ content: 'null' });
+  const text = await renamed();
+  expect(await saved({ key: own, base: 'null', text })).toBeUndefined();
+  expect(await Bun.file(plays).text()).toBe(text);
+  const content = JSON.stringify(JSON.parse(text));
+  expect(await heldBy(own)).toEqual({ content });
+  // Somebody else was quicker
+  expect(await saved({ key: own, base: 'null', text })).toEqual({
+    problem: 'changed',
+    theirs: content,
+  });
+  const none = [playsKey(join(dir, 'Other.stories.ts')), playsKey(join(dir, 'package.json'))];
+  expect(await Promise.all(none.map((other) => heldBy(other)))).toEqual([undefined, undefined]);
+  expect(await saved({ key: none[1] ?? '', base: '{}', text })).toEqual({ problem: 'failed' });
+});
+test('the saved diagrams are in the code of the canvas, for a catalog without a server', async () => {
+  const module = await previewFor('packages/soroe-addon/sample/src/*.flow.json');
+  const code = await Bun.file(module).text();
+  expect(code).toContain('./packages/soroe-addon/sample/src/order.flow.json');
 });

@@ -188,6 +188,19 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 In `soroe dev`, “Save” writes the changes and the comments into the file. A built catalog has no server to save with, so
 the page is only looked at there. The files are looked for in `src/`; the option `flowGlob` names another place.
 
+The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
+each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
+commented on like any flow. “Save” writes it beside the stories, as `Form.plays.json` for `Form.stories.tsx`. The diagram
+is made anew each time the page is opened: places, names, comments and what you added stay, and what you deleted does not
+come back. A built catalog takes the saved diagrams from `src/`; the option `playsGlob` names another place.
+
+The screens are 390 wide and as high as the stories need. `parameters` of a component, or of `preview.ts` for all, set
+another size or leave the diagram out:
+
+```ts nocheck
+parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { disable: true } }
+```
+
 ## Templates
 
 “Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and
