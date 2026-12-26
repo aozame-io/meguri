@@ -95,6 +95,7 @@ async function save(diagram: Diagram): Promise<void> {
 
 - **只供查看：** 给编辑器加上 `readOnly`，或者[不用编辑器，只画成图片](editor.md#不用编辑器生成图片)。
 - **`.drawio` 文件：** `readDiagram` 也能打开。详见[打开与保存](editor.md#打开与保存)。
+- **审批等由应用运行的流程：** [应用中的工作流](workflow.md)。
 - **Preact 或 hono/jsx：** 从 `meguri/preact` 或 `meguri/hono` 导入，props 相同。
 - **改变高度：** 在用 `className` 指定之前，编辑器高 640 像素。
 - **在服务器上绘制：** 需要做的事见[在服务器上](editor.md#在服务器上)。

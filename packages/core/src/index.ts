@@ -56,3 +56,12 @@ export { paintInto, type StageLayers } from './editor/stageLayers';
 export type { Stage, StageOptions } from './editor/stageOptions';
 export { hasSlides, type SlideLayout } from './editor/slides';
 export { SLIDE_SIZES, type Slide, type Slot } from './slide';
+export { diagramFromWorkflow, type FromWorkflowOptions, type WorkflowDraft } from './workflow/made';
+export {
+  workflowOf,
+  type StepData,
+  type StepKind,
+  type Workflow,
+  type WorkflowLine,
+  type WorkflowStep,
+} from './workflow/workflow';
