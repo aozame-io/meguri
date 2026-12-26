@@ -14,6 +14,8 @@ export type FromTextWords = {
   asText: string;
   /** What is said of a text that also follows the drawing. */
   bothWays: string;
+  /** The same for a text in a file of Markdown, which is all that is saved there. */
+  bothWaysInMarkdown: string;
   /** What is said of one that does not. */
   oneWay: string;
   copyText: string;
@@ -48,6 +50,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     asText: 'Edit as text',
     bothWays:
       'The drawing follows what you type, and the text what you draw. Places, sizes and shadows are only in the drawing.',
+    bothWaysInMarkdown:
+      'The drawing follows what you type, and the text what you draw. Only this text is saved in the Markdown file: places, sizes and shadows are not.',
     oneWay:
       'The drawing follows what you type. What you change in the drawing does not come into this text.',
     copyText: 'Copy the text',
@@ -77,6 +81,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     asText: 'テキストで直す',
     bothWays:
       'テキストを直すと図が変わり、図を直すとテキストも変わります。場所、大きさ、影は図にだけ残ります。',
+    bothWaysInMarkdown:
+      'テキストを直すと図が変わり、図を直すとテキストも変わります。Markdown のファイルに保存されるのは、このテキストだけです。場所、大きさ、影は保存されません。',
     oneWay: 'テキストを直すと図が変わります。図で変えたことは、このテキストには入りません。',
     copyText: 'テキストをコピー',
     makeText: 'このページをテキストにする',
@@ -104,6 +110,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     editItsText: '编辑文本',
     asText: '用文本编辑',
     bothWays: '修改文本，图会随之变化；修改图，文本也会随之变化。位置、大小和阴影只保留在图中。',
+    bothWaysInMarkdown:
+      '修改文本，图会随之变化；修改图，文本也会随之变化。Markdown 文件中只保存这段文本，不保存位置、大小和阴影。',
     oneWay: '修改文本，图会随之变化。在图上所做的修改不会写入这段文本。',
     copyText: '复制文本',
     makeText: '把此页面转为文本',

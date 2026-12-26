@@ -14,6 +14,7 @@ import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
+import { DocumentWindow } from './documentWindow';
 import type { DownloadKind, Wanted } from './downloads';
 import { PictureWindow, type Pictured } from './pictureWindow';
 import { PresentWindow, type Presented } from './presentWindow';
@@ -44,11 +45,12 @@ export type FileMenuProps = {
   onPrint: (look: PrintLook) => void;
 };
 
-/** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. */
+/** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. So is Markdown. */
 const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
   json: ['json', 'drawio', 'mmd'],
   drawio: ['drawio', 'json', 'mmd'],
   flow: ['flow', 'json', 'drawio'],
+  md: ['md', 'json', 'drawio', 'mmd'],
 };
 const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg', 'html'];
 
@@ -78,7 +80,8 @@ const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => 
 export function FileMenu(props: FileMenuProps) {
   const { stage, words, readOnly, hasSteps, fromTextId, fromTemplateId, onSave, onDownload } =
     props;
-  const [pictureId, printId, xmlId] = [useId(), useId(), useId()];
+  const [pictureId, printId, documentId, xmlId] = [useId(), useId(), useId(), useId()];
+  const [whole, setWhole] = useState(false);
   const [written, setWritten] = useState<Written | undefined>(undefined);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
@@ -105,6 +108,9 @@ export function FileMenu(props: FileMenuProps) {
               <>
                 <MenuItem title={words.fromText} opens={fromTextId} />
                 <MenuItem title={words.asText} onClick={props.onText} />
+                {files.includes('md') ? (
+                  <MenuItem title={words.asDocument} onClick={() => setWhole(true)} />
+                ) : null}
                 <MenuItem
                   title={words.asXml}
                   opens={xmlId}
@@ -129,6 +135,9 @@ export function FileMenu(props: FileMenuProps) {
         {files.map((kind) => (
           <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
         ))}
+        {hasSlides ? (
+          <MenuItem title={words.downloads.pptx} onClick={() => onDownload('pptx')} />
+        ) : null}
         <MenuSeparator />
         {PICTURES.map((kind) => (
           <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
@@ -169,6 +178,14 @@ export function FileMenu(props: FileMenuProps) {
       )}
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
+      {whole && stage !== undefined ? (
+        <DocumentWindow
+          id={documentId}
+          stage={stage}
+          words={words}
+          onClose={() => setWhole(false)}
+        />
+      ) : null}
       {began === undefined ? null : (
         <PresentWindow began={began} words={words} onClose={() => setBegan(undefined)} />
       )}
