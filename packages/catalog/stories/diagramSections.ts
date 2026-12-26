@@ -8,14 +8,15 @@ import type { Steps } from './diagramPanels';
 export async function putSection(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;
   await drawnThings(29)(steps);
-  const nameOf = (id: string): Element => {
-    const found = canvasElement.querySelector(`[data-name="${id}"]`);
-    if (found === null) throw new Error(`no name of ${id}`);
+  // By the screens themselves: seen from as far as on a phone, their names are not written
+  const screenOf = (id: string): Element => {
+    const found = canvasElement.querySelector(`[data-thing="${id}"]`);
+    if (found === null) throw new Error(`no screen ${id}`);
     return found;
   };
-  await userEvent.click(nameOf('orders'));
+  await userEvent.click(screenOf('orders'));
   await userEvent.keyboard('{Shift>}');
-  await userEvent.click(nameOf('order'));
+  await userEvent.click(screenOf('order'));
   await userEvent.keyboard('{/Shift}');
   await userEvent.click(canvas.getByLabelText('Order and groups', { selector: 'summary' }));
   const page = within(canvasElement.ownerDocument.body);
