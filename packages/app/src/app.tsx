@@ -7,6 +7,7 @@ import { DiagramEditor } from 'meguri/preact';
 
 import { useEffect, useState } from '#jsx';
 
+import { keepCatalogs, keptCatalogs } from './catalogs';
 import { platform } from './platform';
 import type { Session } from './session';
 import type { Language, Words } from './words';
@@ -40,6 +41,7 @@ function onKey(session: Session, event: KeyboardEvent): void {
 export function App({ language, words, session, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
   const [explained, setExplained] = useState(false);
+  const [catalogUrls, setCatalogUrls] = useState(keptCatalogs);
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed } = state;
   const { way, ready } = browser;
@@ -131,6 +133,11 @@ export function App({ language, words, session, pwa }: AppProps) {
           onOpen={() => session.open()}
           onSave={() => void session.save()}
           formulas={mathjax}
+          catalogUrls={catalogUrls}
+          onCatalogUrlsChange={(urls) => {
+            setCatalogUrls(urls);
+            keepCatalogs(urls);
+          }}
         />
         {asked === undefined ? null : (
           <ConfirmDialog

@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Look, Shape } from '@meguri-dev/core';
+import type { Catalog, Commands, Look, Shape } from '@meguri-dev/core';
 import {
   canRound,
   CELL,
   DASHES,
   dashName,
+  fromCatalog,
   lookSeen,
   SKETCH_FILLS,
   withTableLook,
@@ -18,6 +19,7 @@ import { AnchorPart } from './anchorPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { BpmnPart } from './bpmnPart';
+import { CatalogPart } from './catalogPart';
 import { ColorsPart } from './colorsPart';
 import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
@@ -155,6 +157,7 @@ export type FormatPanelProps = PanelProps & {
   commands: Commands;
   math: boolean;
   screens: readonly ScreenChoice[] | undefined;
+  catalogs: readonly Catalog[];
   onDownload: (...wanted: Wanted) => Promise<void>;
 };
 /** How the chosen things look and where they are; with nothing chosen, the page. */
@@ -164,6 +167,7 @@ export function FormatPanel({
   words,
   math,
   screens,
+  catalogs,
   onDownload,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
@@ -188,10 +192,20 @@ export function FormatPanel({
   const isRuled = (placed.get(first.id) ?? lines.get(first.id))?.ruled !== undefined;
   const isCell = shape?.shape === CELL;
   const single = chosen.length === 1 && !isCell ? shape : undefined;
+  const given = single && fromCatalog(single);
   const isText = shape?.placed !== undefined && lines.has(shape.parent ?? '');
   return (
     <>
-      {single === undefined || screens === undefined ? null : (
+      {single === undefined || given === undefined ? null : (
+        <CatalogPart
+          editor={editor}
+          words={words}
+          shape={single}
+          given={given}
+          catalogs={catalogs}
+        />
+      )}
+      {single === undefined || screens === undefined || given !== undefined ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}
       <KindPart commands={commands} words={words} />

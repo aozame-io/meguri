@@ -21,6 +21,14 @@ export const PROPS_JA: Words = {
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
   'Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.':
     'アプリの部品集。部品とスタイルをこの図でも使えるようにする図です。使ったものはファイルに残ります。別の版を渡すと、使う人に更新のボタンが出ます。`id` はどの版でも同じにしてください。',
+  'Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.':
+    'アプリが `openCatalog` で開いたコンポーネントのカタログ。自分たちのデザインシステムのカタログなどを渡します。コンポーネントが図形と一緒に並び、図の中に本物が表示され、パネルで props を変えられます。',
+  'Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.':
+    '利用者が開いたり閉じたりするカタログの URL。アプリが保存するときに使います。これか `defaultCatalogUrls` を渡すと、URL の欄が出ます。どちらも省くと、使えるのはアプリの `catalogs` だけです。カタログのコードは、切り離された枠の中で動きます。',
+  'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
+    '利用者が開くカタログの URL の初期値。エディター自身が持つときに使います。はじめに何も開かないなら `[]` を渡します。',
+  'The reader opened a catalog, or closed one.':
+    '利用者がカタログを開いたか、閉じたときに呼ばれます。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
@@ -70,6 +78,13 @@ export const PROPS_ZH: Words = {
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
   'Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.':
     '应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。',
+  'Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.':
+    '应用用 `openCatalog` 打开的组件目录，例如自己的设计系统的目录。其中的组件会与图形一起列出，在图表中显示为真实的组件，并可在面板中更改 props。',
+  'Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.':
+    '由使用者打开和关闭的目录的网址，由应用保存时使用。传入它或 `defaultCatalogUrls` 后会出现网址输入框；都省略时，只能使用应用的 `catalogs`。目录的代码在隔离的框架中运行。',
+  'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
+    '使用者打开的目录网址的初始值，由编辑器自己保存时使用。一开始不打开任何目录时传入 `[]`。',
+  'The reader opened a catalog, or closed one.': '使用者打开或关闭目录时调用。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':

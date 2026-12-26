@@ -1,5 +1,5 @@
 /** What an app gives the editor. */
-import type { Diagram, Formulas, KitSource, OwnShape, Screens } from '@meguri-dev/core';
+import type { Catalog, Diagram, Formulas, KitSource, OwnShape, Screens } from '@meguri-dev/core';
 
 import type { ScreenChoice } from './screenPart';
 import type { DiagramOwnWords } from './words';
@@ -36,6 +36,14 @@ export type DiagramEditorProps = {
   screens?: Screens;
   /** The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape. */
   screenList?: readonly ScreenChoice[];
+  /** Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel. */
+  catalogs?: readonly Catalog[];
+  /** Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame. */
+  catalogUrls?: readonly string[];
+  /** Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet. */
+  defaultCatalogUrls?: readonly string[];
+  /** The reader opened a catalog, or closed one. */
+  onCatalogUrlsChange?: (urls: readonly string[]) => void;
   /** The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same. */
   scenario?: string;
   /** The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`. */
