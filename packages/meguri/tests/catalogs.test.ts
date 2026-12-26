@@ -1,57 +1,26 @@
 /** Parts of catalogs in the editor: opened by the app or the reader, put on the page, and given other props. */
-import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { openCatalog } from '../../core/src/catalog/catalog';
-import { fromCatalog, partShape, type FromCatalog } from '../../core/src/catalog/placed';
+import { partShape } from '../../core/src/catalog/placed';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { ADDRESS, serveCatalog } from '../../core/tests/catalogSamples';
-import { clear, click, open, thingsOf, type Opened } from './editorStage';
+import { frames, LIST, PANEL, partsNow, quietFrames, rowOf, type } from './catalogStage';
+import { clear, click, open, thingsOf } from './editorStage';
 
 setupDom();
-beforeAll(() => {
-  // happy-dom loads no page into a frame, and says so for each
-  const addresses = new WeakMap<object, string>();
-  Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
-    configurable: true,
-    get(this: object) {
-      return addresses.get(this) ?? '';
-    },
-    set(this: object, address: string) {
-      addresses.set(this, address);
-    },
-  });
-});
+quietFrames();
 let stop = (): void => undefined;
 afterEach(() => {
   clear();
   stop();
 });
 
-const LIST = 'section[aria-label="Catalogs"]';
-const PANEL = 'section[aria-label="Component of a catalog"]';
 const serve = (): void => {
   ({ stop } = serveCatalog());
 };
-const type = async (field: Element, text: string): Promise<void> => {
-  if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
-  field.value = text;
-  field.dispatchEvent(new InputEvent('input', { bubbles: true }));
-  await flush();
-};
-const rowOf = (name: string): Element => {
-  const row = all(`${PANEL} label`).find((label) => label.textContent.startsWith(name));
-  const field = row?.querySelector('input, select');
-  if (field === null || field === undefined) throw new Error(`no field ${name}`);
-  return field;
-};
-const partsNow = ({ now }: Opened): (FromCatalog | undefined)[] =>
-  thingsOf(now()).flatMap((thing) => (thing.kind === 'shape' ? [fromCatalog(thing)] : []));
-const frames = (): string[] =>
-  all('.meguri-screen iframe').map((frame) =>
-    frame instanceof HTMLIFrameElement ? frame.src : '',
-  );
 
 test('a part of a catalog of the app is put on the page, and takes other props', async () => {
   serve();
