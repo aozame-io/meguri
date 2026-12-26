@@ -1,8 +1,9 @@
-/** The devices of a network: what files say of them, and what is drawn. */
+/** The devices of a network and the parts of a cloud: what files say of them, and what is drawn. */
 import { expect, test } from 'bun:test';
 
 import { drawSvg } from '../../core/src/draw/svg';
 import { sizeOf } from '../../core/src/editor/newShapes';
+import { CLOUD_STYLES } from '../../core/src/file/cloudNames';
 import { styleOfNew } from '../../core/src/file/names';
 import { NETWORK_STYLES } from '../../core/src/file/networkNames';
 import { readDrawio } from '../../core/src/file/read';
@@ -25,9 +26,10 @@ function shapeIn({ pages }: Diagram): Shape {
 const NAMES = Object.keys(DEVICES);
 
 test('every device is in the list, and has a name to be written with', () => {
-  const offered = OFFERED.find(([kind]) => kind === 'network')?.[1] ?? [];
+  const kinds = new Set(['network', 'cloud', 'cluster']);
+  const offered = OFFERED.flatMap(([kind, shapes]) => (kinds.has(kind) ? shapes : []));
   expect(offered.toSorted()).toEqual(NAMES.toSorted());
-  expect(Object.keys(NETWORK_STYLES).toSorted()).toEqual(NAMES.toSorted());
+  expect(Object.keys({ ...NETWORK_STYLES, ...CLOUD_STYLES }).toSorted()).toEqual(NAMES.toSorted());
 });
 test.each(NAMES)('%s is read again from the style it is written with', async (name) => {
   expect(shapeIn(await read(styleOfNew(name))).shape).toBe(name);
@@ -62,6 +64,82 @@ test.each([
   const diagram = await read(style);
   expect(shapeIn(diagram).shape).toBe(name);
   expect(writeDrawio(diagram)).toContain(style);
+});
+const LOOKS = 'fillColor=#ED7100;strokeColor=#ffffff;';
+const aws = (name: string): string =>
+  `${LOOKS}shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.${name};`;
+const azure = (path: string): string => `image;html=1;image=img/lib/azure2/${path}.svg;`;
+test.each([
+  [aws('lambda'), 'cloudFunction'],
+  [aws('s3'), 'cloudBucket'],
+  [aws('dynamodb'), 'cylinder'],
+  [aws('elastic_load_balancing'), 'netLoadBalancer'],
+  [aws('api_gateway'), 'cloudApi'],
+  [aws('elastic_kubernetes_service'), 'cloudCluster'],
+  ['shape=mxgraph.aws4.internet_gateway;fillColor=#8C4FFF;strokeColor=none;', 'cloudGateway'],
+  ['shape=mxgraph.aws3.sqs;', 'cloudQueue'],
+  ['shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.cloudfront;', 'cloudCdn'],
+  [azure('compute/Virtual_Machine'), 'cloudMachine'],
+  [azure('compute/Function_Apps'), 'cloudFunction'],
+  [azure('databases/Azure_Cosmos_DB'), 'cylinder'],
+  [azure('security/Key_Vaults'), 'cloudVault'],
+  ['shape=mxgraph.gcp2.hexIcon;prIcon=compute_engine;', 'cloudMachine'],
+  ['shape=mxgraph.gcp2.cloud_pubsub;', 'cloudTopic'],
+  ['shape=mxgraph.gcpicons.bigquery;', 'cloudWarehouse'],
+  ['shape=mxgraph.kubernetes.icon;prIcon=pod;', 'kubePod'],
+  ['shape=mxgraph.kubernetes.icon2;kubernetesLabel=1;prIcon=svc;', 'kubeService'],
+])('the icon of %s is drawn as %s, and written as it was', async (style, name) => {
+  const diagram = await read(style);
+  const { shape, look } = shapeIn(diagram);
+  expect(shape).toBe(name);
+  // Whatever the icon had: ours is made of lines, and has to be seen on white
+  expect(look.stroke).toBe('#3b5b8c');
+  expect(look.fill).toMatch(/^#/u);
+  expect(writeDrawio(diagram)).toContain(style);
+});
+test.each([
+  'shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc;fillColor=none;strokeColor=#248814;',
+  `${LOOKS}shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.braket;`,
+  'shape=mxgraph.kubernetes.icon;prIcon=constructor;',
+  'shape=mxgraph.aws4.resourceIcon;',
+])('%s has no picture of ours: a rectangle in its own colors', async (style) => {
+  const diagram = await read(style);
+  const { shape, look } = shapeIn(diagram);
+  expect(formOf(shape)).toBe(formOf('rectangle'));
+  expect(look.stroke).toBe(
+    /strokeColor=(?<color>#\w+)/u.exec(style)?.groups?.['color'] ?? '#000000',
+  );
+  expect(writeDrawio(diagram)).toContain(style);
+});
+test('a picture of its own stays one, whatever its name', async () => {
+  const style = 'shape=image;image=data:image/png,iVBORw0KGgo=;';
+  expect(shapeIn(await read(style)).shape).toBe('image');
+  expect(shapeIn(await read('shape=image;image=https://example.com/lambda.svg;')).shape).toBe(
+    'image',
+  );
+});
+test('the icon of a cloud can become another shape, and get another color', async () => {
+  const diagram = await read(aws('lambda'));
+  const changed = (change: Partial<Shape>): Diagram => ({
+    ...diagram,
+    pages: diagram.pages.map((page) => ({
+      ...page,
+      things: page.things.map((thing) =>
+        thing.kind === 'shape' ? { ...thing, ...change } : thing,
+      ),
+    })),
+  });
+  const again = async (change: Partial<Shape>): Promise<Shape> =>
+    shapeIn(await readDrawio(writeDrawio(changed(change))));
+  await ['kubeService', 'cloudQueue', 'netRouter', 'rectangle'].reduce(async (before, shape) => {
+    await before;
+    const now = await again({ shape });
+    expect(now.shape).toBe(shape);
+  }, Promise.resolve());
+  const { look } = shapeIn(diagram);
+  const red = await again({ look: { ...look, stroke: '#cc0000' } });
+  expect(red.look.stroke).toBe('#cc0000');
+  expect(red.shape).toBe('cloudFunction');
 });
 test('a device that is not known is a rectangle, and keeps its name', async () => {
   const style = 'shape=mxgraph.networks2.icon;network2Icon=mxgraph.networks2.toString;';

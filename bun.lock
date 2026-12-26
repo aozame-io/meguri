@@ -29,8 +29,8 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/shell": "workspace:*",
-        "@najimu/theme": "0.1.3",
-        "@najimu/ui": "0.1.3",
+        "@najimu/theme": "0.1.4",
+        "@najimu/ui": "0.1.4",
         "@okeru/okeru": "0.1.0-alpha.2",
         "meguri": "workspace:*",
         "preact": "11.3.0",
@@ -40,8 +40,8 @@
       "name": "@meguri-dev/catalog",
       "version": "0.0.0",
       "devDependencies": {
-        "@najimu/theme": "0.1.3",
-        "@najimu/ui": "0.1.3",
+        "@najimu/theme": "0.1.4",
+        "@najimu/ui": "0.1.4",
         "@soroe/addon-a11y": "0.1.0-alpha.8",
         "@soroe/soroe": "0.1.0-alpha.8",
         "meguri": "workspace:*",
@@ -62,7 +62,7 @@
       "name": "@meguri-dev/demo",
       "version": "0.0.0",
       "devDependencies": {
-        "@najimu/ui": "0.1.3",
+        "@najimu/ui": "0.1.4",
         "meguri": "workspace:*",
         "preact": "11.3.0",
       },
@@ -75,8 +75,8 @@
         "marked": "^18.4.4",
       },
       "devDependencies": {
-        "@najimu/icons": "0.1.3",
-        "@najimu/ui": "0.1.3",
+        "@najimu/icons": "0.1.4",
+        "@najimu/ui": "0.1.4",
         "hono": "5.0.3",
         "preact": "11.3.0",
         "react": "19.3.1",
@@ -91,7 +91,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@meguri-dev/core": "workspace:*",
-        "@najimu/ui": "^0.1.3",
+        "@najimu/ui": "^0.1.4",
         "meguri": "workspace:*",
         "preact": "^11.3.0",
       },
@@ -106,7 +106,7 @@
       "name": "@meguri-dev/site",
       "version": "0.0.0",
       "devDependencies": {
-        "@najimu/theme": "0.1.3",
+        "@najimu/theme": "0.1.4",
         "vitepress": "2.0.0-alpha.21",
         "vue": "3.5.48",
       },
@@ -174,13 +174,13 @@
 
     "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
 
-    "@najimu/core": ["@najimu/core@0.1.3", "", { "dependencies": { "@najimu/theme": "0.1.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-i0f1ABMIpF+rhsEShmLXTVglUn09RazvHPsAaaSIsMC8Z+64fPNM+tOPud+eX4Jeeomv/YMnu0BLj0ySn8myqQ=="],
+    "@najimu/core": ["@najimu/core@0.1.4", "", { "dependencies": { "@najimu/theme": "0.1.4" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-ixP/7sYpza8qIWKTfwmqiGaIXj2tsTxQ2SuTvVM2OXFwXIJhC6AG9SdfDxi9oDPPSRLeeSx9ueEU3ikIX3u1lA=="],
 
-    "@najimu/icons": ["@najimu/icons@0.1.3", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-dNCUapz+SuvhB47uQFiogQAWfqP/2aLgMwZFmW9rWl1GUNFY4/Iz+7JGAKbx/q3dkMH73HjvawME8aCHcEFmcg=="],
+    "@najimu/icons": ["@najimu/icons@0.1.4", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-SgOZl4N4IYYB6oT6n0mLqZthZYp99d56eTwOgUFzzAzFOnHtgGflGiGChfFSgEpkj9BqXZar9lGDbRlp4ltCyA=="],
 
-    "@najimu/theme": ["@najimu/theme@0.1.3", "", {}, "sha512-PeQbFm/LZNDEGVW+YO53/kRgxX3yqOfgcFLzMSWoxW8XmhsC/XSmX4t3qCbeGOyj9Fp56h8dGDsyHj6kGYboBA=="],
+    "@najimu/theme": ["@najimu/theme@0.1.4", "", {}, "sha512-1hbUnWhm5/Q5taWjO8nSN35xpNfOr7Rc6qQhTeyLYQb+j+l3fMQJn/w3JnjSbmrnIO5gmTb0Ys45ZweQU0MsJw=="],
 
-    "@najimu/ui": ["@najimu/ui@0.1.3", "", { "dependencies": { "@najimu/core": "0.1.3", "@najimu/theme": "0.1.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-GUxxSiQpeG9KRySh/Mmbq6n+yKKM+j+sWk5KKDDkjHeEfMwCFG0NopFO+LyvQz7tm6kS7sp5JW69rhhI0K+OYg=="],
+    "@najimu/ui": ["@najimu/ui@0.1.4", "", { "dependencies": { "@najimu/core": "0.1.4", "@najimu/theme": "0.1.4" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-62VXT6c9idk8gIYmo6lyuTZnNkp7O8iNvegZr5cxd3Ae8/GRfitAGd/JTECjeoHA7/Mo0SbByDkv3sdvlVPsiA=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 

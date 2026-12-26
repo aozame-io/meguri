@@ -10,7 +10,7 @@
     "#jsx/*": "./src/runtime.ts"
   },
   "devDependencies": {
-    "@najimu/ui": "0.1.3",
+    "@najimu/ui": "0.1.4",
     "meguri": "workspace:*",
     "preact": "11.3.0"
   }

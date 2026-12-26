@@ -52,13 +52,14 @@ export {
   type PaintKind,
   type Stop,
 } from './paint';
+export { ALIKE, type Alike } from './editor/several';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns, withSquares } from './editor/frameColumns';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
 export { canStack, sizingsFor, withLimit, withSizing, withStack, withWay } from './editor/stacks';
 export { isForm } from './editor/kinds';
-export { LAYOUTS, type LayoutName, type LayoutSpace } from './editor/layouts';
+export { type LayoutName, layoutsHere, type LayoutSpace } from './editor/layouts';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
 export {
@@ -80,6 +81,7 @@ export { partsAt } from './editor/styles';
 export { ENTRANCES, pageAfter } from './entrance';
 export { hasStyles, stylesFor } from './style';
 export { type TableAxis } from './editor/tableEdits';
+export { CELL_LINE_KINDS, type CellLines } from './editor/tableLines';
 export {
   listsSeen,
   lookSeen,
@@ -123,6 +125,8 @@ export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './sha
 export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
+export { LEVER_NAMES, type Lever, type LeverName } from './shapes/lever';
+export { leversOf, pulledTo } from './shapes/levers';
 export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
 export { around, familyOf, isOnLine } from './shapes/place';
 export { isPlayable } from './play/playable';

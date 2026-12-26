@@ -1,7 +1,9 @@
 /** The names of the shapes in Japanese, and other words that each is found by. */
+import { cloudNames, CLOUD_USES } from './cloudWords';
 import type { ShapeWords } from './words';
 
 export const SHAPE_NAMES: ShapeWords = {
+  ...cloudNames('ja'),
   rectangle: '長方形',
   ellipse: '楕円',
   rhombus: 'ひし形',
@@ -201,6 +203,7 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
+  ...CLOUD_USES,
   rectangle: '処理 四角 しかく 入力欄 カード',
   roundedRectangle: 'ボタン',
   rhombus: '判断 分岐 条件 ひしがた',

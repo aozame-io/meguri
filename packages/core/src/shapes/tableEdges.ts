@@ -16,8 +16,8 @@ import {
   type Spot,
 } from './tables';
 
-type Side = Exclude<keyof Edges, 'title'>;
-const OPPOSITE: Readonly<Record<Side, Side>> = {
+export type Side = Exclude<keyof Edges, 'title'>;
+export const OPPOSITE: Readonly<Record<Side, Side>> = {
   top: 'bottom',
   bottom: 'top',
   left: 'right',
@@ -80,7 +80,28 @@ function endsTitle(grid: Grid, side: Side, row: Shape | undefined, pen: Edge): b
   return titled !== undefined && sameEdge(titleLine(grid, titled), pen);
 }
 
-function edgeOn({ grid, row, column }: Spot, cell: Shape, side: Side): Edge | undefined {
+const linesIn = ({ params }: Shape, side: Side): boolean =>
+  params[isFlat(side) ? 'rowLines' : 'columnLines'] !== 0;
+/** Whether there is a line on a side of a cell, whichever of the cells or the table draws it. */
+export function hasLine(spot: Spot, cell: Shape, side: Side): boolean {
+  const { grid, row, column } = spot;
+  const next = beside(grid, row, column ?? 0, cell, side);
+  const lines = linesIn(grid.table, side);
+  if (grid.table.params[CELL_LINES] === 1) {
+    if (next === undefined) return grid.table.look.rounded || hasSide(cell, side);
+    return lines && hasSide(cell, side) && hasSide(next.cell, OPPOSITE[side]);
+  }
+  if (next === undefined || lines) return true;
+  const own = grid.rows[row];
+  const mine = [cell, ...(isFlat(side) && own !== undefined ? [own] : [])];
+  const others = [next.cell, ...(isFlat(side) && next.row !== undefined ? [next.row] : [])];
+  return (
+    mine.some((one) => hasSide(one, side)) || others.some((one) => hasSide(one, OPPOSITE[side]))
+  );
+}
+
+function edgeOn(spot: Spot, cell: Shape, side: Side): Edge | undefined {
+  const { grid, row, column } = spot;
   const { table, rows } = grid;
   const own = rows[row];
   const next = beside(grid, row, column ?? 0, cell, side);
@@ -89,24 +110,12 @@ function edgeOn({ grid, row, column }: Spot, cell: Shape, side: Side): Edge | un
   if (next?.isLater === true) return undefined;
   // The table draws its own edge, round at the corners
   if (next === undefined && (!byCells || table.look.rounded)) return undefined;
-  const lines = table.params[isFlat(side) ? 'rowLines' : 'columnLines'] !== 0;
   const mine = penOf(cell, own, table);
   const other = next === undefined ? undefined : penOf(next.cell, next.row, table);
   const pen = other === undefined ? mine : stronger(other, mine);
-  if (byCells) {
-    if (next === undefined && endsTitle(grid, side, own, mine)) return undefined;
-    const isOn = hasSide(cell, side) && (next === undefined || hasSide(next.cell, OPPOSITE[side]));
-    return isOn && (lines || next === undefined) ? pen : undefined;
-  }
-  if (next === undefined) return undefined;
-  if (lines) return pen.isOwn ? pen : table.look;
-  const adds = [
-    ...[cell, ...(isFlat(side) && own !== undefined ? [own] : [])].map((one) => hasSide(one, side)),
-    ...[next.cell, ...(isFlat(side) && next.row !== undefined ? [next.row] : [])].map((one) =>
-      hasSide(one, OPPOSITE[side]),
-    ),
-  ];
-  return adds.some(Boolean) ? pen : undefined;
+  if (next === undefined && endsTitle(grid, side, own, mine)) return undefined;
+  if (!hasLine(spot, cell, side)) return undefined;
+  return byCells || pen.isOwn || !linesIn(table, side) ? pen : table.look;
 }
 
 const around = (on: (side: Side) => Edge | undefined, title: Edge | undefined): Edges => ({

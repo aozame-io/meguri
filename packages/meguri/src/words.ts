@@ -1,4 +1,3 @@
-/** The words of the editor. `words` of the editor replaces any of them. */
 import type { Language } from '@meguri-dev/core/internal';
 
 import type { AboutWords } from './aboutWords';
@@ -17,6 +16,7 @@ import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
 import type { ExportWords } from './exportWords';
 import type { FindWords } from './findWords';
+import type { FormWords } from './formWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { GuideWords } from './guideWords';
@@ -34,6 +34,9 @@ import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
 import type { PrintWords } from './printWords';
 import type { RuleWords } from './ruleWords';
+import type { SeveralWords } from './severalWords';
+/** The words of the editor. `words` of the editor replaces any of them. */
+import type { ShapeKind } from './shapeKinds';
 import type { SlideWords } from './slideWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
@@ -64,9 +67,11 @@ export type DiagramWords = AboutWords &
   ExploreWords &
   BorderWords &
   CastWords &
+  SeveralWords &
   GuideWords &
   ExportWords &
   PaintWords &
+  FormWords &
   FromTemplateWords &
   FromTextWords &
   InspectWords &
@@ -237,21 +242,7 @@ export type DiagramWords = AboutWords &
     /** Other words that a shape is found by, such as what it stands for. */
     shapeUses: ShapeWords;
     /** The titles in the list of shapes. */
-    shapeKinds: Readonly<
-      Record<
-        | 'general'
-        | 'screens'
-        | 'containers'
-        | 'flowchart'
-        | 'uml'
-        | 'entities'
-        | 'bpmn'
-        | 'network'
-        | 'arrows'
-        | 'signs',
-        string
-      >
-    >;
+    shapeKinds: Readonly<Record<ShapeKind, string>>;
     /** The field to look for a shape in, and what stands there when there is none. */
     findShape: string;
     noShape: string;

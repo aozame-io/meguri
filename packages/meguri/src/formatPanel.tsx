@@ -34,6 +34,7 @@ import { EnterPart } from './enterPart';
 import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
+import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
@@ -46,6 +47,7 @@ import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
+import { SeveralPart } from './severalPart';
 import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
@@ -232,6 +234,9 @@ export function FormatPanel({
       <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
+      {chosen.length < 2 ? null : (
+        <SeveralPart key={`several ${ids.join(' ')}`} commands={commands} words={words} />
+      )}
       {single === undefined ? null : isText ? (
         <OnLinePart {...some} shape={single} />
       ) : (
@@ -252,6 +257,9 @@ export function FormatPanel({
           <BorderPart key={ids.join(' ')} {...some} look={look} shape={shape} />
           <PaintsPart {...some} look={look} />
         </>
+      )}
+      {shape === undefined || isCell || isText ? null : (
+        <FormPart key={`form ${ids.join(' ')}`} {...some} shape={shape} />
       )}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}

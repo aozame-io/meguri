@@ -30,6 +30,7 @@ import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
 import { ownPorts, portMarks } from './ports';
 import { problemMarks } from './problemMarks';
+import { leverMarks } from './pulling';
 import { guideMarks, rulerMarks } from './rulerMarks';
 import type { Shaped } from './shaping';
 import { AWAY, sideArrows, type Frame } from './sideArrows';
@@ -222,6 +223,7 @@ function handlesOf(options: OverlayOptions): Mark[] {
     ...(options.goesOn === false ? [] : sideArrows(scene, { view, touch }, only, around)),
     turnHandle(around, touch),
     ...sizeHandles(around, touch),
+    ...leverMarks(scene.placed.get(only ?? ''), view, touch),
   ];
 }
 

@@ -199,3 +199,18 @@ test('a page is duplicated behind itself, and moved', async () => {
   await click('Move to the right');
   expect(names()).toEqual(['Page-1', 'Page-1 (copy)']);
 });
+
+test('a shape of a tree gets another one under it and beside it, and the first one does not', async () => {
+  const { diagram, a, b } = flow();
+  const editor = await open({ defaultDiagram: diagram });
+  const count = (): number => editor.now().pages[0]?.things.length ?? 0;
+  const before = diagram.pages[0]?.things.length ?? 0;
+  await ask(thing(a), 5, 5);
+  expect(items()).not.toContain('Add a shape under it');
+  await ask(thing(b), 5, 5);
+  await choose('Add a shape under it');
+  expect(count()).toBe(before + 2);
+  await ask(thing(b), 5, 5);
+  await choose('Add a shape beside it');
+  expect(count()).toBe(before + 4);
+});

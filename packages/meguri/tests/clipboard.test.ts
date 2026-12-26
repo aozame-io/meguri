@@ -138,7 +138,8 @@ describe('keys', () => {
     expect(await key('E', { ctrlKey: true, shiftKey: true })).toBe(false);
     expect(await key('p', { ctrlKey: true })).toBe(false);
     expect(await key('s', { ctrlKey: true, altKey: true })).toBe(false);
-    expect(await key('ArrowLeft', { altKey: true })).toBe(false);
+    // The browser would go back, and the drawing be gone
+    expect(await key('ArrowLeft', { altKey: true })).toBe(true);
     expect(await key('x', { altKey: true })).toBe(false);
     await key('z', { ctrlKey: true });
     await key('y', { ctrlKey: true });
