@@ -66,3 +66,18 @@ export async function listContents(steps: Steps): Promise<void> {
     expect(canvasElement.querySelector('[data-thing="tray-title"]')).not.toBeInTheDocument(),
   );
 }
+
+/** Opens the panel with the measures by a part of its name. */
+export async function findAction(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(12)(steps);
+  canvas.getByRole('application', { name: 'Drawing' }).focus();
+  await userEvent.keyboard('{Control>}k{/Control}');
+  const field = await canvas.findByRole('combobox', { name: 'Find an action…' });
+  await userEvent.type(field, 'css');
+  await expect(await canvas.findByRole('option', { name: 'Measures and CSS' })).toBeVisible();
+  await userEvent.type(field, '{Enter}');
+  await expect(
+    await canvas.findByRole('complementary', { name: 'Measures and CSS' }),
+  ).toBeVisible();
+}

@@ -52,3 +52,8 @@ export const OneScenario: Story = {
     scenario: 'typo',
   },
 };
+
+/** Ctrl+K finds a button or an item of a menu by a part of its name, and Enter does what it does. */
+export const FindingActions: Story = {
+  play: inEnglish(plays.findAction),
+};
