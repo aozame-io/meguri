@@ -22,3 +22,33 @@ export const unfolding = await readDrawio(
     ]),
   ].join('')}</root></mxGraphModel></diagram></mxfile>`,
 );
+
+const STEPS = JSON.stringify({
+  actions: [
+    { opacity: { cells: ['*'], excludeCells: ['Start'], value: 0.3 } },
+    ...['Pay', 'Pack', 'Send'].flatMap((id) => [
+      { opacity: { cells: [id], value: 1, delay: 400 } },
+      { highlight: { cells: [id], color: '#7a5af5', duration: 700 }, immediate: true },
+      { wait: 500 },
+    ]),
+    { opacity: { cells: ['*'], value: 1 } },
+  ],
+}).replaceAll('"', '&quot;');
+/** What goes on with an order, which a press on the first shape goes through. */
+export const guided = await readDrawio(
+  `<mxfile><diagram id="g" name="Order"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${[
+    box(
+      'Start',
+      `link="data:action/json,${STEPS}" tooltip="Press to go through it"`,
+      'fillColor=#E7DDFF;',
+      40,
+      140,
+    ),
+    box('Pay', '', '', 240, 140),
+    box('Pack', '', '', 440, 140),
+    box('Send', '', '', 640, 140),
+    wire('Start', 'Pay'),
+    wire('Pay', 'Pack'),
+    wire('Pack', 'Send'),
+  ].join('')}</root></mxGraphModel></diagram></mxfile>`,
+);

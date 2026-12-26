@@ -95,7 +95,7 @@ export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
 export { isDataName } from './file/about';
-export { toToggle } from './file/actions';
+export { stepsOf, toToggle, withSteps, type Step } from './file/actions';
 export { targetOf, toPage } from './file/address';
 export { routeFor } from './file/fresh';
 export { ARROW_KEYS, arrowOf, DASHES, dashName, keyOfArrow } from './looks';

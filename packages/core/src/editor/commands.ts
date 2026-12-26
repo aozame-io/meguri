@@ -58,9 +58,9 @@ export type CommandOptions = {
   screen: () => Size;
   /** What a new text says until it is typed over. */
   newText: () => string;
-  /** Opens an address. */
   visit: (address: string) => void;
   lead?: Lead | undefined;
+  isCalm?: (() => boolean) | undefined;
   /** What steps the workflows of the app have, when it has some. */
   workflow?: (() => WorkflowRules | undefined) | undefined;
 };
@@ -70,7 +70,7 @@ type Copies = { readonly page: Page; readonly ids: readonly string[] };
 export type Commands = ReturnType<typeof createCommands>;
 
 export function createCommands(editor: Editor, options: CommandOptions) {
-  const { screen, newText, visit, lead } = options;
+  const { screen, newText } = options;
   const kits = kitCommands(editor);
   const tables = tableCommands(editor);
   const isMain = (id: string): boolean =>
@@ -291,7 +291,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       const { x, y, scale } = editor.state().view;
       setView({ scale, x, y: y + ((times - 1) * screen().height) / 2 / scale });
     },
-    ...linkCommands(editor, { visit, fit, bring, lead }),
+    ...linkCommands(editor, { ...options, fit, bring }),
   };
 }
 

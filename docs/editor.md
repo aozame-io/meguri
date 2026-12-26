@@ -1268,7 +1268,12 @@ At the end of the format panel, a shape or a line can be given a link, a tooltip
 - Once the page has [tags](#tags), a link can also show or hide all that have one, such as the parts of a server that a
   press on it brings up. While you edit, that is an edit like any other. With `readOnly` it only changes what the one who
   looks sees, until another page is shown. In a `.drawio` file these are the actions of diagrams.net; of those that a file
-  brings along, `toggle`, `show`, `hide`, `select` and `open` work, and the others stay in the file.
+  brings along, all but `flow` and `explore` work, and what is not known stays in the file.
+- “Do something here…” makes a link of steps, one after the other: show, hide, set the opacity, change the look, make stand
+  out for a moment, go to a place, wait, or turn the page. Each step is for everything, for a tag, or for one thing by its
+  name. A step waits until the one before it has ended, or begins together with it when you say so. For “Change the look”,
+  give the key that a `.drawio` file has for it, such as `fillColor`. Another press ends what still goes on, and who wants
+  less motion sees each step at its end.
 - A tooltip comes up while the pointer rests on the shape. Without one, the data comes up.
 - Data are values with a name, such as `owner` and `Mika`. A name begins with a letter and has no spaces.
 

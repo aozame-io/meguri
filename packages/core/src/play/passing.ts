@@ -18,7 +18,7 @@ type Passing = {
   readonly shades: readonly HTMLElement[];
 };
 
-const isStill = (view: Window | null): boolean =>
+export const isStill = (view: Window | null): boolean =>
   view === null || view.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Moves them, and calls `done` when they stand still: at once where nothing is to move. Gives what ends it early. */

@@ -26,6 +26,7 @@ import { textSpot } from './bending';
 import { frameMarks } from './columnMarks';
 import { foldSigns } from './foldSigns';
 import { gapMarks, type Gaps } from './gapMarks';
+import { glowMarks, type Glow } from './glowMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
 import { ownPorts, portMarks } from './ports';
@@ -58,6 +59,7 @@ export type OverlayOptions = {
   scene: Scene;
   view: View;
   selection: readonly string[];
+  glows?: readonly Glow[];
   /** Whether a thing is near enough to what is in sight to be drawn. */
   seen: (id: string) => boolean;
   guides: Guides;
@@ -264,6 +266,7 @@ export function overlayOf(options: OverlayOptions): Mark {
     });
   return mark('g', {}, [
     ...guideMarks(options),
+    ...glowMarks(scene, view, options.glows ?? []),
     ...(options.cropped === undefined ? [] : [cutPicture(view, options.cropped)]),
     ...frameMarks(options),
     ...(handles ? foldSigns(options) : []),
