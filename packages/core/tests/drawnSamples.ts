@@ -17,6 +17,22 @@ export const DRAWINGS = {
   few: vertex('a', 'One', RED, box(0, 0)) + vertex('b', '', RED, box(100, 60)),
   white: vertex('a', '', 'fillColor=#ffffff;strokeColor=none;', box(0, 0)),
   many: MANY,
+  /** White that takes its colors from the red below it, also in a frame, and a shadow without a blur. */
+  mixed:
+    vertex('a', '', RED, box(0, 0)) +
+    vertex('b', '', 'fillColor=#ffffff;strokeColor=none;meguriMix=difference;', box(20, 0)) +
+    vertex(
+      'c',
+      '',
+      'fillColor=#0000ff;strokeColor=none;meguriEffects=shadow #00ff00 1 0 0 0 10;',
+      box(100, 20),
+    ) +
+    vertex(
+      'd',
+      '',
+      'fillColor=#0000ff;strokeColor=none;meguriEffects=inner #ffff00 1 0 0 0 5;',
+      box(200, 20),
+    ),
   flow: ['buy', 'look']
     .map(
       (way, i) =>

@@ -6,9 +6,9 @@ import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
 import { handsOn } from '../../../tests/handsOn';
-import { DRAWINGS } from './drawnSamples';
+import { drawnPage } from './drawnPage';
+import type { DRAWINGS } from './drawnSamples';
 import { colorOn, farthest, pictureOf } from './pictures';
-import { cells, fileOf } from './samples';
 
 warmChrome();
 
@@ -18,57 +18,7 @@ let view: Bun.WebView;
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'meguri-drawn-'));
-  const from = (name: string): string => JSON.stringify(join(import.meta.dir, '../src', name));
-  const files = Object.fromEntries(
-    Object.entries(DRAWINGS).map(([name, inside]) => [name, fileOf(cells(inside))]),
-  );
-  await Bun.write(
-    join(dir, 'page.ts'),
-    `import { createStage, readDiagram } from ${from('index.ts')};
-    import ${from('stage.css')};
-    const files = ${JSON.stringify(files)};
-    let stage;
-    // The program that does what a card would is taken for one, so that it paints a small drawing too
-    if (location.search === '?card') {
-      const { prototype } = WebGL2RenderingContext;
-      const { getParameter } = prototype;
-      prototype.getParameter = function (name) {
-        return name === 0x9246 ? 'A card' : getParameter.call(this, name);
-      };
-    }
-    window.show = async (name) => {
-      stage?.destroy();
-      const diagram = await readDiagram(files[name]);
-      stage = createStage(document.querySelector('#plan'), { diagram });
-      stage.editor.set({ view: { x: -20, y: -20, scale: 1 } });
-      stage.appear();
-      window.stage = stage;
-    };
-    // How many dots there are on all canvases that were made for letters and pictures
-    const made = [];
-    const { createElement } = Document.prototype;
-    Document.prototype.createElement = function (...asked) {
-      const element = createElement.apply(this, asked);
-      if (asked[0] === 'canvas') made.push(element);
-      return element;
-    };
-    window.dots = () => made.filter((one) => one.className === '')
-      .reduce((sum, { width, height }) => sum + width * height, 0);
-    window.canvas = () => document.querySelector('.meguri-drawn');
-    window.isPainted = () => window.canvas()?.hidden === false;
-    window.isUnseen = () => document.querySelector('.meguri-paper [data-unseen]') !== null;
-    // Right after a frame of it, the picture is still there to be read
-    window.colorAt = (x, y) => new Promise((resolve) => {
-      const { view } = stage.editor.state();
-      stage.editor.set({ view: { ...view, x: view.x + 1 } });
-      requestAnimationFrame(() => {
-        const pen = new OffscreenCanvas(1, 1).getContext('2d');
-        pen.drawImage(window.canvas(), -(x - 1) * devicePixelRatio, -y * devicePixelRatio);
-        resolve([...pen.getImageData(0, 0, 1, 1).data].join(' '));
-      });
-    });
-    window.ready = true;`,
-  );
+  await Bun.write(join(dir, 'page.ts'), drawnPage());
   const built = await Bun.build({ entrypoints: [join(dir, 'page.ts')], target: 'browser' });
   const made = new Map(built.outputs.map((file) => [file.path.split('.').at(-1), file]));
   const sent = (kind: 'css' | 'js', type: string): Response =>
@@ -121,6 +71,20 @@ test('the things are painted on the canvas, and the same ones in the SVG are uns
       `document.querySelectorAll('.meguri-paper [data-unseen] [data-thing]').length`,
     ),
   ).toBe(2);
+});
+test('colors mix with those below, and shadows lie around and inside', async () => {
+  await show('mixed');
+  await painted();
+  const colorAt = (x: number, y: number): Promise<string> =>
+    view.evaluate<string>(`window.colorAt(${String(x + 20)}, ${String(y + 20)})`);
+  expect(await colorAt(10, 10)).toBe('255 0 0 255');
+  expect(await colorAt(30, 10)).toBe('0 255 255 255');
+  // Nothing is below it here
+  expect(await colorAt(50, 10)).toBe('255 255 255 255');
+  expect(await colorAt(120, 14)).toBe('0 255 0 255');
+  expect(await colorAt(120, 30)).toBe('0 0 255 255');
+  expect(await colorAt(202, 30)).toBe('255 255 0 255');
+  expect(await colorAt(220, 30)).toBe('0 0 255 255');
 });
 test('a shape goes with the pointer as ever', async () => {
   await show('few');

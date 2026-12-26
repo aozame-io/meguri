@@ -29,6 +29,7 @@ import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
 import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
+import { EffectsPart } from './effectsPart';
 import { EnterPart } from './enterPart';
 import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
@@ -250,6 +251,7 @@ export function FormatPanel({
           <PaintsPart {...some} look={look} />
         </>
       )}
+      {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}

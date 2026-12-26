@@ -18,6 +18,7 @@ import {
   sequence,
 } from './sampleDiagram';
 import { notes } from './sampleEdges';
+import { effects } from './sampleEffects';
 import { signs } from './sampleExports';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { foreign } from './sampleForeign';
@@ -55,6 +56,7 @@ export const samples = {
   room,
   paints,
   borders,
+  effects,
   shelf,
   talk,
   beds,

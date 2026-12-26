@@ -1,6 +1,7 @@
 /** How shapes, lines and texts look, and how they do if nothing is said. */
 import type { Border } from './border';
 import type { Point } from './canvas/geometry';
+import type { Effect, Mix } from './effects';
 import type { Paint } from './paint';
 import type { Fade, Shade } from './shade';
 import type { Sketch } from './sketch';
@@ -32,6 +33,10 @@ export type Look = {
   readonly shadow: boolean;
   /** Left out, it is the usual shadow. */
   readonly shade?: Shade | undefined;
+  /** More shadows, and a blur. The first lies on top. */
+  readonly effects?: readonly Effect[] | undefined;
+  /** How its colors mix with those below it. Left out, they lie over them. */
+  readonly mix?: Mix | undefined;
   /** Drawn as if by hand. */
   readonly sketch: Sketch | undefined;
 };
