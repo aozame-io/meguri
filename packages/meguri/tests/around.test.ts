@@ -138,15 +138,22 @@ describe('the bar', () => {
     await item('Order and groups', 'Bring to front');
     expect(editor.edits()).toBe(3);
   });
+  /** Colors are made when their list first opens. happy-dom has no popovers, so this says that it does. */
+  const opens = async (list: string): Promise<void> => {
+    one(list).dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
+    await flush();
+  };
   test('the look of a text: slanted, under a line, and a color', async () => {
     const editor = await open({ diagram: pair });
     await press(thing('a'), 60, 60);
+    await opens('section[aria-label="Look"] [role="dialog"][aria-label="Fill"]');
     one('section[aria-label="Look"] [aria-label="Green"]').click();
     await flush();
     expect(shape(editor.now(), 'a').look.fill).toBe('#1e7a3c');
     await click('Italic');
     await click('Underline');
     expect(shape(editor.now(), 'a').textLook).toMatchObject({ italic: true, underline: true });
+    await opens('section[aria-label="Text"] [role="dialog"]');
     one('section[aria-label="Text"] [aria-label="Red"]').click();
     await flush();
     expect(shape(editor.now(), 'a').textLook.color).toBe('#c0303d');
