@@ -7,9 +7,10 @@ import type { Passage } from '../passage';
 import { createCues, type Lasting } from './cues';
 import type { Doing } from './doings';
 import { createLayer } from './layer';
+import { morphOn } from './morphing';
 import { nameOf, type Move } from './moves';
 import { isStill, pass } from './passing';
-import { placeAll, type Shown, type Step } from './placing';
+import { partsOf, placeAll, seenOf, type Shown, type Step } from './placing';
 import { turningOf, type Played } from './turning';
 import { livingUnder } from './under';
 import { withSetting } from './values';
@@ -25,6 +26,8 @@ export type PlayerOptions = {
   readonly start?: string | undefined;
   /** The id of a scenario (`scenariosOf`): only its screens and moves are there. Left out, all of them. */
   readonly scenario?: string | undefined;
+  /** Whether a screen that is smaller than the host is made as large as that. Asked again when the size of the host changes. */
+  readonly fills?: (() => boolean) | undefined;
   /** Another screen is shown, or something on it was pressed. */
   readonly onChange?: () => void;
   /** Opens the link of a shape that is pressed. Left out, it opens in a new tab. */
@@ -52,18 +55,6 @@ type Following = {
   /** One comes in the place of the one that lies on top. */
   readonly swap?: Passage | undefined;
 };
-/** What is seen of the way: the last screen, and those that it and others are laid over. */
-const seenOf = (way: readonly Step[]): readonly Step[] =>
-  way.slice(
-    Math.max(
-      0,
-      way.findLastIndex(({ by }) => by?.as !== 'over'),
-    ),
-  );
-
-const partsOf = (some: readonly Shown[]): HTMLElement[] =>
-  some.flatMap(({ frame, shade }) => (shade === undefined ? [frame] : [shade, frame]));
-
 /** Fills `host`, which the page gives a size. */
 export function createPlayer(host: HTMLElement, options: PlayerOptions): Player {
   const page = host.ownerDocument;
@@ -89,7 +80,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   const visit = options.visit ?? visitFrom(page);
 
   const fit = (): void => {
-    placeAll(host, view.scene, layers);
+    placeAll(host, { scene: view.scene, layers, fills: options.fills?.() === true });
   };
   const back = (): void => {
     if (way.length > 1) follow(way.slice(0, -1), { undone: way.at(-1)?.by });
@@ -226,6 +217,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
         host,
         passage,
         isBack,
+        morph: morphOn(stand, passage, { ...view, gone, come, measure }),
         come: come.map(({ frame }) => frame),
         gone: gone.map(({ frame }) => frame),
         shades:

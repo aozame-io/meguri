@@ -71,6 +71,12 @@ export const ScreenMotion: Story = {
   play: inEnglish(plays.askOnTop),
 };
 
+/** What has the same name on both screens moves to its new place: the small card grows into the page. “Try the screens” can begin with either of them, and shows them on a phone. */
+export const MovingAlong: Story = {
+  args: { label: 'Teas', defaultDiagram: samples.moving },
+  play: inEnglish(plays.openRedTea),
+};
+
 /** Not everything begins with a press: a menu comes under the pointer, a price is there as long as its button is held, an order is pulled, and the thanks go by themselves after a while. */
 export const Triggers: Story = {
   args: { label: 'Green tea', defaultDiagram: samples.hands },

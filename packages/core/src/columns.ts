@@ -36,6 +36,8 @@ export type Arranged = {
   readonly scrolls?: Scrolls | undefined;
   /** Whether it stays where it is while the frame around it scrolls. */
   readonly stays?: boolean | undefined;
+  /** Whether it is a screen that a reader can begin with when the screens are tried. */
+  readonly starts?: boolean | undefined;
   /** What it does by itself while the screens are tried. */
   readonly deeds?: readonly Deed[] | undefined;
   /** The pictures that it is exported as. */

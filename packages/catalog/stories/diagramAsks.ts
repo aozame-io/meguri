@@ -13,10 +13,12 @@ export async function answerCard(steps: Steps): Promise<void> {
   await userEvent.keyboard(`{Enter}${'{Tab}'.repeat(6)}`);
   await openFormat(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'Component' }));
-  const name = await part.findByRole('textbox', { name: 'Name' });
+  // A component on the way there has a field with this name too, but only a copy has the check mark
+  const badge = await part.findByRole('checkbox', { name: 'New on the list' });
+  const name = part.getByRole('textbox', { name: 'Name' });
   await userEvent.clear(name);
   await userEvent.type(name, 'Sencha');
-  await userEvent.click(part.getByRole('checkbox', { name: 'New on the list' }));
+  await userEvent.click(badge);
   await userEvent.selectOptions(part.getByRole('combobox', { name: 'Picture' }), 'leaf');
   await drawnThings(13)(steps);
   await waitFor(() => expect(drawing).toHaveTextContent('Sencha'));

@@ -5,6 +5,8 @@ export type DeedWords = {
   /** With no deed yet. */
   noDeeds: string;
   addDeed: string;
+  /** For a screen that is one to begin with. */
+  starts: string;
   /** One of them, counted from 1. */
   deedNumber: (number: number) => string;
   removeDeed: (number: number) => string;
@@ -27,6 +29,7 @@ export type DeedWords = {
 export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
   en: {
     noDeeds: 'Lets it go back or change a style, without a line to another screen.',
+    starts: 'One to begin with',
     addDeed: 'Add something that it does',
     deedNumber: (number) => `Does ${String(number)}`,
     removeDeed: (number) => `Remove what it does ${String(number)}`,
@@ -51,6 +54,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
   },
   ja: {
     noDeeds: 'ほかの画面へ線を引かなくても、前の画面に戻ったり、スタイルの値を変えたりできます。',
+    starts: '始まりの画面にする',
     addDeed: 'することを足す',
     deedNumber: (number) => `すること ${String(number)}`,
     removeDeed: (number) => `すること ${String(number)} を削除`,
@@ -80,6 +84,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
   },
   zh: {
     noDeeds: '不用画线到其他页面，也能返回上一页面或更改样式的值。',
+    starts: '设为起始页面',
     addDeed: '添加动作',
     deedNumber: (number) => `动作 ${String(number)}`,
     removeDeed: (number) => `删除动作 ${String(number)}`,

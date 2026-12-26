@@ -22,6 +22,7 @@ import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
+import { openRedTea } from './diagramMoving';
 import { takeOffers } from './diagramOffers';
 import { addPaint } from './diagramPaints';
 import {
@@ -81,6 +82,7 @@ export const plays = {
   askOnTop,
   pullToOrder,
   orderTwo,
+  openRedTea,
   addPicture,
   addPort,
   changeColumns,

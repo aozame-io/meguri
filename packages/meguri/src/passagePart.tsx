@@ -40,7 +40,7 @@ function MotionRows({ words, passage, set }: MotionProps) {
   const places = isOver ? (['middle', ...PASSAGE_PLACES] as const) : PASSAGE_SIDES;
   return (
     <>
-      {as === 'fade' || as === 'swap' ? null : (
+      {as === 'fade' || as === 'morph' || as === 'swap' ? null : (
         <ChooseRow
           label={isOver ? words.passageStands : words.passageFrom}
           value={side ?? (isOver ? 'middle' : 'right')}

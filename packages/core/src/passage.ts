@@ -1,5 +1,5 @@
 /** How one screen takes the place of another while a drawing is tried as a prototype. */
-export const PASSAGES = ['fade', 'push', 'slide', 'over', 'swap', 'scroll'] as const;
+export const PASSAGES = ['fade', 'morph', 'push', 'slide', 'over', 'swap', 'scroll'] as const;
 export const PASSAGE_SIDES = ['right', 'left', 'top', 'bottom'] as const;
 export type PassageSide = (typeof PASSAGE_SIDES)[number];
 /** Where a screen can lie on another one. `under` is below what was pressed, as a menu. */
@@ -16,7 +16,7 @@ export type PassagePlace = (typeof PASSAGE_PLACES)[number];
 export const PASSAGE_EASES = ['out', 'in', 'both', 'even', 'spring'] as const;
 export type PassageEase = (typeof PASSAGE_EASES)[number];
 /**
- * `push` moves both screens, `slide` moves the new one over the last, and `over` lays it on the last one, which stays
+ * `morph` moves the things that are on both screens to their new places, and the others fade. `push` moves both screens, `slide` moves the new one over the last, and `over` lays it on the last one, which stays
  * behind it, as a dialog or a menu does. `swap` puts it in the place of the one that lies on top, and `scroll` stays on
  * the screen and brings the place into sight that the line leads to.
  */

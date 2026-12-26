@@ -202,16 +202,26 @@ To make a button on a screen lead on, put a rectangle over it and draw the line 
 seen while you try the screens. Press beside the buttons, and for a moment you see where they are. The other moves are buttons below the screen. A page of your own has the button too, as
 soon as there is a screen from the list of shapes, or a line that leads from one frame to another.
 
+With nothing chosen, it begins with the first screen that no line leads to. For another one, choose that and switch on “One to
+begin with” under “While you try the screens”. With several of them, the window has a list to begin with each. “Seen on”
+shows the screens in the outline of a phone, a tablet or a computer.
+
 Choose a line, and “While you try the screens” in the format panel says how the next screen comes:
 
-| Choice                              | What you see                                                                    |
-| ----------------------------------- | ------------------------------------------------------------------------------- |
-| Is there at once                    | The next screen, without a motion                                               |
-| Fades in                            | One goes as the other comes                                                     |
-| Pushes the last one away            | Both move, from the side that you choose                                        |
-| Slides over the last one            | Only the next one moves                                                         |
-| Lies on the last one                | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
-| Takes the place of what lies on top | One dialog goes and the next one stands there, on the same screen               |
+| Choice                                 | What you see                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| Is there at once                       | The next screen, without a motion                                               |
+| Fades in                               | One goes as the other comes                                                     |
+| What is on both moves to its new place | A card grows into a page, a mark slides to the next tab. The rest fades         |
+| Pushes the last one away               | Both move, from the side that you choose                                        |
+| Slides over the last one               | Only the next one moves                                                         |
+| Lies on the last one                   | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
+| Takes the place of what lies on top    | One dialog goes and the next one stands there, on the same screen               |
+
+With “What is on both moves to its new place”, two things are the same when they have the same name, the same text, or come from
+the same [component](#components); of several, the first goes with the first. So copy a screen, move, enlarge or color what is on
+the copy, and draw a line to it. Places, sizes, turns, colors and the size of a text go bit by bit, and other forms and texts fade
+into each other. Real screens fade as a whole.
 
 A line between two things on the same screen is no move, unless you choose “Scrolls to it”: then the frame around its end
 scrolls until that is in sight.
