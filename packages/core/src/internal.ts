@@ -21,6 +21,7 @@ export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './edito
 export { componentsOf, type Listed } from './editor/components';
 export type { AskKind } from './asks';
 export type { TraitState } from './editor/traits';
+export { WAITING } from './editor/waiting';
 export { isComposing } from './editor/composing';
 export { type EditorState, type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';

@@ -212,7 +212,7 @@ export const zh: DiagramWords = {
   gridSize: '网格间距',
   formulas: '公式',
   whitePaper: '深色主题下也使用白纸',
-  background: '背景',
+  background: '背景颜色',
   container: '容器',
   isIn: '所在容器',
   noContainer: '无',

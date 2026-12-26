@@ -200,7 +200,7 @@ export const en: DiagramWords = {
   gridSize: 'Grid size',
   formulas: 'Formulas',
   whitePaper: 'White paper in the dark theme',
-  background: 'Background',
+  background: 'Background color',
   container: 'Container',
   isIn: 'Lies in',
   noContainer: 'None',

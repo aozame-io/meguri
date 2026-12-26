@@ -205,6 +205,8 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
+  netLoadBalancer: '负载均衡 LB',
+  netFirewall: 'WAF 安全',
   ...CLOUD_USES,
   rectangle: '处理 方框 输入框 卡片',
   roundedRectangle: '按钮',
@@ -220,7 +222,7 @@ export const SHAPE_USES: ShapeWords = {
   desktopScreen: '页面 屏幕 桌面 浏览器 网页 原型',
   dialogScreen: '页面 确认 弹窗 模态 窗口 警告 叠加 原型',
   stackFrame: '自动布局 列表 菜单 滚动 卡片 按钮',
-  swimlane: '泳道 分组 范围 框',
+  swimlane: '泳道 分组 范围 框 子网',
   swimlaneOnSide: '泳道 角色',
   umlLifeline: '时序图 序列图',
   message: '邮件',

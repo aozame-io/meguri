@@ -212,7 +212,7 @@ export const ja: DiagramWords = {
   gridSize: 'グリッドの間隔',
   formulas: '数式',
   whitePaper: 'ダークテーマでも紙を白くする',
-  background: '背景',
+  background: '背景の色',
   container: 'コンテナー',
   isIn: '入っている所',
   noContainer: 'なし',

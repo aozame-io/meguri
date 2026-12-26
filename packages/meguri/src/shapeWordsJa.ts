@@ -205,11 +205,15 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
+  netLoadBalancer: 'LB 負荷分散 振り分け',
+  netFirewall: 'WAF 防御',
+  netUser: 'ユーザー',
+  netUsers: 'ユーザー',
   ...CLOUD_USES,
   rectangle: '処理 四角 しかく 入力欄 カード',
   roundedRectangle: 'ボタン',
   rhombus: '判断 分岐 条件 ひしがた',
-  terminator: '開始 終了 端',
+  terminator: '開始 終了 端 スタート ストップ',
   parallelogram: 'データ 入出力',
   cylinder: 'データベース DB 保存 キュー',
   process: 'サブルーチン 関数',
@@ -220,7 +224,7 @@ export const SHAPE_USES: ShapeWords = {
   dialogScreen: '画面 確認 窓 モーダル ポップアップ 警告 重ねる 試作',
   stackFrame:
     'オートレイアウト 自動レイアウト 枠 並べる リスト 一覧 メニュー スクロール カード ボタン スタック',
-  swimlane: 'レーン 枠 囲み 囲う 範囲 グループ',
+  swimlane: 'レーン 枠 囲み 囲う 範囲 グループ サブネット',
   swimlaneOnSide: 'レーン 担当',
   umlLifeline: 'シーケンス図',
   message: 'メール 手紙',
