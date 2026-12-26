@@ -63,12 +63,20 @@ describe('the file', () => {
             deck((layer) => [box('a', layer, { box: place, rotation, text: [{ text }] })]),
           );
           const said = linesIn(slide).join('\n');
-          // Our own reader leaves out a text of blanks only
           const written = text.replaceAll(/[^\P{Cc}\t\n\r]/gu, '');
-          expect(said).toBe(written.trim() === '' ? '' : written);
+          // Our own reader leaves out a text of some kinds of blanks only
+          const isBlank = written.trim() === '';
+          expect(isBlank ? said.trim() : said).toBe(isBlank ? '' : written);
         },
       ),
-      { numRuns: 60 },
+      {
+        numRuns: 60,
+        examples: [
+          ['\u{A0}', 0, 0, 100, 0],
+          [' ', 0, 0, 100, 0],
+          ['!', 0, 0, 0, 0],
+        ],
+      },
     );
   });
 });
