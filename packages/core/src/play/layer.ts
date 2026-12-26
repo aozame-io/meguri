@@ -204,7 +204,7 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
       const spot = areas.spotOf(scene, one);
       if (spot === undefined) return [];
       const place = placed(key, { label, spot }, press);
-      place.toggleAttribute('data-turns', key.startsWith('turn '));
+      place.toggleAttribute('data-turns', key.startsWith('turn ') || key.startsWith('film '));
       place.toggleAttribute('data-paused', key.startsWith('film ') && films.isPaused(one) === true);
       // A finger would scroll the page instead
       place.style.touchAction = dragged.has(one) ? 'none' : '';

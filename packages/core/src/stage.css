@@ -623,7 +623,7 @@
     background: light-dark(rgb(42 91 215 / 12%), rgb(123 160 255 / 16%));
   }
 
-  /* One that turns a component looks as the component does under the pointer */
+  /* One that turns a component looks as the component does under the pointer, and nothing dims a video */
   .meguri-play > button[data-turns]:hover:not(:focus-visible),
   .meguri-play-scroll > button[data-turns]:hover:not(:focus-visible) {
     outline: none;
