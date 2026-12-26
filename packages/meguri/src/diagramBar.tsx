@@ -167,6 +167,7 @@ export function DiagramBar(props: DiagramBarProps) {
               <>
                 <MenuItem title={words.flipAcross} onClick={() => commands?.flip('x')} />
                 <MenuItem title={words.flipDown} onClick={() => commands?.flip('y')} />
+                <MenuItem title={words.scaleWith} onClick={() => commands?.scaleWith(true)} />
                 <MenuItem title={words.copyLook} onClick={() => commands?.copyLook()} />
               </>
             )}

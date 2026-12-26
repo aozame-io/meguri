@@ -18,7 +18,6 @@ import { Button, Choice, Dialog, DialogActions, TextField } from '#najimu-ui';
 
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, ColorRow } from './fields';
-import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
 import s from './chart.module.css';
@@ -137,7 +136,6 @@ export function ChartPart({ commands, words }: { commands: Commands; words: Diag
   const chart = commands.chart();
   if (chart === undefined) return null;
   const change = (to: Partial<Chart>): void => commands.setChart({ ...chart, ...to });
-  const swatches = swatchesOf(words.colorNames);
   return (
     <section className={p['part']} aria-label={words.chart}>
       <h3 className={p['title']}>{words.chart}</h3>
@@ -176,8 +174,7 @@ export function ChartPart({ commands, words }: { commands: Commands; words: Diag
             key={at}
             label={words.chartColor(name === '' ? String(at + 1) : name)}
             value={chartColor(chart, at)}
-            swatches={swatches}
-            swatchesLabel={words.swatches}
+            words={words}
             onChange={(color) => {
               if (color !== undefined)
                 commands.setChart(withChartColor(chart, at, color), `chart color ${String(at)}`);

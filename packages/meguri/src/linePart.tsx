@@ -18,7 +18,6 @@ import { Choice } from '#najimu-ui';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import type { BodyName, RouteName } from './lineWords';
-import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
 
@@ -144,8 +143,7 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
           label={words.lineFill}
           value={line.look.fill}
           standard="#ffffff"
-          swatches={swatchesOf(words.colorNames)}
-          swatchesLabel={words.swatches}
+          words={words}
           onChange={(fill) =>
             editor.edit((page) => withLook(page, ids, { fill }), { group: 'line-fill' })
           }

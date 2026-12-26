@@ -6,7 +6,6 @@ import { placedAt, turnedTo } from '@meguri-dev/core/internal';
 import { Choice } from '#najimu-ui';
 
 import { ColorRow, NumberRow } from './fields';
-import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -103,8 +102,7 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
         label={words.background}
         value={page.background}
         standard="#ffffff"
-        swatches={swatchesOf(words.colorNames)}
-        swatchesLabel={words.swatches}
+        words={words}
         onChange={(background) => set({ background }, 'background')}
       />
     </section>
