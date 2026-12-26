@@ -8,4 +8,6 @@ npm install
 npm run dev
 ```
 
+`npm run check` checks the types. It uses the type checker of Bun, which `npm install` brings along.
+
 `meguri` is not on npm yet, so `npm install` works from its first version on.
