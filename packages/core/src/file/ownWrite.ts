@@ -136,6 +136,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     sizing: thing.sizing,
     span: thing.span,
     floats: set(thing.floats === true),
+    mode: thing.mode,
     anchors: thing.anchors,
     ports: thing.ports?.map(pair),
     columns: thing.columns,

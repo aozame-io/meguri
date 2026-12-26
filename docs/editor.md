@@ -1114,12 +1114,29 @@ In the [dark theme](#size-words-and-theme) each color becomes one that suits dar
 “In the dark theme” under a color of the list, and pick one: a green brand may be amber there. Pictures for a dark page have
 it too, the CSS says `light-dark(…)`, and so does a `.drawio` file, which diagrams.net understands.
 
+Two more kinds of styles are not about the look:
+
+- **Words** are what shapes say. Change them once, and every button that says “Order” says “Buy”.
+- **Shown or hidden** is a switch for all that goes by it, such as the badges of a sale.
+
 Give a shape another color or length by hand, and it goes by the style no longer. A deleted style leaves everything as it looks. The
 copies of a [component](#components) go by the styles that the component goes by.
 
 Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several
 drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
+
+### Modes
+
+A mode is another set of values for the styles: a dark app, another language, a brand of a customer. Choose nothing, and add
+one with the plus sign beside “Styles”. It begins as everything is now. While it is chosen under “Mode”, what you change in the
+list of styles is changed for this mode only. Choose “Standard” to go back.
+
+A frame can be in a mode of its own, together with all that lies in it: choose it, and take one under “Mode in here”. Two
+copies of a screen show the day and the evening, or English and German, side by side. What you drag into the frame takes its
+values.
+
+A [kit](#kits-components-of-other-drawings) has the values of the mode that its drawing was saved in.
 
 ### The colors of what is chosen
 

@@ -33,6 +33,7 @@ import { steps } from './sampleLists';
 import { masked } from './sampleMasks';
 import { circle } from './sampleMath';
 import { mermaid } from './sampleMermaid';
+import { moded } from './sampleModes';
 import { office } from './sampleNetwork';
 import { paints } from './samplePaints';
 import { phone } from './samplePassages';
@@ -75,6 +76,7 @@ export const samples = {
   hills,
   gridded,
   masked,
+  moded,
   products,
   sizes,
   wired,

@@ -10,9 +10,9 @@ import {
 import { soundExports } from '../exported';
 import { SLOTS } from '../slide';
 import { readExported } from './exported';
-import type { Find } from './find';
+import { heard, said, type Find } from './find';
 import { readAnchors, readSizing, readStack } from './stacks';
-import { flag, list, number, oneOf, partsOf, type Read } from './values';
+import { flag, list, number, oneOf, partsOf, string, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
 const ROWS = 'meguriRows';
@@ -22,6 +22,7 @@ const MASKS = 'meguriMask';
 const STAYS = 'meguriStays';
 const FLOATS = 'meguriFloats';
 const SPAN = 'meguriSpan';
+const MODE = 'meguriMode';
 const SCROLLS = 'meguriScroll';
 const WAYS = ['down', 'across', 'both'] as const satisfies readonly Scrolls[];
 
@@ -41,6 +42,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     sizing: get('sizing', readSizing, undefined),
     span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
     floats: get('floats', flag, undefined),
+    mode: get('mode', string, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
     rows: get('rows', readColumns, undefined),
@@ -85,8 +87,9 @@ export const columnsIn = ({
 
 export function clipsOf(
   find: Find,
-): Pick<Arranged, 'clips' | 'floats' | 'masks' | 'scrolls' | 'span' | 'stays'> {
+): Pick<Arranged, 'clips' | 'floats' | 'masks' | 'mode' | 'scrolls' | 'span' | 'stays'> {
   const way = find(SCROLLS);
+  const mode = heard(find(MODE));
   const span = Number(find(SPAN)?.trim() ?? '');
   const scrolls = WAYS.find((one) => one === way);
   return {
@@ -94,6 +97,7 @@ export function clipsOf(
     ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
     ...(find(STAYS) === '1' ? { stays: true } : {}),
+    ...(mode === undefined ? {} : { mode }),
     ...(find(FLOATS) === '1' ? { floats: true } : {}),
     ...(span > 1 && Number.isFinite(span) ? { span: soundSpan(span) } : {}),
   };
@@ -104,6 +108,7 @@ export const clipsIn = ({
   scrolls,
   stays,
   floats,
+  mode,
   span,
 }: Arranged): Record<string, string | undefined> => ({
   [CLIPS]: clips === true ? '1' : undefined,
@@ -111,5 +116,6 @@ export const clipsIn = ({
   [SCROLLS]: scrolls,
   [STAYS]: stays === true ? '1' : undefined,
   [FLOATS]: floats === true ? '1' : undefined,
+  [MODE]: said(mode),
   [SPAN]: span === undefined ? undefined : String(span),
 });

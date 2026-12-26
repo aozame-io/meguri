@@ -18,6 +18,7 @@ import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
+import { turnToEvening } from './diagramModes';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -62,6 +63,7 @@ export const plays = {
   growBadge,
   layInGrid,
   maskPicture,
+  turnToEvening,
   changeBorder,
   showFormat,
   startButton,
