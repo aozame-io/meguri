@@ -21,6 +21,7 @@ import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
 import { takeOffers } from './diagramOffers';
+import { putBetween } from './diagramOntoLine';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -53,6 +54,7 @@ import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
+  putBetween,
   takeOffers,
   findAction,
   makeList,

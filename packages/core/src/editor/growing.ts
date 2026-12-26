@@ -5,6 +5,8 @@ import type { Line, Page, Shape } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import { isTable, spotOf } from '../shapes/tables';
 import { stepOf } from '../workflow/workflow';
+import type { AddingOptions } from './adding';
+import type { Stamp } from './commands';
 import { BEFORE_STEP, continuing, fresh, type ContinuingOptions } from './continuing';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
@@ -111,7 +113,10 @@ function withTwin(
 }
 
 /** The next shape on a side, as the arrows beside a shape put it there, and those that go by the tree. */
-export function growing(editor: Editor, options: ContinuingOptions) {
+export function growing(
+  editor: Editor,
+  options: ContinuingOptions & Pick<AddingOptions, 'withNew'>,
+) {
   const { show, workflow } = options;
   const arrows = continuing(editor, options);
   const next = (side: Side, id: string): void => {
@@ -147,6 +152,21 @@ export function growing(editor: Editor, options: ContinuingOptions) {
     hasTrunk(): boolean {
       const at = now();
       return at?.branches.some(({ to }) => to === at.shape) === true;
+    },
+    /** Something from a list, joined with the chosen shape, on the side that the others there stand on. `false` when nothing can be joined so. */
+    addJoined(what: Stamp): boolean {
+      const at = now();
+      if (at === undefined || editor.state().fixed) return false;
+      const made = options.withNew(what, middle(at.shape.box), undefined);
+      const [id, second] = made.ids;
+      const other = made.page.things.find((thing) => thing.id === id);
+      if (second !== undefined || other?.kind !== 'shape') return false;
+      const trunk = at.branches.find(({ to }) => to === at.shape);
+      const side = at.branches.some(({ from }) => from === at.shape)
+        ? growsTo(at.shape, at.branches)
+        : trunk && growsTo(trunk.from, at.branches);
+      arrows.continue(side ?? 's', at.shape.id, other);
+      return true;
     },
     /** One more under the chosen shape: after the others there, or else on the side the tree grows to. */
     addChild(): void {
