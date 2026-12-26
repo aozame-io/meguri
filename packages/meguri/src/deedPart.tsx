@@ -4,6 +4,7 @@ import type { Commands, Deed, Shape, Styles } from '@meguri-dev/core';
 import {
   DEEDS,
   isOnScreen,
+  isWholeScreen,
   isPlayable,
   patched,
   valuedIn,
@@ -11,7 +12,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { PlusIcon, TrashIcon } from '#icons';
-import { Muted, ToolButton } from '#najimu-ui';
+import { Choice, Muted, ToolButton } from '#najimu-ui';
 
 import { CheckRows, WorthRow } from './checkRows';
 import { ChooseRow, NumberRow } from './fields';
@@ -126,6 +127,7 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
   const { deeds = [] } = shape;
   const isShown =
     deeds.length > 0 ||
+    shape.starts === true ||
     (isPlayable(editor.diagram(), editor.page()) && isOnScreen(editor.scene(), shape.id));
   if (!isShown) return null;
   const styles = commands.styles();
@@ -151,6 +153,21 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
           onClick={() => put((now) => [...now, { does: 'back' }])}
         />
       </div>
+      {shape.starts === true || isWholeScreen(editor.scene(), shape.id) ? (
+        <Choice
+          type="checkbox"
+          checked={shape.starts === true}
+          onChange={(starts: boolean) => {
+            editor.edit((page) =>
+              patched(page, ids, (thing) =>
+                thing.kind === 'shape' ? { ...thing, starts: starts || undefined } : thing,
+              ),
+            );
+          }}
+        >
+          {words.starts}
+        </Choice>
+      ) : null}
       {deeds.length === 0 ? <Muted>{words.noDeeds}</Muted> : null}
       {deeds.map((deed, i) => {
         const number = i + 1;

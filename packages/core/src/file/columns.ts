@@ -21,6 +21,7 @@ const SQUARES = 'meguriSquares';
 const CLIPS = 'meguriClip';
 const MASKS = 'meguriMask';
 const STAYS = 'meguriStays';
+const STARTS = 'meguriStarts';
 const FLOATS = 'meguriFloats';
 const SPAN = 'meguriSpan';
 const MODE = 'meguriMode';
@@ -53,6 +54,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     masks: get('masks', flag, undefined),
     scrolls: get('scrolls', oneOf(...WAYS), undefined),
     stays: get('stays', flag, undefined),
+    starts: get('starts', flag, undefined),
     slot: get('slot', oneOf(...SLOTS), undefined),
     ...(exports === undefined ? {} : { exports }),
     ...(deeds.length === 0 ? {} : { deeds }),
@@ -90,7 +92,7 @@ export const columnsIn = ({
 
 export function clipsOf(
   find: Find,
-): Pick<Arranged, 'clips' | 'floats' | 'masks' | 'mode' | 'scrolls' | 'span' | 'stays'> {
+): Pick<Arranged, 'clips' | 'floats' | 'masks' | 'mode' | 'scrolls' | 'span' | 'starts' | 'stays'> {
   const way = find(SCROLLS);
   const mode = heard(find(MODE));
   const span = Number(find(SPAN)?.trim() ?? '');
@@ -100,6 +102,7 @@ export function clipsOf(
     ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
     ...(find(STAYS) === '1' ? { stays: true } : {}),
+    ...(find(STARTS) === '1' ? { starts: true } : {}),
     ...(mode === undefined ? {} : { mode }),
     ...(find(FLOATS) === '1' ? { floats: true } : {}),
     ...(span > 1 && Number.isFinite(span) ? { span: soundSpan(span) } : {}),
@@ -110,6 +113,7 @@ export const clipsIn = ({
   masks,
   scrolls,
   stays,
+  starts,
   floats,
   mode,
   span,
@@ -118,6 +122,7 @@ export const clipsIn = ({
   [MASKS]: masks === true ? '1' : undefined,
   [SCROLLS]: scrolls,
   [STAYS]: stays === true ? '1' : undefined,
+  [STARTS]: starts === true ? '1' : undefined,
   [FLOATS]: floats === true ? '1' : undefined,
   [MODE]: said(mode),
   [SPAN]: span === undefined ? undefined : String(span),

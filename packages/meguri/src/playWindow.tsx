@@ -10,10 +10,10 @@ import {
   type Screens,
   type Stage,
 } from '@meguri-dev/core';
-import { isPlayable } from '@meguri-dev/core/internal';
+import { isPlayable, startsOn } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, PlayIcon, ResetIcon } from '#icons';
-import { useEffect, useId, useRef, useState } from '#jsx';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
 import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
@@ -30,6 +30,8 @@ type Began = {
   scenarios: readonly Scenario[];
   screens: Screens | undefined;
   start: string | undefined;
+  /** Those that a reader can begin with. */
+  starts: ReturnType<typeof startsOn>;
   /** Whether the drawing is only read. */
   isFixed: boolean;
 };
@@ -39,13 +41,48 @@ const beginning = ({ stage: { editor }, screens }: PlayProps): Began => ({
   scenarios: scenariosOf(editor.diagram(), editor.page()),
   screens,
   start: editor.selection()[0],
+  starts: startsOn(editor.scene()),
   isFixed: editor.state().fixed,
 });
+
+type ListProps = {
+  label: string;
+  value: string;
+  options: readonly (readonly [value: string, label: string])[];
+  onChange: (value: string) => void;
+};
+function List({ label, value, options, onChange }: ListProps) {
+  return (
+    <Select
+      className={s['list']}
+      aria-label={label}
+      value={value}
+      onChange={(event: FieldEvent) => onChange(valueOf(event))}
+    >
+      {options.map(([one, name]) => (
+        <option key={one} value={one}>
+          {name}
+        </option>
+      ))}
+    </Select>
+  );
+}
+const DEVICES = ['none', 'phone', 'tablet', 'computer'] as const;
+type Device = (typeof DEVICES)[number];
 
 /** The screens one at a time, from the chosen one or the first. */
 function Played({ began, words }: { began: Began; words: DiagramWords }) {
   const ref = useRef<HTMLDivElement>(null);
+  const { scenarios, starts } = began;
   const [scenario, setScenario] = useState('');
+  const isStart = starts.some(({ id }) => id === began.start);
+  const isOwn = began.start !== undefined && !isStart;
+  const [start, setStart] = useState((isStart ? began.start : isOwn ? '' : starts[0]?.id) ?? '');
+  const [device, setDevice] = useState<Device>('none');
+  const deviceRef = useRef(device);
+  useLayoutEffect(() => {
+    deviceRef.current = device;
+  }, [device]);
   const [player, setPlayer] = useState<Player | undefined>(undefined);
   const [, setTimes] = useState(0);
   useEffect(() => {
@@ -55,16 +92,16 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
       diagram: began.diagram,
       page: began.page,
       screens: began.screens,
-      start: began.start,
+      start: start === '' ? began.start : start,
       scenario: scenario === '' ? undefined : scenario,
+      fills: () => deviceRef.current !== 'none',
       onChange: () => setTimes((times: number) => times + 1),
     });
     setPlayer(made);
     return () => {
       made.destroy();
     };
-  }, [began, scenario]);
-  const { scenarios } = began;
+  }, [began, scenario, start]);
   const moves = player?.moves() ?? [];
   // The others are places on the screen itself
   const beside = moves.filter(({ place }) => place === undefined);
@@ -86,26 +123,45 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
         <span className={s['name']} role="status">
           {player?.now()?.name ?? ''}
         </span>
-        {scenarios.length === 0 ? null : (
-          <Select
-            aria-label={words.playScenario}
-            value={scenario}
-            onChange={(event: FieldEvent) => {
-              setScenario(valueOf(event));
+        {starts.length + Number(isOwn) < 2 ? null : (
+          <List
+            label={words.playFrom}
+            value={start}
+            options={[
+              ...(isOwn ? [['', words.playChosen] as const] : []),
+              ...starts.map(({ id, name }) => [id, name] as const),
+            ]}
+            onChange={(next) => {
+              setStart(next);
               // The buttons of the last one go at once, not with the effect
               setPlayer(undefined);
             }}
-          >
-            <option value="">{words.playAll}</option>
-            {scenarios.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </Select>
+          />
         )}
+        {scenarios.length === 0 ? null : (
+          <List
+            label={words.playScenario}
+            value={scenario}
+            options={[
+              ['', words.playAll],
+              ...scenarios.map(({ id, label }) => [id, label] as const),
+            ]}
+            onChange={(next) => {
+              setScenario(next);
+              setPlayer(undefined);
+            }}
+          />
+        )}
+        <List
+          label={words.playOn}
+          value={device}
+          options={DEVICES.map((one) => [one, words.playDevices[one]] as const)}
+          onChange={(next) => setDevice(DEVICES.find((one) => one === next) ?? 'none')}
+        />
       </div>
-      <div ref={ref} className={s['screen']} />
+      <div className={s['screen']} data-device={device}>
+        <div ref={ref} className={s['device']} />
+      </div>
       <div className={s['moves']} role="group" aria-label={words.playMoves}>
         {beside.map((move) => (
           <Button key={`${move.line} ${move.to}`} onClick={() => player?.go(move)}>

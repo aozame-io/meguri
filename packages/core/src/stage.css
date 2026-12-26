@@ -482,6 +482,13 @@
     transform-origin: 0 0;
   }
 
+  /* One screen on its way to another */
+  .meguri-play-morph {
+    grid-area: 1 / 1;
+    place-self: start left;
+    pointer-events: none;
+  }
+
   /* Over the screen that a dialog is laid on */
   .meguri-play-shade {
     background: rgb(0 0 0 / 40%);

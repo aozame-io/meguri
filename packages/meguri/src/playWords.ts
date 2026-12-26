@@ -14,6 +14,12 @@ export type PlayWords = DeedWords & {
   playAll: string;
   /** The name of the buttons that lead to other screens. */
   playMoves: string;
+  /** The list of the screens that it can begin with, and the first in it. */
+  playFrom: string;
+  playChosen: string;
+  /** The list of what the screens are seen in. */
+  playOn: string;
+  playDevices: Readonly<Record<'none' | 'phone' | 'tablet' | 'computer', string>>;
   /** On a screen that leads nowhere. */
   playEnd: string;
   /** What to do about that, for whoever can edit the drawing. */
@@ -52,6 +58,10 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playScenario: 'Scenario',
     playAll: 'All screens',
     playMoves: 'Go on to',
+    playFrom: 'Begin with',
+    playChosen: 'What was chosen',
+    playOn: 'Seen on',
+    playDevices: { none: 'No device', phone: 'Phone', tablet: 'Tablet', computer: 'Computer' },
     playEnd: 'Nothing leads on from here.',
     playHint: 'Draw a line from a button to another screen, and a press on it leads there.',
     playClose: 'Close',
@@ -60,6 +70,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     passages: {
       none: 'Is there at once',
       fade: 'Fades in',
+      morph: 'What is on both moves to its new place',
       push: 'Pushes the last one away',
       slide: 'Slides over the last one',
       over: 'Lies on the last one',
@@ -117,6 +128,15 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playScenario: 'シナリオ',
     playAll: 'すべての画面',
     playMoves: '次に進む',
+    playFrom: '始める画面',
+    playChosen: '選んでいた画面',
+    playOn: '見る端末',
+    playDevices: {
+      none: '端末なし',
+      phone: 'スマートフォン',
+      tablet: 'タブレット',
+      computer: 'パソコン',
+    },
     playEnd: 'ここから進む先はありません。',
     playHint: 'ボタンからほかの画面へ線を引くと、押して進めるようになります。',
     playClose: '閉じる',
@@ -125,6 +145,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     passages: {
       none: 'すぐに切り替える',
       fade: 'ふわっと切り替える',
+      morph: '同じ図形が次の場所へ動く',
       push: '前の画面を押し出す',
       slide: '前の画面にかぶさる',
       over: '前の画面に重ねて出す',
@@ -182,6 +203,10 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playScenario: '场景',
     playAll: '所有页面',
     playMoves: '前往',
+    playFrom: '起始页面',
+    playChosen: '选中的页面',
+    playOn: '显示设备',
+    playDevices: { none: '无设备', phone: '手机', tablet: '平板电脑', computer: '电脑' },
     playEnd: '从这里没有后续页面。',
     playHint: '从按钮向其他页面画一条线，点按按钮即可前往。',
     playClose: '关闭',
@@ -190,6 +215,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     passages: {
       none: '立即切换',
       fade: '淡入',
+      morph: '相同的图形移动到新位置',
       push: '推开上一页面',
       slide: '滑动覆盖上一页面',
       over: '叠放在上一页面上',

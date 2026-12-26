@@ -77,6 +77,9 @@ function wholeOf(scene: Scene, id: string): string | undefined {
 /** Whether both are on the same screen. */
 export const isOneScreen = (scene: Scene, a: string, b: string): boolean =>
   wholeOf(scene, a) === wholeOf(scene, b);
+/** Whether a shape is a screen itself, and not something on one. */
+export const isWholeScreen = (scene: Scene, id: string): boolean =>
+  wholeOf(scene, id) === id && isOnScreen(scene, id);
 /** Whether a shape is a screen that is only drawn, or stands on some screen. */
 export function isOnScreen(scene: Scene, id: string): boolean {
   const shape = scene.placed.get(id)?.shape;
@@ -87,6 +90,13 @@ export function isOnScreen(scene: Scene, id: string): boolean {
   );
 }
 
+/** The screens of a page that a reader can begin with, in the order of the drawing. */
+export const startsOn = (scene: Scene): { readonly id: string; readonly name: string }[] =>
+  scene.order.flatMap((thing) =>
+    thing.kind === 'shape' && thing.starts === true && wholeOf(scene, thing.id) === thing.id
+      ? [{ id: thing.id, name: nameOf(scene, thing.id) }]
+      : [],
+  );
 export const nameOf = (scene: Scene, id: string): string => {
   const shape = scene.placed.get(id)?.shape;
   if (shape === undefined) return '';
@@ -189,6 +199,7 @@ export function prototypeOf(
         thing.kind === 'shape' && isOn(thing.id) ? [thing] : [],
       );
       const [first] = [
+        ...shapes.filter((shape) => shape.starts === true),
         ...shapes.filter((shape) => moves.has(shape.id) && !reached.has(shape.id)),
         ...shapes.filter((shape) => screenOf(shape) !== undefined),
         ...shapes.filter((shape) => moves.has(shape.id)),

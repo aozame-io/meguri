@@ -20,12 +20,58 @@
   overflow-wrap: anywhere;
 }
 
+/* A list is as wide as what it says: there are several beside the name */
+.list {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+
 /* The screen is as large as there is room, so the room does not go by the screen */
 .screen {
   height: 60vh;
   overflow: hidden;
   background: var(--najimu-bg);
   border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
+}
+
+.device {
+  box-sizing: border-box;
+  height: 100%;
+}
+
+/* A plain edge around the screen: no device in particular */
+.screen:not([data-device="none"]) {
+  display: grid;
+  place-items: center;
+  padding: var(--najimu-space-xs);
+}
+
+.screen:not([data-device="none"]) > .device {
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--najimu-bg);
+  border: 10px solid var(--najimu-text-muted);
+}
+
+.screen[data-device="phone"] > .device {
+  aspect-ratio: 390 / 844;
+  /* stylelint-disable-next-line najimu/token-values -- the corner of a phone, not of a part of the editor */
+  border-radius: 36px;
+}
+
+.screen[data-device="tablet"] > .device {
+  aspect-ratio: 820 / 1180;
+  /* stylelint-disable-next-line najimu/token-values -- the corner of a tablet */
+  border-radius: 24px;
+}
+
+.screen[data-device="computer"] > .device {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 16 / 10;
   border-radius: var(--najimu-radius-s);
 }
 

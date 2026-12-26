@@ -1,5 +1,5 @@
 /** One screen of a drawing that is played: the real one or what is drawn, and the places on it that can be pressed. */
-import type { Box } from '../canvas/geometry';
+import type { Box, Point } from '../canvas/geometry';
 import { mark, paint, tidy } from '../canvas/marks';
 import { catalogOf, propsOf } from '../catalog/placed';
 import { boundsOf, type Scene } from '../draw/scene';
@@ -29,6 +29,10 @@ export type Layer = {
   readonly boxIn: (scene: Scene, id: string) => Box | undefined;
   /** The place of a shape that something begins at, or the whole screen. */
   readonly elementOf: (id: string) => HTMLElement | undefined;
+  /** Whether it is a real screen, and not what is drawn. */
+  readonly isReal: boolean;
+  /** How far a frame on it is scrolled. */
+  readonly scrolledBy: (id: string) => Point;
   /** Scrolls until that shape is in sight. */
   readonly reveal: (id: string, isCalm: boolean) => void;
 };
@@ -207,6 +211,8 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     id,
     frame,
     draw,
+    isReal: real !== undefined,
+    scrolledBy: (one) => areas.scrolledBy(one),
     elementOf: (one) => (one === id ? frame : elements.get(one)),
     reveal(one, isCalm) {
       areas.reveal(view().scene, one, isCalm);

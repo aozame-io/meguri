@@ -150,6 +150,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     masks: set(thing.masks === true),
     scrolls: thing.scrolls,
     stays: set(thing.stays === true),
+    starts: set(thing.starts === true),
     exports: thing.exports,
     chart: chartAs(thing.chart),
     slot: thing.slot,

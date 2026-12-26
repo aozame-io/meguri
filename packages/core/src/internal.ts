@@ -154,7 +154,7 @@ export { leversOf, pulledTo } from './shapes/levers';
 export { FEWEST_CORNERS, MOST_CORNERS, raysOf, withRays } from './shapes/rays';
 export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
 export { around, familyOf, isOnLine } from './shapes/place';
-export { isOneScreen, isOnScreen } from './play/moves';
+export { isOneScreen, isOnScreen, isWholeScreen, startsOn } from './play/moves';
 export { isPlayable } from './play/playable';
 export { valuedIn, worthOf } from './play/values';
 export { isFor } from './shapes/ruling';

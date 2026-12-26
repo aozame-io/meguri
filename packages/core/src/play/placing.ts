@@ -16,6 +16,18 @@ export type Step = {
 };
 /** A screen that is seen, with what darkens the one behind it when it is laid over that. */
 export type Shown = Layer & { readonly step: Step; readonly shade?: HTMLElement };
+/** What is seen of the way: the last screen, and those that it and others are laid over. */
+export const seenOf = (way: readonly Step[]): readonly Step[] =>
+  way.slice(
+    Math.max(
+      0,
+      way.findLastIndex(({ by }) => by?.as !== 'over'),
+    ),
+  );
+
+export const partsOf = (some: readonly Shown[]): HTMLElement[] =>
+  some.flatMap(({ frame, shade }) => (shade === undefined ? [frame] : [shade, frame]));
+
 type Placed = Box & { readonly scale: number };
 
 /** `end` is 0 at the start of the room, and 1 at the end. */
@@ -46,13 +58,16 @@ const DOWN: Readonly<Record<string, number>> = {
   bottomRight: 1,
 };
 
-export function placeAll(host: HTMLElement, scene: Scene, layers: readonly Shown[]): void {
+/** `fills`: a screen that is smaller than the host is made as large as that. */
+export function placeAll(
+  host: HTMLElement,
+  { scene, layers, fills }: { scene: Scene; layers: readonly Shown[]; fills: boolean },
+): void {
   const [back] = layers;
   if (back === undefined) return;
   const all: Placed = { x: 0, y: 0, width: host.clientWidth, height: host.clientHeight, scale: 1 };
   const sizeIn = (id: string, most: number) => {
     const box = boundsOf(scene, id) ?? { width: 1, height: 1 };
-    // Never larger than it is: a real screen would look like another one
     const scale = Math.min(most, all.width / box.width, all.height / box.height);
     return { width: box.width * scale, height: box.height * scale, scale };
   };
@@ -64,7 +79,8 @@ export function placeAll(host: HTMLElement, scene: Scene, layers: readonly Shown
       y: along(around.y, around.height - size.height, DOWN[side] ?? 0.5),
     };
   };
-  const base = placeOf(back.id, all);
+  // Else never larger than it is: a real screen would look like another one
+  const base = placeOf(back.id, fills ? { ...all, scale: Infinity } : all);
   /** Below what was pressed on the screen behind it, or above that where there is no room. */
   const under = (id: string, at: string, behind: Shown, place: Placed): Placed | undefined => {
     const [corner, box] = [boundsOf(scene, behind.id), behind.boxIn(scene, at)];
