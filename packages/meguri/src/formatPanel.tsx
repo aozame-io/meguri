@@ -250,7 +250,7 @@ export function FormatPanel({
         </>
       )}
       {shape === undefined || isCell || isText ? null : (
-        <FormPart key={ids.join(' ')} {...some} shape={shape} />
+        <FormPart key={`form ${ids.join(' ')}`} {...some} shape={shape} />
       )}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />
