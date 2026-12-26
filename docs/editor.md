@@ -1482,6 +1482,10 @@ The pencil in the search puts other words in their place: “Replace” in the t
 next, and “Replace all” in all of them, on every page. The new words take the look of the ones that were there, and undo
 brings all of them back in one step.
 
+Ctrl+K, or “Find an action…” in the menu of the right button on an empty place, lists all that can be done now: the
+buttons of the editor, the items of its menus and the shapes of the list. Type a part of the name, such as `front` or `png`, and press
+Enter. What fits to the chosen shapes is only there while they are chosen.
+
 “Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 
@@ -1626,6 +1630,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                             |
 | Ctrl+L                     | Locks what is chosen                                                                           |
 | Ctrl+F                     | Finds a text                                                                                   |
+| Ctrl+K                     | Finds an action by its name                                                                    |
 | Shift+1                    | Shows everything                                                                               |
 | Shift+2                    | Shows what is chosen                                                                           |
 | Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                         |
@@ -1771,6 +1776,47 @@ With nothing chosen, the format panel has “White paper in the dark theme”, w
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
 `drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
 
+## Colors, fonts and menu items of your app
+
+- `colors` are the colors that every color field offers first, in place of ours. The first eight are also beside a text
+  that is being written. Any other color can still be chosen.
+- `fonts` are the names of the fonts to choose from, in place of ours. Load them on the page, as with `@font-face`.
+- `menuItems` adds to the [menu of the right button](#the-menu-of-the-right-button). It is a function, so that the items can depend on what is chosen.
+  `onClick` does something in your app. `edit` returns the drawing as it is to be, which is one step to undo; with `readOnly`
+  such an item is not there. Ctrl+K finds the items too.
+
+```tsx file=src/Branded.tsx
+import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
+
+const colors: ColorChoice[] = [
+  { value: '#0b3954', name: 'Night' },
+  { value: '#bfd7ea', name: 'Mist' },
+  { value: '#ff5a5f', name: 'Coral' },
+];
+const menuItems: MenuItemsOf = ({ chosen }) =>
+  chosen.length === 0
+    ? []
+    : [
+        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
+        {
+          title: 'Hide it',
+          edit: (diagram) => ({
+            ...diagram,
+            pages: diagram.pages.map((page) => ({
+              ...page,
+              things: page.things.map((thing) =>
+                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
+              ),
+            })),
+          }),
+        },
+      ];
+
+export function Branded() {
+  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
+}
+```
+
 ## Large drawings
 
 From 300 shapes and lines on, only those in and around the part in sight are put on the page. The others follow as
@@ -1836,6 +1882,9 @@ Working on a drawing together.
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
 | `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                  |
+| `colors`              | `readonly ColorChoice[]`                | The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.                                                                                                             |
+| `fonts`               | `readonly string[]`                     | The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.                                                                                                                                                             |
+| `menuItems`           | `MenuItemsOf`                           | More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.                                                     |
 | `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                             |
 | `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                      |
 | `screens`             | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. |

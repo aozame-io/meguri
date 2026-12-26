@@ -5,6 +5,8 @@ import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
 import { useEffect, useId, useState } from '#jsx';
 import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 
+import { useActionSearch } from './actionSearch';
+import { AppMenu, type MenuItemsOf } from './appMenu';
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';
 import type { DiagramWords } from './words';
@@ -20,6 +22,8 @@ export type DrawingProps = {
   readOnly: boolean;
   /** How the menu was asked for last. */
   asked: MenuAsked | undefined;
+  /** What the app adds to the menu. */
+  items: MenuItemsOf | undefined;
   /** What the browser does not let the menu do; nothing when it did. */
   onFailed: (what: Failure | undefined) => void;
 };
@@ -28,6 +32,8 @@ type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   /** The window for the look as a text, and what fills it. */
   styleId: string;
   onStyle: () => void;
+  /** Opens the window that finds an action by its name. */
+  onFind: () => void;
 };
 
 /** The place of the drawing, with what a right click, a long press or the menu key brings up there. */
@@ -44,16 +50,20 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
   const styleId = useId();
   const [style, setStyle] = useState({ text: '', turn: 0 });
   const { words } = rest;
+  const { find, actionWindow } = useActionSearch(hostRef, words);
   const items = {
     ...rest,
     styleId,
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
+    onFind: find,
   };
+  const Items = rest.readOnly ? LookingItems : EditingItems;
   const menu =
-    stage === undefined ? null : rest.readOnly ? (
-      <LookingItems {...items} stage={stage} />
-    ) : (
-      <EditingItems {...items} stage={stage} />
+    stage === undefined ? null : (
+      <>
+        <Items {...items} stage={stage} />
+        <AppMenu stage={stage} items={rest.items} />
+      </>
     );
   return (
     <>
@@ -69,6 +79,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
           aria-describedby={rest.readOnly ? undefined : helpId}
         />
       </ContextMenu>
+      {actionWindow}
       {rest.readOnly ? null : (
         <TextWindow
           id={styleId}
@@ -153,6 +164,7 @@ function LookingItems(props: ItemsProps) {
         </>
       )}
       <MenuItem title={words.fit} onClick={() => commands.fit()} />
+      <MenuItem title={words.findAction} onClick={props.onFind} />
     </>
   );
 }
@@ -208,6 +220,7 @@ function EditingItems(props: ItemsProps) {
           onClick={() => commands.showRulers(!commands.hasRulers())}
         />
         <MenuItem title={words.fit} onClick={() => commands.fit()} />
+        <MenuItem title={words.findAction} onClick={props.onFind} />
       </>
     );
   const chosen = editor.chosen();

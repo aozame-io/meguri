@@ -12,6 +12,10 @@
 
 一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
 
+## diagrams-design--own-offers
+
+应用提供自己品牌的颜色和字体供选择，并在右键菜单中添加自己的项目。
+
 ## diagrams-design--on-its-side
 
 横放的手机高度较小：工具栏会变短，面板在图的旁边打开，而不是在下方。
@@ -55,6 +59,10 @@
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
+
+## diagrams-reading--finding-actions
+
+按 Ctrl+K 可以用名称的一部分查找按钮和菜单项，按 Enter 即可执行。
 
 ## diagrams-reading--link-steps
 

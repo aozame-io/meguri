@@ -12,6 +12,10 @@
 
 新しい図です。一覧の図形を押すと真ん中に置かれます。マウスなら置きたい場所までドラッグできます。
 
+## diagrams-design--own-offers
+
+アプリが、ブランドの色とフォントを選べるように渡し、右クリックのメニューに自分の項目を足した例です。
+
 ## diagrams-design--on-its-side
 
 横向きのスマホは高さが足りないので、上のバーを短くし、書式は図の下ではなく横に開きます。
@@ -55,6 +59,10 @@ Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、�
 ## diagrams-reading--link-actions
 
 リンクで、タグの付いたものを出したり隠したりできます。`readOnly` では見ている人の画面だけが変わり、図はそのままです。
+
+## diagrams-reading--finding-actions
+
+Ctrl+K で、ボタンやメニューの項目を名前の一部から探せます。Enter を押すと、その操作をします。
 
 ## diagrams-reading--link-steps
 
