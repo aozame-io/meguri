@@ -90,3 +90,12 @@ test('the panel makes a screen one to begin with', async () => {
   await flush();
   expect(starting()).toEqual([]);
 });
+test('it closes from its bar, and can be opened again', async () => {
+  await open({ defaultDiagram: page('two') });
+  await tryIt();
+  one('dialog[open] button[aria-label="Close"]').click();
+  await waitFor(() => all('.meguri-play').length === 0);
+  expect(all('dialog[open]')).toEqual([]);
+  await tryIt();
+  expect(now()).toBe('two');
+});

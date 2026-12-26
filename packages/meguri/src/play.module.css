@@ -1,8 +1,28 @@
-/* The window that plays the drawing */
+/* The drawing as it is played, over everything else */
+.window {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  color: var(--najimu-text);
+  background: var(--najimu-bg);
+  border: 0;
+}
+
 .play {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--najimu-space-s);
+  gap: var(--najimu-space-xs);
+  height: 100%;
+
+  /* Beside the round corners and the bar of a phone */
+  padding-block: max(var(--najimu-space-xs), env(safe-area-inset-top))
+    max(var(--najimu-space-xs), env(safe-area-inset-bottom));
+  padding-inline: max(var(--najimu-space-xs), env(safe-area-inset-left))
+    max(var(--najimu-space-xs), env(safe-area-inset-right));
 }
 
 .head,
@@ -29,7 +49,8 @@
 
 /* The screen is as large as there is room, so the room does not go by the screen */
 .screen {
-  height: 60vh;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   background: var(--najimu-bg);
   border: 1px solid var(--najimu-border);
