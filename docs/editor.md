@@ -448,19 +448,21 @@ const svg = drawSvg(diagram);
 
 ## Pictures, printing and PDF
 
-The File menu downloads the page as PNG or SVG. Both also come in a kind that can be edited again (`.drawio.png` and
-`.drawio.svg`): they look like any other picture in a README or a wiki, and carry the whole drawing, which this editor
-and diagrams.net open. Whoever gets such a picture gets every page of the drawing with it.
+“Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded. There you choose the kind of file, its
+size in pixels, the margin, whether something is behind it, colors for a dark page, and whether the grid is drawn too. Pick
+“Transparent” for a picture that goes on a slide or a colored page.
 
-While something is chosen, the menu also downloads a picture with only that, and with all that lies in it. A line comes
-along when it is chosen too.
+With “Can be opened and edited again”, a PNG or SVG (`.drawio.png` and `.drawio.svg`) looks like any other picture in a
+README or a wiki, and carries the whole drawing, which this editor and diagrams.net open. Whoever gets such a picture gets
+every page of the drawing with it.
 
-“Picture with settings…” shows the picture before it is downloaded. There you choose its size in pixels, the margin, whether
-something is behind it, colors for a dark page, and whether the grid is drawn too. Pick “Transparent” for a picture that goes on a slide or a colored page.
+While something is chosen, “Shows” can say that the picture has only that, with all that lies in it. A line comes along when
+it is chosen too.
+
 Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the file may get; Safari cannot make WebP. Where
 [lines flow](#lines-on-which-something-moves), a GIF shows them moving where no SVG can be shown, such as in a chat.
 
-“Download HTML with all pages” makes one file that opens in any browser, with links from page to page and those of the
+The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
 shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
 diagrams.net exports is opened too.
 

@@ -15,7 +15,7 @@ import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { DocumentWindow } from './documentWindow';
-import type { DownloadKind, Wanted } from './downloads';
+import type { FileKind, Wanted } from './downloads';
 import { PictureWindow, type Pictured } from './pictureWindow';
 import { PresentWindow, type Presented } from './presentWindow';
 import type { PrintLook } from './printing';
@@ -46,13 +46,12 @@ export type FileMenuProps = {
 };
 
 /** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. So is Markdown. */
-const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
+const FILES: Readonly<Record<DiagramFormat, readonly FileKind[]>> = {
   json: ['json', 'drawio', 'mmd'],
   drawio: ['drawio', 'json', 'mmd'],
   flow: ['flow', 'json', 'drawio'],
   md: ['md', 'json', 'drawio', 'mmd'],
 };
-const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg', 'html'];
 
 const presented = ({ editor }: Stage, screens: Screens | undefined): Presented => ({
   since: Date.now(),
@@ -94,7 +93,6 @@ export function FileMenu(props: FileMenuProps) {
   };
   const editor = stage?.editor;
   const hasSlides = stage?.commands.hasSlides() === true;
-  const nothing = (editor?.selection().length ?? 0) === 0;
   // The form that the drawing came in is the first
   const files = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
   return (
@@ -146,25 +144,16 @@ export function FileMenu(props: FileMenuProps) {
           <MenuItem title={words.downloads.pptx} onClick={() => onDownload('pptx')} />
         ) : null}
         <MenuSeparator />
-        {PICTURES.map((kind) => (
-          <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
-        ))}
-        {nothing ? null : (
-          <>
-            <MenuItem title={words.chosenPng} onClick={() => onDownload('png', true)} />
-            <MenuItem title={words.chosenSvg} onClick={() => onDownload('svg', true)} />
-          </>
-        )}
-        {editor === undefined || !hasExports(editor.diagram()) ? null : (
-          <MenuItem title={words.downloads.exports} onClick={() => onDownload('exports')} />
-        )}
         <MenuItem
-          title={words.pictureWith}
+          title={words.exportWith}
           opens={pictureId}
           onClick={() => {
             void show();
           }}
         />
+        {editor === undefined || !hasExports(editor.diagram()) ? null : (
+          <MenuItem title={words.downloads.exports} onClick={() => onDownload('exports')} />
+        )}
         <MenuSeparator />
         <MenuItem
           title={words.print}

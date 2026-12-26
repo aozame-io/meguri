@@ -23,7 +23,7 @@ export default meta;
 
 type Story = StoryObj<DiagramEditorProps>;
 
-/** “Picture with settings…” in the File menu shows the picture before it is downloaded: its size, its margin, and what is behind it. */
+/** “Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded: its size, its margin, and what is behind it. */
 export const PictureWithSettings: Story = {
   play: inEnglish(plays.makePicture),
 };

@@ -153,7 +153,13 @@ test('what is on the map can be seen in the picture of it, too', async () => {
     const make = view.URL.createObjectURL;
     view.URL.createObjectURL = (file) => { view.made = file; return make.call(view.URL, file); };
     return true;`);
-  await press('Download SVG');
+  await press('Export (PNG, SVG, HTML)…');
+  await once(`const kind = page.querySelector('dialog[open] select');
+    if (kind === null) return null;
+    kind.value = 'svg';
+    kind.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;`);
+  await press('Download');
   // Each screen as a picture, by how many dots of it are not white
   const inked = await once<number[]>(`const view = document.querySelector('iframe').contentWindow;
     if (view.inked !== undefined) return view.inked;
