@@ -89,6 +89,12 @@ describe('work breakdowns', () => {
     expect(ask?.y).toBeGreaterThan(draw?.y ?? 0);
     expect(ask?.x).toBe(draw?.x ?? 0);
   });
+  test('a line leaves from below, also to one that stands a little to the left', () => {
+    const deep = wbs('* House\n** Build\n*** Walls\n**** Bricks\n**** Wood\n*** Roof');
+    expect(lines(deep).map(({ from }) => from.at)).toEqual(
+      lines(deep).map(() => ({ x: 0.5, y: 1 })),
+    );
+  });
   test('the lines are straight, and go into the side of what hangs', () => {
     const all = lines(text);
     expect(all.some(({ curved }) => curved)).toBe(false);
