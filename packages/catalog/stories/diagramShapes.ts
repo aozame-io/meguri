@@ -1,7 +1,7 @@
 /** What the stories of the shapes do in the list of them. */
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import type { Steps } from './diagramPanels';
+import { openFormat, type Steps } from './diagramPanels';
 
 /** Looks for all that an ER diagram is made of. */
 export async function findEntities({ canvas, userEvent }: Steps): Promise<void> {
@@ -18,4 +18,19 @@ export async function findEntities({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() =>
     expect(canvas.getByRole('button', { name: 'Identifying relationship' })).toBeVisible(),
   );
+}
+
+/** Makes the tail of the speech bubble longer, by its number. */
+export async function pullTail({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(12));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-lever]')).toHaveLength(4));
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Details of the form' }));
+  const tail = part.getByRole('spinbutton', { name: /^Measure of the form/u });
+  await userEvent.clear(tail);
+  await userEvent.type(tail, '45');
+  await waitFor(() => expect(tail).toHaveValue(45));
 }

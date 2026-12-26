@@ -666,6 +666,22 @@ The button “Stop the flow” above the drawing holds everything still. For a p
 nothing moves in the first place. An SVG file moves too, and follows the same setting. In a PNG file and on paper, the dots
 stand still on the line.
 
+## Changing the form of a shape
+
+Many shapes have measures of their own: how long the tail of a speech bubble is, how deep the lid of a cylinder, how broad the
+head of an arrow. Choose one such shape, and small diamonds stand where these measures end. Pull a diamond, and the form
+follows. A rectangle with rounded corners has one for its radius. Escape takes the pull back, as long as you hold it.
+
+“Details of the form” in the format panel has the same measures in numbers, and sets them for all chosen shapes that have them.
+It also has:
+
+- the angles of a pie, an arc and a piece of a ring, and the slope of an isometric cube
+- “Gap to the lines”, which lets lines end a little before the shape
+- “Glass shine”, a light over the upper half of the fill
+- “Second edge inside”, for rectangles and rhombuses
+
+`.drawio` files keep them under the names that diagrams.net uses, such as `size`, `perimeterSpacing`, `glass` and `double`.
+
 ## Corners and shadows
 
 With “Rounded corners”, the format panel has the “Corner radius” in pixels. It stays the same when the shape gets another size, and
@@ -734,6 +750,13 @@ style. diagrams.net has neither of these two: it keeps them in the file, and dra
 A part of a text can look another way. While you write, choose some letters: the buttons beside the field make them bold, larger, smaller or
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
 set in the format panel is for the whole text, and takes the place of what its parts had.
+
+### Where the text stands
+
+“Place of the text” under “Text” puts a text on its shape or on one of the eight places around it, which suits icons and pictures.
+“Write upwards” turns it by a quarter. Without “Break long lines”, a text stays in one line until you begin a new one.
+“Behind the text” and “Frame of the text” give the text a color of its own behind it and a line around it.
+A lane has its title in its head, so it has no place to choose.
 
 ### Room for the text
 
