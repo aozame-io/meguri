@@ -18,7 +18,7 @@ import { NO_STYLES } from '../src/style';
 import { THEMES, withTheme } from '../src/theme';
 import { every, only } from './pptxFile';
 
-export const names = {
+const names = {
   paper: 'Paper',
   ink: 'Text',
   title: 'Title',
