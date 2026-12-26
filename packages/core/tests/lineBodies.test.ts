@@ -1,6 +1,7 @@
 /** What a line is drawn as: the signs at its ends, two strokes, pipes, wires and broad arrows. */
 import { describe, expect, test } from 'bun:test';
 
+import { distance, type Point } from '../src/canvas/geometry';
 import { tidy, type Mark } from '../src/canvas/marks';
 import { sideOf } from '../src/draw/bodyMarks';
 import { lineMark } from '../src/draw/lineMark';
@@ -174,6 +175,41 @@ describe('a line with a body', () => {
       ['#ffee00', 2, undefined],
     ]);
     expect(drawn({ body: { as: 'wire' }, look: { ...look, fill: undefined } })).toHaveLength(1);
+  });
+});
+test('both sides of a line stay as far from each other in a round corner', () => {
+  const look = { rounded: true };
+  const corner = [...WAY, { x: 100, y: 50 }];
+  // Around the same middle, with a radius of 15 outside and of 5 inside
+  const [double] = drawn({ body: { as: 'double', width: 10 }, look }, corner);
+  expect(double?.attrs['d']).toBe(
+    'M0 -5L90 -5C98.28 -5 105 1.72 105 10L105 50M0 5L90 5C92.76 5 95 7.24 95 10L95 50',
+  );
+  const middle = { x: 100, y: 0 };
+  [30, 90, 135, -60, -120].forEach((turn) => {
+    const angle = (turn * Math.PI) / 180;
+    const way = [
+      { x: 0, y: 0 },
+      middle,
+      { x: 100 + 90 * Math.cos(angle), y: 90 * Math.sin(angle) },
+    ];
+    const [mark] = drawn({ body: { as: 'pipe', width: 4 }, look }, way);
+    const numbers = [...String(mark?.attrs['d']).matchAll(/-?[\d.]+/gu)].map(([one]) =>
+      Number(one),
+    );
+    const points = numbers.flatMap((x, i) => (i % 2 === 0 ? [{ x, y: numbers[i + 1] ?? 0 }] : []));
+    // There and back: a start, where the corner begins, its curve, and the end
+    const [out, back] = [points.slice(0, 6), points.slice(6).toReversed()];
+    const apart = [1, 4].map((i) => distance(out[i] ?? middle, back[i] ?? middle));
+    const top = (side: readonly Point[]): Point => {
+      const [a, one, two, b] = side.slice(1, 5);
+      const at = (key: 'x' | 'y'): number =>
+        ((a?.[key] ?? 0) + 3 * (one?.[key] ?? 0) + 3 * (two?.[key] ?? 0) + (b?.[key] ?? 0)) / 8;
+      return { x: at('x'), y: at('y') };
+    };
+    [...apart, distance(top(out), top(back))].forEach((wide) => {
+      expect(Math.abs(wide - 4)).toBeLessThan(turn > 100 || turn < -100 ? 0.6 : 0.2);
+    });
   });
 });
 test('a way beside a sharp corner does not reach far out', () => {
