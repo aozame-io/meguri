@@ -20,7 +20,7 @@
   },
   "packageManager": "bun@1.5.0",
   "devDependencies": {
-    "@aozame/dev-tools": "0.1.0",
+    "@aozame/dev-tools": "0.1.3",
     "@happy-dom/global-registrator": "21.0.4",
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",

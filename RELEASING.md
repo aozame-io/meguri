@@ -12,6 +12,8 @@
 
 自動の仕組み（trusted publisher）は、パッケージが npm にできてからでないと登録できません。最初だけ手元から出します。
 
+`npm` のコマンドだけは Node が要ります。開発には使わないので `mise install` では入りません。手元に無ければ、頭に `mise exec node@26.15.1 --` を付けて動かします。
+
 1. 下の「毎回の手順」の 1 で、版を `0.1.0-alpha.0` にする
 2. main を手元に取り、`npm login` のあとで `mise run release:stage` を動かす。空のプロジェクトに入れて動くかも、ここで確かめる
 3. npm の画面の Staged Packages で中身を見て、`@meguri-dev/core`、`meguri`、`@meguri-dev/soroe-addon` の順に承認する。あとの 2 つは前のものを使うので、順番を変えない

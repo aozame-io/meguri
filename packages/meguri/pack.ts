@@ -3,12 +3,11 @@
  * the stylesheet are those of build.ts, with type declarations for each framework. The shape is that
  * of `@soroe/ui` (packages/ui/pack.ts of soroe says why each condition of `exports` is where it is).
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { generateDtsBundle } from 'dts-bundle-generator';
-
-import { BROUGHT, packCore } from '../core/pack';
+import { declarations, writeDeclarations } from '../core/declarations';
+import { BROUGHT } from '../core/pack';
 import core from '../core/package.json' with { type: 'json' };
 import { buildDiagram } from './build';
 import own from './package.json' with { type: 'json' };
@@ -16,53 +15,29 @@ import { FRAMEWORKS, SOURCES, type Framework } from './shared';
 
 const HERE = import.meta.dir;
 
-/** Where the declarations of core lie while those of the editor are made, and which name reads which. */
-const CORE_AT = 'node_modules/@meguri-dev/core';
-const CORE = [
-  ['@meguri-dev/core', 'index.d.ts'],
-  ['@meguri-dev/core/internal', 'internal.d.ts'],
-  ['@meguri-dev/core/math', 'mathjax.d.ts'],
-  ['@meguri-dev/core/resvg', 'resvg.d.ts'],
-] as const;
-
-/** The declarations of a source file and all it uses in one file, with the types of the framework. */
-async function declarations(framework: Framework, temp: string, source: string): Promise<string> {
-  const config = join(temp, 'tsconfig.json');
-  const file = join(HERE, source);
-  await Bun.write(
-    config,
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ESNext',
-        lib: ['ESNext', 'DOM', 'DOM.Iterable'],
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        jsx: 'react-jsx',
-        strict: true,
-        exactOptionalPropertyTypes: true,
-        skipLibCheck: true,
-        customConditions: [framework],
-        types: [],
-        paths: Object.fromEntries(CORE.map(([name, dts]) => [name, [join(temp, CORE_AT, dts)]])),
-      },
-      files: [file],
-    }),
-  );
-  const [dts] = generateDtsBundle(
-    [
-      {
-        filePath: file,
-        libraries: {
-          importedLibraries: [...FRAMEWORKS, '@meguri-dev/core'],
-          allowedTypesLibraries: [],
-        },
-        output: { noBanner: true },
-      },
+/** The declarations of the sources for one framework. `#jsx` is what only package.json here knows. */
+async function typesFor(framework: Framework, ...entries: string[]): Promise<Map<string, string>> {
+  const written = await declarations({
+    root: join(HERE, 'src'),
+    entries,
+    condition: framework,
+    external: [
+      ...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
+      '@meguri-dev/core',
+      '@meguri-dev/core/*',
+      '@soroe/ui',
+      '@soroe/ui/*',
+      '#jsx/*',
+      '*.css',
     ],
-    { preferredConfigPath: config },
+    files: [join(HERE, '../../types/assets.d.ts')],
+  });
+  return new Map(
+    Array.from(written, ([path, text]) => [
+      path,
+      text.replaceAll('#jsx/', `${SOURCES[framework]}/`),
+    ]),
   );
-  if (dts === undefined) throw new Error(`no declarations of ${source}`);
-  return dts.replaceAll('#jsx/', `${SOURCES[framework]}/`);
 }
 
 /** What an app needs beside the editor: from the major version the editor is tested with. */
@@ -74,7 +49,7 @@ const entry = (framework: Framework): Record<string, string> => {
   const server = `./${framework}.server.js`;
   const bundled = { module: styled };
   return {
-    types: `./${framework}.d.ts`,
+    types: `./types/${framework}/index.d.ts`,
     ...(framework === 'react' ? { 'react-server': styled } : {}),
     ...(framework === 'hono' ? {} : bundled),
     ...Object.fromEntries(
@@ -96,24 +71,14 @@ export async function packDiagram(outdir: string): Promise<void> {
     ),
   );
   await buildDiagram(outdir);
-  // Not there until something is installed for this package alone
-  await mkdir(join(HERE, 'node_modules'), { recursive: true });
-  const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
-  try {
-    // As an app has them: the generator can't read the sources of a package that lies in `node_modules`
-    await packCore(join(temp, CORE_AT));
-    const write = async (file: string, framework: Framework, source: string): Promise<void> => {
-      await Bun.write(join(outdir, file), await declarations(framework, temp, source));
-    };
-    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
-    for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 同上
-      await write(`${framework}.d.ts`, framework, 'types.ts');
-    await write('math.d.ts', 'preact', 'src/math.ts');
-    await write('resvg.d.ts', 'preact', 'src/resvg.ts');
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
+  const [math, ...editors] = await Promise.all([
+    typesFor('preact', 'math.ts', 'resvg.ts'),
+    ...FRAMEWORKS.map((framework) => typesFor(framework, 'index.ts')),
+  ]);
+  const types = editors.flatMap((files, i) =>
+    Array.from(files, ([path, text]): [string, string] => [`${FRAMEWORKS[i] ?? ''}/${path}`, text]),
+  );
+  await writeDeclarations(join(outdir, 'types'), new Map([...math, ...types]));
   const { name, version, description, keywords, license, homepage, bugs, repository } = own;
   const manifest = {
     name,
@@ -126,11 +91,10 @@ export async function packDiagram(outdir: string): Promise<void> {
     bugs,
     repository,
     files: [
-      ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
+      ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`]),
       'math.js',
-      'math.d.ts',
       'resvg.js',
-      'resvg.d.ts',
+      'types',
       'styles',
       'styles.css',
       ...TEXTS,
@@ -138,8 +102,8 @@ export async function packDiagram(outdir: string): Promise<void> {
     sideEffects: ['*.css'],
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
-      './math': { types: './math.d.ts', default: './math.js' },
-      './resvg': { types: './resvg.d.ts', default: './resvg.js' },
+      './math': { types: './types/math.d.ts', default: './math.js' },
+      './resvg': { types: './types/resvg.d.ts', default: './resvg.js' },
       './styles.css': './styles.css',
       './package.json': './package.json',
     },

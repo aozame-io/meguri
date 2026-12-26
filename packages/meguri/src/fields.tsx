@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useRef } from '#jsx';
+import { useEffect, useLayoutEffect, useRef } from '#jsx';
 import {
   Choice,
   ColorPlane,
@@ -38,8 +38,9 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
   const ref = useRef<HTMLLabelElement>(null);
   /** What the typing has given since the field was entered: on the way to 0.8 it is 0, and the least there may be. */
   const givenRef = useRef<number[]>([]);
-  // Set here and not drawn, so that a draw in between does not take away a half-typed number
-  useEffect(() => {
+  // Set here and not drawn, so that a draw in between does not take away a half-typed number. Before the field can be typed in:
+  // an effect that comes later puts the first value over the first digit
+  useLayoutEffect(() => {
     const field = fieldIn(ref.current);
     if (field === null) return;
     const isActive = field === field.ownerDocument.activeElement;

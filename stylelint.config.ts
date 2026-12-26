@@ -2,16 +2,38 @@
  * CSS の検査（`mise run lint`）。Bun の lint は CSS を読まないので Stylelint で見る。
  *
  * 決まりは @aozame/dev-tools（aozame-io で共通）。ここに足すのは、このリポジトリだけのこと。
- * soroe/*: 値は Soroe UI のトークンで書く（scripts/stylelint/tokenRules.ts）
+ * soroe/*: 値は Soroe UI（@soroe/ui）のトークンで書く
  */
-import shared from '@aozame/dev-tools/stylelint';
-import type { Config } from 'stylelint';
+import { join } from 'node:path';
 
-import tokenRules from './scripts/stylelint/tokenRules';
+import shared from '@aozame/dev-tools/stylelint';
+import tokenRules from '@aozame/dev-tools/token-rules';
+import type { Config } from 'stylelint';
 
 export default {
   ...shared,
-  plugins: tokenRules,
+  plugins: tokenRules({
+    namespace: 'soroe',
+    prefix: '--soroe-',
+    source: '--soroe-base-',
+    tokens: join(import.meta.dir, 'node_modules/@soroe/ui/styles.css'),
+    // 書かない種類は見なくなるので、全部書く
+    use: {
+      color: '--soroe-*',
+      fontSize: '--soroe-text-*',
+      font: '--soroe-text-*・--soroe-weight-*・--soroe-font',
+      fontWeight: '--soroe-weight-*',
+      fontFamily: '--soroe-font・--soroe-font-mono',
+      space: '--soroe-space-*',
+      radius: '--soroe-radius-*',
+      shadow: '--soroe-shadow-*',
+      layer: '--soroe-layer-*',
+      motion: '--soroe-motion-*',
+    },
+    globals: [':global(.sb-unstyled *)'],
+    decidedIn: '@soroe/ui',
+    url: 'https://github.com/aozame-io/soroe/blob/main/packages/ui-catalog/dom/docs/Rules.mdx',
+  }),
   ignoreFiles: ['**/node_modules/**', 'coverage/**', 'dist/**'],
   rules: {
     ...shared.rules,
