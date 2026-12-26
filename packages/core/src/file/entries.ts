@@ -23,7 +23,7 @@ import { jumpIn } from './jumps';
 import { effectsIn } from './mixing';
 import { TURNS } from './names';
 import { paintsIn } from './paints';
-import { passageIn } from './passages';
+import { deedsIn, leadingIn } from './passages';
 import { portsAs } from './ports';
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
@@ -134,6 +134,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...exportsIn(thing.exports),
         ...chartIn(thing.chart),
         ...slotIn(thing.slot),
+        ...deedsIn(thing.deeds),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }
@@ -144,7 +145,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...arrows(thing.end, 'end'),
         ...flowIn(thing.flow),
         ...jumpIn(thing.jump),
-        ...passageIn(thing.passage),
+        ...leadingIn(thing.passage, thing.trigger),
         ...bodyIn(thing.body),
         exitX: thing.from.at === undefined ? undefined : parted(thing.from.at.x),
         exitY: thing.from.at === undefined ? undefined : parted(thing.from.at.y),

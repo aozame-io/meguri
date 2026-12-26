@@ -1,11 +1,18 @@
 /** The motion from one screen to the next. */
-import type { Passage, PassageSide } from '../passage';
+import { sideOf, type Passage, type PassageEase, type PassageSide } from '../passage';
 
 const WAYS: Readonly<Record<PassageSide, readonly [number, number]>> = {
   right: [1, 0],
   left: [-1, 0],
   top: [0, -1],
   bottom: [0, 1],
+};
+const EASES: Readonly<Record<PassageEase, string>> = {
+  out: 'ease-out',
+  in: 'ease-in',
+  both: 'ease-in-out',
+  even: 'linear',
+  spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
 };
 type Passing = {
   readonly host: HTMLElement;
@@ -23,9 +30,10 @@ export const isStill = (view: Window | null): boolean =>
 
 /** Moves them, and calls `done` when they stand still: at once where nothing is to move. Gives what ends it early. */
 export function pass(
-  { host, passage: { as, side, time }, isBack, come, gone, shades }: Passing,
+  { host, passage, isBack, come, gone, shades }: Passing,
   done: () => void,
 ): () => void {
+  const { as, side, time, ease = 'out' } = passage;
   // What has no animations shows the last screen at once
   if (time === 0 || !('animate' in host) || isStill(host.ownerDocument.defaultView)) {
     done();
@@ -36,21 +44,22 @@ export function pass(
     // What goes away stays away until it is taken out; the others end where they stand
     const fill = all === come || (all === shades && !isBack) ? 'none' : 'forwards';
     all.forEach((element) => {
-      running.push(element.animate(keyframes, { duration: time, easing: 'ease-out', fill }));
+      running.push(element.animate(keyframes, { duration: time, easing: EASES[ease], fill }));
     });
   };
   const seen = ['0', '1'];
   const unseen = ['1', '0'];
-  const [across, down] = WAYS[side ?? 'right'];
+  const [across, down] = WAYS[sideOf(passage)];
   const away = (by: number): string =>
     `${String(across * by * host.clientWidth)}px ${String(down * by * host.clientHeight)}px`;
   const [here, there, beyond] = ['0px 0px', away(1), away(-1)];
   // Going back, the one that came is the one that goes
   const [top, under] = isBack ? [gone, come] : [come, gone];
-  const isFading = as === 'fade' || (as === 'over' && side === undefined);
+  const isFading =
+    as === 'fade' || as === 'swap' || (as === 'over' && (side === undefined || side === 'under'));
   if (isFading) move(top, { opacity: isBack ? unseen : seen });
   else move(top, { translate: isBack ? [here, there] : [there, here] });
-  if (as === 'fade') move(under, { opacity: isBack ? seen : unseen });
+  if (as === 'fade' || as === 'swap') move(under, { opacity: isBack ? seen : unseen });
   if (as === 'push') move(under, { translate: isBack ? [beyond, here] : [here, beyond] });
   move(shades, { opacity: isBack ? unseen : seen });
 

@@ -1,0 +1,193 @@
+/**
+ * Whatever hand, key or button does what, in whatever order, a drawing that is tried shows a screen that can be used:
+ *
+ *   hold a button, drag, press a key, go back, press beside a dialog, … → one screen in front, those behind it at rest
+ *
+ * Nothing here is worked out from the code: these are the rules that a prototype keeps after any press.
+ */
+import { afterEach, beforeEach, expect } from 'bun:test';
+
+import {
+  array,
+  boolean,
+  constant,
+  constantFrom,
+  integer,
+  nat,
+  oneof,
+  option,
+  record,
+  type Arbitrary,
+} from 'fast-check';
+
+import type { Thing } from '../../packages/core/src/model';
+import { PASSAGE_PLACES, PASSAGES, type Passage } from '../../packages/core/src/passage';
+import { createPlayer, type Player } from '../../packages/core/src/play/player';
+import { HAND_CUES, type Trigger } from '../../packages/core/src/trigger';
+import {
+  cancel,
+  down,
+  hostOf,
+  key,
+  move,
+  up,
+  withPlaces,
+} from '../../packages/core/tests/handSamples';
+import { all, line, pageOf, shape } from '../../packages/core/tests/playSamples';
+import { setupDom } from '../dom';
+import { oracle } from './oracle';
+
+setupDom();
+let restore: (() => void) | undefined;
+beforeEach(() => {
+  restore = withPlaces();
+});
+afterEach(() => {
+  restore?.();
+});
+
+const SCREENS = 4;
+/** On each screen: two places to press, one of them on the other. */
+const PARTS = ['large', 'small'] as const;
+type Way = {
+  from: number;
+  part: 'large' | 'small' | undefined;
+  to: number;
+  trigger: Trigger | undefined;
+  passage: Passage | undefined;
+};
+type Act = { does: (typeof ACTS)[number]; x: number; y: number; which: number };
+const ACTS = [
+  'move',
+  'down',
+  'up',
+  'cancel',
+  'click',
+  'key',
+  'back',
+  'go',
+  'beside',
+  'restart',
+] as const;
+type Made = { ways: Way[]; backs: boolean[]; acts: Act[] };
+
+const trigger: Arbitrary<Trigger> = oneof(
+  constantFrom(...HAND_CUES).map((on): Trigger => ({ on })),
+  constantFrom('a', 'Enter').map((name): Trigger => ({ on: 'key', key: name })),
+  constant<Trigger>({ on: 'wait', time: 60_000 }),
+);
+const passage: Arbitrary<Passage> = record({
+  as: constantFrom(...PASSAGES),
+  side: option(constantFrom(...PASSAGE_PLACES), { nil: undefined }),
+  time: constant(0),
+  keeps: boolean(),
+});
+const inputs: Arbitrary<Made> = record({
+  ways: array(
+    record({
+      from: nat(SCREENS - 1),
+      part: constantFrom(...PARTS, undefined),
+      to: nat(SCREENS - 1),
+      trigger: option(trigger, { nil: undefined }),
+      passage: option(passage, { nil: undefined }),
+    }),
+    { minLength: 1, maxLength: 12 },
+  ),
+  backs: array(boolean(), { minLength: SCREENS, maxLength: SCREENS }),
+  acts: array(
+    record({
+      does: constantFrom(...ACTS),
+      x: integer({ min: -20, max: 220 }),
+      y: integer({ min: -20, max: 420 }),
+      which: nat(20),
+    }),
+    { minLength: 5, maxLength: 40 },
+  ),
+});
+
+const idOf = (screen: number, part?: string): string => [`s${String(screen)}`, part ?? ''].join('');
+/** Two whole screens, and two small ones that lie on others. */
+const thingsOf = ({ ways, backs }: Made): Thing[] => [
+  ...backs.flatMap((goesBack, i): Thing[] => {
+    const x = i * 400;
+    const height = i < 2 ? 400 : 200;
+    return [
+      shape(idOf(i), x, { box: { x, y: 0, width: 200, height } }),
+      shape(idOf(i, 'large'), x, { box: { x: x + 20, y: 20, width: 160, height: 160 } }),
+      shape(idOf(i, 'small'), x, {
+        box: { x: x + 60, y: 60, width: 50, height: 50 },
+        deeds: goesBack ? [{ does: 'back' }] : [],
+      }),
+    ];
+  }),
+  ...ways.map((way, i) =>
+    line(idOf(way.from, way.part), idOf(way.to), {
+      id: `way${String(i)}`,
+      trigger: way.trigger,
+      passage: way.passage,
+    }),
+  ),
+];
+
+const at = <T>(some: readonly T[], which: number): T | undefined => some[which % some.length];
+function act(player: Player, { does, x, y, which }: Act): void {
+  const doings: Record<Act['does'], () => void> = {
+    move() {
+      move(x, y);
+    },
+    down() {
+      down(x, y);
+    },
+    up() {
+      up(x, y);
+    },
+    cancel,
+    click: () => at(all('.meguri-play:not([inert]) button'), which)?.click(),
+    key() {
+      key(which % 2 === 0 ? 'a' : 'Enter');
+    },
+    back: player.back,
+    go() {
+      const next = at(player.moves(), which);
+      if (next !== undefined) player.go(next);
+    },
+    beside: () => all('.meguri-play-shade').at(-1)?.click(),
+    restart: player.restart,
+  };
+  doings[does]();
+}
+
+oracle<Made>({
+  law: 'whatever is pressed, one screen is in front, the others rest, and the way back leads to the first',
+  authority: 'docs/editor.md "Screen flows"',
+  inputs,
+  edges: [],
+  async check(made) {
+    const host = hostOf();
+    const player = createPlayer(host, { page: pageOf(...thingsOf(made)), start: idOf(0) });
+    const first = player.now()?.id;
+    try {
+      made.acts.forEach((one) => {
+        act(player, one);
+        const frames = all('.meguri-play');
+        expect(frames.filter((frame) => !frame.hasAttribute('inert'))).toEqual(frames.slice(-1));
+        expect(frames.at(-1)?.getAttribute('aria-label')).toBe(player.now()?.name ?? '');
+        // One lies between each two of those that lie on each other
+        expect(all('.meguri-play-shade')).toHaveLength(frames.length - 1);
+        const placed = frames.map(({ style }) => style.transform).join(' ');
+        expect(placed).not.toMatch(/NaN|Infinity/u);
+      });
+      up(0, 0);
+      made.acts.forEach(() => {
+        player.back();
+      });
+      expect([player.now()?.id, player.canGoBack()]).toEqual([first, false]);
+      expect(all('.meguri-play')).toHaveLength(1);
+    } finally {
+      player.destroy();
+      host.remove();
+    }
+    await Promise.resolve();
+    expect(document.body.childElementCount).toBe(0);
+  },
+});
