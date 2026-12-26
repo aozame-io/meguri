@@ -16,7 +16,7 @@ const PARTS: readonly Part[] = [
     'Continue',
     144,
     40,
-    `rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#1f5fbf;strokeColor=none;fontColor=#ffffff;meguriNote=${encodeURIComponent('Wait here until the mail was checked.')};meguriNoteShows=fill,corners;`,
+    `rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#1f5fbf;strokeColor=none;fontColor=#ffffff;meguriHint=${encodeURIComponent('Wait here until the mail was checked.')};meguriHintShows=fill,corners;`,
   ],
 ];
 const drawn = await readDrawio(

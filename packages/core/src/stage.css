@@ -396,7 +396,7 @@
   }
 
   .meguri-over [data-part="note"] rect {
-    fill: light-dark(#fff8dc, #3a3420);
+    fill: light-dark(#fef6d8, #3a3420);
     stroke: light-dark(#b9a45a, #8d7d42);
   }
 

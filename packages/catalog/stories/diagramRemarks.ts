@@ -30,5 +30,5 @@ export async function findComment({ canvas, canvasElement, userEvent }: Steps): 
     { keys: '[/MouseLeft]', target: sign, coords: { x: x - 30, y: y - 20 } },
   ]);
   await waitFor(() => expect(sign.style.translate).not.toBe(moved));
-  await expect(sign).not.toHaveAttribute('data-held');
+  await waitFor(() => expect(sign).not.toHaveAttribute('data-held'));
 }

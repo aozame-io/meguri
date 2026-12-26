@@ -163,10 +163,21 @@ describe('files', () => {
     expect(found.map(({ ready }) => ready)).toEqual([true, undefined, undefined]);
     expect(found.map(({ note }) => note)).toEqual(things.map(({ note }) => note));
   });
+  test('the note of a shape and that of its component do not get in the way of each other', async () => {
+    const main = at('main', 0, 0, {
+      component: { name: 'Button', note: 'For all' },
+      note: { text: 'For this one', tells: [] },
+    });
+    const page = pageOf(await readDrawio(writeDrawio(drawing([main]))));
+    expect(page.things.find(({ id }) => id === 'main')).toMatchObject({
+      component: { note: 'For all' },
+      note: { text: 'For this one' },
+    });
+  });
   test('what makes no sense is left out of a .drawio file', async () => {
     const text = writeDrawio(diagram)
-      .replace(/meguriNoteShows=size,text/u, 'meguriNoteShows=size,nonsense')
-      .replace(/meguriNote=[^;]*/u, 'meguriNote=%zz');
+      .replace(/meguriHintShows=size,text/u, 'meguriHintShows=size,nonsense')
+      .replace(/meguriHint=[^;]*/u, 'meguriHint=%zz');
     const first = pageOf(await readDrawio(text)).things.find(({ kind }) => kind === 'shape');
     expect(first?.kind === 'shape' && first.note).toEqual({ text: '', tells: ['size'] });
   });

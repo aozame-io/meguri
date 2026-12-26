@@ -6,8 +6,8 @@ import { flag, list, oneOf, partsOf, string, type Read } from './values';
 import type { XmlElement } from './xml';
 
 const READY = 'meguriReady';
-const NOTE = 'meguriNote';
-const TOLD = 'meguriNoteShows';
+const NOTE = 'meguriHint';
+const TOLD = 'meguriHintShows';
 const MEASURES = 'meguriMeasures';
 
 const readNote: Read<Note | undefined> = (value, at) => {
