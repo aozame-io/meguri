@@ -45,7 +45,7 @@ export async function drawPart(
 ): Promise<(() => void) | undefined> {
   const words = wordsFor(languageNow());
   const progress = section.querySelector('progress');
-  const [{ plays, size }, answer] = await Promise.all([
+  const [{ plays, failures, size }, answer] = await Promise.all([
     walk(section, stories, settings, () => {
       if (progress !== null) progress.value += 1;
     }),
@@ -53,8 +53,12 @@ export async function drawPart(
   ]);
   if (!section.isConnected) return undefined;
   const played = playedOf(plays, words);
+  const failed = failures.map(({ name, error }) => words.playFailed(name, error));
   if (played === undefined) {
-    section.remove();
+    const [status] = section.querySelectorAll('[role="status"]');
+    if (failed.length === 0 || status === undefined) section.remove();
+    else status.textContent = failed.join(' ');
+    progress?.remove();
     return undefined;
   }
   const about: About = { title: words.plays, size, out: words.out };
@@ -74,6 +78,7 @@ export async function drawPart(
         key,
         read,
         title: words.plays,
+        failed,
         onSave: () => undefined,
         onHeld(content) {
           held = content;
