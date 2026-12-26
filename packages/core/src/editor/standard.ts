@@ -1,4 +1,5 @@
 /** How what is drawn next looks: like a shape and a line that were chosen for that. */
+import { CHART } from '../chart';
 import type { Line, Shape, Thing } from '../model';
 import type { Editor } from './editor';
 import { lookSeen } from './tableLooks';
@@ -8,7 +9,7 @@ import { lineOnSlide, shapeOnSlide } from './theming';
 export type Standard = { readonly shape?: Shape | undefined; readonly line?: Line | undefined };
 
 /** They have no fill and no outline of their own, and new shapes should not lose theirs to them. */
-const BARE: ReadonlySet<string> = new Set(['text', 'line', 'group', 'image']);
+const BARE: ReadonlySet<string> = new Set(['text', 'line', 'group', 'image', CHART]);
 
 /** A new shape with that look. Its form, and where its text stands, are what it was chosen for. */
 export function likeStandard(editor: Editor, shape: Shape): Shape {
