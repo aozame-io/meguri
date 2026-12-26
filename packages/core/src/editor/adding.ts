@@ -9,6 +9,7 @@ import { gridOf } from './drags';
 import type { Editor } from './editor';
 import { moved } from './edits';
 import { asideOf, framesIn, isFrame, namedApart } from './frames';
+import { framedChosen } from './framing';
 import { APART, freeFrom } from './growing';
 import { SECTION_ROOM } from './newShapes';
 import { sectionAt, withRoom } from './sections';
@@ -106,6 +107,12 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
 
   return {
     addToMiddle,
+    /** A frame from a list: around the chosen shapes, or else as everything else. */
+    addFrame(things: readonly Thing[]): void {
+      const [frame] = things;
+      if (frame?.kind === 'shape' && framedChosen(editor, frame)) show();
+      else addToMiddle(things);
+    },
     /** Things from elsewhere, there or as those from a list. */
     stamp(things: readonly Thing[], point?: Point): void {
       if (point === undefined) {

@@ -1,5 +1,5 @@
 /** The drawings to begin with. */
-import { newPage, type Diagram } from '../model';
+import { newPage, type Diagram, type Thing } from '../model';
 import type { Home } from '../written/things';
 import { FLOWS } from './flows';
 import { PLANS } from './plans';
@@ -11,14 +11,23 @@ export const TEMPLATES: readonly Template[] = [...FLOWS, ...SOFTWARE, ...PLANS];
 
 export const nameOf = ({ words }: Template, language: Language): string => words[language][0] ?? '';
 
-/** A drawing with nothing but the template on its page. */
-export function drawnAlone(
+/** A drawing with nothing but that on its page. */
+export function drawnBy(
+  name: string,
+  draw: (home: Home) => readonly Thing[],
+  measure?: Home['measure'],
+): Diagram {
+  const page = newPage(name);
+  const home = { layer: page.things[0]?.id ?? '', route: 'around', measure } as const;
+  return { pages: [{ ...page, things: [...page.things, ...draw(home)] }], kept: undefined };
+}
+export const drawnAlone = (
   template: Template,
   language: Language,
   measure?: Home['measure'],
-): Diagram {
-  const page = newPage(nameOf(template, language));
-  const home = { layer: page.things[0]?.id ?? '', route: 'around', measure } as const;
-  const things = template.draw(template.words[language], home);
-  return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
-}
+): Diagram =>
+  drawnBy(
+    nameOf(template, language),
+    (home) => template.draw(template.words[language], home),
+    measure,
+  );

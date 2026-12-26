@@ -10,6 +10,7 @@
     "#jsx/*": "./src/runtime.ts"
   },
   "devDependencies": {
+    "@meguri-dev/aws-icons": "workspace:*",
     "@meguri-dev/shell": "workspace:*",
     "@okeru/okeru": "0.1.0-alpha.2",
     "@najimu/theme": "0.1.4",
