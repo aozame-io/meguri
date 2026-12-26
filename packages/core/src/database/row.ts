@@ -3,8 +3,11 @@
  * row is all that is known of it, so that it can be typed on the page as well as in the panel.
  */
 
-/** `NN` is for a column that has to be filled in. The columns with the same number after `UK` are unique together. */
-export type ColumnKey = 'PK' | 'FK' | 'NN' | `UK${string}`;
+/**
+ * `NN` is for a column that has to be filled in. The columns with the same number after `UK` are unique together, and
+ * those with the same one after `IX` are in one index, in the order of the rows or else of a second number: `IX1.2`.
+ */
+export type ColumnKey = 'PK' | 'FK' | 'NN' | `${'UK' | 'IX'}${string}`;
 export type ColumnText = {
   readonly keys: readonly ColumnKey[];
   readonly name: string;
@@ -19,8 +22,10 @@ export const COUNTS_UP = 'AUTO_INCREMENT';
 
 /** The name in the data of a line under which it says what becomes of the rows when the other one is deleted. */
 export const ON_DELETE = 'onDelete';
+/** The same when the key of the other one changes. */
+export const ON_UPDATE = 'onUpdate';
 
-const KEY = String.raw`(?:PK|FK|NN|UK\d*)`;
+const KEY = String.raw`(?:PK|FK|NN|(?:UK|IX)(?:\d+(?:\.\d+)?)?)`;
 const NOTE = String.raw`\((?<note>(?:[^()]|\([^()]*\))*)\)`;
 const KEYED = new RegExp(String.raw`^(?<keys>${KEY}(?:\s*,\s*${KEY})*)\s+(?=\S)`, 'u');
 // A value may stand in brackets as well: `id: uuid = (uuid())`

@@ -2,7 +2,7 @@
 import { datumOf } from '../about';
 import { plain, type Line, type Page, type Shape, type Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
-import { columnOf, noteOf, ON_DELETE, type ColumnKey, type ColumnText } from './row';
+import { columnOf, noteOf, ON_DELETE, ON_UPDATE, type ColumnKey, type ColumnText } from './row';
 
 export type Column = ColumnText & { readonly id: string };
 export type DataTable = {
@@ -21,6 +21,7 @@ export type Reference = {
   readonly columns: readonly string[];
   readonly targets: readonly string[];
   readonly onDelete?: string | undefined;
+  readonly onUpdate?: string | undefined;
 };
 export type Database = {
   readonly tables: readonly DataTable[];
@@ -170,7 +171,9 @@ export function databaseOf(page: Pick<Page, 'things'>): Database {
     if (turned === undefined) return [];
     const [child, parent] = turned;
     const onDelete = datumOf(thing, ON_DELETE);
-    return [{ id: thing.id, from: child.table.id, to: parent.table.id, onDelete, child, parent }];
+    const onUpdate = datumOf(thing, ON_UPDATE);
+    const [from_, to_] = [child.table.id, parent.table.id];
+    return [{ id: thing.id, from: from_, to: to_, onDelete, onUpdate, child, parent }];
   });
   // Those that say their column come first, so that the others do not take it
   const taken = new Set<string>();

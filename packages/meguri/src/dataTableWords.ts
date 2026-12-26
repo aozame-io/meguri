@@ -19,7 +19,7 @@ export type DataTableWords = {
   dataColumn: string;
   dataType: string;
   dataStandard: string;
-  dataKeys: Readonly<Record<'PK' | 'NN' | 'UK' | 'FK', string>>;
+  dataKeys: Readonly<Record<'PK' | 'NN' | 'UK' | 'FK' | 'IX', string>>;
   refersTo: string;
   onDelete: string;
   onDeletes: Readonly<Record<'' | 'CASCADE' | 'SET NULL' | 'RESTRICT', string>>;
@@ -56,6 +56,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
       NN: 'Required (NN)',
       UK: 'Unique (UK)',
       FK: 'Foreign key (FK)',
+      IX: 'Index (IX)',
     },
     refersTo: 'Refers to',
     onDelete: 'When that is deleted',
@@ -90,7 +91,8 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     databaseAs: 'As',
     databaseSheet: 'Table document (Markdown)',
     databaseText: 'Text',
-    databaseHint: 'The tables on this page. Indexes and other settings are not in it.',
+    databaseHint:
+      'The tables on this page, as far as the drawing has them. CHECK, views and other settings are not in it.',
     databaseCount: (count) =>
       count === 1
         ? 'One thing in the tables may not be right yet. Close this window and choose nothing: the panel says what.'
@@ -123,6 +125,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
       NN: '必須（NN）',
       UK: '重複なし（UK）',
       FK: '外部キー（FK）',
+      IX: '索引（IX）',
     },
     refersTo: '参照先',
     onDelete: '参照先を消したとき',
@@ -152,7 +155,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     databaseAs: '形式',
     databaseSheet: 'テーブル定義書（Markdown）',
     databaseText: '中身',
-    databaseHint: 'このページにあるテーブルです。索引などの設定は入りません。',
+    databaseHint: 'このページの図にあるテーブルです。CHECK やビューなどは入りません。',
     databaseCount: (count) =>
       `テーブルに、確かめたほうがよい所が ${String(count)} 件あります。この窓を閉じて何も選ばずにいると、パネルに出ます。`,
     downloadIt: 'ダウンロード',
@@ -183,6 +186,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
       NN: '必填（NN）',
       UK: '唯一（UK）',
       FK: '外键（FK）',
+      IX: '索引（IX）',
     },
     refersTo: '引用',
     onDelete: '删除被引用的行时',
@@ -209,7 +213,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     databaseAs: '格式',
     databaseSheet: '表定义文档（Markdown）',
     databaseText: '内容',
-    databaseHint: '此页面上的表。不包含索引等设置。',
+    databaseHint: '此页面的图中的表。不包含 CHECK、视图等设置。',
     databaseCount: (count) =>
       `表中有 ${String(count)} 处可能需要确认。关闭此窗口并取消所有选择后，面板中会显示具体内容。`,
     downloadIt: '下载',

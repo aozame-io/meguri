@@ -15,7 +15,7 @@ import { ideaThings } from './mindThings';
 import { isPlainList, readPlainList } from './plainList';
 import { readSequence } from './sequence';
 import type { Sketch } from './sketch';
-import { isSql, readSql } from './sql';
+import { isSql, leftOutOfSql, readSql } from './sql';
 import { playedThings } from './staged';
 import { readStates } from './states';
 import { thingsOf, type Home } from './things';
@@ -57,6 +57,20 @@ export function toldBy(text: string, home: Home): Thing[] {
   throw new DiagramError(
     'none of the diagrams of Mermaid and PlantUML that are known here, no CREATE TABLE of SQL, no table and no list',
   );
+}
+
+/**
+ * What SQL says that has no place in the drawing which is made of it, and how often: `['CHECK', 2]`. Nothing for any
+ * other text, and for one that cannot be read.
+ */
+export function leftOutOf(text: string): readonly (readonly [string, number])[] {
+  const clean = unfenced(text);
+  if (isPlant(text) || readerOf(clean) !== undefined || !isSql(clean)) return [];
+  try {
+    return [...leftOutOfSql(clean)];
+  } catch {
+    return [];
+  }
 }
 
 /** The things that a text tells. */

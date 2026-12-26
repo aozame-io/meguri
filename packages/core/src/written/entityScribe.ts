@@ -35,7 +35,7 @@ function row(text: string): string {
   const said = [word(type === '' ? 'any' : type), word(name), own.join(', ')];
   const notes = [
     ...(keys.includes('NN') ? ['NOT NULL'] : []),
-    ...keys.filter((key) => /^UK\d/u.test(key)),
+    ...keys.filter((key) => /^UK\d|^IX/u.test(key)),
     ...(standard === undefined ? [] : [`DEFAULT ${standard}`]),
     ...(note === undefined ? [] : [note]),
   ];

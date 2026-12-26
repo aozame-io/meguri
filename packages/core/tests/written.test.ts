@@ -153,7 +153,7 @@ describe('SQL', () => {
       'text UK  mail: text',
       'swimlane shop.orders',
       'text PK  id: bigint',
-      'text FK, UK1, NN  user_id: int',
+      'text FK, UK1, NN, IX  user_id: int',
       'text FK  old_user: int',
       'text UK1  total: DECIMAL(10, 2) = 0.0',
       "text note: text = 'a; b'",
@@ -161,7 +161,7 @@ describe('SQL', () => {
       'text PK, FK  user_id: int',
     ]);
     expect(joins(text)).toEqual([
-      'PK  id: SERIAL [] FK, UK1, NN  user_id: int',
+      'PK  id: SERIAL [] FK, UK1, NN, IX  user_id: int',
       'PK  id: SERIAL [] FK  old_user: int',
       'PK  id: SERIAL [] PK, FK  user_id: int',
       // The profile has no such column

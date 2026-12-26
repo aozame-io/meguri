@@ -1,9 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { DiagramError, type Commands } from '@meguri-dev/core';
+import { leftOutOf } from '@meguri-dev/core/internal';
 
 import { useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, FormField, TextArea } from '#najimu-ui';
+import { Button, Dialog, DialogActions, FormField, Muted, TextArea } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 
@@ -88,32 +89,59 @@ export type FromTextProps = {
   commands: Commands;
   words: DiagramWords;
 };
+/** What SQL says that did not come into the drawing. Nothing where all of it did. */
+function LeftOut({ text, words }: { text: string; words: DiagramWords }) {
+  const all = leftOutOf(text);
+  return all.length === 0 ? null : (
+    <Muted>
+      {words.leftOut(all.map(([what, count]) => `${what} (${String(count)})`).join(', '))}
+    </Muted>
+  );
+}
+
 /** The window that puts the shapes and lines of a text on the page. */
 export function FromText({ id, commands, words }: FromTextProps) {
+  const [last, setLast] = useState('');
+  const lossId = `${id}-left`;
   return (
-    <TextWindow
-      id={id}
-      title={words.fromText}
-      hint={words.fromTextHint}
-      text=""
-      action={words.insert}
-      take={(text) => {
-        commands.tell(text);
-        commands.fit();
-      }}
-      words={words}
-    />
+    <>
+      <TextWindow
+        id={id}
+        title={words.fromText}
+        hint={words.fromTextHint}
+        text=""
+        action={words.insert}
+        take={(text) => {
+          commands.tell(text);
+          commands.fit();
+          setLast(text);
+          const window = document.querySelector(`#${CSS.escape(lossId)}`);
+          if (leftOutOf(text).length > 0 && window instanceof HTMLDialogElement) window.showModal();
+        }}
+        words={words}
+      />
+      <Dialog id={lossId} title={words.fromText}>
+        <LeftOut text={last} words={words} />
+        <DialogActions>
+          <Button closes={lossId} tone="primary">
+            {words.close}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 }
 
 type ToldPartProps = Omit<FromTextProps, 'id'> & { onText: () => void };
 /** The way back to the text that the chosen things were made of. */
 export function ToldPart({ commands, words, onText }: ToldPartProps) {
-  if (commands.told() === undefined) return null;
+  const text = commands.told()?.told?.text;
+  if (text === undefined) return null;
   return (
     <section className={p['part']} aria-label={words.madeOfText}>
       <h3 className={p['title']}>{words.madeOfText}</h3>
       <Button onClick={onText}>{words.editItsText}</Button>
+      <LeftOut text={text} words={words} />
     </section>
   );
 }
