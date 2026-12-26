@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Catalog, Commands, Look, Shape } from '@meguri-dev/core';
 import {
+  canPaint,
   canRound,
   CELL,
   DASHES,
@@ -18,6 +19,7 @@ import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
+import { BorderPart } from './borderPart';
 import { BpmnPart } from './bpmnPart';
 import { CatalogPart } from './catalogPart';
 import { ColorsPart } from './colorsPart';
@@ -36,6 +38,7 @@ import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
+import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
@@ -239,6 +242,12 @@ export function FormatPanel({
       <StyledPart editor={editor} commands={commands} words={words} />
       <ColorsPart commands={commands} words={words} />
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
+      {shape === undefined || look.sketch !== undefined || !canPaint(shape) ? null : (
+        <>
+          <BorderPart key={ids.join(' ')} {...some} look={look} shape={shape} />
+          <PaintsPart {...some} look={look} />
+        </>
+      )}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}

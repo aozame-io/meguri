@@ -152,10 +152,7 @@ export const continuing = (editor: Editor, { show, workflow }: ContinuingOptions
     const from = editor.scene().placed.get(id ?? '')?.shape;
     if (from === undefined) return;
     const lineOf = (parent: string, start: End, end: End): Line =>
-      likeStandardLine(
-        newLine(parent, start, end, routeFor(editor.diagram())),
-        editor.state().standard,
-      );
+      likeStandardLine(editor, newLine(parent, start, end, routeFor(editor.diagram())));
     const rules = workflow?.();
     const isStep = rules?.steps.some(({ name }) => name === stepOf(from)) === true;
     const kind = isStep ? stepAfter(rules, editor.page(), from.id, editor.measure) : undefined;

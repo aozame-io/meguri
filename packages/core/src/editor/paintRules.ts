@@ -1,0 +1,62 @@
+/** The paints over a fill as the `background` of CSS. */
+import { angleOf, GAP, inOrder, SIZE, type Paint, type PaintKind, type Stop } from '../paint';
+
+const number = (value: number): string => String(Math.round(value * 100) / 100);
+const px = (value: number): string => `${number(value)}px`;
+type Tone = (color: string) => string | undefined;
+
+/** With what is seen through it, which CSS says as a part of the color. */
+const seen = (color: string, part: number): string =>
+  part >= 1 ? color : `color-mix(in srgb, ${color} ${number(part * 100)}%, transparent)`;
+
+/** One paint is several pictures where CSS has none like it. The first of them lies on top. */
+function pictures(paint: Paint, tone: Tone): string[] {
+  const { opacity = 1, gap = GAP, size = SIZE } = paint;
+  const toned = ({ color, opacity: own = 1 }: Stop): string =>
+    seen(tone(color) ?? color, own * opacity);
+  const stops = inOrder(paint)
+    .map((stop) => `${toned(stop)} ${number(stop.at * 100)}%`)
+    .join(', ');
+  const [first] = paint.stops;
+  const color = first === undefined ? 'transparent' : toned(first);
+  const angle = angleOf(paint);
+  const rows = (turn: number): string =>
+    `repeating-linear-gradient(${number(turn)}deg, ${color} 0 ${px(size)}, transparent 0 ${px(gap)})`;
+  const made: Record<PaintKind, () => string[]> = {
+    linear: () => [`linear-gradient(${number(angle)}deg, ${stops})`],
+    radial: () => [`radial-gradient(closest-side, ${stops})`],
+    conic: () => [`conic-gradient(from ${number(angle)}deg, ${stops})`],
+    diamond: () =>
+      CORNERS.map(
+        (corner) =>
+          `linear-gradient(to ${corner}, ${halved(paint, toned)}) ${corner} / 50% 50% no-repeat`,
+      ),
+    lines: () => [rows(angle + 180)],
+    grid: () => [rows(angle + 180), rows(angle + 90)],
+    dots: () => [
+      `radial-gradient(${color} ${px(size / 2)}, transparent 0) 0 0 / ${px(gap)} ${px(gap)}`,
+    ],
+    checks: () => [
+      `repeating-conic-gradient(${color} 0 25%, transparent 0 50%) 0 0 / ${px(2 * gap)} ${px(2 * gap)}`,
+    ],
+    color: () => [`linear-gradient(${color}, ${color})`],
+  };
+  return made[paint.as]();
+}
+const CORNERS = ['top left', 'top right', 'bottom left', 'bottom right'] as const;
+/** On the way from the middle to a corner, the last color is there halfway. */
+const halved = (paint: Paint, toned: (stop: Stop) => string): string =>
+  inOrder(paint)
+    .map((stop) => `${toned(stop)} ${number(stop.at * 50)}%`)
+    .join(', ');
+
+/** All of them over the fill. Dots and squares that are turned have no words in CSS, and stand straight. */
+export const backgroundOf = (
+  paints: readonly Paint[],
+  fill: string | undefined,
+  tone: Tone,
+): string =>
+  [
+    ...paints.toReversed().flatMap((paint) => pictures(paint, tone)),
+    ...(fill === undefined ? [] : [fill]),
+  ].join(', ');

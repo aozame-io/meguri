@@ -3,6 +3,7 @@ import type { Language } from '@meguri-dev/core/internal';
 
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
+import type { BorderWords } from './borderWords';
 import type { BpmnWords } from './bpmnWords';
 import type { CatalogWords } from './catalogWords';
 import type { CombineWords } from './combineWords';
@@ -23,6 +24,7 @@ import type { LayoutWords } from './layoutWords';
 import type { LineWords } from './lineWords';
 import type { MenuWords } from './menuWords';
 import type { OutlineWords } from './outlineWords';
+import type { PaintWords } from './paintWords';
 import type { PictureLookWords } from './pictureLookWords';
 import type { PictureWords } from './pictureWords';
 import type { PlayWords } from './playWords';
@@ -56,7 +58,9 @@ export type DiagramWords = AboutWords &
   EdgeWords &
   EffectWords &
   ExploreWords &
+  BorderWords &
   ExportWords &
+  PaintWords &
   FromTemplateWords &
   FromTextWords &
   InspectWords &

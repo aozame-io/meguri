@@ -187,7 +187,7 @@ export function linking(
   const page = editor.page();
   const scene = editor.scene();
   const fresh = newLine(editor.layer(), from, from, routeFor(editor.diagram()));
-  const line = likeStandardLine(fresh, editor.state().standard);
+  const line = likeStandardLine(editor, fresh);
   const mayJoin = joinsIn(page, workflow?.());
   let last: { page: Page; to: End } | undefined;
   // A line back to its own shape is meant only after the pointer was outside of it

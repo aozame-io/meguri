@@ -243,6 +243,13 @@ describe('the SVG file', () => {
     expect(svg).not.toContain('data-thing');
     expect(() => drawSvg({ pages: [], kept: undefined })).toThrow(RangeError);
   });
+  test('leaves out the signs that no XML can hold', () => {
+    // Word and PowerPoint put a vertical tab where a line is broken with Shift and Enter
+    const page = newPage('');
+    const thing = { ...box(0, 0), parent: page.things[0]?.id, text: richOf('One\vTwo\0\u{FFFF}') };
+    const svg = drawSvg({ pages: [{ ...page, things: [...page.things, thing] }], kept: undefined });
+    expect(svg).toContain('OneTwo<');
+  });
   test.each(Object.keys(FORMS))('draws a %s without a hole in its numbers', (shape) => {
     const page = newPage('');
     const thing = {

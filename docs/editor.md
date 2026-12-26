@@ -659,6 +659,36 @@ is. “Measures and CSS” writes both as `border-radius` and `box-shadow`.
 In `.drawio` files the radius is `absoluteArcSize` with `arcSize`, and the shadow is `shadowColor`, `shadowOpacity`,
 `shadowOffsetX`, `shadowOffsetY` and `shadowBlur`.
 
+## Lines and corners
+
+“Line and corners” in the format panel holds what is less often needed for the line around a shape. It is closed until you open
+it, unless something in it is set.
+
+- The line lies on the edge, inside of it or outside of it. Outside, the shape keeps its size and the line is added around it.
+- The corners of the line are round, pointed or cut off. The ends of dashes are cut off, round or square.
+- With dashes, you choose their length and the gap between them. Round ends with a length of 0 give a row of dots.
+- A rectangle can have a width for each side. A width of 0 leaves that side without a line.
+- With “Rounded corners”, a rectangle can have a radius for each corner, and corners can be made smooth, so that they start to bend
+  earlier and have no visible start.
+
+They are drawn in images and in the CSS of a shape as well, where CSS has a word for them. In a `.drawio` file they are kept under
+names of this editor, and diagrams.net shows a usual line. Shapes that look hand-drawn have the usual line only.
+
+## Gradients and patterns
+
+“Paints over the fill” in the format panel puts gradients and patterns over the fill of a shape. The plus sign adds one on top
+of the others, up to eight.
+
+- A gradient goes across at any angle, from the middle outwards, around the middle, or as a diamond. It has two colors or more.
+  Each has a place on the way, and with less than 100 % “Seen”, what is below shows through.
+- Dots, lines, a grid and checks have one color, a gap and a thickness.
+- “Paint opacity” is for one paint as a whole.
+
+They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
+“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there.
+
+A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill below them. In the values of a drawing, they are the `paints` of a `look`.
+
 ## Hand-drawn shapes
 
 “Hand-drawn” in the format panel draws a shape or a line with strokes that are a little uneven. “Filling” says how the
@@ -1230,6 +1260,9 @@ empty drawing becomes the first slide. A drawing with something on it keeps its 
   while presenting.
 - With nothing chosen, “Slide” in the panel on the right has the size (16 to 9 or 4 to 3, for all slides) and “Change the
   layout”. Another layout keeps the texts that are written, also those it has no place for.
+- “Theme” has six sets of colors and fonts for all slides. The paper, the titles, the texts and the shapes that are added go
+  by it, and what got another color or font by hand keeps it. The fonts are below the themes. The colors are
+  [styles](#styles) of the drawing: change one there, and all slides follow.
 - What is dragged lines up with the edges and the middle of the slide too.
 
 A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
@@ -1248,6 +1281,10 @@ as there is room. The button there fills the screen too, where the browser can d
 
 A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
 Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
+
+“Speaker view” opens a window of its own with the page, the next one, your notes and the time. Leave it on your screen, put the
+slides on the one that the others see, and turn the pages in either. Write the notes under “Speaker notes” in the panel on
+the right, while nothing on the slide is chosen.
 
 It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
 of `@meguri-dev/core` does the same.
