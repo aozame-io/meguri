@@ -45,6 +45,7 @@ import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
+import { MotionPart } from './motionPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
@@ -285,6 +286,9 @@ export function FormatPanel({
             void onDownload('exports', true);
           }}
         />
+      )}
+      {shape === undefined || isCell || isText ? null : (
+        <MotionPart editor={editor} commands={commands} words={words} shape={shape} />
       )}
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <TagRows editor={editor} commands={commands} words={words} chosen={chosen} />

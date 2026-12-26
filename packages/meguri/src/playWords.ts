@@ -2,56 +2,59 @@ import type { Passage } from '@meguri-dev/core';
 import type { CueName, PassageEase, PassagePlace } from '@meguri-dev/core/internal';
 
 import { DEED_WORDS, type DeedWords } from './deedWords';
+import { MOTION_WORDS, type MotionWords } from './motionWords';
 
 /** The words of the window that plays the drawing, in each language. */
-export type PlayWords = DeedWords & {
-  /** The button in the bar, and the title of the window. */
-  play: string;
-  playBack: string;
-  playRestart: string;
-  /** The list of the ways through the screens, and the first in it. */
-  playScenario: string;
-  playAll: string;
-  /** The name of the buttons that lead to other screens. */
-  playMoves: string;
-  /** The list of the screens that it can begin with, and the first in it. */
-  playFrom: string;
-  playChosen: string;
-  /** The list of what the screens are seen in. */
-  playOn: string;
-  playDevices: Readonly<Record<'none' | 'phone' | 'tablet' | 'computer', string>>;
-  /** On a screen that leads nowhere. */
-  playEnd: string;
-  /** What to do about that, for whoever can edit the drawing. */
-  playHint: string;
-  playClose: string;
-  /** How the screen that a line leads to comes. */
-  passage: string;
-  passageAs: string;
-  passages: Readonly<Record<Passage['as'] | 'none', string>>;
-  passageFrom: string;
-  /** The same field for what is laid over the last screen. */
-  passageStands: string;
-  passageSides: Readonly<Record<PassagePlace | 'middle', string>>;
-  passageTime: string;
-  passageEase: string;
-  passageEases: Readonly<Record<PassageEase, string>>;
-  /** The color on the screen behind one that lies on it. */
-  passageShade: string;
-  passageKeeps: string;
-  /** For a line that stays on its screen. */
-  passageHere: string;
-  passageNothing: string;
-  /** What begins it: a press, or something else. */
-  trigger: string;
-  triggers: Readonly<Record<CueName | 'press', string>>;
-  triggerKey: string;
-  triggerWait: string;
-};
+export type PlayWords = DeedWords &
+  MotionWords & {
+    /** The button in the bar, and the title of the window. */
+    play: string;
+    playBack: string;
+    playRestart: string;
+    /** The list of the ways through the screens, and the first in it. */
+    playScenario: string;
+    playAll: string;
+    /** The name of the buttons that lead to other screens. */
+    playMoves: string;
+    /** The list of the screens that it can begin with, and the first in it. */
+    playFrom: string;
+    playChosen: string;
+    /** The list of what the screens are seen in. */
+    playOn: string;
+    playDevices: Readonly<Record<'none' | 'phone' | 'tablet' | 'computer', string>>;
+    /** On a screen that leads nowhere. */
+    playEnd: string;
+    /** What to do about that, for whoever can edit the drawing. */
+    playHint: string;
+    playClose: string;
+    /** How the screen that a line leads to comes. */
+    passage: string;
+    passageAs: string;
+    passages: Readonly<Record<Passage['as'] | 'none', string>>;
+    passageFrom: string;
+    /** The same field for what is laid over the last screen. */
+    passageStands: string;
+    passageSides: Readonly<Record<PassagePlace | 'middle', string>>;
+    passageTime: string;
+    passageEase: string;
+    passageEases: Readonly<Record<PassageEase, string>>;
+    /** The color on the screen behind one that lies on it. */
+    passageShade: string;
+    passageKeeps: string;
+    /** For a line that stays on its screen. */
+    passageHere: string;
+    passageNothing: string;
+    /** What begins it: a press, or something else. */
+    trigger: string;
+    triggers: Readonly<Record<CueName | 'press', string>>;
+    triggerKey: string;
+    triggerWait: string;
+  };
 
 export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   en: {
     ...DEED_WORDS.en,
+    ...MOTION_WORDS.en,
     play: 'Try the screens',
     playBack: 'Back',
     playRestart: 'Start again',
@@ -122,6 +125,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   },
   ja: {
     ...DEED_WORDS.ja,
+    ...MOTION_WORDS.ja,
     play: '画面を試す',
     playBack: '戻る',
     playRestart: '最初から',
@@ -197,6 +201,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   },
   zh: {
     ...DEED_WORDS.zh,
+    ...MOTION_WORDS.zh,
     play: '试用页面',
     playBack: '返回',
     playRestart: '重新开始',

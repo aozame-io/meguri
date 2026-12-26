@@ -77,6 +77,12 @@ export const Videos: Story = {
   play: inEnglish(plays.playVideo),
 };
 
+/** Shapes that come one after the other by themselves. The timeline below the drawing has the time of each change; the screen plays them when it is tried, and a GIF shows them too. */
+export const Timeline: Story = {
+  args: { label: 'Welcome', defaultDiagram: samples.welcomed },
+  play: inEnglish(plays.editTimes),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

@@ -14,6 +14,7 @@ import { readDeed } from './deeds';
 import { readExported } from './exported';
 import { heard, said, type Find } from './find';
 import { handedIn, handedOf, readHanded } from './handover';
+import { motionIn, motionOf, readMotion } from './motions';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { flag, list, number, oneOf, partsOf, string, type Read } from './values';
 
@@ -59,6 +60,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     scrolls: get('scrolls', oneOf(...WAYS), undefined),
     stays: get('stays', flag, undefined),
     section: get('section', flag, undefined),
+    motion: get('motion', readMotion, undefined),
     starts: get('starts', flag, undefined),
     slot: get('slot', oneOf(...SLOTS), undefined),
     ...(exports === undefined ? {} : { exports }),
@@ -100,10 +102,20 @@ export function clipsOf(
 ): Handed &
   Pick<
     Arranged,
-    'clips' | 'floats' | 'masks' | 'mode' | 'scrolls' | 'section' | 'span' | 'starts' | 'stays'
+    | 'clips'
+    | 'floats'
+    | 'masks'
+    | 'mode'
+    | 'motion'
+    | 'scrolls'
+    | 'section'
+    | 'span'
+    | 'starts'
+    | 'stays'
   > {
   const way = find(SCROLLS);
   const mode = heard(find(MODE));
+  const motion = motionOf(find);
   const span = Number(find(SPAN)?.trim() ?? '');
   const scrolls = WAYS.find((one) => one === way);
   return {
@@ -115,6 +127,7 @@ export function clipsOf(
     ...(find(SECTION) === '1' ? { section: true } : {}),
     ...(find(STARTS) === '1' ? { starts: true } : {}),
     ...(mode === undefined ? {} : { mode }),
+    ...(motion === undefined ? {} : { motion }),
     ...(find(FLOATS) === '1' ? { floats: true } : {}),
     ...(span > 1 && Number.isFinite(span) ? { span: soundSpan(span) } : {}),
   };
@@ -128,11 +141,13 @@ export const clipsIn = ({
   starts,
   floats,
   mode,
+  motion,
   span,
   ready,
   note,
 }: Arranged): Record<string, string | undefined> => ({
   ...handedIn({ ready, note }),
+  ...motionIn(motion),
   [CLIPS]: clips === true ? '1' : undefined,
   [MASKS]: masks === true ? '1' : undefined,
   [SCROLLS]: scrolls,

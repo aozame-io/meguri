@@ -1,6 +1,7 @@
 /** Everything that the buttons and the keys can do, each with something by chance to do it to. */
 import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
+import { MOTION_AGAIN, MOTION_KINDS, MOTION_WAYS } from '../src/motion';
 import { COMBINES } from '../src/shapes/knots';
 import type { Told } from './toldEditor';
 
@@ -185,6 +186,14 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   fitText: ({ commands }) => commands.fitText(),
   stack: ({ commands }) => commands.stack(),
   section: ({ commands }) => commands.section('Part'),
+  moveLike: ({ commands }, { pick }) => commands.moveLike(pick([...MOTION_KINDS, undefined])),
+  setMotion: ({ commands }, { pick, number }) =>
+    commands.setMotion(pick(MOTION_WAYS) ?? 'x', number(-20, 60) / 10),
+  showTime: ({ commands }, { pick }) => commands.showTime(pick([0, 300, 1000, 2500, undefined])),
+  recordMotions: ({ commands }, chance) => commands.recordMotions(isYes(chance)),
+  lengthenMotion: ({ commands }, { number }) => commands.lengthenMotion(number(1, 40) * 100),
+  repeatMotion: ({ commands }, { pick }) =>
+    commands.repeatMotion(pick([...MOTION_AGAIN, undefined])),
   setStandard: ({ commands }) => commands.setStandard(),
   clearStandard: ({ commands }) => commands.clearStandard(),
   addColorStyle: ({ commands }, { pick }) =>

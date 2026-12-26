@@ -3,6 +3,7 @@
 import type { Thing } from '@meguri-dev/core';
 
 import {
+  ClockIcon,
   EllipsisIcon,
   ExpandIcon,
   MapIcon,
@@ -64,6 +65,14 @@ export function ViewTools(props: DiagramBarProps & { short: boolean }) {
           onClick={() => editor.set({ still: state?.still !== true })}
         />
       ) : null}
+      {editor === undefined || editor.state().fixed || commands?.moving().length === 0 ? null : (
+        <ToolButton
+          icon={<ClockIcon />}
+          label={words.timeline}
+          pressed={state?.time !== undefined}
+          onClick={() => commands?.showTime(state?.time === undefined ? 0 : undefined)}
+        />
+      )}
       {short ? null : (
         <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
       )}

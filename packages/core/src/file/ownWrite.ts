@@ -159,6 +159,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     chart: chartAs(thing.chart),
     slot: thing.slot,
     deeds: some(thing.deeds ?? []),
+    motion: thing.motion,
     ...looks,
   };
 }

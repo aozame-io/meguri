@@ -33,6 +33,12 @@ export type EditorState = {
   readonly glows: readonly Glow[];
   /** What comes up on a slide right now. */
   readonly arriving: Arriving | undefined;
+  /** How long the motions of the page have gone on, in milliseconds. Left out, everything is as it is drawn. */
+  readonly time: number | undefined;
+  /** Whether a new place, turn or opacity counts for that time only. */
+  readonly records: boolean;
+  /** Whether the time goes on. */
+  readonly runs: boolean;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
   /** Whether the rulers and the guide lines are seen; left out, they are where the page has such lines. */
@@ -69,6 +75,9 @@ export const beginning = (moment: Moment): EditorState => ({
   veils: NO_VEILS,
   glows: [],
   arriving: undefined,
+  time: undefined,
+  records: false,
+  runs: false,
   whitePaper: false,
   rulers: undefined,
   scenario: undefined,

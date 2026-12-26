@@ -21,22 +21,21 @@ function secondOf(page: Page, name: string): Page {
 }
 
 export function pageCommands(editor: Editor) {
-  const place = (): number => editor.diagram().pages.indexOf(editor.page());
   return {
     /** Puts a second one of the page that is shown behind it, and shows that. */
     duplicatePage(name: string): void {
-      const next = secondOf(editor.page(), name);
-      const at = place() + 1;
+      const next = secondOf(editor.drawn(), name);
+      const at = editor.place() + 1;
       editor.editAll((diagram) => ({ ...diagram, pages: diagram.pages.toSpliced(at, 0, next) }));
       editor.showPage(next.id);
     },
     canMovePage(by: 1 | -1): boolean {
-      const to = place() + by;
+      const to = editor.place() + by;
       return to >= 0 && to < editor.diagram().pages.length;
     },
     /** Moves the page that is shown before the one in front of it, or behind the next one. */
     movePage(by: 1 | -1): void {
-      const [page, at] = [editor.page(), place()];
+      const [page, at] = [editor.drawn(), editor.place()];
       const { length } = editor.diagram().pages;
       if (at + by < 0 || at + by >= length) return;
       editor.editAll((diagram) => ({

@@ -38,6 +38,8 @@ export type StageOptions = {
   rests?: () => boolean;
   /** What is hidden on a page at first, each time that it is shown while `fixed`. */
   hidesOn?: (page: Page) => Iterable<string>;
+  /** The time of its motions that a page begins with, while `fixed`. */
+  timeOn?: ((page: Page) => number | undefined) | undefined;
   /** What a press or Enter on a thing does while `fixed`, instead of opening its link. */
   lead?: Lead;
   /** The steps that the workflows of the app have: the arrow beside one adds another, as its kind says. */

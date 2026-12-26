@@ -64,7 +64,7 @@ const presented = ({ editor }: Stage, screens: Screens | undefined): Presented =
 
 const picturedNow = ({ editor }: Stage): Pictured => ({
   diagram: editor.diagram(),
-  page: editor.diagram().pages.indexOf(editor.page()),
+  page: editor.place(),
   chosen: editor.selection(),
   formulas: editor.formulas(),
 });

@@ -22,6 +22,7 @@ import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
+import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
 import { takeOffers } from './diagramOffers';
 import { putBetween } from './diagramOntoLine';
@@ -68,6 +69,7 @@ import { writeXml } from './diagramXml';
 
 export const plays = {
   putBetween,
+  editTimes,
   takeOffers,
   findAction,
   makeList,

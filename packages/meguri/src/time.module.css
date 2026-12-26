@@ -1,0 +1,138 @@
+/* The times below the drawing: a row for each shape that moves, all along the same time */
+.panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--najimu-space-xs);
+  max-height: 40%;
+  padding: var(--najimu-space-xs) var(--najimu-space-s);
+  overflow: hidden auto;
+  background: var(--najimu-surface);
+  border-block-start: 1px solid var(--najimu-border);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  align-items: center;
+}
+
+.slider {
+  flex: 1 1 10rem;
+  min-width: 0;
+  accent-color: var(--najimu-accent);
+}
+
+.slider:focus-visible {
+  outline: 2px solid var(--najimu-accent);
+  outline-offset: 2px;
+}
+
+.said {
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.chosen {
+  display: inline-flex;
+  gap: var(--najimu-space-2xs);
+  align-items: center;
+  min-inline-size: min(18rem, 100%);
+}
+
+.close {
+  margin-inline-start: auto;
+}
+
+.shapes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-2xs);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: clamp(4.5rem, 30%, 8rem) minmax(0, 1fr);
+  gap: var(--najimu-space-m);
+  align-items: center;
+  min-height: var(--najimu-control-s);
+  padding-inline-end: var(--najimu-space-s);
+}
+
+.row .name {
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: var(--najimu-control-s);
+  padding: 0 var(--najimu-space-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.way {
+  padding-inline-start: var(--najimu-space-m);
+  color: var(--najimu-text-muted);
+}
+
+.track {
+  position: relative;
+  height: 1.5rem;
+}
+
+.track::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  content: "";
+  border-block-start: 1px solid var(--najimu-border);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: 0;
+  background: var(--najimu-accent);
+  border-radius: var(--najimu-radius-s);
+  opacity: 0.4;
+}
+
+/* As large as a finger needs, with a smaller sign in the middle */
+.key {
+  position: absolute;
+  inset-block-start: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  margin-inline-start: calc(-1 * var(--najimu-space-m));
+  touch-action: none;
+  cursor: ew-resize;
+  background: transparent;
+  border: 0;
+  border-radius: var(--najimu-radius-s);
+}
+
+.key::before {
+  position: absolute;
+  inset: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: auto;
+  content: "";
+  background: var(--najimu-surface);
+  border: 2px solid var(--najimu-accent);
+  transform: rotate(45deg);
+}
+
+.key[aria-pressed="true"]::before {
+  background: var(--najimu-accent);
+}
+
+.key:focus-visible {
+  outline: 2px solid var(--najimu-accent);
+}

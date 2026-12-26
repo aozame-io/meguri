@@ -7,7 +7,6 @@ import { begin, record, redo, settle, undo, type History } from '../canvas/histo
 import type { Mark } from '../canvas/marks';
 import type { Selection } from '../canvas/selection';
 import type { Comment } from '../comment';
-import { behind } from '../draw/backdrop';
 import { isOwnPaper } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
@@ -17,11 +16,14 @@ import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { familyOf, placeOf } from '../shapes/place';
 import { slideBox } from '../slide';
 import { createVeiling, NO_VEILS } from './acting';
+import { createTimes } from './atTime';
+import { createBack } from './backing';
 import { beginning, type EditorState } from './editorState';
-import { named, withText } from './edits';
+import { withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
 import { momentOf, withCommentsOf, type Moment } from './moments';
+import { pageEdits } from './pageEdits';
 import { withStyles } from './restyling';
 import { settled } from './settling';
 import { placedAt } from './sizes';
@@ -33,6 +35,8 @@ export type EditorOptions = {
   onChange: (diagram: Diagram) => void;
   /** What is hidden on a page at first, each time that it is shown while `fixed`. */
   hidesOn?: ((page: Page) => Iterable<string>) | undefined;
+  /** The time of its motions that a page begins with, each time that it is shown while `fixed`. */
+  timeOn?: ((page: Page) => number | undefined) | undefined;
   onDraw: () => void;
 };
 /** `kits` are those that the drawing has from then on. */
@@ -41,10 +45,9 @@ export type Editor = ReturnType<typeof createEditor>;
 
 export function createEditor(
   diagram: Diagram,
-  { measure, onChange, onDraw, hidesOn }: EditorOptions,
+  { measure, onChange, onDraw, hidesOn, timeOn }: EditorOptions,
 ) {
   let state: EditorState = beginning(momentOf(diagram));
-  let back: { readonly by: readonly unknown[]; readonly marks: readonly Mark[] } | undefined;
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
@@ -59,10 +62,12 @@ export function createEditor(
     onDraw();
     if (now().diagram !== before.diagram) onChange(now().diagram);
   };
-  const page = (): Page => {
+  /** The page as it is drawn. */
+  const drawn = (): Page => {
     const { diagram: all, page: id } = now();
     return all.pages.find((one) => one.id === id) ?? all.pages[0] ?? newPage('Page-1');
   };
+  const { timed, page, changed } = createTimes(drawn, () => state);
   /** Another moment that is no step to go back to: what is chosen, or which page is shown. */
   const aside = (change: Partial<Moment>): void => {
     const { history } = state;
@@ -88,7 +93,7 @@ export function createEditor(
     });
   };
   /** The page after an edit, in order. With the `group` of the last edit, both are one step. */
-  const inOrder = (next: Page, was = page(), group?: string): Page => {
+  const inOrder = (next: Page, was = drawn(), group?: string): Page => {
     const { past, now: last } = state.history;
     const isStep = group !== undefined && group === last.group;
     const base = isStep ? past.at(-1)?.value.diagram.pages.find(({ id }) => id === was.id) : was;
@@ -124,13 +129,21 @@ export function createEditor(
     });
     return placedAt(laid, new Map(places));
   };
-  const seen = createVeiling(page, () => state);
-  const isPlain = (): boolean => state.whitePaper || isOwnPaper(page());
+  const back = createBack();
+  const seen = createVeiling(
+    () => timed(drawn()),
+    () => state,
+  );
+  const isPlain = (): boolean => state.whitePaper || isOwnPaper(drawn());
 
   return {
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    /** The same where its motions begin, which is how it lies in the drawing. */
+    drawn,
+    /** Which page of the drawing it is, from 0. */
+    place: (): number => now().diagram.pages.indexOf(drawn()),
     seen,
     /** How wide a text is on this screen. */
     measure,
@@ -151,7 +164,7 @@ export function createEditor(
         drawing = { ...drawing, scenario };
         scene = undefined;
       }
-      let shown = state.draft ?? seen();
+      let shown = state.draft === undefined ? seen() : timed(state.draft);
       if (typing !== undefined) {
         if (bare?.page !== shown || bare.typing !== typing)
           bare = { page: shown, typing, shown: withText(shown, typing, []) };
@@ -161,19 +174,7 @@ export function createEditor(
       return scene;
     },
     /** What lies behind the things. */
-    behind(): readonly Mark[] {
-      const { backdrop } = page();
-      if (backdrop === undefined) return [];
-      const all = now().diagram;
-      const by = [
-        backdrop,
-        drawing.measure,
-        'page' in backdrop ? all.pages.find(({ id }) => id === backdrop.page) : undefined,
-      ];
-      if (back?.by.some((one, i) => one !== by[i]) !== false)
-        back = { by, marks: behind(all, page(), drawing).marks };
-      return back.marks;
-    },
+    behind: (): readonly Mark[] => back(now().diagram, drawn(), drawing),
     chosen(): readonly Thing[] {
       const { things } = page();
       const { selection } = now();
@@ -197,8 +198,8 @@ export function createEditor(
     },
     /** An edit of the page. Edits with the same `group`, right after each other, are one step to go back. */
     edit(change: (page: Page) => Page, options: EditOptions = {}): void {
-      const next = inOrder(change(page()), page(), options.group);
-      if (next === page()) {
+      const next = inOrder(changed(change), drawn(), options.group);
+      if (next === drawn()) {
         if (state.draft !== undefined) set({ draft: undefined });
         if (options.select !== undefined) aside({ selection: options.select });
         return;
@@ -210,8 +211,8 @@ export function createEditor(
     },
     /** What still belongs to the last edit, as it was only known a moment later: no step of its own to go back to. */
     amend(change: (page: Page) => Page): void {
-      const next = inOrder(change(page()));
-      if (state.fixed || next === page()) return;
+      const next = inOrder(changed(change));
+      if (state.fixed || next === drawn()) return;
       const { history } = state;
       const value = { ...now(), diagram: inStep(withPage(next)) };
       set({ history: { ...history, now: { ...history.now, value } } });
@@ -227,16 +228,24 @@ export function createEditor(
      * for the drawing, and would take away what somebody said.
      */
     comment(change: (comments: readonly Comment[]) => readonly Comment[]): void {
-      const before = page().comments ?? [];
+      const before = drawn().comments ?? [];
       const next = change(before);
       if (next === before) return;
       const comments = next.length === 0 ? undefined : next;
-      aside({ diagram: withPage({ ...page(), comments }) });
+      aside({ diagram: withPage({ ...drawn(), comments }) });
     },
     /** Shows a page that is no edit yet. What is `held` stays where it is on that page. */
     draft(next: Page | undefined, held: readonly string[] = []): void {
       if (state.fixed && next !== undefined) return;
-      set({ draft: next === undefined ? undefined : inHand(next, held) });
+      set({
+        draft:
+          next === undefined
+            ? undefined
+            : inHand(
+                changed(() => next),
+                held,
+              ),
+      });
     },
     undo(): void {
       step(undo(state.history));
@@ -255,6 +264,8 @@ export function createEditor(
         typing: undefined,
         veils: NO_VEILS,
         arriving: undefined,
+        time: undefined,
+        runs: false,
         // Its styles and layers are not in the next one
         standard: {},
       };
@@ -264,28 +275,13 @@ export function createEditor(
       const next = state.fixed ? now().diagram.pages.find((one) => one.id === id) : undefined;
       const hidden = next === undefined ? [] : [...(hidesOn?.(next) ?? [])];
       const veils = new Map(hidden.map((one) => [one, { hidden: true }] as const));
-      state = { ...state, veils, arriving: undefined };
+      // While it is edited, a timeline that is open begins anew
+      const begun = state.time === undefined ? undefined : 0;
+      const time = next === undefined ? begun : timeOn?.(next);
+      state = { ...state, veils, arriving: undefined, time, runs: false };
       aside({ page: id, selection: [] });
     },
-    addPage(name: string): void {
-      const next = newPage(name);
-      const { diagram: all } = now();
-      commit({ diagram: { ...all, pages: [...all.pages, next] }, page: next.id, selection: [] });
-    },
-    renamePage(id: string, name: string): void {
-      const { diagram: all } = now();
-      commit({
-        diagram: { ...all, pages: all.pages.map((one) => named(one, id, name)) },
-      });
-    },
-    removePage(id: string): void {
-      const { diagram: all, page: shown } = now();
-      const at = all.pages.findIndex((one) => one.id === id);
-      if (at === -1 || all.pages.length < 2) return;
-      const pages = all.pages.filter((one) => one.id !== id);
-      const next = shown === id ? (pages[Math.max(0, at - 1)]?.id ?? '') : shown;
-      commit({ diagram: inStep({ ...all, pages }), page: next, selection: [] });
-    },
+    ...pageEdits({ now, commit, inStep }),
     bounds(ids?: readonly string[]) {
       return (ids === undefined ? slideBox(page()) : undefined) ?? boundsOfAll(this.scene(), ids);
     },

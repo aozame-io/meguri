@@ -1,53 +1,22 @@
 /** Goes through the screens of a drawing one by one, as a reader of the finished app would. */
 import { measureOn, measuring } from '../draw/text';
 import { visitFrom } from '../editor/links';
-import type { Screens } from '../editor/screens';
-import type { Page } from '../model';
 import type { Passage } from '../passage';
 import { createCues, type Lasting } from './cues';
 import type { Doing } from './doings';
-import { createLayer } from './layer';
+import { making } from './making';
 import { morphOn } from './morphing';
+import { createMotions } from './motions';
 import { nameOf, type Move } from './moves';
 import { isStill, pass } from './passing';
 import { partsOf, placeAll, seenOf, type Shown, type Step } from './placing';
-import { turningOf, type Played } from './turning';
+import type { Player, PlayerOptions } from './playerOptions';
+import { turningOf } from './turning';
 import { livingUnder } from './under';
 import { withSetting } from './values';
 import { createViews } from './views';
 
-export type PlayerOptions = {
-  readonly page: Page;
-  /** The drawing that the page is of. Without it, only components on the page itself have other variants, and there are no styles. */
-  readonly diagram?: Played | undefined;
-  /** What a shape shows whose data has a `screen`. The others are shown as they are drawn. */
-  readonly screens?: Screens | undefined;
-  /** The id of the shape to begin with, or of one on it. Left out, the first screen that no line leads to. */
-  readonly start?: string | undefined;
-  /** The id of a scenario (`scenariosOf`): only its screens and moves are there. Left out, all of them. */
-  readonly scenario?: string | undefined;
-  /** Whether a screen that is smaller than the host is made as large as that. Asked again when the size of the host changes. */
-  readonly fills?: (() => boolean) | undefined;
-  /** Another screen is shown, or something on it was pressed. */
-  readonly onChange?: () => void;
-  /** Opens the link of a shape that is pressed. Left out, it opens in a new tab. */
-  readonly visit?: ((address: string) => void) | undefined;
-};
-export type Player = {
-  /** What is shown now; `undefined` when the page has no screens. */
-  readonly now: () => { readonly id: string; readonly name: string } | undefined;
-  /** Where it can go from there. Those with a `place` are buttons on the screen too. */
-  readonly moves: () => readonly Move[];
-  readonly go: (move: Move) => void;
-  readonly canGoBack: () => boolean;
-  readonly back: () => void;
-  /** Whether anything is different from how it began. */
-  readonly canRestart: () => boolean;
-  /** To where it began. */
-  readonly restart: () => void;
-  readonly destroy: () => void;
-};
-
+export type { Player, PlayerOptions } from './playerOptions';
 /** What moves on the way to the next screens. */
 type Following = {
   /** How the screen came that goes away now. */
@@ -78,6 +47,18 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   /** From the back to the front. */
   let layers: readonly Shown[] = [];
   let endPassing: (() => void) | undefined;
+  const motions = createMotions(page.defaultView, {
+    page: turning.page,
+    screens: () => layers,
+    inside: (id) => view.prototype.inside(id),
+    draw: () => moveAll(),
+  });
+  const moveAll = (): void => {
+    view = views.movedTo(view, motions.moved());
+    layers.forEach(({ move }) => {
+      move();
+    });
+  };
   let isPassing = false;
   const visit = options.visit ?? visitFrom(page);
 
@@ -156,29 +137,18 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   const leave = (): void => {
     if (turning.hover(undefined)) redraw();
   };
-  const made = (step: Step): Shown => {
-    const layer = createLayer(page, step.id, {
-      view: () => view,
-      screens: options.screens,
-      pressLabel: (id) => turning.pressLabel(id),
-      press,
-      act(doing) {
-        act(doing);
-      },
-    });
-    layer.frame.addEventListener('pointermove', point);
-    // A real screen may keep the moves for itself
-    layer.frame.addEventListener('pointerover', point);
-    layer.frame.addEventListener('pointerleave', leave);
-    if (step.by?.as !== 'over') return { ...layer, step };
-    const shade = page.createElement('div');
-    shade.className = 'meguri-play-shade';
-    const { shade: color = '' } = step.by;
-    shade.style.background = color === 'none' ? 'transparent' : color;
-    // As beside a menu; the window has a button for it too
-    if (step.by.keeps !== true) shade.addEventListener('click', back);
-    return { ...layer, step, shade };
-  };
+  const made = making(page, {
+    view: () => view,
+    screens: options.screens,
+    pressLabel: (id) => turning.pressLabel(id),
+    press,
+    act(doing) {
+      act(doing);
+    },
+    point,
+    leave,
+    back,
+  });
   /** Shows the end of the way. */
   const show = ({ undone, swap }: Following = {}): void => {
     endPassing?.();
@@ -191,6 +161,9 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
       draw();
     });
     layers = [...kept, ...come];
+    motions.look();
+    // They begin elsewhere than they are drawn
+    if (motions.moved() !== view.scene.page) moveAll();
     const next = partsOf(come);
     // Going back, what goes away lies in front
     if (undone === undefined) stand.append(...next);
@@ -206,6 +179,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
         old.remove();
       });
       isPassing = false;
+      motions.begin();
     };
     cues.changed();
     if (passage === undefined) {
@@ -231,15 +205,17 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     );
   };
   const refresh = (): void => {
-    view = views.viewOf(seen(), view.scene);
+    view = views.movedTo(views.viewOf(seen(), view.still), motions.moved(), view.scene);
   };
   /** Takes the page as it is after something on it became another variant. */
   const redraw = (): void => {
     refresh();
+    motions.look();
     layers.forEach(({ draw }) => {
       draw();
     });
     fit();
+    if (!isPassing) motions.begin();
   };
   function follow(next: readonly Step[], how: Following & { isAsked?: boolean } = {}): void {
     const { isAsked = true } = how;
@@ -290,6 +266,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     },
     destroy() {
       endPassing?.();
+      motions.destroy();
       cues.destroy();
       resize.disconnect();
       stand.remove();
