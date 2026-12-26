@@ -1,4 +1,4 @@
-/** Columns that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
+/** Columns, rows and squares that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
 import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
 import type { Slot } from './slide';
@@ -8,7 +8,7 @@ export type Columns = {
   readonly count: number;
   /** From one to the next. */
   readonly gap: number;
-  /** From the left and the right side of the frame. */
+  /** From the left and the right side of the frame; of rows, from the upper and the lower one. */
   readonly margin: number;
 };
 export type Scrolls = 'down' | 'across' | 'both';
@@ -18,6 +18,9 @@ export type Arranged = {
   readonly sizing?: Sizing | undefined;
   readonly anchors?: Anchors | undefined;
   readonly columns?: Columns | undefined;
+  readonly rows?: Columns | undefined;
+  /** The side of the squares in it, which what is moved in it keeps to. */
+  readonly squares?: number | undefined;
   /** Whether what lies in it is cut off where it reaches beyond it. */
   readonly clips?: boolean | undefined;
   /** Which way what is cut off comes into sight while the screens are tried. It counts only with `clips`. */
@@ -35,6 +38,7 @@ export type Arranged = {
 /** More would be no wider than the lines between them. */
 export const MOST_COLUMNS = 48;
 export const MOST_GAP = 1000;
+const NONE: Columns = { count: 0, gap: 0, margin: 0 };
 const within = (value: number, least: number, most: number): number =>
   Math.min(most, Math.max(least, value));
 export const soundColumns = ({ count, gap, margin }: Columns): Columns => ({
@@ -42,20 +46,34 @@ export const soundColumns = ({ count, gap, margin }: Columns): Columns => ({
   gap: within(gap, 0, MOST_GAP),
   margin: within(margin, 0, MOST_GAP),
 });
-/** What a frame of that width begins with: as many as fit a phone, a tablet or a desk. */
-export const columnsFor = (width: number): Columns => ({
-  count: width >= 900 ? 12 : width >= 600 ? 8 : 4,
+export const soundSquares = (size: number): number => within(size, 1, MOST_GAP);
+/** What a frame of that length begins with: as many as fit a phone, a tablet or a desk. */
+export const columnsFor = (length: number): Columns => ({
+  count: length >= 900 ? 12 : length >= 600 ? 8 : 4,
   gap: 16,
   margin: 16,
 });
 
 /** The columns of a frame that stands there. None when there is no room for them. */
-export function columnBoxes(frame: Box, { count, gap, margin }: Columns): Box[] {
-  const width = (frame.width - 2 * margin - (count - 1) * gap) / count;
-  if (width <= 0) return [];
+export function columnBoxes(
+  { x, y, width, height }: Box,
+  { count, gap, margin }: Columns = NONE,
+): Box[] {
+  const size = (width - 2 * margin - (count - 1) * gap) / count;
+  if (size <= 0) return [];
   return Array.from({ length: count }, (_, i) => ({
-    ...frame,
-    x: frame.x + margin + i * (width + gap),
-    width,
+    x: x + margin + i * (size + gap),
+    y,
+    width: size,
+    height,
   }));
 }
+const flipped = ({ x, y, width, height }: Box): Box => ({
+  x: y,
+  y: x,
+  width: height,
+  height: width,
+});
+/** Rows are columns with both axes changed for each other. */
+export const rowBoxes = (frame: Box, rows: Columns | undefined): Box[] =>
+  columnBoxes(flipped(frame), rows).map(flipped);

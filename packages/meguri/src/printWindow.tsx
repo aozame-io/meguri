@@ -53,11 +53,11 @@ function PrintForm({ id, of, words, onPrint }: FormProps) {
   const [percent, setPercent] = useState(100);
   const [margin, setMargin] = useState(10);
   const [alone, setAlone] = useState(false);
-  const { diagram, page, formulas } = of;
+  const { diagram, page } = of;
   const look = paper === undefined ? undefined : { paper, turned, fit, across, percent, margin };
   const pages = alone ? [page] : diagram.pages.map((_, i) => i);
   const drawn = new Map(
-    [page, ...pages].map((i) => [i, pageForPrint(diagram, i, look !== undefined, formulas)]),
+    [page, ...pages].map((i) => [i, pageForPrint(diagram, i, look !== undefined, of)]),
   );
   const sheets = pages
     .map((i) => {

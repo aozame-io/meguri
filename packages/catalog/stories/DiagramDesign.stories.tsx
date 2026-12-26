@@ -23,6 +23,12 @@ export const ColumnGuides: Story = {
   play: inEnglish(plays.changeColumns),
 };
 
+/** Rulers along two edges, guide lines that are pulled out of them, and frames with rows and with squares. What is moved lines up with all of it. */
+export const RulersAndGuides: Story = {
+  args: { label: 'Guides', defaultDiagram: samples.guides },
+  play: inEnglish(plays.addGuideLine),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

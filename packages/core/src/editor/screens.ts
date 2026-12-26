@@ -12,7 +12,9 @@ import type { Size, View } from '../canvas/view';
 import { catalogOf, propsOf, propsTextOf } from '../catalog/placed';
 import type { Props } from '../catalog/values';
 import { cutBox } from '../draw/cutting';
+import { framePicture } from '../draw/framePicture';
 import type { Scene } from '../draw/scene';
+import type { ScreenPictures } from '../draw/standIns';
 import type { Shape, Thing } from '../model';
 import type { Placed } from '../shapes/place';
 import { createFront } from './front';
@@ -96,6 +98,8 @@ export type ScreenLayer = {
   used: () => string | undefined;
   /** Asks again for those that the app had nothing for. */
   renew: () => void;
+  /** Pictures of those that are frames whose page can be read, by the ids of their shapes. */
+  pictures: () => Promise<ScreenPictures>;
   /** Whether an event is for the screen in use, and not for the drawing. */
   holds: (target: EventTarget | null) => boolean;
   destroy: () => void;
@@ -196,6 +200,17 @@ export function createScreens(
         .forEach(([id]) => {
           shown.delete(id);
         });
+    },
+    async pictures() {
+      const taken = await Promise.all(
+        [...shown].map(async ([id, { place }]) => {
+          const frame = place?.querySelector('iframe');
+          return [id, frame ? await framePicture(frame) : undefined] as const;
+        }),
+      );
+      return new Map(
+        taken.flatMap(([id, picture]) => (picture === undefined ? [] : [[id, picture]])),
+      );
     },
     holds,
     draw(scene, view, screen) {

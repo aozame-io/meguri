@@ -12,11 +12,12 @@ import {
 import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
 import type { GuideLine } from '../canvas/snapping';
-import { toScreen, type View } from '../canvas/view';
+import { toScreen, type Size, type View } from '../canvas/view';
 import { wholePicture } from '../draw/pictureMarks';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { isBareText, seenBox } from '../draw/textBounds';
 import { bendsOf } from '../lines/bends';
+import type { GuideAxis } from '../pageGuides';
 import { wholeOf } from '../picture';
 import type { Way } from '../shapes/knots';
 import { cornersOn, type Placed } from '../shapes/place';
@@ -29,11 +30,14 @@ import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
 import { ownPorts, portMarks } from './ports';
 import { problemMarks } from './problemMarks';
+import { guideMarks, rulerMarks } from './rulerMarks';
 import type { Shaped } from './shaping';
 import { AWAY, sideArrows, type Frame } from './sideArrows';
 import type { Prompts } from './slotMarks';
 
 export type Guides = {
+  /** The guide line that is held now, and the pointer on the screen. */
+  readonly ruled?: { axis: GuideAxis; to: number; at: Point } | undefined;
   /** How far something is from what is chosen. */
   readonly gaps?: Gaps | undefined;
   /** What is being drawn with the pen, on the sheet. */
@@ -70,6 +74,8 @@ export type OverlayOptions = {
   names: boolean;
   /** What an empty place on a slide says. */
   prompts: Prompts;
+  /** How large the drawing is on the screen, while it has rulers and guide lines. */
+  ruled: Size | undefined;
   /** A finger needs more to hit than a mouse. */
   touch: boolean;
 };
@@ -255,6 +261,7 @@ export function overlayOf(options: OverlayOptions): Mark {
       'data-part': part,
     });
   return mark('g', {}, [
+    ...guideMarks(options),
     ...(options.cropped === undefined ? [] : [cutPicture(view, options.cropped)]),
     ...frameMarks(options),
     ...(handles ? foldSigns(options) : []),
@@ -280,5 +287,6 @@ export function overlayOf(options: OverlayOptions): Mark {
       ? []
       : knotMarks(pen, { view, touch, knot: pen.knots.length - 1, divides: false })),
     ...(marquee === undefined ? [] : [frame(placeOn(marquee), 'marquee')]),
+    ...rulerMarks(options),
   ]);
 }

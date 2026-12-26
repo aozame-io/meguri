@@ -34,6 +34,7 @@ import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
 import { ToldPart } from './fromText';
+import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
@@ -188,6 +189,7 @@ export function FormatPanel({
       <>
         <SlidePart editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
+        <GuidesPart editor={editor} commands={commands} words={words} />
         <StylesPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart commands={commands} words={words} />

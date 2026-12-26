@@ -1,5 +1,5 @@
 /** The files of the flows on the disk: which page shows which, and writing what was changed there. */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -29,14 +29,18 @@ async function contentOf(file: string): Promise<string> {
   }
 }
 /** The file that the key stands for. A diagram of play functions has one as soon as its stories are there. */
-async function fileOf(key: string): Promise<string | undefined> {
+async function fileOf(key: string, root: string): Promise<string | undefined> {
   const plays = playsFile(key);
   if (plays === undefined) return known.get(key);
-  return (await Bun.file(resolve(plays.stories)).exists()) ? resolve(plays.file) : undefined;
+  const isThere = await Bun.file(resolve(root, plays.stories)).exists();
+  return isThere ? resolve(root, plays.file) : undefined;
 }
 /** What the page has to know of its file; `undefined` when it has none. */
-export async function heldBy(key: string): Promise<{ content?: string } | undefined> {
-  const file = await fileOf(key);
+export async function heldBy(
+  key: string,
+  root = rootOf(),
+): Promise<{ content?: string } | undefined> {
+  const file = await fileOf(key, root);
   if (file === undefined) return undefined;
   return playsFile(key) === undefined ? {} : { content: await contentOf(file) };
 }
@@ -99,20 +103,36 @@ async function writeCode(file: string, code: string): Promise<void> {
 }
 
 /** The root of the project. Soroe up to 0.1.0-alpha.9 does not tell its addons, and `soroe build --cwd <dir>` runs elsewhere. */
-export function rootOf(args: string[]): string {
+export function rootOf(args = process.argv.slice(2)): string {
   const { values } = parseArgs({ args, options: { cwd: { type: 'string' } }, strict: false });
   return resolve(typeof values.cwd === 'string' ? values.cwd : '.');
+}
+
+/** The saved diagrams. Without a glob, all in the folders of the project, but not in what is installed there. */
+async function playsFiles(root: string, glob?: string): Promise<string[]> {
+  const scan = (pattern: string, cwd = root): Promise<string[]> =>
+    Array.fromAsync(new Bun.Glob(pattern).scan({ cwd }));
+  if (glob !== undefined) return scan(glob);
+  const inside = await readdir(root, { withFileTypes: true });
+  const folders = inside.filter(
+    (one) => one.isDirectory() && !/^(?:\.|node_modules$)/u.test(one.name),
+  );
+  const found = await Promise.all([
+    scan('*.plays.json'),
+    ...folders.map(async ({ name }) => {
+      const files = await scan('**/*.plays.json', join(root, name));
+      return files.map((file) => join(name, file));
+    }),
+  ]);
+  return found.flat().filter((file) => !/(?:^|[\\/])node_modules[\\/]/u.test(file));
 }
 
 /**
  * Writes the module that draws what play functions do, on the docs page of their component. The saved diagrams are in it,
  * since a built catalog has no server to ask.
  */
-export async function previewFor(
-  playsGlob: string,
-  root = rootOf(process.argv.slice(2)),
-): Promise<string> {
-  const files = await Array.fromAsync(new Bun.Glob(playsGlob).scan({ cwd: root }));
+export async function previewFor(playsGlob?: string, root = rootOf()): Promise<string> {
+  const files = await playsFiles(root, playsGlob);
   const contents = await Promise.all(
     files
       .toSorted()
@@ -135,8 +155,11 @@ drawPlays(${JSON.stringify(Object.fromEntries(contents), null, 2)});
 }
 
 /** Says why it was not written, if so. */
-export async function saved({ key, base, text }: Save): Promise<Refused | undefined> {
-  const file = await fileOf(key);
+export async function saved(
+  { key, base, text }: Save,
+  root = rootOf(),
+): Promise<Refused | undefined> {
+  const file = await fileOf(key, root);
   if (file === undefined) return { problem: 'failed' };
   try {
     // Nothing else than a flow goes into the file

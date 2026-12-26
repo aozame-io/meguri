@@ -4,7 +4,7 @@ import { mark, type Mark } from '../canvas/marks';
 
 /** Everything that a press takes hold of what is chosen by. */
 export const HELD =
-  '[data-handle],[data-side],[data-turn],[data-end],[data-bend],[data-text],[data-fold]';
+  '[data-handle],[data-side],[data-turn],[data-end],[data-bend],[data-text],[data-fold],[data-rules]';
 
 export const reachOf = (touch: boolean): number => (touch ? 14 : 8);
 

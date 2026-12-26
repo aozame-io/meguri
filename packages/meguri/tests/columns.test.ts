@@ -19,7 +19,7 @@ const bars = (): number => all('[data-part="columns"] > rect').length;
 test('a frame gets columns, and what is pulled in it stops at their edges', async () => {
   const editor = await open({ defaultDiagram: page() });
   await press(thing('frame'), 300, 150);
-  one('[aria-label="Column guides"] input[type="checkbox"]').click();
+  one('[aria-label="Layout guides"] input[type="checkbox"]').click();
   await flush();
   expect(bars()).toBe(4);
   // 4 columns of 80, 16 apart, 16 from the sides: the second ends at 192

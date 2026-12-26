@@ -8,7 +8,7 @@ import { heldBy, pageFor, previewFor, saved } from './files';
 export type AddonOptions = {
   /** Where the files are, from the root of the project. */
   flowGlob?: string;
-  /** Where the saved diagrams of play functions are, for a catalog that is built. */
+  /** Where the saved diagrams of play functions are, for a catalog that is built. Left out, they are looked for in all folders. */
   playsGlob?: string;
   /** Who writes the comments. Left out, the `user.name` of git. */
   author?: string;
@@ -45,7 +45,7 @@ export const experimental_indexers = (existing: Indexer[] = []): Indexer[] => [
 
 export const previewAnnotations = async (
   entries: string[] = [],
-  { playsGlob = 'src/**/*.plays.json', root }: Given = {},
+  { playsGlob, root }: Given = {},
 ): Promise<string[]> => [...entries, await previewFor(playsGlob, root)];
 
 async function gitName(): Promise<string | undefined> {
@@ -61,11 +61,11 @@ async function gitName(): Promise<string | undefined> {
 
 export async function experimental_serverChannel(
   channel: ServerChannel,
-  options: AddonOptions = {},
+  options: Given = {},
 ): Promise<ServerChannel> {
   const author = options.author ?? (await gitName());
   const greet = async ({ key }: Ask): Promise<void> => {
-    const held = await heldBy(key);
+    const held = await heldBy(key, options.root);
     if (held !== undefined) channel.emit(EVENTS.here, { key, author, ...held } satisfies Here);
   };
   channel.on(EVENTS.ask, (ask: Ask) => {
@@ -73,7 +73,7 @@ export async function experimental_serverChannel(
   });
   const answer = async (save: Save): Promise<void> => {
     const { key, text } = save;
-    channel.emit(EVENTS.saved, { key, text, ...(await saved(save)) } satisfies Saved);
+    channel.emit(EVENTS.saved, { key, text, ...(await saved(save, options.root)) } satisfies Saved);
   };
   channel.on(EVENTS.save, (save: Save) => {
     void answer(save);

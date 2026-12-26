@@ -10,6 +10,7 @@ import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { layOnPaper, makePicture, writeBeside, writeDocument, writeLook } from './diagramFiles';
 import { askInFlow } from './diagramFlow';
+import { addGuideLine } from './diagramGuides';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
@@ -51,6 +52,7 @@ export const plays = {
   giveLines,
   addPaint,
   addEffect,
+  addGuideLine,
   changeBorder,
   showFormat,
   startButton,

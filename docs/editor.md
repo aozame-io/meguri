@@ -140,7 +140,7 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
   changes: words, spaces, line ends and other code blocks.
 - Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from a sequence, state, class or entity relationship diagram is not saved either.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram, or from a mind map, is not saved either.
 - A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
@@ -239,7 +239,7 @@ The docs page of a component whose stories have play functions ends with a diagr
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
 commented on like any flow. “Save” writes it beside the stories, as `Form.plays.json` for `Form.stories.tsx`. The diagram
 is made anew each time the page is opened: places, names, comments and what you added stay, and what you deleted does not
-come back. A built catalog takes the saved diagrams from `src/`; the option `playsGlob` names another place.
+come back. A built catalog has the saved diagrams, from all folders of the project; the option `playsGlob` names a place outside of it.
 
 The screens are 390 wide and as high as the stories need. `parameters` of a component, or of `preview.ts` for all, set
 another size or leave the diagram out:
@@ -275,7 +275,7 @@ export default function OurTemplates() {
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
-  relationship diagram or a sequence diagram
+  relationship diagram, a sequence diagram or a mind map
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side
 - `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
@@ -338,6 +338,8 @@ sizes and shadows, stays in the drawing.
 - In a sequence diagram, the higher message comes first in the text, and the lifelines follow from left to right. A message
   that is drawn in a frame is told in that frame. Only a line between two lifelines is a message. Colors of lifelines and
   messages stay in the drawing.
+- In a mind map, a shape that you join to another one comes from it in the text. Colors, a second line to the same shape and texts
+  on lines stay in the drawing.
 
 All that is typed until you leave the field is one step to go back. When a line cannot be read, its number is shown, and the
 drawing stays as it was.
@@ -789,6 +791,20 @@ With nothing chosen, the format panel lists the layers of the page. New things g
 hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
 chosen, the same panel moves it to another layer.
 
+### Rulers and guide lines
+
+Shift+R shows a ruler at the upper and the left edge of the drawing, and so do the menu of the right button on an empty place
+and “Show rulers” in the format panel. Shift+R hides them again. The part of a ruler that what is chosen takes up is colored.
+
+- Drag out of a ruler to put a guide line on the page. It stops at the edges and the middles of shapes, unless you hold Ctrl
+  or ⌘, and its place stands beside the pointer.
+- Drag a line to move it, and back into its ruler to be rid of it.
+- With nothing chosen, the format panel has a list of the lines. There you add one, type its exact place, or remove it.
+
+What you move or pull stops at the lines. They belong to the page and are saved with it, in a `.drawio` file in a word of our
+own. While the rulers are hidden, the lines are hidden too and nothing stops at them. Pictures, prints and a drawing with
+`readOnly` have none of this.
+
 ### The list of what is on the page
 
 “Contents” at the top of the panel on the left lists everything on the page: what is in front comes first, and what lies
@@ -895,11 +911,15 @@ the rest of it: choose it, and switch on “Stays when the frame scrolls”. A r
 While you edit, nothing scrolls: make the frame larger for a while, or choose what is hidden in the list. A frame that is
 turned does not scroll.
 
-### Column guides
+### Columns, rows and squares
 
-Choose a container or a frame and switch on “Show columns” under “Column guides” in the format panel. It then has columns
+Choose a container or a frame and switch on “Show columns” under “Layout guides” in the format panel. It then has columns
 over it, and what you move in it, or pull larger, stops at their edges. You choose how many there are, how far apart, and
 the margin at the left and the right. The columns are as wide as the frame has room for.
+Rows are made in the same way, one below the other.
+
+“Show squares” puts a net of squares over the frame, 8 wide at first. What you move or pull in the frame then keeps to the
+squares in place of the grid of the page, and to the corner of the frame wherever that is.
 
 They are only there while you edit: pictures, prints and a drawing with `readOnly` do not have them. A `.drawio` file
 keeps them in a word of its own. In a frame that is turned, the columns are seen, and nothing lines up with them.
@@ -1089,8 +1109,10 @@ export default function WithCatalog() {
   a text would be dropped. It stays in the drawing and in the copied code.
 - **A newer catalog** is used the next time the drawing is opened. The drawing holds only what was set, so all else follows
   the catalog. When a story or a prop is gone, the panel says so, and what was set stays in the file.
-- **Pictures, prints and other programs** show a dashed box with the name of the component: a browser does not let a page take a
-  picture of a frame.
+- **Pictures and prints** show the components themselves where the editor is a page of that catalog, once they have been in
+  sight on the page that is open. Fonts from files, and pictures from other sites, are left out. Of a catalog at another
+  address they show a dashed box with the name of the component and what was set: a browser lets no page look into a
+  frame from elsewhere. Other programs show the box with the name.
 
 ## Tables
 
@@ -1367,6 +1389,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+L                     | Locks what is chosen                                                                         |
 | Ctrl+F                     | Finds a text                                                                                 |
 | Shift+1                    | Shows everything                                                                             |
+| Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                     |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
 input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the
