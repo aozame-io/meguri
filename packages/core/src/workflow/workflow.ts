@@ -41,16 +41,32 @@ export type Workflow = {
   readonly steps: readonly WorkflowStep[];
   readonly lines: readonly WorkflowLine[];
 };
+/** Something in a workflow that has to be put right before it can run. */
+export type WorkflowProblem = {
+  /** What is wrong, in a sentence for the one who draws. */
+  readonly text: string;
+  /** The id of the step or the line that it is about. */
+  readonly on?: string | undefined;
+};
+/** What an app lets the reader do with its workflows. */
+export type WorkflowRules = {
+  /** The kinds of steps that there are. */
+  readonly steps: readonly StepKind[];
+  /** Whether a line may go from the one step to the other. Left out, any may. One that would come with the line has the `id` `''`. */
+  readonly joins?: ((from: WorkflowStep, to: WorkflowStep) => boolean) | undefined;
+  /** What is wrong in the workflow. It is asked again after each edit. */
+  readonly check?: ((workflow: Workflow) => readonly WorkflowProblem[]) | undefined;
+};
 
 const STEP = 'step';
 /** The name of the kind of step that a thing is; nothing for one that is no step. */
-function stepOf(thing: Thing | undefined): string | undefined {
+export function stepOf(thing: Thing | undefined): string | undefined {
   if (thing?.kind !== 'shape') return undefined;
   const kind = thing.data?.find(({ name }) => name === STEP)?.value;
   return kind === '' ? undefined : kind;
 }
 /** The data that the app has put there. */
-const dataOf = ({ data = [] }: Thing): StepData =>
+export const dataOf = ({ data = [] }: Thing): StepData =>
   Object.fromEntries(data.flatMap(({ name, value }) => (name === STEP ? [] : [[name, value]])));
 /** The thing with this data; it stays the step that it is. */
 export function withData<T extends Thing>(thing: T, data: StepData): T {
@@ -66,7 +82,7 @@ export const asStep = (shape: Shape, kind: string, data: StepData): Shape =>
   withData({ ...shape, data: [{ name: STEP, value: kind }] }, data);
 
 /** The step that a line ends at: the shape itself, or what that lies in. */
-function stepAt(family: Family, id: string | undefined): string | undefined {
+export function stepAt(family: Family, id: string | undefined): string | undefined {
   const thing = family.byId.get(id ?? '');
   if (thing === undefined) return undefined;
   return [thing, ...around(family, thing)].find((one) => stepOf(one) !== undefined)?.id;
@@ -78,7 +94,7 @@ const textOf = ({ within }: Family, line: Thing): string =>
     .filter((text) => text !== '')
     .join(' ');
 
-function workflowIn(page: Page): Workflow {
+export function workflowIn(page: Page): Workflow {
   const family = familyOf(page.things);
   const steps = page.things.flatMap((thing): WorkflowStep[] => {
     const kind = stepOf(thing);

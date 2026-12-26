@@ -47,13 +47,13 @@ export type FromWorkflowOptions = {
 };
 
 /** A new step of that kind, as it comes out of the list of shapes. */
-function newStep(kind: StepKind, layer: string, box: Box): Shape {
+export function newStep(kind: StepKind, layer: string, box: Box): Shape {
   const shape = freshShape(kind.shape ?? 'rectangle', layer, box);
   const made = { ...shape, text: richOf(kind.title), look: { ...shape.look, ...kind.look } };
   return asStep(made, kind.name, kind.data ?? {});
 }
 /** As large as one from the list, or as its text needs. */
-function roomFor({ shape = 'rectangle' }: StepKind, text: string, measure: Measure): Box {
+export function roomFor({ shape = 'rectangle' }: StepKind, text: string, measure: Measure): Box {
   const node = { id: '', label: text, shape: formNameOf(shape), group: undefined };
   const [usual, needed] = [sizeOf(shape), sizeFor(node, measure)];
   return {

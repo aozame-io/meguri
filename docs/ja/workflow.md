@@ -90,3 +90,79 @@ export const first = diagramFromWorkflow(
 ```
 
 `direction: 'down'` にすると、上から下へ進む図になります。次のときは `DiagramError` を投げます。同じ id が 2 つあるとき、線の先の手順が無いとき、データの名前に空白があるとき（ファイルに書けないため）です。id は手順と線を合わせて 1 つずつです。データベースで両方に番号を振っているなら、`line-1` のように片方の前に何か付けてください。
+
+## エディターにアプリの手順だけを出す
+
+`workflow` を渡すと、エディターがアプリのワークフロー専用になります。図形の一覧にはアプリの手順だけが並び、手順の横の矢印を押すと次の手順が足されます。パネルには、選んだ手順についてアプリが聞きたいことの欄が出ます。
+
+```tsx file=Flow.tsx
+import { DiagramEditor, type WorkflowOptions } from 'meguri/react';
+
+import { first } from './first';
+import { save } from './save';
+import { STEPS } from './steps';
+
+const workflow: WorkflowOptions = {
+  steps: STEPS,
+  settings: (chosen, change) =>
+    'kind' in chosen && chosen.kind === 'approval' ? (
+      <label>
+        Who approves
+        <select
+          value={chosen.data['approver']}
+          onChange={(event) => change({ data: { approver: event.currentTarget.value } })}
+        >
+          <option value="">Nobody yet</option>
+          <option value="lead">Team lead</option>
+          <option value="director">Director</option>
+        </select>
+      </label>
+    ) : null,
+};
+
+export function Flow() {
+  return (
+    <DiagramEditor
+      label="Expenses"
+      defaultDiagram={first}
+      workflow={workflow}
+      onSave={(diagram) => {
+        void save(diagram);
+      }}
+    />
+  );
+}
+```
+
+- `settings` は、選んだ手順か、手順をつなぐ線を受け取ります。線には `kind` がありません。返したものがそのままパネルに出るので、使っているフレームワークの好きな欄を置けます。`null` を返すと、設定する項目がないことがパネルに出ます。
+- `change` は、名前を挙げた `data` だけを変えます。`text` も変えられます。挙げなかったデータは残り、`undefined` を渡すと消えます。1 つの欄に続けて打った文字は、1 回で元に戻せます。
+- データはファイルの中と同じく文字列です。数や一覧は、`JSON.stringify` などで文字列にして入れてください。
+- `settings` を渡さないと、種類が持つデータごとに文字の欄が出ます。欄の名前はデータの名前です。
+- ペン、テキストからの挿入、用意してあるひな形は出ません。`templates` で渡したアプリのひな形は使えます。
+- 一覧から選べなくなるだけで、ほかの図形がファイルに入るのを防ぐものではありません。貼り付けたものや別の場所で描いたものは残り、手順としては数えません。
+
+## つなげる手順と、直すところを決める
+
+`workflow` の `steps` と並べて `joins` と `check` を渡します。エディターは `joins` の決まりを守り、`check` が見つけたことを表示します。
+
+```ts file=rules.ts
+import type { WorkflowOptions } from 'meguri/react';
+
+/** Nothing goes into a request, and nothing on from the end. */
+export const joins: WorkflowOptions['joins'] = (from, to) =>
+  from.kind !== 'end' && to.kind !== 'request';
+
+export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
+  ...(steps.some(({ kind }) => kind === 'end') ? [] : [{ text: 'The flow has no end.' }]),
+  ...steps
+    .filter(({ id, kind }) => kind !== 'end' && !lines.some(({ from }) => from === id))
+    .map(({ id, text }) => ({ on: id, text: `Nothing comes after “${text}”.` })),
+  ...lines
+    .filter(({ from, to }) => from === undefined || to === undefined)
+    .map(({ id }) => ({ on: id, text: 'This line ends at no step.' })),
+];
+```
+
+- `joins` は、ある手順から別の手順へ線を引いてよいかを答えます。線を引いている間、つなげない手順には赤い枠が付き、そこで離すと線はできません。手順の横の矢印で足されるのは、次に来てよい手順だけです。次に何も来られない手順には、矢印が出ません。まだ作っていない手順についても聞かれます。そのときの `id` は `''` です。
+- `check` は、編集のたびに、いま見ているページのワークフローを `workflowOf` と同じ形で受け取ります。見つけたことは `text` に書き、`on` に手順か線の id を入れると、図の上のその場所に印が付きます。何も選んでいないときはパネルに一覧が出て、押すとその場所へ移ります。
+- どちらも、間違った図の保存は止めません。途中のまま保存することも多いからです。貼り付けた図や、決まりができる前に描いた図は、`joins` に合わないこともあります。ワークフローを動かす前に、サーバーでも `check?.(workflowOf(diagram))` で確かめてください。

@@ -40,6 +40,8 @@ export type DiagramBarProps = {
   /** The drawings to begin with that the app brings. */
   templates: readonly OwnShape[];
   screens: Screens | undefined;
+  /** Whether only the steps of the app are drawn: then there is nothing to draw freely with. */
+  hasSteps: boolean;
   /** Without room for everything on a line or two: no lines between the groups, and no hand, as a finger is one. */
   narrow: boolean;
   shapes: boolean;
@@ -78,6 +80,7 @@ export function DiagramBar(props: DiagramBarProps) {
   const [asked, setAsked] = useState(false);
   // What only looks at a drawing has few tools, and room for all of them
   const isShort = narrow && !readOnly;
+  const mayDraw = !readOnly && !props.hasSteps;
   const between = narrow ? null : <ToolSeparator />;
   const tool = (name: ToolName, label: string, icon: typeof MoveIcon | typeof FreehandIcon) => {
     const Icon = icon;
@@ -110,8 +113,8 @@ export function DiagramBar(props: DiagramBarProps) {
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
       {readOnly ? null : tool('line', words.line, LineIcon)}
-      {readOnly || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
-      {readOnly ? null : tool('freehand', words.freehand, FreehandIcon)}
+      {!mayDraw || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
+      {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
       {between}
       {readOnly ? null : (
         <>
@@ -203,15 +206,20 @@ export function DiagramBar(props: DiagramBarProps) {
           {isShort ? <MoreTools {...props} /> : null}
           {stage === undefined ? null : (
             <>
-              <FromTemplate
-                id={fromTemplateId}
-                stage={stage}
-                words={words}
-                language={languageOf(locale)}
-                own={props.templates}
-                shown={asked}
-              />
-              <FromText id={fromTextId} commands={stage.commands} words={words} />
+              {props.hasSteps && props.templates.length === 0 ? null : (
+                <FromTemplate
+                  id={fromTemplateId}
+                  stage={stage}
+                  words={words}
+                  language={languageOf(locale)}
+                  own={props.templates}
+                  onlyOwn={props.hasSteps}
+                  shown={asked}
+                />
+              )}
+              {props.hasSteps ? null : (
+                <FromText id={fromTextId} commands={stage.commands} words={words} />
+              )}
             </>
           )}
         </>

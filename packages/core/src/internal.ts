@@ -83,3 +83,5 @@ export { SLIDE_LAYOUTS } from './editor/slides';
 export { type SlideSize, slideSizeOf } from './slide';
 export { isSmooth } from './shapes/knots';
 export type { Side } from './canvas/gaps';
+export { stepStamp } from './workflow/editing';
+export { stepOf } from './workflow/workflow';

@@ -21,13 +21,28 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 - **“Try the screens”** goes from one story to the next as the lines say, along one scenario if the file has some.
 - When somebody else changes the file, the page follows. With something unsaved it asks first, and never writes over it.
 
-| Option     | Default              | What it is                                        |
-| ---------- | -------------------- | ------------------------------------------------- |
-| `flowGlob` | `src/**/*.flow.json` | Where the files are, from the root of the project |
-| `author`   | `user.name` of git   | The name on the comments that are written here    |
+## Diagrams from play functions
+
+The generated docs page of a component ends with a diagram when its stories have play functions. The addon plays them,
+and each new look of the page becomes a screen. The lines say what was typed and pressed. There is nothing to write.
+
+- It is a flow like the others: move the screens, add lines and notes, comment, and try it. “Save” writes it beside the
+  stories: `Form.stories.tsx` has `Form.plays.json`. Commit that file.
+- It is made anew each time from the stories. Places, names, comments and what you added stay, and what you deleted does
+  not come back. A screen that the stories no longer show goes, unless something of yours hangs on it.
+- `parameters: { flow: { screen: { width: 1280, height: 800 } } }` sets the size of the screens, which are else 390 wide
+  and as high as the stories need. `{ flow: { disable: true } }` leaves the diagram out.
+
+## Options
+
+| Option      | Default               | What it is                                                          |
+| ----------- | --------------------- | ------------------------------------------------------------------- |
+| `flowGlob`  | `src/**/*.flow.json`  | Where the files are, from the root of the project                   |
+| `playsGlob` | `src/**/*.plays.json` | Where the saved diagrams of play functions are, for a built catalog |
+| `author`    | `user.name` of git    | The name on the comments that are written here                      |
 
 The editor brings Preact and Najimu with it, so the catalog can use any framework. It takes the place of
-`@soroe/addon-flow`: use one of the two, as both make a page of the same files. It has no diagrams from play functions.
+`@soroe/addon-flow`: use one of the two, as both make a page of the same files.
 
 ## Licence
 

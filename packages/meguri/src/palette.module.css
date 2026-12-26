@@ -162,3 +162,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The steps of an app, below each other with their names */
+.steps {
+  padding: var(--najimu-space-s);
+  margin: 0;
+  list-style: none;
+}
+
+.step-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+}

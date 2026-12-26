@@ -1,6 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { formatOf, type DiagramFormat, type Screens, type Stage } from '@meguri-dev/core';
+import {
+  formatOf,
+  type DiagramFormat,
+  type OwnShape,
+  type Screens,
+  type Stage,
+} from '@meguri-dev/core';
 import { hasExports } from '@meguri-dev/core/internal';
 
 import { FileIcon } from '#icons';
@@ -19,6 +25,10 @@ export type FileMenuProps = {
   words: DiagramWords;
   readOnly: boolean;
   screens: Screens | undefined;
+  /** The drawings to begin with that the app brings. */
+  templates: readonly OwnShape[];
+  /** Whether only the steps of the app are drawn: our templates and texts have none. */
+  hasSteps: boolean;
   /** The ids of the windows that two of the items open. */
   fromTextId: string;
   fromTemplateId: string;
@@ -56,7 +66,8 @@ const picturedNow = ({ editor }: Stage): Pictured => ({
 
 /** What the drawing comes from, and what is made of it. */
 export function FileMenu(props: FileMenuProps) {
-  const { stage, words, readOnly, fromTextId, fromTemplateId, onSave, onDownload } = props;
+  const { stage, words, readOnly, hasSteps, fromTextId, fromTemplateId, onSave, onDownload } =
+    props;
   const [pictureId, printId] = [useId(), useId()];
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
@@ -72,21 +83,25 @@ export function FileMenu(props: FileMenuProps) {
         {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
         {readOnly ? null : (
           <>
-            <MenuItem
-              title={words.fromTemplate}
-              opens={fromTemplateId}
-              onClick={props.onTemplates}
-            />
-            <MenuItem title={words.fromText} opens={fromTextId} />
+            {hasSteps && props.templates.length === 0 ? null : (
+              <MenuItem
+                title={words.fromTemplate}
+                opens={fromTemplateId}
+                onClick={props.onTemplates}
+              />
+            )}
+            {hasSteps ? null : <MenuItem title={words.fromText} opens={fromTextId} />}
             {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
-            <MenuItem
-              title={hasSlides ? words.addSlide : words.makeSlides}
-              onClick={() => {
-                const count = editor?.diagram().pages.length ?? 0;
-                const name = words.slideName(hasSlides ? count + 1 : 1);
-                stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
-              }}
-            />
+            {hasSteps ? null : (
+              <MenuItem
+                title={hasSlides ? words.addSlide : words.makeSlides}
+                onClick={() => {
+                  const count = editor?.diagram().pages.length ?? 0;
+                  const name = words.slideName(hasSlides ? count + 1 : 1);
+                  stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
+                }}
+              />
+            )}
             <MenuSeparator />
           </>
         )}

@@ -28,6 +28,7 @@ import { gapMarks, type Gaps } from './gapMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
 import { ownPorts, portMarks } from './ports';
+import { problemMarks } from './problemMarks';
 import type { Shaped } from './shaping';
 import { AWAY, sideArrows, type Frame } from './sideArrows';
 import type { Prompts } from './slotMarks';
@@ -41,6 +42,8 @@ export type Guides = {
   readonly marquee?: Box | undefined;
   /** The shape that a line would end at. */
   readonly target?: Placed | undefined;
+  /** The shape that the app does not let the line end at. */
+  readonly refused?: Placed | undefined;
   /** The container that what is dragged would go into. */
   readonly home?: Placed | undefined;
   /** Along these what is dragged lines up with something. */
@@ -59,6 +62,10 @@ export type OverlayOptions = {
   cropped: Placed | undefined;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;
+  /** Whether something may come after what is chosen: else it has no arrows. */
+  goesOn?: boolean;
+  /** What the app says is wrong. */
+  problems?: readonly string[];
   /** Whether components have their names over them, and frames their columns. */
   names: boolean;
   /** What an empty place on a slide says. */
@@ -206,7 +213,7 @@ function handlesOf(options: OverlayOptions): Mark[] {
         );
   if (selection.length > 1 || cropped !== undefined) return sizeHandles(around, touch);
   return [
-    ...sideArrows(scene, { view, touch }, only, around),
+    ...(options.goesOn === false ? [] : sideArrows(scene, { view, touch }, only, around)),
     turnHandle(around, touch),
     ...sizeHandles(around, touch),
   ];
@@ -235,17 +242,17 @@ const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-par
 
 export function overlayOf(options: OverlayOptions): Mark {
   const { scene, view, selection, guides, handles, touch } = options;
-  const { gaps, pen, marquee, target, home, lines = [] } = guides;
+  const { gaps, pen, marquee, target, refused, home, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
   const placeOn = (box: Box): Box =>
     boxAround([
       toScreen(view, box),
       toScreen(view, { x: box.x + box.width, y: box.y + box.height }),
     ]) ?? box;
-  const edgeOf = (placed: Placed): Mark =>
+  const edgeOf = (placed: Placed, part = 'target'): Mark =>
     mark('polygon', {
       points: text(cornersOn(placed).map((corner) => toScreen(view, corner))),
-      'data-part': 'target',
+      'data-part': part,
     });
   return mark('g', {}, [
     ...(options.cropped === undefined ? [] : [cutPicture(view, options.cropped)]),
@@ -259,6 +266,8 @@ export function overlayOf(options: OverlayOptions): Mark {
     // A frame with auto layout may have grown under the pointer
     ...(home === undefined ? [] : [edgeOf(scene.placed.get(home.shape.id) ?? home)]),
     ...(target === undefined ? [] : [edgeOf(target), ...portMarks(target, view)]),
+    ...(refused === undefined ? [] : [edgeOf(refused, 'refused')]),
+    ...problemMarks(options),
     ...lines.map(({ from, to }) =>
       mark('polyline', {
         points: text([from, to].map((point) => toScreen(view, point))),

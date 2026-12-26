@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Kit, OwnShape, Stage } from '@meguri-dev/core';
+import type { Kit, OwnShape, Stage, StepKind } from '@meguri-dev/core';
 
 import { useEffect, useId, useState } from '#jsx';
 import { TabPanel, Tabs } from '#najimu-ui';
@@ -14,6 +14,7 @@ import { Outline } from './outline';
 import { OwnShapes } from './ownShapes';
 import { Palette } from './palette';
 import { SlideList } from './slideList';
+import { StepList } from './stepList';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
@@ -22,6 +23,8 @@ export type ShapesPanelProps = {
   className: string | undefined;
   stage: Stage | undefined;
   words: DiagramWords;
+  /** The steps of the app, when only they can be put on the page. */
+  steps: readonly StepKind[] | undefined;
   /** Components and styles of other drawings, from the app. */
   kits: readonly Kit[];
   /** The name of the library that is downloaded. */
@@ -36,9 +39,10 @@ export type ShapesPanelProps = {
 
 /** What can be put on the page: the shapes of the editor, pictures, and the reader's own. And what is there already. */
 export function ShapesPanel(props: ShapesPanelProps) {
-  const { className, stage, words, kits, name, own, onOwn, onAdded, onFailed } = props;
+  const { className, stage, words, steps, kits, name, own, onOwn, onAdded, onFailed } = props;
   const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents'>('shapes');
   const id = useId();
+  const title = steps === undefined ? words.shapes : words.steps;
   const hasSlides = stage?.commands.hasSlides() === true;
   // Slides are what one begins with, as soon as there are any
   useEffect(() => {
@@ -51,7 +55,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
   return (
     <aside
       className={cx(className, tab === 'contents' ? s['is-wide'] : hasSlides && s['has-slides'])}
-      aria-label={words.shapes}
+      aria-label={title}
     >
       <Tabs
         id={id}
@@ -59,7 +63,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
         label={words.leftPanel}
         items={[
           ...(hasSlides ? [{ id: 'slides' as const, title: words.slides }] : []),
-          { id: 'shapes', title: words.shapes },
+          { id: 'shapes', title },
           { id: 'contents', title: words.contents },
         ]}
         selected={tab}
@@ -68,7 +72,10 @@ export function ShapesPanel(props: ShapesPanelProps) {
       <TabPanel tabs={id} selected={tab}>
         {tab === 'slides' && stage !== undefined ? <SlideList stage={stage} words={words} /> : null}
         {tab === 'contents' && stage !== undefined ? <Outline stage={stage} words={words} /> : null}
-        {tab === 'shapes' ? (
+        {tab === 'shapes' && steps !== undefined && stage !== undefined ? (
+          <StepList steps={steps} stage={stage} words={words} onAdded={onAdded} />
+        ) : null}
+        {tab === 'shapes' && steps === undefined ? (
           <>
             <Palette
               stage={() => stage}
