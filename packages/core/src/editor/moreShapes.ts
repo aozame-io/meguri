@@ -29,6 +29,11 @@ const BELOW: Partial<TextLook> = { beside: { x: 0, y: 1 }, valign: 'top' };
 const FROM_LEFT: Partial<TextLook> = { align: 'left' };
 
 export const MORE_SHAPES: Readonly<Record<string, More>> = {
+  // Its text stands above it, and what is behind it is seen
+  chart: of('chart', 360, 240, {
+    look: { fill: undefined, stroke: undefined },
+    textLook: { valign: 'top', bold: true },
+  }),
   // Figures and signs
   pentagon: sign('pentagon'),
   octagon: sign('octagon2'),

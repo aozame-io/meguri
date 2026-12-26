@@ -39,3 +39,9 @@ export const ComingUp: Story = {
   args: { defaultDiagram: samples.beds },
   play: inEnglish(plays.orderTurns),
 };
+
+/** Charts are shapes with a table of numbers behind them. Cells of a spreadsheet can be pasted into it. */
+export const Charts: Story = {
+  args: { defaultDiagram: samples.harvest },
+  play: inEnglish(plays.countHarvest),
+};

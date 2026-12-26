@@ -12,6 +12,7 @@ import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
 import { cellTextsOf, tableWith } from './cellTexts';
+import { chartCommands } from './charting';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
@@ -184,6 +185,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...addingCommands(editor, adding),
     ...arranging(editor),
     ...bendCommands(editor),
+    ...chartCommands(editor),
     ...combineCommands(editor),
     ...componentCommands(editor, show),
     ...containing(editor),

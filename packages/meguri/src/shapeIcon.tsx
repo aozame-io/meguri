@@ -40,6 +40,12 @@ const INSIDE: Readonly<Record<string, readonly Part[]>> = {
   [UML_CLASS]: across(120, 22, 50),
   [TABLE]: [...across(180, 40, 80), ...down(0, 120, 60, 120)],
   [TITLED_TABLE]: [...across(180, 40, 95), ...down(40, 150, 60, 120)],
+  chart: [
+    ink(open([0, 0], [0, 240], [360, 240])),
+    ...[90, 190, 290].map((x, i) =>
+      ink(closed([x - 30, 240], [x - 30, 150 - i * 60], [x + 30, 150 - i * 60], [x + 30, 240])),
+    ),
+  ],
   [LANE_TABLE]: [...across(280, 60, 150), ...down(60, 240, 60, 170)],
 };
 
@@ -57,7 +63,7 @@ export function ShapeIcon({ shape }: { shape: string }) {
   const parts = INSIDE[shape] ?? form.on?.(width, height, params) ?? [];
   return (
     <svg className={s['icon']} viewBox={box} aria-hidden="true">
-      {isBare(shape) ? null : (
+      {isBare(shape) || shape === 'chart' ? null : (
         <path
           className={
             fill === undefined

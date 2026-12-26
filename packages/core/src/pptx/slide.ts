@@ -12,6 +12,7 @@ import type { Diagram, Line, Page, Shape, Thing } from '../model';
 import { around, withInner } from '../shapes/place';
 import { SLIDE_PAPER, slideBox, type Slide } from '../slide';
 import { themeOf } from '../theme';
+import { chartParts } from './chartFrame';
 import { layoutFor, paperOf, FOLLOWS, NAMESPACES, treeOf, type LayoutPage } from './layouts';
 import { grouped } from './leaves';
 import { lineParts } from './lines';
@@ -19,7 +20,7 @@ import { emu, x } from './parts';
 import { shotPicture } from './pictures';
 import { scaled } from './scaling';
 import { shapeOf } from './shapes';
-import { Relations, type Media, type Sheet, type Shot } from './sheet';
+import { Relations, type Charts, type Media, type Sheet, type Shot } from './sheet';
 import { tableIn, tableOf } from './tables';
 import { idsIn, timingOf } from './timing';
 
@@ -29,6 +30,7 @@ export type SlideWork = {
   readonly size: Slide;
   readonly layouts: readonly LayoutPage[];
   readonly media: Media;
+  readonly charts: Charts;
   readonly slideOf: Sheet['slideOf'];
   readonly measure: Measure;
   readonly formulas: Formulas | undefined;
@@ -150,6 +152,7 @@ export async function slideFile(
   const measure = measureOn(page, withFormulas(work.measure, work.formulas));
   const scene = sceneOf(page, { measure, live: false, colors: 'light' });
   const theme = themeOf(work.diagram.styles);
+  const fitting = fittingOf(page, scene, { ...work, measure });
   const relations = new Relations();
   const { at, holders } = layoutFor(page, work.layouts);
   relations.add('slideLayout', `../slideLayouts/slideLayout${String(at + 1)}.xml`);
@@ -173,6 +176,8 @@ export async function slideFile(
     theme,
     relations,
     media: work.media,
+    charts: work.charts,
+    scale: fitting.by,
     slideOf: work.slideOf,
     shoot,
     idOf: (id) => ids.get(id) ?? nextId(),
@@ -195,6 +200,7 @@ export async function slideFile(
       };
       return shot === undefined ? [] : [shotPicture(sheet, shot, called)];
     }
+    if (placed.shape.chart !== undefined) return chartParts(sheet, placed);
     const grid = tableIn(sheet, placed);
     if (grid !== undefined) {
       sheet.ties.set(thing.id, 'four');
@@ -214,7 +220,6 @@ export async function slideFile(
   const drawn = inGroups(sheet, made);
   const tree = treeOf(drawn, paperOf(page.background ?? SLIDE_PAPER, theme));
   const timing = timingOf(page, drawn, { thingOf: thingsBy(made), height: work.size.height });
-  const fitting = fittingOf(page, scene, { ...work, measure });
   const isAsLarge = fitting.by === 1 && fitting.x === 0 && fitting.y === 0;
   return {
     file: x('p:sld', NAMESPACES, isAsLarge ? tree : scaled(tree, fitting), FOLLOWS, timing),

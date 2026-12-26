@@ -1,7 +1,7 @@
 /** What the stories of slides do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import type { Steps } from './diagramPanels';
+import { openFormat, type Steps } from './diagramPanels';
 
 /** Begins with slides in an empty drawing, writes a title, and adds a slide with two columns. */
 export async function makeSlides({ canvas, userEvent }: Steps): Promise<void> {
@@ -81,4 +81,21 @@ export async function orderTurns({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(canvas.getByRole('button', { name: 'Come earlier' }));
   await waitFor(() => expect(canvas.getByText('Turn 1 of 3')).toBeVisible());
   await expect(canvas.getByRole('button', { name: 'Come earlier' })).toBeDisabled();
+}
+
+/** Opens the numbers of the first chart, and changes one. */
+export async function countHarvest({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(4));
+  const chart = drawing.querySelector('[data-thing="c1"]');
+  if (chart === null) throw new Error('no chart');
+  await userEvent.click(chart);
+  await openFormat(canvas, userEvent);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Edit the numbers…' }));
+  const field = await canvas.findByRole('textbox', { name: 'August, This year' });
+  await userEvent.clear(field);
+  await userEvent.type(field, '30');
+  await waitFor(() => expect(drawing.textContent).toContain('30'));
+  await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(field).not.toBeVisible());
 }

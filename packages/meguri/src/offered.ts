@@ -27,6 +27,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'text',
       'line',
       TABLE,
+      'chart',
       'triangle',
       'hexagon',
       'parallelogram',

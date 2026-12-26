@@ -13,6 +13,7 @@ import { LEANINGS } from '../routing';
 import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
 import { readBody } from './bodies';
+import { readChart } from './charts';
 import { readArranged } from './columns';
 import { readComment } from './comments';
 import { readComponent, readTold } from './components';
@@ -161,6 +162,7 @@ const thing =
       flipY: get('flipY', flag, false),
       params: get('params', record(number), {}),
       image: get('image', image, undefined),
+      chart: get('chart', readChart, undefined),
       ...readLying(value, at),
       container: get('container', flag, false),
       collapsed: get('collapsed', flag, false),

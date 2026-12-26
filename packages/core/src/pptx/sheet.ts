@@ -58,6 +58,16 @@ export class Media {
   }
 }
 
+/** The charts of the file, each with a workbook that has its numbers. */
+export class Charts {
+  readonly files: { readonly file: XmlElement; readonly book: Uint8Array }[] = [];
+  /** The name of the file with that chart. */
+  add(file: XmlElement, book: Uint8Array): string {
+    this.files.push({ file, book });
+    return `chart${String(this.files.length)}.xml`;
+  }
+}
+
 /** A picture of a shape, for what the format has no words for, and where it stands. */
 export type Shot = { readonly bytes: Uint8Array; readonly at: Box };
 /** Draws a thing alone, as it is given. Nothing where there is nothing to see. */
@@ -69,6 +79,9 @@ export type Sheet = {
   readonly theme: SlideTheme | undefined;
   readonly relations: Relations;
   readonly media: Media;
+  readonly charts: Charts;
+  /** How much larger all of it gets on the slide in the end. */
+  readonly scale: number;
   /** The file of the page with that id. */
   readonly slideOf: (page: string) => string | undefined;
   readonly shoot: Shoot;

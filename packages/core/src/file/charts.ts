@@ -1,0 +1,50 @@
+/** Charts in a file. In a `.drawio` file they are a word of our own in the style, in the form that our own files have. */
+import { CHART_KINDS, soundChart, type Chart, type ChartRow } from '../chart';
+import { DiagramError } from './error';
+import type { Find } from './find';
+import { color, flag, list, maybe, number, oneOf, partsOf, string, type Read } from './values';
+
+const CHART = 'meguriChart';
+
+const readRow: Read<ChartRow> = (value, at) => {
+  const { need } = partsOf(value, at);
+  return { label: need('label', string), values: need('values', list(maybe(number))) };
+};
+export const readChart: Read<Chart> = (value, at) => {
+  const { need, get } = partsOf(value, at);
+  const [stacked, numbers] = [get('stacked', flag, false), get('numbers', flag, false)];
+  const colors = get<string[] | undefined>('colors', list(color), undefined);
+  return soundChart({
+    as: need('as', oneOf(...CHART_KINDS)),
+    series: need('series', list(string)),
+    rows: need('rows', list(readRow)),
+    ...(stacked ? { stacked } : {}),
+    ...(numbers ? { numbers } : {}),
+    ...(colors === undefined ? {} : { colors }),
+  });
+};
+/** Only what is not as usual, and `null` for a number that is missing. */
+export const chartAs = (chart: Chart | undefined): object | undefined =>
+  chart && {
+    ...chart,
+    rows: chart.rows.map(({ label, values }) => ({
+      label,
+      values: values.map((value) => value ?? null),
+    })),
+  };
+
+/** One that somebody has damaged is left out, and the shape around it is still there. */
+export function chartOf(find: Find): { readonly chart?: Chart } {
+  const text = find(CHART);
+  if (text === undefined) return {};
+  try {
+    return { chart: readChart(JSON.parse(decodeURIComponent(text)), '') };
+  } catch (error) {
+    if (error instanceof DiagramError || error instanceof SyntaxError || error instanceof URIError)
+      return {};
+    throw error;
+  }
+}
+export const chartIn = (chart: Chart | undefined): Record<string, string | undefined> => ({
+  [CHART]: chart && encodeURIComponent(JSON.stringify(chartAs(chart))),
+});

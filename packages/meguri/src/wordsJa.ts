@@ -4,6 +4,7 @@ import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
+import { CHART_WORDS } from './chartWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
@@ -77,6 +78,7 @@ export const ja: DiagramWords = {
   ...BPMN_WORDS.ja,
   ...CATALOG_WORDS.ja,
   ...COMBINE_WORDS.ja,
+  ...CHART_WORDS.ja,
   ...EDGE_WORDS.ja,
   ...EFFECT_WORDS.ja,
   ...DOCUMENT_WORDS.ja,

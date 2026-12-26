@@ -12,6 +12,7 @@ import { pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/place';
 import { TABLE } from '../shapes/tables';
 import { borderMarks, nibOf } from './borderMarks';
+import { chartMarks } from './chartMarks';
 import { fadedWords } from './fading';
 import { gradientId, gradientMark, shineMarks } from './gradient';
 import { laneMarks } from './laneMarks';
@@ -169,6 +170,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const children: Mark[] = [
     ...inStyle(forms, shape, live),
     ...(shape.image === undefined ? [] : framed(shape, box, { d, fill, live })),
+    ...chartMarks({ ...shape, text: said?.text ?? shape.text }, box, measure),
     ...fadedWords(
       boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
       look.fade,

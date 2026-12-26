@@ -34,7 +34,11 @@ function linesOf(text: RichText): Run[][] {
 }
 
 /** The font: that of the titles or of the texts of the theme by what it is there, so that it follows the theme. */
-function fontOf(family: string, theme: SlideTheme | undefined, isTitle: boolean): string {
+export function typefaceOf(
+  family: string,
+  theme: SlideTheme | undefined,
+  isTitle: boolean,
+): string {
   const { title, body } = theme?.fonts ?? {};
   if (isTitle && family === title) return '+mj-lt';
   return family === body ? '+mn-lt' : family === title ? '+mj-lt' : family;
@@ -51,7 +55,7 @@ function lettersOf(
   const drop = dropOf(run, look);
   // The format makes raised and lowered letters smaller by itself
   const size = run.level === undefined ? sizeOf(run, look) : (run.size ?? look.size);
-  const font = fontOf(family, theme, isTitle);
+  const font = typefaceOf(family, theme, isTitle);
   return x(
     name,
     {

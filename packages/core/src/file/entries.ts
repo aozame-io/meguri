@@ -8,6 +8,7 @@ import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { bodyIn } from './bodies';
 import { borderIn } from './borders';
+import { chartIn } from './charts';
 import { clipsIn, columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
@@ -126,6 +127,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...columnsIn(thing.columns),
         ...clipsIn(thing),
         ...exportsIn(thing.exports),
+        ...chartIn(thing.chart),
         ...slotIn(thing.slot),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',

@@ -1,6 +1,7 @@
 /** The shapes that are offered: how large a new one is, and what it is made from. */
 import type { Box } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
+import { CHART, SAMPLE_CHART } from '../chart';
 import { newShape } from '../file/fresh';
 import { richOf, type Look, type Shape } from '../model';
 import type { Params } from '../shapes/form';
@@ -155,6 +156,7 @@ export function freshShape(shape: string, layer: string, box: Box): Shape {
       params: { ...thing.params, ...more.params },
       look: { ...thing.look, ...more.look },
       textLook: { ...thing.textLook, ...more.textLook },
+      ...(shape === CHART ? { chart: SAMPLE_CHART } : {}),
     };
   // As wide as what is written, until it gets a width by hand: then its lines break there
   if (shape === 'text') return { ...thing, sizing: { width: 'content', height: 'content' } };

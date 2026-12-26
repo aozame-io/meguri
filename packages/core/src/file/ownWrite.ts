@@ -15,6 +15,7 @@ import {
   type RichText,
   type Thing,
 } from '../model';
+import { chartAs } from './charts';
 import { commentAs } from './comments';
 import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownRead';
@@ -141,6 +142,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     scrolls: thing.scrolls,
     stays: set(thing.stays === true),
     exports: thing.exports,
+    chart: chartAs(thing.chart),
     slot: thing.slot,
     ...looks,
   };

@@ -1,0 +1,19 @@
+/* The table with the numbers of a chart */
+.table {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.table table {
+  border-collapse: separate;
+  border-spacing: var(--najimu-space-2xs);
+}
+
+.cell {
+  width: 8em;
+}
+
+.cell[data-as="number"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
