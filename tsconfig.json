@@ -7,6 +7,9 @@
     "packages/catalog/.soroe",
     "packages/catalog/react/.soroe",
     "scripts",
+    "site",
+    "site/.vitepress/config.ts",
+    "site/.vitepress/theme",
     "tests",
     "types",
     "*.ts"

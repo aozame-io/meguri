@@ -2,7 +2,7 @@
 
 [绘图编辑器](./editor.md)也可以作为 Mac 或 Windows 的应用使用：有自己的窗口，可以放在程序坞或开始菜单里，双击即可打开 `.megu` 和 `.drawio` 文件。它免费，不需要账号，文件保留在您的电脑上。
 
-> 应用还没有公开的地址。在此之前，在本仓库中运行 `mise run build:app` 会把它输出到 `dist/app`：用 `localhost` 提供该文件夹，然后打开。
+**[打开应用](https://aozame-io.github.io/meguri/app/)**
 
 ## 安装
 

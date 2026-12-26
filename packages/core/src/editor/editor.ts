@@ -6,13 +6,14 @@ import type { Box, Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
 import type { Selection } from '../canvas/selection';
 import type { Comment } from '../comment';
-import { isDarkPage } from '../draw/dark';
+import { isOwnPaper } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import { withFormulas, type Measure } from '../draw/text';
 import type { DrawOptions } from '../draw/thingParts';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { familyOf, placeOf } from '../shapes/place';
+import { slideBox } from '../slide';
 import { createVeiling, NO_VEILS } from './acting';
 import { beginning, type EditorState } from './editorState';
 import { named, withText } from './edits';
@@ -114,7 +115,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     return placedAt(laid, new Map(places));
   };
   const seen = createVeiling(page, () => (state.fixed ? state.veils : NO_VEILS));
-  const isPlain = (): boolean => state.whitePaper || isDarkPage(page());
+  const isPlain = (): boolean => state.whitePaper || isOwnPaper(page());
 
   return {
     state: (): EditorState => state,
@@ -246,7 +247,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       commit({ diagram: inStep({ ...all, pages }), page: next, selection: [] });
     },
     bounds(ids?: readonly string[]) {
-      return boundsOfAll(this.scene(), ids);
+      return (ids === undefined ? slideBox(page()) : undefined) ?? boundsOfAll(this.scene(), ids);
     },
     /** The same on a page that is not shown. */
     boundsIn: (other: Page, ids: readonly string[]) =>

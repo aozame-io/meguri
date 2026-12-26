@@ -156,6 +156,12 @@
   border-block-start: 1px solid var(--najimu-border);
 }
 
+.at {
+  min-width: 4em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .tabs {
   display: flex;
   flex: 0 1 auto;

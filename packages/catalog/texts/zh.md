@@ -28,6 +28,18 @@
 
 用“文件”菜单中的“演示页面”，可以把页面一页一页地铺满窗口展示，用方向键翻页。
 
+## diagrams-slides
+
+用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+
+## diagrams-slides--first-slides
+
+从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
+
+## diagrams-slides--slide-show
+
+演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。

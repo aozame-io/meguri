@@ -8,6 +8,11 @@ aside.is-wide.is-wide {
   width: 15rem;
 }
 
+/* Room for three tabs, and for pictures of the slides */
+aside.has-slides.has-slides {
+  width: 12.5rem;
+}
+
 .outline {
   padding: var(--najimu-space-s);
 }
