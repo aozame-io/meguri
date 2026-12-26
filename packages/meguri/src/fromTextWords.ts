@@ -31,6 +31,8 @@ export type FromTextWords = {
   takeXml: string;
   /** The text in that window is no drawing. */
   unknownXml: string;
+  /** What a text says that has no place in the drawing: `CHECK (2), VIEW (1)`. */
+  leftOut: (what: string) => string;
   cancel: string;
   /** The text is none of the kinds that are known. */
   unknownText: string;
@@ -65,6 +67,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
       'All pages, as a .drawio file has them. A change there is one step that “Undo” takes back.',
     takeXml: 'Take the changes',
     unknownXml: 'This cannot be read as a drawing. A tag may not be closed.',
+    leftOut: (what) =>
+      `Not in the drawing: ${what}. They are missing when the tables are exported again.`,
     cancel: 'Cancel',
     unknownText:
       'This is none of these diagrams of Mermaid or PlantUML, no CREATE TABLE of SQL and no CSV table with rows.',
@@ -95,6 +99,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
       'すべてのページを .drawio ファイルと同じ形で表示します。変更は「元に戻す」1 回で取り消せます。',
     takeXml: '変更を反映する',
     unknownXml: '図として読めません。閉じていないタグがないか確かめてください。',
+    leftOut: (what) => `図に入らなかったもの: ${what}。テーブルを書き出しても出てきません。`,
     cancel: 'キャンセル',
     unknownText:
       '対応している Mermaid と PlantUML の図、SQL の CREATE TABLE、行のある CSV の表のどれでもありません。',
@@ -123,6 +128,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     xmlHint: '所有页面，与 .drawio 文件中的内容相同。所做的更改可以用一次“撤销”恢复。',
     takeXml: '应用更改',
     unknownXml: '无法读作图表。请检查是否有未闭合的标签。',
+    leftOut: (what) => `未包含在图中的内容：${what}。重新导出表时也不会出现。`,
     cancel: '取消',
     unknownText:
       '这既不是受支持的 Mermaid 或 PlantUML 图，也不是 SQL 的 CREATE TABLE 语句或有数据行的 CSV 表格。',

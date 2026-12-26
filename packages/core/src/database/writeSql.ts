@@ -22,6 +22,32 @@ const said = (text: string): string => `'${text.replaceAll("'", "''")}'`;
 const flat = (text: string): string => text.replaceAll(/\s+/gu, ' ').trim();
 const ACTIONS = new Set(['CASCADE', 'SET NULL', 'SET DEFAULT', 'RESTRICT', 'NO ACTION']);
 
+const actionOn = (when: string, what = ''): string => {
+  const action = flat(what).toUpperCase();
+  return ACTIONS.has(action) ? ` ON ${when} ${action}` : '';
+};
+/** The columns that are unique together or in one index, each with those in their order. */
+function groupsIn(
+  columns: readonly Column[],
+  kind: 'UK' | 'IX',
+): { readonly key: string; readonly ids: readonly string[] }[] {
+  const all = columns.flatMap(({ id, keys }) =>
+    keys
+      .filter((key) => key.startsWith(kind))
+      .map((key) => {
+        const [group = '', place = '0'] = key.split('.');
+        return { id, group, place: Number(place) };
+      }),
+  );
+  return [...new Set(all.map(({ group }) => group))].flatMap((key) => {
+    const own = all.filter(({ group }) => group === key).toSorted((a, b) => a.place - b.place);
+    // Without a number each is alone
+    return key === kind
+      ? own.map(({ id }) => ({ key, ids: [id] }))
+      : [{ key, ids: own.map(({ id }) => id) }];
+  });
+}
+
 function writer(dialect: Dialect, { tables, references }: Database) {
   const sign = dialect === 'mysql' ? '`' : '"';
   const quoted = (name: string): string =>
@@ -35,12 +61,9 @@ function writer(dialect: Dialect, { tables, references }: Database) {
   const listed = (ids: readonly string[]): string =>
     ids.map((id) => quoted(columns.get(id)?.name ?? '')).join(', ');
 
-  const foreign = ({ to, columns: own, targets, onDelete = '' }: Reference): string => {
+  const foreign = ({ to, columns: own, targets, onDelete, onUpdate }: Reference): string => {
     const parent = byId.get(to);
-    const action = flat(onDelete).toUpperCase();
-    return `FOREIGN KEY (${listed(own)}) REFERENCES ${parent === undefined ? '' : nameOf(parent)} (${listed(targets)})${
-      ACTIONS.has(action) ? ` ON DELETE ${action}` : ''
-    }`;
+    return `FOREIGN KEY (${listed(own)}) REFERENCES ${parent === undefined ? '' : nameOf(parent)} (${listed(targets)})${actionOn('DELETE', onDelete)}${actionOn('UPDATE', onUpdate)}`;
   };
   // What has no name yet cannot be told of
   const isNamed = ({ from, to, columns: own, targets }: Reference): boolean =>
@@ -74,16 +97,13 @@ function writer(dialect: Dialect, { tables, references }: Database) {
   const create = (table: DataTable): string => {
     const own = table.columns.filter(({ name }) => name !== '');
     const main = own.filter((one) => has(one, 'PK')).map(({ id }) => id);
-    const groups = new Set(
-      own.flatMap(({ keys }) => keys.filter((key) => key.startsWith('UK') && key !== 'UK')),
-    );
     const parts = [
       ...own.map((column) => ({ text: columnLine(column), note: column.note })),
       ...[
         ...(main.length === 0 ? [] : [`PRIMARY KEY (${listed(main)})`]),
-        ...[...groups].map(
-          (key) => `UNIQUE (${listed(own.filter((one) => has(one, key)).map(({ id }) => id))})`,
-        ),
+        ...groupsIn(own, 'UK')
+          .filter(({ key }) => key !== 'UK')
+          .map(({ ids }) => `UNIQUE (${listed(ids)})`),
         // Nothing can be added to a table later there, and a table may be named before it is made
         ...(dialect === 'sqlite' ? known.filter(({ from }) => from === table.id).map(foreign) : []),
       ].map((text) => ({ text, note: undefined })),
@@ -107,6 +127,33 @@ function writer(dialect: Dialect, { tables, references }: Database) {
       ),
     ].map((text) => `COMMENT ON ${text};`);
 
+  /** MySQL takes only the beginning of a long text into an index. */
+  const begun = (id: string): string => {
+    const column = columns.get(id);
+    const isLong =
+      dialect === 'mysql' &&
+      column &&
+      /^(?:tiny|medium|long)?(?:text|blob)/iu.test(typeIn(dialect, column).type);
+    return `${listed([id])}${isLong === true ? '(255)' : ''}`;
+  };
+  const named = new Set<string>();
+  const indexes = (table: DataTable): string[] =>
+    groupsIn(
+      table.columns.filter(({ name }) => name !== ''),
+      'IX',
+    ).map(({ ids }) => {
+      const words = [table.name, ...ids.map((id) => columns.get(id)?.name ?? '')];
+      // As long as all three take it, and each name once
+      const whole = words.join('_').replaceAll('.', '_').slice(0, 50);
+      const free = [
+        whole,
+        ...Array.from({ length: named.size }, (_, i) => `${whole}_${String(i + 2)}`),
+      ];
+      const name = free.find((one) => !named.has(one)) ?? whole;
+      named.add(name);
+      return `CREATE INDEX ${quoted(`${name}_idx`)} ON ${nameOf(table)} (${ids.map(begun).join(', ')});`;
+    });
+
   const made = tables.filter(({ name, columns: own }) => name !== '' && own.length > 0);
   const added = known.flatMap((one) => {
     const child = byId.get(one.from);
@@ -117,6 +164,7 @@ function writer(dialect: Dialect, { tables, references }: Database) {
   return [
     ...made.map(create),
     ...(added.length === 0 ? [] : [added.join('\n')]),
+    ...[made.flatMap(indexes)].filter((all) => all.length > 0).map((all) => all.join('\n')),
     ...(dialect === 'postgres' ? made.map(comments).filter((all) => all.length > 0) : []).map(
       (all) => all.join('\n'),
     ),

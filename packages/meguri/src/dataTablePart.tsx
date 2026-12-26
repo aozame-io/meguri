@@ -29,7 +29,7 @@ const TYPES = [
   'uuid',
   'json',
 ];
-const KEYS = ['PK', 'NN', 'UK', 'FK'] as const;
+const KEYS = ['PK', 'NN', 'UK', 'FK', 'IX'] as const;
 const ON_DELETES = ['', 'CASCADE', 'SET NULL', 'RESTRICT'] as const;
 
 function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {

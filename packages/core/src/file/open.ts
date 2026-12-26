@@ -1,5 +1,4 @@
-import { isGliffy, readGliffy } from '../foreign/gliffy';
-import { isLucid, readLucid } from '../foreign/lucid';
+import { isGliffy, isLucid } from '../foreign/known';
 /** Opens and saves a drawing in any of the forms. */
 import type { Diagram, DiagramFormat } from '../model';
 import { isPlant } from '../plant/text';
@@ -78,12 +77,18 @@ export async function readDiagram(
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
   if (isNamed) return readMarkdown(text);
-  if (isLucid(text)) return readLucid(text);
+  if (isLucid(text)) {
+    const { readLucid } = await import('../foreign/lucid');
+    return readLucid(text);
+  }
   if (isPlant(text)) return readPlant(text);
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) return isMarkdown(text) ? readMarkdown(text) : readDrawio(text);
   const file = parseJson(text);
-  if (isGliffy(file)) return readGliffy(file);
+  if (isGliffy(file)) {
+    const { readGliffy } = await import('../foreign/gliffy');
+    return readGliffy(file);
+  }
   return isFlow(file) ? readFlow(file) : readOwn(file);
 }
 

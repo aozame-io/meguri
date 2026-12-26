@@ -2,14 +2,36 @@
 import {
   COUNTS_UP,
   ON_DELETE,
+  ON_UPDATE,
   rowOfColumn,
   withNote,
   type ColumnKey,
-  type ColumnText,
 } from '../database/row';
 import { DiagramError } from '../file/error';
 import { drafting, type Sketch } from './sketch';
-import { bareName, joined, tokensOf, unquoted, upper } from './sqlTokens';
+import {
+  leave,
+  readIndex,
+  readKey,
+  referenceAt,
+  type Column,
+  type LeftOut,
+  type Reading,
+  type Table,
+} from './sqlKeys';
+import {
+  after,
+  bareName,
+  inBrackets,
+  joined,
+  nameAt,
+  outside,
+  sameName,
+  split,
+  tokensOf,
+  unquoted,
+  upper,
+} from './sqlTokens';
 
 /** What ends the type of a column. */
 const AFTER_TYPE = new Set(
@@ -20,127 +42,41 @@ const AFTER_TYPE = new Set(
 /** What begins an entry of a table that is no column. */
 const NO_COLUMN = new Set('KEY INDEX CHECK EXCLUDE LIKE FULLTEXT SPATIAL PERIOD'.split(' '));
 
-type Column = Omit<ColumnText, 'keys'> & { readonly keys: Set<ColumnKey> };
-type Table = { name: string; columns: Column[]; note?: string };
-type Reference = {
-  from: string;
-  to: string;
-  columns: readonly string[];
-  /** Left out, they are those of the primary key. */
-  targets: readonly string[];
-  /** What becomes of the row when the other one is deleted. */
-  onDelete: string | undefined;
-};
-
-/** The parts between commas, not looking into brackets. */
-function split(tokens: readonly string[]): string[][] {
-  const parts: string[][] = [[]];
+/** The value from there on, up to the next word that says something of the column. */
+function valueAt(tokens: readonly string[], from: number): string {
+  if (from < 0) return '';
   let depth = 0;
-  tokens.forEach((token) => {
+  // The first word is of the value whatever it is: `DEFAULT NULL`
+  const end = tokens.findIndex((token, i) => {
+    if (i < from) return false;
     if (token === '(') depth += 1;
     if (token === ')') depth -= 1;
-    if (token === ',' && depth === 0) parts.push([]);
-    else parts.at(-1)?.push(token);
+    return i > from && depth === 0 && AFTER_TYPE.has(upper(token));
   });
-  return parts;
-}
-/** What stands in the brackets that open at a token, and where they close. */
-function inBrackets(tokens: readonly string[], at: number): { inner: string[]; end: number } {
-  let depth = 0;
-  // oxlint-disable-next-line no-restricted-syntax -- stops where the bracket is closed
-  for (let i = at; i < tokens.length; i += 1) {
-    if (tokens[i] === '(') depth += 1;
-    if (tokens[i] === ')') depth -= 1;
-    if (depth === 0) return { inner: tokens.slice(at + 1, i), end: i + 1 };
-  }
-  return { inner: tokens.slice(at + 1), end: tokens.length };
-}
-/** `shop.orders`, from a token on. */
-function nameAt(tokens: readonly string[], at: number): { name: string; end: number } {
-  let end = at + 1;
-  const parts = [bareName(tokens[at] ?? '')];
-  // oxlint-disable-next-line no-restricted-syntax -- reads on while there is one more part after a dot
-  while (tokens[end] === '.' && tokens[end + 1] !== undefined) {
-    parts.push(bareName(tokens[end + 1] ?? ''));
-    end += 2;
-  }
-  return { name: parts.join('.'), end };
-}
-const namesIn = (tokens: readonly string[]): string[] =>
-  split(tokens).flatMap(([name]) => (name === undefined ? [] : [bareName(name)]));
-const after = (tokens: readonly string[], ...words: readonly string[]): number => {
-  const at = tokens.findIndex((_, i) => words.every((word, k) => upper(tokens[i + k]) === word));
-  return at === -1 ? -1 : at + words.length;
-};
-const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
-
-/** `REFERENCES users (id) ON DELETE CASCADE`, from the word after the first. */
-function referenceAt(tokens: readonly string[], at: number): Omit<Reference, 'from' | 'columns'> {
-  const { name: to, end } = nameAt(tokens, at);
-  const onDelete = after(tokens, 'ON', 'DELETE');
-  const said = onDelete < 0 ? [] : tokens.slice(onDelete, onDelete + 2).map(upper);
-  return {
-    to,
-    targets: tokens[end] === '(' ? namesIn(inBrackets(tokens, end).inner) : [],
-    onDelete:
-      onDelete < 0
-        ? undefined
-        : said.slice(0, /^(?:SET|NO)$/u.test(said[0] ?? '') ? 2 : 1).join(' '),
-  };
+  return joined(tokens.slice(from, end === -1 ? undefined : end));
 }
 
-/** A key that is told apart from the columns. */
-function readKey(table: Table, tokens: readonly string[], references: Reference[]): void {
-  const mark = (names: readonly string[], key: ColumnKey): void => {
-    table.columns.forEach((column) => {
-      if (names.some((name) => sameName(name, column.name))) column.keys.add(key);
-    });
-  };
-  const columnsFrom = (at: number): string[] => {
-    const open = tokens.indexOf('(', at);
-    return open === -1 ? [] : namesIn(inBrackets(tokens, open).inner);
-  };
-  const foreign = after(tokens, 'FOREIGN', 'KEY');
-  if (foreign >= 0) {
-    const columns = columnsFrom(foreign);
-    const to = after(tokens, 'REFERENCES');
-    if (to >= 0) references.push({ from: table.name, columns, ...referenceAt(tokens, to) });
-    mark(columns, 'FK');
-    return;
-  }
-  const primary = after(tokens, 'PRIMARY', 'KEY');
-  if (primary >= 0) mark(columnsFrom(primary), 'PK');
-  else if (tokens.some((token) => upper(token) === 'UNIQUE')) {
-    const names = columnsFrom(0);
-    if (names.length < 2) mark(names, 'UK');
-    else {
-      const known = table.columns.flatMap(({ keys }) => [...keys]);
-      const numbers = known.map((key) => Number(/^UK(?<number>\d+)$/u.exec(key)?.[1] ?? 0));
-      mark(names, `UK${String(Math.max(0, ...numbers) + 1)}`);
-    }
-  }
-}
-
-function readColumn(tokens: readonly string[], table: Table, references: Reference[]): void {
+function readColumn(tokens: readonly string[], table: Table, { references, left }: Reading): void {
   const name = bareName(tokens[0] ?? '');
   const last = tokens.findIndex((token, i) => i > 0 && AFTER_TYPE.has(upper(token)));
   const said = last === -1 ? [] : tokens.slice(last);
   const keys = new Set<ColumnKey>();
-  if (after(said, 'PRIMARY', 'KEY') >= 0) keys.add('PK');
-  if (after(said, 'UNIQUE') >= 0) keys.add('UK');
+  // What a check or a value has in its brackets says nothing of the column itself
+  const bare = outside(said);
+  if (after(bare, 'PRIMARY', 'KEY') >= 0) keys.add('PK');
+  if (after(bare, 'UNIQUE') >= 0) keys.add('UK');
   const to = after(said, 'REFERENCES');
   if (to >= 0) {
     keys.add('FK');
     references.push({ from: table.name, columns: [name], ...referenceAt(said, to) });
-  }
-  if (after(said, 'NOT', 'NULL') >= 0) keys.add('NN');
+  } else if (after(bare, 'ON', 'UPDATE') >= 0) leave(left, 'ON UPDATE');
+  if (after(bare, 'CHECK') >= 0) leave(left, 'CHECK');
+  if (said[after(said, 'AS')] === '(') leave(left, 'GENERATED');
+  if (after(bare, 'NOT', 'NULL') >= 0) keys.add('NN');
   const isCounting = ['AUTO_INCREMENT', 'AUTOINCREMENT', 'IDENTITY'].some(
-    (word) => after(said, word) >= 0,
+    (word) => after(bare, word) >= 0,
   );
-  const from = after(said, 'DEFAULT');
-  // The first word is of the value whatever it is: `DEFAULT NULL`
-  const end = said.findIndex((token, i) => i > from && AFTER_TYPE.has(upper(token)));
-  const value = from < 0 ? '' : joined(said.slice(from, end === -1 ? undefined : end));
+  const value = valueAt(said, after(said, 'DEFAULT'));
   // A dump says of each column that it is empty when nothing is given
   const isSaid = value !== '' && upper(value) !== 'NULL';
   const note = after(said, 'COMMENT');
@@ -172,11 +108,17 @@ function readComment(
   if (column !== undefined) Object.assign(column, { note });
 }
 
-function readTable(statement: readonly string[], references: Reference[]): Table | undefined {
-  let at = after(statement, 'TABLE');
-  if (upper(statement[0]) !== 'CREATE' || at < 0) return undefined;
-  if (upper(statement[at]) === 'IF') at += 3;
-  const { name, end } = nameAt(statement, at);
+/** Where the name of a new table stands. */
+const nameOfNew = (statement: readonly string[]): { name: string; end: number } => {
+  const at = after(statement, 'TABLE');
+  return nameAt(statement, upper(statement[at]) === 'IF' ? at + 3 : at);
+};
+/** Whether the columns are listed: a table can be made of another one as well. */
+const isListed = (statement: readonly string[]): boolean =>
+  statement[nameOfNew(statement).end] === '(';
+function readTable(statement: readonly string[], reading: Reading): Table | undefined {
+  if (upper(statement[0]) !== 'CREATE' || after(statement, 'TABLE') < 0) return undefined;
+  const { name, end } = nameOfNew(statement);
   const table: Table = { name, columns: [] };
   if (statement[end] !== '(') return undefined;
   const keys: string[][] = [];
@@ -192,24 +134,54 @@ function readTable(statement: readonly string[], references: Reference[]): Table
     // A column may be called `key` or `index` as well: then a type follows
     if (isNamed || ['PRIMARY', 'FOREIGN', 'UNIQUE'].includes(first) || NO_COLUMN.has(first))
       keys.push(rest);
-    else readColumn(rest, table, references);
+    else readColumn(rest, table, reading);
   });
   keys.forEach((key) => {
-    readKey(table, key, references);
+    readKey(table, key, reading);
   });
   return table;
 }
 
 export const isSql = (text: string): boolean => /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu.test(text);
 
-export function readSql(text: string): Sketch {
+/** What else a database can hold that has no place in the drawing of its tables. */
+const OTHERS = 'VIEW TYPE TRIGGER FUNCTION PROCEDURE DOMAIN POLICY RULE EVENT'.split(' ');
+
+/** A column of a table that is there already, as a dump changes it: `ALTER COLUMN id SET DEFAULT …`. */
+function readChange(table: Table, tokens: readonly string[], left: LeftOut): void {
+  const at = upper(tokens[1]) === 'COLUMN' ? 2 : 1;
+  const column = table.columns.find(({ name }) => sameName(name, bareName(tokens[at] ?? '')));
+  const value = valueAt(tokens, after(tokens, 'SET', 'DEFAULT'));
+  const isCounting = after(tokens, 'IDENTITY') >= 0 || /^nextval\(/iu.test(value);
+  if (column !== undefined && (isCounting || value !== ''))
+    Object.assign(column, { standard: isCounting ? COUNTS_UP : value });
+  else if (column !== undefined && after(tokens, 'SET', 'NOT', 'NULL') >= 0) column.keys.add('NN');
+  else leave(left, 'ALTER TABLE');
+}
+function readAlter(table: Table, tokens: readonly string[], reading: Reading): void {
+  const [first, second] = [upper(tokens[0]), upper(tokens[1])];
+  const isKey =
+    ['PRIMARY', 'FOREIGN', 'UNIQUE', 'CONSTRAINT'].includes(second) || NO_COLUMN.has(second);
+  if (first === 'ALTER') readChange(table, tokens, reading.left);
+  else if (first === 'ADD' && isKey) readKey(table, tokens.slice(1), reading);
+  else if (first === 'ADD') readColumn(tokens.slice(second === 'COLUMN' ? 2 : 1), table, reading);
+  // Who may do what with it, and where it is kept, is nothing of the design
+  else if (first !== 'OWNER' && first !== 'SET') leave(reading.left, 'ALTER TABLE');
+}
+
+type SqlRead = Reading & {
+  readonly tables: readonly Table[];
+  readonly find: (name: string) => Table | undefined;
+};
+function readAll(text: string): SqlRead {
   const statements: string[][] = [[]];
   tokensOf(text).forEach((token) => {
     if (token === ';' || upper(token) === 'GO') statements.push([]);
     else statements.at(-1)?.push(token);
   });
-  const references: Reference[] = [];
-  const tables = statements.flatMap((statement) => readTable(statement, references) ?? []);
+  const reading: Reading = { references: [], left: new Map() };
+  const { left } = reading;
+  const tables = statements.flatMap((statement) => readTable(statement, reading) ?? []);
   if (tables.length === 0) throw new DiagramError('there is no CREATE TABLE in the text');
 
   const find = (name: string): Table | undefined =>
@@ -220,18 +192,43 @@ export function readSql(text: string): Sketch {
     );
   statements.forEach((statement) => {
     readComment(statement, find);
-    if (upper(statement[0]) !== 'ALTER' || upper(statement[1]) !== 'TABLE') return;
+    const [first, second] = [upper(statement[0]), upper(statement[1])];
+    if (first === 'CREATE') {
+      // Some words can stand before what is made: `CREATE OR REPLACE VIEW`
+      const words = statement.slice(1, 8).map(upper);
+      const made = words.find((word) => ['TABLE', 'INDEX', ...OTHERS].includes(word));
+      const on = after(statement, 'ON');
+      if (made === 'INDEX') {
+        const table = find(nameAt(statement, on + (upper(statement[on]) === 'ONLY' ? 1 : 0)).name);
+        if (table === undefined) leave(left, 'INDEX');
+        else readIndex(table, statement, left);
+      } else if (made !== undefined && made !== 'TABLE') leave(left, made);
+      else if (made === 'TABLE' && !isListed(statement)) leave(left, 'CREATE TABLE');
+    }
+    if (first !== 'ALTER' || second !== 'TABLE') return;
     let at = 2;
     // oxlint-disable-next-line no-restricted-syntax -- goes past the words before the name
     while (['ONLY', 'IF', 'EXISTS'].includes(upper(statement[at]))) at += 1;
     const { name, end } = nameAt(statement, at);
     const table = find(name);
-    if (table !== undefined)
+    if (table === undefined) leave(left, 'ALTER TABLE');
+    else
       split(statement.slice(end)).forEach((entry) => {
-        readKey(table, entry, references);
+        readAlter(table, entry, reading);
       });
   });
+  reading.references
+    .filter(({ from, to }) => find(from) === undefined || find(to) === undefined)
+    .forEach(() => {
+      leave(left, 'FOREIGN KEY');
+    });
+  return { ...reading, tables, find };
+}
+/** What of the text has no place in the drawing, by the words of SQL, and how often. */
+export const leftOutOfSql = (text: string): LeftOut => readAll(text).left;
 
+export function readSql(text: string): Sketch {
+  const { tables, references, find } = readAll(text);
   const draft = drafting();
   draft.turn('right');
   tables.forEach(({ name, columns, note }) => {
@@ -244,7 +241,7 @@ export function readSql(text: string): Sketch {
       rows: rows.length === 0 ? [] : [rows],
     });
   });
-  references.forEach(({ from, to, columns, targets, onDelete }) => {
+  references.forEach(({ from, to, columns, targets, onDelete, onUpdate }) => {
     const [child, parent] = [find(from), find(to)];
     if (child === undefined || parent === undefined) return;
     const own = child.columns.filter((one) => columns.some((name) => sameName(name, one.name)));
@@ -252,6 +249,10 @@ export function readSql(text: string): Sketch {
     const isOnly =
       own.length === 1 && own.every((one) => one.keys.has('UK') || isAlone(child, one));
     const main = parent.columns.filter(({ keys }) => keys.has('PK')).map(({ name }) => name);
+    const data = [
+      { name: ON_DELETE, value: onDelete ?? '' },
+      { name: ON_UPDATE, value: onUpdate ?? '' },
+    ].filter(({ value }) => value !== '');
     draft.edges.push({
       from: parent.name,
       to: child.name,
@@ -260,7 +261,7 @@ export function readSql(text: string): Sketch {
       end: isOnly ? 'ERzeroToOne' : 'ERzeroToMany',
       fromRow: placeIn(parent, targets.length === 0 ? main : targets),
       toRow: placeIn(child, columns),
-      ...(onDelete === undefined ? {} : { data: [{ name: ON_DELETE, value: onDelete }] }),
+      ...(data.length === 0 ? {} : { data }),
     });
   });
   return draft.finish();
@@ -275,6 +276,7 @@ const keysSaid = ({ keys }: Column): ColumnKey[] => [
   ...(['PK', 'FK'] as const).filter((key) => keys.has(key)),
   ...[...keys].filter((key) => key.startsWith('UK')),
   ...(keys.has('NN') && !keys.has('PK') ? (['NN'] as const) : []),
+  ...[...keys].filter((key) => key.startsWith('IX')),
 ];
 /** Whether the column is the whole of the key of its table. */
 const isAlone = (table: Table, column: Column): boolean =>

@@ -187,7 +187,8 @@ COMMENT ON COLUMN users.mail IS 'Where to write';
     const mysql = writeSql(drawn, { dialect: 'mysql' });
     expect(mysql).toContain('  id bigint AUTO_INCREMENT,\n');
     expect(mysql).toContain("mail varchar(255) NOT NULL UNIQUE COMMENT 'Where to write'");
-    expect(mysql).toContain("`group` text DEFAULT ('it''s')");
+    // A key there needs a text that is not too long
+    expect(mysql).toContain("`group` varchar(255) DEFAULT 'it''s'");
     expect(mysql).toContain(") COMMENT='Who buys';");
     const sqlite = writeSql(drawn, { dialect: 'sqlite' });
     expect(sqlite).toStartWith('-- Who buys\nCREATE TABLE users (\n  id INTEGER,\n');
