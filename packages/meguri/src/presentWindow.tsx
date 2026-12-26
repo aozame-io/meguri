@@ -6,7 +6,6 @@ import {
   type Formulas,
   type Presenter,
   type Screens,
-  type Stage,
 } from '@meguri-dev/core';
 
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon } from '#icons';
@@ -25,7 +24,6 @@ export type Presented = {
   screens: Screens | undefined;
   formulas: Formulas | undefined;
   whitePaper: boolean;
-  paints: Stage['paints'];
 };
 export type PresentWindowProps = { began: Presented; words: DiagramWords; onClose: () => void };
 

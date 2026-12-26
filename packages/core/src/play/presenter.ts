@@ -3,7 +3,7 @@ import { fitted } from '../canvas/view';
 import type { Formulas } from '../draw/formulas';
 import type { Screens } from '../editor/screens';
 import { createStage } from '../editor/stage';
-import type { Stage, StageOptions } from '../editor/stageOptions';
+import type { Stage } from '../editor/stageOptions';
 import type { Diagram } from '../model';
 
 export type PresenterOptions = {
@@ -11,8 +11,6 @@ export type PresenterOptions = {
   /** The id of the page to begin with. Left out, the first. */
   readonly page?: string | undefined;
   readonly screens?: Screens | undefined;
-  /** What paints it, as in the options of the editor. */
-  readonly paints?: StageOptions['paints'];
   readonly formulas?: Formulas | undefined;
   /** Whether the paper stays white in the dark theme. */
   readonly whitePaper?: boolean | undefined;
@@ -45,7 +43,6 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
   const stage = createStage(host, {
     diagram: { ...diagram, pages },
     fixed: true,
-    paints: options.paints,
     ...(screens === undefined ? {} : { screens }),
     onState() {
       const next = [editor.page().id, editor.selection()];
