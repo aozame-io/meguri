@@ -82,6 +82,10 @@ export const FRAME = 'stackFrame';
 const PADDING = 16;
 /** What comes on top of a screen, such as a question. */
 const DIALOG = 'dialogScreen';
+/** Goes around screens that belong together, with its title in it above them. */
+export const SECTION = 'section';
+/** How far what is in a section stays from its edge, and below its title. */
+export const SECTION_ROOM = { side: 40, top: 100 } as const;
 /** Frames with the size of a screen, whose things have places of their own. */
 const SCREENS: Readonly<Record<string, Size>> = {
   phoneScreen: { width: 390, height: 844 },
@@ -89,6 +93,7 @@ const SCREENS: Readonly<Record<string, Size>> = {
   desktopScreen: { width: 1440, height: 1024 },
   // It has room on a phone too
   [DIALOG]: { width: 320, height: 200 },
+  [SECTION]: { width: 960, height: 1000 },
 };
 export const isScreen = (shape: string): boolean => Object.hasOwn(SCREENS, shape);
 export const STACK: Stack = {
@@ -168,6 +173,22 @@ export function freshShape(shape: string, layer: string, box: Box): Shape {
       foldable: false,
       stack: STACK,
       sizing: { width: 'content', height: 'content' },
+    };
+  if (shape === SECTION)
+    return {
+      ...thing,
+      container: true,
+      foldable: true,
+      section: true,
+      look: { ...thing.look, fill: '#f3f5f8', stroke: '#c5ccd6' },
+      textLook: {
+        ...thing.textLook,
+        size: 20,
+        bold: true,
+        align: 'left',
+        valign: 'top',
+        inset: { top: 16, right: 24, bottom: 16, left: 40 },
+      },
     };
   if (isScreen(shape)) {
     const screen = { ...thing, container: true, foldable: false, clips: true };

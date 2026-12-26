@@ -33,6 +33,7 @@ export type StackWords = {
   most: Named<'width' | 'height'>;
   /** Puts a frame around what is chosen. */
   makeStack: string;
+  makeSection: string;
   /** What a frame is laid out by. */
   layoutGuides: string;
   showColumns: string;
@@ -104,6 +105,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     least: { width: 'Min. width', height: 'Min. height' },
     most: { width: 'Max. width (0: none)', height: 'Max. height (0: none)' },
     makeStack: 'Frame with auto layout',
+    makeSection: 'Put a section around it',
     anchor: 'With the container',
     anchorX: 'Hold sideways',
     anchorY: 'Hold up and down',
@@ -165,6 +167,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     least: { width: '最小の幅', height: '最小の高さ' },
     most: { width: '最大の幅（0 はなし）', height: '最大の高さ（0 はなし）' },
     makeStack: '自動レイアウトの枠で囲む',
+    makeSection: 'セクションで囲む',
     anchor: '入れ物の大きさに合わせる',
     anchorX: '横の固定',
     anchorY: '縦の固定',
@@ -226,6 +229,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     least: { width: '最小宽度', height: '最小高度' },
     most: { width: '最大宽度（0 为不限）', height: '最大高度（0 为不限）' },
     makeStack: '用自动布局框架包住',
+    makeSection: '用分区包住',
     anchor: '随容器变化',
     anchorX: '水平固定',
     anchorY: '垂直固定',

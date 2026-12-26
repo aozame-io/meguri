@@ -73,6 +73,8 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   const first = view.prototype.start(options.start);
   let way: readonly Step[] =
     first === undefined ? [] : [{ id: first, by: undefined, at: undefined }];
+  /** All the screens that were seen, the last one at the end. */
+  let visited: readonly string[] = first === undefined ? [] : [first];
   /** From the back to the front. */
   let layers: readonly Shown[] = [];
   let endPassing: (() => void) | undefined;
@@ -86,7 +88,9 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     if (way.length > 1) follow(way.slice(0, -1), { undone: way.at(-1)?.by });
   };
   /** Gives the step that it made, unless it led back or stayed. */
-  const lead = ({ to, passage, at }: Move, isAsked: boolean): Step | undefined => {
+  const lead = (move: Move, isAsked: boolean): Step | undefined => {
+    const { passage, at, among } = move;
+    const to = visited.findLast((id) => among?.includes(id) === true) ?? move.to;
     const [front, last] = [layers.at(-1), way.at(-1)];
     if (passage?.as === 'scroll') {
       front?.reveal(to, passage.time === 0 || isStill(page.defaultView));
@@ -241,6 +245,8 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     const { isAsked = true } = how;
     const hadFocus = stand.contains(page.activeElement);
     way = next;
+    const last = next.at(-1)?.id;
+    visited = [...visited.filter((id) => id !== last), ...(last === undefined ? [] : [last])];
     turning.hover(undefined);
     refresh();
     show(how);
@@ -279,6 +285,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     canRestart: () => way.length > 1 || turning.isChanged(),
     restart() {
       turning.reset();
+      visited = [];
       follow(way.slice(0, 1));
     },
     destroy() {

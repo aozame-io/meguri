@@ -10,6 +10,8 @@ import type { Editor } from './editor';
 import { moved } from './edits';
 import { asideOf, framesIn, isFrame, namedApart } from './frames';
 import { APART, freeFrom } from './growing';
+import { SECTION_ROOM } from './newShapes';
+import { sectionAt, withRoom } from './sections';
 import { behindInStack } from './stacks';
 
 type Copies = { readonly page: Page; readonly ids: readonly string[] };
@@ -61,6 +63,16 @@ function freeIn(sight: Box, box: Box, others: readonly Box[]): Box | undefined {
   ).find(({ x, width }) => x + width <= sight.x + sight.width);
 }
 
+const isSection = ([first]: readonly Thing[]): boolean =>
+  first?.kind === 'shape' && first.section === true;
+/** How far the first screen of a section goes to its corner. On the sheet it stays in the middle. */
+const firstIn = (box: Box | undefined, section: Box | undefined): Point =>
+  box === undefined || section === undefined
+    ? { x: 0, y: 0 }
+    : minus(add(section, { x: SECTION_ROOM.side, y: SECTION_ROOM.top }), box);
+const intoSection = (page: Page, ids: readonly string[], section: string | undefined): Page =>
+  section === undefined ? page : withRoom(rehomed(page, ids, section), section, ids);
+
 export function addingCommands(editor: Editor, options: AddingOptions) {
   const { withNew, put, show, bring, sight } = options;
 
@@ -99,16 +111,19 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
       options.add(things, point);
       show();
     },
-    /** A new screen, on the right of the others. */
+    /** A new screen, on the right of the others: of those in the section where something is chosen, or of all. */
     addScreen(things: readonly Thing[]): void {
       const made = withNew(things, middle(sight()), undefined);
       const scene = editor.scene();
-      const [box, last] = [editor.boundsIn(made.page, made.ids), framesIn(scene).at(-1)];
+      const [chosen] = editor.selection();
+      const home = isSection(things) ? undefined : sectionAt(editor.page(), chosen)?.id;
+      const [box, last] = [editor.boundsIn(made.page, made.ids), framesIn(scene, home).at(-1)];
       const by =
         box === undefined || last === undefined
-          ? { x: 0, y: 0 }
+          ? firstIn(box, scene.placed.get(home ?? '')?.box)
           : asideOf(scene, last, box, gridOf(editor.page()));
-      put({ page: namedApart(moved(made.page, made.ids, by), made.ids), ids: made.ids });
+      const named = namedApart(moved(made.page, made.ids, by), made.ids);
+      put({ page: intoSection(named, made.ids, home), ids: made.ids });
       bring(made.ids);
     },
     duplicate(): void {
@@ -129,7 +144,8 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
       const copy = copyOf(page, chosen, by, editor.layer());
       if (copy.ids.length === 0) return;
       const next = now === undefined ? copy.page : rehomed(copy.page, copy.ids, now);
-      const named = isAside ? namedApart(next, copy.ids) : next;
+      const wide = now === undefined ? next : intoSection(next, copy.ids, sectionAt(next, now)?.id);
+      const named = isAside ? namedApart(wide, copy.ids) : wide;
       editor.edit(() => behindInStack(named, chosen, copy.ids), { select: copy.ids });
       if (isAside) bring(copy.ids);
     },

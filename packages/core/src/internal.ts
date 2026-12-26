@@ -94,6 +94,7 @@ export {
   isRounded,
   isScreen,
   LANE_ON_SIDE,
+  SECTION,
   sizeOf,
 } from './editor/newShapes';
 export { offeredName } from './editor/moreShapes';
