@@ -59,7 +59,7 @@ export default function OpenPlan() {
 
 传入 `onSave` 后，在图上按 Ctrl+S（⌘S）或选择“文件”菜单中的“保存”就会调用它。同一个菜单还可以打开设备上的文件；传入 `onOpen` 后，改由应用用自己的方式打开。
 
-`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG 和 PNG，以及 [Visio 文件](#visio-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
+`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG 和 PNG，[Visio 文件](#visio-文件)，以及 [Mermaid 文件](#mermaid-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
 
 ## 两种文件格式
 
@@ -90,6 +90,18 @@ export default function OpenPlan() {
 - 图片只有在浏览器能够显示时才会保留。EMF 等格式会显示为虚线框。
 - 不读取公式、宏、批注和图层名称。隐藏图层上的图形会保留，并保持隐藏。图案填充会变成一种颜色。
 - 无法打开旧的 `.vsd` 文件。请先在 Visio 中另存为 `.vsdx`。
+
+## Mermaid 文件
+
+“打开”和 `readDiagram` 也接受 [Mermaid](https://mermaid.js.org) 的文件（`.mmd`、`.mermaid`），内容须是[可以从文本生成的图](#从文本生成图)之一。图中会保留原来的文本，因此既可以在图上修改，也可以通过文本修改。图保存为 `.megu`，原来的 Mermaid 文件保持不变。把 Mermaid 文本粘贴到页面上，同样会变成图。
+
+“文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
+
+- 由 Mermaid 流程图生成的页面会写出原来的文本，并包含在页面上所做的全部改动。注释和顺序保持原样。
+- 其他页面写成流程图，包括图形、文字、线、颜色，以及围住图形的框。其他种类的 Mermaid 图在文字或线改动之前写出原来的文本，改动之后也写成流程图。
+- 图的排列由 Mermaid 决定。位置、大小、阴影、图片和图形旁边的文字不会写入文件，Mermaid 没有的形状会变成最接近的形状。要保留这些内容，请同时保存 `.megu` 文件。
+
+在代码中，`writeMermaid(diagram, { page: 0 })` 返回一页的文本。如果页面上没有任何可用 Mermaid 表示的内容，会抛出 `DiagramError`。
 
 ## 页面流程图
 

@@ -111,6 +111,7 @@ export const en: DiagramWords = {
   downloads: {
     json: 'Download .megu',
     drawio: 'Download .drawio',
+    mmd: 'Download Mermaid (.mmd)',
     flow: 'Download as .flow.json',
     png: 'Download PNG',
     svg: 'Download SVG',
@@ -264,5 +265,6 @@ export const en: DiagramWords = {
   notOpened: 'This file could not be opened. It is damaged, or it is not a diagram.',
   tooNew:
     'This file was made by a later version of this editor. Load the page again, or ask for an update.',
+  notInMermaid: 'There is nothing on this page that Mermaid has words for.',
   notMade: 'The picture could not be made. The page may be too large for this browser.',
 };
