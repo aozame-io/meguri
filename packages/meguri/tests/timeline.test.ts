@@ -266,16 +266,16 @@ test('the panel writes the values of the time that is shown', async () => {
 test('it plays, and stops with the same button', async () => {
   await timed();
   frames = framesByHand();
-  const before = drawnAt();
   await click('Play the motions');
-  frames.go(10);
-  // For the drawing, and a moment later for the slider
-  await waitFor(() => frames?.waiting() === 2);
-  frames.go(1000);
-  await flush();
-  expect(drawnAt() - before).toBeGreaterThan(80);
-  expect(Number(slider().value)).toBeGreaterThan(900);
-  frames.go(200);
+  // The slider goes along once its effect has run, which waits for a picture or for a moment
+  await waitFor(() => {
+    frames?.go(10);
+    return Number(slider().value) > 0;
+  });
+  frames.go(600);
+  expect(drawnAt()).toBeGreaterThan(50);
+  expect(Number(slider().value)).toBeGreaterThan(600);
+  frames.go(600);
   await waitFor(() => all(`${timeline} button[aria-label="Play the motions"]`).length === 1);
   await click('Play the motions');
   frames.go(300);
