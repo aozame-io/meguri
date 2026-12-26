@@ -2,7 +2,7 @@
  * A double click: into the real screen of a shape, into its text or its points, or a new text where nothing is. And the right button,
  * which chooses what the menu is then about.
  */
-import { middle, type Point } from '../canvas/geometry';
+import { holds, middle, type Point } from '../canvas/geometry';
 import { toScreen } from '../canvas/view';
 import type { Commands } from './commands';
 import type { Editor } from './editor';
@@ -43,8 +43,12 @@ function doubleClicked({ editor, commands, screens, pressed }: Clicks, at: Point
   // On what it is taken hold of by, such as the middle of a line, it is for the thing itself
   const [chosen, ...others] = editor.selection();
   const id = on ?? (isHeld && others.length === 0 ? chosen : undefined);
-  if (id !== undefined && screens?.enter(id) === true) return;
-  if (editor.state().fixed) return;
+  const { fixed } = editor.state();
+  // The name that stands beside a screen is a text to change, and not a part of the screen
+  const box = id === undefined || fixed ? undefined : editor.bounds([id]);
+  const isBeside = box !== undefined && !holds(box, at);
+  if (id !== undefined && !isBeside && screens?.enter(id) === true) return;
+  if (fixed) return;
   const found = id === undefined ? undefined : meant(editor.scene(), id, editor.selection());
   const { knot } = commands.shaped() ?? {};
   if (knot !== undefined) commands.turnKnot(knot);
