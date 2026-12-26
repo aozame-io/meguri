@@ -49,7 +49,10 @@ impl Drawn {
         };
         let hear = layer.ears();
         builder
-            .with_initialization_script_for_main_only(layer.script(), true)
+            .with_initialization_script_for_main_only(
+                crate::window::of_page_itself(&layer.script()),
+                true,
+            )
             .with_ipc_handler(move |said| hear(said.body()))
     }
     pub fn lay_over(&self, view: &Rc<WebView>) {

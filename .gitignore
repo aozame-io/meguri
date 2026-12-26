@@ -2,6 +2,7 @@ node_modules
 coverage
 /dist
 /visual-report
+/native-report
 # cargo の出力
 target
 *.log

@@ -67,4 +67,4 @@ OS の WebView を直接呼ばないのは、Mac、Windows、Linux の 3 つを�
 - フォルダーを開くこと、`createWritable` での途中からの書き込み
 - 画面の中に、ほかのサイトを枠（`iframe`）で出すこと
 
-試したのは Linux だけです。Windows と Mac は、コンパイルのエラーが無いことだけ確かめました。GitHub の Actions で「ネイティブ版」を手で動かすと、3 つの OS で試験してから、アプリを作って残します。
+GitHub の Actions で「ネイティブ版」を手で動かすと、Mac、Windows、Linux の本物の OS で、窓の試験と、meguri のアプリ全体の試験（ファイルを開く、動かす、保存する）を回します。ファイルを選ぶ画面と、人がマウスで使ったときの様子は、Linux でしか見ていません。

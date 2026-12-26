@@ -137,6 +137,11 @@ description = "小さなアプリを、図を Rust で描く窓（packages/layer
 depends = ["setup"]
 run = "bun packages/layer/tests/window.ts"
 
+[tasks."test:native"]
+description = "アプリ全体を本物の窓で開き、ファイルを開く、動かす、保存するを試す（`-- --layer` で、図を Rust で描く窓。画面が要る）"
+depends = ["setup"]
+run = "bun packages/app/tests/window/run.ts"
+
 [tasks."test:stories"]
 description = "カタログの全ストーリーを Preact と React で描き、操作とアクセシビリティを確かめる（soroe test）"
 depends = ["setup"]

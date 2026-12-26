@@ -1,6 +1,6 @@
-# 自分の窓で開くアプリ（packages/shell）を、3 つの OS で試し、作って残す。Actions の画面から手で動かす。
+# 自分の窓で開くアプリ（packages/shell）と、図を Rust で描く窓（packages/layer）を、3 つの OS で試す。Actions の画面から手で動かす。
 #
-# Mac と Windows の実行は Linux より高いので、PR ごとには回さない。署名はしていない。
+# 時間がかかるので、PR ごとには回さない。作ったアプリは残さない（公開のリポジトリでは誰でも取れて、配るのと同じになるため）。
 name: ネイティブ版
 
 on:
@@ -28,14 +28,14 @@ jobs:
         include:
           - { name: mac, os: macos-15 }
           - { name: windows, os: windows-2025 }
-          - { name: linux, os: ubuntu-24.04 }
+          - { name: linux, os: ubuntu-24.04, screen: xvfb-run --auto-servernum }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: 窓が Linux で使う WebView
+      - name: 窓が Linux で使う WebView と、画面の部品（GPU）の代わりと、画面を撮るもの
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev mesa-vulkan-drivers imagemagick
       # 検査の道具は Windows で動かないものがあり、ここでは要らない。`mise run` は全部入れようとするので、bun を直接呼ぶ
       - name: mise（bun と node だけ）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
@@ -44,18 +44,24 @@ jobs:
           install_args: bun node
           cache: false
       - run: bun install --frozen-lockfile
-      - name: 本物の窓で試す
-        if: runner.os != 'Linux'
-        run: bun packages/shell/tests/window.ts
-      - name: 本物の窓で試す（Linux）
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum bun packages/shell/tests/window.ts
-      - run: bun packages/app/native.ts dist/native
-      # そのまま残すと、実行してよい印が消えて開けなくなる
-      - run: tar -czf "meguri-${{ matrix.name }}.tar.gz" -C dist/native .
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # 1 つ落ちても、残りの結果は見たい
+      - name: 渡したファイルだけに触れるか
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.screen }} bun packages/shell/tests/window.ts
+      - name: 窓が描いた図の、どこに何があるか分かるか
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.screen }} bun packages/layer/tests/window.ts
+      - name: アプリ全体で、開く、動かす、保存する
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.screen }} bun packages/app/tests/window/run.ts
+      - name: 同じことを、図を Rust で描く窓で
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.screen }} bun packages/app/tests/window/run.ts --layer
+      - name: そのときの画面を残す
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: meguri-${{ matrix.name }}
-          path: meguri-${{ matrix.name }}.tar.gz
-          retention-days: 14
-          if-no-files-found: error
+          name: native-report-${{ matrix.name }}
+          path: native-report/
+          retention-days: 7
+          if-no-files-found: ignore
