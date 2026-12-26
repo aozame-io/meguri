@@ -23,7 +23,17 @@ type Listed = { readonly entry: XmlElement; readonly inside: XmlElement | undefi
 
 const idOf = ({ entry }: Listed): string => `page-${entry.attrs['ID'] ?? ''}`;
 
-async function read(file: Uint8Array<ArrayBuffer>): Promise<Diagram> {
+type Inside = { readonly diagram: Diagram; readonly stencils: () => readonly Stencil[] };
+/** One of the shapes that a file has to draw with, as a drawing of its own. */
+export type Stencil = { readonly name: string; readonly diagram: Diagram };
+
+const drawingOf = (all: readonly Page[]): Diagram => ({
+  pages: all,
+  kept: undefined,
+  format: 'json',
+});
+
+async function read(file: Uint8Array<ArrayBuffer>): Promise<Inside> {
   const parts = partsIn(file);
   const [main] = ofType(await parts.pointers(''), 'document');
   const document = main === undefined ? undefined : await parts.xml(main);
@@ -146,7 +156,19 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Diagram> {
     return { ...newPage(name), id: idOf(page), things };
   };
   const made = fronts.map(pageOf);
-  return { pages: made.length === 0 ? [newPage('Page-1')] : made, kept: undefined, format: 'json' };
+  return {
+    diagram: drawingOf(made.length === 0 ? [newPage('Page-1')] : made),
+    stencils: () =>
+      masters.flatMap((master, i) => {
+        const { Name: own, NameU: common, Hidden: hidden } = master.entry.attrs;
+        const layer = newLayer('layer');
+        const things = thingsIn(master, layer.id, 'm');
+        const name = own ?? common ?? String(i + 1);
+        return things.length === 0 || hidden === '1'
+          ? []
+          : [{ name, diagram: drawingOf([{ ...newPage(name), things: [layer, ...things] }]) }];
+      }),
+  };
 }
 
 function fasteningsIn(inside: XmlElement): Fastenings {
@@ -165,7 +187,7 @@ function fasteningsIn(inside: XmlElement): Fastenings {
 }
 
 /** Reads a file of Visio. Throws a `DiagramError` when it is something else, or damaged. */
-export async function readVisio(file: Uint8Array<ArrayBuffer>): Promise<Diagram> {
+async function opened(file: Uint8Array<ArrayBuffer>): Promise<Inside> {
   try {
     return await read(file);
   } catch (error) {
@@ -174,4 +196,13 @@ export async function readVisio(file: Uint8Array<ArrayBuffer>): Promise<Diagram>
       cause: error,
     });
   }
+}
+export async function readVisio(file: Uint8Array<ArrayBuffer>): Promise<Diagram> {
+  const { diagram } = await opened(file);
+  return diagram;
+}
+/** The shapes of a stencil (`.vssx`), which a drawing has too for all that it draws with. */
+export async function readStencils(file: Uint8Array<ArrayBuffer>): Promise<readonly Stencil[]> {
+  const { stencils } = await opened(file);
+  return stencils();
 }

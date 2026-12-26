@@ -46,6 +46,7 @@ export type Failure =
   | 'bareKit'
   | 'notOpened'
   | 'tooNew'
+  | 'tooOld'
   | 'noPicture'
   | 'notMade'
   | 'notInMermaid'
@@ -53,13 +54,14 @@ export type Failure =
 
 /** What the field for a file takes. */
 export const OPENED =
-  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.pptx,.pptm,.ppsx,.potx,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
+  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.vsd,.pptx,.pptm,.ppsx,.potx,.ppt,.gliffy,.csv,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {
     return await readDiagram(file);
   } catch (error) {
-    return error instanceof DiagramError && error.isNewer ? 'tooNew' : 'notOpened';
+    if (!(error instanceof DiagramError)) return 'notOpened';
+    return error.isNewer ? 'tooNew' : error.isTooOld ? 'tooOld' : 'notOpened';
   }
 }
 

@@ -287,6 +287,8 @@ export const zh: DiagramWords = {
     red: '红色',
   },
   arrowNames: ARROW_NAMES.zh,
+  tooOld:
+    '这是旧格式（.vsd、.ppt）或带密码的文件，无法打开。请先在 Visio 中另存为 .vsdx，或在 PowerPoint 中另存为 .pptx。',
   notOpened: '无法打开此文件。文件已损坏，或不是图表文件。',
   tooNew: '此文件由更新版本的编辑器创建。请重新加载页面，或等待更新。',
   notInMermaid: '此页面上没有可用 Mermaid 表示的内容。',

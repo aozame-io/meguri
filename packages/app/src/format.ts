@@ -30,6 +30,11 @@ export const OPENS = {
   'application/vnd.ms-powerpoint.presentation.macroenabled.12': ['.pptm'],
   'application/vnd.openxmlformats-officedocument.presentationml.slideshow': ['.ppsx'],
   'application/vnd.openxmlformats-officedocument.presentationml.template': ['.potx'],
+  // The old ones are opened to say what can be done with them
+  'application/vnd.visio': ['.vsd'],
+  'application/vnd.ms-powerpoint': ['.ppt'],
+  'application/gliffy+json': ['.gliffy'],
+  'text/csv': ['.csv'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
   [md.type]: [md.extension, '.markdown'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],

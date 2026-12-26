@@ -243,7 +243,7 @@ test('an app with a way of its own to open files is asked', async () => {
 test('opens a file, and says so when it is none', async () => {
   const editor = await open({ diagram: pair });
   const input = one('input[type="file"]');
-  const choose = async (text: string): Promise<void> => {
+  const choose = async (text: BlobPart): Promise<void> => {
     Object.defineProperty(input, 'files', {
       value: [new File([text], 'a.drawio')],
       configurable: true,
@@ -256,6 +256,8 @@ test('opens a file, and says so when it is none', async () => {
   expect(editor.edits()).toBe(0);
   await choose('{"type":"meguri","version":99}');
   expect(one('[role="alert"]').textContent).toStartWith('This file was made by a later version');
+  await choose(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]));
+  expect(one('[role="alert"]').textContent).toContain('.vsdx in Visio or as .pptx');
   await choose(fileOf(cells('')));
   expect(all('[role="alert"]')).toEqual([]);
   expect(thingsOf(editor.now())).toEqual([]);

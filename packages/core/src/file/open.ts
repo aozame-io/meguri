@@ -1,3 +1,5 @@
+import { isGliffy, readGliffy } from '../foreign/gliffy';
+import { isLucid, readLucid } from '../foreign/lucid';
 /** Opens and saves a drawing in any of the forms. */
 import type { Diagram, DiagramFormat } from '../model';
 import { isPlant } from '../plant/text';
@@ -34,6 +36,9 @@ function markdownOf(bytes: Uint8Array<ArrayBuffer>): string {
     throw new DiagramError('the text is not in UTF-8', { cause: error });
   }
 }
+/** How the files of the Office programs began before they were archives. */
+const isOldOffice = (bytes: Uint8Array): boolean =>
+  [0xd0, 0xcf, 0x11, 0xe0].every((byte, i) => bytes[i] === byte);
 async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   if (!isPng(bytes)) return new TextDecoder().decode(bytes);
   const inside = await textInPng(bytes, PNG_NAME);
@@ -47,7 +52,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) a file of Visio (`.vsdx`) or PowerPoint (`.pptx`), or one of Mermaid (`.mmd`) or PlantUML (`.puml`), which becomes one of our own form.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`) or PlantUML (`.puml`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
  * A text of Markdown is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
@@ -63,13 +68,22 @@ export async function readDiagram(
       const { readOffice } = await import('../visio/office');
       return readOffice(bytes);
     }
+    if (isOldOffice(bytes))
+      throw new DiagramError(
+        'a file of an old Visio or PowerPoint (.vsd, .ppt), or one with a password: save it as .vsdx or .pptx there first',
+        {
+          isTooOld: true,
+        },
+      );
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
   if (isNamed) return readMarkdown(text);
+  if (isLucid(text)) return readLucid(text);
   if (isPlant(text)) return readPlant(text);
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) return isMarkdown(text) ? readMarkdown(text) : readDrawio(text);
   const file = parseJson(text);
+  if (isGliffy(file)) return readGliffy(file);
   return isFlow(file) ? readFlow(file) : readOwn(file);
 }
 
