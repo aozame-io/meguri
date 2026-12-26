@@ -1,6 +1,7 @@
 /** The shapes and lines of a sequence diagram. */
 import { add, type Box } from '../canvas/geometry';
-import { broken, guessed, heightOf } from '../draw/text';
+import { broken, guessed } from '../draw/text';
+import { heightOf } from '../draw/textLines';
 import { newLine, newShape } from '../file/fresh';
 import { arrowOf } from '../looks';
 import {

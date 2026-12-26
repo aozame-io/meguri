@@ -7,6 +7,7 @@ import { canRound, formOf } from '../shapes/forms';
 import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
 import { stylesFor, type StyledPart, type Styles } from '../style';
+import { alignRule, caseRule, cutRules } from './flowRules';
 import { stackAround } from './stackParts';
 
 /** What the CSS of a thing is written from, beside the thing. */
@@ -184,7 +185,9 @@ const textRules = (thing: Shape | Line, named: Named): Rule[] => {
     ],
     ['line-height', String(tidy(look.lineHeight))],
     ['letter-spacing', look.letterSpacing === 0 ? undefined : px(look.letterSpacing)],
-    ['text-align', look.align],
+    ['text-align', alignRule(look)],
+    ['text-transform', caseRule(look.letterCase)],
+    ...cutRules(look),
     ['white-space', look.wraps ? undefined : 'nowrap'],
     ['writing-mode', look.sideways ? 'sideways-lr' : undefined],
   ];

@@ -31,6 +31,7 @@ import { hills } from './samplePictures';
 import { gateway } from './samplePorts';
 import { poster } from './samplePoster';
 import { relation } from './sampleRelation';
+import { room } from './sampleRoom';
 import { search } from './sampleScreen';
 import { longPage } from './sampleScroll';
 import { running } from './sampleServices';
@@ -44,6 +45,7 @@ export const samples = {
   rooms,
   signs,
   steps,
+  room,
   shelf,
   longPage,
   columns,
