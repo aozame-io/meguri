@@ -94,8 +94,8 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     const changed = await view.evaluate<string[]>(`(() => {
       const all = [...document.querySelectorAll('.meguri-ui-diagram-editor, .meguri-ui-diagram-editor *')];
       const looks = () => all.map((element) => {
-        const style = getComputedStyle(element);
-        return [...style].map((name) => name + ': ' + style.getPropertyValue(name));
+        const style = getComputedStyle(element); // Variables are left out: their spaces differ, and what they change shows elsewhere
+        return [...style].flatMap((name) => name.startsWith('--') ? [] : name + ': ' + style.getPropertyValue(name));
       });
       const before = looks();
       document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }));
