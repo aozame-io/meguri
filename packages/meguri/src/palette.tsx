@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
-import { isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
+import { FILMS, isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
 
 import { ImageIcon, TypeIcon } from '#icons';
 import { useRef, useState } from '#jsx';
@@ -76,7 +76,7 @@ function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPi
       <input
         ref={fileRef}
         type="file"
-        accept={PICTURES}
+        accept={`${PICTURES},${FILMS}`}
         multiple
         hidden
         onChange={(event: FieldEvent) => onPictures(filesOf(event))}

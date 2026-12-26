@@ -58,6 +58,7 @@ import { beds, harvest, talk } from './sampleSlides';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
+import { filmed } from './sampleVideo';
 
 export const samples = {
   catalog,
@@ -87,6 +88,7 @@ export const samples = {
   poster,
   hills,
   gridded,
+  filmed,
   sectioned,
   asking,
   masked,

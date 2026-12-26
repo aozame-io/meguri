@@ -60,7 +60,8 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     // Also for a page that a link leads to: nothing is seen on it that comes later, not even for a moment
     hidesOn: (next) => (hides ? comingOn(next).keys() : []),
     rests: () => slideNow() !== undefined,
-    ...(screens === undefined ? {} : { screens }),
+    screens: screens ?? (() => undefined),
+    films: true,
     onState() {
       cut();
       const next = [editor.page().id, editor.selection()];

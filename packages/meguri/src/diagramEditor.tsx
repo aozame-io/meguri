@@ -96,7 +96,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
       onMenu: setAsked,
-      noPicture: () => setFailed('noPicture'),
+      noPicture: (isTooLarge) => setFailed(isTooLarge ? 'filmTooLarge' : 'noPicture'),
       onChange(next) {
         now.shown = next;
         now.echoes.told(next);

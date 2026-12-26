@@ -24,14 +24,16 @@ export type StageOptions = {
   save?: () => (() => void) | undefined;
   /** The menu was asked for, on what is chosen now. Left out, the browser shows its own. */
   onMenu?: (asked: MenuAsked) => void;
-  /** Files were let go or pasted, and none of them is a picture that can be shown. */
-  noPicture?: () => void;
+  /** Files were let go or pasted, and none of them is a picture or a video that can be shown: it may be a video that is too large. */
+  noPicture?: (isTooLarge: boolean) => void;
   /** Ctrl+F: the field to look for a text in. */
   search?: () => void;
   /** The tool `comment` was pressed on the drawing: where a new comment belongs. */
   onComment?: (place: CommentPlace) => void;
   /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
   screens?: Screens;
+  /** Whether videos play in their shapes. It needs `screens`, among which they lie. */
+  films?: boolean;
   /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */
   rests?: () => boolean;
   /** What is hidden on a page at first, each time that it is shown while `fixed`. */

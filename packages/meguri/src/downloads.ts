@@ -48,6 +48,7 @@ export type Failure =
   | 'tooNew'
   | 'tooOld'
   | 'noPicture'
+  | 'filmTooLarge'
   | 'notMade'
   | 'notInMermaid'
   | 'noFormulas';

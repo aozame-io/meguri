@@ -1,11 +1,13 @@
 /** How a picture lies in its shape, in the style of a cell and in the form of our own. */
 import { tidy } from '../canvas/marks';
 import { ACROSS, DOWN, soundCrop, type Pictured, type Small } from '../picture';
+import { filmIn, filmOf } from './films';
 import { flag, numberOf, oneOf as oneIn, type Find } from './find';
 import { NAME } from './style';
 import { maybe, number, oneOf, partsOf, sides, type Read } from './values';
 
 type Lying = Pick<Pictured, 'fit' | 'crop' | 'small'>;
+type Placed = Lying & Pick<Pictured, 'film'>;
 /** Of our own: diagrams.net shows all of a picture, or stretches it. */
 const FIT = 'meguriFit';
 const INSET = /^inset\((?<sides>[^)]*?)(?:\s+round\s[^)]*)?\)$/u;
@@ -38,7 +40,8 @@ function smallOf(find: Find): Pick<Lying, 'small'> {
   };
   return { small };
 }
-export const lyingOf = (find: Find): Lying => ({
+export const lyingOf = (find: Find): Placed => ({
+  film: filmOf(find),
   fit: find(FIT) === 'cover' ? 'cover' : find('imageAspect') === '0' ? 'stretch' : undefined,
   crop: cropOf(find('clipPath')),
   ...smallOf(find),
@@ -73,9 +76,10 @@ const smallIn = (small: Small, shape: string): Record<string, string | undefined
 });
 /** `shape` is the name of the form that the picture is in. */
 export const lyingIn = (
-  { fit, crop, small }: Lying,
+  { fit, crop, small, film }: Placed,
   shape: string,
 ): Record<string, string | undefined> => ({
+  ...filmIn(film),
   [FIT]: fit === 'cover' ? fit : undefined,
   imageAspect: fit === 'stretch' ? '0' : undefined,
   clipPath:

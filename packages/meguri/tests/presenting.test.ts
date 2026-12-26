@@ -120,3 +120,22 @@ test('the window is gone when it is closed, and begins at the page that is shown
   await present();
   expect(at()).toBe('1 of 3: Page 1');
 });
+
+test('a video on a page plays, with what stands before it over it', async () => {
+  const video =
+    'shape=image;image=data:image/png,ZG90cw==;meguriVideo=data:video/mp4,ZG90cw==;meguriVideoWay=waits;';
+  const page = cells(
+    vertex('film', '', video, 'x="0" y="0" width="200" height="100"') +
+      vertex('over', 'Live', '', 'x="10" y="10" width="40" height="20"'),
+  );
+  await open({
+    defaultDiagram: await readDrawio(
+      `<mxfile><diagram id="p" name="Page">${page}</diagram></mxfile>`,
+    ),
+  });
+  expect(all('video')).toHaveLength(0);
+  await present();
+  await waitFor(() => all(`${WINDOW} .meguri-screen video`).length === 1);
+  expect(one(`${WINDOW} video`).getAttribute('src')).toBe('data:video/mp4;base64,ZG90cw==');
+  expect(one(`${WINDOW} .meguri-front`).textContent).toBe('Live');
+});

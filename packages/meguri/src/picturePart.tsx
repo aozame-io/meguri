@@ -1,9 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands, Shape } from '@meguri-dev/core';
-import { NO_CROP } from '@meguri-dev/core/internal';
+import { FILM_WAYS, NO_CROP } from '@meguri-dev/core/internal';
 
-import { Button } from '#najimu-ui';
+import { Button, Choice } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { DiagramWords } from './words';
@@ -11,6 +11,37 @@ import type { DiagramWords } from './words';
 import s from './panel.module.css';
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+
+/** How the chosen video plays while the screens are tried. */
+export function FilmPart({
+  commands,
+  words,
+  shape: { film },
+}: {
+  commands: Commands;
+  words: DiagramWords;
+  shape: Shape;
+}) {
+  if (film === undefined) return null;
+  return (
+    <section className={s['part']} aria-label={words.inFilm}>
+      <h3 className={s['title']}>{words.inFilm}</h3>
+      {FILM_WAYS.map((way) => (
+        <Choice
+          key={way}
+          type="checkbox"
+          checked={film[way] === true}
+          onChange={(on: boolean) => commands.playFilm({ [way]: on })}
+        >
+          {words.filmWays[way]}
+        </Choice>
+      ))}
+      <Button size="s" onClick={() => commands.stillFilm()}>
+        {words.stillFilm}
+      </Button>
+    </section>
+  );
+}
 
 /** How the chosen picture lies in its shape, and what is cut off. */
 export function PicturePart({

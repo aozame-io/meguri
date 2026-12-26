@@ -47,7 +47,7 @@ import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
-import { PicturePart } from './picturePart';
+import { FilmPart, PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -269,6 +269,7 @@ export function FormatPanel({
         <FormPart key={`form ${ids.join(' ')}`} {...some} shape={shape} />
       )}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
+      {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart key={`way ${ids.join(' ')}`} commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}

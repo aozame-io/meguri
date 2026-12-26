@@ -104,7 +104,8 @@ export type CropCommands = ReturnType<typeof cropCommands>;
 export function cropCommands(editor: Editor) {
   return {
     /** Whether one picture is chosen, which could be cut. */
-    canCrop: (): boolean => !editor.state().fixed && only(editor) !== undefined,
+    canCrop: (): boolean =>
+      !editor.state().fixed && only(editor)?.shape.film === undefined && only(editor) !== undefined,
     cropped: (): Placed | undefined => croppedIn(editor),
     /** Lets the handles of the chosen picture cut it. */
     crop(): void {

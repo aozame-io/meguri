@@ -1,4 +1,4 @@
-import type { Fit, Sides } from '@meguri-dev/core/internal';
+import type { FilmWay, Fit, Sides } from '@meguri-dev/core/internal';
 
 /** What the editor says about how a picture lies in its shape, in each language. */
 export type PictureWords = {
@@ -12,6 +12,12 @@ export type PictureWords = {
   endCropping: string;
   /** Shows all of it again. */
   uncropPicture: string;
+  inFilm: string;
+  filmWays: Readonly<Record<FilmWay, string>>;
+  /** Leaves only the picture of a video. */
+  stillFilm: string;
+  /** A video is larger than a drawing can take. */
+  filmTooLarge: string;
 };
 
 export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> = {
@@ -28,6 +34,14 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     },
     endCropping: 'Finish cropping',
     uncropPicture: 'Show all again',
+    inFilm: 'Video',
+    filmWays: {
+      waits: 'Starts when it is pressed',
+      once: 'Stops at its end',
+      sounds: 'With sound',
+    },
+    stillFilm: 'Keep only the picture',
+    filmTooLarge: 'The video is too large. It can have up to 20 MB.',
   },
   ja: {
     inShape: '画像',
@@ -37,6 +51,14 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     cutOff: { top: '上を切る', right: '右を切る', bottom: '下を切る', left: '左を切る' },
     endCropping: '切り抜きを終える',
     uncropPicture: '元に戻す',
+    inFilm: '動画',
+    filmWays: {
+      waits: '押すと始まる',
+      once: '最後で止める',
+      sounds: '音を出す',
+    },
+    stillFilm: '画像だけにする',
+    filmTooLarge: '動画が大きすぎます。20 MB まで入れられます。',
   },
   zh: {
     inShape: '图片',
@@ -46,5 +68,13 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     cutOff: { top: '裁去上边', right: '裁去右边', bottom: '裁去下边', left: '裁去左边' },
     endCropping: '完成裁剪',
     uncropPicture: '恢复原图',
+    inFilm: '视频',
+    filmWays: {
+      waits: '点按后开始',
+      once: '播完后停止',
+      sounds: '播放声音',
+    },
+    stillFilm: '只保留图片',
+    filmTooLarge: '视频太大，最多 20 MB。',
   },
 };
