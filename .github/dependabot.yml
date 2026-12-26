@@ -21,7 +21,6 @@ updates:
     directories:
       - /packages/core/engine
       - /packages/shell/host
-      - /packages/layer/host
     schedule:
       interval: weekly
       day: monday

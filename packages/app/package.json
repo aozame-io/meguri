@@ -10,8 +10,6 @@
     "#jsx/*": "./src/runtime.ts"
   },
   "devDependencies": {
-    "@meguri-dev/core": "workspace:*",
-    "@meguri-dev/layer": "workspace:*",
     "@meguri-dev/shell": "workspace:*",
     "@okeru/okeru": "0.1.0-alpha.1",
     "@najimu/theme": "0.1.0",

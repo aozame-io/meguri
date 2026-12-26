@@ -28,8 +28,6 @@
       "name": "@meguri-dev/app",
       "version": "0.0.0",
       "devDependencies": {
-        "@meguri-dev/core": "workspace:*",
-        "@meguri-dev/layer": "workspace:*",
         "@meguri-dev/shell": "workspace:*",
         "@najimu/theme": "0.1.0",
         "@najimu/ui": "0.1.0",
@@ -67,13 +65,6 @@
         "@najimu/ui": "0.1.0",
         "meguri": "workspace:*",
         "preact": "11.3.0",
-      },
-    },
-    "packages/layer": {
-      "name": "@meguri-dev/layer",
-      "version": "0.0.0",
-      "devDependencies": {
-        "@meguri-dev/shell": "workspace:*",
       },
     },
     "packages/meguri": {
@@ -146,8 +137,6 @@
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
 
     "@meguri-dev/demo": ["@meguri-dev/demo@workspace:packages/demo"],
-
-    "@meguri-dev/layer": ["@meguri-dev/layer@workspace:packages/layer"],
 
     "@meguri-dev/shell": ["@meguri-dev/shell@workspace:packages/shell"],
 
