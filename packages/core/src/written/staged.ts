@@ -16,12 +16,12 @@ import {
 } from '../model';
 import { columnsOf, LOOP, type Sizing } from './columns';
 import type { Company, Player, Script } from './script';
-import { CROSS, staged, TAG, type Bar, type Frame, type Life } from './staging';
+import { CROSS, FIGURE_ROOM, staged, TAG, type Bar, type Frame, type Life } from './staging';
 import type { Home } from './things';
 
 const SMALL = 11;
-/** The figure over a name, and the space below it. */
-const FIGURE = { width: 40, height: 40, below: 6 } as const;
+/** The figure over a name. */
+const FIGURE = { width: 40, height: 40 } as const;
 const PERSON = 24;
 /** Around the players of a company, with its name above them. */
 const AROUND = 10;
@@ -39,7 +39,7 @@ const dressed = (shape: Shape, label: string, { text, ...rest }: Dress = {}): Sh
 function figureOf({ figure }: Player, parent: string, width: number): Shape[] {
   if (figure === undefined) return [];
   const wide = figure === 'person' ? PERSON : FIGURE.width;
-  const y = -FIGURE.height - FIGURE.below;
+  const y = -FIGURE_ROOM;
   const box = { x: (width - wide) / 2, y, width: wide, height: FIGURE.height };
   const shape = newShape(figure, parent, box);
   return [figure === 'cylinder' ? { ...shape, params: { ...shape.params, size: 8 } } : shape];
@@ -122,8 +122,12 @@ export function playedThings(script: Script, { layer, measure = guessed, name }:
   const stand = script.players.flatMap((player): Shape[] => {
     const life = lives.get(player.id) ?? { top: 0, bottom: 0, goes: false };
     const box = boxOf(player.id, life);
-    const line = dressed(newShape('umlLifeline', layer, box), player.label, {
+    const plain = newShape('umlLifeline', layer, box);
+    const line = dressed(plain, player.label, {
       params: { size: headHeight },
+      ...(player.isOutside === true
+        ? { look: { ...plain.look, fill: undefined, stroke: undefined } }
+        : {}),
     });
     lifelines.set(player.id, line);
     name?.(line.id, player.id);
@@ -176,13 +180,15 @@ export function playedThings(script: Script, { layer, measure = guessed, name }:
         : [],
       start: arrowOf(message.start, NO_ARROW),
       end: arrowOf(message.end, NO_ARROW),
-      look: { ...line.look, dash: message.isDashed ? [3, 3] : [] },
+      look: {
+        ...line.look,
+        stroke: message.stroke ?? line.look.stroke,
+        dash: message.isDashed ? [3, 3] : [],
+      },
     };
   };
 
-  const above = script.players.some(({ figure }) => figure !== undefined)
-    ? FIGURE.height + FIGURE.below
-    : 0;
+  const above = script.players.some(({ figure }) => figure !== undefined) ? FIGURE_ROOM : 0;
   const companyOf = ({ label, fill, players }: Company): Shape[] => {
     const boxes = players.flatMap((id) => lifelines.get(id)?.box ?? []);
     if (boxes.length === 0) return [];

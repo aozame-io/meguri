@@ -60,6 +60,13 @@ export function sizeOf(node: SketchNode, measure: Measure): Size {
   if (shape === 'text') return { width: up(width + 10), height: up(height + 6) };
   return boxFor(shape, { width, height });
 }
+/** The size with the text under it, where it has no room for that in it. */
+export function roomOf(node: SketchNode, measure: Measure): Size {
+  const own = sizeOf(node, measure);
+  if (node.isSmall !== true || node.label === '') return own;
+  const text = textSize(node.label, TEXT_LOOK, measure);
+  return { width: Math.max(own.width, up(text.width)), height: own.height + up(text.height) };
+}
 /** The box of a form that a text of this size stands in. */
 export function boxFor(shape: string, { width, height }: Size): Size {
   const [across, down] = INNER[shape] ?? [1, 1];

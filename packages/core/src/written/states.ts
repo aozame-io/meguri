@@ -10,7 +10,7 @@ const BAR: Partial<SketchNode> = {
   size: { width: 80, height: 10 },
   look: BLACK,
 };
-const SIGNS: Readonly<Record<string, Partial<SketchNode>>> = {
+export const SIGNS: Readonly<Record<string, Partial<SketchNode>>> = {
   choice: { label: '', shape: 'rhombus', size: { width: 30, height: 30 } },
   fork: BAR,
   join: BAR,

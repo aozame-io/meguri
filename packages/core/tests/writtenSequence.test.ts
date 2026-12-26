@@ -1,17 +1,11 @@
 /** Sequence diagrams of Mermaid as diagrams. */
 import { describe, expect, test } from 'bun:test';
 
-import { plain, type Line, type Shape } from '../src/model';
+import { plain, type Line } from '../src/model';
 import { diagramFromText } from '../src/written/written';
-import { failing, forms, joins, lines, shapes } from './writtenThings';
+import { failing, forms, joins, lines, named, shapes } from './writtenThings';
 
 const START = 'sequenceDiagram\n';
-/** The shape with this text. */
-function named(all: readonly Shape[], text: string): Shape {
-  const found = all.find((shape) => plain(shape.text) === text);
-  if (found === undefined) throw new Error(`no shape says ${text}`);
-  return found;
-}
 const looks = ({ text, start, end, look }: Line) =>
   `${plain(text)} ${start.head} ${end.head}${look.dash.length > 0 ? ' dashed' : ''}`;
 

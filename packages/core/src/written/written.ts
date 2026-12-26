@@ -2,6 +2,8 @@
 import type { Measure } from '../draw/text';
 import { DiagramError } from '../file/error';
 import { newPage, type Diagram, type Thing } from '../model';
+import { plantThings } from '../plant/plant';
+import { isPlant } from '../plant/text';
 import { readClasses } from './classes';
 import { csvThings } from './csv';
 import { isCsv, readCsv } from './csvText';
@@ -41,13 +43,14 @@ export const isMermaid = (text: string): boolean => readerOf(unfenced(text)) !==
 
 /** What a text tells, which can be nothing: all of it may have been taken away. */
 export function toldBy(text: string, home: Home): Thing[] {
+  if (isPlant(text)) return plantThings(text, home);
   const clean = unfenced(text);
   const reader = readerOf(clean);
   if (reader !== undefined) return reader(clean, home);
   if (isSql(clean)) return thingsOf(readSql(clean), home);
   if (isCsv(clean)) return csvThings(readCsv(clean), home);
   throw new DiagramError(
-    'none of the Mermaid diagrams that are known here, no CREATE TABLE of SQL and no table',
+    'none of the diagrams of Mermaid and PlantUML that are known here, no CREATE TABLE of SQL and no table',
   );
 }
 
@@ -65,7 +68,7 @@ export type FromTextOptions = {
   measure?: Measure | undefined;
 };
 /**
- * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram of Mermaid, `CREATE TABLE` of SQL, or a table with commas (CSV).
+ * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram of Mermaid, a diagram of PlantUML, `CREATE TABLE` of SQL, or a table with commas (CSV).
  * Throws a `DiagramError` with the line that cannot be read.
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {

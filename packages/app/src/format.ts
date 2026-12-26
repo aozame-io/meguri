@@ -15,7 +15,7 @@ export const HANDLED = {
   [drawio.type]: [drawio.extension],
 } as const;
 
-/** What can be chosen in the app. A picture is opened when it carries its drawing, and a file of Visio or Mermaid is only read. */
+/** What can be chosen in the app. A picture is opened when it carries its drawing, and a file of Visio, Mermaid or PlantUML is only read. */
 export const OPENS = {
   ...HANDLED,
   [flow.type]: ['.json'],
@@ -26,6 +26,7 @@ export const OPENS = {
   'application/vnd.ms-visio.drawing.macroenabled.12': ['.vsdm'],
   'application/vnd.ms-visio.template': ['.vstx'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
+  'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
 } as const;
 
 /** The form of a file of this name. Missing for one that a drawing must not be written into, such as a picture. */

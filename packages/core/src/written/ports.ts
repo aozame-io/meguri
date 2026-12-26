@@ -19,8 +19,12 @@ const spot = (side: Side, part: number): Point => {
 };
 const isUpright = (side: Side): boolean => side === 'left' || side === 'right';
 
-/** `boxes` are the places of all in what they lie in. */
-export function portsOf(sketch: Sketch, boxes: ReadonlyMap<string, Box>): Map<SketchEdge, Ports> {
+/** `boxes` are the places of all in what they lie in, and `rooms` the heights of small ones with the text under them. */
+export function portsOf(
+  sketch: Sketch,
+  boxes: ReadonlyMap<string, Box>,
+  rooms: ReadonlyMap<string, number> = new Map(),
+): Map<SketchEdge, Ports> {
   const homes = new Map([...sketch.nodes, ...sketch.groups].map(({ id, group }) => [id, group]));
   const turns = new Map(sketch.groups.map(({ id, direction }) => [id, direction]));
   const holders = (id: string): string[] => {
@@ -64,20 +68,31 @@ export function portsOf(sketch: Sketch, boxes: ReadonlyMap<string, Box>): Map<Sk
     const gap = isLyingDown ? last.x - first.x - first.width : last.y - first.y - first.height;
     const over = isLyingDown ? first.x - last.x - last.width : first.y - last.y - last.height;
     if (gap < 0 && over < 0) return;
-    const [outOf, comesTo] = gap >= 0 ? [out, into] : [back, back];
+    // One that is meant to go against the flow takes the same way as the others
+    const against: readonly [Side, Side] = edge.isBack === true ? [into, out] : [back, back];
+    const [outOf, comesTo] = gap >= 0 ? [out, into] : against;
     const across = (box: Box, side: Side): number =>
       isUpright(side) ? box.y + box.height / 2 : box.x + box.width / 2;
     stopAt(edge.from, outOf, { edge, end: 'from', other: across(b, outOf) });
     stopAt(edge.to, comesTo, { edge, end: 'to', other: across(a, comesTo) });
   });
 
+  /** Where the bottom is: below the text that stands under a small one. */
+  const under = (id: string): number => {
+    const room = rooms.get(id);
+    return room === undefined ? 1 : room / (boxes.get(id)?.height ?? room);
+  };
   const ports = new Map<SketchEdge, Ports>();
   stops.forEach(({ side, list }) => {
     list
       .toSorted((x, y) => x.other - y.other)
       .forEach(({ edge, end }, i) => {
         const known = ports.get(edge) ?? { from: undefined, to: undefined };
-        ports.set(edge, { ...known, [end]: spot(side, (i + 1) / (list.length + 1)) });
+        const at = spot(side, (i + 1) / (list.length + 1));
+        ports.set(edge, {
+          ...known,
+          [end]: side === 'bottom' ? { ...at, y: under(edge[end]) } : at,
+        });
       });
   });
   return ports;
