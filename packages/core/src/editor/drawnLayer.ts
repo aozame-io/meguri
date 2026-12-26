@@ -20,13 +20,8 @@ export type DrawnLayer = {
 /** Without a real graphics card, the browser is as quick as long as no more things than this are seen. */
 const MANY = 2000;
 
-/** `isAlways`: also where the browser would be quicker. `again`: it can paint now, or no longer, or what it painted is another now. `before`: what lies over it. */
-export function createDrawnLayer(
-  host: HTMLElement,
-  before: Node,
-  again: () => void,
-  isAlways: boolean,
-): DrawnLayer {
+/** `again`: it can paint now, or no longer, or what it painted is another now. `before`: what lies over it. */
+export function createDrawnLayer(host: HTMLElement, before: Node, again: () => void): DrawnLayer {
   const page = host.ownerDocument;
   const window = page.defaultView;
   const canvas = page.createElement('canvas');
@@ -86,7 +81,6 @@ export function createDrawnLayer(
   };
   /** Whether the graphics card is to paint so many things. */
   const isFor = (count: number): boolean => {
-    if (isAlways) return true;
     const card = cardOf(page);
     return card === 'real' || (card === 'program' && count > MANY);
   };

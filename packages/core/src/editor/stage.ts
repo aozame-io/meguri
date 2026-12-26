@@ -30,7 +30,6 @@ import { beginPress, hovered } from './pressing';
 import { createScreens } from './screens';
 import { shapedIn } from './shaping';
 import { holdKeys } from './stageKeys';
-import { layersOf } from './stageLayers';
 import type { Stage, StageOptions } from './stageOptions';
 import { createTyping } from './typing';
 import { waitingFor } from './waiting';
@@ -41,7 +40,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
   const words = () => ({ ...WORDS, ...options.words?.() });
   host.classList.add('meguri-canvas');
-  const [paper, over] = layersOf(host);
+  const layer = (name: string): SVGElement => {
+    const svg = page.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', name);
+    host.append(svg);
+    return svg;
+  };
+  const [paper, over] = [layer('meguri-paper'), layer('meguri-over')];
   /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
   const isOwn = (target: EventTarget | null): boolean =>
     target instanceof Element &&
@@ -60,7 +66,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let pins: PinLayer | undefined;
 
   const drawn = createPaper(host, [paper, over], {
-    paints: options.paints,
     editor: () => editor,
     screen: () => screen(),
     again: () => onDraw(),
@@ -249,7 +254,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   return {
     editor,
     commands,
-    paints: options.paints,
     place: placing(host, tools, commands, pointOf),
     addPictures,
     mapOn(place) {

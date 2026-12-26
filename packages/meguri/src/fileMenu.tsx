@@ -52,13 +52,12 @@ const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
 };
 const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg', 'html'];
 
-const presented = ({ editor, paints }: Stage, screens: Screens | undefined): Presented => ({
+const presented = ({ editor }: Stage, screens: Screens | undefined): Presented => ({
   diagram: editor.diagram(),
   page: editor.page().id,
   screens,
   formulas: editor.formulas(),
   whitePaper: editor.state().whitePaper,
-  paints,
 });
 
 const picturedNow = ({ editor }: Stage): Pictured => ({
