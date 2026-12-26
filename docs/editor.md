@@ -1197,6 +1197,8 @@ export default function Shown({ diagram }: { diagram: Diagram }) {
 }
 ```
 
+To only show a drawing, without moving about in it, [`DiagramView`](workflow.md#how-far-it-is) is much lighter.
+
 ## A picture without the editor
 
 `drawSvg` gives a page as the text of an SVG file. It also runs on a server, where the widths of texts are
@@ -1251,7 +1253,7 @@ is dark by itself looks the same in both themes, and pictures are not changed.
 
 With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
-`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`.
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
 
 ## Large drawings
 
