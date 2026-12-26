@@ -10,6 +10,7 @@ import {
   drawHtml,
   drawPicture,
   drawPng,
+  drawPptx,
   drawSvg,
   type PictureOptions,
   readDiagram,
@@ -19,6 +20,7 @@ import {
 } from '@meguri-dev/core';
 
 import { saveFile, saveText } from './save';
+import type { SlideWords } from './slideWords';
 
 /**
  * The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. `exports` are the pictures
@@ -35,7 +37,8 @@ export type DownloadKind =
   | 'html'
   | 'drawio.svg'
   | 'drawio.png'
-  | 'exports';
+  | 'exports'
+  | 'pptx';
 /** What went wrong with a file, by the name of the words that say so. */
 export type Failure =
   | 'noClipboard'
@@ -90,10 +93,15 @@ function pictureOf(kind: DownloadKind, diagram: Diagram, look: PictureOptions): 
   if (kind === 'jpeg' || kind === 'webp') return drawPicture(diagram, kind, look);
   return drawPng(diagram, { ...look, embed: kind === 'drawio.png' });
 }
+/** What the file is called, and the words for what is written in it. */
+type Titled = {
+  readonly name: string;
+  readonly words: Pick<SlideWords, 'slideLayouts' | 'slidePrompts'>;
+};
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
   { editor }: Stage,
-  name: string,
+  { name, words }: Titled,
   ...[kind, chosen = false, look]: Wanted
 ): Promise<Failure | undefined> {
   const diagram = editor.diagram();
@@ -126,6 +134,14 @@ export async function download(
   } else if (kind === 'html') {
     const { formulas } = shown;
     await saveText(drawHtml(diagram, { title: name, formulas }), `${name}.html`, 'text/html');
+  } else if (kind === 'pptx') {
+    try {
+      const names = { layouts: words.slideLayouts, prompts: words.slidePrompts };
+      const file = await drawPptx(diagram, { names, formulas: shown.formulas });
+      await saveFile(file, `${name}.pptx`);
+    } catch {
+      return 'notMade';
+    }
   } else if (kind.endsWith('svg'))
     await saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {

@@ -156,7 +156,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.props.onChange?.(now.shown);
   };
   const save = async (...wanted: Wanted): Promise<void> => {
-    if (stage !== undefined) setFailed(await download(stage, name, ...wanted));
+    if (stage !== undefined) setFailed(await download(stage, { name, words }, ...wanted));
   };
   const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect' | 'text'): void => {
     setPanels((before: Panels) => toggled(before, which));

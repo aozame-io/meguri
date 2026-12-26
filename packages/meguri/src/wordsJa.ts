@@ -135,6 +135,7 @@ export const ja: DiagramWords = {
     'drawio.png': 'あとで編集できる PNG（.drawio.png）',
     'drawio.svg': 'あとで編集できる SVG（.drawio.svg）',
     exports: '書き出しをまとめてダウンロード',
+    pptx: 'PowerPoint（.pptx）',
   },
   shapes: '図形',
   format: '書式',

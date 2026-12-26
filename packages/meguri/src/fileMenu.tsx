@@ -135,6 +135,9 @@ export function FileMenu(props: FileMenuProps) {
         {files.map((kind) => (
           <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
         ))}
+        {hasSlides ? (
+          <MenuItem title={words.downloads.pptx} onClick={() => onDownload('pptx')} />
+        ) : null}
         <MenuSeparator />
         {PICTURES.map((kind) => (
           <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
