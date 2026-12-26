@@ -42,7 +42,7 @@ export { canHold } from './editor/containers';
 export { withColumns } from './editor/frameColumns';
 export { canStack, sizingsFor, withLimit, withSizing, withStack, withWay } from './editor/stacks';
 export { isForm } from './editor/kinds';
-export { type LayoutName, LAYOUTS } from './editor/layouts';
+export { LAYOUTS, type LayoutName, type LayoutSpace } from './editor/layouts';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
 export {

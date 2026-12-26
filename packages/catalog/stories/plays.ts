@@ -36,10 +36,12 @@ import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
+import { makeChart } from './diagramTrees';
 import { ways } from './diagramWays';
 
 export const plays = {
   makeList,
+  makeChart,
   giveLines,
   showFormat,
   startButton,
