@@ -23,6 +23,7 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { bodyOf } from './bodies';
 import { borderOf } from './borders';
+import { chartOf } from './charts';
 import { colorOf } from './color';
 import { clipsOf, columnsOf } from './columns';
 import { asksOf, componentOf, linksOf } from './components';
@@ -245,6 +246,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     ...columnsOf(find),
     ...clipsOf(find),
     ...exportsOf(find),
+    ...chartOf(find),
     ...slotOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),

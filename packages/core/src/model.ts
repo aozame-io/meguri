@@ -7,6 +7,7 @@ import type { Asks } from './asks';
 import type { Body } from './body';
 import type { Box, Point } from './canvas/geometry';
 import type { Size } from './canvas/view';
+import type { Chart } from './chart';
 import type { Arranged } from './columns';
 import type { Comment } from './comment';
 import type { Component } from './component';
@@ -74,6 +75,8 @@ export type Shape = Common &
   Arranged & {
     readonly kind: 'shape';
     readonly component?: Component | undefined;
+    /** Drawn below the text, which is its title. */
+    readonly chart?: Chart | undefined;
     /** The name of the form: `rectangle`, `ellipse`… One we do not know is drawn as a rectangle. */
     readonly shape: string;
     /** Its place in what it lies in. */

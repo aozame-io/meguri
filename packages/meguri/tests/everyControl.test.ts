@@ -7,9 +7,11 @@ import { afterEach, expect, test } from 'bun:test';
 import { flush, setupDom } from '../../../tests/dom';
 import { one } from '../../../tests/stage';
 import { drawSvg } from '../../core/src/draw/svg';
+import { newSlide } from '../../core/src/editor/slides';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram } from '../../core/src/model';
+import { SLIDE_SIZES } from '../../core/src/slide';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { canvas, clear, click, key, open, thingsOf, type Opened } from './editorStage';
 
@@ -60,6 +62,14 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   'a text': added('Text'),
   'a frame': added('Frame, auto layout'),
   'a task': added('Task'),
+  'a chart': added('Chart'),
+  'a text on a slide': {
+    opened: () =>
+      open({
+        defaultDiagram: { ...newDiagram(), pages: [newSlide('One', SLIDE_SIZES.wide, 'title')] },
+      }),
+    choose: chooseAll,
+  },
   'a line': { opened: () => read(LINE), choose: chooseAll },
   nothing: {
     opened: () => read(PAIR),
@@ -138,6 +148,8 @@ const OPENING: ReadonlySet<string> = new Set([
   'Style rules / Edit the rules…',
   'Style rules / Close',
   'Layers / Layer 1',
+  'Chart / Edit the numbers…',
+  'Chart / Close',
 ]);
 /** A button with a color on it opens what that is chosen with. */
 const isColor = (name: string): boolean => /: #[\da-f]{6}$/u.test(name);

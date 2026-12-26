@@ -5,8 +5,6 @@
 import type { Formulas } from '../draw/formulas';
 import type { Painter } from '../draw/png';
 import { lettersHere, type Measure } from '../draw/text';
-import { writeXml, type XmlElement } from '../file/xml';
-import { zipOf } from '../file/zip';
 import type { Diagram } from '../model';
 import { SLIDE_SIZES, type Slide } from '../slide';
 import { themeOf } from '../theme';
@@ -21,8 +19,9 @@ import {
   type SlideNames,
 } from './layouts';
 import { NOTES_THEME, notesFile, notesMasterFile, PAPER } from './notes';
+import { Package } from './package';
 import { emu, x } from './parts';
-import { Media, Relations } from './sheet';
+import { Charts, Media, Relations } from './sheet';
 import { slideFile } from './slide';
 
 export type PptxOptions = {
@@ -47,48 +46,7 @@ function sizeOf({ pages }: Diagram): Slide {
 }
 
 const KIND = 'application/vnd.openxmlformats-officedocument.presentationml';
-/** Signs that XML cannot hold, as some texts bring them from a clipboard. */
-const UNWRITABLE = /[^\P{Cc}\t\n\r]/gu;
-/** The files of the package by their names, with what each leads to beside it. */
-class Package {
-  readonly files: { readonly name: string; readonly bytes: Uint8Array }[] = [];
-  readonly #types: [path: string, type: string][] = [];
-  add(path: string, type: string, file: XmlElement, relations?: Relations): void {
-    this.#write(path, file);
-    this.#types.push([`/${path}`, type]);
-    if (relations !== undefined) this.relate(path, relations);
-  }
-  relate(path: string, relations: Relations): void {
-    const slash = path.lastIndexOf('/') + 1;
-    this.#write(`${path.slice(0, slash)}_rels/${path.slice(slash)}.rels`, relations.file());
-  }
-  #write(name: string, file: XmlElement): void {
-    const text = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${writeXml(file).replaceAll(UNWRITABLE, '')}`;
-    this.files.push({ name, bytes: new TextEncoder().encode(text) });
-  }
-  /** The list of what is in it, which a reader looks for first. */
-  packed(): Uint8Array<ArrayBuffer> {
-    const endings = {
-      rels: 'application/vnd.openxmlformats-package.relationships+xml',
-      xml: 'application/xml',
-      png: 'image/png',
-      jpeg: 'image/jpeg',
-      gif: 'image/gif',
-    };
-    const list = x(
-      'Types',
-      { xmlns: 'http://schemas.openxmlformats.org/package/2006/content-types' },
-      ...Object.entries(endings).map(([ending, type]) =>
-        x('Default', { Extension: ending, ContentType: type }),
-      ),
-      ...this.#types.map(([path, type]) => x('Override', { PartName: path, ContentType: type })),
-    );
-    const own = new Package();
-    own.#write('[Content_Types].xml', list);
-    return zipOf([...own.files, ...this.files]);
-  }
-}
-
+const CHART_TYPE = 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml';
 const slideName = (at: number): string => `slide${String(at + 1)}.xml`;
 /** The drawing as a `.pptx` file. A page that is no slide is put in the middle of one. */
 export async function drawPptx(diagram: Diagram, options: PptxOptions = {}): Promise<Blob> {
@@ -97,7 +55,7 @@ export async function drawPptx(diagram: Diagram, options: PptxOptions = {}): Pro
   const { styles, pages } = diagram;
   const size = sizeOf(diagram);
   const layouts = layoutPages(size, styles);
-  const media = new Media();
+  const [media, charts] = [new Media(), new Charts()];
   const pack = new Package();
   const slideOf = (id: string): string | undefined => {
     const at = pages.findIndex((page) => page.id === id);
@@ -109,7 +67,7 @@ export async function drawPptx(diagram: Diagram, options: PptxOptions = {}): Pro
   const notesMaster = hasNotes
     ? main.add('notesMaster', 'notesMasters/notesMaster1.xml')
     : undefined;
-  const work = { diagram, size, layouts, media, slideOf, measure, formulas, painter };
+  const work = { diagram, size, layouts, media, charts, slideOf, measure, formulas, painter };
   const slideIds: string[] = [];
   // oxlint-disable-next-line no-restricted-syntax -- one after the other: a browser has room for few large canvases at once
   for (const [at, page] of pages.entries()) {
@@ -174,6 +132,13 @@ export async function drawPptx(diagram: Diagram, options: PptxOptions = {}): Pro
   const outer = new Relations();
   outer.add('officeDocument', 'ppt/presentation.xml');
   pack.relate('', outer);
+  charts.files.forEach(({ file, book }, at) => {
+    const name = `Workbook${String(at + 1)}.xlsx`;
+    const own = new Relations();
+    own.add('package', `../embeddings/${name}`);
+    pack.add(`ppt/charts/chart${String(at + 1)}.xml`, CHART_TYPE, file, own);
+    pack.files.push({ name: `ppt/embeddings/${name}`, bytes: book });
+  });
   pack.files.push(...media.files);
   return new Blob([pack.packed()], { type: PPTX_TYPE });
 }

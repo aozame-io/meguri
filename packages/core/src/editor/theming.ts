@@ -1,4 +1,5 @@
 /** Slides in the colors and fonts of their theme. */
+import { chartInTheme } from '../chart';
 import { isDarkPage } from '../draw/dark';
 import type { Diagram, Line, Page, Shape, Thing } from '../model';
 import type { Styled, Styles } from '../style';
@@ -45,11 +46,25 @@ const inFont = <T extends Shape | Line>(thing: T, was: ThemeFonts, is: ThemeFont
     : { ...thing, textLook: { ...thing.textLook, family: is[part] } };
 };
 
+const accentsOf = ({ colors }: SlideTheme): readonly string[] => [
+  colors.accent1,
+  colors.accent2,
+  colors.accent3,
+  colors.accent4,
+];
+/** With the colors of the theme in its chart, when it is one. */
+function charted<T extends Thing>(thing: T, is: SlideTheme, was?: SlideTheme): T {
+  if (thing.kind !== 'shape' || thing.chart === undefined) return thing;
+  const chart = chartInTheme(thing.chart, was && accentsOf(was), accentsOf(is));
+  return chart === thing.chart ? thing : { ...thing, chart };
+}
+
 type Dress = { readonly theme: SlideTheme; readonly was: SlideTheme | undefined };
 
 function dressedThing(thing: Thing, { theme, was }: Dress, paper: ThemeColor | undefined): Thing {
   if (thing.kind === 'layer') return thing;
-  const next = inFont(thing, was?.fonts ?? { title: FONT, body: FONT }, theme.fonts);
+  const fonts = was?.fonts ?? { title: FONT, body: FONT };
+  const next = charted(inFont(thing, fonts, theme.fonts), theme, was);
   const { styled, textLook, look } = next;
   const isPlainText = styled?.color === undefined && textLook.color === BLACK;
   if (next.kind === 'line') {
@@ -94,12 +109,15 @@ export const isOfTheme = (background: string | undefined, styles: Styles | undef
   return [theme.colors.paper, theme.colors.accent1].includes(background);
 };
 
-/** Slides whose paper follows its color, when that is changed among the styles. */
+/** Slides whose paper and charts follow the colors of the theme, when those are changed among the styles. */
 export function repapered(before: Diagram, now: Diagram): Diagram {
   const [was, is] = [themeOf(before.styles), themeOf(now.styles)];
   if (before.styles === now.styles || was === undefined || is === undefined) return now;
-  const pages = now.pages.map((page) => {
-    if (page.slide === undefined) return page;
+  const pages = now.pages.map((old) => {
+    if (old.slide === undefined) return old;
+    const things = old.things.map((thing) => charted(thing, is, was));
+    const isSame = things.every((thing, i) => thing === old.things[i]);
+    const page = isSame ? old : { ...old, things };
     const { background } = page;
     const from = (['paper', 'accent1'] as const).find((one) => was.colors[one] === background);
     return from === undefined || is.colors[from] === background
@@ -120,7 +138,7 @@ export function shapeOnSlide(shape: Shape, { slide }: Page, styles: Styles | und
     textLook.size === SMALL ? { ...shape, textLook: { ...textLook, size: LARGE } } : shape;
   const theme = themeOf(styles);
   if (theme === undefined) return large;
-  const next = inFont(large, theme.fonts, theme.fonts);
+  const next = charted(inFont(large, theme.fonts, theme.fonts), theme);
   if (look.fill === undefined) {
     const lined = look.stroke === BLACK ? inColor(next, 'stroke', 'ink', theme) : next;
     return textLook.color === BLACK ? inColor(lined, 'color', 'ink', theme) : lined;

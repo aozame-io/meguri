@@ -123,3 +123,75 @@ export const beds: Diagram = {
   ...talk,
   pages: [{ ...second, things: second.things.map(inTurn) }, third],
 };
+
+const picked = (
+  as: 'column' | 'line' | 'pie',
+  series: readonly string[],
+  rows: readonly (readonly [string, ...number[]])[],
+): object => ({
+  as,
+  series,
+  rows: rows.map(([label, ...values]) => ({ label, values })),
+  colors: [colors.accent1, colors.accent3, colors.accent2, colors.accent4],
+});
+const chart = (id: string, title: string, box: Box, about: object): object => ({
+  kind: 'shape',
+  id,
+  parent: 'l',
+  text: title,
+  box,
+  shape: 'chart',
+  chart: about,
+  styled: { color: 'theme-ink' },
+  look: { fill: null, stroke: null },
+  textLook: { size: 18, bold: true, color: colors.ink, family: fonts.body, valign: 'top' },
+});
+/** What the garden gave, as numbers. */
+export const harvest: Diagram = await readDiagram(
+  JSON.stringify({
+    type: 'meguri',
+    version: 1,
+    pages: [
+      slide('h1', 'Harvest', 'paper', [
+        words('t1', 'title', 'What the beds gave', [90, 50, 1100, 101], TITLE),
+        chart('c1', 'Kilos in a month', [90, 170, 540, 500], {
+          ...picked(
+            'column',
+            ['Last year', 'This year'],
+            [
+              ['May', 4, 6],
+              ['June', 9, 14],
+              ['July', 15, 21],
+              ['August', 13, 24],
+            ],
+          ),
+          numbers: true,
+        }),
+        chart('c2', 'Hours of sun in a day', [660, 170, 530, 240], {
+          ...picked(
+            'line',
+            ['Hours'],
+            [
+              ['May', 7],
+              ['June', 9],
+              ['July', 10],
+              ['August', 8],
+            ],
+          ),
+        }),
+        chart('c3', 'Where it went', [660, 430, 530, 240], {
+          ...picked(
+            'pie',
+            ['Kilos'],
+            [
+              ['Kitchen', 38],
+              ['Neighbors', 18],
+              ['Jam', 9],
+            ],
+          ),
+          numbers: true,
+        }),
+      ]),
+    ],
+  }),
+);

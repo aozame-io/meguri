@@ -23,6 +23,7 @@ import { BendPart } from './bendPart';
 import { BorderPart } from './borderPart';
 import { BpmnPart } from './bpmnPart';
 import { CatalogPart } from './catalogPart';
+import { ChartPart } from './chartPart';
 import { ColorsPart } from './colorsPart';
 import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
@@ -235,6 +236,7 @@ export function FormatPanel({
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <AskPart commands={commands} words={words} />
+      <ChartPart key={`chart ${ids.join(' ')}`} commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       {chosen.length < 2 ? null : (
