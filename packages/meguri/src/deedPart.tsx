@@ -132,9 +132,10 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
     deeds.length > 0 ||
     shape.starts === true ||
     (isPlayable(editor.diagram(), editor.page()) && isOnScreen(editor.scene(), shape.id));
-  if (!isShown) return null;
-  const styles = commands.styles();
   const scene = editor.scene();
+  // With lines among them, that part is about where the lines lead
+  if (!isShown || ids.some((id) => scene.lines.has(id))) return null;
+  const styles = commands.styles();
   const screens = isWholeScreen(scene, shape.id) ? [] : screensFrom(scene, shape.id);
   /** Two fields can change before the panel is drawn again, so each is told of the deeds as they are by then. */
   const put = (change: (now: readonly Deed[]) => readonly Deed[], group?: string): void => {

@@ -99,6 +99,9 @@ describe('the prototype to begin with', () => {
       ?.click();
     await flush();
     await click('Prototype of an app');
+    // Shapes and lines are chosen: what happens while they are tried stands there once, for the lines
+    const parts = all('section').map((part) => part.getAttribute('aria-label'));
+    expect(parts.filter((name) => name === 'While you try the screens')).toHaveLength(1);
     await click('Try the screens');
     await waitFor(() => all('dialog[open] [role="status"]')[0]?.textContent === 'Tea shop');
   });
