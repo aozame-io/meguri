@@ -1,7 +1,9 @@
 /** What the editor says about several things at once, in each language. */
 import type { Alike } from '@meguri-dev/core/internal';
 
-export type SeveralWords = {
+import { SCALE_WORDS, type ScaleWords } from './scaleWords';
+
+export type SeveralWords = ScaleWords & {
   gapBetween: Readonly<Record<'x' | 'y', string>>;
   selectAlike: Readonly<Record<Alike, string>>;
   /** The part of the panel for the text and the names of all that is chosen. */
@@ -15,6 +17,7 @@ export type SeveralWords = {
 
 export const SEVERAL_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SeveralWords>> = {
   en: {
+    ...SCALE_WORDS.en,
     gapBetween: { x: 'Gap across', y: 'Gap down' },
     selectAlike: {
       look: 'Select all with this look',
@@ -31,6 +34,7 @@ export const SEVERAL_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SeveralWords>> =
     nameHint: '# is a number from 1 on, ## the same as 01, and * the name it has now.',
   },
   ja: {
+    ...SCALE_WORDS.ja,
     gapBetween: { x: '横のすき間', y: '縦のすき間' },
     selectAlike: {
       look: '同じ見た目のものを選ぶ',
@@ -47,6 +51,7 @@ export const SEVERAL_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SeveralWords>> =
     nameHint: '# は 1 からの番号、## は 01 のような番号、* は今の名前になります。',
   },
   zh: {
+    ...SCALE_WORDS.zh,
     gapBetween: { x: '水平间距', y: '垂直间距' },
     selectAlike: {
       look: '选择外观相同的内容',

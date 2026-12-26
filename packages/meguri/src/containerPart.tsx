@@ -18,7 +18,6 @@ import { Button, Choice } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
-import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
 
@@ -138,8 +137,7 @@ export function ContainerPart({
             label={words.body}
             value={shape.look.body}
             standard="#ffffff"
-            swatches={swatchesOf(words.colorNames)}
-            swatchesLabel={words.swatches}
+            words={words}
             onChange={(body) => {
               editor.edit((page) => withLook(page, ids, { body }), { group: 'body' });
             }}

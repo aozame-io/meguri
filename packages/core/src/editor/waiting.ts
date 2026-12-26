@@ -34,7 +34,13 @@ export function waitingFor(
 ): string | undefined {
   const { fixed, tool, typing } = editor.state();
   const [thing, ...others] = editor.chosen();
-  if (isBusy || fixed || tool !== 'select' || typing !== undefined || others.length > 0)
+  if (
+    isBusy ||
+    fixed ||
+    (tool !== 'select' && tool !== 'scale') ||
+    typing !== undefined ||
+    others.length > 0
+  )
     return undefined;
   if (thing === undefined || thing.kind === 'layer') return undefined;
   if (thing.kind === 'shape' && thing.shape === 'group') return undefined;
