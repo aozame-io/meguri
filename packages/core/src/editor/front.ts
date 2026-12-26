@@ -20,6 +20,7 @@ const shadeIn = (scene: Scene, id: string): number => {
 
 /** The marks of all that stand before one of the screens and may cover some of it. */
 function marksOver(scene: Scene, screens: ReadonlySet<string>): Mark[] {
+  if (screens.size === 0) return [];
   const below: Box[] = [];
   const found: Mark[] = [];
   scene.order.forEach(({ id }) => {

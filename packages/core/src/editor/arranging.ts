@@ -17,13 +17,17 @@ const lockedIn = (page: Page): string[] =>
   page.things.flatMap((thing) => (thing.locked && thing.kind !== 'layer' ? [thing.id] : []));
 
 export function arranging(editor: Editor) {
+  const shapes = (): string[] => {
+    const { placed } = editor.scene();
+    return topmost(editor.page(), editor.selection()).filter((id) => placed.has(id));
+  };
   /** The chosen shapes with their boxes: as they are seen, or before their turn. */
   const boxes = (turned: boolean): Map<string, Box> => {
     const { placed } = editor.scene();
     return new Map(
-      topmost(editor.page(), editor.selection()).flatMap((id): [string, Box][] => {
+      shapes().flatMap((id): [string, Box][] => {
         const box = turned ? editor.bounds([id]) : placed.get(id)?.box;
-        return placed.has(id) && box !== undefined ? [[id, box]] : [];
+        return box === undefined ? [] : [[id, box]];
       }),
     );
   };
@@ -75,7 +79,7 @@ export function arranging(editor: Editor) {
       editor.edit((page) => laidOut(page, new Map(seen), name));
     },
     /** How many shapes would be lined up. */
-    inRow: (): number => boxes(true).size,
+    inRow: (): number => shapes().length,
     align(to: AlignTo): void {
       editor.edit((page) => aligned(page, boxes(true), to));
     },

@@ -39,6 +39,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
+  /** What is chosen, kept until that or the page changes: every part of the panels asks for it. */
+  let chosen: { of: Page['things']; by: Selection; things: readonly Thing[] } | undefined;
   let bare: { page: Page; typing: string; shown: Page } | undefined;
 
   const now = (): Moment => state.history.now.value;
@@ -149,10 +151,14 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       if (scene?.page !== shown) scene = sceneOf(shown, drawing, scene);
       return scene;
     },
-    chosen(): Thing[] {
+    chosen(): readonly Thing[] {
       const { things } = page();
-      const selection = new Set(now().selection);
-      return things.filter((thing) => selection.has(thing.id));
+      const { selection } = now();
+      if (chosen?.of !== things || chosen.by !== selection) {
+        const ids = new Set(selection);
+        chosen = { of: things, by: selection, things: things.filter(({ id }) => ids.has(id)) };
+      }
+      return chosen.things;
     },
     set,
     /** Draws the formulas from now on. */
