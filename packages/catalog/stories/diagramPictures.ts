@@ -2,7 +2,7 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, unfold, type Steps } from './diagramPanels';
 
 /** Lets the picture that is cut show more to its left, with all of it seen around the frame for a while. */
 export async function cropHills(steps: Steps): Promise<void> {
@@ -25,4 +25,12 @@ export async function cropHills(steps: Steps): Promise<void> {
   );
   await userEvent.click(part.getByRole('button', { name: 'Finish cropping' }));
   await waitFor(() => expect(drawing.querySelectorAll('[data-part="whole"]')).toHaveLength(0));
+  // As an old photo
+  await unfold(canvas, userEvent, 'Light and color');
+  const color = await part.findByRole('spinbutton', { name: /^Saturation/u });
+  await userEvent.clear(color);
+  await userEvent.type(color, '-70');
+  await waitFor(() =>
+    expect(drawing.querySelectorAll('[data-thing="cut"] feColorMatrix')).toHaveLength(1),
+  );
 }

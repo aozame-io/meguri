@@ -1422,7 +1422,8 @@ GIF, WebP, AVIF and SVG can be shown. A picture larger than 400 pixels is made s
 file as it is, so large pictures make large files. The text of a picture stands below it.
 
 With a picture chosen, “Picture” in the format panel says how it lies in its frame: all of it, filling the frame, or stretched to
-the form of the frame.
+the form of the frame. “Light and color” in it changes the brightness, the contrast, the saturation and the warmth. The picture in the
+file stays as it is, and “Back to its own colors” takes the change back.
 
 A video (MP4 or WebM, up to 20 MB) comes in the same way. While you edit, it is one picture from the video with a sign on it. It
 plays in “Try the screens” and when you [present the pages](#presenting-the-pages), and what stands before it in the drawing is seen

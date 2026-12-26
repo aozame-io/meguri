@@ -86,6 +86,35 @@ test('colors mix with those below, and shadows lie around and inside', async () 
   expect(await colorAt(202, 30)).toBe('255 255 0 255');
   expect(await colorAt(220, 30)).toBe('0 0 255 255');
 });
+test('a picture has the light and the colors that the browser gives it in an SVG', async () => {
+  await show('toned');
+  await painted();
+  const colorAt = (x: number): Promise<string> =>
+    view.evaluate<string>(`window.colorAt(${String(x)}, 30)`);
+  const inSvg = await view.evaluate<string[]>(`(async () => {
+    const pictures = [...document.querySelectorAll('.meguri-paper [data-thing] g')].map((one) => one.outerHTML);
+    return Promise.all(pictures.map(async (inside) => {
+      const image = new Image();
+      image.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20">' + inside + '</svg>');
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 20 });
+      const pen = canvas.getContext('2d');
+      pen.drawImage(image, 0, 0);
+      return [...pen.getImageData(20, 10, 1, 1).data].join(' ');
+    }));
+  })()`);
+  expect(inSvg).toHaveLength(2);
+  const numbers = (color: string): number[] => color.split(' ').map(Number);
+  const onCard = [await colorAt(40), await colorAt(140)];
+  onCard.forEach((color, i) => {
+    numbers(color).forEach((part, j) => {
+      expect(Math.abs(part - (numbers(inSvg[i] ?? '')[j] ?? -99))).toBeLessThanOrEqual(1);
+    });
+  });
+  // Without colors, all three parts are alike
+  expect(new Set(numbers(onCard[0] ?? '').slice(0, 3)).size).toBe(1);
+  expect(onCard[1]).not.toBe('200 100 40 255');
+});
 test('a shape goes with the pointer as ever', async () => {
   await show('few');
   await painted();

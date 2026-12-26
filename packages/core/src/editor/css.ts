@@ -177,7 +177,7 @@ function lookRules(shape: Shape, named: Named): Rule[] {
     ],
     ...borderRules(look, stroke, named('stroke')),
     ['border-radius', radius, named('radius')],
-    ...effectRules(look, canPaint(shape)),
+    ...effectRules(look, canPaint(shape), shape.image === undefined ? undefined : shape.tone),
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],
   ];
 }

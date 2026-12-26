@@ -3,6 +3,7 @@ import type { Box } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { pictureBox, wholeOf, type Pictured } from '../picture';
+import { matrixFor } from '../tone';
 import { svgRatio } from './svgRatio';
 
 const ASPECTS = { whole: 'xMidYMid meet', cover: 'xMidYMid slice', stretch: 'none' } as const;
@@ -12,7 +13,20 @@ function covering({ width, height }: Size, ratio: number): Box {
   return { x: (width - wide) / 2, y: (height - high) / 2, width: wide, height: high };
 }
 /** All of the picture in a box, whatever is cut off of it. */
-export function wholePicture({ image = '', fit }: Pictured, box: Box): Mark {
+export function wholePicture(shown: Pictured, box: Box): Mark {
+  const drawn = plainPicture(shown, box);
+  if (shown.tone === undefined) return drawn;
+  const values = matrixFor(shown.tone).join(' ');
+  // The same in every drawing with such a tone
+  const id = `meguri-tone-${values.replaceAll(/[^\w-]/gu, '_')}`;
+  return mark('g', { filter: `url(#${id})` }, [
+    mark('filter', { id, 'color-interpolation-filters': 'sRGB' }, [
+      mark('feColorMatrix', { type: 'matrix', values }),
+    ]),
+    drawn,
+  ]);
+}
+function plainPicture({ image = '', fit }: Pictured, box: Box): Mark {
   // Chromium and WebKit let an SVG fit itself into the box, whatever `slice` says. All of them stretch it when told to
   const ratio = fit === 'cover' && image.startsWith('data:image/svg') ? svgRatio(image) : undefined;
   if (ratio !== undefined && box.width > 0 && box.height > 0) {

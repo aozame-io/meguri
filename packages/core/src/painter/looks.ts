@@ -51,3 +51,11 @@ export function lookOf(of: Mark, around: Look): Look {
   }
   return own.length === 0 ? around : { ...around, ...Object.fromEntries(own) };
 }
+
+/** The matrix of a filter that does nothing but change colors. */
+export function toneIn(filter: Mark | undefined): number[] | undefined {
+  const [first, ...others] = markIn(filter?.children ?? []);
+  return first?.tag === 'feColorMatrix' && others.length === 0
+    ? String(first.attrs['values']).split(' ').map(Number)
+    : undefined;
+}

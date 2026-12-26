@@ -5,7 +5,7 @@
 import type { Mark } from '../canvas/marks';
 import { MIXES } from '../effects';
 import { boxOf, matrixOf, pathIn, realOf, type Matrix } from './forms';
-import { HEIRED, lookOf, markIn, NotDrawnError, type Look } from './looks';
+import { HEIRED, lookOf, markIn, NotDrawnError, toneIn, type Look } from './looks';
 
 /** Letters of one look beside each other. */
 export type Letters = {
@@ -29,6 +29,8 @@ export type Stamped =
       readonly kind: 'image';
       readonly href: string;
       readonly fit: string;
+      /** What `feColorMatrix` does with its colors. */
+      readonly tone: readonly number[] | undefined;
       readonly box: readonly [x: number, y: number, width: number, height: number];
     };
 
@@ -60,6 +62,7 @@ type Writing = Flat & {
   readonly named: Map<string, Mark>;
   /** Gives the number of a stamp. The mark is the same one while it looks the same. */
   readonly stamp: (of: Mark, stamped: Stamped) => number;
+  readonly tone?: readonly number[] | undefined;
 };
 
 function writeColor({ numbers, texts, isDark }: Writing, color: string, seen: number): void {
@@ -194,7 +197,7 @@ function writeImage(to: Writing, of: Mark): void {
     throw new NotDrawnError('a picture');
   if (box[2] <= 0 || box[3] <= 0) return;
   const fit = String(preserveAspectRatio ?? 'xMidYMid meet');
-  to.numbers.push(3, to.stamp(of, { kind: 'image', href, fit, box }), 0, ...box);
+  to.numbers.push(3, to.stamp(of, { kind: 'image', href, fit, box, tone: to.tone }), 0, ...box);
 }
 
 /** The number of the way in which its colors mix with those below: 0 is the usual one. */
@@ -238,7 +241,9 @@ function writePart(to: Writing, of: Mark, around: Look): void {
   const { tag, attrs } = of;
   if (ASIDE.has(tag)) return;
   const look = lookOf(of, around);
-  const { opacity, filter, transform } = attrs;
+  const { opacity, transform } = attrs;
+  const tone = toneIn(to.named.get(referred(String(attrs['filter'] ?? '')) ?? ''));
+  const filter = tone === undefined ? attrs['filter'] : undefined;
   const room = roomOf(of);
   const clip = clipOf(to, attrs['clip-path']) ?? room.clip;
   const at = transform === undefined ? room.at : matrixOf(transform);
@@ -261,7 +266,7 @@ function writePart(to: Writing, of: Mark, around: Look): void {
   else if (tag === 'image') writeImage(to, of);
   else if (tag === 'g' || tag === 'a' || tag === 'svg')
     markIn(of.children).forEach((child) => {
-      writePart(to, child, look);
+      writePart(tone === undefined ? to : { ...to, tone }, child, look);
     });
   else {
     const d = pathIn(of);

@@ -1,10 +1,11 @@
+import { toned } from '../tone';
 /**
  * Letters and pictures for the graphics card. The browser draws them, as it has the fonts and reads the pictures, onto sheets that the card
  * gets as textures. The program asks for each one when it is seen first (`packages/core/painter/src/painting.rs`), and again
  * when the view is zoomed.
  */
 import type { Letters, Stamped } from './flat';
-import { realOf } from './forms';
+import { placed, realOf } from './forms';
 
 /** The sides of a sheet, in dots. */
 const SIDE = 2048;
@@ -31,6 +32,7 @@ type Drawn = {
   readonly width: number;
   readonly height: number;
   readonly draw: (pen: CanvasRenderingContext2D) => void;
+  readonly tone?: readonly number[] | undefined;
 };
 type Kept = { readonly asked: string; readonly said: number[] };
 
@@ -40,19 +42,6 @@ const isSeen = (color: string): boolean => color !== 'none' && color !== 'transp
 /** Where the lines at letters are, and how thick, in parts of their size. */
 const LINES = { underline: 0.1, 'line-through': -0.31 };
 const THICK = 0.07;
-
-/** The room of a picture in its box, as `preserveAspectRatio` says it. */
-function placed(
-  [x, y, width, height]: readonly [number, number, number, number],
-  fit: string,
-  { naturalWidth, naturalHeight }: HTMLImageElement,
-): [x: number, y: number, width: number, height: number] {
-  if (fit === 'none' || naturalWidth === 0 || naturalHeight === 0) return [x, y, width, height];
-  const sides = [width / naturalWidth, height / naturalHeight];
-  const by = fit.endsWith('slice') ? Math.max(...sides) : Math.min(...sides);
-  const [wide, high] = [naturalWidth * by, naturalHeight * by];
-  return [x + (width - wide) / 2, y + (height - high) / 2, wide, high];
-}
 
 export class Stamps {
   readonly #gl: WebGL2RenderingContext;
@@ -204,6 +193,11 @@ export class Stamps {
     pen.setTransform(dots, 0, 0, dots, toX - x * dots, toY - y * dots);
     drawn.draw(pen);
     pen.restore();
+    if (drawn.tone !== undefined) {
+      const dotted = pen.getImageData(toX, toY, wide, high);
+      toned(dotted.data, drawn.tone);
+      pen.putImageData(dotted, toX, toY);
+    }
     if (isOwn) {
       this.#send(sheet, pen, 0, needsHigh);
       pen.canvas.width = 0;
@@ -264,7 +258,7 @@ export class Stamps {
       },
     };
   }
-  #image({ href, fit, box }: Extract<Stamped, { kind: 'image' }>): Drawn | undefined {
+  #image({ href, fit, box, tone }: Extract<Stamped, { kind: 'image' }>): Drawn | undefined {
     const picture = this.#pictures.get(href) ?? this.#asked(href);
     if (!picture.complete || picture.naturalWidth === 0) return undefined;
     const [x, y, width, height] = box;
@@ -274,6 +268,7 @@ export class Stamps {
       y,
       width,
       height,
+      tone,
       draw(pen) {
         pen.beginPath();
         pen.rect(x, y, width, height);

@@ -3,6 +3,7 @@ import { tidy } from '../canvas/marks';
 import { blurOf } from '../effects';
 import type { Look } from '../model';
 import { SHADE, type Shade } from '../shade';
+import { toneRule, type Tone } from '../tone';
 
 const px = (value: number): string => (tidy(value) === 0 ? '0' : `${String(tidy(value))}px`);
 type Cast = Shade & { readonly as?: string; readonly spread?: number };
@@ -27,6 +28,7 @@ function castRule({ color, opacity, x, y, blur, spread = 0, as }: Cast): string 
 export function effectRules(
   look: Look,
   casts: boolean,
+  tone: Tone = {},
 ): (readonly [name: string, value: string | undefined])[] {
   const { effects = [], shadow, shade = SHADE, mix } = look;
   const all = [
@@ -34,9 +36,12 @@ export function effectRules(
     ...(shadow ? [shade] : []),
   ];
   const blur = blurOf(look);
+  const filter = [toneRule(tone), blur === 0 ? undefined : `blur(${px(blur / 2)})`].filter(
+    (word) => word !== undefined,
+  );
   return [
     ['box-shadow', all.length === 0 ? undefined : all.map(castRule).join(', ')],
-    ['filter', blur === 0 ? undefined : `blur(${px(blur / 2)})`],
+    ['filter', filter.length === 0 ? undefined : filter.join(' ')],
     ['mix-blend-mode', mix],
   ];
 }

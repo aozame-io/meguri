@@ -210,7 +210,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--pictures-in-frames
 
-同一张图片的四种显示方式：显示全部、填满边框、裁剪一部分、圆形。双击图片后，可用控制点裁剪。
+同一张图片的四种显示方式：显示全部、填满边框、裁剪一部分、圆形。双击图片后，可用控制点裁剪。在面板的“亮度与颜色”中，可以改变照片的颜色。
 
 ## diagrams-diagrameditor--line-and-letter-spacing
 
