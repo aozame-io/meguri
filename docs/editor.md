@@ -1514,15 +1514,19 @@ FK, NN  user_id: bigint = 0  (who ordered)
 ```
 
 Before the name stand the keys: `PK` for the primary key, `FK` for a foreign key, `NN` for a required column (`NOT NULL`), and `UK`
-for a unique one. Columns that are only unique together have the same number: `UK1`. The name of the table can have a description
+for a unique one, and `IX` for an index. Columns that are only unique together, or in one index, have the same number: `UK1`, `IX1`. A second
+number is their place when it is not that of the rows: `IX1.2`. The name of the table can have a description
 in brackets as well.
 
 With nothing chosen, “Check of the tables” in the format panel says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
 “Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
-document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes, `CHECK` and `ON UPDATE`
-are not kept, neither when SQL is read nor when it is written.
+document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes get names of their own.
+
+A drawing does not hold all that a database can have. When you insert SQL with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
+expression, another order), a window says what did not come into the drawing and how often, and so does the format panel
+with the whole diagram chosen. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
 
 In code, `writeSql` does the same. It works on a server too, and throws a `DiagramError` when there is no such table on the page.
 

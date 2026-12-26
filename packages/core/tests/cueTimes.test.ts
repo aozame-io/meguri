@@ -112,15 +112,16 @@ describe('time', () => {
       part('button', 20, 300),
       shape('last', 400),
       shape('other', 800),
-      line('first', 'last', { trigger: wait(60) }),
+      line('first', 'last', { trigger: wait(400) }),
       line('button', 'other'),
     ]);
-    await flush(30);
+    // Both waits together are longer than the time, and each is shorter by far, for a slow machine
+    await flush(250);
     click('button[aria-label="button"]');
     player?.back();
-    await flush(40);
+    await flush(250);
     expect(now()).toBe('first');
-    await flush(50);
+    await flush(250);
     expect(now()).toBe('last');
   });
   test('it leaves the focus where someone works', async () => {

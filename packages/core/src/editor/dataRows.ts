@@ -114,7 +114,7 @@ export const widened = (page: Page, id: string, measure: Measure): Page => {
         thing.kind === 'shape' ? { ...thing, box: { ...thing.box, width } } : thing,
       );
 };
-const RANKS = ['PK', 'FK', 'UK', 'NN'];
+const RANKS = ['PK', 'FK', 'UK', 'NN', 'IX'];
 const byRank = (a: ColumnKey, b: ColumnKey): number =>
   RANKS.indexOf(a.slice(0, 2)) - RANKS.indexOf(b.slice(0, 2));
 /** A column with one key more, or less. */
