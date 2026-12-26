@@ -1,15 +1,15 @@
 /** Several shapes made one: together, cut out of each other, or only where they overlap. */
 import { add, middle, turned } from '../canvas/geometry';
 import { shapePath } from '../draw/thingMarks';
-import type { End, Page, Thing } from '../model';
 import { combined, type Combine } from '../shapes/combine';
 import { formOf, isBare } from '../shapes/forms';
 import { pathOfWay } from '../shapes/knots';
 import { isLane, paramsOf } from '../shapes/lanes';
 import { mapped, strokesOf, type Path } from '../shapes/path';
 import { drawnSize, isLocked, settled, type Placed } from '../shapes/place';
+import { carveCommands } from './carving';
 import type { Editor } from './editor';
-import { removed } from './edits';
+import { removed, retied } from './edits';
 import { reshaped, wayOnSheet } from './ways';
 
 /** The outline on the sheet. Nothing for what has none that is filled, such as a picture or a text. */
@@ -50,6 +50,7 @@ export function combineCommands(editor: Editor) {
     return found.length === chosen.size ? found : [];
   };
   return {
+    ...carveCommands(editor),
     canCombine: (): boolean => forms().length > 0,
     /**
      * The shape furthest back becomes that of all, and keeps its look, its text and its lines. The lines of the others
@@ -74,17 +75,3 @@ export function combineCommands(editor: Editor) {
   };
 }
 const NO_FORM: ReadonlySet<string> = new Set(['text', 'line', 'image', 'icon', 'group']);
-
-/** The lines of some shapes, given to another one. One from it to itself would say nothing, and goes with them. */
-function retied(page: Page, from: readonly string[], to: string): Page {
-  const old = new Set(from);
-  const end = (one: End): End =>
-    one.thing !== undefined && old.has(one.thing) ? { ...one, thing: to, at: undefined } : one;
-  const things = page.things.map((thing): Thing => {
-    if (thing.kind !== 'line') return thing;
-    const next = { ...thing, from: end(thing.from), to: end(thing.to) };
-    const isLoop = next.from.thing === to && next.to.thing === to;
-    return isLoop ? thing : next;
-  });
-  return { ...page, things };
-}

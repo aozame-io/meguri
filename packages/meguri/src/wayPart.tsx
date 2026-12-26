@@ -4,8 +4,9 @@ import type { Commands } from '@meguri-dev/core';
 import { isSmooth } from '@meguri-dev/core/internal';
 
 import { PencilIcon, PlusIcon, TrashIcon } from '#icons';
-import { Choice, ToolButton } from '#najimu-ui';
+import { Button, Choice, Muted, ToolButton } from '#najimu-ui';
 
+import { CarvePart } from './carvePart';
 import { NumberRow } from './fields';
 import type { DiagramWords } from './words';
 
@@ -13,9 +14,19 @@ import s from './panel.module.css';
 
 /** The points of a form: shown on the drawing, and the chosen one in numbers. */
 export function WayPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+  if (commands.canJoin())
+    return (
+      <section className={s['part']} aria-label={words.points}>
+        <h3 className={s['title']}>{words.points}</h3>
+        <Button size="s" onClick={() => commands.joinWays()}>
+          {words.joinEnds}
+        </Button>
+      </section>
+    );
   if (commands.shapedBy() === undefined) return null;
   const shaped = commands.shaped();
-  const { way, knot: at } = shaped ?? {};
+  const { way, chosen = [] } = shaped ?? {};
+  const at = chosen.length === 1 ? shaped?.knot : undefined;
   const knot = at === undefined ? undefined : way?.knots[at];
   return (
     <section className={s['part']} aria-label={words.points}>
@@ -69,11 +80,27 @@ export function WayPart({ commands, words }: { commands: Commands; words: Diagra
             <ToolButton
               icon={<TrashIcon />}
               label={words.removePoint}
-              onClick={() => commands.removeKnot(at)}
+              onClick={() => commands.removeKnots()}
             />
+            {commands.canCut(at) ? (
+              <Button size="s" onClick={() => commands.cutAt(at)}>
+                {words.cutHere}
+              </Button>
+            ) : null}
           </div>
         </div>
       )}
+      {chosen.length < 2 ? null : (
+        <div className={s['tools']}>
+          <Muted>{words.manyPoints(chosen.length)}</Muted>
+          <ToolButton
+            icon={<TrashIcon />}
+            label={words.removePoints}
+            onClick={() => commands.removeKnots()}
+          />
+        </div>
+      )}
+      {chosen.length === 0 ? <CarvePart commands={commands} words={words} /> : null}
     </section>
   );
 }

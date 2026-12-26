@@ -31,6 +31,7 @@ import { gridded } from './sampleGrid';
 import { guides } from './sampleGuides';
 import { hands } from './sampleHands';
 import { kits, signUp } from './sampleKits';
+import { leaf } from './sampleLeaf';
 import { rooms } from './sampleLengths';
 import { steps } from './sampleLists';
 import { masked } from './sampleMasks';
@@ -62,6 +63,7 @@ export const samples = {
   phone,
   hands,
   cart,
+  leaf,
   moving,
   rooms,
   signs,

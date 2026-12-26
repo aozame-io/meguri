@@ -1,37 +1,38 @@
 /** Moving the points of a form: with the pointer on the drawing, with the keys, and from the panel. */
-import { add, minus, type Point } from '../canvas/geometry';
-import type { Drag, Pressed } from '../canvas/gestures';
-import { pointOnGrid } from '../canvas/grid';
-import type { Page } from '../model';
+import { minus, type Point } from '../canvas/geometry';
 import { isBare } from '../shapes/forms';
-import {
-  dividedWay,
-  movedKnot,
-  pulled,
-  turnedKnot,
-  withKnot,
-  withoutKnot,
-  type Handle,
-  type Knot,
-  type Way,
-} from '../shapes/knots';
+import { dividedWay, movedKnot, turnedKnot, withKnot, type Way } from '../shapes/knots';
+import { withoutKnots } from '../shapes/parting';
 import type { Placed } from '../shapes/place';
 import { isTable, spotOf } from '../shapes/tables';
-import { gridOf, sheetAt, type DragTools } from './drags';
 import type { Editor } from './editor';
 import { removed } from './edits';
 import { outlineOnSheet, wayOnSheet, reshaped } from './ways';
 
-/** The shape whose points are shown, and the one of them that is chosen. */
-export type Shaping = { readonly id: string; readonly knot: number | undefined };
+/** The shape whose points are shown, the one of them that was chosen last, and what else is. */
+export type Shaping = {
+  readonly id: string;
+  readonly knot: number | undefined;
+  readonly also?: readonly number[] | undefined;
+};
 export type Shaped = {
   readonly placed: Placed;
   /** On the sheet. */
   readonly way: Way;
   readonly knot: number | undefined;
+  /** All that are chosen, with that one. */
+  readonly chosen: readonly number[];
 };
 
-const only = (editor: Editor): Placed | undefined => {
+/** The way with some of its points moved. */
+export const withMoved = (way: Way, indexes: readonly number[], by: Point): Way =>
+  indexes.reduce((all, index) => {
+    const knot = all.knots[index];
+    return knot === undefined ? all : withKnot(all, index, movedKnot(knot, by));
+  }, way);
+
+/** What is chosen, when it is one shape. */
+export const only = (editor: Editor): Placed | undefined => {
   const [id, second] = editor.selection();
   return id === undefined || second !== undefined ? undefined : editor.scene().placed.get(id);
 };
@@ -42,34 +43,43 @@ export function shapedIn(editor: Editor): Shaped | undefined {
   if (shaping === undefined || fixed || placed?.shape.id !== shaping.id) return undefined;
   const way = wayOnSheet(placed);
   if (way === undefined) return undefined;
-  const { knot } = shaping;
-  return {
-    placed,
-    way,
-    knot: knot === undefined || way.knots[knot] === undefined ? undefined : knot,
-  };
+  const { knot, also = [] } = shaping;
+  const chosen = [...also, ...(knot === undefined ? [] : [knot])].filter(
+    (index) => way.knots[index] !== undefined,
+  );
+  return { placed, way, knot: chosen.at(-1), chosen };
+}
+
+/** The chosen shape with an outline that can be made of points. */
+export function outlined(editor: Editor): { placed: Placed; way: Way } | undefined {
+  const placed = only(editor);
+  if (placed === undefined || editor.state().fixed) return undefined;
+  const { shape } = placed;
+  const { family } = editor.scene();
+  const isOwn = shape.way !== undefined || shape.placed !== undefined || shape.container;
+  if (isOwn || isBare(shape.shape) || spotOf(family, shape) !== undefined) return undefined;
+  if (isTable(shape)) return undefined;
+  const way = outlineOnSheet(placed);
+  return way && { placed, way };
 }
 
 export function shapeCommands(editor: Editor) {
-  const choose = (knot: number | undefined): void => {
+  const chooseAll = (knots: readonly number[]): void => {
     const { shaping } = editor.state();
-    if (shaping !== undefined) editor.set({ shaping: { ...shaping, knot } });
+    if (shaping !== undefined)
+      editor.set({ shaping: { id: shaping.id, knot: knots.at(-1), also: knots.slice(0, -1) } });
+  };
+  /** With `adds` the others stay chosen, and one that is chosen is not any more. */
+  const choose = (knot: number | undefined, adds = false): void => {
+    const chosen = adds ? (shapedIn(editor)?.chosen ?? []) : [];
+    const others = chosen.filter((one) => one !== knot);
+    const isNew = knot !== undefined && others.length === chosen.length;
+    chooseAll(isNew ? [...others, knot] : others);
   };
   const put = (placed: Placed, way: Way, group?: string): void => {
     editor.edit((page) => reshaped(page, placed, way), group === undefined ? {} : { group });
   };
-  /** An outline that can be made of points. */
-  const outline = (): { placed: Placed; way: Way } | undefined => {
-    const placed = only(editor);
-    if (placed === undefined || editor.state().fixed) return undefined;
-    const { shape } = placed;
-    const { family } = editor.scene();
-    const isOwn = shape.way !== undefined || shape.placed !== undefined || shape.container;
-    if (isOwn || isBare(shape.shape) || spotOf(family, shape) !== undefined) return undefined;
-    if (isTable(shape)) return undefined;
-    const way = outlineOnSheet(placed);
-    return way && { placed, way };
-  };
+  const outline = () => outlined(editor);
   return {
     /** Whether the chosen shape goes by points, or has an outline that could. */
     shapedBy(): 'points' | 'outline' | undefined {
@@ -91,6 +101,14 @@ export function shapeCommands(editor: Editor) {
       if (editor.state().shaping !== undefined) editor.set({ shaping: undefined });
     },
     chooseKnot: choose,
+    chooseKnots: chooseAll,
+    /** All that are chosen. */
+    moveKnots(by: Point): void {
+      const now = shapedIn(editor);
+      if (now === undefined || now.chosen.length === 0) return;
+      const { placed, way, chosen } = now;
+      put(placed, withMoved(way, chosen, by), `${placed.shape.id} points ${chosen.join(' ')}`);
+    },
     putKnot(index: number, point: Point): void {
       const now = shapedIn(editor);
       const knot = now?.way.knots[index];
@@ -111,11 +129,12 @@ export function shapeCommands(editor: Editor) {
       put(now.placed, dividedWay(now.way, index));
       choose(index + 1);
     },
-    /** Without its last two points nothing is left of a shape. */
-    removeKnot(index: number): void {
+    /** Those, or all that are chosen. Without its last two points nothing is left of a shape. */
+    removeKnots(indexes?: readonly number[]): void {
       const now = shapedIn(editor);
-      if (now === undefined) return;
-      const next = withoutKnot(now.way, index);
+      const gone = indexes ?? now?.chosen ?? [];
+      if (now === undefined || gone.length === 0) return;
+      const next = withoutKnots(now.way, gone);
       if (next === undefined) {
         editor.edit((page) => removed(page, [now.placed.shape.id]), { select: [] });
         return;
@@ -129,120 +148,4 @@ export function shapeCommands(editor: Editor) {
     },
   };
 }
-type ShapeCommands = ReturnType<typeof shapeCommands>;
-
-/** What a press on a point, on a handle of one or on the middle of a piece begins. */
-export function shapingAt(
-  { editor }: DragTools,
-  commands: ShapeCommands,
-  from: Pressed,
-): Drag | undefined {
-  const now = shapedIn(editor);
-  const grip =
-    from.target instanceof Element
-      ? from.target.closest<SVGElement>('[data-knot],[data-pull],[data-divide]')
-      : null;
-  if (now === undefined || grip === null) return undefined;
-  const { knot, pull, divide, of } = grip.dataset;
-  const index = Number(knot ?? divide ?? of);
-  const page = editor.page();
-  const start = sheetAt(editor, from);
-  const drag = (
-    change: (by: Point, at: Pressed) => Way,
-    chosen: number,
-    click: () => void,
-  ): Drag => {
-    let last: Page = page;
-    return {
-      move(at) {
-        last = reshaped(page, now.placed, change(minus(sheetAt(editor, at), start), at));
-        editor.draft(last);
-      },
-      end(_, hasMoved) {
-        editor.draft(undefined);
-        if (hasMoved) editor.edit(() => last);
-        else click();
-        commands.chooseKnot(chosen);
-      },
-      cancel() {
-        editor.draft(undefined);
-      },
-    };
-  };
-  const moving = (way: Way, at: number, click: () => void): Drag | undefined => {
-    const held = way.knots[at];
-    if (held === undefined) return undefined;
-    return drag(
-      (by, to) => {
-        const spot = pointOnGrid(add(held.at, by), gridOf(page, to));
-        return withKnot(way, at, movedKnot(held, minus(spot, held.at)));
-      },
-      at,
-      click,
-    );
-  };
-  if (knot !== undefined)
-    return moving(now.way, index, () => {
-      if (from.alt) commands.turnKnot(index);
-    });
-  if (divide !== undefined)
-    return moving(dividedWay(now.way, index), index + 1, () => commands.divide(index));
-  const held: Knot | undefined = now.way.knots[index];
-  const handle: Handle = pull === 'before' ? 'before' : 'after';
-  const spot = held?.[handle];
-  if (held === undefined || spot === undefined) return undefined;
-  return drag(
-    (by, at) => {
-      const to = pointOnGrid(add(spot, by), gridOf(page, at));
-      return withKnot(now.way, index, pulled(held, handle, to, at.alt));
-    },
-    index,
-    () => undefined,
-  );
-}
-
-const STEPS: Readonly<Record<string, Point>> = {
-  ArrowUp: { x: 0, y: -1 },
-  ArrowRight: { x: 1, y: 0 },
-  ArrowDown: { x: 0, y: 1 },
-  ArrowLeft: { x: -1, y: 0 },
-};
-/** The keys while points are shown: Tab goes through them, the arrow keys move one, and Delete takes it away. */
-export function shapingKey(
-  editor: Editor,
-  commands: ShapeCommands,
-  { key, shiftKey, ctrlKey, metaKey, altKey }: KeyboardEvent,
-): boolean {
-  const now = shapedIn(editor);
-  if (now === undefined || ctrlKey || metaKey || altKey) return false;
-  const { knot, way } = now;
-  const chosen = knot === undefined ? undefined : way.knots[knot];
-  if (key === 'Escape' || key === 'Enter') {
-    if (chosen !== undefined && key === 'Escape') commands.chooseKnot(undefined);
-    else commands.endShaping();
-    return true;
-  }
-  if (key === 'Tab') {
-    const next =
-      knot === undefined ? (shiftKey ? way.knots.length - 1 : 0) : knot + (shiftKey ? -1 : 1);
-    if (way.knots[next] === undefined) {
-      commands.endShaping();
-      return false;
-    }
-    commands.chooseKnot(next);
-    return true;
-  }
-  if (knot === undefined || chosen === undefined) return false;
-  const step = STEPS[key];
-  if (step !== undefined) {
-    const { grid, gridSize } = editor.page();
-    const by = shiftKey || !grid ? 1 : gridSize;
-    commands.putKnot(knot, add(chosen.at, { x: step.x * by, y: step.y * by }));
-    return true;
-  }
-  if (key === 'Delete' || key === 'Backspace') {
-    commands.removeKnot(knot);
-    return true;
-  }
-  return false;
-}
+export type ShapeCommands = ReturnType<typeof shapeCommands>;

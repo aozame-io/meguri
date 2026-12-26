@@ -1,7 +1,7 @@
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import type { Steps } from './diagramPanels';
+import { openFormat, type Steps } from './diagramPanels';
 
 /** Shows the points of the cup with the keyboard, and chooses the first of them. */
 export async function shapeCup(steps: Steps): Promise<void> {
@@ -14,6 +14,28 @@ export async function shapeCup(steps: Steps): Promise<void> {
   await waitFor(() => expect(drawing.querySelectorAll('[data-knot]')).toHaveLength(4));
   await userEvent.keyboard('{Tab}');
   await waitFor(() => expect(drawing.querySelectorAll('[data-pull]').length).toBeGreaterThan(0));
+}
+
+/** Lets the leaf grow, and makes a shape of the line on it. */
+export async function formLine(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(2)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  await openFormat(canvas, userEvent);
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  const wide = await canvas.findByRole('spinbutton', { name: 'Width' });
+  await waitFor(() => expect(wide).toHaveValue(260));
+  const grow = await canvas.findByRole('button', { name: 'Grow' });
+  await userEvent.click(grow);
+  await userEvent.click(grow);
+  await waitFor(() => expect(wide).not.toHaveValue(260));
+  drawing.focus();
+  await userEvent.keyboard('{Tab}');
+  await waitFor(() => expect(canvas.queryByRole('button', { name: 'Grow' })).toBeNull());
+  await userEvent.click(canvas.getByRole('button', { name: 'Make the line a shape' }));
+  // It is closed now, so it can grow
+  await canvas.findByRole('button', { name: 'Grow' });
 }
 
 /** Draws a ring around the third box, not as round as a compass would. */

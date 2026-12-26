@@ -6,7 +6,7 @@ import { croppingKey } from './cropping';
 import type { Editor } from './editor';
 import type { Side } from './edits';
 import type { Pen } from './pen';
-import { shapingKey } from './shaping';
+import { shapingKey } from './shapingHands';
 
 const ARROWS: Readonly<Record<string, Point & { side: Side }>> = {
   ArrowUp: { x: 0, y: -1, side: 'n' },

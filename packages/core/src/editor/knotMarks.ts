@@ -10,11 +10,16 @@ type KnotOptions = {
   touch: boolean;
   /** The chosen point, which shows its handles. */
   knot: number | undefined;
+  /** All that are chosen. */
+  chosen?: readonly number[];
   /** Whether there is a place in each piece to pull one more point out of it. */
   divides: boolean;
 };
 
-export function knotMarks(way: Way, { view, touch, knot, divides }: KnotOptions): Mark[] {
+export function knotMarks(
+  way: Way,
+  { view, touch, knot, chosen = [], divides }: KnotOptions,
+): Mark[] {
   const on = (point: Point): Point => toScreen(view, point);
   // Those of the points beside it bend the same pieces
   const near = new Set(
@@ -57,7 +62,7 @@ export function knotMarks(way: Way, { view, touch, knot, divides }: KnotOptions)
       y: at.y - 4,
       width: 8,
       height: 8,
-      'data-part': i === knot ? 'chosen' : 'handle',
+      'data-part': i === knot || chosen.includes(i) ? 'chosen' : 'handle',
     });
     return grip(at, { 'data-knot': i, style: 'cursor: move' }, touch, square);
   });

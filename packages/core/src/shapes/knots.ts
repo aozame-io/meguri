@@ -25,7 +25,7 @@ export type Way = {
 };
 
 /** From where to where the knots are of one ring, for each ring. */
-const spansOf = ({ knots, starts = [] }: Way): [number, number][] =>
+export const spansOf = ({ knots, starts = [] }: Way): [number, number][] =>
   [0, ...starts].map((start, i) => [start, starts[i] ?? knots.length]);
 /** The knot before or after that one, in the same ring. Nothing beyond the ends of an open one. */
 export function besideKnot(way: Way, index: number, by: 1 | -1): number | undefined {

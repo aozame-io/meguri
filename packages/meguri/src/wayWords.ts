@@ -15,6 +15,22 @@ export type WayWords = {
   roundPoint: string;
   addPoint: string;
   removePoint: string;
+  removePoints: string;
+  /** Said when several are chosen. */
+  manyPoints: (count: number) => string;
+  /** Opens the way at the chosen point, or makes two of it. */
+  cutHere: string;
+  /** Makes one way of several open ones. */
+  joinEnds: string;
+  fewerPoints: string;
+  /** Said when none can go. */
+  noFewer: string;
+  /** Makes a filled form of the line around a shape. */
+  lineToForm: string;
+  /** Before the number by which a form becomes larger or smaller on every side. */
+  growForm: string;
+  growBy: string;
+  shrinkBy: string;
 };
 
 export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
@@ -29,6 +45,16 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     roundPoint: 'Round',
     addPoint: 'Add a point after it',
     removePoint: 'Remove the point',
+    removePoints: 'Remove the points',
+    manyPoints: (count) => `${String(count)} points`,
+    cutHere: 'Cut here',
+    joinEnds: 'Join the ends',
+    fewerPoints: 'Fewer points',
+    noFewer: 'It needs all of its points to look like this.',
+    lineToForm: 'Make the line a shape',
+    growForm: 'On every side',
+    growBy: 'Grow',
+    shrinkBy: 'Shrink',
   },
   ja: {
     pen: 'ペン',
@@ -41,6 +67,16 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     roundPoint: 'なめらかにする',
     addPoint: '次に点を足す',
     removePoint: '点を消す',
+    removePoints: 'これらの点を消す',
+    manyPoints: (count) => `点 ${String(count)} 個`,
+    cutHere: 'ここで切る',
+    joinEnds: '端をつなぐ',
+    fewerPoints: '点を減らす',
+    noFewer: 'この形には、いまの点が全部要ります。',
+    lineToForm: '線を図形にする',
+    growForm: '全部の辺を',
+    growBy: '広げる',
+    shrinkBy: '縮める',
   },
   zh: {
     pen: '钢笔',
@@ -53,5 +89,15 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     roundPoint: '平滑',
     addPoint: '在其后添加点',
     removePoint: '删除点',
+    removePoints: '删除这些点',
+    manyPoints: (count) => `${String(count)} 个点`,
+    cutHere: '在此处剪断',
+    joinEnds: '连接端点',
+    fewerPoints: '减少点',
+    noFewer: '这个形状需要现有的所有点。',
+    lineToForm: '将线条转为图形',
+    growForm: '每一边',
+    growBy: '扩大',
+    shrinkBy: '缩小',
   },
 };

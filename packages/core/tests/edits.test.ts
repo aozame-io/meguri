@@ -118,6 +118,17 @@ describe('copies', () => {
       to: { point: { x: 300, y: 120 } },
     });
   });
+  test('a hidden line too, from the middles of its shapes, as nobody sees where it goes', async () => {
+    const page = await read(PAIR);
+    const things = page.things.map((thing) =>
+      thing.id === 'l' ? { ...thing, hidden: true } : thing,
+    );
+    const { page: next, ids: made } = copyOf({ ...page, things }, ['l'], { x: 0, y: 50 }, '1');
+    expect(get(next, made[0] ?? '')).toMatchObject({
+      from: { thing: undefined, point: { y: 120 } },
+      to: { thing: undefined, point: { y: 120 } },
+    });
+  });
   test('a copy out of a group stands where the original does', async () => {
     const page = await read(TURNED);
     const { page: next, ids: made } = copyOf(page, ['i'], { x: 0, y: 0 }, layerOf(page));

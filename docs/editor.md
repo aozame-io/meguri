@@ -711,11 +711,23 @@ Double-click the form to change it, or press “Edit points” in the format pan
 - Drag a point, or one of the two handles of a round one. With Alt the other handle stays where it is.
 - Drag the dot in the middle of a piece to add a point there.
 - Press a point with Alt, or double-click it, to turn a corner into a round point and back.
+- Press more points with Shift, pull a frame around them, or press Ctrl+A or ⌘A for all. A drag of one of them, the arrow
+  keys and Delete are for all that are chosen.
 - Delete takes the chosen point away. Esc or a press elsewhere ends it.
+- “Cut here” in the panel opens a closed form at the chosen point, and makes two shapes of an open one. Choose several
+  open ones and press “Join the ends” to make one of them, joined where they are the closest.
 
 “Edit points” also turns a rectangle, an ellipse or another shape that is only an outline into such a form. That is the
 way to begin without a mouse: Tab goes through the points, and the arrow keys move one. The panel has its place in
 numbers too.
+
+The panel makes more of a form, and of a rectangle, an ellipse or another outline too:
+
+- **Fewer points** leaves out those without which the form looks nearly the same. It is for forms that go by points.
+- **Make the line a shape** gives a filled form as wide as the line, with its ends, its corners and each of its dashes.
+  A shape that is filled or has a text keeps that, and the new form lies in front of it.
+- **Grow** and **Shrink** move the edge of a closed form out or in by as much as the number says. The corners become as those
+  of its line: round, sharp or cut off.
 
 A drawn form can have a color, a text and lines like any other shape. In a `.drawio` file it is a shape that
 diagrams.net shows and changes in its own way. When its outline is changed there, the points are gone here, and the

@@ -202,8 +202,7 @@ function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
 
 function handlesOf(options: OverlayOptions): Mark[] {
   const { scene, view, selection, touch, shaped, cropped } = options;
-  if (shaped !== undefined)
-    return knotMarks(shaped.way, { view, touch, knot: shaped.knot, divides: true });
+  if (shaped !== undefined) return knotMarks(shaped.way, { view, touch, ...shaped, divides: true });
   const [only] = selection;
   if (only !== undefined && selection.length === 1 && scene.lines.has(only))
     return lineHandles(options, only);
