@@ -1,6 +1,6 @@
 /**
- * Opens the whole app in its window with a file, and sees that what is changed there comes into the file: `mise run test:native`, with
- * `--layer` for the window that draws. A screen is needed. A picture of the screen is put into `native-report/`.
+ * Opens the whole app in its window with a file, and sees that what is changed there comes into the file: `mise run test:native`.
+ * A screen is needed. A picture of the screen is put into `native-report/`.
  */
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,6 @@ import { drawing } from '../fakes';
 
 const LONGEST = 60_000;
 const REPORT = 'native-report';
-const layer = process.argv.includes('--layer');
 const isMac = process.platform === 'darwin';
 
 const folder = await mkdtemp(join(tmpdir(), 'meguri-window-'));
@@ -41,7 +40,7 @@ const opening = (app: string): string[] =>
 
 /** A picture of the whole screen, for a person to look at. */
 async function takePicture(): Promise<void> {
-  const picture = join(REPORT, `${process.platform}-${layer ? 'layer' : 'page'}.png`);
+  const picture = join(REPORT, `${process.platform}.png`);
   await mkdir(REPORT, { recursive: true });
   const onWindows = `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $all = [Windows.Forms.SystemInformation]::VirtualScreen
@@ -71,7 +70,7 @@ async function untilMoved(before: string): Promise<string> {
 }
 
 await buildPage();
-const app = await pack({ page, outdir: join(folder, 'app'), id: 'io.example.meguri', layer });
+const app = await pack({ page, outdir: join(folder, 'app'), id: 'io.example.meguri' });
 const before = drawing('Plan');
 await Promise.all([Bun.write(path, before), Bun.write(said, '')]);
 const window = Bun.spawn(opening(app), {
@@ -94,8 +93,6 @@ try {
   const x = /<mxGeometry[^>]* x="(?<x>[\d.]+)"/u.exec(after)?.groups?.['x'];
   if (!after.includes('Plan') || x === undefined || Number(x) <= 40)
     throw new Error(`the file has something else: ${after}`);
-  const words = await Bun.file(said).text();
-  if (words.includes('draws all of itself')) throw new Error('the window does not draw');
   console.error('native: the app opens the file, changes it and saves it');
 } finally {
   console.error(await Bun.file(said).text());

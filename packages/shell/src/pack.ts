@@ -18,14 +18,11 @@ export type PackOptions = {
   /** What the app is called among all apps, such as `io.example.app`. */
   id: string;
   version?: string;
-  /** The window can draw a part of the page itself, with the graphics card (`packages/layer`). It is larger then. */
-  layer?: boolean;
 };
 
-async function buildHost(layer: boolean): Promise<string> {
+async function buildHost(): Promise<string> {
   const manifest = join(HOST, 'Cargo.toml');
   const build = ['cargo', 'build', '--release', '--locked', '--manifest-path', manifest];
-  if (layer) build.push('--features', 'layer');
   await run(build, 'the window was not built');
   const target = process.env['CARGO_TARGET_DIR'] ?? join(HOST, 'target');
   return join(target, 'release', `shell-host${ENDING}`);
@@ -65,20 +62,14 @@ async function run(command: readonly string[], failed: string): Promise<void> {
 }
 
 /** Gives the path of what is to be opened: the program, or on a Mac the app with it. */
-export async function pack({
-  page,
-  outdir,
-  id,
-  version = '0.0.0',
-  layer = false,
-}: PackOptions): Promise<string> {
+export async function pack({ page, outdir, id, version = '0.0.0' }: PackOptions): Promise<string> {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 名前が無ければ次の行で止める
   const manifest = (await Bun.file(join(page, 'manifest.webmanifest')).json()) as Manifest;
   const name = (manifest.short_name ?? manifest.name) as string | undefined;
   if (name === undefined || (manifest.name as string | undefined) === undefined)
     throw new Error('the manifest of the app has no name');
   const program = name.toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, '-');
-  const [host, added] = await Promise.all([buildHost(layer), addedToPage()]);
+  const [host, added] = await Promise.all([buildHost(), addedToPage()]);
   await rm(outdir, { recursive: true, force: true });
   const lay = async (inside: string, executable: string): Promise<void> => {
     await cp(page, join(inside, 'page'), { recursive: true });
