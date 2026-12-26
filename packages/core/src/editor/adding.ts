@@ -3,7 +3,7 @@ import { add, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
 import { around, isLocked, type Placed } from '../shapes/place';
 import type { Stamp } from './commands';
-import { containing, rehomed } from './containers';
+import { containing, rehomed, takesIn } from './containers';
 import { copyOf, topmost } from './copies';
 import { gridOf } from './drags';
 import type { Editor } from './editor';
@@ -45,7 +45,11 @@ export function chosenHome(editor: Editor, without?: ReadonlySet<string>): Place
   if (thing === undefined) return undefined;
   const home = [thing, ...around(family, thing)].find(
     (one) =>
-      one.kind === 'shape' && one.container && !one.collapsed && without?.has(one.id) !== true,
+      one.kind === 'shape' &&
+      one.container &&
+      !one.collapsed &&
+      without?.has(one.id) !== true &&
+      takesIn(family, one, without ?? []),
   );
   return home === undefined || isLocked(family, home) ? undefined : placed.get(home.id);
 }

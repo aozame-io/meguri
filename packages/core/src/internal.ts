@@ -131,7 +131,20 @@ export {
   withTableLook,
   withTableText,
 } from './editor/tableLooks';
-export { ITEM_LIST, LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
+export {
+  DATA_TABLE,
+  ITEM_LIST,
+  LANE_TABLE,
+  stampOf,
+  TITLED_TABLE,
+  UML_CLASS,
+} from './editor/templates';
+export type { DatabaseProblem } from './database/checks';
+export { type ColumnKey, COUNTS_UP } from './database/row';
+export { databaseOf } from './database/tables';
+export { type SheetTitles, sheetOf } from './database/tableSheet';
+export { DIALECTS, type Dialect } from './database/types';
+export { sqlOf } from './database/writeSql';
 export { pagesInMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';

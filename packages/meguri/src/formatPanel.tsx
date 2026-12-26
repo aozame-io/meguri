@@ -29,6 +29,7 @@ import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
+import { DataProblems } from './dataTablePart';
 import { DeedPart } from './deedPart';
 import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
@@ -195,6 +196,7 @@ export function FormatPanel({
     return (
       <>
         <SlidePart editor={editor} commands={commands} words={words} />
+        <DataProblems editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <SheetPart editor={editor} words={words} />
         <GuidesPart editor={editor} commands={commands} words={words} />
@@ -235,11 +237,11 @@ export function FormatPanel({
       )}
       <EnterPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} />
+      <TablePart editor={editor} commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <AskPart commands={commands} words={words} />
       <ChartPart key={`chart ${ids.join(' ')}`} commands={commands} words={words} />
-      <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       {chosen.length < 2 ? null : (
         <SeveralPart key={`several ${ids.join(' ')}`} commands={commands} words={words} />

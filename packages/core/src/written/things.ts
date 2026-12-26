@@ -1,6 +1,7 @@
 /** The shapes and lines that a sketch stands for, each in a place that the lines give it. */
-import type { Box } from '../canvas/geometry';
+import type { Box, Point } from '../canvas/geometry';
 import { guessed, type Measure } from '../draw/text';
+import { ROW_STACK } from '../editor/newShapes';
 import { newLine, newShape } from '../file/fresh';
 import { flowDown } from '../layout/layered';
 import { arrowOf } from '../looks';
@@ -13,14 +14,14 @@ import {
   type End,
   type Line,
   type Shape,
-  type TextLook,
   type Thing,
 } from '../model';
 import { lanesOf } from './lanes';
 import { breaksIn } from './lines';
+import { looked, written } from './looked';
 import { portsOf } from './ports';
 import { roomOf, ROW, RULE, sizeOf, titleHeight, type Size } from './sizes';
-import type { Direction, Sketch, SketchEdge, SketchLook, SketchNode } from './sketch';
+import type { Direction, Sketch, SketchEdge, SketchNode } from './sketch';
 
 /** Around what lies in a group. */
 const PAD = 20;
@@ -147,25 +148,6 @@ function roomFor(edge: SketchEdge, isAcross: boolean, measure: Measure): number 
     : 14 * (breaksIn(edge.label) + 1) + 40 + heads;
 }
 
-const looked = <T extends Shape | Line>(thing: T, look: SketchLook = {}): T => ({
-  ...thing,
-  look: {
-    ...thing.look,
-    ...(look.fill === undefined ? {} : { fill: look.fill === 'none' ? undefined : look.fill }),
-    ...(look.stroke === undefined
-      ? {}
-      : { stroke: look.stroke === 'none' ? undefined : look.stroke }),
-    ...(look.strokeWidth === undefined ? {} : { strokeWidth: look.strokeWidth }),
-    ...(look.dash === undefined ? {} : { dash: look.dash }),
-  },
-  textLook: { ...thing.textLook, ...(look.color === undefined ? {} : { color: look.color }) },
-});
-const written = (shape: Shape, text: string, change: Partial<TextLook> = {}): Shape => ({
-  ...shape,
-  text: richOf(text),
-  textLook: { ...shape.textLook, ...change },
-});
-
 /** A title with rows below it, as a class of the list of shapes has them. */
 function tableOf(node: SketchNode, parent: string, box: Box): Shape[] {
   const title = titleHeight(node.label);
@@ -181,12 +163,18 @@ function tableOf(node: SketchNode, parent: string, box: Box): Shape[] {
     block.forEach((row) => {
       const text = newShape('text', lane.id, { x: 0, y, width: box.width, height: ROW });
       const inset = { ...text.textLook.inset, left: 6 };
-      rows.push(written(text, row, { align: 'left', inset }));
+      const one = written(text, row, { align: 'left', inset });
+      rows.push(node.areColumns === true ? { ...one, sizing: { width: 'fill' } } : one);
       y += ROW;
     });
   });
   const named = written(lane, node.label);
-  return [{ ...named, params: { ...lane.params, startSize: title } }, ...rows];
+  const stacked = { stack: ROW_STACK, sizing: { height: 'content' } } as const;
+  const isStacked = node.areColumns === true && rows.length > 0;
+  return [
+    { ...named, params: { ...lane.params, startSize: title }, ...(isStacked ? stacked : {}) },
+    ...rows,
+  ];
 }
 
 /** Names of a sketch for what is another form in a certain look or size. */
@@ -216,6 +204,8 @@ const arrow = (key: string): Arrow => {
   const head = arrowOf(key, NO_ARROW);
   return key === 'none' || key === 'classic' ? head : { ...head, size: BIG_HEAD };
 };
+/** A line between rows leaves a table on its left or right, where the row is. */
+export const BETWEEN_ROWS = { leans: 'across' } as const;
 export function linesOf(
   edge: SketchEdge,
   { layer, route }: Home,
@@ -223,8 +213,11 @@ export function linesOf(
 ): Thing[] {
   const [from, to] = ends;
   const line = looked(newLine(layer, from, to, route), edge.look);
+  const isInRows = edge.fromRow !== undefined || edge.toRow !== undefined;
   const made: Line = {
     ...line,
+    ...(isInRows ? BETWEEN_ROWS : {}),
+    ...(edge.data === undefined ? {} : { data: edge.data }),
     text: richOf(edge.label),
     start: arrow(edge.start),
     end: arrow(edge.end),
@@ -251,6 +244,11 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
   const things: Thing[] = [];
   /** The ids on the page: those of the text may be there twice when it is put in twice. */
   const ids = new Map<string, string>();
+  const rows = new Map<string, readonly string[]>();
+  const endIn = (id: string, own: string, row: number | undefined, at: Point | undefined): End => {
+    const inner = row === undefined ? undefined : rows.get(id)?.[row];
+    return inner === undefined ? endAt(own, at) : endAt(inner);
+  };
   const boxOf = (id: string): Box => boxes.get(id) ?? { x: 0, y: 0, width: 80, height: 40 };
   // Groups come before what lies in them, as the text opens them first
   sketch.groups.forEach((group) => {
@@ -266,6 +264,10 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
     ids.set(node.id, shapes[0]?.id ?? '');
     home.name?.(shapes[0]?.id ?? '', node.id);
     things.push(...shapes);
+    rows.set(
+      node.id,
+      shapes.slice(1).flatMap(({ id, shape }) => (shape === 'text' ? [id] : [])),
+    );
   });
   const ports = portsOf(
     sketch,
@@ -280,7 +282,10 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
     const at = ports.get(edge);
     const [from, to] = [ids.get(edge.from), ids.get(edge.to)];
     if (edge.hidden === true || from === undefined || to === undefined) return;
-    const lines = linesOf(edge, home, [endAt(from, at?.from), endAt(to, at?.to)]);
+    const lines = linesOf(edge, home, [
+      endIn(edge.from, from, edge.fromRow, at?.from),
+      endIn(edge.to, to, edge.toRow, at?.to),
+    ]);
     home.nameLine?.(lines[0]?.id ?? '', i);
     things.push(...lines);
   });

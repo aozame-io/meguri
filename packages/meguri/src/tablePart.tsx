@@ -1,10 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands } from '@meguri-dev/core';
+import type { Commands, Editor } from '@meguri-dev/core';
 import { CELL_LINE_KINDS, type CellLines, type TableAxis } from '@meguri-dev/core/internal';
 
 import { ToolButton } from '#najimu-ui';
 
+import { DataTablePart } from './dataTablePart';
 import { NumberRow } from './fields';
 import { TableIcon, type TableIconName } from './tableIcon';
 import type { DiagramWords } from './words';
@@ -13,10 +14,12 @@ import s from './panel.module.css';
 
 const MOST = 100;
 
+type TablePartProps = { editor: Editor; commands: Commands; words: DiagramWords };
 /** The rows, columns and cells of the chosen table, or of the one that the chosen cells are in. */
-export function TablePart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+export function TablePart({ editor, commands, words }: TablePartProps) {
   const table = commands.table();
-  if (table === undefined) return null;
+  if (table === undefined)
+    return <DataTablePart editor={editor} commands={commands} words={words} />;
   const { rows, columns, isPart, canMerge, canSplit, canMove, isLined } = table;
   const button = (
     name: TableIconName,
