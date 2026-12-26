@@ -1,0 +1,39 @@
+/* The window with the whole text of a file of Markdown */
+.document {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr));
+  gap: var(--najimu-space-m);
+}
+
+.read {
+  max-height: 60vh;
+  padding: var(--najimu-space-s);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
+}
+
+.code {
+  overflow: auto;
+}
+
+.picture {
+  display: block;
+  max-width: 100%;
+}
+
+.table {
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--najimu-space-2xs) var(--najimu-space-xs);
+  border: 1px solid var(--najimu-border);
+}
+
+.missing {
+  padding: 0 var(--najimu-space-2xs);
+  border: 1px dashed var(--najimu-border);
+}

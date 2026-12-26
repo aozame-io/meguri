@@ -68,6 +68,19 @@
   white-space: nowrap;
 }
 
+.blocked {
+  padding: var(--najimu-space-s) var(--najimu-space-m);
+  margin: 0;
+  text-align: center;
+}
+
+.is-slide .blocked {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  background: var(--najimu-surface);
+}
+
 /* Only for screen readers */
 .said {
   position: absolute;

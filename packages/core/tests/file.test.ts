@@ -181,3 +181,8 @@ describe('writing', () => {
     });
   });
 });
+
+test('signs that no XML can hold do not come back out of a file that has them', () => {
+  const read = parseXml('<a \0b="1\v">x\u{FFFF}<c\0/></a>');
+  expect(writeXml(read)).toBe('<a b="1">x<c/></a>');
+});

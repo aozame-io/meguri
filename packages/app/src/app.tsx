@@ -3,11 +3,12 @@
 import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import type { Pwa } from '@okeru/okeru';
 import { mathjax } from 'meguri/math';
-import { DiagramEditor } from 'meguri/preact';
+import { DiagramEditor, type Diagram } from 'meguri/preact';
 
 import { useEffect, useState } from '#jsx';
 
 import { keepCatalogs, keptCatalogs } from './catalogs';
+import { formOf } from './format';
 import { platform } from './platform';
 import type { Session } from './session';
 import type { Language, Words } from './words';
@@ -42,6 +43,8 @@ export function App({ language, words, session, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
   const [explained, setExplained] = useState(false);
   const [catalogUrls, setCatalogUrls] = useState(keptCatalogs);
+  /** The file whose note was closed. */
+  const [noted, setNoted] = useState<Diagram | undefined>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed } = state;
   const { way, ready } = browser;
@@ -122,6 +125,11 @@ export function App({ language, words, session, pwa }: AppProps) {
         {failed === undefined ? null : (
           <Notice tone="danger" alert onClose={() => session.dismiss()}>
             {words[failed]}
+          </Notice>
+        )}
+        {opened.markdown === undefined || opened === noted || formOf(title) !== 'md' ? null : (
+          <Notice onClose={() => setNoted(opened)}>
+            {opened.markdown.blocks.length === 0 ? words.bareMarkdown : words.markdown}
           </Notice>
         )}
         <DiagramEditor

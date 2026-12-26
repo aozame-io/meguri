@@ -7,7 +7,7 @@ import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
-import { layOnPaper, makePicture, writeBeside, writeLook } from './diagramFiles';
+import { layOnPaper, makePicture, writeBeside, writeDocument, writeLook } from './diagramFiles';
 import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
@@ -36,7 +36,7 @@ import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReadin
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
-import { makeSlides, showSlides } from './diagramSlides';
+import { dressSlides, makeSlides, showSlides } from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { makeChart } from './diagramTrees';
@@ -84,6 +84,7 @@ export const plays = {
   listContents,
   makePicture,
   makeSlides,
+  dressSlides,
   showSlides,
   readCard,
   ringShape,
@@ -101,5 +102,6 @@ export const plays = {
   turnWrap,
   updateKit,
   writeBeside,
+  writeDocument,
   writeLook,
 };

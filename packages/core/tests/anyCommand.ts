@@ -1,0 +1,212 @@
+/** Everything that the buttons and the keys can do, each with something by chance to do it to. */
+import { LAYOUTS } from '../src/editor/layouts';
+import { COMBINES } from '../src/shapes/combine';
+import type { Told } from './toldEditor';
+
+export type Chance = {
+  /** One of them; nothing where there is none. */
+  readonly pick: <T>(all: readonly T[]) => T | undefined;
+  readonly number: (from: number, to: number) => number;
+};
+type Doing = (told: Told, chance: Chance) => unknown;
+
+const FORMS = [
+  'rectangle',
+  'ellipse',
+  'rhombus',
+  'text',
+  'swimlane',
+  'cylinder',
+  'umlActor',
+  'frame',
+  'table',
+  'note',
+  'cloud',
+  'document',
+] as const;
+const AXES = ['row', 'column'] as const;
+const TEXTS = [
+  'graph TD\n  a --> b --> c\n  subgraph g\n    b\n  end',
+  'sequenceDiagram\n  A->>B: hi\n  B-->>A: yes',
+  'erDiagram\n  A ||--o{ B : has',
+] as const;
+/** With more on the page than this, nothing is put to it: the test would only become slow. */
+const MOST = 60;
+
+const isYes = ({ number }: Chance): boolean => number(0, 1) === 1;
+const point = ({ number }: Chance) => ({ x: number(-10, 60) * 10, y: number(-10, 60) * 10 });
+const by = (chance: Chance): 1 | -1 => (isYes(chance) ? 1 : -1);
+const idIn = ({ things }: Told, { pick }: Chance): string => pick(things())?.id ?? '';
+const roomy = ({ things }: Told): boolean => things().length < MOST;
+const choose: Doing = ({ editor, things }, { pick, number }) => {
+  const ids = things().flatMap(({ kind, id }) => (kind === 'layer' ? [] : [id]));
+  editor.select(
+    [...new Set(Array.from({ length: number(1, 3) }, () => pick(ids) ?? ''))].filter(Boolean),
+  );
+};
+
+export const DOINGS: Readonly<Record<string, Doing>> = {
+  // Most of the others need something that is chosen
+  choose,
+  chooseMore: choose,
+  chooseAgain: choose,
+  selectAll: ({ commands }) => commands.selectAll(),
+  step: ({ commands }, chance) => commands.step(by(chance)),
+  add: (told, chance) => roomy(told) && told.commands.add(chance.pick(FORMS) ?? '', point(chance)),
+  addToMiddle: (told, { pick }) => roomy(told) && told.commands.addToMiddle(pick(FORMS) ?? ''),
+  duplicate: (told) => roomy(told) && told.commands.duplicate(),
+  paste: async (told, chance) => {
+    const copied = told.commands.copied();
+    if (copied !== undefined && roomy(told))
+      await told.commands.paste(copied, isYes(chance) ? point(chance) : undefined);
+  },
+  remove: ({ commands }) => commands.remove(),
+  nudge: ({ commands }, { number }) => commands.nudge({ x: number(-2, 2) * 10, y: number(-9, 9) }),
+  arrange: ({ commands }, { pick }) =>
+    commands.arrange(pick(['front', 'back', 'forward', 'backward'] as const) ?? 'front'),
+  chooseHome: ({ commands }) => commands.chooseHome(),
+  layOut: ({ commands }, { pick }) => commands.layOut(pick(LAYOUTS) ?? 'down'),
+  align: ({ commands }, { pick }) =>
+    commands.align(pick(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const) ?? 'left'),
+  spread: ({ commands }, { pick }) => commands.spread(pick(['x', 'y'] as const) ?? 'x'),
+  sameSize: ({ commands }, { pick }) => commands.sameSize(pick(['x', 'y'] as const) ?? 'x'),
+  group: ({ commands }) => commands.group(),
+  ungroup: ({ commands }) => commands.ungroup(),
+  lock: ({ commands }) => commands.lock(),
+  unlockAll: ({ commands }) => commands.unlockAll(),
+  turnAround: ({ commands }) => commands.turnAround(),
+  straighten: ({ commands }) => commands.straighten(),
+  addCorner: ({ commands }) => commands.addCorner(),
+  putCorner: ({ commands }, chance) =>
+    commands.putCorner(chance.number(0, 2), isYes(chance) ? point(chance) : undefined),
+  combine: ({ commands }, { pick }) => commands.combine(pick(COMBINES) ?? 'unite'),
+  makeComponent: ({ commands }) => commands.makeComponent(),
+  resetCopy: ({ commands }) => commands.resetCopy(),
+  detach: ({ commands }) => commands.detach(),
+  showComponent: ({ commands }) => commands.showComponent(),
+  addVariant: ({ commands }) => commands.addVariant('Kind', 'One'),
+  switchTrait: ({ commands }, { pick }) => {
+    if (commands.variants() !== undefined) commands.switchTrait(0, pick(['One', 'Two']) ?? 'One');
+  },
+  nameVariant: ({ commands }) => commands.nameVariant('Three'),
+  addTrait: ({ commands }) => commands.addTrait('Size', 'small'),
+  removeTrait: ({ commands }) => commands.removeTrait(0),
+  nameComponent: ({ commands }, { pick }) => commands.nameComponent(pick(['', 'Button']) ?? ''),
+  fold: ({ commands }, chance) => commands.fold(isYes(chance)),
+  putInto: ({ commands }, { pick }) =>
+    commands.putInto(pick([undefined, ...commands.homes().all.map(({ id }) => id)])),
+  continue: (told, { pick }) =>
+    roomy(told) && told.commands.continue(pick(['n', 'e', 's', 'w'] as const) ?? 'e'),
+  reform: ({ commands }, { pick }) => commands.reform(pick(FORMS) ?? ''),
+  writeOnLine: ({ commands, lines }, { pick }) =>
+    commands.writeOnLine(
+      pick(lines())?.id ?? '',
+      pick(['start', 'middle', 'end'] as const) ?? 'middle',
+    ),
+  shape: ({ commands }) => commands.shape(),
+  endShaping: ({ commands }) => commands.endShaping(),
+  putKnot: ({ commands }, chance) => commands.putKnot(chance.number(0, 4), point(chance)),
+  turnKnot: ({ commands }, { number }) => commands.turnKnot(number(0, 4)),
+  divide: ({ commands }, { number }) => commands.divide(number(0, 4)),
+  removeKnot: ({ commands }, { number }) => commands.removeKnot(number(0, 4)),
+  closeWay: ({ commands }, chance) => commands.closeWay(isYes(chance)),
+  copyLook: ({ commands }) => commands.copyLook(),
+  pasteLook: ({ commands }) => commands.pasteLook(),
+  setStyleText: ({ commands }, { pick }) =>
+    commands.setStyleText(
+      pick([
+        '',
+        'rounded=1;fillColor=#ff0000;',
+        'shape=ellipse;strokeWidth=4;',
+        'dashed=1;foo=bar;',
+        'rotation=45;',
+      ]) ?? '',
+    ),
+  selectKind: ({ commands }, { pick }) =>
+    commands.selectKind(pick(['shape', 'line'] as const) ?? 'shape'),
+  flip: ({ commands }, { pick }) => commands.flip(pick(['x', 'y'] as const) ?? 'x'),
+  chooseEntry: (told, chance) => told.commands.chooseEntry(idIn(told, chance), isYes(chance)),
+  putEntry: (told, chance) =>
+    told.commands.putEntry(
+      idIn(told, chance),
+      chance.pick([{ hidden: true }, { hidden: false }, { locked: true }, { locked: false }]) ?? {},
+    ),
+  nameEntry: (told, chance) =>
+    told.commands.nameEntry(idIn(told, chance), chance.pick(['', 'A', 'B <b>']) ?? ''),
+  moveEntry: (told, chance) =>
+    told.commands.moveEntry(idIn(told, chance), {
+      id: idIn(told, chance),
+      where: chance.pick(['before', 'after', 'inside'] as const) ?? 'inside',
+    }),
+  stepEntry: (told, chance) => told.commands.stepEntry(idIn(told, chance), by(chance)),
+  duplicatePage: ({ editor, commands }) =>
+    editor.diagram().pages.length < 4 && commands.duplicatePage('Again'),
+  movePage: ({ commands }, chance) => commands.movePage(by(chance)),
+  addPage: ({ editor }) => editor.diagram().pages.length < 4 && editor.addPage('Next'),
+  removePage: ({ editor }, { pick }) => editor.removePage(pick(editor.diagram().pages)?.id ?? ''),
+  showPage: ({ editor }, { pick }) => editor.showPage(pick(editor.diagram().pages)?.id ?? ''),
+  addPort: ({ commands }, chance) => commands.addPort(point(chance)),
+  resetPorts: ({ commands }) => commands.resetPorts(),
+  replaceAll: ({ commands }, { pick }) =>
+    commands.replaceAll(pick(['a', 'e', 'Text']) ?? 'a', pick(['', 'x', '<b>']) ?? ''),
+  fitText: ({ commands }) => commands.fitText(),
+  stack: ({ commands }) => commands.stack(),
+  setStandard: ({ commands }) => commands.setStandard(),
+  clearStandard: ({ commands }) => commands.clearStandard(),
+  addColorStyle: ({ commands }, { pick }) =>
+    commands.addColorStyle('Main', pick(['#ff0000', '#00ff00']) ?? '#ff0000'),
+  addLengthStyle: ({ commands }, { number }) => commands.addLengthStyle('Gap', number(0, 40)),
+  makeStyle: ({ commands }, { pick }) =>
+    commands.makeStyle(pick(['fill', 'stroke', 'text'] as const) ?? 'fill', 'Own'),
+  applyStyle: ({ commands }, { pick }) =>
+    commands.applyStyle(
+      pick(['fill', 'stroke'] as const) ?? 'fill',
+      pick([undefined, ...commands.styles().colors.map(({ id }) => id)]),
+    ),
+  changeColorStyle: ({ commands }, { pick }) =>
+    commands.changeColorStyle(pick(commands.styles().colors)?.id ?? '', { color: '#0000ff' }),
+  removeStyle: ({ commands }, { pick }) =>
+    commands.removeStyle(pick(commands.styles().colors)?.id ?? ''),
+  addLine: ({ commands }, chance) =>
+    commands.table() !== undefined && commands.addLine(chance.pick(AXES) ?? 'row', isYes(chance)),
+  removeLines: ({ commands }, { pick }) => commands.removeLines(pick(AXES) ?? 'row'),
+  moveLines: ({ commands }, chance) => commands.moveLines(chance.pick(AXES) ?? 'row', by(chance)),
+  resizeTable: ({ commands }, { pick, number }) =>
+    commands.resizeTable(pick(AXES) ?? 'row', number(1, 5)),
+  mergeCells: ({ commands }) => commands.mergeCells(),
+  splitCells: ({ commands }) => commands.splitCells(),
+  selectLines: ({ commands }, { pick }) => commands.selectLines(pick(AXES) ?? 'row'),
+  selectTable: ({ commands }) => commands.selectTable(),
+  fillCells: ({ commands }) => commands.fillCells('a\tb\nc\td'),
+  stepInTable: ({ commands }, chance) => commands.stepInTable({ x: by(chance), y: 0 }),
+  putTag: ({ commands }, chance) => commands.putTag('one', isYes(chance)),
+  chooseTag: ({ commands }) => commands.chooseTag('one'),
+  hideTag: ({ commands }, chance) => commands.hideTag('one', isYes(chance)),
+  tell: (told, { pick }) => roomy(told) && told.commands.tell(pick(TEXTS) ?? TEXTS[0]),
+  retell: ({ commands }) => {
+    const text = commands.told()?.told?.text;
+    if (text?.startsWith('graph') === true) commands.retell(`${text}\n  q --> r`);
+  },
+  undo: ({ editor }) => editor.undo(),
+  redo: ({ editor }) => editor.redo(),
+};
+
+/** What the panels ask after each edit. */
+export function askAll({ commands }: Told): void {
+  commands.problems();
+  commands.chosenStep();
+  commands.copied();
+  commands.read();
+  commands.table();
+  commands.variants();
+  commands.component();
+  commands.homes();
+  commands.styles();
+  commands.usedColors();
+  commands.contents();
+  commands.componentNames();
+  commands.kits();
+  commands.tags();
+  commands.order();
+  commands.styleText();
+}

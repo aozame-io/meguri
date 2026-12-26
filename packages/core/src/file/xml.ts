@@ -3,6 +3,8 @@
  * server, in a script), and because a file from anybody must not be able to define entities: only the five of
  * XML and numbers are known.
  */
+import { FORBIDDEN } from '../canvas/marks';
+
 export type XmlElement = {
   readonly name: string;
   readonly attrs: Readonly<Record<string, string>>;
@@ -66,12 +68,15 @@ function attrsOf(text: string): Record<string, string> {
   return Object.fromEntries(found);
 }
 
-/** The outermost element of the text. Throws an `XmlError` when the text is no XML. */
+/**
+ * The outermost element of the text. Throws an `XmlError` when the text is no XML. Signs that XML forbids are passed over,
+ * as they could stand in a name, which is written again as it is.
+ */
 export function parseXml(text: string): XmlElement {
   const top: Open = { name: '', attrs: {}, children: [] };
   const open: Open[] = [top];
   // oxlint-disable-next-line no-restricted-syntax -- runs for every sign and text of a file
-  for (const { groups = {} } of text.matchAll(TOKEN)) {
+  for (const { groups = {} } of text.replaceAll(FORBIDDEN, '').matchAll(TOKEN)) {
     const at = open.at(-1) ?? top;
     if (groups['bad'] !== undefined) throw new XmlError('a "<" that begins nothing');
     if (groups['text'] !== undefined) at.children.push(decoded(groups['text']));
@@ -105,9 +110,6 @@ const ESCAPES: Readonly<Record<string, string>> = {
   '\r': '&#xd;',
   '\t': '&#x9;',
 };
-/** XML cannot hold these characters in any way. */
-// oxlint-disable-next-line no-control-regex -- the characters that are taken out are control characters
-const FORBIDDEN = /[\u{0}-\u{8}\u{B}\u{C}\u{E}-\u{1F}\u{FFFE}\u{FFFF}]|\p{Surrogate}/gu;
 const inAttr = (text: string): string =>
   text.replaceAll(FORBIDDEN, '').replaceAll(/[&<>"\n\r\t]/gu, (char) => ESCAPES[char] ?? char);
 const inText = (text: string): string =>

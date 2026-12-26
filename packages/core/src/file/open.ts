@@ -6,6 +6,7 @@ import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
+import { isMarkdown, readMarkdown, writeMarkdown } from './markdown';
 import { readMermaid } from './mermaid';
 import { isOwn, parseJson, readOwn } from './ownRead';
 import { writeOwn } from './ownWrite';
@@ -19,11 +20,20 @@ export const DIAGRAM_FILES = {
   json: { extension: '.megu', type: 'application/vnd.meguri+json' },
   drawio: { extension: '.drawio', type: 'application/vnd.jgraph.mxfile' },
   flow: { extension: '.flow.json', type: 'application/json' },
+  md: { extension: '.md', type: 'text/markdown' },
 } as const satisfies Record<DiagramFormat, { extension: string; type: string }>;
 
 /** The name of the text in a PNG file that holds the drawing, in the way of `encodeURIComponent`. */
 export const PNG_NAME = 'mxfile';
 
+/** All else in it is written back as it was, so there may be nothing that cannot be read. */
+function markdownOf(bytes: Uint8Array<ArrayBuffer>): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch (error) {
+    throw new DiagramError('the text is not in UTF-8', { cause: error });
+  }
+}
 async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   if (!isPng(bytes)) return new TextDecoder().decode(bytes);
   const inside = await textInPng(bytes, PNG_NAME);
@@ -37,26 +47,37 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`) Mermaid (`.mmd`) or PlantUML (`.puml`), which becomes one of our own form. Throws a `DiagramError` when it is something else.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`) Mermaid (`.mmd`) or PlantUML (`.puml`), which becomes one of our own form.
+ * A text of Markdown is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
-export async function readDiagram(source: string | Blob): Promise<Diagram> {
+export async function readDiagram(
+  source: string | Blob,
+  { name = nameOf(source) }: { name?: string | undefined } = {},
+): Promise<Diagram> {
+  const isNamed = /\.(?:md|markdown)$/iu.test(name);
   let text = source;
   if (typeof text !== 'string') {
     const bytes = new Uint8Array(await text.arrayBuffer());
     if (isZip(bytes)) return readVisio(bytes);
-    text = await textOf(bytes);
+    text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
+  if (isNamed) return readMarkdown(text);
   if (isPlant(text)) return readPlant(text);
   if (isMermaid(text)) return readMermaid(text);
-  if (!isOwn(text)) return readDrawio(text);
+  if (!isOwn(text)) return isMarkdown(text) ? readMarkdown(text) : readDrawio(text);
   const file = parseJson(text);
   return isFlow(file) ? readFlow(file) : readOwn(file);
 }
 
+const nameOf = (source: string | Blob): string =>
+  typeof source === 'object' && 'name' in source && typeof source.name === 'string'
+    ? source.name
+    : '';
 const WRITERS: Readonly<Record<DiagramFormat, (diagram: Diagram) => string>> = {
   json: writeOwn,
   drawio: writeDrawio,
   flow: writeFlow,
+  md: writeMarkdown,
 };
 /** The drawing as the text of a file: in the form it was opened from, and one that began here in our own. */
 export const writeDiagram = (diagram: Diagram, format: DiagramFormat = formatOf(diagram)): string =>

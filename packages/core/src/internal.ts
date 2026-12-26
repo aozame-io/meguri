@@ -86,6 +86,7 @@ export {
   withTableText,
 } from './editor/tableLooks';
 export { ITEM_LIST, LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
+export { pagesInMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
@@ -119,6 +120,7 @@ export { type Language, type Template, type TemplateKind } from './templates/tem
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
 export { SLIDE_LAYOUTS } from './editor/slides';
 export { type SlideSize, slideSizeOf } from './slide';
+export { THEME_NAMES } from './theme';
 export { isSmooth } from './shapes/knots';
 export type { Side } from './canvas/gaps';
 export { stepStamp } from './workflow/editing';

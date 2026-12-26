@@ -95,7 +95,7 @@ export function createSession(words: Words, drafts?: Drafts): Session {
     try {
       const file = await choose();
       if (file === undefined) return;
-      const diagram = await readDiagram(file.file);
+      const diagram = await readDiagram(file.file, { name: file.name });
       show(diagram, file.name, formOf(file.name) === undefined ? undefined : file.place);
     } catch (error) {
       const isNewer = error instanceof DiagramError && error.isNewer;
@@ -175,7 +175,7 @@ export function createSession(words: Words, drafts?: Drafts): Session {
       const draft = await drafts?.read();
       if (draft === undefined || state.edited || state.name !== undefined) return;
       try {
-        const diagram = await readDiagram(draft.text);
+        const diagram = await readDiagram(draft.text, { name: draft.name });
         now = diagram;
         set({ opened: diagram, name: draft.name });
       } catch {

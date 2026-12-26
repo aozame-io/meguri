@@ -46,6 +46,7 @@ import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
 import { tagCommands } from './tags';
 import { tellingCommands } from './telling';
+import { themeCommands } from './theming';
 import { variantCommands } from './variants';
 
 export type CommandOptions = {
@@ -118,7 +119,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   };
   const made = (shape: string, point: Point, home?: Placed): Shape => {
     const box = boxAt(editor.page(), point, sizeOf(shape));
-    const fresh = likeStandard(freshShape(shape, editor.layer(), box), editor.state().standard);
+    const fresh = likeStandard(editor, freshShape(shape, editor.layer(), box));
     const thing = shape === 'text' ? { ...fresh, text: richOf(newText()) } : fresh;
     return home === undefined ? thing : { ...standingIn(home, thing), parent: home.shape.id };
   };
@@ -199,6 +200,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...replaceCommands(editor),
     ...stacking(editor),
     ...slideCommands(editor, fit),
+    ...themeCommands(editor),
     ...standardCommands(editor),
     ...styleCommands(editor),
     ...tables,

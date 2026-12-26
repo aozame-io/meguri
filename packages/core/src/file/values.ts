@@ -6,6 +6,7 @@ import type { Box, Point } from '../canvas/geometry';
 import type { Sides } from '../stack';
 import { colorOf } from './color';
 import { DiagramError } from './error';
+import { FAR } from './find';
 
 /** `at` is the place in the file, such as `pages[0].things[3].box`. */
 export type Read<T> = (value: unknown, at: string) => T;
@@ -62,9 +63,11 @@ export const record =
       Object.entries(entry(value, at)).map(([name, one]) => [name, read(one, `${at}.${name}`)]),
     );
 
+/** For places and sizes. The way of a line that ends as far out as a number can say would be looked for without an end. */
 const numbers = (value: unknown, at: string, count: number): number[] => {
   const found = list(number)(value, at);
   if (found.length !== count) throw wrong(at, `${String(count)} numbers`);
+  if (found.some((one) => Math.abs(one) > FAR)) throw wrong(at, `numbers up to ${String(FAR)}`);
   return found;
 };
 export const point: Read<Point> = (value, at) => {
