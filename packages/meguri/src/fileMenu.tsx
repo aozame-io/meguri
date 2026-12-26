@@ -51,6 +51,7 @@ const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
 const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg'];
 
 const presented = ({ editor }: Stage, screens: Screens | undefined): Presented => ({
+  since: Date.now(),
   diagram: editor.diagram(),
   page: editor.page().id,
   screens,

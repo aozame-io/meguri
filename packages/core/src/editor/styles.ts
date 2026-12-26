@@ -10,6 +10,7 @@ import { anyOf } from '../shapes/things';
 import {
   NO_STYLES,
   STYLED_PARTS,
+  textStyleOf,
   type ColorStyle,
   type LengthStyle,
   type StyledPart,
@@ -21,31 +22,12 @@ import type { Editor } from './editor';
 import { patched } from './edits';
 import { isLength, lengthened, lengthOf, lengthsAt, lengthSeen } from './lengths';
 import { partsOf, withTableLook, withTableText } from './tableLooks';
+import { repapered } from './theming';
 import { colorCommands } from './usedColors';
 
 const COLOR_PARTS = ['fill', 'stroke', 'color'] as const;
 type Drawn = Shape | Line;
 
-/** What a style says of a text, without its name. */
-const textStyleOf = ({
-  size,
-  family,
-  bold,
-  italic,
-  underline,
-  strike,
-  lineHeight,
-  letterSpacing,
-}: TextStyleLook): TextStyleLook => ({
-  size,
-  family,
-  bold,
-  italic,
-  underline,
-  strike,
-  lineHeight,
-  letterSpacing,
-});
 const sameText = (a: TextStyleLook, b: TextStyleLook): boolean =>
   JSON.stringify(textStyleOf(a)) === JSON.stringify(textStyleOf(b));
 
@@ -130,7 +112,8 @@ function restyled(thing: Thing, was: Styles, is: Styles): Thing {
 
 const areStyled = anyOf((thing) => thing.styled !== undefined);
 /** The drawing with its things as their styles say. */
-export function withStyles(before: Diagram, now: Diagram): Diagram {
+export function withStyles(before: Diagram, next: Diagram): Diagram {
+  const now = repapered(before, next);
   const [was, is] = [allStyles(before), allStyles(now)];
   const pages = now.pages.map((page, at) =>
     (was === is && page === before.pages[at]) || !areStyled(page.things)
@@ -223,7 +206,8 @@ export function styleCommands(editor: Editor) {
       const named = <T extends { id: string }>(one: T): T =>
         one.id === id ? { ...one, name } : one;
       put(
-        ({ colors, texts, lengths }) => ({
+        ({ colors, texts, lengths, ...rest }) => ({
+          ...rest,
           colors: colors.map(named),
           texts: texts.map(named),
           lengths: lengths?.map(named),
@@ -266,7 +250,8 @@ export function styleCommands(editor: Editor) {
     },
     /** What goes by the style stays as it looks. */
     removeStyle(id: string): void {
-      put(({ colors, texts, lengths }) => ({
+      put(({ colors, texts, lengths, ...rest }) => ({
+        ...rest,
         colors: colors.filter((one) => one.id !== id),
         texts: texts.filter((one) => one.id !== id),
         lengths: lengths?.filter((one) => one.id !== id),

@@ -36,13 +36,15 @@ export function slotMarks({ scene, view, seen, prompts }: OverlayOptions): Mark[
               : `rotate(${String(rotation)} ${center.x.toFixed(1)} ${center.y.toFixed(1)})`,
         },
         [
-          mark('rect', { ...at, width, height }),
+          // In the color of the text to come, which can be read on the paper
+          mark('rect', { ...at, width, height, stroke: textLook.color }),
           ...(size < LEAST
             ? []
             : [
                 mark(
                   'text',
                   {
+                    fill: textLook.color,
                     x: at.x + room + (width - 2 * room) * across,
                     // The letters stand on their line, a good quarter below their middle
                     y: at.y + room + size / 2 + (height - 2 * room - size) * down + size * 0.36,

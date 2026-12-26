@@ -10,6 +10,7 @@ import {
   type Styles,
   type TextStyle,
 } from '../style';
+import type { ThemeFonts } from '../theme';
 import { extraIn, withExtraIn } from './extras';
 import type { Find } from './find';
 import { readSpacing } from './spacings';
@@ -47,13 +48,19 @@ const lengthStyle: Read<LengthStyle> = (value, at) => {
   const length = Math.min(MOST_GAP, Math.max(0, need('length', number)));
   return { id: need('id', string), name: need('name', string), length };
 };
+const themeFonts: Read<ThemeFonts | undefined> = (value, at) => {
+  const { need } = partsOf(value, at);
+  return { title: need('title', string), body: need('body', string) };
+};
 export const readStyles: Read<Styles> = (value, at) => {
   const { get } = partsOf(value, at);
   const lengths = get('lengths', list(lengthStyle), []);
+  const fonts = get('fonts', themeFonts, undefined);
   return {
     colors: get('colors', list(colorStyle), []),
     texts: get('texts', list(textStyle), []),
     ...(lengths.length === 0 ? {} : { lengths }),
+    ...(fonts === undefined ? {} : { fonts }),
   };
 };
 export const readStyled: Read<Styled> = (value, at) => {

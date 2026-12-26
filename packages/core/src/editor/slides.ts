@@ -6,6 +6,7 @@ import { SLIDE_SIZES, type Slide, type Slot } from '../slide';
 import type { Editor } from './editor';
 import { inserted, moved, removed } from './edits';
 import { layerOf } from './layers';
+import { dressed, isOfTheme } from './theming';
 
 export const SLIDE_LAYOUTS = [
   'cover',
@@ -200,8 +201,13 @@ export function slideCommands(editor: Editor, fit: () => void) {
     /** Puts a slide behind the page that is shown, and shows it. An empty drawing becomes that slide. */
     addSlide(name: string, layout: SlideLayout = 'content'): void {
       const like = model();
-      const next = newSlide(name, like?.slide ?? SLIDE_SIZES.wide, layout, like?.background);
-      const { pages } = editor.diagram();
+      const { pages, styles } = editor.diagram();
+      // A theme says itself what the paper is, and other colors of it are for other layouts
+      const background = isOfTheme(like?.background, styles) ? undefined : like?.background;
+      const next = dressed(
+        newSlide(name, like?.slide ?? SLIDE_SIZES.wide, layout, background),
+        styles,
+      );
       const isFirst = pages.length === 1 && like === undefined && isUntouched(editor.page());
       const at = place() + 1;
       // What is shown stays the page that a way back leads to
@@ -214,7 +220,17 @@ export function slideCommands(editor: Editor, fit: () => void) {
       else openPage(next.id);
     },
     layOutSlide(layout: SlideLayout): void {
-      editor.edit((page) => (page.slide === undefined ? page : inLayout(page, page.slide, layout)));
+      const { styles } = editor.diagram();
+      editor.edit((page) =>
+        page.slide === undefined ? page : dressed(inLayout(page, page.slide, layout), styles),
+      );
+    },
+    /** What the speaker reads. Typing on is one step back. */
+    note(text: string): void {
+      const notes = text === '' ? undefined : text;
+      editor.edit((page) => (page.notes === notes ? page : { ...page, notes }), {
+        group: `notes ${editor.page().id}`,
+      });
     },
     sizeSlides(size: Slide): void {
       editor.editAll((diagram) => resizedSlides(diagram, size));

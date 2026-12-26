@@ -194,6 +194,8 @@ export type Page = {
   readonly comments?: readonly Comment[] | undefined;
   /** Left out, the page has no end. */
   readonly slide?: Slide | undefined;
+  /** What the speaker wants to say. The others do not see it. */
+  readonly notes?: string | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;

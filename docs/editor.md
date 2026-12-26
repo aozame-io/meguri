@@ -1218,6 +1218,9 @@ empty drawing becomes the first slide. A drawing with something on it keeps its 
   while presenting.
 - With nothing chosen, “Slide” in the panel on the right has the size (16 to 9 or 4 to 3, for all slides) and “Change the
   layout”. Another layout keeps the texts that are written, also those it has no place for.
+- “Theme” has six sets of colors and fonts for all slides. The paper, the titles, the texts and the shapes that are added go
+  by it, and what got another color or font by hand keeps it. The fonts are below the themes. The colors are
+  [styles](#styles) of the drawing: change one there, and all slides follow.
 - What is dragged lines up with the edges and the middle of the slide too.
 
 A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
@@ -1236,6 +1239,10 @@ as there is room. The button there fills the screen too, where the browser can d
 
 A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
 Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
+
+“Speaker view” opens a window of its own with the page, the next one, your notes and the time. Leave it on your screen, put the
+slides on the one that the others see, and turn the pages in either. Write the notes under “Speaker notes” in the panel on
+the right, while nothing on the slide is chosen.
 
 It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
 of `@meguri-dev/core` does the same.
