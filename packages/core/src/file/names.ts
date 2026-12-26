@@ -193,6 +193,7 @@ export const PARAMS = [
   'endAngle',
   'arcWidth',
   'notch',
+  'arrowHead',
   'double',
   'glass',
   'swimlaneLine',

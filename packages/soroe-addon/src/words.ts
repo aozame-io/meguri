@@ -17,6 +17,14 @@ export type FlowWords = {
   after: (name: string, until: number) => string;
   /** The stories no longer show a screen that somebody has worked with. */
   out: string;
+  scenario: string;
+  allScenarios: string;
+  /** The screens and moves in words, below the drawing. */
+  list: string;
+  move: (to: string, label: string) => string;
+  noStory: string;
+  unknownStory: (id: string) => string;
+  storyOf: (screen: string) => string;
 };
 
 const en: FlowWords = {
@@ -33,6 +41,13 @@ const en: FlowWords = {
   screen: (n) => `Screen ${String(n)}`,
   after: (name, until) => `${name}, step ${String(until)}`,
   out: 'The stories no longer show this screen.',
+  scenario: 'Scenario',
+  allScenarios: 'All scenarios',
+  list: 'Screens and moves as a list',
+  move: (to, label) => (label === '' ? `To ${to}` : `To ${to}: ${label}`),
+  noStory: 'No story yet',
+  unknownStory: (id) => `There is no story “${id}”`,
+  storyOf: (screen) => `Story of ${screen}`,
 };
 const ja: FlowWords = {
   save: '保存',
@@ -48,6 +63,13 @@ const ja: FlowWords = {
   screen: (n) => `画面 ${String(n)}`,
   after: (name, until) => `${name}（${String(until)} 番目の操作のあと）`,
   out: 'この画面は、いまのストーリーには出てきません。',
+  scenario: 'シナリオ',
+  allScenarios: 'すべてのシナリオ',
+  list: '画面と遷移の一覧',
+  move: (to, label) => (label === '' ? `${to}へ` : `${to}へ：${label}`),
+  noStory: 'ストーリーはまだありません',
+  unknownStory: (id) => `ストーリー「${id}」がありません`,
+  storyOf: (screen) => `${screen}のストーリー`,
 };
 const zh: FlowWords = {
   save: '保存',
@@ -62,6 +84,13 @@ const zh: FlowWords = {
   screen: (n) => `页面 ${String(n)}`,
   after: (name, until) => `${name}（第 ${String(until)} 步之后）`,
   out: '现在的 story 中已没有这个页面。',
+  scenario: '场景',
+  allScenarios: '全部场景',
+  list: '页面与跳转列表',
+  move: (to, label) => (label === '' ? `到 ${to}` : `到 ${to}：${label}`),
+  noStory: '尚无 story',
+  unknownStory: (id) => `没有 story“${id}”`,
+  storyOf: (screen) => `${screen}的 story`,
 };
 export const wordsFor = (language: string): FlowWords =>
   language.startsWith('ja') ? ja : language.startsWith('zh') ? zh : en;

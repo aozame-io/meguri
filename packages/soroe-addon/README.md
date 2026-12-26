@@ -19,6 +19,9 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
   [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) reads.
 - **In a built catalog** there is no server to save with. The map is only looked at there, with the comments in the file.
 - **“Try the screens”** goes from one story to the next as the lines say, along one scenario if the file has some.
+- **One scenario** can be chosen above the map: what it does not pass is drawn faintly. **The list below the map** has
+  every screen and move in words, with links to the stories. A screen without a story says why, if the file has a
+  `noStoryReason`.
 - When somebody else changes the file, the page follows. With something unsaved it asks first, and never writes over it.
 
 ## Diagrams from play functions

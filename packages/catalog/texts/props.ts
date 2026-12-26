@@ -37,6 +37,8 @@ export const PROPS_JA: Words = {
     'ダークテーマで図を描く紙。`theme` は暗い紙に合う色で、`white` は白い紙にファイルの色のまま描きます。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
+  'The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.':
+    '目立たせるシナリオの ID（画面遷移図の `scenarios` のもの）。そのシナリオが通らない所は薄く描きます。図そのものは変わりません。省くと、すべて同じ濃さです。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使っている人の名前。書いたコメントに付きます。渡すと、`readOnly` のときもコメントを書けます。省くと、ファイルにあるコメントを読むだけです。コメントは `onChange` に渡る図に入ります。',
   'What paints the drawing: `svg` for the browser, `gpu` for the graphics card, which is quicker with large drawings. Where that cannot be used, the browser does it. Left out or `auto`, the browser does it also where there is no real graphics card, unless thousands of things are in sight. It is read once, when the editor is made.':
@@ -84,6 +86,8 @@ export const PROPS_ZH: Words = {
     '深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '只供查看：可以移动、缩放和下载，不能修改。',
+  'The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.':
+    '要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。',
   'What paints the drawing: `svg` for the browser, `gpu` for the graphics card, which is quicker with large drawings. Where that cannot be used, the browser does it. Left out or `auto`, the browser does it also where there is no real graphics card, unless thousands of things are in sight. It is read once, when the editor is made.':

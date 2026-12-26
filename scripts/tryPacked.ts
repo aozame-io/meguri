@@ -33,7 +33,7 @@ export const Plan = () => (
     workflow={{ steps, settings: (step, change) => <button onClick={() => change({ text: 'Lead' })}>{step.text}</button> }}
   />
 );
-export const Seen = () => <DiagramView label="Order" diagram={drawing} states={{ a: { fill: '#d5e8d4', says: 'Done' } }} />;
+export const Seen = () => <DiagramView label="Order" diagram={drawing} states={{ a: { fill: '#d5e8d4', says: 'Done' } }} onPress={({ id }) => { location.hash = id; }} />;
 `;
 
 /** Run without a bundler, which takes another way through `exports`. By Bun: what breaks only in Node does not show here. */

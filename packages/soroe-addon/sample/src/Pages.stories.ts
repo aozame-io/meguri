@@ -23,6 +23,9 @@ type Story = StoryObj<Page>;
 export const Coffee: Story = {
   args: { title: 'Coffee', lines: ['Dark roast', 'Light roast'], button: 'To the cart' },
 };
+export const SoldOut: Story = {
+  args: { title: 'Coffee', lines: ['Sold out until Monday'], button: 'Tell me' },
+};
 export const Checkout: Story = {
   args: { title: 'Checkout', lines: ['Name', 'Email'], button: 'Order' },
 };

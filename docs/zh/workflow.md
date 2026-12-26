@@ -204,14 +204,41 @@ export function Progress({ drawing, states }: Props) {
 - 颜色跟随页面的 `color-scheme`，在深色主题中会变为深色。`paper="white"` 则始终显示在白纸上。
 - 需要移动查看大图时，请改用 `<DiagramEditor readOnly />`。用于邮件或 PDF 时，先用 `withStates(diagram, states)` 得到带有状态的图，再传给 `drawPng` 或 `drawSvg`。
 
-| Prop        | 类型                 | 说明                                         |
-| ----------- | -------------------- | -------------------------------------------- |
-| `label`     | `string`             | 用几个词说明这是什么图，供屏幕阅读器使用     |
-| `diagram`   | `Diagram`            | 图                                           |
-| `page`      | `number`             | 第几页，从 0 开始。省略时为第一页            |
-| `states`    | `StepStates`         | 各步骤和线的状态，以 id 为键                 |
-| `paper`     | `'theme' \| 'white'` | 使用页面主题的颜色，或白纸。省略时为 `theme` |
-| `className` | `string`             | 用于在页面中的布局                           |
+| Prop        | 类型                           | 说明                                         |
+| ----------- | ------------------------------ | -------------------------------------------- |
+| `label`     | `string`                       | 用几个词说明这是什么图，供屏幕阅读器使用     |
+| `diagram`   | `Diagram`                      | 图                                           |
+| `page`      | `number`                       | 第几页，从 0 开始。省略时为第一页            |
+| `states`    | `StepStates`                   | 各步骤和线的状态，以 id 为键                 |
+| `onPress`   | `(step: WorkflowStep) => void` | 步骤被按下时。传入后，每个步骤都是按钮       |
+| `paper`     | `'theme' \| 'white'`           | 使用页面主题的颜色，或白纸。省略时为 `theme` |
+| `className` | `string`                       | 用于在页面中的布局                           |
+
+### 按下步骤时
+
+传入 `onPress` 后，应用会得知哪个步骤被按下，例如用来显示谁在何时批准。
+
+```tsx file=Pressed.tsx
+import { DiagramView, type Diagram, type WorkflowStep } from 'meguri/react';
+import { useState } from 'react';
+
+export function Pressed({ diagram }: { diagram: Diagram }) {
+  const [step, setStep] = useState<WorkflowStep>();
+  return (
+    <>
+      <DiagramView label="Expenses of June" diagram={diagram} onPress={setStep} />
+      <p role="status">
+        {step === undefined ? '' : `${step.text}: ${step.data['approver'] ?? ''}`}
+      </p>
+    </>
+  );
+}
+```
+
+- 收到的步骤与 `workflowOf` 返回的相同：`id`、`kind`、`text`、`data`、`box`。按下步骤中的图标等内容，也算按下该步骤。
+- 每个步骤都会成为按钮：用 Tab 键依次移动，用 Enter 键或空格键按下，屏幕阅读器会读出步骤的文字和 `says`。状态改变后，焦点仍留在同一步骤上。
+- 线不会成为按钮。按钮中不能包含链接，因此步骤上的链接会被去掉。
+- 不传 `onPress` 时，图仍只是一张图片，Tab 键也不会停留。
 
 ## 完整示例
 
