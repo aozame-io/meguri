@@ -8,6 +8,8 @@ export type Graph = {
   readonly edges: readonly (readonly [from: number, to: number])[];
   /** How far a flow puts its rows apart, where there is something to write beside the lines. */
   readonly between?: number | undefined;
+  /** How far apart things stand that are beside each other, if not as far as they always do. */
+  readonly gap?: number | undefined;
 };
 /** The middle of each node. Where the whole stands on the sheet is up to the caller. */
 export type Places = Point[];
@@ -62,7 +64,7 @@ function partsOf(graph: Graph): number[][] {
   return parts;
 }
 
-function partOf({ nodes, edges, between }: Graph, part: readonly number[]): Graph {
+function partOf({ nodes, edges, between, gap }: Graph, part: readonly number[]): Graph {
   const numbers = new Map(part.map((node, i) => [node, i]));
   return {
     nodes: part.flatMap((node) => nodes[node] ?? []),
@@ -71,11 +73,13 @@ function partOf({ nodes, edges, between }: Graph, part: readonly number[]): Grap
       return a === undefined || b === undefined ? [] : [[a, b]];
     }),
     between,
+    gap,
   };
 }
 
 /** Lays each part out by itself, and puts them in rows, so that all together is about as wide as a page. */
 export function inParts(graph: Graph, layout: (part: Graph) => Places): Places {
+  const { gap = GAP } = graph;
   const made = partsOf(graph).map((part) => {
     const places = layout(partOf(graph, part));
     let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -88,7 +92,7 @@ export function inParts(graph: Graph, layout: (part: Graph) => Places): Places {
     });
     return { part, places, left, top, width: right - left, height: bottom - top };
   });
-  const area = made.reduce((sum, { width, height }) => sum + (width + GAP) * (height + GAP), 0);
+  const area = made.reduce((sum, { width, height }) => sum + (width + gap) * (height + gap), 0);
   const most = Math.max(...made.map(({ width }) => width), Math.sqrt(area) * 1.3);
   const all: Places = graph.nodes.map(() => ({ x: 0, y: 0 }));
   let [x, y, high] = [0, 0, 0];
@@ -96,13 +100,13 @@ export function inParts(graph: Graph, layout: (part: Graph) => Places): Places {
   made
     .toSorted((a, b) => b.part.length - a.part.length)
     .forEach((one) => {
-      if (x > 0 && x + one.width > most) [x, y, high] = [0, y + high + GAP, 0];
+      if (x > 0 && x + one.width > most) [x, y, high] = [0, y + high + gap, 0];
       one.part.forEach((node, i) => {
         const place = one.places[i];
         if (place !== undefined)
           all[node] = { x: place.x - one.left + x, y: place.y - one.top + y };
       });
-      x += one.width + GAP;
+      x += one.width + gap;
       high = Math.max(high, one.height);
     });
   return all;

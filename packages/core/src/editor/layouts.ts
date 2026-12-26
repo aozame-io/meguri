@@ -5,23 +5,57 @@ import type { Graph, Places } from '../layout/graph';
 import { flowDown, flowRight } from '../layout/layered';
 import { organic } from '../layout/organic';
 import { circle, radial } from '../layout/round';
+import { chart, mindMap, treeDown, treeRight } from '../layout/trees';
 import type { End, Line, Page, Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { ROW } from '../shapes/tables';
 import { movedLine, patched, turnAround } from './edits';
+import { treeEnds } from './treeEnds';
 
-export const LAYOUTS = ['down', 'right', 'radial', 'circle', 'organic', 'apart'] as const;
+export const LAYOUTS = [
+  'down',
+  'right',
+  'tree',
+  'treeRight',
+  'chart',
+  'mind',
+  'radial',
+  'circle',
+  'organic',
+  'apart',
+  'lines',
+] as const;
 export type LayoutName = (typeof LAYOUTS)[number];
+export type LayoutSpace = {
+  /** How far apart things stand that are beside each other. */
+  readonly gap: number;
+  /** Whether what goes down goes up, and what goes to the right to the left. */
+  readonly isTurned: boolean;
+};
+export const LAYOUT_SPACE: LayoutSpace = { gap: 40, isTurned: false };
 
-const ORDERS: Readonly<Record<Exclude<LayoutName, 'apart'>, (graph: Graph) => Places>> = {
+const ORDERS: Readonly<Record<Exclude<LayoutName, 'apart' | 'lines'>, (graph: Graph) => Places>> = {
   down: flowDown,
   right: flowRight,
+  tree: treeDown,
+  treeRight,
+  chart,
+  mind: mindMap,
   radial,
   circle,
   organic,
 };
-/** Between things that lay on each other. */
-const APART = 10;
+/** Things that lay on each other are only so much of the usual room apart. */
+const APART = 0.25;
+/** Whether a layout has a way to go, and which. */
+const AXES: Partial<Readonly<Record<LayoutName, 'x' | 'y'>>> = {
+  down: 'y',
+  tree: 'y',
+  chart: 'y',
+  right: 'x',
+  treeRight: 'x',
+  mind: 'x',
+};
 
 /** Which of the nodes an end is at: itself, or something that lies in it. */
 function nodeAt(family: Family, nodes: ReadonlyMap<string, number>, { thing }: End) {
@@ -31,6 +65,10 @@ function nodeAt(family: Family, nodes: ReadonlyMap<string, number>, { thing }: E
     .map((one) => nodes.get(one.id))
     .find((node) => node !== undefined);
 }
+
+/** Whether an end is at one of the nodes itself: what lies in one is not in its middle. */
+const isOneOf = (nodes: ReadonlyMap<string, number>, { thing }: End): boolean =>
+  thing !== undefined && nodes.has(thing);
 
 /** Those that find their own place: a lifeline stands where its messages need it. */
 export const canBeLaidOut = (thing: Thing | undefined): boolean =>
@@ -47,7 +85,12 @@ const cornerOf = (boxes: readonly Box[]): Point => {
 };
 
 /** The page with the boxes in new places. The corner of all together stays where it is. */
-export function laidOut(page: Page, boxes: ReadonlyMap<string, Box>, name: LayoutName): Page {
+export function laidOut(
+  page: Page,
+  boxes: ReadonlyMap<string, Box>,
+  name: LayoutName,
+  { gap, isTurned }: LayoutSpace = LAYOUT_SPACE,
+): Page {
   if (boxes.size < 2) return page;
   const family = familyOf(page.things);
   const nodes = [...boxes.values()];
@@ -59,10 +102,17 @@ export function laidOut(page: Page, boxes: ReadonlyMap<string, Box>, name: Layou
     const [from, to] = [thing.from, thing.to].map((end) => nodeAt(family, numbers, end));
     if (from !== undefined && to !== undefined) joins.set(thing.id, [from, to]);
   });
-  const places =
-    name === 'apart'
-      ? apart(nodes, nodes.map(middle), APART)
-      : ORDERS[name]({ nodes, edges: [...joins.values()] });
+  const middles = nodes.map(middle);
+  const found = (): Places => {
+    if (name === 'lines') return middles;
+    if (name === 'apart') return apart(nodes, middles, gap * APART);
+    return ORDERS[name]({ nodes, edges: [...joins.values()], gap });
+  };
+  const axis = isTurned ? AXES[name] : undefined;
+  const places = found().map(({ x, y }) => ({
+    x: axis === 'x' ? 0 - x : x,
+    y: axis === 'y' ? 0 - y : y,
+  }));
   const corners = places.map(({ x, y }, i): Box => {
     const { width, height } = nodes[i] ?? { width: 0, height: 0 };
     return { x: x - width / 2, y: y - height / 2, width, height };
@@ -76,8 +126,22 @@ export function laidOut(page: Page, boxes: ReadonlyMap<string, Box>, name: Layou
       return { x: 0, y: 0 };
     return { x: Math.round(box.x + by.x) - from.x, y: Math.round(box.y + by.y) - from.y };
   });
+  const lineOf = (line: Line): Line => {
+    const join = joins.get(line.id);
+    const after = lineAfter(line, join, moves, name);
+    const [from, to] = join?.map((node) => corners[node]) ?? [];
+    if (from === undefined || to === undefined || join?.[0] === join?.[1]) return after;
+    const ends = treeEnds(name, gap, from, to);
+    if (ends === undefined) return after;
+    return {
+      ...after,
+      via: [],
+      from: { ...after.from, at: isOneOf(numbers, after.from) ? ends[0] : undefined },
+      to: { ...after.to, at: isOneOf(numbers, after.to) ? ends[1] : undefined },
+    };
+  };
   const change = (thing: Thing): Thing => {
-    if (thing.kind === 'line') return lineAfter(thing, joins.get(thing.id), moves, name);
+    if (thing.kind === 'line') return lineOf(thing);
     const own = moves[numbers.get(thing.id) ?? -1];
     if (own === undefined || thing.kind !== 'shape' || (own.x === 0 && own.y === 0)) return thing;
     const within = turned(own, { x: 0, y: 0 }, -turnAround(page, thing));
@@ -101,7 +165,7 @@ function lineAfter(
   const [from, to] = join;
   const [by, other] = [moves[from], moves[to]];
   if (by === undefined || other === undefined) return line;
-  if (by.x === other.x && by.y === other.y) return movedLine(line, by);
+  if (name !== 'lines' && by.x === other.x && by.y === other.y) return movedLine(line, by);
   if (name === 'apart') return line;
   const isFree = line.via.length === 0 && line.from.at === undefined && line.to.at === undefined;
   return isFree

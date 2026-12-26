@@ -279,16 +279,16 @@ Bo,IT,Ann,#d5e8d4
 Cy,HR,Ann,#d5e8d4
 ```
 
-| Word                                                         | What it says                                                                                                                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`, `style`                                             | The text of a shape, and its look as in a `.drawio` file                                                                                                |
-| `stylename`, `styles`, `unknownstyle`, `labelname`, `labels` | A look or a text by what a column says                                                                                                                  |
-| `connect`                                                    | A line to each row that is named in the `from` column, looked up in the `to` column. `label`, `fromlabel`, `tolabel`, `style` and `invert` are optional |
-| `parent`, `parentstyle`, `identity`                          | The column that names the row it lies in, and the look of that one                                                                                      |
-| `width`, `height`, `padding`                                 | A number, `auto`, or `@` and the name of a column                                                                                                       |
-| `layout`                                                     | `auto`, `verticalflow`, `horizontalflow`, `organic`, `circle`, or `none` with the columns of `left` and `top`                                           |
-| `levelspacing`                                               | The least space between two rows of a flow                                                                                                              |
-| `ignore`, `link`                                             | Columns that are not kept with the shape, and the one with its address                                                                                  |
+| Word                                                         | What it says                                                                                                                                                |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`, `style`                                             | The text of a shape, and its look as in a `.drawio` file                                                                                                    |
+| `stylename`, `styles`, `unknownstyle`, `labelname`, `labels` | A look or a text by what a column says                                                                                                                      |
+| `connect`                                                    | A line to each row that is named in the `from` column, looked up in the `to` column. `label`, `fromlabel`, `tolabel`, `style` and `invert` are optional     |
+| `parent`, `parentstyle`, `identity`                          | The column that names the row it lies in, and the look of that one                                                                                          |
+| `width`, `height`, `padding`                                 | A number, `auto`, or `@` and the name of a column                                                                                                           |
+| `layout`                                                     | `auto`, `verticalflow`, `horizontalflow`, `verticaltree`, `horizontaltree`, `orgchart`, `organic`, `circle`, or `none` with the columns of `left` and `top` |
+| `levelspacing`                                               | The least space between two rows of a flow                                                                                                                  |
+| `ignore`, `link`                                             | Columns that are not kept with the shape, and the one with its address                                                                                      |
 
 `list`, `container`, `nodespacing` and `edgespacing` do nothing. A picture with an address of another server is not
 loaded.
@@ -742,11 +742,19 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 
 - “Flow down” and “Flow to the right” put each shape after those whose lines lead to it, in rows or in columns.
   Where the lines go in a circle, some of them lead back.
+- “Tree down” and “Tree to the right” put what comes from a shape beside each other, and the shape in the middle of
+  them. The lines go from the middle of one side to the middle of the other.
+- “Organization chart” is such a tree where the last ones hang one under the other, so that it does not get so wide.
+- “Mind map” puts the first shape in the middle, and what comes from it on its left and right.
 - “Rings around the first one” puts the shape where the lines begin in the middle, and the others on rings around it.
 - “One circle” puts all of them on a circle.
 - “Groups by their lines” brings together what many lines join, which shows the groups in a large drawing.
 - “Move apart what overlaps” only moves shapes that lie on each other or have less than 10 pixels
   between them, by as little as it can.
+- “Only find new ways for the lines” leaves the shapes where they are.
+
+“Space between” says how far apart they stand, and “The other way round” lets what goes down go up, and what goes to the
+right go to the left. Both are for the next press of a button. What only moves apart has a quarter of the space between.
 
 With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
 which keeps its size, as long as lines join it there and it has no auto layout. What is locked stays, and so do lifelines. What lies in a container goes along with it, and

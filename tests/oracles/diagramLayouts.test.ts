@@ -105,6 +105,11 @@ oracle<Drawing>({
     const page = pageOf(drawing);
     const after = laidOut(page, boxesIn(page), name);
     const found = [...boxesIn(after).values()];
+    if (name === 'lines') {
+      // Only the lines go other ways
+      expect(found).toEqual([...boxesIn(page).values()]);
+      return;
+    }
     found.forEach((a, i) => {
       found.slice(i + 1).forEach((b) => {
         expect(isOn(a, b)).toBe(false);

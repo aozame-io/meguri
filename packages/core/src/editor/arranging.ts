@@ -7,7 +7,7 @@ import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { grouped, isGroup, ungrouped } from './groups';
-import { canBeLaidOut, laidOut, type LayoutName } from './layouts';
+import { canBeLaidOut, LAYOUT_SPACE, laidOut, type LayoutName, type LayoutSpace } from './layouts';
 import { aligned, sameSize, spreadOut, type AlignTo, type Axis } from './lineUp';
 
 const withLock = (page: Page, ids: Iterable<string>, locked: boolean): Page =>
@@ -17,6 +17,8 @@ const lockedIn = (page: Page): string[] =>
   page.things.flatMap((thing) => (thing.locked && thing.kind !== 'layer' ? [thing.id] : []));
 
 export function arranging(editor: Editor) {
+  /** Stays for the next layout, and is no part of the drawing. */
+  let space = LAYOUT_SPACE;
   /** The chosen shapes with their boxes: as they are seen, or before their turn. */
   const boxes = (turned: boolean): Map<string, Box> => {
     const { placed } = editor.scene();
@@ -66,13 +68,17 @@ export function arranging(editor: Editor) {
       if (id !== undefined) editor.select([id]);
     },
     inLayout: (): number => forLayout().length,
+    layoutSpace: (): LayoutSpace => space,
+    setLayoutSpace(change: Partial<LayoutSpace>): void {
+      space = { ...space, ...change };
+    },
     layOut(name: LayoutName): void {
       const { placed } = editor.scene();
       const seen = forLayout().flatMap((id): [string, Box][] => {
         const box = placed.has(id) ? editor.bounds([id]) : undefined;
         return box === undefined ? [] : [[id, box]];
       });
-      editor.edit((page) => laidOut(page, new Map(seen), name));
+      editor.edit((page) => laidOut(page, new Map(seen), name, space));
     },
     /** How many shapes would be lined up. */
     inRow: (): number => boxes(true).size,
