@@ -43,6 +43,8 @@ export async function writeBeside({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
   const field = await canvas.findByRole<HTMLTextAreaElement>('textbox', { name: 'Text' });
+  // The drawing can come after its window
+  await waitFor(() => expect(drawing.querySelector('[data-thing]')).not.toBeNull());
   const before = drawing.querySelectorAll('[data-thing]').length;
   await userEvent.type(field, '{Control>}{End}{/Control}{Enter}  C --> Thanks');
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(before + 2));
