@@ -87,6 +87,7 @@ const tell = async (control: Control, name: string, value: string): Promise<void
   control.dispatchEvent(new Event(name, { bubbles: true }));
   await flush();
 };
+const TYPED = 'typed';
 /** What can be done to a control: one thing, or one for each other choice. */
 function doings(control: Control): (readonly [string, (found: Control) => Promise<void>])[] {
   if (control instanceof HTMLSelectElement)
@@ -97,7 +98,7 @@ function doings(control: Control): (readonly [string, (found: Control) => Promis
     const next = String(Number(control.value) + (control.value === control.max ? -3 : 3));
     return [[next, (found) => tell(found, 'input', next)]];
   }
-  if (control.type === 'text') return [['typed', (found) => tell(found, 'input', 'typed')]];
+  if (control.type === 'text') return [[TYPED, (found) => tell(found, 'input', TYPED)]];
   return [
     [
       'pressed',
@@ -131,8 +132,6 @@ const OPENING: ReadonlySet<string> = new Set([
   'Text / Text color: #000000',
   'Colors in the selection / Color 1 (2×): #ffffff',
   'Colors in the selection / Color 2 (2×): #000000',
-  'Tags / New tag',
-  'Link and data / Name of the new value',
   'Auto layout / Limit how small and large it gets',
   'Arrange by the lines / Only find new ways for the lines',
   'Arrange by the lines / Space between',
@@ -177,7 +176,8 @@ test.each(Object.keys(SAMPLES))(
           const edits = editor.edits();
           await act(found(name));
           if (editor.edits() === edits) {
-            idle.push(name);
+            // A text can be for the button beside it, which is tried on its own
+            if (to !== TYPED) idle.push(name);
             // What it opened is closed again
             if (found(name).getAttribute('aria-expanded') === 'true') await act(found(name));
             return;
