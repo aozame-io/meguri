@@ -49,7 +49,7 @@ const en: Words = {
     'This file was saved by a newer version of the app. Open the app again to update it, then try once more.',
   notSaved: 'The file could not be saved. “Save as” puts the diagram in another place.',
   markdown:
-    'Each Mermaid diagram of this Markdown file is a page here. Saving changes only their text: places, sizes and shadows are not kept. “Save as” with .megu keeps them.',
+    'Each Mermaid diagram of this Markdown file is a page here. Saving changes only their text: places, sizes and shadows are not kept. “Save as” with .megu keeps them. “Edit the whole document” in the File menu is for the words.',
   bareMarkdown:
     'There is no Mermaid diagram in this Markdown file that can be shown here. What you draw is added at its end as one.',
   discard: {
@@ -83,7 +83,7 @@ const ja: Words = {
     'このファイルは、新しいバージョンのアプリで保存されています。アプリを開き直して更新してから、もう一度開いてください。',
   notSaved: 'ファイルを保存できませんでした。「名前を付けて保存」で別の場所に保存できます。',
   markdown:
-    'この Markdown ファイルの Mermaid の図を、1 つずつページにしています。保存すると図のテキストだけが変わり、場所、大きさ、影は残りません。残したいときは「名前を付けて保存」で .megu にしてください。',
+    'この Markdown ファイルの Mermaid の図を、1 つずつページにしています。保存すると図のテキストだけが変わり、場所、大きさ、影は残りません。残したいときは「名前を付けて保存」で .megu にしてください。文章は「ファイル」メニューの「文章全体を直す」で直せます。',
   bareMarkdown:
     'この Markdown ファイルには、ここで表示できる Mermaid の図がありません。図を描いて保存すると、ファイルの最後に入ります。',
   discard: {
@@ -116,7 +116,7 @@ const zh: Words = {
   newer: '此文件由更新版本的应用保存。请重新打开应用以更新，然后再试一次。',
   notSaved: '无法保存文件。可以用“另存为”保存到其他位置。',
   markdown:
-    '此 Markdown 文件中的每个 Mermaid 图在这里是一个页面。保存时只更改图的文本，不保留位置、大小和阴影。要保留它们，请用“另存为”保存为 .megu。',
+    '此 Markdown 文件中的每个 Mermaid 图在这里是一个页面。保存时只更改图的文本，不保留位置、大小和阴影。要保留它们，请用“另存为”保存为 .megu。文字可以用“文件”菜单中的“编辑整个文档”修改。',
   bareMarkdown:
     '此 Markdown 文件中没有可以在这里显示的 Mermaid 图。绘制后保存，图会添加到文件末尾。',
   discard: { title: '放弃更改？', text: '上次保存之后的更改将会丢失。', yes: '放弃' },

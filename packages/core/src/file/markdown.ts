@@ -101,6 +101,69 @@ export function readMarkdown(source: string): Diagram {
   };
 }
 
+const named = (page: Page, id: string, name: string): Page => ({ ...page, id, name });
+const LINE_ENDS = /\r\n?/gu;
+/** What was typed in a field, which knows only one end of a line, with the ends of the lines as they were in the file. */
+function withLineEnds(source: string, typed: string): string {
+  const now = typed.replaceAll(LINE_ENDS, '\n');
+  if (!source.includes('\r')) return now;
+  const [old, next] = [source.split(/(?<=\n)/u), now.split(/(?<=\n)/u)];
+  const isKept = (line: string | undefined, own: string | undefined): boolean =>
+    line !== undefined && line.replaceAll(LINE_ENDS, '\n') === own;
+  const changed = next.findIndex((line, i) => !isKept(old[i], line));
+  const before = changed === -1 ? next.length : changed;
+  const room = Math.min(old.length, next.length) - before;
+  const ends = Array.from({ length: room }, (_, i) => isKept(old.at(-1 - i), next.at(-1 - i)));
+  const after = ends.includes(false) ? ends.indexOf(false) : room;
+  const beside = [old[before], old[before - 1]].find((line) => line?.endsWith('\n') === true) ?? '';
+  const middle = next.slice(before, next.length - after).join('');
+  return [
+    ...old.slice(0, before),
+    beside.endsWith('\r\n') ? middle.replaceAll('\n', '\r\n') : middle,
+    ...old.slice(old.length - after),
+  ].join('');
+}
+
+/**
+ * The drawing after somebody wrote in the text of its file. A page whose diagram says the same stays as it is, with its places, and
+ * one that says something else now is still the same page.
+ */
+export function rewrittenMarkdown(diagram: Diagram, typed: string): Diagram {
+  const was = writeMarkdown(diagram);
+  const source = withLineEnds(was, typed);
+  if (was === source) return diagram;
+  const next = readMarkdown(source);
+  const { parts = [], blocks = [] } = next.markdown ?? {};
+  const left = new Map(diagram.pages.map((page) => [page, blockText(page)]));
+  const same = blocks.map(({ inner, indent }) => {
+    const text = dedented(inner, indent);
+    const found = [...left].find(([, own]) => own === text)?.[0];
+    if (found !== undefined) left.delete(found);
+    return found;
+  });
+  const others = [...left.keys()];
+  const known = blocks.map(({ page: read, open, inner, close, indent }, i): MarkdownBlock => {
+    const own = same[i];
+    const id = own === undefined ? (others.shift()?.id ?? read.id) : own.id;
+    const page = named(own ?? read, id, read.name);
+    return { page, open, inner, close, indent };
+  });
+  const pages = known.map(({ page }) => page);
+  return {
+    ...diagram,
+    pages: pages.length === 0 ? next.pages : pages,
+    markdown: { parts, blocks: known },
+  };
+}
+/** The pages by what stands in their code blocks. */
+export const pagesInMarkdown = ({ pages }: Diagram): Map<string, Page> =>
+  new Map(
+    pages.flatMap((page) => {
+      const text = blockText(page);
+      return text === undefined ? [] : [[text.trim(), page] as const];
+    }),
+  );
+
 /** The file with what was changed on its pages. A page that is new comes at the end, and one that is gone takes its diagram with it. */
 export function writeMarkdown({ pages, markdown }: Diagram): string {
   const { parts = [''], blocks = [] } = markdown ?? {};

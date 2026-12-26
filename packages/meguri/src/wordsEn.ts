@@ -6,6 +6,7 @@ import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { DOCUMENT_WORDS } from './documentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
@@ -74,6 +75,7 @@ export const en: DiagramWords = {
   ...COMBINE_WORDS.en,
   ...EDGE_WORDS.en,
   ...EFFECT_WORDS.en,
+  ...DOCUMENT_WORDS.en,
   ...EXPLORE_WORDS.en,
   ...RULE_WORDS.en,
   ...SLIDE_WORDS.en,

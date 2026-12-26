@@ -72,6 +72,7 @@ export {
   withTableText,
 } from './editor/tableLooks';
 export { ITEM_LIST, LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
+export { pagesInMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';

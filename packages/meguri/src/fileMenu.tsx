@@ -13,6 +13,7 @@ import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
+import { DocumentWindow } from './documentWindow';
 import type { DownloadKind, Wanted } from './downloads';
 import { PictureWindow, type Pictured } from './pictureWindow';
 import { PresentWindow, type Presented } from './presentWindow';
@@ -70,7 +71,8 @@ const picturedNow = ({ editor }: Stage): Pictured => ({
 export function FileMenu(props: FileMenuProps) {
   const { stage, words, readOnly, hasSteps, fromTextId, fromTemplateId, onSave, onDownload } =
     props;
-  const [pictureId, printId] = [useId(), useId()];
+  const [pictureId, printId, documentId] = [useId(), useId(), useId()];
+  const [whole, setWhole] = useState(false);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
   const editor = stage?.editor;
@@ -96,6 +98,9 @@ export function FileMenu(props: FileMenuProps) {
               <>
                 <MenuItem title={words.fromText} opens={fromTextId} />
                 <MenuItem title={words.asText} onClick={props.onText} />
+                {files.includes('md') ? (
+                  <MenuItem title={words.asDocument} onClick={() => setWhole(true)} />
+                ) : null}
                 {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
                 <MenuItem
                   title={hasSlides ? words.addSlide : words.makeSlides}
@@ -150,6 +155,14 @@ export function FileMenu(props: FileMenuProps) {
       </Menu>
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
+      {whole && stage !== undefined ? (
+        <DocumentWindow
+          id={documentId}
+          stage={stage}
+          words={words}
+          onClose={() => setWhole(false)}
+        />
+      ) : null}
       {began === undefined ? null : (
         <PresentWindow began={began} words={words} onClose={() => setBegan(undefined)} />
       )}

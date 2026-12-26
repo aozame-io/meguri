@@ -41,6 +41,12 @@ export const FromMarkdown: Story = {
   args: { label: 'How we ship', defaultDiagram: markdown },
 };
 
+/** “Edit the whole document” in the File menu shows the text of a Markdown file as it is written and as it is read. A `mermaid` code block written there becomes a page. */
+export const WholeDocument: Story = {
+  args: { label: 'How we ship', defaultDiagram: markdown },
+  play: inEnglish(plays.writeDocument),
+};
+
 /** “Edit the look as text…” in the menu of a shape shows its look as a `.drawio` file has it, for what the panel has no field for. */
 export const LookAsText: Story = {
   play: inEnglish(plays.writeLook),

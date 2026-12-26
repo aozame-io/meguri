@@ -145,6 +145,9 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
 
+“Edit the whole document” in the File menu opens the text of the file with the text as it is read beside it, diagrams included. Write
+the words there, or a new `mermaid` block, which becomes a page. Pictures of the file are shown as their names only, and HTML as its text.
+
 `readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
 it. `writeDiagram(diagram)` gives the whole file again.
 
