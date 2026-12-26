@@ -11,6 +11,10 @@ export function picked(selection: Selection, id: string, adds: boolean): Selecti
 export const framed = (before: Selection, inside: readonly string[], adds: boolean): Selection =>
   adds ? [...new Set([...before, ...inside])] : inside;
 
+/** What is still chosen after a frame that takes away what is in it. */
+export const without = (before: Selection, inside: readonly string[]): Selection =>
+  before.filter((id) => !inside.includes(id));
+
 /** The next thing in the order of the sheet, or the one before; none after the last. */
 export function neighbor(
   order: readonly string[],

@@ -33,6 +33,7 @@ import { EffectsPart } from './effectsPart';
 import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
+import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
@@ -254,6 +255,9 @@ export function FormatPanel({
           <BorderPart key={ids.join(' ')} {...some} look={look} shape={shape} />
           <PaintsPart {...some} look={look} />
         </>
+      )}
+      {shape === undefined || isCell || isText ? null : (
+        <FormPart key={`form ${ids.join(' ')}`} {...some} shape={shape} />
       )}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}

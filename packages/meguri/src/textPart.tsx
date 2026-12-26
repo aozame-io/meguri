@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Shape, TextLook } from '@meguri-dev/core';
-import { listsSeen, withTableList, withTableText } from '@meguri-dev/core/internal';
+import { CELL, isLane, listsSeen, withTableList, withTableText } from '@meguri-dev/core/internal';
 
 import {
   AlignCenterIcon,
@@ -21,6 +21,7 @@ import { JustifyIcon } from './justifyIcon';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
 import { FlowRows } from './textFlowRows';
+import { TextPlaceRows } from './textPlaceRows';
 
 import s from './panel.module.css';
 
@@ -174,6 +175,12 @@ export function TextPart({
         step={0.1}
         unit="px"
         onChange={(letterSpacing) => set({ letterSpacing }, 'letterSpacing')}
+      />
+      <TextPlaceRows
+        words={words}
+        look={look}
+        hasPlace={shape !== undefined && !isLane(shape) && shape.shape !== CELL}
+        set={set}
       />
       <FlowRows words={words} look={look} isBox={shape !== undefined} set={set} />
       <ColorRow

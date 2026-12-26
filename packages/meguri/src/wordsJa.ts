@@ -14,6 +14,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
+import { FORM_WORDS } from './formWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { GUIDE_WORDS } from './guideWords';
@@ -70,6 +71,7 @@ export const ja: DiagramWords = {
   ...GUIDE_WORDS.ja,
   ...EXPORT_WORDS.ja,
   ...PAINT_WORDS.ja,
+  ...FORM_WORDS.ja,
   ...WAY_WORDS.ja,
   ...PICTURE_WORDS.ja,
   ...PICTURE_LOOK_WORDS.ja,
@@ -254,6 +256,8 @@ export const ja: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: 'ネットワーク',
+    cloud: 'クラウド',
+    cluster: 'Kubernetes',
     arrows: '矢印',
     entities: '実体と関連（ER 図）',
     signs: '図形と記号',

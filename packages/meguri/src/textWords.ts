@@ -1,4 +1,6 @@
 /** The words for how letters look. */
+import type { TextPlace } from './textPlaceRows';
+
 export type TextWords = {
   textColor: string;
   font: string;
@@ -24,6 +26,13 @@ export type TextWords = {
   paragraphGap: string;
   lineHeight: string;
   letterSpacing: string;
+  /** Where the text of a shape stands. */
+  textPlace: string;
+  textPlaces: Readonly<Record<TextPlace, string>>;
+  sideways: string;
+  wraps: string;
+  textBack: string;
+  textEdge: string;
   /** How far the text stays from the edges of its shape. */
   textSides: string;
   textEnds: string;
@@ -65,6 +74,22 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     paragraphGap: 'Paragraph spacing',
     lineHeight: 'Line height',
     letterSpacing: 'Letter spacing',
+    textPlace: 'Place of the text',
+    textPlaces: {
+      'above-left': 'Above on the left',
+      above: 'Above',
+      'above-right': 'Above on the right',
+      left: 'On the left',
+      on: 'On the shape',
+      right: 'On the right',
+      'below-left': 'Below on the left',
+      below: 'Below',
+      'below-right': 'Below on the right',
+    },
+    sideways: 'Write upwards',
+    wraps: 'Break long lines',
+    textBack: 'Behind the text',
+    textEdge: 'Frame of the text',
     textSides: 'Room at the sides',
     textEnds: 'Room above and below',
     letters: 'Chosen letters',
@@ -99,6 +124,22 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     paragraphGap: '段落の間',
     lineHeight: '行間',
     letterSpacing: '字間',
+    textPlace: '文字の位置',
+    textPlaces: {
+      'above-left': '左上',
+      above: '上',
+      'above-right': '右上',
+      left: '左',
+      on: '図形の中',
+      right: '右',
+      'below-left': '左下',
+      below: '下',
+      'below-right': '右下',
+    },
+    sideways: '下から上へ書く',
+    wraps: '長い行を折り返す',
+    textBack: '文字の背景',
+    textEdge: '文字の枠線',
     textSides: '文字の左右の余白',
     textEnds: '文字の上下の余白',
     letters: '選んだ文字',
@@ -133,6 +174,22 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     paragraphGap: '段落间距',
     lineHeight: '行高',
     letterSpacing: '字间距',
+    textPlace: '文字位置',
+    textPlaces: {
+      'above-left': '左上方',
+      above: '上方',
+      'above-right': '右上方',
+      left: '左侧',
+      on: '图形内',
+      right: '右侧',
+      'below-left': '左下方',
+      below: '下方',
+      'below-right': '右下方',
+    },
+    sideways: '自下而上书写',
+    wraps: '长行自动换行',
+    textBack: '文字背景',
+    textEdge: '文字边框',
     textSides: '文字左右边距',
     textEnds: '文字上下边距',
     letters: '选中的文字',

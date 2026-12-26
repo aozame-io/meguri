@@ -14,6 +14,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
+import { FORM_WORDS } from './formWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { GUIDE_WORDS } from './guideWords';
@@ -70,6 +71,7 @@ export const en: DiagramWords = {
   ...GUIDE_WORDS.en,
   ...EXPORT_WORDS.en,
   ...PAINT_WORDS.en,
+  ...FORM_WORDS.en,
   ...WAY_WORDS.en,
   ...PICTURE_WORDS.en,
   ...PICTURE_LOOK_WORDS.en,
@@ -242,6 +244,8 @@ export const en: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: 'Network',
+    cloud: 'Cloud',
+    cluster: 'Kubernetes',
     arrows: 'Arrows',
     entities: 'Entities and relations',
     signs: 'Figures and signs',

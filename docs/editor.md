@@ -408,7 +408,8 @@ attributes back, and an edit changes only the things it is about.
 
 Some of it looks different here than in the program the file comes from:
 
-- Shapes from libraries, such as the icons of cloud services, are drawn as rectangles with their text.
+- Shapes from libraries that meguri does not know are drawn as rectangles with their text. For the usual icons of cloud
+  services there is a picture of our own.
 - A shape that somebody made in diagrams.net (“Edit Shape”) is drawn as it is. Letters and pictures within its form are left
   out.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
@@ -416,21 +417,24 @@ Some of it looks different here than in the program the file comes from:
 
 ## With a mouse
 
-| To do this                      | Do this                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| Add a shape                     | Press it in the list, or drag it to its place                              |
-| Join two shapes                 | Choose one and drag from the arrow beside it to the other                  |
-| Add a joined shape              | Press the arrow beside a shape                                             |
-| Write on a shape or a line      | Double-click it; Esc or a press elsewhere ends it                          |
-| Add a text                      | Double-click an empty place                                                |
-| Choose several                  | Drag a frame around them, or hold Shift                                    |
-| Move a copy                     | Hold Alt while you drag                                                    |
-| Move along one axis             | Hold Shift while you drag                                                  |
-| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines           |
-| Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays              |
-| Move the view                   | The wheel, the middle button, or Space and drag                            |
-| Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there |
-| See what can be done with it    | Press the right button, or hold a finger on it                             |
+| To do this                      | Do this                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| Add a shape                     | Press it in the list, or drag it to its place                                   |
+| Join two shapes                 | Choose one and drag from the arrow beside it to the other                       |
+| Add a joined shape              | Press the arrow beside a shape                                                  |
+| Write on a shape or a line      | Double-click it; Esc or a press elsewhere ends it                               |
+| Add a text                      | Double-click an empty place                                                     |
+| Choose several                  | Drag a frame around them, or hold Shift                                         |
+| Choose fewer                    | Hold Alt and Shift, and drag a frame around those that you do not want          |
+| Choose what is underneath       | Press again with Alt; each press goes one further down                          |
+| Make room between shapes        | Hold Ctrl and Shift, and drag on an empty place: what comes after it moves away |
+| Move a copy                     | Hold Alt while you drag                                                         |
+| Move along one axis             | Hold Shift while you drag                                                       |
+| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines                |
+| Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays                   |
+| Move the view                   | The wheel, the middle button, or Space and drag                                 |
+| Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there      |
+| See what can be done with it    | Press the right button, or hold a finger on it                                  |
 
 A line that ends at a shape follows it, and finds its way around the two shapes. Let go near one of the dots
 that the shape shows then, it stays fixed there. The dots are at the middles of the sides, and on a long side also halfway to
@@ -562,6 +566,19 @@ it, and lines end at the box around its picture. The colors are those of “Look
 The pictures are our own. A file of draw.io with its network shapes shows the picture that comes closest to each, and
 keeps the name it had: opened in draw.io again, it has the pictures of draw.io.
 
+## Clouds and clusters
+
+“Cloud” in the list has what a system in a cloud is made of: virtual machines, functions, containers, storage, queues,
+gateways and more. “Kubernetes” has pods, services, volumes and the rest of a cluster. They belong to no provider, but
+“Find a shape” knows the names of many services too: “s3” finds “Object storage”.
+
+The icons of AWS, Azure, Google Cloud and Kubernetes are not in meguri. A `.drawio` file that has them shows the picture of
+ours for the same kind of thing, in the color of the icon, and keeps the name: opened in draw.io again, it has its icons.
+Icons that have no such picture are rectangles. In draw.io a new shape of “Cloud” is a plain box with its text, and one
+of “Kubernetes” has the icon of Kubernetes.
+
+If you may use the official icons, open their files as a list of shapes of your own.
+
 ## Bending a line
 
 A chosen line can be taken by the dots on it. Drag the dot on a piece of a line with right angles to move that piece
@@ -665,6 +682,22 @@ The button “Stop the flow” above the drawing holds everything still. For a p
 nothing moves in the first place. An SVG file moves too, and follows the same setting. In a PNG file and on paper, the dots
 stand still on the line.
 
+## Changing the form of a shape
+
+Many shapes have measures of their own: how long the tail of a speech bubble is, how deep the lid of a cylinder, how broad the
+head of an arrow. Choose one such shape, and small diamonds stand where these measures end. Pull a diamond, and the form
+follows. A rectangle with rounded corners has one for its radius. Escape takes the pull back, as long as you hold it.
+
+“Details of the form” in the format panel has the same measures in numbers, and sets them for all chosen shapes that have them.
+It also has:
+
+- the angles of a pie, an arc and a piece of a ring, and the slope of an isometric cube
+- “Gap to the lines”, which lets lines end a little before the shape
+- “Glass shine”, a light over the upper half of the fill
+- “Second edge inside”, for rectangles and rhombuses
+
+`.drawio` files keep them under the names that diagrams.net uses, such as `size`, `perimeterSpacing`, `glass` and `double`.
+
 ## Corners and shadows
 
 With “Rounded corners”, the format panel has the “Corner radius” in pixels. It stays the same when the shape gets another size, and
@@ -749,6 +782,13 @@ style. diagrams.net has neither of these two: it keeps them in the file, and dra
 A part of a text can look another way. While you write, choose some letters: the buttons beside the field make them bold, larger, smaller or
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
 set in the format panel is for the whole text, and takes the place of what its parts had.
+
+### Where the text stands
+
+“Place of the text” under “Text” puts a text on its shape or on one of the eight places around it, which suits icons and pictures.
+“Write upwards” turns it by a quarter. Without “Break long lines”, a text stays in one line until you begin a new one.
+“Behind the text” and “Frame of the text” give the text a color of its own behind it and a line around it.
+A lane has its title in its head, so it has no place to choose.
 
 ### Room for the text
 
@@ -1143,6 +1183,10 @@ With the whole table chosen, the format panel has the number of its rows and col
 With cells chosen it has buttons that add, move, delete and select rows and columns, and that merge cells or split them
 again. A merged cell shows the text of its first cell; the others come back when it is split.
 
+More buttons draw and remove lines: all of the chosen cells, those between them, those around them, or those on one side. With
+the whole table chosen they are for all of its cells. The last two make rows as high as each other, or columns as wide, in
+the room that the chosen ones have.
+
 Pull a cell at its right or lower edge to make its column or row larger, and the table grows with it. A table that is
 pulled itself shares its new size among its cells. Dragging a cell moves the whole table.
 
@@ -1388,32 +1432,38 @@ of `@meguri-dev/core` does the same.
 
 Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing.
 
-| Key                        | What it does                                                                                 |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| Enter                      | Chooses the first shape, then writes on the one that is chosen                               |
-| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                            |
-| Arrow keys                 | Move by one step of the grid, with Shift by 1; in a frame with auto layout, change the order |
-| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                |
-| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen        |
-| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                             |
-| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                        |
-| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                      |
-| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                     |
-| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                   |
-| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                             |
-| Ctrl+D, Ctrl+A             | Duplicate, choose everything                                                                 |
-| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                          |
-| Shift+F10, the menu key    | The menu of what is chosen                                                                   |
-| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                    |
-| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
-| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                    |
-| Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
-| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                  |
-| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                           |
-| Ctrl+L                     | Locks what is chosen                                                                         |
-| Ctrl+F                     | Finds a text                                                                                 |
-| Shift+1                    | Shows everything                                                                             |
-| Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                     |
+| Key                        | What it does                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| Enter                      | Chooses the first shape, then writes on the one that is chosen                                 |
+| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                              |
+| Arrow keys                 | Move by one step of the grid, with Shift by 1; in a frame with auto layout, change the order   |
+| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                  |
+| Alt+Enter, Alt+Shift+Enter | Adds a shape under the chosen one, or beside it on the same shape, as in an organization chart |
+| Alt+arrow                  | Chooses the nearest shape on that side                                                         |
+| Ctrl+arrow                 | Makes the shape wider, narrower, higher or lower by one step of the grid, with Shift by 1      |
+| Ctrl+R                     | Turns the shape by a quarter; the ends of a line change places                                 |
+| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen          |
+| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                               |
+| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                          |
+| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                        |
+| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                       |
+| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                     |
+| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                               |
+| Ctrl+D, Ctrl+A             | Duplicate, choose everything                                                                   |
+| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                            |
+| Shift+F10, the menu key    | The menu of what is chosen                                                                     |
+| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                      |
+| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                                 |
+| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                      |
+| Shift+A                    | Puts a frame with auto layout around what is chosen                                            |
+| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                    |
+| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                             |
+| Ctrl+L                     | Locks what is chosen                                                                           |
+| Ctrl+F                     | Finds a text                                                                                   |
+| Shift+1                    | Shows everything                                                                               |
+| Shift+2                    | Shows what is chosen                                                                           |
+| Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                         |
+| Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                       |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
 input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the
@@ -1571,13 +1621,27 @@ The elements of the shapes stay on the page, unseen, for the pointer. Of a drawi
 only those around the pointer are there: in a test of your own, move the pointer onto a shape before you look for its
 element.
 
-## Where WebAssembly is not allowed
+## With a Content-Security-Policy
 
-The ways of the lines are worked out by a small program in WebAssembly, which is part of the script: there is no file
-to put anywhere. A page whose Content-Security-Policy names `script-src` has to allow it with `'wasm-unsafe-eval'`.
+This is what a page with a Content-Security-Policy has to allow:
 
-Without it, and in a browser that cannot start the program, the editor works all the same, but lines go around their
-own two shapes only, and “Groups by their lines” takes longer in a large drawing. The files stay as they are.
+```text
+script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:
+```
+
+Add the addresses of what your drawings show from elsewhere: pictures to `img-src`, and pages in shapes to `frame-src`.
+
+The editor also works where less is allowed. The files stay as they are, and only this is missing:
+
+| Not allowed                      | What is missing                                                                                                                                                                           |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'wasm-unsafe-eval'`             | The browser draws the shapes as SVG, which is slower with thousands of them in sight. Lines go around their own two shapes only. “Groups by their lines” is not among the ways to arrange |
+| `'unsafe-inline'` in `style-src` | Prints do not have the size of their sheets                                                                                                                                               |
+| `data:` and `blob:` in `img-src` | Previews, PNG downloads, and pictures that are in the file                                                                                                                                |
+| `data:` in `font-src`            | The letters of the editor's own buttons are those of the system                                                                                                                           |
+
+A browser that cannot start WebAssembly is like the first row. The two programs in WebAssembly are part of the script:
+there is no file to put anywhere.
 
 ## On a server
 
@@ -1587,7 +1651,7 @@ after `@najimu/ui/styles.css`.
 
 ## Not here yet
 
-The icons of cloud services, and working on a drawing together.
+Working on a drawing together.
 
 ## Props
 

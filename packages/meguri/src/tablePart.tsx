@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
-import type { TableAxis } from '@meguri-dev/core/internal';
+import { CELL_LINE_KINDS, type CellLines, type TableAxis } from '@meguri-dev/core/internal';
 
 import { ToolButton } from '#najimu-ui';
 
@@ -17,13 +17,19 @@ const MOST = 100;
 export function TablePart({ commands, words }: { commands: Commands; words: DiagramWords }) {
   const table = commands.table();
   if (table === undefined) return null;
-  const { rows, columns, isPart, canMerge, canSplit, canMove } = table;
-  const button = (name: TableIconName, onClick: () => void, disabled = false) => (
+  const { rows, columns, isPart, canMerge, canSplit, canMove, isLined } = table;
+  const button = (
+    name: TableIconName,
+    onClick: () => void,
+    disabled = false,
+    pressed?: boolean,
+  ) => (
     <ToolButton
       key={name}
       icon={<TableIcon name={name} />}
       label={words.tableActions[name]}
       disabled={disabled}
+      pressed={pressed}
       onClick={onClick}
     />
   );
@@ -37,6 +43,11 @@ export function TablePart({ commands, words }: { commands: Commands; words: Diag
       {button(`${axis}-select`, () => commands.selectLines(axis))}
     </div>
   );
+  const edge = (name: CellLines) => {
+    const isSide = name === 'top' || name === 'right' || name === 'bottom' || name === 'left';
+    const pressed = isSide ? isLined(name) : undefined;
+    return button(`lines-${name}`, () => commands.lineCells(name), false, pressed);
+  };
   return (
     <section className={s['part']} aria-label={words.table}>
       <h3 className={s['title']}>{words.table}</h3>
@@ -71,6 +82,11 @@ export function TablePart({ commands, words }: { commands: Commands; words: Diag
           ) : null}
         </>
       )}
+      <div className={s['tools']}>{CELL_LINE_KINDS.map(edge)}</div>
+      <div className={s['tools']}>
+        {button('row-even', () => commands.evenLines('row'))}
+        {button('column-even', () => commands.evenLines('column'))}
+      </div>
     </section>
   );
 }
