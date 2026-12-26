@@ -113,6 +113,7 @@ export const zh: DiagramWords = {
   downloads: {
     json: '下载 .megu',
     drawio: '下载 .drawio',
+    mmd: '下载 Mermaid（.mmd）',
     flow: '下载 .flow.json',
     png: '下载 PNG',
     svg: '下载 SVG',
@@ -277,5 +278,6 @@ export const zh: DiagramWords = {
   },
   notOpened: '无法打开此文件。文件已损坏，或不是图表文件。',
   tooNew: '此文件由更新版本的编辑器创建。请重新加载页面，或等待更新。',
+  notInMermaid: '此页面上没有可用 Mermaid 表示的内容。',
   notMade: '无法生成图片。图表对此浏览器来说可能太大。',
 };

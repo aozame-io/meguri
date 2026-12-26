@@ -12,6 +12,7 @@ import {
   readDiagram,
   type Stage,
   writeDiagram,
+  writeMermaid,
 } from '@meguri-dev/core';
 
 import { saveFile, saveText } from './save';
@@ -20,7 +21,14 @@ import { saveFile, saveText } from './save';
  * The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. `exports` are the pictures
  * that shapes are exported as.
  */
-export type DownloadKind = DiagramFormat | 'svg' | 'png' | 'drawio.svg' | 'drawio.png' | 'exports';
+export type DownloadKind =
+  | DiagramFormat
+  | 'mmd'
+  | 'svg'
+  | 'png'
+  | 'drawio.svg'
+  | 'drawio.png'
+  | 'exports';
 /** What went wrong with a file, by the name of the words that say so. */
 export type Failure =
   | 'noClipboard'
@@ -30,10 +38,11 @@ export type Failure =
   | 'tooNew'
   | 'noPicture'
   | 'notMade'
+  | 'notInMermaid'
   | 'noFormulas';
 
 /** What the field for a file takes. */
-export const OPENED = '.megu,.drawio,.json,.xml,.svg,.png,.vsdx,.vsdm,.vstx';
+export const OPENED = '.megu,.drawio,.json,.xml,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {
@@ -81,6 +90,13 @@ export async function download(
   if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
     const { extension, type } = DIAGRAM_FILES[kind];
     await saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
+  } else if (kind === 'mmd') {
+    try {
+      await saveText(writeMermaid(diagram, shown), `${name}.mmd`, 'text/vnd.mermaid');
+    } catch (error) {
+      if (!(error instanceof DiagramError)) throw error;
+      return 'notInMermaid';
+    }
   } else if (kind === 'exports') {
     try {
       const files = await drawExports(diagram, { only: shown.only, formulas: shown.formulas });

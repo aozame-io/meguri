@@ -171,6 +171,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     bring,
     sight: () => sightOf(editor.state().view, screen()),
   };
+  const telling = tellingCommands(editor, stampBelow);
   const pasting = pasteInto(editor, { ...adding, isMain });
 
   return {
@@ -198,7 +199,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...styleCommands(editor),
     ...tables,
     ...tagCommands(editor),
-    ...tellingCommands(editor, (things) => stampBelow(things)),
+    ...telling,
     ...variantCommands(editor, show),
     ...workflowCommands(editor, options.workflow),
     show,
@@ -251,8 +252,10 @@ export function createCommands(editor: Editor, options: CommandOptions) {
         const lines = text.replaceAll('\r\n', '\n').replaceAll(/^\n+|\n+$/gu, '');
         const clean = lines.trim();
         if (clean === '' || tables.fillCells(lines)) return;
-        const fresh = tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), clean)];
-        if (point === undefined) pasting(fresh);
+        const told = telling.toldIn(text);
+        const fresh = told ??
+          tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), clean)];
+        if (point === undefined) (told === undefined ? pasting : stampBelow)(fresh);
         else add(fresh, point);
       } else if (point === undefined) pasting(things);
       else add(things, point);

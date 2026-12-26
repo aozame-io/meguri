@@ -4,13 +4,14 @@
  */
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
-export type { Font, Measure } from './draw/text';
+export { type Font, guessed, type Measure } from './draw/text';
 export { drawPng, type Painter, type PngOptions } from './draw/png';
 export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from './draw/exports';
 export type { Exported } from './exported';
 export { diagramFromText, type FromTextOptions } from './written/written';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, readDiagram, writeDiagram } from './file/open';
+export { writeMermaid, type MermaidOptions } from './file/mermaid';
 export { readDrawio } from './file/read';
 export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';
@@ -57,6 +58,7 @@ export type { Stage, StageOptions } from './editor/stageOptions';
 export { hasSlides, type SlideLayout } from './editor/slides';
 export { SLIDE_SIZES, type Slide, type Slot } from './slide';
 export type { StepChange } from './workflow/editing';
+export { type StepState, type StepStates, withStates } from './workflow/states';
 export { diagramFromWorkflow, type FromWorkflowOptions, type WorkflowDraft } from './workflow/made';
 export {
   workflowOf,

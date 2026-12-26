@@ -63,6 +63,22 @@ test('downloads the drawing and the picture of the page', async () => {
   await waitFor(() => all('[role="alert"]').length > 0);
   expect(one('[role="alert"]').textContent).toStartWith('The picture could not be made');
 });
+test('downloads a page as Mermaid, and says when there is nothing to write', async () => {
+  catchFiles();
+  await open({ diagram: pair, name: 'plan' });
+  await menu('File', 'Download Mermaid (.mmd)');
+  await waitFor(() => saved.has('plan.mmd'));
+  expect(saved.get('plan.mmd')).toBe(
+    'flowchart LR\n  One(One) -->|goes| Two((Two))\n  style Two fill:#d6e8fb\n',
+  );
+  clear();
+  saved.clear();
+  await open({ defaultDiagram: newDiagram('One') });
+  await menu('File', 'Download Mermaid (.mmd)');
+  await waitFor(() => all('[role="alert"]').length > 0);
+  expect(one('[role="alert"]').textContent).toContain('that Mermaid has words for');
+  expect(saved.size).toBe(0);
+});
 test('downloads a picture of what is chosen only', async () => {
   catchFiles();
   await open({ diagram: pair, name: 'plan' });
