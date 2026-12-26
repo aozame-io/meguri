@@ -26,6 +26,7 @@ export function PicturePart({
   const { crop = NO_CROP, fit } = shape;
   const { whole, cover, stretch } = words.fits;
   const isCropping = commands.cropped() !== undefined;
+  const isSvg = commands.canUnpack();
   return (
     <section className={s['part']} aria-label={words.inShape}>
       <h3 className={s['title']}>{words.inShape}</h3>
@@ -69,6 +70,16 @@ export function PicturePart({
             />
           ))}
         </>
+      ) : null}
+      {isSvg ? (
+        <Button
+          size="s"
+          onClick={() => {
+            void commands.unpack();
+          }}
+        >
+          {words.unpackPicture}
+        </Button>
       ) : null}
     </section>
   );

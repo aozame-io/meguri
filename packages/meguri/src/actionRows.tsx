@@ -19,7 +19,6 @@ import {
 } from './actionSteps';
 import { ChooseRow, ColorRow, NumberRow, TextRow } from './fields';
 import type { PanelProps } from './formatParts';
-import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -56,8 +55,7 @@ function DetailRows({ step, words, set }: StepProps) {
         <ColorRow
           label={words.stepColor}
           value={textIn(fields['color']) || '#00ff00'}
-          swatches={swatchesOf(words.colorNames)}
-          swatchesLabel={words.swatches}
+          words={words}
           onChange={(color) => set(withFields(step, { color }), 'color')}
         />
         {time(numberIn(fields['duration'], 1000), (duration) => withFields(step, { duration }))}

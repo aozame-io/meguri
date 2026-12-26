@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import { useEffect, useLayoutEffect, useRef } from '#jsx';
 import {
+  Button,
   Choice,
   ColorPlane,
   ColorInput,
@@ -10,10 +11,12 @@ import {
   ColorSwatches,
   Select,
   TextField,
-  type ColorSwatch,
 } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
+import { canPickColor, pickColor } from './screenColor';
+import { swatchesOf } from './swatches';
+import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
 
@@ -121,23 +124,37 @@ export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: Te
   );
 }
 
+type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor'>;
 export type ColorChooserProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  swatches: readonly ColorSwatch[];
-  swatchesLabel: string;
+  words: ColorWords;
 };
 
 /** A button with a color, that opens what it is chosen with: its code first, to type or paste one. */
 export function ColorChooser(props: ColorChooserProps) {
-  const { label, value, onChange, swatches, swatchesLabel } = props;
+  const { label, value, onChange, words } = props;
+  const pick = async (): Promise<void> => {
+    const color = await pickColor();
+    if (color !== undefined) onChange(color);
+  };
   return (
     <ColorPopover label={label} value={value} align="end" onChange={onChange}>
       <ColorInput />
       <ColorPlane />
       <ColorSlider channel="hue" />
-      <ColorSwatches label={swatchesLabel} swatches={swatches} />
+      <ColorSwatches label={words.swatches} swatches={swatchesOf(words.colorNames)} />
+      {canPickColor() ? (
+        <Button
+          size="s"
+          onClick={() => {
+            void pick();
+          }}
+        >
+          {words.pickColor}
+        </Button>
+      ) : null}
     </ColorPopover>
   );
 }
@@ -149,13 +166,12 @@ export type ColorRowProps = {
   /** What it becomes when it is switched on. Left out, there is always a color. */
   standard?: string;
   onChange: (value: string | undefined) => void;
-  swatches: readonly ColorSwatch[];
-  swatchesLabel: string;
+  words: ColorWords;
 };
 
 /** A color, with a check mark before it where there may be none. */
 export function ColorRow(props: ColorRowProps) {
-  const { label, value, standard, onChange, swatches, swatchesLabel } = props;
+  const { label, value, standard, onChange, words } = props;
   return (
     <div className={s['row']}>
       {standard === undefined ? (
@@ -172,13 +188,7 @@ export function ColorRow(props: ColorRowProps) {
         </span>
       )}
       {value === undefined ? null : (
-        <ColorChooser
-          label={label}
-          value={value}
-          onChange={onChange}
-          swatches={swatches}
-          swatchesLabel={swatchesLabel}
-        />
+        <ColorChooser label={label} value={value} onChange={onChange} words={words} />
       )}
     </div>
   );

@@ -41,14 +41,33 @@ export type Form = {
   readonly inside?: (width: number, height: number, params: Params) => Box;
 };
 
+/** The lengths that the forms ask for, while somebody wants to know them. */
+let asked: Map<string, number> | undefined;
+/** Which lengths are asked for by what `draw` does, as they are said or else by themselves. */
+export function lengthsIn(draw: () => void): ReadonlyMap<string, number> {
+  const all = new Map<string, number>();
+  asked = all;
+  try {
+    draw();
+  } finally {
+    asked = undefined;
+  }
+  return all;
+}
+
 /** `size` as a length, given as one or as a part of the side; never longer than `most` of that side. */
 export function cut(params: Params, side: number, part: number, fixed: number, most = 0.5): number {
   const isFixed = params['fixedSize'] === 1;
   const size = params['size'] ?? (isFixed ? fixed : part);
+  if (isFixed) asked?.set('size', size);
   return Math.max(0, Math.min(isFixed ? size : size * side, side * most));
 }
-export const lengthOf = (params: Params, name: string, standard: number, most: number): number =>
-  Math.max(0, Math.min(params[name] ?? standard, most));
+/** `standard` is what it is when nothing says it. Between 0 and 1, all that is said for it is a part of a side. */
+export function lengthOf(params: Params, name: string, standard: number, most: number): number {
+  const length = params[name] ?? standard;
+  if (standard === 0 || standard >= 1) asked?.set(name, length);
+  return Math.max(0, Math.min(length, most));
+}
 
 /** From the upper left corner on, the way a clock goes. */
 export type Radii = readonly [number, number, number, number];
