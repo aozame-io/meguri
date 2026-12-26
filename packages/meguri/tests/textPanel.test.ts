@@ -73,7 +73,7 @@ test('half a word of an input method is not read yet', async () => {
   expect(textsOf(editor.now())).toContain('戸');
 });
 test('a text that only goes one way says so', async () => {
-  await open({ defaultDiagram: await readDiagram('erDiagram\n  A ||--o{ B : has') });
+  await open({ defaultDiagram: await readDiagram('sequenceDiagram\n  A->>B: hi') });
   await click('Edit as text');
   expect(panel()).toContain('does not come into this text');
 });

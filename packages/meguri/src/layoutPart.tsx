@@ -1,10 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
-import { type LayoutName, LAYOUTS } from '@meguri-dev/core/internal';
+import { LAYOUTS, type LayoutName, type LayoutSpace } from '@meguri-dev/core/internal';
 
-import { ToolButton } from '#najimu-ui';
+import { useState } from '#jsx';
+import { Choice, ToolButton } from '#najimu-ui';
 
+import { NumberRow } from './fields';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -28,6 +30,42 @@ const DRAWINGS: Readonly<
       [13, 12.5],
     ],
     lines: 'M4 8h4M12 3.5H8v9h4',
+  },
+  tree: {
+    boxes: [
+      [8, 2.5],
+      [3.5, 8],
+      [12.5, 8],
+      [12.5, 13.5],
+    ],
+    lines: 'M8 2.5L3.5 8M8 2.5L12.5 8v5',
+  },
+  treeRight: {
+    boxes: [
+      [3, 8],
+      [8, 3.5],
+      [8, 12.5],
+      [13, 12.5],
+    ],
+    lines: 'M3 8l5-4.5M3 8l5 4.5h5',
+  },
+  chart: {
+    boxes: [
+      [5, 2.5],
+      [11, 7.5],
+      [11, 13],
+    ],
+    lines: 'M4 3v10h6M4 7.5h6',
+  },
+  mind: {
+    boxes: [
+      [8, 8],
+      [2.5, 3.5],
+      [2.5, 12.5],
+      [13.5, 3.5],
+      [13.5, 12.5],
+    ],
+    lines: 'M2.5 3.5L13.5 12.5M2.5 12.5L13.5 3.5',
   },
   radial: {
     boxes: [
@@ -63,6 +101,13 @@ const DRAWINGS: Readonly<
     ],
     lines: 'M3 5.5V3h2.5M13 10.5V13h-2.5',
   },
+  lines: {
+    boxes: [
+      [3, 3.5],
+      [13, 12.5],
+    ],
+    lines: 'M4 3.5h8.5v8M4 5.5v7h7',
+  },
 };
 
 function LayoutIcon({ name }: { name: LayoutName }) {
@@ -86,6 +131,11 @@ function LayoutIcon({ name }: { name: LayoutName }) {
 
 /** Finds places for the chosen shapes by the lines between them; with none chosen, for the whole layer. */
 export function LayoutPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+  const [space, setSpace] = useState(commands.layoutSpace());
+  const change = (by: Partial<LayoutSpace>): void => {
+    commands.setLayoutSpace(by);
+    setSpace(commands.layoutSpace());
+  };
   if (commands.inLayout() < 2) return null;
   return (
     <section className={s['part']} aria-label={words.layout}>
@@ -100,6 +150,21 @@ export function LayoutPart({ commands, words }: { commands: Commands; words: Dia
           />
         ))}
       </div>
+      <NumberRow
+        label={words.layoutGap}
+        value={space.gap}
+        min={0}
+        max={1000}
+        step={10}
+        onChange={(gap) => change({ gap })}
+      />
+      <Choice
+        type="checkbox"
+        checked={space.isTurned}
+        onChange={(isTurned: boolean) => change({ isTurned })}
+      >
+        {words.layoutTurned}
+      </Choice>
     </section>
   );
 }

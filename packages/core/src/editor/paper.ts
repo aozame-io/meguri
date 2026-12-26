@@ -1,5 +1,5 @@
 /**
- * The page with its grid and the things on it: as SVG, and where it is asked for and can be, painted by the graphics card
+ * The page with its grid and the things on it: as SVG, and where there is one for it, painted by the graphics card
  * (`drawnLayer.ts`). Then the things in the SVG are unseen, and only there for the pointer.
  */
 import type { Point } from '../canvas/geometry';
@@ -11,8 +11,6 @@ import { createDrawnLayer } from './drawnLayer';
 import type { Editor } from './editor';
 import { gridMarks } from './gridMarks';
 import { createSight, isLarge, type Seen } from './sight';
-import type { StageLayers } from './stageLayers';
-import type { StageOptions } from './stageOptions';
 import { around, holdTouch } from './touching';
 
 let count = 0;
@@ -27,9 +25,8 @@ export type Paper = {
 
 export function createPaper(
   host: HTMLElement,
-  [paper, over]: StageLayers,
+  [paper, over]: readonly [paper: SVGElement, over: SVGElement],
   how: {
-    readonly paints: StageOptions['paints'];
     readonly editor: () => Editor;
     readonly screen: () => Size;
     readonly again: () => void;
@@ -38,9 +35,7 @@ export function createPaper(
   count += 1;
   const gridId = `meguri-grid-${String(count)}`;
   const sight = createSight();
-  const { paints = 'auto' } = how;
-  const canvas =
-    paints === 'svg' ? undefined : createDrawnLayer(host, over, how.again, paints === 'gpu');
+  const canvas = createDrawnLayer(host, over, how.again);
   /** The graphics card has painted the things. */
   let isDrawn = false;
   /** The things around the pointer, where it was last. */
@@ -76,12 +71,11 @@ export function createPaper(
       const { view } = editor.state();
       const seen = sight(editor.scene(), view, how.screen());
       const moves = editor.signs().flow === 'on';
-      isDrawn = canvas?.draw(seen.marks, view, how.screen(), moves) === true;
+      isDrawn = canvas.draw(seen.marks, view, how.screen(), moves);
       drawSvg(seen);
       return seen;
     },
     hold(pointOf, signal) {
-      if (canvas === undefined) return;
       const place = (event: MouseEvent): boolean => {
         const editor = how.editor();
         const { view } = editor.state();
@@ -95,7 +89,7 @@ export function createPaper(
       holdTouch(host, paper, place, signal);
     },
     destroy() {
-      canvas?.destroy();
+      canvas.destroy();
     },
   };
 }
