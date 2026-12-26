@@ -1,24 +1,44 @@
 /** The files of the flows on the disk: which page shows which, and writing what was changed there. */
 import { mkdir } from 'node:fs/promises';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DiagramError, readDiagram } from '@meguri-dev/core';
 
-import type { Problem, Save } from './events';
+import { playsFile, type Problem, type Save } from './events';
+import { textIn } from './json';
 
 const PAGE = fileURLToPath(new URL('page.ts', import.meta.url));
+const PREVIEW = fileURLToPath(new URL('preview.ts', import.meta.url));
 
-/** The files that have a page, by their key. Only those are ever written. */
+/** The files that have a page, by their key. Only those are ever written, and those beside a story file. */
 const known = new Map<string, string>();
-export const isKnown = (key: string): boolean => known.has(key);
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-const textIn = (value: unknown, name: string): string => {
-  const text = isRecord(value) ? value[name] : undefined;
-  return typeof text === 'string' ? text : '';
-};
+/** What stands for a diagram of play functions that nobody has saved yet. */
+const NOTHING = 'null';
+/** The content as `JSON.stringify` writes it. A file that is no JSON is given as it is, so that it is not taken for another. */
+async function contentOf(file: string): Promise<string> {
+  const now = Bun.file(file);
+  if (!(await now.exists())) return NOTHING;
+  const text = await now.text();
+  try {
+    return JSON.stringify(JSON.parse(text));
+  } catch {
+    return text;
+  }
+}
+/** The file that the key stands for. A diagram of play functions has one as soon as its stories are there. */
+async function fileOf(key: string): Promise<string | undefined> {
+  const plays = playsFile(key);
+  if (plays === undefined) return known.get(key);
+  return (await Bun.file(resolve(plays.stories)).exists()) ? resolve(plays.file) : undefined;
+}
+/** What the page has to know of its file; `undefined` when it has none. */
+export async function heldBy(key: string): Promise<{ content?: string } | undefined> {
+  const file = await fileOf(key);
+  if (file === undefined) return undefined;
+  return playsFile(key) === undefined ? {} : { content: await contentOf(file) };
+}
 /** Where the page is in the sidebar: the `title` of the file, or else `<epic>/UX Flow`. */
 function titleOf(content: unknown, file: string): string {
   const epic = textIn(content, 'epic') || basename(file, '.flow.json');
@@ -47,8 +67,7 @@ export async function pageFor(file: string): Promise<{ title: string; importPath
   const title = titleOf(content, file);
   const key = Bun.hash(file).toString(36);
   known.set(key, file);
-  const dir = await cacheOf(file);
-  const importPath = join(dir, `${basename(file, '.flow.json')}-${key}.js`);
+  const importPath = join(await cacheOf(file), `${basename(file, '.flow.json')}-${key}.js`);
   const code = `// Written by @meguri-dev/soroe-addon: not to be edited
 import { flowChanged, flowPage } from ${JSON.stringify(PAGE)};
 
@@ -63,28 +82,61 @@ export const Flow = {};
 if (import.meta.hot)
   import.meta.hot.accept(${JSON.stringify(file)}, (now) => flowChanged(now?.default, ${JSON.stringify(key)}));
 `;
-  const before = Bun.file(importPath);
-  if (!(await before.exists()) || (await before.text()) !== code) {
-    await mkdir(dir, { recursive: true });
-    await Bun.write(importPath, code);
-  }
+  await writeCode(importPath, code);
   return { title, importPath };
 }
 
+/** Only what is new: the catalog is built again when a file of it is written. */
+async function writeCode(file: string, code: string): Promise<void> {
+  const before = Bun.file(file);
+  if ((await before.exists()) && (await before.text()) === code) return;
+  await mkdir(dirname(file), { recursive: true });
+  await Bun.write(file, code);
+}
+
+/**
+ * Writes the module that draws what play functions do, on the docs page of their component. The saved diagrams are in it,
+ * since a built catalog has no server to ask.
+ */
+export async function previewFor(playsGlob: string): Promise<string> {
+  const root = process.cwd();
+  const files = await Array.fromAsync(new Bun.Glob(playsGlob).scan({ cwd: root }));
+  const contents = await Promise.all(
+    files
+      .toSorted()
+      .map(async (file): Promise<[string, string]> => [
+        `./${relative(root, resolve(root, file)).replaceAll('\\', '/')}`,
+        await contentOf(resolve(root, file)),
+      ]),
+  );
+  const code = `// Written by @meguri-dev/soroe-addon: not to be edited
+import { drawPlays } from ${JSON.stringify(PREVIEW)};
+
+drawPlays(${JSON.stringify(Object.fromEntries(contents), null, 2)});
+`;
+  const target = join(
+    await cacheOf(join(root, 'package.json')),
+    `plays-${Bun.hash(root).toString(36)}.js`,
+  );
+  await writeCode(target, code);
+  return target;
+}
+
 /** Says why it was not written, if so. */
-export async function saved({ key, base, text }: Save): Promise<Problem | undefined> {
-  const file = known.get(key);
-  if (file === undefined) return 'failed';
+export async function saved({ key, base, text }: Save): Promise<Refused | undefined> {
+  const file = await fileOf(key);
+  if (file === undefined) return { problem: 'failed' };
   try {
     // Nothing else than a flow goes into the file
     const { format } = await readDiagram(text);
-    if (format !== 'flow') return 'failed';
-    const now: unknown = await Bun.file(file).json();
-    if (JSON.stringify(now) !== base) return 'changed';
+    if (format !== 'flow') return { problem: 'failed' };
+    const theirs = await contentOf(file);
+    if (theirs !== base) return { problem: 'changed', theirs };
     await Bun.write(file, text);
     return undefined;
   } catch (error) {
     if (!(error instanceof DiagramError)) console.error(`[meguri] ${file} was not saved:`, error);
-    return 'failed';
+    return { problem: 'failed' };
   }
 }
+type Refused = { readonly problem: Problem; readonly theirs?: string };

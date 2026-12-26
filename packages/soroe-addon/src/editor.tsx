@@ -5,11 +5,11 @@ import { readDiagram } from 'meguri/preact';
 import { render } from 'preact';
 
 import { EVENTS, type Here } from './events';
-import { FlowEditor, type Flow, type Listen } from './flowEditor';
+import { FlowEditor, type First, type Flow, type Listen } from './flowEditor';
 import { followTheme } from './theme';
 
 /** Waits a moment for the server, so that the map is fitted between the panels that it will have. A later answer counts too. */
-const asked = (key: string): Promise<Here | undefined> =>
+export const asked = (key: string): Promise<Here | undefined> =>
   new Promise((resolve) => {
     const stop = on(EVENTS.here, (here: Here) => {
       if (here.key === key) resolve(here);
@@ -21,12 +21,28 @@ const asked = (key: string): Promise<Here | undefined> =>
     emit(EVENTS.ask, { key });
   });
 
+/** Takes the editor away, with all that it listens to. */
+export const clearFlow = (element: HTMLElement): void => {
+  render(null, element);
+};
+
 /** Gives what tells the editor that the file has changed. */
 export async function showFlow(
   element: HTMLElement,
-  flow: Flow,
+  flow: Omit<Flow, 'read'>,
 ): Promise<(content: string) => void> {
-  const [first, answer] = await Promise.all([readDiagram(flow.content), asked(flow.key)]);
+  const [saved, answer] = await Promise.all([readDiagram(flow.content), asked(flow.key)]);
+  const first = { now: saved, saved };
+  return drawFlow(element, { ...flow, read: readDiagram }, { first, answer });
+}
+
+type Beginning = { first: First; answer: Here | undefined };
+/** The same, for whom has asked the server already. */
+export function drawFlow(
+  element: HTMLElement,
+  flow: Flow,
+  { first, answer }: Beginning,
+): (content: string) => void {
   followTheme(element);
   let told: ((content: string) => void) | undefined;
   const listen: Listen = (next) => {
