@@ -1,6 +1,7 @@
 /**
  * What the icons of cloud services in `.drawio` files are for. The icons belong to their providers and are not in core: one
  * of our own pictures, for the same kind of thing, stands in their place, and the name in the file stays.
+ * An app can bring the ones of a provider (../logos.ts).
  */
 import { CLOUD_DEVICES } from '../shapes/cloudForms';
 import type { CLUSTER_DEVICES } from '../shapes/clusterForms';
@@ -186,6 +187,9 @@ export function cloudFor(shape: string, style: StyleMap): string | undefined {
 
 const FILL = '#e8eef8';
 const STROKE = '#3b5b8c';
+/** Whether a line has the color that it was read with: no one chose another one for it. */
+export const isOwnStroke = (stroke: string | undefined): boolean =>
+  stroke === undefined || [STROKE, '#ffffff'].includes(stroke.toLowerCase());
 /** A color that our picture has and the icon does not say: white lines are meant for the icon, and would not be seen. */
 export function cloudColor(style: StyleMap, key: string): string | undefined {
   if (key !== 'strokeColor' && key !== 'fillColor') return undefined;

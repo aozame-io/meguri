@@ -1,5 +1,6 @@
 import { holdsBox } from '../canvas/geometry';
 /** One scenario of a flow stands out: what it does not pass is drawn faintly. The drawing itself stays as it is. */
+import { allLogoed } from '../logos';
 import type { Page, Shape, Thing } from '../model';
 import { around, familyOf } from './place';
 import { ruledThings, styled } from './ruling';
@@ -77,8 +78,10 @@ function passed(things: Things, scenario: string): ReadonlySet<string> {
 /** The same one each time, or it would be drawn anew all the time. */
 const faint = new WeakMap<Thing, Thing>();
 const pages = new WeakMap<Things, { scenario: string; things: Things }>();
-/** The things as they look with the rules of the page, but for those that the scenario does not pass. */
-export function fainter(page: Page, scenario: string | undefined): Things {
+/** The things as they look: with the rules of the page and the logos that they name, but for those that the scenario does not pass. */
+export const fainter = (page: Page, scenario: string | undefined): Things =>
+  allLogoed(byRules(page, scenario));
+function byRules(page: Page, scenario: string | undefined): Things {
   const ruled = ruledThings(page);
   if (scenario === undefined) return ruled;
   const before = pages.get(ruled);

@@ -1,5 +1,6 @@
 /** Where a line meets the edge of a shape. */
 import { add, distance, middle, minus, turned, type Point } from '../canvas/geometry';
+import { logoed } from '../logos';
 import { formOf, isBare } from '../shapes/forms';
 import { paramsOf } from '../shapes/lanes';
 import { flattened, strokesOf } from '../shapes/path';
@@ -13,7 +14,9 @@ const outlines = new WeakMap<Placed, Outline>();
 function outlineOf(placed: Placed): Outline {
   const known = outlines.get(placed);
   if (known !== undefined) return known;
-  const { shape, box, rotation } = placed;
+  const { box, rotation } = placed;
+  // A line ends at what is seen
+  const shape = logoed(placed.shape);
   const center = middle(box);
   const form = formOf(shape.shape);
   const edge = form.edge ?? (isBare(shape.shape) ? undefined : form.outline);

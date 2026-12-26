@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { drawSvg, type Diagram, type Formulas, type Page, type Stage } from '@meguri-dev/core';
-import { plain, SLIDE_LAYOUTS } from '@meguri-dev/core/internal';
+import { logosNow, plain, SLIDE_LAYOUTS } from '@meguri-dev/core/internal';
 
 import { EllipsisIcon, PlusIcon } from '#icons';
 import { useEffect, useRef } from '#jsx';
@@ -13,15 +13,20 @@ import type { DiagramWords } from './words';
 
 import s from './slideList.module.css';
 
-type Picture = { readonly formulas: Formulas | undefined; readonly src: string };
+type Picture = {
+  readonly formulas: Formulas | undefined;
+  readonly logos: object;
+  readonly src: string;
+};
 /** A page that did not change is not drawn again. */
 const pictures = new WeakMap<Page, Picture>();
 function pictureOf(diagram: Diagram, page: Page, formulas: Formulas | undefined): string {
   const known = pictures.get(page);
-  if (known !== undefined && known.formulas === formulas) return known.src;
+  if (known !== undefined && known.formulas === formulas && known.logos === logosNow())
+    return known.src;
   const svg = drawSvg(diagram, { page: diagram.pages.indexOf(page), formulas });
   const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-  pictures.set(page, { formulas, src });
+  pictures.set(page, { formulas, logos: logosNow(), src });
   return src;
 }
 

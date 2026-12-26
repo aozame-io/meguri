@@ -94,3 +94,13 @@ export async function drawOnAws({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(await canvas.findByRole('button', { name: 'Corporate data center' }));
   await waitFor(() => expect(count()).toBe(16));
 }
+
+/** Waits until the logos that the file names are there. */
+export async function seeLogos({ canvas }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(18));
+  // Four in corners, and six of services and what belongs to them
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing] image')).toHaveLength(10), {
+    timeout: 10_000,
+  });
+}

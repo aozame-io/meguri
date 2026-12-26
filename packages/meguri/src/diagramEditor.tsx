@@ -30,8 +30,7 @@ import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
-import { useFormulas } from './useFormulas';
-import { useKits } from './useKits';
+import { useLoaded } from './useLoaded';
 import { roomClasses, useRoom } from './useRoom';
 import { wordsOf } from './words';
 
@@ -141,8 +140,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   // Another check may find something else in the same drawing
   useEffect(() => stage?.editor.set({}), [stage, props.workflow?.check]);
 
-  const kits = useKits(stage, props.kits);
-  useFormulas(stage, props.formulas, () => setFailed('noFormulas'));
+  const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
   const open = async (event: FieldEvent): Promise<void> => {
     const [file] = filesOf(event);

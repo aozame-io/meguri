@@ -2,6 +2,7 @@
 import type { SetFrame, SetIcon, SetPart, SetPlan } from '@meguri-dev/core';
 
 import source from '../icons/aws-icons-mermaid.json' with { type: 'json' };
+import { frameInFiles, inFiles } from './fileNames';
 import { FRAMES, SQUID } from './frames';
 import { GROUPS } from './groups';
 import NAMES from './names.json' with { type: 'json' };
@@ -71,6 +72,7 @@ export function readAws(locale: string): readonly SetPart[] {
       // The other colors are bright enough for dark paper
       stays: color !== SQUID,
       image: icon === undefined ? undefined : pictureOf(icon),
+      inFiles: frameInFiles(id),
     }),
   );
   // oxlint-disable-next-line oxc/no-map-spread -- what `known` gives is made for this one alone
@@ -103,9 +105,11 @@ export function readAws(locale: string): readonly SetPart[] {
         // Dark lines, or white ones: each needs the paper that it was drawn for
         ...(isDark ? { back: SQUID } : kind === 'General' ? { back: '#ffffff' } : {}),
         image,
+        inFiles: isDark ? undefined : fileNames.get(key),
       },
     ];
   };
+  const fileNames = inFiles(SOURCE.icons, names);
   const icons = Object.entries(GROUPS).flatMap(([kind, group]) =>
     (SOURCE.categories[kind] ?? [])
       .toSorted((a, b) => rankOf(a) - rankOf(b))

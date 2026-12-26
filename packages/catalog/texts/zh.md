@@ -472,6 +472,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 用 AWS 官方徽标和分组框绘制的架构图。可以从列表的“AWS”中添加，也可以按服务名称查找。首次打开时才会加载。
 
+## diagrams-shapes--aws-in-files
+
+在 draw.io 中绘制的 AWS 架构图。AWS 的图标显示为官方徽标。改成红色的 Lambda 和没有对应徽标的 QuickSight 仍使用 meguri 的图案。
+
 ## diagrams-shapes--all-forms
 
 图形可以使用的所有形状，以及 BPMN 的标记。形状有改动时，这里的外观会随之变化。

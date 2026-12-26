@@ -93,9 +93,9 @@ function withMarks(laid: Omit<Scene, 'wholeOf' | 'markOf' | 'marks'>, options: D
     if (now === undefined) return undefined;
     const known = marked.get(now);
     if (known !== undefined) return known;
-    const [thing, made] =
-      'line' in now ? [now.line, lineMark(now, options)] : [now.shape, shapeMark(now, options)];
-    const drawn = faded(colored(made, options.colors ?? 'light', thing), now.ruled ?? thing);
+    const made = 'line' in now ? lineMark(now, options) : shapeMark(now, options);
+    const seen = now.ruled ?? ('line' in now ? now.line : now.shape);
+    const drawn = faded(colored(made, options.colors ?? 'light', seen), seen);
     marked.set(now, drawn);
     return drawn;
   };
