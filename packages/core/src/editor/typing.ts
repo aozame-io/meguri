@@ -160,8 +160,13 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
   const left = ({ relatedTarget }: FocusEvent): void => {
     if (isHere(relatedTarget)) return;
     // A waiting field stays: a menu or a window that opens now gives the focus back to it
-    if (open?.isWaiting === true) reachAgain();
-    else close();
+    if (open?.isWaiting !== true) close();
+    // A screen in the drawing is used now, and gives nothing back
+    else if (relatedTarget instanceof Node && host.contains(relatedTarget)) {
+      const last = open;
+      open = undefined;
+      leave(last);
+    } else reachAgain();
   };
   const choose = (): void => {
     if (open?.isWaiting === true) return;

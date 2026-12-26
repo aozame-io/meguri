@@ -58,7 +58,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     const bold = 'font-weight: bold;';
     await click('[data-thing="a"]');
     await view.press('Enter');
-    await seen(`document.activeElement.role === 'textbox'`, '1');
+    await seen(`document.activeElement.matches('.meguri-field')`, '1');
     await inside(span('One'));
     await view.press('End');
     await view.type(' two');

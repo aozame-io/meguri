@@ -176,7 +176,9 @@ test('Enter goes into it, and Escape out of it', async () => {
   await view.press('Enter');
   await seen(`document.activeElement.closest('${A}') !== null`, '1');
   await view.press('Escape');
-  await seen(`document.querySelector('${A}').inert && document.activeElement.id === 'plan'`, '1');
+  // The keys are at the drawing again, where the field of the chosen shape waits for a letter
+  const waits = `document.activeElement.matches('#plan > .meguri-waiting')`;
+  await seen(`document.querySelector('${A}').inert && ${waits}`, '1');
   // The shape is still there: its text was not typed, and it was not removed
   expect(await view.evaluate<number>('window.changes')).toBe(0);
 });

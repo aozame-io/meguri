@@ -55,7 +55,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
 
     await click('[data-thing="a"]');
     await view.press('Enter');
-    await seen(`document.activeElement.role === 'textbox'`, '1');
+    await seen(`document.activeElement.matches('.meguri-field')`, '1');
     await view.press('a', { modifiers: ['Control'] });
     await view.type('Sign in 図');
     await view.press('Escape');
@@ -277,7 +277,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     );
     await click('[data-thing="a"]');
     await view.press('Enter');
-    await seen(`document.activeElement.role === 'textbox'`, '1');
+    await seen(`document.activeElement.matches('.meguri-field')`, '1');
     await view.type('Half');
     await view.evaluate('window.away()');
     expect(await seen<string>(`document.querySelector('#gone')`, 'window.file')).toContain(
