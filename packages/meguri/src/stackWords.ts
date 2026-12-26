@@ -27,12 +27,18 @@ export type StackWords = {
   most: Named<'width' | 'height'>;
   /** Puts a frame around what is chosen. */
   makeStack: string;
-  /** The columns that a frame is laid out by. */
-  columnGuides: string;
+  /** What a frame is laid out by. */
+  layoutGuides: string;
   showColumns: string;
   columnCount: string;
   columnGap: string;
   columnMargin: string;
+  showRows: string;
+  rowCount: string;
+  rowGap: string;
+  rowMargin: string;
+  showSquares: string;
+  squareSize: string;
   /** Whether a frame hides what lies in it beyond its edge. */
   clips: string;
   /** Which way that comes into sight while the screens are tried. */
@@ -54,11 +60,17 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     scrolls: 'Scrolls when tried',
     scrollWays: { none: 'No', down: 'Up and down', across: 'Sideways', both: 'Both ways' },
     stays: 'Stays when the frame scrolls',
-    columnGuides: 'Column guides',
+    layoutGuides: 'Layout guides',
     showColumns: 'Show columns',
     columnCount: 'Columns',
     columnGap: 'Between columns',
     columnMargin: 'Left and right margin',
+    showRows: 'Show rows',
+    rowCount: 'Rows',
+    rowGap: 'Between rows',
+    rowMargin: 'Upper and lower margin',
+    showSquares: 'Show squares',
+    squareSize: 'Side of a square',
     stack: 'Auto layout',
     stackWay: 'Direction',
     stackWays: { none: 'None', row: 'Side by side', column: 'Top to bottom' },
@@ -100,11 +112,17 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     scrolls: '試すときのスクロール',
     scrollWays: { none: 'しない', down: '縦', across: '横', both: '縦と横' },
     stays: 'スクロールしても動かさない',
-    columnGuides: '列のガイド',
+    layoutGuides: '配置のガイド',
     showColumns: '列を敷く',
     columnCount: '列の数',
     columnGap: '列の間隔',
     columnMargin: '左右の余白',
+    showRows: '行を敷く',
+    rowCount: '行の数',
+    rowGap: '行の間隔',
+    rowMargin: '上下の余白',
+    showSquares: '升目を敷く',
+    squareSize: '升目の大きさ',
     stack: '自動レイアウト',
     stackWay: '並べる向き',
     stackWays: { none: 'なし', row: '横に並べる', column: '縦に並べる' },
@@ -146,11 +164,17 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     scrolls: '试用时滚动',
     scrollWays: { none: '不滚动', down: '纵向', across: '横向', both: '纵向和横向' },
     stays: '滚动时保持不动',
-    columnGuides: '列参考线',
+    layoutGuides: '布局参考线',
     showColumns: '显示列',
     columnCount: '列数',
     columnGap: '列间距',
     columnMargin: '左右边距',
+    showRows: '显示行',
+    rowCount: '行数',
+    rowGap: '行间距',
+    rowMargin: '上下边距',
+    showSquares: '显示方格',
+    squareSize: '方格边长',
     stack: '自动布局',
     stackWay: '排列方向',
     stackWays: { none: '无', row: '横向排列', column: '纵向排列' },

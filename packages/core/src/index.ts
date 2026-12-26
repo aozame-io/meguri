@@ -39,6 +39,7 @@ export {
 } from './model';
 export type { Component, Trait } from './component';
 export type { Columns, Scrolls } from './columns';
+export type { PageGuides } from './pageGuides';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { Kit, KitSource } from './kit';
 export type { Passage } from './passage';
