@@ -3,7 +3,8 @@ import { expect, test } from 'bun:test';
 
 import { sceneOf } from '../src/draw/scene';
 import { drawSvg } from '../src/draw/svg';
-import { broken, heightOf, type Measure } from '../src/draw/text';
+import { broken, type Measure } from '../src/draw/text';
+import { heightOf } from '../src/draw/textLines';
 import { cssOfShape } from '../src/editor/css';
 import { withTextLook } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';

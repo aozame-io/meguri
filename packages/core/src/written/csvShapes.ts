@@ -1,5 +1,6 @@
 /** The shapes of the rows of a table with commas. They have no places yet. */
-import { broken, heightOf, type Measure } from '../draw/text';
+import { broken, type Measure } from '../draw/text';
+import { heightOf } from '../draw/textLines';
 import { readCell } from '../file/readCell';
 import { el, type XmlElement } from '../file/xml';
 import { newId } from '../id';

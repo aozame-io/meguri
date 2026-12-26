@@ -1,5 +1,6 @@
 /** How large a shape has to be for its text. */
-import { broken, heightOf, type Measure } from '../draw/text';
+import { broken, type Measure } from '../draw/text';
+import { heightOf } from '../draw/textLines';
 import { richOf, TEXT_LOOK, type TextLook } from '../model';
 import { breaksIn } from './lines';
 import type { SketchNode } from './sketch';

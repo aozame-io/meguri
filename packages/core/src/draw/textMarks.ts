@@ -3,7 +3,9 @@ import type { Box, Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import { SIGN_GAP } from '../lists';
 import type { RichText, Run, TextLook } from '../model';
-import { broken, dropOf, familyOf, heightOf, sizeOf, type Measure, type TextLine } from './text';
+import { broken, dropOf, familyOf, sizeOf, type Measure } from './text';
+import { heightOf, type TextLine } from './textLines';
+import { linesInRoom, roomIn } from './textRoom';
 
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
 
@@ -48,7 +50,7 @@ function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: n
   return pieces.flatMap(({ run, text, width, size, formula }) => {
     const at = x;
     x += width;
-    if (text === '\t') return [];
+    if (text.trim() === '' && decoration(run, look) === undefined) return [];
     if (formula === undefined)
       return mark('text', { x: at, y: base, ...lettersOf(look) }, [
         pieceMark(run, text, look, dropOf(run, look)),
@@ -122,7 +124,7 @@ function linesMarks(
     const [from, base] = [y, y + line.base];
     y += line.height;
     if (line.isRule) {
-      const middle = tidy(from + line.height / 2);
+      const middle = tidy(from + (line.above + line.height) / 2);
       const d = `M${String(tidy(room.x))} ${String(middle)}H${String(tidy(room.x + room.width))}`;
       const stroke = line.pieces[0]?.run.color ?? look.color;
       return [mark('path', { d, fill: 'none', stroke, 'stroke-width': 1 })];
@@ -132,8 +134,10 @@ function linesMarks(
     const before = { left: 0, center: line.width / 2, right: line.width }[align];
     const left = x - before + line.indent;
     const backs = [...backsOf(line, look, left, base), ...signMarks(line, look, left, base)];
-    if (line.pieces.some(({ formula, text }) => formula !== undefined || text === '\t'))
-      return [...backs, ...piecesMarks(line, look, left, base)];
+    const isApart =
+      line.isSpread ||
+      line.pieces.some(({ formula, text }) => formula !== undefined || text === '\t');
+    if (isApart) return [...backs, ...piecesMarks(line, look, left, base)];
     return [...backs, lettersMark(line, look, { x: x + line.indent * FROM[align], base, align })];
   });
 }
@@ -142,26 +146,21 @@ type TextArea = {
   /** Where the first letter of the text may stand, from the corner of the shape. */
   readonly area: Box;
   readonly lines: readonly TextLine[];
+  /** With smaller letters, where there was no room for them. */
+  readonly look: TextLook;
   /** The box around the lines themselves. */
   readonly around: Box;
 };
 
 /** Where the text of a box goes, and how it is broken. */
-function textArea(text: RichText, look: TextLook, box: Box, measure: Measure): TextArea {
-  const { inset, sideways } = look;
-  const [wide, high] = sideways ? [box.height, box.width] : [box.width, box.height];
+function textArea(text: RichText, asked: TextLook, box: Box, measure: Measure): TextArea {
+  const { inset } = asked;
   const area = {
     x: box.x + inset.left,
     y: box.y + inset.top,
-    width: Math.max(0, wide - inset.left - inset.right),
-    height: Math.max(0, high - inset.top - inset.bottom),
+    ...roomIn(asked, box),
   };
-  const lines = broken(
-    text,
-    look,
-    measure,
-    look.wraps ? Math.max(area.width, look.size) : undefined,
-  );
+  const { look, lines } = linesInRoom({ text, look: asked }, area, measure);
   const height = heightOf(lines);
   const width = Math.max(0, ...lines.map((line) => line.width));
   const y = {
@@ -174,7 +173,7 @@ function textArea(text: RichText, look: TextLook, box: Box, measure: Measure): T
     center: area.x + (area.width - width) / 2,
     right: area.x + area.width - width,
   }[look.align];
-  return { area, lines, around: { x, y, width, height } };
+  return { area, lines, look, around: { x, y, width, height } };
 }
 
 /** The box a text beside a shape is written in: as large as the shape, and next to it. */
@@ -188,10 +187,10 @@ const besideBox = (box: Box, beside: Point): Box => ({
 export const textAround = (text: RichText, look: TextLook, box: Box, measure: Measure): Box =>
   textArea(text, look, besideBox(box, look.beside), measure).around;
 
-export function boxText(text: RichText, look: TextLook, box: Box, measure: Measure): Mark[] {
-  if (text.length === 0 || look.unseen === true) return [];
-  const outer = besideBox(box, look.beside);
-  const { area, lines, around } = textArea(text, look, outer, measure);
+export function boxText(text: RichText, asked: TextLook, box: Box, measure: Measure): Mark[] {
+  if (text.length === 0 || asked.unseen === true) return [];
+  const outer = besideBox(box, asked.beside);
+  const { area, lines, look, around } = textArea(text, asked, outer, measure);
   const marks = [
     ...behind(look, around),
     ...linesMarks(lines, look, { top: around.y, room: area }),
