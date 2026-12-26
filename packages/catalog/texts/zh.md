@@ -28,6 +28,22 @@
 
 用“文件”菜单中的“演示页面”，可以把页面一页一页地铺满窗口展示，用方向键翻页。
 
+## diagrams-slides
+
+用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+
+## diagrams-slides--first-slides
+
+从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
+
+## diagrams-slides--slide-show
+
+演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
+
+## diagrams-slides--themes
+
+选择主题后，所有幻灯片的颜色和字体都会统一。颜色也会成为样式，之后添加的图形也会使用。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -43,6 +59,10 @@
 ## diagrams-files--picture-with-settings
 
 在“文件”菜单的“按设置生成图片…”中，可以选择大小、边距和背景，先看效果再下载。
+
+## diagrams-files--as-xml
+
+“文件”菜单中的“以 XML 编辑…”以 `.drawio` 文件的形式显示所有页面，可以直接修改，所做的更改算作一步。
 
 ## diagrams-diagrameditor--tags
 
@@ -280,6 +300,14 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 打开 PlantUML 的 `.puml` 文件，或把文本粘贴到页面上，就会变成图形和线。活动图的泳道会并排排列。
 
+## diagrams-files--from-markdown
+
+打开 Markdown 文件时，其中每个 Mermaid 图成为一个页面，页面名称取自上方最近的标题。保存时只更改图的文本。
+
+## diagrams-files--whole-document
+
+“文件”菜单中的“编辑整个文档”并排显示 Markdown 文件的编写视图和阅读视图。新写入的 `mermaid` 代码块会成为新的页面。
+
 ## diagrams-lines
 
 `DiagramEditor` 中的线：连接到图形的位置，以及手绘的线。
@@ -318,7 +346,15 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-design--room-for-text
 
-卡片放不下的文字：一种缩小文字，一种在设定的行数处截断。下面两张分别是两端对齐的文字，以及首字母显示为大写的文字。
+用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+
+## diagrams-design--gradients-and-patterns
+
+颜色数量和角度都不受限制的渐变，以及图案，可以层层叠加。最后一个图形在格式面板中添加填充。
+
+## diagrams-design--lines-and-corners
+
+画在边缘内侧或外侧的线条、只有一边的线条、圆点虚线，以及各角半径不同的图形。最后一张卡片在格式面板中修改。
 
 ## diagrams-workflow
 

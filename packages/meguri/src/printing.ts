@@ -32,7 +32,7 @@ export const pageForPrint = (
   drawSvg(diagram, {
     page,
     background: diagram.pages[page]?.background ?? '#ffffff',
-    margin: isOnPaper ? EDGE : undefined,
+    margin: isOnPaper && diagram.pages[page]?.slide === undefined ? EDGE : undefined,
     formulas,
   });
 

@@ -6,9 +6,12 @@ import {
   DiagramError,
   type DiagramFormat,
   drawExports,
+  drawGif,
+  drawHtml,
+  drawPicture,
   drawPng,
   drawSvg,
-  type PngOptions,
+  type PictureOptions,
   readDiagram,
   type Stage,
   writeDiagram,
@@ -26,6 +29,10 @@ export type DownloadKind =
   | 'mmd'
   | 'svg'
   | 'png'
+  | 'jpeg'
+  | 'webp'
+  | 'gif'
+  | 'html'
   | 'drawio.svg'
   | 'drawio.png'
   | 'exports';
@@ -43,7 +50,7 @@ export type Failure =
 
 /** What the field for a file takes. */
 export const OPENED =
-  '.megu,.drawio,.json,.xml,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid,.puml,.plantuml,.pu';
+  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {
@@ -54,7 +61,10 @@ export async function openedFile(file: Blob): Promise<Diagram | Failure> {
 }
 
 /** How a picture looks, where that is not as usual. */
-export type PictureLook = Pick<PngOptions, 'margin' | 'scale' | 'background' | 'theme'>;
+export type PictureLook = Pick<
+  PictureOptions,
+  'margin' | 'scale' | 'background' | 'theme' | 'grid' | 'quality'
+>;
 /** What is asked for: `chosen` for a picture of what is chosen only. */
 export type Wanted = [kind: DownloadKind, chosen?: boolean, look?: PictureLook];
 /** Safari only takes a picture right after the press, so it gets the promise of one. */
@@ -74,6 +84,12 @@ export async function copyPicture({ editor }: Stage): Promise<Failure | undefine
   return undefined;
 }
 
+const ENDS: Partial<Readonly<Record<DownloadKind, string>>> = { jpeg: 'jpg' };
+function pictureOf(kind: DownloadKind, diagram: Diagram, look: PictureOptions): Promise<Blob> {
+  if (kind === 'gif') return drawGif(diagram, look);
+  if (kind === 'jpeg' || kind === 'webp') return drawPicture(diagram, kind, look);
+  return drawPng(diagram, { ...look, embed: kind === 'drawio.png' });
+}
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
   { editor }: Stage,
@@ -88,7 +104,7 @@ export async function download(
     formulas: editor.formulas(),
   };
   const embed = kind.startsWith('drawio.');
-  if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
+  if (kind === 'json' || kind === 'drawio' || kind === 'flow' || kind === 'md') {
     const { extension, type } = DIAGRAM_FILES[kind];
     await saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
   } else if (kind === 'mmd') {
@@ -107,11 +123,14 @@ export async function download(
     } catch {
       return 'notMade';
     }
+  } else if (kind === 'html') {
+    const { formulas } = shown;
+    await saveText(drawHtml(diagram, { title: name, formulas }), `${name}.html`, 'text/html');
   } else if (kind.endsWith('svg'))
     await saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {
     try {
-      await saveFile(await drawPng(diagram, { ...shown, embed }), `${name}.${kind}`);
+      await saveFile(await pictureOf(kind, diagram, shown), `${name}.${ENDS[kind] ?? kind}`);
     } catch {
       return 'notMade';
     }

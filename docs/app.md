@@ -4,8 +4,7 @@ The [diagram editor](./editor.md) is also an app for a Mac or a Windows PC: a wi
 Dock or the Start menu, and `.megu` and `.drawio` files that open with a double-click. It is free, needs no account,
 and your files stay on your computer.
 
-> The app has no address of its own yet. Until then, `mise run build:app` in this repository writes it to `dist/app`:
-> serve that folder on `localhost`, and open it there.
+**[Open the app](https://aozame-io.github.io/meguri/app/)**
 
 ## Install it
 
@@ -46,6 +45,8 @@ Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each
 - “Open” also takes a [screen flow](./editor.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
 - “Open” also takes a [file of Visio](./editor.md#files-of-visio) (`.vsdx`). It is saved as a new `.megu` or `.drawio` file, and the
   file of Visio stays as it is. So it is with a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`) or PlantUML (`.puml`).
+- “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
+  writes the diagrams back to the same file. Places and sizes are not saved there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
 - A window with changes that are not saved asks before it closes.
 - A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.

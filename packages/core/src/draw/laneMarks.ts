@@ -54,7 +54,7 @@ const partPath = (corners: readonly (readonly [number, number])[], radius: numbe
         ...roundedCorners(
           corners.map(([x, y]) => ({ x, y })),
           radius,
-          false,
+          { isClosed: false },
         ),
         CLOSE,
       ];

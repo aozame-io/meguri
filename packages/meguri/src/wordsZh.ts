@@ -1,11 +1,13 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { DOCUMENT_WORDS } from './documentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
@@ -20,6 +22,7 @@ import { LAYOUT_WORDS } from './layoutWords';
 import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
@@ -27,6 +30,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -57,7 +61,9 @@ export const zh: DiagramWords = {
   lineUp: '对齐',
   ...INSPECT_WORDS.zh,
   ...KIT_WORDS.zh,
+  ...BORDER_WORDS.zh,
   ...EXPORT_WORDS.zh,
+  ...PAINT_WORDS.zh,
   ...WAY_WORDS.zh,
   ...PICTURE_WORDS.zh,
   ...PICTURE_LOOK_WORDS.zh,
@@ -73,8 +79,10 @@ export const zh: DiagramWords = {
   ...COMBINE_WORDS.zh,
   ...EDGE_WORDS.zh,
   ...EFFECT_WORDS.zh,
+  ...DOCUMENT_WORDS.zh,
   ...EXPLORE_WORDS.zh,
   ...RULE_WORDS.zh,
+  ...SLIDE_WORDS.zh,
   ...STACK_WORDS.zh,
   ...STYLE_WORDS.zh,
   ...TABLE_WORDS.zh,
@@ -116,9 +124,14 @@ export const zh: DiagramWords = {
     json: '下载 .megu',
     drawio: '下载 .drawio',
     mmd: '下载 Mermaid（.mmd）',
+    md: '下载 Markdown（.md）',
     flow: '下载 .flow.json',
     png: '下载 PNG',
     svg: '下载 SVG',
+    jpeg: '下载 JPEG',
+    webp: '下载 WebP',
+    gif: '下载 GIF',
+    html: '下载包含所有页面的 HTML',
     'drawio.png': '下载可再编辑的 PNG（.drawio.png）',
     'drawio.svg': '下载可再编辑的 SVG（.drawio.svg）',
     exports: '下载全部导出图片',

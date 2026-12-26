@@ -1,3 +1,4 @@
+import { changeBorder } from './diagramBorders';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -6,11 +7,12 @@ import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
-import { layOnPaper, makePicture, writeBeside, writeLook } from './diagramFiles';
+import { layOnPaper, makePicture, writeBeside, writeDocument, writeLook } from './diagramFiles';
 import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
+import { addPaint } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -34,15 +36,20 @@ import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReadin
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
+import { dressSlides, makeSlides, showSlides } from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { makeChart } from './diagramTrees';
 import { ways } from './diagramWays';
+import { writeXml } from './diagramXml';
 
 export const plays = {
   makeList,
   makeChart,
+  writeXml,
   giveLines,
+  addPaint,
+  changeBorder,
   showFormat,
   startButton,
   askInFlow,
@@ -76,6 +83,9 @@ export const plays = {
   layOnPaper,
   listContents,
   makePicture,
+  makeSlides,
+  dressSlides,
+  showSlides,
   readCard,
   ringShape,
   scrollShop,
@@ -92,5 +102,6 @@ export const plays = {
   turnWrap,
   updateKit,
   writeBeside,
+  writeDocument,
   writeLook,
 };

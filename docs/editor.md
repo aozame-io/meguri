@@ -65,7 +65,7 @@ With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call
 device; with `onOpen`, the app opens one in a way of its own instead.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
-compressed pages, a page alone (`<mxGraphModel>`), an SVG or PNG that carries its drawing, a
+compressed pages, a page alone (`<mxGraphModel>`), an SVG, PNG or HTML file that carries its drawing, a
 [file of Visio](#files-of-visio), and a [file of Mermaid or PlantUML](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
 is refused as a whole, so that saving it here takes nothing out of it.
 
@@ -131,6 +131,25 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `
 
 In code, `writeMermaid(diagram, { page: 0 })` gives the text of a page. It throws a `DiagramError` when nothing on the page can
 be told in Mermaid.
+
+## Files of Markdown
+
+“Open” and `readDiagram` also take a text of Markdown (`.md`, `.markdown`). Each code block of `mermaid` in it that can be drawn
+becomes a page, called as the heading above it. The file stays a file of Markdown when it is saved:
+
+- Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
+  changes: words, spaces, line ends and other code blocks.
+- Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram is not saved either.
+- A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
+- Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
+- The file has to be in UTF-8. Any other is not opened, because it could not be written back.
+
+“Edit the whole document” in the File menu opens the text of the file with the text as it is read beside it, diagrams included. Write
+the words there, or a new `mermaid` block, which becomes a page. Pictures of the file are shown as their names only, and HTML as its text.
+
+`readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
+it. `writeDiagram(diagram)` gives the whole file again.
 
 ## Screen flows
 
@@ -211,6 +230,10 @@ the page is only looked at there. The files are looked for in `src/`; the option
 
 Above the drawing is a list of the scenarios in the file. Below it all screens and moves are written as a list, with
 links to the stories. Where a screen has several stories, a built catalog lets you choose there which one is shown.
+
+The components of the catalog are listed below the shapes. Press one to put it on the page, and change its props in the
+panel: that is for this one place in the drawing, and the stories stay as they are. Here every text is shown, in any
+language. A screen that stops in the middle of a play function has no props to change.
 
 The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
@@ -346,7 +369,16 @@ While something is chosen, the menu also downloads a picture with only that, and
 along when it is chosen too.
 
 “Picture with settings…” shows the picture before it is downloaded. There you choose its size in pixels, the margin, whether
-something is behind it, and colors for a dark page. Pick “Transparent” for a picture that goes on a slide or a colored page.
+something is behind it, colors for a dark page, and whether the grid is drawn too. Pick “Transparent” for a picture that goes on a slide or a colored page.
+Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the file may get; Safari cannot make WebP. Where
+[lines flow](#lines-on-which-something-moves), a GIF shows them moving where no SVG can be shown, such as in a chat.
+
+“Download HTML with all pages” makes one file that opens in any browser, with links from page to page and those of the
+shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
+diagrams.net exports is opened too.
+
+“Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
+changes” is one step that “Undo” takes back.
 
 To hand over the same pictures again and again, such as the icons and banners of an app, say it at the shapes themselves.
 Choose a shape and press the plus sign under “Export” in the format panel: a PNG in one to four times its size, or an SVG,
@@ -642,6 +674,36 @@ is. “Measures and CSS” writes both as `border-radius` and `box-shadow`.
 
 In `.drawio` files the radius is `absoluteArcSize` with `arcSize`, and the shadow is `shadowColor`, `shadowOpacity`,
 `shadowOffsetX`, `shadowOffsetY` and `shadowBlur`.
+
+## Lines and corners
+
+“Line and corners” in the format panel holds what is less often needed for the line around a shape. It is closed until you open
+it, unless something in it is set.
+
+- The line lies on the edge, inside of it or outside of it. Outside, the shape keeps its size and the line is added around it.
+- The corners of the line are round, pointed or cut off. The ends of dashes are cut off, round or square.
+- With dashes, you choose their length and the gap between them. Round ends with a length of 0 give a row of dots.
+- A rectangle can have a width for each side. A width of 0 leaves that side without a line.
+- With “Rounded corners”, a rectangle can have a radius for each corner, and corners can be made smooth, so that they start to bend
+  earlier and have no visible start.
+
+They are drawn in images and in the CSS of a shape as well, where CSS has a word for them. In a `.drawio` file they are kept under
+names of this editor, and diagrams.net shows a usual line. Shapes that look hand-drawn have the usual line only.
+
+## Gradients and patterns
+
+“Paints over the fill” in the format panel puts gradients and patterns over the fill of a shape. The plus sign adds one on top
+of the others, up to eight.
+
+- A gradient goes across at any angle, from the middle outwards, around the middle, or as a diamond. It has two colors or more.
+  Each has a place on the way, and with less than 100 % “Seen”, what is below shows through.
+- Dots, lines, a grid and checks have one color, a gap and a thickness.
+- “Paint opacity” is for one paint as a whole.
+
+They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
+“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there.
+
+A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill below them. In the values of a drawing, they are the `paints` of a `look`.
 
 ## Hand-drawn shapes
 
@@ -1201,6 +1263,27 @@ A table, a class and a group count as one shape. A container is shown folded whe
 itself is not changed, and `readOnly` has the window too. In an app without the editor, `createExplorer` of
 `@meguri-dev/core` does the same.
 
+## Slides
+
+“Make slides” in the File menu makes the page a slide of 16 to 9, and the panel on the left gets a list of all slides. An
+empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slide comes after it.
+
+- The plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title,
+  one sentence, or a blank slide. The new slide comes after the one that is shown, with its size and background.
+- Drag a slide in the list to put it elsewhere. With the keyboard, the up and down arrows show the slide before or after,
+  with Alt they move it, and Delete removes it.
+- Press an empty place twice to write there. What an empty place says is only in the editor, not in pictures, on paper or
+  while presenting.
+- With nothing chosen, “Slide” in the panel on the right has the size (16 to 9 or 4 to 3, for all slides) and “Change the
+  layout”. Another layout keeps the texts that are written, also those it has no place for.
+- “Theme” has six sets of colors and fonts for all slides. The paper, the titles, the texts and the shapes that are added go
+  by it, and what got another color or font by hand keeps it. The fonts are below the themes. The colors are
+  [styles](#styles) of the drawing: change one there, and all slides follow.
+- What is dragged lines up with the edges and the middle of the slide too.
+
+A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
+`.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+
 ## Presenting the pages
 
 “Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
@@ -1211,6 +1294,13 @@ as there is room. The button there fills the screen too, where the browser can d
 - A shape with a link to a page leads there with a press. With the keyboard, Enter chooses the first
   shape and Tab the next, and Enter on the one with the link goes there.
 - The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
+
+A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
+Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
+
+“Speaker view” opens a window of its own with the page, the next one, your notes and the time. Leave it on your screen, put the
+slides on the one that the others see, and turn the pages in either. Write the notes under “Speaker notes” in the panel on
+the right, while nothing on the slide is chosen.
 
 It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
 of `@meguri-dev/core` does the same.
@@ -1338,6 +1428,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 a browser it needs nothing else. With `embed: true`, both `drawSvg` and `drawPng` put the drawing into the picture, for a `.drawio.svg`
 or a `.drawio.png`. `only` takes the ids of the things to draw, with all that lies in them; `embed` still puts all of the
 drawing into the file.
+
+`drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
+to 1, and `drawGif(diagram)` one in which the lines flow. These three take a browser. `drawHtml(diagram, { title, lang })`
+gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
 `archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a

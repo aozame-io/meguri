@@ -2,7 +2,7 @@
 
 An editor for diagrams in your own React app, in about five minutes: it opens a drawing, and saves what was changed.
 
-> `meguri` is not on npm yet. These steps work from its first version on.
+> `meguri` is not on npm yet. These steps work from its first version on. Until then, [try the editor here](examples.md).
 
 ## 1. An app
 

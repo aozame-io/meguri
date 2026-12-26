@@ -225,6 +225,9 @@ export const waysIn = (text: string): string =>
 const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?? text;
 /** Whether places in the drawing mean something in the text: what is above comes first there. */
 export const isInOrder = (text: string): boolean => SEQUENCE.test(bare(innerOf(text)).trimStart());
+/** Whether a text is of the kind that has words for any drawing. */
+export const isFlowchart = (text: string): boolean =>
+  scribeFor(innerOf(text))?.tongue === FLOW_TONGUE;
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
   ownScribe(innerOf(text)) !== undefined || scribeFor(innerOf(text)) !== undefined;

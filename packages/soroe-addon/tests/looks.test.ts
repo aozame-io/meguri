@@ -29,6 +29,9 @@ test('controls are named as a screen reader names them', () => {
   expect(named('<b id="x">Size</b><button data-it aria-labelledby="x y">L</button>')).toBe('Size');
   expect(named('<label>Email <input data-it></label>')).toBe('Email');
   expect(named('<label for="a">Email</label><input id="a" data-it>')).toBe('Email');
+  const years = '<select id="s" aria-labelledby="l s" data-it><option>2026<option>2027</select>';
+  expect(named(`<label id="l">Year ${years}</label>`)).toBe('Year');
+  expect(named(`<label>Year ${years.replace('aria-labelledby', 'data-x')}</label>`)).toBe('Year');
   expect(named('<input data-it placeholder="Search">')).toBe('Search');
   expect(named('<button data-it><img alt="Home"></button>')).toBe('Home');
   expect(named('<input type="submit" value="Send" data-it>')).toBe('Send');
@@ -60,6 +63,30 @@ test('typing is one action, a click on a label or into a field is none, password
   expect(actions.take()).toEqual(['Agree', 'Send']);
   type('#size', 'L', 'change');
   expect(actions.take()).toEqual(['L']);
+});
+
+test('keys are said as on a keyboard, but not those that write or that press a button', () => {
+  show('<ul id="tree" tabindex="0"></ul><label>Email <input></label><button>Send</button>');
+  const actions = watchActions(document);
+  const press = (selector: string, key: string, more: KeyboardEventInit = {}): void => {
+    get(selector).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...more }));
+  };
+  press('#tree', 'ArrowDown');
+  press('#tree', 'Escape');
+  press('#tree', 'Shift', { shiftKey: true });
+  press('#tree', 'Tab', { shiftKey: true });
+  press('#tree', 'k', { ctrlKey: true });
+  press('#tree', '?', { shiftKey: true });
+  expect(actions.take()).toEqual(['↓', 'Esc', 'Shift+Tab', 'Ctrl+K', '?']);
+  press('input', 'a');
+  Reflect.set(get('input'), 'value', 'a');
+  get('input').dispatchEvent(new Event('input', { bubbles: true }));
+  press('input', 'Backspace');
+  press('input', 'Enter');
+  expect(actions.take()).toEqual(['Email: a', 'Enter']);
+  press('button', 'Enter');
+  get('button').click();
+  expect(actions.take()).toEqual(['Send']);
 });
 
 test('two loads of a page look alike, whatever their ids; fields are apart from the page', () => {

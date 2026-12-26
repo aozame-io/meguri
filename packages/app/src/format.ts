@@ -7,7 +7,7 @@ import {
   type DiagramFormat,
 } from 'meguri/preact';
 
-const { json, drawio, flow } = DIAGRAM_FILES;
+const { json, drawio, flow, md } = DIAGRAM_FILES;
 
 /** What a computer opens with the app: only what is a drawing for certain. */
 export const HANDLED = {
@@ -20,12 +20,14 @@ export const OPENS = {
   ...HANDLED,
   [flow.type]: ['.json'],
   'application/xml': ['.xml'],
+  'text/html': ['.html'],
   'image/svg+xml': ['.svg'],
   'image/png': ['.png'],
   'application/vnd.ms-visio.drawing': ['.vsdx'],
   'application/vnd.ms-visio.drawing.macroenabled.12': ['.vsdm'],
   'application/vnd.ms-visio.template': ['.vstx'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
+  [md.type]: [md.extension, '.markdown'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
 } as const;
 
@@ -34,6 +36,7 @@ export function formOf(name: string): DiagramFormat | undefined {
   const lower = name.toLowerCase();
   if (lower.endsWith(json.extension)) return 'json';
   if (lower.endsWith(flow.extension)) return 'flow';
+  if (/\.(?:md|markdown)$/u.test(lower)) return 'md';
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
 }
 
@@ -57,6 +60,7 @@ export function kindsFor(
     json: [json, drawio],
     drawio: [drawio, json],
     flow: [flow, json, drawio],
+    md: [md, json, drawio],
   } as const;
   return forms[form].map(({ type, extension }) => ({
     description: `${description} (${extension})`,

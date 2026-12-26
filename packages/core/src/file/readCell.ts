@@ -22,6 +22,7 @@ import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { bodyOf } from './bodies';
+import { borderOf } from './borders';
 import { colorOf } from './color';
 import { clipsOf, columnsOf } from './columns';
 import { componentOf, linksOf } from './components';
@@ -35,10 +36,12 @@ import { textFlowOf } from './flows';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { paintsOf } from './paints';
 import { passageOf } from './passages';
 import { portsIn } from './ports';
 import { routeIn } from './routes';
 import { shadeOf } from './shades';
+import { slotOf } from './slides';
 import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
@@ -63,6 +66,7 @@ function lookOf(find: Find, isLine: boolean): Look {
       ['north', 'east', 'south', 'west', 'radial'],
       'south',
     ),
+    ...(isLine ? {} : { ...paintsOf(find), ...borderOf(find) }),
     body: isLine ? undefined : colorOf(find('swimlaneFillColor')),
     stroke: colorOf(find('strokeColor'), LOOK.stroke),
     strokeWidth: Math.max(0, numberOf(find('strokeWidth'), 1)),
@@ -239,6 +243,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     columns: columnsOf(find),
     ...clipsOf(find),
     ...exportsOf(find),
+    ...slotOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };

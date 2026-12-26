@@ -10,13 +10,14 @@ import { withAboutIn } from './about';
 import { colorOf } from './color';
 import { withCommentsIn } from './comments';
 import { changesOf, entriesOf, type Entries } from './entries';
-import { blank } from './fresh';
+import { blank, BLANK_PAGE } from './fresh';
 import { writeHtml } from './htmlWrite';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
 import { STRAIGHT } from './routes';
 import { withRulesIn } from './rules';
 import { withSharedIn } from './shared';
+import { sizeAs, withNotesIn, withSlideIn } from './slides';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
 import { el, elementsOf, withAttrs, writeXml, type XmlElement, type XmlNode } from './xml';
@@ -188,25 +189,7 @@ export function elementOf(thing: Thing): XmlElement {
 }
 
 function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlElement {
-  const kept = page.kept ?? {
-    page: el('diagram', {}),
-    model: el('mxGraphModel', {
-      grid: '1',
-      gridSize: '10',
-      guides: '1',
-      tooltips: '1',
-      connect: '1',
-      arrows: '1',
-      fold: '1',
-      page: '1',
-      pageScale: '1',
-      pageWidth: '827',
-      pageHeight: '1169',
-      math: '0',
-      shadow: '0',
-    }),
-    root: undefined,
-  };
+  const kept = page.kept ?? BLANK_PAGE;
   const known = new Set(page.things.map((thing) => thing.id));
   // Layers lie in one cell that is nothing itself. A page of our own has none until it is written
   const [top] = page.things;
@@ -228,7 +211,17 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
     return found.flatMap((one) => ['\n', one]);
   };
   const withNotes = (outermost: XmlElement): XmlElement =>
-    withSharedIn(withCommentsIn(withRulesIn(outermost, page.rules), page.comments), shared);
+    withSharedIn(
+      withNotesIn(
+        withSlideIn(
+          withCommentsIn(withRulesIn(outermost, page.rules), page.comments),
+          page.slide,
+          kept.model,
+        ),
+        page.notes,
+      ),
+      shared,
+    );
   const rows: XmlNode[] = hasTop ? [] : ['\n', withNotes(el('mxCell', { id: base }))];
   rows.push(...behind(undefined));
   // A line of the file for each thing: what changed can be seen in a version control system
@@ -254,6 +247,7 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
       ...((kept.model.attrs['math'] === '1') === (page.math === true)
         ? {}
         : { math: page.math === true ? '1' : '0' }),
+      ...sizeAs(page.slide),
     },
   );
   const inside = replaced(elementsOf(kept.page), kept.model, model);

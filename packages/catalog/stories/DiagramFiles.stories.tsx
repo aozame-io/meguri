@@ -4,6 +4,7 @@ import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
 import { plays } from './plays';
+import { markdown } from './sampleMarkdown';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 
@@ -35,6 +36,17 @@ export const TextBeside: Story = {
   play: inEnglish(plays.writeBeside),
 };
 
+/** A file of Markdown has a page for each Mermaid diagram in it, called as the heading above. Saving changes only their text. */
+export const FromMarkdown: Story = {
+  args: { label: 'How we ship', defaultDiagram: markdown },
+};
+
+/** “Edit the whole document” in the File menu shows the text of a Markdown file as it is written and as it is read. A `mermaid` code block written there becomes a page. */
+export const WholeDocument: Story = {
+  args: { label: 'How we ship', defaultDiagram: markdown },
+  play: inEnglish(plays.writeDocument),
+};
+
 /** “Edit the look as text…” in the menu of a shape shows its look as a `.drawio` file has it, for what the panel has no field for. */
 export const LookAsText: Story = {
   play: inEnglish(plays.writeLook),
@@ -48,4 +60,10 @@ export const FromDrawio: Story = {
 /** A `.puml` file of PlantUML, or its text pasted on the page, becomes shapes and lines. Lanes of an activity diagram stand side by side. */
 export const FromPlantUml: Story = {
   args: { label: 'An order', defaultDiagram: plant },
+};
+
+/** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */
+export const AsXml: Story = {
+  args: { label: 'Greenhouse', defaultDiagram: samples.foreign },
+  play: inEnglish(plays.writeXml),
 };

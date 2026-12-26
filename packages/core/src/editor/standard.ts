@@ -2,6 +2,7 @@
 import type { Line, Shape, Thing } from '../model';
 import type { Editor } from './editor';
 import { lookSeen } from './tableLooks';
+import { lineOnSlide, shapeOnSlide } from './theming';
 
 /** The shape and the line that new ones look like. */
 export type Standard = { readonly shape?: Shape | undefined; readonly line?: Line | undefined };
@@ -10,8 +11,10 @@ export type Standard = { readonly shape?: Shape | undefined; readonly line?: Lin
 const BARE: ReadonlySet<string> = new Set(['text', 'line', 'group', 'image']);
 
 /** A new shape with that look. Its form, and where its text stands, are what it was chosen for. */
-export function likeStandard(shape: Shape, { shape: from }: Standard): Shape {
-  if (from === undefined || BARE.has(shape.shape)) return shape;
+export function likeStandard(editor: Editor, shape: Shape): Shape {
+  const { shape: from } = editor.state().standard;
+  if (from === undefined || BARE.has(shape.shape))
+    return shapeOnSlide(shape, editor.page(), editor.diagram().styles);
   const { look, textLook, styled } = from;
   const { align, valign, beside, inset, sideways, wraps } = shape.textLook;
   return {
@@ -22,8 +25,9 @@ export function likeStandard(shape: Shape, { shape: from }: Standard): Shape {
   };
 }
 /** The same for a new line, which also gets the ends and the way of the other one. */
-export function likeStandardLine(line: Line, { line: from }: Standard): Line {
-  if (from === undefined) return line;
+export function likeStandardLine(editor: Editor, line: Line): Line {
+  const { line: from } = editor.state().standard;
+  if (from === undefined) return lineOnSlide(line, editor.page(), editor.diagram().styles);
   const {
     look,
     textLook,

@@ -38,6 +38,7 @@ import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
+import { slideCommands } from './slides';
 import { slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, standardCommands } from './standard';
 import { styleCommands } from './styles';
@@ -45,6 +46,7 @@ import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
 import { tagCommands } from './tags';
 import { tellingCommands } from './telling';
+import { themeCommands } from './theming';
 import { variantCommands } from './variants';
 
 export type CommandOptions = {
@@ -117,7 +119,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   };
   const made = (shape: string, point: Point, home?: Placed): Shape => {
     const box = boxAt(editor.page(), point, sizeOf(shape));
-    const fresh = likeStandard(freshShape(shape, editor.layer(), box), editor.state().standard);
+    const fresh = likeStandard(editor, freshShape(shape, editor.layer(), box));
     const thing = shape === 'text' ? { ...fresh, text: richOf(newText()) } : fresh;
     return home === undefined ? thing : { ...standingIn(home, thing), parent: home.shape.id };
   };
@@ -149,7 +151,8 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const { page, ids } = withNew(things, center(), undefined);
     const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
     const by =
-      all === undefined || box === undefined
+      // Below a slide it would be out of it
+      all === undefined || box === undefined || editor.page().slide !== undefined
         ? ZERO
         : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
     put({ page: moved(page, ids, by), ids });
@@ -196,6 +199,8 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...readCommands(editor),
     ...replaceCommands(editor),
     ...stacking(editor),
+    ...slideCommands(editor, fit),
+    ...themeCommands(editor),
     ...standardCommands(editor),
     ...styleCommands(editor),
     ...tables,

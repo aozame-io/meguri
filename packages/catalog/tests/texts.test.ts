@@ -28,6 +28,7 @@ beforeAll(async () => {
     'diagrams-files',
     'diagrams-lines',
     'diagrams-shapes',
+    'diagrams-slides',
     'diagrams-workflow',
   ];
   const docs = await Promise.all(

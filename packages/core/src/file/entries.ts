@@ -7,6 +7,7 @@ import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { bodyIn } from './bodies';
+import { borderIn } from './borders';
 import { clipsIn, columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
@@ -17,10 +18,12 @@ import { fadeIn, unseenIn } from './fades';
 import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
 import { TURNS } from './names';
+import { paintsIn } from './paints';
 import { passageIn } from './passages';
 import { portsAs } from './ports';
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
+import { slotIn } from './slides';
 import { spacingIn } from './spacings';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
@@ -35,6 +38,8 @@ const looks = (look: Look): Entries => ({
   fillColor: look.fill ?? 'none',
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
+  ...paintsIn(look.paints),
+  ...borderIn(look.border),
   swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',
   strokeWidth: numbered(look.strokeWidth),
@@ -118,6 +123,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...columnsIn(thing.columns),
         ...clipsIn(thing),
         ...exportsIn(thing.exports),
+        ...slotIn(thing.slot),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

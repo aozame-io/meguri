@@ -3,11 +3,13 @@ import type { Language } from '@meguri-dev/core/internal';
 
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
+import type { BorderWords } from './borderWords';
 import type { BpmnWords } from './bpmnWords';
 import type { CatalogWords } from './catalogWords';
 import type { CombineWords } from './combineWords';
 import type { CommentWords } from './commentWords';
 import type { ComponentWords } from './componentWords';
+import type { DocumentWords } from './documentWords';
 import type { DownloadKind } from './downloads';
 import type { EdgeWords } from './edgeWords';
 import type { EffectWords } from './effectWords';
@@ -23,12 +25,14 @@ import type { LayoutWords } from './layoutWords';
 import type { LineWords } from './lineWords';
 import type { MenuWords } from './menuWords';
 import type { OutlineWords } from './outlineWords';
+import type { PaintWords } from './paintWords';
 import type { PictureLookWords } from './pictureLookWords';
 import type { PictureWords } from './pictureWords';
 import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
 import type { PrintWords } from './printWords';
 import type { RuleWords } from './ruleWords';
+import type { SlideWords } from './slideWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
 import type { ColorName } from './swatches';
@@ -52,10 +56,13 @@ export type DiagramWords = AboutWords &
   CommentWords &
   ComponentWords &
   CombineWords &
+  DocumentWords &
   EdgeWords &
   EffectWords &
   ExploreWords &
+  BorderWords &
   ExportWords &
+  PaintWords &
   FromTemplateWords &
   FromTextWords &
   InspectWords &
@@ -73,6 +80,7 @@ export type DiagramWords = AboutWords &
   PresentWords &
   PlayWords &
   RuleWords &
+  SlideWords &
   StackWords &
   StyleWords &
   TableWords &

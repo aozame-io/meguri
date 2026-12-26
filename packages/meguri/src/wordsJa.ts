@@ -1,11 +1,13 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { DOCUMENT_WORDS } from './documentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
@@ -20,6 +22,7 @@ import { LAYOUT_WORDS } from './layoutWords';
 import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
@@ -27,6 +30,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -57,7 +61,9 @@ export const ja: DiagramWords = {
   lineUp: '整列',
   ...INSPECT_WORDS.ja,
   ...KIT_WORDS.ja,
+  ...BORDER_WORDS.ja,
   ...EXPORT_WORDS.ja,
+  ...PAINT_WORDS.ja,
   ...WAY_WORDS.ja,
   ...PICTURE_WORDS.ja,
   ...PICTURE_LOOK_WORDS.ja,
@@ -73,8 +79,10 @@ export const ja: DiagramWords = {
   ...COMBINE_WORDS.ja,
   ...EDGE_WORDS.ja,
   ...EFFECT_WORDS.ja,
+  ...DOCUMENT_WORDS.ja,
   ...EXPLORE_WORDS.ja,
   ...RULE_WORDS.ja,
+  ...SLIDE_WORDS.ja,
   ...STACK_WORDS.ja,
   ...STYLE_WORDS.ja,
   ...TABLE_WORDS.ja,
@@ -116,9 +124,14 @@ export const ja: DiagramWords = {
     json: '専用形式（.megu）でダウンロード',
     drawio: 'drawio 形式でダウンロード',
     mmd: 'Mermaid（.mmd）でダウンロード',
+    md: 'Markdown（.md）でダウンロード',
     flow: '画面遷移図（.flow.json）でダウンロード',
     png: 'PNG でダウンロード',
     svg: 'SVG でダウンロード',
+    jpeg: 'JPEG でダウンロード',
+    webp: 'WebP でダウンロード',
+    gif: 'GIF でダウンロード',
+    html: '全ページの HTML でダウンロード',
     'drawio.png': 'あとで編集できる PNG（.drawio.png）',
     'drawio.svg': 'あとで編集できる SVG（.drawio.svg）',
     exports: '書き出しをまとめてダウンロード',

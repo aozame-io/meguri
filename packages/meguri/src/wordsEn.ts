@@ -1,11 +1,13 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { DOCUMENT_WORDS } from './documentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
@@ -20,6 +22,7 @@ import { LAYOUT_WORDS } from './layoutWords';
 import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
@@ -27,6 +30,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -57,7 +61,9 @@ export const en: DiagramWords = {
   lineUp: 'Line up',
   ...INSPECT_WORDS.en,
   ...KIT_WORDS.en,
+  ...BORDER_WORDS.en,
   ...EXPORT_WORDS.en,
+  ...PAINT_WORDS.en,
   ...WAY_WORDS.en,
   ...PICTURE_WORDS.en,
   ...PICTURE_LOOK_WORDS.en,
@@ -73,8 +79,10 @@ export const en: DiagramWords = {
   ...COMBINE_WORDS.en,
   ...EDGE_WORDS.en,
   ...EFFECT_WORDS.en,
+  ...DOCUMENT_WORDS.en,
   ...EXPLORE_WORDS.en,
   ...RULE_WORDS.en,
+  ...SLIDE_WORDS.en,
   ...STACK_WORDS.en,
   ...STYLE_WORDS.en,
   ...TABLE_WORDS.en,
@@ -116,9 +124,14 @@ export const en: DiagramWords = {
     json: 'Download .megu',
     drawio: 'Download .drawio',
     mmd: 'Download Mermaid (.mmd)',
+    md: 'Download Markdown (.md)',
     flow: 'Download as .flow.json',
     png: 'Download PNG',
     svg: 'Download SVG',
+    jpeg: 'Download JPEG',
+    webp: 'Download WebP',
+    gif: 'Download GIF',
+    html: 'Download HTML with all pages',
     'drawio.png': 'Download PNG that can be edited (.drawio.png)',
     'drawio.svg': 'Download SVG that can be edited (.drawio.svg)',
     exports: 'Download all exports',
