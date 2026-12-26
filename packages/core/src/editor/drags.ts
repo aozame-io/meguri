@@ -29,6 +29,7 @@ import type { Guides } from './overlay';
 import { withPassage } from './passageFor';
 import { meant } from './picking';
 import { aimAt } from './ports';
+import { scaledWhole } from './scaling';
 import { placedAt, turnedTo } from './sizes';
 import { likeStandardLine } from './standard';
 import { guidesSeen, standing } from './standing';
@@ -66,6 +67,8 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
   const places = guidesSeen(editor);
   const frame = scene.placed.get(single?.shape.parent ?? '')?.shape;
   const [across, down] = HANDLES[handle];
+  // Then lines and letters grow as well, and nothing is pulled out of shape
+  const scales = editor.state().tool === 'scale';
   let last = page;
   return {
     move(at) {
@@ -73,7 +76,7 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
       const grid = gridOf(page, at, frame);
       const by = minus(sheetAt(editor, at), start);
       const rotation = single?.rotation ?? 0;
-      const keepsRatio = at.shift || single?.shape.shape === 'image';
+      const keepsRatio = scales || at.shift || single?.shape.shape === 'image';
       const flat = resized(whole, handle, by, {
         rotation,
         keepsRatio,
@@ -93,15 +96,17 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
         ...(onto.axes.includes('y') ? { y: onto.box.y, height: onto.box.height } : {}),
       };
       guide({ lines: onto.lines });
-      last = placedAt(
-        page,
-        new Map(
-          Array.from(boxes, ([id, box]) => [
-            id,
-            single === undefined ? follows(box, whole, to) : to,
-          ]),
-        ),
-      );
+      last = scales
+        ? scaledWhole(page, scene, ids, { from: whole, to })
+        : placedAt(
+            page,
+            new Map(
+              Array.from(boxes, ([id, box]) => [
+                id,
+                single === undefined ? follows(box, whole, to) : to,
+              ]),
+            ),
+          );
       editor.draft(last);
     },
     end(_, hasMoved) {

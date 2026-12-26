@@ -6,6 +6,7 @@ import { readDrawio } from '../file/read';
 import { writeDrawio } from '../file/write';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf } from '../shapes/place';
+import { isSvg } from '../svg/isSvg';
 import { copied, inserted, moved, renamed, type IsMain } from './edits';
 import { wholeTables } from './tableEdits';
 
@@ -119,6 +120,11 @@ function plainOf(text: string): string {
 /** The things in a copied text, or nothing when it is some other text. */
 export async function fromClipboard(text: string): Promise<Thing[] | undefined> {
   const file = plainOf(text);
+  if (isSvg(file)) {
+    const { readSvg } = await import('../svg/read');
+    const shapes = readSvg(file)?.shapes;
+    return shapes === undefined ? undefined : [...shapes];
+  }
   if (!isDrawing(file)) return undefined;
   const { pages } = await readDrawio(file);
   return (pages[0]?.things ?? []).filter((thing) => thing.kind !== 'layer');

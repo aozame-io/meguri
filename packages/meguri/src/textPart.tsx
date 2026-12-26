@@ -20,7 +20,6 @@ import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
-import { swatchesOf } from './swatches';
 import { FlowRows } from './textFlowRows';
 
 import s from './panel.module.css';
@@ -180,8 +179,7 @@ export function TextPart({
       <ColorRow
         label={words.textColor}
         value={look.color}
-        swatches={swatchesOf(words.colorNames)}
-        swatchesLabel={words.swatches}
+        words={words}
         onChange={(color) => {
           if (color !== undefined) set({ color }, 'color');
         }}

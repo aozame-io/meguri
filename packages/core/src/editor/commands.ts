@@ -37,6 +37,7 @@ import { spotOfComment } from './pins';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { rulerCommands } from './ruling';
+import { scaleCommands } from './scaling';
 import { severalCommands } from './several';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
@@ -49,6 +50,7 @@ import { cleared, wholeTables } from './tableEdits';
 import { tagCommands } from './tags';
 import { tellingCommands } from './telling';
 import { themeCommands } from './theming';
+import { unpackCommands } from './unpacking';
 import { variantCommands } from './variants';
 
 export type CommandOptions = {
@@ -200,6 +202,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...portCommands(editor),
     ...readCommands(editor),
     ...rulerCommands(editor, center),
+    ...scaleCommands(editor),
     ...severalCommands(editor),
     ...replaceCommands(editor),
     ...stacking(editor),
@@ -210,6 +213,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...tables,
     ...tagCommands(editor),
     ...telling,
+    ...unpackCommands(editor),
     ...variantCommands(editor, show),
     ...workflowCommands(editor, options.workflow),
     show,
