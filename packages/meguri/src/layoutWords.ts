@@ -5,6 +5,10 @@ export type LayoutWords = {
   /** The title over the buttons. */
   layout: string;
   layouts: Readonly<Record<LayoutName, string>>;
+  /** Between what stands beside each other. */
+  layoutGap: string;
+  /** Up instead of down, and to the left instead of to the right. */
+  layoutTurned: string;
 };
 
 export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LayoutWords>> = {
@@ -13,32 +17,53 @@ export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LayoutWords>> = {
     layouts: {
       down: 'Flow down',
       right: 'Flow to the right',
+      tree: 'Tree down',
+      treeRight: 'Tree to the right',
+      chart: 'Organization chart',
+      mind: 'Mind map',
       radial: 'Rings around the first one',
       circle: 'One circle',
       organic: 'Groups by their lines',
       apart: 'Move apart what overlaps',
+      lines: 'Only find new ways for the lines',
     },
+    layoutGap: 'Space between',
+    layoutTurned: 'The other way round',
   },
   ja: {
     layout: '線のつながりで並べる',
     layouts: {
       down: '上から下へ並べる',
       right: '左から右へ並べる',
+      tree: '木の形で上から下へ',
+      treeRight: '木の形で左から右へ',
+      chart: '組織図',
+      mind: 'マインドマップ',
       radial: '最初の図形を囲む輪に並べる',
       circle: '1 つの円に並べる',
       organic: 'つながりの近いものを集める',
       apart: '重なっている図形を離す',
+      lines: '線だけ引き直す',
     },
+    layoutGap: '図形の間隔',
+    layoutTurned: '逆向きに並べる',
   },
   zh: {
     layout: '按连线排列',
     layouts: {
       down: '从上到下排列',
       right: '从左到右排列',
+      tree: '树形，从上到下',
+      treeRight: '树形，从左到右',
+      chart: '组织结构图',
+      mind: '思维导图',
       radial: '围绕起点排成环形',
       circle: '排成一个圆',
       organic: '按连线聚集',
       apart: '分开重叠的图形',
+      lines: '只重新走线',
     },
+    layoutGap: '图形间距',
+    layoutTurned: '反方向排列',
   },
 };

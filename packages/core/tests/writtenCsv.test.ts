@@ -146,6 +146,24 @@ describe('sizes and places', () => {
     });
     expect(lines(by('circle'))[0]?.route).toBe('straight');
     expect(lines(by('auto'))[0]?.route).toBe('around');
+    // A tree with two at the end of it: beside each other, below each other, and to the right
+    const tree = (layout: string) =>
+      shapes(`# layout: ${layout}
+        # connect: {"from":"of","to":"name","invert":true}
+        name,of
+        a,
+        b,a
+        c,a
+        d,b
+        e,b`)
+        .slice(3)
+        .map(({ box }) => box);
+    const [d, e] = tree('verticaltree');
+    expect([d?.y, (e?.x ?? 0) > (d?.x ?? 0)]).toEqual([e?.y, true]);
+    const [hung, under] = tree('orgchart');
+    expect([hung?.x, (under?.y ?? 0) > (hung?.y ?? 0)]).toEqual([under?.x, true]);
+    const [right, below] = tree('horizontaltree');
+    expect([right?.x, (below?.y ?? 0) > (right?.y ?? 0)]).toEqual([below?.x, true]);
     const down = (space: number): number =>
       shapes(`# levelspacing: ${String(space)}\n${by('auto')}`)[1]?.box.y ?? 0;
     expect(down(200) - down(100)).toBe(100);
