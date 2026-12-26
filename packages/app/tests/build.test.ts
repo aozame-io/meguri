@@ -65,10 +65,8 @@ test('the app starts with little to load', async () => {
   const needed = [...(await neededBy(main, new Set()))];
   const size = needed.reduce((sum, file) => sum + Bun.file(join(out, file)).size, 0);
   expect(needed.length).toBeGreaterThan(1);
-  // It was 1,080,000 when this was written, and 1,213,000 with slides as .pptx, Markdown and mind maps. What is not needed at the
-  // start goes behind an `import()`, but only when it shares little with the rest: with the reader of Visio (32,000) in a file of
-  // its own, all became 39,000 larger, because the names that two files share cannot be made as short
-  expect(size).toBeLessThan(1_250_000);
+  // It was 1,080,000 when this was written. What is not needed at the start goes behind an `import()`
+  expect(size).toBeLessThan(1_200_000);
 });
 
 test('what draws formulas is in a file of its own, and its license is there', async () => {
