@@ -77,6 +77,8 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   );
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const background = options.background ?? paperOf(page, colors);
+  const things = withButtons(scene, options.buttons ?? {});
+  const isMixed = [...scene.placed.values()].some(({ shape }) => shape.look.mix !== undefined);
   return svgText(
     mark(
       'svg',
@@ -95,7 +97,10 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
           : [mark('rect', { x, y, width, height, fill: background })]),
         ...(options.grid === true ? gridMarks(page.gridSize, { x, y, width, height }, colors) : []),
         ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
-        ...withButtons(scene, options.buttons ?? {}),
+        // Colors mix with those of other things, and not with the paper
+        ...(isMixed && background !== undefined
+          ? [mark('g', { style: 'isolation:isolate' }, things)]
+          : things),
         ...(hasButtons ? [mark('style', {}, [ringStyle(colors)])] : []),
       ],
     ),

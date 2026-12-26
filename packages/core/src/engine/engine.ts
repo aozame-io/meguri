@@ -3,6 +3,7 @@
  * WebAssembly is not there or not allowed (a page whose Content-Security-Policy has no `wasm-unsafe-eval`), there is no
  * engine, and who asks does without.
  */
+import { bytesOf } from '../bytes';
 import { WASM } from './wasm';
 
 type Exports = {
@@ -20,7 +21,7 @@ const isExports = (value: unknown): value is Exports =>
 /** The engine from its program, or none where that cannot be started. */
 export function start(program: string): Exports | undefined {
   try {
-    const bytes = Uint8Array.from(atob(program), (letter) => letter.codePointAt(0) ?? 0);
+    const bytes = bytesOf(program);
     // Not awaited: a drawing is laid out at once, also on a server
     const { exports } = new WebAssembly.Instance(new WebAssembly.Module(bytes));
     return isExports(exports) ? exports : undefined;

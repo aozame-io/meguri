@@ -57,13 +57,20 @@ function knownIn(diagram: Pages): Known {
       .toReversed()
       .map((main) => [main.shape.id, main]),
   );
-  const byId = new Map(
-    [
-      ...pages.flatMap((page) => page.things),
-      ...[...mains.values()].flatMap((main) => main.things),
-    ].map((thing) => [thing.id, thing]),
-  );
-  const next = { mains, byId };
+  let byId: Known['byId'] | undefined;
+  const next: Known = {
+    mains,
+    // Only for drawings with copies
+    get byId() {
+      byId ??= new Map(
+        [
+          ...pages.flatMap((page) => page.things),
+          ...[...mains.values()].flatMap((main) => main.things),
+        ].map((thing) => [thing.id, thing]),
+      );
+      return byId;
+    },
+  };
   byKits.set(kits, next);
   return next;
 }

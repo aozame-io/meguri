@@ -126,3 +126,26 @@ test('the saved diagrams are in the code of the canvas, for a catalog without a 
   const code = await Bun.file(module).text();
   expect(code).toContain('./packages/soroe-addon/sample/src/order.flow.json');
 });
+test('all saved diagrams are found, wherever the stories are, but not those of what is installed', async () => {
+  const text = '{}';
+  await Promise.all(
+    ['A', 'stories/deep/B', 'node_modules/x/C', 'stories/node_modules/D'].map((name) =>
+      Bun.write(join(dir, `find/${name}.plays.json`), text),
+    ),
+  );
+  await Bun.write(join(dir, 'find/package.json'), '{}');
+  const code = await Bun.file(await previewFor(undefined, join(dir, 'find'))).text();
+  expect(code.match(/\.\/[^"]+plays\.json/gu)).toEqual([
+    './A.plays.json',
+    './stories/deep/B.plays.json',
+  ]);
+});
+test('with --cwd, a diagram is beside its stories in that folder', async () => {
+  await Bun.write(join(dir, 'shop/Cart.stories.ts'), '');
+  const own = playsKey('./Cart.stories.ts');
+  const root = join(dir, 'shop');
+  expect(await heldBy(own)).toBeUndefined();
+  expect(await heldBy(own, root)).toEqual({ content: 'null' });
+  expect(await saved({ key: own, base: 'null', text: await renamed() }, root)).toBeUndefined();
+  expect(await Bun.file(join(root, 'Cart.plays.json')).exists()).toBe(true);
+});

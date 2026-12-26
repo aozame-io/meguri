@@ -7,8 +7,8 @@ import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import type { Laid, Scene } from '../draw/scene';
 import { changedSince } from '../draw/sceneStep';
+import { castReach } from '../effects';
 import type { RichText, TextLook } from '../model';
-import { shadeReach } from '../shade';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
 
 /** With fewer things than this, all are drawn: leaving some out would save nothing. */
@@ -40,7 +40,7 @@ function shapeReach(placed: Placed): Box {
     boxAround(cornersOn({ shape, box, rotation })) ?? box,
     EDGE +
       look.strokeWidth +
-      shadeReach(look) +
+      castReach(look) +
       beside +
       textRoom(said?.text ?? shape.text, textLook),
   );

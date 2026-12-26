@@ -43,8 +43,18 @@ const INSIDE: Readonly<Record<string, readonly Part[]>> = {
   [LANE_TABLE]: [...across(280, 60, 150), ...down(60, 240, 60, 170)],
 };
 
-/** A shape as a small picture of itself, in the color of the text around it. */
-export function ShapeIcon({ shape }: { shape: string }) {
+type Drawn = {
+  readonly box: string;
+  readonly outline: { readonly d: string; readonly className: string | undefined } | undefined;
+  readonly isDashed: boolean;
+  readonly parts: readonly {
+    readonly d: string;
+    readonly as: Part['as'];
+    readonly className: string | undefined;
+    readonly isDashed: boolean;
+  }[];
+};
+function drawn(shape: string): Drawn {
   const { width, height } = sizeOf(shape);
   const scale = Math.min(WIDE / width, HIGH / height);
   const form = formOf(formNameOf(shape));
@@ -55,39 +65,57 @@ export function ShapeIcon({ shape }: { shape: string }) {
   const box = `-1 -1 ${String(width * scale + 2)} ${String(height * scale + 2)}`;
   const { fill, dash = [] } = iconLook(shape);
   const parts = INSIDE[shape] ?? form.on?.(width, height, params) ?? [];
+  const lineClass = (form.pen?.(params)?.wide ?? 1) > 1 ? s['heavy'] : undefined;
+  return {
+    box,
+    outline: isBare(shape)
+      ? undefined
+      : {
+          className: fill === undefined ? lineClass : s['solid'],
+          d: small(
+            isRounded(shape) ? rounded(outline, radiusOf(width, height, { arcSize: 30 })) : outline,
+          ),
+        },
+    isDashed: dash.length > 0,
+    parts: parts.map(({ path, as, pen }) => ({
+      d: small(path),
+      as,
+      className:
+        as === 'solid' || (as === 'paper' && fill !== undefined)
+          ? s['solid']
+          : as === 'paper'
+            ? s['covers']
+            : undefined,
+      isDashed: pen?.dash !== undefined,
+    })),
+  };
+}
+
+/** Each is worked out once: the whole palette is rendered again with every step of an edit. */
+const known = new Map<string, Drawn>();
+
+/** A shape as a small picture of itself, in the color of the text around it. */
+export function ShapeIcon({ shape }: { shape: string }) {
+  const icon = known.get(shape) ?? drawn(shape);
+  known.set(shape, icon);
+  const { box, outline, isDashed, parts } = icon;
   return (
     <svg className={s['icon']} viewBox={box} aria-hidden="true">
-      {isBare(shape) ? null : (
+      {outline === undefined ? null : (
         <path
-          className={
-            fill === undefined
-              ? (form.pen?.(params)?.wide ?? 1) > 1
-                ? s['heavy']
-                : undefined
-              : s['solid']
-          }
-          strokeDasharray={dash.length === 0 ? undefined : '2 1'}
-          d={small(
-            isRounded(shape) ? rounded(outline, radiusOf(width, height, { arcSize: 30 })) : outline,
-          )}
+          className={outline.className}
+          strokeDasharray={isDashed ? '2 1' : undefined}
+          d={outline.d}
         />
       )}
-      {parts
-        .map((part) => ({ d: small(part.path), as: part.as, pen: part.pen }))
-        .map(({ d, as, pen }) => (
-          <path
-            key={`${as} ${d}`}
-            d={d}
-            className={
-              as === 'solid' || (as === 'paper' && fill !== undefined)
-                ? s['solid']
-                : as === 'paper'
-                  ? s['covers']
-                  : undefined
-            }
-            strokeDasharray={pen?.dash === undefined ? undefined : '2 1'}
-          />
-        ))}
+      {parts.map((part) => (
+        <path
+          key={`${part.as} ${part.d}`}
+          d={part.d}
+          className={part.className}
+          strokeDasharray={part.isDashed ? '2 1' : undefined}
+        />
+      ))}
     </svg>
   );
 }

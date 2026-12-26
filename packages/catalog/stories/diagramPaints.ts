@@ -17,11 +17,10 @@ export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Pro
   const paint = within(await part.findByRole('group', { name: 'Paint 1' }));
   await expect(paint.getAllByRole('group')).toHaveLength(2);
   await userEvent.selectOptions(paint.getByRole('combobox', { name: 'Kind' }), 'lines');
-  // Typed sooner than the panel is drawn anew, a digit is lost
+  // The fields of the other kind come a moment later, and take the place of those that are there
   await waitFor(() => expect(paint.getByRole('spinbutton', { name: /^Gap/u })).toHaveValue(12));
-  const angle = paint.getByRole('spinbutton', { name: /^Angle/u });
-  await userEvent.type(angle, '45');
+  await userEvent.type(paint.getByRole('spinbutton', { name: /^Angle/u }), '45');
   await expect(paint.queryByRole('group')).toBeNull();
-  // Focus scrolled the panel while it was still being laid out
-  angle.scrollIntoView({ block: 'center' });
+  // How far the panel went by itself depends on when the fields came
+  canvas.getByRole('region', { name: 'Paints over the fill' }).scrollIntoView();
 }
