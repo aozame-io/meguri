@@ -10,10 +10,12 @@ import { framing, linking, nearOf, reconnecting, resizing, turning, type DragToo
 import type { Side } from './edits';
 import { strokeAt } from './freehand';
 import { HELD } from './grips';
+import { makingRoom } from './makingRoom';
 import { moving } from './moving';
 import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
 import { aimAt } from './ports';
+import { pullingAt } from './pulling';
 import { shapingAt } from './shaping';
 
 const isSide = (name: string | undefined): name is Side =>
@@ -78,7 +80,10 @@ export function beginPress(
   if (!fixed && tool === 'freehand') return strokeAt(tools, at);
   const grip = fixed
     ? undefined
-    : (shapingAt(tools, commands, at) ?? croppingAt(tools, at) ?? onHandle(tools, commands, at));
+    : (pullingAt(tools, at) ??
+      shapingAt(tools, commands, at) ??
+      croppingAt(tools, at) ??
+      onHandle(tools, commands, at));
   if (grip !== undefined) return grip;
   const id = thingAt(at.target);
   if (id === commands.shaped()?.placed.shape.id) commands.chooseKnot(undefined);
@@ -97,7 +102,8 @@ export function beginPress(
         );
       },
     };
-  return found === undefined ? framing(tools, at) : moving(tools, at, found);
+  if (found !== undefined) return moving(tools, at, found);
+  return at.mod && at.shift ? makingRoom(tools, at) : framing(tools, at);
 }
 
 /** A pointer over the drawing that is not pressed: what a line would begin at, or whether a click opens something. */

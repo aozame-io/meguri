@@ -15,6 +15,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
+import { FORM_WORDS } from './formWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { GUIDE_WORDS } from './guideWords';
@@ -32,6 +33,7 @@ import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
+import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
@@ -66,9 +68,11 @@ export const ja: DiagramWords = {
   ...KIT_WORDS.ja,
   ...BORDER_WORDS.ja,
   ...CAST_WORDS.ja,
+  ...SEVERAL_WORDS.ja,
   ...GUIDE_WORDS.ja,
   ...EXPORT_WORDS.ja,
   ...PAINT_WORDS.ja,
+  ...FORM_WORDS.ja,
   ...WAY_WORDS.ja,
   ...PICTURE_WORDS.ja,
   ...PICTURE_LOOK_WORDS.ja,
@@ -254,6 +258,8 @@ export const ja: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: 'ネットワーク',
+    cloud: 'クラウド',
+    cluster: 'Kubernetes',
     arrows: '矢印',
     entities: '実体と関連（ER 図）',
     signs: '図形と記号',

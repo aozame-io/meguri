@@ -1,5 +1,6 @@
 /** Edits that find places for many things at once, by what joins them. */
 import { add, boxAround, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
+import { canCalculate } from '../engine/engine';
 import { apart } from '../layout/apart';
 import type { Graph, Places } from '../layout/graph';
 import { flowDown, flowRight } from '../layout/layered';
@@ -26,6 +27,9 @@ export const LAYOUTS = [
   'lines',
 ] as const;
 export type LayoutName = (typeof LAYOUTS)[number];
+/** Without WebAssembly there is nothing that finds the groups. */
+export const layoutsHere = (): readonly LayoutName[] =>
+  LAYOUTS.filter((name) => name !== 'organic' || canCalculate());
 export type LayoutSpace = {
   /** How far apart things stand that are beside each other. */
   readonly gap: number;

@@ -244,3 +244,31 @@ test('a lane in a table that has no title is a cell like the others', async () =
   await key('Delete');
   expect(chosen()).toContain('Table');
 });
+
+test('the lines of cells and the same sizes by the buttons', async () => {
+  const { now, edits } = await opened();
+  const isPressed = (label: string): string | null | undefined =>
+    all('aside button')
+      .find((el) => el.getAttribute('aria-label') === label)
+      ?.getAttribute('aria-pressed');
+  await press(thing('00'), 130, 120);
+  await press(thing('00'), 130, 120);
+  expect(isPressed('Line on the right')).toBe('true');
+  await click('Line on the right');
+  expect(isPressed('Line on the right')).toBe('false');
+  expect(isPressed('Line below')).toBe('true');
+  expect(shape(now(), '00').params['right']).toBe(0);
+  await click('No lines');
+  expect(isPressed('Line below')).toBe('false');
+  await click('All lines');
+  expect(isPressed('Line on the right')).toBe('true');
+  expect(edits()).toBe(3);
+  await drag(one('[data-handle="e"]'), [
+    [160, 120],
+    [170, 120],
+    [220, 120],
+  ]);
+  await click('Select the whole table');
+  await click('Same width for the columns');
+  expect(['00', '01', '02'].map((id) => shape(now(), id).box.width)).toEqual([80, 80, 80]);
+});

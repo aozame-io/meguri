@@ -242,6 +242,7 @@ function EditingItems(props: ItemsProps) {
       {commands.hasLook() ? (
         <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
       ) : null}
+      <MenuItem title={words.selectAlike.look} onClick={() => commands.selectAlike('look')} />
       <MenuItem title={words.styleAsText} opens={props.styleId} onClick={props.onStyle} />
       {commands.canSetStandard() ? (
         <MenuItem title={words.setStandard} onClick={() => commands.setStandard()} />
@@ -253,6 +254,12 @@ function EditingItems(props: ItemsProps) {
       <MenuSeparator />
       {commands.hasHome() ? (
         <MenuItem title={words.selectHome} onClick={() => commands.chooseHome()} />
+      ) : null}
+      {commands.hasTrunk() ? (
+        <>
+          <MenuItem title={words.addChild} onClick={() => commands.addChild()} />
+          <MenuItem title={words.addSibling} onClick={() => commands.addSibling()} />
+        </>
       ) : null}
       <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />
       <MenuItem title={words.toBack} onClick={() => commands.arrange('back')} />

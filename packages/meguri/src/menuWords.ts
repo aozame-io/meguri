@@ -25,6 +25,9 @@ export type MenuWords = {
   selectLines: string;
   /** The container or the group that the chosen thing lies in. */
   selectHome: string;
+  /** One more shape under the chosen one of a tree, and one beside it on the same shape. */
+  addChild: string;
+  addSibling: string;
   flipAcross: string;
   flipDown: string;
   /** The browser did not let the menu copy or paste. */
@@ -63,6 +66,8 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     selectShapes: 'Select all shapes',
     selectLines: 'Select all lines',
     selectHome: 'Select the frame around it',
+    addChild: 'Add a shape under it',
+    addSibling: 'Add a shape beside it',
     flipAcross: 'Flip left and right',
     flipDown: 'Flip top and bottom',
     noClipboard:
@@ -96,6 +101,8 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     selectShapes: '図形をすべて選ぶ',
     selectLines: '線をすべて選ぶ',
     selectHome: '入っている枠を選ぶ',
+    addChild: '下に図形を足す',
+    addSibling: '横に並べて図形を足す',
     flipAcross: '左右を反転',
     flipDown: '上下を反転',
     noClipboard:
@@ -129,6 +136,8 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     selectShapes: '选择所有图形',
     selectLines: '选择所有线',
     selectHome: '选择外面的框架',
+    addChild: '在下级添加形状',
+    addSibling: '在同级添加形状',
     flipAcross: '水平翻转',
     flipDown: '垂直翻转',
     noClipboard:

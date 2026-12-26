@@ -1,7 +1,9 @@
 /** The names of the shapes in English, and other words that each is found by. */
+import { cloudNames, CLOUD_USES } from './cloudWords';
 import type { ShapeWords } from './words';
 
 export const SHAPE_NAMES: ShapeWords = {
+  ...cloudNames('en'),
   rectangle: 'Rectangle',
   ellipse: 'Ellipse',
   rhombus: 'Diamond',
@@ -202,6 +204,7 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
+  ...CLOUD_USES,
   rectangle: 'process step box square input field',
   roundedRectangle: 'button field input',
   netMobile: 'phone mobile',

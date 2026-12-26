@@ -15,6 +15,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
+import { FORM_WORDS } from './formWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { GUIDE_WORDS } from './guideWords';
@@ -32,6 +33,7 @@ import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
+import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
@@ -66,9 +68,11 @@ export const zh: DiagramWords = {
   ...KIT_WORDS.zh,
   ...BORDER_WORDS.zh,
   ...CAST_WORDS.zh,
+  ...SEVERAL_WORDS.zh,
   ...GUIDE_WORDS.zh,
   ...EXPORT_WORDS.zh,
   ...PAINT_WORDS.zh,
+  ...FORM_WORDS.zh,
   ...WAY_WORDS.zh,
   ...PICTURE_WORDS.zh,
   ...PICTURE_LOOK_WORDS.zh,
@@ -254,6 +258,8 @@ export const zh: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: '网络',
+    cloud: '云',
+    cluster: 'Kubernetes',
     arrows: '箭头',
     entities: '实体与联系（ER 图）',
     signs: '图形与符号',

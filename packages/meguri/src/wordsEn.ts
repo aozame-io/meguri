@@ -15,6 +15,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
+import { FORM_WORDS } from './formWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { GUIDE_WORDS } from './guideWords';
@@ -32,6 +33,7 @@ import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
+import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
@@ -66,9 +68,11 @@ export const en: DiagramWords = {
   ...KIT_WORDS.en,
   ...BORDER_WORDS.en,
   ...CAST_WORDS.en,
+  ...SEVERAL_WORDS.en,
   ...GUIDE_WORDS.en,
   ...EXPORT_WORDS.en,
   ...PAINT_WORDS.en,
+  ...FORM_WORDS.en,
   ...WAY_WORDS.en,
   ...PICTURE_WORDS.en,
   ...PICTURE_LOOK_WORDS.en,
@@ -242,6 +246,8 @@ export const en: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: 'Network',
+    cloud: 'Cloud',
+    cluster: 'Kubernetes',
     arrows: 'Arrows',
     entities: 'Entities and relations',
     signs: 'Figures and signs',

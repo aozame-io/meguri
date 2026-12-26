@@ -1,5 +1,6 @@
 /** The names of forms in `.drawio` files, and the style that a new thing of each form gets there. */
 import { CORNER_RADII, CORNER_SMOOTH } from '../shapes/form';
+import { CLOUD_STYLES, cloudColor, cloudFor } from './cloudNames';
 import { deviceFor, NETWORK_STYLES } from './networkNames';
 import { NAME, parseStyle, type StyleMap } from './style';
 
@@ -71,6 +72,7 @@ const STYLES: Readonly<Record<string, string>> = {
     `${BELOW}perimeter=hexagonPerimeter2;size=15;`,
   ),
   ...NETWORK_STYLES,
+  ...CLOUD_STYLES,
   callout: named('callout', 'perimeter=calloutPerimeter;size=20;position=0.5;base=20;'),
   person: 'shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;',
   text: `text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;${WRAPS}`,
@@ -154,7 +156,8 @@ export function shapeOf(style: StyleMap): string {
     const sign = name.slice(FLOWCHART_NAMES.length);
     return Object.hasOwn(FLOWCHART, sign) ? (FLOWCHART[sign] ?? name) : name;
   }
-  return deviceFor(name, style) ?? (Object.hasOwn(SAME, name) ? (SAME[name] ?? name) : name);
+  const drawn = deviceFor(name, style) ?? cloudFor(name, style);
+  return drawn ?? (Object.hasOwn(SAME, name) ? (SAME[name] ?? name) : name);
 }
 
 /** What the name of a style before the keys stands for. */
@@ -175,7 +178,7 @@ const DEFAULTS: Readonly<Record<string, StyleMap>> = Object.fromEntries(
 export function lookup(style: StyleMap): (key: string) => string | undefined {
   const name = style.get(NAME) ?? (style.get('shape') === 'image' ? 'image' : '');
   const standard = Object.hasOwn(DEFAULTS, name) ? DEFAULTS[name] : undefined;
-  return (key) => style.get(key) ?? standard?.get(key);
+  return (key) => cloudColor(style, key) ?? style.get(key) ?? standard?.get(key);
 }
 
 /** The numbers of a form that its drawing goes by, under the same names as in the files. */
