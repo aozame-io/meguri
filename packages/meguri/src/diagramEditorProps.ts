@@ -41,7 +41,7 @@ export type DiagramEditorProps = {
   readOnly?: boolean;
   /** What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file. */
   paper?: 'theme' | 'white';
-  /** What paints the drawing: `svg` for the browser, `gpu` for the graphics card, which is quicker with large drawings. Where that cannot be used, the browser does it; with `auto` also where there is no real graphics card, unless the drawing is large. It is read once, when the editor is made. */
+  /** What paints the drawing: `svg` for the browser, `gpu` for the graphics card, which is quicker with large drawings. Where that cannot be used, the browser does it. Left out or `auto`, the browser does it also where there is no real graphics card, unless thousands of things are in sight. It is read once, when the editor is made. */
   paints?: 'svg' | 'gpu' | 'auto';
   /** A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page. */
   locale?: string;

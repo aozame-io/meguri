@@ -37,6 +37,7 @@ import { waitingFor } from './waiting';
 export type Stage = {
   readonly editor: Editor;
   readonly commands: Commands;
+  readonly paints: StageOptions['paints'];
   /** Shows what is dragged in from outside where it would land; `undefined` when it left again. */
   place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => void;
   /** Puts the pictures among the files on the page. */
@@ -258,6 +259,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   return {
     editor,
     commands,
+    paints: options.paints,
     place: placing(host, tools, commands, pointOf),
     addPictures,
     mapOn(place) {

@@ -28,6 +28,7 @@ type Began = {
   start: string | undefined;
   screens: Screens | undefined;
   formulas: Formulas | undefined;
+  paints: Stage['paints'];
 };
 
 type ExploredProps = {
@@ -163,6 +164,7 @@ export function ExploreButton({ stage, words, screens }: ExploreProps) {
             start: editor.selection()[0],
             screens,
             formulas: editor.formulas(),
+            paints: stage.paints,
           })
         }
       />
