@@ -7,7 +7,8 @@ import { openFormat, type Steps } from './diagramPanels';
 export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   const last = () => canvasElement.querySelector('[data-thing="last"]');
-  await waitFor(() => expect(last()).not.toBeNull());
+  // On a busy machine the first drawing can take longer than the second that is waited else
+  await waitFor(() => expect(last()).not.toBeNull(), { timeout: 5000 });
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
   await openFormat(canvas, userEvent);
