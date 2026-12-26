@@ -10,7 +10,7 @@ import { propsFrom, propsText, type Props } from './values';
 const [STORY, CATALOG, PROPS] = ['screen', 'catalog', 'props'] as const;
 
 export type FromCatalog = {
-  /** The address of the catalog. */
+  /** The address of the catalog; `''` for a shape that names none, whose screen is of the page around the drawing. */
   readonly catalog: string;
   readonly story: string;
   /** What was set here; the others are as the story has them. */
@@ -20,10 +20,8 @@ export const propsTextOf = (shape: Shape): string | undefined => datumOf(shape, 
 export const propsOf = (shape: Shape): Props => propsFrom(propsTextOf(shape));
 export const catalogOf = (shape: Shape): string | undefined => datumOf(shape, CATALOG);
 export function fromCatalog(shape: Shape): FromCatalog | undefined {
-  const [catalog, story] = [catalogOf(shape), datumOf(shape, STORY)];
-  return catalog === undefined || story === undefined
-    ? undefined
-    : { catalog, story, props: propsOf(shape) };
+  const [catalog = '', story] = [catalogOf(shape), datumOf(shape, STORY)];
+  return story === undefined ? undefined : { catalog, story, props: propsOf(shape) };
 }
 export const withStory = (shape: Shape, story: string): Shape => withDatum(shape, STORY, story);
 export const withProps = (shape: Shape, props: Props): Shape =>
@@ -56,6 +54,7 @@ export function partShape({ catalog, name, group, story }: NewPart): Shape {
   return withDatum(
     withStory({ ...shape, text: richOf(name), look: { ...shape.look, dash: [4, 4] } }, story.id),
     CATALOG,
-    catalog,
+    // The catalog around the drawing may be at another address tomorrow
+    catalog === '' ? undefined : catalog,
   );
 }
