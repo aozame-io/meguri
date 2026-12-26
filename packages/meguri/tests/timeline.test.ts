@@ -73,11 +73,9 @@ const fieldOf = (label: string, within: string): HTMLInputElement | HTMLSelectEl
 };
 const fill = async (label: string, value: string, within = motionPart): Promise<void> => {
   const field = fieldOf(label, within);
-  field.focus();
   field.value = value;
   field.dispatchEvent(new Event('input', { bubbles: true }));
   field.dispatchEvent(new Event('change', { bubbles: true }));
-  field.blur();
   await flush();
 };
 const slider = (): HTMLInputElement => {
@@ -270,6 +268,9 @@ test('it plays, and stops with the same button', async () => {
   frames = framesByHand();
   const before = drawnAt();
   await click('Play the motions');
+  frames.go(10);
+  // For the drawing, and a moment later for the slider
+  await waitFor(() => frames?.waiting() === 2);
   frames.go(1000);
   await flush();
   expect(drawnAt() - before).toBeGreaterThan(80);
@@ -280,7 +281,6 @@ test('it plays, and stops with the same button', async () => {
   frames.go(300);
   await flush();
   await click('Pause the motions');
-  // What it had come to is drawn with the next picture
   frames.go(10);
   const stopped = drawnAt();
   frames.go(300);
