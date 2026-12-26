@@ -14,7 +14,7 @@ type Locale = {
   pages: { start: string; editor: string; workflow: string; install: string; examples: string };
   /** 目次の見出し */
   groups: { use: string; look: string };
-  nav: { guide: string; app: string };
+  nav: { guide: string; catalog: string; app: string };
   /** トップページの画面写真 */
   screenshot: { alt: string; open: string };
   /** トップページの一番上に出す。npm に最初の版を出したら消す */
@@ -35,7 +35,7 @@ export const ENGLISH: Locale = {
     examples: 'Examples to try',
   },
   groups: { use: 'In your app', look: 'Without writing code' },
-  nav: { guide: 'Guide', app: 'Open the app' },
+  nav: { guide: 'Guide', catalog: 'Catalog', app: 'Open the app' },
   screenshot: {
     alt: 'The editor with a flowchart of an order: shapes to choose from on the left, the drawing in the middle, and its format on the right',
     open: 'Try it',
@@ -67,7 +67,7 @@ export const LOCALES: Record<
       examples: '試せる見本',
     },
     groups: { use: 'アプリに組み込む', look: 'コードを書かずに使う' },
-    nav: { guide: 'ガイド', app: 'アプリを開く' },
+    nav: { guide: 'ガイド', catalog: 'カタログ', app: 'アプリを開く' },
     screenshot: {
       alt: '注文の流れを描いたフローチャートを開いたエディター。左に図形の一覧、中央に図、右に書式が並ぶ',
       open: '試してみる',
@@ -118,7 +118,7 @@ export const LOCALES: Record<
       examples: '在线示例',
     },
     groups: { use: '嵌入应用', look: '无需编写代码' },
-    nav: { guide: '指南', app: '打开应用' },
+    nav: { guide: '指南', catalog: '组件目录', app: '打开应用' },
     screenshot: {
       alt: '编辑器中打开了一张订单流程图：左侧是图形列表，中间是图，右侧是格式',
       open: '试一试',

@@ -3,6 +3,7 @@ import { afterEach, beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { patched } from '../../core/src/editor/edits';
 import { readDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram } from '../../core/src/model';
@@ -123,6 +124,83 @@ test('a window makes a picture as it is asked for, and shows it first', async ()
   await waitFor(() => saved.has('plan.svg'));
   expect(saved.get('plan.svg')).toBe(preview().replace('data:image/svg+xml,', ''));
   expect(saved.get('plan.svg')).toContain('fill="none"');
+});
+test('each kind of file has the fields that it can go by', async () => {
+  catchFiles();
+  const [page] = pair.pages;
+  if (page === undefined) throw new Error('no page');
+  const flowing = patched(page, ['l'], (one_) =>
+    one_.kind === 'line' ? { ...one_, flow: { as: 'dash', reverse: false } } : one_,
+  );
+  await open({ diagram: { ...pair, pages: [flowing] }, name: 'plan' });
+  await menu('File', 'Picture with settings…');
+  const kind = (): HTMLSelectElement => {
+    const field = one('dialog select');
+    if (!(field instanceof HTMLSelectElement)) throw new Error('no list');
+    return field;
+  };
+  const shows = (text: string): boolean =>
+    all('dialog label').some((label) => label.textContent.includes(text));
+  const choose = async (value: string): Promise<boolean[]> => {
+    kind().value = value;
+    kind().dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    return ['Size', 'Quality', 'Behind it', 'Can be opened'].map(shows);
+  };
+  expect(Array.from(kind().options, ({ value }) => value)).toEqual([
+    'png',
+    'jpeg',
+    'webp',
+    'svg',
+    'gif',
+  ]);
+  expect(await choose('png')).toEqual([true, false, true, true]);
+  expect(await choose('jpeg')).toEqual([true, true, false, false]);
+  expect(await choose('webp')).toEqual([true, true, true, false]);
+  expect(await choose('gif')).toEqual([true, false, false, false]);
+  expect(await choose('svg')).toEqual([false, false, true, true]);
+  const grid = all('dialog label').find((label) => label.textContent.includes('grid'));
+  grid?.querySelector('input')?.click();
+  await flush();
+  await click('Download');
+  await waitFor(() => saved.has('plan.svg'));
+  expect(saved.get('plan.svg')).toContain('<pattern');
+});
+test('downloads all pages as HTML, which opens again', async () => {
+  catchFiles();
+  await open({ diagram: pair, name: 'plan' });
+  await menu('File', 'Download HTML with all pages');
+  await waitFor(() => saved.has('plan.html'));
+  const html = saved.get('plan.html') ?? '';
+  expect(html).toContain('<title>plan</title>');
+  expect(textsOf(await readDiagram(html))).toEqual(['One', 'Two', 'goes']);
+});
+test('the drawing is changed as XML in one step, and stays as it is when that cannot be read', async () => {
+  const editor = await open({ diagram: pair });
+  await menu('File', 'Edit as XML…');
+  const field = (): HTMLTextAreaElement => {
+    const area = one('dialog textarea');
+    if (!(area instanceof HTMLTextAreaElement)) throw new Error('no field');
+    return area;
+  };
+  const written = field().value;
+  expect(written).toStartWith('<mxfile');
+  await click('Take the changes');
+  expect(editor.edits()).toBe(0);
+  await menu('File', 'Edit as XML…');
+  field().value = written.replace('</mxfile>', '');
+  await click('Take the changes');
+  await waitFor(() => one('dialog').textContent.includes('cannot be read'));
+  expect(editor.edits()).toBe(0);
+  field().value = written.replace('"One"', '"Uno"');
+  await click('Take the changes');
+  await waitFor(() => editor.edits() === 1);
+  expect(textsOf(editor.now())).toEqual(['Uno', 'Two', 'goes']);
+  // What is there now is in the field the next time
+  await menu('File', 'Edit as XML…');
+  expect(field().value).toContain('"Uno"');
+  await click('Undo');
+  expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes']);
 });
 test('the form that a drawing came in is the first in the menu', async () => {
   const items = (): string[] =>
