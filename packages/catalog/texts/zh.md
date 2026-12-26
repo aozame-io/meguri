@@ -40,6 +40,10 @@
 
 演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
 
+## diagrams-slides--themes
+
+选择主题后，所有幻灯片的颜色和字体都会统一。颜色也会成为样式，之后添加的图形也会使用。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -334,7 +338,7 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-design--room-for-text
 
-卡片放不下的文字：一种缩小文字，一种在设定的行数处截断。下面两张分别是两端对齐的文字，以及首字母显示为大写的文字。
+用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
 
 ## diagrams-design--gradients-and-patterns
 

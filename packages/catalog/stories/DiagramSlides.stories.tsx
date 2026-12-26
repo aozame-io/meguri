@@ -24,6 +24,11 @@ export const FirstSlides: Story = {
   play: inEnglish(plays.makeSlides),
 };
 
+/** A theme gives all slides its colors and fonts. The colors are styles too, and a shape that is added has them. */
+export const Themes: Story = {
+  play: inEnglish(plays.dressSlides),
+};
+
 /** Shown to others, a slide has the whole screen. A click or an arrow key goes on to the next, and the buttons go when the pointer rests. */
 export const SlideShow: Story = {
   play: inEnglish(plays.showSlides),

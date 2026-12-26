@@ -119,6 +119,7 @@ export { type Language, type Template, type TemplateKind } from './templates/tem
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
 export { SLIDE_LAYOUTS } from './editor/slides';
 export { type SlideSize, slideSizeOf } from './slide';
+export { THEME_NAMES } from './theme';
 export { isSmooth } from './shapes/knots';
 export type { Side } from './canvas/gaps';
 export { stepStamp } from './workflow/editing';
