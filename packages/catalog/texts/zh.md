@@ -462,7 +462,7 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-design--room-for-text
 
-用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+放不进卡片的文字：缩小，或在几行之后截断。下面是两端对齐的文字，以及首字母显示为大写并带波浪线的文字。
 
 ## diagrams-design--pulled-gradient
 

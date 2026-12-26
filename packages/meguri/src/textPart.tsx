@@ -41,6 +41,7 @@ const isFine = (look: TextLook): boolean =>
       'letterSpacing',
       'paragraphGap',
       'letterCase',
+      'underlineAs',
       'long',
       'back',
       'edge',
@@ -69,6 +70,14 @@ export function TextPart({
     { list: 'number', icon: <NumbersIcon /> },
   ] as const;
   const { isWritten, list: listNow } = listsSeen(editor.page(), ids);
+  const isLined = editor
+    .page()
+    .things.some(
+      (thing) =>
+        thing.kind !== 'layer' &&
+        ids.includes(thing.id) &&
+        thing.text.some((run) => run.underline === true),
+    );
   const fonts = fontsIn(words);
   const { top, middle, bottom } = words.valigns;
   const { inset } = look;
@@ -214,7 +223,13 @@ export function TextPart({
           hasPlace={shape !== undefined && !isLane(shape) && shape.shape !== CELL}
           set={set}
         />
-        <FlowRows words={words} look={look} isBox={shape !== undefined} set={set} />
+        <FlowRows
+          words={words}
+          look={look}
+          isBox={shape !== undefined}
+          hasLine={look.underline || isLined}
+          set={set}
+        />
       </Fold>
     </section>
   );

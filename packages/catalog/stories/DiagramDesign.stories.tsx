@@ -189,7 +189,7 @@ export const Lists: Story = {
   play: inEnglish(plays.makeList),
 };
 
-/** Texts that are too long for their cards: in smaller letters, or cut after some lines. Below, one from edge to edge, and one in another case. */
+/** Texts that are too long for their cards: in smaller letters, or cut after some lines. Below, one from edge to edge, and one in another case with waves under it. */
 export const RoomForText: Story = {
   args: { label: 'Bus', defaultDiagram: samples.room },
   play: inEnglish(plays.giveLines),

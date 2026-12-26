@@ -44,6 +44,8 @@ export function typefaceOf(
   return family === body ? '+mn-lt' : family === title ? '+mj-lt' : family;
 }
 
+/** The names of the lines under letters. */
+const UNDERS = { plain: 'sng', double: 'dbl', dotted: 'dotted', dashed: 'dash', wavy: 'wavy' };
 function lettersOf(
   name: 'a:rPr' | 'a:endParaRPr',
   run: Run,
@@ -62,7 +64,7 @@ function lettersOf(
       sz: Math.max(100, points(size)),
       b: run.bold ?? look.bold,
       i: run.italic ?? look.italic,
-      u: (run.underline ?? look.underline) ? 'sng' : undefined,
+      u: (run.underline ?? look.underline) ? UNDERS[look.underlineAs ?? 'plain'] : undefined,
       strike: (run.strike ?? look.strike) ? 'sngStrike' : undefined,
       cap: look.letterCase === 'upper' ? 'all' : undefined,
       spc: look.letterSpacing === 0 ? undefined : points(look.letterSpacing),

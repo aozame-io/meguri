@@ -40,7 +40,7 @@ export type Told = {
 
 type Letters = Pick<
   TextLook,
-  'size' | 'family' | 'bold' | 'italic' | 'underline' | 'strike' | 'letterSpacing'
+  'size' | 'family' | 'bold' | 'italic' | 'underline' | 'strike' | 'letterSpacing' | 'underlineAs'
 > & {
   readonly ink: Ink | undefined;
   readonly back: string | undefined;
@@ -76,6 +76,17 @@ const first = <T>(of: Asked, ask: (one: XmlElement) => T | undefined): T | undef
   of.map((one) => one && ask(one)).find((one) => one !== undefined);
 const attr = (of: Asked, name: string): string | undefined => first(of, ({ attrs }) => attrs[name]);
 
+/** `dashLongHeavy`, `dotDash` and others are the nearest one of ours. */
+const underlineFor = (name = ''): TextLook['underlineAs'] =>
+  (
+    [
+      ['dbl', 'double'],
+      ['wav', 'wavy'],
+      ['dotted', 'dotted'],
+      ['d', 'dashed'],
+    ] as const
+  ).find(([start]) => name.startsWith(start))?.[1];
+
 function lettersOf(own: Asked, { theme, linkOf }: TextSource): Letters {
   const pressed = first(own, (one) => into(one, 'hlinkClick'));
   const link = linkOf(pressed);
@@ -94,6 +105,7 @@ function lettersOf(own: Asked, { theme, linkOf }: TextSource): Letters {
     bold: isOn(attr(own, 'b')),
     italic: isOn(attr(own, 'i')),
     underline: isLinked || (attr(own, 'u') ?? 'none') !== 'none',
+    underlineAs: underlineFor(attr(own, 'u')),
     strike: (attr(own, 'strike') ?? 'noStrike') !== 'noStrike',
     letterSpacing: fromPoints(attr(own, 'spc')) ?? 0,
     ink: isLinked ? (linked ?? said) : said,
@@ -237,6 +249,7 @@ export function toldIn(body: XmlElement | undefined, source: TextSource): Told {
       italic: whole.italic,
       underline: whole.underline,
       strike: whole.strike,
+      ...(whole.underlineAs === undefined ? {} : { underlineAs: whole.underlineAs }),
       letterSpacing: tidy(whole.letterSpacing),
       lineHeight: tidy(start?.lineHeight ?? FULL),
       align,

@@ -20,7 +20,7 @@ export const middleOf = ({ across = 0.5, down = 0.5 }: Paint, { width, height }:
   y: down * height,
 });
 /** How far a gradient from the middle goes to the right and down. */
-export const reachOf = ({ reach = 1 }: Paint, { width, height }: Size): Point => ({
+const reachOf = ({ reach = 1 }: Paint, { width, height }: Size): Point => ({
   x: (reach * width) / 2,
   y: (reach * height) / 2,
 });

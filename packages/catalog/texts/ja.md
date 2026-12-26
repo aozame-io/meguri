@@ -462,7 +462,7 @@ Markdown のファイルを開くと、中の Mermaid の図が 1 つずつペ�
 
 ## diagrams-design--room-for-text
 
-`DiagramEditor` で作るスライドです。決まった大きさのページを、左の一覧で足したり並べ替えたりします。
+カードに入りきらない文字です。小さくするか、何行かで切ります。下は、両端をそろえた文字、単語の頭を大文字で見せて波線を引いた文字です。
 
 ## diagrams-design--pulled-gradient
 

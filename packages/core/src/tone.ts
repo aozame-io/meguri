@@ -14,7 +14,7 @@ export function soundTone(tone: Tone): Tone | undefined {
 }
 
 /** What each way does by itself: how many times as light, as far from gray, as colorful, and as red and as blue. */
-export const timesOf = ({ light = 0, contrast = 0, color = 0, warm = 0 }: Tone) => ({
+const timesOf = ({ light = 0, contrast = 0, color = 0, warm = 0 }: Tone) => ({
   light: 2 ** light,
   contrast: 1 + contrast,
   color: 1 + color,

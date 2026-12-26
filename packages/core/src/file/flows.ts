@@ -1,6 +1,6 @@
 /** What a text does beyond how its letters look, in the style of a cell. diagrams.net has no words for it, so these are ours. */
 import { tidy } from '../canvas/marks';
-import { LETTER_CASES, LONG_TEXTS, soundFlow, type TextFlow } from '../textFlow';
+import { LETTER_CASES, LONG_TEXTS, soundFlow, UNDERLINES, type TextFlow } from '../textFlow';
 import { flag, numberOf, type Find } from './find';
 import { flag as yes, number, oneOf, partsOf, type Read } from './values';
 
@@ -11,15 +11,17 @@ export const textFlowOf = (find: Find): TextFlow =>
   soundFlow({
     justified: flag(find('meguriJustify')),
     letterCase: oneIn(LETTER_CASES, find('meguriCase')),
+    underlineAs: oneIn(UNDERLINES, find('meguriUnderline')),
     paragraphGap: numberOf(find('meguriParagraphGap'), 0),
     long: oneIn(LONG_TEXTS, find('meguriLongText')),
     maxLines: numberOf(find('meguriMaxLines'), 0),
   });
 export function textFlowIn(look: TextFlow): Record<string, string | undefined> {
-  const { justified, letterCase, paragraphGap, long, maxLines } = soundFlow(look);
+  const { justified, letterCase, underlineAs, paragraphGap, long, maxLines } = soundFlow(look);
   return {
     meguriJustify: justified === true ? '1' : undefined,
     meguriCase: letterCase,
+    meguriUnderline: underlineAs,
     meguriParagraphGap: paragraphGap === undefined ? undefined : String(tidy(paragraphGap)),
     meguriLongText: long,
     meguriMaxLines: maxLines === undefined ? undefined : String(maxLines),
@@ -30,6 +32,7 @@ export const readTextFlow: Read<TextFlow> = (value, at) => {
   return soundFlow({
     justified: get('justified', yes, false),
     letterCase: get<TextFlow['letterCase']>('letterCase', oneOf(...LETTER_CASES), undefined),
+    underlineAs: get<TextFlow['underlineAs']>('underlineAs', oneOf(...UNDERLINES), undefined),
     paragraphGap: get('paragraphGap', number, 0),
     long: get<TextFlow['long']>('long', oneOf(...LONG_TEXTS), undefined),
     maxLines: get('maxLines', number, 0),

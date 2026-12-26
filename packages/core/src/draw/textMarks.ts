@@ -3,19 +3,18 @@ import type { Box, Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import { SIGN_GAP } from '../lists';
 import type { RichText, Run, TextLook } from '../model';
+import { lettersLines } from '../textFlow';
 import { broken, dropOf, familyOf, sizeOf, type Measure } from './text';
 import { heightOf, type TextLine } from './textLines';
 import { linesInRoom, roomIn } from './textRoom';
 
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
 
-const decoration = (run: Run, look: TextLook): string | undefined => {
-  const lines = [
-    (run.underline ?? look.underline) ? 'underline' : '',
-    (run.strike ?? look.strike) ? 'line-through' : '',
-  ].filter((name) => name !== '');
-  return lines.length === 0 ? undefined : lines.join(' ');
-};
+const decoration = (run: Run, look: TextLook): string | undefined =>
+  lettersLines(
+    { underline: run.underline ?? look.underline, strike: run.strike ?? look.strike },
+    look,
+  );
 
 /** `dy` is how far it stands below the piece before it. */
 const pieceMark = (run: Run, text: string, look: TextLook, dy = 0): Mark =>
