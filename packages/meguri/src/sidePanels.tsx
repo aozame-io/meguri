@@ -55,7 +55,7 @@ export function SidePanels(given: SidePanelsProps) {
       )}
       {panels.inspect ? (
         <aside className={s['format']} aria-label={words.inspect}>
-          <InspectPanel commands={commands} words={words} />
+          <InspectPanel editor={editor} commands={commands} words={words} />
         </aside>
       ) : null}
       {props.readOnly === true || !panels.text ? null : (

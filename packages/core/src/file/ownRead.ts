@@ -22,6 +22,7 @@ import { readGoesBy } from './darks';
 import { readCheck, readTrigger } from './deeds';
 import { readEntrance } from './entrances';
 import { DiagramError } from './error';
+import { readMeasures } from './handover';
 import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
@@ -197,6 +198,7 @@ const page =
       slide: get('slide', readSlide, undefined),
       notes: get('notes', readNotes, undefined),
       guides: get('guides', readGuides, undefined),
+      measures: get('measures', readMeasures, undefined),
       paper: get('paper', readPaper, undefined),
       backdrop: get('backdrop', readBackdrop(image), undefined),
       kept: get('drawio', keptPage, undefined),

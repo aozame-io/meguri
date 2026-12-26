@@ -1,0 +1,112 @@
+/** What is on the drawing for whoever builds it: the sign of what is ready, notes, distances, and what has changed. */
+import { gapsBetween } from '../canvas/gaps';
+import { boxAround, type Box } from '../canvas/geometry';
+import { mark, type Mark } from '../canvas/marks';
+import { toScreen, type View } from '../canvas/view';
+import type { Change } from '../comparing';
+import { boundsOfAll, type Scene } from '../draw/scene';
+import { guessed } from '../draw/text';
+import type { Note, Tell } from '../handover';
+import { cornersOn } from '../shapes/place';
+import { FAR, fitted } from './componentMarks';
+import { wayMarks } from './gapMarks';
+import { glowMarks } from './glowMarks';
+
+/** Around a shape, on the screen. */
+function boxOn(scene: Scene, view: View, id: string): Box | undefined {
+  const placed = scene.placed.get(id);
+  return placed && boxAround(cornersOn(placed).map((corner) => toScreen(view, corner)));
+}
+
+export function readyMarks(scene: Scene, view: View, seen: (id: string) => boolean): Mark[] {
+  if (view.scale < FAR / 2) return [];
+  return scene.order.flatMap((thing) => {
+    if (thing.kind !== 'shape' || thing.ready !== true || !seen(thing.id)) return [];
+    const box = boxOn(scene, view, thing.id);
+    if (box === undefined) return [];
+    const at = `translate(${(box.x + box.width - 8).toFixed(1)} ${(box.y - 12).toFixed(1)})`;
+    return [
+      mark('g', { 'data-part': 'ready', 'data-on': thing.id, transform: at }, [
+        mark('circle', { r: 8 }),
+        mark('path', { d: 'M-3.5 0.3 L-1 2.8 L3.5 -2.4' }),
+      ]),
+    ];
+  });
+}
+
+/** Those whose two shapes are there. */
+export const measureMarks = (scene: Scene, view: View): Mark[] =>
+  (scene.page.measures ?? []).flatMap(({ from, to }) => {
+    const [one, other] = [boundsOfAll(scene, [from]), boundsOfAll(scene, [to])];
+    if (one === undefined || other === undefined) return [];
+    return [mark('g', { 'data-part': 'measure' }, wayMarks(gapsBetween(one, other), view))];
+  });
+
+/** The rules of CSS that each of them stands for. */
+const RULES: Readonly<Record<Tell, RegExp>> = {
+  size: /^(?:min-|max-)?(?:width|height):/u,
+  fill: /^background:/u,
+  stroke: /^(?:border|border-width|outline):/u,
+  corners: /^border-radius:/u,
+  text: /^(?:color|font-[a-z]+|line-height|letter-spacing|text-[a-z]+):/u,
+  layout: /^(?:display|flex-[a-z]+|align-items|justify-[a-z]+|gap|padding|grid-[a-z-]+):/u,
+};
+const [WIDE, ROW, EDGE, OFF, MOST] = [200, 16, 8, 14, 12];
+
+const WORDS = new Intl.Segmenter(undefined, { granularity: 'word' });
+const FONT = { size: 11, family: '', bold: true, italic: false };
+/** A text in rows that have room. A word that is too long alone is cut. */
+function rowsOf(text: string): string[] {
+  return text.split('\n').flatMap((line) => {
+    const rows = [''];
+    [...WORDS.segment(line)].forEach(({ segment }) => {
+      const last = rows.at(-1) ?? '';
+      if (last === '' || guessed(last + segment, FONT) <= WIDE)
+        rows[rows.length - 1] = last + segment;
+      else rows.push(segment.trimStart());
+    });
+    return rows.map((row) => fitted(row.trimEnd(), WIDE));
+  });
+}
+
+/** The rows of a note: what somebody wrote, and then how the shape looks. */
+function noteRows({ text, tells }: Note, css: string): string[] {
+  const rules = css
+    .split('\n')
+    .filter((line) => tells.some((tell) => RULES[tell].test(line)))
+    .map((line) => fitted(line.replace(/;.*$/u, ''), WIDE));
+  const rows = [...(text.trim() === '' ? [] : rowsOf(text.trim())), ...rules];
+  return rows.length > MOST ? [...rows.slice(0, MOST - 1), '…'] : rows;
+}
+
+type Written = { seen: (id: string) => boolean; cssOf: (id: string) => string };
+/** Each on the right of its shape, in the same size at every zoom. */
+export function noteMarks(scene: Scene, view: View, { seen, cssOf }: Written): Mark[] {
+  if (view.scale < FAR) return [];
+  return scene.order.flatMap((thing) => {
+    if (thing.kind !== 'shape' || thing.note === undefined || !seen(thing.id)) return [];
+    const box = boxOn(scene, view, thing.id);
+    const rows = noteRows(thing.note, cssOf(thing.id));
+    if (box === undefined || rows.length === 0) return [];
+    const [x, y] = [box.x + box.width, box.y + Math.min(box.height / 2, 14)];
+    const width = Math.max(...rows.map((row) => guessed(row, FONT))) + 2 * EDGE;
+    const height = rows.length * ROW + EDGE;
+    const at = `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
+    return [
+      mark('g', { 'data-part': 'note', 'data-on': thing.id, transform: at }, [
+        mark('path', { d: `M0 0H${String(OFF)}` }),
+        mark('circle', { r: 3 }),
+        mark('rect', { x: OFF, y: -14, width: Number(width.toFixed(1)), height, rx: 4 }),
+        ...rows.map((row, i) => mark('text', { x: OFF + EDGE, y: i * ROW + 2 }, [row], String(i))),
+      ]),
+    ];
+  });
+}
+
+const TONES = { new: '#1a9f5a', changed: '#e0860b' } as const;
+/** Around what is new, and around what has changed. What is gone has no place any more. */
+export const changeGlows = (scene: Scene, view: View, changes: readonly Change[]): Mark[] =>
+  (['new', 'changed'] as const).flatMap((kind) => {
+    const ids = changes.flatMap((change) => (change.kind === kind ? [change.id] : []));
+    return glowMarks(scene, view, [{ ids, color: TONES[kind], opacity: 1 }]);
+  });

@@ -1,7 +1,9 @@
 /** What the editor says about reading a drawing, in each language. */
 import type { Side } from '@meguri-dev/core/internal';
 
-export type InspectWords = {
+import { HAND_WORDS, type HandWords } from './handWords';
+
+export type InspectWords = HandWords & {
   inspect: string;
   /** While nothing is chosen. */
   inspectHelp: string;
@@ -18,6 +20,7 @@ export type InspectWords = {
 
 export const INSPECT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', InspectWords>> = {
   en: {
+    ...HAND_WORDS.en,
     inspect: 'Measures and CSS',
     inspectHelp:
       'Choose a shape to read its size and its CSS. Then hold Alt and point at another one to see how far it is.',
@@ -30,6 +33,7 @@ export const INSPECT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', InspectWords>> =
     copied: 'Copied',
   },
   ja: {
+    ...HAND_WORDS.ja,
     inspect: '寸法と CSS',
     inspectHelp:
       '図形を選ぶと、大きさと CSS を読めます。選んだまま Alt を押してほかの図形を指すと、間の長さが出ます。',
@@ -42,6 +46,7 @@ export const INSPECT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', InspectWords>> =
     copied: 'コピーしました',
   },
   zh: {
+    ...HAND_WORDS.zh,
     inspect: '尺寸和 CSS',
     inspectHelp:
       '选中图形即可查看其大小和 CSS。保持选中并按住 Alt 指向另一个图形，会显示两者的距离。',

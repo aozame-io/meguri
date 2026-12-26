@@ -1,9 +1,10 @@
 /** What the editor knows beside the drawing: how far it is in its steps, what is seen, and what the pointer does. */
 import { begin, type History } from '../canvas/history';
 import type { View } from '../canvas/view';
-import type { Page } from '../model';
+import type { Diagram, Page } from '../model';
 import type { LettersSeen } from '../runs';
 import { NO_VEILS, type Arriving, type Veils } from './acting';
+import type { ColorWay } from './colorWays';
 import type { Glow } from './glowMarks';
 import type { Moment } from './moments';
 import type { Piecing } from './pieces';
@@ -40,6 +41,12 @@ export type EditorState = {
   readonly scenario: string | undefined;
   /** Whether what flows along the lines stands still. */
   readonly still: boolean;
+  /** Whether the notes and the distances for whoever builds it are on the drawing. */
+  readonly noted: boolean;
+  /** How colors are written in the CSS. */
+  readonly colorWay: ColorWay;
+  /** The drawing as it was before, that this one is compared with. */
+  readonly earlier: Diagram | undefined;
   /** The layer that new things go into, while it can be seen and changed. */
   readonly layer: string | undefined;
   /** What new things look like. */
@@ -66,6 +73,9 @@ export const beginning = (moment: Moment): EditorState => ({
   rulers: undefined,
   scenario: undefined,
   still: false,
+  noted: false,
+  colorWay: 'hex',
+  earlier: undefined,
   layer: undefined,
   standard: {},
 });

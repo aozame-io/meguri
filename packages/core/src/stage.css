@@ -371,6 +371,42 @@
   }
 
   /* The name over a screen */
+
+  /* For whoever builds it: what is ready, notes, and distances that stay */
+  .meguri-over :is([data-part="ready"], [data-part="note"], [data-part="measure"]) {
+    pointer-events: none;
+  }
+
+  .meguri-over [data-part="ready"] circle {
+    fill: light-dark(#147a45, #5fd498);
+  }
+
+  .meguri-over [data-part="ready"] path {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2px;
+  }
+
+  .meguri-over [data-part="note"] path {
+    stroke: light-dark(#5f6673, #a9b0bd);
+  }
+
+  .meguri-over [data-part="note"] circle {
+    fill: light-dark(#5f6673, #a9b0bd);
+  }
+
+  .meguri-over [data-part="note"] rect {
+    fill: light-dark(#fef6d8, #3a3420);
+    stroke: light-dark(#b9a45a, #8d7d42);
+  }
+
+  .meguri-over [data-part="note"] text {
+    font:
+      500 11px/1 system-ui,
+      sans-serif;
+    fill: light-dark(#2b2f36, #f1ead2);
+  }
+
   .meguri-over [data-part="frame-name"] {
     font:
       500 11px/1 system-ui,
@@ -674,6 +710,11 @@
     background: light-dark(#2a5bd7, #7ba0ff);
     border: 2px solid light-dark(#fff, #1a1a1a);
     border-radius: 14px 14px 14px 2px;
+  }
+
+  .meguri-pin[data-held] {
+    cursor: grabbing;
+    opacity: 0.8;
   }
 
   .meguri-pin[aria-pressed="true"] {

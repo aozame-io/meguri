@@ -45,7 +45,15 @@ import {
 import { askOnTop } from './diagramPassages';
 import { formLine, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
-import { chooseFirst, findAction, findNoUndo, listContents, readCard } from './diagramReading';
+import {
+  chooseFirst,
+  findAction,
+  findNoUndo,
+  listContents,
+  readCard,
+  readNotes,
+} from './diagramReading';
+import { findComment } from './diagramRemarks';
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
@@ -103,6 +111,7 @@ export const plays = {
   cutTicket,
   drawnThings,
   fillCard,
+  findComment,
   findNoUndo,
   foldOrder,
   holdClose,
@@ -117,6 +126,7 @@ export const plays = {
   orderTurns,
   showSlides,
   readCard,
+  readNotes,
   ringShape,
   scrollShop,
   settleComment,

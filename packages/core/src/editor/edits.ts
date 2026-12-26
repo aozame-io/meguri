@@ -198,7 +198,9 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
         ...common,
         component: linked.has(thing.id) ? undefined : made(thing),
         // The component itself is handed over, and not each of its copies
-        exports: common.copyOf === thing.copyOf ? thing.exports : undefined,
+        ...(common.copyOf === thing.copyOf
+          ? {}
+          : { exports: undefined, ready: undefined, note: undefined }),
       };
     return {
       ...thing,
@@ -231,7 +233,8 @@ export function renewed(
     };
   });
   const comments = page.comments?.map((comment) => ({ ...comment, on: maybe(comment.on) }));
-  return { page: { ...page, things, comments }, idOf };
+  const measures = page.measures?.map(({ from, to }) => ({ from: idOf(from), to: idOf(to) }));
+  return { page: { ...page, things, comments, measures }, idOf };
 }
 
 export const withLook = (page: Page, ids: readonly string[], look: Partial<Look>): Page =>

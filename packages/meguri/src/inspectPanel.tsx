@@ -1,15 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands } from '@meguri-dev/core';
+import type { Commands, Editor } from '@meguri-dev/core';
+import { COLOR_WAYS } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
-import { useRef, useState } from '#jsx';
-import { Button, Muted } from '#najimu-ui';
+import { useEffect, useRef, useState } from '#jsx';
+import { Button, Choice, Muted } from '#najimu-ui';
 
+import { ComparePart } from './comparePart';
+import { ChooseRow } from './fields';
+import { HandPart, ReadyList } from './handPart';
 import type { DiagramWords } from './words';
 
 import s from './inspect.module.css';
 
+type InspectProps = { editor: Editor; commands: Commands; words: DiagramWords };
+type Read = NonNullable<ReturnType<Commands['read']>>;
 type Fact = readonly [name: string, value: number, unit?: string];
 const shown = (value: number): string => String(Math.round(value * 100) / 100);
 
@@ -27,7 +33,7 @@ function Facts({ facts }: { facts: readonly Fact[] }) {
 }
 
 /** The CSS as it is read, with a button that takes it along. */
-function Css({ css, words }: { css: string; words: DiagramWords }) {
+function Css({ css, editor, commands, words }: InspectProps & { css: string }) {
   const ref = useRef<HTMLPreElement>(null);
   // What was copied: other CSS is not said to be
   const [copied, setCopied] = useState('');
@@ -43,6 +49,12 @@ function Css({ css, words }: { css: string; words: DiagramWords }) {
   return (
     <section className={s['part']} aria-label="CSS">
       <h3 className={s['title']}>CSS</h3>
+      <ChooseRow
+        label={words.colorsAs}
+        value={editor.state().colorWay}
+        options={COLOR_WAYS.map((way) => [way, words.colorWays[way]] as const)}
+        onChange={(way) => commands.writeColors(way)}
+      />
       <pre
         ref={ref}
         className={s['css']}
@@ -68,15 +80,34 @@ function Css({ css, words }: { css: string; words: DiagramWords }) {
 }
 
 /** What is chosen, to be read: its place, its size, how far two things are from each other, and the look as CSS. */
-export function InspectPanel({ commands, words }: { commands: Commands; words: DiagramWords }) {
+export function InspectPanel(props: InspectProps) {
+  const { editor, commands, words } = props;
+  useEffect(() => {
+    commands.showNotes(true);
+    return () => commands.showNotes(false);
+  }, [commands]);
   const read = commands.read();
-  if (read === undefined)
-    return (
-      <div className={s['part']}>
-        <Muted>{words.inspectHelp}</Muted>
-      </div>
-    );
+  return (
+    <>
+      {read === undefined ? (
+        <>
+          <div className={s['part']}>
+            <Muted>{words.inspectHelp}</Muted>
+          </div>
+          <ReadyList {...props} />
+        </>
+      ) : (
+        <Chosen {...props} read={read} />
+      )}
+      <ComparePart editor={editor} commands={commands} words={words} />
+    </>
+  );
+}
+
+function Chosen({ read, ...props }: InspectProps & { read: Read }) {
+  const { editor, commands, words } = props;
   const { box, shape, inside, css, gaps } = read;
+  const isMeasured = commands.isMeasured();
   const turn: readonly Fact[] =
     shape === undefined || shape.rotation === 0 ? [] : [[words.rotation, shape.rotation, '°']];
   return (
@@ -109,9 +140,19 @@ export function InspectPanel({ commands, words }: { commands: Commands; words: D
           ) : (
             <Facts facts={gaps.map(({ side, length }) => [words.gapSides[side], length])} />
           )}
+          {isMeasured === undefined || editor.state().fixed ? null : (
+            <Choice
+              type="checkbox"
+              checked={isMeasured}
+              onChange={(on: boolean) => commands.keepMeasure(on)}
+            >
+              {words.keepMeasure}
+            </Choice>
+          )}
         </section>
       )}
-      {css === undefined ? null : <Css css={css} words={words} />}
+      {shape === undefined ? null : <HandPart key={shape.id} {...props} shape={shape} />}
+      {css === undefined ? null : <Css {...props} css={css} />}
     </>
   );
 }

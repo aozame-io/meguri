@@ -1711,7 +1711,11 @@ With `author`, the name of who is here, people can say what they think of a plac
 shows what was said about the page, with a numbered sign for each on the drawing. Press one in the list, and the drawing moves
 to where its sign is seen. “Add a comment” puts one on the chosen
 shape, or on the place that is pressed next; one on a shape moves with it. A comment can be answered, settled and opened
-again, and who wrote it can delete it. Ctrl+Enter sends what was written.
+again, and who wrote it can edit and delete it, a reply too. Ctrl+Enter sends what was written.
+
+A sign can be dragged to another place or another shape, or moved with the arrow keys once it has the focus. “Find in the
+comments” looks in the texts, the replies and the names; “By” lists those that one person wrote or answered, and “On all pages”
+also those of the other pages, where a press goes to the page. The signs on the drawing go with the list.
 
 ```tsx file=src/Review.tsx
 import { DiagramEditor, type Diagram } from 'meguri/react';
@@ -1743,7 +1747,7 @@ Without `author`, the comments of a file can be read.
 ## Measures and CSS
 
 “Measures and CSS” in the toolbar opens a panel for whoever reviews or builds what was drawn. It is there with `readOnly`
-too, and changes nothing.
+too.
 
 - The panel has the place and the size of the chosen shape, and its place in the container that it lies in.
 - Hold Alt and point at another shape to see on the drawing how far it is from the chosen one. For a shape in another one,
@@ -1751,9 +1755,26 @@ too, and changes nothing.
 - Choose two shapes to read the distance in the panel, also without a mouse.
 - “Copy CSS” takes along the size, the colors, the border and the text. Auto layout is written as `flex`, a shape in
   another container has the sides that it is held to, and a color or a text with a style has the name of that style beside it.
+- “Colors” writes the colors of the CSS as `#1f5fbf`, `rgb()`, `hsl()` or `oklch()`.
 
 The CSS is a beginning for the code, and not a copy of the drawing: a border is drawn on the edge of a shape here, and
 within it in CSS. A shape that is no box, such as a rhombus, says so in its first line; take that along as an SVG.
+
+### Notes for whoever builds it
+
+Who draws can leave word in the same panel. All of it is saved in the file, and no picture has it.
+
+- “Ready to build” puts a sign on the corner of the chosen shapes. While nothing is chosen, the panel lists those that are ready on
+  the page, and a press goes to one.
+- “Note” is a text that stands beside the shape while the panel is open. It can also show some of the look, such as the size or
+  the fill, which then goes along with each change.
+- With two shapes chosen, “Keep on the drawing” leaves the distance between them there. It is always the one of now.
+
+### What has changed
+
+“Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages.
+A press goes to a shape and shows the lines of its CSS that are not the same. What is new and what has changed stands out on the
+drawing. The file is only read, and the drawing stays as it is.
 
 ## To look at only
 

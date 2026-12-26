@@ -1,6 +1,7 @@
 /** Columns, rows and squares that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
 import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
+import type { Handed } from './handover';
 import type { Slot } from './slide';
 import type { Anchors, Sizing, Stack } from './stack';
 import type { Deed } from './trigger';
@@ -14,7 +15,7 @@ export type Columns = {
 };
 export type Scrolls = 'down' | 'across' | 'both';
 /** What a shape does with what lies in it, with its place in another, and with lines. */
-export type Arranged = {
+export type Arranged = Handed & {
   readonly stack?: Stack | undefined;
   readonly sizing?: Sizing | undefined;
   /** In a stack with columns: over how many of them it goes. */

@@ -1,48 +1,79 @@
-/** The comments of the page that is shown: which one is open, and the signs of them on the drawing. */
-import type { Comment, CommentPlace, Stage } from '@meguri-dev/core';
+/** The comments of the drawing: which ones are listed, which one is open, and the signs of them on the page that is shown. */
+import type { Comment, CommentPlace, Page, Stage } from '@meguri-dev/core';
+import { DRAFT_PIN } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
 
 import type { DiagramWords } from './words';
 
-type Shown = { readonly comment: Comment; readonly sign: string };
+type Shown = {
+  readonly comment: Comment;
+  readonly sign: string;
+  readonly page: Pick<Page, 'id' | 'name'>;
+};
+/** What the list is narrowed down to. */
+type Sieve = {
+  readonly text: string;
+  /** The name of who wrote it, or answered. */
+  readonly by: string | undefined;
+  readonly settled: boolean;
+  readonly everywhere: boolean;
+};
+const ALL: Sieve = { text: '', by: undefined, settled: false, everywhere: false };
+
 export type Commenting = {
   /** Those in the list, with the number on their sign. */
   readonly shown: readonly Shown[];
   readonly open: string | undefined;
-  readonly setOpen: (id: string | undefined) => void;
+  /** Opens one, on its page. */
+  readonly setOpen: (id: string | undefined, page?: string) => void;
   /** Where the one that is being written belongs. */
   readonly draft: CommentPlace | undefined;
   readonly setDraft: (place: CommentPlace | undefined) => void;
   /** Begins one at the chosen shape, or else asks for its place. */
   readonly begin: () => void;
-  readonly settled: boolean;
-  readonly setSettled: (on: boolean) => void;
+  readonly sieve: Sieve;
+  readonly setSieve: (change: Partial<Sieve>) => void;
 };
 
-const DRAFT = '+';
+const passes = ({ text, by, settled }: Sieve, comment: Comment): boolean => {
+  const all = [comment, ...comment.replies];
+  const wanted = text.trim().toLocaleLowerCase();
+  return (
+    (settled || comment.done !== true) &&
+    (by === undefined || all.some((one) => one.by === by)) &&
+    all.some((one) => `${one.by}\n${one.text}`.toLocaleLowerCase().includes(wanted))
+  );
+};
 
-/** `on`: whether the panel is there. Without it the drawing is seen without signs. */
+export type CommentingOptions = {
+  readonly words: DiagramWords;
+  /** Whether the panel is there. Without it the drawing is seen without signs. */
+  readonly on: boolean;
+  /** Without one, the signs stay where they are. */
+  readonly author: string | undefined;
+};
 export function useComments(
   stage: Stage | undefined,
-  words: DiagramWords,
-  on: boolean,
+  { words, on, author }: CommentingOptions,
 ): Commenting {
   const [open, setOpen] = useState<string | undefined>(undefined);
   const [draft, setDraft] = useState<CommentPlace | undefined>(undefined);
-  const [settled, setSettled] = useState(false);
+  const [sieve, setSieve] = useState<Sieve>(ALL);
   const pageId = stage?.editor.page().id;
   useEffect(() => {
     setDraft(undefined);
   }, [pageId]);
-  const shownNow = (): Shown[] =>
-    (stage?.editor.page().comments ?? []).flatMap((comment, i) =>
-      settled || comment.done !== true ? [{ comment, sign: String(i + 1) }] : [],
+  const listed = (page: Page): Shown[] =>
+    (page.comments ?? []).flatMap((comment, i) =>
+      passes(sieve, comment) ? [{ comment, sign: String(i + 1), page }] : [],
     );
+  const shownNow = (): Shown[] => (stage === undefined ? [] : listed(stage.editor.page()));
   const latestRef = useRef({ shownNow, open, draft, words });
   useEffect(() => {
     latestRef.current = { shownNow, open, draft, words };
   });
+  const canMove = author !== undefined;
   useEffect(() => {
     if (!on || stage === undefined) return undefined;
     stage.pinsOn({
@@ -60,18 +91,24 @@ export function useComments(
         const label = now.words.commentText;
         return place === undefined
           ? pins
-          : [...pins, { ...place, id: DRAFT, sign: DRAFT, label, isOpen: true }];
+          : [...pins, { ...place, id: DRAFT_PIN, sign: DRAFT_PIN, label, isOpen: true }];
       },
       onPress(id) {
-        if (id !== DRAFT) setOpen(id);
+        if (id !== DRAFT_PIN) setOpen(id);
       },
+      onMove: canMove
+        ? (id, { on: thing, place }) =>
+            stage.editor.comment((all) =>
+              all.map((one) => (one.id === id ? { ...one, on: thing, place } : one)),
+            )
+        : undefined,
     });
     return () => {
       stage.pinsOn(undefined);
       if (stage.editor.state().tool === 'comment') stage.editor.set({ tool: 'select' });
       setDraft(undefined);
     };
-  }, [stage, on]);
+  }, [stage, on, canMove]);
   useEffect(() => {
     const comment = stage?.editor.page().comments?.find(({ id }) => id === open);
     if (comment !== undefined) stage?.commands.showComment(comment);
@@ -79,11 +116,14 @@ export function useComments(
   // What is chosen in the panel shows on the drawing too
   useEffect(() => {
     stage?.editor.set({});
-  }, [stage, open, draft, settled]);
+  }, [stage, open, draft, sieve]);
   return {
-    shown: shownNow(),
+    shown: sieve.everywhere ? (stage?.editor.diagram().pages ?? []).flatMap(listed) : shownNow(),
     open,
-    setOpen,
+    setOpen(id, page) {
+      if (page !== undefined && page !== pageId) stage?.editor.showPage(page);
+      setOpen(id);
+    },
     draft,
     setDraft,
     begin() {
@@ -94,7 +134,7 @@ export function useComments(
         setDraft({ on: only.id, place: { x: 1, y: 0 } });
       else editor.set({ tool: editor.state().tool === 'comment' ? 'select' : 'comment' });
     },
-    settled,
-    setSettled,
+    sieve,
+    setSieve: (change) => setSieve((before: Sieve) => ({ ...before, ...change })),
   };
 }

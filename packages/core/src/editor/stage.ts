@@ -102,6 +102,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           ruled: commands.hasRulers() ? screen() : undefined,
           touch,
         }),
+        ...commands.notedMarks(seen.has),
       ]),
     );
     screens?.draw(scene, view, screen());
@@ -268,7 +269,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     pinsOn(given) {
       pins?.destroy();
-      pins = given && createPins(host, given);
+      pins = given && createPins(host, editor, given);
       onDraw();
     },
     letters: field,

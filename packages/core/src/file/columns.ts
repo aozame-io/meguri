@@ -8,10 +8,12 @@ import {
   type Scrolls,
 } from '../columns';
 import { soundExports } from '../exported';
+import type { Handed } from '../handover';
 import { SLOTS } from '../slide';
 import { readDeed } from './deeds';
 import { readExported } from './exported';
 import { heard, said, type Find } from './find';
+import { handedIn, handedOf, readHanded } from './handover';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { flag, list, number, oneOf, partsOf, string, type Read } from './values';
 
@@ -41,6 +43,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
   const exports = soundExports(get('exports', list(readExported), []));
   const deeds = get('deeds', list(readDeed), []);
   return {
+    ...readHanded(value, at),
     stack: get('stack', readStack, undefined),
     sizing: get('sizing', readSizing, undefined),
     span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
@@ -92,12 +95,14 @@ export const columnsIn = ({
 
 export function clipsOf(
   find: Find,
-): Pick<Arranged, 'clips' | 'floats' | 'masks' | 'mode' | 'scrolls' | 'span' | 'starts' | 'stays'> {
+): Handed &
+  Pick<Arranged, 'clips' | 'floats' | 'masks' | 'mode' | 'scrolls' | 'span' | 'starts' | 'stays'> {
   const way = find(SCROLLS);
   const mode = heard(find(MODE));
   const span = Number(find(SPAN)?.trim() ?? '');
   const scrolls = WAYS.find((one) => one === way);
   return {
+    ...handedOf(find),
     ...(find(CLIPS) === '1' ? { clips: true } : {}),
     ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
@@ -117,7 +122,10 @@ export const clipsIn = ({
   floats,
   mode,
   span,
+  ready,
+  note,
 }: Arranged): Record<string, string | undefined> => ({
+  ...handedIn({ ready, note }),
   [CLIPS]: clips === true ? '1' : undefined,
   [MASKS]: masks === true ? '1' : undefined,
   [SCROLLS]: scrolls,

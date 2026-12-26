@@ -38,6 +38,23 @@ export const MeasuresAndCss: Story = {
   play: inEnglish(plays.readCard),
 };
 
+/** For whoever builds it: the sign on the corner says that the form is ready, and a note and a distance stay on the drawing. */
+export const NotesToBuild: Story = {
+  args: { label: 'A form', defaultDiagram: samples.handed, readOnly: false },
+  play: inEnglish(plays.readNotes),
+};
+
+/** Comments are found by a word or by who wrote them. Who wrote one can put it in other words, and its sign goes where it is dragged. */
+export const FindingComments: Story = {
+  args: {
+    label: 'From shop to order',
+    defaultDiagram: samples.reviewed,
+    screens: samples.screens,
+    author: 'Mika',
+  },
+  play: inEnglish(plays.findComment),
+};
+
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   play: inEnglish(plays.findNoUndo),

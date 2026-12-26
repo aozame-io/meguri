@@ -56,6 +56,10 @@
 
 选择主题后，所有幻灯片的颜色和字体都会统一。颜色也会成为样式，之后添加的图形也会使用。
 
+## diagrams-reading--finding-comments
+
+可以按词语或作者查找评论。作者可以修改自己写的内容，标记可以拖到其他位置。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -239,6 +243,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-reading--measures-and-css
 
 供查看的图。面板显示所选内容的大小和 CSS；按住 Alt 指向另一个图形，会显示两者的距离。
+
+## diagrams-reading--notes-to-build
+
+供开发者使用的图。角上的标记表示该画面可以开发；注释和图形之间的距离会保留在图上。
 
 ## diagrams-reading--read-only
 

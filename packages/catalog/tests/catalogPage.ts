@@ -15,8 +15,11 @@ export type CatalogPage = {
   onEach: (theme: 'Light' | 'Dark', look: () => Promise<string[]>) => Promise<string[]>;
 };
 
-/** Builds the catalog and opens it before the tests of a file. */
-export function catalogPage(): CatalogPage {
+/**
+ * Builds the catalog and opens it before the tests of a file. `half` takes every other story, from the first (0) or the
+ * second (1): what looks at each story for long is two files, which run at the same time.
+ */
+export function catalogPage(half?: 0 | 1): CatalogPage {
   let dir: string;
   let view: Bun.WebView;
   let server: Bun.Server<undefined>;
@@ -31,7 +34,8 @@ export function catalogPage(): CatalogPage {
     };
     stories = Object.values(index.entries)
       .filter(({ type }) => type === 'story')
-      .map(({ id }) => id);
+      .map(({ id }) => id)
+      .filter((_, i) => half === undefined || i % 2 === half);
     server = Bun.serve({
       port: 0,
       fetch: (request) => new Response(Bun.file(join(dir, new URL(request.url).pathname))),

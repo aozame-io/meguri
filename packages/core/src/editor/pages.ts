@@ -12,7 +12,12 @@ function secondOf(page: Page, name: string): Page {
     // The cell that all layers of a file lie in is in nothing itself
     return thing.parent === undefined ? { ...made, parent: undefined } : made;
   });
-  return { ...page, id: newId(), name, things, comments: undefined };
+  const ids = new Map(page.things.map(({ id }, i) => [id, things[i]?.id ?? id]));
+  const measures = page.measures?.map(({ from, to }) => ({
+    from: ids.get(from) ?? from,
+    to: ids.get(to) ?? to,
+  }));
+  return { ...page, id: newId(), name, things, comments: undefined, measures };
 }
 
 export function pageCommands(editor: Editor) {

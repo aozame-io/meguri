@@ -27,6 +27,8 @@ export async function open(props: Partial<DiagramEditorProps> = {}): Promise<Ope
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { value: 600, configurable: true });
   HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
   HTMLElement.prototype.setPointerCapture = () => undefined;
+  // Nothing is laid out here: a test that lets go of something over a thing says which
+  document.elementsFromPoint = () => [];
   draw(DiagramEditor, {
     label: 'Test',
     locale: 'en',
