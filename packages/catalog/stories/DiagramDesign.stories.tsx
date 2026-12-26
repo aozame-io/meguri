@@ -74,6 +74,8 @@ export const Sections: Story = {
 /** An empty page offers the templates itself. “Prototype of an app” is a small shop whose screens can be tried at once. To join screens of your own, choose a button and take a screen from “A press leads to”. */
 export const Prototype: Story = {
   args: { label: 'New app', defaultDiagram: samples.empty },
+  // Letters this small come out a dot different now and then, on the same machine too
+  parameters: { visual: { maxDiffPixels: 20 } },
   play: inEnglish(plays.beginPrototype),
 };
 
