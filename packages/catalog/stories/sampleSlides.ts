@@ -1,6 +1,6 @@
 /** Slides for the diagram editor: a short talk about a garden on a roof, in the theme “Forest”. */
 import { THEMES } from '@meguri-dev/core';
-import { readDiagram, type Diagram } from 'meguri/preact';
+import { readDiagram, type Diagram, type Thing } from 'meguri/preact';
 
 type Box = readonly [x: number, y: number, width: number, height: number];
 const { colors, fonts } = THEMES.forest;
@@ -109,3 +109,17 @@ export const talk: Diagram = await readDiagram(
     ],
   }),
 );
+
+const TURNS: Readonly<Record<string, number>> = { b1: 1, n1: 1, b2: 2, n2: 2, b3: 3, n3: 3 };
+const inTurn = (thing: Thing): Thing => {
+  const turn = TURNS[thing.id];
+  const as = thing.id.startsWith('b') ? 'rise' : 'fade';
+  return turn === undefined ? thing : { ...thing, enters: { turn, as } };
+};
+const [, second, third] = talk.pages;
+if (second === undefined || third === undefined) throw new Error('the talk has three slides');
+/** The second slide of the talk, with one bed after the other. */
+export const beds: Diagram = {
+  ...talk,
+  pages: [{ ...second, things: second.things.map(inTurn) }, third],
+};

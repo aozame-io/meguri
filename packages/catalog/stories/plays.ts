@@ -39,7 +39,7 @@ import { chooseFirst, findAction, findNoUndo, listContents, readCard } from './d
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
-import { dressSlides, makeSlides, showSlides } from './diagramSlides';
+import { dressSlides, makeSlides, orderTurns, showSlides } from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { growTree, makeChart } from './diagramTrees';
@@ -93,6 +93,7 @@ export const plays = {
   makePicture,
   makeSlides,
   dressSlides,
+  orderTurns,
   showSlides,
   readCard,
   ringShape,

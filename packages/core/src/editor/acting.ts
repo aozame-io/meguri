@@ -1,9 +1,11 @@
 /** What the actions of a link do to the page. */
+import { RISE, type Entrance } from '../entrance';
 import type { Action, Aim } from '../file/actions';
 import { styleValueOf, withStyleChanges } from '../file/styleText';
 import type { Page, Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import type { Editor } from './editor';
+import type { EditorState } from './editorState';
 import { patched } from './edits';
 import { openOf } from './tags';
 
@@ -53,14 +55,39 @@ function veiled(thing: Thing, { hidden = thing.hidden, opacity, style }: Veil): 
 const veiledAll = (page: Page, veils: Veils): Page =>
   patched(page, veils.keys(), (thing) => veiled(thing, veils.get(thing.id) ?? {}));
 
+/** Things on their way up, and how far that is, from 0 to 1. */
+export type Arriving = {
+  readonly things: ReadonlyMap<string, Entrance['as']>;
+  readonly share: number;
+};
+const arrivingOn = (page: Page, { things, share }: Arriving): Page =>
+  patched(page, things.keys(), (thing) => {
+    const as = things.get(thing.id);
+    if (thing.kind === 'layer' || as === 'once') return thing;
+    const { look } = thing;
+    const paler = { ...look, opacity: look.opacity * share };
+    // What lies in one that rises goes with it, and so do the lines
+    const isInside = thing.parent !== undefined && things.has(thing.parent);
+    if (thing.kind === 'line' || as !== 'rise' || isInside) return { ...thing, look: paler };
+    const box = { ...thing.box, y: thing.box.y + RISE * (1 - share) };
+    return { ...thing, look: paler, box };
+  });
+
 /** The page as the one who looks has it. As long as nothing changes, it is the same one. */
-export function createVeiling(pageNow: () => Page, veilsNow: () => Veils): () => Page {
-  let last: { page: Page; veils: Veils; shown: Page } | undefined;
+export function createVeiling(
+  pageNow: () => Page,
+  now: () => Pick<EditorState, 'fixed' | 'veils' | 'arriving'>,
+): () => Page {
+  let last: { page: Page; veils: Veils; arriving: Arriving | undefined; shown: Page } | undefined;
   return () => {
-    const [page, veils] = [pageNow(), veilsNow()];
-    if (veils.size === 0) return page;
-    if (last?.page !== page || last.veils !== veils)
-      last = { page, veils, shown: veiledAll(page, veils) };
+    const page = pageNow();
+    const { fixed, veils, arriving } = now();
+    if (!fixed || (veils.size === 0 && arriving === undefined)) return page;
+    if (last?.page !== page || last.veils !== veils || last.arriving !== arriving) {
+      const changed = veiledAll(page, veils);
+      const shown = arriving === undefined ? changed : arrivingOn(changed, arriving);
+      last = { page, veils, arriving, shown };
+    }
     return last.shown;
   };
 }

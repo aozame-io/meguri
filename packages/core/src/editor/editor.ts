@@ -31,13 +31,18 @@ export type EditorOptions = {
   measure: Measure;
   /** The drawing changed: once for each edit, not for every move of a drag. */
   onChange: (diagram: Diagram) => void;
+  /** What is hidden on a page at first, each time that it is shown while `fixed`. */
+  hidesOn?: ((page: Page) => Iterable<string>) | undefined;
   onDraw: () => void;
 };
 /** `kits` are those that the drawing has from then on. */
 type EditOptions = { select?: Selection; group?: string; kits?: Diagram['kits'] };
 export type Editor = ReturnType<typeof createEditor>;
 
-export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: EditorOptions) {
+export function createEditor(
+  diagram: Diagram,
+  { measure, onChange, onDraw, hidesOn }: EditorOptions,
+) {
   let state: EditorState = beginning(momentOf(diagram));
   let back: { readonly by: readonly unknown[]; readonly marks: readonly Mark[] } | undefined;
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
@@ -119,7 +124,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     });
     return placedAt(laid, new Map(places));
   };
-  const seen = createVeiling(page, () => (state.fixed ? state.veils : NO_VEILS));
+  const seen = createVeiling(page, () => state);
   const isPlain = (): boolean => state.whitePaper || isOwnPaper(page());
 
   return {
@@ -241,13 +246,17 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
         draft: undefined,
         typing: undefined,
         veils: NO_VEILS,
+        arriving: undefined,
         // Its styles and layers are not in the next one
         standard: {},
       };
       onDraw();
     },
     showPage(id: string): void {
-      state = { ...state, veils: NO_VEILS };
+      const next = state.fixed ? now().diagram.pages.find((one) => one.id === id) : undefined;
+      const hidden = next === undefined ? [] : [...(hidesOn?.(next) ?? [])];
+      const veils = new Map(hidden.map((one) => [one, { hidden: true }] as const));
+      state = { ...state, veils, arriving: undefined };
       aside({ page: id, selection: [] });
     },
     addPage(name: string): void {

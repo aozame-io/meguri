@@ -33,3 +33,9 @@ export const Themes: Story = {
 export const SlideShow: Story = {
   play: inEnglish(plays.showSlides),
 };
+
+/** Things can come up one after the other. “Coming up” in the panel says how, and with which press. */
+export const ComingUp: Story = {
+  args: { defaultDiagram: samples.beds },
+  play: inEnglish(plays.orderTurns),
+};
