@@ -266,8 +266,8 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
 
   const laid = { family, placed, lines };
   if (before !== undefined && step !== undefined) keepTies(before, laid, step, again);
-  if (step === undefined ? lines.values().some(jumps) : signsOf(laid).hops) addHops(order, lines);
-
+  if (step === undefined ? lines.values().some(jumps) : signsOf(laid).hops)
+    addHops(order, lines, step && { lines: before.lines, again });
   // oxlint-disable-next-line no-restricted-syntax -- goes through the keys of the whole page without a list of them
   for (const id of step === undefined ? placed.keys() : [...step.near, ...step.onLines]) {
     const [was, now] = [before?.placed.get(id), placed.get(id)];

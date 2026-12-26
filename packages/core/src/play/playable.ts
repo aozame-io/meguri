@@ -10,20 +10,21 @@ import { hasTurns } from './turning';
 /** Screens of an app show nothing beyond their edge. */
 const isCut = (thing: Thing): boolean => thing.kind === 'shape' && thing.clips === true;
 
+/** Something that can be a screen. Most drawings have none, and need no further look. */
+const isOuter = (thing: Thing): boolean =>
+  thing.kind === 'shape' && thing.container && !isLane(thing) && thing.shape !== 'group';
+
 export function isPlayable(diagram: Parameters<typeof hasTurns>[0], page: Page): boolean {
   if (page.things.some((thing) => thing.kind === 'shape' && screenOf(thing) !== undefined))
     return true;
   if (scrollingOn(page).length > 0) return true;
   const family = familyOf(page.things);
+  if (!page.things.some(isOuter)) return hasTurns(diagram, page);
   if (page.things.some((thing) => isFrame(family, thing) && isCut(thing))) return true;
   /** The outermost frame that a thing is or lies in. */
   const frameOf = (id: string | undefined): Thing | undefined => {
     const thing = family.byId.get(id ?? '');
-    return thing === undefined
-      ? undefined
-      : [thing, ...around(family, thing)].findLast(
-          (one) => one.kind === 'shape' && one.container && !isLane(one) && one.shape !== 'group',
-        );
+    return thing === undefined ? undefined : [thing, ...around(family, thing)].findLast(isOuter);
   };
   const leadsOn = page.things.some((thing) => {
     if (thing.kind !== 'line') return false;

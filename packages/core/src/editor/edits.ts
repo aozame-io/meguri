@@ -34,25 +34,29 @@ const withPointsMoved = (line: Line, by: Point): Line => ({
 });
 
 /** Moves the things, with what lies in them, and the corners of the lines between them. */
-export function moved(page: Page, ids: readonly string[], by: Point): Page {
-  if (by.x === 0 && by.y === 0) return page;
+export const moved = (page: Page, ids: readonly string[], by: Point): Page =>
+  by.x === 0 && by.y === 0 ? page : movedApart(page, new Map(ids.map((id) => [id, by])));
+/** Moves each of the things its own way. A line goes along where both of its ends go the very same one. */
+export function movedApart(page: Page, chosen: ReadonlyMap<string, Point>): Page {
   const family = familyOf(page.things);
-  const chosen = new Set(ids);
-  const going = withInner(family, ids);
-  const at = placesOf(page.things, ids).union(linesAt(page.things, going));
+  const going = new Map<string, Point>();
+  chosen.forEach((by, id) => {
+    withInner(family, [id]).forEach((inner) => {
+      going.set(inner, by);
+    });
+  });
+  const at = placesOf(page.things, chosen.keys()).union(linesAt(page.things, going.keys()));
   return changedAt(page, at, (thing) => {
     // What lies in something that moves goes along by itself
     if (going.has(thing.id) && around(family, thing).some((outer) => chosen.has(outer.id)))
       return thing;
     if (thing.kind === 'line') {
-      const isBetween =
-        thing.from.thing !== undefined &&
-        thing.to.thing !== undefined &&
-        going.has(thing.from.thing) &&
-        going.has(thing.to.thing);
-      return chosen.has(thing.id) || isBetween ? movedLine(thing, by) : thing;
+      const [from, to] = [thing.from, thing.to].map((end) => going.get(end.thing ?? ''));
+      const way = chosen.get(thing.id) ?? (from === to ? from : undefined);
+      return way === undefined ? thing : movedLine(thing, way);
     }
-    if (thing.kind === 'layer' || !chosen.has(thing.id)) return thing;
+    const by = chosen.get(thing.id);
+    if (thing.kind === 'layer' || by === undefined) return thing;
     const own = turned(by, { x: 0, y: 0 }, -turnAround(page, thing));
     return { ...thing, box: { ...thing.box, ...add(thing.box, own) } };
   });
