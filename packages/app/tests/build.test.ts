@@ -65,10 +65,10 @@ test('the app starts with little to load', async () => {
   const needed = [...(await neededBy(main, new Set()))];
   const size = needed.reduce((sum, file) => sum + Bun.file(join(out, file)).size, 0);
   expect(needed.length).toBeGreaterThan(1);
-  // It was 1,210,000 when this was written, with PowerPoint files, Markdown and slides since the last time. What is not
-  // needed at the start goes behind an `import()`, but only when it shares little with the rest: with the writer of
-  // PowerPoint files there, which takes most of `core`, the sum was 35,000 larger
-  expect(size).toBeLessThan(1_300_000);
+  // It was 1,210,000 when this was written, and 100,000 more take about 0.04 s on a slow phone. An `import()` helps only for
+  // what shares little with the rest: with the writer of PowerPoint files behind one, which takes most of `core`, the sum was
+  // 35,000 larger. When it comes near the limit, the words of the editor are the first to try: only those of one language
+  expect(size).toBeLessThan(1_500_000);
 });
 
 test('what draws formulas is in a file of its own, and its license is there', async () => {
