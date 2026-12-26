@@ -203,7 +203,7 @@ function handlesOf(options: OverlayOptions): Mark[] {
         );
   if (selection.length > 1 || cropped !== undefined) return sizeHandles(around, touch);
   return [
-    ...sideArrows(scene, only, around, touch),
+    ...sideArrows(scene, { view, touch }, only, around),
     turnHandle(around, touch),
     ...sizeHandles(around, touch),
   ];

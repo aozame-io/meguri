@@ -2,9 +2,11 @@
 import { add, middle, turned, type Box, type Point } from '../canvas/geometry';
 import { handleAt, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
+import { toScreen, type View } from '../canvas/view';
 import type { Scene } from '../draw/scene';
+import { awayFromWay } from '../lines/bends';
 import type { Side } from './edits';
-import { grip } from './grips';
+import { grip, reachOf } from './grips';
 import { stackAround } from './stackParts';
 
 /** The frame of the chosen things, on the screen: turned with the shape when it is only one. */
@@ -27,22 +29,30 @@ function sidesFree(scene: Scene, id: string | undefined): typeof SIDES {
   return SIDES.filter(({ by }) => (way === 'row' ? by.x : by.y) === 0);
 }
 
+/** The lines that end at it, on the screen. An arrow over one would be in the way of its text, and hide its tip. */
+const arriving = ({ lines }: Scene, view: View, id: string | undefined): Point[][] =>
+  [...lines.values()]
+    .filter(({ line }) => line.to.thing === id)
+    .map(({ points }) => points.map((point) => toScreen(view, point)));
+
 export function sideArrows(
   scene: Scene,
+  { view, touch }: { view: View; touch: boolean },
   id: string | undefined,
   { box, rotation }: Frame,
-  touch: boolean,
 ): Mark[] {
+  const ways = arriving(scene, view, id);
   const center = middle(box);
   const away = touch ? AWAY + 10 : AWAY;
-  return sidesFree(scene, id).map(({ side, handle, by, turn }) => {
+  return sidesFree(scene, id).flatMap(({ side, handle, by, turn }) => {
     const flat = add(handleAt(box, handle), { x: by.x * away, y: by.y * away });
     const at = turned(flat, center, rotation);
+    if (ways.some((points) => awayFromWay(points, at) < reachOf(touch))) return [];
     const arrow = mark('path', {
       d: 'M0 -7 L6 0 H2.5 V7 H-2.5 V0 H-6 Z',
       'data-part': 'side',
       transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) rotate(${String(turn + rotation)})`,
     });
-    return grip(at, { 'data-side': side }, touch, arrow);
+    return [grip(at, { 'data-side': side }, touch, arrow)];
   });
 }

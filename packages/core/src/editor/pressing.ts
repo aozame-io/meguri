@@ -9,6 +9,7 @@ import { croppingAt } from './cropping';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
 import { strokeAt } from './freehand';
+import { HELD } from './grips';
 import { moving } from './moving';
 import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
@@ -19,12 +20,7 @@ const isSide = (name: string | undefined): name is Side =>
   name === 'n' || name === 'e' || name === 's' || name === 'w';
 
 function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | undefined {
-  const grip =
-    at.target instanceof Element
-      ? at.target.closest<SVGElement>(
-          '[data-handle],[data-side],[data-turn],[data-end],[data-bend],[data-text],[data-fold]',
-        )
-      : null;
+  const grip = at.target instanceof Element ? at.target.closest<SVGElement>(HELD) : null;
   if (grip === null) return undefined;
   const { handle, side, turn, end, bend, text, fold } = grip.dataset;
   if (fold !== undefined) return folding(commands, fold, grip.dataset['open'] !== undefined);

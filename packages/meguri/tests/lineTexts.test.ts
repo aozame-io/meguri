@@ -69,6 +69,29 @@ test('in the middle it is the own text of the line, while that has none', async 
   expect(texts()).toHaveLength(0);
   expect(thingsOf(now()).find(({ id }) => id === 'l')?.text).toMatchObject([{ text: 'owns' }]);
 });
+test('a double click in the middle of a line writes on it, though its handle is there', async () => {
+  const { now, texts } = await joined('');
+  await press(thing('l'), 300, 130);
+  const [clientX, clientY] = onScreen(300, 130);
+  await press(one('[data-bend]'), 300, 130);
+  one('[data-bend]').dispatchEvent(
+    new MouseEvent('dblclick', { bubbles: true, cancelable: true, clientX, clientY }),
+  );
+  await flush();
+  await write('Yes');
+  expect(texts()).toHaveLength(0);
+  expect(thingsOf(now()).map(({ id }) => id)).toHaveLength(3);
+  expect(thingsOf(now()).find(({ id }) => id === 'l')?.text).toMatchObject([{ text: 'Yes' }]);
+});
+test('no arrow for the next shape stands over a line that comes in', async () => {
+  await joined();
+  const sides = (): (string | undefined)[] => all('[data-side]').map((el) => el.dataset['side']);
+  await press(thing('b'), 550, 130);
+  expect(sides()).toEqual(['n', 'e', 's']);
+  // Where a line goes out, there may be another one
+  await press(thing('a'), 50, 130);
+  expect(sides()).toEqual(['n', 'e', 's', 'w']);
+});
 test('a double click away from the text of a line writes another one there', async () => {
   const { texts } = await joined();
   const twice = async (x: number): Promise<void> => {

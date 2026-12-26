@@ -5,6 +5,7 @@ import type { Page, Shape, TextLook } from '../model';
 import { canFitText, sideFor, widthInside, type Side } from '../shapes/fitting';
 import { familyOf, type Family } from '../shapes/place';
 import { saidOf } from '../shapes/saying';
+import { roomed } from './diamonds';
 import { patched } from './edits';
 
 type Fit = {
@@ -66,11 +67,14 @@ export function boxByText(
 
 /** What an edge that is drawn keeps from the text on both sides together. */
 const AIR = { width: 16, height: 10 } as const;
+const SMALLEST = { width: 40, height: 40 } as const;
 /** Makes shapes as large as their texts once. A side that goes by something already is left to that. */
 export function fittedToText(page: Page, ids: readonly string[], measure: Measure): Page {
   const family = familyOf(page.things);
   return patched(page, ids, (thing) => {
     if (thing.kind !== 'shape') return thing;
+    const inside = roomed(page, thing, measure, SMALLEST);
+    if (inside !== thing) return inside;
     let { box } = thing;
     const lengthOf = (side: Side, now: Box, fit: Fit): number | undefined =>
       textLength(family, page, { ...thing, box: now }, side, measure, { keepsLines: true, ...fit });

@@ -31,8 +31,24 @@ const tip = (one: Known, towards: Point): Point =>
     ? aim(one)
     : meets(one.placed, towards, middle(one.placed.box));
 
-/** The box around the shape as it stands, for ways that go around it. */
-function portOf(one: Known, leans?: Leaning): Port {
+/**
+ * The side where the text of a shape stands beside it, as below an icon: a line that leaves there runs over the text. To
+ * something straight that way there is no better one.
+ */
+function saidAt({ placed }: Known, other: Known): Way | undefined {
+  if (placed?.rotation !== 0 || placed.shape.text.length === 0) return undefined;
+  const { box, shape } = placed;
+  const { beside } = shape.textLook;
+  const to = other.placed === undefined ? aim(other) : middle(other.placed.box);
+  if (beside.y !== 0 && beside.x === 0)
+    return to.x > box.x && to.x < box.x + box.width ? undefined : beside.y > 0 ? 's' : 'n';
+  if (beside.x !== 0 && beside.y === 0)
+    return to.y > box.y && to.y < box.y + box.height ? undefined : beside.x > 0 ? 'e' : 'w';
+  return undefined;
+}
+
+/** The box around the shape as it stands, for ways that go around it. It is not left on the side that is `shut`. */
+function portOf(one: Known, leans?: Leaning, shut?: Way): Port {
   if (one.placed === undefined)
     return { exits: [{ point: aim(one), way: undefined }], box: undefined };
   const { placed, end } = one;
@@ -66,7 +82,7 @@ function portOf(one: Known, leans?: Leaning): Port {
     ? {
         exits: { across: [east, west], down: [north, south], any: [north, east, south, west] }[
           leans ?? 'any'
-        ].flatMap((exit) => exit ?? []),
+        ].flatMap((exit) => (exit === undefined || exit.way === shut ? [] : exit)),
         box,
       }
     : { exits: [{ point: fixedOn(placed, end.at), way: sideOf(placed, end.at) }], box };
@@ -105,8 +121,16 @@ function onwards(points: readonly Point[]): Way | undefined {
 const tipOf = (own: Port, out: Port): Point[] =>
   own === out ? [] : own.exits.map(({ point }) => point);
 
-function squared([from, to]: readonly [Known, Known], { via, leans }: Line, walls: Walls): Point[] {
-  const [first, end] = [portOf(from, leans), portOf(to, leans)];
+function squared(
+  [from, to]: readonly [Known, Known],
+  { via, leans, route }: Line,
+  walls: Walls,
+): Point[] {
+  const keepsOff = route === 'around' && leans === undefined && via.length === 0;
+  const [first, end] = [
+    portOf(from, leans, keepsOff ? saidAt(from, to) : undefined),
+    portOf(to, leans, keepsOff ? saidAt(to, from) : undefined),
+  ];
   const [start, goal] = [broughtOut(first), broughtOut(end)];
   const stops = [...via.map(free), goal];
   const points: Point[] = [];
