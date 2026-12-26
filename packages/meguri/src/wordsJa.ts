@@ -285,6 +285,8 @@ export const ja: DiagramWords = {
     red: '赤',
   },
   arrowNames: ARROW_NAMES.ja,
+  tooOld:
+    '昔の Visio のファイル（.vsd）は開けません。Visio で .vsdx にして保存してから、開いてください。',
   notOpened: 'ファイルを開けませんでした。壊れているか、図のファイルではありません。',
   tooNew:
     'このファイルは、もっと新しい版のエディターで作られています。ページを読み込み直すか、更新を待ってください。',

@@ -6,6 +6,7 @@ import { guessed } from '../draw/text';
 import { moved } from '../editor/edits';
 import { newDiagram, type Diagram, type Page } from '../model';
 import { cornersOn } from '../shapes/place';
+import { isZip } from '../visio/zip';
 import { inflated } from './deflate';
 import { DiagramError } from './error';
 import { numberOf } from './find';
@@ -68,8 +69,20 @@ async function shapeOf(entry: unknown, at: number): Promise<OwnShape | undefined
     : { name, drawing };
 }
 
-/** Reads a library. An entry that is no drawing is left out; a text that is no library throws a `DiagramError`. */
-export async function readLibrary(text: string): Promise<OwnShape[]> {
+/**
+ * Reads a library: a text, or a file, which can also be a stencil of Visio (`.vssx`). An entry that is no drawing is left
+ * out; what is no library throws a `DiagramError`.
+ */
+export async function readLibrary(source: string | Blob): Promise<OwnShape[]> {
+  if (typeof source === 'string') return entriesIn(source);
+  const bytes = new Uint8Array(await source.arrayBuffer());
+  if (!isZip(bytes)) return entriesIn(new TextDecoder().decode(bytes));
+  // Loaded with the first such file, as for a drawing
+  const { readStencils } = await import('../visio/read');
+  const stencils = await readStencils(bytes);
+  return stencils.map(({ name, diagram }) => ({ name, drawing: writeDrawio(diagram) }));
+}
+async function entriesIn(text: string): Promise<OwnShape[]> {
   let entries: unknown;
   try {
     const file = parseXml(text);
