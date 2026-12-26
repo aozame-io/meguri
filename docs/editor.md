@@ -66,7 +66,7 @@ device; with `onOpen`, the app opens one in a way of its own instead.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
 compressed pages, a page alone (`<mxGraphModel>`), an SVG, PNG or HTML file that carries its drawing, a
-[file of Visio](#files-of-visio), and a [file of Mermaid or PlantUML](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
+[file of Visio](#files-of-visio) or [PowerPoint](#files-of-powerpoint), and a [file of Mermaid or PlantUML](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
 is refused as a whole, so that saving it here takes nothing out of it.
 
 ## Two forms of files
@@ -112,6 +112,21 @@ form of Visio.
 - Formulas, macros, comments and what a layer is called are not read. What is on hidden layers is there, and hidden.
   Hatched fillings become one color.
 - The older `.vsd` files cannot be opened. Save them as `.vsdx` in Visio first.
+
+## Files of PowerPoint
+
+“Open” and `readDiagram` also take the files of Microsoft PowerPoint (`.pptx`, `.pptm`, `.ppsx`, `.potx`). Each slide becomes a
+[slide](#slides) here. The drawing is saved as `.megu`, or [downloaded as `.pptx`](#files-for-powerpoint) again; the first file stays as it is.
+
+- Shapes, texts, lists, pictures, groups, tables, charts, links and speaker notes can be changed like all others. Connectors stay
+  fastened to their shapes.
+- The colors and fonts become the theme of the drawing, so another theme changes all slides.
+- What lies on the layout and the slide master is on a locked layer of each slide that has it. The layouts themselves are not taken over.
+- Things come up with the same presses, in one of the three ways that there are here. What moves, blinks or goes away, and how one
+  slide follows another, is not read.
+- SmartArt comes as shapes. A chart of a kind that is not known here, a video, a formula or a picture that a browser cannot show leaves a dashed frame or is missing.
+- A text can break at another word when the computer does not have its font.
+- The older `.ppt` files and those with a password cannot be opened. Save them as `.pptx` in PowerPoint first.
 
 ## Files of Mermaid
 

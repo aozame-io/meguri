@@ -47,7 +47,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`) Mermaid (`.mmd`) or PlantUML (`.puml`), which becomes one of our own form.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) a file of Visio (`.vsdx`) or PowerPoint (`.pptx`), or one of Mermaid (`.mmd`) or PlantUML (`.puml`), which becomes one of our own form.
  * A text of Markdown is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
@@ -60,8 +60,8 @@ export async function readDiagram(
     const bytes = new Uint8Array(await text.arrayBuffer());
     if (isZip(bytes)) {
       // Loaded with the first such file: most pages never see one
-      const { readVisio } = await import('../visio/read');
-      return readVisio(bytes);
+      const { readOffice } = await import('../visio/office');
+      return readOffice(bytes);
     }
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }

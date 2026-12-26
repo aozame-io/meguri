@@ -43,8 +43,8 @@ Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each
 - A new drawing is saved as a `.megu` file. A `.drawio` file stays a `.drawio` file, so draw.io can still open it. To
   change from one to the other, choose the other kind in “Save as”.
 - “Open” also takes a [screen flow](./editor.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
-- “Open” also takes a [file of Visio](./editor.md#files-of-visio) (`.vsdx`). It is saved as a new `.megu` or `.drawio` file, and the
-  file of Visio stays as it is. So it is with a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`) or PlantUML (`.puml`).
+- “Open” also takes a [file of Visio](./editor.md#files-of-visio) (`.vsdx`) or [PowerPoint](./editor.md#files-of-powerpoint) (`.pptx`). It is saved as a new
+  `.megu` or `.drawio` file, and the first file stays as it is. So it is with a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`) or PlantUML (`.puml`).
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
