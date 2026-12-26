@@ -6,6 +6,18 @@ import { withSurface } from '../stories/withSurface';
 import { LOCALES } from '../texts/language';
 import { translate } from '../texts/translate';
 
+const frame = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      resolve();
+    });
+  });
+/** What was scrolled last is found at its old place until it is painted: axe took a field there for one that is covered. */
+async function painted(): Promise<void> {
+  await frame();
+  await frame();
+}
+
 const preview: Preview = {
   tags: ['autodocs'],
   parameters: {
@@ -25,6 +37,7 @@ const preview: Preview = {
     i18n: { defaultLocale: 'en-US', locales: LOCALES },
   },
   decorators: [withSurface],
+  afterEach: painted,
 };
 
 export default preview;

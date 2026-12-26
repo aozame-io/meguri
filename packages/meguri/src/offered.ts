@@ -14,8 +14,8 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { CLOUD_SHAPES, CLUSTER_SHAPES } from './cloudWords';
+import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import type { DiagramWords } from './words';
-import { en } from './wordsEn';
 
 export type Kind = keyof DiagramWords['shapeKinds'];
 
@@ -238,7 +238,7 @@ export function shapesFor(wanted: string, words: DiagramWords): string[] {
   const asked = askedIn(wanted);
   return OFFERED.flatMap(([, shapes]) => shapes).filter((shape) => {
     const known = folded(
-      [words, en]
+      [words, { shapeNames: SHAPE_NAMES, shapeUses: SHAPE_USES }]
         .flatMap(({ shapeNames, shapeUses }) => [shapeNames[shape], shapeUses[shape]])
         .join(' '),
     );

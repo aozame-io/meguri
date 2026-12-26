@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { finish } from '@okeru/okeru/finish';
 
 import { manifest } from './manifest';
+import { oneLanguage } from './oneLanguage';
 
 const SRC = join(import.meta.dir, 'src');
 
@@ -49,6 +50,7 @@ export async function buildApp(outdir: string): Promise<void> {
     entrypoints: [join(SRC, 'main.ts')],
     outdir,
     publicPath: './',
+    plugins: [oneLanguage],
     // 数式を描く MathJax は大きいので、開いた図に数式があるときに読む別のファイルにする
     splitting: true,
     naming: {
