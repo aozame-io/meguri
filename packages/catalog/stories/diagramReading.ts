@@ -56,7 +56,8 @@ export async function readNotes(steps: Steps): Promise<void> {
   await userEvent.click(ready.getByRole('button'));
   await expect(await canvas.findByRole('checkbox', { name: 'Ready to build' })).toBeChecked();
   await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Colors' }), 'oklch');
-  await expect(await canvas.findByText(/background: oklch/u)).toBeVisible();
+  const css = canvas.getByRole('group', { name: 'CSS' });
+  await waitFor(() => expect(css).toHaveTextContent('background: oklch'));
 }
 
 /** What only looks at a drawing has no buttons that change it. */
