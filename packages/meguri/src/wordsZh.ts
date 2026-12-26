@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
@@ -21,6 +22,7 @@ import { LAYOUT_WORDS } from './layoutWords';
 import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
@@ -59,7 +61,9 @@ export const zh: DiagramWords = {
   lineUp: '对齐',
   ...INSPECT_WORDS.zh,
   ...KIT_WORDS.zh,
+  ...BORDER_WORDS.zh,
   ...EXPORT_WORDS.zh,
+  ...PAINT_WORDS.zh,
   ...WAY_WORDS.zh,
   ...PICTURE_WORDS.zh,
   ...PICTURE_LOOK_WORDS.zh,
@@ -124,6 +128,10 @@ export const zh: DiagramWords = {
     flow: '下载 .flow.json',
     png: '下载 PNG',
     svg: '下载 SVG',
+    jpeg: '下载 JPEG',
+    webp: '下载 WebP',
+    gif: '下载 GIF',
+    html: '下载包含所有页面的 HTML',
     'drawio.png': '下载可再编辑的 PNG（.drawio.png）',
     'drawio.svg': '下载可再编辑的 SVG（.drawio.svg）',
     exports: '下载全部导出图片',

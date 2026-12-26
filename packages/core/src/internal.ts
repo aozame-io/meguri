@@ -38,6 +38,20 @@ export {
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
 export { MOST_EXPORTS, soundExports } from './exported';
+export {
+  angleOf,
+  canPaint,
+  GAP,
+  isBlend,
+  MOST_PAINTS,
+  MOST_STOPS,
+  PAINT_KINDS,
+  SIZE,
+  soundPaints,
+  type Paint,
+  type PaintKind,
+  type Stop,
+} from './paint';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns } from './editor/frameColumns';
@@ -92,7 +106,9 @@ export type { Sides } from './stack';
 export { MOST_SHADE, SHADE } from './shade';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/combine';
-export { cornerRadius, withRadius } from './shapes/corners';
+export { soundBorder, type Border } from './border';
+export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './shapes/corners';
+export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
 export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
@@ -104,6 +120,7 @@ export { type Language, type Template, type TemplateKind } from './templates/tem
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
 export { SLIDE_LAYOUTS } from './editor/slides';
 export { type SlideSize, slideSizeOf } from './slide';
+export { THEME_NAMES } from './theme';
 export { isSmooth } from './shapes/knots';
 export type { Side } from './canvas/gaps';
 export { stepStamp } from './workflow/editing';

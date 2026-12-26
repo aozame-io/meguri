@@ -2,7 +2,7 @@
 import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { one } from '../../../tests/stage';
+import { all } from '../../../tests/stage';
 import { drawSvg } from '../../core/src/draw/svg';
 import { diagramFromText } from '../../core/src/written/written';
 import { wordsOf } from '../src/words';
@@ -11,8 +11,15 @@ import { clear, click, open, thingsOf } from './editorStage';
 setupDom();
 afterEach(clear);
 
+/** The window that an item of the menu opens. */
+function dialogOf(title: string): HTMLDialogElement {
+  const item = all('[role="menuitem"]').find((el) => el.textContent.trim() === title);
+  const dialog = document.querySelector(`#${CSS.escape(item?.getAttribute('commandfor') ?? '-')}`);
+  if (!(dialog instanceof HTMLDialogElement)) throw new TypeError('no dialog');
+  return dialog;
+}
 function write(text: string): void {
-  const field = one('dialog textarea');
+  const field = dialogOf('Insert from text').querySelector('textarea');
   if (!(field instanceof HTMLTextAreaElement)) throw new TypeError('no field');
   field.value = text;
 }
@@ -21,10 +28,7 @@ const kinds = (things: ReturnType<typeof thingsOf>): string =>
 
 test('puts the diagram on the page as one step, and says what it cannot read', async () => {
   const editor = await open();
-  const dialog = one('dialog:has(textarea)');
-  if (!(dialog instanceof HTMLDialogElement)) throw new TypeError('no dialog');
-  const item = one(`[commandfor="${dialog.id}"]`);
-  expect(item.textContent).toBe('Insert from text');
+  const dialog = dialogOf('Insert from text');
   dialog.showModal();
 
   write('graph TD\n  a --> b\n  c d');
@@ -46,8 +50,8 @@ test('puts the diagram on the page as one step, and says what it cannot read', a
   // Another one finds a place below it
   write('graph TD\n  c');
   await click('Insert');
-  const all = thingsOf(editor.now());
-  const [a, c] = [all[0], all[4]];
+  const things = thingsOf(editor.now());
+  const [a, c] = [things[0], things[4]];
   if (a?.kind !== 'shape' || c?.kind !== 'shape') throw new TypeError('no shapes');
   expect([c.box.x, c.box.y > a.box.y + 90]).toEqual([a.box.x, true]);
   await click('Undo');

@@ -6,10 +6,11 @@ import { commentsIn } from './comments';
 import { inflated } from './deflate';
 import { DiagramError } from './error';
 import { numberOf } from './find';
+import { drawingInHtml, isHtml } from './inHtml';
 import { keptOf, readCell } from './readCell';
 import { rulesIn } from './rules';
 import { sharedIn } from './shared';
-import { slideIn } from './slides';
+import { notesIn, slideIn } from './slides';
 import { soundThings } from './sound';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
@@ -42,11 +43,13 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
     rules: rulesIn(things[0]?.kept?.around),
     comments: commentsIn(things[0]?.kept?.around),
     slide: slideIn(things[0]?.kept?.around, model),
+    notes: notesIn(things[0]?.kept?.around),
     kept: { page, model, root },
   };
 }
 
 async function read(text: string): Promise<Diagram> {
+  if (isHtml(text)) return read(drawingInHtml(text));
   const file = parseXml(text);
   if (file.name === 'mxfile') {
     const pages = await Promise.all(elementsOf(file, 'diagram').map(pageOf));

@@ -275,17 +275,13 @@
     pointer-events: none;
     -webkit-user-select: none;
     user-select: none;
+    opacity: 0.6;
   }
 
   .meguri-over [data-part="slot"] rect {
     fill: none;
-    stroke: #8a8f98;
     stroke-width: 1px;
     stroke-dasharray: 5 4;
-  }
-
-  .meguri-over [data-part="slot"] text {
-    fill: #8a8f98;
   }
 
   /* The name over a component */

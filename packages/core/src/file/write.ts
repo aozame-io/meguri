@@ -17,7 +17,7 @@ import { geometryOf, readCell } from './readCell';
 import { STRAIGHT } from './routes';
 import { withRulesIn } from './rules';
 import { withSharedIn } from './shared';
-import { sizeAs, withSlideIn } from './slides';
+import { sizeAs, withNotesIn, withSlideIn } from './slides';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
 import { el, elementsOf, withAttrs, writeXml, type XmlElement, type XmlNode } from './xml';
@@ -212,10 +212,13 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
   };
   const withNotes = (outermost: XmlElement): XmlElement =>
     withSharedIn(
-      withSlideIn(
-        withCommentsIn(withRulesIn(outermost, page.rules), page.comments),
-        page.slide,
-        kept.model,
+      withNotesIn(
+        withSlideIn(
+          withCommentsIn(withRulesIn(outermost, page.rules), page.comments),
+          page.slide,
+          kept.model,
+        ),
+        page.notes,
       ),
       shared,
     );

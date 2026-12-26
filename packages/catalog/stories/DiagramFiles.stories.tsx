@@ -61,3 +61,9 @@ export const FromDrawio: Story = {
 export const FromPlantUml: Story = {
   args: { label: 'An order', defaultDiagram: plant },
 };
+
+/** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */
+export const AsXml: Story = {
+  args: { label: 'Greenhouse', defaultDiagram: samples.foreign },
+  play: inEnglish(plays.writeXml),
+};

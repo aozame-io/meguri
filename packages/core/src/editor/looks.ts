@@ -15,7 +15,7 @@ type Drawn = Shape | Line;
 function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
   const { textLook } = from;
   const isLine = from.kind === 'line';
-  const { fill, gradient, gradientTo, body, rounded, shade, ...rest } =
+  const { fill, gradient, gradientTo, body, rounded, shade, paints, border, ...rest } =
     from.kind === 'shape' ? lookSeen(page, from) : from.look;
   // What it does not say goes from the others too
   const drawn = { fade: undefined, dashStays: undefined, ...rest };
@@ -25,7 +25,7 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
     ids.filter((id) => kinds.get(id) === from.kind),
     ids.filter((id) => kinds.get(id) !== from.kind),
   ];
-  const inside = isLine ? {} : { fill, gradient, gradientTo, body, shade };
+  const inside = isLine ? {} : { fill, gradient, gradientTo, body, shade, paints, border };
   let next = withTableLook(page, alike, { ...drawn, ...inside, rounded });
   next = withTableLook(next, others, drawn);
   next = withTableText(next, ids, { ...PLAIN_FLOW, ...letters });
