@@ -141,6 +141,9 @@ async function writeAtEnds({ canvas, userEvent }: Steps): Promise<void> {
   await write('At the start', '1');
   await write('At the end', '0..*');
   await waitFor(() => expect(drawing).toHaveTextContent('0..*'));
+  // Focus scrolled the panel while it was still being laid out, which leaves it a pixel higher or lower
+  const place = await canvas.findByRole('region', { name: 'Text on a line' });
+  place.scrollIntoView({ block: 'start' });
 }
 
 /** Puts a shape of the list on an empty page. */
