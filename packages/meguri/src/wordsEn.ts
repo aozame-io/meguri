@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
@@ -20,6 +21,7 @@ import { LAYOUT_WORDS } from './layoutWords';
 import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
@@ -58,7 +60,9 @@ export const en: DiagramWords = {
   lineUp: 'Line up',
   ...INSPECT_WORDS.en,
   ...KIT_WORDS.en,
+  ...BORDER_WORDS.en,
   ...EXPORT_WORDS.en,
+  ...PAINT_WORDS.en,
   ...WAY_WORDS.en,
   ...PICTURE_WORDS.en,
   ...PICTURE_LOOK_WORDS.en,
@@ -121,6 +125,10 @@ export const en: DiagramWords = {
     flow: 'Download as .flow.json',
     png: 'Download PNG',
     svg: 'Download SVG',
+    jpeg: 'Download JPEG',
+    webp: 'Download WebP',
+    gif: 'Download GIF',
+    html: 'Download HTML with all pages',
     'drawio.png': 'Download PNG that can be edited (.drawio.png)',
     'drawio.svg': 'Download SVG that can be edited (.drawio.svg)',
     exports: 'Download all exports',

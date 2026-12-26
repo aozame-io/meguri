@@ -97,6 +97,21 @@ const addOnce = (list: string[], text: string): void => {
   if (!list.includes(text)) list.push(text);
 };
 
+/** The words on a line. What was done several times in a row stands there once: `↓ ×3`. */
+function labelOf(said: readonly string[]): string {
+  const runs: { words: string; times: number }[] = [];
+  said.forEach((words, i) => {
+    // A field that is emptied, to be filled in anew
+    if (words.endsWith(': ') && said[i + 1]?.startsWith(words) === true) return;
+    const last = runs.at(-1);
+    if (last?.words === words) last.times += 1;
+    else runs.push({ words, times: 1 });
+  });
+  return runs
+    .map(({ words, times }) => (times === 1 ? words : `${words} ×${String(times)}`))
+    .join(', ');
+}
+
 /** `undefined` when the play functions change nothing on the page. */
 export function playedOf(plays: readonly Play[], words: PlayWords): Played | undefined {
   const screens = new Map<string, Growing>();
@@ -140,7 +155,7 @@ export function playedOf(plays: readonly Play[], words: PlayWords): Played | und
       if (isLast ? isSame(part.look, at.look) : part.look.page === at.look.page) return;
       done.push(...said);
       const to = screenOf(part);
-      const label = said.join(', ');
+      const label = labelOf(said);
       const ends = { from: numberOf(from), to: numberOf(to) };
       const key = [ends.from, ends.to, label].join('\n');
       const move = moves.get(key) ?? { ...ends, label, scenarios: [] };

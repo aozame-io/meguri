@@ -115,7 +115,8 @@ describe('opened', () => {
     const lines = thingsOf(await open({ ...FILE, edges: [...FILE.edges, back] })).filter(
       (thing) => thing.kind === 'line',
     );
-    expect(lines.map(({ textAt }) => textAt.x)).toEqual([-0.5, 0, -0.5]);
+    const aside = { x: -0.3, y: 14 };
+    expect(lines.map(({ textAt }) => textAt)).toEqual([aside, { x: 0, y: 0 }, aside]);
   });
   test('the size of the window comes from the file, or from the screen', async () => {
     const [first, ...rest] = FILE.nodes;

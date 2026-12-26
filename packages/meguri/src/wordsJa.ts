@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
@@ -20,6 +21,7 @@ import { LAYOUT_WORDS } from './layoutWords';
 import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
@@ -58,7 +60,9 @@ export const ja: DiagramWords = {
   lineUp: '整列',
   ...INSPECT_WORDS.ja,
   ...KIT_WORDS.ja,
+  ...BORDER_WORDS.ja,
   ...EXPORT_WORDS.ja,
+  ...PAINT_WORDS.ja,
   ...WAY_WORDS.ja,
   ...PICTURE_WORDS.ja,
   ...PICTURE_LOOK_WORDS.ja,
@@ -121,6 +125,10 @@ export const ja: DiagramWords = {
     flow: '画面遷移図（.flow.json）でダウンロード',
     png: 'PNG でダウンロード',
     svg: 'SVG でダウンロード',
+    jpeg: 'JPEG でダウンロード',
+    webp: 'WebP でダウンロード',
+    gif: 'GIF でダウンロード',
+    html: '全ページの HTML でダウンロード',
     'drawio.png': 'あとで編集できる PNG（.drawio.png）',
     'drawio.svg': 'あとで編集できる SVG（.drawio.svg）',
     exports: '書き出しをまとめてダウンロード',

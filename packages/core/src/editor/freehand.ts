@@ -8,7 +8,7 @@ import { containerAt, rehomed } from './containers';
 import { sheetAt, type DragTools } from './drags';
 import { inserted } from './edits';
 import { likeStandard } from './standard';
-import { drawnShape } from './ways';
+import { drawnShape, unfilled } from './ways';
 
 /** How far the way may go beside the hand, and how near its ends mean a closed form. In pixels of the screen. */
 const [OFF, NEAR] = [1.5, 12];
@@ -18,12 +18,11 @@ export function strokeAt({ editor }: DragTools, begin: Pressed): Drag {
   const points: Point[] = [first];
   const id = newId();
   const shapeNow = (): Shape | undefined => {
-    const { view, standard } = editor.state();
+    const { view } = editor.state();
     const way = wayOfStroke(points, { off: OFF / view.scale, near: NEAR / view.scale });
     if (way === undefined) return undefined;
-    const shape = likeStandard(drawnShape(way, editor.layer()), standard);
     // A ring around something must not cover it
-    return { ...shape, id, look: { ...shape.look, fill: undefined } };
+    return { ...unfilled(likeStandard(editor, unfilled(drawnShape(way, editor.layer())))), id };
   };
   return {
     move(at) {

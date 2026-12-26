@@ -5,6 +5,9 @@
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export { type Font, guessed, type Measure } from './draw/text';
+export { drawHtml, type HtmlOptions } from './draw/html';
+export { drawGif, type GifPictureOptions } from './draw/moving';
+export { drawPicture, type PictureOptions } from './draw/picture';
 export { drawPng, type Painter, type PngOptions } from './draw/png';
 export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from './draw/exports';
 export type { Exported } from './exported';
@@ -70,6 +73,7 @@ export { type MenuAsked } from './editor/doubleClick';
 export { createStage } from './editor/stage';
 export type { Stage, StageOptions } from './editor/stageOptions';
 export { hasSlides, type SlideLayout } from './editor/slides';
+export { THEMES, type SlideTheme, type ThemeColor, type ThemeFonts, type ThemeName } from './theme';
 export { SLIDE_SIZES, type Slide, type Slot } from './slide';
 export type { StepChange } from './workflow/editing';
 export { type StepState, type StepStates, withStates } from './workflow/states';

@@ -1,3 +1,4 @@
+import { borderReach } from '../border';
 /** The box around a drawing with its texts and shadows, which may be wider than the shapes and reach beyond the lines. */
 import { add, boxAround, grow, type Box } from '../canvas/geometry';
 import { besideLine } from '../lines/route';
@@ -21,10 +22,10 @@ function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
   const shift = { left: 1, center: 0, right: -1 }[line.textLook.align];
   return { x: at.x + ((shift - 1) * width) / 2, y: at.y - height / 2, width, height };
 }
-/** What a shadow of its own needs; the usual one is within the edge of a picture. */
+/** What a shadow of its own needs, and a line outside of the edge; the usual ones are within the edge of a picture. */
 function shadowBox(placed: Placed): Box | undefined {
   const { shape, box, rotation } = asRuled(placed);
-  const reach = shadeReach(shape.look);
+  const reach = Math.max(shadeReach(shape.look), borderReach(shape.look));
   const around = reach === 0 ? undefined : boxAround(cornersOn({ shape, box, rotation }));
   return around && grow(around, reach);
 }

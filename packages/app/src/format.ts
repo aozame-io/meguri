@@ -20,6 +20,7 @@ export const OPENS = {
   ...HANDLED,
   [flow.type]: ['.json'],
   'application/xml': ['.xml'],
+  'text/html': ['.html'],
   'image/svg+xml': ['.svg'],
   'image/png': ['.png'],
   'application/vnd.ms-visio.drawing': ['.vsdx'],

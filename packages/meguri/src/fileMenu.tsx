@@ -6,6 +6,7 @@ import {
   type OwnShape,
   type Screens,
   type Stage,
+  writeDiagram,
 } from '@meguri-dev/core';
 import { hasExports } from '@meguri-dev/core/internal';
 
@@ -19,6 +20,7 @@ import { PresentWindow, type Presented } from './presentWindow';
 import type { PrintLook } from './printing';
 import { PrintWindow } from './printWindow';
 import type { DiagramWords } from './words';
+import { XmlWindow, type Written } from './xmlWindow';
 
 export type FileMenuProps = {
   stage: Stage | undefined;
@@ -48,9 +50,10 @@ const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
   drawio: ['drawio', 'json', 'mmd'],
   flow: ['flow', 'json', 'drawio'],
 };
-const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg'];
+const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg', 'html'];
 
 const presented = ({ editor }: Stage, screens: Screens | undefined): Presented => ({
+  since: Date.now(),
   diagram: editor.diagram(),
   page: editor.page().id,
   screens,
@@ -65,11 +68,18 @@ const picturedNow = ({ editor }: Stage): Pictured => ({
   formulas: editor.formulas(),
 });
 
+/** The drawing as it is written in a `.drawio` file. Another `turn` puts it in the field again, whatever was typed there. */
+const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => ({
+  text: writeDiagram(editor.diagram(), 'drawio'),
+  turn: (before?.turn ?? 0) + 1,
+});
+
 /** What the drawing comes from, and what is made of it. */
 export function FileMenu(props: FileMenuProps) {
   const { stage, words, readOnly, hasSteps, fromTextId, fromTemplateId, onSave, onDownload } =
     props;
-  const [pictureId, printId] = [useId(), useId()];
+  const [pictureId, printId, xmlId] = [useId(), useId(), useId()];
+  const [written, setWritten] = useState<Written | undefined>(undefined);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
   const editor = stage?.editor;
@@ -95,6 +105,13 @@ export function FileMenu(props: FileMenuProps) {
               <>
                 <MenuItem title={words.fromText} opens={fromTextId} />
                 <MenuItem title={words.asText} onClick={props.onText} />
+                <MenuItem
+                  title={words.asXml}
+                  opens={xmlId}
+                  onClick={() => {
+                    if (stage !== undefined) setWritten(writtenNow(stage, written));
+                  }}
+                />
                 {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
                 <MenuItem
                   title={hasSlides ? words.addSlide : words.makeSlides}
@@ -147,6 +164,9 @@ export function FileMenu(props: FileMenuProps) {
           }}
         />
       </Menu>
+      {stage === undefined || readOnly ? null : (
+        <XmlWindow id={xmlId} stage={stage} written={written} words={words} />
+      )}
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
       {began === undefined ? null : (

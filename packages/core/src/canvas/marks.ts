@@ -21,6 +21,9 @@ export const mark = (
 /** Short enough to read, exact enough to draw. */
 export const tidy = (value: number): number => Math.round(value * 100) / 100 + 0;
 
+/** The same for a part of a length: a hundredth of a wide shape could be seen. */
+export const tidyPart = (value: number): number => Math.round(value * 1e4) / 1e4 + 0;
+
 const shown = (value: string | number): string =>
   String(typeof value === 'number' ? tidy(value) : value);
 
@@ -33,8 +36,11 @@ const ESCAPES: Readonly<Record<string, string>> = {
   '\t': '&#9;',
   '\r': '&#13;',
 };
+/** XML cannot hold these characters in any way: a file with one of them is not opened. */
+// oxlint-disable-next-line no-control-regex -- the characters that are taken out are control characters
+export const FORBIDDEN = /[\u{0}-\u{8}\u{B}\u{C}\u{E}-\u{1F}\u{FFFE}\u{FFFF}]|\p{Surrogate}/gu;
 const escaped = (text: string): string =>
-  text.replaceAll(/[&<>"\n\r\t]/gu, (char) => ESCAPES[char] ?? char);
+  text.replaceAll(FORBIDDEN, '').replaceAll(/[&<>"\n\r\t]/gu, (char) => ESCAPES[char] ?? char);
 
 /** The marks as the text of an SVG file. */
 export function svgText(of: Mark | string): string {

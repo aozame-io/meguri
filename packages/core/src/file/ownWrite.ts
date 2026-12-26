@@ -209,6 +209,7 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('gridSize', page.gridSize === 10 ? undefined : page.gridSize),
       part('background', page.background),
       part('slide', page.slide),
+      part('notes', page.notes),
       part('math', page.math === true ? true : undefined),
       part('rules', page.rules?.map(ruleAs)),
       part('drawio', drawio),

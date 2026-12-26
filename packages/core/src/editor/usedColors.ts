@@ -1,5 +1,6 @@
 /** The colors of what is chosen, with all that lies in it: each is changed at once wherever it is. */
-import type { Line, Page, Shape } from '../model';
+import type { Line, Look, Page, Shape } from '../model';
+import type { Paint, Stop } from '../paint';
 import { familyOf, withInner } from '../shapes/place';
 import { INHERIT } from '../shapes/tableEdges';
 import type { Editor } from './editor';
@@ -7,7 +8,9 @@ import { patched } from './edits';
 
 const LOOKS = ['fill', 'gradient', 'body', 'stroke'] as const;
 const LETTERS = ['color', 'back'] as const;
-type Part = (typeof LOOKS)[number] | (typeof LETTERS)[number] | number;
+/** One stop of one paint over the fill. */
+type OfPaint = `paint ${number} ${number}`;
+type Part = (typeof LOOKS)[number] | (typeof LETTERS)[number] | OfPaint | number;
 type Drawn = Shape | Line;
 /** One color on one thing. A number stands for a part of the text that has a color of its own. */
 type Place = { readonly id: string; readonly part: Part; readonly color: string };
@@ -24,6 +27,9 @@ function placesOn({ id, look, textLook, text }: Drawn): Place[] {
   const colors: [Part, string | undefined][] = [
     ['fill', look.fill],
     ['gradient', look.fill === undefined ? undefined : look.gradient],
+    ...(look.paints ?? []).flatMap(({ stops }, i) =>
+      stops.map(({ color }, j): [Part, string] => [`paint ${i} ${j}`, color]),
+    ),
     ['body', look.body],
     ['stroke', look.strokeWidth > 0 && look.stroke !== INHERIT ? look.stroke : undefined],
     ['color', hasPlain ? textLook.color : undefined],
@@ -42,12 +48,22 @@ function placesIn(page: Page, ids: readonly string[]): Place[] {
   );
 }
 
+/** With another color where the parts say so. */
+function paintsWith({ paints }: Look, parts: ReadonlySet<Part>, color: string): Partial<Look> {
+  if (paints === undefined) return {};
+  const stopWith = (stop: Stop, name: Part): Stop => (parts.has(name) ? { ...stop, color } : stop);
+  const paintWith = (paint: Paint, i: number): Paint => ({
+    ...paint,
+    stops: paint.stops.map((stop, j) => stopWith(stop, `paint ${i} ${j}`)),
+  });
+  return { paints: paints.map(paintWith) };
+}
 function painted(thing: Drawn, parts: ReadonlySet<Part>, color: string): Drawn {
   const having = (names: readonly Part[]): Record<string, string> =>
     Object.fromEntries(names.filter((name) => parts.has(name)).map((name) => [name, color]));
   return {
     ...thing,
-    look: { ...thing.look, ...having(LOOKS) },
+    look: { ...thing.look, ...having(LOOKS), ...paintsWith(thing.look, parts, color) },
     textLook: { ...thing.textLook, ...having(LETTERS) },
     text: thing.text.map((run, i) => (parts.has(i) ? { ...run, color } : run)),
   };

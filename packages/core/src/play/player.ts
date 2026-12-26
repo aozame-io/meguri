@@ -5,7 +5,7 @@ import { measureOn, measuring } from '../draw/text';
 import type { Screens } from '../editor/screens';
 import type { Diagram, Page } from '../model';
 import type { Passage } from '../passage';
-import { cornerRadius } from '../shapes/corners';
+import { radiusRule } from '../shapes/corners';
 import { canRound } from '../shapes/forms';
 import { createLayer, type Layer } from './layer';
 import { nameOf, prototypeOf, type Move } from './moves';
@@ -117,7 +117,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     // The shade has the corners of what is drawn; a real screen has none that we know of
     const shape = 'real' in back.frame.dataset ? undefined : view.scene.placed.get(back.id)?.shape;
     const isRound = shape !== undefined && shape.look.rounded && canRound(shape.shape);
-    const borderRadius = px(isRound ? cornerRadius(shape) : 0);
+    const borderRadius = isRound ? radiusRule(shape) : '0px';
     layers.forEach((layer) => {
       put(layer.frame, layer === back ? base : placeOf(layer.id, base, layer.step.by));
       if (layer.shade === undefined) return;
