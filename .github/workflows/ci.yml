@@ -81,6 +81,8 @@ jobs:
       # npm に出す形が作れて、空のプロジェクトに入れて動くか。アプリが作れるか
       - run: mise run test:packed
       - run: mise run build:app
+      # 公開するサイトが作れて、行き先の無いリンクが無いか
+      - run: mise run site:build
       # 本物の窓で、渡したファイルだけに触れるか
       - run: xvfb-run --auto-servernum mise run test:shell
 
