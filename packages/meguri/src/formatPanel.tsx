@@ -8,7 +8,7 @@ import {
   DASHES,
   dashName,
   fromCatalog,
-  logoed,
+  isByRule,
   lookSeen,
   SKETCH_FILLS,
   withTableLook,
@@ -30,6 +30,7 @@ import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
+import { DataProblems } from './dataTablePart';
 import { DeedPart } from './deedPart';
 import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
@@ -196,6 +197,7 @@ export function FormatPanel({
     return (
       <>
         <SlidePart editor={editor} commands={commands} words={words} />
+        <DataProblems editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <SheetPart editor={editor} words={words} />
         <GuidesPart editor={editor} commands={commands} words={words} />
@@ -209,9 +211,7 @@ export function FormatPanel({
   const ids = editor.selection();
   const some = { editor, words, ids };
   const look = shape === undefined ? first.look : lookSeen(editor.page(), shape);
-  const { placed, lines } = editor.scene();
-  const { ruled } = placed.get(first.id) ?? lines.get(first.id) ?? {};
-  const isRuled = ruled !== undefined && ruled !== (shape && logoed(shape));
+  const scene = editor.scene();
   const isCell = shape?.shape === CELL;
   const single = chosen.length === 1 && !isCell ? shape : undefined;
   const given = single === undefined ? undefined : fromCatalog(single);
@@ -219,7 +219,7 @@ export function FormatPanel({
   const isScreen = given === undefined || given.catalog === '';
   const isChosenAbove = isScreen && screens !== undefined;
   const hasPart = !isScreen || catalogs.some(({ address }) => address === '');
-  const isText = shape?.placed !== undefined && lines.has(shape.parent ?? '');
+  const isText = shape?.placed !== undefined && scene.lines.has(shape.parent ?? '');
   return (
     <>
       {single === undefined || screens === undefined || !isScreen ? null : (
@@ -237,11 +237,11 @@ export function FormatPanel({
       )}
       <EnterPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} />
+      <TablePart editor={editor} commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <AskPart commands={commands} words={words} />
       <ChartPart key={`chart ${ids.join(' ')}`} commands={commands} words={words} />
-      <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       {chosen.length < 2 ? null : (
         <SeveralPart key={`several ${ids.join(' ')}`} commands={commands} words={words} />
@@ -261,7 +261,7 @@ export function FormatPanel({
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />
       <ColorsPart commands={commands} words={words} />
-      <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
+      <LookPart {...some} look={look} shape={shape} byRule={isByRule(scene, first)} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
       {shape === undefined ? null : <PicturePart {...some} commands={commands} shape={shape} />}

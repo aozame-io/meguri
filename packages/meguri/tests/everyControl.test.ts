@@ -59,6 +59,22 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   },
   'a container': added('Container'),
   'a table': added('Table'),
+  'a column of a database': {
+    ...added('Database table'),
+    // The first thing on the page is the table, and its columns are listed in the panel
+    async choose() {
+      await key('Escape');
+      await key('Enter');
+      await click('NN name varchar(255)');
+    },
+    // These choose a column, and where a row stands goes by the table
+    sameAs: [
+      'Database table / PK id bigint',
+      'Database table / NN name varchar(255)',
+      'Position and size / X',
+      'Position and size / Y',
+    ],
+  },
   'a text': added('Text'),
   'a frame': added('Frame, auto layout'),
   'a task': added('Task'),

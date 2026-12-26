@@ -1,7 +1,8 @@
 /** The words for tables, in each language. */
+import { DATA_TABLE_WORDS, type DataTableWords } from './dataTableWords';
 import type { TableIconName } from './tableIcon';
 
-export type TableWords = {
+export type TableWords = DataTableWords & {
   /** The title over the buttons. */
   table: string;
   rows: string;
@@ -12,6 +13,7 @@ export type TableWords = {
 
 export const TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TableWords>> = {
   en: {
+    ...DATA_TABLE_WORDS.en,
     table: 'Table',
     rows: 'Rows',
     columns: 'Columns',
@@ -44,6 +46,7 @@ export const TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TableWords>> = {
     },
   },
   ja: {
+    ...DATA_TABLE_WORDS.ja,
     table: '表',
     rows: '行の数',
     columns: '列の数',
@@ -76,6 +79,7 @@ export const TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TableWords>> = {
     },
   },
   zh: {
+    ...DATA_TABLE_WORDS.zh,
     table: '表格',
     rows: '行数',
     columns: '列数',

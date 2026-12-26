@@ -125,3 +125,10 @@ export function allLogoed(things: readonly Thing[]): readonly Thing[] {
   pages.set(things, now);
   return now;
 }
+
+type Ruled = ReadonlyMap<string, { readonly ruled?: Thing | undefined }>;
+/** Whether a rule of the page changes how it looks. A logo in its place is none. */
+export function isByRule(scene: { placed: Ruled; lines: Ruled }, thing: Thing): boolean {
+  const ruled = (scene.placed.get(thing.id) ?? scene.lines.get(thing.id))?.ruled ?? thing;
+  return ruled !== thing && (thing.kind !== 'shape' || ruled !== logoed(thing));
+}

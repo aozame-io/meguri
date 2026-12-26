@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { referToMember } from './diagramDatabase';
 import {
   drawOnAws,
   findEntities,
@@ -15,6 +16,7 @@ import {
 import { allForms } from './sampleAllForms';
 import { siteOnAws } from './sampleAws';
 import { shopInCloud } from './sampleCloud';
+import { lending } from './sampleDatabase';
 import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
@@ -33,6 +35,12 @@ type Story = StoryObj<DiagramEditorProps>;
 
 /** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */
 export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };
+
+/** Tables of a database. The format panel has the columns of the chosen one, with their types and keys, and what they refer to. “Export the tables (SQL, document)…” in the File menu writes them for PostgreSQL, MySQL or SQLite. */
+export const DatabaseTables: Story = {
+  args: { label: 'A lending library', defaultDiagram: lending },
+  play: inEnglish(referToMember),
+};
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */
 export const DetailsOfTheForm: Story = {

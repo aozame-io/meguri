@@ -1,5 +1,6 @@
 /** Shapes that hold others: what lies in them moves along with them, and is not seen while they are folded. */
 import { boxFromCorner, middle, minus, turned, wholeTurn, type Point } from '../canvas/geometry';
+import { rowsOf } from '../database/tables';
 import type { Scene } from '../draw/scene';
 import type { Line, Page, Shape, Thing } from '../model';
 import { foldedSize } from '../shapes/lanes';
@@ -34,8 +35,19 @@ export function containerAt(
   without?: ReadonlySet<string>,
 ): Placed | undefined {
   return containersOf(scene).find(
-    (placed) => without?.has(placed.shape.id) !== true && isOn(placed, point),
+    (placed) =>
+      without?.has(placed.shape.id) !== true &&
+      isOn(placed, point) &&
+      takesIn(scene.family, placed.shape, without ?? []),
   );
+}
+const isRow = (thing: Thing | undefined): boolean =>
+  thing?.kind === 'shape' && thing.shape === 'text';
+/** Whether these can lie in it. A table of a database only takes columns: with anything else in it, it would be none. */
+export function takesIn(family: Family, home: Shape, ids: Iterable<string>): boolean {
+  if (rowsOf(family, home) === undefined) return true;
+  const all = [...ids];
+  return all.length > 0 && all.every((id) => isRow(family.byId.get(id)));
 }
 /** All that something can be put into, from the front to the back. A drag asks one scene at each of its steps. */
 const open = new WeakMap<Scene, readonly Placed[]>();
@@ -176,7 +188,10 @@ export function containing(editor: Editor) {
         .page()
         .things.filter(
           (thing): thing is Shape =>
-            isContainer(thing) && !own.has(thing.id) && !isLocked(family, thing),
+            isContainer(thing) &&
+            !own.has(thing.id) &&
+            !isLocked(family, thing) &&
+            takesIn(family, thing, own),
         );
       const parent = family.byId.get(first.parent ?? '');
       return { all, now: isContainer(parent) ? parent.id : undefined };

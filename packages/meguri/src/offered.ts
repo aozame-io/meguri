@@ -2,6 +2,7 @@
 import type { SetPart } from '@meguri-dev/core';
 import {
   BPMN_SHAPES,
+  DATA_TABLE,
   FRAME,
   SECTION,
   ITEM_LIST,
@@ -112,6 +113,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
   [
     'entities',
     [
+      DATA_TABLE,
       'erEntity',
       'erWeakEntity',
       'erAssociation',

@@ -153,24 +153,53 @@ describe('SQL', () => {
       'text UK  mail: text',
       'swimlane shop.orders',
       'text PK  id: bigint',
-      'text FK, UK  user_id: int',
+      'text FK, UK1, NN  user_id: int',
       'text FK  old_user: int',
-      'text UK  total: DECIMAL(10, 2)',
-      'text note: text',
+      'text UK1  total: DECIMAL(10, 2) = 0.0',
+      "text note: text = 'a; b'",
       'swimlane profile',
       'text PK, FK  user_id: int',
     ]);
     expect(joins(text)).toEqual([
-      'users [] shop.orders',
-      'users [] shop.orders',
-      'users [] profile',
-      'shop.orders [] profile',
+      'PK  id: SERIAL [] FK, UK1, NN  user_id: int',
+      'PK  id: SERIAL [] FK  old_user: int',
+      'PK  id: SERIAL [] PK, FK  user_id: int',
+      // The profile has no such column
+      'PK  id: bigint [] profile',
     ]);
     expect(lines(text).map(({ start }) => start.head)).toEqual([
       'ERmandOne',
       'ERzeroToOne',
       'ERmandOne',
       'ERmandOne',
+    ]);
+  });
+});
+
+describe('SQL of a dump', () => {
+  test('names in quotes, values, comments and what counts up', () => {
+    const text = `CREATE TABLE \`order\` (
+      \`id\` int NOT NULL AUTO_INCREMENT COMMENT 'It''s the number',
+      \`a"b\` int DEFAULT NULL,
+      "c""d" text,
+      [e f] int,
+      \`u\` char(36) DEFAULT (uuid()),
+      at timestamp with time zone DEFAULT now() NOT NULL,
+      s text DEFAULT 'new'::text,
+      PRIMARY KEY (\`id\`)
+    ) COMMENT='All of them';
+    COMMENT ON COLUMN "order".at IS 'When it came';
+    COMMENT ON COLUMN gone.at IS 'Nothing';
+    COMMENT ON TABLE gone IS 'Nothing';`;
+    expect(forms(text)).toEqual([
+      'swimlane order  (All of them)',
+      "text PK  id: int = AUTO_INCREMENT  (It's the number)",
+      'text a"b: int',
+      'text c"d: text',
+      'text e f: int',
+      'text u: char(36) = (uuid())',
+      'text NN  at: timestamp with time zone = now()  (When it came)',
+      "text s: text = 'new'::text",
     ]);
   });
 });

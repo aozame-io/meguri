@@ -362,8 +362,8 @@ like any others from then on: they can be moved, written on and joined. The text
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
   Mind maps (`@startmindmap`) and work breakdowns (`@startwbs`) are read too
-- `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
-  its columns, and each foreign key a line
+- `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
+  becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
   column says, or its first one
 - a plain list. What is indented comes from the line above it, and `a -> b` or `a -> says -> b` joins two
@@ -661,7 +661,7 @@ A class comes with its title, a row for its fields and one for its methods. They
 twice to write in it, and copy a row for the next field. A “List” from the containers gets longer by itself with each text that
 you put into it.
 
-An entity relationship diagram has two ways to be drawn: with a table for each entity, or with the shapes under “Entities and
+An entity relationship diagram has two ways to be drawn: with a [table](#tables-of-a-database) for each entity, or with the shapes under “Entities and
 relations”, where attributes stand around their entity. There, a double edge says that something is weak, an underline that
 it is the key, and dashes that it is worked out from others.
 
@@ -1490,6 +1490,42 @@ the rows and columns that are missing. With no table chosen they become a new on
 
 Tab ends the writing in a cell and goes on in the next; after the last cell it adds a row. The arrow keys go from cell to
 cell, and Delete empties the cells that are chosen. Tables are written to `.drawio` files as diagrams.net has them.
+
+## Tables of a database
+
+“Database table” under “Entities and relations” in the list of shapes is a table with a row for each column. Tables that come
+[from a text](#from-a-text), of SQL or of an entity relationship diagram, are the same.
+
+With a table chosen, the format panel has its name, its description, and its columns. Press a column there or on the page to change its
+name, its type, its default value and its description, to make it a key or required, and to move or delete it. “Refers to” makes it a foreign
+key: it gets the type of the key there, and a line leads to it. “When that is deleted” is the `ON DELETE` of that key.
+“Add a reference to” adds the column as well: `user_id` for the table `users`.
+
+What the panel does is only text, so you can write a row on the page too, in this form:
+
+```text
+FK, NN  user_id: bigint = 0  (who ordered)
+```
+
+Before the name stand the keys: `PK` for the primary key, `FK` for a foreign key, `NN` for a required column (`NOT NULL`), and `UK`
+for a unique one. Columns that are only unique together have the same number: `UK1`. The name of the table can have a description
+in brackets as well.
+
+With nothing chosen, “Check of the tables” in the format panel says what may not be right yet: a table without a primary key, a
+foreign key without a line, or one with another type than what it refers to. A press on it goes there.
+
+“Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
+document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes, `CHECK` and `ON UPDATE`
+are not kept, neither when SQL is read nor when it is written.
+
+In code, `writeSql` does the same. It works on a server too, and throws a `DiagramError` when there is no such table on the page.
+
+```ts file=sql.ts
+import { diagramFromText, writeSql } from 'meguri/react';
+
+const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail text NOT NULL)');
+await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
+```
 
 ## Pictures
 
