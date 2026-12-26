@@ -3,7 +3,7 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import type { Steps } from './diagramPanels';
 
-/** Takes the template from the empty page, and buys a tea. */
+/** Takes the template from the empty page, and looks at a tea in it. */
 export async function beginPrototype({ canvas, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(await canvas.findByRole('button', { name: 'Insert a template' }));
@@ -16,4 +16,8 @@ export async function beginPrototype({ canvas, userEvent }: Steps): Promise<void
     await waitFor(() => expect(window.querySelectorAll('.meguri-play')).toHaveLength(1));
   };
   await shown('Tea shop');
+  await userEvent.click(inside.getByRole('button', { name: /Green tea/u }));
+  await waitFor(() => expect(inside.getByRole('status')).not.toHaveTextContent('Tea shop'));
+  await userEvent.click(inside.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
 }

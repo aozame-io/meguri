@@ -45,8 +45,8 @@ const BELOW: Ends = [
 
 /** A shop with a list, a thing in it, a question on top of that, and the end. */
 function shop(texts: readonly string[], { layer, route }: Home): Thing[] {
-  const [, list = '', first = '', second = '', price = '', order = ''] = texts;
-  const [asked = '', send = '', stay = '', done = '', again = ''] = texts.slice(6);
+  const [, list = '', first = '', second = '', price = '', gone = ''] = texts;
+  const [order = '', asked = '', send = '', stay = '', done = '', again = ''] = texts.slice(6);
   const [home, item, ask, end] = [
     screenAt(layer, list, 0),
     screenAt(layer, first, 1),
@@ -54,10 +54,10 @@ function shop(texts: readonly string[], { layer, route }: Home): Thing[] {
     screenAt(layer, done, 3),
   ];
   const card = (y: number): Shape => filled(home, { x: 24, y, width: 342, height: 120 }, '', PALE);
-  const inCard = (y: number, name: string): Shape[] => [
+  const inCard = (y: number, name: string, cost: string): Shape[] => [
     picture(home, { x: 44, y: y + 25, width: 70, height: 70 }),
     words(home, { x: 134, y: y + 30, width: 210, height: 30 }, name, 20),
-    words(home, { x: 134, y: y + 62, width: 210, height: 26 }, price),
+    words(home, { x: 134, y: y + 62, width: 210, height: 26 }, cost),
   ];
   const [one, two] = [card(130), card(270)];
   const back = filled(item, { x: 24, y: 56, width: 44, height: 44 }, '←', PALE);
@@ -76,9 +76,9 @@ function shop(texts: readonly string[], { layer, route }: Home): Thing[] {
     home,
     words(home, { x: 24, y: 56, width: 342, height: 44 }, list, 28),
     one,
-    ...inCard(130, first),
+    ...inCard(130, first, price),
     two,
-    ...inCard(270, second),
+    ...inCard(270, second, gone),
     item,
     back,
     picture(item, { x: 85, y: 150, width: 220, height: 220 }),
@@ -111,6 +111,7 @@ export const SCREENS: readonly Template[] = [
         'Green tea',
         'Black tea',
         '8 dollars',
+        'Sold out',
         'Order it',
         'Order this tea?',
         'Send the order',
@@ -124,6 +125,7 @@ export const SCREENS: readonly Template[] = [
         '緑茶',
         '紅茶',
         '800 円',
+        '売り切れ',
         '注文する',
         '注文しますか？',
         '注文を送る',
@@ -137,6 +139,7 @@ export const SCREENS: readonly Template[] = [
         '绿茶',
         '红茶',
         '40 元',
+        '已售完',
         '下单',
         '要下单吗？',
         '提交订单',
