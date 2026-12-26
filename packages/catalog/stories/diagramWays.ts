@@ -47,10 +47,9 @@ async function changeByText({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(within(first).getByRole('button', { name: 'Insert' }));
   await waitFor(() => expect(count()).toBe(4));
   await openFormat(canvas, userEvent);
-  await userEvent.click(await canvas.findByRole('button', { name: 'Edit the text…' }));
-  const second = await canvas.findByRole('dialog', { name: 'Edit the text' });
-  await userEvent.type(within(second).getByRole('textbox', { name: 'Text' }), ' --> ship');
-  await userEvent.click(within(second).getByRole('button', { name: 'Apply' }));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Edit the text' }));
+  const beside = await canvas.findByRole('complementary', { name: 'Edit as text' });
+  await userEvent.type(within(beside).getByRole('textbox', { name: 'Text' }), ' --> ship');
   await waitFor(() => expect(count()).toBe(6));
 }
 

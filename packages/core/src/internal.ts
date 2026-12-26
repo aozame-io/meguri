@@ -16,6 +16,7 @@ export {
 export { optionOf, takenBy } from './catalog/read';
 export { fitsAddress } from './catalog/values';
 export { measuring } from './draw/text';
+export { isScribed } from './written/scribe';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';
 export type { TraitState } from './editor/traits';
