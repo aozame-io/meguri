@@ -287,3 +287,11 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 ## diagrams-shapes--entities-and-signs
 
 実体と属性、関連をつないだ ER 図と、いくつかの記号です。「図形を探す」で、描きたい図に使う図形だけを出せます。
+
+## diagrams-workflow
+
+`workflow` を付けた `DiagramEditor` です。承認の流れのような、アプリが動かすワークフローを描いてもらうときに使います。
+
+## diagrams-workflow--approval
+
+一覧にはアプリが決めた手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。

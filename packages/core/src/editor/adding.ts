@@ -5,7 +5,7 @@ import { around, isLocked, type Placed } from '../shapes/place';
 import type { Stamp } from './commands';
 import { containing, rehomed } from './containers';
 import { copyOf, topmost } from './copies';
-import { boxAt, gridOf } from './drags';
+import { boxAt, gridOf, onGridBy } from './drags';
 import type { Editor } from './editor';
 import { moved } from './edits';
 import { asideOf, framesIn, isFrame, namedApart } from './frames';
@@ -48,6 +48,15 @@ export function chosenHome(editor: Editor, without?: ReadonlySet<string>): Place
   return home === undefined || isLocked(family, home) ? undefined : placed.get(home.id);
 }
 
+/** Where what is only one shape would lie, with its middle at the point. */
+function placeAlone(page: Page, what: Stamp, point: Point): Box | undefined {
+  if (typeof what === 'string') return boxAt(page, point, sizeOf(what));
+  const [only, second] = what;
+  if (only?.kind !== 'shape' || second !== undefined) return undefined;
+  const by = onGridBy(page, point, middle(only.box));
+  return { ...only.box, x: only.box.x + by.x, y: only.box.y + by.y };
+}
+
 export function addingCommands(editor: Editor, options: AddingOptions) {
   const { withNew, put, add, show, bring, sight } = options;
 
@@ -65,8 +74,8 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
     const page = editor.page();
     const placed = [...editor.scene().placed.values()];
     const isTaken = (): boolean => {
-      if (typeof what !== 'string') return false;
-      const at = boxAt(page, { x, y }, sizeOf(what));
+      const at = placeAlone(page, what, { x, y });
+      if (at === undefined) return false;
       return placed.some(({ box }) => Math.abs(box.x - at.x) < 1 && Math.abs(box.y - at.y) < 1);
     };
     // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free

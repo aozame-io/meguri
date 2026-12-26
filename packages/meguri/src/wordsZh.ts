@@ -31,6 +31,7 @@ import { TAG_WORDS } from './tagWords';
 import { TEXT_WORDS } from './textWords';
 import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
+import { WORKFLOW_WORDS } from './workflowWords';
 
 export const zh: DiagramWords = {
   tools: '图表工具',
@@ -75,6 +76,7 @@ export const zh: DiagramWords = {
   ...TABLE_WORDS.zh,
   ...TAG_WORDS.zh,
   ...TEXT_WORDS.zh,
+  ...WORKFLOW_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...COMMENT_WORDS.zh,
   ...COMPONENT_WORDS.zh,

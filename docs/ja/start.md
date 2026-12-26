@@ -95,6 +95,7 @@ async function save(diagram: Diagram): Promise<void> {
 
 - **見るだけにする:** エディターに `readOnly` を付けるか、[エディターなしで絵にします](editor.md#エディターなしで絵にする)。
 - **`.drawio` ファイル:** `readDiagram` でそのまま開けます。詳しくは[開くと保存](editor.md#開くと保存)にあります。
+- **承認など、アプリが動かす流れ:** [アプリのワークフロー](workflow.md)。
 - **Preact や hono/jsx:** `meguri/preact` か `meguri/hono` から import します。props は同じです。
 - **高さを変える:** `className` で変えるまで、エディターの高さは 640 ピクセルです。
 - **サーバーで描く:** 必要なことは[サーバーで描くとき](editor.md#サーバーで描くとき)にあります。

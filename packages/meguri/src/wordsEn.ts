@@ -31,6 +31,7 @@ import { TAG_WORDS } from './tagWords';
 import { TEXT_WORDS } from './textWords';
 import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
+import { WORKFLOW_WORDS } from './workflowWords';
 
 export const en: DiagramWords = {
   tools: 'Diagram tools',
@@ -75,6 +76,7 @@ export const en: DiagramWords = {
   ...TABLE_WORDS.en,
   ...TAG_WORDS.en,
   ...TEXT_WORDS.en,
+  ...WORKFLOW_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
   ...COMMENT_WORDS.en,
   ...COMPONENT_WORDS.en,

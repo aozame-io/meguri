@@ -1,12 +1,17 @@
 /** The next shape: what a press on an arrow beside a shape puts there, joined with a line. */
 import { add, type Box, type Point } from '../canvas/geometry';
+import { newLine, routeFor } from '../file/fresh';
 import { newId } from '../id';
 import { endAt, type End, type Line, type Page, type Shape } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { cellAt, gridOf, isTable, spotOf } from '../shapes/tables';
+import { stepAfter, type WorkflowRules } from '../workflow/editing';
+import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
 import { reformed } from './kinds';
 import { sizeOf } from './newShapes';
+import { AWAY } from './sideArrows';
+import { likeStandardLine } from './standard';
 
 /** Room for a word on the line, such as Yes. */
 const BESIDE = 80;
@@ -85,11 +90,13 @@ const fresh = (shape: Shape, change: Partial<Shape>): Shape => ({
 });
 
 /** A shape on one side of another, with a line from the one to the other. Out of a lane it comes into the next one. */
-export function continuedTo(
+function continuedTo(
   page: Page,
   id: string,
   side: Side,
   lineOf: (parent: string, from: End, to: End) => Line,
+  /** What comes next, when somebody else has said so. */
+  next?: Shape,
 ): { page: Page; id: string } | undefined {
   const family = familyOf(page.things);
   const from = family.byId.get(id);
@@ -97,7 +104,7 @@ export function continuedTo(
   if (from?.kind !== 'shape' || from.parent === undefined || from.placed !== undefined)
     return undefined;
   const way = TO[side];
-  const pattern = patternOf(family, page, from);
+  const pattern = next ?? patternOf(family, page, from);
   const { width, height } = pattern.box;
   const beside = (one: Box): Point => ({
     x: one.x + (one.width - width) / 2 + way.x * ((one.width + width) / 2 + BESIDE),
@@ -122,15 +129,42 @@ export function continuedTo(
   while (others.some(({ box }) => Math.hypot(box.x - spot.x, box.y - spot.y) < 1))
     spot = add(spot, across);
   const copy = fresh(pattern, {
+    text: next?.text ?? [],
     id: newId(),
     parent,
     box: { ...pattern.box, ...spot },
     rotation: from.rotation,
     copyOf: pattern.component === undefined ? pattern.copyOf : pattern.id,
   });
-  const parts = isTable(from) ? emptied(family, from, copy.id) : [];
+  const parts = next === undefined && isTable(from) ? emptied(family, from, copy.id) : [];
   // A lane would cover what lies in the one before it
   const home = over === undefined ? from.parent : (layerOver(family, from) ?? from.parent);
   const line = lineOf(home, endAt(id), endAt(copy.id));
   return { page: inserted(page, [copy, ...parts, line]), id: copy.id };
 }
+
+export type ContinuingOptions = {
+  /** Moves the sheet as far as is needed to see what is chosen, with that much around it. */
+  show: (gap: number) => void;
+  /** What steps the workflows of the app have, when it has some. */
+  workflow: (() => WorkflowRules | undefined) | undefined;
+};
+export const continuing = (editor: Editor, { show, workflow }: ContinuingOptions) => ({
+  /** A copy of the chosen shape beside it, with a line to it; after a step of a workflow, the next one. */
+  continue(side: Side, id = editor.selection()[0]): void {
+    const from = editor.scene().placed.get(id ?? '')?.shape;
+    if (from === undefined) return;
+    const lineOf = (parent: string, start: End, end: End): Line =>
+      likeStandardLine(
+        newLine(parent, start, end, routeFor(editor.diagram())),
+        editor.state().standard,
+      );
+    const rules = workflow?.();
+    const step = rules && stepAfter(rules, from, editor.measure);
+    const next = continuedTo(editor.page(), from.id, side, lineOf, step);
+    if (next === undefined) return;
+    editor.edit(() => next.page, { select: [next.id] });
+    // With the arrows beside it
+    show(2 * AWAY);
+  },
+});

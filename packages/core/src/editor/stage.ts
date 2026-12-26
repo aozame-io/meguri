@@ -127,6 +127,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     visit: visitFrom(page),
     newText: () => words().newText,
     lead: options.lead,
+    workflow: options.workflow,
   });
   const screens =
     options.screens &&

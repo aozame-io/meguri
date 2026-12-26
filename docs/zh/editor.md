@@ -149,6 +149,14 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 
 在 `soroe dev` 中点按“保存”，图的更改和评论会写入文件。构建后的目录没有可以保存的服务器，因此只能查看。文件从 `src/` 中查找，在其他位置时用 `flowGlob` 指定。
 
+如果组件的 story 带有 play 函数，它的文档页面末尾也会出现一张图。插件会播放这些 story，页面外观每变化一次就成为一个页面，线上写着输入的文字和按下的按钮。它和其他页面流程图一样，可以编辑、试用和评论。点按“保存”后，会写入 story 旁边的文件，例如 `Form.stories.tsx` 对应 `Form.plays.json`。每次打开页面时都会重新生成这张图，但移动过的位置、改过的名称、评论和添加的内容会保留，删除的内容不会再出现。构建后的目录从 `src/` 中查找已保存的图，在其他位置时用 `playsGlob` 指定。
+
+页面的宽度是 390，高度按 story 的需要决定。要改变大小或不显示图，请写在组件的 `parameters` 中。写在 `preview.ts` 中则对所有组件生效。
+
+```ts nocheck
+parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { disable: true } }
+```
+
 ## 模板
 
 “文件”菜单的“从模板创建”中有 15 种可以作为起点的图：业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。
@@ -934,6 +942,7 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 | `onOwnShapesChange` | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                                   |
 | `kits`              | `readonly KitSource[]`                  | 应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。                                                      |
 | `templates`         | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                            |
+| `workflow`          | `WorkflowOptions`                       | 应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。                                                                 |
 | `formulas`          | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                              |
 | `screens`           | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。     |
 | `screenList`        | `readonly ScreenChoice[]`               | 面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。                                                                                                 |

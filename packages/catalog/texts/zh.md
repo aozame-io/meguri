@@ -287,3 +287,11 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-shapes--entities-and-signs
 
 由实体、属性和联系组成的 ER 图，以及几个符号。通过“查找图形”可以只列出某类图所需的图形。
+
+## diagrams-workflow
+
+带有 `workflow` 的 `DiagramEditor`。用于绘制由应用运行的工作流，例如审批流程。
+
+## diagrams-workflow--approval
+
+列表中只有应用定义的步骤，面板中显示应用需要了解的所选步骤的信息。

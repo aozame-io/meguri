@@ -10,6 +10,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Files: 'ファイル',
     Lines: '線',
     Shapes: '図形',
+    Workflow: 'ワークフロー',
   },
   zh: {
     Diagrams: '绘图',
@@ -18,6 +19,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Files: '文件',
     Lines: '线',
     Shapes: '图形',
+    Workflow: '工作流',
   },
 };
 
@@ -26,6 +28,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
   ja: {
     Docs: 'ドキュメント',
     Default: '基本',
+    Approval: '承認の流れ',
     Empty: '空のとき',
     Finding: '探すとき',
     'On Its Side': '横向きのスマホ',
@@ -95,6 +98,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
   zh: {
     'On Its Side': '横放的手机',
     Docs: '文档',
+    Approval: '审批流程',
     Default: '默认',
     Empty: '空状态',
     Finding: '查找',

@@ -14,6 +14,7 @@ export {
   DiagramError,
   type DiagramFormat,
   diagramFromText,
+  diagramFromWorkflow,
   drawPng,
   drawSvg,
   type End,
@@ -23,6 +24,7 @@ export {
   type FormulaKind,
   type Formulas,
   type FromTextOptions,
+  type FromWorkflowOptions,
   type Kit,
   type KitSource,
   type Layer,
@@ -47,13 +49,22 @@ export {
   type Remark,
   type Screens,
   type Shape,
+  type StepChange,
+  type StepData,
+  type StepKind,
   type SvgOptions,
   type TextLook,
   type Thing,
+  type Workflow,
+  type WorkflowDraft,
+  type WorkflowLine,
+  workflowOf,
+  type WorkflowStep,
   writeDiagram,
   writeDrawio,
   writeLibrary,
 } from '@meguri-dev/core';
+export type { WorkflowOptions } from './workflow';
 
 export { saveFile } from './save';
 export type { ScreenChoice } from './screenPart';

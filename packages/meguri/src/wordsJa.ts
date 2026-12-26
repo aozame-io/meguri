@@ -31,6 +31,7 @@ import { TAG_WORDS } from './tagWords';
 import { TEXT_WORDS } from './textWords';
 import { WAY_WORDS } from './wayWords';
 import type { DiagramWords } from './words';
+import { WORKFLOW_WORDS } from './workflowWords';
 
 export const ja: DiagramWords = {
   tools: '図の操作',
@@ -75,6 +76,7 @@ export const ja: DiagramWords = {
   ...TABLE_WORDS.ja,
   ...TAG_WORDS.ja,
   ...TEXT_WORDS.ja,
+  ...WORKFLOW_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...COMMENT_WORDS.ja,
   ...COMPONENT_WORDS.ja,

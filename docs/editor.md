@@ -188,6 +188,19 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 In `soroe dev`, “Save” writes the changes and the comments into the file. A built catalog has no server to save with, so
 the page is only looked at there. The files are looked for in `src/`; the option `flowGlob` names another place.
 
+The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
+each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
+commented on like any flow. “Save” writes it beside the stories, as `Form.plays.json` for `Form.stories.tsx`. The diagram
+is made anew each time the page is opened: places, names, comments and what you added stay, and what you deleted does not
+come back. A built catalog takes the saved diagrams from `src/`; the option `playsGlob` names another place.
+
+The screens are 390 wide and as high as the stories need. `parameters` of a component, or of `preview.ts` for all, set
+another size or leave the diagram out:
+
+```ts nocheck
+parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { disable: true } }
+```
+
 ## Templates
 
 “Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and
@@ -1273,6 +1286,7 @@ The icons of cloud services, and working on a drawing together.
 | `onOwnShapesChange` | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                                                                                                  |
 | `kits`              | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                                                                                           |
 | `templates`         | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                                                                                     |
+| `workflow`          | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                                                                                                |
 | `formulas`          | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                                                                                         |
 | `screens`           | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.                                                                    |
 | `screenList`        | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                                                                                              |

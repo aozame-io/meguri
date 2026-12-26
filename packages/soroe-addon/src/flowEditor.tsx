@@ -4,29 +4,43 @@ import { Button, Muted, Notice } from '@najimu/ui/preact';
 
 import '@najimu/ui/styles.css';
 import { emit, indexEntries, on, storyFrame } from '@soroe/soroe/preview-api';
-import {
-  DiagramEditor,
-  readDiagram,
-  writeDiagram,
-  type Diagram,
-  type ScreenChoice,
-} from 'meguri/preact';
+import { DiagramEditor, writeDiagram, type Diagram, type ScreenChoice } from 'meguri/preact';
 import { useEffect, useState } from 'preact/hooks';
 
 import { EVENTS, type Here, type Problem, type Save, type Saved } from './events';
+import { languageNow } from './language';
+import { storyNamed } from './storyName';
 import { wordsFor } from './words';
 
 import s from './flowEditor.module.css';
 
 const storiesNow = () => indexEntries().filter(({ type }) => type === 'story');
-const screenList = (): ScreenChoice[] =>
-  storiesNow().map(({ id, name, title }) => ({ name: id, title: name, group: title }));
+/** The stories, and those in the drawing that stop on their way. */
+function screenList({ pages }: Diagram, after: (name: string, until: number) => string) {
+  const stories = storiesNow();
+  const shown = pages.flatMap(({ things }) =>
+    things.flatMap(({ data }) => data?.find(({ name }) => name === 'screen')?.value ?? []),
+  );
+  const partly = [...new Set(shown)].flatMap((value): ScreenChoice[] => {
+    const { id, until } = storyNamed(value);
+    const story = stories.find((one) => one.id === id);
+    if (until === undefined || story === undefined) return [];
+    return [{ name: value, title: after(story.name, until), group: story.title }];
+  });
+  const whole = stories.map(({ id, name, title }) => ({ name: id, title: name, group: title }));
+  // Those of one group stand together
+  const order = [...new Set(whole.map(({ group }) => group))];
+  return [...whole, ...partly].toSorted(
+    (a, b) => order.indexOf(a.group ?? '') - order.indexOf(b.group ?? ''),
+  );
+}
 
 /** The name comes from the file: only a story of this catalog is shown. */
-function screens(id: string): HTMLElement | undefined {
+function screens(name: string): HTMLElement | undefined {
+  const { id, until } = storyNamed(name);
   const story = storiesNow().find((one) => one.id === id);
   if (story === undefined) return undefined;
-  const frame = storyFrame(id);
+  const frame = storyFrame(id, { until });
   frame.title = `${story.title}: ${story.name}`;
   return frame;
 }
@@ -39,24 +53,32 @@ export type Flow = {
   readonly onSave: (content: string) => void;
   /** This is what the file has now, and what the editor began with. */
   readonly onHeld: (content: string) => void;
+  /** The drawing of what the file has. */
+  readonly read: (content: string) => Promise<Diagram>;
+  /** What is on the page and not in the file yet; `undefined` when that is nothing. */
+  readonly onEdit?: ((unsaved: Diagram | undefined) => void) | undefined;
+  /** For a part of a page, which has a title over it already. Left out, it is the title of the page. */
+  readonly title?: string | undefined;
 };
+/** `now` has what was not saved yet, too. */
+export type First = { readonly now: Diagram; readonly saved: Diagram };
 export type Listen = (told: (content: string) => void) => void;
 
 const again = (text: string): string => JSON.stringify(JSON.parse(text));
 
-type FlowEditorProps = { flow: Flow; first: Diagram; answer: Here | undefined; listen: Listen };
+type FlowEditorProps = { flow: Flow; first: First; answer: Here | undefined; listen: Listen };
 export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
   const { key, onHeld } = flow;
   // Nobody answers in a catalog that was built: there it is only looked at
   const [server, setServer] = useState(answer);
-  const [diagram, setDiagram] = useState(first);
-  const [base, setBase] = useState({ content: flow.content, text: writeDiagram(first) });
+  const [diagram, setDiagram] = useState(first.now);
+  const [base, setBase] = useState({ content: flow.content, text: writeDiagram(first.saved) });
   const [problem, setProblem] = useState<Problem | undefined>(undefined);
   // What somebody else has written into the file, while something here is not saved
   const [theirs, setTheirs] = useState<string | undefined>(undefined);
   const isChanged = writeDiagram(diagram) !== base.text;
   const take = async (content: string): Promise<void> => {
-    const next = await readDiagram(content);
+    const next = await flow.read(content);
     setDiagram(next);
     setBase({ content, text: writeDiagram(next) });
     setTheirs(undefined);
@@ -79,6 +101,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
       on(EVENTS.saved, (saved: Saved) => {
         if (saved.key !== key) return;
         setProblem(saved.problem);
+        setTheirs(saved.theirs);
         if (saved.problem !== undefined) return;
         const content = again(saved.text);
         setBase({ content, text: saved.text });
@@ -91,7 +114,12 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
       });
     };
   }, [key, onHeld]);
-  const words = wordsFor(document.documentElement.lang);
+  const { onEdit } = flow;
+  useEffect(() => {
+    onEdit?.(isChanged ? diagram : undefined);
+  }, [diagram, isChanged, onEdit]);
+  const language = languageNow();
+  const words = wordsFor(language);
   const save = (now: Diagram): void => {
     const text = writeDiagram(now);
     flow.onSave(again(text));
@@ -107,11 +135,17 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
       removeEventListener('beforeunload', ask);
     };
   }, [isChanged]);
-  const title = diagram.pages[0]?.name.split('/').at(-1) ?? '';
+  const title = flow.title ?? diagram.pages[0]?.name.split('/').at(-1) ?? '';
   return (
     <div className={s['flow']}>
       <div className={s['head']}>
-        <h1 className={s['title']}>{title}</h1>
+        {flow.title === undefined ? (
+          <h1 className={s['title']}>{title}</h1>
+        ) : (
+          <h2 id="interaction-flow" className={s['title']}>
+            {title}
+          </h2>
+        )}
         {server === undefined || !isChanged ? null : (
           <>
             <Muted>{words.unsaved}</Muted>
@@ -142,8 +176,9 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
         diagram={diagram}
         onChange={setDiagram}
         readOnly={server === undefined}
+        locale={language}
         screens={screens}
-        screenList={screenList()}
+        screenList={screenList(diagram, words.after)}
         {...(server === undefined ? {} : { onSave: save })}
         {...(server?.author === undefined ? {} : { author: server.author })}
       />
