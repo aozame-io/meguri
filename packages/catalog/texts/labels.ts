@@ -10,6 +10,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Files: 'ファイル',
     Lines: '線',
     Shapes: '図形',
+    Slides: 'スライド',
     Workflow: 'ワークフロー',
   },
   zh: {
@@ -19,6 +20,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Files: '文件',
     Lines: '线',
     Shapes: '图形',
+    Slides: '幻灯片',
     Workflow: '工作流',
   },
 };
@@ -36,6 +38,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Finding: '探すとき',
     'On Its Side': '横向きのスマホ',
     Exploring: 'つながりをたどる',
+    'First Slides': 'はじめてのスライド',
+    'Slide Show': 'スライドの発表',
     'Connection Points': '線をつなぐ点',
     Freehand: 'フリーハンド',
     'Kinds Of Lines': '線の種類',
@@ -117,6 +121,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Empty: '空状态',
     Finding: '查找',
     Exploring: '沿连线浏览',
+    'First Slides': '第一份幻灯片',
+    'Slide Show': '演示幻灯片',
     'Connection Points': '连接点',
     Freehand: '自由绘制',
     'Kinds Of Lines': '线的种类',

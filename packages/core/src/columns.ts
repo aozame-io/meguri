@@ -1,6 +1,7 @@
 /** Columns that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
 import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
+import type { Slot } from './slide';
 import type { Anchors, Sizing, Stack } from './stack';
 
 export type Columns = {
@@ -27,6 +28,8 @@ export type Arranged = {
   readonly exports?: readonly Exported[] | undefined;
   /** Where lines can be fixed to it, as parts of its width and height; left out, the places that every shape has. */
   readonly ports?: readonly Point[] | undefined;
+  /** On a slide: what its text is there. */
+  readonly slot?: Slot | undefined;
 };
 
 /** More would be no wider than the lines between them. */

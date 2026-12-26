@@ -12,10 +12,14 @@ import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon } from '#icons
 import { useEffect, useRef, useState } from '#jsx';
 import { ToolButton } from '#najimu-ui';
 
+import { cx } from './cx';
 import { describe } from './describe';
 import type { DiagramWords } from './words';
 
 import s from './present.module.css';
+
+/** So long the pointer rests before the buttons go, in milliseconds. */
+const REST = 2500;
 
 /** What it began with: an edit of the app in between does not start it again. */
 export type Presented = {
@@ -34,6 +38,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [presenter, setPresenter] = useState<Presenter | undefined>(undefined);
   const [, setTimes] = useState(0);
+  const [idle, setIdle] = useState(false);
   useEffect(() => {
     const [window, whole, host] = [windowRef.current, wholeRef.current, hostRef.current];
     if (window === null || whole === null || host === null) return undefined;
@@ -51,6 +56,24 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
   }, [began]);
   const { pages } = began.diagram;
   const at = presenter?.at() ?? 0;
+  const isSlide = pages[at]?.slide !== undefined;
+  // Over a slide the buttons come with the pointer, and go when it rests
+  useEffect(() => {
+    const whole = wholeRef.current;
+    if (whole === null || !isSlide) return undefined;
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    const stir = (): void => {
+      clearTimeout(rest);
+      setIdle(false);
+      rest = setTimeout(() => setIdle(true), REST);
+    };
+    stir();
+    whole.addEventListener('pointermove', stir);
+    return () => {
+      clearTimeout(rest);
+      whole.removeEventListener('pointermove', stir);
+    };
+  }, [isSlide]);
   const toggleFull = async (): Promise<void> => {
     try {
       await (document.fullscreenElement === null
@@ -63,7 +86,10 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
   return (
     <dialog ref={windowRef} className={s['window']} aria-label={words.present} onClose={onClose}>
       {/* No dialog may fill the screen, but what is in one may */}
-      <div ref={wholeRef} className={s['whole']}>
+      <div
+        ref={wholeRef}
+        className={cx(s['whole'], isSlide && s['is-slide'], isSlide && idle && s['is-idle'])}
+      >
         {/* The drawing is put in here by the presenter of @meguri-dev/core: nothing is drawn inside */}
         <div
           ref={hostRef}
