@@ -18,6 +18,10 @@ hero:
     - theme: alt
       text: ガイドを読む
       link: /ja/start
+    - theme: alt
+      text: カタログを見る
+      link: /demo/catalog/
+      target: _self
 features:
   - title: 自分のアプリに組み込む
     details: React、Preact、hono/jsx で使えるコンポーネントです。図を開き、直したものを受け取れます。
