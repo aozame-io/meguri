@@ -68,6 +68,7 @@ export {
   type ScreenAsk,
   type Screens,
   type Shape,
+  type SqlOptions,
   type StepChange,
   type StepData,
   type StepKind,
@@ -87,6 +88,7 @@ export {
   writeDrawio,
   writeLibrary,
   writeMermaid,
+  writeSql,
 } from '@meguri-dev/core';
 export type { WorkflowOptions } from './workflow';
 

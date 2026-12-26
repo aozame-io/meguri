@@ -10,7 +10,7 @@ import { newLine } from '../../core/src/file/fresh';
 import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { routeOf } from '../../core/src/lines/route';
-import { endAt, newDiagram, plain, type Shape } from '../../core/src/model';
+import { endAt, newDiagram, plain, type Shape, type Thing } from '../../core/src/model';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { OFFERED, shapesFor } from '../src/offered';
 import { wordsOf } from '../src/words';
@@ -40,8 +40,11 @@ describe('the list', () => {
     const [first] = made;
     expect(first?.kind).toBe('shape');
     const again = thingsOf(await readDrawio(writeDrawio(editor.now())));
+    // A second space in a row is written as one that HTML keeps
+    const spaced = ({ text }: Thing) =>
+      text.map((run) => ({ ...run, text: run.text.replaceAll('\u00A0', ' ') }));
     const known = (things: typeof made): unknown[] =>
-      things.map((thing) => ({ ...thing, kept: undefined }));
+      things.map((thing) => ({ ...thing, text: spaced(thing), kept: undefined }));
     expect(known(again)).toEqual(known(made));
   });
   test('a class has a title, fields and methods, which move with it', async () => {
@@ -69,7 +72,7 @@ describe('looking for a shape', () => {
     const entities = OFFERED.find(([kind]) => kind === 'entities')?.[1] ?? [];
     expect(shapesFor('ER', ja)).toEqual(['titledTable', 'umlClass', ...entities]);
     expect(shapesFor('クラウド', ja)).toEqual(['cloud']);
-    expect(shapesFor('データベース', ja)).toEqual(['cylinder', 'netDatabaseServer']);
+    expect(shapesFor('データベース', ja)).toEqual(['cylinder', 'dataTable', 'netDatabaseServer']);
     expect(shapesFor('ﾗｲﾌﾗｲﾝ', ja)).toEqual(['umlLifeline']);
     expect(shapesFor('lifeline', ja)).toEqual(['umlLifeline']);
     expect(shapesFor('undefined', en)).toEqual([]);

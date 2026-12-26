@@ -105,6 +105,12 @@ export const STACK: Stack = {
   align: 'start',
   along: 'start',
 };
+/** Rows of text one below the other: such a list gets longer with each that is put into it. */
+export const ROW_STACK: Stack = {
+  ...STACK,
+  gap: 0,
+  padding: { top: 0, right: 0, bottom: 0, left: 0 },
+};
 const FORM_OF: Readonly<Record<string, string>> = {
   [LANE_ON_SIDE]: 'swimlane',
   [ROUNDED]: 'rectangle',

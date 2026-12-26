@@ -5,11 +5,14 @@ import { richOf, type Shape, type Thing } from '../model';
 import { INHERIT } from '../shapes/tableEdges';
 import { CELL, ROW, TABLE } from '../shapes/tables';
 import type { Stamp } from './commands';
-import { freshShape, isScreen, SECTION, sizeOf, STACK } from './newShapes';
+import { newRow } from './dataRows';
+import { freshShape, isScreen, ROW_STACK, SECTION, sizeOf } from './newShapes';
 
 export const UML_CLASS = 'umlClass';
 export const TITLED_TABLE = 'titledTable';
 export const LANE_TABLE = 'laneTable';
+/** A table of a database, with its columns in rows. */
+export const DATA_TABLE = 'dataTable';
 export const ITEM_LIST = 'itemList';
 
 const [WIDE, HIGH, GAP] = [160, 26, 8];
@@ -57,12 +60,34 @@ function itemList(title: string): Thing[] {
       ...list,
       text: richOf(title),
       params: { ...list.params, startSize: HIGH },
-      stack: { ...STACK, gap: 0, padding: { top: 0, right: 0, bottom: 0, left: 0 } },
+      stack: ROW_STACK,
       sizing: { height: 'content' },
     },
     row(1),
     row(2),
     row(3),
+  ];
+}
+
+function dataTable(): Thing[] {
+  const texts = ['PK  id: bigint = AUTO_INCREMENT', 'NN  name: varchar(255)'];
+  const table = newShape('swimlane', '', {
+    x: 0,
+    y: 0,
+    width: 240,
+    height: (texts.length + 1) * HIGH,
+  });
+  // A name that a database takes as it is, whatever language the editor has
+  const named: Shape = {
+    ...table,
+    text: richOf('table_name'),
+    params: { ...table.params, startSize: HIGH },
+    stack: ROW_STACK,
+    sizing: { height: 'content' },
+  };
+  return [
+    named,
+    ...texts.map((text, i) => newRow(table.id, text, table.box.width, (i + 1) * HIGH)),
   ];
 }
 
@@ -131,6 +156,7 @@ export function stampOf(shape: string, name: string): Stamp {
     const fresh = freshShape(shape, '', { x: 0, y: 0, ...sizeOf(shape) });
     return [shape === SECTION ? { ...fresh, text: richOf(name) } : { ...fresh, name }];
   }
+  if (shape === DATA_TABLE) return dataTable();
   if (shape === ITEM_LIST) return itemList(name);
   return shape === UML_CLASS ? umlClass(name) : shape;
 }
