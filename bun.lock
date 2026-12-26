@@ -31,8 +31,9 @@
         "@meguri-dev/core": "workspace:*",
         "@meguri-dev/layer": "workspace:*",
         "@meguri-dev/shell": "workspace:*",
+        "@najimu/theme": "0.1.0",
+        "@najimu/ui": "0.1.0",
         "@okeru/okeru": "0.1.0-alpha.1",
-        "@soroe/ui": "0.1.0-alpha.8",
         "meguri": "workspace:*",
         "preact": "11.3.0",
       },
@@ -41,9 +42,10 @@
       "name": "@meguri-dev/catalog",
       "version": "0.0.0",
       "devDependencies": {
+        "@najimu/theme": "0.1.0",
+        "@najimu/ui": "0.1.0",
         "@soroe/addon-a11y": "0.1.0-alpha.8",
         "@soroe/soroe": "0.1.0-alpha.8",
-        "@soroe/ui": "0.1.0-alpha.8",
         "meguri": "workspace:*",
         "preact": "11.3.0",
         "react": "19.3.1",
@@ -62,7 +64,7 @@
       "name": "@meguri-dev/demo",
       "version": "0.0.0",
       "devDependencies": {
-        "@soroe/ui": "0.1.0-alpha.8",
+        "@najimu/ui": "0.1.0",
         "meguri": "workspace:*",
         "preact": "11.3.0",
       },
@@ -81,8 +83,8 @@
         "@meguri-dev/core": "workspace:*",
       },
       "devDependencies": {
-        "@soroe/icons": "0.1.0-alpha.8",
-        "@soroe/ui": "0.1.0-alpha.8",
+        "@najimu/icons": "0.1.0",
+        "@najimu/ui": "0.1.0",
         "hono": "5.0.3",
         "preact": "11.3.0",
         "react": "19.3.1",
@@ -97,7 +99,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@meguri-dev/core": "workspace:*",
-        "@soroe/ui": "^0.1.0-alpha.8",
+        "@najimu/ui": "^0.1.0",
         "meguri": "workspace:*",
         "preact": "^11.3.0",
       },
@@ -150,6 +152,14 @@
     "@meguri-dev/shell": ["@meguri-dev/shell@workspace:packages/shell"],
 
     "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
+
+    "@najimu/core": ["@najimu/core@0.1.0", "", { "dependencies": { "@najimu/theme": "0.1.0" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-Eqgzv3gQCPnz0AMXMcK4+DBn/mDmAqtOplV8HiSKa9+yVjltdrw7c2Kp4R2q2Le49XrZtSP8vsDbo9Qk2Ew+1w=="],
+
+    "@najimu/icons": ["@najimu/icons@0.1.0", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-Sm7vCEUGbRqVBJTbrSWI0LLxIf3lHE52IChblAb7ZVNanYlCI3HBb+7mzTF8pv4vKe/A558J2ZsbZ7Fmw0IP8A=="],
+
+    "@najimu/theme": ["@najimu/theme@0.1.0", "", {}, "sha512-WR7E+Rcf2H5L02DjNxA+QlastANB4DS1gxAFar3qfmBkygSVO7JZsYIHXg5gSRfjTje7z0aH6yXkLLP+EhE0RQ=="],
+
+    "@najimu/ui": ["@najimu/ui@0.1.0", "", { "dependencies": { "@najimu/core": "0.1.0", "@najimu/theme": "0.1.0" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-W2DUv8qAaPCCK6wua7DXsIhph0vO3hVHDI5SUDE37OcKwRZIpAkb9E7b+q4wQ4RghjGAzqNkaAiJYK5rlshmRg=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
@@ -269,11 +279,7 @@
 
     "@soroe/addon-a11y": ["@soroe/addon-a11y@0.1.0-alpha.8", "", { "dependencies": { "axe-core": "^4.2.0" }, "peerDependencies": { "@soroe/soroe": ">=0.0.1 || >=0.1.0-0" }, "optionalPeers": ["@soroe/soroe"] }, "sha512-itDrkul77Z4xAzE8DmgeLG5Ylktv/cforkCFukuPKirt4w37O0HUXmnzh8+2Ud8uKYKQjSMMwKYe6JjAUdx5Cg=="],
 
-    "@soroe/icons": ["@soroe/icons@0.1.0-alpha.8", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-cZhj4rCxPddh4YhAvqXYaRb5Cs9l8dE2mBYr95DL2hrupQBvuIM0Hypj9/iLlU/3GRlRH3dwcMqEVACAndc/FQ=="],
-
     "@soroe/soroe": ["@soroe/soroe@0.1.0-alpha.8", "", { "peerDependencies": { "@angular/common": ">=20", "@angular/compiler": ">=20", "@angular/core": ">=20", "@angular/platform-browser": ">=20", "@astrojs/compiler": ">=4", "@oven/bun-darwin-aarch64": ">=1.5.0", "@oven/bun-darwin-x64": ">=1.5.0", "@oven/bun-darwin-x64-baseline": ">=1.5.0", "@oven/bun-freebsd-aarch64": ">=1.5.0", "@oven/bun-freebsd-x64": ">=1.5.0", "@oven/bun-linux-aarch64": ">=1.5.0", "@oven/bun-linux-aarch64-android": ">=1.5.0", "@oven/bun-linux-aarch64-musl": ">=1.5.0", "@oven/bun-linux-x64": ">=1.5.0", "@oven/bun-linux-x64-android": ">=1.5.0", "@oven/bun-linux-x64-baseline": ">=1.5.0", "@oven/bun-linux-x64-musl": ">=1.5.0", "@oven/bun-linux-x64-musl-baseline": ">=1.5.0", "@oven/bun-windows-aarch64": ">=1.5.0", "@oven/bun-windows-x64": ">=1.5.0", "@oven/bun-windows-x64-baseline": ">=1.5.0", "@tanstack/react-router": ">=1.168.10", "@tanstack/react-start": ">=1.167.16", "@vue/compiler-sfc": ">=3.4", "astro": ">=7", "hono": ">=4.7", "i18next": ">=27.0.1", "lit": ">=3", "msw": ">=2.8", "preact": ">=10", "react": ">=18", "react-dom": ">=18", "react-i18next": ">=18", "react-router": ">=7.0.2", "svelte": ">=5", "vue": ">=3.4" }, "optionalPeers": ["@angular/common", "@angular/compiler", "@angular/core", "@angular/platform-browser", "@astrojs/compiler", "@oven/bun-darwin-aarch64", "@oven/bun-darwin-x64", "@oven/bun-darwin-x64-baseline", "@oven/bun-freebsd-aarch64", "@oven/bun-freebsd-x64", "@oven/bun-linux-aarch64", "@oven/bun-linux-aarch64-android", "@oven/bun-linux-aarch64-musl", "@oven/bun-linux-x64", "@oven/bun-linux-x64-android", "@oven/bun-linux-x64-baseline", "@oven/bun-linux-x64-musl", "@oven/bun-linux-x64-musl-baseline", "@oven/bun-windows-aarch64", "@oven/bun-windows-x64", "@oven/bun-windows-x64-baseline", "@tanstack/react-router", "@tanstack/react-start", "@vue/compiler-sfc", "astro", "hono", "i18next", "lit", "msw", "preact", "react", "react-dom", "react-i18next", "react-router", "svelte", "vue"], "bin": { "soroe": "bin/cli.js" } }, "sha512-E/BUYLdIRjGR3+35D7nzrI4Lm35QugSzbI4nEq7zx0ljUjVZgvPoLUlOV3vMZyHsavOonk/7MYG7N0FSzu+vnQ=="],
-
-    "@soroe/ui": ["@soroe/ui@0.1.0-alpha.8", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-k3BrSrKM1j8K9HG7WKZeK4c7AxrmtHUBygzn0P76orMFcQvWpa16mbshnylkgXrO9BEropL+2Zx/O/gvwj4OKg=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

@@ -14,7 +14,7 @@ import {
   withLook,
 } from '@meguri-dev/core/internal';
 
-import { Button, Choice } from '#soroe-ui';
+import { Button, Choice } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';

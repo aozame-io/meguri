@@ -2,21 +2,21 @@
 .play {
   display: flex;
   flex-direction: column;
-  gap: var(--soroe-space-s);
+  gap: var(--najimu-space-s);
 }
 
 .head,
 .moves {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-xs);
+  gap: var(--najimu-space-xs);
   align-items: center;
 }
 
 .name {
   flex: 1;
   min-width: 0;
-  font-weight: var(--soroe-weight-bold);
+  font-weight: var(--najimu-weight-bold);
   overflow-wrap: anywhere;
 }
 
@@ -24,12 +24,12 @@
 .screen {
   height: 60vh;
   overflow: hidden;
-  background: var(--soroe-bg);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
+  background: var(--najimu-bg);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
 }
 
 /* Without a jump between screens with and without buttons */
 .moves {
-  min-height: var(--soroe-control-m);
+  min-height: var(--najimu-control-m);
 }

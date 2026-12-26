@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { Button, Muted } from '#soroe-ui';
+import { Button, Muted } from '#najimu-ui';
 
 import { ChooseRow, TextRow } from './fields';
 import { TraitChoices, TraitFields } from './traitRows';

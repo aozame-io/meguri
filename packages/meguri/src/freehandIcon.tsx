@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-/** A line as a hand draws it, which the icons of Soroe do not have. */
+/** A line as a hand draws it, which the icons of Najimu do not have. */
 export function FreehandIcon() {
   return (
     <svg

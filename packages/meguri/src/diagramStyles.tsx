@@ -10,7 +10,7 @@ export type DiagramStylesProps = {
 
 /**
  * The styles of the editor, for a page that hono/jsx draws on a server without a bundler for CSS: put
- * it once on a page that has an editor, as `UiProvider` of `@soroe/ui` does for its own. Everywhere else
+ * it once on a page that has an editor, as `UiProvider` of `@najimu/ui` does for its own. Everywhere else
  * the editor brings its styles when it is imported, and this draws nothing.
  */
 export function DiagramStyles({ nonce }: DiagramStylesProps) {

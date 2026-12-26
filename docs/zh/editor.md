@@ -1,11 +1,11 @@
 # 绘图编辑器
 
-`meguri` 是采用 Soroe UI 外观的绘图编辑器：用线连接图形，可以有一页或多页。它有自己的文件格式，也能打开和保存 `.drawio` 文件。它是独立的包，不画图的应用不会带上它。
+`meguri` 是采用 Najimu 外观的绘图编辑器：用线连接图形，可以有一页或多页。它有自己的文件格式，也能打开和保存 `.drawio` 文件。它是独立的包，不画图的应用不会带上它。
 
 > `meguri` 还没有发布到 npm。第一个版本发布之前，它在本仓库的 `packages/meguri` 中。
 
 ```sh
-bun add meguri@alpha @soroe/ui@alpha
+bun add meguri@alpha @najimu/ui
 ```
 
 ```tsx file=src/Plan.tsx
@@ -875,7 +875,7 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 
 ## 在服务器上
 
-用打包工具构建应用时，样式会随编辑器一起加入。如果用 hono/jsx 在服务器上绘制页面而没有处理 CSS 的打包工具，请在页面上放一次 `<DiagramStyles />`。不构建的页面请在 `@soroe/ui/styles.css` 之后引入 `meguri/styles.css`。
+用打包工具构建应用时，样式会随编辑器一起加入。如果用 hono/jsx 在服务器上绘制页面而没有处理 CSS 的打包工具，请在页面上放一次 `<DiagramStyles />`。不构建的页面请在 `@najimu/ui/styles.css` 之后引入 `meguri/styles.css`。
 
 ## 尚未提供
 

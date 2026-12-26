@@ -11,7 +11,7 @@ const LOCKED = { control: false } as const;
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
  *
- * - It comes from `meguri`, a package of its own beside `@soroe/ui`
+ * - It comes from `meguri`, a package of its own beside `@najimu/ui`
  * - Drag from the arrow beside a chosen shape to another one to join them, or press the arrow to add a joined shape
  * - Double-click a shape to write on it. The keyboard reaches everything too: Enter chooses the first shape, Tab the
  *   next, and the arrow keys move it

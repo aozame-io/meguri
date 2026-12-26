@@ -1,4 +1,4 @@
-import { UiProvider } from '@soroe/ui/react';
+import { UiProvider } from '@najimu/ui/react';
 
 import Plan from './Plan';
 

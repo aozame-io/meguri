@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { isForm } from '@meguri-dev/core/internal';
 
 import { useState } from '#jsx';
-import { Button, SearchField, Tool } from '#soroe-ui';
+import { Button, SearchField, Tool } from '#najimu-ui';
 
 import { cx } from './cx';
 import { valueOf, type FieldEvent } from './events';

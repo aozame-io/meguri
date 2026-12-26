@@ -13,7 +13,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Tool } from '#soroe-ui';
+import { Button, Dialog, DialogActions, Tool } from '#najimu-ui';
 
 import { NOTHING, opened, pictured, type Read } from './keptDrawing';
 import type { DiagramWords } from './words';

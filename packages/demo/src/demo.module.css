@@ -4,11 +4,11 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  padding: var(--soroe-safe-top) var(--soroe-safe-end) var(--soroe-safe-bottom)
-    var(--soroe-safe-start);
-  font-family: var(--soroe-font);
-  color: var(--soroe-text);
-  background: var(--soroe-surface);
+  padding: var(--najimu-safe-top) var(--najimu-safe-end) var(--najimu-safe-bottom)
+    var(--najimu-safe-start);
+  font-family: var(--najimu-font);
+  color: var(--najimu-text);
+  background: var(--najimu-surface);
 }
 
 .head,
@@ -16,9 +16,9 @@
   display: flex;
   flex: none;
   flex-wrap: wrap;
-  gap: var(--soroe-space-xs) var(--soroe-space-m);
+  gap: var(--najimu-space-xs) var(--najimu-space-m);
   align-items: baseline;
-  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  padding: var(--najimu-space-xs) var(--najimu-space-m);
 }
 
 .choose {
@@ -34,18 +34,18 @@
 }
 
 .name {
-  font-size: var(--soroe-text-m);
-  font-weight: var(--soroe-weight-bold);
+  font-size: var(--najimu-text-m);
+  font-weight: var(--najimu-weight-bold);
 }
 
 .about,
 .hint {
-  font-size: var(--soroe-text-s);
+  font-size: var(--najimu-text-s);
 }
 
 .kept {
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
 }
 
 .demo [role="tabpanel"] {
@@ -57,7 +57,7 @@
 
 .hint {
   flex: none;
-  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  padding: var(--najimu-space-xs) var(--najimu-space-m);
 }
 
 .demo .editor {

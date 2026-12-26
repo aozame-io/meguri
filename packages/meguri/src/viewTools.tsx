@@ -12,7 +12,7 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from '#icons';
-import { Menu, MenuItem, MenuSeparator, Tool, ToolButton } from '#soroe-ui';
+import { Menu, MenuItem, MenuSeparator, Tool, ToolButton } from '#najimu-ui';
 
 import type { DiagramBarProps } from './diagramBar';
 import { ExploreButton } from './exploreWindow';

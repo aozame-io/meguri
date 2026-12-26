@@ -9,7 +9,7 @@ import {
 } from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Notice, useLocale } from '#soroe-ui';
+import { Notice, useLocale } from '#najimu-ui';
 
 import { CommentsPanel } from './commentsPanel';
 import { cx } from './cx';

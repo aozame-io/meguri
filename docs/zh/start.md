@@ -16,10 +16,10 @@ cd my-app
 ## 2. 安装包
 
 ```sh
-npm install meguri@alpha @soroe/ui@alpha   # or bun add, pnpm add, yarn add
+npm install meguri@alpha @najimu/ui   # or bun add, pnpm add, yarn add
 ```
 
-两个包都要写 `@alpha`。不写时，有些包管理器会选择旧的 `@soroe/ui`，编辑器无法与它一起工作。
+`meguri` 要写 `@alpha`，因为目前只有试用版。编辑器与 `@najimu/ui` 0.1 配合使用。
 
 ## 3. 编辑器
 
@@ -59,7 +59,7 @@ export default function Plan() {
 在 `src/App.tsx` 中显示它。`UiProvider` 只需在整个应用外面包一次，它把浅色或深色主题以及语言传给编辑器。
 
 ```tsx file=src/App.tsx
-import { UiProvider } from '@soroe/ui/react';
+import { UiProvider } from '@najimu/ui/react';
 
 import Plan from './Plan';
 

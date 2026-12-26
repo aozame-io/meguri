@@ -26,7 +26,7 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 | `flowGlob` | `src/**/*.flow.json` | Where the files are, from the root of the project |
 | `author`   | `user.name` of git   | The name on the comments that are written here    |
 
-The editor brings Preact and Soroe UI with it, so the catalog can use any framework. It takes the place of
+The editor brings Preact and Najimu with it, so the catalog can use any framework. It takes the place of
 `@soroe/addon-flow`: use one of the two, as both make a page of the same files. It has no diagrams from play functions.
 
 ## Licence

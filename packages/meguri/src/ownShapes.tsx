@@ -5,7 +5,7 @@ import { plain } from '@meguri-dev/core/internal';
 
 import { EllipsisIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Menu, MenuItem, Tool, ToolButton } from '#soroe-ui';
+import { Menu, MenuItem, Tool, ToolButton } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import { filesOf, type ClickEvent, type FieldEvent, type OnAdded, type PressEvent } from './events';

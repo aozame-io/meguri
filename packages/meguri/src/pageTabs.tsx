@@ -4,7 +4,7 @@ import type { Stage } from '@meguri-dev/core';
 
 import { EllipsisIcon, PencilIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Menu, MenuItem, TextField, Tool, ToolButton } from '#soroe-ui';
+import { Menu, MenuItem, TextField, Tool, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import type { DiagramWords } from './words';

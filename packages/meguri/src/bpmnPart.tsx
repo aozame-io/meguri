@@ -13,7 +13,7 @@ import {
   type WordParam,
 } from '@meguri-dev/core/internal';
 
-import { Choice } from '#soroe-ui';
+import { Choice } from '#najimu-ui';
 
 import { FOOT_MARKS } from './bpmnWords';
 import { ChooseRow } from './fields';

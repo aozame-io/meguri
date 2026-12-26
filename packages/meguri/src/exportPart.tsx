@@ -4,7 +4,7 @@ import type { Exported, Shape } from '@meguri-dev/core';
 import { MOST_EXPORTS, patched, soundExports } from '@meguri-dev/core/internal';
 
 import { PlusIcon, TrashIcon } from '#icons';
-import { Button, ToolButton } from '#soroe-ui';
+import { Button, ToolButton } from '#najimu-ui';
 
 import { ChooseRow } from './fields';
 import type { SomeProps } from './formatParts';

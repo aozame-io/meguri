@@ -1,6 +1,6 @@
 /** @jsxImportSource #jsx */
+import { ja, UiProvider, zhHans } from '@najimu/ui/preact';
 import type { Decorator } from '@soroe/soroe';
-import { ja, UiProvider, zhHans } from '@soroe/ui/preact';
 
 import { themeOf } from './themeOf';
 

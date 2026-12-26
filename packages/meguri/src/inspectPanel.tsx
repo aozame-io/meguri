@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 
 import { CopyIcon } from '#icons';
 import { useRef, useState } from '#jsx';
-import { Button, Muted } from '#soroe-ui';
+import { Button, Muted } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 

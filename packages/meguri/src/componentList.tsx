@@ -3,7 +3,7 @@
 import type { Diagram, Stage, Thing } from '@meguri-dev/core';
 import { componentsOf, type Listed } from '@meguri-dev/core/internal';
 
-import { Tool } from '#soroe-ui';
+import { Tool } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';

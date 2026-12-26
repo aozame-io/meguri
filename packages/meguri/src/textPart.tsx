@@ -11,7 +11,7 @@ import {
   ItalicIcon,
   UnderlineIcon,
 } from '#icons';
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';

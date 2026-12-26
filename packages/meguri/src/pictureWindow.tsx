@@ -3,7 +3,7 @@
 import { drawSvg, type Diagram, type Formulas } from '@meguri-dev/core';
 
 import { useState } from '#jsx';
-import { Button, Choice, Dialog, DialogActions, Muted } from '#soroe-ui';
+import { Button, Choice, Dialog, DialogActions, Muted } from '#najimu-ui';
 
 import type { PictureLook, Wanted } from './downloads';
 import { ChooseRow, NumberRow } from './fields';

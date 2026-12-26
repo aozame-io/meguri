@@ -1,7 +1,7 @@
 /**
  * Writes the editor as the package for npm: `bun packages/meguri/pack.ts <folder>`. The scripts and
  * the stylesheet are those of build.ts, with type declarations for each framework. The shape is that
- * of `@soroe/ui` (packages/ui/pack.ts of soroe says why each condition of `exports` is where it is).
+ * of `@najimu/ui` (packages/ui/pack.ts of najimu says why each condition of `exports` is where it is).
  */
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -25,8 +25,8 @@ async function typesFor(framework: Framework, ...entries: string[]): Promise<Map
       ...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
       '@meguri-dev/core',
       '@meguri-dev/core/*',
-      '@soroe/ui',
-      '@soroe/ui/*',
+      '@najimu/ui',
+      '@najimu/ui/*',
       '#jsx/*',
       '*.css',
     ],
@@ -43,7 +43,7 @@ async function typesFor(framework: Framework, ...entries: string[]): Promise<Map
 /** What an app needs beside the editor: from the major version the editor is tested with. */
 const since = (name: Framework): string => `>=${own.devDependencies[name].split('.')[0] ?? ''}`;
 
-/** Which script runs where: as in `@soroe/ui`, so that both read the same provider. */
+/** Which script runs where: as in `@najimu/ui`, so that both read the same provider. */
 const entry = (framework: Framework): Record<string, string> => {
   const styled = `./${framework}/index.js`;
   const server = `./${framework}.server.js`;
@@ -109,9 +109,9 @@ export async function packDiagram(outdir: string): Promise<void> {
     },
     // The two are released together, and `@meguri-dev/core/internal` fits only its own version
     dependencies: { '@meguri-dev/core': version },
-    // The tokens and the provider are those of Soroe UI: from the version the editor is tested with
+    // The tokens and the provider are those of Najimu: from the version the editor is tested with
     peerDependencies: {
-      '@soroe/ui': `>=${own.devDependencies['@soroe/ui']}`,
+      '@najimu/ui': `^${own.devDependencies['@najimu/ui']}`,
       ...Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),
       // The ones core is tested with. The next one of MathJax has another name and other files
       ...Object.fromEntries(BROUGHT.map((peer) => [peer, `^${core.devDependencies[peer]}`])),
@@ -126,7 +126,7 @@ export async function packDiagram(outdir: string): Promise<void> {
     Bun.write(join(outdir, file), `${JSON.stringify(value, null, 2)}\n`);
   await Promise.all([
     write('package.json', manifest),
-    // As in @soroe/ui: Bun 1.5 keeps every stylesheet when `sideEffects` is a list, so each folder says it
+    // As in @najimu/ui: Bun 1.5 keeps every stylesheet when `sideEffects` is a list, so each folder says it
     ...FRAMEWORKS.map((f) => write(`${f}/package.json`, { type: 'module', sideEffects: false })),
     write('styles/package.json', { sideEffects: true }),
   ]);

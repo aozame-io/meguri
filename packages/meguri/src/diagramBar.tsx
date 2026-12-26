@@ -19,7 +19,7 @@ import {
   UndoIcon,
 } from '#icons';
 import { useId, useState } from '#jsx';
-import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#soroe-ui';
+import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#najimu-ui';
 
 import type { Wanted } from './downloads';
 import { FileMenu } from './fileMenu';

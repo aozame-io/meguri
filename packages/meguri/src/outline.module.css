@@ -1,6 +1,6 @@
 /* The panel on the left, and in it the list of what is on the page. Twice, to come before the look of `Tabs` */
 .tabs.tabs {
-  padding: 0 var(--soroe-space-s);
+  padding: 0 var(--najimu-space-s);
 }
 
 /* Names need more room than the signs of the shapes. Two classes of the panel say its usual width */
@@ -9,7 +9,7 @@ aside.is-wide.is-wide {
 }
 
 .outline {
-  padding: var(--soroe-space-s);
+  padding: var(--najimu-space-s);
 }
 
 .tree {
@@ -20,27 +20,27 @@ aside.is-wide.is-wide {
 .entry {
   position: relative;
   display: flex;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   align-items: center;
-  min-height: var(--soroe-control-m);
-  border-radius: var(--soroe-radius-s);
+  min-height: var(--najimu-control-m);
+  border-radius: var(--najimu-radius-s);
 }
 
 .entry:hover {
-  background: var(--soroe-surface-hover);
+  background: var(--najimu-surface-hover);
 }
 
 .is-chosen,
 .is-chosen:hover {
-  background: var(--soroe-accent-soft);
+  background: var(--najimu-accent-soft);
 }
 
 .arrow {
   display: inline-flex;
   flex: none;
   justify-content: center;
-  width: var(--soroe-icon-m);
-  color: var(--soroe-text-muted);
+  width: var(--najimu-icon-m);
+  color: var(--najimu-text-muted);
   cursor: pointer;
 }
 
@@ -54,12 +54,12 @@ aside.is-wide.is-wide {
   flex: 1;
   width: auto;
   min-width: 0;
-  height: var(--soroe-control-m);
+  height: var(--najimu-control-m);
   padding: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   font: inherit;
-  font-size: var(--soroe-text-s);
+  font-size: var(--najimu-text-s);
   text-align: start;
   white-space: nowrap;
   background: none;
@@ -67,7 +67,7 @@ aside.is-wide.is-wide {
 
 .tree .is-out .name,
 .tree .is-locked .name {
-  color: var(--soroe-text-muted);
+  color: var(--najimu-text-muted);
 }
 
 /* The field in place of a name */
@@ -94,7 +94,7 @@ aside.is-wide.is-wide {
 
 /* Where the dragged line goes: before or after another one, or into it */
 .entry[data-drop="inside"] {
-  outline: 2px solid var(--soroe-accent-text);
+  outline: 2px solid var(--najimu-accent-text);
   outline-offset: -2px;
 }
 
@@ -104,7 +104,7 @@ aside.is-wide.is-wide {
   inset-inline: 0;
   height: 2px;
   content: "";
-  background: var(--soroe-accent-text);
+  background: var(--najimu-accent-text);
 }
 
 .entry[data-drop="before"]::before {
@@ -116,5 +116,5 @@ aside.is-wide.is-wide {
 }
 
 .help {
-  margin: var(--soroe-space-s) 0 0;
+  margin: var(--najimu-space-s) 0 0;
 }

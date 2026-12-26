@@ -8,7 +8,7 @@
     "build": "tsc && vite build"
   },
   "dependencies": {
-    "@soroe/ui": "alpha",
+    "@najimu/ui": "^0.1.0",
     "meguri": "alpha",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

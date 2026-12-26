@@ -74,11 +74,11 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   // Vite puts them in another order while an app is written than in what it builds
   test('looks the same whichever stylesheet comes last', async () => {
     await view.navigate(`${app.url}${framework}.html`);
-    // With the panel of a shape and the list of the page, which have the most parts of Soroe UI
+    // With the panel of a shape and the list of the page, which have the most parts of Najimu
     await click('[data-thing="a"]');
     await click('[role="tab"]:nth-of-type(2)');
     await seen(`document.querySelector('[role="treeitem"]') !== null`, '1');
-    const css = await Bun.file(join(app.dir, 'node_modules/@soroe/ui/styles.css')).text();
+    const css = await Bun.file(join(app.dir, 'node_modules/@najimu/ui/styles.css')).text();
     const changed = await view.evaluate<string[]>(`(() => {
       const all = [...document.querySelectorAll('.meguri-ui-diagram-editor, .meguri-ui-diagram-editor *')];
       const looks = () => all.map((element) => {

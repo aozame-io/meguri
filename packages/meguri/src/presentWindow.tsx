@@ -10,7 +10,7 @@ import {
 
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import { describe } from './describe';
 import type { DiagramWords } from './words';

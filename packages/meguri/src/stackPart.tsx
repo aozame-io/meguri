@@ -11,7 +11,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { useState } from '#jsx';
-import { Choice } from '#soroe-ui';
+import { Choice } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';

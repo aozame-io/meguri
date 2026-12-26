@@ -20,7 +20,7 @@ test('hono/jsx on a server without a bundler writes the styles where the app ask
   const run = Bun.spawn([process.execPath, 'styles.ts'], { cwd: app.dir, stdout: 'pipe' });
   const out = await new Response(run.stdout).text();
   expect(out).toStartWith('<style nonce="abc">');
-  expect(out).toContain('--soroe-accent');
+  expect(out).toContain('--najimu-accent');
 });
 
 test('the package is drawn on a server without a page, and the rest of it runs there', async () => {

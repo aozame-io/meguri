@@ -11,7 +11,7 @@ import {
   withTableLook,
 } from '@meguri-dev/core/internal';
 
-import { Choice, Muted } from '#soroe-ui';
+import { Choice, Muted } from '#najimu-ui';
 
 import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';

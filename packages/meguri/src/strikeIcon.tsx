@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-/** A letter that is struck through, which the icons of Soroe do not have. */
+/** A letter that is struck through, which the icons of Najimu do not have. */
 export function StrikeIcon() {
   return (
     <svg

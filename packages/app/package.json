@@ -14,7 +14,8 @@
     "@meguri-dev/layer": "workspace:*",
     "@meguri-dev/shell": "workspace:*",
     "@okeru/okeru": "0.1.0-alpha.1",
-    "@soroe/ui": "0.1.0-alpha.8",
+    "@najimu/theme": "0.1.0",
+    "@najimu/ui": "0.1.0",
     "meguri": "workspace:*",
     "preact": "11.3.0"
   }

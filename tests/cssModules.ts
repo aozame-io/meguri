@@ -1,6 +1,6 @@
 /**
  * `bun test` gives `*.module.css` imports no class names (Bun 1.5.0: an empty object). Here they
- * get stable ones, `soroe-<name in the file>` (a state such as `is-active` as it is written), so tests can find elements by class. In the browser
+ * get stable ones, `module-<name in the file>` (a state such as `is-active` as it is written), so tests can find elements by class. In the browser
  * Bun adds a hash instead; nothing outside the tests may rely on either form.
  * Preloaded by bunfig.toml.
  */
@@ -29,7 +29,7 @@ plugin({
       return {
         exports: {
           default: Object.fromEntries(
-            names.map((name) => [name, STATE.test(name) ? name : `soroe-${name}`]),
+            names.map((name) => [name, STATE.test(name) ? name : `module-${name}`]),
           ),
         },
         loader: 'object',

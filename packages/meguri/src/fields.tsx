@@ -11,7 +11,7 @@ import {
   Select,
   TextField,
   type ColorSwatch,
-} from '#soroe-ui';
+} from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
 
@@ -27,7 +27,7 @@ export type NumberRowProps = {
   unit?: string;
 };
 
-/** The field in its label: the part of Soroe UI passes no `ref` on in every framework. */
+/** The field in its label: the part of Najimu passes no `ref` on in every framework. */
 const fieldIn = (label: HTMLElement | null): HTMLInputElement | null =>
   label?.querySelector('input') ?? null;
 

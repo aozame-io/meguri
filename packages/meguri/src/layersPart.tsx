@@ -23,7 +23,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from '#icons';
-import { Tool, ToolButton } from '#soroe-ui';
+import { Tool, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, TextRow } from './fields';
 import type { PanelProps, SomeProps } from './formatParts';

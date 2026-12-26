@@ -5,7 +5,7 @@ import { isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
 
 import { ImageIcon, TypeIcon } from '#icons';
 import { useRef, useState } from '#jsx';
-import { Accordion, Disclosure, SearchField, Tool } from '#soroe-ui';
+import { Accordion, Disclosure, SearchField, Tool } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import {

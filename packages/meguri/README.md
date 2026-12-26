@@ -1,15 +1,15 @@
 # meguri
 
-An editor for diagrams in the look of [Soroe UI](https://github.com/aozame-io/soroe/tree/main/packages/ui), for
+An editor for diagrams in the look of [Najimu](https://github.com/aozame-io/najimu), for
 React, Preact and hono/jsx: shapes that are joined by lines, on one page or several, with a file format of its own and `.drawio` files.
 
 This is an early version: names and props can still change.
 
 ```sh
-bun add meguri@alpha @soroe/ui@alpha   # or npm i, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui   # or npm i, pnpm add, yarn add
 ```
 
-Write `@alpha` on both: without it some package managers take an older `@soroe/ui`, which the editor does not work with.
+Write `@alpha` on `meguri`, which has no other version yet. The editor works with `@najimu/ui` 0.1.
 
 ```tsx
 import { DiagramEditor, readDiagram, writeDiagram } from 'meguri/react';
@@ -46,12 +46,12 @@ export function Plan() {
   says how. With `screenList`, the reader chooses the screen of a shape from a list.
 - **Comments.** With the prop `author`, people comment on a place in the drawing, answer and settle, also where the
   drawing itself is only looked at. The comments are in the file.
-- **In the colors of Soroe UI.** The panels come from the tokens of `@soroe/ui`, in the light and the dark theme, in
+- **In the colors of Najimu.** The panels come from the tokens of `@najimu/ui`, in the light and the dark theme, in
   English, Japanese or Chinese as `UiProvider` says. The drawing keeps the colors of its file.
 
 The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
 bundler for CSS puts `<DiagramStyles />` on the page once; a page without a build at all links
-`meguri/styles.css` after `@soroe/ui/styles.css`.
+`meguri/styles.css` after `@najimu/ui/styles.css`.
 
 [Getting started](https://github.com/aozame-io/meguri/blob/main/docs/start.md) puts it into an app in five minutes.
 The [guide](https://github.com/aozame-io/meguri/blob/main/docs/editor.md) has all of it, also in

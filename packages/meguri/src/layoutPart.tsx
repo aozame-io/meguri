@@ -3,7 +3,7 @@
 import type { Commands } from '@meguri-dev/core';
 import { type LayoutName, LAYOUTS } from '@meguri-dev/core/internal';
 
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 

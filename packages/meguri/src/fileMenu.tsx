@@ -5,7 +5,7 @@ import { hasExports } from '@meguri-dev/core/internal';
 
 import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
-import { Menu, MenuItem, MenuSeparator } from '#soroe-ui';
+import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import type { DownloadKind, Wanted } from './downloads';
 import { PictureWindow, type Pictured } from './pictureWindow';

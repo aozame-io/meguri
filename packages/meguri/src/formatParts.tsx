@@ -11,7 +11,7 @@ import {
   withLine,
 } from '@meguri-dev/core/internal';
 
-import { Choice } from '#soroe-ui';
+import { Choice } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { swatchesOf } from './swatches';

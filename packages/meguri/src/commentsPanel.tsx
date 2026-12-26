@@ -4,7 +4,7 @@ import type { Comment, Editor, Remark } from '@meguri-dev/core';
 import { isComposing, newId } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
-import { Badge, Button, Choice, Muted, RelativeTime, TextArea, Tool } from '#soroe-ui';
+import { Badge, Button, Choice, Muted, RelativeTime, TextArea, Tool } from '#najimu-ui';
 
 import type { KeyEvent } from './events';
 import type { Commenting } from './useComments';

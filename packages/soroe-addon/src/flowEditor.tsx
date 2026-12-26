@@ -1,9 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import { emit, indexEntries, on, storyFrame } from '@soroe/soroe/preview-api';
+import { Button, Muted, Notice } from '@najimu/ui/preact';
 
-import '@soroe/ui/styles.css';
-import { Button, Muted, Notice } from '@soroe/ui/preact';
+import '@najimu/ui/styles.css';
+import { emit, indexEntries, on, storyFrame } from '@soroe/soroe/preview-api';
 import {
   DiagramEditor,
   readDiagram,

@@ -14,7 +14,7 @@ import { isPlayable } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, PlayIcon, ResetIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#soroe-ui';
+import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';

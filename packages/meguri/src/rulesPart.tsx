@@ -4,7 +4,7 @@ import type { Commands, Rule, Thing } from '@meguri-dev/core';
 import { isFor, legendOf, MOST_RULES } from '@meguri-dev/core/internal';
 
 import { useId, useRef } from '#jsx';
-import { Button, Dialog, DialogActions, Muted } from '#soroe-ui';
+import { Button, Dialog, DialogActions, Muted } from '#najimu-ui';
 
 import type { PanelProps } from './formatParts';
 import { RuleCard } from './ruleCard';

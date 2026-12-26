@@ -5,7 +5,7 @@ import { darkOf, hasStyles, partsAt, stylesFor } from '@meguri-dev/core/internal
 
 import { BoldIcon, ItalicIcon, PlusIcon, TrashIcon } from '#icons';
 import { useState } from '#jsx';
-import { Menu, MenuItem, Muted, ToolButton } from '#soroe-ui';
+import { Menu, MenuItem, Muted, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorChooser, ColorRow, NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
