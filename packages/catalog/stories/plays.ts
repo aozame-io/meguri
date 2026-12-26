@@ -14,6 +14,7 @@ import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { layOnPaper, makePicture, writeBeside, writeDocument, writeLook } from './diagramFiles';
 import { askInFlow } from './diagramFlow';
+import { sizeFrame } from './diagramFrameSizes';
 import { layInGrid } from './diagramGrid';
 import { addGuideLine } from './diagramGuides';
 import { pullToOrder } from './diagramHands';
@@ -86,6 +87,7 @@ export const plays = {
   layInGrid,
   playVideo,
   putSection,
+  sizeFrame,
   answerCard,
   maskPicture,
   turnToEvening,

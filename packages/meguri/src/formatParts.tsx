@@ -6,6 +6,7 @@ import { placedAt, turnedTo } from '@meguri-dev/core/internal';
 import { Choice } from '#najimu-ui';
 
 import { ColorRow, NumberRow } from './fields';
+import { FrameRows } from './frameRows';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -57,6 +58,7 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
           }}
         />
       </div>
+      <FrameRows editor={editor} words={words} shape={shape} />
     </section>
   );
 }

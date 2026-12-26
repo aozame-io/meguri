@@ -5,7 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { all, clear, draw, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import type { PrintLook } from '../src/printing';
+import { printed, type PrintLook } from '../src/printing';
 import { PrintWindow } from '../src/printWindow';
 import { en } from '../src/wordsEn';
 
@@ -111,4 +111,35 @@ test('so many sheets that the browser would stop are not printed', async () => {
   expect(asked).toEqual([]);
   await set('Percent', '100');
   expect(button().disabled).toBe(false);
+});
+
+test('each frame gets a sheet of its own size, and what is around them is left out', async () => {
+  const frame = (id: string, place: string): string =>
+    vertex(id, id, 'container=1;collapsible=0;', place);
+  const mixed = cells(
+    frame('B4', 'x="900" y="20" width="1012" height="1433"') +
+      frame('A4', 'x="0" y="0" width="827" height="1169"') +
+      vertex('note', 'Beside', '', 'x="0" y="3000" width="100" height="40"'),
+  );
+  const asked = await open(mixed, page(100, 100));
+  await set('Paper', 'frames');
+  expect(said()).toBe('3 sheets');
+  expect(preview()).toContain('>A4<');
+  expect(preview()).not.toContain('Beside');
+  button().click();
+  const [look] = asked;
+  if (look === undefined) throw new Error('nothing is printed');
+  const made = printed(await readDrawio(fileOf(mixed, page(100, 100))), 'All', {}, look);
+  // From left to right, whichever was drawn first
+  expect(made.indexOf('>A4<')).toBeLessThan(made.indexOf('>B4<'));
+  expect(made).toContain('@page p0{size:210.058mm 296.926mm');
+  expect(made).toContain('@page p0-1{size:257.048mm 363.982mm');
+  expect(made).toContain('@page p1{');
+  expect(made).not.toContain('Beside');
+});
+
+test('without frames there is no such choice', async () => {
+  await open(page(100, 100));
+  const options = [...(field('Paper')?.querySelectorAll('option') ?? [])].map(({ value }) => value);
+  expect(options).not.toContain('frames');
 });

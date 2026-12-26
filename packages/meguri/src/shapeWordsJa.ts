@@ -33,6 +33,7 @@ export const SHAPE_NAMES: ShapeWords = {
   phoneScreen: 'スマホの画面',
   tabletScreen: 'タブレットの画面',
   desktopScreen: 'パソコンの画面',
+  paperFrame: '紙',
   dialogScreen: 'ダイアログ',
   section: 'セクション',
   stackFrame: 'フレーム（自動レイアウト）',
@@ -222,6 +223,7 @@ export const SHAPE_USES: ShapeWords = {
   phoneScreen: '画面 スマートフォン 携帯 アプリ 試作',
   tabletScreen: '画面 アイパッド アプリ 試作',
   desktopScreen: '画面 PC デスクトップ ブラウザー ウェブ サイト 試作',
+  paperFrame: 'A4 用紙 ポスター チラシ 印刷 はがき 名刺 A3 A5 B4 B5 フレーム',
   dialogScreen: '画面 確認 窓 モーダル ポップアップ 警告 重ねる 試作',
   section: '区切り まとめる 画面 グループ 見出し 範囲 区画',
   stackFrame:

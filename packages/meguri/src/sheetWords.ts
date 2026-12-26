@@ -1,5 +1,7 @@
-/** The words for the paper of a page and for what lies behind the drawing, in each language. */
-export type SheetWords = {
+/** The words for the paper of a page, for what lies behind the drawing, and for the sizes of frames, in each language. */
+import { FRAME_WORDS, type FrameWords } from './frameWords';
+
+export type SheetWords = FrameWords & {
   /** The title of that part. */
   sheets: string;
   noSheets: string;
@@ -16,6 +18,7 @@ export type SheetWords = {
 
 export const SHEET_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SheetWords>> = {
   en: {
+    ...FRAME_WORDS.en,
     sheets: 'Paper and background',
     noSheets: 'No sheets',
     otherSheet: 'Another size',
@@ -29,6 +32,7 @@ export const SHEET_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SheetWords>> = {
     pictureWidth: 'Width of the picture',
   },
   ja: {
+    ...FRAME_WORDS.ja,
     sheets: '用紙と背景',
     noSheets: '用紙なし',
     otherSheet: 'ほかの大きさ',
@@ -42,6 +46,7 @@ export const SHEET_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SheetWords>> = {
     pictureWidth: '画像の幅',
   },
   zh: {
+    ...FRAME_WORDS.zh,
     sheets: '纸张与背景',
     noSheets: '无纸张',
     otherSheet: '其他大小',
