@@ -5,6 +5,7 @@
 import type { About } from './about';
 import type { Body } from './body';
 import type { Box, Point } from './canvas/geometry';
+import type { Size } from './canvas/view';
 import type { Chart } from './chart';
 import type { Arranged } from './columns';
 import type { Comment } from './comment';
@@ -24,6 +25,7 @@ import type { RichText } from './rich';
 import type { Routed } from './routing';
 import type { Rule } from './rule';
 import type { Way } from './shapes/knots';
+import type { Backdrop } from './sheet';
 import type { Slide } from './slide';
 import type { Styled, Styles } from './style';
 
@@ -152,6 +154,10 @@ export type Page = {
   /** What the speaker wants to say. The others do not see it. */
   readonly notes?: string | undefined;
   readonly guides?: PageGuides | undefined;
+  /** The size of the sheets of paper it is meant for, in hundredths of an inch. Left out, no sheets are shown. */
+  readonly paper?: Size | undefined;
+  /** What lies behind all things. */
+  readonly backdrop?: Backdrop | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;

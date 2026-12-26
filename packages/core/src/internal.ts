@@ -80,6 +80,7 @@ export { darkOf } from './draw/dark';
 export { partsAt } from './editor/styles';
 export { ENTRANCES, pageAfter } from './entrance';
 export { hasStyles, stylesFor } from './style';
+export { picturesOf } from './editor/pictures';
 export { type TableAxis } from './editor/tableEdits';
 export { CELL_LINE_KINDS, type CellLines } from './editor/tableLines';
 export {
