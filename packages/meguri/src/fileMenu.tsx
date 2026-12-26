@@ -21,6 +21,7 @@ import { PictureWindow, type Pictured } from './pictureWindow';
 import { PresentWindow, type Presented } from './presentWindow';
 import type { PrintLook } from './printing';
 import { PrintWindow } from './printWindow';
+import type { TemplateWindow } from './templateWindow';
 import type { DiagramWords } from './words';
 import { XmlWindow, type Written } from './xmlWindow';
 
@@ -35,8 +36,7 @@ export type FileMenuProps = {
   hasSteps: boolean;
   /** The ids of the windows that two of the items open. */
   fromTextId: string;
-  fromTemplateId: string;
-  onTemplates: () => void;
+  templateWindow: TemplateWindow | undefined;
   /** Opens the text beside the drawing, or closes it. */
   onText: () => void;
   onOpen: () => void;
@@ -83,7 +83,7 @@ const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => 
 
 /** What the drawing comes from, and what is made of it. */
 export function FileMenu(props: FileMenuProps) {
-  const { stage, words, readOnly, hasSteps, fromTextId, fromTemplateId, onSave, onDownload } =
+  const { stage, words, readOnly, hasSteps, fromTextId, templateWindow, onSave, onDownload } =
     props;
   const [pictureId, printId, documentId, xmlId] = [useId(), useId(), useId(), useId()];
   const databaseId = useId();
@@ -110,11 +110,11 @@ export function FileMenu(props: FileMenuProps) {
         {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
         {readOnly ? null : (
           <>
-            {hasSteps && props.templates.length === 0 ? null : (
+            {templateWindow === undefined ? null : (
               <MenuItem
                 title={words.fromTemplate}
-                opens={fromTemplateId}
-                onClick={props.onTemplates}
+                opens={templateWindow.id}
+                onClick={templateWindow.ask}
               />
             )}
             {hasSteps ? null : (

@@ -252,6 +252,7 @@ export function FormatPanel({
       ) : (
         <PlacePart {...some} shape={single} />
       )}
+      {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <CombinePart key={ids.join(' ')} commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
@@ -292,7 +293,6 @@ export function FormatPanel({
       {shape === undefined || isCell || isText ? null : (
         <MotionPart editor={editor} commands={commands} words={words} shape={shape} />
       )}
-      {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <TagRows editor={editor} commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>

@@ -212,6 +212,10 @@ The name comes from the file, so look it up in a list of your own and do not tak
 With `screenList`, the format panel has a field to choose the screen of a shape: `[{ name, title, group }]`, where `name`
 is what `screens` is asked for.
 
+To begin a prototype, put “Prototype of an app” from the [templates](#templates) on a page and press “Try”: it is a small shop to
+go through. For screens of your own, take “Phone screen” from the list of shapes twice, put a button on the first one, and
+choose the second one from “A press leads to” in the format panel. That draws the line, which can be drawn by hand as well.
+
 “Try the screens” in the bar shows them one at a time, from the chosen one or the first, and goes on as the lines say.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
 seen while you try the screens. Press beside the buttons, and for a moment you see where they are. The other moves are buttons below the screen. A page of your own has the button too, as
@@ -333,9 +337,11 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## Templates
 
-“Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and
+“Insert a template” in the File menu has sixteen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
 ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
 there already, in the language of the editor, and is made of ordinary shapes and lines.
+
+A page with nothing on it shows a button for this too, until the first shape is there.
 
 With `templates` the app adds its own, which come first. `drawing` is the text of a `.drawio` file, of which the first
 page is taken:

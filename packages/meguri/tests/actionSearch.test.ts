@@ -41,6 +41,12 @@ describe('what it lists', () => {
     expect(names()).toContain('Rectangle');
     expect(names()).toContain('Page: Grid');
   });
+  test('what makes and tries a prototype is found by that word', async () => {
+    await open();
+    await ask();
+    await write('prototype');
+    expect(names()).toEqual(['Insert a template']);
+  });
   test('each name once, and neither itself nor what cannot be pressed', async () => {
     await open({ diagram: pair });
     await ask();

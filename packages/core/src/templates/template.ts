@@ -4,7 +4,7 @@ import type { Home } from '../written/things';
 import { writtenThings } from '../written/written';
 
 export type Language = 'en' | 'ja' | 'zh';
-export type TemplateKind = 'flows' | 'software' | 'plans';
+export type TemplateKind = 'screens' | 'flows' | 'software' | 'plans';
 export type Template = {
   readonly kind: TemplateKind;
   /** The name comes first, then what stands in the drawing. */

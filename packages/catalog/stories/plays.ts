@@ -47,6 +47,7 @@ import {
 import { askOnTop } from './diagramPassages';
 import { formLine, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
+import { beginPrototype } from './diagramPrototype';
 import {
   chooseFirst,
   findAction,
@@ -87,6 +88,7 @@ export const plays = {
   growBadge,
   layInGrid,
   playVideo,
+  beginPrototype,
   putSection,
   sizeFrame,
   answerCard,
