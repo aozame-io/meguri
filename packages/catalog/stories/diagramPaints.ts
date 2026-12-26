@@ -17,7 +17,7 @@ export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Pro
   const paint = within(await part.findByRole('group', { name: 'Paint 1' }));
   await expect(paint.getAllByRole('group')).toHaveLength(2);
   await userEvent.selectOptions(paint.getByRole('combobox', { name: 'Kind' }), 'lines');
-  await userEvent.type(paint.getByRole('spinbutton', { name: 'Angle' }), '45');
-  await waitFor(() => expect(paint.getByRole('spinbutton', { name: 'Gap' })).toHaveValue(12));
+  await userEvent.type(paint.getByRole('spinbutton', { name: /^Angle/u }), '45');
+  await waitFor(() => expect(paint.getByRole('spinbutton', { name: /^Gap/u })).toHaveValue(12));
   await expect(paint.queryByRole('group')).toBeNull();
 }

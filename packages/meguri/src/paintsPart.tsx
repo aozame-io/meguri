@@ -65,13 +65,17 @@ function withStop({ stops }: Paint): Stop[] {
 
 type PaintRowsProps = Pick<SomeProps, 'words'> & {
   paint: Paint;
-  onChange: (paint: Paint, group?: string) => void;
+  /** Tells what to do with the paint as it is by then: two fields can change before the panel is drawn again. */
+  onChange: (change: (now: Paint) => Paint, group?: string) => void;
 };
 function StopRows({ words, paint, onChange }: PaintRowsProps) {
   const { stops } = paint;
   const set = (i: number, change: Partial<Stop>, group: string): void => {
     onChange(
-      { ...paint, stops: stops.map((stop, j) => (i === j ? { ...stop, ...change } : stop)) },
+      (now) => ({
+        ...now,
+        stops: now.stops.map((stop, j) => (i === j ? { ...stop, ...change } : stop)),
+      }),
       `${group} ${String(i)}`,
     );
   };
@@ -89,7 +93,7 @@ function StopRows({ words, paint, onChange }: PaintRowsProps) {
           <ToolButton
             icon={<TrashIcon />}
             label={words.removeStop(i + 1)}
-            onClick={() => onChange({ ...paint, stops: stops.toSpliced(i, 1) })}
+            onClick={() => onChange((now) => ({ ...now, stops: now.stops.toSpliced(i, 1) }))}
           />
         )}
       </div>
@@ -121,7 +125,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
   const [first] = stops;
   const isGradient = isBlend(paint);
   const set = (change: Partial<Paint>, group: string): void =>
-    onChange({ ...paint, ...change }, group);
+    onChange((now) => ({ ...now, ...change }), group);
   return (
     <>
       {isGradient ? (
@@ -133,8 +137,9 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           swatches={swatchesOf(words.colorNames)}
           swatchesLabel={words.swatches}
           onChange={(color) => {
-            if (first === undefined || color === undefined) return;
-            set({ stops: stops.with(0, { ...first, color }) }, 'color');
+            if (color === undefined) return;
+            const colored = (stop: Stop, i: number): Stop => (i === 0 ? { ...stop, color } : stop);
+            onChange((now) => ({ ...now, stops: now.stops.map(colored) }), 'color');
           }}
         />
       )}
@@ -186,17 +191,25 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
 /** Gradients and patterns over the fill of the chosen shapes, the uppermost first. */
 export function PaintsPart({ editor, words, ids, look }: SomeProps & { look: Look }) {
   const { paints = [] } = look;
-  const set = (next: readonly Paint[], group?: string): void => {
+  const set = (change: (now: readonly Paint[]) => readonly Paint[], group?: string): void => {
     editor.edit(
       (page) =>
         patched(page, ids, (thing) =>
           thing.kind === 'shape'
-            ? { ...thing, look: { ...thing.look, paints: soundPaints(next) } }
+            ? {
+                ...thing,
+                look: { ...thing.look, paints: soundPaints(change(thing.look.paints ?? [])) },
+              }
             : thing,
         ),
       group === undefined ? {} : { group: `paint ${group}` },
     );
   };
+  const setOne = (i: number, change: (now: Paint) => Paint, group?: string): void =>
+    set(
+      (now) => now.map((paint, j) => (i === j ? change(paint) : paint)),
+      group === undefined ? undefined : `${String(i)} ${group}`,
+    );
   const { paintKinds } = words;
   return (
     <section className={s['part']} aria-label={words.paints}>
@@ -206,7 +219,7 @@ export function PaintsPart({ editor, words, ids, look }: SomeProps & { look: Loo
           <ToolButton
             icon={<PlusIcon />}
             label={words.addPaint}
-            onClick={() => set([...paints, begun(look.fill)])}
+            onClick={() => set((now) => [...now, begun(look.fill)])}
           />
         )}
       </div>
@@ -223,27 +236,25 @@ export function PaintsPart({ editor, words, ids, look }: SomeProps & { look: Loo
                 label={words.paintKind}
                 value={paint.as}
                 options={PAINT_KINDS.map((kind) => [kind, paintKinds[kind]] as const)}
-                onChange={(as) => set(paints.with(i, turnedInto(paint, as, look.fill)))}
+                onChange={(as) => setOne(i, (now) => turnedInto(now, as, look.fill))}
               />
               {isBlend(paint) && paint.stops.length < MOST_STOPS ? (
                 <ToolButton
                   icon={<PlusIcon />}
                   label={words.addStop}
-                  onClick={() => set(paints.with(i, { ...paint, stops: withStop(paint) }))}
+                  onClick={() => setOne(i, (now) => ({ ...now, stops: withStop(now) }))}
                 />
               ) : null}
               <ToolButton
                 icon={<TrashIcon />}
                 label={words.removePaint(i + 1)}
-                onClick={() => set(paints.toSpliced(i, 1))}
+                onClick={() => set((now) => now.toSpliced(i, 1))}
               />
             </div>
             <PaintRows
               words={words}
               paint={paint}
-              onChange={(next, group) =>
-                set(paints.with(i, next), group === undefined ? undefined : `${String(i)} ${group}`)
-              }
+              onChange={(change, group) => setOne(i, change, group)}
             />
           </div>
         ))
