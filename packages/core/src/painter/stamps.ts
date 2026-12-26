@@ -8,13 +8,12 @@ import { realOf } from './forms';
 
 /** The sides of a sheet, in dots. */
 const SIDE = 2048;
-/** So many dots there may be on all of them. Then they are begun anew. */
-const MOST = 12 * SIDE * SIDE;
+/** So many dots there may be on all of them, which are about 100 MB: a phone closes a page that takes too much. Then they are begun anew. */
+const MOST = 6 * SIDE * SIDE;
 /** Beside a stamp, so that nothing of the next one is seen in it. */
 const EDGE = 1;
 
 type Sheet = {
-  readonly pen: CanvasRenderingContext2D;
   readonly texture: WebGLTexture;
   readonly wide: number;
   readonly high: number;
@@ -24,9 +23,6 @@ type Sheet = {
   row: number;
   /** The program has not heard of it: it cannot while it asks for a stamp. */
   isNew: boolean;
-  /** From where to where it is another than the texture. */
-  from: number;
-  to: number;
 };
 /** The left upper corner in the drawing, the size there, and how it is drawn with one dot to a unit. */
 type Drawn = {
@@ -69,6 +65,11 @@ export class Stamps {
   readonly #kept = new Map<number, Kept>();
   readonly #pictures = new Map<string, HTMLImageElement>();
   #sheets: Sheet[] = [];
+  /** The sheet that is being filled, and the canvas for it, from where to where that is another than the texture. All sheets are filled on this one. */
+  #open: Sheet | undefined;
+  #pen: CanvasRenderingContext2D | undefined;
+  #from = SIDE;
+  #to = 0;
   /** The colors for the paper. */
   shade: (color: string) => string = (color) => color;
 
@@ -102,6 +103,13 @@ export class Stamps {
       this.#gl.deleteTexture(texture);
     });
     this.#sheets = [];
+    this.#open = undefined;
+  }
+  /** Gives back what it holds: some browsers keep the dots of a canvas long after nobody has it any more. */
+  destroy(): void {
+    this.clear();
+    if (this.#pen !== undefined) this.#pen.canvas.width = 0;
+    this.#pen = undefined;
   }
   /** What the program calls (`painter.rs`), which says there what it gets. */
   draw(number: number, scale: number, part: Float64Array): number[] {
@@ -117,37 +125,31 @@ export class Stamps {
   }
   /** Gives the card what was drawn since the last time. */
   hand(): void {
-    const gl = this.#gl;
-    const changed = this.#sheets.filter(({ from, to }) => to > from);
-    if (changed.length === 0) return;
+    this.#handOpen();
     this.#sheets.forEach((sheet, index) => {
       if (sheet.isNew) this.#onSheet(index, sheet);
       sheet.isNew = false;
     });
+  }
+
+  #handOpen(): void {
+    if (this.#open !== undefined && this.#pen !== undefined && this.#to > this.#from)
+      this.#send(this.#open, this.#pen, this.#from, this.#to);
+    [this.#from, this.#to] = [SIDE, 0];
+  }
+  /** The rows of a canvas for the texture of a sheet. */
+  #send({ texture, wide }: Sheet, { canvas }: CanvasRenderingContext2D, from: number, to: number) {
+    const gl = this.#gl;
     gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    changed.forEach((sheet) => {
-      const { pen, texture, wide, from, to } = sheet;
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, from);
-      gl.texSubImage2D(
-        gl.TEXTURE_2D,
-        0,
-        0,
-        from,
-        wide,
-        to - from,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        pen.canvas,
-      );
-      Object.assign(sheet, { from: sheet.high, to: 0 });
-    });
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, from);
+    const { RGBA, UNSIGNED_BYTE } = gl;
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, from, wide, to - from, RGBA, UNSIGNED_BYTE, canvas);
     gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.bindTexture(gl.TEXTURE_2D, null);
   }
-
   #penOf(width: number, height: number): CanvasRenderingContext2D {
     const canvas = this.#page.createElement('canvas');
     Object.assign(canvas, { width, height });
@@ -164,26 +166,22 @@ export class Stamps {
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, wide, high);
     gl.bindTexture(gl.TEXTURE_2D, null);
-    const pen = this.#penOf(wide, high);
-    const sheet = { pen, texture, wide, high, isNew: true, x: 0, y: 0, row: 0, from: high, to: 0 };
+    const sheet = { texture, wide, high, isNew: true, x: 0, y: 0, row: 0 };
     this.#sheets.push(sheet);
     return sheet;
   }
-  /** A sheet with room for that at its `x` and `y`. */
+  /** Room on the open sheet, or on another that is opened. */
   #room(wide: number, high: number): Sheet | undefined {
-    const fits = (sheet: Sheet): boolean => {
-      if (sheet.x + wide <= sheet.wide && sheet.y + Math.max(sheet.row, high) <= sheet.high)
-        return true;
-      if (wide > sheet.wide || sheet.y + sheet.row + high > sheet.high) return false;
-      Object.assign(sheet, { x: 0, y: sheet.y + sheet.row, row: 0 });
-      return true;
-    };
-    // Those before it are nearly full
-    const last = this.#sheets.findLast((sheet) => sheet.wide === SIDE);
-    if (last !== undefined && fits(last)) return last;
-    return wide > SIDE / 2 || high > SIDE / 2
-      ? this.#newSheet(wide, high)
-      : this.#newSheet(SIDE, SIDE);
+    const open = this.#open;
+    if (open !== undefined) {
+      if (open.x + wide > SIDE) Object.assign(open, { x: 0, y: open.y + open.row, row: 0 });
+      if (open.y + Math.max(open.row, high) <= SIDE) return open;
+    }
+    this.#handOpen();
+    this.#open = this.#newSheet(SIDE, SIDE);
+    this.#pen ??= this.#penOf(SIDE, SIDE);
+    this.#pen.clearRect(0, 0, SIDE, SIDE);
+    return this.#open;
   }
   #stamped(drawn: Drawn, scale: number, part: Float64Array): number[] {
     const [left = 0, top = 0, right = 0, bottom = 0] = part;
@@ -193,9 +191,11 @@ export class Stamps {
     if (width <= 0 || height <= 0) return [0];
     const dots = Math.min(scale, (this.#largest - 4 * EDGE) / Math.max(width, height));
     const [wide, high] = [Math.ceil(width * dots) + 1, Math.ceil(height * dots) + 1];
-    const sheet = this.#room(wide + 2 * EDGE, high + 2 * EDGE);
-    if (sheet === undefined) return [];
-    const { pen } = sheet;
+    const [needsWide, needsHigh] = [wide + 2 * EDGE, high + 2 * EDGE];
+    const isOwn = needsWide > SIDE / 2 || needsHigh > SIDE / 2;
+    const sheet = isOwn ? this.#newSheet(needsWide, needsHigh) : this.#room(needsWide, needsHigh);
+    const pen = isOwn && sheet !== undefined ? this.#penOf(needsWide, needsHigh) : this.#pen;
+    if (sheet === undefined || pen === undefined) return [];
     const [toX, toY] = [sheet.x + EDGE, sheet.y + EDGE];
     pen.save();
     pen.beginPath();
@@ -204,10 +204,15 @@ export class Stamps {
     pen.setTransform(dots, 0, 0, dots, toX - x * dots, toY - y * dots);
     drawn.draw(pen);
     pen.restore();
-    sheet.x += wide + 2 * EDGE;
-    sheet.row = Math.max(sheet.row, high + 2 * EDGE);
-    sheet.from = Math.min(sheet.from, sheet.y);
-    sheet.to = Math.max(sheet.to, sheet.y + sheet.row);
+    if (isOwn) {
+      this.#send(sheet, pen, 0, needsHigh);
+      pen.canvas.width = 0;
+    } else {
+      sheet.x += needsWide;
+      sheet.row = Math.max(sheet.row, needsHigh);
+      this.#from = Math.min(this.#from, sheet.y);
+      this.#to = Math.max(this.#to, sheet.y + sheet.row);
+    }
     return [this.#sheets.indexOf(sheet), toX, toY, toX + wide, toY + high, x, y, dots];
   }
 

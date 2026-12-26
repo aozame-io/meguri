@@ -161,7 +161,8 @@ function brushOn(
   };
   return {
     paint(what, quick) {
-      if (isBroken) return undefined;
+      // Nothing can be made on a lost one, which would break the program off
+      if (isBroken || gl.isContextLost()) return undefined;
       if (painted !== undefined && !(painted.quick && !quick) && isSame(painted.what, what))
         return { moving: false };
       painted = undefined;
@@ -180,7 +181,8 @@ function brushOn(
       } catch {
         // It broke off in the middle of something, and is not used again
       }
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      stamps.destroy();
+      if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }
