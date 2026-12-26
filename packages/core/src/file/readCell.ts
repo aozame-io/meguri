@@ -22,6 +22,7 @@ import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { bodyOf } from './bodies';
+import { borderOf } from './borders';
 import { colorOf } from './color';
 import { clipsOf, columnsOf } from './columns';
 import { componentOf, linksOf } from './components';
@@ -35,6 +36,7 @@ import { textFlowOf } from './flows';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { paintsOf } from './paints';
 import { passageOf } from './passages';
 import { portsIn } from './ports';
 import { routeIn } from './routes';
@@ -64,6 +66,7 @@ function lookOf(find: Find, isLine: boolean): Look {
       ['north', 'east', 'south', 'west', 'radial'],
       'south',
     ),
+    ...(isLine ? {} : { ...paintsOf(find), ...borderOf(find) }),
     body: isLine ? undefined : colorOf(find('swimlaneFillColor')),
     stroke: colorOf(find('strokeColor'), LOOK.stroke),
     strokeWidth: Math.max(0, numberOf(find('strokeWidth'), 1)),

@@ -84,7 +84,8 @@ function darksFor(thing: Drawn, was: Styles, is: Styles): Darks | undefined {
     if (style.dark !== undefined) now.set(style.color, style.dark);
   });
   const { fill, gradient, body, stroke } = look;
-  const used = new Set([fill, gradient, body, stroke, textLook.color, textLook.back]);
+  const over = look.paints?.flatMap(({ stops }) => stops.map((stop) => stop.color)) ?? [];
+  const used = new Set([fill, gradient, body, stroke, textLook.color, textLook.back, ...over]);
   const next = Object.fromEntries([...now].filter(([light]) => used.has(light)));
   if (JSON.stringify(next) === JSON.stringify(darks ?? {})) return darks;
   // The cell of a file may say other ones, so that there are none has to be said too

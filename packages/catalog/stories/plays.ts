@@ -1,3 +1,4 @@
+import { changeBorder } from './diagramBorders';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -11,6 +12,7 @@ import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
+import { addPaint } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -46,6 +48,8 @@ export const plays = {
   makeChart,
   writeXml,
   giveLines,
+  addPaint,
+  changeBorder,
   showFormat,
   startButton,
   askInFlow,

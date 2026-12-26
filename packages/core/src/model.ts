@@ -1,5 +1,7 @@
-/** What a drawing is made of: values that never change, so an edit makes a new page that shares the rest with the old one.
- * The form is our own; file/ reads `.drawio` files into it and writes it back. */
+/**
+ * What a drawing is made of. These are values: nothing in them ever changes, and an edit makes a new page that shares
+ * everything else with the old one. The form is our own; file/ reads `.drawio` files into it and writes it back.
+ */
 import type { About } from './about';
 import type { Body } from './body';
 import type { Box, Point } from './canvas/geometry';
@@ -11,77 +13,22 @@ import type { Flow } from './flow';
 import { newId } from './id';
 import type { Jump } from './jump';
 import type { Kit } from './kit';
+import type { Look, TextLook } from './look';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
 import type { RichText } from './rich';
 import type { Routed } from './routing';
 import type { Rule } from './rule';
-import type { Fade, Shade } from './shade';
 import type { Way } from './shapes/knots';
-import type { Sketch } from './sketch';
 import type { Slide } from './slide';
-import type { Sides } from './stack';
 import type { Styled, Styles } from './style';
-import type { TextFlow } from './textFlow';
 
 export type { About, Datum } from './about';
 export type { Flow } from './flow';
+export { LOOK, TEXT_LOOK, type Look, type TextLook } from './look';
 export type { Fade } from './shade';
 export type { RichText, Run } from './rich';
 export { SKETCH_FILLS, type Sketch, type SketchFill } from './sketch';
-
-export type Look = {
-  /** A CSS color, or nothing for no fill. */
-  readonly fill: string | undefined;
-  /** A second color that the fill runs into. */
-  readonly gradient: string | undefined;
-  readonly gradientTo: 'north' | 'east' | 'south' | 'west' | 'radial';
-  /** The color of a lane below its title; nothing lets the paper be seen. */
-  readonly body: string | undefined;
-  readonly stroke: string | undefined;
-  readonly strokeWidth: number;
-  /** The lengths of the dashes and the gaps, for a line of width 1; none for a whole line. */
-  readonly dash: readonly number[];
-  /** Those lengths are for a line of any width. */
-  readonly dashStays?: boolean | undefined;
-  /** From 0 to 1. */
-  readonly opacity: number;
-  readonly fade?: Fade | undefined;
-  readonly rounded: boolean;
-  readonly shadow: boolean;
-  /** Left out, it is the usual shadow. */
-  readonly shade?: Shade | undefined;
-  /** Drawn as if by hand. */
-  readonly sketch: Sketch | undefined;
-};
-
-export type TextLook = TextFlow & {
-  readonly size: number;
-  readonly family: string;
-  readonly color: string;
-  readonly bold: boolean;
-  readonly italic: boolean;
-  readonly underline: boolean;
-  readonly strike: boolean;
-  /** From one line to the next, in text sizes. */
-  readonly lineHeight: number;
-  /** Between the letters, in pixels. Less than 0, they stand closer. */
-  readonly letterSpacing: number;
-  readonly align: 'left' | 'center' | 'right';
-  readonly valign: 'top' | 'middle' | 'bottom';
-  /** Whether long lines go on below; else they run over the edge. */
-  readonly wraps: boolean;
-  /** Written from the bottom to the top. */
-  readonly sideways: boolean;
-  /** It is not shown. */
-  readonly unseen?: boolean | undefined;
-  /** A color behind the letters. */
-  readonly back: string | undefined;
-  readonly edge?: string | undefined;
-  /** Beside, above or below the shape rather than on it: -1, 0 or 1 on each axis. */
-  readonly beside: Point;
-  readonly inset: Sides;
-};
 
 /** What was read from a file, so that writing changes only what was edited. */
 export type Kept = {
@@ -215,37 +162,6 @@ export type Diagram = {
   readonly kept: XmlElement | undefined;
 };
 
-export const LOOK: Look = {
-  fill: '#ffffff',
-  gradient: undefined,
-  gradientTo: 'south',
-  body: undefined,
-  stroke: '#000000',
-  strokeWidth: 1,
-  dash: [],
-  opacity: 1,
-  rounded: false,
-  shadow: false,
-  sketch: undefined,
-};
-export const TEXT_LOOK: TextLook = {
-  size: 12,
-  family: 'Helvetica',
-  color: '#000000',
-  bold: false,
-  italic: false,
-  underline: false,
-  strike: false,
-  lineHeight: 1.2,
-  letterSpacing: 0,
-  align: 'center',
-  valign: 'middle',
-  wraps: true,
-  sideways: false,
-  back: undefined,
-  beside: { x: 0, y: 0 },
-  inset: { top: 2, right: 2, bottom: 2, left: 2 },
-};
 export const NO_ARROW: Arrow = { head: 'none', size: 6, filled: true };
 
 export const plain = (text: RichText): string => text.map((run) => run.text).join('');

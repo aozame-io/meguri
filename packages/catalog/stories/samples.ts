@@ -1,5 +1,6 @@
 /** The drawings of the stories, by the names that the stories have for them. */
 import { unfolding } from './sampleActions';
+import { borders } from './sampleBorders';
 import { process } from './sampleBpmn';
 import { catalog, orderSent } from './sampleCatalog';
 import { columns } from './sampleColumns';
@@ -27,6 +28,7 @@ import { steps } from './sampleLists';
 import { circle } from './sampleMath';
 import { mermaid } from './sampleMermaid';
 import { office } from './sampleNetwork';
+import { paints } from './samplePaints';
 import { phone } from './samplePassages';
 import { cup } from './samplePen';
 import { hills } from './samplePictures';
@@ -51,6 +53,8 @@ export const samples = {
   signs,
   steps,
   room,
+  paints,
+  borders,
   shelf,
   talk,
   longPage,
