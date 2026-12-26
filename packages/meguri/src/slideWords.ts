@@ -1,4 +1,11 @@
-import type { SlideLayout, Slot, ThemeColor, ThemeFonts, ThemeName } from '@meguri-dev/core';
+import type {
+  Entrance,
+  SlideLayout,
+  Slot,
+  ThemeColor,
+  ThemeFonts,
+  ThemeName,
+} from '@meguri-dev/core';
 import type { SlideSize } from '@meguri-dev/core/internal';
 
 /** The words about slides, in each language. */
@@ -28,6 +35,16 @@ export type SlideWords = {
   /** What its colors are called among the styles. */
   themeColors: Readonly<Record<ThemeColor, string>>;
   themeFonts: Readonly<Record<keyof ThemeFonts, string>>;
+  /** What comes up later than the slide. */
+  entrance: string;
+  entersAs: string;
+  entrances: Readonly<Record<Entrance['as'] | 'none', string>>;
+  /** The chosen things do not all come in the same way. */
+  entersMixed: string;
+  entersAt: (turn: number, turns: number) => string;
+  enterEarlier: string;
+  enterLater: string;
+  entersTogether: string;
 };
 
 export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
@@ -73,6 +90,14 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       accent4: 'Accent 4',
     },
     themeFonts: { title: 'Title font', body: 'Text font' },
+    entrance: 'Coming up',
+    entersAs: 'How',
+    entrances: { none: 'There at once', once: 'Appear', fade: 'Fade in', rise: 'Rise' },
+    entersMixed: 'Different',
+    entersAt: (turn, turns) => `Turn ${String(turn)} of ${String(turns)}`,
+    enterEarlier: 'Come earlier',
+    enterLater: 'Come later',
+    entersTogether: 'Together with others',
   },
   ja: {
     slides: 'スライド',
@@ -116,6 +141,19 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       accent4: '差し色 4',
     },
     themeFonts: { title: '見出しのフォント', body: '本文のフォント' },
+    entrance: '順番に出す',
+    entersAs: '出かた',
+    entrances: {
+      none: 'はじめから出す',
+      once: 'ぱっと出る',
+      fade: 'ふわっと出る',
+      rise: '下から出る',
+    },
+    entersMixed: 'ばらばら',
+    entersAt: (turn, turns) => `${String(turns)} 回中 ${String(turn)} 回目に出る`,
+    enterEarlier: '先に出す',
+    enterLater: '後に出す',
+    entersTogether: 'ほかのものと一緒に出す',
   },
   zh: {
     slides: '幻灯片',
@@ -159,5 +197,13 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       accent4: '强调色 4',
     },
     themeFonts: { title: '标题字体', body: '正文字体' },
+    entrance: '依次出现',
+    entersAs: '出现方式',
+    entrances: { none: '一开始就显示', once: '直接出现', fade: '淡入', rise: '从下方出现' },
+    entersMixed: '不一致',
+    entersAt: (turn, turns) => `第 ${String(turn)} 次出现，共 ${String(turns)} 次`,
+    enterEarlier: '提前出现',
+    enterLater: '延后出现',
+    entersTogether: '与其他内容一起出现',
   },
 };
