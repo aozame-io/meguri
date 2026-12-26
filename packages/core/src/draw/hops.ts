@@ -69,20 +69,37 @@ function crossings(mine: Way, other: Way): Point[] {
 const sameHops = (a: readonly Point[] = [], b: readonly Point[] = []): boolean =>
   a.length === b.length && a.every(({ x, y }, i) => x === b[i]?.x && y === b[i].y);
 
-/** Tells the lines that hop where they do. One for which nothing changed stays the same, and so does its mark. */
-export function addHops(order: readonly Thing[], lines: Overlaid<string, Laid>): void {
-  const before: Laid[] = [];
+/**
+ * Tells the lines that hop where they do. One for which nothing changed stays the same, and so does its mark. `last` has
+ * the lines as they were, and those that were laid again since: only what these cross is looked at.
+ */
+export function addHops(
+  order: readonly Thing[],
+  lines: Overlaid<string, Laid>,
+  last?: { readonly lines: ReadonlyMap<string, Laid>; readonly again: readonly Line[] },
+): void {
+  const before: Way[] = [];
+  /** The ways that are others now, as they were and as they are. */
+  const changed = last?.again.flatMap(({ id }) => {
+    const [was, now] = [last.lines.get(id), lines.get(id)];
+    return was === now ? [] : [was ?? [], now ?? []].flat();
+  });
+  const news = changed && { all: new Set(changed), ways: changed.map(wayOf) };
   // oxlint-disable-next-line no-restricted-syntax -- each line is held against those before it; runs at each step of a drag
   for (const { id } of order) {
     const laid = lines.get(id);
     if (laid === undefined) continue;
     const line = laid.ruled ?? laid.line;
-    if (line.jump !== undefined && !isCurve(laid.points, line)) {
-      const mine = wayOf(laid);
-      const hops = before.flatMap((other) => crossings(mine, wayOf(other)));
+    const mine = wayOf(laid);
+    const isNew =
+      news === undefined ||
+      news.all.has(laid) ||
+      news.ways.some((other) => crossings(mine, other).length > 0);
+    if (isNew && line.jump !== undefined && !isCurve(laid.points, line)) {
+      const hops = before.flatMap((other) => crossings(mine, other));
       if (!sameHops(laid.hops, hops)) lines.set(id, { ...laid, hops });
     }
-    before.push(laid);
+    before.push(mine);
   }
 }
 

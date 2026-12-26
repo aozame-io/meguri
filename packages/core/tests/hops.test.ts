@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test';
 import { sceneOf, type Scene } from '../src/draw/scene';
 import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
+import { moved } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Line, Page } from '../src/model';
@@ -88,6 +89,32 @@ test('the hop follows the line it goes over, and other lines keep their marks', 
     next,
   );
   expect(wayOf(gone)).toBe('M0 50L200 50');
+});
+
+test('step after step the hops are those of the page as it is, also where a line went away', async () => {
+  const many = Array.from({ length: 8 }, (_, i) => down(`v${String(i)}`, 20 + i * 22));
+  const page = await pageOf(
+    ...many,
+    across(jumping('gap')),
+    line('i', jumping('gap'), '0,80', '200,20'),
+  );
+  const steps = [
+    ['v3', 9],
+    ['v3', 400],
+    ['h', 5],
+    ['v3', -380],
+    ['v0', 30],
+  ] as const;
+  let now = page;
+  let scene = drawn(page);
+  steps.forEach(([id, x]) => {
+    now = moved(now, [id], { x, y: 3 });
+    scene = drawn(now, scene);
+    const fresh = drawn(now);
+    expect(['h', 'i'].map((one) => scene.lines.get(one)?.hops)).toEqual(
+      ['h', 'i'].map((one) => fresh.lines.get(one)?.hops),
+    );
+  });
 });
 
 test('files of both forms keep what a line does at crossings', async () => {
