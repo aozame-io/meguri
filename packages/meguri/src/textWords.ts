@@ -11,6 +11,17 @@ export type TextWords = {
   strike: string;
   /** Dots or numbers before the lines. */
   lists: Readonly<Record<'dot' | 'number', string>>;
+  /** The button for lines that reach from edge to edge. */
+  justify: string;
+  /** How the letters are shown. */
+  letterCase: string;
+  letterCases: Readonly<Record<'typed' | 'upper' | 'lower' | 'title', string>>;
+  /** What happens to a text that its shape has no room for. */
+  long: string;
+  longs: Readonly<Record<'over' | 'shrink' | 'cut', string>>;
+  /** With 0, as many as there is room for. */
+  maxLines: string;
+  paragraphGap: string;
   lineHeight: string;
   letterSpacing: string;
   /** How far the text stays from the edges of its shape. */
@@ -40,6 +51,18 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     underline: 'Underline',
     strike: 'Strikethrough',
     lists: { dot: 'List with dots', number: 'List with numbers' },
+    justify: 'Align both edges',
+    letterCase: 'Case',
+    letterCases: {
+      typed: 'As typed',
+      upper: 'All capitals',
+      lower: 'All small letters',
+      title: 'Capital first letters',
+    },
+    long: 'Without room',
+    longs: { over: 'Stand over the edge', shrink: 'Smaller letters', cut: 'End with “…”' },
+    maxLines: 'Most lines (0: any)',
+    paragraphGap: 'Paragraph spacing',
     lineHeight: 'Line height',
     letterSpacing: 'Letter spacing',
     textSides: 'Room at the sides',
@@ -62,6 +85,18 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     underline: '下線',
     strike: '取り消し線',
     lists: { dot: '箇条書き', number: '番号付きの箇条書き' },
+    justify: '両端そろえ',
+    letterCase: '大文字と小文字',
+    letterCases: {
+      typed: '入力のまま',
+      upper: 'すべて大文字',
+      lower: 'すべて小文字',
+      title: '単語の頭を大文字',
+    },
+    long: '入りきらないとき',
+    longs: { over: 'はみ出す', shrink: '文字を小さくする', cut: '「…」で切る' },
+    maxLines: '最大の行数（0 は制限なし）',
+    paragraphGap: '段落の間',
     lineHeight: '行間',
     letterSpacing: '字間',
     textSides: '文字の左右の余白',
@@ -84,6 +119,18 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     underline: '下划线',
     strike: '删除线',
     lists: { dot: '项目符号列表', number: '编号列表' },
+    justify: '两端对齐',
+    letterCase: '大小写',
+    letterCases: {
+      typed: '按输入显示',
+      upper: '全部大写',
+      lower: '全部小写',
+      title: '首字母大写',
+    },
+    long: '放不下时',
+    longs: { over: '超出边缘', shrink: '缩小文字', cut: '以“…”结尾' },
+    maxLines: '最多行数（0 为不限）',
+    paragraphGap: '段落间距',
     lineHeight: '行高',
     letterSpacing: '字间距',
     textSides: '文字左右边距',

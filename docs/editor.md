@@ -637,6 +637,20 @@ A part of a text can look another way. While you write, choose some letters: the
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
 set in the format panel is for the whole text, and takes the place of what its parts had.
 
+### Room for the text
+
+Four more things under “Text” say how a text goes with its shape:
+
+- “Without room” says what happens to a text that is too long. It stands over the edge, unless you choose “Smaller letters”,
+  which are as large as there is room for, or “End with ‘…’”. That one also takes the most lines there may be.
+- “Align both edges” makes all lines but the last of a paragraph as wide as the text may be.
+- “Paragraph spacing” is the room where a new line was begun by hand.
+- “Case” shows the letters as capitals or small ones. The text itself stays as it was typed.
+
+A shape that is as high as its text grows instead, up to the most lines. While you write, all of a cut text is there.
+diagrams.net knows none of these: the file keeps them, and the text is drawn there as usual. In the values of a drawing, they are
+`long`, `maxLines`, `justified`, `paragraphGap` and `letterCase` of a `textLook`.
+
 ### Lists
 
 “List with dots” and “List with numbers” under “Text” in the format panel put a sign before each line. While you write, the same

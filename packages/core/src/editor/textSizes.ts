@@ -1,6 +1,8 @@
 /** Shapes that are as large as their text. */
 import { middle, turned, type Box } from '../canvas/geometry';
-import { broken, heightOf, measureOn, type Measure } from '../draw/text';
+import { broken, measureOn, type Measure } from '../draw/text';
+import { heightOf } from '../draw/textLines';
+import { shortened } from '../draw/textRoom';
 import type { Page, Shape, TextLook } from '../model';
 import { canFitText, sideFor, widthInside, type Side } from '../shapes/fitting';
 import { familyOf, type Family } from '../shapes/place';
@@ -30,12 +32,13 @@ export function textLength(
   if (text.length === 0 || !canFitText(shape)) return undefined;
   const { inset, wraps } = textLook;
   const isWrapped = wraps && (side === 'height' || keepsLines);
-  const lines = broken(
+  const all = broken(
     text,
     textLook,
     measureOn(page, measure),
     isWrapped ? widthInside(shape) : undefined,
   );
+  const lines = shortened(all, textLook);
   const room =
     side === 'width'
       ? Math.ceil(Math.max(...lines.map(({ width }) => width))) + inset.left + inset.right
