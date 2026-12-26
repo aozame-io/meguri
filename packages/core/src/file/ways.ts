@@ -1,9 +1,9 @@
 /** The points of a form in a file. In a `.drawio` style they are a word of our own beside the outline that they make. */
 import type { Point } from '../canvas/geometry';
-import type { Knot, Way } from '../shapes/knots';
+import { COMBINES, type Knot, type Made, type Way } from '../shapes/knots';
 import { nameOfWay } from '../shapes/wayForm';
 import { DiagramError } from './error';
-import { flag, list, number, partsOf, point, wrong, type Read } from './values';
+import { flag, list, number, oneOf, partsOf, point, wrong, type Read } from './values';
 
 const readKnot: Read<Knot> = (value, at) => {
   const { need, get } = partsOf(value, at);
@@ -12,6 +12,10 @@ const readKnot: Read<Knot> = (value, at) => {
     before: get<Point | undefined>('before', point, undefined),
     after: get<Point | undefined>('after', point, undefined),
   };
+};
+const readMade: Read<Made> = (value, at) => {
+  const { need } = partsOf(value, at);
+  return { how: need('how', oneOf(...COMBINES)), of: need('of', list(readWay)) };
 };
 export const readWay: Read<Way> = (value, at) => {
   const { need, get } = partsOf(value, at);
@@ -23,12 +27,19 @@ export const readWay: Read<Way> = (value, at) => {
   );
   if (!isSound) throw wrong(`${at}.starts`, 'the first point of each ring');
   const closed = get('closed', flag, false);
-  return { knots, closed, ...(starts.length === 0 ? {} : { starts }) };
+  const made = get('made', readMade, undefined);
+  return {
+    knots,
+    closed,
+    ...(starts.length === 0 ? {} : { starts }),
+    ...(made === undefined ? {} : { made }),
+  };
 };
 const pair = (one: Point | undefined): number[] | undefined => one && [one.x, one.y];
-export const wayAs = ({ knots, closed, starts }: Way): unknown => ({
+export const wayAs = ({ knots, closed, starts, made }: Way): unknown => ({
   closed: closed || undefined,
   starts,
+  made: made && { how: made.how, of: made.of.map(wayAs) },
   knots: knots.map(({ at, before, after }) => ({
     at: pair(at),
     before: pair(before),

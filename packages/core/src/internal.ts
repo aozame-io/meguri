@@ -144,7 +144,7 @@ export {
   type Mix,
 } from './effects';
 export type { Entry, Spot } from './editor/outline';
-export { type Combine, COMBINES } from './shapes/combine';
+export { type Combine, COMBINES } from './shapes/knots';
 export { soundBorder, type Border } from './border';
 export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './shapes/corners';
 export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';

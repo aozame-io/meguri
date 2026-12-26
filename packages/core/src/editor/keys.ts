@@ -6,7 +6,8 @@ import { croppingKey } from './cropping';
 import type { Editor } from './editor';
 import type { Side } from './edits';
 import type { Pen } from './pen';
-import { shapingKey } from './shaping';
+import { piecingKey } from './pieces';
+import { shapingKey } from './shapingHands';
 
 const ARROWS: Readonly<Record<string, Point & { side: Side }>> = {
   ArrowUp: { x: 0, y: -1, side: 'n' },
@@ -152,6 +153,7 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
       }
       if (second !== undefined) return true;
       if (editor.state().fixed) commands.follow(only);
+      else if (event.key === 'Enter' && commands.madeBy() !== undefined) commands.showPieces();
       else if (event.key === 'Enter' && commands.shapedBy() === 'points') commands.shape();
       else commands.type(only);
       return true;
@@ -175,6 +177,7 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   const { editor, commands, pen } = options;
   if (isComposing(event)) return false;
   if (pen.key(event) || shapingKey(editor, commands, event)) return true;
+  if (piecingKey(editor, commands, event)) return true;
   if (croppingKey(editor, commands, event)) return true;
   if (arrow(options, event)) return true;
   if (event.ctrlKey || event.metaKey) return withCtrl(options, event);

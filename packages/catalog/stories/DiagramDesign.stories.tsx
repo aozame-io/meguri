@@ -177,6 +177,12 @@ export const RoomForText: Story = {
   play: inEnglish(plays.giveLines),
 };
 
+/** What the format panel makes of a drawn line: a filled shape with the ends and the dashes of it. The leaf has grown on every side, and still goes by a few points. */
+export const LinesAsShapes: Story = {
+  args: { label: 'A leaf', defaultDiagram: samples.leaf },
+  play: inEnglish(plays.formLine),
+};
+
 /** Gradients in any number of colors and at any angle, and patterns, one over the other. The last shape gets a paint. */
 export const GradientsAndPatterns: Story = {
   args: { label: 'Paints', defaultDiagram: samples.paints },

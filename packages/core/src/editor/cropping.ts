@@ -110,7 +110,7 @@ export function cropCommands(editor: Editor) {
     crop(): void {
       const placed = only(editor);
       if (placed !== undefined && !editor.state().fixed)
-        editor.set({ cropping: placed.shape.id, shaping: undefined });
+        editor.set({ cropping: placed.shape.id, shaping: undefined, piecing: undefined });
     },
     endCropping(): void {
       if (editor.state().cropping !== undefined) editor.set({ cropping: undefined });

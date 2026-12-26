@@ -144,6 +144,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Arrange by the lines / The other way round',
   'Page / White paper in the dark theme',
   'Rulers and guide lines / Show rulers',
+  'Points of the shape / On every side',
   'Paper and background / Choose a picture…',
   'Style rules / Edit the rules…',
   'Style rules / Close',

@@ -1,15 +1,16 @@
 /** Several shapes made one: together, cut out of each other, or only where they overlap. */
 import { add, middle, turned } from '../canvas/geometry';
 import { shapePath } from '../draw/thingMarks';
-import type { End, Page, Thing } from '../model';
-import { combined, type Combine } from '../shapes/combine';
+import { dividedForms, madeOf, waysOfPath } from '../shapes/dividing';
 import { formOf, isBare } from '../shapes/forms';
-import { pathOfWay } from '../shapes/knots';
+import { boundsOfWay, pathOfWay, type Combine, type Way } from '../shapes/knots';
 import { isLane, paramsOf } from '../shapes/lanes';
 import { mapped, strokesOf, type Path } from '../shapes/path';
 import { drawnSize, isLocked, settled, type Placed } from '../shapes/place';
+import { carveCommands, withTwin } from './carving';
 import type { Editor } from './editor';
-import { removed } from './edits';
+import { removed, retied } from './edits';
+import { pieceCommands } from './pieces';
 import { reshaped, wayOnSheet } from './ways';
 
 /** The outline on the sheet. Nothing for what has none that is filled, such as a picture or a text. */
@@ -50,6 +51,8 @@ export function combineCommands(editor: Editor) {
     return found.length === chosen.size ? found : [];
   };
   return {
+    ...carveCommands(editor),
+    ...pieceCommands(editor),
     canCombine: (): boolean => forms().length > 0,
     /**
      * The shape furthest back becomes that of all, and keeps its look, its text and its lines. The lines of the others
@@ -59,8 +62,8 @@ export function combineCommands(editor: Editor) {
       const all = forms();
       const [first, ...others] = all;
       if (first === undefined) return false;
-      const way = combined(
-        all.map(({ path }) => path),
+      const way = madeOf(
+        all.flatMap(({ placed, path }) => wayOnSheet(placed) ?? waysOfPath(path) ?? []),
         how,
       );
       if (way === undefined) return false;
@@ -71,20 +74,36 @@ export function combineCommands(editor: Editor) {
       });
       return true;
     },
+    /**
+     * Cuts all of them where their edges cross. Each piece becomes a shape that looks as the one in front there did, and
+     * the largest of those keeps the text and the lines of it.
+     */
+    divideForms(): void {
+      const all = forms();
+      if (all.length === 0) return;
+      const cells = dividedForms(all.map(({ path }) => path));
+      const made: string[] = [];
+      const next = all.reduce((page, { placed }, i) => {
+        const { id, look } = placed.shape;
+        const [first, ...others] = cells
+          .filter(({ top }) => top === i)
+          .map(({ way }) => ({ way, size: spaceOf(way) }))
+          .toSorted((a, b) => b.size - a.size);
+        if (first === undefined) return removed(page, [id]);
+        made.push(id);
+        const cut = others.reduce((before, { way }) => {
+          const twin = withTwin(before, placed, { way, look });
+          made.push(twin.id);
+          return twin.page;
+        }, page);
+        return reshaped(cut, placed, first.way);
+      }, editor.page());
+      editor.edit(() => next, { select: made });
+    },
   };
 }
+const spaceOf = (way: Way): number => {
+  const { width, height } = boundsOfWay(way);
+  return width * height;
+};
 const NO_FORM: ReadonlySet<string> = new Set(['text', 'line', 'image', 'icon', 'group']);
-
-/** The lines of some shapes, given to another one. One from it to itself would say nothing, and goes with them. */
-function retied(page: Page, from: readonly string[], to: string): Page {
-  const old = new Set(from);
-  const end = (one: End): End =>
-    one.thing !== undefined && old.has(one.thing) ? { ...one, thing: to, at: undefined } : one;
-  const things = page.things.map((thing): Thing => {
-    if (thing.kind !== 'line') return thing;
-    const next = { ...thing, from: end(thing.from), to: end(thing.to) };
-    const isLoop = next.from.thing === to && next.to.thing === to;
-    return isLoop ? thing : next;
-  });
-  return { ...page, things };
-}

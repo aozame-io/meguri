@@ -270,7 +270,7 @@ export function FormatPanel({
       )}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
-      <WayPart commands={commands} words={words} />
+      <WayPart key={`way ${ids.join(' ')}`} commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}

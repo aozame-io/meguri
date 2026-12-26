@@ -198,7 +198,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--one-shape-of-several
 
-把选中的多个图形合成一个：合并、剪切、只保留重叠部分，或剪掉重叠部分。
+把选中的多个图形合成一个：合并、剪切、只保留重叠部分，或剪掉重叠部分。之后仍可移动原来的图形。
 
 ## diagrams-diagrameditor--styles
 
@@ -283,6 +283,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-design--screen-motion
 
 在“试用页面”中，页面会像完成的应用一样切换。每条线都可以决定下一页面是淡入、推开上一页面，还是像对话框一样叠放在上面。
+
+## diagrams-design--lines-as-shapes
+
+格式面板可以由绘制的线条得到图形：线条变成填充的图形，保留端点的样式和每一段虚线。叶子的每一边都扩大了，仍然只用很少的点。
 
 ## diagrams-design--moving-along
 

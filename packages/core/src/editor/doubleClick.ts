@@ -52,6 +52,7 @@ function doubleClicked({ editor, commands, screens, pressed }: Clicks, at: Point
   const found = id === undefined ? undefined : meant(editor.scene(), id, editor.selection());
   const { knot } = commands.shaped() ?? {};
   if (knot !== undefined) commands.turnKnot(knot);
+  else if (commands.madeBy() !== undefined) commands.showPieces();
   else if (found !== undefined && commands.shapedBy() === 'points') commands.shape();
   else if (found !== undefined && commands.canCrop()) {
     if (commands.cropped() === undefined) commands.crop();
