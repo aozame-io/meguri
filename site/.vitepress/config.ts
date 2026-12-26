@@ -6,7 +6,7 @@ import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress';
 import { firstLanguageScript } from '../firstLanguage';
 import { joinCjkLines, siteHref, slugify } from '../links';
 import { ENGLISH, languageOf, LOCALES } from '../locales';
-import { APP_DIR, BASE, LICENSES, REPO, SITE } from '../meta';
+import { APP_DIR, BASE, DEMO_DIR, LICENSES, REPO, SITE } from '../meta';
 
 const icon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E";
@@ -34,6 +34,7 @@ const footer = (message: string, licenses: string): DefaultTheme.Footer => ({
 const nav = ({ nav: text, pages }: Labels, base = '/'): DefaultTheme.NavItem[] => [
   { text: text.guide, link: `${base}start`, activeMatch: `^${base}(?!examples|$)` },
   { text: pages.examples, link: `${base}examples` },
+  { text: text.catalog, link: `/${DEMO_DIR}/catalog/`, target: '_self' },
   { text: text.app, link: `/${APP_DIR}/`, target: '_self' },
 ];
 

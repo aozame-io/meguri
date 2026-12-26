@@ -140,8 +140,11 @@ describe('the bar', () => {
   });
   /** Colors are made when their list first opens. happy-dom has no popovers, so this says that it does. */
   const opens = async (list: string): Promise<void> => {
-    one(list).dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
-    await flush();
+    // On a busy machine the list may not listen yet, and its colors come later than one round of drawing
+    await waitFor(() => {
+      one(list).dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
+      return all(`${list} [aria-label="Red"]`).length > 0;
+    });
   };
   test('the look of a text: slanted, under a line, and a color', async () => {
     const editor = await open({ diagram: pair });

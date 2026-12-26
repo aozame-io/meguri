@@ -30,6 +30,8 @@ beforeAll(async () => {
   await Bun.write(
     join(dir, 'page.ts'),
     `import { drawPng } from ${from('core/src/draw/png.ts')};
+    import { drawPicture } from ${from('core/src/draw/picture.ts')};
+    import { drawGif } from ${from('core/src/draw/moving.ts')};
     import { mathjax } from ${from('core/src/math/mathjax.ts')};
     import { readDiagram } from ${from('core/src/file/open.ts')};
     import { printDiagram } from ${from('meguri/src/printing.ts')};
@@ -40,6 +42,26 @@ beforeAll(async () => {
       return [image.width, image.height, ...context.getImageData(x, y, 1, 1).data];
     };
     window.png = async (file, options, x, y) => pixel(await drawPng(await readDiagram(file), options), x, y);
+    window.picture = async (file, kind, options, x, y) => {
+      const blob = await drawPicture(await readDiagram(file), kind, options);
+      const [width, height, ...color] = await pixel(blob, x, y);
+      return { type: blob.type, size: blob.size, sides: [width, height], color };
+    };
+    window.gif = async (file, options, x, y) => {
+      const blob = await drawGif(await readDiagram(file), options);
+      const decoder = new ImageDecoder({ data: await blob.arrayBuffer(), type: blob.type });
+      await decoder.tracks.ready;
+      await decoder.completed;
+      const { frameCount, repetitionCount } = decoder.tracks.selectedTrack;
+      const seen = [];
+      for (let i = 0; i < frameCount; i += 1) {
+        const { image } = await decoder.decode({ frameIndex: i });
+        const context = new OffscreenCanvas(image.displayWidth, image.displayHeight).getContext('2d');
+        context.drawImage(image, 0, 0);
+        seen.push({ time: image.duration, color: [...context.getImageData(x, y, 1, 1).data] });
+      }
+      return { endless: repetitionCount === Infinity, seen };
+    };
     window.formula = async (file, x, y) => pixel(await drawPng(await readDiagram(file), { formulas: await mathjax() }), x, y);
     window.bytes = async (file) => [...new Uint8Array(await (await drawPng(await readDiagram(file), { embed: true })).arrayBuffer())];
     // Chrome's own window for printing does not end here, so it is stood in for before the frame asks for it
@@ -112,6 +134,42 @@ test('a page that is too large for the browser gets fewer pixels, and not an emp
   expect(width).toBeGreaterThan(20_000);
   expect(width).toBeLessThan(100_000);
   expect(color).toEqual([255, 0, 0, 255]);
+}, 30_000);
+type Told = { type: string; size: number; sides: number[]; color: number[] };
+const picture = (kind: string, options: object, x: number, y: number): Promise<Told> =>
+  view.evaluate<Told>(
+    `window.picture(${JSON.stringify(fileOf(box('#ff0000')))}, '${kind}', ${JSON.stringify(options)}, ${String(x)}, ${String(y)})`,
+  );
+const isNear = (color: readonly number[], wanted: readonly number[]): boolean =>
+  color.every((value, i) => Math.abs(value - (wanted[i] ?? 0)) < 6);
+
+test('a JPEG and a WebP have the colors, about, and lower quality makes a smaller file', async () => {
+  const { type, size, sides, color } = await picture('jpeg', {}, 60, 60);
+  expect([type, ...sides]).toEqual(['image/jpeg', 240, 160]);
+  expect(isNear(color, [255, 0, 0, 255])).toBe(true);
+  const low = await picture('jpeg', { quality: 0.2 }, 60, 60);
+  expect(low.size).toBeLessThan(size);
+  // A JPEG is never seen through, and not black there either
+  const corner = await picture('jpeg', { background: 'none' }, 2, 2);
+  expect(isNear(corner.color, [255, 255, 255, 255])).toBe(true);
+  const clear = await picture('webp', { background: 'none' }, 2, 2);
+  expect([clear.type, clear.color[3]]).toEqual(['image/webp', 0]);
+});
+test('a GIF moves in Chrome as the lines in the editor do', async () => {
+  const line = `<mxCell id="l" style="flowAnimation=1;strokeColor=#ff0000;strokeWidth=10;endArrow=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="0" as="sourcePoint"/><mxPoint x="160" y="0" as="targetPoint"/></mxGeometry></mxCell>`;
+  type Moved = { endless: boolean; seen: { time: number; color: number[] }[] };
+  const of = (inside: string): Promise<Moved> =>
+    view.evaluate<Moved>(`window.gif(${JSON.stringify(fileOf(inside))}, { margin: 20 }, 60, 20)`);
+  const { endless, seen } = await of(cells(line));
+  expect(endless).toBe(true);
+  // Half a second in steps of 50 milliseconds
+  expect(seen).toHaveLength(10);
+  expect(seen.map(({ time }) => time)).toEqual(seen.map(() => 50_000));
+  // At one place a dash comes by and a gap, each for half of the time
+  const isRed = seen.map(({ color }) => (color[1] ?? 0) < 128);
+  expect(isRed.filter(Boolean).length).toBeWithin(4, 7);
+  const still = await of(box('#ff0000'));
+  expect(still.seen).toHaveLength(1);
 }, 30_000);
 test('a formula is in the picture', async () => {
   const square = String.raw`$$\blacksquare$$`;

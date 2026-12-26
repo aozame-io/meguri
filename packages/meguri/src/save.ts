@@ -6,10 +6,11 @@
  */
 const isAppleTouch = (): boolean => 'standalone' in navigator && navigator.maxTouchPoints > 1;
 
+const PICTURES = new Set(['image/png', 'image/jpeg', 'image/gif']);
 /** `undefined` where the sheet cannot be shown, else whether the file went somewhere. */
 async function shared(file: Blob, name: string): Promise<boolean | undefined> {
   // “Save Image” is there for a picture. Any other kind keeps the end of its name only while nobody knows it
-  const type = file.type === 'image/png' ? file.type : 'application/octet-stream';
+  const type = PICTURES.has(file.type) ? file.type : 'application/octet-stream';
   const files = [new File([file], name, { type })];
   try {
     if (!navigator.canShare({ files })) return undefined;
