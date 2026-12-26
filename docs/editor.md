@@ -469,24 +469,26 @@ Some of it looks different here than in the program the file comes from:
 
 ## With a mouse
 
-| To do this                      | Do this                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| Add a shape                     | Press it in the list, or drag it to its place                                   |
-| Join two shapes                 | Choose one and drag from the arrow beside it to the other                       |
-| Add a joined shape              | Press the arrow beside a shape                                                  |
-| Write on a shape or a line      | Double-click it; Esc or a press elsewhere ends it                               |
-| Add a text                      | Double-click an empty place                                                     |
-| Choose several                  | Drag a frame around them, or hold Shift                                         |
-| Choose fewer                    | Hold Alt and Shift, and drag a frame around those that you do not want          |
-| Choose what is underneath       | Press again with Alt; each press goes one further down                          |
-| Make room between shapes        | Hold Ctrl and Shift, and drag on an empty place: what comes after it moves away |
-| Move a copy                     | Hold Alt while you drag                                                         |
-| Move along one axis             | Hold Shift while you drag                                                       |
-| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines                |
-| Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays                   |
-| Move the view                   | The wheel, the middle button, or Space and drag                                 |
-| Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there      |
-| See what can be done with it    | Press the right button, or hold a finger on it                                  |
+| To do this                      | Do this                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| Add a shape                     | Press it in the list, or drag it to its place                                               |
+| Join two shapes                 | Choose one and drag from the arrow beside it to the other                                   |
+| Add a joined shape              | Press the arrow beside a shape                                                              |
+| Add a joined shape of any kind  | Choose a shape, then hold Alt and press the other one in the list                           |
+| Put a shape between two others  | Drag it from the list onto the line that joins them                                         |
+| Write on a shape or a line      | Double-click it; Esc or a press elsewhere ends it                                           |
+| Add a text                      | Double-click an empty place, or drag “Text” from the list; on a line, it is written on that |
+| Choose several                  | Drag a frame around them, or hold Shift                                                     |
+| Choose fewer                    | Hold Alt and Shift, and drag a frame around those that you do not want                      |
+| Choose what is underneath       | Press again with Alt; each press goes one further down                                      |
+| Make room between shapes        | Hold Ctrl and Shift, and drag on an empty place: what comes after it moves away             |
+| Move a copy                     | Hold Alt while you drag                                                                     |
+| Move along one axis             | Hold Shift while you drag                                                                   |
+| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines                            |
+| Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays                               |
+| Move the view                   | The wheel, the middle button, or Space and drag                                             |
+| Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there                  |
+| See what can be done with it    | Press the right button, or hold a finger on it                                              |
 
 A line that ends at a shape follows it, and finds its way around the two shapes. Let go near one of the dots
 that the shape shows then, it stays fixed there. The dots are at the middles of the sides, and on a long side also halfway to
@@ -567,6 +569,10 @@ UML, entities and their relations, those of BPMN, the devices of a network, arro
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen, and the next letters you type are
 its text.
+
+A shape that you drag from the list onto a line comes between the two that it joins: the line becomes two, and what is
+written on it stays with the first. Where the two stand too near, what comes after them makes room. With Alt, a press in the list joins the new shape with the chosen one, on the side
+that the others after it stand on, or else below it.
 
 “Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app, and a dialog that comes on top of them. Each new one, and
 each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click the name or its line in
