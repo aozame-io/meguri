@@ -65,10 +65,8 @@ test('the app starts with little to load', async () => {
   const needed = [...(await neededBy(main, new Set()))];
   const size = needed.reduce((sum, file) => sum + Bun.file(join(out, file)).size, 0);
   expect(needed.length).toBeGreaterThan(1);
-  // It was 1,210,000 when this was written, with PowerPoint files, Markdown and slides since the last time. What is not
-  // needed at the start goes behind an `import()`, but only when it shares little with the rest: with the writer of
-  // PowerPoint files there, which takes most of `core`, the sum was 35,000 larger
-  expect(size).toBeLessThan(1_300_000);
+  // It was 1,080,000 when this was written. What is not needed at the start goes behind an `import()`
+  expect(size).toBeLessThan(1_200_000);
 });
 
 test('what draws formulas is in a file of its own, and its license is there', async () => {
