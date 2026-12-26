@@ -4,7 +4,7 @@ import { scopeOf } from '../editor/tellingScope';
 import { toldGroup } from '../editor/toldGroup';
 import { newPage, type Diagram, type Line, type Page, type Shape } from '../model';
 import { familyOf, isShown, placeOf } from '../shapes/place';
-import { scribed, type Scope } from '../written/scribe';
+import { isFlowchart, scribed, type Scope } from '../written/scribe';
 import type { Home } from '../written/things';
 import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
@@ -16,11 +16,13 @@ export function readMermaid(text: string, name = 'Page-1'): Diagram {
   return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
 }
 
-/** The text that all on the page comes from, with what was changed since. */
-function ownText(page: Page, { family, things }: Scope, home: Home): string | undefined {
-  const group = things.find(
+const tellersIn = ({ things }: Scope): Shape[] =>
+  things.filter(
     (thing): thing is Shape => thing.kind === 'shape' && thing.told?.text !== undefined,
   );
+/** The text that all on the page comes from, with what was changed since. */
+function ownText(page: Page, { family, things }: Scope, home: Home): string | undefined {
+  const [group] = tellersIn({ family, things });
   const text = group?.told?.text;
   if (group === undefined || text === undefined || !isMermaid(text)) return undefined;
   const scope = scopeOf(page, group);
@@ -28,6 +30,23 @@ function ownText(page: Page, { family, things }: Scope, home: Home): string | un
   if (things.some(({ id }) => !known.has(id))) return undefined;
   const own = { ...home, layer: group.id };
   return scribed(text, { family, things: scope.things }, own)?.text;
+}
+
+/**
+ * The text for a diagram among other words, as in Markdown. Nothing for a page with nothing to tell. What stands apart from a
+ * diagram that is no flowchart has no words there.
+ */
+export function blockText(page: Page): string | undefined {
+  const { scope, header } = drawnOn(page);
+  const home = { layer: '', route: 'around', measure: lettersHere() } as const;
+  const own = ownText(page, scope, home);
+  if (own !== undefined) return own;
+  const [group] = tellersIn(scope);
+  const old = group?.told?.text ?? '';
+  if (group !== undefined && isMermaid(old) && !isFlowchart(old))
+    return scribed(old, scopeOf(page, group), { ...home, layer: group.id })?.text ?? old;
+  const text = scribed(header, scope, home)?.text;
+  return text?.trim() === header ? undefined : text;
 }
 
 /** Whether most lines go down, or to the right. */
