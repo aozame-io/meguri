@@ -30,6 +30,7 @@ import { askOnTop } from './diagramPassages';
 import { ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
+import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
 import { makeSlides, showSlides } from './diagramSlides';
@@ -39,6 +40,7 @@ import { ways } from './diagramWays';
 
 export const plays = {
   makeList,
+  giveLines,
   showFormat,
   startButton,
   askInFlow,

@@ -30,6 +30,7 @@ import { flowOf, sketchOf } from './effects';
 import { exportsOf } from './exported';
 import { fadeOf, unseenOf } from './fades';
 import { flag, numberOf, oneOf, type Find } from './find';
+import { textFlowOf } from './flows';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
@@ -96,6 +97,7 @@ function textLookOf(find: Find, isLine: boolean): TextLook {
     underline: has(4),
     strike: has(8),
     ...spacingOf(find),
+    ...textFlowOf(find),
     align: oneOf(find('align'), ['left', 'center', 'right'], 'center'),
     valign: oneOf(find('verticalAlign'), ['top', 'middle', 'bottom'], 'middle'),
     wraps: find('whiteSpace') === 'wrap',

@@ -14,6 +14,7 @@ import { withDarks } from './darks';
 import { flowIn, sketchIn } from './effects';
 import { exportsIn } from './exported';
 import { fadeIn, unseenIn } from './fades';
+import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
 import { TURNS } from './names';
 import { passageIn } from './passages';
@@ -60,6 +61,7 @@ const texts = (look: TextLook): Entries => ({
       8 * Number(look.strike),
   ),
   ...spacingIn(look),
+  ...textFlowIn(look),
   align: look.align,
   verticalAlign: look.valign,
   whiteSpace: look.wraps ? 'wrap' : 'nowrap',

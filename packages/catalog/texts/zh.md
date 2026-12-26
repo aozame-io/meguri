@@ -28,6 +28,18 @@
 
 用“文件”菜单中的“演示页面”，可以把页面一页一页地铺满窗口展示，用方向键翻页。
 
+## diagrams-slides
+
+用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+
+## diagrams-slides--first-slides
+
+从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
+
+## diagrams-slides--slide-show
+
+演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -296,17 +308,9 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 文字的每一行前可以加圆点或编号，也可以在某一项下面再缩进一级。格式面板“文字”中的按钮会把所有行变成列表。
 
-## diagrams-slides
+## diagrams-design--room-for-text
 
-用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
-
-## diagrams-slides--first-slides
-
-从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
-
-## diagrams-slides--slide-show
-
-演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
+卡片放不下的文字：一种缩小文字，一种在设定的行数处截断。下面两张分别是两端对齐的文字，以及首字母显示为大写的文字。
 
 ## diagrams-workflow
 

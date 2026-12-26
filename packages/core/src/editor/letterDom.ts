@@ -50,6 +50,9 @@ export function letterDom(element: HTMLElement, look: TextLook) {
     const { text: _, ...letters } = end ?? line[0] ?? { text: '' };
     const { size = look.size, color } = line[0] ?? letters;
     const div = page.createElement('div');
+    const { paragraphGap = 0 } = look;
+    if (known.length > 0 && paragraphGap > 0)
+      div.style.marginTop = `${String(paragraphGap / look.size)}em`;
     div.dataset['line'] = String(known.push(letters) - 1);
     div.append(...(line.length === 0 ? [page.createElement('br')] : line.map(styled)));
     if (sign.steps > 0) div.style.paddingInlineStart = `${String(sign.steps * STEP)}em`;
@@ -81,7 +84,7 @@ export function letterDom(element: HTMLElement, look: TextLook) {
   };
   const write = (now: RichText, looks: readonly LineLook[]): void => {
     known.length = 0;
-    if (looks.some(isInList)) {
+    if (looks.some(isInList) || look.paragraphGap !== undefined) {
       element.replaceChildren(...linesOf(now, looks));
       return;
     }

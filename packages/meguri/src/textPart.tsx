@@ -16,9 +16,11 @@ import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { JustifyIcon } from './justifyIcon';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
 import { swatchesOf } from './swatches';
+import { FlowRows } from './textFlowRows';
 
 import s from './panel.module.css';
 
@@ -96,10 +98,18 @@ export function TextPart({
             key={to}
             icon={icon}
             label={words.aligns[to]}
-            pressed={look.align === to}
-            onClick={() => set({ align: to })}
+            pressed={look.align === to && look.justified !== true}
+            onClick={() => set({ align: to, justified: undefined })}
           />
         ))}
+        {shape === undefined ? null : (
+          <ToolButton
+            icon={<JustifyIcon />}
+            label={words.justify}
+            pressed={look.justified === true}
+            onClick={() => set({ align: 'left', justified: true })}
+          />
+        )}
         {lists.map(({ list, icon }) => (
           <ToolButton
             key={list}
@@ -180,6 +190,7 @@ export function TextPart({
         unit="px"
         onChange={(letterSpacing) => set({ letterSpacing }, 'letterSpacing')}
       />
+      <FlowRows words={words} look={look} isBox={shape !== undefined} set={set} />
       <ColorRow
         label={words.textColor}
         value={look.color}

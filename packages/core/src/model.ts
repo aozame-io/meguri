@@ -1,7 +1,5 @@
-/**
- * What a drawing is made of. These are values: nothing in them ever changes, and an edit makes a new page that shares
- * everything else with the old one. The form is our own; file/ reads `.drawio` files into it and writes it back.
- */
+/** What a drawing is made of: values that never change, so an edit makes a new page that shares the rest with the old one.
+ * The form is our own; file/ reads `.drawio` files into it and writes it back. */
 import type { About } from './about';
 import type { Body } from './body';
 import type { Box, Point } from './canvas/geometry';
@@ -23,6 +21,7 @@ import type { Sketch } from './sketch';
 import type { Slide } from './slide';
 import type { Sides } from './stack';
 import type { Styled, Styles } from './style';
+import type { TextFlow } from './textFlow';
 
 export type { About, Datum } from './about';
 export type { Flow } from './flow';
@@ -55,7 +54,7 @@ export type Look = {
   readonly sketch: Sketch | undefined;
 };
 
-export type TextLook = {
+export type TextLook = TextFlow & {
   readonly size: number;
   readonly family: string;
   readonly color: string;

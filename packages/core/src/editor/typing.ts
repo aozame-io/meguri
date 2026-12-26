@@ -1,5 +1,6 @@
 /** The field in which the text of a thing is typed, over the place where it stands. */
 import { toScreen } from '../canvas/view';
+import { roomIn, shrunk } from '../draw/textRoom';
 import { plain, type RichText, type TextLook, type Thing } from '../model';
 import { settledLetters, type Letters, type LetterSign } from '../runs';
 import { familyOf, isOnLine } from '../shapes/place';
@@ -7,6 +8,7 @@ import { isComposing } from './composing';
 import { withRoom } from './diamonds';
 import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
+import { alignRule, caseRule } from './flowRules';
 import { createLetterField } from './letterField';
 import type { LetterField } from './letterFieldTypes';
 import { placeOf, putBeside } from './typingPlace';
@@ -71,7 +73,12 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     const found = thing === undefined ? undefined : placeOf(editor, thing);
     if (found === undefined) return;
     const { view } = editor.state();
-    const { box, look } = found;
+    const { box } = found;
+    const { look } = shrunk(
+      { text: open.field.text(), look: found.look },
+      roomIn(found.look, box),
+      editor.measure,
+    );
     const corner = toScreen(view, box);
     const size = Math.max(10, look.size * view.scale);
     const grown = isByHand(host) ? Math.max(1, UNZOOMED / size) : 1;
@@ -81,7 +88,8 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       fontFamily: look.family,
       fontWeight: look.bold ? 'bold' : 'normal',
       fontStyle: look.italic ? 'italic' : 'normal',
-      textAlign: look.align,
+      textAlign: alignRule(look),
+      textTransform: caseRule(look.letterCase) ?? 'none',
       lineHeight: String(look.lineHeight),
       letterSpacing: `${String(look.letterSpacing * view.scale * grown)}px`,
       height: '0px',
