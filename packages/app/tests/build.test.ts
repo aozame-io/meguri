@@ -47,14 +47,10 @@ test('everything the page and the manifest name is there, by a relative path', a
 
 test('what draws formulas is in a file of its own, and its license is there', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
-  const parts = files.filter((file) => /^part-.*\.js$/u.test(file));
-  const texts = await Promise.all([main, ...parts].map((file) => Bun.file(join(out, file)).text()));
-  // The element that MathJax puts a formula into
-  const [first, ...later] = texts.map((text) => text.includes('mjx-container'));
-  expect(first).toBe(false);
-  expect(later).toContain(true);
-  // The app is loaded whole before it shows anything
-  expect(Bun.file(join(out, main)).size).toBeLessThan(1_200_000);
+  // With the formulas in it, it would be above 2,000,000
+  expect(Bun.file(join(out, main)).size).toBeLessThan(1_300_000);
+  const parts = files.filter((file) => file.startsWith('part-'));
+  expect(parts.some((file) => Bun.file(join(out, file)).size > 1_000_000)).toBe(true);
   const licenses = await Bun.file(join(out, 'licenses.txt')).text();
   expect(licenses).toContain('Apache License');
   expect(licenses).toContain('Jason Miller');

@@ -5,6 +5,8 @@ export type Player = {
   readonly label: string;
   /** What stands over the name, such as a person: a form of the list of shapes. */
   readonly figure?: string | undefined;
+  /** Nobody, but where messages come from or go to that others have no part in. It is not seen. */
+  readonly isOutside?: boolean | undefined;
 };
 /** Players that belong together, with a color behind them. */
 export type Company = {
@@ -21,6 +23,7 @@ export type Message = {
   readonly start: string;
   readonly end: string;
   readonly isDashed: boolean;
+  readonly stroke?: string | undefined;
   /** Whether the one it comes to begins to work with it, or the one it comes from ends. */
   readonly begins: boolean;
   readonly ends: boolean;
