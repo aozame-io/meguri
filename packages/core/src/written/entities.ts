@@ -1,4 +1,5 @@
 /** Entity relationship diagrams of Mermaid: `CUSTOMER ||--o{ ORDER : places`. */
+import { withNote } from '../database/row';
 import { bare, readLines } from './lines';
 import { directionOf, drafting, type Sketch } from './sketch';
 import { classes, labelOf } from './words';
@@ -39,10 +40,6 @@ export const SUBGRAPH = /^subgraph\s+(?<id>"[^"]*"|[^\s[]+)\s*(?:\[(?<label>.*)\
 const FIELD =
   /^(?<type>\S+)\s+(?<name>\S+)(?:\s+(?<keys>(?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s+"(?<note>[^"]*)")?$/u;
 
-/** One row of a table, the same for every kind of text. */
-export const fieldRow = (name: string, type: string, keys: readonly string[]): string =>
-  `${keys.length === 0 ? '' : `${keys.join(', ')}  `}${name}${type === '' ? '' : `: ${type}`}`;
-
 /** A row as it is read by a person, or nothing for a line that is none. */
 export function rowOf(line: string): string | undefined {
   const field = FIELD.exec(line)?.groups;
@@ -50,8 +47,11 @@ export function rowOf(line: string): string | undefined {
   const { type = '', name = '', keys, note } = field;
   const own = keys?.split(',').map((key) => key.trim()) ?? [];
   const isKey = name.startsWith('*') && !own.includes('PK');
-  const row = fieldRow(name.replace(/^\*/u, ''), type, isKey ? ['PK', ...own] : own);
-  return note === undefined ? row : `${row}  (${labelOf(note)})`;
+  // Mermaid has no words of its own for what has to be filled in
+  const [, needed, rest = ''] = /^(NOT NULL(?:, |$))?(.*)$/su.exec(labelOf(note ?? '')) ?? [];
+  const all = [...(isKey ? ['PK'] : []), ...own, ...(needed === undefined ? [] : ['NN'])];
+  const row = `${all.length === 0 ? '' : `${all.join(', ')}  `}${name.replace(/^\*/u, '')}: ${type}`;
+  return withNote(row, rest);
 }
 
 export function readEntities(whole: string): Sketch {
@@ -114,6 +114,7 @@ export function readEntities(whole: string): Sketch {
   tables.forEach((rows, id) => {
     draft.node(id, {
       shape: 'swimlane',
+      areColumns: true,
       rows: rows.length === 0 ? [] : [rows],
       look: looksOf.get(id),
     });

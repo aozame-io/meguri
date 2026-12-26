@@ -4,14 +4,11 @@ import { withFloats, withGrid } from '../src/editor/stacks';
 import { MOTION_AGAIN, MOTION_KINDS, MOTION_WAYS } from '../src/motion';
 import { COMBINES } from '../src/shapes/knots';
 import { TONE_WAYS } from '../src/tone';
+import { DATA_DOINGS } from './anyDataTable';
+import { by, idIn, isYes, point, roomy, type Doing } from './chances';
 import type { Told } from './toldEditor';
 
-export type Chance = {
-  /** One of them; nothing where there is none. */
-  readonly pick: <T>(all: readonly T[]) => T | undefined;
-  readonly number: (from: number, to: number) => number;
-};
-type Doing = (told: Told, chance: Chance) => unknown;
+export type { Chance } from './chances';
 
 const FORMS = [
   'rectangle',
@@ -32,15 +29,8 @@ const TEXTS = [
   'graph TD\n  a --> b --> c\n  subgraph g\n    b\n  end',
   'sequenceDiagram\n  A->>B: hi\n  B-->>A: yes',
   'erDiagram\n  A ||--o{ B : has',
+  'CREATE TABLE a (id int PRIMARY KEY, b_id int REFERENCES b); CREATE TABLE b (x int, y int, PRIMARY KEY (x, y))',
 ] as const;
-/** With more on the page than this, nothing is put to it: the test would only become slow. */
-const MOST = 60;
-
-const isYes = ({ number }: Chance): boolean => number(0, 1) === 1;
-const point = ({ number }: Chance) => ({ x: number(-10, 60) * 10, y: number(-10, 60) * 10 });
-const by = (chance: Chance): 1 | -1 => (isYes(chance) ? 1 : -1);
-const idIn = ({ things }: Told, { pick }: Chance): string => pick(things())?.id ?? '';
-const roomy = ({ things }: Told): boolean => things().length < MOST;
 const choose: Doing = ({ editor, things }, { pick, number }) => {
   const ids = things().flatMap(({ kind, id }) => (kind === 'layer' ? [] : [id]));
   editor.select(
@@ -187,6 +177,7 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   fitText: ({ commands }) => commands.fitText(),
   stack: ({ commands }) => commands.stack(),
   section: ({ commands }) => commands.section('Part'),
+  ...DATA_DOINGS,
   moveLike: ({ commands }, { pick }) => commands.moveLike(pick([...MOTION_KINDS, undefined])),
   setMotion: ({ commands }, { pick, number }) =>
     commands.setMotion(pick(MOTION_WAYS) ?? 'x', number(-20, 60) / 10),

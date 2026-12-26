@@ -243,3 +243,6 @@ export function cleared(page: Page, ids: readonly string[]): Page {
   );
   return removed(empty, others);
 }
+/** The cells among them, which stay when their texts are taken away. */
+export const cellsAmong = (family: Family, ids: readonly string[]): string[] =>
+  ids.filter((id) => spotOf(family, family.byId.get(id)) !== undefined);

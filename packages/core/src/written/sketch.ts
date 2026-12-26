@@ -3,6 +3,8 @@
  * and things.ts makes shapes and lines of it.
  */
 
+import type { About } from '../about';
+
 /** What a text says of the look of one thing. What is left out is as in any new one. */
 export type SketchLook = {
   readonly fill?: string | undefined;
@@ -18,6 +20,8 @@ export type SketchNode = {
   readonly shape: string;
   /** Lines of text below the title, in blocks with a rule between them: the fields and methods of a class. */
   readonly rows?: readonly (readonly string[])[] | undefined;
+  /** They are the columns of a table in a database, which can be put in another order by dragging them. */
+  readonly areColumns?: boolean | undefined;
   /** The size where the text does not say how large it is: the dot where a machine starts. */
   readonly size?: { readonly width: number; readonly height: number } | undefined;
   readonly flipped?: boolean | undefined;
@@ -40,6 +44,10 @@ export type SketchEdge = {
   readonly endLabel?: string | undefined;
   /** Only holds the two together. */
   readonly hidden?: boolean | undefined;
+  /** The rows of tables that it goes between, by their number in the first block. Left out, it goes to the whole table. */
+  readonly fromRow?: number | undefined;
+  readonly toRow?: number | undefined;
+  readonly data?: About['data'];
   /** Goes against the flow: what it comes to stands before what it leaves. */
   readonly isBack?: boolean | undefined;
 };
