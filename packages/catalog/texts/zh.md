@@ -98,7 +98,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--edited-by-text
 
-由文本生成的图，之后也可以用格式面板中的“编辑文本…”通过文本修改。
+由文本生成的图，之后也可以通过文本修改。点按格式面板中的“编辑文本”，文本就会显示在图的旁边。
 
 ## diagrams-diagrameditor--tables
 
@@ -275,6 +275,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-files--on-paper
 
 “打印或存为 PDF…”会询问纸张，并显示图在纸上的样子：可以放在一张纸上，也可以分成多张再拼起来。
+
+## diagrams-files--text-beside
+
+Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之变化；修改图，文本也会随之变化。注释和顺序保持原样。
 
 ## diagrams-files--look-as-text
 

@@ -11,7 +11,7 @@ import {
   type Shape,
   type Thing,
 } from '../model';
-import { familyOf, isShown, placeOf, type Family } from '../shapes/place';
+import { familyOf, isShown, placeOf } from '../shapes/place';
 import { keyedThings } from '../written/keys';
 import { isScribed, scribed, type Scope } from '../written/scribe';
 import type { Home } from '../written/things';
@@ -64,8 +64,13 @@ function headerFor({ family, things }: Scope): string {
   return turns.reduce((sum, turn) => sum + turn, 0) > 0 ? 'flowchart LR' : 'flowchart TD';
 }
 
-const shownOn = (page: Page, family: Family): Thing[] =>
-  page.things.filter((thing) => thing.kind !== 'layer' && isShown(family, thing));
+/** All that is seen on a page, and how a flowchart of it begins. */
+export function drawnOn(page: Page): { scope: Scope; header: string } {
+  const family = familyOf(page.things);
+  const things = page.things.filter((thing) => thing.kind !== 'layer' && isShown(family, thing));
+  const scope = { family, things };
+  return { scope, header: headerFor(scope) };
+}
 
 export type MermaidOptions = {
   /** Which page, from 0. */
@@ -81,10 +86,8 @@ export type MermaidOptions = {
 export function writeMermaid(diagram: Diagram, options: MermaidOptions = {}): string {
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
-  const family = familyOf(page.things);
-  const scope = { family, things: shownOn(page, family) };
+  const { scope, header } = drawnOn(page);
   const home = { layer: '', route: 'around', measure: options.measure ?? lettersHere() } as const;
-  const header = headerFor(scope);
   const text = ownText(page, scope, home) ?? scribed(header, scope, home)?.text;
   if (text === undefined || text.trim() === header)
     throw new DiagramError('nothing on the page can be told in Mermaid');

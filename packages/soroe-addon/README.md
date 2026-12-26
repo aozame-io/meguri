@@ -33,6 +33,8 @@ and each new look of the page becomes a screen. The lines say what was typed and
   stories: `Form.stories.tsx` has `Form.plays.json`. Commit that file.
 - It is made anew each time from the stories. Places, names, comments and what you added stay, and what you deleted does
   not come back. A screen that the stories no longer show goes, unless something of yours hangs on it.
+- When a play function fails, a note over the diagram says which one and why. This needs a Soroe newer than
+  0.1.0-alpha.9.
 - `parameters: { flow: { screen: { width: 1280, height: 800 } } }` sets the size of the screens, which are else 390 wide
   and as high as the stories need. `{ flow: { disable: true } }` leaves the diagram out.
 

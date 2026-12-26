@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { DiagramError, type Commands } from '@meguri-dev/core';
 
-import { useId, useRef, useState } from '#jsx';
+import { useRef, useState } from '#jsx';
 import { Button, Dialog, DialogActions, FormField, TextArea } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
@@ -98,28 +98,14 @@ export function FromText({ id, commands, words }: FromTextProps) {
   );
 }
 
+type ToldPartProps = Omit<FromTextProps, 'id'> & { onText: () => void };
 /** The way back to the text that the chosen things were made of. */
-export function ToldPart({ commands, words }: Omit<FromTextProps, 'id'>) {
-  const id = useId();
-  const group = commands.told();
-  if (group === undefined) return null;
+export function ToldPart({ commands, words, onText }: ToldPartProps) {
+  if (commands.told() === undefined) return null;
   return (
     <section className={p['part']} aria-label={words.madeOfText}>
       <h3 className={p['title']}>{words.madeOfText}</h3>
-      <Button opens={id}>{words.editItsText}</Button>
-      <TextWindow
-        key={group.id}
-        id={id}
-        title={words.editText}
-        hint={words.editTextHint}
-        text={group.told?.text ?? ''}
-        action={words.applyText}
-        take={(text) => {
-          commands.retell(text);
-          commands.show();
-        }}
-        words={words}
-      />
+      <Button onClick={onText}>{words.editItsText}</Button>
     </section>
   );
 }

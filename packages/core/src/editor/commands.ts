@@ -171,7 +171,11 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     bring,
     sight: () => sightOf(editor.state().view, screen()),
   };
-  const telling = tellingCommands(editor, stampBelow);
+  const isInSight = (id: string): boolean => {
+    const box = editor.bounds([id]);
+    return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
+  };
+  const telling = tellingCommands(editor, { stamp: stampBelow, isInSight, bring });
   const pasting = pasteInto(editor, { ...adding, isMain });
 
   return {

@@ -33,6 +33,8 @@ export type FileMenuProps = {
   fromTextId: string;
   fromTemplateId: string;
   onTemplates: () => void;
+  /** Opens the text beside the drawing, or closes it. */
+  onText: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
@@ -90,17 +92,20 @@ export function FileMenu(props: FileMenuProps) {
                 onClick={props.onTemplates}
               />
             )}
-            {hasSteps ? null : <MenuItem title={words.fromText} opens={fromTextId} />}
-            {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
             {hasSteps ? null : (
-              <MenuItem
-                title={hasSlides ? words.addSlide : words.makeSlides}
-                onClick={() => {
-                  const count = editor?.diagram().pages.length ?? 0;
-                  const name = words.slideName(hasSlides ? count + 1 : 1);
-                  stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
-                }}
-              />
+              <>
+                <MenuItem title={words.fromText} opens={fromTextId} />
+                <MenuItem title={words.asText} onClick={props.onText} />
+                {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
+                <MenuItem
+                  title={hasSlides ? words.addSlide : words.makeSlides}
+                  onClick={() => {
+                    const count = editor?.diagram().pages.length ?? 0;
+                    const name = words.slideName(hasSlides ? count + 1 : 1);
+                    stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
+                  }}
+                />
+              </>
             )}
             <MenuSeparator />
           </>
