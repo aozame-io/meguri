@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@meguri-dev/shell": "workspace:*",
-    "@okeru/okeru": "0.1.0-alpha.1",
+    "@okeru/okeru": "0.1.0-alpha.2",
     "@najimu/theme": "0.1.0",
     "@najimu/ui": "0.1.0",
     "meguri": "workspace:*",
