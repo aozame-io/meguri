@@ -42,7 +42,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   en: {
     fromText: 'Insert from text',
     fromTextHint:
-      'A flowchart, state, class, entity relationship or sequence diagram of Mermaid, a diagram of PlantUML, CREATE TABLE of SQL, or a CSV table.',
+      'A flowchart, state, class, entity relationship or sequence diagram or a mind map of Mermaid, a diagram of PlantUML, CREATE TABLE of SQL, or a CSV table.',
     fromTextField: 'Text',
     insert: 'Insert',
     madeOfText: 'Made from a text',
@@ -73,7 +73,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   ja: {
     fromText: 'テキストから図を作る',
     fromTextHint:
-      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図、PlantUML の図、SQL の CREATE TABLE、CSV の表のどれかを貼り付けてください。',
+      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図、マインドマップ、PlantUML の図、SQL の CREATE TABLE、CSV の表のどれかを貼り付けてください。',
     fromTextField: 'テキスト',
     insert: '図に入れる',
     madeOfText: 'テキストから作った図',
@@ -103,7 +103,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   zh: {
     fromText: '从文本生成图',
     fromTextHint:
-      '请粘贴 Mermaid 的流程图、状态图、类图、ER 图或时序图，PlantUML 的图，SQL 的 CREATE TABLE 语句，或 CSV 表格。',
+      '请粘贴 Mermaid 的流程图、状态图、类图、ER 图、时序图或思维导图，PlantUML 的图，SQL 的 CREATE TABLE 语句，或 CSV 表格。',
     fromTextField: '文本',
     insert: '插入',
     madeOfText: '由文本生成的图',
