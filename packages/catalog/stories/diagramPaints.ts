@@ -21,4 +21,6 @@ export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Pro
   await waitFor(() => expect(paint.getByRole('spinbutton', { name: /^Gap/u })).toHaveValue(12));
   await userEvent.type(paint.getByRole('spinbutton', { name: /^Angle/u }), '45');
   await expect(paint.queryByRole('group')).toBeNull();
+  // How far the panel went by itself depends on when the fields came
+  canvas.getByRole('region', { name: 'Paints over the fill' }).scrollIntoView();
 }
