@@ -71,6 +71,12 @@ export const Sections: Story = {
   play: inEnglish(plays.putSection),
 };
 
+/** Frames of different sizes on one page: papers, and pictures for the web. “Size of the frame” in the format panel has them by name, and the button below it swaps width and height. */
+export const FrameSizes: Story = {
+  args: { label: 'Tea fair', defaultDiagram: samples.framesOfSizes },
+  play: inEnglish(plays.sizeFrame),
+};
+
 /** A video in a screen. While the drawing is edited it is a picture with a sign, and in “Try the screens” it plays, below what stands before it. */
 export const Videos: Story = {
   args: { label: 'A match', defaultDiagram: samples.filmed },

@@ -91,6 +91,8 @@ const SCREENS: Readonly<Record<string, Size>> = {
   phoneScreen: { width: 390, height: 844 },
   tabletScreen: { width: 820, height: 1180 },
   desktopScreen: { width: 1440, height: 1024 },
+  // A4: other papers are chosen for it afterwards
+  paperFrame: { width: 827, height: 1169 },
   // It has room on a phone too
   [DIALOG]: { width: 320, height: 200 },
   [SECTION]: { width: 960, height: 1000 },

@@ -9,7 +9,7 @@ import {
   type Page,
   type ScreenPictures,
 } from '@meguri-dev/core';
-import { mark, svgText } from '@meguri-dev/core/internal';
+import { framesOn, mark, svgText } from '@meguri-dev/core/internal';
 
 import { laidAs, lay, svgSize, type Laid, type PaperLook } from './sheets';
 
@@ -25,6 +25,8 @@ export type PrintLook = {
   paper?: PaperLook | undefined;
   /** A sheet as large as what is on it also for a page that has paper. */
   own?: boolean | undefined;
+  /** Each frame on a sheet of its own size, without what is around it. A page that has none is printed as it is. */
+  frames?: boolean | undefined;
 };
 const px = (value: number): string => `${value.toFixed(3)}px`;
 
@@ -72,6 +74,36 @@ export function laidFor(
   return paper === undefined ? undefined : lay(svgSize(svg), paper);
 }
 
+/** A picture for paper, and how it lies on that. */
+export type Piece = { svg: string; laid: Laid | undefined };
+const frameLook = (page: number, { formulas, screens }: PrintedWith) =>
+  ({ page, margin: 0, background: '#ffffff', formulas, screens }) as const;
+/** The pictures that a page is printed as: one, or one of each of its frames. */
+export function piecesOf(
+  diagram: Diagram,
+  page: number,
+  given: PrintedWith,
+  look: PrintLook,
+): Piece[] {
+  const asked = diagram.pages[page];
+  const frames = look.frames === true && asked !== undefined ? framesOn(asked) : [];
+  if (frames.length > 0)
+    return frames.map(({ id, box }) => {
+      const svg = drawSvg(diagram, { ...frameLook(page, given), only: [id], area: box });
+      const [width, height] = svgSize(svg);
+      return { svg, laid: laidAs([width, height], { width, height }) };
+    });
+  const on = printedOn(diagram, page, look);
+  const svg = pageForPrint(diagram, page, on, given);
+  return [{ svg, laid: laidFor(svg, asked?.paper, on, look.paper) }];
+}
+/** All frames of a page as they stand there, without what is around them. */
+export const framesPicture = (diagram: Diagram, page: number, given: PrintedWith): string => {
+  const asked = diagram.pages[page];
+  const only = asked === undefined ? [] : framesOn(asked).map(({ id }) => id);
+  return drawSvg(diagram, { ...frameLook(page, given), only, margin: 40 });
+};
+
 /** A sheet that is as large as the picture. */
 function ownSheet(svg: string, name: string): Printed {
   const [width, height] = svgSize(svg);
@@ -113,11 +145,10 @@ export function printed(
 ): string {
   const pages = diagram.pages.flatMap((_, i) => {
     if (look.page !== undefined && look.page !== i) return [];
-    const on = printedOn(diagram, i, look);
-    const svg = pageForPrint(diagram, i, on, given);
-    const laid = laidFor(svg, diagram.pages[i]?.paper, on, look.paper);
-    const sheet = `p${String(i)}`;
-    return [laid === undefined ? ownSheet(svg, sheet) : onPaper(svg, sheet, laid)];
+    return piecesOf(diagram, i, given, look).map(({ svg, laid }, j) => {
+      const sheet = `p${String(i)}${j === 0 ? '' : `-${String(j)}`}`;
+      return laid === undefined ? ownSheet(svg, sheet) : onPaper(svg, sheet, laid);
+    });
   });
   return [
     '<!doctype html><html><head><meta charset="utf-8">',

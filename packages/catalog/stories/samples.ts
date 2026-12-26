@@ -27,6 +27,7 @@ import { signs } from './sampleExports';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { foreign } from './sampleForeign';
 import { card, teas } from './sampleFrames';
+import { framesOfSizes } from './sampleFrameSizes';
 import { gridded } from './sampleGrid';
 import { guides } from './sampleGuides';
 import { handed } from './sampleHanding';
@@ -91,6 +92,7 @@ export const samples = {
   gridded,
   filmed,
   welcomed,
+  framesOfSizes,
   sectioned,
   asking,
   masked,

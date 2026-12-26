@@ -1,11 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { hasFrames } from '@meguri-dev/core/internal';
+
 import { useState } from '#jsx';
 import { Button, Dialog, DialogActions, Muted } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { Pictured } from './pictureWindow';
-import { laidFor, pageForPrint, printedOn, type PrintLook } from './printing';
+import { framesPicture, piecesOf, type PrintLook } from './printing';
 import { PAPERS, type Laid, type Paper, type PaperLook } from './sheets';
 import type { DiagramWords } from './words';
 
@@ -23,6 +25,7 @@ type PrintWindowProps = {
 const MOST_SHEETS = 200;
 const OWN = 'own';
 const OF_PAGE = 'page';
+const FRAMES = 'frames';
 const isPaper = (name: string): name is Paper => name in PAPERS;
 
 /** The sheets put together without their margins, with a line where one ends. */
@@ -46,7 +49,7 @@ function sheetsPicture(svg: string, { columns, rows, wide, high, scale, left, to
 
 type FormProps = Omit<PrintWindowProps, 'of'> & { of: Pictured };
 function PrintForm({ id, of, words, onPrint }: FormProps) {
-  const [paper, setPaper] = useState<Paper | typeof OWN | typeof OF_PAGE>(() =>
+  const [paper, setPaper] = useState<Paper | typeof OWN | typeof OF_PAGE | typeof FRAMES>(() =>
     of.diagram.pages.some((one) => one.paper !== undefined) ? OF_PAGE : OWN,
   );
   const [turned, setTurned] = useState<PaperLook['turned']>('auto');
@@ -57,22 +60,26 @@ function PrintForm({ id, of, words, onPrint }: FormProps) {
   const [alone, setAlone] = useState(false);
   const { diagram, page } = of;
   const look = isPaper(paper) ? { paper, turned, fit, across, percent, margin } : undefined;
-  const asked: PrintLook = { paper: look, own: paper === OWN };
+  const asked: PrintLook = {
+    paper: look,
+    own: paper === OWN,
+    ...(paper === FRAMES ? { frames: true } : {}),
+  };
+  const offersFrames = diagram.pages.some(hasFrames);
   const pages = alone ? [page] : diagram.pages.map((_, i) => i);
-  const drawn = new Map(
-    [page, ...pages].map((i) => {
-      const on = printedOn(diagram, i, asked);
-      const svg = pageForPrint(diagram, i, on, of);
-      return [i, { svg, laid: laidFor(svg, diagram.pages[i]?.paper, on, look) }];
-    }),
-  );
+  const drawn = new Map([page, ...pages].map((i) => [i, piecesOf(diagram, i, of, asked)]));
   const sheets = pages
-    .map((i) => drawn.get(i)?.laid)
-    .map((laid) => (laid === undefined ? 1 : laid.columns * laid.rows))
+    .flatMap((i) => drawn.get(i) ?? [])
+    .map(({ laid }) => (laid === undefined ? 1 : laid.columns * laid.rows))
     .reduce((sum, count) => sum + count, 0);
   const isTooMany = sheets > MOST_SHEETS;
-  const { svg = '', laid } = drawn.get(page) ?? {};
-  const preview = laid === undefined ? svg : sheetsPicture(svg, laid);
+  const [{ svg, laid } = { svg: '', laid: undefined }, ...more] = drawn.get(page) ?? [];
+  const preview =
+    more.length > 0
+      ? framesPicture(diagram, page, of)
+      : laid === undefined
+        ? svg
+        : sheetsPicture(svg, laid);
   return (
     <>
       <div className={s['window']}>
@@ -88,9 +95,10 @@ function PrintForm({ id, of, words, onPrint }: FormProps) {
                 ? [[OF_PAGE, words.paperOfPage] as const]
                 : []),
               [OWN, words.ownPaper],
+              ...(offersFrames ? [[FRAMES, words.paperOfFrames] as const] : []),
               ...Object.keys(PAPERS).map((name) => [name, name] as const),
             ]}
-            onChange={(to) => setPaper(to === OF_PAGE || isPaper(to) ? to : OWN)}
+            onChange={(to) => setPaper(to === OF_PAGE || to === FRAMES || isPaper(to) ? to : OWN)}
           />
           {look === undefined ? null : (
             <>
