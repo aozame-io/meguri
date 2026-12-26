@@ -22,6 +22,9 @@ pub enum News {
     /// The page has said whether it would lose something.
     Closing(WindowId, bool),
     Close(WindowId),
+    /// From the menu of a Mac.
+    #[cfg(target_os = "macos")]
+    Quit,
 }
 
 struct Shown {
@@ -168,6 +171,15 @@ impl App {
             self.close(id);
         }
     }
+    /// Asks the page of each window. One that was asked already is not closed for it: the keys come again while they are held.
+    #[cfg(target_os = "macos")]
+    fn quit(&mut self) {
+        let all = self.windows.iter().filter(|(_, shown)| !shown.is_asked);
+        let all: Vec<_> = all.map(|(id, _)| *id).collect();
+        for id in all {
+            self.ask_to_close(id);
+        }
+    }
     fn close(&mut self, id: WindowId) {
         self.windows.remove(&id);
         self.hosts.remove(&name_of(id));
@@ -191,6 +203,8 @@ impl App {
                     responder.respond(json(&given.collect::<Vec<_>>()));
                 });
             }
+            #[cfg(target_os = "macos")]
+            News::Quit => self.quit(),
             News::Closing(id, false) | News::Close(id) => self.close(id),
             News::Closing(id, true) => {
                 let Some(shown) = self.windows.get_mut(&id) else {
@@ -211,9 +225,16 @@ impl App {
 
 /// Without these a Mac has no keys for the clipboard, nor to quit.
 #[cfg(target_os = "macos")]
-pub fn menu() -> Result<muda::Menu, Box<dyn Error>> {
-    use muda::{Menu, PredefinedMenuItem as Item, Submenu};
-    let app = Submenu::with_items("App", true, &[&Item::hide(None), &Item::quit(None)])?;
+pub fn menu(news: EventLoopProxy<News>) -> Result<muda::Menu, Box<dyn Error>> {
+    use muda::{Menu, MenuEvent, MenuItem, PredefinedMenuItem as Item, Submenu};
+    // The one that the system has ends the app without asking the pages, and what is not saved would be lost
+    let quit = MenuItem::with_id("quit", "Quit", true, Some("CmdOrCtrl+Q".parse()?));
+    MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
+        if event.id() == "quit" {
+            let _ = news.send_event(News::Quit);
+        }
+    })));
+    let app = Submenu::with_items("App", true, &[&Item::hide(None), &quit])?;
     let edit = [
         &Item::cut(None),
         &Item::copy(None),

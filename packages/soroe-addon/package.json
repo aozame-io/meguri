@@ -30,9 +30,9 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
-    "@soroe/soroe": "0.1.0-alpha.8"
+    "@soroe/soroe": "0.1.0-alpha.10"
   },
   "peerDependencies": {
-    "@soroe/soroe": ">=0.1.0-alpha.8"
+    "@soroe/soroe": ">=0.1.0-alpha.10"
   }
 }

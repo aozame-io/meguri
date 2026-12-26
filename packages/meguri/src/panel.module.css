@@ -162,6 +162,22 @@
   border-block-start: 1px dashed var(--najimu-border);
 }
 
+/* What a link does, one after the other */
+.steps,
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-s);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.step {
+  padding-inline-start: var(--najimu-space-s);
+  border-inline-start: 2px solid var(--najimu-border);
+}
+
 /* A title with a menu at the end of its line */
 .head {
   display: flex;

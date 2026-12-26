@@ -4,6 +4,7 @@ import type { View } from '../canvas/view';
 import type { Page } from '../model';
 import type { LettersSeen } from '../runs';
 import { NO_VEILS, type Arriving, type Veils } from './acting';
+import type { Glow } from './glowMarks';
 import type { Moment } from './moments';
 import type { Shaping } from './shaping';
 import type { Standard } from './standard';
@@ -23,8 +24,10 @@ export type EditorState = {
   /** The picture that the handles cut now. */
   readonly cropping: string | undefined;
   readonly fixed: boolean;
-  /** What links have shown and hidden in a drawing that is only looked at. */
+  /** What links have changed in a drawing that is only looked at. */
   readonly veils: Veils;
+  /** What a link makes stand out for a moment. */
+  readonly glows: readonly Glow[];
   /** What comes up on a slide right now. */
   readonly arriving: Arriving | undefined;
   /** Whether the paper is white in the dark theme too. */
@@ -54,6 +57,7 @@ export const beginning = (moment: Moment): EditorState => ({
   cropping: undefined,
   fixed: false,
   veils: NO_VEILS,
+  glows: [],
   arriving: undefined,
   whitePaper: false,
   rulers: undefined,

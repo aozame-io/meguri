@@ -3,7 +3,9 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { changeSteps } from './diagramReading';
 import { plays } from './plays';
+import { guided } from './sampleActions';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
@@ -22,6 +24,12 @@ type Story = StoryObj<DiagramEditorProps>;
 export const LinkActions: Story = {
   args: { label: 'A shop', defaultDiagram: samples.unfolding },
   play: inEnglish(plays.unfoldServer),
+};
+
+/** A link can do several things, one after the other: here it makes a way through the drawing stand out. The steps are in the format panel. */
+export const LinkSteps: Story = {
+  args: { label: 'An order', defaultDiagram: guided, readOnly: false },
+  play: inEnglish(changeSteps),
 };
 
 /** A drawing to read: the panel has the size and the CSS of what is chosen. Hold Alt over another shape to see how far it is. */

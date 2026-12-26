@@ -1,5 +1,7 @@
+import { ACTION_WORDS, type ActionWords } from './actionWords';
+
 /** The words for links and data, in each language. */
-export type AboutWords = {
+export type AboutWords = ActionWords & {
   /** The title over the screen of the app that a shape shows. */
   screen: string;
   chooseScreen: string;
@@ -29,6 +31,7 @@ export type AboutWords = {
 
 export const ABOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', AboutWords>> = {
   en: {
+    ...ACTION_WORDS.en,
     screen: 'Screen',
     chooseScreen: 'Choose a screen',
     unknownScreen: 'This app has no such screen.',
@@ -48,6 +51,7 @@ export const ABOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', AboutWords>> = {
     hasLink: 'has a link',
   },
   ja: {
+    ...ACTION_WORDS.ja,
     screen: '画面',
     chooseScreen: '画面を選ぶ',
     unknownScreen: 'この名前の画面はアプリにありません。',
@@ -67,6 +71,7 @@ export const ABOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', AboutWords>> = {
     hasLink: 'リンクあり',
   },
   zh: {
+    ...ACTION_WORDS.zh,
     screen: '页面',
     chooseScreen: '选择页面',
     unknownScreen: '应用中没有这个页面。',

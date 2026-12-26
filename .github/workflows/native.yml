@@ -48,6 +48,9 @@ jobs:
       - name: 渡したファイルだけに触れるか
         if: ${{ !cancelled() }}
         run: ${{ matrix.screen }} bun packages/shell/tests/window.ts
+      - name: 終わる前に、保存していない変更のことを聞くか
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: bun packages/shell/tests/quit.ts
       - name: アプリ全体で、開く、動かす、保存する
         if: ${{ !cancelled() }}
         run: ${{ matrix.screen }} bun packages/app/tests/window/run.ts
