@@ -38,10 +38,12 @@ import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { makeChart } from './diagramTrees';
 import { ways } from './diagramWays';
+import { writeXml } from './diagramXml';
 
 export const plays = {
   makeList,
   makeChart,
+  writeXml,
   giveLines,
   showFormat,
   startButton,

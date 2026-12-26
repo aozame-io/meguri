@@ -59,7 +59,7 @@ export default function OpenPlan() {
 
 传入 `onSave` 后，在图上按 Ctrl+S（⌘S）或选择“文件”菜单中的“保存”就会调用它。同一个菜单还可以打开设备上的文件；传入 `onOpen` 后，改由应用用自己的方式打开。
 
-`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG 和 PNG，[Visio 文件](#visio-文件)，以及 [Mermaid 和 PlantUML 文件](#mermaid-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
+`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG、PNG 和 HTML，[Visio 文件](#visio-文件)，以及 [Mermaid 和 PlantUML 文件](#mermaid-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
 
 ## 两种文件格式
 
@@ -259,7 +259,13 @@ const svg = drawSvg(diagram);
 
 选中内容时，同一菜单还可以下载只包含所选内容及其内部内容的图片。要包含线，请把线也选中。
 
-“按设置生成图片…”可以先看效果再下载。可以选择像素大小、边距、有无背景，以及用于深色页面的颜色。要放在幻灯片或有颜色的页面上时，把背景设为“透明”。
+“按设置生成图片…”可以先看效果再下载。可以选择像素大小、边距、有无背景，用于深色页面的颜色，以及是否绘制网格。要放在幻灯片或有颜色的页面上时，把背景设为“透明”。
+
+除 PNG 和 SVG 外，还可以选择 JPEG 和 WebP，降低“质量”可以得到更小的文件（Safari 不能生成 WebP）。图中有[流动的线](#流动的线)时，还可以选择 GIF：在聊天等不能显示 SVG 的地方，线也会移动。
+
+“下载包含所有页面的 HTML”生成一个可在任何浏览器中打开的文件，其中有页面之间的链接和图形上的链接。文件不含脚本，颜色随读者的浅色或深色主题变化，也可以在这里打开并再次编辑。diagrams.net 导出的 HTML 同样可以打开。
+
+“以 XML 编辑…”以 `.drawio` 文件的形式显示所有页面，便于查找或统一替换。“应用更改”算作一步，可以用一次“撤销”恢复。
 
 如果要反复交付同样的图片，例如应用的图标和横幅，可以把导出设置直接加在图形上。选中图形，点按格式面板“导出”中的加号按钮，按需要添加 1 到 4 倍的 PNG 或 SVG。点按“下载”得到所选图形的图片，点按“文件”菜单中的“下载全部导出图片”得到所有页面的图片。有两个以上文件时，会打包成 ZIP。
 
@@ -972,6 +978,8 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 ```
 
 `drawPng` 把一页变成 PNG 文件（`Blob`），图中的一个像素用两个像素绘制，可以用 `scale` 改变。在浏览器中不需要其他东西。给 `drawSvg` 或 `drawPng` 传入 `embed: true`，图片中就会带上绘图数据，可用作 `.drawio.svg` 或 `.drawio.png`。`only` 接收要绘制的内容的 id，只画它们及其内部内容；与 `embed` 一起使用时，文件中仍会带上完整的绘图数据。
+
+`drawPicture(diagram, 'jpeg')` 和 `drawPicture(diagram, 'webp')` 生成其他格式的图片，`quality` 为 0 到 1 的质量。`drawGif(diagram)` 生成线会流动的 GIF。这三者需要浏览器。`drawHtml(diagram, { title, lang })` 把所有页面生成为一个 HTML 文件的文本，在任何环境都能运行。传入 `grid: true` 时，都会同时绘制页面的网格。
 
 `drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样需要浏览器或 `painter`。
 

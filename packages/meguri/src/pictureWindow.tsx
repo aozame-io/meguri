@@ -28,30 +28,48 @@ type PictureWindowProps = {
   onDownload: (...wanted: Wanted) => void;
 };
 
+type Kind = 'png' | 'jpeg' | 'webp' | 'svg' | 'gif';
+/** What a file of this kind can hold. A JPEG is never seen through, and in a GIF what moved away would stay. */
+const CAN: Readonly<Record<Kind, { clear?: true; embed?: true; quality?: true }>> = {
+  png: { clear: true, embed: true },
+  jpeg: { quality: true },
+  webp: { clear: true, quality: true },
+  svg: { clear: true, embed: true },
+  gif: {},
+};
 const SCALES = ['1', '2', '3', '4'] as const;
 
 type FormProps = Omit<PictureWindowProps, 'of'> & { of: Pictured };
 function PictureForm({ id, of, words, onDownload }: FormProps) {
-  const [kind, setKind] = useState<'png' | 'svg'>('png');
+  const [kind, setKind] = useState<Kind>('png');
   const [chosen, setChosen] = useState(of.chosen.length > 0);
   const [scale, setScale] = useState(2);
   const [margin, setMargin] = useState(10);
   const [clear, setClear] = useState(false);
   const [dark, setDark] = useState(false);
+  const [grid, setGrid] = useState(false);
+  const [quality, setQuality] = useState(90);
   const [editable, setEditable] = useState(false);
+  const can = CAN[kind];
+  const isClear = clear && can.clear === true;
   const look: PictureLook = {
     margin,
     scale,
-    background: clear ? 'none' : undefined,
+    background: isClear ? 'none' : undefined,
     theme: dark ? 'dark' : 'light',
+    grid,
+    quality: quality / 100,
   };
   const { diagram, page, formulas } = of;
+  const flows = diagram.pages[page]?.things.some(
+    (thing) => thing.kind === 'line' && thing.flow !== undefined,
+  );
   const only = chosen ? of.chosen : undefined;
   const svg = drawSvg(diagram, { ...look, page, only, formulas });
   // A PNG is white behind where the page says nothing, an SVG has nothing there
-  const isBare = clear || (kind === 'svg' && diagram.pages[page]?.background === undefined);
+  const isBare = isClear || (kind === 'svg' && diagram.pages[page]?.background === undefined);
   const [width, height] = svgSize(svg).map((side) =>
-    Math.ceil(kind === 'png' ? side * scale : side),
+    Math.ceil(kind === 'svg' ? side : side * scale),
   );
   return (
     <>
@@ -65,7 +83,11 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
             value={kind}
             options={[
               ['png', 'PNG'],
+              ['jpeg', 'JPEG'],
+              ['webp', 'WebP'],
               ['svg', 'SVG'],
+              // Only what moves is worth one
+              ...(flows === true ? [['gif', 'GIF'] as const] : []),
             ]}
             onChange={setKind}
           />
@@ -96,15 +118,27 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
             unit="px"
             onChange={setMargin}
           />
-          <ChooseRow
-            label={words.behind}
-            value={clear ? 'none' : 'page'}
-            options={[
-              ['page', words.asThePage],
-              ['none', words.transparent],
-            ]}
-            onChange={(to) => setClear(to === 'none')}
-          />
+          {can.quality === undefined ? null : (
+            <NumberRow
+              label={words.quality}
+              value={quality}
+              min={1}
+              max={100}
+              unit="%"
+              onChange={setQuality}
+            />
+          )}
+          {can.clear === undefined ? null : (
+            <ChooseRow
+              label={words.behind}
+              value={clear ? 'none' : 'page'}
+              options={[
+                ['page', words.asThePage],
+                ['none', words.transparent],
+              ]}
+              onChange={(to) => setClear(to === 'none')}
+            />
+          )}
           <ChooseRow
             label={words.colorsFor}
             value={dark ? 'dark' : 'light'}
@@ -114,9 +148,14 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
             ]}
             onChange={(to) => setDark(to === 'dark')}
           />
-          <Choice type="checkbox" checked={editable} onChange={setEditable}>
-            {words.canEdit}
+          <Choice type="checkbox" checked={grid} onChange={setGrid}>
+            {words.withGrid}
           </Choice>
+          {can.embed === undefined ? null : (
+            <Choice type="checkbox" checked={editable} onChange={setEditable}>
+              {words.canEdit}
+            </Choice>
+          )}
           <div role="status">
             <Muted>{words.pictureSize(width ?? 1, height ?? 1)}</Muted>
           </div>
@@ -127,7 +166,13 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
         <Button
           tone="primary"
           closes={id}
-          onClick={() => onDownload(editable ? `drawio.${kind}` : kind, chosen, look)}
+          onClick={() =>
+            onDownload(
+              editable && (kind === 'png' || kind === 'svg') ? `drawio.${kind}` : kind,
+              chosen,
+              look,
+            )
+          }
         >
           {words.download}
         </Button>

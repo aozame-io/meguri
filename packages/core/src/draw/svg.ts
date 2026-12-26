@@ -1,6 +1,6 @@
 /** A page as an SVG file, which every program that shows pictures can open. */
-import { grow } from '../canvas/geometry';
-import { mark, svgText, tidy } from '../canvas/marks';
+import { grow, type Box } from '../canvas/geometry';
+import { mark, svgText, tidy, type Mark } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
 import { ringStyle, RING_ROOM, withButtons, type Buttons } from './buttons';
@@ -21,6 +21,8 @@ export type SvgOptions = {
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
   readonly background?: string | undefined;
+  /** Draws the grid of the page behind everything, as the editor shows it. */
+  readonly grid?: boolean | undefined;
   /** `dark` for a picture on a dark page: the paper becomes dark, and each color gets one that stands out from it as much. `auto` for an SVG inside of a page, whose `color-scheme` then decides. Left out, `light`. */
   readonly theme?: 'light' | 'dark' | 'auto' | undefined;
   /** The names of shapes that are buttons in an SVG inside of a page, by their ids. Each can be reached with the Tab key, and has its id as `data-thing`. What a press does is up to the page. */
@@ -38,6 +40,17 @@ function paperOf({ background }: Page, colors: Colors): string | undefined {
   if (background === undefined || colors === 'light') return background;
   const dark = darkOf(background);
   return colors === 'dark' ? dark : `light-dark(${background}, ${dark})`;
+}
+const LINES = { light: '#d9d9d9', dark: '#3d3d3d', both: 'light-dark(#d9d9d9, #3d3d3d)' } as const;
+/** The lines of the grid, which are where the editor has them, whatever the picture begins with. */
+function gridMarks(size: number, box: Box, colors: Colors): Mark[] {
+  const id = `meguri-grid-${String(tidy(size)).replace('.', '_')}`;
+  const all = { patternUnits: 'userSpaceOnUse', x: 0, y: 0, width: size, height: size };
+  const line = { d: `M${String(size)} 0H0V${String(size)}`, fill: 'none', stroke: LINES[colors] };
+  return [
+    mark('pattern', { id, ...all }, [mark('path', line)]),
+    mark('rect', { ...box, fill: `url(#${id})` }),
+  ];
 }
 const COLORS = { light: 'light', dark: 'dark', auto: 'both' } as const;
 
@@ -72,6 +85,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
         ...(background === undefined
           ? []
           : [mark('rect', { x, y, width, height, fill: background })]),
+        ...(options.grid === true ? gridMarks(page.gridSize, { x, y, width, height }, colors) : []),
         ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
         ...withButtons(scene, options.buttons ?? {}),
         ...(hasButtons ? [mark('style', {}, [ringStyle(colors)])] : []),
