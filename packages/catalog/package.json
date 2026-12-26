@@ -18,8 +18,8 @@
   "devDependencies": {
     "@soroe/addon-a11y": "0.1.0-alpha.8",
     "@soroe/soroe": "0.1.0-alpha.8",
-    "@najimu/theme": "0.1.0",
-    "@najimu/ui": "0.1.0",
+    "@najimu/theme": "0.1.1",
+    "@najimu/ui": "0.1.1",
     "meguri": "workspace:*",
     "preact": "11.3.0",
     "react": "19.3.1",
