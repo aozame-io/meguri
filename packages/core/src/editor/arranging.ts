@@ -11,6 +11,8 @@ import { grouped, isGroup, ungrouped } from './groups';
 import { canBeLaidOut, LAYOUT_SPACE, laidOut, type LayoutName, type LayoutSpace } from './layouts';
 import { aligned, gapsIn, sameSize, spaced, spreadOut, type AlignTo, type Axis } from './lineUp';
 
+const MOST_MEASURED = 500;
+
 const withLock = (page: Page, ids: Iterable<string>, locked: boolean): Page =>
   patched(page, ids, (thing): Thing => (thing.locked === locked ? thing : { ...thing, locked }));
 /** Layers are locked and opened in their own list. */
@@ -109,7 +111,9 @@ export function arranging(editor: Editor) {
     spread(axis: Axis): void {
       editor.edit((page) => spreadOut(page, boxes(true), axis));
     },
-    gaps: (axis: Axis): number[] | undefined => gapsIn(boxes(true), axis),
+    /** The gaps between them along an axis. A long row would take longer to measure than the panel may take. */
+    gaps: (axis: Axis): number[] | undefined =>
+      shapes().length > MOST_MEASURED ? undefined : gapsIn(boxes(true), axis),
     space(axis: Axis, gap: number): void {
       editor.edit((page) => spaced(page, boxes(true), axis, gap), { group: `gap ${axis}` });
     },
