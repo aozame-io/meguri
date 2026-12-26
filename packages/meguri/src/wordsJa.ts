@@ -7,6 +7,7 @@ import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { DOCUMENT_WORDS } from './documentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
@@ -78,6 +79,7 @@ export const ja: DiagramWords = {
   ...COMBINE_WORDS.ja,
   ...EDGE_WORDS.ja,
   ...EFFECT_WORDS.ja,
+  ...DOCUMENT_WORDS.ja,
   ...EXPLORE_WORDS.ja,
   ...RULE_WORDS.ja,
   ...SLIDE_WORDS.ja,
@@ -122,6 +124,7 @@ export const ja: DiagramWords = {
     json: '専用形式（.megu）でダウンロード',
     drawio: 'drawio 形式でダウンロード',
     mmd: 'Mermaid（.mmd）でダウンロード',
+    md: 'Markdown（.md）でダウンロード',
     flow: '画面遷移図（.flow.json）でダウンロード',
     png: 'PNG でダウンロード',
     svg: 'SVG でダウンロード',
@@ -132,6 +135,7 @@ export const ja: DiagramWords = {
     'drawio.png': 'あとで編集できる PNG（.drawio.png）',
     'drawio.svg': 'あとで編集できる SVG（.drawio.svg）',
     exports: '書き出しをまとめてダウンロード',
+    pptx: 'PowerPoint（.pptx）',
   },
   shapes: '図形',
   format: '書式',

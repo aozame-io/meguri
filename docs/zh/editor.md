@@ -105,6 +105,21 @@ PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，每个
 
 在代码中，`writeMermaid(diagram, { page: 0 })` 返回一页的文本。如果页面上没有任何可用 Mermaid 表示的内容，会抛出 `DiagramError`。
 
+## Markdown 文件
+
+“打开”和 `readDiagram` 也接受 Markdown 文件（`.md`、`.markdown`）。其中每个可以绘制的 `mermaid` 代码块成为一个页面，页面名称取自上方最近的标题。保存后仍是 Markdown 文件：
+
+- 只重写内容有变化的图，并写回原来的代码块。其余的文字、空格、换行和其他代码块一个字符也不会改变。
+- 位置、大小和阴影无法用 Mermaid 表达，因此不会保存。要保留它们，请保存为 `.megu`。
+- 放在时序图、状态图、类图或 ER 图之外的图形也不会保存。
+- 添加的页面作为新的图写到文件末尾。删除页面时，对应的图也会从文件中删除。
+- 不支持的图和含有无法读取的行的图不会成为页面，在文件中保持原样。
+- 文件必须使用 UTF-8 编码。其他编码的文件无法正确写回，因此不会打开。
+
+图周围的文字可以用“文件”菜单中的“编辑整个文档”修改。编写视图旁边是包含图的阅读视图。新写入的 `mermaid` 代码块会成为新的页面。在阅读视图中，图片只显示名称，HTML 按原文显示。
+
+`readDiagram(text, { name: 'plan.md' })` 根据名称按 Markdown 读取。没有名称时，根据文本中是否有 Mermaid 图来判断。`writeDiagram(diagram)` 返回整个文件的文本。
+
 ## 页面流程图
 
 `*.flow.json` 文件列出应用的页面以及页面之间的跳转，格式与 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) 相同。`readDiagram` 把它打开为一张图：每个页面是一个图形，每个分支是一个菱形，每次跳转是一条线。保存后仍是 `*.flow.json`，其他工具照样能读出页面、分支和跳转。这种格式没有位置存放的内容，例如页面的位置、颜色和旁边的备注，会写在 `x-meguri` 下，其他工具会跳过它。打开后没有修改的文件，保存后与原来相同。
@@ -911,6 +926,17 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 
 图片、打印和 PDF 与幻灯片的大小完全相同。在深色主题中，幻灯片仍为白色。在 `.drawio` 文件中，幻灯片是纸张大小相同的页面，其他编辑器也会这样显示。
 
+### 导出为 PowerPoint 文件
+
+有幻灯片时，“文件”菜单中会出现“下载 PowerPoint（.pptx）”。图形、文字、表格、图片、链接和演讲者备注在 PowerPoint 中仍可直接编辑：可以修改文字，移动图形时相连的线也会跟着移动。标题和正文放在版式的占位符中，颜色和字体作为主题写入文件。
+
+- 公式、组件目录中的组件和隐藏超出部分的框架会变成图片，因为 PowerPoint 中没有对应的内容。组件的图片只显示边框和名称
+- PowerPoint 中没有的图形和线会变成外观相同的任意多边形。轮廓可以修改，但这样的线不会跟随图形
+- 动画会变成静止的画面。电脑上没有的字体会被 PowerPoint 换成其他字体，因此文字的换行位置可能不同
+- 不是幻灯片的页面也会变成一张幻灯片，放不下时会缩小
+
+在应用中可以用 [`drawPptx`](#不用编辑器生成图片) 生成同样的文件。
+
 ## 演示页面
 
 “文件”菜单中的“演示页面”会让页面铺满窗口，不显示网格和面板，图会尽可能放大。在支持的浏览器中，还可以用按钮铺满整个屏幕。
@@ -1030,6 +1056,8 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 `drawPicture(diagram, 'jpeg')` 和 `drawPicture(diagram, 'webp')` 生成其他格式的图片，`quality` 为 0 到 1 的质量。`drawGif(diagram)` 生成线会流动的 GIF。这三者需要浏览器。`drawHtml(diagram, { title, lang })` 把所有页面生成为一个 HTML 文件的文本，在任何环境都能运行。传入 `grid: true` 时，都会同时绘制页面的网格。
 
 `drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样需要浏览器或 `painter`。
+
+`drawPptx(diagram)` 把所有页面变成 PowerPoint 的 `.pptx` 文件（`Blob`）。其中一部分会[变成图片](#导出为-powerpoint-文件)，含有这些内容的图需要浏览器或 `painter`。`names` 接收版式的名称和空占位符中的提示文字。
 
 ### 在 Bun 中生成 PNG
 
