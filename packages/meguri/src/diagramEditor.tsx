@@ -26,6 +26,7 @@ import { printDiagram } from './printing';
 import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
+import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useFormulas } from './useFormulas';
 import { useKits } from './useKits';
@@ -40,8 +41,8 @@ import s from './diagram.module.css';
  * and saves the `.drawio` files of diagrams.net; what is in such a file that it does not know stays in it.
  */
 export function DiagramEditor(props: DiagramEditorProps) {
-  const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false, className } = props;
-  const { paper = 'theme' } = props;
+  const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false } = props;
+  const { className, paper = 'theme' } = props;
   const locale = useLocale(props.locale);
   const words = wordsOf(locale, props.words);
   const helpId = useId();
@@ -58,6 +59,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
   const commenting = useComments(stage, words, panels.comments);
+  const catalogs = useCatalogs(stage, props);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
     props,
@@ -66,10 +68,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
     shown: diagram ?? defaultDiagram,
     given: diagram,
     echoes: createEchoes(),
+    screens: catalogs.screens,
   });
   useEffect(() => {
     latestRef.current.props = props;
     latestRef.current.words = words;
+    latestRef.current.screens = catalogs.screens;
   });
 
   useEffect(() => {
@@ -88,9 +92,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         return onSave === undefined ? undefined : () => onSave(made.editor.diagram());
       },
       search: () => setSearches((times) => times + 1),
-      ...(now.props.screens === undefined
-        ? {}
-        : { screens: (screen: string) => now.props.screens?.(screen) }),
+      ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
       workflow: () => now.props.workflow,
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
@@ -180,7 +182,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         locale={locale}
         readOnly={readOnly}
         templates={props.templates ?? []}
-        screens={props.screens}
+        screens={catalogs.screens}
         hasSteps={props.workflow !== undefined}
         narrow={panels.narrow}
         shapes={panels.shapes}
@@ -233,6 +235,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             words={words}
             steps={props.workflow?.steps}
             kits={kits}
+            catalogs={catalogs}
             name={name}
             own={props.ownShapes ?? kept}
             onOwn={(shapes) => {
@@ -269,6 +272,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             words={words}
             locale={locale}
             panels={panels}
+            catalogs={catalogs.all}
             commenting={commenting}
             onDownload={save}
           />

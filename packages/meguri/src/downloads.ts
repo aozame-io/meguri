@@ -42,7 +42,8 @@ export type Failure =
   | 'noFormulas';
 
 /** What the field for a file takes. */
-export const OPENED = '.megu,.drawio,.json,.xml,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid';
+export const OPENED =
+  '.megu,.drawio,.json,.xml,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid,.puml,.plantuml,.pu';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {

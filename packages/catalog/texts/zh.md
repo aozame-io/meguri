@@ -148,6 +148,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 传入 `kits` 后，可以使用其他图表中的组件和样式。有新版本时，点按“更新”，所有副本都会随之更新。
 
+## diagrams-design--catalog-components
+
+传入 `catalogs` 后，设计系统中的真实组件会与图形一起列出。它们在图表中与应用中完全一致，可以在面板中设置 props，也可以复制代码。
+
 ## diagrams-diagrameditor--drawn-with-the-pen
 
 用工具栏中的“钢笔”绘制的形状。双击形状会显示它的点，可以移动、添加，或变为平滑。
@@ -267,6 +271,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-files--from-drawio
 
 `.drawio` 文件会按原来的样子显示，包括面板中没有对应设置的外观：类图中的分隔线、宽箭头、双线，以及文字旁的小图片。
+
+## diagrams-files--from-plant-uml
+
+打开 PlantUML 的 `.puml` 文件，或把文本粘贴到页面上，就会变成图形和线。活动图的泳道会并排排列。
 
 ## diagrams-lines
 

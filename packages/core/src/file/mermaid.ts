@@ -18,8 +18,8 @@ import type { Home } from '../written/things';
 import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
 
-export function readMermaid(text: string): Diagram {
-  const page = newPage('Page-1');
+export function readMermaid(text: string, name = 'Page-1'): Diagram {
+  const page = newPage(name);
   const layer = page.things[0]?.id ?? '';
   const things = toldGroup(text, page, { layer, route: 'around', measure: lettersHere() });
   return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };

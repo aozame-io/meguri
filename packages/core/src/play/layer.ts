@@ -1,6 +1,7 @@
 /** One screen of a drawing that is played: the real one or what is drawn, and the places on it that can be pressed. */
 import type { Box } from '../canvas/geometry';
 import { mark, paint, tidy } from '../canvas/marks';
+import { catalogOf, propsOf } from '../catalog/placed';
 import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
 import { nameOf, type Move, type Prototype } from './moves';
@@ -48,7 +49,15 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   frame.setAttribute('role', 'group');
   const shape = view().scene.placed.get(id)?.shape;
   const name = shape === undefined ? undefined : screenOf(shape);
-  const real = name === undefined ? undefined : screens?.(name);
+  const real =
+    shape === undefined || name === undefined
+      ? undefined
+      : screens?.(name, {
+          catalog: catalogOf(shape),
+          props: propsOf(shape),
+          // Nothing sets them while it is played
+          follow: () => undefined,
+        });
   frame.setAttribute('aria-label', nameOf(view().scene, id));
   frame.toggleAttribute('data-real', real !== undefined);
   if (real !== undefined) frame.append(real);

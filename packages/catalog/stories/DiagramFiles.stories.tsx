@@ -4,6 +4,7 @@ import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
 import { plays } from './plays';
+import { plant } from './samplePlant';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
@@ -36,4 +37,9 @@ export const LookAsText: Story = {
 /** A `.drawio` file looks as it was drawn, also where the panel has no field for it: rules between the parts of a class, broad arrows, double lines, small pictures beside a text. */
 export const FromDrawio: Story = {
   args: { label: 'Greenhouse', defaultDiagram: samples.foreign },
+};
+
+/** A `.puml` file of PlantUML, or its text pasted on the page, becomes shapes and lines. Lanes of an activity diagram stand side by side. */
+export const FromPlantUml: Story = {
+  args: { label: 'An order', defaultDiagram: plant },
 };

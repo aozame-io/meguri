@@ -1,3 +1,4 @@
+import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
@@ -54,6 +55,7 @@ export const plays = {
   changeColumns,
   changeComponent,
   changeOwner,
+  changePart,
   changeRoom,
   changeRules,
   changeStyle,
