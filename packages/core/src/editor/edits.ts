@@ -37,7 +37,10 @@ const withPointsMoved = (line: Line, by: Point): Line => ({
 export const moved = (page: Page, ids: readonly string[], by: Point): Page =>
   by.x === 0 && by.y === 0 ? page : movedApart(page, new Map(ids.map((id) => [id, by])));
 /** Moves each of the things its own way. A line goes along where both of its ends go the very same one. */
-export function movedApart(page: Page, chosen: ReadonlyMap<string, Point>): Page {
+export function movedApart(page: Page, ways: ReadonlyMap<string, Point>): Page {
+  const chosen = new Map([...ways].filter(([, by]) => by.x !== 0 || by.y !== 0));
+  // What stands in line already is no step to go back to
+  if (chosen.size === 0) return page;
   const family = familyOf(page.things);
   const going = new Map<string, Point>();
   chosen.forEach((by, id) => {

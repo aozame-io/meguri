@@ -196,6 +196,10 @@ const lines = (parts: readonly (string | undefined)[], indent: string): string =
 const part = (name: string, value: unknown): string | undefined =>
   value === undefined ? undefined : `${JSON.stringify(name)}: ${JSON.stringify(value)}`;
 
+const backdropAs = ({ backdrop }: Page, pictures: Pictures): unknown =>
+  backdrop !== undefined && 'image' in backdrop
+    ? { ...backdrop, image: pictures.nameOf(backdrop.image) }
+    : backdrop;
 function pageAs(page: Page, pictures: Pictures): string {
   const { kept } = page;
   const drawio =
@@ -214,6 +218,8 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('slide', page.slide),
       part('notes', page.notes),
       part('guides', page.guides),
+      part('paper', page.paper),
+      part('backdrop', backdropAs(page, pictures)),
       part('math', page.math === true ? true : undefined),
       part('rules', page.rules?.map(ruleAs)),
       part('drawio', drawio),
