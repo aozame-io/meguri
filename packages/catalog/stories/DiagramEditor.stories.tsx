@@ -129,7 +129,7 @@ export const Crossings: Story = {
   play: inEnglish(plays.hopLines),
 };
 
-/** What was made of a text can be changed by that text later: “Edit the text…” in the format panel. */
+/** What was made of a text can be changed by that text later: “Edit the text” in the format panel shows it beside the drawing. */
 export const EditedByText: Story = {
   args: { label: 'Edited by its text', defaultDiagram: samples.empty },
   play: inEnglish(plays.changeByText),

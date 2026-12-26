@@ -5,6 +5,7 @@ import type { ToolName } from '@meguri-dev/core/internal';
 
 import {
   CopyIcon,
+  FileTextIcon,
   LayersIcon,
   LineIcon,
   MessageIcon,
@@ -26,6 +27,7 @@ import { FileMenu } from './fileMenu';
 import { FreehandIcon } from './freehandIcon';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
+import { hasText } from './hasText';
 import type { PrintLook } from './printing';
 import { MoreTools, ViewTools } from './viewTools';
 import { languageOf, type DiagramWords } from './words';
@@ -57,6 +59,8 @@ export type DiagramBarProps = {
   onComments: () => void;
   inspect: boolean;
   onInspect: () => void;
+  text: boolean;
+  onText: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
@@ -179,6 +183,14 @@ export function DiagramBar(props: DiagramBarProps) {
       )}
       <ViewTools {...props} short={isShort} />
       {isShort ? null : <span className={s['space']} />}
+      {isShort || !mayDraw || !(props.text || hasText(stage)) ? null : (
+        <ToolButton
+          icon={<FileTextIcon />}
+          label={words.asText}
+          pressed={props.text}
+          onClick={props.onText}
+        />
+      )}
       {isShort ? null : (
         <ToolButton
           icon={<RulerIcon />}
