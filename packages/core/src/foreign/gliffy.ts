@@ -23,11 +23,6 @@ const colorIn = (value: unknown): string | undefined => {
   return /^#[\da-f]{3,8}$|^[a-z]+$/iu.test(color) ? color : undefined;
 };
 
-export const isGliffy = (file: unknown): boolean =>
-  isRaw(file) &&
-  (textIn(file['contentType']).startsWith('application/gliffy') ||
-    (isRaw(file['stage']) && Array.isArray(file['stage']['objects'])));
-
 /** Groups can lie in each other, but a file that never ends does not. */
 const DEEPEST = 100;
 type Spot = { readonly x: number; readonly y: number };

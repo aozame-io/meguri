@@ -23,11 +23,11 @@ const words = (on: Shape, box: Box, text: string, size = 16): Shape =>
   });
 const filled = (on: Shape, box: Box, text: string, fill = GREEN): Shape =>
   shapeIn(on.id, 'rectangle', box, text, {
-    look: { fill, stroke: 'none', rounded: true },
+    look: { fill, stroke: undefined, rounded: true },
     text: { size: 16, bold: true, color: fill === GREEN ? '#ffffff' : GREEN },
   });
 const picture = (on: Shape, box: Box): Shape =>
-  shapeIn(on.id, 'ellipse', box, '', { look: { fill: '#f2c14e', stroke: 'none' } });
+  shapeIn(on.id, 'ellipse', box, '', { look: { fill: '#f2c14e', stroke: undefined } });
 
 type Ends = readonly [from: Point, to: Point];
 const AHEAD: Ends = [
