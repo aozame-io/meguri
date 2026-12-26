@@ -17,11 +17,17 @@ import type { Laid } from './scene';
 
 const isCurve = (points: readonly Point[], line: Line): boolean => line.curved && points.length > 2;
 
+/** How far from its corners a way with round ones begins to bend. */
+export const BEND = 10;
 /** The way as a pen draws it: with sharp or round corners, or as one curve through its points. */
-export function linePath(points: readonly Point[], line: Line): Path {
+export function linePath(
+  points: readonly Point[],
+  line: Line,
+  bend: number | readonly number[] = BEND,
+): Path {
   if (isCurve(points, line)) return roundedCorners(points, Infinity, { isClosed: false });
   return line.look.rounded
-    ? roundedCorners(points, 10, { isClosed: false })
+    ? roundedCorners(points, bend, { isClosed: false })
     : open(...points.map(({ x, y }) => [x, y] as const));
 }
 

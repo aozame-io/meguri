@@ -4,7 +4,7 @@ import { add, distance, minus, type Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import type { Line } from '../model';
 import { CLOSE, pathText, type Path } from '../shapes/path';
-import { linePath } from './hops';
+import { BEND, linePath } from './hops';
 
 /** A sharp corner would reach far out: from there on it is cut to so many times the distance. */
 const SHARPEST = 3;
@@ -29,6 +29,22 @@ export function sideOf(points: readonly Point[], by: number): Point[] {
     const reach = flat < 1e-6 ? 1 : Math.min(SHARPEST, 2 / flat);
     return add(point, scaled(flat < 1e-6 ? one : both, by * reach));
   });
+}
+
+/**
+ * The same as a pen draws it. Round corners bend later on the inside of a turn and earlier on the outside, so that both
+ * sides stay as far from each other there.
+ */
+function sidePath(points: readonly Point[], by: number, line: Line): Path {
+  const bends = points.map((point, i) => {
+    const [before, after] = [points[i - 1], points[i + 1]];
+    if (before === undefined || after === undefined) return 0;
+    const [one, two] = [besideOf(before, point), besideOf(point, after)];
+    const turn = one.x * two.y - one.y * two.x;
+    const ahead = one.x * two.x + one.y * two.y;
+    return Math.max(0, BEND + (by * turn) / Math.max(1e-6, 1 + ahead));
+  });
+  return linePath(sideOf(points, by), line, bends);
 }
 
 type Head = { readonly corners: readonly Point[]; readonly neck: Point };
@@ -67,11 +83,13 @@ function arrowPath(
   );
   const shaft = [start?.neck ?? first, ...points.slice(1, -1), end?.neck ?? last];
   const along = (way: readonly Point[]): Path =>
-    linePath(way, line).map((move) => (move.by === 'jump' ? { by: 'line', to: move.to } : move));
+    sidePath(way, body.width / 2, line).map((move) =>
+      move.by === 'jump' ? { by: 'line', to: move.to } : move,
+    );
   const outline = [
-    ...along(sideOf(shaft, body.width / 2)),
+    ...along(shaft),
     ...lined(end?.corners),
-    ...along(sideOf(shaft, -body.width / 2).toReversed()),
+    ...along(shaft.toReversed()),
     ...lined(start?.corners),
   ];
   const [begin, ...rest] = outline;
@@ -109,18 +127,17 @@ export function bodyMarks(
     ];
   }
   if (body.as === 'pipe') {
-    const [left, right] = [body.width / 2, -body.width / 2].map((by) => sideOf(points, by));
+    const by = body.width / 2;
     const [begin, ...rest] = [
-      ...linePath(left ?? [], line),
-      ...linePath(right?.toReversed() ?? [], line).map((move) =>
+      ...sidePath(points, by, line),
+      // Back on the other side, which is the left one on the way there
+      ...sidePath(points.toReversed(), by, line).map((move) =>
         move.by === 'jump' ? ({ by: 'line', to: move.to } as const) : move,
       ),
     ];
     const d = begin === undefined ? '' : pathText([begin, ...rest, CLOSE]);
     return [mark('path', { d, fill, ...ink })];
   }
-  const sides = [body.width / 2, -body.width / 2].flatMap((by) =>
-    linePath(sideOf(points, by), line),
-  );
+  const sides = [body.width / 2, -body.width / 2].flatMap((by) => sidePath(points, by, line));
   return [mark('path', { d: pathText(sides), fill: 'none', ...ink })];
 }
