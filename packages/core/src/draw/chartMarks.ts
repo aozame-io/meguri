@@ -4,7 +4,7 @@ import { mark, type Mark } from '../canvas/marks';
 import { chartColor, type Chart } from '../chart';
 import type { Shape } from '../model';
 import { CLOSE, curve, ellipse, jump, line, open, pathText, type Path } from '../shapes/path';
-import { legendIn, penFor, ROOM, type Pen } from './chartPen';
+import { inkOn, legendIn, penFor, ROOM, type Pen } from './chartPen';
 import { numberText, rangeOf, ticksOf } from './chartScale';
 import type { Measure } from './text';
 import { textAround } from './textMarks';
@@ -125,13 +125,6 @@ function lineMarks(chart: Chart, { at, middleOf, room }: Turned, pen: Pen): Mark
         : []),
     ].filter(({ attrs }) => attrs['d'] !== '');
   });
-}
-
-/** Black or white, whichever is read better on that color. */
-function inkOn(color: string): string {
-  const parts = /^#(..)(..)(..)/u.exec(color)?.slice(1) ?? ['ff', 'ff', 'ff'];
-  const [r = 1, g = 1, b = 1] = parts.map((part) => (Number.parseInt(part, 16) / 255) ** 2.2);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#000000' : '#ffffff';
 }
 
 /** A part of a circle from one place around it to another, both from 0 to 1 and beginning at the top. */

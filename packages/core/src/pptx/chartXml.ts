@@ -1,5 +1,6 @@
 /** A chart as those of PowerPoint, with colors, letters and numbers that can be changed there. */
 import { chartColor, type Chart } from '../chart';
+import { inkOn } from '../draw/chartPen';
 import { numberText } from '../draw/chartScale';
 import type { XmlElement } from '../file/xml';
 import type { TextLook } from '../model';
@@ -64,18 +65,42 @@ const cached = (values: readonly (string | undefined)[]): XmlElement[] => [
 const textsAt = (at: string, texts: readonly string[]): XmlElement =>
   x('c:strRef', {}, x('c:f', {}, at), x('c:strCache', {}, ...cached(texts)));
 
-/** The numbers beside the pieces, or on them. */
-const labels = (chart: Chart): XmlElement =>
-  x(
-    'c:dLbls',
-    {},
-    val('showLegendKey', false),
-    val('showVal', chart.numbers === true && chart.as !== 'pie'),
-    val('showCatName', false),
-    val('showSerName', false),
-    val('showPercent', chart.numbers === true && chart.as === 'pie'),
-    val('showBubbleSize', false),
+/** What is written beside the pieces, or on them: the numbers, or the parts of a hundred. */
+const shows = ({ numbers, as }: Chart): XmlElement[] => [
+  val('showLegendKey', false),
+  val('showVal', numbers === true && as !== 'pie'),
+  val('showCatName', false),
+  val('showSerName', false),
+  val('showPercent', numbers === true && as === 'pie'),
+  val('showBubbleSize', false),
+];
+/** Smaller parts of a circle have no room for a number. */
+const LEAST = 0.04;
+/** The numbers of a series, in letters that can be read on its color where they stand on it. */
+function labels(chart: Chart, at: number, look: ChartLook): XmlElement {
+  const on = (piece: number): XmlElement =>
+    lettersFor({
+      ...look,
+      style: undefined,
+      letters: { ...look.letters, color: inkOn(chartColor(chart, piece)) },
+    });
+  if (chart.numbers !== true || (chart.as !== 'pie' && chart.stacked !== true))
+    return x('c:dLbls', {}, ...shows(chart));
+  if (chart.as !== 'pie') return x('c:dLbls', {}, on(at), val('dLblPos', 'ctr'), ...shows(chart));
+  const parts = chart.rows.map(({ values }) => Math.max(0, values[at] ?? 0));
+  const all = parts.reduce((sum, part) => sum + part, 0);
+  const each = parts.map((part, idx) =>
+    x(
+      'c:dLbl',
+      {},
+      val('idx', idx),
+      ...(part < all * LEAST
+        ? [val('delete', true)]
+        : [on(idx), val('dLblPos', 'ctr'), ...shows(chart)]),
+    ),
   );
+  return x('c:dLbls', {}, ...each, val('dLblPos', 'ctr'), ...shows(chart));
+}
 function seriesOf(chart: Chart, at: number, look: ChartLook): XmlElement {
   const { rows, series, as } = chart;
   const last = rows.length + 1;
@@ -107,6 +132,7 @@ function seriesOf(chart: Chart, at: number, look: ChartLook): XmlElement {
     val('order', at),
     x('c:tx', {}, textsAt(range(at + 1, 1), [series[at] ?? ''])),
     ...drawn,
+    labels(chart, at, look),
     x(
       'c:cat',
       {},
@@ -145,7 +171,6 @@ function plot(chart: Chart, look: ChartLook): XmlElement {
       {},
       val('varyColors', true),
       ...all.slice(0, 1),
-      labels(chart),
       val('firstSliceAng', 0),
     );
   if (chart.as === 'line')
@@ -155,7 +180,6 @@ function plot(chart: Chart, look: ChartLook): XmlElement {
       val('grouping', 'standard'),
       val('varyColors', false),
       ...all,
-      labels(chart),
       val('marker', true),
       ...axes(),
     );
@@ -167,7 +191,6 @@ function plot(chart: Chart, look: ChartLook): XmlElement {
     val('grouping', isStacked ? 'stacked' : 'clustered'),
     val('varyColors', false),
     ...all,
-    labels(chart),
     val('gapWidth', 67),
     val('overlap', isStacked ? 100 : 0),
     ...axes(),

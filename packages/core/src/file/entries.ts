@@ -19,6 +19,7 @@ import { exportsIn } from './exported';
 import { fadeIn, unseenIn } from './fades';
 import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
+import { effectsIn } from './mixing';
 import { TURNS } from './names';
 import { paintsIn } from './paints';
 import { passageIn } from './passages';
@@ -54,6 +55,7 @@ const looks = (look: Look): Entries => ({
   rounded: bit(look.rounded),
   shadow: bit(look.shadow),
   ...shadeIn(look.shade),
+  ...effectsIn(look),
   ...sketchIn(look.sketch),
 });
 

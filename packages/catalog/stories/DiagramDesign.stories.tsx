@@ -128,3 +128,9 @@ export const LinesAndCorners: Story = {
   args: { label: 'Lines', defaultDiagram: samples.borders },
   play: inEnglish(plays.changeBorder),
 };
+
+/** Shadows of two colors, shadows inside, a blur, grain, and lights that mix. */
+export const Effects: Story = {
+  args: { label: 'Effects', defaultDiagram: samples.effects },
+  play: inEnglish(plays.addEffect),
+};

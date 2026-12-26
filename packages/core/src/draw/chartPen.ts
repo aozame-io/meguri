@@ -90,3 +90,10 @@ export function legendIn(chart: Chart, area: Box, pen: Pen): { marks: Mark[]; he
   });
   return { marks, height: height + size * ROOM };
 }
+
+/** Black or white, whichever is read better on that color. */
+export function inkOn(color: string): string {
+  const parts = /^#(..)(..)(..)/u.exec(color)?.slice(1) ?? ['ff', 'ff', 'ff'];
+  const [r = 1, g = 1, b = 1] = parts.map((part) => (Number.parseInt(part, 16) / 255) ** 2.2);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#000000' : '#ffffff';
+}

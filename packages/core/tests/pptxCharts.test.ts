@@ -63,10 +63,27 @@ describe('the kinds', () => {
   test('with numbers, or parts of a hundred', async () => {
     const shown = async (as: Chart['as']) => {
       const file = await chartOf({ chart: { ...SAMPLE_CHART, as, numbers: true } });
-      return [value(file, 'c:showVal'), value(file, 'c:showPercent')];
+      const last = (name: string) => every(file, name).at(-1)?.attrs['val'];
+      return [last('c:showVal'), last('c:showPercent')];
     };
     expect(await shown('column')).toEqual(['1', '0']);
     expect(await shown('pie')).toEqual(['0', '1']);
+  });
+  test('numbers that stand on a color can be read on it, and small parts have none', async () => {
+    const chart: Chart = {
+      as: 'pie',
+      series: ['a'],
+      rows: [50, 49, 1].map((part) => ({ label: '', values: [part] })),
+      numbers: true,
+      colors: ['#000000', '#ffffff', '#000000'],
+    };
+    const labels = every(await chartOf({ chart }), 'c:dLbl');
+    expect(labels.map((one) => every(one, 'a:srgbClr').map(({ attrs }) => attrs['val']))).toEqual([
+      ['FFFFFF'],
+      ['000000'],
+      [],
+    ]);
+    expect(labels.map((one) => every(one, 'c:delete').length)).toEqual([0, 0, 1]);
   });
 });
 
