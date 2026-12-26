@@ -1,11 +1,11 @@
 /** How a play function ended, as soroe tells it. */
 import { expect, test } from 'bun:test';
 
+import type { PlayEnd } from '@soroe/soroe/preview-api';
+
 import { failureOf } from '../src/walk';
 
-test.each([
-  // Up to 0.1.0-alpha.9 it says nothing
-  [undefined, undefined],
+test.each<[PlayEnd, string | undefined]>([
   [{ status: 'passed' }, undefined],
   [{ status: 'failed', error: 'No button\n\n<body>' }, 'No button'],
   [{ status: 'stopped', error: 'Not drawn' }, 'Not drawn'],
