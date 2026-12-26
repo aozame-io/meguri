@@ -179,3 +179,24 @@ test('says the line that cannot be read', () => {
   expect(failing('Dear all, hello').line).toBeUndefined();
   expect(failing('Dear all,\nhow are you?').line).toBeUndefined();
 });
+
+const dataOf = (shape: Shape | undefined): Record<string, string> =>
+  Object.fromEntries((shape?.data ?? []).map(({ name, value }) => [name, value]));
+test('columns of any name are kept apart, by names that a file can have', async () => {
+  // Two of the same length were one before, and the first of them was lost
+  expect(dataOf(shapes('name,部署,役職\nあお,開発,部長')[0])).toEqual({
+    name: 'あお',
+    部署: '開発',
+    役職: '部長',
+  });
+  expect(dataOf(shapes('name,a b,a/b,2nd\nx,1,2,3')[0])).toEqual({
+    name: 'x',
+    a_b: '1',
+    a_b_2: '2',
+    _2nd: '3',
+  });
+  const file = writeDrawio(diagramFromText('name,,部署\nx,3,開発'));
+  const opened = await readDrawio(file);
+  const shape = opened.pages[0]?.things.find((thing) => thing.kind === 'shape');
+  expect(dataOf(shape)).toEqual({ name: 'x', _: '3', 部署: '開発' });
+});

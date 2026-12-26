@@ -26,7 +26,7 @@ import { arrow, flow, look, richText, textLook } from './ownLooks';
 import { readPassage } from './passages';
 import { readApart } from './routes';
 import { readRule } from './rules';
-import { readSlide } from './slides';
+import { readNotes, readSlide } from './slides';
 import { soundPage } from './sound';
 import { readStyles } from './styles';
 import {
@@ -185,6 +185,7 @@ const page =
       rules: get('rules', list(readRule), undefined),
       comments: get('comments', list(readComment), undefined),
       slide: get('slide', readSlide, undefined),
+      notes: get('notes', readNotes, undefined),
       kept: get('drawio', keptPage, undefined),
     };
   };

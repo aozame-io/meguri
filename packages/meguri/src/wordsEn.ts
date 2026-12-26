@@ -8,6 +8,7 @@ import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
+import { DOCUMENT_WORDS } from './documentWords';
 import { EDGE_WORDS } from './edgeWords';
 import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
@@ -80,6 +81,7 @@ export const en: DiagramWords = {
   ...COMBINE_WORDS.en,
   ...EDGE_WORDS.en,
   ...EFFECT_WORDS.en,
+  ...DOCUMENT_WORDS.en,
   ...EXPLORE_WORDS.en,
   ...RULE_WORDS.en,
   ...SLIDE_WORDS.en,
@@ -124,6 +126,7 @@ export const en: DiagramWords = {
     json: 'Download .megu',
     drawio: 'Download .drawio',
     mmd: 'Download Mermaid (.mmd)',
+    md: 'Download Markdown (.md)',
     flow: 'Download as .flow.json',
     png: 'Download PNG',
     svg: 'Download SVG',
@@ -134,6 +137,7 @@ export const en: DiagramWords = {
     'drawio.png': 'Download PNG that can be edited (.drawio.png)',
     'drawio.svg': 'Download SVG that can be edited (.drawio.svg)',
     exports: 'Download all exports',
+    pptx: 'Download PowerPoint (.pptx)',
   },
   shapes: 'Shapes',
   format: 'Format',

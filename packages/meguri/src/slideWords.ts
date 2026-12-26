@@ -1,4 +1,4 @@
-import type { SlideLayout, Slot } from '@meguri-dev/core';
+import type { SlideLayout, Slot, ThemeColor, ThemeFonts, ThemeName } from '@meguri-dev/core';
 import type { SlideSize } from '@meguri-dev/core/internal';
 
 /** The words about slides, in each language. */
@@ -21,6 +21,13 @@ export type SlideWords = {
   slideLayouts: Readonly<Record<SlideLayout, string>>;
   /** What an empty place on a slide says while it is edited. */
   slidePrompts: Readonly<Record<Slot, string>>;
+  theme: string;
+  /** All that are offered, for screen readers. */
+  themes: string;
+  themeNames: Readonly<Record<ThemeName, string>>;
+  /** What its colors are called among the styles. */
+  themeColors: Readonly<Record<ThemeColor, string>>;
+  themeFonts: Readonly<Record<keyof ThemeFonts, string>>;
 };
 
 export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
@@ -46,6 +53,26 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: 'Blank',
     },
     slidePrompts: { title: 'Add a title', subtitle: 'Add a subtitle', body: 'Add text' },
+    theme: 'Theme',
+    themes: 'Colors and fonts',
+    themeNames: {
+      plain: 'Plain',
+      night: 'Night',
+      forest: 'Forest',
+      sea: 'Sea',
+      dusk: 'Dusk',
+      graphite: 'Graphite',
+    },
+    themeColors: {
+      paper: 'Paper',
+      ink: 'Text',
+      title: 'Title',
+      accent1: 'Accent 1',
+      accent2: 'Accent 2',
+      accent3: 'Accent 3',
+      accent4: 'Accent 4',
+    },
+    themeFonts: { title: 'Title font', body: 'Text font' },
   },
   ja: {
     slides: 'スライド',
@@ -69,6 +96,26 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: '白紙',
     },
     slidePrompts: { title: '見出しを入力', subtitle: '小見出しを入力', body: '本文を入力' },
+    theme: 'テーマ',
+    themes: '色とフォント',
+    themeNames: {
+      plain: 'シンプル',
+      night: '夜',
+      forest: '森',
+      sea: '海',
+      dusk: '夕暮れ',
+      graphite: '黒鉛',
+    },
+    themeColors: {
+      paper: '背景',
+      ink: '文字',
+      title: '見出し',
+      accent1: '差し色 1',
+      accent2: '差し色 2',
+      accent3: '差し色 3',
+      accent4: '差し色 4',
+    },
+    themeFonts: { title: '見出しのフォント', body: '本文のフォント' },
   },
   zh: {
     slides: '幻灯片',
@@ -92,5 +139,25 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: '空白',
     },
     slidePrompts: { title: '输入标题', subtitle: '输入副标题', body: '输入正文' },
+    theme: '主题',
+    themes: '颜色和字体',
+    themeNames: {
+      plain: '简洁',
+      night: '夜晚',
+      forest: '森林',
+      sea: '海洋',
+      dusk: '黄昏',
+      graphite: '石墨',
+    },
+    themeColors: {
+      paper: '背景',
+      ink: '文字',
+      title: '标题',
+      accent1: '强调色 1',
+      accent2: '强调色 2',
+      accent3: '强调色 3',
+      accent4: '强调色 4',
+    },
+    themeFonts: { title: '标题字体', body: '正文字体' },
   },
 };
