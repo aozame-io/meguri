@@ -11,6 +11,7 @@ import {
   type OpenedFile,
   type Place,
 } from './disk';
+import type { Drafts } from './drafts';
 import { formOf, savedName, textFor } from './format';
 import type { FileHandle } from './platform';
 import type { Words } from './words';
@@ -42,11 +43,18 @@ export type Session = {
   save: () => Promise<void>;
   saveAs: () => Promise<void>;
   answer: (yes: boolean) => void;
+  /** Keeps what is not saved at once: the app may be ended any moment. */
+  keep: () => void;
+  /** Brings back what was not saved when the app ended. */
+  restore: () => Promise<void>;
   /** Takes the message about a file away. */
   dismiss: () => void;
 };
 
-export function createSession(words: Words): Session {
+/** So many milliseconds after an edit it is kept, when no other comes before. */
+const SOON = 800;
+
+export function createSession(words: Words, drafts?: Drafts): Session {
   let onState: ((next: State) => void) | undefined;
   let now = newDiagram(words.page);
   /** The drawing as it is in the file. An undo that comes back to it brings the same one. */
@@ -61,9 +69,16 @@ export function createSession(words: Words): Session {
     failed: undefined,
   };
 
+  let later: ReturnType<typeof setTimeout> | undefined;
+  const keep = (): void => {
+    clearTimeout(later);
+    const name = state.name ?? words.untitled;
+    void drafts?.write(state.edited ? { name: state.name, text: textFor(name, now) } : undefined);
+  };
   const set = (next: Partial<State>): void => {
     state = { ...state, ...next, edited: now !== saved };
     onState?.(state);
+    if (!state.edited) keep();
   };
   const show = (diagram: Diagram, name: string | undefined, from: Place | undefined): void => {
     now = diagram;
@@ -115,8 +130,9 @@ export function createSession(words: Words): Session {
         await writeTo(handle);
         return;
       }
-      download(name, textFor(name, now));
-      saved = now;
+      const diagram = now;
+      if (!(await download(name, textFor(name, diagram)))) return;
+      saved = diagram;
       set({ name, failed: undefined });
     });
 
@@ -128,6 +144,9 @@ export function createSession(words: Words): Session {
     edit(diagram) {
       now = diagram;
       if (state.edited !== (now !== saved)) set({});
+      if (drafts === undefined || !state.edited) return;
+      clearTimeout(later);
+      later = setTimeout(keep, SOON);
     },
     create: () => unlessEdited(() => show(newDiagram(words.page), undefined, undefined)),
     open: () => unlessEdited(() => void openFrom(() => pickFile(words.files))),
@@ -148,6 +167,20 @@ export function createSession(words: Words): Session {
       if (question === undefined) return;
       set({ question: undefined });
       if (yes) question.yes();
+    },
+    keep() {
+      if (drafts !== undefined && state.edited) keep();
+    },
+    async restore() {
+      const draft = await drafts?.read();
+      if (draft === undefined || state.edited || state.name !== undefined) return;
+      try {
+        const diagram = await readDiagram(draft.text);
+        now = diagram;
+        set({ opened: diagram, name: draft.name });
+      } catch {
+        // A newer version of the app wrote it, and has it again when it is back
+      }
     },
     dismiss: () => set({ failed: undefined }),
   };

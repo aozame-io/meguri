@@ -10,7 +10,7 @@ import { Menu, MenuItem, Tool, ToolButton } from '#najimu-ui';
 import { dragIn } from './dragIn';
 import { filesOf, type ClickEvent, type FieldEvent, type OnAdded, type PressEvent } from './events';
 import { NOTHING, opened, type Read } from './keptDrawing';
-import { saveText } from './save';
+import { askFile, saveText } from './save';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
@@ -103,7 +103,7 @@ export function OwnShapes(props: OwnShapesProps) {
     }
   };
   const download = async (): Promise<void> => {
-    saveText(await writeLibrary(shapes), `${name}.xml`, 'application/xml');
+    await saveText(await writeLibrary(shapes), `${name}.xml`, 'application/xml');
   };
   return (
     <section className={s['owns']} aria-label={words.ownShapes}>
@@ -116,7 +116,7 @@ export function OwnShapes(props: OwnShapesProps) {
           onClick={keep}
         />
         <Menu label={words.ownShapesMenu} icon={<EllipsisIcon />}>
-          <MenuItem title={words.openLibrary} onClick={() => fileRef.current?.click()} />
+          <MenuItem title={words.openLibrary} onClick={() => askFile(fileRef.current)} />
           {shapes.length === 0 ? null : (
             <MenuItem
               title={words.downloadLibrary}

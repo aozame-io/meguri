@@ -2,6 +2,7 @@
 import type { Commands } from './commands';
 import { isComposing } from './composing';
 import type { Editor } from './editor';
+import { isByHand } from './waiting';
 
 type Naming = {
   editor: Editor;
@@ -44,7 +45,8 @@ export function rename(
     left: `${String(own.left - whole.left - 4)}px`,
     top: `${String(own.top - whole.top - 5)}px`,
     width: `${String(Math.max(LEAST, own.width + 24))}px`,
-    font: '500 12px/18px system-ui, sans-serif',
+    // Safari on a phone or a tablet zooms the page to a field with smaller letters
+    font: `500 ${isByHand(host) ? '16px' : '12px'}/18px system-ui, sans-serif`,
   });
   const stop = new AbortController();
   const { signal } = stop;

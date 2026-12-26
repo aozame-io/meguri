@@ -15,6 +15,13 @@ export const toSheet = (view: View, { x, y }: Point): Point => ({
   x: view.x + x / view.scale,
   y: view.y + y / view.scale,
 });
+/** The point of the sheet under a pointer over this element. */
+export const pointOn =
+  (host: Element, view: () => View) =>
+  ({ clientX, clientY }: { clientX: number; clientY: number }): Point => {
+    const { left, top } = host.getBoundingClientRect();
+    return toSheet(view(), { x: clientX - left, y: clientY - top });
+  };
 export const toScreen = (view: View, { x, y }: Point): Point => ({
   x: (x - view.x) * view.scale,
   y: (y - view.y) * view.scale,

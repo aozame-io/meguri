@@ -12,6 +12,8 @@ export type Words = {
   readonly save: string;
   readonly saveAs: string;
   readonly install: string;
+  /** How it is done on an iPhone or an iPad. */
+  readonly installByHand: string;
   /** The button that loads the newer version that has arrived. */
   readonly update: string;
   readonly notOpened: string;
@@ -35,6 +37,8 @@ const en: Words = {
   save: 'Save',
   saveAs: 'Save as',
   install: 'Install the app',
+  installByHand:
+    'Press the share button of the browser, then “Add to Home Screen”. The app then opens in a window of its own, also without a network.',
   update: 'Update the app',
   notOpened: 'This file could not be opened. It may be damaged, or no diagram.',
   newer:
@@ -63,6 +67,8 @@ const ja: Words = {
   save: '保存',
   saveAs: '名前を付けて保存',
   install: 'アプリをインストール',
+  installByHand:
+    'ブラウザーの共有ボタンを押して、「ホーム画面に追加」を選んでください。独立したウィンドウで開き、ネットワークがなくても使えます。',
   update: 'アプリを更新',
   notOpened: 'このファイルは開けませんでした。壊れているか、図のファイルではない可能性があります。',
   newer:
@@ -91,6 +97,8 @@ const zh: Words = {
   save: '保存',
   saveAs: '另存为',
   install: '安装应用',
+  installByHand:
+    '请按浏览器的分享按钮，然后选择“添加到主屏幕”。之后应用会在单独的窗口中打开，没有网络也能使用。',
   update: '更新应用',
   notOpened: '无法打开此文件。文件可能已损坏，或者不是图表文件。',
   newer: '此文件由更新版本的应用保存。请重新打开应用以更新，然后再试一次。',

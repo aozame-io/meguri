@@ -39,6 +39,7 @@ function onKey(session: Session, event: KeyboardEvent): void {
 /** The app: the name of the file and what is done with it, above the editor. */
 export function App({ language, words, session, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
+  const [explained, setExplained] = useState(false);
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed } = state;
   const { way, ready } = browser;
@@ -100,6 +101,12 @@ export function App({ language, words, session, pwa }: AppProps) {
               {words.install}
             </Button>
           ) : null}
+          {/* Safari on an iPhone or an iPad has no window that a button could open */}
+          {way === 'ios' ? (
+            <Button quiet aria-expanded={explained} onClick={() => setExplained(!explained)}>
+              {words.install}
+            </Button>
+          ) : null}
           {/* It loads the page anew, without the file. With one open, the next start brings the new version */}
           {ready && name === undefined && !edited ? (
             <Button tone="primary" onClick={() => pwa.update()}>
@@ -107,6 +114,9 @@ export function App({ language, words, session, pwa }: AppProps) {
             </Button>
           ) : null}
         </header>
+        {way === 'ios' && explained ? (
+          <Notice onClose={() => setExplained(false)}>{words.installByHand}</Notice>
+        ) : null}
         {failed === undefined ? null : (
           <Notice tone="danger" alert onClose={() => session.dismiss()}>
             {words[failed]}

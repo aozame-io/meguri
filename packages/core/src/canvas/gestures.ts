@@ -3,6 +3,7 @@
  * the sheet is not known here: `press` gets the first touch and may answer with a `Drag`, which then gets the rest.
  */
 import { between, distance, type Point } from './geometry';
+import { holdTrackpad } from './trackpad';
 import { pushed, zoomedAt, type View } from './view';
 
 export type Pressed = {
@@ -29,6 +30,11 @@ export type GestureOptions = {
   /** What a press begins: a drag, or moving the sheet, which may still do something when it was only a tap. */
   press: (at: Pressed) => Drag | { pan: true; tap?: () => void } | undefined;
   hover: (at: Pressed) => void;
+  /**
+   * A finger, or a stylus, that stays where it came down. What the press had begun is taken back then, and the drag of
+   * the answer goes on in its place.
+   */
+  hold?: (at: Pressed) => Drag | undefined;
   /** Something on the sheet that scrolls by itself. */
   leaves?: (target: EventTarget | null) => boolean;
 };
@@ -56,8 +62,10 @@ export function watched(drag: Drag, tell: (isHeld: boolean) => void): Drag {
 
 /** Less than this is a click by an unsteady hand; a finger is less steady than a mouse. */
 const [STILL, STILL_TOUCH] = [3, 8];
+/** So many milliseconds make a long press, about as long as phones take. */
+const LONG = 500;
 
-type Held = { drag: Drag; from: Point; moved: boolean; pointer: number };
+type Held = { drag: Drag; from: Point; moved: boolean; pointer: number; kind: string };
 
 export function holdGestures(element: HTMLElement, options: GestureOptions): Gestures {
   const { view, setView } = options;
@@ -65,8 +73,9 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
   let held: Held | undefined;
   let pinch: { apart: number; at: Point } | undefined;
   let isSpaceDown = false;
+  let waiting: ReturnType<typeof setTimeout> | undefined;
 
-  const placeOf = (event: MouseEvent): Point => {
+  const placeOf = (event: Pick<MouseEvent, 'clientX' | 'clientY'>): Point => {
     const box = element.getBoundingClientRect();
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   };
@@ -100,8 +109,20 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     if (held === undefined) return false;
     const { drag } = held;
     held = undefined;
+    clearTimeout(waiting);
     drag.cancel();
     return true;
+  };
+  /** Waits whether the finger stays where it is. */
+  const awaitHold = (pressed: Pressed, pointer: number, kind: string): void => {
+    clearTimeout(waiting);
+    if (options.hold === undefined || kind === 'mouse' || kind === '') return;
+    waiting = setTimeout(() => {
+      if (held?.pointer !== pointer || held.moved) return;
+      cancel();
+      const drag = options.hold?.(pressed);
+      if (drag !== undefined) held = { drag, from: pressed.at, moved: false, pointer, kind };
+    }, LONG);
   };
   const spread = (): { apart: number; at: Point } | undefined => {
     const [a, b] = [...fingers.values()];
@@ -112,6 +133,14 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
 
   const down = (event: PointerEvent): void => {
     const pressed = pressedOf(event);
+    const { pointerId: pointer, pointerType: kind } = event;
+    // The hand that holds the stylus lies on the glass too, and may have come first
+    if (pressed.touch && held?.kind === 'pen') return;
+    if (kind === 'pen' && fingers.size > 0) {
+      cancel();
+      fingers.clear();
+      pinch = undefined;
+    }
     if (pressed.touch) {
       fingers.set(event.pointerId, pressed.at);
       if (fingers.size === 2) {
@@ -128,12 +157,14 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     if (answer === undefined) return;
     const drag =
       'pan' in answer ? panning(pressed.at, 'tap' in answer ? answer.tap : undefined) : answer;
-    held = { drag, from: pressed.at, moved: false, pointer: event.pointerId };
-    element.setPointerCapture(event.pointerId);
+    held = { drag, from: pressed.at, moved: false, pointer, kind };
+    element.setPointerCapture(pointer);
+    if (!hand) awaitHold(pressed, pointer, kind);
   };
   const move = (event: PointerEvent): void => {
     const pressed = pressedOf(event);
     if (fingers.has(event.pointerId)) fingers.set(event.pointerId, pressed.at);
+    else if (pressed.touch) return;
     if (pinch !== undefined) {
       const now = spread();
       if (now === undefined) return;
@@ -161,6 +192,7 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     if (held === undefined || event.pointerId !== held.pointer) return;
     const { drag, moved } = held;
     held = undefined;
+    clearTimeout(waiting);
     drag.end(pressedOf(event), moved);
   };
   const lost = (event: PointerEvent): void => {
@@ -201,6 +233,12 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
   element.addEventListener('keydown', key, { signal });
   element.addEventListener('keyup', key, { signal });
   element.addEventListener('blur', blur, { signal });
+  holdTrackpad(element, {
+    leaves: (target) => options.leaves?.(target) === true,
+    isTouched: () => fingers.size > 0,
+    zoom: (by, at) => setView(zoomedAt(view(), placeOf(at), view().scale * by)),
+    signal,
+  });
   return {
     cancel,
     destroy() {

@@ -20,6 +20,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Default: '基本',
     Empty: '空のとき',
     Finding: '探すとき',
+    'On Its Side': '横向きのスマホ',
     Exploring: 'つながりをたどる',
     'Connection Points': '線をつなぐ点',
     Freehand: 'フリーハンド',
@@ -83,6 +84,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Templates: 'ひな形',
   },
   zh: {
+    'On Its Side': '横放的手机',
     Docs: '文档',
     Default: '默认',
     Empty: '空状态',

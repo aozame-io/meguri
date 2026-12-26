@@ -108,6 +108,26 @@
   border-inline-start: 0;
 }
 
+/* A phone on its side has room beside the drawing, and none below it */
+.is-short .body {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+}
+
+.is-short .format {
+  grid-area: 1 / 2;
+  width: 16rem;
+  border-block-start: 0;
+  border-inline-start: 1px solid var(--najimu-border);
+}
+
+/* With the keyboard on the glass there is only room for what is written */
+@media (pointer: coarse) {
+  .is-short.is-writing .bar,
+  .is-short.is-writing .pages {
+    display: none;
+  }
+}
+
 /* The shapes lie over it: the list closes when one is put there */
 .is-narrow .shapes {
   position: absolute;

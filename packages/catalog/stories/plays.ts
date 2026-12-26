@@ -19,6 +19,7 @@ import {
   insertTemplate,
   keepShape,
   settleComment,
+  showFormat,
   tryScreens,
   turnFormulas,
   turnPaper,
@@ -35,6 +36,7 @@ import { changeTheme } from './diagramThemes';
 import { ways } from './diagramWays';
 
 export const plays = {
+  showFormat,
   startButton,
   askInFlow,
   layDialog,

@@ -3,10 +3,9 @@
  * the one it is given, and knows no framework; the panels around it talk to `editor` and `commands`. How they lie on each
  * other is in `stage.css`, which the page needs too.
  */
-import type { Point } from '../canvas/geometry';
 import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
-import { toSheet, type Size } from '../canvas/view';
+import { pointOn, type Size } from '../canvas/view';
 import { measuring } from '../draw/text';
 import { holdBringing } from './bringing';
 import { createCommands, type Commands, type Stamp } from './commands';
@@ -17,7 +16,9 @@ import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
 import { isGrip } from './grips';
 import { createRuler } from './inspecting';
+import { watchKeyboards } from './keyboards';
 import { visitFrom } from './links';
+import { longPressed } from './longPress';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
 import { createPaper } from './paper';
@@ -157,7 +158,11 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const field = createTyping(host, editor, {
     className: 'meguri-field',
     label: () => words().typing,
-    waitsFor: () => waitingFor(host, editor, isDragging || touch || screens?.used() !== undefined),
+    waitsFor: () =>
+      waitingFor(host, editor, isDragging || screens?.used() !== undefined, {
+        touch,
+        byKeys: byKeys(),
+      }),
     done: () => host.focus({ preventScroll: true }),
     next: (id, by) => {
       commands.typeNext(id, by);
@@ -173,10 +178,17 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
 
   const stop = new AbortController();
   const { signal } = stop;
+  const byKeys = watchKeyboards(host, { editor, isOwn, onChange: onDraw, signal });
   const ruler = createRuler(host, { ...tools, guides: () => guides, signal });
   const pen = createPen(tools);
   held.pen = pen;
 
+  /** The handles are away while something is dragged, and back when it ends in any way. */
+  const dragged = (isHeld: boolean): void => {
+    isDragging = isHeld;
+    if (!isHeld) onDraw();
+  };
+  const pointOf = pointOn(host, () => editor.state().view);
   const gestures = holdGestures(host, {
     view: () => editor.state().view,
     setView(view) {
@@ -194,13 +206,11 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         return commenting(editor, at, (place) => options.onComment?.(place));
       isDrawing = editor.state().tool === 'pen' && !editor.state().fixed;
       const answer = isDrawing ? pen.press(at) : beginPress(tools, commands, at);
-      return answer === undefined || 'pan' in answer
-        ? answer
-        : watched(answer, (isHeld) => {
-            // The handles are away while something is dragged, and back when it ends in any way
-            isDragging = isHeld;
-            if (!isHeld) onDraw();
-          });
+      return answer === undefined || 'pan' in answer ? answer : watched(answer, dragged);
+    },
+    hold(at) {
+      const drag = longPressed(tools, at, { host, pointOf, onMenu: options.onMenu });
+      return drag && watched(drag, dragged);
     },
     hover(at) {
       ({ touch } = at);
@@ -212,10 +222,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
   });
 
-  const pointOf = (at: { clientX: number; clientY: number }): Point => {
-    const box = host.getBoundingClientRect();
-    return toSheet(editor.state().view, { x: at.clientX - box.left, y: at.clientY - box.top });
-  };
   holdClicks(host, {
     editor,
     commands,
@@ -223,6 +229,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     pressed: () => pressed,
     pointOf,
     isOwn,
+    isTouch: () => touch,
     isDrawing: () => isDrawing,
     cancel: gestures.cancel,
     naming: () => words().naming,

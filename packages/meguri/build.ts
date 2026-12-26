@@ -152,7 +152,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
       compile(framework, framework === 'hono' ? 'component' : 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),
-      compile(framework, 'import', ...parts).then((files) =>
+      compile(framework, 'import', ...parts, 'save.ts').then((files) =>
         Promise.all(
           Array.from(new Map([...files, ['index.js', indexOf(files, core)]]), ([name, js]) =>
             write(`${framework}/${name}`, marked(framework, name, js)),

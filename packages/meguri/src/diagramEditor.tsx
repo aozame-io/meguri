@@ -24,13 +24,14 @@ import { FormatPanel } from './formatPanel';
 import { InspectPanel } from './inspectPanel';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
-import { isNarrow, NARROW_PANELS, PANELS, shownOf, toggled, type Panels } from './panels';
+import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
 import { printDiagram } from './printing';
+import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
 import { useComments } from './useComments';
 import { useFormulas } from './useFormulas';
 import { useKits } from './useKits';
-import { useSheet } from './useSheet';
+import { roomClasses, useRoom } from './useRoom';
 import { wordsOf } from './words';
 
 import '@meguri-dev/core/stage.css';
@@ -59,7 +60,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
   const commenting = useComments(stage, words, panels.comments);
-  useSheet(stage, panels);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
     props,
@@ -111,22 +111,17 @@ export function DiagramEditor(props: DiagramEditorProps) {
     });
     now.shown = made.editor.diagram();
     setStage(made);
-    if (isNarrow(host)) setPanels(NARROW_PANELS);
+    const room = roomAround(host);
+    if (room.narrow) setPanels({ ...NARROW_PANELS, ...room });
     return () => {
       made.destroy();
     };
   }, []);
-  useEffect(() => {
-    // The panels have just taken their room, or made some: before that, the drawing would jump under the mouse
-    stage?.commands.fit();
-    stage?.appear();
-  }, [stage, panels.narrow]);
+  useRoom(stage, hostRef, panels, setPanels);
   useEffect(() => {
     stage?.editor.set({ fixed: readOnly });
-  }, [stage, readOnly]);
-  useEffect(() => {
     stage?.editor.set({ whitePaper: paper === 'white' });
-  }, [stage, paper]);
+  }, [stage, readOnly, paper]);
   useEffect(() => {
     const now = latestRef.current;
     // hono/jsx runs an effect again though nothing it names has changed
@@ -168,9 +163,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
   };
   const { onSave } = props;
   const editor = stage?.editor;
+  const isWriting = editor?.state().typing !== undefined;
   return (
     <section
-      className={cx(s['editor'], panels.narrow && s['is-narrow'], className)}
+      className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
       aria-label={label}
     >
       <DiagramBar
@@ -193,7 +189,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         onComments={() => toggle('comments')}
         inspect={panels.inspect}
         onInspect={() => toggle('inspect')}
-        onOpen={props.onOpen ?? (() => fileRef.current?.click())}
+        onOpen={props.onOpen ?? (() => askFile(fileRef.current))}
         onSave={
           onSave === undefined
             ? undefined

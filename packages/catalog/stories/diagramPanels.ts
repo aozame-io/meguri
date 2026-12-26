@@ -13,6 +13,18 @@ export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent
   if (!isShown()) await user.click(button);
 }
 
+/** Opens the format panel: beside the drawing, or below it where that is narrow too. */
+export async function showFormat({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await openFormat(canvas, userEvent);
+  const panel = await canvas.findByRole('complementary', { name: 'Format' });
+  const whole = drawing.closest('section')?.getBoundingClientRect().width ?? 0;
+  await waitFor(() => {
+    const [own, other] = [panel, drawing].map((one) => one.getBoundingClientRect().top);
+    return whole < 560 ? expect(own).not.toBe(other) : expect(own).toBe(other);
+  });
+}
+
 /** Turns the formulas of the page off, and on again. */
 export async function turnFormulas({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('application', { name: 'Drawing' });

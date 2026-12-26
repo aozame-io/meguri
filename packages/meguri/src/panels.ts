@@ -14,6 +14,8 @@ export type Panels = {
   comments: boolean;
   inspect: boolean;
   narrow: boolean;
+  /** Narrow because it is low: a phone on its side. A panel goes beside the drawing there. */
+  short: boolean;
 };
 export const PANELS: Panels = {
   shapes: true,
@@ -21,19 +23,31 @@ export const PANELS: Panels = {
   comments: false,
   inspect: false,
   narrow: false,
+  short: false,
 };
 /** Where there is no room they lie over the drawing, and are closed at first. */
 export const NARROW_PANELS: Panels = { ...PANELS, shapes: false, format: false, narrow: true };
-/** Below this width there is no room. */
-const NARROW = 720;
-export function isNarrow(host: Element): boolean {
-  const whole = host.closest('section') ?? host.ownerDocument.documentElement;
-  return whole.getBoundingClientRect().width < NARROW;
+/** Below this width there is no room, and none below this height either. */
+const [NARROW, LOW] = [720, 420];
+/** From this width on, a low window has a panel beside the drawing. */
+const BESIDE = 560;
+type Room = Pick<Panels, 'narrow' | 'short'>;
+export function roomOf({ width, height }: { width: number; height: number }): Room {
+  const short = height > 0 && height < LOW && width >= BESIDE;
+  return { short, narrow: short || width < NARROW };
 }
+export const roomAround = (host: Element): Room =>
+  roomOf((host.closest('section') ?? host.ownerDocument.documentElement).getBoundingClientRect());
+
+/** The panels in another room. What was opened stays open, as long as it has a place of the same kind. */
+export const rearranged = (before: Panels, room: Room): Panels =>
+  before.narrow === room.narrow
+    ? { ...before, ...room }
+    : { ...(room.narrow ? NARROW_PANELS : PANELS), ...room };
 
 const RIGHT = { format: false, comments: false, inspect: false };
 /** Two on the same side, or any two where there is no room, take the place of each other. */
-export const toggled = (before: Panels, which: Exclude<keyof Panels, 'narrow'>): Panels => ({
+export const toggled = (before: Panels, which: Exclude<keyof Panels, keyof Room>): Panels => ({
   ...before,
   ...(before.narrow ? { shapes: false } : {}),
   ...(before.narrow || which !== 'shapes' ? RIGHT : {}),

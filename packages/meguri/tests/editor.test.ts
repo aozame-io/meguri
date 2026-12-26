@@ -224,37 +224,6 @@ describe('lines', () => {
   });
 });
 
-describe('a finger', () => {
-  const touch = { pointerType: 'touch' };
-  test('moves the sheet, chooses by a tap, and then moves the thing', async () => {
-    const editor = await open({ diagram: pair });
-    const [before] = onScreen(0, 0);
-    await drag(
-      thing('a'),
-      [
-        [60, 60],
-        [100, 60],
-        [160, 60],
-      ],
-      touch,
-    );
-    expect(onScreen(0, 0)[0] - before).toBeGreaterThan(50);
-    expect(editor.edits()).toBe(0);
-    await press(thing('a'), 60, 60, touch);
-    expect(said()).toStartWith('Rectangle “One”');
-    await drag(
-      thing('a'),
-      [
-        [60, 60],
-        [100, 60],
-        [160, 60],
-      ],
-      touch,
-    );
-    expect(shape(editor.now(), 'a').box.x).toBe(140);
-  });
-});
-
 test('a group is chosen first, and what is in it by the next press', async () => {
   const group = vertex('g', '', 'group', 'x="40" y="40" width="200" height="100"');
   const inner = vertex('i', 'In', '', 'x="10" y="10" width="80" height="40"').replace(

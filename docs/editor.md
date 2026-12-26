@@ -349,8 +349,37 @@ as `points`.
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
 shows with which. A side that you pull stops at the edges of others too.
 
-Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
-view, and two fingers zoom.
+Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
+
+### Phones, tablets and Apple Pencil
+
+| To do this                   | On the glass                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| Choose                       | Tap it                                                                       |
+| Move something               | Drag what is chosen, or hold a finger on anything for a moment and then drag |
+| Move the view, zoom          | Drag anything that is not chosen, or an empty place; two fingers zoom        |
+| Write                        | Tap a shape twice, or an empty place for a new text                          |
+| Choose several               | Hold a finger on an empty place for a moment, and drag a frame around them   |
+| See what can be done with it | Hold a finger on it, and lift it                                             |
+
+Apple Pencil and other styluses work as a mouse does: they draw a frame on an empty place at once. While one draws, the
+hand may lie on the glass. When the keyboard comes up, the drawing moves so that the text stays in sight. With a real keyboard
+on a tablet all [keys](#the-keyboard) work, and an input method also takes the first letter once a key was pressed.
+
+`saveFile(file, name)` hands a file to the reader in your own `onSave`. On an iPhone or an iPad it opens the sheet with “Save to
+Files”, as an app on the Home Screen cannot download there. Call it right after a press. It gives `false` when the reader
+closed the sheet.
+
+```tsx file=src/SavedPlan.tsx
+import { DiagramEditor, saveFile, writeDiagram } from 'meguri/react';
+
+export const SavedPlan = () => (
+  <DiagramEditor
+    label="Plan"
+    onSave={(diagram) => void saveFile(new Blob([writeDiagram(diagram, 'json')]), 'plan.megu')}
+  />
+);
+```
 
 ### The menu of the right button
 
@@ -1060,7 +1089,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
 input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the
 drawing has the focus. An app that asks whether the drawing has the focus should use `contains` with
-`document.activeElement`. On a touch screen no field waits, so that the keyboard stays closed; tap a shape twice to write.
+`document.activeElement`. On a touch screen no field waits until a real key was pressed, so that the keyboard stays closed; tap a shape twice to write.
 Copies go through the clipboard as the text of a `.drawio` file.
 
 What you paste goes into the screen or the container that is chosen, to the place that it had in its own one; in an auto
