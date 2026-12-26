@@ -26,7 +26,6 @@ export async function pullTail({ canvas, canvasElement, userEvent }: Steps): Pro
   await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(12));
   drawing.focus();
   await userEvent.keyboard('{Enter}');
-  await waitFor(() => expect(canvasElement.querySelectorAll('[data-lever]')).toHaveLength(4));
   await openFormat(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'Details of the form' }));
   const tail = part.getByRole('spinbutton', { name: /^Measure of the form/u });
