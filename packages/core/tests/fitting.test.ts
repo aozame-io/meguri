@@ -1,143 +1,186 @@
-/** Shapes that are as large as their texts: once, or from then on. */
+/** The box of a part follows the size that the part says, and nothing else does. */
 import { describe, expect, test } from 'bun:test';
 
+import type { Size } from '../src/canvas/view';
+import { partShape, withProps } from '../src/catalog/placed';
+import { storySize } from '../src/catalog/storySize';
 import { guessed } from '../src/draw/text';
-import { createCommands } from '../src/editor/commands';
-import { createEditor } from '../src/editor/editor';
-import { readDiagram, writeDiagram } from '../src/file/open';
-import type { Shape } from '../src/model';
-import { cells, fileOf, vertex } from './samples';
+import { createEditor, type Editor } from '../src/editor/editor';
+import { patched } from '../src/editor/edits';
+import { createFitting } from '../src/editor/fitting';
+import { newDiagram, newPage, type Diagram, type Shape } from '../src/model';
 
-const WIDE = 'x="100" y="100" width="300" height="200"';
-async function open(style: string, text = 'Some words', place = WIDE) {
-  const diagram = await readDiagram(fileOf(cells(vertex('a', text, style, place))));
+const ADDRESS = 'https://parts.example/';
+const part = (group = 'Parts'): Shape => {
+  const story = { id: 'button--primary', name: 'Primary' };
+  const shape = partShape({ catalog: ADDRESS, name: 'Button', group, story });
+  return { ...shape, box: { ...shape.box, x: 100, y: 100 } };
+};
+const holding = (shape: Shape): Diagram => {
+  const { pages, ...rest } = newDiagram();
+  const [page = newPage('Page-1')] = pages;
+  return { ...rest, pages: [{ ...page, things: [shape] }] };
+};
+type Tried = {
+  editor: Editor;
+  /** The part says that it is so large. */
+  says: (size: Size) => void;
+  follow: () => void;
+  box: () => Shape['box'] | undefined;
+  told: () => number;
+  change: (next: (shape: Shape) => Shape, group?: string) => void;
+};
+function tried(diagram = newDiagram()): Tried {
+  let told = 0;
   const editor = createEditor(diagram, {
     measure: guessed,
-    onChange: () => undefined,
+    onChange() {
+      told += 1;
+    },
     onDraw: () => undefined,
   });
-  const commands = createCommands(editor, {
-    screen: () => ({ width: 800, height: 600 }),
-    newText: () => 'Text',
-    visit: () => undefined,
-  });
-  editor.select(['a']);
-  const now = (): Shape => {
-    const found = editor.page().things.find(({ id }) => id === 'a');
-    if (found?.kind !== 'shape') throw new Error('no shape');
-    return found;
-  };
-  const write = (words: string): void =>
-    editor.edit((page) => ({
-      ...page,
-      things: page.things.map((thing) =>
-        thing.id === 'a' ? { ...thing, text: [{ text: words }] } : thing,
-      ),
-    }));
-  const saved = (): string => writeDiagram(editor.diagram(), 'drawio');
-  return { editor, commands, now, write, saved };
-}
-const middleOf = ({ box }: Shape): number[] => [box.x + box.width / 2, box.y + box.height / 2];
-
-describe('once', () => {
-  test('a shape hugs its text around its middle, and has a size of its own as before', async () => {
-    const { commands, now } = await open('whiteSpace=wrap;html=1;');
-    commands.fitText();
-    const { box, sizing } = now();
-    expect(box.width).toBeLessThan(120);
-    expect(box.height).toBeLessThan(40);
-    expect(middleOf(now())).toEqual([250, 200]);
-    expect(sizing).toBeUndefined();
-  });
-  test('a text on the left stays where it begins', async () => {
-    const { commands, now } = await open('html=1;align=left;verticalAlign=top;');
-    commands.fitText();
-    expect(now().box).toMatchObject({ x: 100, y: 100 });
-  });
-  test('the lines stay as they are, and the box grows down to the last', async () => {
-    const words = 'one two three four five six seven eight nine ten';
-    const { commands, now } = await open(
-      'whiteSpace=wrap;html=1;',
-      words,
-      'x="0" y="0" width="100" height="10"',
-    );
-    commands.fitText();
-    expect(now().box.width).toBeLessThanOrEqual(100);
-    expect(now().box.width).toBeGreaterThan(60);
-    expect(now().box.height).toBeGreaterThan(40);
-  });
-  test.each(['', 'rhombus;', 'shape=cylinder3;', 'triangle;', 'text;'])(
-    'a second time changes nothing: %s',
-    async (form) => {
-      const words = 'one two three four five six seven eight nine ten';
-      const place = 'x="0" y="0" width="100" height="10"';
-      const { commands, now } = await open(`${form}whiteSpace=wrap;html=1;`, words, place);
-      commands.fitText();
-      const { box } = now();
-      commands.fitText();
-      expect(now().box).toEqual(box);
+  const fitting = createFitting(editor, () => undefined);
+  const only = (): Shape | undefined =>
+    editor.page().things.find((thing): thing is Shape => thing.kind === 'shape');
+  return {
+    editor,
+    says(size) {
+      const id = only()?.id;
+      if (id !== undefined) fitting.heard(id, size);
+      fitting.follow();
     },
-  );
-  test('where the text has a part of the shape only, the shape is larger than that', async () => {
-    const box = await open('whiteSpace=wrap;html=1;');
-    const rhombus = await open('rhombus;whiteSpace=wrap;html=1;');
-    box.commands.fitText();
-    rhombus.commands.fitText();
-    expect(rhombus.now().box.width).toBeGreaterThan(box.now().box.width * 1.5);
+    follow: fitting.follow,
+    box: () => only()?.box,
+    told: () => told,
+    change(next, group) {
+      const id = only()?.id ?? '';
+      editor.edit(
+        (page) => patched(page, [id], (one) => (one.kind === 'shape' ? next(one) : one)),
+        group === undefined ? {} : { group },
+      );
+    },
+  };
+}
+const placed = (shape = part()): Tried => {
+  const all = tried();
+  all.editor.edit((page) => ({ ...page, things: [...page.things, shape] }));
+  return all;
+};
+
+describe('a part that was put on the page', () => {
+  test('takes the size that it says, around the middle where it was put', () => {
+    const { says, box, told } = placed();
+    says({ width: 120, height: 60 });
+    expect(box()).toEqual({ x: 200, y: 150, width: 120, height: 60 });
+    // The app hears of it, as it saves the drawing
+    expect(told()).toBe(2);
   });
-  test('what has no text, and pictures, cannot', async () => {
-    const all = await Promise.all([
-      open('html=1;', ''),
-      open('shape=image;html=1;'),
-      open('swimlane;html=1;'),
-      open('html=1;'),
-    ]);
-    expect(all.map(({ commands }) => commands.canFitText())).toEqual([false, false, false, true]);
+  test('a whole page does, too', () => {
+    const { says, box } = placed(part('Pages'));
+    says({ width: 1024, height: 1500 });
+    expect(box()).toMatchObject({ width: 1024, height: 1500 });
+  });
+  test('is one step to go back, with its size', () => {
+    const { editor, says, box } = placed();
+    says({ width: 120, height: 60 });
+    editor.undo();
+    expect(box()).toBeUndefined();
+    editor.redo();
+    expect(box()).toMatchObject({ width: 120, height: 60 });
+  });
+  test('follows its props, from where it lies, and goes back with them', () => {
+    const { editor, says, box, change } = placed();
+    says({ width: 120, height: 60 });
+    change((shape) => withProps(shape, { label: 'L' }), 'prop label');
+    says({ width: 130, height: 60 });
+    // The next letter belongs to the same step, though the size came between them
+    change((shape) => withProps(shape, { label: 'Longer' }), 'prop label');
+    says({ width: 180, height: 60 });
+    expect(box()).toEqual({ x: 200, y: 150, width: 180, height: 60 });
+    editor.undo();
+    expect(box()).toEqual({ x: 200, y: 150, width: 120, height: 60 });
+    says({ width: 120, height: 60 });
+    change((shape) => withProps(shape, { label: 'M' }));
+    says({ width: 150, height: 60 });
+    expect(box()).toMatchObject({ width: 150 });
+  });
+  test('keeps the size that somebody gave it', () => {
+    const { says, box, change } = placed();
+    says({ width: 120, height: 60 });
+    change((shape) => ({ ...shape, box: { ...shape.box, width: 300 } }));
+    says({ width: 125, height: 60 });
+    change((shape) => withProps(shape, { label: 'M' }));
+    says({ width: 140, height: 60 });
+    expect(box()).toMatchObject({ width: 300, height: 60 });
+  });
+  test('one that is resized before it says anything keeps that size', () => {
+    const { says, box, change } = placed();
+    change((shape) => ({ ...shape, box: { ...shape.box, width: 500 } }));
+    says({ width: 120, height: 60 });
+    expect(box()).toMatchObject({ width: 500, height: 160 });
+  });
+  test('one that goes by the width of its window does not shrink, and does not grow for ever', () => {
+    const half = placed();
+    half.says({ width: 160, height: 60 });
+    half.says({ width: 80, height: 90 });
+    expect(half.box()).toMatchObject({ width: 160, height: 90 });
+    const more = placed();
+    Array.from({ length: 50 }).forEach(() => {
+      more.says({ width: (more.box()?.width ?? 0) + 10, height: 60 });
+    });
+    expect(more.box()?.width).toBe(360);
+  });
+  test('a bar to scroll with, which is there at first, does not make it narrower', () => {
+    const { says, box } = placed();
+    says({ width: 305, height: 303 });
+    expect(box()).toMatchObject({ width: 320, height: 303 });
+  });
+  test('waits while something is dragged', () => {
+    const { editor, says, follow, box } = placed();
+    editor.draft({ ...editor.page() });
+    says({ width: 120, height: 60 });
+    expect(box()).toMatchObject({ width: 320 });
+    editor.draft(undefined);
+    follow();
+    expect(box()).toMatchObject({ width: 120 });
   });
 });
 
-describe('autosize in a file', () => {
-  test('stays as it came until the text is another one, and grows with that', async () => {
-    const { editor, now, write, saved } = await open('text;html=1;autosize=1;');
-    expect(now().sizing).toEqual({ width: 'content', height: 'content' });
-    editor.edit((page) => ({
-      ...page,
-      things: page.things.map((thing) =>
-        thing.kind === 'shape' ? { ...thing, box: { ...thing.box, x: 140 } } : thing,
-      ),
-    }));
-    expect(now().box).toEqual({ x: 140, y: 100, width: 300, height: 200 });
-    write('Other words');
-    expect(now().box.width).toBeLessThan(120);
-    expect(saved()).toContain('style="text;html=1;autosize=1;"');
-  });
-  test('with a text that wraps it is only as high', async () => {
-    const { now, write } = await open('html=1;whiteSpace=wrap;autosize=1;');
-    write('Other words');
-    expect(now().box.width).toBe(300);
-    expect(now().box.height).toBeLessThan(40);
-  });
-  test.each([
-    ['width', { x: 100, y: 100, width: 200, height: 200 }],
-    ['height', { x: 100, y: 100, width: 300, height: 90 }],
-  ] as const)(
-    'a %s that was pulled is no longer automatic, also in the file',
-    async (side, box) => {
-      const { editor, now, saved } = await open('text;html=1;autosize=1;');
-      editor.edit((page) => ({
-        ...page,
-        things: page.things.map((thing) => (thing.kind === 'shape' ? { ...thing, box } : thing)),
-      }));
-      const { sizing } = now();
-      expect(sizing?.[side]).toBeUndefined();
-      const again = await readDiagram(saved());
-      const read = again.pages[0]?.things.find(({ id }) => id === 'a');
-      expect(read?.kind === 'shape' ? read.sizing : undefined).toEqual(sizing);
-    },
-  );
-  test('what cannot be as large as its text keeps the word, and does nothing', async () => {
-    const { now, saved } = await open('swimlane;html=1;autosize=1;');
-    expect(now().sizing).toBeUndefined();
-    expect(saved()).toContain('autosize=1');
-  });
+test('a drawing that is opened stays as it is', () => {
+  const { says, box, told } = tried(holding(part()));
+  says({ width: 120, height: 60 });
+  expect(box()).toMatchObject({ width: 320, height: 160 });
+  expect(told()).toBe(0);
+});
+test('nobody changes a drawing that is only looked at', () => {
+  const { editor, says, box } = placed();
+  editor.set({ fixed: true });
+  says({ width: 120, height: 60 });
+  expect(box()).toMatchObject({ width: 320 });
+});
+test('a size for something that has gone is passed over', () => {
+  const { editor, told } = placed();
+  const fitting = createFitting(editor, () => undefined);
+  fitting.heard('gone', { width: 1, height: 1 });
+  fitting.follow();
+  expect(told()).toBe(1);
+});
+
+test.each([
+  [undefined],
+  [null],
+  ['soroe/story-size'],
+  [[]],
+  [{ type: 'other', width: 1, height: 1 }],
+  [{ type: 'soroe/story-size' }],
+  [{ type: 'soroe/story-size', width: '100', height: 100 }],
+  [{ type: 'soroe/story-size', width: 100, height: Number.NaN }],
+  [{ type: 'soroe/story-size', width: Number.POSITIVE_INFINITY, height: 100 }],
+])('%j is no size', (message) => {
+  expect(storySize(message)).toBeUndefined();
+});
+test('a size is held within what a box can sensibly be', () => {
+  const type = 'soroe/story-size';
+  expect(storySize({ type, id: 'a', width: 99.2, height: 40 })).toEqual({ width: 100, height: 40 });
+  expect(storySize({ type, width: -5, height: 1e9 })).toEqual({ width: 16, height: 4000 });
 });

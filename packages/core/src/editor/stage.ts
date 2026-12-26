@@ -13,6 +13,7 @@ import { croppedIn } from './cropping';
 import { holdClicks } from './doubleClick';
 import type { DragTools } from './drags';
 import { createEditor } from './editor';
+import { createFitting } from './fitting';
 import { watchFocus } from './focusLine';
 import { isGrip } from './grips';
 import { createRuler } from './inspecting';
@@ -103,6 +104,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       ]),
     );
     screens?.draw(scene, view, screen());
+    fitting.follow();
     pins?.draw(scene, view);
     field.draw();
     map?.draw();
@@ -137,12 +139,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     lead: options.lead,
     workflow: options.workflow,
   });
+  const fitting = createFitting(editor, onDraw);
   const screens =
     options.screens &&
     createScreens(host, {
       open: options.screens,
       before: over.parentNode === host ? over : undefined,
       onUse: onDraw,
+      onSize: fitting.heard,
     });
   const field = createTyping(host, editor, {
     className: 'meguri-field',

@@ -6,7 +6,14 @@ import { openCatalog } from '../src/catalog/catalog';
 import { catalogsIn, fromCatalog, partShape, withProps, withStory } from '../src/catalog/placed';
 import { detailsIn, partsIn, refIn } from '../src/catalog/read';
 import { codeWith, givenIn } from '../src/catalog/snippet';
-import { argsOf, propsFrom, propsText, type Props } from '../src/catalog/values';
+import {
+  argsOf,
+  propsFrom,
+  propsText,
+  type Props,
+  fitsAddress,
+  isNarrow,
+} from '../src/catalog/values';
 import { newDiagram, type Diagram, type Shape } from '../src/model';
 import { ADDRESS, FILES, serveCatalog } from './catalogSamples';
 
@@ -197,6 +204,25 @@ describe('props', () => {
   ])('%j cannot say more in an address than %p', (props, args) => {
     expect(argsOf(props)).toBe(args);
   });
+  test.each([
+    ['カートに入れる。「全部」！', false],
+    ['加入购物车', false],
+    ['Größe é ١٢', false],
+    ['全角　スペース〜', false],
+    ['Add 2 to-the_cart', true],
+    ['', true],
+  ])('%j reaches a catalog, from the older ones on: %p', (text, everywhere) => {
+    expect(fitsAddress(text)).toBe(true);
+    expect(isNarrow(text)).toBe(everywhere);
+    expect(argsOf({ a: text })).toBe(`a:${encodeURIComponent(text)}`);
+  });
+  test.each(['a.b', 'a!', '＜', '：', 'a/b', '🛒', 'a\u200Bb', 'a\nb', '\u202Ea', '¥100', '50%'])(
+    '%j reaches none',
+    (text) => {
+      expect(fitsAddress(text)).toBe(false);
+      expect(argsOf({ a: text })).toBe('');
+    },
+  );
   test('the order in which they were set makes no other text', () => {
     expect(propsText({ b: 1, a: 2 })).toBe(propsText({ a: 2, b: 1 }) ?? '');
   });

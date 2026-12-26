@@ -10,6 +10,7 @@ import { sameBox } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import { catalogOf, propsOf, propsTextOf } from '../catalog/placed';
+import { storySize } from '../catalog/storySize';
 import type { Props } from '../catalog/values';
 import { cutBox } from '../draw/cutting';
 import { framePicture } from '../draw/framePicture';
@@ -107,7 +108,18 @@ export type ScreenLayer = {
 
 export function createScreens(
   host: HTMLElement,
-  { open, before, onUse }: { open: Screens; before: Element | undefined; onUse: () => void },
+  {
+    open,
+    before,
+    onUse,
+    onSize,
+  }: {
+    open: Screens;
+    before: Element | undefined;
+    onUse: () => void;
+    /** The story in the frame of that shape has said how large it is. */
+    onSize: (id: string, size: Size) => void;
+  },
 ): ScreenLayer {
   const page = host.ownerDocument;
   const layer = page.createElement('div');
@@ -190,6 +202,19 @@ export function createScreens(
   ['pointerdown', 'focusin'].forEach((name) => {
     page.addEventListener(name, leave, { signal: stop.signal, capture: true });
   });
+  page.defaultView?.addEventListener(
+    'message',
+    ({ source, data }: MessageEvent<unknown>) => {
+      const size = storySize(data);
+      if (size === undefined || source === null) return;
+      const [id] =
+        [...shown].find(
+          ([, { place }]) => place?.querySelector('iframe')?.contentWindow === source,
+        ) ?? [];
+      if (id !== undefined) onSize(id, size);
+    },
+    { signal: stop.signal },
+  );
 
   return {
     enter,

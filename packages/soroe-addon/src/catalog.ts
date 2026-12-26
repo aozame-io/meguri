@@ -30,6 +30,8 @@ function show(name: string, props: Props): CatalogFrame | undefined {
   const story = storyWith(id);
   if (story === undefined) return undefined;
   const element = storyFrame(id, { until, args: props });
+  // So that it says how large it is. One with a play function gets this from Soroe
+  if (element.src !== '') element.src += '&embed=true';
   element.title = `${story.title}: ${story.name}`;
   // The name of the shape under it would show through
   element.style.background = '#fff';
