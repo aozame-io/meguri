@@ -49,6 +49,17 @@ describe('what it lists', () => {
     expect(names()).not.toContain('Undo');
     expect(names().filter((name) => name.trim() === '')).toEqual([]);
   });
+  test('opens while a shape is chosen too, where a field waits for its first letter', async () => {
+    await open({ diagram: pair });
+    await press(thing('a'), 60, 50);
+    const { activeElement } = document;
+    expect(activeElement?.className).toBe('meguri-waiting');
+    activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+    await flush();
+    expect(isOpen()).toBe(true);
+  });
   test('what is done with shapes only while one is chosen', async () => {
     await open({ diagram: pair });
     await ask();

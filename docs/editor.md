@@ -614,12 +614,12 @@ dots duplicates the page, with everything on it but the comments, or moves it to
 The list has the shapes in ten kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, entities and their relations, those of BPMN, the devices of a network, arrows, and figures and signs.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
-English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen, and the next letters you type are
+English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen. Where a shape stands there, it comes beside that one. Then the next letters you type are
 its text.
 
 A shape that you drag from the list onto a line comes between the two that it joins: the line becomes two, and what is
 written on it stays with the first. Where the two stand too near, what comes after them makes room. With Alt, a press in the list joins the new shape with the chosen one, on the side
-that the others after it stand on, or else below it.
+that the others after it stand on, or else below it. Below an icon stands its name, so there it comes on the right.
 
 “Screens” has frames with the size of a phone, a tablet and a computer, for drawing the pages of an app, and a dialog that comes on top of them. Each new one, and
 each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click the name or its line in

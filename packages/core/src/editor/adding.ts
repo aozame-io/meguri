@@ -1,15 +1,15 @@
 /** Where something new goes: into what is chosen, beside what is there, or to the middle of what is seen. */
-import { middle, type Box, type Point } from '../canvas/geometry';
+import { add, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
 import { around, isLocked, type Placed } from '../shapes/place';
 import type { Stamp } from './commands';
 import { containing, rehomed } from './containers';
 import { copyOf, topmost } from './copies';
-import { boxAt, gridOf, onGridBy } from './drags';
+import { gridOf } from './drags';
 import type { Editor } from './editor';
 import { moved } from './edits';
 import { asideOf, framesIn, isFrame, namedApart } from './frames';
-import { sizeOf } from './newShapes';
+import { APART, freeFrom } from './growing';
 import { behindInStack } from './stacks';
 
 type Copies = { readonly page: Page; readonly ids: readonly string[] };
@@ -48,17 +48,21 @@ export function chosenHome(editor: Editor, without?: ReadonlySet<string>): Place
   return home === undefined || isLocked(family, home) ? undefined : placed.get(home.id);
 }
 
-/** Where what is only one shape would lie, with its middle at the point. */
-function placeAlone(page: Page, what: Stamp, point: Point): Box | undefined {
-  if (typeof what === 'string') return boxAt(page, point, sizeOf(what));
-  const [only, second] = what;
-  if (only?.kind !== 'shape' || second !== undefined) return undefined;
-  const by = onGridBy(page, point, middle(only.box));
-  return { ...only.box, x: only.box.x + by.x, y: only.box.y + by.y };
+/** Where nothing is free, no two lie on just the same place. */
+function asideFrom(box: Box, others: readonly Box[]): Box {
+  const isTaken = others.some((one) => Math.abs(one.x - box.x) < 1 && Math.abs(one.y - box.y) < 1);
+  return isTaken ? asideFrom({ ...box, x: box.x + APART, y: box.y + APART }, others) : box;
+}
+/** The first free place for a box from there on: beside what is there, and then in the rows below, as far as is seen. */
+function freeIn(sight: Box, box: Box, others: readonly Box[]): Box | undefined {
+  const count = Math.max(1, Math.floor((sight.y + sight.height - box.y) / (box.height + APART)));
+  return Array.from({ length: count }, (_, row) =>
+    freeFrom({ ...box, y: box.y + row * (box.height + APART) }, others, true),
+  ).find(({ x, width }) => x + width <= sight.x + sight.width);
 }
 
 export function addingCommands(editor: Editor, options: AddingOptions) {
-  const { withNew, put, add, show, bring, sight } = options;
+  const { withNew, put, show, bring, sight } = options;
 
   /** Something from a list, by a press: into the chosen container, or to the middle of what is seen. */
   const addToMiddle = (what: Stamp): void => {
@@ -70,21 +74,17 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
       show();
       return;
     }
-    let { x, y } = home === undefined ? middle(sight()) : middleSeen(home.box, sight());
-    const page = editor.page();
-    const placed = [...editor.scene().placed.values()];
-    const isTaken = (): boolean => {
-      const at = placeAlone(page, what, { x, y });
-      if (at === undefined) return false;
-      return placed.some(({ box }) => Math.abs(box.x - at.x) < 1 && Math.abs(box.y - at.y) < 1);
-    };
-    // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free
-    while (isTaken()) {
-      x += 20;
-      y += 20;
-    }
-    if (home === undefined) add(what, { x, y });
-    else put(withNew(what, { x, y }, home));
+    const seen = sight();
+    const start = home === undefined ? middle(seen) : middleSeen(home.box, seen);
+    const made = withNew(what, start, home);
+    const box = editor.boundsIn(made.page, made.ids);
+    const others = [...editor.scene().placed.values()].flatMap((one) =>
+      one.shape.container || one.shape.shape === 'group' ? [] : [one.box],
+    );
+    const free = box && (freeIn(seen, box, others) ?? asideFrom(box, others));
+    const point = box && free ? add(start, minus(free, box)) : start;
+    if (home === undefined) options.add(what, point);
+    else put(withNew(what, point, home));
     show();
   };
 
@@ -96,7 +96,7 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
         addToMiddle(things);
         return;
       }
-      add(things, point);
+      options.add(things, point);
       show();
     },
     /** A new screen, on the right of the others. */

@@ -1,5 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { WAITING } from '@meguri-dev/core/internal';
+
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { CommandPalette, type Command } from '#najimu-ui';
 
@@ -8,8 +10,8 @@ import type { DiagramWords } from './words';
 const PRESSED = 'button, input[type="checkbox"]';
 /** What is on the page rather than something to do, the windows with buttons of their own, and what cannot be pressed. */
 const LEFT_OUT = '[role="application"], dialog, [role="dialog"], :disabled';
-/** Fields keep Ctrl+K: it is a key for writing on a Mac. */
-const WRITES = 'input:not([type="checkbox"], [type="radio"]), textarea, [contenteditable]';
+/** Fields keep Ctrl+K: it is a key for writing on a Mac. The one that only waits beside a chosen shape does not. */
+const WRITES = `input:not([type="checkbox"], [type="radio"]), textarea, [contenteditable]:not(.${WAITING})`;
 
 const nameOf = (el: Element): string => {
   const label = el instanceof HTMLInputElement ? el.closest('label') : el;

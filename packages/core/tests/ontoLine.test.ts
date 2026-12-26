@@ -183,6 +183,15 @@ describe('a shape that is added to the chosen one', () => {
     editor.undo();
     expect(lines()).toEqual([]);
   });
+  test('stands beside an icon, whose name is below it', async () => {
+    const { editor, commands, shape } = await drawn('');
+    commands.addToMiddle('netServer');
+    const [icon = ''] = editor.selection();
+    commands.addJoined('netServer');
+    const [next = ''] = editor.selection();
+    expect(shape(next)?.box.y).toBe(shape(icon)?.box.y ?? Number.NaN);
+    expect(shape(next)?.box.x).toBeGreaterThan(shape(icon)?.box.x ?? Number.NaN);
+  });
   test('stands on the side of the others, not on top of them', async () => {
     const { editor, commands, shape } = await drawn();
     editor.select(['a']);

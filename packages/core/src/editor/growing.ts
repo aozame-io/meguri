@@ -14,7 +14,7 @@ import { AWAY } from './sideArrows';
 import { WAYS } from './sideWays';
 
 /** Between two that hang on the same one. */
-const APART = 20;
+export const APART = 20;
 const SIDES = ['s', 'e', 'n', 'w'] as const satisfies readonly Side[];
 
 type Branch = { readonly line: Line; readonly from: Shape; readonly to: Shape };
@@ -63,7 +63,7 @@ const growsTo = (shape: Shape, branches: readonly Branch[]): Side | undefined =>
   );
 
 /** The first free place from there on, along the row. */
-function freeFrom(box: Box, others: readonly Box[], isRow: boolean): Box {
+export function freeFrom(box: Box, others: readonly Box[], isRow: boolean): Box {
   const hit = others.find((one) => overlaps(one, box));
   if (hit === undefined) return box;
   const next = isRow ? { x: hit.x + hit.width + APART } : { y: hit.y + hit.height + APART };
@@ -165,7 +165,9 @@ export function growing(
       const side = at.branches.some(({ from }) => from === at.shape)
         ? growsTo(at.shape, at.branches)
         : trunk && growsTo(trunk.from, at.branches);
-      arrows.continue(side ?? 's', at.shape.id, other);
+      // Below an icon there is its name, which the line would run over
+      const isNamedBelow = at.shape.textLook.beside.y > 0;
+      arrows.continue(side ?? (isNamedBelow ? 'e' : 's'), at.shape.id, other);
       return true;
     },
     /** One more under the chosen shape: after the others there, or else on the side the tree grows to. */
