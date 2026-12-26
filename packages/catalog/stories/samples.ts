@@ -46,7 +46,7 @@ import { search } from './sampleScreen';
 import { longPage } from './sampleScroll';
 import { running } from './sampleServices';
 import { shelf } from './sampleShelf';
-import { talk } from './sampleSlides';
+import { beds, talk } from './sampleSlides';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
@@ -67,6 +67,7 @@ export const samples = {
   cards,
   shelf,
   talk,
+  beds,
   longPage,
   columns,
   process,

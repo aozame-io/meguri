@@ -14,6 +14,7 @@ import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
 import { withDarks } from './darks';
 import { flowIn, sketchIn } from './effects';
+import { entersIn } from './entrances';
 import { exportsIn } from './exported';
 import { fadeIn, unseenIn } from './fades';
 import { textFlowIn } from './flows';
@@ -99,6 +100,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
   ...(thing.locked ? { locked: '1' } : {}),
   ...linksIn(thing),
   ...styledIn(thing.styled),
+  ...entersIn(thing.enters),
   ...(thing.unruled === true ? { styleRules: '0' } : {}),
   ...(thing.kind === 'shape'
     ? {
