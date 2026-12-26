@@ -33,7 +33,7 @@
         "@meguri-dev/shell": "workspace:*",
         "@najimu/theme": "0.1.0",
         "@najimu/ui": "0.1.0",
-        "@okeru/okeru": "0.1.0-alpha.1",
+        "@okeru/okeru": "0.1.0-alpha.2",
         "meguri": "workspace:*",
         "preact": "11.3.0",
       },
@@ -169,7 +169,7 @@
 
     "@nodelib/fs.walk": ["@nodelib/fs.walk@1.2.8", "", { "dependencies": { "@nodelib/fs.scandir": "2.1.5", "fastq": "^1.6.0" } }, "sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg=="],
 
-    "@okeru/okeru": ["@okeru/okeru@0.1.0-alpha.1", "", { "bin": { "okeru": "dist/cli.js" } }, "sha512-jI61gA/jdP0Yu0sqQ6YeBzHjMXE4XGSED4rypGqQtRRNO+UVLA5uILDGe9AY3VntGRhmm/0VmGn5QLASUkypgg=="],
+    "@okeru/okeru": ["@okeru/okeru@0.1.0-alpha.2", "", { "bin": { "okeru": "dist/cli.js" } }, "sha512-dtbpMxxOY4VL7G59w1dh/zy8KRTJF1ZK2/bew2gyAK9RbhBFFnSPoKQfIG5UQxkurh3zCeRp3DO5sztlscf0sA=="],
 
     "@oxc-parser/binding-android-arm-eabi": ["@oxc-parser/binding-android-arm-eabi@0.162.0", "", { "os": "android", "cpu": "arm" }, "sha512-zQPzW27l3cG4C35bgQRErvfJnpeeO3A0Aj8raXQMH7619SS+Wjlg+m3hB2QQXGPrGP+ea3ZyAI9YLwXcwP3aBA=="],
 
