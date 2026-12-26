@@ -1,0 +1,70 @@
+/** Slides in the editor: how one begins, the list on the left, and the show. */
+import { afterEach, beforeAll, expect, test } from 'bun:test';
+
+import { flush, setupDom, waitFor } from '../../../tests/dom';
+import { all, one } from '../../../tests/stage';
+import { newSlide } from '../../core/src/editor/slides';
+import { newDiagram, type Diagram } from '../../core/src/model';
+import { SLIDE_SIZES } from '../../core/src/slide';
+import { clear, click, key, open, pointer } from './editorStage';
+
+setupDom();
+beforeAll(() => {
+  // happy-dom draws no windows
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+});
+afterEach(clear);
+
+const deck: Diagram = {
+  ...newDiagram(),
+  pages: ['One', 'Two', 'Three'].map((name) => newSlide(name, SLIDE_SIZES.wide, 'content')),
+};
+const names = ({ pages }: Diagram): string[] => pages.map(({ name }) => name);
+const listed = (): (string | null)[] =>
+  all('ol button').map((slide) => slide.getAttribute('aria-label'));
+const shown = (): string | null => one('ol [aria-current="page"]').getAttribute('aria-label');
+
+test('a plain drawing has no list of slides, and the File menu begins one', async () => {
+  const editor = await open();
+  const tabs = (): string[] => all('[role="tab"]').map(({ textContent }) => textContent);
+  expect(tabs()).toEqual(['Shapes', 'Contents']);
+  await click('File');
+  await click('Make slides');
+  await waitFor(() => listed().length > 0);
+  expect(tabs()).toEqual(['Slides', 'Shapes', 'Contents']);
+  expect(editor.now().pages[0]?.slide).toEqual(SLIDE_SIZES.wide);
+  expect(listed()).toEqual(['Slide 1: Slide 1']);
+  expect(one('.meguri-over [data-part="slot"]').textContent).toBe('Add a title');
+});
+
+test('the keys go through the list, move a slide, and take it away', async () => {
+  const editor = await open({ defaultDiagram: deck });
+  expect(listed()).toHaveLength(3);
+  one('ol [aria-current="page"]').focus();
+  await key('ArrowDown');
+  expect(shown()).toBe('Slide 2: Two');
+  await waitFor(() => document.activeElement?.getAttribute('aria-current') === 'page');
+  await key('ArrowDown', { altKey: true });
+  expect(names(editor.now())).toEqual(['One', 'Three', 'Two']);
+  await key('Delete');
+  expect(names(editor.now())).toEqual(['One', 'Three']);
+});
+
+test('in the show, a press on the slide goes on, and nothing beside the slide is seen', async () => {
+  await open({ defaultDiagram: deck });
+  await click('File');
+  await click('Present the pages');
+  const host = 'dialog[aria-label="Present the pages"] [role="application"]';
+  await waitFor(() => one(host).style.clipPath !== '');
+  // 800 × 600 for a slide of 16 to 9
+  expect(one(host).style.clipPath).toBe('inset(75.00px 0.00px 75.00px 0.00px)');
+  const at = (): string =>
+    one('dialog[aria-label="Present the pages"] [role="group"] [role="status"]').textContent;
+  expect(at()).toBe('1 of 3: One');
+  pointer('pointerdown', one(host), [400, 300]);
+  pointer('pointerup', one(host), [400, 300]);
+  await flush();
+  expect(at()).toBe('2 of 3: Two');
+});

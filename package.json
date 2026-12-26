@@ -13,7 +13,8 @@
   },
   "//name": "npm に出すのは packages/ の下（meguri、@meguri-dev/core、@meguri-dev/soroe-addon）。ルートは出さない",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "site"
   ],
   "engines": {
     "bun": ">=1.5.0"

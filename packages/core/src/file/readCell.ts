@@ -39,6 +39,7 @@ import { passageOf } from './passages';
 import { portsIn } from './ports';
 import { routeIn } from './routes';
 import { shadeOf } from './shades';
+import { slotOf } from './slides';
 import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
@@ -239,6 +240,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     columns: columnsOf(find),
     ...clipsOf(find),
     ...exportsOf(find),
+    ...slotOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };

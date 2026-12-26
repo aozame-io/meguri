@@ -4,5 +4,11 @@ import shared from '@aozame/dev-tools/oxfmt';
 export default {
   ...shared,
   // glue.* は wasm-bindgen が作ったまま置く（mise run lint:painter が比べる）
-  ignorePatterns: ['**/node_modules', '**/coverage', 'dist', 'packages/core/src/painter/glue.*'],
+  ignorePatterns: [
+    '**/node_modules',
+    '**/coverage',
+    'dist',
+    'site/.vitepress/{cache,dist}',
+    'packages/core/src/painter/glue.*',
+  ],
 };

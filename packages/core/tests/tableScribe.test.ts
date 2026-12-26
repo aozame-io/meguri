@@ -116,6 +116,18 @@ describe('states', () => {
 });
 
 test.each([
+  ['diamondThin', 'A --* B'],
+  ['blockThinHollow', 'A --|> B'],
+  ['openThin', 'A --> B'],
+  ['dash', 'A --> B'],
+])('a %s becomes the nearest end that classes have', (key, line) => {
+  const all = told('classDiagram\n  A --o B');
+  const ids = all.lines().map(({ id }) => id);
+  all.editor.edit((page) => withLine(page, ids, { end: arrowOf(key, NO_ARROW) }));
+  expect(all.text()).toBe(`classDiagram\n  ${line}`);
+});
+
+test.each([
   ['a database', ENTITIES],
   ['classes', CLASSES],
   ['states', STATES],

@@ -2,6 +2,8 @@
 
 図を描いて、画面もデザインできるエディター。Web アプリに組み込むことも、[Soroe](https://github.com/aozame-io/soroe) の中で画面の試作とレビューに使うこともできるようにします。
 
+**[ガイドと、試せるエディター](https://aozame-io.github.io/meguri/ja/)**
+
 まだ npm には出していません。名前や使い方は、これから変わることがあります。
 
 ## 中身
@@ -15,6 +17,7 @@
 | `packages/shell`       | 作ってある Web アプリを、OS の WebView を使って自分の窓で開く小さな枠（試作）                              |
 | `packages/soroe-addon` | [Soroe](https://github.com/aozame-io/soroe) のカタログで、本物のストーリーを並べた画面遷移図を開くアドオン |
 | `packages/catalog`     | エディターのストーリーを並べたカタログ。[Soroe](https://github.com/aozame-io/soroe) で動く                 |
+| `site`                 | [ガイドと見本のサイト](https://aozame-io.github.io/meguri/ja/)。`docs/` を VitePress で表示する            |
 | `tests/oracles`        | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験                                           |
 
 コードは [soroe の `packages/diagram`](https://github.com/aozame-io/soroe/tree/49fa2a7f/packages/diagram) から写しました。それより前の履歴は soroe にあります。
@@ -35,6 +38,7 @@ mise install         # ツールと依存関係
 mise run check       # CI と同じ検査
 mise run dev:catalog # カタログを開く
 mise run build:app   # アプリを dist/app に書き出す
+mise run site:build  # 公開するサイトを site/.vitepress/dist に書き出す
 mise run build:native # アプリを自分の窓で開くプログラムにして dist/native に書き出す（試作）
 ```
 

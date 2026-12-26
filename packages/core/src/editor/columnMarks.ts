@@ -6,6 +6,7 @@ import { columnBoxes } from '../columns';
 import { componentMarks } from './componentMarks';
 import { frameNames } from './frameNames';
 import type { OverlayOptions } from './overlay';
+import { slotMarks } from './slotMarks';
 
 function columnMarks({ scene, view, seen }: OverlayOptions): Mark[] {
   return scene.order.flatMap((thing) => {
@@ -39,5 +40,10 @@ function columnMarks({ scene, view, seen }: OverlayOptions): Mark[] {
 /** What frames and components have over them that is no part of the drawing. */
 export const frameMarks = (options: OverlayOptions): Mark[] =>
   options.names
-    ? [...columnMarks(options), ...componentMarks(options), ...frameNames(options)]
+    ? [
+        ...columnMarks(options),
+        ...componentMarks(options),
+        ...frameNames(options),
+        ...slotMarks(options),
+      ]
     : [];

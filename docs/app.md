@@ -4,8 +4,7 @@ The [diagram editor](./editor.md) is also an app for a Mac or a Windows PC: a wi
 Dock or the Start menu, and `.megu` and `.drawio` files that open with a double-click. It is free, needs no account,
 and your files stay on your computer.
 
-> The app has no address of its own yet. Until then, `mise run build:app` in this repository writes it to `dist/app`:
-> serve that folder on `localhost`, and open it there.
+**[Open the app](https://aozame-io.github.io/meguri/app/)**
 
 ## Install it
 

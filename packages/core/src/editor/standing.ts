@@ -1,8 +1,9 @@
-/** What a drag can line up with: the shapes that stand around, and the columns of the frames. */
+/** What a drag can line up with: the shapes that stand around, the columns of the frames, and the slide. */
 import type { Box } from '../canvas/geometry';
 import { columnBoxes } from '../columns';
 import { boundsOf, type Scene } from '../draw/scene';
 import { isOnLine, withInner } from '../shapes/place';
+import { slideBox } from '../slide';
 
 /** The boxes of all, and of those that do not go along with these. */
 export function standing(scene: Scene, ids: readonly string[]): { all: Box[]; others: Box[] } {
@@ -16,5 +17,6 @@ export function standing(scene: Scene, ids: readonly string[]): { all: Box[]; ot
       if (columns === undefined || rotation !== 0 || shape.collapsed) return own;
       return [own, columnBoxes(box, columns)].flat();
     });
-  return { all: boxes(new Set()), others: boxes(going) };
+  const slide = slideBox(scene.page) ?? [];
+  return { all: [boxes(new Set()), slide].flat(), others: [boxes(going), slide].flat() };
 }

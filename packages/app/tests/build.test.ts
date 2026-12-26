@@ -45,10 +45,31 @@ test('everything the page and the manifest name is there, by a relative path', a
   expect(kinds.toSorted()).toEqual(['192x192 any', '512x512 any', '512x512 maskable']);
 });
 
-test('what draws formulas is in a file of its own, and its license is there', async () => {
+/** That file, and those that it needs before it can start. What is loaded later with `import()` is not among them. */
+async function neededBy(file: string, known: ReadonlySet<string>): Promise<ReadonlySet<string>> {
+  if (known.has(file)) return known;
+  const code = await Bun.file(join(out, file)).text();
+  const next = Array.from(
+    code.matchAll(/(?:\bfrom|\bimport)\s*"\.\/(?<file>[^"]+\.js)"/gu),
+    ({ groups }) => groups?.['file'] ?? '',
+  );
+  return next.reduce<Promise<ReadonlySet<string>>>(
+    async (before, one) => neededBy(one, await before),
+    Promise.resolve(new Set([...known, file])),
+  );
+}
+
+test('the app starts with little to load', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
-  // With the formulas in it, it would be above 2,000,000
-  expect(Bun.file(join(out, main)).size).toBeLessThan(1_300_000);
+  // All of them: code that moves from one file into another one that is loaded at once makes nothing smaller
+  const needed = [...(await neededBy(main, new Set()))];
+  const size = needed.reduce((sum, file) => sum + Bun.file(join(out, file)).size, 0);
+  expect(needed.length).toBeGreaterThan(1);
+  // It was 1,080,000 when this was written. What is not needed at the start goes behind an `import()`
+  expect(size).toBeLessThan(1_200_000);
+});
+
+test('what draws formulas is in a file of its own, and its license is there', async () => {
   const parts = files.filter((file) => file.startsWith('part-'));
   expect(parts.some((file) => Bun.file(join(out, file)).size > 1_000_000)).toBe(true);
   const licenses = await Bun.file(join(out, 'licenses.txt')).text();

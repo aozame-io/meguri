@@ -1,4 +1,4 @@
-/** Dragging a line of the list of contents to another place in it. */
+/** Dragging a line of a list to another place in it. */
 import type { Commands } from '@meguri-dev/core';
 import type { Spot } from '@meguri-dev/core/internal';
 
@@ -19,12 +19,16 @@ function spotAt(
   return [{ id, where }, line];
 }
 
+type Dropping = {
+  /** Whether something can be put into that line, and not only before or after it. */
+  readonly canHold: (id: string) => boolean;
+  readonly canDrop: (spot: Spot) => boolean;
+  readonly drop: (spot: Spot) => void;
+};
 /** Follows the pointer from a press on a line. A line across the list shows where it would go. */
-export function dragEntry(
+export function dragLine(
   { button, pointerType, clientX, clientY }: PressEvent,
-  id: string,
-  commands: Commands,
-  canHold: (id: string) => boolean,
+  { canHold, canDrop, drop }: Dropping,
 ): void {
   // A finger scrolls the list
   if (button !== 0 || pointerType === 'touch') return;
@@ -41,7 +45,7 @@ export function dragEntry(
     stop.abort();
     const to = found?.spot;
     mark(undefined);
-    if (drops && to !== undefined) commands.moveEntry(id, to);
+    if (drops && to !== undefined) drop(to);
   };
   document.addEventListener(
     'pointermove',
@@ -49,7 +53,7 @@ export function dragEntry(
       isDragging ||= Math.hypot(at.clientX - clientX, at.clientY - clientY) > 4;
       if (!isDragging) return;
       const [spot, line] = spotAt(at, canHold) ?? [];
-      const isPlace = spot !== undefined && line !== undefined && commands.canMoveEntry(id, spot);
+      const isPlace = spot !== undefined && line !== undefined && canDrop(spot);
       mark(isPlace ? { spot, line } : undefined);
     },
     { signal },
@@ -64,3 +68,18 @@ export function dragEntry(
     { signal },
   );
 }
+
+/** The same for the contents of a page. */
+export const dragEntry = (
+  event: PressEvent,
+  id: string,
+  commands: Commands,
+  canHold: (id: string) => boolean,
+): void =>
+  dragLine(event, {
+    canHold,
+    canDrop: (spot) => commands.canMoveEntry(id, spot),
+    drop: (spot) => {
+      commands.moveEntry(id, spot);
+    },
+  });

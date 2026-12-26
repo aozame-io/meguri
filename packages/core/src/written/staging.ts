@@ -1,7 +1,7 @@
 /** Gives every step of a sequence diagram its height, going down the page. */
 import type { Box } from '../canvas/geometry';
 import { ASIDE, LOOP, NOTE_PAD, OVER, type Sizing } from './columns';
-import type { Message, Note, Script, Step } from './script';
+import { writtenOn, type Message, type Note, type Script, type Step } from './script';
 
 /** The width of the bar on a lifeline while someone works, and how far one on another is shifted. */
 const BAR = 10;
@@ -114,8 +114,8 @@ export function staged(
   });
 
   const send = (message: Message): void => {
-    const { from, to, label } = message;
-    const text = sizing(label);
+    const { from, to } = message;
+    const text = sizing(writtenOn(message));
     const isOwn = from === to;
     const comes = !isOwn && coming.delete(to);
     // With the figure over its name

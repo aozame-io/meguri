@@ -2,7 +2,14 @@
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
 
-import { EllipsisIcon, PencilIcon, PlusIcon, TrashIcon } from '#icons';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  EllipsisIcon,
+  PencilIcon,
+  PlusIcon,
+  TrashIcon,
+} from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { Menu, MenuItem, TextField, Tool, ToolButton } from '#najimu-ui';
 
@@ -40,10 +47,35 @@ export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
     const typed = valueOf(event).trim();
     if (typed !== '' && typed !== now.name) editor.renamePage(now.id, typed);
   };
+  const hasSlides = commands.hasSlides();
+  const at = pages.indexOf(now);
+  /** There can be many slides, and the list has pictures of them: here is only which one is shown. */
+  const shown = pages.filter((page) => !hasSlides || (naming && page === now));
+  const turn = (by: 1 | -1): void => {
+    const next = pages[at + by];
+    if (next !== undefined) commands.openPage(next.id);
+  };
   return (
     <nav className={s['pages']} aria-label={words.pages}>
+      {hasSlides ? (
+        <>
+          <ToolButton
+            icon={<ChevronLeftIcon />}
+            label={words.previousPage}
+            disabled={at <= 0}
+            onClick={() => turn(-1)}
+          />
+          <span className={s['at']}>{`${String(at + 1)} / ${String(pages.length)}`}</span>
+          <ToolButton
+            icon={<ChevronRightIcon />}
+            label={words.nextPage}
+            disabled={at >= pages.length - 1}
+            onClick={() => turn(1)}
+          />
+        </>
+      ) : null}
       <span ref={tabsRef} className={s['tabs']}>
-        {pages.map((page) =>
+        {shown.map((page) =>
           naming && page.id === now.id ? (
             <TextField
               key={page.id}
@@ -76,8 +108,11 @@ export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
         <>
           <ToolButton
             icon={<PlusIcon />}
-            label={words.addPage}
-            onClick={() => editor.addPage(words.pageName(pages.length + 1))}
+            label={hasSlides ? words.addSlide : words.addPage}
+            onClick={() => {
+              if (hasSlides) commands.addSlide(words.slideName(pages.length + 1));
+              else editor.addPage(words.pageName(pages.length + 1));
+            }}
           />
           <ToolButton
             icon={<PencilIcon />}

@@ -1,5 +1,5 @@
 /** Where the players of a sequence diagram stand, side by side, so that there is room for all that is written. */
-import type { Script, Step } from './script';
+import { writtenOn, type Script, type Step } from './script';
 
 /** How wide and high a text is, with its line breaks. */
 export type Sizing = (label: string) => { readonly width: number; readonly height: number };
@@ -20,7 +20,7 @@ type Need = readonly [left: number, right: number, room: number];
 function needOf(step: Step, columnOf: (id: string) => number, sizing: Sizing): Need[] {
   if (step.kind === 'message') {
     const [a, b] = [columnOf(step.from), columnOf(step.to)];
-    const { width } = sizing(step.label);
+    const { width } = sizing(writtenOn(step));
     if (a === b) return [[a, a + 1, LOOP.out + width + 2 * BESIDE_TEXT]];
     return [[Math.min(a, b), Math.max(a, b), width + 2 * BESIDE_TEXT]];
   }
