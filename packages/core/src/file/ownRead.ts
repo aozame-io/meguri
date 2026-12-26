@@ -9,6 +9,7 @@ import {
   type Page,
   type Thing,
 } from '../model';
+import { LEANINGS } from '../routing';
 import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
 import { readBody } from './bodies';
@@ -23,6 +24,7 @@ import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
 import { readPassage } from './passages';
+import { readApart } from './routes';
 import { readRule } from './rules';
 import { readSlide } from './slides';
 import { soundPage } from './sound';
@@ -120,7 +122,7 @@ const thing =
     if (kind === 'layer') return { ...common, kind };
     const looks = { look: get('look', look, LOOK), textLook: get('textLook', textLook, TEXT_LOOK) };
     if (kind === 'line') {
-      const leans = get('leans', maybe(oneOf('across', 'down')), undefined);
+      const leans = get('leans', maybe(oneOf(...LEANINGS)), undefined);
       return {
         ...common,
         ...looks,
@@ -130,6 +132,8 @@ const thing =
         via: get('via', list(point), []),
         route: get('route', oneOf('straight', 'orthogonal', 'around'), 'straight'),
         ...(leans === undefined ? {} : { leans }),
+        apart: get('apart', readApart, undefined),
+        upright: get('upright', flag, undefined),
         curved: get('curved', flag, false),
         start: get('start', arrow, NO_ARROW),
         end: get('end', arrow, NO_ARROW),

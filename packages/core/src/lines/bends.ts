@@ -1,6 +1,7 @@
 /** Bending the way of a line by hand: the places it can be taken by, and the points it then goes through. */
 import { awayFrom, between, distance, minus, type Point } from '../canvas/geometry';
 import type { Line, Page, Thing } from '../model';
+import { isSlanted } from '../routing';
 import { withoutStraight } from './orthogonal';
 import { besideLine } from './route';
 
@@ -19,14 +20,15 @@ export type Bend = {
 
 /** Where the line can be taken by, with its way on the sheet. */
 export function bendsOf(line: Line, points: readonly Point[]): Bend[] {
+  const isFree = line.route === 'straight' || isSlanted(line.leans);
   const pieces = points.slice(1).map((to, index): Bend => {
     const from = points[index] ?? to;
     const point = between(from, to);
-    return line.route === 'straight'
+    return isFree
       ? { kind: 'new', index, point }
       : { kind: 'piece', index, point, along: from.x === to.x ? 'x' : 'y' };
   });
-  if (line.route !== 'straight') return pieces;
+  if (!isFree) return pieces;
   const corners = points
     .slice(1, -1)
     .map((point, i): Bend => ({ kind: 'corner', index: i + 1, point }));

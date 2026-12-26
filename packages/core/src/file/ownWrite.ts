@@ -94,6 +94,8 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
       via: some(thing.via.map(pair)),
       route: thing.route === 'straight' ? undefined : thing.route,
       leans: thing.leans,
+      apart: thing.apart,
+      upright: thing.upright,
       curved: set(thing.curved),
       start: arrowAs(thing.start),
       end: arrowAs(thing.end),

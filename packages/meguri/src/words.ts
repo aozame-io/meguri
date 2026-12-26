@@ -20,6 +20,7 @@ import type { InspectWords } from './inspectWords';
 import type { KindWords } from './kindWords';
 import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
+import type { LineWords } from './lineWords';
 import type { MenuWords } from './menuWords';
 import type { OutlineWords } from './outlineWords';
 import type { PictureLookWords } from './pictureLookWords';
@@ -60,6 +61,7 @@ export type DiagramWords = AboutWords &
   FromTextWords &
   InspectWords &
   KitWords &
+  LineWords &
   WayWords &
   PictureWords &
   PictureLookWords &
@@ -154,7 +156,6 @@ export type DiagramWords = AboutWords &
     height: string;
     rotation: string;
     route: string;
-    routes: { straight: string; orthogonal: string; around: string; curved: string };
     lineStart: string;
     lineEnd: string;
     way: string;

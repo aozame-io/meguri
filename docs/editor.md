@@ -89,8 +89,7 @@ A drawing that goes from one form to the other and back is the same drawing, wit
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
 again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
 
-Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity`, broad arrows
-(`shape=flexArrow`), double lines (`shape=link`) and the small picture of a `label`; “Edit the look as text…” changes
+Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity` and the small picture of a `label`; “Edit the look as text…” changes
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
 beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
 
@@ -576,7 +575,8 @@ In a `.drawio` file the outline is part of the shape, so that other programs can
 
 ## Lines that go around shapes
 
-“Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved. A line around
+“Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved, or in one of the
+[other ways](#kinds-of-lines). A line around
 shapes keeps 10 pixels away from the shapes that are not its own ends, or less where there is less room. It takes the way with the fewest corners, and looks
 for another one as soon as a shape is moved into it. Where the shapes leave no way out, it goes across them.
 
@@ -585,6 +585,23 @@ does not know this kind of line: there, a line around shapes is drawn with right
 between. The file keeps the choice, and here the line goes around again.
 
 A line goes across groups and lifelines, and does not avoid what its ends lie in, or what lies in its ends.
+
+## Kinds of lines
+
+Under “Line” in the format panel a line gets its way, its signs and what it is made of:
+
+- **Route** has, besides those above, right angles that go across or down first, lines “Between tables” that go straight out
+  to the sides before they turn, and two isometric ways, with slopes of 30 degrees. Taken by a dot, such a line goes
+  straight from point to point
+- **Squarely between the shapes** lets a straight line run exactly across or down, where the two shapes lie across from each
+  other
+- **Line kind** is one line, two lines, a broad arrow, a pipe, a wire with stripes, or a line with another color inside. The
+  last four have a color of their own, and those with a breadth a field for it
+- **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
+- **Gap at start** and **Gap at end** keep the line away from the shape
+
+`.drawio` files say all of this in the words of diagrams.net, such as `edgeStyle=entityRelationEdgeStyle`, `shape=pipe` and
+`sourcePerimeterSpacing`.
 
 ## Where lines cross
 
