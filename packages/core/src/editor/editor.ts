@@ -188,6 +188,10 @@ export function createEditor(
     /** Draws the formulas from now on. */
     setFormulas(formulas: Formulas | undefined): void {
       drawing = { ...drawing, measure: withFormulas(measure, formulas) };
+      this.renew();
+    },
+    /** Draws all of it anew, when something else than the drawing changed. */
+    renew(): void {
       scene = undefined;
       onDraw();
     },

@@ -8,6 +8,7 @@ import {
   DASHES,
   dashName,
   fromCatalog,
+  logoed,
   lookSeen,
   SKETCH_FILLS,
   withTableLook,
@@ -209,7 +210,8 @@ export function FormatPanel({
   const some = { editor, words, ids };
   const look = shape === undefined ? first.look : lookSeen(editor.page(), shape);
   const { placed, lines } = editor.scene();
-  const isRuled = (placed.get(first.id) ?? lines.get(first.id))?.ruled !== undefined;
+  const { ruled } = placed.get(first.id) ?? lines.get(first.id) ?? {};
+  const isRuled = ruled !== undefined && ruled !== (shape && logoed(shape));
   const isCell = shape?.shape === CELL;
   const single = chosen.length === 1 && !isCell ? shape : undefined;
   const given = single === undefined ? undefined : fromCatalog(single);

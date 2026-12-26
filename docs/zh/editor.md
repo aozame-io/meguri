@@ -521,9 +521,11 @@ meguri 不包含 Azure、Google Cloud 和 Kubernetes 的图标。如果您有权
 
 “人员、设备与物品”中有深色和白色两种图标，各自带有能看清它的底色，在深色主题中也一样。
 
+打开使用 AWS 图标（名称为 `mxgraph.aws4.…`）的 `.drawio` 文件时，也会显示这些徽标，分组框角上的图片也一样。原来的名称保留在文件中。没有对应徽标的图标仍使用 meguri 的图案；改了颜色、加了其他颜色的渐变、翻转过或设为手绘风格的图标也是如此，因为许可证不允许修改徽标。
+
 这些图片由 AWS 以 [CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary) 许可发布。meguri 原样收录，meguri 自己的许可证不适用于它们。AWS 允许客户和合作伙伴用它们制作架构图。meguri 并非由 AWS 制作，也未获其认可。
 
-应用通过 `iconSets` 提供这样的图标集，内容可以是图标、分组框，以及由两者组成的架构。AWS 的图标集在 [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons)，尚未发布到 npm。自己的图标集可以这样写：
+应用通过 `iconSets` 提供这样的图标集，内容可以是图标、分组框，以及由两者组成的架构。AWS 的图标集在 [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons)，尚未发布到 npm。自己的图标集可以这样写。在 `inFiles` 中写上 `.drawio` 文件里的名称后，打开这些文件时也会使用：
 
 ```tsx file=src/WithIconSet.tsx
 import { DiagramEditor, type IconSet } from 'meguri/react';

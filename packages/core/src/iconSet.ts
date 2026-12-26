@@ -15,6 +15,13 @@ type Known = {
   readonly group: string;
   /** More words that it is found by, with spaces between them. */
   readonly uses?: string | undefined;
+  /**
+   * What it is called in `.drawio` files, such as `mxgraph.aws4.s3`, and the colors that it has there. A shape with that
+   * name is drawn with this picture, unless someone gave it another color.
+   */
+  readonly inFiles?:
+    | { readonly names: readonly string[]; readonly colors: readonly string[] }
+    | undefined;
 };
 /** A picture with its name below it. */
 export type SetIcon = Known & {
@@ -75,6 +82,8 @@ export type IconSet = {
   readonly name: string;
   /** Reads the parts, with names for readers of that locale. */
   readonly read: (locale: string) => Promise<readonly SetPart[]>;
+  /** How the names of its parts in `.drawio` files begin. The set is read when a drawing has such a name. */
+  readonly inFiles?: string | undefined;
   /** Whose pictures they are and how they may be used, with the page that says so. */
   readonly credit?: { readonly text: string; readonly href: string } | undefined;
 };

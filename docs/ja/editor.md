@@ -521,9 +521,11 @@ Azure、Google Cloud、Kubernetes のアイコンは meguri に入っていま�
 
 「人、端末、もの」には、黒いアイコンと白いアイコンがあります。ダークテーマでも見えるように、それぞれに合う色を後ろに敷いています。
 
+AWS のアイコン（`mxgraph.aws4.…` という名前のもの）を使った `.drawio` ファイルを開いたときも、このロゴで表示します。囲みの角の絵も同じです。元の名前はファイルに残ります。名前に合うロゴが無いアイコンは、meguri の絵のままです。色を変えたもの、別の色へのグラデーションを付けたもの、裏返したもの、手書き風にしたものも、meguri の絵になります。ロゴに手を加えることは、ライセンスで認められていないためです。
+
 この絵は、AWS が [CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary) で配っているものです。meguri は手を加えずに入れていて、meguri のライセンスはこの絵には及びません。AWS は、利用者とパートナーがこの絵で構成図を作ることを認めています。meguri は AWS が作ったものでも、推奨しているものでもありません。
 
-アプリからは、こうした絵の集まりを `iconSets` で渡します。中身は、アイコン、囲み、その両方で作った構成です。AWS のものは [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons) にあり、npm にはまだ出していません。自分のものは次のように作ります。
+アプリからは、こうした絵の集まりを `iconSets` で渡します。中身は、アイコン、囲み、その両方で作った構成です。AWS のものは [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons) にあり、npm にはまだ出していません。自分のものは次のように作ります。`inFiles` に `.drawio` ファイルでの名前を書くと、そのファイルを開いたときにも使います。
 
 ```tsx file=src/WithIconSet.tsx
 import { DiagramEditor, type IconSet } from 'meguri/react';

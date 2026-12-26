@@ -27,17 +27,19 @@ export type Small = {
   readonly height: number;
   readonly align: (typeof ACROSS)[number];
   readonly valign: (typeof DOWN)[number];
+  /** How far it stays away from the edge. Left out, a little. */
+  readonly room?: number;
 };
-/** How far a small one stays away from the edge. */
 const ROOM = 7;
-const placed = (at: number, room: number): number => [ROOM, room / 2, room - ROOM][at] ?? 0;
+const placed = (at: number, left: number, room = ROOM): number =>
+  [room, left / 2, left - room][at] ?? 0;
 /** Where the picture stands in a shape of that size, from its corner. */
 export function pictureBox({ small }: Pictured, size: { width: number; height: number }): Box {
   if (small === undefined) return { x: 0, y: 0, width: size.width, height: size.height };
   const { width, height } = small;
   return {
-    x: placed(ACROSS.indexOf(small.align), size.width - width),
-    y: placed(DOWN.indexOf(small.valign), size.height - height),
+    x: placed(ACROSS.indexOf(small.align), size.width - width, small.room),
+    y: placed(DOWN.indexOf(small.valign), size.height - height, small.room),
     width,
     height,
   };

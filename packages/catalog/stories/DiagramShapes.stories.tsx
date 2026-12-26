@@ -4,8 +4,16 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { drawOnAws, findEntities, findStorage, lineCells, pullTail } from './diagramShapes';
+import {
+  drawOnAws,
+  findEntities,
+  findStorage,
+  lineCells,
+  pullTail,
+  seeLogos,
+} from './diagramShapes';
 import { allForms } from './sampleAllForms';
+import { siteOnAws } from './sampleAws';
 import { shopInCloud } from './sampleCloud';
 import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
@@ -48,6 +56,12 @@ export const CloudServices: Story = {
 export const LogosOfAws: Story = {
   args: { label: 'An architecture', defaultDiagram: newDiagram(), iconSets: [aws] },
   play: inEnglish(drawOnAws),
+};
+
+/** An architecture from draw.io: its icons of AWS are drawn with the logos of AWS. Lambda, which someone made red, and QuickSight, which has no logo by that name, keep our own pictures. */
+export const AwsInFiles: Story = {
+  args: { label: 'An architecture', defaultDiagram: siteOnAws, iconSets: [aws] },
+  play: inEnglish(seeLogos),
 };
 
 /** Every form that a shape can have, with the signs of BPMN. A form that changes is seen here. */

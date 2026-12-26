@@ -6,6 +6,7 @@ import type { IconSet } from '@meguri-dev/core';
 
 export const aws: IconSet = {
   name: 'AWS',
+  inFiles: 'mxgraph.aws4.',
   async read(locale) {
     const { readAws } = await import('./read');
     return readAws(locale);

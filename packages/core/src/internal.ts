@@ -26,6 +26,7 @@ export { isComposing } from './editor/composing';
 export { type EditorState, type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
 export { partThings } from './iconSet';
+export { isNamed, knowLogos, logoed, logosNow } from './logos';
 export { isBareKit, kitFrom, kitOnce, type KitState } from './editor/kits';
 export { isFilled, type Body } from './body';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';

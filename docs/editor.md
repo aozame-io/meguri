@@ -721,6 +721,10 @@ open “AWS” or look for something.
 “People, devices and things” has dark icons and white ones. Each has the paper behind it that it can be seen on, also in the
 dark theme.
 
+A `.drawio` file with icons of AWS (those named `mxgraph.aws4.…`) shows these logos too, also in the corners of its groups.
+The names stay in the file. An icon keeps our own picture when there is no logo for its name, and also when it has another
+color, runs into another color, is turned over or is drawn as if by hand: the license allows no changed logos.
+
 AWS gives these pictures out under the license
 [CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary). meguri has them unchanged, and its own
 license does not cover them. AWS lets its customers and partners make architecture diagrams with them. meguri is not made or
@@ -728,7 +732,7 @@ endorsed by AWS.
 
 An app gives the editor such sets with `iconSets`: icons, frames, and plans made of both. The set of AWS is in
 [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons), which is not on npm yet. A set of
-your own looks like this:
+your own looks like this. With `inFiles`, the names that a part has in `.drawio` files, those files show it as well:
 
 ```tsx file=src/WithIconSet.tsx
 import { DiagramEditor, type IconSet } from 'meguri/react';
