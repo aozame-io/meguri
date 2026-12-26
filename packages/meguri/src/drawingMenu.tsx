@@ -242,6 +242,7 @@ function EditingItems(props: ItemsProps) {
       {commands.hasLook() ? (
         <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
       ) : null}
+      <MenuItem title={words.selectAlike.look} onClick={() => commands.selectAlike('look')} />
       <MenuItem title={words.styleAsText} opens={props.styleId} onClick={props.onStyle} />
       {commands.canSetStandard() ? (
         <MenuItem title={words.setStandard} onClick={() => commands.setStandard()} />

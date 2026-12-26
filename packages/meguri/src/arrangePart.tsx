@@ -5,19 +5,23 @@ import type { Commands } from '@meguri-dev/core';
 import { ToolButton } from '#najimu-ui';
 
 import { AlignIcon, type AlignIconName } from './alignIcon';
+import { NumberRow } from './fields';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
 
+/** The gap that all have, if it is the same. */
+const sameIn = (gaps: readonly number[]): number | undefined =>
+  gaps.every((gap) => gap === gaps[0]) ? gaps[0] : undefined;
 const ALIGNS = [
   ['left', 'center', 'right'],
   ['top', 'middle', 'bottom'],
 ] as const;
 
-/** Lines several chosen shapes up. With one there is nothing to line up with. */
+/** Lines several chosen shapes up, and one with what it lies in. */
 export function ArrangePart({ commands, words }: { commands: Commands; words: DiagramWords }) {
   const count = commands.inRow();
-  if (count < 2) return null;
+  if (count < 2 && !commands.hasFrame()) return null;
   const button = (name: AlignIconName, onClick: () => void, disabled = false) => (
     <ToolButton
       key={name}
@@ -35,12 +39,28 @@ export function ArrangePart({ commands, words }: { commands: Commands; words: Di
           {row.map((to) => button(to, () => commands.align(to)))}
         </div>
       ))}
-      <div className={s['tools']}>
-        {button('spread-x', () => commands.spread('x'), count < 3)}
-        {button('spread-y', () => commands.spread('y'), count < 3)}
-        {button('size-x', () => commands.sameSize('x'))}
-        {button('size-y', () => commands.sameSize('y'))}
-      </div>
+      {count < 2 ? null : (
+        <>
+          <div className={s['tools']}>
+            {button('spread-x', () => commands.spread('x'), count < 3)}
+            {button('spread-y', () => commands.spread('y'), count < 3)}
+            {button('size-x', () => commands.sameSize('x'))}
+            {button('size-y', () => commands.sameSize('y'))}
+          </div>
+          {(['x', 'y'] as const).map((axis) => {
+            const gaps = commands.gaps(axis);
+            return gaps === undefined ? null : (
+              <NumberRow
+                key={axis}
+                label={words.gapBetween[axis]}
+                value={sameIn(gaps)}
+                min={0}
+                onChange={(gap) => commands.space(axis, gap)}
+              />
+            );
+          })}
+        </>
+      )}
     </section>
   );
 }

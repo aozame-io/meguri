@@ -29,6 +29,12 @@ export const RulersAndGuides: Story = {
   play: inEnglish(plays.addGuideLine),
 };
 
+/** Several cards at once: one gap between them, one text for all, and names that are counted. */
+export const SeveralAtOnce: Story = {
+  args: { label: 'Cards', defaultDiagram: samples.cards },
+  play: inEnglish(plays.changeCards),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

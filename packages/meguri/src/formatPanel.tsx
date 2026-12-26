@@ -45,6 +45,7 @@ import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
+import { SeveralPart } from './severalPart';
 import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
@@ -230,6 +231,9 @@ export function FormatPanel({
       <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
+      {chosen.length < 2 ? null : (
+        <SeveralPart key={`several ${ids.join(' ')}`} commands={commands} words={words} />
+      )}
       {single === undefined ? null : isText ? (
         <OnLinePart {...some} shape={single} />
       ) : (
