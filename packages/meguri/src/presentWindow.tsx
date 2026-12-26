@@ -61,7 +61,13 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
   const at = presenter?.at() ?? 0;
   const [speaker, setSpeaker] = useState<SpeakerView | undefined>(undefined);
   const [isBlocked, setIsBlocked] = useState(false);
-  useEffect(() => speaker?.show(at), [speaker, at]);
+  const came = presenter?.came() ?? 0;
+  const canGo = presenter?.canStep(1) === true;
+  const canGoBack = presenter?.canStep(-1) === true;
+  useEffect(
+    () => speaker?.show(at, { came, canGo, canGoBack }),
+    [speaker, at, came, canGo, canGoBack],
+  );
   // It goes with this window
   useEffect(() => () => speaker?.close(), [speaker]);
   const openSpeaker = (): void => {
@@ -124,7 +130,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
           <ToolButton
             icon={<ChevronLeftIcon />}
             label={words.previousPage}
-            disabled={at <= 0}
+            disabled={!canGoBack}
             onClick={() => presenter?.step(-1)}
           />
           <span className={s['at']} role="status">
@@ -133,7 +139,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
           <ToolButton
             icon={<ChevronRightIcon />}
             label={words.nextPage}
-            disabled={at >= pages.length - 1}
+            disabled={!canGo}
             onClick={() => presenter?.step(1)}
           />
           <ToolButton

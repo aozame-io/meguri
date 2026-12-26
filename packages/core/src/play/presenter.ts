@@ -8,8 +8,10 @@ import { thingAt } from '../editor/picking';
 import type { Screens } from '../editor/screens';
 import { createStage } from '../editor/stage';
 import type { Stage } from '../editor/stageOptions';
+import { comingOn } from '../entrance';
 import type { Diagram } from '../model';
 import { slideBox } from '../slide';
+import { createTurns } from './entering';
 
 export type PresenterOptions = {
   readonly diagram: Diagram;
@@ -21,15 +23,19 @@ export type PresenterOptions = {
   readonly whitePaper?: boolean | undefined;
   /** What is around `host`: the keys work with the focus on a button in it too. Left out, only `host`. */
   readonly whole?: HTMLElement | undefined;
-  /** Another page is shown, or another thing is chosen with the keyboard. */
+  /** Another page is shown, more of it or less, or another thing is chosen with the keyboard. */
   readonly onChange?: () => void;
 };
 export type Presenter = {
   /** The page that is shown, counted from 0. */
   readonly at: () => number;
   readonly go: (page: number) => void;
-  /** The page after it, or before it. Nothing happens at the end. */
+  /** The next things on the slide, or else the page after it; or one step back. Nothing happens at the end. */
   readonly step: (by: 1 | -1) => void;
+  /** Whether there is a step to take. */
+  readonly canStep: (by: 1 | -1) => boolean;
+  /** How many turns of things have come up on the page. */
+  readonly came: () => number;
   /** The drawing on the screen. */
   readonly stage: Stage;
   readonly destroy: () => void;
@@ -46,10 +52,13 @@ const BACK = new Set(['ArrowLeft', 'ArrowUp', 'PageUp']);
 export function createPresenter(host: HTMLElement, options: PresenterOptions): Presenter {
   const { diagram, page, screens, formulas, whitePaper = false, whole = host, onChange } = options;
   const pages = diagram.pages.map((one) => ({ ...one, grid: false }));
+  let hides = true;
   let told: readonly unknown[] = [];
   const stage = createStage(host, {
     diagram: { ...diagram, pages },
     fixed: true,
+    // Also for a page that a link leads to: nothing is seen on it that comes later, not even for a moment
+    hidesOn: (next) => (hides ? comingOn(next).keys() : []),
     rests: () => slideNow() !== undefined,
     ...(screens === undefined ? {} : { screens }),
     onState() {
@@ -64,6 +73,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     },
   });
   const { editor } = stage;
+  const turns = createTurns(editor, host.ownerDocument.defaultView);
   editor.set({ whitePaper });
   if (formulas !== undefined) editor.setFormulas(formulas);
   function slideNow() {
@@ -93,14 +103,27 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     host.style.clipPath = `inset(${sides.map((side) => `${Math.max(0, side).toFixed(2)}px`).join(' ')})`;
   }
   const at = (): number => pages.findIndex(({ id }) => id === editor.page().id);
-  const go = (to: number): void => {
+  /** `isWhole`: with all on it that comes up there. */
+  const show = (to: number, isWhole: boolean): void => {
     const next = pages[to];
     if (next === undefined || to === at()) return;
+    hides = !isWhole;
     editor.showPage(next.id);
+    hides = true;
+    turns.begin(isWhole);
     host.toggleAttribute('data-tabbed', false);
     fit();
   };
-  const step = (by: 1 | -1): void => go(at() + by);
+  const go = (to: number): void => show(to, false);
+  const canStep = (by: 1 | -1): boolean =>
+    pages[at() + by] !== undefined || (by === 1 ? turns.done() < turns.all() : turns.done() > 0);
+  const step = (by: 1 | -1): void => {
+    if (turns.step(by)) {
+      onChange?.();
+      return;
+    }
+    show(at() + by, by === -1);
+  };
 
   /** A slide on which nothing is chosen: a press on a key or on it is for the next one. */
   const isPlain = (): boolean => slideNow() !== undefined && editor.selection().length === 0;
@@ -181,6 +204,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
   const resize = new ResizeObserver(fit);
   resize.observe(host);
   if (page !== undefined && pages.some(({ id }) => id === page)) editor.showPage(page);
+  turns.begin(false);
   fit();
   stage.appear();
 
@@ -188,10 +212,13 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     at,
     go,
     step,
+    canStep,
+    came: turns.done,
     stage,
     destroy() {
       stop.abort();
       resize.disconnect();
+      turns.destroy();
       stage.destroy();
       delete host.dataset['presents'];
       host.toggleAttribute('data-tabbed', false);

@@ -5,6 +5,7 @@ import { newPage, plain, type Diagram, type Page, type Shape, type TextLook } fr
 import { SLIDE_SIZES, type Slide, type Slot } from '../slide';
 import type { Editor } from './editor';
 import { inserted, moved, removed } from './edits';
+import { enteringCommands } from './entering';
 import { layerOf } from './layers';
 import { dressed, isOfTheme } from './theming';
 
@@ -196,6 +197,7 @@ export function slideCommands(editor: Editor, fit: () => void) {
     if (now?.width !== slide?.width || now?.height !== slide?.height) fit();
   };
   return {
+    ...enteringCommands(editor),
     openPage,
     hasSlides: (): boolean => hasSlides(editor.diagram()),
     /** Puts a slide behind the page that is shown, and shows it. An empty drawing becomes that slide. */

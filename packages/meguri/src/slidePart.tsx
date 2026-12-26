@@ -7,6 +7,7 @@ import { LayoutIcon } from '#icons';
 import { useEffect, useRef } from '#jsx';
 import { Menu, MenuItem, Muted, TextArea } from '#najimu-ui';
 
+import { TurnsPart } from './enterPart';
 import { valueOf, type FieldEvent } from './events';
 import { ChooseRow } from './fields';
 import type { PanelProps } from './formatParts';
@@ -50,6 +51,7 @@ export function SlidePart({ editor, commands, words }: PanelProps & { commands: 
           </Menu>
         </div>
       </section>
+      <TurnsPart editor={editor} commands={commands} words={words} />
       <NotesPart key={editor.page().id} editor={editor} commands={commands} words={words} />
       <ThemePart commands={commands} words={words} />
     </>
