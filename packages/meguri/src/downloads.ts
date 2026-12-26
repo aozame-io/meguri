@@ -25,7 +25,7 @@ import type { SlideWords } from './slideWords';
 /** What the menu downloads at once. `exports` are the pictures that shapes are exported as. */
 export type FileKind = DiagramFormat | 'mmd' | 'exports' | 'pptx';
 /** The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. */
-export type DownloadKind =
+type DownloadKind =
   | FileKind
   | 'svg'
   | 'png'
