@@ -18,6 +18,10 @@ hero:
     - theme: alt
       text: 阅读指南
       link: /zh/start
+    - theme: alt
+      text: 查看组件目录
+      link: /demo/catalog/
+      target: _self
 features:
   - title: 嵌入自己的应用
     details: 适用于 React、Preact 和 hono/jsx 的组件。打开一张图，并取回修改后的结果。
