@@ -21,9 +21,10 @@ export async function pullToOrder(steps: Steps): Promise<void> {
     await waitFor(() => expect(inside.getByRole('status')).toHaveTextContent(name));
   };
   const tea = await inside.findByRole('group', { name: 'Green tea' });
-  // The window moves as it opens, and the places in it with it
-  await Promise.all(window.getAnimations().map((animation) => animation.finished));
   const button = (name: string): HTMLElement => within(tea).getByRole('button', { name });
+  // The screen has its size when the window has: before that there is no place to go to
+  await waitFor(() => expect(button('Kinds').getBoundingClientRect().width).toBeGreaterThan(20));
+  await Promise.all(window.getAnimations().map((animation) => animation.finished));
   await userEvent.pointer(middleOf(button('Kinds')));
   await shown('Leaves, bags or powder');
   await userEvent.pointer(middleOf(inside.getByRole('button', { name: 'Close' })));
