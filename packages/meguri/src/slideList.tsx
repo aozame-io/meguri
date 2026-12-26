@@ -39,21 +39,24 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
   const { pages } = diagram;
   const now = editor.page();
   const listRef = useRef<HTMLOListElement>(null);
-  /** The keyboard is in the list, and stays at the slide that is shown. */
-  const isByKeyRef = useRef(false);
+  /** What a key in the list began to change: the focus goes to the slide that is shown once that is done. */
+  const leftRef = useRef<{ pages: readonly Page[]; now: string } | undefined>(undefined);
   useEffect(() => {
     const shown = listRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
     shown?.scrollIntoView({ block: 'nearest' });
-    if (isByKeyRef.current) shown?.focus();
-    isByKeyRef.current = false;
+    const left = leftRef.current;
+    if (left === undefined || (left.pages === pages && left.now === now.id)) return;
+    leftRef.current = undefined;
+    shown?.focus();
   });
   const press = (event: KeyEvent & { altKey: boolean }): void => {
     const by = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : undefined;
     const isRemoving = event.key === 'Delete' || event.key === 'Backspace';
     if (by === undefined && !isRemoving) return;
     event.preventDefault();
-    isByKeyRef.current = true;
-    const next = pages[pages.indexOf(now) + (by ?? 0)];
+    const next = by === undefined ? undefined : pages[pages.indexOf(now) + by];
+    if (by === undefined ? pages.length < 2 : next === undefined) return;
+    leftRef.current = { pages, now: now.id };
     if (by === undefined) editor.removePage(now.id);
     else if (event.altKey) commands.movePage(by);
     else if (next !== undefined) commands.openPage(next.id);

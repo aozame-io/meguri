@@ -20,13 +20,14 @@ const words = (
   look: { fill: null, stroke: null },
   textLook: { align: 'left', color: INK, inset: { top: 6, right: 6, bottom: 6, left: 6 }, ...look },
 });
-const bed = (id: string, text: string, fill: string, box: Box): object => ({
+const bed = (id: string, text: string, fill: string, box: Box, link?: string): object => ({
   kind: 'shape',
   id,
   parent: 'l',
   text,
   box,
   shape: 'rectangle',
+  link,
   look: { fill, stroke: null, rounded: true },
   textLook: { size: 26, bold: true, color: INK },
 });
@@ -62,7 +63,7 @@ export const talk: Diagram = await readDiagram(
         words('t2', 'title', 'Three beds, three seasons', [90, 50, 1100, 101], TITLE),
         bed('b1', 'Peas in spring', '#cfe8c6', [90, 200, 340, 300]),
         bed('b2', 'Tomatoes in summer', '#f6cfc0', [470, 200, 340, 300]),
-        bed('b3', 'Kale in autumn', '#c5dcef', [850, 200, 340, 300]),
+        bed('b3', 'Kale in autumn', '#c5dcef', [850, 200, 340, 300], 'data:page/id,s3'),
         words('n1', 'body', 'Sown in March', [90, 520, 340, 80], NOTE),
         words('n2', 'body', 'Under glass until May', [470, 520, 340, 80], NOTE),
         words('n3', 'body', 'Sweeter after a frost', [850, 520, 340, 80], NOTE),

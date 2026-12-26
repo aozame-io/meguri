@@ -1071,8 +1071,8 @@ as there is room. The button there fills the screen too, where the browser can d
   shape and Tab the next, and Enter on the one with the link goes there.
 - The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
 
-A slide fills the screen, and what lies beside it is not seen. A click, Enter or a swipe goes on to the next one too, a
-slide cannot be moved, and the buttons go when the pointer rests.
+A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
+Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
 
 It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
 of `@meguri-dev/core` does the same.

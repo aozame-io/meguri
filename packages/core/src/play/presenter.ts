@@ -100,23 +100,35 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     const next = pages[to];
     if (next === undefined || to === at()) return;
     editor.showPage(next.id);
+    host.toggleAttribute('data-tabbed', false);
     fit();
   };
   const step = (by: 1 | -1): void => go(at() + by);
 
   /** A slide on which nothing is chosen: a press on a key or on it is for the next one. */
   const isPlain = (): boolean => slideNow() !== undefined && editor.selection().length === 0;
+  /** With a link on the slide, Enter is what chooses it. */
+  const isLeading = (): boolean =>
+    editor.page().things.some(({ id }) => stage.commands.hasLink(id));
   const press = ({ key, shiftKey, target }: KeyboardEvent): boolean => {
     if (ONWARD.has(key)) step(1);
     else if (BACK.has(key)) step(-1);
     else if (key === ' ' && target === host) step(shiftKey ? -1 : 1);
-    else if (key === 'Enter' && target === host && isPlain()) step(1);
+    else if (key === 'Enter' && target === host && isPlain() && !isLeading()) step(1);
     else if (key === 'Home') go(0);
     else if (key === 'End') go(pages.length - 1);
     else return false;
     return true;
   };
   const stop = new AbortController();
+  // A line around a slide is only for who looks for the focus
+  host.ownerDocument.addEventListener(
+    'keydown',
+    ({ key }) => {
+      if (key === 'Tab') host.toggleAttribute('data-tabbed', true);
+    },
+    { capture: true, signal: stop.signal },
+  );
   whole.addEventListener(
     'keydown',
     (event) => {
@@ -185,6 +197,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
       resize.disconnect();
       stage.destroy();
       delete host.dataset['presents'];
+      host.toggleAttribute('data-tabbed', false);
       host.style.clipPath = '';
     },
   };

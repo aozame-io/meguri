@@ -44,6 +44,9 @@ export async function showSlides({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(window.getByText('1 of 3: Slide 1')).toBeInTheDocument());
   await userEvent.click(window.getByRole('application', { name: 'Drawing' }));
   await waitFor(() => expect(window.getByText('2 of 3: Slide 2')).toBeInTheDocument());
-  // The buttons are there for the picture of this story
+  // This slide has a link, and Enter begins to choose instead of going on
+  await userEvent.keyboard('{Enter}');
+  await waitFor(() => expect(window.getByText(/“Three beds, three seasons”/u)).toBeInTheDocument());
+  // The buttons stay for as long as one has the focus, also in the picture of this story
   window.getByRole('button', { name: 'Next page' }).focus();
 }

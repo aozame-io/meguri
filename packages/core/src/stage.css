@@ -368,7 +368,7 @@
   }
 
   /* Over the drawing and its overlay, inside the frame: neither may hide it. A press shows where it is by itself */
-  .meguri-canvas:focus-visible:not([data-pointer], [data-presents="slide"]),
+  .meguri-canvas:focus-visible:not([data-pointer], [data-presents="slide"]:not([data-tabbed])),
   .meguri-canvas:not([data-pointer]) > .meguri-waiting:focus-visible {
     outline: 2px solid var(--najimu-accent-text, light-dark(#2a5bd7, #7ba0ff));
     outline-offset: -2px;
