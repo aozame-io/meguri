@@ -18,6 +18,10 @@ hero:
     - theme: alt
       text: Read the guide
       link: /start
+    - theme: alt
+      text: See the catalog
+      link: /demo/catalog/
+      target: _self
 features:
   - title: In your own app
     details: One component for React, Preact or hono/jsx. It opens a drawing, and gives back what was changed.
