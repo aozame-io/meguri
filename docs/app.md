@@ -51,6 +51,19 @@ Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each
 - A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.
 - A file from a newer version of the app is not opened, so nothing in it is lost. Open the app again to update it.
 
+## On an iPhone or an iPad
+
+Open the address of the app in Safari, press the share button, and choose “Add to Home Screen”. From then on it opens in a
+window of its own, also without a network. [What the fingers do](./editor.md#phones-tablets-and-apple-pencil) is in the
+guide of the editor.
+
+- “Save” opens the share sheet: choose “Save to Files” and a folder. Safari cannot write to the file that was opened, so with the
+  same name and folder, Files asks whether to replace it.
+- “Open” reads a copy from Files. A tap on a file in Files cannot open the app.
+- iOS may end the app while another one is in front. What was not saved is there again at the next start, still
+  marked as edited. It is kept in one place, so with two windows on an iPad the last edit counts. In a tab of Safari it goes
+  when you do not open the page for a week, so save what matters.
+
 ## In other browsers
 
 The app also runs as a page in Safari and Firefox, with less: they cannot open files with a double-click or write to

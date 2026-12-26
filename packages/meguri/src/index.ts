@@ -55,5 +55,6 @@ export {
   writeLibrary,
 } from '@meguri-dev/core';
 
+export { saveFile } from './save';
 export type { ScreenChoice } from './screenPart';
 export type { DiagramOwnWords, DiagramWords } from './words';

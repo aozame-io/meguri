@@ -1,6 +1,8 @@
 /** Files on the reader's computer: chosen, read, and written back to where they came from. */
+import { saveFile } from 'meguri/preact';
+
 import { kindsFor, OPENS } from './format';
-import { platform, type FileHandle } from './platform';
+import { isAppleTouch, platform, type FileHandle } from './platform';
 
 /** A file that can be written back, and when it was last changed as far as we know. */
 export type Place = { readonly handle: FileHandle; readonly changed: number };
@@ -38,7 +40,8 @@ function pickCopy(): Promise<OpenedFile | undefined> {
   const { promise, resolve } = Promise.withResolvers<OpenedFile | undefined>();
   const field = document.createElement('input');
   field.type = 'file';
-  field.accept = Object.values(OPENS).flat().join(',');
+  // An iPhone does not know our kinds of files, and lets nobody choose one of those
+  if (!isAppleTouch()) field.accept = Object.values(OPENS).flat().join(',');
   field.addEventListener('cancel', () => resolve(undefined));
   field.addEventListener('change', () => {
     const [file] = field.files ?? [];
@@ -92,14 +95,6 @@ export async function writeHandle(handle: FileHandle, text: string): Promise<Pla
   return { handle, changed: written.lastModified };
 }
 
-export function download(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  // Safari wants a moment before the address goes
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 10_000);
-}
+/** Hands a copy to the reader. `false` when they changed their mind. */
+export const download = (name: string, text: string): Promise<boolean> =>
+  saveFile(new Blob([text], { type: 'application/octet-stream' }), name);

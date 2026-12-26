@@ -9,7 +9,7 @@ import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
 import { createLetterField, type LetterField } from './letterField';
 import { placeOf, putBeside } from './typingPlace';
-import { hasKeys, WAITING } from './waiting';
+import { hasKeys, isByHand, WAITING } from './waiting';
 
 export type Typing = {
   /** Opens, moves or closes the field, as the state of the editor says. */
@@ -27,6 +27,11 @@ const KEYS: Readonly<Record<string, LetterSign>> = {
   u: 'underline',
   X: 'strike',
 };
+/**
+ * Safari on a phone or a tablet zooms the page to a field with letters smaller than this. So the field has them this large
+ * there, and is drawn smaller.
+ */
+const UNZOOMED = 16;
 export type TypingOptions = {
   className: string | undefined;
   /** The thing whose text the next letter begins. */
@@ -68,23 +73,26 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     const { box, look } = found;
     const corner = toScreen(view, box);
     const size = Math.max(10, look.size * view.scale);
+    const grown = isByHand(host) ? Math.max(1, UNZOOMED / size) : 1;
     Object.assign(element.style, {
-      width: `${String(box.width * view.scale)}px`,
-      fontSize: `${String(size)}px`,
+      width: `${String(box.width * view.scale * grown)}px`,
+      fontSize: `${String(size * grown)}px`,
       fontFamily: look.family,
       fontWeight: look.bold ? 'bold' : 'normal',
       fontStyle: look.italic ? 'italic' : 'normal',
       textAlign: look.align,
       lineHeight: String(look.lineHeight),
-      letterSpacing: `${String(look.letterSpacing * view.scale)}px`,
+      letterSpacing: `${String(look.letterSpacing * view.scale * grown)}px`,
       height: '0px',
+      transformOrigin: '0 0',
+      transform: grown === 1 ? '' : `scale(${String(1 / grown)})`,
     });
     // As high as what is typed, around the same middle as the text it stands for
-    const high = Math.max(element.scrollHeight, size * look.lineHeight + 6);
+    const high = Math.max(element.scrollHeight / grown, size * look.lineHeight + 6);
     const spare = box.height * view.scale - high;
     const down = { top: 0, middle: spare / 2, bottom: spare }[look.valign];
     Object.assign(element.style, {
-      height: `${String(high)}px`,
+      height: `${String(high * grown)}px`,
       left: `${String(corner.x)}px`,
       top: `${String(corner.y + down)}px`,
     });

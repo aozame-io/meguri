@@ -29,6 +29,7 @@ beforeEach(() => {
       view = next;
     },
     press: () => drag('it'),
+    hold: () => drag('held'),
     hover: ({ at }: Pressed) => void seen.push(`over ${String(at.x)},${String(at.y)}`),
   });
 });
@@ -145,5 +146,79 @@ describe('two fingers', () => {
     point('pointercancel', 100, 100, finger(1));
     expect(seen).toEqual(['it cancelled']);
     expect(gestures.cancel()).toBe(false);
+  });
+});
+
+describe('a finger that stays', () => {
+  const finger = { pointerType: 'touch' };
+  /** A little longer than a long press takes. */
+  const longer = (): Promise<void> => Bun.sleep(560);
+  test('ends what the press began, and goes on with something else', async () => {
+    point('pointerdown', 50, 50, finger);
+    point('pointermove', 53, 50, finger);
+    await longer();
+    point('pointermove', 90, 50, finger);
+    point('pointerup', 90, 50, finger);
+    expect(seen).toEqual(['it cancelled', 'held 90,50', 'held dropped']);
+  });
+  test('is none once it has moved, was lifted, or is a mouse', async () => {
+    point('pointerdown', 50, 50, finger);
+    point('pointermove', 90, 50, finger);
+    await longer();
+    point('pointerup', 90, 50, finger);
+    point('pointerdown', 50, 50, finger);
+    point('pointerup', 50, 50, finger);
+    point('pointerdown', 50, 50, { pointerType: 'mouse' });
+    await longer();
+    point('pointerup', 50, 50, { pointerType: 'mouse' });
+    expect(seen).toEqual(['it 90,50', 'it dropped', 'it clicked', 'it clicked']);
+  });
+});
+
+describe('a stylus', () => {
+  const pen = { pointerId: 9, pointerType: 'pen' };
+  const palm = (pointerId: number): PointerEventInit => ({ pointerId, pointerType: 'touch' });
+  test('goes on while the hand lies on the glass', () => {
+    point('pointerdown', 50, 50, pen);
+    point('pointerdown', 200, 200, palm(1));
+    point('pointerdown', 240, 200, palm(2));
+    point('pointermove', 260, 200, palm(2));
+    point('pointermove', 80, 50, pen);
+    point('pointerup', 80, 50, pen);
+    expect(seen).toEqual(['it 80,50', 'it dropped']);
+    expect(view.scale).toBe(1);
+  });
+  test('takes over from a hand that came first', () => {
+    point('pointerdown', 200, 200, palm(1));
+    point('pointerdown', 50, 50, pen);
+    point('pointermove', 260, 200, palm(1));
+    point('pointermove', 80, 50, pen);
+    point('pointerup', 80, 50, pen);
+    expect(seen).toEqual(['it cancelled', 'it 80,50', 'it dropped']);
+  });
+});
+
+describe('a pinch on a trackpad in Safari', () => {
+  const pinch = (type: string, scale: number): boolean => {
+    const event = new Event(type, { cancelable: true });
+    Object.assign(event, { scale, clientX: 110, clientY: 120 });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  test('zooms the drawing around the pointer, and not the page', () => {
+    expect(pinch('gesturestart', 1)).toBe(true);
+    expect(pinch('gesturechange', 1.5)).toBe(true);
+    pinch('gesturechange', 2);
+    pinch('gestureend', 2);
+    expect(view.scale).toBeCloseTo(2);
+    expect(view.x + 100 / view.scale).toBeCloseTo(100);
+    pinch('gesturestart', 1);
+    pinch('gesturechange', 0.5);
+    expect(view.scale).toBeCloseTo(1);
+  });
+  test('is not counted twice where the fingers are on the glass', () => {
+    point('pointerdown', 100, 100, { pointerType: 'touch' });
+    expect(pinch('gesturechange', 2)).toBe(true);
+    expect(view.scale).toBe(1);
   });
 });

@@ -9,8 +9,8 @@ import type { Panels } from './panels';
  * stays in sight.
  */
 export function useSheet(stage: Stage | undefined, panels: Panels): void {
-  const { narrow, format, comments, inspect } = panels;
-  const isOpen = narrow && (format || comments || inspect);
+  const { narrow, short, format, comments, inspect } = panels;
+  const isOpen = narrow && !short && (format || comments || inspect);
   const wasRef = useRef(false);
   useLayoutEffect(() => {
     if (stage === undefined || wasRef.current === isOpen) return;

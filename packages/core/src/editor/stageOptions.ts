@@ -1,9 +1,13 @@
-/** What the page around it gives the drawing on the screen. */
+/** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
 import type { Diagram } from '../model';
+import type { Commands, Stamp } from './commands';
 import type { MenuAsked } from './doubleClick';
+import type { Editor } from './editor';
 import type { Lead } from './links';
+import type { PinOptions } from './pins';
 import type { Screens } from './screens';
+import type { Typing } from './typing';
 
 export type StageOptions = {
   diagram: Diagram;
@@ -35,4 +39,25 @@ export type StageOptions = {
   lead?: Lead;
   /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
   whole?: HTMLElement | null;
+};
+
+export type Stage = {
+  readonly editor: Editor;
+  readonly commands: Commands;
+  readonly paints: StageOptions['paints'];
+  /** Shows what is dragged in from outside where it would land; `undefined` when it left again. */
+  place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => void;
+  /** Puts the pictures among the files on the page. */
+  addPictures: (files: readonly Blob[]) => void;
+  /** Draws the small picture of the page there; nowhere with `undefined`. */
+  mapOn: (place: HTMLElement | undefined) => void;
+  /** Shows these signs of comments; none with `undefined`. */
+  pinsOn: (options: PinOptions | undefined) => void;
+  /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
+  enter: (id: string | undefined) => boolean;
+  /** Draws from now on: the place for the drawing has the size that it keeps. */
+  appear: () => void;
+  /** The look of the letters that are chosen in the field for a text, and the place of the buttons for it. */
+  letters: Pick<Typing, 'barOn' | 'change'>;
+  destroy: () => void;
 };

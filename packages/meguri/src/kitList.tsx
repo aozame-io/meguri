@@ -16,6 +16,7 @@ import { ToolButton } from '#najimu-ui';
 import { ComponentItems } from './componentList';
 import { OPENED, openedFile, type Failure } from './downloads';
 import { filesOf, type FieldEvent, type OnAdded } from './events';
+import { askFile } from './save';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
@@ -97,7 +98,7 @@ export function KitList({ stage, words, offered, onAdded, onFailed }: KitListPro
         <ToolButton
           icon={<FolderOpenIcon />}
           label={words.openKit}
-          onClick={() => fileRef.current?.click()}
+          onClick={() => askFile(fileRef.current)}
         />
       </div>
       {kits.length === 0 ? <p className={s['none']}>{words.noKits}</p> : null}

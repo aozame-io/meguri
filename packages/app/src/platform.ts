@@ -27,3 +27,7 @@ export type Platform = {
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- what TypeScript does not know of the window
 export const platform = (): Platform => globalThis as unknown as Platform;
+
+/** An iPhone or an iPad, in any browser: only there a page can ask whether it was opened from the Home Screen. */
+export const isAppleTouch = (): boolean =>
+  'standalone' in navigator && navigator.maxTouchPoints > 1;

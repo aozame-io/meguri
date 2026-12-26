@@ -3,7 +3,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: var(--app-height, 100dvh);
   padding: var(--najimu-safe-top) var(--najimu-safe-end) var(--najimu-safe-bottom)
     var(--najimu-safe-start);
   font-family: var(--najimu-font);
@@ -18,6 +18,11 @@
   gap: var(--najimu-space-xs);
   align-items: center;
   padding: var(--najimu-space-xs) var(--najimu-space-m);
+}
+
+/* The keyboard on the glass leaves room for the drawing only */
+:root[data-keyboard] .head {
+  display: none;
 }
 
 .name {

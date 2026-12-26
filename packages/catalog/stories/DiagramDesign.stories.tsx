@@ -82,3 +82,15 @@ export const FirstDialog: Story = {
   args: { label: 'New app', defaultDiagram: samples.empty },
   play: inEnglish(plays.layDialog),
 };
+
+/** A phone on its side is low: the bar is short, and a panel opens beside the drawing instead of below it. */
+export const OnItsSide: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: '734px', maxWidth: '100%', height: '300px' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: inEnglish(plays.showFormat),
+};

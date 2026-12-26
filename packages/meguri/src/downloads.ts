@@ -14,7 +14,7 @@ import {
   writeDiagram,
 } from '@meguri-dev/core';
 
-import { saveBlob, saveText } from './save';
+import { saveFile, saveText } from './save';
 
 /**
  * The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. `exports` are the pictures
@@ -80,21 +80,21 @@ export async function download(
   const embed = kind.startsWith('drawio.');
   if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
     const { extension, type } = DIAGRAM_FILES[kind];
-    saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
+    await saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
   } else if (kind === 'exports') {
     try {
       const files = await drawExports(diagram, { only: shown.only, formulas: shown.formulas });
       const [first] = files;
-      if (files.length === 1 && first !== undefined) saveBlob(first.file, first.name);
-      else if (files.length > 1) saveBlob(await archiveOf(files), `${name}.zip`);
+      if (files.length === 1 && first !== undefined) await saveFile(first.file, first.name);
+      else if (files.length > 1) await saveFile(await archiveOf(files), `${name}.zip`);
     } catch {
       return 'notMade';
     }
   } else if (kind.endsWith('svg'))
-    saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
+    await saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {
     try {
-      saveBlob(await drawPng(diagram, { ...shown, embed }), `${name}.${kind}`);
+      await saveFile(await drawPng(diagram, { ...shown, embed }), `${name}.${kind}`);
     } catch {
       return 'notMade';
     }

@@ -26,6 +26,8 @@ type Clicks = {
   pointOf: (at: { clientX: number; clientY: number }) => Point;
   /** What takes the pointer itself, and has the menu of the browser. */
   isOwn: (target: EventTarget | null) => boolean;
+  /** Whether the last press was one of a finger. */
+  isTouch: () => boolean;
   /** Whether the last press set a point of the pen. */
   isDrawing: () => boolean;
   /** Takes back the drag that a long press began. */
@@ -78,10 +80,12 @@ function placeForKeys(host: HTMLElement, { editor }: Clicks): Omit<MenuAsked, 'a
     clientY: window.top + within(y, window.height),
   };
 }
-function asked(host: HTMLElement, clicks: Clicks, event: MouseEvent): MenuAsked {
-  const { editor, cancel, pointOf } = clicks;
-  cancel();
-  if (isByKey(event)) return { at: undefined, ...placeForKeys(host, clicks) };
+type Spot = Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>;
+/** Chooses what is there, and says where its menu opens. */
+export function askedAt(
+  { editor, pointOf }: Pick<Clicks, 'editor' | 'pointOf'>,
+  event: Spot,
+): MenuAsked {
   const id = thingAt(event.target);
   const selection = editor.selection();
   const found = id === undefined ? undefined : meant(editor.scene(), id, selection);
@@ -93,19 +97,53 @@ function asked(host: HTMLElement, clicks: Clicks, event: MouseEvent): MenuAsked 
   const { clientX, clientY } = event;
   return { at: pointOf(event), clientX, clientY };
 }
+function asked(host: HTMLElement, clicks: Clicks, event: MouseEvent): MenuAsked {
+  clicks.cancel();
+  return isByKey(event) ? { at: undefined, ...placeForKeys(host, clicks) } : askedAt(clicks, event);
+}
 
-export function holdClicks(host: HTMLElement, clicks: Clicks): void {
-  const { isOwn, isDrawing, onMenu, pointOf, signal } = clicks;
+/** Two taps within so many milliseconds, and so many pixels, are a double tap. */
+const [SOON, NEAR] = [450, 28];
+/** Calls this for a double click, and for a double tap where the browser has no such event for it. */
+function onDouble(
+  host: HTMLElement,
+  { isTouch, signal }: Clicks,
+  act: (at: MouseEvent) => void,
+): void {
+  let last: MouseEvent | undefined;
+  let doneAt = -Infinity;
   host.addEventListener(
-    'dblclick',
+    'click',
     (event) => {
-      if (isOwn(event.target) || isDrawing()) return;
-      const name = clicks.editor.state().fixed ? undefined : nameAt(event);
-      if (name === undefined) doubleClicked(clicks, pointOf(event));
-      else rename(host, name, { ...clicks, label: clicks.naming() });
+      const before = last;
+      last = isTouch() ? event : undefined;
+      if (before === undefined || last === undefined) return;
+      const isNear =
+        Math.hypot(event.clientX - before.clientX, event.clientY - before.clientY) <= NEAR;
+      if (!isNear || event.timeStamp - before.timeStamp > SOON) return;
+      last = undefined;
+      doneAt = event.timeStamp;
+      act(event);
     },
     { signal },
   );
+  host.addEventListener(
+    'dblclick',
+    (event) => {
+      if (event.timeStamp - doneAt > SOON) act(event);
+    },
+    { signal },
+  );
+}
+
+export function holdClicks(host: HTMLElement, clicks: Clicks): void {
+  const { isOwn, isDrawing, onMenu, pointOf, signal } = clicks;
+  onDouble(host, clicks, (event) => {
+    if (isOwn(event.target) || isDrawing()) return;
+    const name = clicks.editor.state().fixed ? undefined : nameAt(event);
+    if (name === undefined) doubleClicked(clicks, pointOf(event));
+    else rename(host, name, { ...clicks, label: clicks.naming() });
+  });
   if (onMenu === undefined) return;
   host.addEventListener(
     'contextmenu',
@@ -113,6 +151,8 @@ export function holdClicks(host: HTMLElement, clicks: Clicks): void {
       event.stopPropagation();
       if (isOwn(event.target)) return;
       event.preventDefault();
+      // Where the browser tells of a long press, the drawing has seen it by itself (`longPressed`)
+      if ('pointerType' in event && event.pointerType === 'touch') return;
       onMenu(asked(host, clicks, event));
     },
     { signal },

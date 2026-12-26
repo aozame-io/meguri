@@ -19,11 +19,19 @@ export function hasKeys(host: HTMLElement): boolean {
 }
 
 /** A field that gets the focus opens the keyboard of a phone, which would cover half of the drawing. */
-const isByHand = (host: HTMLElement): boolean =>
+export const isByHand = (host: HTMLElement): boolean =>
   host.ownerDocument.defaultView?.matchMedia('(pointer: coarse)').matches === true;
 
-/** The thing whose text the next letter would begin. */
-export function waitingFor(host: HTMLElement, editor: Editor, isBusy: boolean): string | undefined {
+/**
+ * The thing whose text the next letter would begin. No keyboard may come up on the glass for that, and none does
+ * `byKeys`, where there are real ones.
+ */
+export function waitingFor(
+  host: HTMLElement,
+  editor: Editor,
+  isBusy: boolean,
+  { touch, byKeys }: { touch: boolean; byKeys: boolean },
+): string | undefined {
   const { fixed, tool, typing } = editor.state();
   const [thing, ...others] = editor.chosen();
   if (isBusy || fixed || tool !== 'select' || typing !== undefined || others.length > 0)
@@ -31,5 +39,5 @@ export function waitingFor(host: HTMLElement, editor: Editor, isBusy: boolean): 
   if (thing === undefined || thing.kind === 'layer') return undefined;
   if (thing.kind === 'shape' && thing.shape === 'group') return undefined;
   if (shapedIn(editor) !== undefined || croppedIn(editor) !== undefined) return undefined;
-  return hasKeys(host) && !isByHand(host) ? thing.id : undefined;
+  return hasKeys(host) && (byKeys || !(touch || isByHand(host))) ? thing.id : undefined;
 }
