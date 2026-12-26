@@ -22,9 +22,9 @@ import { named, withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
 import { momentOf, withCommentsOf, type Moment } from './moments';
+import { withStyles } from './restyling';
 import { settled } from './settling';
 import { placedAt } from './sizes';
-import { withStyles } from './styles';
 
 export type { EditorState, ToolName } from './editorState';
 export type EditorOptions = {
@@ -207,6 +207,14 @@ export function createEditor(
       const selection = (options.select ?? now().selection).filter((id) => known.has(id));
       const { kits = now().diagram.kits } = options;
       commit({ diagram: inStep({ ...withPage(next), kits }), selection }, options.group);
+    },
+    /** What still belongs to the last edit, as it was only known a moment later: no step of its own to go back to. */
+    amend(change: (page: Page) => Page): void {
+      const next = inOrder(change(page()));
+      if (state.fixed || next === page()) return;
+      const { history } = state;
+      const value = { ...now(), diagram: inStep(withPage(next)) };
+      set({ history: { ...history, now: { ...history.now, value } } });
     },
     /** An edit of more than the page that is shown. */
     editAll(change: (diagram: Diagram) => Diagram, group?: string): void {

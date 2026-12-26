@@ -1110,6 +1110,20 @@ a list of the variants. The copy becomes the one you choose and keeps what you c
 inside a copy of a card can be another variant than in the other cards. The variants do not follow each other: a new
 color goes into each of them, or into a [style](#styles) that they share.
 
+Say what may be different in the copies, so that nobody has to look for it. Choose something in the component, and type a
+name in the panel under “What copies can change”:
+
+- **Its words**: each copy has a field with that name, such as “Label”.
+- **Show or hide it**: each copy has a check box, such as “Badge”.
+- **Another component here**: for a copy of another component, such as an icon. Each copy of the card has a list of all
+  components to choose from.
+
+Things with the same name are changed together. For a frame there is “Copies put in here what they like”: what lies there in the
+component is only what a new copy begins with, and later changes there do not go to the copies.
+
+“Description” and “Web page about it” tell others how the component is meant. They see both when they choose a copy, and the
+description when the pointer rests on it in the list.
+
 Variants can differ in more than one thing, such as a button in two states and two sizes. Choose a variant, type a name
 like “Size” into “New property” and press the plus sign. Each variant then has a name and a value for every property, and
 the panel of a copy has a list for each. When you choose “Large”, the copy becomes the large variant that is most like it
@@ -1142,12 +1156,29 @@ In the [dark theme](#size-words-and-theme) each color becomes one that suits dar
 “In the dark theme” under a color of the list, and pick one: a green brand may be amber there. Pictures for a dark page have
 it too, the CSS says `light-dark(…)`, and so does a `.drawio` file, which diagrams.net understands.
 
+Two more kinds of styles are not about the look:
+
+- **Words** are what shapes say. Change them once, and every button that says “Order” says “Buy”.
+- **Shown or hidden** is a switch for all that goes by it, such as the badges of a sale.
+
 Give a shape another color or length by hand, and it goes by the style no longer. A deleted style leaves everything as it looks. The
 copies of a [component](#components) go by the styles that the component goes by.
 
 Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several
 drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
+
+### Modes
+
+A mode is another set of values for the styles: a dark app, another language, a brand of a customer. Choose nothing, and add
+one with the plus sign beside “Styles”. It begins as everything is now. While it is chosen under “Mode”, what you change in the
+list of styles is changed for this mode only. Choose “Standard” to go back.
+
+A frame can be in a mode of its own, together with all that lies in it: choose it, and take one under “Mode in here”. Two
+copies of a screen show the day and the evening, or English and German, side by side. What you drag into the frame takes its
+values.
+
+A [kit](#kits-components-of-other-drawings) has the values of the mode that its drawing was saved in.
 
 ### The colors of what is chosen
 
@@ -1211,7 +1242,7 @@ reader can open more of them:
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
@@ -1226,8 +1257,12 @@ export default function WithCatalog() {
 - **The catalog has to be readable from other sites** (`Access-Control-Allow-Origin`), as on GitHub Pages. `soroe dev` can be read
   from pages on the same machine only. A catalog at the same origin as the editor gets no storage, so a story that needs
   `localStorage` fails there.
-- **Texts:** the address of a story takes only Latin letters, digits, spaces, `-`, `_` and hex colors. The panel says so when
-  a text would be dropped. It stays in the drawing and in the copied code.
+- **Sizes:** what you put on the page takes the size of the component, and follows it while you set props, until you give it
+  a size yourself. A component that fills its window keeps the width that it begins with. Catalogs made with Soroe before
+  0.1.0-alpha.10 do not say how large a component is.
+- **Texts:** the address of a story takes letters and digits of any language, spaces, `-`, `_`, marks such as `、。！？` and
+  hex colors, but no other symbols and no emoji. The panel says so when a text would be dropped. It stays in the drawing and
+  in the copied code. Catalogs made with Soroe before 0.1.0-alpha.10 take only Latin letters and digits.
 - **A newer catalog** is used the next time the drawing is opened. The drawing holds only what was set, so all else follows
   the catalog. When a story or a prop is gone, the panel says so, and what was set stays in the file.
 - **Pictures and prints** show the components themselves where the editor is a page of that catalog, once they have been in
@@ -1415,6 +1450,10 @@ The pencil in the search puts other words in their place: “Replace” in the t
 next, and “Replace all” in all of them, on every page. The new words take the look of the ones that were there, and undo
 brings all of them back in one step.
 
+Ctrl+K, or “Find an action…” in the menu of the right button on an empty place, lists all that can be done now: the
+buttons of the editor, the items of its menus and the shapes of the list. Type a part of the name, such as `front` or `png`, and press
+Enter. What fits to the chosen shapes is only there while they are chosen.
+
 “Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 
@@ -1559,6 +1598,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                             |
 | Ctrl+L                     | Locks what is chosen                                                                           |
 | Ctrl+F                     | Finds a text                                                                                   |
+| Ctrl+K                     | Finds an action by its name                                                                    |
 | Shift+1                    | Shows everything                                                                               |
 | Shift+2                    | Shows what is chosen                                                                           |
 | Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                         |

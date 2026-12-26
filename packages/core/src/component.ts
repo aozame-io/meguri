@@ -7,6 +7,10 @@ export type Trait = { readonly name: string; readonly value: string };
 export type Component = {
   /** As it is called in lists; empty for one that goes by its text. */
   readonly name: string;
+  /** What it is for and how it is used, for those who take a copy. */
+  readonly note?: string | undefined;
+  /** The address of a page with more on it. */
+  readonly site?: string | undefined;
   /** The same for all variants of one component. */
   readonly set?: string | undefined;
   /** What this one is called beside the other variants. */

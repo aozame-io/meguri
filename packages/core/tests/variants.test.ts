@@ -64,7 +64,7 @@ test('a variant is a component of its own beside the first, and a list has the t
   expect(second?.copyOf).toBeUndefined();
   expect(componentsOf(editor.diagram()).map(({ id }) => id)).toEqual(['button']);
   editor.select([off]);
-  commands.nameComponent('Button');
+  commands.describeComponent({ name: 'Button' });
   commands.nameVariant('Disabled');
   expect(get(editor.page(), 'button').component).toMatchObject({ name: 'Button', kind: 'Default' });
   expect(commands.variants()?.all.map(({ kind }) => kind)).toEqual(['Default', 'Disabled']);

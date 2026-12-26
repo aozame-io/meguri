@@ -16,7 +16,7 @@ import { readBody } from './bodies';
 import { readChart } from './charts';
 import { readArranged } from './columns';
 import { readComment } from './comments';
-import { readComponent, readTold } from './components';
+import { readAsks, readComponent, readTold } from './components';
 import { readLying } from './crops';
 import { readGoesBy } from './darks';
 import { readEntrance } from './entrances';
@@ -112,6 +112,7 @@ const thing =
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
       copyOf: get('copyOf', string, undefined),
+      asks: get('asks', readAsks, undefined),
       role: get('role', string, undefined),
       told: get('told', readTold, undefined),
       ...readGoesBy(value, at),

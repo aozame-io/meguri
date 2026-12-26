@@ -1,0 +1,195 @@
+/** What a line is drawn as: the signs at its ends, two strokes, pipes, wires and broad arrows. */
+import { describe, expect, test } from 'bun:test';
+
+import { tidy, type Mark } from '../src/canvas/marks';
+import { sideOf } from '../src/draw/bodyMarks';
+import { lineMark } from '../src/draw/lineMark';
+import { guessed } from '../src/draw/text';
+import { newLine } from '../src/file/fresh';
+import { arrowAt } from '../src/lines/arrows';
+import { ARROW_KEYS, arrowOf } from '../src/looks';
+import { NO_ARROW, type Line } from '../src/model';
+import { pathText } from '../src/shapes/path';
+
+/** A ball as wide as the sign is long, with its right side there. */
+const ball = (x: number): string => {
+  const [middle, left] = [x - 5, x - 10];
+  const [right, near] = [tidy(middle + 2.76), tidy(middle - 2.76)];
+  return `M${middle} -5C${right} -5 ${x} -2.76 ${x} 0C${x} 2.76 ${right} 5 ${middle} 5C${near} 5 ${left} 2.76 ${left} 0C${left} -2.76 ${near} -5 ${middle} -5Z`;
+};
+const TOES = 'M0 -5L-10 0L0 5L-10 0L0 -5';
+/** Each sign on a line from the left to 0, with a length of 10: its form, whether it has an inside, and where the line stops. */
+const SIGNS: Readonly<Record<string, readonly [string, boolean, number]>> = {
+  classic: ['M0 0L-10 -5L-7.5 0L-10 5Z', true, -7.5],
+  classicThin: ['M0 0L-10 -3.3L-7.5 0L-10 3.3Z', true, -7.5],
+  open: ['M-10 -5L0 0L-10 5', false, 0],
+  openThin: ['M-10 -3.3L0 0L-10 3.3', false, 0],
+  block: ['M0 0L-10 -5L-10 0L-10 5Z', true, -10],
+  blockThin: ['M0 0L-10 -3.3L-10 0L-10 3.3Z', true, -10],
+  doubleBlock: ['M-10 0L-20 -5L-20 0L-20 5ZM0 0L-10 -5L-10 0L-10 5Z', true, -20],
+  async: ['M0 0L-10 -5L-10 0Z', true, -10],
+  openAsync: ['M-10 -5L0 0', false, 0],
+  oval: [ball(0), true, -10],
+  diamond: ['M0 0L-10 -6L-20 0L-10 6Z', true, -20],
+  diamondThin: ['M0 0L-10 -3.5L-20 0L-10 3.5Z', true, -20],
+  box: ['M0 -5L-10 -5L-10 5L0 5Z', true, -10],
+  circlePlus: [`${ball(0)}M-10 0L0 0M-5 -5L-5 5`, true, -10],
+  // The line ends at its back
+  halfCircle: ['M0 -5C-6.67 -5 -6.67 5 0 5', false, -4.97],
+  cross: ['M-10 -5L0 5M-10 5L0 -5', false, 0],
+  dash: ['M0 -5L0 5', false, 0],
+  ERone: ['M-10 -5L-10 5', false, 0],
+  ERmandOne: ['M-10 -5L-10 5M-16 -5L-16 5', false, 0],
+  ERmany: [TOES, false, 0],
+  ERoneToMany: [`${TOES}M-10 -5L-10 5`, false, 0],
+  // The ball lies on the line, so it has an inside
+  ERzeroToOne: [`M-6 -5L-6 5${ball(-10)}`, true, 0],
+  ERzeroToMany: [`${TOES}${ball(-10)}`, true, 0],
+};
+const offered = ARROW_KEYS.filter((name) => name !== 'none' && !name.endsWith('Hollow'));
+
+test('each sign that is offered has its form', () => {
+  expect(Object.keys(SIGNS).toSorted()).toEqual([...new Set(offered)].toSorted());
+  const [tip, from] = [
+    { x: 0, y: 0 },
+    { x: -50, y: 0 },
+  ];
+  offered.forEach((name) => {
+    const drawn = arrowAt(arrowOf(name, { ...NO_ARROW, head: 'open', size: 9 }), tip, from, 1);
+    const [form = '', fills, back = 0] = SIGNS[name] ?? [];
+    expect([name, drawn && pathText(drawn.path), drawn?.fills]).toEqual([name, form, fills]);
+    expect([name, drawn?.line.x.toFixed(2)]).toEqual([name, back.toFixed(2)]);
+  });
+});
+test('a sign turns with its line', () => {
+  const down = arrowAt(
+    { head: 'classic', size: 9, filled: true },
+    { x: 30, y: 80 },
+    { x: 30, y: 0 },
+    1,
+  );
+  expect(down && pathText(down.path)).toBe('M30 80L35 70L30 72.5L25 70Z');
+});
+
+const end = (x: number, y: number): Line['from'] => ({
+  thing: undefined,
+  at: undefined,
+  point: { x, y },
+});
+const base = newLine('1', end(0, 0), end(100, 0), 'straight');
+type Change = Partial<Omit<Line, 'look'>> & { look?: Partial<Line['look']> };
+const lineOf = ({ look, ...change }: Change): Line => ({
+  ...base,
+  start: NO_ARROW,
+  end: NO_ARROW,
+  ...change,
+  look: { ...base.look, stroke: '#112233', strokeWidth: 1, rounded: false, ...look },
+});
+const WAY = [
+  { x: 0, y: 0 },
+  { x: 100, y: 0 },
+];
+const drawn = (change: Change, points = WAY, live = false): Mark[] =>
+  lineMark(
+    { line: lineOf(change), points, said: undefined },
+    { measure: guessed, live },
+  ).children.filter((child) => typeof child !== 'string');
+const forms = (marks: readonly Mark[]): unknown[] => marks.map(({ attrs }) => attrs['d']);
+const SIGN = { head: 'block', size: 9, filled: true };
+
+describe('a line', () => {
+  test('stops at the back of its signs, which are white where they are not filled', () => {
+    const marks = drawn({ start: { ...SIGN, filled: false }, end: SIGN });
+    expect(forms(marks)).toEqual([
+      'M10 0L90 0',
+      'M0 0L10 5L10 0L10 -5Z',
+      'M100 0L90 -5L90 0L90 5Z',
+    ]);
+    expect(marks.map(({ attrs }) => attrs['fill'])).toEqual(['none', '#ffffff', '#112233']);
+    expect(drawn({ end: { ...SIGN, head: 'open' } })[1]?.attrs['fill']).toBe('none');
+  });
+  test('is hit a little beside it too', () => {
+    const wide = (change: Change): unknown => drawn(change, WAY, true)[0]?.attrs['stroke-width'];
+    expect(wide({})).toBe(12);
+    expect(wide({ look: { strokeWidth: 10 } })).toBe(18);
+    // As far as its strokes and its heads reach
+    expect(wide({ body: { as: 'double', width: 40 } })).toBe(40);
+    expect(wide({ body: { as: 'arrow', width: 20, start: 5, end: 30 } })).toBe(50);
+  });
+  test('says how far it is seen through only where it is', () => {
+    const seen = (opacity: number): unknown =>
+      lineMark(
+        { line: lineOf({ look: { opacity } }), points: WAY, said: undefined },
+        { measure: guessed, live: false },
+      ).attrs['opacity'];
+    expect([seen(1), seen(0.5)]).toEqual([undefined, 0.5]);
+  });
+});
+
+describe('a line with a body', () => {
+  const corner = [...WAY, { x: 100, y: 50 }];
+  test('is two strokes, as far from each other in a corner', () => {
+    const [double, ...others] = drawn({ body: { as: 'double', width: 10 }, end: SIGN }, corner);
+    expect(double?.attrs['d']).toBe('M0 -5L105 -5L105 50M0 5L95 5L95 50');
+    expect(double?.attrs['fill']).toBe('none');
+    // Their ends are open
+    expect(others).toEqual([]);
+  });
+  test('is a pipe, closed and filled', () => {
+    const [pipe] = drawn({ body: { as: 'pipe', width: 10 }, look: { fill: '#ffee00' } }, corner);
+    expect(pipe?.attrs['d']).toBe('M0 -5L105 -5L105 50L95 50L95 5L0 5Z');
+    expect(pipe?.attrs['fill']).toBe('#ffee00');
+  });
+  test('is an arrow, whose heads are three times as long as they say', () => {
+    const body = { as: 'arrow', width: 10, start: 20, end: 30 } as const;
+    expect(forms(drawn({ body, end: SIGN }))).toEqual(['M0 -5L73 -5L73 -20L100 0L73 20L73 5L0 5Z']);
+    expect(forms(drawn({ body, start: SIGN, end: SIGN }))).toEqual([
+      'M27 -5L73 -5L73 -20L100 0L73 20L73 5L27 5L27 15L0 0L27 -15Z',
+    ]);
+    // A short one keeps a piece of its shaft
+    const short = [
+      { x: 0, y: 0 },
+      { x: 20, y: 0 },
+    ];
+    expect(forms(drawn({ body, end: SIGN }, short))).toEqual([
+      'M0 -5L2 -5L2 -20L20 0L2 20L2 5L0 5Z',
+    ]);
+  });
+  test('is a wire: a stroke with dashes of the other color, and its signs', () => {
+    const look = { fill: '#ffee00', strokeWidth: 4 };
+    const over = (as: 'wire' | 'lined'): unknown[] => {
+      const marks = drawn({ body: { as }, look, end: { ...SIGN, size: 6 } });
+      expect(forms(marks).slice(0, 2)).toEqual(['M0 0L90 0', 'M0 0L90 0']);
+      expect(marks).toHaveLength(3);
+      return marks
+        .slice(0, 2)
+        .map(({ attrs }) => [attrs['stroke'], attrs['stroke-width'], attrs['stroke-dasharray']]);
+    };
+    expect(over('wire')).toEqual([
+      ['#112233', 4, undefined],
+      ['#ffee00', 4, '12'],
+    ]);
+    expect(over('lined')).toEqual([
+      ['#112233', 4, undefined],
+      ['#ffee00', 2, undefined],
+    ]);
+    expect(drawn({ body: { as: 'wire' }, look: { ...look, fill: undefined } })).toHaveLength(1);
+  });
+});
+test('a way beside a sharp corner does not reach far out', () => {
+  const back = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+    { x: 0, y: 5 },
+  ];
+  const reach = (by: number): number => {
+    const at = sideOf(back, by)[1];
+    return Math.hypot((at?.x ?? 0) - 100, at?.y ?? 0);
+  };
+  // To the outside and the inside: at most three times the distance, times how near to each other its two sides are
+  expect(reach(10)).toBeLessThan(60);
+  expect(reach(-10)).toBeCloseTo(reach(10), 6);
+  // One that goes straight back has no side of its own there
+  const flat = sideOf([...WAY, { x: 0, y: 0 }], 10)[1];
+  expect(flat).toEqual({ x: 100, y: -10 });
+});

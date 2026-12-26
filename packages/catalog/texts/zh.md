@@ -56,6 +56,10 @@
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
 
+## diagrams-reading--finding-actions
+
+按 Ctrl+K 可以用名称的一部分查找按钮和菜单项，按 Enter 即可执行。
+
 ## diagrams-reading--link-steps
 
 一个链接可以依次执行多个动作。这里会依次突出显示订单的流程。可以在格式面板中添加和修改动作。
@@ -263,6 +267,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-design--grid-of-cards
 
 把卡片排进宽度相同的列中，并让第一张卡片跨越两列。“New”标记虽在框架中，但不参与排列。价格和后面的文字大小不同，仍排在同一条线上。
+
+## diagrams-design--asking-copies
+
+这个组件指定了副本可以更改的内容：名称、标记，以及本身也是组件的图案。选中副本后，面板中会出现对应的栏位。
+
+## diagrams-design--modes
+
+白天和晚上的两张卡片。颜色、文案和标记都来自样式，在第二张卡片使用的模式中，它们各有另一个值。
 
 ## diagrams-design--screen-motion
 

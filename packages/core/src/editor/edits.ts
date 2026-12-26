@@ -167,8 +167,11 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
         : [],
     ),
   );
-  const roleOf = ({ id, role }: Thing): string | undefined =>
-    varied.has(id) ? (role ?? id) : undefined;
+  const roleOf = ({ id, role, copyOf }: Thing): string | undefined => {
+    if (varied.has(id)) return role ?? id;
+    // In a copy it says what it stands for there, though it is a copy of something else
+    return copyOf === undefined || linked.has(id) ? undefined : role;
+  };
   const originalOf = ({ id, copyOf }: Thing): string | undefined => {
     if (linked.has(id)) return id;
     return copyOf === undefined || linked.has(copyOf) ? copyOf : (ids.get(copyOf) ?? copyOf);

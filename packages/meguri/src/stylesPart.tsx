@@ -3,23 +3,22 @@
 import type { Commands } from '@meguri-dev/core';
 import { darkOf, hasStyles, partsAt, stylesFor } from '@meguri-dev/core/internal';
 
-import { BoldIcon, ItalicIcon, PlusIcon, TrashIcon } from '#icons';
+import { BoldIcon, ItalicIcon, PlusIcon } from '#icons';
 import { useState } from '#jsx';
 import { Menu, MenuItem, Muted, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorChooser, ColorRow, NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
+import { FrameModeRow, ModeRows, ValueRows } from './modeRows';
 import { NameField } from './nameField';
-import type { DiagramWords } from './words';
+import { StyleHead, type StyleProps } from './styleHead';
 
 import s from './panel.module.css';
 
-type StylesProps = { commands: Commands; words: DiagramWords };
-
 /** The styles of the drawing, while nothing on the page is chosen. What is changed here changes all that goes by it. */
-export function StylesPart({ commands, words }: StylesProps) {
+export function StylesPart({ commands, words }: StyleProps) {
   const styles = commands.styles();
-  const { colors, texts, lengths = [] } = styles;
+  const { colors, texts, lengths = [], words: said = [], switches = [], modes = [] } = styles;
   return (
     <section className={s['part']} aria-label={words.styles}>
       <div className={s['head']}>
@@ -37,29 +36,39 @@ export function StylesPart({ commands, words }: StylesProps) {
               commands.addLengthStyle(words.lengthStyleName(lengths.length + 1), 16);
             }}
           />
+          <MenuItem
+            title={words.styleOf.words}
+            onClick={() => {
+              const name = words.wordStyleName(said.length + 1);
+              commands.addWordStyle(name, name);
+            }}
+          />
+          <MenuItem
+            title={words.styleOf.shown}
+            onClick={() => {
+              commands.addSwitchStyle(words.switchStyleName(switches.length + 1), true);
+            }}
+          />
+          <MenuItem
+            title={words.mode}
+            onClick={() => {
+              commands.addMode(words.modeName(modes.length + 1));
+            }}
+          />
         </Menu>
       </div>
       {hasStyles(styles) ? null : <Muted>{words.noStyles}</Muted>}
+      <ModeRows {...{ commands, words }} />
       {colors.map(({ id, name, color, dark }) => (
         <div key={id} role="group" aria-label={name} className={s['text-style']}>
-          <div className={s['layer']}>
-            <NameField
-              label={words.styleName(name)}
-              name={name}
-              onChange={(typed) => commands.changeColorStyle(id, { name: typed })}
-            />
+          <StyleHead {...{ commands, words, style: { id, name } }}>
             <ColorChooser
               label={name}
               value={color}
               onChange={(next) => commands.changeColorStyle(id, { color: next })}
               words={words}
             />
-            <ToolButton
-              icon={<TrashIcon />}
-              label={words.removeStyle(name)}
-              onClick={() => commands.removeStyle(id)}
-            />
-          </div>
+          </StyleHead>
           <ColorRow
             label={words.darkColor}
             value={dark}
@@ -71,12 +80,7 @@ export function StylesPart({ commands, words }: StylesProps) {
       ))}
       {texts.map(({ id, name, size, bold, italic }) => (
         <div key={id} role="group" aria-label={name} className={s['text-style']}>
-          <div className={s['layer']}>
-            <NameField
-              label={words.styleName(name)}
-              name={name}
-              onChange={(typed) => commands.changeTextStyle(id, { name: typed })}
-            />
+          <StyleHead {...{ commands, words, style: { id, name } }}>
             <ToolButton
               icon={<BoldIcon />}
               label={words.bold}
@@ -89,12 +93,7 @@ export function StylesPart({ commands, words }: StylesProps) {
               pressed={italic}
               onClick={() => commands.changeTextStyle(id, { italic: !italic })}
             />
-            <ToolButton
-              icon={<TrashIcon />}
-              label={words.removeStyle(name)}
-              onClick={() => commands.removeStyle(id)}
-            />
-          </div>
+          </StyleHead>
           <NumberRow
             label={words.fontSize}
             value={size}
@@ -106,18 +105,7 @@ export function StylesPart({ commands, words }: StylesProps) {
       ))}
       {lengths.map(({ id, name, length }) => (
         <div key={id} role="group" aria-label={name} className={s['text-style']}>
-          <div className={s['layer']}>
-            <NameField
-              label={words.styleName(name)}
-              name={name}
-              onChange={(typed) => commands.changeLengthStyle(id, { name: typed })}
-            />
-            <ToolButton
-              icon={<TrashIcon />}
-              label={words.removeStyle(name)}
-              onClick={() => commands.removeStyle(id)}
-            />
-          </div>
+          <StyleHead {...{ commands, words, style: { id, name } }} />
           <NumberRow
             label={words.styleOf.length}
             value={length}
@@ -127,6 +115,7 @@ export function StylesPart({ commands, words }: StylesProps) {
           />
         </div>
       ))}
+      <ValueRows {...{ commands, words }} />
     </section>
   );
 }
@@ -135,12 +124,20 @@ export function StylesPart({ commands, words }: StylesProps) {
 export function StyledPart({ editor, commands, words }: PanelProps & { commands: Commands }) {
   const [made, setMade] = useState<string | undefined>(undefined);
   const own = commands.styles();
-  const { colors, texts, lengths = [] } = own;
+  const { colors, texts, lengths = [], words: said = [], switches = [] } = own;
   const { kits = [] } = editor.diagram();
   const chosen = editor.chosen();
   const first = chosen.find(({ kind }) => kind === 'shape') ?? chosen[0];
   if (first === undefined || first.kind === 'layer') return null;
   const parts = partsAt(first);
+  const nameFor = (part: (typeof parts)[number]['part']): string => {
+    if (part === 'text') return words.textStyleName(texts.length + 1);
+    if (part === 'words') return words.wordStyleName(said.length + 1);
+    if (part === 'shown') return words.switchStyleName(switches.length + 1);
+    return part === 'fill' || part === 'stroke' || part === 'color'
+      ? words.colorStyleName(colors.length + 1)
+      : words.lengthStyleName(lengths.length + 1);
+  };
   return (
     <section className={s['part']} aria-label={words.styles}>
       <div className={s['head']}>
@@ -153,12 +150,7 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
                 key={part}
                 title={words.stylesFrom[part]}
                 onClick={() => {
-                  const name =
-                    part === 'text'
-                      ? words.textStyleName(texts.length + 1)
-                      : part === 'fill' || part === 'stroke' || part === 'color'
-                        ? words.colorStyleName(colors.length + 1)
-                        : words.lengthStyleName(lengths.length + 1);
+                  const name = nameFor(part);
                   commands.makeStyle(part, name);
                   setMade(
                     editor.chosen().find(({ id }) => id === first.id)?.styled?.[part] ?? undefined,
@@ -201,6 +193,7 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
           />,
         ];
       })}
+      {first.kind === 'shape' ? <FrameModeRow {...{ commands, words, shape: first }} /> : null}
     </section>
   );
 }

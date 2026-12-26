@@ -1,0 +1,156 @@
+/** Ctrl+K: all that can be done now, found by its name. */
+import { afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
+
+import { flush, setupDom } from '../../../tests/dom';
+import { all, one } from '../../../tests/stage';
+import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
+import { cells, fileOf, PAIR } from '../../core/tests/samples';
+import { canvas, clear, key, open, press, thing, thingsOf } from './editorStage';
+
+setupDom();
+let pair: Diagram;
+beforeAll(async () => {
+  pair = await readDrawio(fileOf(cells(PAIR)));
+});
+afterEach(clear);
+
+const palette = (): HTMLElement => one('dialog:has([role="combobox"])');
+const isOpen = (): boolean => all('dialog[open] [role="combobox"]').length === 1;
+const names = (): string[] => all('dialog [role="option"]').map((el) => el.textContent);
+const ask = async (from: HTMLElement = canvas()): Promise<void> => {
+  from.focus();
+  await key('k', { ctrlKey: true });
+};
+const write = async (text: string): Promise<void> => {
+  const field = one('dialog [role="combobox"]');
+  if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
+  field.value = text;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  await flush();
+  field.focus();
+};
+
+describe('what it lists', () => {
+  test('buttons, the items of closed menus, shapes, and what the panel has', async () => {
+    await open({ diagram: pair });
+    await ask();
+    expect(isOpen()).toBe(true);
+    expect(names()).toContain('Overview');
+    expect(names()).toContain('Print or save as PDF…');
+    expect(names()).toContain('Rectangle');
+    expect(names()).toContain('Page: Grid');
+  });
+  test('each name once, and neither itself nor what cannot be pressed', async () => {
+    await open({ diagram: pair });
+    await ask();
+    expect(new Set(names()).size).toBe(names().length);
+    expect(names()).not.toContain('Find an action…');
+    expect(names()).not.toContain('Undo');
+    expect(names().filter((name) => name.trim() === '')).toEqual([]);
+  });
+  test('what is done with shapes only while one is chosen', async () => {
+    await open({ diagram: pair });
+    await ask();
+    expect(names()).not.toContain('Duplicate');
+    one('dialog [role="combobox"]').closest('dialog')?.close();
+    await press(thing('a'), 60, 50);
+    await ask();
+    expect(names()).toContain('Duplicate');
+    expect(names()).toContain('Bring to front');
+  });
+  test('nothing that changes a drawing that is only looked at', async () => {
+    await open({ diagram: pair, readOnly: true });
+    await ask();
+    expect(names()).toContain('Overview');
+    expect(names()).not.toContain('Rectangle');
+    expect(names()).not.toContain('Save');
+    expect(names().some((name) => name.startsWith('Page: '))).toBe(false);
+  });
+  test.each([
+    ['ja', '操作', '操作を探す…', '全体図'],
+    ['zh-CN', '操作', '查找操作…', '全图'],
+  ])('in %s', async (locale, title, field, map) => {
+    await open({ diagram: pair, locale });
+    await ask();
+    expect(palette().textContent).toContain(title);
+    expect(one('dialog [role="combobox"]').getAttribute('aria-label')).toBe(field);
+    expect(names()).toContain(map);
+  });
+});
+
+describe('what it does', () => {
+  test('a part of the name and Enter press the button, and the window is gone', async () => {
+    const editor = await open({ diagram: pair });
+    await press(thing('a'), 60, 50);
+    await ask();
+    await write('DUPLIC');
+    expect(names()).toEqual(['Duplicate', 'Duplicate this page']);
+    await key('Enter');
+    expect(thingsOf(editor.now())).toHaveLength(4);
+    expect(editor.edits()).toBe(1);
+    expect(isOpen()).toBe(false);
+  });
+  test('an item of a menu that is closed is pressed too', async () => {
+    const editor = await open({ diagram: pair });
+    await press(thing('a'), 60, 50);
+    await ask();
+    await write('bring to front');
+    await key('Enter');
+    expect(editor.now().pages[0]?.things.at(-1)?.id).toBe('a');
+  });
+  test('a check in the panel is turned', async () => {
+    const editor = await open({ diagram: pair });
+    const before = editor.now().pages[0]?.grid;
+    await ask();
+    await write('page: grid');
+    await key('Enter');
+    expect(editor.now().pages[0]?.grid).toBe(before !== true);
+  });
+  test('nothing is done when nothing has that name, and it says so', async () => {
+    const editor = await open({ diagram: pair });
+    await ask();
+    await write('make me a cake');
+    expect(names()).toEqual([]);
+    expect(palette().textContent).toContain('0 actions');
+    await key('Enter');
+    expect(editor.edits()).toBe(0);
+    expect(isOpen()).toBe(true);
+  });
+});
+
+describe('the key', () => {
+  test('works from a button beside the drawing, with ⌘ too, and is not left to the browser', async () => {
+    await open({ diagram: pair });
+    one('[aria-label="Overview"]').focus();
+    expect(await key('k', { metaKey: true })).toBe(true);
+    expect(isOpen()).toBe(true);
+  });
+  test('is left to a field, to other keys with it, and to a letter alone', async () => {
+    await open({ diagram: pair });
+    canvas().focus();
+    await key('k');
+    await key('k', { ctrlKey: true, shiftKey: true });
+    await key('k', { ctrlKey: true, altKey: true });
+    expect(isOpen()).toBe(false);
+    one('aside input[type="search"]').focus();
+    expect(await key('k', { ctrlKey: true })).toBe(false);
+    expect(isOpen()).toBe(false);
+  });
+  test('again in the window opens nothing more', async () => {
+    await open({ diagram: pair });
+    await ask();
+    const show = spyOn(HTMLDialogElement.prototype, 'showModal');
+    one('dialog [role="combobox"]').focus();
+    await key('k', { ctrlKey: true });
+    expect(show).not.toHaveBeenCalled();
+    show.mockRestore();
+  });
+  test('the menu of the right button opens it too', async () => {
+    await open({ diagram: pair });
+    const item = all('[role="menuitem"]').find((el) => el.textContent === 'Find an action…');
+    item?.click();
+    await flush();
+    expect(isOpen()).toBe(true);
+  });
+});

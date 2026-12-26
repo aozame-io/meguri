@@ -3,6 +3,7 @@
  * everything else with the old one. The form is our own; file/ reads `.drawio` files into it and writes it back.
  */
 import type { About } from './about';
+import type { Asks } from './asks';
 import type { Body } from './body';
 import type { Box, Point } from './canvas/geometry';
 import type { Size } from './canvas/view';
@@ -55,6 +56,8 @@ type Common = About & {
   readonly copyOf?: string | undefined;
   /** The same for things that stand for each other in the variants of a component. */
   readonly role?: string | undefined;
+  /** In a component: what its copies can have another of. */
+  readonly asks?: Asks | undefined;
   readonly styled?: Styled | undefined;
   readonly darks?: Darks | undefined;
   /** When it comes up on a slide that is shown to others. Left out, it is there from the beginning. */

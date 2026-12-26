@@ -143,7 +143,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   });
   const screens =
     options.screens &&
-    createScreens(host, {
+    createScreens(host, editor, {
       open: options.screens,
       before: over.parentNode === host ? over : undefined,
       onUse: onDraw,

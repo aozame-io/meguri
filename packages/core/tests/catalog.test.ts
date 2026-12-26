@@ -159,8 +159,17 @@ describe('the code of a story', () => {
 });
 
 test('only what a catalog takes goes into its address', () => {
-  const props = { label: 'カート', color: '#ff0000', size: 1.5, 'a;b': 'x', open: false };
-  expect(argsOf(props)).toBe('color:!hex(ff0000);size:1.5;open:!false');
+  const props = {
+    label: 'カート',
+    note: 'a: b',
+    color: '#ff0000',
+    size: 1.5,
+    'a;b': 'x',
+    open: false,
+  };
+  expect(argsOf(props)).toBe(
+    `label:${encodeURIComponent('カート')};color:!hex(ff0000);size:1.5;open:!false`,
+  );
   expect(fitsAddress('Add to cart!')).toBe(false);
 });
 test('props that a file has in another form are left out', () => {

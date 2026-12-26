@@ -15,3 +15,14 @@ export const oneOf = <T extends string>(
   all: readonly T[],
   standard: T,
 ): T => all.find((one) => one === value) ?? standard;
+/** A text of any kind as a value of a style, which has signs of its own. */
+export const said = (id: string | undefined): string | undefined =>
+  id === undefined ? undefined : encodeURIComponent(id);
+/** The way back. Nothing where it is none. */
+export function heard(text: string | undefined): string | undefined {
+  try {
+    return text === undefined ? undefined : decodeURIComponent(text);
+  } catch {
+    return undefined;
+  }
+}

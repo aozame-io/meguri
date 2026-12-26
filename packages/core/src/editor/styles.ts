@@ -1,132 +1,29 @@
-/**
- * Styles in the editor. A thing goes by a style as long as it looks like it: when the style changes, the thing changes
- * with it, and one that is given another look by hand goes by the style no longer.
- */
+/** Styles in the editor: made, changed, and given to what is chosen. */
 import { newId } from '../id';
 import { allStyles } from '../kit';
-import type { Darks, Diagram, Line, Page, Shape, Thing } from '../model';
-import { isTable } from '../shapes/tables';
-import { anyOf } from '../shapes/things';
+import { plain, type Page } from '../model';
+import { inMode, modesOn } from '../modes';
 import {
+  eachStyle,
   NO_STYLES,
   STYLED_PARTS,
   textStyleOf,
+  type AnyStyle,
   type ColorStyle,
   type LengthStyle,
   type StyledPart,
   type Styles,
+  type SwitchStyle,
   type TextStyle,
-  type TextStyleLook,
+  type WordStyle,
 } from '../style';
 import type { Editor } from './editor';
 import { patched } from './edits';
-import { isLength, lengthened, lengthOf, lengthsAt, lengthSeen } from './lengths';
+import { isLength, lengthened, lengthsAt, lengthSeen } from './lengths';
+import { modeCommands } from './modes';
+import { colorIn, colorOf, lengthIn, spoken, textIn, type Drawn } from './restyling';
 import { partsOf, withTableLook, withTableText } from './tableLooks';
-import { repapered } from './theming';
 import { colorCommands } from './usedColors';
-
-const COLOR_PARTS = ['fill', 'stroke', 'color'] as const;
-type Drawn = Shape | Line;
-
-const sameText = (a: TextStyleLook, b: TextStyleLook): boolean =>
-  JSON.stringify(textStyleOf(a)) === JSON.stringify(textStyleOf(b));
-
-const colorStyleIn = (styles: Styles, id: string): ColorStyle | undefined =>
-  styles.colors.find((one) => one.id === id);
-const colorIn = (styles: Styles, id: string): string | undefined => colorStyleIn(styles, id)?.color;
-const textIn = (styles: Styles, id: string): TextStyle | undefined =>
-  styles.texts.find((one) => one.id === id);
-const lengthIn = (styles: Styles, id: string): number | undefined =>
-  styles.lengths?.find((one) => one.id === id)?.length;
-
-const colorOf = ({ look, textLook }: Drawn, part: 'fill' | 'stroke' | 'color') =>
-  part === 'color' ? textLook.color : look[part];
-function colored(thing: Drawn, part: 'fill' | 'stroke' | 'color', color: string): Drawn {
-  if (part === 'color') return { ...thing, textLook: { ...thing.textLook, color } };
-  // The room behind the cells of a table has the color of the whole
-  const body = part === 'fill' && isTable(thing) && thing.look.body === thing.look.fill;
-  return { ...thing, look: { ...thing.look, [part]: color, ...(body ? { body: color } : {}) } };
-}
-
-const worded = (thing: Drawn, style: TextStyle): Drawn => ({
-  ...thing,
-  textLook: { ...thing.textLook, ...textStyleOf(style) },
-});
-
-/** The dark colors of the thing as its styles are now. A color that is no longer on it needs none. */
-function darksFor(thing: Drawn, was: Styles, is: Styles): Darks | undefined {
-  const { look, textLook, styled = {}, darks } = thing;
-  const now = new Map(Object.entries(darks ?? {}));
-  COLOR_PARTS.forEach((part) => {
-    const id = styled[part] ?? '';
-    const [before, style] = [colorStyleIn(was, id), colorStyleIn(is, id)];
-    if (style === undefined) return;
-    if (before?.dark !== undefined && now.get(before.color) === before.dark)
-      now.delete(before.color);
-    if (style.dark !== undefined) now.set(style.color, style.dark);
-  });
-  const { fill, gradient, body, stroke } = look;
-  const over = look.paints?.flatMap(({ stops }) => stops.map((stop) => stop.color)) ?? [];
-  const used = new Set([fill, gradient, body, stroke, textLook.color, textLook.back, ...over]);
-  const next = Object.fromEntries([...now].filter(([light]) => used.has(light)));
-  if (JSON.stringify(next) === JSON.stringify(darks ?? {})) return darks;
-  // The cell of a file may say other ones, so that there are none has to be said too
-  return Object.keys(next).length === 0 && thing.kept === undefined ? undefined : next;
-}
-
-/** The thing as its styles are now, and going only by those that it looks like. */
-function restyled(thing: Thing, was: Styles, is: Styles): Thing {
-  if (thing.kind === 'layer' || thing.styled === undefined) return thing;
-  const { styled: ids } = thing;
-  let next: Drawn = thing;
-  const styled: Record<string, string> = {};
-  STYLED_PARTS.forEach((part) => {
-    const id = ids[part];
-    if (id === undefined) return;
-    if (part === 'text') {
-      const [before, now] = [textIn(was, id), textIn(is, id)];
-      if (now === undefined) return;
-      if (before !== undefined && sameText(before, next.textLook) && !sameText(before, now))
-        next = worded(next, now);
-      if (sameText(now, next.textLook)) styled[part] = id;
-      return;
-    }
-    if (isLength(part)) {
-      const [before, now] = [lengthIn(was, id), lengthIn(is, id)];
-      if (now === undefined) return;
-      if (before !== now && before === lengthOf(next, part) && next.kind === 'shape')
-        next = lengthened(next, part, now);
-      if (lengthOf(next, part) === now) styled[part] = id;
-      return;
-    }
-    const [before, now] = [colorIn(was, id), colorIn(is, id)];
-    if (now === undefined) return;
-    if (before !== now && before === colorOf(next, part)) next = colored(next, part, now);
-    if (colorOf(next, part) === now) styled[part] = id;
-  });
-  const darks = darksFor(next, was, is);
-  if (darks !== next.darks) next = { ...next, darks };
-  const { styled: old } = thing;
-  if (STYLED_PARTS.every((part) => styled[part] === old[part])) return next;
-  return { ...next, styled: Object.keys(styled).length === 0 ? undefined : styled };
-}
-
-const areStyled = anyOf((thing) => thing.styled !== undefined);
-/** The drawing with its things as their styles say. */
-export function withStyles(before: Diagram, next: Diagram): Diagram {
-  const now = repapered(before, next);
-  const [was, is] = [allStyles(before), allStyles(now)];
-  const pages = now.pages.map((page, at) =>
-    (was === is && page === before.pages[at]) || !areStyled(page.things)
-      ? page
-      : patched(
-          page,
-          page.things.flatMap(({ id, styled }) => (styled === undefined ? [] : [id])),
-          (thing) => restyled(thing, was, is),
-        ),
-  );
-  return pages.every((page, i) => page === now.pages[i]) ? now : { ...now, pages };
-}
 
 /** The things going by a style, or by none and as they look. */
 function withStyle(
@@ -150,6 +47,7 @@ function withStyle(
   return patched(next, all, (thing) => {
     if (thing.kind === 'layer' || thing.styled?.[part] === style) return thing;
     const named = { ...thing, styled: { ...thing.styled, [part]: style } };
+    if (part === 'words' || part === 'shown') return spoken(named, styles);
     return length === undefined || named.kind !== 'shape' || !isLength(part)
       ? named
       : lengthened(named, part, length);
@@ -172,6 +70,11 @@ function withNew(
       ? undefined
       : { ...styles, lengths: [...lengths, { ...named, length }] };
   }
+  const { words = [], switches = [] } = styles;
+  if (part === 'words')
+    return { ...styles, words: [...words, { ...named, words: plain(thing.text) }] };
+  if (part === 'shown')
+    return { ...styles, switches: [...switches, { ...named, on: !thing.hidden }] };
   const color = colorOf(thing, part);
   return color === undefined ? undefined : { ...styles, colors: [...colors, { ...named, color }] };
 }
@@ -184,8 +87,18 @@ export const partsAt = (thing: Drawn): { part: StyledPart; isSet: boolean }[] =>
         ? [{ part, isSet: lengthSeen(thing, part) !== undefined }]
         : [];
     if (part === 'fill' && thing.kind !== 'shape') return [];
-    return [{ part, isSet: part === 'text' || colorOf(thing, part) !== undefined }];
+    if (part === 'words') return [{ part, isSet: plain(thing.text) !== '' }];
+    if (part === 'text' || part === 'shown') return [{ part, isSet: true }];
+    return [{ part, isSet: colorOf(thing, part) !== undefined }];
   });
+
+type Change<T> = Partial<Omit<T, 'id' | 'modes'>>;
+/** The style with other values: those that it has in the mode, if there is one. Its name is the same in all of them. */
+function changed<T extends AnyStyle>(one: T, change: { name?: string }, mode?: string): T {
+  const { name = one.name, ...values } = change;
+  if (mode === undefined || Object.keys(values).length === 0) return { ...one, ...values, name };
+  return { ...one, name, modes: { ...one.modes, [mode]: { ...one.modes?.[mode], ...values } } };
+}
 
 export function styleCommands(editor: Editor) {
   const stylesNow = (): Styles => editor.diagram().styles ?? NO_STYLES;
@@ -195,44 +108,33 @@ export function styleCommands(editor: Editor) {
       group,
     );
   };
+  /** Changes one style in the mode that the drawing is in. */
+  const alter = (id: string, change: { name?: string }): void => {
+    put(
+      (styles) =>
+        eachStyle(styles, (those) =>
+          those.map((one) => (one.id === id ? changed(one, change, styles.mode) : one)),
+        ),
+      `style ${id} ${Object.keys(change).join(' ')}`,
+    );
+  };
   return {
     ...colorCommands(editor),
-    /** Those of the drawing itself, and not of its kits. */
-    styles: stylesNow,
+    ...modeCommands(editor),
+    /** Those of the drawing itself, and not of its kits, as they are in its mode. */
+    styles: (): Styles => inMode(stylesNow(), stylesNow().mode),
     addColorStyle(name: string, color: string): void {
       put((styles) => ({ ...styles, colors: [...styles.colors, { id: newId(), name, color }] }));
     },
-    /** Of a color, a text or a length: the ids are of all of them together. */
+    /** Whatever it is for: the ids are of all of them together. */
     renameStyle(id: string, name: string): void {
-      const named = <T extends { id: string }>(one: T): T =>
-        one.id === id ? { ...one, name } : one;
-      put(
-        ({ colors, texts, lengths, ...rest }) => ({
-          ...rest,
-          colors: colors.map(named),
-          texts: texts.map(named),
-          lengths: lengths?.map(named),
-        }),
-        `style ${id} name`,
-      );
+      alter(id, { name });
     },
-    changeColorStyle(id: string, change: Partial<Omit<ColorStyle, 'id'>>): void {
-      put(
-        (styles) => ({
-          ...styles,
-          colors: styles.colors.map((one) => (one.id === id ? { ...one, ...change } : one)),
-        }),
-        `style ${id} ${Object.keys(change).join(' ')}`,
-      );
+    changeColorStyle(id: string, change: Change<ColorStyle>): void {
+      alter(id, change);
     },
-    changeTextStyle(id: string, change: Partial<Omit<TextStyle, 'id'>>): void {
-      put(
-        (styles) => ({
-          ...styles,
-          texts: styles.texts.map((one) => (one.id === id ? { ...one, ...change } : one)),
-        }),
-        `style ${id} ${Object.keys(change).join(' ')}`,
-      );
+    changeTextStyle(id: string, change: Change<TextStyle>): void {
+      alter(id, change);
     },
     addLengthStyle(name: string, length: number): void {
       put(({ lengths = [], ...styles }) => ({
@@ -240,28 +142,39 @@ export function styleCommands(editor: Editor) {
         lengths: [...lengths, { id: newId(), name, length }],
       }));
     },
-    changeLengthStyle(id: string, change: Partial<Omit<LengthStyle, 'id'>>): void {
-      put(
-        (styles) => ({
-          ...styles,
-          lengths: styles.lengths?.map((one) => (one.id === id ? { ...one, ...change } : one)),
-        }),
-        `style ${id} ${Object.keys(change).join(' ')}`,
-      );
+    changeLengthStyle(id: string, change: Change<LengthStyle>): void {
+      alter(id, change);
+    },
+    addWordStyle(name: string, words: string): void {
+      put((styles) => ({
+        ...styles,
+        words: [...(styles.words ?? []), { id: newId(), name, words }],
+      }));
+    },
+    changeWordStyle(id: string, change: Change<WordStyle>): void {
+      alter(id, change);
+    },
+    addSwitchStyle(name: string, on: boolean): void {
+      put((styles) => ({
+        ...styles,
+        switches: [...(styles.switches ?? []), { id: newId(), name, on }],
+      }));
+    },
+    changeSwitchStyle(id: string, change: Change<SwitchStyle>): void {
+      alter(id, change);
     },
     /** What goes by the style stays as it looks. */
     removeStyle(id: string): void {
-      put(({ colors, texts, lengths, ...rest }) => ({
-        ...rest,
-        colors: colors.filter((one) => one.id !== id),
-        texts: texts.filter((one) => one.id !== id),
-        lengths: lengths?.filter((one) => one.id !== id),
-      }));
+      put((styles) => eachStyle(styles, (those) => those.filter((one) => one.id !== id)));
     },
     /** Lets what is chosen go by a style. */
     applyStyle(part: StyledPart, style: string | undefined): void {
+      const isFor = modesOn(editor.page(), allStyles(editor.diagram()));
       editor.edit((page) =>
-        withStyle(page, editor.selection(), part, style, allStyles(editor.diagram())),
+        [...Map.groupBy(editor.selection(), isFor)].reduce(
+          (next, [styles, ids]) => withStyle(next, ids, part, style, styles),
+          page,
+        ),
       );
     },
     /** Makes a style of how the first chosen thing looks, that what is chosen goes by. */

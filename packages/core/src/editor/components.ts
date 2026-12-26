@@ -15,6 +15,8 @@ export type Listed = {
   readonly id: string;
   /** Its own name, or the first line that is written in it. */
   readonly name: string | undefined;
+  /** What it is for. */
+  readonly note: string | undefined;
   /** What `Commands.stamp` puts on the page as a copy. */
   readonly things: readonly Thing[];
   /** The page that it stands on. */
@@ -28,6 +30,9 @@ export type ComponentState =
       readonly name: string | undefined;
       /** What the kit is called that its component comes from. */
       readonly kit: string | undefined;
+      /** What its component says of itself. */
+      readonly note: string | undefined;
+      readonly site: string | undefined;
     };
 
 const listed = new WeakMap<Main, Listed>();
@@ -43,7 +48,8 @@ export const componentsOf = (diagram: Diagram): Listed[] => {
     const before = listed.get(main);
     if (before !== undefined) return [before];
     const { id } = main.shape;
-    const next = { id, name: nameOf(main), things: loose(page, [id]), page: page.id };
+    const { note } = main.shape.component ?? {};
+    const next = { id, name: nameOf(main), note, things: loose(page, [id]), page: page.id };
     listed.set(main, next);
     return [next];
   });
@@ -117,7 +123,8 @@ export function componentCommands(editor: Editor, show: () => void) {
       if (found === undefined) return undefined;
       const { copy, main } = found;
       const kit = editor.diagram().kits?.find(({ page }) => page.id === main.page)?.name;
-      return { kind: 'copy', shape: copy, name: nameOf(main), kit };
+      const { note, site } = main.shape.component ?? {};
+      return { kind: 'copy', shape: copy, name: nameOf(main), kit, note, site };
     },
     /** Makes the copy like its component in everything. */
     resetCopy(): void {

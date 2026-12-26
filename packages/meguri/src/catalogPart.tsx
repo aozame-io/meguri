@@ -4,6 +4,7 @@ import type { Catalog, CatalogProp, PartDetails, Props, PropValue, Shape } from 
 import {
   codeOf,
   fitsAddress,
+  isNarrow,
   optionOf,
   partWith,
   patched,
@@ -121,6 +122,9 @@ function Code({ code, words }: { code: string; words: DiagramWords }) {
 const without = (props: Props, name: string): Props =>
   Object.fromEntries(Object.entries(props).filter(([one]) => one !== name));
 
+const namesOf = (entries: readonly (readonly [string, PropValue])[]): string =>
+  entries.map(([name]) => name).join(', ');
+
 export type CatalogPartProps = PanelProps & {
   shape: Shape;
   given: FromCatalog;
@@ -164,10 +168,12 @@ export function CatalogPart(all: CatalogPartProps) {
   };
   const taken = details === undefined ? props : takenBy(details, props);
   const gone = Object.keys(props).filter((name) => !Object.hasOwn(taken, name));
-  const dropped =
-    catalog.takesAll === true
-      ? []
-      : Object.entries(taken).flatMap(([name, value]) => (fitsAddress(value) ? [] : [name]));
+  const texts = catalog.takesAll === true ? [] : Object.entries(taken);
+  const dropped = texts.filter(([, value]) => !fitsAddress(value));
+  const late =
+    catalog.isOlder?.() === true
+      ? texts.filter(([, value]) => fitsAddress(value) && !isNarrow(value))
+      : [];
   const code = details && codeOf(details, given.story, taken);
   const stories = near?.stories ?? [];
   return (
@@ -196,7 +202,8 @@ export function CatalogPart(all: CatalogPartProps) {
       ))}
       {details?.props.length === 0 ? <Muted>{words.noProps}</Muted> : null}
       <div role="status">
-        {dropped.length === 0 ? null : <Muted>{words.textDropped(dropped.join(', '))}</Muted>}
+        {dropped.length === 0 ? null : <Muted>{words.textDropped(namesOf(dropped))}</Muted>}
+        {late.length === 0 ? null : <Muted>{words.catalogOlder(namesOf(late))}</Muted>}
         {gone.length === 0 ? null : <Muted>{words.propsGone(gone.join(', '))}</Muted>}
       </div>
       {Object.keys(props).length === 0 ? null : (

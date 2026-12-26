@@ -14,11 +14,12 @@ export {
   withStory,
 } from './catalog/placed';
 export { optionOf, takenBy } from './catalog/read';
-export { fitsAddress } from './catalog/values';
+export { fitsAddress, isNarrow } from './catalog/values';
 export { measuring } from './draw/text';
 export { isScribed } from './written/scribe';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';
+export type { AskKind } from './asks';
 export type { TraitState } from './editor/traits';
 export { isComposing } from './editor/composing';
 export { type EditorState, type ToolName } from './editor/editor';

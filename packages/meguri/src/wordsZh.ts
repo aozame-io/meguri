@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { ASK_WORDS } from './askWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
@@ -103,6 +104,7 @@ export const zh: DiagramWords = {
   ...WORKFLOW_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...COMMENT_WORDS.zh,
+  ...ASK_WORDS.zh,
   ...COMPONENT_WORDS.zh,
   ...OUTLINE_WORDS.zh,
   ...PLAY_WORDS.zh,

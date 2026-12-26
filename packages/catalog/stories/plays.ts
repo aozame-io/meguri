@@ -1,3 +1,4 @@
+import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
 import { changeCards } from './diagramCards';
@@ -18,6 +19,7 @@ import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
+import { turnToEvening } from './diagramModes';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -38,7 +40,7 @@ import {
 import { askOnTop } from './diagramPassages';
 import { ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
-import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
+import { chooseFirst, findAction, findNoUndo, listContents, readCard } from './diagramReading';
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
@@ -50,6 +52,7 @@ import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
+  findAction,
   makeList,
   growTree,
   makeChart,
@@ -61,7 +64,9 @@ export const plays = {
   changeCards,
   growBadge,
   layInGrid,
+  answerCard,
   maskPicture,
+  turnToEvening,
   changeBorder,
   showFormat,
   startButton,
