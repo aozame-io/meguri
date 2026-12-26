@@ -716,13 +716,29 @@ of the others, up to eight.
 
 - A gradient goes across at any angle, from the middle outwards, around the middle, or as a diamond. It has two colors or more.
   Each has a place on the way, and with less than 100 % “Seen”, what is below shows through.
-- Dots, lines, a grid and checks have one color, a gap and a thickness.
+- Dots, lines, a grid, checks and grain have one color, a gap and a thickness. Grain looks as if by chance, but is the same each
+  time.
 - “Paint opacity” is for one paint as a whole.
 
 They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
 “Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there.
 
 A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill below them. In the values of a drawing, they are the `paints` of a `look`.
+
+## More shadows, blurs and mixing colors
+
+“Shadow” in the format panel gives a shape one shadow, which diagrams.net shows too. “Shadows and mixing” is for what goes beyond
+that. The plus sign adds an effect on top of the others, up to eight.
+
+- A shadow has a color, an opacity, a place, a blur and a spread, which makes it wider than the shape, or smaller.
+- A shadow inside lies on the shape, along its edge, so that the shape looks pressed in.
+- A blur is for all of the shape, with its text.
+- “Mix with below” says how the colors of the shape mix with those of the shapes below it, such as multiply or screen. The paper
+  is left out, so that a picture without a background looks the same.
+
+Shadows need a shape with one plain form. Tables, lanes and pictures only have the blur and the mixing. All of this is in images
+and in the CSS of a shape as well. In a `.drawio` file it is kept under names of this editor, which diagrams.net does not show.
+What lies behind a shape cannot be blurred.
 
 ## Hand-drawn shapes
 

@@ -5,6 +5,7 @@ import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { BorderWords } from './borderWords';
 import type { BpmnWords } from './bpmnWords';
+import type { CastWords } from './castWords';
 import type { CatalogWords } from './catalogWords';
 import type { CombineWords } from './combineWords';
 import type { CommentWords } from './commentWords';
@@ -62,6 +63,7 @@ export type DiagramWords = AboutWords &
   EffectWords &
   ExploreWords &
   BorderWords &
+  CastWords &
   ExportWords &
   PaintWords &
   FormWords &

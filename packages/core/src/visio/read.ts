@@ -13,8 +13,6 @@ import { sheetOf, stylesIn, themedIn, type Sheet } from './sheet';
 import { themeOf } from './theme';
 import { byNumber, thingsOf, type Source } from './things';
 
-export { isZip } from './zip';
-
 /** The kinds of pictures that a browser shows. */
 const PICTURES: Readonly<Record<string, string>> = {
   png: 'image/png',

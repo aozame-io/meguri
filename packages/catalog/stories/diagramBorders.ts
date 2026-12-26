@@ -16,8 +16,10 @@ export async function changeBorder({ canvas, userEvent }: Steps): Promise<void> 
   await userEvent.click(part.getByText('Line and corners'));
   await waitFor(() => expect(part.getByRole('combobox', { name: 'Line lies' })).toBeVisible());
   // It opens little by little, and what is half open is not for a finger yet
-  const inside = canvas.getByRole('region', { name: 'Line and corners' });
-  await waitFor(() => expect(inside.getAnimations({ subtree: true })).toEqual([]));
+  const inside = part.getByText('Line and corners').closest('details');
+  await waitFor(() =>
+    expect(inside && getComputedStyle(inside, '::details-content').overflow).toBe('visible'),
+  );
   await userEvent.selectOptions(part.getByRole('combobox', { name: 'Line lies' }), 'inside');
   await userEvent.click(part.getByRole('checkbox', { name: 'A radius for each corner' }));
   const corner = await part.findByRole('spinbutton', { name: 'Bottom right' });

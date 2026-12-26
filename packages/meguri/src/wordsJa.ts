@@ -3,6 +3,7 @@ import { ARROW_NAMES } from './arrowWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
+import { CAST_WORDS } from './castWords';
 import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
@@ -63,6 +64,7 @@ export const ja: DiagramWords = {
   ...INSPECT_WORDS.ja,
   ...KIT_WORDS.ja,
   ...BORDER_WORDS.ja,
+  ...CAST_WORDS.ja,
   ...EXPORT_WORDS.ja,
   ...PAINT_WORDS.ja,
   ...FORM_WORDS.ja,

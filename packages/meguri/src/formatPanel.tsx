@@ -29,6 +29,7 @@ import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
 import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
+import { EffectsPart } from './effectsPart';
 import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
@@ -252,6 +253,7 @@ export function FormatPanel({
       {shape === undefined || isCell || isText ? null : (
         <FormPart key={`form ${ids.join(' ')}`} {...some} shape={shape} />
       )}
+      {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
