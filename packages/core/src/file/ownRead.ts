@@ -26,7 +26,7 @@ import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
 import { readGuides } from './pageGuides';
-import { readPassage } from './passages';
+import { readPassage, readTrigger } from './passages';
 import { readApart } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
@@ -146,6 +146,7 @@ const thing =
         flow: get('flow', flow, undefined),
         jump: get('jump', readJump, undefined),
         passage: get('passage', readPassage, undefined),
+        trigger: get('trigger', readTrigger, undefined),
         body: get('body', readBody, undefined),
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),

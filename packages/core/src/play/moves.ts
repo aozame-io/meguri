@@ -5,11 +5,13 @@
 import { holdsBox, minus, type Box } from '../canvas/geometry';
 import { framesOf } from '../draw/cutting';
 import { boundsOf, seenBounds, type Scene } from '../draw/scene';
+import { isFrame } from '../editor/frames';
 import { screenOf } from '../editor/screens';
 import { plain, type Arrow, type Line, type Shape } from '../model';
 import { turnedAround, type Passage } from '../passage';
 import { isLane } from '../shapes/lanes';
 import { around } from '../shapes/place';
+import type { Trigger } from '../trigger';
 import { scenariosAt } from './scenarios';
 
 export type Move = {
@@ -17,14 +19,19 @@ export type Move = {
   readonly line: string;
   /** What the line says, or else the shape that is pressed, or else the name of where it leads. */
   readonly label: string;
-  /** The id of the shape that it leads to. */
+  /** The id of the shape that it leads to: another screen, or a place on the same one that comes into sight. */
   readonly to: string;
   /** The id of the shape that it begins at: the screen itself, or one that stands on it. */
   readonly at: string;
-  /** Where on the screen it begins, from the corner of it. `undefined` for the screen as a whole. */
+  /**
+   * Where on the screen it begins, from the corner of it. `undefined` for the screen as a whole, and for what no hand
+   * begins at a place: a key, and waiting.
+   */
   readonly place: Box | undefined;
   /** How that screen comes. `undefined` for at once. */
   readonly passage?: Passage | undefined;
+  /** What begins it. `undefined` for a press. */
+  readonly trigger?: Trigger | undefined;
 };
 
 const area = ({ width, height }: Box): number => width * height;
@@ -65,12 +72,28 @@ function wholeOf(scene: Scene, id: string): string | undefined {
   return drawn?.shape.id ?? id;
 }
 
+/** Whether both are on the same screen. */
+export const isOneScreen = (scene: Scene, a: string, b: string): boolean =>
+  wholeOf(scene, a) === wholeOf(scene, b);
+/** Whether a shape is a screen that is only drawn, or stands on some screen. */
+export function isOnScreen(scene: Scene, id: string): boolean {
+  const shape = scene.placed.get(id)?.shape;
+  return (
+    wholeOf(scene, id) !== id ||
+    (shape !== undefined && screenOf(shape) !== undefined) ||
+    isFrame(scene.family, shape)
+  );
+}
+
 export const nameOf = (scene: Scene, id: string): string => {
   const shape = scene.placed.get(id)?.shape;
   if (shape === undefined) return '';
   return shape.name ?? (plain(shape.text).trim() || (screenOf(shape) ?? ''));
 };
 
+/** Whether it begins without a place that is pressed. */
+const isElsewhere = (trigger: Trigger | undefined): boolean =>
+  trigger?.on === 'key' || trigger?.on === 'wait';
 const hasHead = ({ head }: Arrow): boolean => head !== 'none' && head !== '';
 
 export type Prototype = {
@@ -107,30 +130,35 @@ export function prototypeOf(
   const moves = new Map<string, Move[]>();
   const reached = new Set<string>();
   const add = (
-    { id: line, passage }: Pick<Line, 'id' | 'passage'>,
+    { id: line, passage: wanted, trigger }: Pick<Line, 'id' | 'passage' | 'trigger'>,
     label: string,
     [begin, end]: readonly [string, string],
   ): void => {
     const [from, to] = [whole(begin), whole(end)];
-    if (from === undefined || to === undefined || from === to) return;
+    if (from === undefined || to === undefined) return;
+    // Only a line that says so leads to another place of the same screen, and only that can be scrolled to
+    const [scrolls, isHere] = [wanted?.as === 'scroll', from === to];
+    if (isHere && !scrolls) return;
+    const passage = scrolls && !isHere ? undefined : wanted;
     const [box, outer] = [boundsOf(scene, begin), boundsOf(scene, from)];
     const place =
-      begin === from || box === undefined || outer === undefined
+      isElsewhere(trigger) || begin === from || box === undefined || outer === undefined
         ? undefined
         : { ...minus(box, outer), width: box.width, height: box.height };
-    const pressed = place === undefined ? '' : plain(scene.placed.get(begin)?.shape.text ?? []);
+    const pressed = begin === from ? '' : plain(scene.placed.get(begin)?.shape.text ?? []);
     moves.set(from, [
       ...(moves.get(from) ?? []),
       {
         line,
-        label: label || pressed.trim() || nameOf(scene, to),
-        to,
+        label: label || pressed.trim() || nameOf(scene, isHere ? end : to),
+        to: isHere ? end : to,
         at: begin,
         place,
         ...(passage === undefined ? {} : { passage }),
+        ...(trigger === undefined ? {} : { trigger }),
       },
     ]);
-    reached.add(to);
+    if (!isHere) reached.add(to);
   };
   scene.order.forEach(({ id }) => {
     const line = scene.lines.get(id)?.line;
@@ -142,7 +170,7 @@ export function prototypeOf(
     const label = plain(line.text).trim();
     const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
     if (isOn || !isBack) add(line, label, [from, to]);
-    if (isBack) add({ id, passage: turnedAround(line.passage) }, label, [to, from]);
+    if (isBack) add({ ...line, passage: turnedAround(line.passage) }, label, [to, from]);
   });
   const isOn = (id: string): boolean => passes(id) || moves.has(id) || reached.has(id);
   // One that stands alone is a component beside the screens

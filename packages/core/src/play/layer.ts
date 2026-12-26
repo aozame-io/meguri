@@ -4,19 +4,21 @@ import { mark, paint, tidy } from '../canvas/marks';
 import { catalogOf, propsOf } from '../catalog/placed';
 import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
-import { nameOf, type Move, type Prototype } from './moves';
+import type { Doing } from './doings';
+import { nameOf } from './moves';
 import { createAreas, type Spot } from './scrollAreas';
 import { scrolledScreen } from './scrolling';
 import { px } from './sizes';
+import type { View } from './views';
 
 export type LayerTools = {
   /** What there is now: a press may have changed it. */
-  readonly view: () => { readonly scene: Scene; readonly prototype: Prototype };
+  readonly view: () => View;
   readonly screens: Screens | undefined;
   /** What a press on a shape is called that turns it into something else; nothing for the others. */
   readonly pressLabel: (id: string) => string | undefined;
   readonly press: (id: string) => void;
-  readonly go: (move: Move) => void;
+  readonly act: (doing: Doing) => void;
 };
 export type Layer = {
   readonly id: string;
@@ -25,6 +27,10 @@ export type Layer = {
   readonly draw: () => void;
   /** Where a shape of that scene is seen, as far as things are scrolled now. */
   readonly boxIn: (scene: Scene, id: string) => Box | undefined;
+  /** The place of a shape that something begins at, or the whole screen. */
+  readonly elementOf: (id: string) => HTMLElement | undefined;
+  /** Scrolls until that shape is in sight. */
+  readonly reveal: (id: string, isCalm: boolean) => void;
 };
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -67,6 +73,13 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   frame.addEventListener('click', ({ target }) => {
     if (!(target instanceof Element) || target.closest('button') !== null) return;
     if (real?.contains(target) === true) return;
+    const whole = view()
+      .doings(id)
+      .find(({ at, trigger, does }) => at === id && trigger === undefined && !('go' in does));
+    if (whole !== undefined) {
+      tools.act(whole);
+      return;
+    }
     clearTimeout(shown);
     frame.dataset['shows'] = '';
     shown = setTimeout(() => {
@@ -80,11 +93,11 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     picture();
   });
   const picture = (): void => {
-    const { scene, prototype } = view();
+    const { scene, prototype, doings } = view();
     const { markOf } = scrolledScreen(scene, id, (one) => areas.scrolledBy(one));
     const { x, y, width, height } = boundsOf(scene, id) ?? { x: 0, y: 0, width: 1, height: 1 };
     // On a real screen, a shape without a text that leads on only marks a place of it
-    const places = new Set(real === undefined ? [] : prototype.from(id).map((move) => move.at));
+    const places = new Set(real === undefined ? [] : doings(id).map(({ at }) => at));
     const inside = prototype
       .inside(id)
       .filter((one) => !places.has(one) || nameOf(scene, one) !== '');
@@ -96,61 +109,78 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   };
   /** The places that can be pressed, by what they are for: the focus stays on one when the screen changes under it. */
   let buttons = new Map<string, HTMLButtonElement>();
-  const presses = new Map<string, () => void>();
+  const runs = new Map<string, (event: MouseEvent) => void>();
+  /** One of the buttons of each shape. */
+  let elements = new Map<string, HTMLElement>();
   const placed = (
     key: string,
     { label, spot: { box } }: { label: string; spot: Spot },
-    press: () => void,
+    press: (event: MouseEvent) => void,
   ): HTMLButtonElement => {
-    presses.set(key, press);
+    runs.set(key, press);
     const known = buttons.get(key);
     const button = known ?? page.createElement('button');
-    if (known === undefined) button.addEventListener('click', () => presses.get(key)?.());
+    if (known === undefined) button.addEventListener('click', (event) => runs.get(key)?.(event));
     button.type = 'button';
     button.setAttribute('aria-label', label);
     put(button, box);
     return button;
   };
-  const draw = (): void => {
-    const { scene, prototype } = view();
-    const inside = [...(real === undefined ? [id] : []), ...prototype.inside(id)];
-    const laid = areas.lay(scene, inside);
-    const moves = prototype.from(id).flatMap((move) => {
-      const spot = move.place && areas.spotOf(scene, move.at);
-      return spot === undefined ? [] : [{ ...move, spot }];
-    });
-    const leading = new Set(moves.map((move) => move.at));
-    const turns = [id, ...prototype.inside(id)].flatMap((one) => {
+  type Place = { key: string; id: string; label: string; press: (event: MouseEvent) => void };
+  /** What can be pressed, and the shapes that the pointer does something else to. */
+  const placesOf = (): Place[] => {
+    const { prototype, doings } = view();
+    const own = doings(id).filter(({ at }) => at !== id);
+    const pressed = own.filter(({ trigger }) => trigger === undefined);
+    const leading = new Set(pressed.map(({ at }) => at));
+    const turns = [id, ...prototype.inside(id)].flatMap((one): Place[] => {
       // A line that begins there goes before
       const label = leading.has(one) ? undefined : pressLabel(one);
+      const press = (): void => tools.press(one);
+      return label === undefined ? [] : [{ key: `turn ${one}`, id: one, label, press }];
+    });
+    const taken = new Set([...leading, ...turns.map((turn) => turn.id)]);
+    const others = own.flatMap((doing): Place[] => {
+      const { at, trigger, label } = doing;
+      if (taken.has(at) || trigger?.on === 'key' || trigger?.on === 'wait') return [];
+      taken.add(at);
+      // The keys and a finger have no other way
+      const press = (event: MouseEvent): void => {
+        const isTouch = 'pointerType' in event && event.pointerType === 'touch';
+        if (event.detail === 0 || isTouch) tools.act(doing);
+      };
+      return [{ key: `place ${at}`, id: at, label, press }];
+    });
+    const presses = pressed.map((doing): Place => ({
+      key: doing.key,
+      id: doing.at,
+      label: doing.label,
+      press() {
+        tools.act(doing);
+      },
+    }));
+    return [...turns, ...others, ...presses];
+  };
+  const draw = (): void => {
+    const { scene, prototype, doings } = view();
+    const inside = [...(real === undefined ? [id] : []), ...prototype.inside(id)];
+    const laid = areas.lay(scene, inside);
+    const dragged = new Set(
+      doings(id).flatMap(({ at, trigger }) => (trigger?.on === 'drag' ? [at] : [])),
+    );
+    const all = placesOf().flatMap(({ key, id: one, label, press }) => {
       const spot = areas.spotOf(scene, one);
-      return label === undefined || spot === undefined ? [] : [{ id: one, label, spot }];
+      if (spot === undefined) return [];
+      const place = placed(key, { label, spot }, press);
+      place.toggleAttribute('data-turns', key.startsWith('turn '));
+      // A finger would scroll the page instead
+      place.style.touchAction = dragged.has(one) ? 'none' : '';
+      return [{ ...spot, key, id: one, place }];
     });
-    const next = new Map([
-      ...turns.map((turn): [string, HTMLButtonElement] => {
-        const key = `turn ${turn.id}`;
-        const button = placed(key, turn, () => {
-          tools.press(turn.id);
-        });
-        button.dataset['turns'] = '';
-        return [key, button];
-      }),
-      ...moves.map((move): [string, HTMLButtonElement] => {
-        const key = `move ${move.line} ${move.to}`;
-        return [
-          key,
-          placed(key, move, () => {
-            tools.go(move);
-          }),
-        ];
-      }),
-    ]);
+    frame.style.touchAction = dragged.has(id) ? 'none' : '';
+    const next = new Map(all.map(({ key, place }) => [key, place]));
+    elements = new Map(all.map(({ id: one, place }) => [one, place]));
     // The smaller one lies on the larger one, whichever comes first in the drawing
-    const spots = [...turns, ...moves].map(({ spot }) => spot);
-    const all = [...next.values()].flatMap((place, i) => {
-      const spot = spots[i];
-      return spot === undefined ? [] : [{ ...spot, place }];
-    });
     const sized = [...all, ...laid].toSorted((a, b) => sizeOf(b.box) - sizeOf(a.box));
     sized.forEach(({ place }, rank) => {
       place.style.setProperty('z-index', String(rank + 1));
@@ -174,6 +204,10 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     id,
     frame,
     draw,
+    elementOf: (one) => (one === id ? frame : elements.get(one)),
+    reveal(one, isCalm) {
+      areas.reveal(view().scene, one, isCalm);
+    },
     boxIn: (scene, one) => scrolledScreen(scene, id, (each) => areas.scrolledBy(each)).seenBox(one),
   };
 }

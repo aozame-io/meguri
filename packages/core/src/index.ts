@@ -44,6 +44,7 @@ export type { PageGuides } from './pageGuides';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { Kit, KitSource } from './kit';
 export type { Passage } from './passage';
+export type { Deed, Trigger } from './trigger';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Anchor, Anchors, Sizing, Stack } from './stack';
 export type {

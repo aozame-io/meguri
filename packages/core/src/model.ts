@@ -29,6 +29,7 @@ import type { Way } from './shapes/knots';
 import type { Backdrop } from './sheet';
 import type { Slide } from './slide';
 import type { Styled, Styles } from './style';
+import type { Trigger } from './trigger';
 
 export type { About, Datum } from './about';
 export type { Flow } from './flow';
@@ -128,6 +129,8 @@ export type Line = Common &
     readonly flow?: Flow | undefined;
     readonly jump?: Jump | undefined;
     readonly passage?: Passage | undefined;
+    /** What begins the move that it is while the screens are tried. Left out, a press. */
+    readonly trigger?: Trigger | undefined;
     /** Left out, it is one stroke with signs at its ends. */
     readonly body?: Body | undefined;
     /** Where its text stands along it, from -1 to 1, and how far beside; and how far that is moved. */

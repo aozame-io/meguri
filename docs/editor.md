@@ -204,20 +204,45 @@ soon as there is a screen from the list of shapes, or a line that leads from one
 
 Choose a line, and “While you try the screens” in the format panel says how the next screen comes:
 
-| Choice                   | What you see                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| Is there at once         | The next screen, without a motion                                               |
-| Fades in                 | One goes as the other comes                                                     |
-| Pushes the last one away | Both move, from the side that you choose                                        |
-| Slides over the last one | Only the next one moves                                                         |
-| Lies on the last one     | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
+| Choice                              | What you see                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| Is there at once                    | The next screen, without a motion                                               |
+| Fades in                            | One goes as the other comes                                                     |
+| Pushes the last one away            | Both move, from the side that you choose                                        |
+| Slides over the last one            | Only the next one moves                                                         |
+| Lies on the last one                | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
+| Takes the place of what lies on top | One dialog goes and the next one stands there, on the same screen               |
+
+A line between two things on the same screen is no move, unless you choose “Scrolls to it”: then the frame around its end
+scrolls until that is in sight.
 
 A line that you draw from a screen to a dialog, or to another frame that is much lower than the screen, lies on the last one from
 the start.
 
 What lies on a screen goes away with a press beside it, with “Back”, or with a line that leads to the screen behind it.
-You choose how long the motion takes, and “Back” shows it the other way around. For readers who asked their system for
+With “Stays when you press beside it”, a press there does nothing. It stands in the middle, at a side, in a corner, or right
+under what was pressed, as a menu does. The color on the screen behind it can be another one, or none.
+
+You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. For readers who asked their system for
 less motion, the screens change at once.
+
+Not everything has to begin with a press. “Begins” in the same part of the panel has these too:
+
+| Choice                                                        | What happens                                                      |
+| ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint  |
+| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                             |
+| When it is pressed down, when it is let go                    | One half of a press                                               |
+| When it is dragged                                            | It is pulled a little way, in any direction                       |
+| With a key                                                    | Press the key in the field. It works while no field has the focus |
+| After a while                                                 | The screen goes on by itself                                      |
+
+What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
+tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
+
+A shape on a screen, or the screen itself, can go back without a line: choose it and switch on “Goes back to the last
+screen”. With “After a while”, a word of thanks goes by itself. A press on a shape with a link opens that link in a new tab,
+unless a line begins there with a press.
 
 Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
 drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with
