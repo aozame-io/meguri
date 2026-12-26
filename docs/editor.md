@@ -66,7 +66,7 @@ device; with `onOpen`, the app opens one in a way of its own instead.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
 compressed pages, a page alone (`<mxGraphModel>`), an SVG or PNG that carries its drawing, a
-[file of Visio](#files-of-visio), and a [file of Mermaid](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
+[file of Visio](#files-of-visio), and a [file of Mermaid or PlantUML](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
 is refused as a whole, so that saving it here takes nothing out of it.
 
 ## Two forms of files
@@ -119,6 +119,8 @@ form of Visio.
 “Open” and `readDiagram` take the files of [Mermaid](https://mermaid.js.org) (`.mmd`, `.mermaid`) with one of the diagrams that can be
 [made from a text](#from-a-text). The drawing keeps the text, so either can be changed. It is saved as `.megu`; the file of
 Mermaid stays as it is. A Mermaid text that is pasted on the page becomes a diagram in the same way.
+
+Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml` in one becomes a page.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
@@ -253,6 +255,8 @@ like any others from then on: they can be moved, written on and joined. The text
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
   relationship diagram or a sequence diagram
+- a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
+  component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side
 - `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
   its columns, and each foreign key a line
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
@@ -287,7 +291,9 @@ Cy,HR,Ann,#d5e8d4
 loaded.
 
 What is written wrong is not guessed at: the window says which line it could not read. Names of forms that the editor
-does not know are left out. So are links, icons, pictures and the theme of a Mermaid diagram.
+does not know are left out. So are links, icons, pictures and the theme of a Mermaid diagram, and `skinparam`,
+titles, legends and `!include` of PlantUML. Everything is laid out here: `-left->` and the like say only whether something
+comes before or after.
 
 All that a text makes lies in one group, which keeps the text. “Edit the text…” in the format panel opens it again, for the
 group or for anything in it:

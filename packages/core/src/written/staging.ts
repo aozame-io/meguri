@@ -13,6 +13,8 @@ const PAD = 10;
 const REACH = 30;
 const BEFORE = TAG.width + PAD;
 
+/** The height of the figure over a name, with the space below it. */
+export const FIGURE_ROOM = 46;
 /** The sign where a lifeline ends. */
 export const CROSS = 20;
 
@@ -116,9 +118,11 @@ export function staged(
     const text = sizing(label);
     const isOwn = from === to;
     const comes = !isOwn && coming.delete(to);
+    // With the figure over its name
+    const above = players.find(({ id }) => id === to)?.figure === undefined ? 0 : FIGURE_ROOM;
     takePart(from);
     takePart(to);
-    y += Math.max(isOwn ? 14 : 14 + text.height, comes ? headHeight / 2 + 10 : 0);
+    y += Math.max(isOwn ? 14 : 14 + text.height, comes ? headHeight / 2 + 10 + above : 0);
     if (comes) {
       const life = lives.get(to);
       if (life !== undefined) life.top = Math.round(y - headHeight / 2);

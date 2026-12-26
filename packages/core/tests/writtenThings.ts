@@ -11,13 +11,13 @@ export const lines = (text: string): Line[] =>
 /** `from text to`, by the texts of the shapes. */
 export function joins(text: string): string[] {
   const all = things(text);
-  const named = (id: string | undefined): string => {
+  const said = (id: string | undefined): string => {
     const thing = all.find((one) => one.id === id);
     return thing === undefined ? '?' : plain(thing.text);
   };
   return all.flatMap((thing) =>
     thing.kind === 'line'
-      ? [`${named(thing.from.thing)} [${plain(thing.text)}] ${named(thing.to.thing)}`]
+      ? [`${said(thing.from.thing)} [${plain(thing.text)}] ${said(thing.to.thing)}`]
       : [],
   );
 }
@@ -31,3 +31,12 @@ export const failing = (text: string): DiagramError => {
   }
   throw new Error('it was read');
 };
+
+/** A text of PlantUML. */
+export const uml = (text: string): string => `@startuml\n${text}\n@enduml\n`;
+/** The shape with this text. */
+export function named(all: readonly Shape[], text: string): Shape {
+  const found = all.find((shape) => plain(shape.text) === text);
+  if (found === undefined) throw new Error(`no shape says ${text}`);
+  return found;
+}
