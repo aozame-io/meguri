@@ -7,6 +7,7 @@ import {
   type DiagramFormat,
   drawExports,
   drawPng,
+  drawPptx,
   drawSvg,
   type PngOptions,
   readDiagram,
@@ -16,6 +17,7 @@ import {
 } from '@meguri-dev/core';
 
 import { saveFile, saveText } from './save';
+import type { SlideWords } from './slideWords';
 
 /**
  * The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. `exports` are the pictures
@@ -28,7 +30,8 @@ export type DownloadKind =
   | 'png'
   | 'drawio.svg'
   | 'drawio.png'
-  | 'exports';
+  | 'exports'
+  | 'pptx';
 /** What went wrong with a file, by the name of the words that say so. */
 export type Failure =
   | 'noClipboard'
@@ -74,10 +77,15 @@ export async function copyPicture({ editor }: Stage): Promise<Failure | undefine
   return undefined;
 }
 
+/** What the file is called, and the words for what is written in it. */
+type Titled = {
+  readonly name: string;
+  readonly words: Pick<SlideWords, 'slideLayouts' | 'slidePrompts'>;
+};
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
   { editor }: Stage,
-  name: string,
+  { name, words }: Titled,
   ...[kind, chosen = false, look]: Wanted
 ): Promise<Failure | undefined> {
   const diagram = editor.diagram();
@@ -104,6 +112,14 @@ export async function download(
       const [first] = files;
       if (files.length === 1 && first !== undefined) await saveFile(first.file, first.name);
       else if (files.length > 1) await saveFile(await archiveOf(files), `${name}.zip`);
+    } catch {
+      return 'notMade';
+    }
+  } else if (kind === 'pptx') {
+    try {
+      const names = { layouts: words.slideLayouts, prompts: words.slidePrompts };
+      const file = await drawPptx(diagram, { names, formulas: shown.formulas });
+      await saveFile(file, `${name}.pptx`);
     } catch {
       return 'notMade';
     }

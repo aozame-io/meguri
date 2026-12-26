@@ -9,7 +9,7 @@ import { broken, guessed, type Measure } from './text';
 import { heightOf } from './textLines';
 import { textAround } from './textMarks';
 
-function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
+export function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
   const { points, said } = laid;
   const line = laid.ruled ?? laid.line;
   const text = said?.text ?? line.text;

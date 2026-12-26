@@ -124,6 +124,7 @@ export const zh: DiagramWords = {
     'drawio.png': '下载可再编辑的 PNG（.drawio.png）',
     'drawio.svg': '下载可再编辑的 SVG（.drawio.svg）',
     exports: '下载全部导出图片',
+    pptx: '下载 PowerPoint（.pptx）',
   },
   shapes: '形状',
   format: '格式',

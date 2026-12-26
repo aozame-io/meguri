@@ -1226,6 +1226,23 @@ empty drawing becomes the first slide. A drawing with something on it keeps its 
 A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
 `.drawio` file a slide is a page with paper of its size, and other editors show it like that.
 
+### Files for PowerPoint
+
+With slides, the File menu also has “Download PowerPoint (.pptx)”. Shapes, texts, tables, pictures, links and speaker notes
+stay what they are there: you can change a text, move a shape, and a line follows the shapes that it is tied to. Titles and
+texts sit in the layouts of the file, and its colors and fonts are those of the theme.
+
+- Formulas, components of a catalog and frames that cut off what sticks out become pictures, since PowerPoint has nothing
+  like them. A picture of a component
+  shows its frame and its name.
+- A shape or a line that PowerPoint does not know becomes a free form in the same look. Its outline can be changed, but a
+  line of that kind does not follow a shape.
+- What moves stands still, and PowerPoint takes its own fonts for those that a computer does not have, so a line of text can
+  break at another word.
+- A page of the drawing that is no slide comes as a slide too, made smaller where it has to be.
+
+An app gets the same file from [`drawPptx`](#a-picture-without-the-editor).
+
 ## Presenting the pages
 
 “Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
@@ -1374,6 +1391,9 @@ drawing into the file.
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
 `archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a
 browser or a `painter` here too.
+
+`drawPptx(diagram)` gives all pages as a `.pptx` file (a `Blob`) for PowerPoint. Some things in it are
+[pictures](#files-for-powerpoint), so a drawing with these needs a browser or a `painter`. `names` takes the words for the layouts and for their empty places.
 
 ### PNG files in Bun
 
