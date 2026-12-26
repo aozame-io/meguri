@@ -6,7 +6,8 @@ import type { CommentPlace } from '../comment';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
-import { workflowCommands, type WorkflowRules } from '../workflow/editing';
+import { workflowCommands } from '../workflow/editing';
+import type { WorkflowRules } from '../workflow/workflow';
 import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
@@ -196,7 +197,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...tagCommands(editor),
     ...tellingCommands(editor, (things) => stampBelow(things)),
     ...variantCommands(editor, show),
-    ...workflowCommands(editor),
+    ...workflowCommands(editor, options.workflow),
     show,
     order,
     add,

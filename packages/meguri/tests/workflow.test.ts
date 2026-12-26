@@ -5,7 +5,18 @@ import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { diagramFromWorkflow, workflowOf, type StepKind } from '../../core/src/index';
 import type { WorkflowOptions } from '../src/workflow';
-import { clear, click, open, press, thing } from './editorStage';
+import {
+  canvas,
+  clear,
+  click,
+  drag,
+  onScreen,
+  open,
+  pointer,
+  press,
+  said,
+  thing,
+} from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -75,4 +86,53 @@ test('the app draws what it asks, and gets the step', async () => {
   expect(seen).toContain('b');
   expect(workflowOf(now()).steps[1]).toMatchObject({ text: 'Lead', data: { approver: 'lead' } });
   expect(panel().textContent).toContain('Who approves Lead?');
+});
+
+const middleOf = (id: string): [number, number] => {
+  const box = workflowOf(defaultDiagram).steps.find((step) => step.id === id)?.box;
+  if (box === undefined) throw new Error(`no step ${id}`);
+  return [box.x + box.width / 2, box.y + box.height / 2];
+};
+
+test('a line that the app refuses is not made, and one that is there stays as it is', async () => {
+  const { now, edits } = await start({ joins: (from, to) => from.id === 'a' && to.id === 'b' });
+  await click('Draw a line');
+  await drag(thing('b'), [middleOf('b'), [0, 300], middleOf('a')]);
+  expect(edits()).toBe(0);
+  await drag(thing('a'), [middleOf('a'), [0, 300], middleOf('b')]);
+  expect(workflowOf(now()).lines).toHaveLength(2);
+  // Its end is taken back to where it began
+  await drag(one('[data-end="to"]'), [middleOf('b'), [0, 300], middleOf('a')]);
+  expect(edits()).toBe(1);
+});
+
+test('the step that a line cannot end at is marked while it is drawn', async () => {
+  await start({ joins: () => false });
+  await click('Draw a line');
+  const at = (id: string): [number, number] => onScreen(...middleOf(id));
+  pointer('pointerdown', thing('b'), at('b'));
+  pointer('pointermove', canvas(), at('a'));
+  await flush();
+  expect(all('[data-part="refused"]')).toHaveLength(1);
+  expect(all('[data-part="target"]')).toHaveLength(0);
+  pointer('pointerup', canvas(), at('a'));
+  await flush();
+  expect(all('[data-part="refused"]')).toHaveLength(0);
+});
+
+test('what is wrong is marked, listed and said', async () => {
+  await start({
+    check: ({ steps: all_ }) => [
+      { text: 'There is no end' },
+      ...all_.flatMap(({ id, data }) =>
+        data['approver'] === '' ? [{ on: id, text: 'Nobody approves here' }] : [],
+      ),
+    ],
+  });
+  expect(all('[data-part="problem"]').map((sign) => sign.dataset['on'])).toEqual(['b']);
+  expect(panel().textContent).toContain('There is no end');
+  await click('Nobody approves here');
+  expect(panel().textContent).toContain('Nobody approves here');
+  expect(panel().textContent).not.toContain('There is no end');
+  expect(said()).toContain('Nobody approves here');
 });

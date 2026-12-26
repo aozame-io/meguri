@@ -5,7 +5,8 @@ import { newId } from '../id';
 import { endAt, type End, type Line, type Page, type Shape } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { cellAt, gridOf, isTable, spotOf } from '../shapes/tables';
-import { stepAfter, type WorkflowRules } from '../workflow/editing';
+import { stepAfter, stepStamp } from '../workflow/editing';
+import { stepOf, type WorkflowRules } from '../workflow/workflow';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
 import { reformed } from './kinds';
@@ -160,7 +161,11 @@ export const continuing = (editor: Editor, { show, workflow }: ContinuingOptions
         editor.state().standard,
       );
     const rules = workflow?.();
-    const step = rules && stepAfter(rules, from, editor.measure);
+    const isStep = rules?.steps.some(({ name }) => name === stepOf(from)) === true;
+    const kind = isStep ? stepAfter(rules, editor.page(), from.id, editor.measure) : undefined;
+    // The app lets nothing come after it
+    if (isStep && kind === undefined) return;
+    const [step] = kind === undefined ? [] : stepStamp(kind, editor.measure);
     const next = continuedTo(editor.page(), from.id, side, lineOf, step);
     if (next === undefined) return;
     editor.edit(() => next.page, { select: [next.id] });

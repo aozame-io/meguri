@@ -150,3 +150,34 @@ export function Flow() {
 - Without `settings` each piece of data that the kind has gets a field for text, called by its name.
 - The pen, the texts and our templates are left out. Those of your own, from `templates`, are still there.
 - The list does not keep other shapes out of a file: what is pasted, or was drawn elsewhere, stays, and is no step.
+
+## What may be joined, and what is still wrong
+
+Give `joins` and `check` beside the `steps` in `workflow`, and the editor keeps to the first and shows what the second finds.
+
+```ts file=rules.ts
+import type { WorkflowOptions } from 'meguri/react';
+
+/** Nothing goes into a request, and nothing on from the end. */
+export const joins: WorkflowOptions['joins'] = (from, to) =>
+  from.kind !== 'end' && to.kind !== 'request';
+
+export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
+  ...(steps.some(({ kind }) => kind === 'end') ? [] : [{ text: 'The flow has no end.' }]),
+  ...steps
+    .filter(({ id, kind }) => kind !== 'end' && !lines.some(({ from }) => from === id))
+    .map(({ id, text }) => ({ on: id, text: `Nothing comes after “${text}”.` })),
+  ...lines
+    .filter(({ from, to }) => from === undefined || to === undefined)
+    .map(({ id }) => ({ on: id, text: 'This line ends at no step.' })),
+];
+```
+
+- `joins` says whether a line may go from the one step to the other. While a line is drawn, a step that it cannot end at has a red
+  frame, and the line is gone when it is let go there. The arrows beside a step add only what may come after it, and a step that
+  nothing may follow has none. It is asked for a step that is not made yet too, which has the `id` `''`.
+- `check` gets the workflow of the page that is seen, as `workflowOf` gives it, after each edit. Each thing that it finds has a
+  `text`, and with `on` the id of the step or the line that it is about. That one gets a sign on the drawing, and the panel
+  lists all of them while nothing is chosen. A press on one leads there.
+- Neither keeps a wrong drawing from being saved, as a flow is often left half done. What was pasted, or drawn before the rule was there,
+  can break `joins` too. So look at it again before a flow is run, on the server too: `check?.(workflowOf(diagram))`.
