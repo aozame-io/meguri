@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { openSigns } from './diagramShapes';
+import { findEntities } from './diagramShapes';
 import { library } from './sampleEntities';
 
 const LOCKED = { control: false } as const;
@@ -18,5 +18,5 @@ export default meta;
 
 type Story = StoryObj<DiagramEditorProps>;
 
-/** Entities with their attributes and relations, and a few signs. All of them are in the list on the left. */
-export const EntitiesAndSigns: Story = { play: inEnglish(openSigns) };
+/** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */
+export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };

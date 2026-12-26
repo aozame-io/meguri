@@ -3,14 +3,19 @@ import { expect, waitFor } from '@soroe/soroe/test';
 
 import type { Steps } from './diagramPanels';
 
-/** Opens the kind with the figures and signs, in place of the general one. */
-export async function openSigns({ canvas, userEvent }: Steps): Promise<void> {
-  await canvas.findByRole('application', { name: 'Drawing' });
+/** Looks for all that an ER diagram is made of. */
+export async function findEntities({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  // The lists of a narrow editor close once it knows its width, before it draws
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
   // On a phone the list is closed at first
-  if (canvas.queryByRole('tab', { name: 'Shapes' }) === null)
+  if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
     await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-  const kind = await canvas.findByText('Figures and signs', { selector: 'summary *, summary' });
-  await userEvent.click(await canvas.findByText('General', { selector: 'summary *, summary' }));
-  await userEvent.click(kind);
-  await waitFor(() => expect(canvas.getByRole('button', { name: 'Heart' })).toBeVisible());
+  await userEvent.type(
+    await canvas.findByRole('searchbox', { name: 'Find a shape' }),
+    'ER diagram',
+  );
+  await waitFor(() =>
+    expect(canvas.getByRole('button', { name: 'Identifying relationship' })).toBeVisible(),
+  );
 }
