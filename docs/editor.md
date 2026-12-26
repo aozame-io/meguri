@@ -626,6 +626,12 @@ each copy of one, stands beside those that are there, with its name over it. To 
 [the list of what is on the page](#the-list-of-what-is-on-the-page). A press on the name chooses the screen. The names are only seen while you edit, and tell the
 way in “Try the screens”.
 
+A “Section” is a box with a title around screens that belong together. Choose the screens and take “Put a section around it”
+from “Order and groups” or from the menu of a right click: they stay where they are. They move along with the section, and are tried as
+those outside of one. When a screen in it is copied, or another one is added, the section gets larger. The sign at its corner folds it to its title.
+A line that leads to a section goes back to the screen that was seen last in it, and before any was seen to its “screen to begin with”, or
+else to the first one. That is how tabs work in many apps.
+
 To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its
 place, its size, its text, its lines, and the look that was given to it. Several can be changed at once. Containers,
 tables, texts and pictures stay what they are.

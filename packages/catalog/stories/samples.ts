@@ -51,6 +51,7 @@ import { relation } from './sampleRelation';
 import { room } from './sampleRoom';
 import { search } from './sampleScreen';
 import { longPage } from './sampleScroll';
+import { sectioned } from './sampleSections';
 import { running } from './sampleServices';
 import { shelf } from './sampleShelf';
 import { beds, harvest, talk } from './sampleSlides';
@@ -86,6 +87,7 @@ export const samples = {
   poster,
   hills,
   gridded,
+  sectioned,
   asking,
   masked,
   moded,

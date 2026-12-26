@@ -22,6 +22,7 @@ import {
 import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#najimu-ui';
 
+import { AroundItems } from './aroundItems';
 import type { Wanted } from './downloads';
 import { FileMenu } from './fileMenu';
 import { FreehandIcon } from './freehandIcon';
@@ -160,9 +161,7 @@ export function DiagramBar(props: DiagramBarProps) {
             {commands?.hasMask() === true ? (
               <MenuItem title={words.unmask} onClick={() => commands.unmask()} />
             ) : null}
-            {commands?.canStack() === true ? (
-              <MenuItem title={words.makeStack} onClick={() => commands.stack()} />
-            ) : null}
+            <AroundItems commands={commands} words={words} />
             {commands?.canMakeComponent() === true ? (
               <MenuItem title={words.makeComponent} onClick={() => commands.makeComponent()} />
             ) : null}

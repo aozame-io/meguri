@@ -37,6 +37,8 @@ export type Arranged = Handed & {
   readonly scrolls?: Scrolls | undefined;
   /** Whether it stays where it is while the frame around it scrolls. */
   readonly stays?: boolean | undefined;
+  /** Whether it only holds screens together, and is none itself: they are as free in it as on the sheet. */
+  readonly section?: boolean | undefined;
   /** Whether it is a screen that a reader can begin with when the screens are tried. */
   readonly starts?: boolean | undefined;
   /** What it does by itself while the screens are tried. */

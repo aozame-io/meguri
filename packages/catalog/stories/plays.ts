@@ -56,6 +56,7 @@ import {
 import { findComment } from './diagramRemarks';
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
+import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
 import { countHarvest, dressSlides, makeSlides, orderTurns, showSlides } from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
@@ -79,6 +80,7 @@ export const plays = {
   changeCards,
   growBadge,
   layInGrid,
+  putSection,
   answerCard,
   maskPicture,
   turnToEvening,

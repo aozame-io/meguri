@@ -65,6 +65,12 @@ export const Modes: Story = {
   play: inEnglish(plays.turnToEvening),
 };
 
+/** Screens that belong together have a section around them. They move along with it, and a line to it leads to the screen that was seen last there, as a tab does. */
+export const Sections: Story = {
+  args: { label: 'Tea shop', defaultDiagram: samples.sectioned },
+  play: inEnglish(plays.putSection),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

@@ -7,6 +7,7 @@ import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { AppMenu, type MenuItemsOf } from './appMenu';
+import { AroundItems } from './aroundItems';
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';
 import type { DiagramWords } from './words';
@@ -286,9 +287,7 @@ function EditingItems(props: ItemsProps) {
       {commands.hasMask() ? (
         <MenuItem title={words.unmask} onClick={() => commands.unmask()} />
       ) : null}
-      {commands.canStack() ? (
-        <MenuItem title={words.makeStack} onClick={() => commands.stack()} />
-      ) : null}
+      <AroundItems commands={commands} words={words} />
       {commands.canMakeComponent() ? (
         <MenuItem title={words.makeComponent} onClick={() => commands.makeComponent()} />
       ) : null}

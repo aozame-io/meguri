@@ -9,6 +9,7 @@ import type { Editor } from './editor';
 import { handCommands } from './handing';
 import type { Guides } from './overlay';
 import { meant, thingAt } from './picking';
+import { sectionCommands } from './sections';
 
 export type Read = {
   /** What it takes up on the sheet; of one shape that is turned, as it is without the turn. */
@@ -25,6 +26,7 @@ export type Read = {
 
 export const readCommands = (editor: Editor) => ({
   ...handCommands(editor),
+  ...sectionCommands(editor),
   /** What can be read of the chosen things. */
   read(): Read | undefined {
     const scene = editor.scene();
