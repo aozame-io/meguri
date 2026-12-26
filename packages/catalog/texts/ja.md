@@ -86,7 +86,7 @@ Mermaid や SQL のテキストを、編集できる図形と線にします。�
 
 ## diagrams-diagrameditor--edited-by-text
 
-テキストから作った図は、書式パネルの「テキストを直す…」で、あとからテキストで直せます。
+テキストから作った図は、あとからテキストで直せます。書式パネルの「テキストを直す」を押すと、図の横にテキストが出ます。
 
 ## diagrams-diagrameditor--tables
 
