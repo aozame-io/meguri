@@ -852,7 +852,7 @@ export default function WithKits() {
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
@@ -863,7 +863,8 @@ export default function WithCatalog() {
 
 - **代码隔离运行。** 目录是来自别处的程序，因此每个组件都放在带 sandbox 的 `<iframe>` 中，无法接触外面的页面。仅写在文件中的网址不会自动加载：列表会提示图表中有来自该网址的组件，由您决定是否打开。
 - **目录必须允许其他网站读取**（`Access-Control-Allow-Origin`），例如 GitHub Pages。`soroe dev` 只能从同一台电脑上的页面读取。与编辑器同源的目录没有存储空间，因此使用 `localStorage` 的故事会出错。
-- **文字**：故事的网址只能传递半角英文字母、数字、空格、`-`、`_` 和十六进制颜色。有无法传递的文字时，面板会提示。这些文字仍会保留在图表和复制的代码中。
+- **大小**：放到页面上的组件会采用自身的大小，更改 props 时也会随之变化；您自己调整大小之后就不再变化。占满整行的组件保持最初的宽度。用 0.1.0-alpha.10 之前的 Soroe 生成的目录不会告知组件的大小。
+- **文字**：故事的网址可以传递各种语言的文字和数字、空格、`-`、`_`、`、。！？` 等标点以及十六进制颜色，不能传递其他符号和表情符号。有无法传递的文字时，面板会提示。这些文字仍会保留在图表和复制的代码中。用 0.1.0-alpha.10 之前的 Soroe 生成的目录只接受半角英文字母和数字。
 - **目录更新后**，下次打开图表时会使用新的版本。图表中只保存更改过的 props，其余部分跟随目录。故事或 props 消失时，面板会提示，已设置的内容仍保留在文件中。
 - **图片和打印**：编辑器位于该目录之中时，组件会按原样出现在图片里，前提是它在当前打开的页面上显示过。从文件加载的字体和其他网站的图片不会包含在内。来自其他地址的目录的组件，显示为写有组件名称和所设值的虚线框，因为浏览器不允许页面读取其他网站框架中的内容。在其他程序中打开时，是只有名称的虚线框。
 

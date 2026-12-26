@@ -12,6 +12,8 @@ const STORY = 'parts-button--primary';
 /** What was changed in the frames, in order. */
 let told: unknown[] = [];
 let asked: unknown[] = [];
+/** What Soroe has a frame load from the beginning. */
+let first = '';
 let loaded: Record<string, unknown> = {};
 
 let addon: { homeCatalog: typeof homeCatalog; screens: typeof screens };
@@ -29,6 +31,7 @@ beforeAll(async () => {
       const frame = document.createElement('iframe');
       // happy-dom loads no address, and says so for each
       frame.srcdoc = '';
+      if (first !== '') frame.src = first;
       return frame;
     },
     updateFrameArgs(frame: HTMLIFrameElement, args: unknown) {
@@ -43,6 +46,7 @@ beforeAll(async () => {
 beforeEach(() => {
   told = [];
   asked = [];
+  first = '';
   loaded = {};
 });
 afterEach(() => {
@@ -72,6 +76,14 @@ describe('a story in a frame', () => {
     expect(element.title).toBe('Parts/Button: Primary');
     expect(asked).toEqual([[STORY, { until: undefined, args: { label: 'カートに入れる' } }]]);
     expect(told).toEqual([]);
+  });
+  test('says how large it is, as an embedded one does', () => {
+    first = 'http://localhost:6006/iframe.html?id=a';
+    const { element } = shown(STORY);
+    expect(element.getAttribute('src')).toBe('http://localhost:6006/iframe.html?id=a&embed=true');
+    // One with a play function has no address yet: Soroe loads it so by itself
+    first = '';
+    expect(shown(STORY).element.getAttribute('src')).toBeNull();
   });
   test('hears only what is new, and goes back to its own where a prop is taken away', () => {
     const { element, set } = shown(STORY, { label: 'A', size: 1 });

@@ -33,6 +33,7 @@ export type CatalogWords = {
   propsGone: (names: string) => string;
   /** The catalog drops such texts. */
   textDropped: (names: string) => string;
+  catalogOlder: (names: string) => string;
   copyCode: string;
 };
 
@@ -64,7 +65,9 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
     resetProps: 'Undo all changes',
     propsGone: (names) => `The component no longer takes these: ${names}`,
     textDropped: (names) =>
-      `The catalog does not show these texts: ${names}. From its address it takes only Latin letters, digits, spaces, “-” and “_”.`,
+      `The catalog does not show these texts: ${names}. It takes letters and digits of any language, spaces, “-”, “_” and marks such as “、。！？”, but no symbols such as “&”, “/”, “:” or “!”, and no emoji.`,
+    catalogOlder: (names) =>
+      `The catalog does not show these texts: ${names}. It was made with an older Soroe, which takes only Latin letters. From 0.1.0-alpha.10 on it takes those of any language.`,
     copyCode: 'Copy the code',
   },
   ja: {
@@ -94,7 +97,9 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
     resetProps: '変更をすべて元に戻す',
     propsGone: (names) => `コンポーネントが受け取らなくなった項目: ${names}`,
     textDropped: (names) =>
-      `次の文字はカタログに表示されません: ${names}。URL で渡せるのは、半角の英数字、スペース、「-」、「_」だけです。`,
+      `次の文字はカタログに表示されません: ${names}。使えるのは、文字と数字、スペース、「-」、「_」、「、。！？」のような記号です。半角の「&」「/」「:」「!」などと絵文字は使えません。`,
+    catalogOlder: (names) =>
+      `次の文字はカタログに表示されません: ${names}。このカタログは古い Soroe で作られていて、半角の英数字しか使えません。0.1.0-alpha.10 以降で作り直すと、日本語も使えます。`,
     copyCode: 'コードをコピー',
   },
   zh: {
@@ -123,7 +128,9 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
     resetProps: '撤销所有更改',
     propsGone: (names) => `组件不再接受这些属性：${names}`,
     textDropped: (names) =>
-      `目录不会显示这些文字：${names}。通过网址只能传递半角英文字母、数字、空格、“-”和“_”。`,
+      `目录不会显示这些文字：${names}。可以使用各种语言的文字和数字、空格、“-”、“_”以及“、。！？”等标点，不能使用半角的“&”“/”“:”“!”等符号和表情符号。`,
+    catalogOlder: (names) =>
+      `目录不会显示这些文字：${names}。该目录由旧版 Soroe 生成，只能使用半角英文字母和数字。用 0.1.0-alpha.10 或更新的版本重新生成后，就可以使用中文。`,
     copyCode: '复制代码',
   },
 };

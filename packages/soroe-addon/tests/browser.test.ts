@@ -116,6 +116,10 @@ test('a component of the catalog is placed, changed, saved, and there again', as
   await press('Pages');
   await once(`return screens().length > ${String(before)} ? true : null;`);
   expect(await once<string>(`return field('title')?.value ?? null;`)).toBe('Coffee');
+  // Its frame is as high as the story, which has more than fits into the box that it began in
+  await once(`const frame = [...page.querySelectorAll('.meguri-screen iframe')].at(-1);
+    const { scrollHeight, clientHeight } = frame.contentDocument?.documentElement ?? {};
+    return frame.clientHeight > 200 && scrollHeight === clientHeight ? true : null;`);
 
   await fill('title', TEXTS.title);
   await fill('button', TEXTS.button);
@@ -174,4 +178,52 @@ test('what is on the map can be seen in the picture of it, too', async () => {
   inked.forEach((dots) => {
     expect(dots).toBeGreaterThan(200);
   });
+}, 60_000);
+
+test('a page of another site shows a component in its size, with texts in any language', async () => {
+  const built = await Bun.build({
+    entrypoints: [join(import.meta.dir, 'elsewherePage.ts')],
+    target: 'browser',
+  });
+  const [script] = built.outputs;
+  const site = Bun.serve({
+    port: 0,
+    routes: {
+      '/page.js': () => new Response(script, { headers: { 'content-type': 'text/javascript' } }),
+      '/': () =>
+        new Response('<!doctype html><body><script type="module" src="page.js"></script>', {
+          headers: { 'content-type': 'text/html' },
+        }),
+    },
+  });
+  type Box = { width: number; height: number };
+  /** The box of the component, once it is as wanted. */
+  const boxThat = async (wanted: (box: Box) => boolean): Promise<Box> => {
+    const end = Date.now() + 20_000;
+    const look = async (): Promise<Box> => {
+      const box = await view.evaluate<Box | null>('globalThis.box?.() ?? null');
+      if (box !== null && wanted(box)) return box;
+      if (Date.now() > end) throw new Error(`it stayed at ${JSON.stringify(box)}`);
+      await Bun.sleep(100);
+      return look();
+    };
+    return look();
+  };
+  try {
+    await openFlow();
+    await view.navigate(`http://localhost:${String(site.port)}/?catalog=${address}`);
+    const first = await boxThat(({ height }) => height > 200);
+    expect(first.width).toBe(320);
+
+    // Many lines: that it grows shows that the text has arrived
+    await view.evaluate(`give({ title: ${JSON.stringify('コーヒー豆、「全部」！'.repeat(12))} })`);
+    const longer = await boxThat(({ height }) => height > first.height + 100);
+    // What an address cannot say leaves the story with its own
+    await view.evaluate(`give({ title: ${JSON.stringify('コーヒー & 豆'.repeat(20))} })`);
+    await boxThat(({ height }) => height === first.height);
+    expect(longer.width).toBe(320);
+    expect(await view.evaluate<boolean>('isOlder()')).toBe(false);
+  } finally {
+    await site.stop(true);
+  }
 }, 60_000);

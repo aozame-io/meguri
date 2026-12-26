@@ -1,5 +1,5 @@
 /** Parts of catalogs in the editor: opened by the app or the reader, put on the page, and given other props. */
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, jest, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
@@ -45,9 +45,48 @@ test('a part of a catalog of the app is put on the page, and takes other props',
   // The same frame goes on: a new one would be empty for a moment
   expect(all('.meguri-screen iframe')[0]).toBe(frame);
   await type(rowOf('label'), 'カート');
-  expect(one(PANEL).textContent).toContain('does not show these texts: label');
+  await waitFor(() => frames()[0]?.includes(`label:${encodeURIComponent('カート')}`) === true);
+  expect(one(PANEL).textContent).not.toContain('does not show');
+  await type(rowOf('label'), 'カート & more');
+  expect(one(PANEL).textContent).toContain('does not show these texts: label. It takes letters');
   await type(rowOf('label'), 'Add to cart');
   expect(partsNow(editor)).toMatchObject([{ props: { tone: 'danger' } }]);
+});
+
+test('a part takes the size that it says, and an older catalog is known by saying none', async () => {
+  serve();
+  const editor = await open({
+    defaultDiagram: newDiagram(),
+    catalogs: [await openCatalog(ADDRESS)],
+  });
+  one(`${LIST} button[aria-label="Button"]`).click();
+  await waitFor(() => all(`${PANEL} label`).length > 3);
+  const [frame] = all('.meguri-screen iframe');
+  if (!(frame instanceof HTMLIFrameElement)) throw new TypeError('no frame');
+  const boxNow = () =>
+    thingsOf(editor.now()).flatMap((thing) => (thing.kind === 'shape' ? [thing.box] : []))[0];
+  const says = (source: unknown, origin: string): void => {
+    const data = { type: 'soroe/story-size', id: 'x', width: 120, height: 48 };
+    const event = new MessageEvent('message', { origin, data });
+    Object.defineProperty(event, 'source', { value: source });
+    dispatchEvent(event);
+  };
+  jest.useFakeTimers();
+  frame.dispatchEvent(new Event('load'));
+  jest.advanceTimersByTime(4000);
+  jest.useRealTimers();
+  await type(rowOf('label'), 'カート');
+  expect(one(PANEL).textContent).toContain('made with an older Soroe');
+
+  // Another frame on the page has nothing to say about it
+  says({}, 'https://elsewhere.example');
+  await flush();
+  expect(boxNow()).toMatchObject({ width: 320, height: 160 });
+  says(frame.contentWindow, new URL(ADDRESS).origin);
+  await waitFor(() => boxNow()?.width === 120);
+  expect(boxNow()).toMatchObject({ width: 120, height: 48 });
+  await type(rowOf('label'), 'カートへ');
+  expect(one(PANEL).textContent).not.toContain('older Soroe');
 });
 
 /** With a screen that only the app knows. */
