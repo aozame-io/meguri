@@ -1,7 +1,7 @@
 /** Opens and saves a drawing in any of the forms. */
 import type { Diagram, DiagramFormat } from '../model';
 import { isPlant } from '../plant/text';
-import { isZip } from '../visio/zip';
+import { isZip, readVisio } from '../visio/read';
 import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
 import { readFlow, isFlow } from './flowRead';
@@ -43,11 +43,7 @@ export async function readDiagram(source: string | Blob): Promise<Diagram> {
   let text = source;
   if (typeof text !== 'string') {
     const bytes = new Uint8Array(await text.arrayBuffer());
-    if (isZip(bytes)) {
-      // Few open such a file, so what reads it is loaded with the first one
-      const { readVisio } = await import('../visio/read');
-      return readVisio(bytes);
-    }
+    if (isZip(bytes)) return readVisio(bytes);
     text = await textOf(bytes);
   }
   if (isPlant(text)) return readPlant(text);
