@@ -37,6 +37,8 @@ export function Plan() {
 - **`.drawio` files in and out.** They can be opened here and in the programs that write them. What a file holds that
   this editor does not know stays in it when it is saved.
 - **Visio files in.** `.vsdx` files are opened with their shapes, connectors, text and theme colors.
+- **PowerPoint in and out.** Slides of a `.pptx` file can be changed here: shapes, connectors, tables, charts, notes and the theme. They are written as
+  a `.pptx` file that can be changed in PowerPoint.
 - **Mermaid in and out.** A `.mmd` file or a pasted text becomes a drawing. A diagram that is changed there changes its text, with the
   comments left as they were.
 - **Diagrams in Markdown.** The Mermaid diagrams of a `.md` file are pages here, and are saved back into it. The words around them can be edited too, and stay as they are otherwise.

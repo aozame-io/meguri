@@ -59,7 +59,7 @@ export default function OpenPlan() {
 
 传入 `onSave` 后，在图上按 Ctrl+S（⌘S）或选择“文件”菜单中的“保存”就会调用它。同一个菜单还可以打开设备上的文件；传入 `onOpen` 后，改由应用用自己的方式打开。
 
-`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG、PNG 和 HTML，[Visio 文件](#visio-文件)，以及 [Mermaid 和 PlantUML 文件](#mermaid-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
+`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG、PNG 和 HTML，[Visio 文件](#visio-文件)、[PowerPoint 文件](#powerpoint-文件)，以及 [Mermaid 和 PlantUML 文件](#mermaid-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
 
 ## 两种文件格式
 
@@ -98,6 +98,18 @@ export default function OpenPlan() {
 
 - **Gliffy**（`.gliffy`）：读取页面、图层、组、图形的颜色和文字、线条及其连接，以及文件内的图片。不认识的形状会在原位置变成矩形。线条端点的样子可能与原来不同。
 - **Lucidchart**：建议在 Lucidchart 中导出为 Visio 文件再打开。也可以读取“形状数据的 CSV”（`.csv`）中的页面、文字、容器和线条。这个表格中没有位置和颜色，因此由编辑器自动排列。
+
+## PowerPoint 文件
+
+“打开”和 `readDiagram` 也接受 Microsoft PowerPoint 的文件（`.pptx`、`.pptm`、`.ppsx`、`.potx`）。每张幻灯片都会成为这里的[幻灯片](#幻灯片)。可以保存为 `.megu`，也可以再次[下载为 `.pptx`](#导出为-powerpoint-文件)；原来的文件保持不变。
+
+- 图形、文字、列表、图片、组、表格、图表、链接和演讲者备注都可以像其他图形一样修改。连接线仍然连着原来的图形。
+- 颜色和字体成为图的主题，因此更换主题会改变所有幻灯片。
+- 版式和幻灯片母版上的内容放在使用它的每张幻灯片的一个锁定图层上。版式本身不会保留。
+- 动画会按同样的点击顺序出现，出现方式为这里的三种之一。不读取移动、闪烁和消失的动画，也不读取幻灯片切换效果。
+- SmartArt 会变成图形。这里没有的图表类型、视频、公式和浏览器无法显示的图片会显示为虚线框，或者不出现。
+- 电脑上没有的字体可能会使文字在不同的位置换行。
+- 无法打开旧的 `.ppt` 文件和带密码的文件。请先在 PowerPoint 中另存为不带密码的 `.pptx`。这时 `isTooOld` 也为 true。
 
 ## Mermaid 文件
 

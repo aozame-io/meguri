@@ -277,7 +277,8 @@ export const en: DiagramWords = {
     red: 'Red',
   },
   arrowNames: ARROW_NAMES.en,
-  tooOld: 'This file is of an old Visio (.vsd). Save it as .vsdx in Visio, and open that.',
+  tooOld:
+    'This file is of an old form (.vsd, .ppt), or has a password. Save it as .vsdx in Visio or as .pptx in PowerPoint, and open that.',
   notOpened: 'This file could not be opened. It is damaged, or it is not a diagram.',
   tooNew:
     'This file was made by a later version of this editor. Load the page again, or ask for an update.',

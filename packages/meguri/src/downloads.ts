@@ -54,7 +54,7 @@ export type Failure =
 
 /** What the field for a file takes. */
 export const OPENED =
-  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.vsd,.gliffy,.csv,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
+  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.vsd,.pptx,.pptm,.ppsx,.potx,.ppt,.gliffy,.csv,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {

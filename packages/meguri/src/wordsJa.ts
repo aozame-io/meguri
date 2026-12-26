@@ -290,7 +290,7 @@ export const ja: DiagramWords = {
   },
   arrowNames: ARROW_NAMES.ja,
   tooOld:
-    '昔の Visio のファイル（.vsd）は開けません。Visio で .vsdx にして保存してから、開いてください。',
+    '古い形式（.vsd、.ppt）か、パスワードの付いたファイルは開けません。Visio で .vsdx、PowerPoint で .pptx にして保存してから、開いてください。',
   notOpened: 'ファイルを開けませんでした。壊れているか、図のファイルではありません。',
   tooNew:
     'このファイルは、もっと新しい版のエディターで作られています。ページを読み込み直すか、更新を待ってください。',

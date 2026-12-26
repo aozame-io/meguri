@@ -35,7 +35,7 @@ Ctrl+S（⌘S）で、開いたファイルに上書きします。アプリが�
 
 - 新しい図は `.megu` ファイルに保存します。`.drawio` から開いた図は `.drawio` のまま保存するので、draw.io でも引き続き開けます。もう一方の形式に変えるには、「名前を付けて保存」でファイルの種類を選びます。
 - 「開く」では[画面遷移図](./editor.md#画面遷移図)（`*.flow.json`）も開けます。保存しても `*.flow.json` のままです。
-- 「開く」では [Visio のファイル](./editor.md#visio-のファイル)（`.vsdx`）と、[Gliffy と Lucidchart のファイル](./editor.md#gliffy-と-lucidchart-のファイル)も開けます。新しい `.megu` か `.drawio` ファイルに保存し、元のファイルは変わりません。[Mermaid のファイル](./editor.md#mermaid-のファイル)（`.mmd`）と PlantUML のファイル（`.puml`）も同じです。
+- 「開く」では [Visio のファイル](./editor.md#visio-のファイル)（`.vsdx`）、[PowerPoint のファイル](./editor.md#powerpoint-のファイル)（`.pptx`）、[Gliffy と Lucidchart のファイル](./editor.md#gliffy-と-lucidchart-のファイル)も開けます。新しい `.megu` か `.drawio` ファイルに保存し、元のファイルは変わりません。[Mermaid のファイル](./editor.md#mermaid-のファイル)（`.mmd`）と PlantUML のファイル（`.puml`）も同じです。
 - 「開く」では [Markdown のファイル](./editor.md#markdown-のファイル)（`.md`）も開けます。中の Mermaid の図が 1 つずつページになり、保存すると同じファイルに書き戻します。場所と大きさは残りません。
 - 開いたあとにほかのアプリがファイルを変更していたら、上書きする前に確認します。
 - 保存していない変更があるウィンドウを閉じるときは、その前に確認します。

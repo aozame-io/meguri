@@ -98,4 +98,14 @@ export async function countHarvest({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() => expect(drawing.textContent).toContain('30'));
   await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
   await waitFor(() => expect(field).not.toBeVisible());
+  // The window fades over the drawing in many small paintings, and the edges below come out a little different each time.
+  // All is painted anew, so that the picture of this story is always the same
+  const { style } = document.body;
+  style.opacity = '0';
+  await new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve);
+    });
+  });
+  style.opacity = '';
 }

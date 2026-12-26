@@ -8,29 +8,10 @@ import { newLayer, newPage, type Diagram, type Page, type Thing } from '../model
 import { paletteOf } from './colors';
 import type { Fastened, Fastenings } from './lines';
 import { INCH } from './look';
-import { ofType, partsIn, type Parts } from './parts';
+import { ofType, partsIn, pictureIn, type Parts } from './parts';
 import { sheetOf, stylesIn, themedIn, type Sheet } from './sheet';
 import { themeOf } from './theme';
 import { byNumber, thingsOf, type Source } from './things';
-
-/** The kinds of pictures that a browser shows. */
-const PICTURES: Readonly<Record<string, string>> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  gif: 'image/gif',
-  bmp: 'image/bmp',
-  svg: 'image/svg+xml',
-  webp: 'image/webp',
-};
-
-function addressOf(bytes: Uint8Array, type: string): string {
-  let binary = '';
-  // oxlint-disable-next-line no-restricted-syntax -- in pieces, as a call takes only so many arguments
-  for (let at = 0; at < bytes.length; at += 8192)
-    binary += String.fromCodePoint(...bytes.subarray(at, at + 8192));
-  return `data:${type};base64,${btoa(binary)}`;
-}
 
 const inches = (sheet: Sheet, name: string, standard: number): number => {
   const value = sheet.number(name, standard);
@@ -85,9 +66,8 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Inside> {
     await Promise.all(
       shown.map(async (data) => {
         const name = to.get(elementsOf(data, 'Rel')[0]?.attrs['r:id'] ?? '')?.to ?? '';
-        const type = PICTURES[name.slice(name.lastIndexOf('.') + 1).toLowerCase()];
-        const bytes = type === undefined ? undefined : await from.bytes(name);
-        if (type !== undefined && bytes !== undefined) pictures.set(data, addressOf(bytes, type));
+        const picture = await pictureIn(from, name);
+        if (picture !== undefined) pictures.set(data, picture);
       }),
     );
   }
