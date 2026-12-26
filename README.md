@@ -23,6 +23,7 @@
 
 - [はじめかた: 5 分で自分のアプリに入れる](docs/ja/start.md)（[English](docs/start.md)、[简体中文](docs/zh/start.md)）。そのまま動く見本は [examples/react](examples/react)
 - [図のエディター](docs/ja/editor.md)（[English](docs/editor.md)、[简体中文](docs/zh/editor.md)）
+- [アプリのワークフロー](docs/ja/workflow.md)（[English](docs/workflow.md)、[简体中文](docs/zh/workflow.md)）。承認のような流れを、図とデータの両方で扱う
 - [Mac や Windows に入れるアプリ](docs/ja/app.md)（[English](docs/app.md)、[简体中文](docs/zh/app.md)）
 
 ## 開発
