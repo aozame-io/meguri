@@ -52,6 +52,7 @@ export {
   type PaintKind,
   type Stop,
 } from './paint';
+export { ALIKE, type Alike } from './editor/several';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns, withSquares } from './editor/frameColumns';

@@ -821,7 +821,10 @@ of a text says `list: 'dot'` or `'number'`, and `depth` for the steps.
 
 With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the
 gaps between them equal (from three on), or give them one size. They go by the outermost edges of what is chosen,
-and the size is that of the largest.
+and the size is that of the largest. With one shape chosen that lies in a frame or on a slide, it lines up with that.
+
+Where the chosen shapes stand after each other, “Gap across” or “Gap down” says how far they are apart, and is empty while the
+gaps differ. Type a number there, and the first shape stays where it is and the others follow.
 
 The menu “Order and groups” makes a group and takes it apart. A press chooses the whole group, and a second press
 the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
@@ -830,6 +833,15 @@ everything”.
 With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
 hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
 chosen, the same panel moves it to another layer.
+
+### Several things at once
+
+With one thing chosen, the menu “Order and groups” selects all on the page that are like it: with the same look, fill, line or
+letters, or of the same form. What is locked or hidden is left out. The menu of the right button has the first of these, too.
+
+With several things chosen, the format panel has the part “Text and names of all”. What you type under “Text” is written on all
+of them. Under “Names” you type what they are called in the list, and “Give names” names them in their order on the page: `#`
+stands for a number from 1 on, `##` for the same as `01`, and `*` for the name that a thing has now.
 
 ### Rulers and guide lines
 

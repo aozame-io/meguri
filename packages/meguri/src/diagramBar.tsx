@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { OwnShape, Screens, Stage } from '@meguri-dev/core';
-import type { ToolName } from '@meguri-dev/core/internal';
+import { ALIKE, type ToolName } from '@meguri-dev/core/internal';
 
 import {
   CopyIcon,
@@ -177,6 +177,18 @@ export function DiagramBar(props: DiagramBarProps) {
             {commands?.hasLocked() === true ? (
               <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />
             ) : null}
+            {nothing ? null : (
+              <>
+                <MenuSeparator />
+                {ALIKE.map((by) => (
+                  <MenuItem
+                    key={by}
+                    title={words.selectAlike[by]}
+                    onClick={() => commands?.selectAlike(by)}
+                  />
+                ))}
+              </>
+            )}
           </Menu>
           {between}
         </>

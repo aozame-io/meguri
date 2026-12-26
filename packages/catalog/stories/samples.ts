@@ -2,6 +2,7 @@
 import { unfolding } from './sampleActions';
 import { borders } from './sampleBorders';
 import { process } from './sampleBpmn';
+import { cards } from './sampleCards';
 import { catalog, orderSent } from './sampleCatalog';
 import { columns } from './sampleColumns';
 import { products, sizes } from './sampleComponents';
@@ -59,6 +60,7 @@ export const samples = {
   borders,
   effects,
   guides,
+  cards,
   shelf,
   talk,
   longPage,

@@ -34,6 +34,7 @@ import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
 import type { PrintWords } from './printWords';
 import type { RuleWords } from './ruleWords';
+import type { SeveralWords } from './severalWords';
 /** The words of the editor. `words` of the editor replaces any of them. */
 import type { ShapeKind } from './shapeKinds';
 import type { SlideWords } from './slideWords';
@@ -66,6 +67,7 @@ export type DiagramWords = AboutWords &
   ExploreWords &
   BorderWords &
   CastWords &
+  SeveralWords &
   GuideWords &
   ExportWords &
   PaintWords &

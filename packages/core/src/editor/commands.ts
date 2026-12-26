@@ -38,6 +38,7 @@ import { spotOfComment } from './pins';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { rulerCommands } from './ruling';
+import { severalCommands } from './several';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
 import { sizing } from './sizing';
@@ -202,6 +203,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...portCommands(editor),
     ...readCommands(editor),
     ...rulerCommands(editor, center),
+    ...severalCommands(editor),
     ...replaceCommands(editor),
     ...sizing(editor),
     ...stacking(editor),

@@ -1,4 +1,5 @@
 import { changeBorder } from './diagramBorders';
+import { changeCards } from './diagramCards';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -54,6 +55,7 @@ export const plays = {
   addPaint,
   addEffect,
   addGuideLine,
+  changeCards,
   changeBorder,
   showFormat,
   startButton,

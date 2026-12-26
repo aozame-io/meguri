@@ -32,6 +32,7 @@ import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
+import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
@@ -66,6 +67,7 @@ export const en: DiagramWords = {
   ...KIT_WORDS.en,
   ...BORDER_WORDS.en,
   ...CAST_WORDS.en,
+  ...SEVERAL_WORDS.en,
   ...GUIDE_WORDS.en,
   ...EXPORT_WORDS.en,
   ...PAINT_WORDS.en,
