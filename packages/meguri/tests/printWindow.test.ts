@@ -55,7 +55,7 @@ test('without a paper each page is a sheet as large as what is on it', async () 
   await set('Pages', 'this');
   expect(said()).toBe('1 sheet');
   button().click();
-  expect(asked).toEqual([{ page: 0, paper: undefined }]);
+  expect(asked).toEqual([{ page: 0, paper: undefined, own: true }]);
 });
 
 test('a drawing that is wider than the paper goes over as many sheets as it needs', async () => {
@@ -86,6 +86,7 @@ test('a drawing that is wider than the paper goes over as many sheets as it need
         percent: 100,
         margin: 50,
       },
+      own: false,
     },
   ]);
 });

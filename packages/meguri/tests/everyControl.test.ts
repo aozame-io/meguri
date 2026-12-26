@@ -71,7 +71,8 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
 type Control = HTMLInputElement | HTMLSelectElement | HTMLButtonElement;
 const controls = (): Control[] =>
   [...one('aside[aria-label="Format"]').querySelectorAll<Control>('input, select, button')].filter(
-    (found) => !found.disabled && found.closest('[popover]') === null,
+    (found) =>
+      !found.disabled && !found.hasAttribute('hidden') && found.closest('[popover]') === null,
   );
 const partOf = (control: Control): string =>
   control.closest('section')?.getAttribute('aria-label') ?? '';
@@ -133,6 +134,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Arrange by the lines / The other way round',
   'Page / White paper in the dark theme',
   'Rulers and guide lines / Show rulers',
+  'Paper and background / Choose a picture…',
   'Style rules / Edit the rules…',
   'Style rules / Close',
   'Layers / Layer 1',
