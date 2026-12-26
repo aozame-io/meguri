@@ -116,6 +116,12 @@ function conic(paint: Paint, size: Size): Mark[] {
   });
 }
 
+/** A number from 0 to 1 as if by chance, but the same in every drawing. */
+function chance(row: number, column: number, which: number): number {
+  const value = Math.sin(row * 127.1 + column * 311.7 + which * 74.7) * 43_758.5453;
+  return value - Math.floor(value);
+}
+
 /** More signs than that slow the drawing down, and are too small to be seen. */
 const MOST = 4000;
 function pattern(paint: Paint, size: Size): Mark {
@@ -140,6 +146,18 @@ function pattern(paint: Paint, size: Size): Mark {
           (at) =>
             `M${text(x + at - half)} ${text(y + down)}${round}${text(2 * half)} 0${round}${text(-2 * half)} 0Z`,
         ),
+      ),
+    grain: () =>
+      spots.flatMap((down, i) =>
+        spots.map((at, j) => {
+          const [right, below] = [chance(i, j, 1), chance(i, j, 2)];
+          return boxPath(
+            x + at + (right - 0.5) * gap - half,
+            y + down + (below - 0.5) * gap - half,
+            2 * half,
+            2 * half,
+          );
+        }),
       ),
     checks: () =>
       spots.flatMap((down, i) =>

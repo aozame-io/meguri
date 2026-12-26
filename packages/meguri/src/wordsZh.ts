@@ -3,6 +3,7 @@ import { ARROW_NAMES } from './arrowWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
+import { CAST_WORDS } from './castWords';
 import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
@@ -62,6 +63,7 @@ export const zh: DiagramWords = {
   ...INSPECT_WORDS.zh,
   ...KIT_WORDS.zh,
   ...BORDER_WORDS.zh,
+  ...CAST_WORDS.zh,
   ...EXPORT_WORDS.zh,
   ...PAINT_WORDS.zh,
   ...WAY_WORDS.zh,

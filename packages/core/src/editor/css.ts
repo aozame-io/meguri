@@ -2,12 +2,12 @@
 import { tidy } from '../canvas/marks';
 import type { Line, Look, Shape } from '../model';
 import { canPaint } from '../paint';
-import { SHADE, type Shade } from '../shade';
 import { radiusRule } from '../shapes/corners';
 import { canRound, formOf } from '../shapes/forms';
 import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
 import { stylesFor, type StyledPart, type Styles } from '../style';
+import { effectRules } from './effectRules';
 import { alignRule, caseRule, cutRules } from './flowRules';
 import { backgroundOf } from './paintRules';
 import { stackAround } from './stackParts';
@@ -114,16 +114,6 @@ const TOWARD = { north: 'top', south: 'bottom', east: 'right', west: 'left' } as
 const dashed = ({ dash }: Look): string =>
   dash.length === 0 ? 'solid' : (dash[0] ?? 0) <= 1 ? 'dotted' : 'dashed';
 
-function shadeRule({ color, opacity, x, y, blur }: Shade): string {
-  const percent = `${String(tidy(opacity * 100))}%`;
-  const parts = /^#(?<r>[\da-f]{2})(?<g>[\da-f]{2})(?<b>[\da-f]{2})$/iu.exec(color)?.slice(1);
-  const seen =
-    parts === undefined
-      ? `color-mix(in srgb, ${color} ${percent}, transparent)`
-      : `rgb(${parts.map((part) => Number.parseInt(part, 16)).join(' ')} / ${percent})`;
-  return `${px(x)} ${px(y)} ${px(blur)} ${seen}`;
-}
-
 /** Both colors, where the thing has another one on dark paper. */
 const tonesOf =
   ({ darks }: Shape | Line) =>
@@ -152,7 +142,7 @@ function borderRules(look: Look, stroke: string | undefined, name: string | unde
 }
 function lookRules(shape: Shape, named: Named): Rule[] {
   const { look } = shape;
-  const { gradientTo, opacity, shadow } = look;
+  const { gradientTo, opacity } = look;
   const [fill, gradient, stroke] = [look.fill, look.gradient, look.stroke].map(tonesOf(shape));
   const radius =
     shape.shape === 'ellipse'
@@ -175,7 +165,7 @@ function lookRules(shape: Shape, named: Named): Rule[] {
     ],
     ...borderRules(look, stroke, named('stroke')),
     ['border-radius', radius, named('radius')],
-    ['box-shadow', shadow ? shadeRule(look.shade ?? SHADE) : undefined],
+    ...effectRules(look, canPaint(shape)),
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],
   ];
 }
