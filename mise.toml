@@ -135,13 +135,8 @@ description = "小さなアプリを本物の窓（packages/shell）で開き、
 depends = ["setup"]
 run = "bun packages/shell/tests/window.ts"
 
-[tasks."test:layer"]
-description = "小さなアプリを、図を Rust で描く窓（packages/layer）で開き、描いた物がポインターで分かるか見る（画面と Vulkan が要る）"
-depends = ["setup"]
-run = "bun packages/layer/tests/window.ts"
-
 [tasks."test:native"]
-description = "アプリ全体を本物の窓で開き、ファイルを開く、動かす、保存するを試す（`-- --layer` で、図を Rust で描く窓。画面が要る）"
+description = "アプリ全体を本物の窓で開き、ファイルを開く、動かす、保存するを試す（画面が要る）"
 depends = ["setup"]
 run = "bun packages/app/tests/window/run.ts"
 
@@ -233,16 +228,11 @@ description = "アプリを、自分の窓で開くプログラムにして dist
 depends = ["setup"]
 run = "bun packages/app/native.ts dist/native"
 
-[tasks."build:native:layer"]
-description = "同じアプリを、図だけを Rust で描く窓（packages/layer）で dist/native-layer に書き出す"
-depends = ["setup"]
-run = "bun packages/app/native.ts dist/native-layer --layer"
-
 # --- 依存・シークレット --------------------------------------------------------
 
 [tasks.audit]
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner。api.osv.dev に届くこと）"
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock -L packages/shell/host/Cargo.lock -L packages/layer/host/Cargo.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock -L packages/shell/host/Cargo.lock"
 
 [tasks."secrets:staged"]
 description = "コミットしようとしている差分に鍵が無いか調べる（pre-commit）"
