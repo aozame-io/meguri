@@ -3,7 +3,7 @@
 import type { Shape } from '@meguri-dev/core';
 import { patched, screenOf, withScreen } from '@meguri-dev/core/internal';
 
-import { ComboBox, Muted } from '#soroe-ui';
+import { ComboBox, Muted } from '#najimu-ui';
 
 import type { PanelProps } from './formatParts';
 

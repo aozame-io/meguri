@@ -2,7 +2,7 @@
 .window {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-l);
+  gap: var(--najimu-space-l);
 }
 
 .preview {
@@ -12,27 +12,27 @@
   justify-content: center;
   min-width: 0;
   height: 18rem;
-  padding: var(--soroe-space-s);
+  padding: var(--najimu-space-s);
   margin: 0;
-  /* stylelint-disable-next-line soroe/token-values -- the paper of the picture, white in both themes */
+  /* stylelint-disable-next-line najimu/token-values -- the paper of the picture, white in both themes */
   background: #fff;
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
 }
 
 .preview[data-paper="dark"] {
-  /* stylelint-disable-next-line soroe/token-values -- the paper of a dark picture, dark in both themes */
+  /* stylelint-disable-next-line najimu/token-values -- the paper of a dark picture, dark in both themes */
   background: #1a1a1a;
 }
 
 /* Sheets of white paper stand out from what they lie on */
 .preview[data-paper="desk"] {
-  background: var(--soroe-surface-hover);
+  background: var(--najimu-surface-hover);
 }
 
 /* Squares, as other programs show that nothing is behind a picture */
 .preview[data-paper="none"] {
-  /* stylelint-disable-next-line soroe/token-values -- the same behind a light and a dark picture */
+  /* stylelint-disable-next-line najimu/token-values -- the same behind a light and a dark picture */
   background: repeating-conic-gradient(#8885 0 25%, transparent 0 50%) 0 0 / 1rem 1rem;
 }
 
@@ -45,7 +45,7 @@
   display: flex;
   flex: 1 1 16rem;
   flex-direction: column;
-  gap: var(--soroe-space-s);
+  gap: var(--najimu-space-s);
 }
 
 /* Room for the number beside “mm” */

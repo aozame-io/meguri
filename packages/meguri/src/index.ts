@@ -1,5 +1,5 @@
 /**
- * An editor for diagrams in the look of Soroe UI, for Preact, React and hono/jsx, with files of its own and `.drawio`
+ * An editor for diagrams in the look of Najimu, for Preact, React and hono/jsx, with files of its own and `.drawio`
  * files. One source; `build.ts` compiles it for each.
  */
 export { DiagramEditor } from './diagramEditor';

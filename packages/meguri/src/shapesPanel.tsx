@@ -3,7 +3,7 @@
 import type { Kit, OwnShape, Stage } from '@meguri-dev/core';
 
 import { useId, useState } from '#jsx';
-import { TabPanel, Tabs } from '#soroe-ui';
+import { TabPanel, Tabs } from '#najimu-ui';
 
 import { ComponentList } from './componentList';
 import { cx } from './cx';

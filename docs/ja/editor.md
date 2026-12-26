@@ -1,11 +1,11 @@
 # 図のエディター
 
-`meguri` は、Soroe UI の見た目の図のエディターです。図形を線でつないだ図を 1 ページか複数のページに描けます。専用のファイル形式を持ち、`.drawio` ファイルも開いたり保存したりできます。独立したパッケージなので、図を使わないアプリには何も入りません。
+`meguri` は、Najimu の見た目の図のエディターです。図形を線でつないだ図を 1 ページか複数のページに描けます。専用のファイル形式を持ち、`.drawio` ファイルも開いたり保存したりできます。独立したパッケージなので、図を使わないアプリには何も入りません。
 
 > `meguri` はまだ npm にありません。最初の版が出るまでは、このリポジトリの `packages/meguri` にあります。
 
 ```sh
-bun add meguri@alpha @soroe/ui@alpha
+bun add meguri@alpha @najimu/ui
 ```
 
 ```tsx file=src/Plan.tsx
@@ -878,7 +878,7 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 
 ## サーバーで描くとき
 
-バンドラーでアプリを作ると、スタイルはエディターと一緒に入ります。CSS をまとめるバンドラーを使わず、hono/jsx がサーバーで描くページには、`<DiagramStyles />` を 1 回置きます。ビルドしないページでは `@soroe/ui/styles.css` のあとに `meguri/styles.css` を読み込みます。
+バンドラーでアプリを作ると、スタイルはエディターと一緒に入ります。CSS をまとめるバンドラーを使わず、hono/jsx がサーバーで描くページには、`<DiagramStyles />` を 1 回置きます。ビルドしないページでは `@najimu/ui/styles.css` のあとに `meguri/styles.css` を読み込みます。
 
 ## まだないもの
 

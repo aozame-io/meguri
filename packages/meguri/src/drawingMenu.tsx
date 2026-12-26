@@ -3,7 +3,7 @@
 import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
 
 import { useEffect, useId, useState } from '#jsx';
-import { ContextMenu, MenuItem, MenuSeparator } from '#soroe-ui';
+import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';

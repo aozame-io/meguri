@@ -1,5 +1,5 @@
 /**
- * Compiles the editor for each framework, and its CSS once for all, in the same shape as `@soroe/ui`
+ * Compiles the editor for each framework, and its CSS once for all, in the same shape as `@najimu/ui`
  * (./shared.ts, which says why): `bun packages/meguri/build.ts <folder>` writes
  *
  * - `preact/`, `react/`, `hono/`: a script for each source file, which imports its own CSS from `styles/`
@@ -8,9 +8,9 @@
  * - `styles.css`: all the CSS in one file, to link by hand
  * - `math.js`: passes on the formulas of `@meguri-dev/core`
  *
- * `@meguri-dev/core` stays an import too: the drawing itself is there. The framework and `@soroe/ui` are brought by the
+ * `@meguri-dev/core` stays an import too: the drawing itself is there. The framework and `@najimu/ui` are brought by the
  * app, and the editor reads the locale from
- * the same provider as the app's other components. The few icons of the bar are put in, as `@soroe/ui`
+ * the same provider as the app's other components. The few icons of the bar are put in, as `@najimu/ui`
  * does with its own.
  */
 import { basename, join } from 'node:path';
@@ -31,8 +31,8 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
       path: path.replace('#jsx', SOURCES[framework]),
       external: true,
     }));
-    build.onResolve({ filter: /^#soroe-ui$/u }, () => ({
-      path: `@soroe/ui/${framework}`,
+    build.onResolve({ filter: /^#najimu-ui$/u }, () => ({
+      path: `@najimu/ui/${framework}`,
       external: true,
     }));
     // The CSS of the drawing. What runs without a bundler cannot import it
@@ -77,8 +77,8 @@ async function outputs(config: Bun.BuildConfig): Promise<Map<string, string>> {
 const find = (glob: string): Promise<string[]> =>
   Array.fromAsync(new Bun.Glob(glob).scan({ cwd: SRC }));
 
-/** In the layer of `@soroe/ui`, so the app's own CSS wins over both in the same way. */
-const layer = (css: string): string => `@layer soroe {\n${css}\n}\n`;
+/** In the layer of `@najimu/ui`, so the app's own CSS wins over both in the same way. */
+const layer = (css: string): string => `@layer najimu {\n${css}\n}\n`;
 
 /** Each CSS Module, with the class names it has in the package. */
 async function pieces(): Promise<[name: string, css: string][]> {
@@ -128,7 +128,11 @@ export async function buildDiagram(outdir: string): Promise<void> {
   ): Promise<Map<string, string>> =>
     outputs({
       entrypoints: ['index.ts', ...files].map((file) => join(SRC, file)),
-      external: [...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]), '@soroe/ui', '@soroe/ui/*'],
+      external: [
+        ...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
+        '@najimu/ui',
+        '@najimu/ui/*',
+      ],
       conditions: [framework],
       plugins: [compiled(framework, styles, allCss)],
       splitting: files.length > 0,

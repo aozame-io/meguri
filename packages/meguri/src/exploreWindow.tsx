@@ -12,7 +12,7 @@ import { hasJoins, WAYS } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, MinusIcon, PlusIcon, ShareIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#soroe-ui';
+import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#najimu-ui';
 
 import { describe } from './describe';
 import { valueOf, type FieldEvent } from './events';

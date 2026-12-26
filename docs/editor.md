@@ -1,13 +1,13 @@
 # Diagram editor
 
-`meguri` is an editor for diagrams in the look of Soroe UI: shapes that are joined by lines, on one page
+`meguri` is an editor for diagrams in the look of Najimu: shapes that are joined by lines, on one page
 or several. It has a form of its own for files, and opens and saves `.drawio` files as well. It is a package of its
 own, so an app without diagrams carries none of it.
 
 > `meguri` is not on npm yet. Until its first version it is in this repository, in `packages/meguri`.
 
 ```sh
-bun add meguri@alpha @soroe/ui@alpha
+bun add meguri@alpha @najimu/ui
 ```
 
 ```tsx file=src/Plan.tsx
@@ -1197,7 +1197,7 @@ own two shapes only, and “Groups by their lines” takes longer in a large dra
 
 The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
 bundler for CSS puts `<DiagramStyles />` on the page once. A page without a build links `meguri/styles.css`
-after `@soroe/ui/styles.css`.
+after `@najimu/ui/styles.css`.
 
 ## Not here yet
 

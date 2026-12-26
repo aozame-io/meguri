@@ -3,7 +3,7 @@
 import { DiagramError, type Commands } from '@meguri-dev/core';
 
 import { useId, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, FormField, TextArea } from '#soroe-ui';
+import { Button, Dialog, DialogActions, FormField, TextArea } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 

@@ -3,7 +3,7 @@
 import type { Commands } from '@meguri-dev/core';
 import type { TableAxis } from '@meguri-dev/core/internal';
 
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import { TableIcon, type TableIconName } from './tableIcon';

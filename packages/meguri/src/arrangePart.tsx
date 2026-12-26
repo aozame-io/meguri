@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import { AlignIcon, type AlignIconName } from './alignIcon';
 import type { DiagramWords } from './words';

@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { isSmooth } from '@meguri-dev/core/internal';
 
 import { PencilIcon, PlusIcon, TrashIcon } from '#icons';
-import { Choice, ToolButton } from '#soroe-ui';
+import { Choice, ToolButton } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { DiagramWords } from './words';

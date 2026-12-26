@@ -1,5 +1,5 @@
 /** Starts the demo in its page. */
-import '@soroe/ui/styles.css';
+import '@najimu/ui/styles.css';
 import { jsx, render } from '#jsx';
 
 import { Demo } from './demo';

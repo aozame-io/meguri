@@ -5,7 +5,7 @@ import { isDataName, patched, targetOf, toPage, toToggle } from '@meguri-dev/cor
 
 import { ExternalIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Choice, Muted, TextArea, TextField, ToolButton } from '#soroe-ui';
+import { Choice, Muted, TextArea, TextField, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, TextRow } from './fields';

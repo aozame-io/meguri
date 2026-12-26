@@ -7,28 +7,28 @@
   height: 640px;
   max-height: 100%;
   overflow: hidden;
-  font-family: var(--soroe-font);
-  font-size: var(--soroe-text-s);
+  font-family: var(--najimu-font);
+  font-size: var(--najimu-text-s);
 
-  /* As UiProvider of Soroe UI has it, whatever the page around says */
+  /* As UiProvider of Najimu has it, whatever the page around says */
   line-height: 1.45;
-  color: var(--soroe-text);
+  color: var(--najimu-text);
   text-align: start;
   letter-spacing: normal;
-  background: var(--soroe-surface);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-m);
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
 }
 
 .bar {
   display: flex;
   flex: none;
   flex-wrap: wrap;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   align-items: center;
-  padding: var(--soroe-space-xs) var(--soroe-space-s);
-  background: var(--soroe-bar-bg);
-  border-block-end: 1px solid var(--soroe-border);
+  padding: var(--najimu-space-xs) var(--najimu-space-s);
+  background: var(--najimu-bar-bg);
+  border-block-end: 1px solid var(--najimu-border);
 }
 
 .space {
@@ -37,7 +37,7 @@
 
 .zoom {
   display: inline-flex;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   align-items: center;
 }
 
@@ -50,7 +50,7 @@
 .zoom .scale {
   width: auto;
   min-width: 4em;
-  padding: 0 var(--soroe-space-xs);
+  padding: 0 var(--najimu-space-xs);
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
@@ -68,21 +68,21 @@
   flex: none;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  background: var(--soroe-surface);
+  background: var(--najimu-surface);
 }
 
 .shapes {
   width: 9.5rem;
-  border-inline-end: 1px solid var(--soroe-border);
+  border-inline-end: 1px solid var(--najimu-border);
 }
 
 .format {
   width: 16rem;
-  border-inline-start: 1px solid var(--soroe-border);
+  border-inline-start: 1px solid var(--najimu-border);
 }
 
 /*
- * Around the drawing, for the menu of the right button. Two classes, as wherever a part of Soroe UI gets another look here:
+ * Around the drawing, for the menu of the right button. Two classes, as wherever a part of Najimu gets another look here:
  * which stylesheet comes last is up to the bundler of the app
  */
 .editor .drawing {
@@ -104,7 +104,7 @@
 
 .is-narrow .format {
   width: auto;
-  border-block-start: 1px solid var(--soroe-border);
+  border-block-start: 1px solid var(--najimu-border);
   border-inline-start: 0;
 }
 
@@ -113,26 +113,26 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  z-index: var(--soroe-layer-raised);
+  z-index: var(--najimu-layer-raised);
   width: 12.5rem;
   max-width: 85%;
-  box-shadow: var(--soroe-shadow-m);
+  box-shadow: var(--najimu-shadow-m);
 }
 
 .pages {
   display: flex;
   flex: none;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   align-items: center;
-  padding: var(--soroe-space-2xs) var(--soroe-space-s);
-  background: var(--soroe-bar-bg);
-  border-block-start: 1px solid var(--soroe-border);
+  padding: var(--najimu-space-2xs) var(--najimu-space-s);
+  background: var(--najimu-bar-bg);
+  border-block-start: 1px solid var(--najimu-border);
 }
 
 .tabs {
   display: flex;
   flex: 0 1 auto;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   min-width: 0;
   overflow-x: auto;
 }
@@ -142,8 +142,8 @@
   flex: none;
   width: auto;
   max-width: 14em;
-  height: var(--soroe-control-m);
-  padding: 0 var(--soroe-space-m);
+  height: var(--najimu-control-m);
+  padding: 0 var(--najimu-space-m);
 }
 
 .tabs .page {
@@ -155,7 +155,7 @@
 }
 
 .tabs .page[aria-current] {
-  font-weight: var(--soroe-weight-medium);
+  font-weight: var(--najimu-weight-medium);
 }
 
 .tabs .page-name {
@@ -187,31 +187,31 @@
 
 .search {
   position: absolute;
-  inset-block-start: var(--soroe-space-s);
-  inset-inline-end: var(--soroe-space-s);
+  inset-block-start: var(--najimu-space-s);
+  inset-inline-end: var(--najimu-space-s);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--soroe-space-xs);
+  gap: var(--najimu-space-xs);
   width: min(25rem, 100vw - 4.5rem);
-  padding: var(--soroe-space-xs);
-  background: var(--soroe-surface);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-m);
-  box-shadow: var(--soroe-shadow-m);
+  padding: var(--najimu-space-xs);
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+  box-shadow: var(--najimu-shadow-m);
 }
 
 .search-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   align-items: center;
 }
 
 /* They go to the next line together */
 .search-steps {
   display: flex;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   margin-inline-start: auto;
 }
 
@@ -231,21 +231,21 @@
 
 .search-count {
   min-width: 5em;
-  padding: 0 var(--soroe-space-xs);
+  padding: 0 var(--najimu-space-xs);
   font-variant-numeric: tabular-nums;
-  color: var(--soroe-text-muted);
+  color: var(--najimu-text-muted);
   white-space: nowrap;
 }
 
 .map {
   position: absolute;
-  inset-block-end: var(--soroe-space-s);
-  inset-inline-end: var(--soroe-space-s);
+  inset-block-end: var(--najimu-space-s);
+  inset-inline-end: var(--najimu-space-s);
   width: 11rem;
   height: 8rem;
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-m);
-  box-shadow: var(--soroe-shadow-m);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+  box-shadow: var(--najimu-shadow-m);
 }
 
 /* A long text is read and mended in it, so it keeps its own lines. Two classes: `TextArea` has a width */

@@ -3,7 +3,7 @@
 import type { Shape } from '@meguri-dev/core';
 import { canStack, MOST_COLUMNS, MOST_GAP, withColumns } from '@meguri-dev/core/internal';
 
-import { Choice } from '#soroe-ui';
+import { Choice } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { SomeProps } from './formatParts';

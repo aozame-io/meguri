@@ -6,6 +6,7 @@ import { render } from 'preact';
 
 import { EVENTS, type Here } from './events';
 import { FlowEditor, type Flow, type Listen } from './flowEditor';
+import { followTheme } from './theme';
 
 /** Waits a moment for the server, so that the map is fitted between the panels that it will have. A later answer counts too. */
 const asked = (key: string): Promise<Here | undefined> =>
@@ -26,6 +27,7 @@ export async function showFlow(
   flow: Flow,
 ): Promise<(content: string) => void> {
   const [first, answer] = await Promise.all([readDiagram(flow.content), asked(flow.key)]);
+  followTheme(element);
   let told: ((content: string) => void) | undefined;
   const listen: Listen = (next) => {
     told = next;

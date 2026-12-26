@@ -19,7 +19,7 @@
     "url": "git+https://github.com/aozame-io/meguri.git",
     "directory": "packages/core"
   },
-  "//": "npm に出す形は pack.ts が作る（mise run pack → dist/core）。ここは元のファイルで、exports はエディターと試験が読む。まだ公開しないので private。Soroe UI もフレームワークも import しない（tests/boundaries.test.ts が確かめる）。./internal は meguri だけが使う",
+  "//": "npm に出す形は pack.ts が作る（mise run pack → dist/core）。ここは元のファイルで、exports はエディターと試験が読む。まだ公開しないので private。Najimu もフレームワークも import しない（tests/boundaries.test.ts が確かめる）。./internal は meguri だけが使う",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

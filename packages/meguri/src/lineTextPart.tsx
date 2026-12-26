@@ -3,7 +3,7 @@
 import type { Commands, Line, Shape } from '@meguri-dev/core';
 import { patched, withLine } from '@meguri-dev/core/internal';
 
-import { Button } from '#soroe-ui';
+import { Button } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { PanelProps } from './formatParts';

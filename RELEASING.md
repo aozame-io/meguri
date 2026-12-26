@@ -37,15 +37,14 @@
 1. `mise run release:version 0.1.0-alpha.1` で 3 つの版を書き換え、PR で main に入れる
 2. GitHub の Actions で「公開の準備」を main で動かす。`mise run release:stage` と同じことをする
 3. npm の画面で中身を見て、`@meguri-dev/core` から順に承認する
-4. 入れて動くか確かめる: 空のフォルダで `bun add meguri@alpha @soroe/ui@alpha react`
+4. 入れて動くか確かめる: 空のフォルダで `bun add meguri@alpha @najimu/ui react`
 
 版の書き方で、npm での印が決まります。`0.1.0-alpha.1` は `alpha`、`0.1.0` は `latest` です。ただし、最初に出した版には `latest` も付きます。
 
 ## 気を付けること
 
 - 公開した版は、同じ番号で出し直せない。間違えたら次の番号で出す
-- `@soroe/ui` の `latest` は、いまは古い `0.0.5`（2026 年 12 月 25 日）。pnpm と bun は、印を書かずに入れるとこれを選び、エディターと合わない。使い方の説明では必ず `@soroe/ui@alpha` と書く。soroe が `latest` を付け直したら、この注意を消す
-- `@soroe/ui` の `>=0.1.0-alpha.8` という指定は、`0.2.0-alpha.0` のような次の試しの版を含まない。soroe がそこへ進んだら、版を上げて出し直す
+- `@najimu/ui` は `^0.1.0` と指定している。1.0 までは名前や props が変わることがあるので、`0.2.0` は入らない。Najimu がそこへ進んだら、試してから版を上げて出し直す
 
 ## 元にした資料
 

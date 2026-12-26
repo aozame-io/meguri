@@ -5,7 +5,7 @@ import type { TraitState } from '@meguri-dev/core/internal';
 
 import { PlusIcon, TrashIcon } from '#icons';
 import { useRef, useState } from '#jsx';
-import { Muted, TextField, ToolButton } from '#soroe-ui';
+import { Muted, TextField, ToolButton } from '#najimu-ui';
 
 import type { KeyEvent } from './events';
 import { ChooseRow, TextRow } from './fields';

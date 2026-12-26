@@ -1,8 +1,8 @@
 /*
- * The drawing on the screen (editor/stage.ts), and the small picture of its page (editor/minimap.ts). Where Soroe UI is on
+ * The drawing on the screen (editor/stage.ts), and the small picture of its page (editor/minimap.ts). Where Najimu is on
  * the page, its tokens and its layer come first; without it the values here do.
  */
-@layer soroe, meguri;
+@layer najimu, meguri;
 
 @layer meguri {
   .meguri-canvas {
@@ -63,7 +63,7 @@
   .meguri-screen {
     position: absolute;
     top: 0;
-    /* stylelint-disable-next-line soroe/both-directions -- a place in the drawing counts from the left, whichever way the page is written */
+    /* stylelint-disable-next-line najimu/both-directions -- a place in the drawing counts from the left, whichever way the page is written */
     left: 0;
     overflow: hidden;
     outline: none;
@@ -311,7 +311,7 @@
 
   /* Over the drawing and its overlay, inside the frame: neither may hide it. A press shows where it is by itself */
   .meguri-canvas:focus-visible:not([data-pointer]) {
-    outline: 2px solid var(--soroe-accent-text, light-dark(#2a5bd7, #7ba0ff));
+    outline: 2px solid var(--najimu-accent-text, light-dark(#2a5bd7, #7ba0ff));
     outline-offset: -2px;
   }
 
@@ -365,7 +365,7 @@
   .meguri-play-scroll > .meguri-play-scroll {
     position: absolute;
     inset: 0 auto auto;
-    /* stylelint-disable-next-line soroe/both-directions -- a place on the screen counts from the left, whichever way the page is written */
+    /* stylelint-disable-next-line najimu/both-directions -- a place on the screen counts from the left, whichever way the page is written */
     left: 0;
     overflow: auto;
     overscroll-behavior: contain;
@@ -383,7 +383,7 @@
   .meguri-play-scroll > button {
     position: absolute;
     inset: 0 auto auto;
-    /* stylelint-disable-next-line soroe/both-directions -- a place on the screen counts from the left, whichever way the page is written */
+    /* stylelint-disable-next-line najimu/both-directions -- a place on the screen counts from the left, whichever way the page is written */
     left: 0;
     box-sizing: border-box;
     padding: 0;
@@ -413,7 +413,7 @@
   .meguri-field {
     position: absolute;
     box-sizing: border-box;
-    padding: var(--soroe-space-2xs, 2px);
+    padding: var(--najimu-space-2xs, 2px);
     margin: 0;
     overflow: hidden;
     line-height: 1.2;
@@ -426,7 +426,7 @@
     outline: 2px solid light-dark(#2a5bd7, #7ba0ff);
     background: light-dark(#fff, #1a1a1a);
     border: 0;
-    border-radius: var(--soroe-radius-s, 4px);
+    border-radius: var(--najimu-radius-s, 4px);
   }
 
   /* The page gives it a size and a place. A grid of one cell, so that this asks for no `position` */
@@ -470,13 +470,13 @@
   .meguri-pin {
     position: absolute;
     top: -28px;
-    /* stylelint-disable-next-line soroe/both-directions -- a place in the drawing counts from the left, whichever way the page is written */
+    /* stylelint-disable-next-line najimu/both-directions -- a place in the drawing counts from the left, whichever way the page is written */
     left: 0;
     box-sizing: border-box;
     min-width: 28px;
     height: 28px;
     padding: 0 6px;
-    font: bold 13px/1 var(--soroe-font, sans-serif);
+    font: bold 13px/1 var(--najimu-font, sans-serif);
     color: light-dark(#fff, #1a1a1a);
     white-space: nowrap;
     pointer-events: auto;

@@ -1,18 +1,18 @@
 /* The page gives it its place beside the field */
 .letters {
   position: absolute;
-  z-index: var(--soroe-layer-raised);
+  z-index: var(--najimu-layer-raised);
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   align-items: center;
   width: max-content;
-  padding: var(--soroe-space-2xs);
-  background: var(--soroe-surface);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-m);
-  box-shadow: var(--soroe-shadow-m);
+  padding: var(--najimu-space-2xs);
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+  box-shadow: var(--najimu-shadow-m);
 }
 
 .colors {
@@ -27,9 +27,9 @@
   cursor: pointer;
   background: radial-gradient(circle, currentcolor 0.5rem, transparent 0.55rem) border-box no-repeat;
   border: 2px solid transparent;
-  border-radius: var(--soroe-radius-s);
+  border-radius: var(--najimu-radius-s);
 }
 
 .color[aria-pressed="true"] {
-  border-color: var(--soroe-accent);
+  border-color: var(--najimu-accent);
 }

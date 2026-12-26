@@ -46,7 +46,7 @@ async function bundle(app: string, framework: Framework): Promise<void> {
 /** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
 import { DiagramEditor, readDrawio, writeDrawio } from 'meguri/${framework}';
 import { useState } from '${HOOKS[framework]}';
-import { UiProvider } from '@soroe/ui/${framework}';
+import { UiProvider } from '@najimu/ui/${framework}';
 ${MOUNT[framework]}
 const first = await readDrawio(await (await fetch('/sample.drawio')).text());
 window.edits = 0;
@@ -96,7 +96,9 @@ export async function sampleApp(file: string): Promise<SampleApp> {
     packCore(join(app, 'node_modules/@meguri-dev/core')),
     packDiagram(join(app, 'node_modules/meguri')),
     // Copied, not linked: what it imports has to be found from the app
-    cp(installed('@soroe/ui'), join(app, 'node_modules/@soroe/ui'), { recursive: true }),
+    ...['@najimu/ui', '@najimu/core', '@najimu/theme'].map((name) =>
+      cp(installed(name), join(app, 'node_modules', name), { recursive: true }),
+    ),
   ]);
   await Promise.all(
     ['react', 'react-dom', 'scheduler', 'preact', 'hono'].map((name) =>

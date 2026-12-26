@@ -3,7 +3,7 @@
 import type { Commands, Shape } from '@meguri-dev/core';
 import { NO_CROP } from '@meguri-dev/core/internal';
 
-import { Button } from '#soroe-ui';
+import { Button } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { DiagramWords } from './words';

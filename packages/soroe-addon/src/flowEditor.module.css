@@ -1,24 +1,24 @@
 /* As wide as the window: the text column of docs pages is too narrow for a map */
 .flow {
-  /* stylelint-disable-next-line soroe/token-values -- the width of the window, not a space */
-  margin-inline: calc(50% - 50vw + var(--soroe-space-xl));
-  font-size: var(--soroe-text-m);
-  color: var(--soroe-text);
+  /* stylelint-disable-next-line najimu/token-values -- the width of the window, not a space */
+  margin-inline: calc(50% - 50vw + var(--najimu-space-xl));
+  font-size: var(--najimu-text-m);
+  color: var(--najimu-text);
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-m);
+  gap: var(--najimu-space-m);
   align-items: center;
-  min-height: var(--soroe-control-l);
-  margin-block-end: var(--soroe-space-m);
+  min-height: var(--najimu-control-l);
+  margin-block-end: var(--najimu-space-m);
 }
 
 .title {
   flex: 1;
   margin: 0;
-  font-size: var(--soroe-text-xl);
+  font-size: var(--najimu-text-xl);
 }
 
 .editor {

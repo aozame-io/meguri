@@ -1,41 +1,41 @@
 /* The shapes to put on the page */
 .find {
-  padding: var(--soroe-space-s);
+  padding: var(--najimu-space-s);
 }
 
 /* The button that empties it is not there yet, and the column has no room to spare for the words */
 .find input:placeholder-shown {
-  padding-inline-end: var(--soroe-space-2xs);
+  padding-inline-end: var(--najimu-space-2xs);
 }
 
 .nothing {
   margin: 0;
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
 }
 
 .nothing:not(:empty) {
-  padding: var(--soroe-space-s);
+  padding: var(--najimu-space-s);
 }
 
 .kinds {
-  padding: 0 var(--soroe-space-s);
+  padding: 0 var(--najimu-space-s);
 }
 
 /* From the edge, and not from the words of the title: three beside each other */
 .kind {
-  margin-inline-start: calc(-1 * (var(--soroe-icon-m) + var(--soroe-space-s)));
+  margin-inline-start: calc(-1 * (var(--najimu-icon-m) + var(--najimu-space-s)));
 }
 
 .palette,
 .kind {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
 }
 
 .palette {
-  padding: 0 var(--soroe-space-s) var(--soroe-space-s);
+  padding: 0 var(--najimu-space-s) var(--najimu-space-s);
 }
 
 /* In the format panel, which has edges of its own, and other parts below */
@@ -65,7 +65,7 @@
 
 /* A part that hides what is behind it */
 .covers {
-  fill: var(--soroe-surface);
+  fill: var(--najimu-surface);
 }
 
 /* A sign that is filled */
@@ -80,8 +80,8 @@
 
 /* The shapes that the reader kept */
 .owns {
-  padding: var(--soroe-space-s);
-  border-block-start: 1px solid var(--soroe-border);
+  padding: var(--najimu-space-s);
+  border-block-start: 1px solid var(--najimu-border);
 }
 
 .head {
@@ -93,8 +93,8 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
+  font-size: var(--najimu-text-s);
+  font-weight: var(--najimu-weight-bold);
 }
 
 .kit-name {
@@ -103,16 +103,16 @@
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-normal);
-  color: var(--soroe-text-muted);
+  font-size: var(--najimu-text-s);
+  font-weight: var(--najimu-weight-normal);
+  color: var(--najimu-text-muted);
   white-space: nowrap;
 }
 
 .none {
   margin: 0;
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
 }
 
 .own-list {
@@ -129,13 +129,13 @@
 .own .own-shape {
   display: flex;
   flex: 1;
-  gap: var(--soroe-space-xs);
+  gap: var(--najimu-space-xs);
   align-items: center;
   width: auto;
   min-width: 0;
-  padding: 0 var(--soroe-space-2xs);
+  padding: 0 var(--najimu-space-2xs);
   font: inherit;
-  font-size: var(--soroe-text-s);
+  font-size: var(--najimu-text-s);
   cursor: grab;
 }
 
@@ -147,9 +147,9 @@
   width: 2rem;
   height: 2rem;
   overflow: hidden;
-  /* stylelint-disable-next-line soroe/token-values -- the paper of the drawing, white in both themes */
+  /* stylelint-disable-next-line najimu/token-values -- the paper of the drawing, white in both themes */
   background: #fff;
-  border-radius: var(--soroe-radius-s);
+  border-radius: var(--najimu-radius-s);
 }
 
 .own-picture img {

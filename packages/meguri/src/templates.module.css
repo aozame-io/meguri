@@ -6,15 +6,15 @@
 
 .title {
   margin: 0;
-  margin-block: var(--soroe-space-s) var(--soroe-space-2xs);
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
+  margin-block: var(--najimu-space-s) var(--najimu-space-2xs);
+  font-size: var(--najimu-text-s);
+  font-weight: var(--najimu-weight-bold);
 }
 
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: var(--soroe-space-s);
+  gap: var(--najimu-space-s);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -23,13 +23,13 @@
 /* Two classes: a `Tool` is a square of its own size */
 .cards .card {
   display: grid;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   justify-content: stretch;
   width: 100%;
   height: auto;
-  padding: var(--soroe-space-2xs);
+  padding: var(--najimu-space-2xs);
   font: inherit;
-  font-size: var(--soroe-text-s);
+  font-size: var(--najimu-text-s);
   text-align: center;
 }
 
@@ -37,12 +37,12 @@
 .picture {
   display: block;
   height: 6.5rem;
-  padding: var(--soroe-space-2xs);
+  padding: var(--najimu-space-2xs);
   overflow: hidden;
-  /* stylelint-disable-next-line soroe/token-values -- the paper of the drawing, white in both themes */
+  /* stylelint-disable-next-line najimu/token-values -- the paper of the drawing, white in both themes */
   background: #fff;
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
 }
 
 .picture img {

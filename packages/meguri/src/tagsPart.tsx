@@ -5,7 +5,7 @@ import { tagsIn } from '@meguri-dev/core/internal';
 
 import { EyeIcon, EyeOffIcon, PlusIcon } from '#icons';
 import { useRef, useState } from '#jsx';
-import { Choice, Muted, TextField, Tool, ToolButton } from '#soroe-ui';
+import { Choice, Muted, TextField, Tool, ToolButton } from '#najimu-ui';
 
 import type { KeyEvent } from './events';
 import type { DiagramWords } from './words';

@@ -8,8 +8,8 @@
 
 | 場所                   | 中身                                                                                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `packages/core`        | 図の本体。読み書き、SVG と PNG、画面での操作。Soroe UI もフレームワークも使わない                          |
-| `packages/meguri`      | `core` に、Soroe UI のパネルを付けたエディター。React、Preact、hono/jsx で使える                           |
+| `packages/core`        | 図の本体。読み書き、SVG と PNG、画面での操作。Najimu もフレームワークも使わない                            |
+| `packages/meguri`      | `core` に、Najimu のパネルを付けたエディター。React、Preact、hono/jsx で使える                             |
 | `packages/app`         | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                                              |
 | `packages/demo`        | 入れる前に試せるページ。1 つの HTML で、サーバーなしで開ける（`mise run build:demo`）                      |
 | `packages/shell`       | 作ってある Web アプリを、OS の WebView を使って自分の窓で開く小さな枠（試作）                              |

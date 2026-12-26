@@ -4,7 +4,7 @@ import type { MatchRule, Rule, ScaleRule } from '@meguri-dev/core';
 import { RULE_SIGNS } from '@meguri-dev/core/internal';
 
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '#icons';
-import { Choice, Muted, ToolButton } from '#soroe-ui';
+import { Choice, Muted, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow, TextRow } from './fields';
 import { swatchesOf } from './swatches';

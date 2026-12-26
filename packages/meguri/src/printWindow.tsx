@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { useState } from '#jsx';
-import { Button, Dialog, DialogActions, Muted } from '#soroe-ui';
+import { Button, Dialog, DialogActions, Muted } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { Pictured } from './pictureWindow';

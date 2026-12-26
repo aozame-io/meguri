@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { type Combine, COMBINES } from '@meguri-dev/core/internal';
 
 import { useState } from '#jsx';
-import { Muted, ToolButton } from '#soroe-ui';
+import { Muted, ToolButton } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 

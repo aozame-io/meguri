@@ -1,4 +1,4 @@
-/** What this package may import. Soroe UI and the frameworks would come to everyone who only shows a drawing. */
+/** What this package may import. Najimu and the frameworks would come to everyone who only shows a drawing. */
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 

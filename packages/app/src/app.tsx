@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import type { Pwa } from '@okeru/okeru';
-import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@soroe/ui/preact';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor } from 'meguri/preact';
 
@@ -21,7 +21,7 @@ export type AppProps = {
   pwa: Pick<Pwa, 'get' | 'subscribe' | 'install' | 'update'>;
 };
 
-/** What the parts of Soroe UI say themselves, such as the name of a button that closes. */
+/** What the parts of Najimu say themselves, such as the name of a button that closes. */
 const WORDS = { ja, 'zh-Hans': zhHans };
 const QUESTION = 'question';
 

@@ -11,7 +11,7 @@ import {
 
 import { FolderOpenIcon, PlusIcon, SyncIcon, TrashIcon } from '#icons';
 import { useRef } from '#jsx';
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import { ComponentItems } from './componentList';
 import { OPENED, openedFile, type Failure } from './downloads';

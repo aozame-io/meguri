@@ -1,7 +1,7 @@
 import type { Preview } from '@soroe/soroe';
 
-import '@soroe/ui/fonts.css';
-import '@soroe/ui/styles/base.css';
+import '@najimu/theme/fonts.css';
+import '@najimu/theme/styles.css';
 import { withSurface } from '../stories/withSurface';
 import { LOCALES } from '../texts/language';
 import { translate } from '../texts/translate';

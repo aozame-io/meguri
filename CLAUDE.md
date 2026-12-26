@@ -15,10 +15,10 @@
 - draw.io のコード、図形の素材、アイコン、ひな形、名前、ロゴを使わない。`.drawio` を読み書きできるという説明にだけ名前を使う。
 - Rust（`packages/core/engine`）を直したら、`mise run build:engine` で `src/engine/wasm.ts` を作り直して一緒にコミットする。
 - `packages/core/src/canvas/` は図を知らない土台。ほかのフォルダを import しない（`tests/canvas.test.ts` が見張る）。
-- `packages/core` は Soroe UI もフレームワークも import しない（`tests/boundaries.test.ts` が見張る）。`@meguri-dev/core/internal` は `packages/meguri` だけが使う。
+- `packages/core` は Najimu もフレームワークも import しない（`tests/boundaries.test.ts` が見張る）。`@meguri-dev/core/internal` は `packages/meguri` だけが使う。
 - `core/src/stage.css` とエディターの CSS で、同じ要素の同じプロパティーを書かない。どちらが勝つかが、読み込む順番で変わる。
 - `.drawio` の読めない所を捨てない。編集せずに保存したら、同じ要素と属性が戻る。
-- CSS のレイヤー `soroe` は Soroe UI と同じ順番で効かせるための名前なので、変えない。
+- CSS のレイヤー `najimu` は Najimu と同じ順番で効かせるための名前なので、変えない。
 - エディターの見た目や操作を足したら、`packages/catalog/stories` にストーリーを足す。名前と説明の訳は `packages/catalog/texts` に書く（`tests/texts.test.ts` が見張る）。
 - CI は、カタログの見た目を PR の向き先と比べ、違いがあれば落とす。`visual-report` を見て、わざと変えたものなら PR に「見た目の変更」のラベルを付け、落ちたジョブだけ回し直す。
 - npm への公開は `RELEASING.md` の手順で行い、最後の承認は人がする。

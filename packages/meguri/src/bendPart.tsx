@@ -3,7 +3,7 @@
 import type { Commands, Line } from '@meguri-dev/core';
 
 import { ArrowUpDownIcon, PlusIcon, ResetIcon, TrashIcon } from '#icons';
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { SomeProps } from './formatParts';

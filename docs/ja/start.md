@@ -16,10 +16,10 @@ cd my-app
 ## 2. パッケージ
 
 ```sh
-npm install meguri@alpha @soroe/ui@alpha   # or bun add, pnpm add, yarn add
+npm install meguri@alpha @najimu/ui   # or bun add, pnpm add, yarn add
 ```
 
-どちらにも `@alpha` を付けます。付けないと、古い `@soroe/ui` を選ぶパッケージマネージャーがあり、エディターが動きません。
+`meguri` には `@alpha` を付けます。まだ試しの版しかありません。エディターは `@najimu/ui` 0.1 で動きます。
 
 ## 3. エディター
 
@@ -59,7 +59,7 @@ export default function Plan() {
 `src/App.tsx` で表示します。`UiProvider` はアプリ全体を 1 回だけ囲みます。明るいテーマと暗いテーマ、言葉がエディターに伝わります。
 
 ```tsx file=src/App.tsx
-import { UiProvider } from '@soroe/ui/react';
+import { UiProvider } from '@najimu/ui/react';
 
 import Plan from './Plan';
 

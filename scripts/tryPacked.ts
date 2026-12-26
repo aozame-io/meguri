@@ -74,7 +74,7 @@ async function install(app: string, ours: Record<string, string>): Promise<void>
     dependencies: {
       ...ours,
       '@soroe/soroe': addon.devDependencies['@soroe/soroe'],
-      '@soroe/ui': tested['@soroe/ui'],
+      '@najimu/ui': tested['@najimu/ui'],
       hono: tested.hono,
       preact: tested.preact,
       react: tested.react,
@@ -124,7 +124,7 @@ async function tryExample(app: string, ours: Record<string, string>): Promise<vo
     ...example,
     dependencies: {
       ...example.dependencies,
-      '@soroe/ui': editor.devDependencies['@soroe/ui'],
+      '@najimu/ui': editor.devDependencies['@najimu/ui'],
       meguri: ours['meguri'],
     },
     overrides: ours,

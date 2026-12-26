@@ -4,7 +4,7 @@ import type { Stage } from '@meguri-dev/core';
 
 import { BoldIcon, EraserIcon, ItalicIcon, MinusIcon, PlusIcon, UnderlineIcon } from '#icons';
 import { useLayoutEffect, useRef } from '#jsx';
-import { ToolButton } from '#soroe-ui';
+import { ToolButton } from '#najimu-ui';
 
 import { StrikeIcon } from './strikeIcon';
 import { swatchesOf } from './swatches';

@@ -2,16 +2,16 @@
 .head {
   display: flex;
   flex-direction: column;
-  gap: var(--soroe-space-s);
+  gap: var(--najimu-space-s);
   align-items: flex-start;
-  padding: var(--soroe-space-s);
-  border-block-end: 1px solid var(--soroe-border);
+  padding: var(--najimu-space-s);
+  border-block-end: 1px solid var(--najimu-border);
 }
 
 .title {
   margin: 0;
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
+  font-size: var(--najimu-text-s);
+  font-weight: var(--najimu-weight-bold);
 }
 
 .list,
@@ -26,19 +26,19 @@
 .comment {
   display: flex;
   flex-direction: column;
-  gap: var(--soroe-space-xs);
-  padding: var(--soroe-space-s);
-  border-block-end: 1px solid var(--soroe-border);
+  gap: var(--najimu-space-xs);
+  padding: var(--najimu-space-s);
+  border-block-end: 1px solid var(--najimu-border);
 }
 
 .comment[data-open] {
-  box-shadow: inset 3px 0 var(--soroe-accent);
+  box-shadow: inset 3px 0 var(--najimu-accent);
 }
 
 .replies {
-  gap: var(--soroe-space-s);
-  padding-inline-start: var(--soroe-space-s);
-  border-inline-start: 2px solid var(--soroe-border);
+  gap: var(--najimu-space-s);
+  padding-inline-start: var(--najimu-space-s);
+  border-inline-start: 2px solid var(--najimu-border);
 }
 
 /* A `Tool` is a square of its own size, and has another color under the pointer: that takes three classes */
@@ -49,24 +49,24 @@
   height: auto;
   padding: 0;
   font: inherit;
-  color: var(--soroe-text);
+  color: var(--najimu-text);
   text-align: start;
 }
 
 .who {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-xs);
+  gap: var(--najimu-space-xs);
   align-items: baseline;
 }
 
 .by {
-  font-weight: var(--soroe-weight-bold);
+  font-weight: var(--najimu-weight-bold);
   overflow-wrap: anywhere;
 }
 
 .time {
-  color: var(--soroe-text-muted);
+  color: var(--najimu-text-muted);
 }
 
 .text {
@@ -78,7 +78,7 @@
 .write {
   display: flex;
   flex-direction: column;
-  gap: var(--soroe-space-xs);
+  gap: var(--najimu-space-xs);
   align-items: flex-start;
   align-self: stretch;
 }
@@ -90,5 +90,5 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-xs);
+  gap: var(--najimu-space-xs);
 }

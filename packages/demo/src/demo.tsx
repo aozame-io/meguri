@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { Choice, TabPanel, Tabs, UiProvider, ja, zhHans } from '@soroe/ui/preact';
+import { Choice, TabPanel, Tabs, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { useState } from '#jsx';
@@ -16,7 +16,7 @@ export type DemoProps = Required<Pick<DiagramEditorProps, 'screens' | 'screenLis
   drawings: Drawings;
 };
 
-/** What the parts of Soroe UI say themselves. */
+/** What the parts of Najimu say themselves. */
 const WORDS = { ja, 'zh-Hans': zhHans };
 const HINTS = { flow: 'tryFlow', screens: 'tryScreens', empty: 'tryEmpty' } as const;
 const TABS = 'drawings';

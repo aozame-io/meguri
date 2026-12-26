@@ -5,7 +5,7 @@ import { around, familyOf, plain, type Entry } from '@meguri-dev/core/internal';
 
 import { ChevronRightIcon, EyeIcon, EyeOffIcon, LockIcon } from '#icons';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
-import { Muted, Tool, Tree, type TreeItem, type TreeRow } from '#soroe-ui';
+import { Muted, Tool, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
 
 import { cx } from './cx';
 import { kindNameOf } from './describe';
@@ -122,7 +122,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
           entry.isLocked && s['is-locked'],
         )}
         data-entry={id}
-        style={{ paddingInlineStart: `calc(${String(level - 1)} * var(--soroe-space-m))` }}
+        style={{ paddingInlineStart: `calc(${String(level - 1)} * var(--najimu-space-m))` }}
       >
         <span className={cx(s['arrow'], isOpen && s['is-open'])}>
           {item.children === undefined ? null : <ChevronRightIcon />}

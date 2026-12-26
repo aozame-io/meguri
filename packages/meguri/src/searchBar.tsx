@@ -5,7 +5,7 @@ import { found, isComposing } from '@meguri-dev/core/internal';
 
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon, PencilIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, SearchField, TextField, ToolButton } from '#soroe-ui';
+import { Button, SearchField, TextField, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';

@@ -2,13 +2,13 @@
 .explore {
   display: flex;
   flex-direction: column;
-  gap: var(--soroe-space-s);
+  gap: var(--najimu-space-s);
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--soroe-space-xs);
+  gap: var(--najimu-space-xs);
   align-items: center;
 }
 
@@ -20,7 +20,7 @@
 
 .levels {
   display: inline-flex;
-  gap: var(--soroe-space-2xs);
+  gap: var(--najimu-space-2xs);
   align-items: center;
   font-variant-numeric: tabular-nums;
 }
@@ -34,8 +34,8 @@
   display: flex;
   height: 60vh;
   overflow: hidden;
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
 }
 
 /* Only for screen readers */

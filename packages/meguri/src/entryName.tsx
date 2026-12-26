@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { useEffect, useRef } from '#jsx';
-import { TextField } from '#soroe-ui';
+import { TextField } from '#najimu-ui';
 
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 

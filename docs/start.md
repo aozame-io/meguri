@@ -16,10 +16,10 @@ cd my-app
 ## 2. The packages
 
 ```sh
-npm install meguri@alpha @soroe/ui@alpha   # or bun add, pnpm add, yarn add
+npm install meguri@alpha @najimu/ui   # or bun add, pnpm add, yarn add
 ```
 
-Write `@alpha` on both. Without it some package managers take an older `@soroe/ui`, which the editor does not work with.
+Write `@alpha` on `meguri`, which has no other version yet. The editor works with `@najimu/ui` 0.1.
 
 ## 3. The editor
 
@@ -60,7 +60,7 @@ Show it in `src/App.tsx`. `UiProvider` goes around the whole app, once: it gives
 language.
 
 ```tsx file=src/App.tsx
-import { UiProvider } from '@soroe/ui/react';
+import { UiProvider } from '@najimu/ui/react';
 
 import Plan from './Plan';
 

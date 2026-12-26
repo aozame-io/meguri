@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@meguri-dev/core": "workspace:*",
-    "@soroe/ui": "^0.1.0-alpha.8",
+    "@najimu/ui": "^0.1.0",
     "meguri": "workspace:*",
     "preact": "^11.3.0"
   },

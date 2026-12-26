@@ -1,4 +1,4 @@
-/** The stage alone on a page of a real Chrome: no Soroe UI, no framework and no CSS but its own. */
+/** The stage alone on a page of a real Chrome: no Najimu, no framework and no CSS but its own. */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
