@@ -25,7 +25,7 @@ export function longPressed(
 ): Drag | undefined {
   const { editor } = tools;
   const { fixed, tool } = editor.state();
-  if (tool !== 'select' && tool !== 'hand') return undefined;
+  if (tool !== 'select' && tool !== 'scale' && tool !== 'hand') return undefined;
   const { left, top } = host.getBoundingClientRect();
   const { target } = at;
   const spot = { target, clientX: left + at.at.x, clientY: top + at.at.y };

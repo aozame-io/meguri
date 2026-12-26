@@ -6,7 +6,6 @@ import { Choice } from '#najimu-ui';
 
 import { ChooseRow, ColorRow } from './fields';
 import type { SomeProps } from './formatParts';
-import { swatchesOf } from './swatches';
 
 /** From the upper left corner on, line by line. */
 const PLACES = [
@@ -42,7 +41,6 @@ export function TextPlaceRows({ words, look, hasPlace, set }: TextPlaceRowsProps
       valign: y === 0 ? 'middle' : y < 0 ? 'bottom' : 'top',
     });
   };
-  const colors = { swatches: swatchesOf(words.colorNames), swatchesLabel: words.swatches };
   return (
     <>
       {hasPlace ? (
@@ -70,14 +68,14 @@ export function TextPlaceRows({ words, look, hasPlace, set }: TextPlaceRowsProps
         </>
       ) : null}
       <ColorRow
-        {...colors}
+        words={words}
         label={words.textBack}
         value={look.back}
         standard="#ffffff"
         onChange={(back) => set({ back }, 'textBack')}
       />
       <ColorRow
-        {...colors}
+        words={words}
         label={words.textEdge}
         value={look.edge}
         standard="#000000"

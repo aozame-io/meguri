@@ -12,7 +12,6 @@ import {
 
 import { ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
-import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
 
@@ -59,8 +58,7 @@ export function EdgeRows({
             label={words.shadowColor}
             value={shade.color}
             onChange={(color) => cast({ color: color ?? SHADE.color })}
-            swatches={swatchesOf(words.colorNames)}
-            swatchesLabel={words.swatches}
+            words={words}
           />
           <NumberRow
             label={words.shadowOpacity}

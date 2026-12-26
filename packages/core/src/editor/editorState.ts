@@ -8,7 +8,7 @@ import type { Moment } from './moments';
 import type { Shaping } from './shaping';
 import type { Standard } from './standard';
 
-export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
+export type ToolName = 'select' | 'scale' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
 export type EditorState = {
   readonly history: History<Moment>;
   /** The page as it looks in the middle of a drag, before that is an edit. */
