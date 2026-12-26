@@ -4,7 +4,7 @@ use crate::parts::{Part, Spot};
 use crate::reading::Reader;
 use std::collections::HashMap;
 use vello_common::TextureId;
-use vello_common::kurbo::{Affine, Rect};
+use vello_common::kurbo::{Affine, Rect, Vec2};
 use vello_gpu::{
     RenderSettings, Resources, Scene, WebGlRenderOptions, WebGlRenderTarget, WebGlRenderer,
     WebGlTextureBindings,
@@ -115,56 +115,72 @@ impl Painter {
     pub fn forget_stamps(&mut self) {
         self.round += 1;
     }
-    /// Puts what is seen together, for a screen of `size` dots and a view with `at`: the scale, and how far the sheet is moved. `now` is
-    /// the time for what moves, and left out where nothing does. Says whether something moves; nothing when there is no room for all
-    /// stamps.
+    /// The boxes (left, top, right, bottom) of the things with these numbers.
+    pub fn boxes(&self, numbers: &[u32]) -> Vec<f64> {
+        let known = numbers.iter().filter_map(|number| self.things.get(number));
+        known
+            .flat_map(|Part { bounds, .. }| [bounds.x0, bounds.y0, bounds.x1, bounds.y1])
+            .collect()
+    }
+    /// Puts what is seen together, for a screen of `size` dots and a view with `at`: the scale, and where the zero of the drawing is, in
+    /// dots. `area` is the part of the screen that is painted: left, top, width and height. `now` is the time for what moves, and left out
+    /// where nothing does. Says whether something moves, or, for a part, whether that cannot be painted alone; nothing when there is no
+    /// room for all stamps.
     pub fn lay(
         &mut self,
         stamps: &Stamps,
         size: &[u16],
         at: &[f64],
+        area: &[u16],
         is_quick: bool,
         now: Option<f64>,
     ) -> Option<bool> {
-        let (&[wide, high], &[scale, x, y]) = (size, at) else {
+        let (&[wide, high], &[scale, x, y], &[left, top, width, height]) = (size, at, area) else {
             return None;
         };
-        if (self.scene.width(), self.scene.height()) == (wide, high) {
+        if (self.scene.width(), self.scene.height()) == (width, height) {
             self.scene.reset();
         } else {
-            self.scene = Scene::new(wide, high);
+            self.scene = Scene::new(width, height);
         }
+        let is_whole = (width, height) == (wide, high);
+        let from = (-f64::from(left), -f64::from(top));
         let mut painting = Painting {
             scene: &mut self.scene,
             drawer: &mut Asking {
                 stamps,
                 round: self.round,
             },
-            sight: Rect::new(0.0, 0.0, wide.into(), high.into()),
+            sight: Rect::new(0.0, 0.0, wide.into(), high.into()) + Vec2::from(from),
+            area: Rect::new(0.0, 0.0, width.into(), height.into()),
             is_quick,
             round: self.round,
             now,
             is_moving: false,
+            is_blurred: false,
         };
-        let at = Affine::scale(scale) * Affine::translate((x, y));
+        let at = Affine::translate((x + from.0, y + from.1)) * Affine::scale(scale);
         let mut seen = self
             .order
             .iter()
             .filter_map(|number| self.things.get(number));
         match seen.try_for_each(|part| painting.part(part, at)) {
-            Ok(()) => Some(painting.is_moving),
+            Ok(()) => Some(painting.is_moving || (!is_whole && painting.is_blurred)),
             Err(Full) => None,
         }
     }
-    /// Paints what was laid. The stamps are on their textures now. `false` when it cannot be done.
-    pub fn paint(&mut self) -> bool {
+    /// Paints what was laid, with its left upper corner there, and nothing around it. The stamps are on their textures now. `false` when
+    /// it cannot be done.
+    pub fn paint(&mut self, left: i32, top: i32) -> bool {
+        let mut options = WebGlRenderOptions::default();
+        options.offset = (left, top);
         self.renderer
             .render(
                 &self.scene,
                 &mut self.resources,
                 WebGlRenderTarget::DrawingBuffer,
                 &self.textures,
-                WebGlRenderOptions::default(),
+                options,
             )
             .is_ok()
     }

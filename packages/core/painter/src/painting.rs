@@ -24,8 +24,10 @@ pub trait Drawer {
 pub struct Painting<'a, D> {
     pub scene: &'a mut Scene,
     pub drawer: &'a mut D,
-    /// All that is seen, in the dots of the screen.
+    /// All that is seen, in the dots of the scene.
     pub sight: Rect,
+    /// The part of it that is painted.
+    pub area: Rect,
     /// While the view is zoomed, stamps of about the right size do.
     pub is_quick: bool,
     /// The round of the textures.
@@ -34,6 +36,8 @@ pub struct Painting<'a, D> {
     pub now: Option<f64>,
     /// Something is painted that moves.
     pub is_moving: bool,
+    /// Something is painted whose look goes by what is around it.
+    pub is_blurred: bool,
 }
 /// There was no room for a stamp.
 pub struct Full;
@@ -48,7 +52,7 @@ fn scale_of(at: Affine) -> f64 {
 impl<D: Drawer> Painting<'_, D> {
     /// `at`: from the units of the drawing to the dots of the screen.
     pub fn part(&mut self, part: &Part, at: Affine) -> Result<(), Full> {
-        if is_apart(at.transform_rect_bbox(part.bounds), self.sight) {
+        if is_apart(at.transform_rect_bbox(part.bounds), self.area) {
             return Ok(());
         }
         match &part.what {
@@ -70,6 +74,7 @@ impl<D: Drawer> Painting<'_, D> {
         }
         let filter = group.filter.as_ref();
         let filter = filter.filter(|filter| crate::parts::spread(filter) * scale_of(at) > SHARP);
+        self.is_blurred |= filter.is_some();
         let is_layer = filter.is_some() || group.faint < 1.0;
         if is_layer {
             let faint = (group.faint < 1.0).then_some(group.faint);

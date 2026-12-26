@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
 import { handsOn } from '../../../tests/handsOn';
+import { colorOn, farthest, pictureOf } from './pictures';
 import { cells, fileOf, vertex } from './samples';
 
 warmChrome();
@@ -145,6 +146,43 @@ test('a shape goes with the pointer as ever', async () => {
   await drag(from, [from[0] + 60, from[1]]);
   expect(await xOf('a')).toBeGreaterThan(40);
 });
+test('after a push and a drag, it looks as if all of it were painted anew, though only parts were', async () => {
+  await show('many');
+  await painted();
+  await view.evaluate(`(() => {
+    const { prototype } = WebGL2RenderingContext;
+    const { blitFramebuffer } = prototype;
+    window.copies = 0;
+    prototype.blitFramebuffer = function (...asked) {
+      window.copies += 1;
+      return blitFramebuffer.apply(this, asked);
+    };
+  })()`);
+  const push = `(() => {
+    const { view } = window.stage.editor.state();
+    window.stage.editor.set({ view: { ...view, x: view.x + 7, y: view.y - 5 } });
+  })()`;
+  await view.evaluate(push);
+  await view.evaluate(`new Promise((next) => requestAnimationFrame(() => next(1)))`);
+  await view.evaluate(push);
+  const from = onPage(6, 20);
+  await drag(from, [from[0] + 90, from[1] + 50]);
+  await view.evaluate(`window.stage.editor.select([]), 1`);
+  await Bun.sleep(300);
+  // A picture as a whole takes one
+  expect(await view.evaluate<number>('window.copies')).toBeGreaterThan(6);
+  const parts = await pictureOf(view);
+  await view.evaluate(`(async () => {
+    const { editor } = window.stage;
+    const { view } = editor.state();
+    editor.set({ view: { ...view, scale: 1.5 } });
+    await new Promise((next) => requestAnimationFrame(next));
+    editor.set({ view });
+  })()`);
+  await Bun.sleep(300);
+  const whole = await pictureOf(view);
+  expect(await farthest(view, parts, whole)).toBeLessThan(4);
+});
 test('of a large drawing, only the things around the pointer are there, and take it', async () => {
   await show('many');
   await painted();
@@ -157,16 +195,7 @@ test('of a large drawing, only the things around the pointer are there, and take
   ).toBeLessThan(-40);
   expect(await view.evaluate<string[]>('window.stage.editor.selection()')).toEqual(['m0']);
 });
-/** A dot of the window as a person sees it, without anything that would paint the drawing again. */
-async function seenAt(x: number, y: number): Promise<string> {
-  const picture = await view.screenshot({ format: 'png', encoding: 'base64' });
-  return view.evaluate<string>(`(async () => {
-    const image = await createImageBitmap(await (await fetch('data:image/png;base64,${picture}')).blob());
-    const pen = new OffscreenCanvas(1, 1).getContext('2d');
-    pen.drawImage(image, ${String(-x)} * devicePixelRatio, ${String(-y)} * devicePixelRatio);
-    return [...pen.getImageData(0, 0, 1, 1).data].join(' ');
-  })()`);
-}
+const seenAt = (x: number, y: number): Promise<string> => colorOn(view, x, y);
 test('it takes the colors of the theme when that changes', async () => {
   await show('white');
   await painted();
