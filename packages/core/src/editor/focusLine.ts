@@ -2,7 +2,8 @@
 import { hasKeys } from './waiting';
 
 export function watchFocus(host: HTMLElement, onFocus: () => void, signal: AbortSignal): void {
-  host.addEventListener('focus', onFocus, { signal });
+  // Also when it comes back to a field that waits
+  host.addEventListener('focus', onFocus, { signal, capture: true });
   host.addEventListener(
     'blur',
     ({ relatedTarget }) => {

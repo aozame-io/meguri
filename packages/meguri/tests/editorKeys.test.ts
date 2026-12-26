@@ -78,6 +78,26 @@ describe('text', () => {
     expect(field.className).toBe('meguri-field');
     expect(field.textContent).toBe('One');
   });
+  test('the focus comes back to the field that waits, for what is chosen by then', async () => {
+    await open({ diagram: pair });
+    await press(thing('a'), 60, 60);
+    const field = one('.meguri-waiting');
+    // As a menu does: it takes the focus, and gives it back to where that was
+    one('aside button').focus();
+    await flush();
+    expect(field.isConnected).toBe(true);
+    expect(canvas().tabIndex).toBe(0);
+    canvas().focus();
+    await flush();
+    expect(document.activeElement).toBe(field);
+    await key('Tab');
+    expect(document.activeElement?.className).toBe('meguri-waiting');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Text: Two');
+    expect(all('.meguri-waiting')).toHaveLength(1);
+    await key('Escape');
+    expect(document.activeElement).toBe(canvas());
+    expect(all('.meguri-waiting')).toEqual([]);
+  });
   test('no field waits while the drawing is only read, or while more than one thing is chosen', async () => {
     await open({ diagram: pair });
     await press(thing('a'), 60, 60);

@@ -9,7 +9,7 @@ import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
 import { createLetterField, type LetterField } from './letterField';
 import { placeOf, putBeside } from './typingPlace';
-import { WAITING } from './waiting';
+import { hasKeys, WAITING } from './waiting';
 
 export type Typing = {
   /** Opens, moves or closes the field, as the state of the editor says. */
@@ -42,6 +42,15 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
   let open: { id: string; field: LetterField; before: RichText; isWaiting: boolean } | undefined;
   /** What the drawing had before a field waited in it. */
   let tabIndex: number | undefined;
+  /** The way back with Shift and Tab would end at the drawing, and so here again. */
+  const skip = (): void => {
+    tabIndex ??= host.tabIndex;
+    host.tabIndex = -1;
+  };
+  const wait = (field: LetterField): void => {
+    if (field.element !== sheet.activeElement) field.focus();
+    skip();
+  };
   const reachAgain = (): void => {
     if (tabIndex !== undefined) host.tabIndex = tabIndex;
     tabIndex = undefined;
@@ -150,13 +159,9 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     (bar?.element.contains(target) === true || open?.field.element.contains(target) === true);
   const left = ({ relatedTarget }: FocusEvent): void => {
     if (isHere(relatedTarget)) return;
-    if (open?.isWaiting !== true) close();
-    // Another window in front takes the focus from the page, but not from the field in it
-    else if (open.field.element !== sheet.activeElement) {
-      const last = open;
-      open = undefined;
-      leave(last);
-    }
+    // A waiting field stays: a menu or a window that opens now gives the focus back to it
+    if (open?.isWaiting === true) reachAgain();
+    else close();
   };
   const choose = (): void => {
     if (open?.isWaiting === true) return;
@@ -180,6 +185,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     });
     const { element } = field;
     element.className = isWaiting ? WAITING : (options.className ?? '');
+    element.tabIndex = -1;
     element.setAttribute('role', 'textbox');
     element.setAttribute('aria-multiline', 'true');
     const label = options.label();
@@ -191,10 +197,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     place();
     field.focus();
     choose();
-    // The way back with Shift and Tab would end at the drawing, and so here again
-    if (!isWaiting) return;
-    tabIndex ??= host.tabIndex;
-    host.tabIndex = -1;
+    if (isWaiting) skip();
   };
 
   return {
@@ -204,8 +207,10 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       const wanted = editor.page().things.find((one) => one.id === (typing ?? waited));
       const last = open;
       if (last?.isWaiting === true) {
+        if (typing === undefined && !hasKeys(host)) return;
         if (wanted?.id === last.id && wanted.text === last.before) {
-          if (typing !== undefined) show();
+          if (typing === undefined) wait(last.field);
+          else show();
           return;
         }
         open = undefined;
