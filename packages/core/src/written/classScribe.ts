@@ -36,7 +36,8 @@ export const CLASS_TONGUE: Tongue = {
   isTight: true,
   shapeOf: ({ shape }) => (shape === 'note' ? 'note' : 'swimlane'),
   headOf: (key) => {
-    if (SIGNS.has(key)) return key;
+    const wide = key.replace('Thin', '');
+    if (SIGNS.has(wide)) return wide;
     return key === 'none' ? 'none' : 'open';
   },
   isTwoEnded: true,

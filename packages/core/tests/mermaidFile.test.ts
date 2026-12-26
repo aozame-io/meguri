@@ -66,14 +66,13 @@ test('an empty page has nothing to write', () => {
   expect(() => writeMermaid(newDiagram())).toThrow(DiagramError);
   expect(() => writeMermaid(newDiagram(), { page: 3 })).toThrow(RangeError);
 });
-test('a kind that is only read is written as it was, until it is changed', async () => {
+test('a sequence that is changed on the page is still one in the file', async () => {
   const before = await readDiagram(CALLS);
   expect(writeMermaid(before)).toBe(CALLS);
   const editor = open(before);
   editor.editor.select([editor.shape('Bank').id]);
   write(editor, 'Till');
-  const text = writeMermaid(editor.editor.diagram());
-  expect([text.startsWith('flowchart '), text.includes('Till')]).toEqual([true, true]);
+  expect(writeMermaid(editor.editor.diagram())).toBe(CALLS.replace('Bank', 'Till'));
 });
 
 const told = (diagram: Diagram): string[] =>

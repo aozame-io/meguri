@@ -2,18 +2,9 @@
 import { lettersHere, type Measure } from '../draw/text';
 import { scopeOf } from '../editor/tellingScope';
 import { toldGroup } from '../editor/toldGroup';
-import {
-  newPage,
-  plain,
-  type Diagram,
-  type Line,
-  type Page,
-  type Shape,
-  type Thing,
-} from '../model';
+import { newPage, type Diagram, type Line, type Page, type Shape } from '../model';
 import { familyOf, isShown, placeOf } from '../shapes/place';
-import { keyedThings } from '../written/keys';
-import { isScribed, scribed, type Scope } from '../written/scribe';
+import { scribed, type Scope } from '../written/scribe';
 import type { Home } from '../written/things';
 import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
@@ -25,12 +16,6 @@ export function readMermaid(text: string, name = 'Page-1'): Diagram {
   return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
 }
 
-const said = (thing: Thing): string => `${thing.told?.key ?? ''}\n${plain(thing.text)}`;
-/** Whether a group still is what its text told, but for places and looks. */
-function isAsTold(things: readonly Thing[], text: string, home: Home): boolean {
-  const [now, before] = [things, keyedThings(text, home)].map((all) => new Set(all.map(said)));
-  return now?.symmetricDifference(before ?? new Set()).size === 0;
-}
 /** The text that all on the page comes from, with what was changed since. */
 function ownText(page: Page, { family, things }: Scope, home: Home): string | undefined {
   const group = things.find(
@@ -42,8 +27,7 @@ function ownText(page: Page, { family, things }: Scope, home: Home): string | un
   const known = new Set([group.id, ...scope.things.map(({ id }) => id)]);
   if (things.some(({ id }) => !known.has(id))) return undefined;
   const own = { ...home, layer: group.id };
-  if (isScribed(text)) return scribed(text, { family, things: scope.things }, own)?.text;
-  return isAsTold(scope.things, text, own) ? text : undefined;
+  return scribed(text, { family, things: scope.things }, own)?.text;
 }
 
 /** Whether most lines go down, or to the right. */

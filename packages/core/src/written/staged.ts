@@ -16,7 +16,7 @@ import {
   type Thing,
 } from '../model';
 import { columnsOf, LOOP, type Sizing } from './columns';
-import type { Company, Player, Script } from './script';
+import { writtenOn, type Company, type Player, type Script } from './script';
 import { CROSS, FIGURE_ROOM, staged, TAG, type Bar, type Frame, type Life } from './staging';
 import type { Home } from './things';
 
@@ -64,11 +64,11 @@ function frameOf(frame: Frame, layer: string, back: string | undefined) {
     const rule = newShape('line', shape.id, at);
     return dressed(rule, '', { look: { ...rule.look, strokeWidth: 1, dash: [3, 3] } });
   });
-  const said = [{ y: top, label: step.label }, ...parts].flatMap(({ y, label }) => {
+  const said = [{ y: top, label: step.label }, ...parts].flatMap(({ y, label }, part) => {
     if (label === '') return [];
     const at = { x: frame.said - left, y: y - top, width: right - frame.said, height: TAG.height };
     const text = { size: SMALL, align: 'left', back } as const;
-    return [dressed(newShape('text', shape.id, at), `[${label}]`, { text })];
+    return [{ shape: dressed(newShape('text', shape.id, at), `[${label}]`, { text }), part }];
   });
   return { shapes: [shape, ...rules], said };
 }
@@ -92,7 +92,10 @@ function fromCorner(things: readonly Thing[], layer: string): Thing[] {
 }
 
 /** Shapes and lines for a layer, with the corner of all together near its beginning. */
-export function playedThings(script: Script, { layer, measure = guessed, name }: Home): Thing[] {
+export function playedThings(
+  script: Script,
+  { layer, measure = guessed, name, mark }: Home,
+): Thing[] {
   const sizeWith =
     (size: number): Sizing =>
     (label) => {
@@ -115,6 +118,14 @@ export function playedThings(script: Script, { layer, measure = guessed, name }:
   );
   const paper = hasColor ? undefined : '#ffffff';
 
+  /** Tells what each of them is in the text. */
+  const marked = <T extends Thing>(
+    all: readonly T[],
+    markOf: (i: number) => string,
+  ): readonly T[] => {
+    all.forEach(({ id }, i) => mark?.(id, markOf(i)));
+    return all;
+  };
   const lifelines = new Map<string, Shape>();
   const boxOf = (id: string, { top, bottom }: Life): Box => {
     const width = widthOf(id);
@@ -132,6 +143,7 @@ export function playedThings(script: Script, { layer, measure = guessed, name }:
     });
     lifelines.set(player.id, line);
     name?.(line.id, player.id);
+    mark?.(line.id, `player ${player.id}`);
     const sign = {
       x: (box.width - CROSS) / 2,
       y: box.height - CROSS,
@@ -140,8 +152,11 @@ export function playedThings(script: Script, { layer, measure = guessed, name }:
     };
     return [
       line,
-      ...figureOf(player, line.id, box.width),
-      ...(life.goes ? [newShape('umlDestroy', line.id, sign)] : []),
+      ...marked(figureOf(player, line.id, box.width), () => `figure ${player.id}`),
+      ...marked(
+        life.goes ? [newShape('umlDestroy', line.id, sign)] : [],
+        () => `cross ${player.id}`,
+      ),
     ];
   });
   const works = new Map<Bar, Shape>(
@@ -165,12 +180,12 @@ export function playedThings(script: Script, { layer, measure = guessed, name }:
   };
   const messageOf = ({ message, y, endY, from, to }: (typeof sent)[number]): Line => {
     const line = newLine(layer, endOf(from, y), endOf(to, endY), 'straight');
-    const text = sizing(message.label);
+    const text = sizing(writtenOn(message));
     const isOwn = message.from === message.to;
     const out = (xs.get(message.from) ?? 0) + LOOP.out;
     return {
       ...line,
-      text: richOf(message.label),
+      text: richOf(writtenOn(message)),
       textBy: isOwn ? { x: text.width / 2 + 6, y: 0 } : { x: 0, y: -text.height / 2 - 3 },
       textLook: { ...line.textLook, size: SMALL, back: paper },
       via: isOwn
@@ -215,13 +230,24 @@ export function playedThings(script: Script, { layer, measure = guessed, name }:
     });
   });
   const things = [
-    ...script.companies.flatMap(companyOf),
-    ...framed.flatMap(({ shapes }) => shapes),
+    ...script.companies.flatMap((company, i) =>
+      marked(companyOf(company), () => `company ${String(i)}`),
+    ),
+    ...framed.flatMap(({ shapes }, i) =>
+      marked(shapes, (part) =>
+        part === 0 ? `frame ${String(i)}` : `rule ${String(part)} of ${String(i)}`,
+      ),
+    ),
     ...stand,
-    ...works.values(),
-    ...framed.flatMap(({ said }) => said),
-    ...sent.map(messageOf),
-    ...written,
+    ...marked([...works.values()], (i) => `bar ${String(i)}`),
+    ...framed.flatMap(({ said }, i) =>
+      marked(
+        said.map(({ shape }) => shape),
+        (j) => `said ${String(said[j]?.part ?? 0)} of ${String(i)}`,
+      ),
+    ),
+    ...marked(sent.map(messageOf), (i) => `message ${String(i)}`),
+    ...marked(written, (i) => `note ${String(i)}`),
   ];
   // The figures stand on the lifelines, above their boxes
   return fromCorner(things, layer);
