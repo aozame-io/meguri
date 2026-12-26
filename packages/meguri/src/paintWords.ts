@@ -17,6 +17,11 @@ export type PaintWords = {
   /** One of the colors of a gradient, counted from 1. */
   stop: (number: number) => string;
   removeStop: (number: number) => string;
+  /** Shows handles on the drawing to pull it by. */
+  pullPaint: string;
+  paintAcross: string;
+  paintDown: string;
+  paintReach: string;
   /** Where it is on the way, and how much of it can be seen. */
   stopAt: string;
   stopOpacity: string;
@@ -48,6 +53,10 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addStop: 'Add a color',
     stop: (number) => `Color ${String(number)}`,
     removeStop: (number) => `Remove color ${String(number)}`,
+    pullPaint: 'Pull it on the drawing',
+    paintAcross: 'Middle, from the left',
+    paintDown: 'Middle, from the top',
+    paintReach: 'Reaches',
     stopAt: 'Place',
     stopOpacity: 'Seen',
   },
@@ -76,6 +85,10 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addStop: '色を足す',
     stop: (number) => `色 ${String(number)}`,
     removeStop: (number) => `色 ${String(number)} を外す`,
+    pullPaint: '図の上で動かす',
+    paintAcross: '中心（左から）',
+    paintDown: '中心（上から）',
+    paintReach: '広がり',
     stopAt: '位置',
     stopOpacity: '濃さ',
   },
@@ -104,6 +117,10 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addStop: '添加颜色',
     stop: (number) => `颜色 ${String(number)}`,
     removeStop: (number) => `移除颜色 ${String(number)}`,
+    pullPaint: '在图上拖动',
+    paintAcross: '中心（距左侧）',
+    paintDown: '中心（距上方）',
+    paintReach: '范围',
     stopAt: '位置',
     stopOpacity: '浓度',
   },

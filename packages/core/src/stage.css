@@ -241,6 +241,13 @@
     stroke-width: 1.5px;
   }
 
+  /* A color of a gradient, beside the way that it goes */
+  .meguri-over [data-part="stop"] {
+    filter: drop-shadow(0 0 1px var(--ink));
+    stroke: var(--paper);
+    stroke-width: 2px;
+  }
+
   /* One of the forms that a shape was made of */
   .meguri-over [data-part="piece"],
   .meguri-over [data-part="piece-chosen"] {

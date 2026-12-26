@@ -4,6 +4,7 @@ import type { View } from '../canvas/view';
 import type { Diagram, Page } from '../model';
 import type { LettersSeen } from '../runs';
 import { NO_VEILS, type Arriving, type Veils } from './acting';
+import type { Blending } from './blending';
 import type { ColorWay } from './colorWays';
 import type { Glow } from './glowMarks';
 import type { Moment } from './moments';
@@ -26,6 +27,8 @@ export type EditorState = {
   /** The picture that the handles cut now. */
   readonly piecing: Piecing | undefined;
   readonly cropping: string | undefined;
+  /** The gradient that can be pulled now. */
+  readonly blending: Blending | undefined;
   readonly fixed: boolean;
   /** What links have changed in a drawing that is only looked at. */
   readonly veils: Veils;
@@ -71,6 +74,7 @@ export const beginning = (moment: Moment): EditorState => ({
   shaping: undefined,
   piecing: undefined,
   cropping: undefined,
+  blending: undefined,
   fixed: false,
   veils: NO_VEILS,
   glows: [],

@@ -464,6 +464,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
 
+## diagrams-design--pulled-gradient
+
+在图上显示渐变的控制点。拖动即可改变中心、范围和每种颜色的位置。
+
 ## diagrams-design--gradients-and-patterns
 
 颜色数量和角度都不受限制的渐变，以及图案，可以层层叠加。最后一个图形在格式面板中添加填充。

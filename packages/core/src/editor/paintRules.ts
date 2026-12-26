@@ -11,7 +11,7 @@ const seen = (color: string, part: number): string =>
 
 /** One paint is several pictures where CSS has none like it. The first of them lies on top. */
 function pictures(paint: Paint, tone: Tone): string[] {
-  const { opacity = 1, gap = GAP, size = SIZE } = paint;
+  const { opacity = 1, gap = GAP, size = SIZE, across = 0.5, down = 0.5, reach = 1 } = paint;
   const toned = ({ color, opacity: own = 1 }: Stop): string =>
     seen(tone(color) ?? color, own * opacity);
   const stops = inOrder(paint)
@@ -20,14 +20,21 @@ function pictures(paint: Paint, tone: Tone): string[] {
   const [first] = paint.stops;
   const color = first === undefined ? 'transparent' : toned(first);
   const angle = angleOf(paint);
+  const at = ` at ${number(across * 100)}% ${number(down * 100)}%`;
+  const isMiddle = across === 0.5 && down === 0.5;
+  const round =
+    isMiddle && reach === 1
+      ? 'closest-side'
+      : `${number(reach * 50)}% ${number(reach * 50)}%${isMiddle ? '' : at}`;
   const rows = (turn: number): string =>
     `repeating-linear-gradient(${number(turn)}deg, ${color} 0 ${px(size)}, transparent 0 ${px(gap)})`;
   const made: Record<PaintKind, () => string[]> = {
     linear: () => [`linear-gradient(${number(angle)}deg, ${stops})`],
-    radial: () => [`radial-gradient(closest-side, ${stops})`],
-    conic: () => [`conic-gradient(from ${number(angle)}deg, ${stops})`],
+    radial: () => [`radial-gradient(${round}, ${stops})`],
+    conic: () => [`conic-gradient(from ${number(angle)}deg${isMiddle ? '' : at}, ${stops})`],
+    // One that lies elsewhere has no words there
     diamond: () =>
-      CORNERS.map(
+      (isMiddle && reach === 1 ? CORNERS : []).map(
         (corner) =>
           `linear-gradient(to ${corner}, ${halved(paint, toned)}) ${corner} / 50% 50% no-repeat`,
       ),

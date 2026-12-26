@@ -201,6 +201,12 @@ export const LinesAsShapes: Story = {
   play: inEnglish(plays.formLine),
 };
 
+/** The handles of a gradient are on the drawing: its middle, how far it goes, and each of its colors. */
+export const PulledGradient: Story = {
+  args: { label: 'Paints', defaultDiagram: samples.paints },
+  play: inEnglish(plays.pullSun),
+};
+
 /** Gradients in any number of colors and at any angle, and patterns, one over the other. The last shape gets a paint. */
 export const GradientsAndPatterns: Story = {
   args: { label: 'Paints', defaultDiagram: samples.paints },

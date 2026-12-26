@@ -197,6 +197,8 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     commands.repeatMotion(pick([...MOTION_AGAIN, undefined])),
   tonePicture: ({ commands }, { pick, number }) =>
     commands.tonePicture(pick([{ [pick(TONE_WAYS) ?? 'light']: number(-15, 15) / 10 }, undefined])),
+  blend: ({ commands }, chance) =>
+    isYes(chance) ? commands.blend(chance.number(0, 2)) : commands.endBlending(),
   setStandard: ({ commands }) => commands.setStandard(),
   clearStandard: ({ commands }) => commands.clearStandard(),
   addColorStyle: ({ commands }, { pick }) =>

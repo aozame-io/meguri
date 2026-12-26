@@ -1,3 +1,4 @@
+import { blendedIn } from './blending';
 /**
  * The field that waits for the first letter. An input method for Japanese or Chinese only works in a field, so one has
  * to be there before the first key: it lies unseen in the drawing and has the focus while one thing is chosen. The keys of
@@ -45,7 +46,7 @@ export function waitingFor(
     return undefined;
   if (thing === undefined || thing.kind === 'layer') return undefined;
   if (thing.kind === 'shape' && thing.shape === 'group') return undefined;
-  const isIn = shapedIn(editor) ?? piecedIn(editor) ?? croppedIn(editor);
+  const isIn = shapedIn(editor) ?? piecedIn(editor) ?? croppedIn(editor) ?? blendedIn(editor);
   if (isIn !== undefined) return undefined;
   return hasKeys(host) && (byKeys || !(touch || isByHand(host))) ? thing.id : undefined;
 }

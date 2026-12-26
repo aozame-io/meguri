@@ -906,12 +906,14 @@ of the others, up to eight.
 
 - A gradient goes across at any angle, from the middle outwards, around the middle, or as a diamond. It has two colors or more.
   Each has a place on the way, and with less than 100 % “Seen”, what is below shows through.
+- “Pull it on the drawing” shows handles for it: one at the end, which turns it or says how far it reaches, one for the middle, and
+  one beside the way for each color. With Shift it turns in steps of 15 degrees. Escape or a press elsewhere puts the handles away.
 - Dots, lines, a grid, checks and grain have one color, a gap and a thickness. Grain looks as if by chance, but is the same each
   time.
 - “Paint opacity” is for one paint as a whole.
 
 They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
-“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there.
+“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach.
 
 A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill below them. In the values of a drawing, they are the `paints` of a `look`.
 

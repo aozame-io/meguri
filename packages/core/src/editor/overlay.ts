@@ -1,14 +1,5 @@
 /** What lies over the drawing while it is edited: frames, handles and guides. In pixels of the screen, at every zoom. */
-import {
-  add,
-  boxAround,
-  distance,
-  grow,
-  middle,
-  turned,
-  type Box,
-  type Point,
-} from '../canvas/geometry';
+import { add, boxAround, grow, middle, turned, type Box, type Point } from '../canvas/geometry';
 import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
 import type { GuideLine } from '../canvas/snapping';
@@ -16,19 +7,19 @@ import { toScreen, type Size, type View } from '../canvas/view';
 import { wholePicture } from '../draw/pictureMarks';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { isBareText, seenBox } from '../draw/textBounds';
-import { bendsOf } from '../lines/bends';
 import type { GuideAxis } from '../pageGuides';
 import { wholeOf } from '../picture';
 import type { Way } from '../shapes/knots';
 import { cornersOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
-import { textSpot } from './bending';
+import { blendMarks, type Blended } from './blending';
 import { frameMarks } from './columnMarks';
 import { foldSigns } from './foldSigns';
 import { gapMarks, type Gaps } from './gapMarks';
 import { glowMarks, type Glow } from './glowMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
+import { lineHandles } from './lineHandles';
 import { pieceMarks, type Pieced } from './pieces';
 import { ownPorts, portMarks } from './ports';
 import { problemMarks } from './problemMarks';
@@ -68,6 +59,8 @@ export type OverlayOptions = {
   shaped: Shaped | undefined;
   /** The picture that is being cut: all of it is seen, and the handles cut. */
   pieced: Pieced | undefined;
+  /** The gradient that is pulled, with handles of its own. */
+  blended?: Blended | undefined;
   cropped: Placed | undefined;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;
@@ -157,36 +150,6 @@ function turnHandle({ box, rotation }: Frame, touch: boolean): Mark {
   );
 }
 
-/** A piece shorter than this has no room for a handle between those at its ends, in pixels. */
-const ROOM = 24;
-function lineHandles({ scene, view, touch }: OverlayOptions, id: string): Mark[] {
-  const laid = scene.lines.get(id);
-  const [first, last] = [laid?.points[0], laid?.points.at(-1)];
-  if (laid === undefined || first === undefined || last === undefined) return [];
-  const { line, points } = laid;
-  const dot = (point: Point, attrs: Mark['attrs'], r: number, part = 'handle'): Mark => {
-    const at = toScreen(view, point);
-    return grip(at, attrs, touch, mark('circle', { cx: at.x, cy: at.y, r, 'data-part': part }));
-  };
-  const bends = bendsOf(line, points).flatMap(({ kind, index, point, along }, i) => {
-    const [a, b] = [points[index] ?? point, points[index + 1] ?? point];
-    if (kind !== 'corner' && distance(a, b) * view.scale < ROOM) return [];
-    const cursor = { x: 'ew-resize', y: 'ns-resize', any: 'move' }[along ?? 'any'];
-    const attrs = { 'data-bend': i, style: `cursor: ${cursor}` };
-    return [dot(point, attrs, 4, kind === 'corner' ? 'handle' : 'bend')];
-  });
-  // Under the text, which it would hide
-  const below = { x: 0, y: line.textLook.size / 2 + 8 / view.scale };
-  return [
-    ...bends,
-    ...(line.text.length === 0
-      ? []
-      : [dot(add(textSpot(laid), below), { 'data-text': '' }, 4, 'text')]),
-    dot(first, { 'data-end': 'from' }, 5),
-    dot(last, { 'data-end': 'to' }, 5),
-  ];
-}
-
 function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
   const placed = scene.placed.get(id);
   if (placed !== undefined) {
@@ -203,9 +166,10 @@ function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
 }
 
 function handlesOf(options: OverlayOptions): Mark[] {
-  const { scene, view, selection, touch, shaped, pieced, cropped } = options;
+  const { scene, view, selection, touch, shaped, pieced, blended, cropped } = options;
   if (shaped !== undefined) return knotMarks(shaped.way, { view, touch, ...shaped, divides: true });
   if (pieced !== undefined) return pieceMarks(pieced, view);
+  if (blended !== undefined) return blendMarks(blended, view, touch);
   const [only] = selection;
   if (only !== undefined && selection.length === 1 && scene.lines.has(only))
     return lineHandles(options, only);

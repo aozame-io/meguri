@@ -267,7 +267,7 @@ export function FormatPanel({
       {shape === undefined || look.sketch !== undefined || !canPaint(shape) ? null : (
         <>
           <BorderPart {...some} look={look} shape={shape} />
-          <PaintsPart {...some} look={look} />
+          <PaintsPart {...some} commands={commands} look={look} />
         </>
       )}
       {shape === undefined || isCell || isText ? null : <FormPart {...some} shape={shape} />}
