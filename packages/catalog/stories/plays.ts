@@ -1,3 +1,4 @@
+import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
 import { changeCards } from './diagramCards';
@@ -18,6 +19,7 @@ import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
+import { turnToEvening } from './diagramModes';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -61,7 +63,9 @@ export const plays = {
   changeCards,
   growBadge,
   layInGrid,
+  answerCard,
   maskPicture,
+  turnToEvening,
   changeBorder,
   showFormat,
   startButton,

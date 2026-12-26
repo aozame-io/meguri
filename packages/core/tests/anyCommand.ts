@@ -1,5 +1,6 @@
 /** Everything that the buttons and the keys can do, each with something by chance to do it to. */
 import { LAYOUTS } from '../src/editor/layouts';
+import { withFloats, withGrid } from '../src/editor/stacks';
 import { COMBINES } from '../src/shapes/combine';
 import type { Told } from './toldEditor';
 
@@ -91,7 +92,24 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   nameVariant: ({ commands }) => commands.nameVariant('Three'),
   addTrait: ({ commands }) => commands.addTrait('Size', 'small'),
   removeTrait: ({ commands }) => commands.removeTrait(0),
-  nameComponent: ({ commands }, { pick }) => commands.nameComponent(pick(['', 'Button']) ?? ''),
+  describeComponent: ({ commands }, { pick }) =>
+    commands.describeComponent({ name: pick(['', 'Button']) ?? '', note: pick(['', 'To press']) }),
+  askFor: ({ commands }, { pick }) => {
+    const kind = pick(commands.asks()?.kinds ?? []);
+    if (kind !== undefined) commands.askFor({ [kind]: pick(['Label', undefined]) });
+  },
+  askForSlot: ({ commands }, chance) => {
+    if (commands.asks()?.canBeSlot === true) commands.askFor({ slot: isYes(chance) });
+  },
+  answer: ({ commands }, chance) => {
+    const question = chance.pick(commands.questions());
+    if (question?.kind === 'words') commands.sayInCopy(question.ids, 'Said');
+    if (question?.kind === 'shown') commands.showInCopy(question.ids, isYes(chance));
+    if (question?.kind === 'swap')
+      commands.swapInCopy(question.ids, chance.pick(question.all)?.id ?? '');
+  },
+  mask: ({ commands }) => commands.mask(),
+  unmask: ({ commands }) => commands.unmask(),
   fold: ({ commands }, chance) => commands.fold(isYes(chance)),
   putInto: ({ commands }, { pick }) =>
     commands.putInto(pick([undefined, ...commands.homes().all.map(({ id }) => id)])),
@@ -157,7 +175,10 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     commands.addColorStyle('Main', pick(['#ff0000', '#00ff00']) ?? '#ff0000'),
   addLengthStyle: ({ commands }, { number }) => commands.addLengthStyle('Gap', number(0, 40)),
   makeStyle: ({ commands }, { pick }) =>
-    commands.makeStyle(pick(['fill', 'stroke', 'text'] as const) ?? 'fill', 'Own'),
+    commands.makeStyle(
+      pick(['fill', 'stroke', 'text', 'words', 'shown'] as const) ?? 'fill',
+      'Own',
+    ),
   applyStyle: ({ commands }, { pick }) =>
     commands.applyStyle(
       pick(['fill', 'stroke'] as const) ?? 'fill',
@@ -167,6 +188,25 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     commands.changeColorStyle(pick(commands.styles().colors)?.id ?? '', { color: '#0000ff' }),
   removeStyle: ({ commands }, { pick }) =>
     commands.removeStyle(pick(commands.styles().colors)?.id ?? ''),
+  changeWordStyle: ({ commands }, { pick }) =>
+    commands.changeWordStyle(pick(commands.styles().words ?? [])?.id ?? '', {
+      words: pick(TEXTS) ?? '',
+    }),
+  changeSwitchStyle: ({ commands }, chance) =>
+    commands.changeSwitchStyle(chance.pick(commands.styles().switches ?? [])?.id ?? '', {
+      on: isYes(chance),
+    }),
+  addMode: ({ commands }) => commands.addMode('Night'),
+  removeMode: ({ commands }, { pick }) =>
+    commands.removeMode(pick(commands.styles().modes ?? [])?.id ?? ''),
+  showMode: ({ commands }, { pick }) =>
+    commands.showMode(pick([undefined, ...(commands.styles().modes ?? [])])?.id),
+  giveMode: ({ commands }, { pick }) =>
+    commands.giveMode(pick([undefined, ...(commands.styles().modes ?? [])])?.id),
+  grid: ({ editor }, { pick, number }) =>
+    editor.edit((page) => withGrid(page, editor.selection(), pick([undefined, number(1, 4)]))),
+  float: ({ editor }, chance) =>
+    editor.edit((page) => withFloats(page, editor.selection(), isYes(chance))),
   addLine: ({ commands }, chance) =>
     commands.table() !== undefined && commands.addLine(chance.pick(AXES) ?? 'row', isYes(chance)),
   removeLines: ({ commands }, { pick }) => commands.removeLines(pick(AXES) ?? 'row'),
@@ -200,6 +240,8 @@ export function askAll({ commands }: Told): void {
   commands.table();
   commands.variants();
   commands.component();
+  commands.asks();
+  commands.questions();
   commands.homes();
   commands.styles();
   commands.usedColors();

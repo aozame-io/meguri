@@ -4,6 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 
 import { Button, Muted } from '#najimu-ui';
 
+import { AnswerRows } from './askPart';
 import { ChooseRow, TextRow } from './fields';
 import { TraitChoices, TraitFields } from './traitRows';
 import type { DiagramWords } from './words';
@@ -11,6 +12,8 @@ import type { DiagramWords } from './words';
 import s from './panel.module.css';
 
 const TURNS = ['press', 'hover'] as const;
+/** Anything else, such as `javascript:`, does not lead to a page. */
+const IS_SITE = /^https?:\/\//iu;
 
 /**
  * What the chosen shape has to do with components: its name and its variants, with what makes a copy another one, when it is one, and when it is a copy, the
@@ -36,7 +39,21 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
             label={words.componentName}
             value={shape.component?.name ?? ''}
             mayBeEmpty
-            onChange={(typed) => commands.nameComponent(typed)}
+            onChange={(typed) => commands.describeComponent({ name: typed })}
+          />
+          <TextRow
+            key={`${shape.id} note`}
+            label={words.componentNote}
+            value={shape.component?.note ?? ''}
+            mayBeEmpty
+            onChange={(note) => commands.describeComponent({ note: note || undefined })}
+          />
+          <TextRow
+            key={`${shape.id} site`}
+            label={words.componentSite}
+            value={shape.component?.site ?? ''}
+            mayBeEmpty
+            onChange={(site) => commands.describeComponent({ site: site || undefined })}
           />
           {all.length === 0 ? null : (
             <TraitFields
@@ -72,6 +89,13 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
         <>
           <Muted>{words.copyOfComponent(name)}</Muted>
           {found.kit === undefined ? null : <Muted>{words.fromKit(found.kit)}</Muted>}
+          {found.note === undefined ? null : <Muted>{found.note}</Muted>}
+          {found.site !== undefined && IS_SITE.test(found.site) ? (
+            <a className={s['site']} href={found.site} target="_blank" rel="noreferrer">
+              {words.aboutComponent}
+            </a>
+          ) : null}
+          <AnswerRows commands={commands} words={words} />
           {variants !== undefined && traits.length > 1 ? (
             <TraitChoices commands={commands} words={words} traits={traits} />
           ) : null}

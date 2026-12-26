@@ -53,6 +53,18 @@ export const GridOfCards: Story = {
   play: inEnglish(plays.layInGrid),
 };
 
+/** A component that says what its copies can change: their name, their badge, and the picture, which is a component of its own. A copy has a field for each in the panel. */
+export const AskingCopies: Story = {
+  args: { label: 'Teas', defaultDiagram: samples.asking },
+  play: inEnglish(plays.answerCard),
+};
+
+/** One card for the day and one for the evening. The colors, the words and the badge go by styles, and each style has another value in the mode that the second card gets. */
+export const Modes: Story = {
+  args: { label: 'Breakfast', defaultDiagram: samples.moded },
+  play: inEnglish(plays.turnToEvening),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

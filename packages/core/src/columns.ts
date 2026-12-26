@@ -21,6 +21,8 @@ export type Arranged = {
   /** Whether it stays where it was put in a stack, which goes on as if it were not there. */
   readonly floats?: boolean | undefined;
   readonly anchors?: Anchors | undefined;
+  /** The mode that the styles have for it and for what lies in it. */
+  readonly mode?: string | undefined;
   readonly columns?: Columns | undefined;
   readonly rows?: Columns | undefined;
   /** The side of the squares in it, which what is moved in it keeps to. */

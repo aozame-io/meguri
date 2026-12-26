@@ -1,6 +1,7 @@
 /** How what is drawn next looks: like a shape and a line that were chosen for that. */
 import { CHART } from '../chart';
 import type { Line, Shape, Thing } from '../model';
+import { styledLike } from '../style';
 import type { Editor } from './editor';
 import { lookSeen } from './tableLooks';
 import { lineOnSlide, shapeOnSlide } from './theming';
@@ -20,7 +21,7 @@ export function likeStandard(editor: Editor, shape: Shape): Shape {
   const { align, valign, beside, inset, sideways, wraps } = shape.textLook;
   return {
     ...shape,
-    styled,
+    styled: styledLike(shape.styled, styled),
     look: { ...look, rounded: shape.look.rounded, body: look.body ?? shape.look.body },
     textLook: { ...textLook, align, valign, beside, inset, sideways, wraps },
   };
@@ -46,7 +47,7 @@ export function likeStandardLine(editor: Editor, line: Line): Line {
   } = from;
   return {
     ...line,
-    styled,
+    styled: styledLike(line.styled, styled),
     look,
     textLook,
     route,

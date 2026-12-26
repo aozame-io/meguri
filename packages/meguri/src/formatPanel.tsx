@@ -18,6 +18,7 @@ import { Choice, Muted } from '#najimu-ui';
 import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';
 import { ArrangePart } from './arrangePart';
+import { AskPart } from './askPart';
 import { BendPart } from './bendPart';
 import { BorderPart } from './borderPart';
 import { BpmnPart } from './bpmnPart';
@@ -234,6 +235,7 @@ export function FormatPanel({
       <KindPart commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
+      <AskPart commands={commands} words={words} />
       <ChartPart key={`chart ${ids.join(' ')}`} commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />

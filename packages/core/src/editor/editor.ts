@@ -22,9 +22,9 @@ import { named, withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
 import { momentOf, withCommentsOf, type Moment } from './moments';
+import { withStyles } from './restyling';
 import { settled } from './settling';
 import { placedAt } from './sizes';
-import { withStyles } from './styles';
 
 export type { EditorState, ToolName } from './editorState';
 export type EditorOptions = {

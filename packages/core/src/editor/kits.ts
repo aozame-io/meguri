@@ -4,7 +4,7 @@ import { kitAs } from '../file/kits';
 import { thingValue } from '../file/ownWrite';
 import { kitOf, type Kit, type KitSource } from '../kit';
 import type { Diagram, Page, Thing } from '../model';
-import { hasStyles, NO_STYLES, styledBy } from '../style';
+import { hasStyles, NO_STYLES, styledBy, stylesIn } from '../style';
 import { loose } from './copies';
 import type { Editor } from './editor';
 import { mainsOf } from './linking';
@@ -44,9 +44,7 @@ export function kitFrom({ id, name, diagram }: KitSource): Kit {
     return all.filter((thing) => inside.has(thing.id));
   });
   const { styles = NO_STYLES } = diagram;
-  const known = new Set(
-    [...styles.colors, ...styles.texts, ...(styles.lengths ?? [])].map((style) => style.id),
-  );
+  const known = new Set(stylesIn(styles).map((style) => style.id));
   return kitOf({ id, name, styles, things: things.map((thing) => cleaned(thing, taken, known)) });
 }
 const made = new WeakMap<Diagram, Kit>();

@@ -223,12 +223,16 @@ export function variantCommands(editor: Editor, show: () => void) {
       if (own === undefined) return;
       renameAll(new Set([own.id]), (one) => ({ ...one, [by]: id }), `${own.id} ${by}`);
     },
-    /** Names the chosen component, and its variants with it. */
-    nameComponent(name: string): void {
+    /** Names or explains the chosen component, and its variants with it. */
+    describeComponent(change: Partial<Pick<Component, 'name' | 'note' | 'site'>>): void {
       const at = found();
       if (at === undefined || at.copy !== undefined) return;
       const ids = siblings(editor.diagram(), at.main).map(({ shape }) => shape.id);
-      renameAll(new Set(ids), (one) => ({ ...one, name }), `${at.main.shape.id} name`);
+      renameAll(
+        new Set(ids),
+        (one) => ({ ...one, ...change }),
+        `${at.main.shape.id} ${Object.keys(change).join(' ')}`,
+      );
     },
   };
 }

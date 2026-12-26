@@ -4,7 +4,8 @@
  */
 import { soundThings } from './file/sound';
 import type { Diagram, Page, Thing } from './model';
-import { NO_STYLES, styledBy, type Styles } from './style';
+import { inMode } from './modes';
+import { eachStyle, NO_STYLES, styledBy, type Styles } from './style';
 
 export type Kit = {
   readonly id: string;
@@ -67,11 +68,16 @@ const renamed = <T extends { readonly id: string }>(one: T, idOf: IdOf): T => ({
   ...one,
   id: idOf(one.id),
 });
-const calledStyles = ({ colors, texts, lengths }: Styles, idOf: IdOf): Styles => ({
-  colors: colors.map((one) => renamed(one, idOf)),
-  texts: texts.map((one) => renamed(one, idOf)),
-  ...(lengths === undefined ? {} : { lengths: lengths.map((one) => renamed(one, idOf)) }),
-});
+/** Each drawing has modes of its own, so a kit has the values of the one that its drawing is in. */
+const calledStyles = (styles: Styles, idOf: IdOf): Styles => {
+  const now = {
+    ...inMode(styles, styles.mode),
+    modes: undefined,
+    mode: undefined,
+    fonts: undefined,
+  };
+  return eachStyle(now, (those) => those.map((one) => renamed(one, idOf)));
+};
 
 const within = (thing: Thing, parent: string | undefined): Thing => ({ ...thing, parent });
 
@@ -127,9 +133,13 @@ export function allStyles({ styles = NO_STYLES, kits }: Diagram): Styles {
   const before = known.get(styles);
   if (before !== undefined) return before;
   const all = [styles, ...kits.map((kit) => kit.styles)];
-  const next = {
+  const next: Styles = {
+    ...styles,
     colors: all.flatMap(({ colors }) => colors),
     texts: all.flatMap(({ texts }) => texts),
+    lengths: all.flatMap(({ lengths = [] }) => lengths),
+    words: all.flatMap(({ words = [] }) => words),
+    switches: all.flatMap(({ switches = [] }) => switches),
   };
   known.set(styles, next);
   return next;

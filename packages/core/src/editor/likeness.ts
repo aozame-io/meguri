@@ -37,6 +37,7 @@ const OWN = new Set([
   'textLook',
   'styled',
   'role',
+  'asks',
   'exports',
 ]);
 /** What a copy has for itself, wherever its component stands. */
@@ -140,10 +141,19 @@ const orderIn = ({ things }: Main, other: Main): string[] =>
 const boxOf = (thing: Thing | undefined): Box | undefined =>
   thing?.kind === 'shape' ? thing.box : undefined;
 
+/** What lies in a place of the component that copies fill themselves: that is only what they begin with. */
+function filling({ family, things }: Main): ReadonlySet<string> {
+  const slots = things.filter(({ asks }) => asks?.slot === true).map(({ id }) => id);
+  if (slots.length === 0) return NOTHING;
+  return new Set([...withInner(family, slots)].filter((id) => !slots.includes(id)));
+}
+const NOTHING: ReadonlySet<string> = new Set();
+
 /** The page with the copy of that id made like its component. */
 export function alike(page: Page, id: string, step: Step): Page {
   const { old, main, whole = false } = step;
   const inside = withInner(familyOf(page.things), [id]);
+  const free = whole ? NOTHING : new Set([...filling(old), ...filling(main)]);
   const pieces = page.things.filter(
     (thing) =>
       thing.id === id ||
@@ -159,7 +169,9 @@ export function alike(page: Page, id: string, step: Step): Page {
   // What the copy does without was taken out of it, and only comes back when it is asked for
   const missing = new Map(
     main.things
-      .filter((thing) => !twins.has(thing.id) && (whole || !old.ids.has(thing.id)))
+      .filter(
+        (thing) => !twins.has(thing.id) && !free.has(thing.id) && (whole || !old.ids.has(thing.id)),
+      )
       .map((thing) => [thing.id, thing]),
   );
   const hasHome = (thing: Thing): boolean => {
@@ -184,6 +196,7 @@ export function alike(page: Page, id: string, step: Step): Page {
     const known = followed.get(piece.id);
     if (known !== undefined) return known;
     const from = piece.id === id ? main.shape.id : (piece.copyOf ?? '');
+    if (free.has(from)) return piece;
     const original = originals.get(from);
     const next =
       original === undefined

@@ -3,6 +3,11 @@ export type ComponentWords = {
   component: string;
   /** The field with the name of a component. */
   componentName: string;
+  /** The fields for what it is for, and for the address of a page about it. */
+  componentNote: string;
+  componentSite: string;
+  /** The link to that page. */
+  aboutComponent: string;
   /** One without a name or a text. */
   unnamedComponent: string;
   /** The list of those in the drawing. */
@@ -43,6 +48,9 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
   en: {
     component: 'Component',
     componentName: 'Name',
+    componentNote: 'Description',
+    componentSite: 'Web page about it',
+    aboutComponent: 'More about the component',
     unnamedComponent: 'Component without a name',
     components: 'Components',
     copyOfComponent: (name) => `Copy of “${name}”`,
@@ -69,6 +77,9 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
   ja: {
     component: '部品',
     componentName: '名前',
+    componentNote: '説明',
+    componentSite: '説明のページの URL',
+    aboutComponent: '部品の説明を開く',
     unnamedComponent: '名前のない部品',
     components: '部品',
     copyOfComponent: (name) => `「${name}」のコピー`,
@@ -95,6 +106,9 @@ export const COMPONENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ComponentWords
   zh: {
     component: '组件',
     componentName: '名称',
+    componentNote: '说明',
+    componentSite: '说明页面的网址',
+    aboutComponent: '打开组件说明',
     unnamedComponent: '未命名的组件',
     components: '组件',
     copyOfComponent: (name) => `“${name}”的副本`,
