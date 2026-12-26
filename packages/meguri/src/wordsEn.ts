@@ -5,6 +5,7 @@ import { BORDER_WORDS } from './borderWords';
 import { BPMN_WORDS } from './bpmnWords';
 import { CAST_WORDS } from './castWords';
 import { CATALOG_WORDS } from './catalogWords';
+import { CHART_WORDS } from './chartWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
@@ -87,6 +88,7 @@ export const en: DiagramWords = {
   ...BPMN_WORDS.en,
   ...CATALOG_WORDS.en,
   ...COMBINE_WORDS.en,
+  ...CHART_WORDS.en,
   ...EDGE_WORDS.en,
   ...EFFECT_WORDS.en,
   ...DOCUMENT_WORDS.en,

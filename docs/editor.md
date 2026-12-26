@@ -1407,6 +1407,23 @@ A table, a class and a group count as one shape. A container is shown folded whe
 itself is not changed, and `readOnly` has the window too. In an app without the editor, `createExplorer` of
 `@meguri-dev/core` does the same.
 
+## Charts
+
+“Chart” among the shapes puts a chart on the page or the slide. “Chart” in the panel on the right says what it is: columns,
+bars, lines or a pie.
+
+- “Edit the numbers…” opens the table behind it. Type into the free row or column at the end to go on, or paste cells from
+  a spreadsheet. A row or a column with nothing in it is left out, and a number that is missing leaves a gap.
+- The text of the shape is the title of the chart: press the chart twice to write it. The size, font and color of the text
+  are those of all letters in the chart.
+- Columns and bars can lie on each other, and the numbers can be written where they are drawn; a pie shows parts of a
+  hundred. A pie takes the first column of the table, and leaves out what is not more than 0.
+- Each column of the table has a color, and in a pie each row. On slides they are those of the theme until you choose
+  others.
+
+A `.drawio` file keeps the chart, but other editors show only its title. In a [PowerPoint file](#files-for-powerpoint) it is a
+chart too, whose numbers can be edited there.
+
 ## Slides
 
 “Make slides” in the File menu makes the page a slide of 16 to 9, and the panel on the left gets a list of all slides. An
@@ -1444,13 +1461,14 @@ last turn away again.
 
 ### Files for PowerPoint
 
-With slides, the File menu also has “Download PowerPoint (.pptx)”. Shapes, texts, tables, pictures, links and speaker notes
+With slides, the File menu also has “Download PowerPoint (.pptx)”. Shapes, texts, tables, charts, pictures, links and speaker notes
 stay what they are there: you can change a text, move a shape, and a line follows the shapes that it is tied to. Titles and
 texts sit in the layouts of the file, and its colors and fonts are those of the theme.
 
 - Formulas, components of a catalog and frames that cut off what sticks out become pictures, since PowerPoint has nothing
   like them. A picture of a component
   shows its frame and its name.
+- A chart opens its numbers in Excel with “Edit Data”. One that is turned or drawn as if by hand becomes a picture.
 - A shape or a line that PowerPoint does not know becomes a free form in the same look. Its outline can be changed, but a
   line of that kind does not follow a shape.
 - Things that [come up](#things-that-come-up) do so there too. A part of a group that would come by itself is there at once.
