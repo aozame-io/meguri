@@ -10,6 +10,7 @@ export { drawHtml, type HtmlOptions } from './draw/html';
 export { drawGif, type GifPictureOptions } from './draw/moving';
 export { drawPicture, type PictureOptions } from './draw/picture';
 export { drawPng, type Painter, type PngOptions } from './draw/png';
+export { drawPptx, type PptxOptions } from './pptx/drawPptx';
 export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from './draw/exports';
 export type { Exported } from './exported';
 export { diagramFromText, type FromTextOptions } from './written/written';

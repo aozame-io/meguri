@@ -10,6 +10,7 @@ import {
   drawHtml,
   drawPicture,
   drawPng,
+  drawPptx,
   drawSvg,
   type PictureOptions,
   readDiagram,
@@ -19,6 +20,7 @@ import {
 } from '@meguri-dev/core';
 
 import { saveFile, saveText } from './save';
+import type { SlideWords } from './slideWords';
 
 /**
  * The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. `exports` are the pictures
@@ -35,7 +37,8 @@ export type DownloadKind =
   | 'html'
   | 'drawio.svg'
   | 'drawio.png'
-  | 'exports';
+  | 'exports'
+  | 'pptx';
 /** What went wrong with a file, by the name of the words that say so. */
 export type Failure =
   | 'noClipboard'
@@ -50,7 +53,7 @@ export type Failure =
 
 /** What the field for a file takes. */
 export const OPENED =
-  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid,.puml,.plantuml,.pu';
+  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {
@@ -96,11 +99,23 @@ function pictureOf(kind: DownloadKind, diagram: Diagram, look: PictureOptions): 
   return drawPng(diagram, { ...look, embed: kind === 'drawio.png' });
 }
 /** The kinds that are no picture. */
-const DRAWINGS: ReadonlySet<DownloadKind> = new Set(['json', 'drawio', 'flow', 'mmd']);
+const DRAWINGS: ReadonlySet<DownloadKind> = new Set([
+  'json',
+  'drawio',
+  'flow',
+  'mmd',
+  'md',
+  'pptx',
+]);
+/** What the file is called, and the words for what is written in it. */
+type Titled = {
+  readonly name: string;
+  readonly words: Pick<SlideWords, 'slideLayouts' | 'slidePrompts'>;
+};
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
   stage: Stage,
-  name: string,
+  { name, words }: Titled,
   ...[kind, chosen = false, look]: Wanted
 ): Promise<Failure | undefined> {
   const { editor } = stage;
@@ -113,7 +128,7 @@ export async function download(
     screens: DRAWINGS.has(kind) ? undefined : await stage.screenPictures(),
   };
   const embed = kind.startsWith('drawio.');
-  if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
+  if (kind === 'json' || kind === 'drawio' || kind === 'flow' || kind === 'md') {
     const { extension, type } = DIAGRAM_FILES[kind];
     await saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
   } else if (kind === 'mmd') {
@@ -143,6 +158,14 @@ export async function download(
       `${name}.html`,
       'text/html',
     );
+  } else if (kind === 'pptx') {
+    try {
+      const names = { layouts: words.slideLayouts, prompts: words.slidePrompts };
+      const file = await drawPptx(diagram, { names, formulas: shown.formulas });
+      await saveFile(file, `${name}.pptx`);
+    } catch {
+      return 'notMade';
+    }
   } else if (kind.endsWith('svg'))
     await saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {

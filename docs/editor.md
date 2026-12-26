@@ -132,6 +132,25 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `
 In code, `writeMermaid(diagram, { page: 0 })` gives the text of a page. It throws a `DiagramError` when nothing on the page can
 be told in Mermaid.
 
+## Files of Markdown
+
+“Open” and `readDiagram` also take a text of Markdown (`.md`, `.markdown`). Each code block of `mermaid` in it that can be drawn
+becomes a page, called as the heading above it. The file stays a file of Markdown when it is saved:
+
+- Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
+  changes: words, spaces, line ends and other code blocks.
+- Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram is not saved either.
+- A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
+- Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
+- The file has to be in UTF-8. Any other is not opened, because it could not be written back.
+
+“Edit the whole document” in the File menu opens the text of the file with the text as it is read beside it, diagrams included. Write
+the words there, or a new `mermaid` block, which becomes a page. Pictures of the file are shown as their names only, and HTML as its text.
+
+`readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
+it. `writeDiagram(diagram)` gives the whole file again.
+
 ## Screen flows
 
 A `*.flow.json` file lists the screens of an app and the moves between them, in the form of
@@ -1267,6 +1286,23 @@ empty drawing becomes the first slide. A drawing with something on it keeps its 
 A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
 `.drawio` file a slide is a page with paper of its size, and other editors show it like that.
 
+### Files for PowerPoint
+
+With slides, the File menu also has “Download PowerPoint (.pptx)”. Shapes, texts, tables, pictures, links and speaker notes
+stay what they are there: you can change a text, move a shape, and a line follows the shapes that it is tied to. Titles and
+texts sit in the layouts of the file, and its colors and fonts are those of the theme.
+
+- Formulas, components of a catalog and frames that cut off what sticks out become pictures, since PowerPoint has nothing
+  like them. A picture of a component
+  shows its frame and its name.
+- A shape or a line that PowerPoint does not know becomes a free form in the same look. Its outline can be changed, but a
+  line of that kind does not follow a shape.
+- What moves stands still, and PowerPoint takes its own fonts for those that a computer does not have, so a line of text can
+  break at another word.
+- A page of the drawing that is no slide comes as a slide too, made smaller where it has to be.
+
+An app gets the same file from [`drawPptx`](#a-picture-without-the-editor).
+
 ## Presenting the pages
 
 “Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
@@ -1419,6 +1455,9 @@ gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
 `archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a
 browser or a `painter` here too.
+
+`drawPptx(diagram)` gives all pages as a `.pptx` file (a `Blob`) for PowerPoint. Some things in it are
+[pictures](#files-for-powerpoint), so a drawing with these needs a browser or a `painter`. `names` takes the words for the layouts and for their empty places.
 
 ### PNG files in Bun
 

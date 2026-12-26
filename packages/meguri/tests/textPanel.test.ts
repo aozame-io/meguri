@@ -72,6 +72,12 @@ test('half a word of an input method is not read yet', async () => {
   await waitFor(() => editor.edits() === 1);
   expect(textsOf(editor.now())).toContain('戸');
 });
+test('a text in a file of Markdown says that only it is saved', async () => {
+  const text = '# So\n\n```mermaid\ngraph TD\n  a --> b\n```\n';
+  await open({ defaultDiagram: await readDiagram(text) });
+  await click('Edit as text');
+  expect(panel()).toContain('Only this text is saved in the Markdown file');
+});
 test('a text that only goes one way says so', async () => {
   await open({ defaultDiagram: await readDiagram('@startuml\nA -> B: hi\n@enduml') });
   await click('Edit as text');

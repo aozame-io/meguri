@@ -9,6 +9,7 @@ import type { CatalogWords } from './catalogWords';
 import type { CombineWords } from './combineWords';
 import type { CommentWords } from './commentWords';
 import type { ComponentWords } from './componentWords';
+import type { DocumentWords } from './documentWords';
 import type { DownloadKind } from './downloads';
 import type { EdgeWords } from './edgeWords';
 import type { EffectWords } from './effectWords';
@@ -55,6 +56,7 @@ export type DiagramWords = AboutWords &
   CommentWords &
   ComponentWords &
   CombineWords &
+  DocumentWords &
   EdgeWords &
   EffectWords &
   ExploreWords &
