@@ -5,6 +5,8 @@ export type PrintWords = {
   paper: string;
   /** Each sheet as large as what is on it. */
   ownPaper: string;
+  /** The one that is set for the page. */
+  paperOfPage: string;
   paperTurned: string;
   turnedAuto: string;
   portrait: string;
@@ -29,6 +31,7 @@ export const PRINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PrintWords>> = {
     print: 'Print or save as PDF…',
     paper: 'Paper',
     ownPaper: 'As large as the drawing',
+    paperOfPage: 'As set for the page',
     paperTurned: 'Orientation',
     turnedAuto: 'Automatic',
     portrait: 'Portrait',
@@ -50,6 +53,7 @@ export const PRINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PrintWords>> = {
     print: '印刷・PDF で保存…',
     paper: '用紙',
     ownPaper: '図と同じ大きさ',
+    paperOfPage: 'ページの設定どおり',
     paperTurned: '向き',
     turnedAuto: '自動',
     portrait: '縦',
@@ -71,6 +75,7 @@ export const PRINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PrintWords>> = {
     print: '打印或存为 PDF…',
     paper: '纸张',
     ownPaper: '与图一样大',
+    paperOfPage: '按页面设置',
     paperTurned: '方向',
     turnedAuto: '自动',
     portrait: '纵向',
