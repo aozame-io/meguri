@@ -41,7 +41,7 @@ import type { SheetWords } from './sheetWords';
 import type { SlideWords } from './slideWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
-import type { ColorName } from './swatches';
+import type { ColorName, Offers } from './swatches';
 import type { TableWords } from './tableWords';
 import type { TagWords } from './tagWords';
 import type { TextWords } from './textWords';
@@ -98,6 +98,8 @@ export type DiagramWords = AboutWords &
   TagWords &
   TextWords &
   WorkflowWords & {
+    /** No words: the colors and fonts of the app. They are here since each field that offers them has the words. */
+    offers?: Offers;
     /** The name of the bar of buttons. */
     tools: string;
     select: string;
@@ -264,7 +266,10 @@ export type DiagramWords = AboutWords &
 
 /** Words of the app's own: any of ours, and any of those in a group. */
 export type DiagramOwnWords = {
-  readonly [Key in keyof DiagramWords]?: Key extends 'shapeNames' | 'shapeUses' | 'arrowNames'
+  readonly [Key in keyof Omit<DiagramWords, 'offers'>]?: Key extends
+    | 'shapeNames'
+    | 'shapeUses'
+    | 'arrowNames'
     ? DiagramWords[Key]
     : DiagramWords[Key] extends Readonly<Record<string, string>>
       ? Partial<DiagramWords[Key]>

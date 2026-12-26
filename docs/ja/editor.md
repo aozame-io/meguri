@@ -1195,6 +1195,44 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 
 何も選んでいないときに書式のパネルに出る「ダークテーマでも紙を白くする」を選ぶと、ライトテーマと同じ見た目になります。アプリから同じことをするには `paper="white"` を渡します。ダウンロードと印刷はいつも白い紙の色です。暗いページに載せる画像は `drawSvg(diagram, { theme: 'dark' })` で作れます。`drawPng` にも同じ `theme` があります。SVG をページの HTML に直接入れるときは、`theme: 'auto'` でそのページのテーマに合わせられます。
 
+## アプリの色とフォントとメニュー
+
+- `colors` は、色を選ぶ欄に最初に並ぶ色です。用意された色の代わりに出ます。文字を書いているときに横に出るのは、はじめの 8 つです。ほかの色も今までどおり選べます。
+- `fonts` は、選べるフォントの名前です。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。
+- `menuItems` は、[右クリックのメニュー](#右クリックのメニュー)に項目を足します。関数なので、選んでいるものに合わせて項目を変えられます。`onClick` はアプリの処理をします。`edit` は変えたあとの図を返し、「元に戻す」1 回で戻せます。`edit` のある項目は `readOnly` では出ません。Ctrl+K でも探せます。
+
+```tsx file=src/Branded.tsx
+import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
+
+const colors: ColorChoice[] = [
+  { value: '#0b3954', name: 'Night' },
+  { value: '#bfd7ea', name: 'Mist' },
+  { value: '#ff5a5f', name: 'Coral' },
+];
+const menuItems: MenuItemsOf = ({ chosen }) =>
+  chosen.length === 0
+    ? []
+    : [
+        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
+        {
+          title: 'Hide it',
+          edit: (diagram) => ({
+            ...diagram,
+            pages: diagram.pages.map((page) => ({
+              ...page,
+              things: page.things.map((thing) =>
+                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
+              ),
+            })),
+          }),
+        },
+      ];
+
+export function Branded() {
+  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
+}
+```
+
 ## 大きな図
 
 図形と線が合わせて 300 個以上あると、見えている所とそのまわりのものだけをページに置きます。残りは表示がそこに近づくと置かれます。全体図、検索、保存したファイルには、いつもすべてが入っています。自分のテストで図形の要素を探すときは、先にその図形が見える所まで表示を動かしてください。
@@ -1249,6 +1287,9 @@ WebAssembly を動かせないブラウザーは、1 行目と同じです。Web
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | 図形が登録されたか、削除されたときに呼ばれます。                                                                                                                                                                                                                              |
 | `kits`                | `readonly KitSource[]`                  | アプリの部品集。部品とスタイルをこの図でも使えるようにする図です。使ったものはファイルに残ります。別の版を渡すと、使う人に更新のボタンが出ます。`id` はどの版でも同じにしてください。                                                                                         |
 | `templates`           | `readonly OwnShape[]`                   | アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。                                                                                                                                 |
+| `colors`              | `readonly ColorChoice[]`                | 色を選ぶ欄に最初に並べる色（ブランドの色など）。用意された色の代わりに出ます。`{ value: '#1f5fbf', name: 'Sea' }` のように書きます。ほかの色も選べます。                                                                                                                      |
+| `fonts`               | `readonly string[]`                     | 選べるフォントの名前。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。                                                                                                                                                              |
+| `menuItems`           | `MenuItemsOf`                           | 右クリックのメニューで、用意された項目の下に足す項目。メニューを描くたびに、選んでいるものを渡して呼ばれます。項目には `title` と、`onClick` か、変えたあとの図を返す `edit` を書きます。                                                                                     |
 | `workflow`            | `WorkflowOptions`                       | アプリのワークフロー（承認の流れなど）。図形の一覧にはアプリの手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。図は `workflowOf` でデータとして読めます。                                                                                      |
 | `formulas`            | `() => Promise<Formulas>`               | 文字の中の数式を描くもの。`meguri/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。                                                                                                                   |
 | `screens`             | `Screens`                               | 図の中に本物の画面を出します。データに `screen` がある図形について、そのページの `<iframe>` など、見せるものを作って返します。ダブルクリックか Enter で画面の中を操作でき、画面の外を押すと終わります。名前はファイルから来るので、アプリが持つ一覧と照らし合わせてください。 |

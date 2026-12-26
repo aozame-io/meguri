@@ -16,7 +16,7 @@ import { ToolButton } from '#najimu-ui';
 
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
-import { swatchesOf } from './swatches';
+import { letterSwatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
 import s from './letters.module.css';
@@ -31,8 +31,6 @@ const LISTS = [
   { list: 'dot', icon: <ListIcon /> },
   { list: 'number', icon: <NumbersIcon /> },
 ] as const;
-/** The strong colors; the soft ones cannot be read on paper. */
-const STRONG = 8;
 
 /** The buttons beside the field a text is typed in, for the letters that are chosen there. */
 export function LettersBar({ stage, words }: { stage: Stage; words: DiagramWords }) {
@@ -77,20 +75,18 @@ export function LettersBar({ stage, words }: { stage: Stage; words: DiagramWords
         onClick={() => change({ size: size + 2 })}
       />
       <span className={s['colors']}>
-        {swatchesOf(words.colorNames)
-          .slice(-STRONG)
-          .map(({ value, title }) => (
-            <button
-              key={value}
-              type="button"
-              className={s['color']}
-              style={{ color: value }}
-              title={title}
-              aria-label={title}
-              aria-pressed={letters?.color === value ? 'true' : 'false'}
-              onClick={() => change({ color: value })}
-            />
-          ))}
+        {letterSwatchesOf(words).map(({ value, title }) => (
+          <button
+            key={value}
+            type="button"
+            className={s['color']}
+            style={{ color: value }}
+            title={title}
+            aria-label={title}
+            aria-pressed={letters?.color === value ? 'true' : 'false'}
+            onClick={() => change({ color: value })}
+          />
+        ))}
       </span>
       <ToolButton
         icon={<EraserIcon />}

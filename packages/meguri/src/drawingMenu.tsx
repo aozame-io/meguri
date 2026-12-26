@@ -6,6 +6,7 @@ import { useEffect, useId, useState } from '#jsx';
 import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
+import { AppMenu, type MenuItemsOf } from './appMenu';
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';
 import type { DiagramWords } from './words';
@@ -21,6 +22,8 @@ export type DrawingProps = {
   readOnly: boolean;
   /** How the menu was asked for last. */
   asked: MenuAsked | undefined;
+  /** What the app adds to the menu. */
+  items: MenuItemsOf | undefined;
   /** What the browser does not let the menu do; nothing when it did. */
   onFailed: (what: Failure | undefined) => void;
 };
@@ -54,11 +57,13 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
     onFind: find,
   };
+  const Items = rest.readOnly ? LookingItems : EditingItems;
   const menu =
-    stage === undefined ? null : rest.readOnly ? (
-      <LookingItems {...items} stage={stage} />
-    ) : (
-      <EditingItems {...items} stage={stage} />
+    stage === undefined ? null : (
+      <>
+        <Items {...items} stage={stage} />
+        <AppMenu stage={stage} items={rest.items} />
+      </>
     );
   return (
     <>

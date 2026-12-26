@@ -16,6 +16,7 @@ import { addGuideLine } from './diagramGuides';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
+import { takeOffers } from './diagramOffers';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -48,6 +49,7 @@ import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
+  takeOffers,
   findAction,
   makeList,
   growTree,
