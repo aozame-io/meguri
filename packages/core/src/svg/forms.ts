@@ -75,7 +75,8 @@ export function drawForm(
   });
   if (way === undefined) return undefined;
   const shape = drawnShape(way, '');
-  const isLine = name === 'line' || way.knots.length < 3;
+  const isBent = way.knots.some(({ before, after }) => before !== undefined || after !== undefined);
+  const isLine = name === 'line' || (way.knots.length < 3 && !isBent);
   // A line has no area, whatever its color for that is: without one it is not seen
   if (isLine && look.stroke === undefined) return undefined;
   return {

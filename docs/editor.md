@@ -803,6 +803,13 @@ With several things chosen, the format panel has the part “Text and names of a
 of them. Under “Names” you type what they are called in the list, and “Give names” names them in their order on the page: `#`
 stands for a number from 1 on, `##` for the same as `01`, and `*` for the name that a thing has now.
 
+### Scale with lines and text
+
+Handles change the size of a shape, and leave its lines and letters as they are. To make a finished drawing larger or smaller as a
+whole, choose “Scale with lines and text” in the menu “Order and groups”. The handles then take along lines, letters, corners,
+shadows, room and all that lies in the shape. In the format panel you give the size in percent instead. “Done” or Escape
+is the end of it. Small signs of a set size, such as the plus of a folded container, stay as they are.
+
 ### Rulers and guide lines
 
 Shift+R shows a ruler at the upper and the left edge of the drawing, and so do the menu of the right button on an empty place
@@ -1048,7 +1055,8 @@ and texts, each with the number of places where it is. Change one, and it change
 page gets another color at once, without a style. What goes by a style there goes by it no longer. The list is left out
 where there are more than 24 colors or 2,000 shapes.
 
-Every color opens with its code on top. Type or paste one there: `#1f5fbf`, `rgb(31 95 191)`, `hsl(…)` or `oklch(…)`.
+Every color opens with its code on top. Type or paste one there: `#1f5fbf`, `rgb(31 95 191)`, `hsl(…)` or `oklch(…)`. In Chrome and
+Edge, “Pick from the screen” takes a color from anywhere on it.
 
 ## Kits: components of other drawings
 
@@ -1157,6 +1165,10 @@ Double-click a picture, or press “Crop” in the panel, to cut a part out. All
 handles cut, and a drag on the picture pushes it along behind the frame. Escape, Enter or a press elsewhere is the end of it, and
 “Show all again” takes the crop back. The file keeps the whole picture: when a part of it is not for others to see, cut the picture itself before you put it in. To write under a picture,
 choose it and type.
+
+An SVG can become shapes that you change one by one: choose it and press “Turn into shapes”, or paste the text of an SVG file. Its
+forms, colors, gradients and texts come along. Clip paths, masks, patterns and filters do not, and pictures in it only when they
+are in the file. The button is not there for a picture that is cropped or has a text under it.
 
 “Rounded corners” cuts the corners of a picture. For a circle, as for the face of somebody, make the frame a square, choose
 “Fill the frame”, and give it a “Corner radius” of half its width or more.
