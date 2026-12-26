@@ -4,7 +4,7 @@ import type { Stage } from '@meguri-dev/core';
 import { found, isComposing } from '@meguri-dev/core/internal';
 
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon, PencilIcon } from '#icons';
-import { useEffect, useRef, useState } from '#jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from '#jsx';
 import { Button, SearchField, TextField, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
@@ -70,7 +70,8 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
   };
   // One listener for all of the time: hono/jsx leaves a gap between taking one off and putting the next one on
   const pressRef = useRef(press);
-  useEffect(() => {
+  // Before the next frame: Enter right after a letter would else go on in the list from before it
+  useLayoutEffect(() => {
     pressRef.current = press;
   });
   useEffect(() => {
