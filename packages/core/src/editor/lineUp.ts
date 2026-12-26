@@ -27,12 +27,14 @@ function wayTo(box: Box, all: Box, to: AlignTo): Point {
   return along(axis, all[axis] - box[axis] + spare * part);
 }
 
-/** Moves each to the same edge or middle of the box around all of them. */
-export function aligned(page: Page, boxes: Boxes, to: AlignTo): Page {
-  const all = boxAround(
-    [...boxes.values()].flatMap((box) => [box, { x: box.x + box.width, y: box.y + box.height }]),
-  );
-  if (all === undefined || boxes.size < 2) return page;
+/** Moves each to the same edge or middle of the box around all of them, or of the one they are in. */
+export function aligned(page: Page, boxes: Boxes, to: AlignTo, home?: Box): Page {
+  const all =
+    home ??
+    boxAround(
+      [...boxes.values()].flatMap((box) => [box, { x: box.x + box.width, y: box.y + box.height }]),
+    );
+  if (all === undefined || (home === undefined && boxes.size < 2)) return page;
   let next = page;
   boxes.forEach((box, id) => {
     next = moved(next, [id], wayTo(box, all, to));
@@ -40,25 +42,44 @@ export function aligned(page: Page, boxes: Boxes, to: AlignTo): Page {
   return next;
 }
 
-/** Leaves the first and the last where they are, and the same gap between each two. */
-export function spreadOut(page: Page, boxes: Boxes, axis: Axis): Page {
-  const size = SIZE[axis];
-  const row = [...boxes].toSorted(
-    ([, a], [, b]) => a[axis] + a[size] / 2 - (b[axis] + b[size] / 2),
+/** From the first to the last along an axis, by their middles. */
+const inOrder = (boxes: Boxes, axis: Axis): [string, Box][] =>
+  [...boxes].toSorted(
+    ([, a], [, b]) => a[axis] + a[SIZE[axis]] / 2 - (b[axis] + b[SIZE[axis]] / 2),
   );
-  const [first, last] = [row[0]?.[1], row.at(-1)?.[1]];
-  if (first === undefined || last === undefined || row.length < 3) return page;
-  const filled = row.reduce((sum, [, box]) => sum + box[size], 0);
-  const gap = (last[axis] + last[size] - first[axis] - filled) / (row.length - 1);
+
+/** The gaps between them; nothing where two of them do not stand after each other. */
+export function gapsIn(boxes: Boxes, axis: Axis): number[] | undefined {
+  const row = inOrder(boxes, axis).map(([, box]) => box);
+  const gaps = row.slice(1).map((box, i) => {
+    const before = row[i] ?? box;
+    return Math.round((box[axis] - before[axis] - before[SIZE[axis]]) * 100) / 100;
+  });
+  return gaps.length > 0 && gaps.every((gap) => gap >= 0) ? gaps : undefined;
+}
+/** Leaves the first where it is, and that gap between each two. */
+export function spaced(page: Page, boxes: Boxes, axis: Axis, gap: number): Page {
+  const row = inOrder(boxes, axis);
   let next = page;
-  let at = first[axis];
+  let at = row[0]?.[1][axis] ?? 0;
   row.forEach(([id, box]) => {
     const by = at - box[axis];
     // The sum of many gaps is a hair off
     if (Math.abs(by) > 1e-6) next = moved(next, [id], along(axis, by));
-    at += box[size] + gap;
+    at += box[SIZE[axis]] + gap;
   });
   return next;
+}
+
+/** Leaves the first and the last where they are, and the same gap between each two. */
+export function spreadOut(page: Page, boxes: Boxes, axis: Axis): Page {
+  const size = SIZE[axis];
+  const row = inOrder(boxes, axis);
+  const [first, last] = [row[0]?.[1], row.at(-1)?.[1]];
+  if (first === undefined || last === undefined || row.length < 3) return page;
+  const filled = row.reduce((sum, [, box]) => sum + box[size], 0);
+  const gap = (last[axis] + last[size] - first[axis] - filled) / (row.length - 1);
+  return spaced(page, boxes, axis, gap);
 }
 
 /** Makes all as wide, or as high, as the largest. The boxes are those before a turn. */

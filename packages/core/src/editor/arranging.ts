@@ -3,12 +3,13 @@ import type { Box } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
 import { around, familyOf, isLocked } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
+import { slideBox } from '../slide';
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { grouped, isGroup, ungrouped } from './groups';
 import { canBeLaidOut, LAYOUT_SPACE, laidOut, type LayoutName, type LayoutSpace } from './layouts';
-import { aligned, sameSize, spreadOut, type AlignTo, type Axis } from './lineUp';
+import { aligned, gapsIn, sameSize, spaced, spreadOut, type AlignTo, type Axis } from './lineUp';
 
 const withLock = (page: Page, ids: Iterable<string>, locked: boolean): Page =>
   patched(page, ids, (thing): Thing => (thing.locked === locked ? thing : { ...thing, locked }));
@@ -28,6 +29,20 @@ export function arranging(editor: Editor) {
         return placed.has(id) && box !== undefined ? [[id, box]] : [];
       }),
     );
+  };
+  /** What a single shape is lined up with: the shape that it lies in, or the slide. */
+  const frame = (): Box | undefined => {
+    const { family, placed } = editor.scene();
+    const [id, second] = boxes(true).keys();
+    const thing = id === undefined || second !== undefined ? undefined : family.byId.get(id);
+    if (thing?.kind !== 'shape' || thing.placed !== undefined) return undefined;
+    const outer = family.byId.get(thing.parent ?? '');
+    if (outer?.kind === 'layer') return slideBox(editor.page());
+    const home = placed.get(outer?.id ?? '');
+    // A group is only as large as what is in it, and in auto layout the frame finds the places
+    if (home === undefined || home.shape.shape === 'group' || home.shape.stack !== undefined)
+      return undefined;
+    return home.rotation === 0 ? home.box : undefined;
   };
   /** What a layout finds places for: the chosen ones, what lies in one chosen container, or all of the layer. */
   const forLayout = (): string[] => {
@@ -82,11 +97,17 @@ export function arranging(editor: Editor) {
     },
     /** How many shapes would be lined up. */
     inRow: (): number => boxes(true).size,
+    /** Whether the only chosen shape can be lined up with what it lies in. */
+    hasFrame: (): boolean => frame() !== undefined,
     align(to: AlignTo): void {
-      editor.edit((page) => aligned(page, boxes(true), to));
+      editor.edit((page) => aligned(page, boxes(true), to, frame()));
     },
     spread(axis: Axis): void {
       editor.edit((page) => spreadOut(page, boxes(true), axis));
+    },
+    gaps: (axis: Axis): number[] | undefined => gapsIn(boxes(true), axis),
+    space(axis: Axis, gap: number): void {
+      editor.edit((page) => spaced(page, boxes(true), axis, gap), { group: `gap ${axis}` });
     },
     sameSize(axis: Axis): void {
       editor.edit((page) => sameSize(page, boxes(false), axis));
