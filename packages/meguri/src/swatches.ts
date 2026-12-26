@@ -1,3 +1,5 @@
+import type { IconSet } from '@meguri-dev/core';
+
 import type { DiagramWords } from './words';
 
 /** The colors that are offered first: a soft and a strong one of each, which can be told apart in print. */
@@ -27,6 +29,9 @@ export type ColorChoice = { value: string; name: string };
 export type Offers = {
   colors?: readonly ColorChoice[];
   fonts?: readonly string[];
+  iconSets?: readonly IconSet[];
+  /** The one that the words are in. */
+  locale?: string;
 };
 type Swatch = { value: string; title: string };
 /** Those of the app, or ours. */

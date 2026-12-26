@@ -26,6 +26,7 @@ const KEYS = [
   'strokeColor',
   'fontColor',
   'labelBackgroundColor',
+  'imageBackground',
 ];
 /** The keys of a style with both colors where there are two. */
 export function withDarks<T extends Record<string, string | undefined>>(

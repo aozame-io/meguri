@@ -1,6 +1,8 @@
 /** The shapes of the list, by the kind of diagram they belong to, and how one is found by its name. */
+import type { SetPart } from '@meguri-dev/core';
 import {
   BPMN_SHAPES,
+  DATA_TABLE,
   FRAME,
   SECTION,
   ITEM_LIST,
@@ -111,6 +113,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
   [
     'entities',
     [
+      DATA_TABLE,
       'erEntity',
       'erWeakEntity',
       'erAssociation',
@@ -222,22 +225,49 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
 ];
 
 const folded = (text: string): string => text.normalize('NFKC').toLowerCase();
+const askedIn = (wanted: string): string[] => folded(wanted).split(/\s+/u).filter(Boolean);
+/** Two letters are in many words: there they are meant as the beginning of one, as in ER diagram. */
+const isKnown = (known: string, words: readonly string[], asked: readonly string[]): boolean =>
+  asked.every((part) =>
+    /^[a-z]{1,2}$/u.test(part) ? words.some((word) => word.startsWith(part)) : known.includes(part),
+  );
+const wordsIn = (known: string): string[] => known.split(/[\s/（(:]+/u);
 
 /** The shapes that go by what was typed: by their name, by what they are used for, or by their English name. */
 export function shapesFor(wanted: string, words: DiagramWords): string[] {
-  const parts = folded(wanted).split(/\s+/u).filter(Boolean);
+  const asked = askedIn(wanted);
   return OFFERED.flatMap(([, shapes]) => shapes).filter((shape) => {
     const known = folded(
       [words, en]
         .flatMap(({ shapeNames, shapeUses }) => [shapeNames[shape], shapeUses[shape]])
         .join(' '),
     );
-    // Two letters are in many words: there they are meant as the beginning of one, as in ER diagram
-    const names = known.split(/[\s/（(]+/u);
-    return parts.every((part) =>
-      /^[a-z]{1,2}$/u.test(part)
-        ? names.some((name) => name.startsWith(part))
-        : known.includes(part),
-    );
+    return isKnown(known, wordsIn(known), asked);
   });
+}
+
+/** Behind every name of a few words. */
+const [BY_USE, PLAN, PART_OF_WORD] = [100, 101, 102];
+/**
+ * The parts of a set that go by what was typed. First the shortest names that have it as a whole word: “ec2” is Amazon
+ * EC2 before all that belongs to it. Then what is used for it, drawings made of several, and what has it within a word.
+ */
+export function partsFor(wanted: string, parts: readonly SetPart[]): SetPart[] {
+  const asked = askedIn(wanted);
+  const rankOf = ({ kind, name, uses = '' }: SetPart): number | undefined => {
+    const known = folded(`${name} ${uses}`);
+    const words = wordsIn(known);
+    if (!isKnown(known, words, asked)) return undefined;
+    if (!asked.every((one) => words.includes(one))) return PART_OF_WORD;
+    if (kind === 'plan') return PLAN;
+    const named = wordsIn(folded(name));
+    return asked.every((one) => named.includes(one)) ? named.length : BY_USE;
+  };
+  return parts
+    .flatMap((part) => {
+      const rank = rankOf(part);
+      return rank === undefined ? [] : [{ part, rank }];
+    })
+    .toSorted((a, b) => a.rank - b.rank)
+    .map(({ part }) => part);
 }

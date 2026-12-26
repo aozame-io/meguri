@@ -5,7 +5,6 @@ import { fitted, reveal, toSheet, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
-import { spotOf } from '../shapes/tables';
 import { workflowCommands } from '../workflow/editing';
 import type { WorkflowRules } from '../workflow/workflow';
 import { addingCommands } from './adding';
@@ -18,9 +17,11 @@ import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
 import { copiedInto, fromClipboard, toClipboard, topmost } from './copies';
 import { cropCommands } from './cropping';
+import { dataTableCommands } from './dataTables';
 import { boxAt, onGridBy } from './drags';
 import type { Editor } from './editor';
 import { inserted, moved, ordered, type Place } from './edits';
+import { hollowBehind } from './framing';
 import { growing } from './growing';
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
@@ -51,7 +52,7 @@ import { slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, standardCommands } from './standard';
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
-import { cleared, wholeTables } from './tableEdits';
+import { cellsAmong, cleared, wholeTables } from './tableEdits';
 import { tagCommands } from './tags';
 import { tellingCommands } from './telling';
 import { themeCommands } from './theming';
@@ -149,7 +150,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const { page: next, ids } = copiedInto(page, what, ZERO, editor.layer(), isMain);
     const box = editor.boundsIn(next, ids);
     const by = box === undefined ? ZERO : onGridBy(page, point, middle(box));
-    return { page: rehomed(moved(next, ids, by), ids, home?.shape.id), ids };
+    return { page: hollowBehind(rehomed(moved(next, ids, by), ids, home?.shape.id), ids), ids };
   };
   /** Puts something new there, into the container that it is let go over. */
   const add = (what: Stamp, point: Point): void => {
@@ -166,12 +167,6 @@ export function createCommands(editor: Editor, options: CommandOptions) {
         ? ZERO
         : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
     put({ page: moved(page, ids, by), ids });
-  };
-
-  /** The chosen cells, which stay when their texts are taken away. */
-  const tabled = (): string[] => {
-    const { family } = editor.scene();
-    return editor.selection().filter((id) => spotOf(family, family.byId.get(id)) !== undefined);
   };
 
   const adding = {
@@ -197,6 +192,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...componentCommands(editor, show),
     ...containing(editor),
     ...cropCommands(editor),
+    ...dataTableCommands(editor, show),
     ...growing(editor, { show, withNew, workflow: options.workflow }),
     ...kindCommands(editor),
     ...kits,
@@ -243,7 +239,9 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       editor.set({ typing: id });
     },
     remove(): void {
-      editor.edit((page) => cleared(page, editor.selection()), { select: tabled() });
+      editor.edit((page) => cleared(page, editor.selection()), {
+        select: cellsAmong(editor.scene().family, editor.selection()),
+      });
     },
     selectAll(): void {
       editor.select(order());

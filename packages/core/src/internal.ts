@@ -25,6 +25,7 @@ export { WAITING } from './editor/waiting';
 export { isComposing } from './editor/composing';
 export { type EditorState, type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
+export { partThings } from './iconSet';
 export { isBareKit, kitFrom, kitOnce, type KitState } from './editor/kits';
 export { isFilled, type Body } from './body';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';
@@ -134,7 +135,20 @@ export {
   withTableLook,
   withTableText,
 } from './editor/tableLooks';
-export { ITEM_LIST, LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
+export {
+  DATA_TABLE,
+  ITEM_LIST,
+  LANE_TABLE,
+  stampOf,
+  TITLED_TABLE,
+  UML_CLASS,
+} from './editor/templates';
+export type { DatabaseProblem } from './database/checks';
+export { type ColumnKey, COUNTS_UP } from './database/row';
+export { databaseOf } from './database/tables';
+export { type SheetTitles, sheetOf } from './database/tableSheet';
+export { DIALECTS, type Dialect } from './database/types';
+export { sqlOf } from './database/writeSql';
 export { pagesInMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
@@ -182,7 +196,7 @@ export { valuedIn, worthOf } from './play/values';
 export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';
-export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
+export { drawnAlone, drawnBy, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
 export {
   CHART_KINDS,
   chartCells,

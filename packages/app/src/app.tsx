@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { aws } from '@meguri-dev/aws-icons';
 import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import type { Pwa } from '@okeru/okeru';
 import { mathjax } from 'meguri/math';
@@ -26,6 +27,7 @@ export type AppProps = {
 /** What the parts of Najimu say themselves, such as the name of a button that closes. */
 const WORDS = { ja, 'zh-Hans': zhHans };
 const QUESTION = 'question';
+const ICON_SETS = [aws];
 
 /** The keys of the file buttons, also while the focus is outside the drawing. */
 function onKey(session: Session, event: KeyboardEvent): void {
@@ -141,6 +143,7 @@ export function App({ language, words, session, pwa }: AppProps) {
           onOpen={() => session.open()}
           onSave={() => void session.save()}
           formulas={mathjax}
+          iconSets={ICON_SETS}
           catalogUrls={catalogUrls}
           onCatalogUrlsChange={(urls) => {
             setCatalogUrls(urls);

@@ -280,7 +280,7 @@ export default function OurTemplates() {
 
 - [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图、ER 图、时序图或思维导图
 - [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列。思维导图（`@startmindmap`）和工作分解图（`@startwbs`）也可以读取
-- SQL 的 `CREATE TABLE`，以及之后添加键的 `ALTER TABLE … ADD FOREIGN KEY`。每个表变成列出各列的方框，每个外键变成一条线
+- SQL 的 `CREATE TABLE`，以及之后的外键和注释，例如 PostgreSQL 或 MySQL 的转储文件。每个表变成列出各列的[数据库表](#数据库表)，每个外键变成连接两列的线
 - 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
 - 带缩进的列表。缩进的行与上面的行相连；写成 `a -> b` 或 `a -> 线上的文字 -> b` 会用线连接两者
 
@@ -484,7 +484,7 @@ export const SavedPlan = () => (
 
 类由标题、字段行和方法行组成，它们是容器中的普通文字：双击即可修改，需要更多字段时复制一行。容器中的“列表”会随着放入的文字自动变长。
 
-ER 图有两种画法：为每个实体放一张表，或者使用“实体与联系（ER 图）”中的图形，把属性排在实体周围。在后一种画法中，双边框表示弱实体或弱联系，下划线表示主键，虚线表示由其他值得出的属性。
+ER 图有两种画法：为每个实体放一张[表](#数据库表)，或者使用“实体与联系（ER 图）”中的图形，把属性排在实体周围。在后一种画法中，双边框表示弱实体或弱联系，下划线表示主键，虚线表示由其他值得出的属性。
 
 画时序图时，把生命线并排放置，在虚线之间画出消息。消息的端点固定在松开时的高度，并随生命线移动。
 
@@ -509,9 +509,58 @@ ER 图有两种画法：为每个实体放一张表，或者使用“实体与�
 
 列表中的“云”有构成云上系统的部件：虚拟机、函数、容器、存储、队列、网关等。“Kubernetes”有 Pod、Service、PersistentVolume 等集群中的对象。这些图案不属于任何一家厂商，但“查找图形”也认识许多服务的名称，例如输入“s3”会找到“对象存储”。
 
-meguri 不包含 AWS、Azure、Google Cloud 和 Kubernetes 的图标。打开含有这些图标的 `.drawio` 文件时，会用同类的 meguri 图案按图标的颜色显示，并保留原来的名称：再用 draw.io 打开时，显示的仍是原来的图标。没有对应图案的图标显示为矩形。“云”中的新图形在 draw.io 中是带文字的方框，“Kubernetes”中的图形则显示为 Kubernetes 的图标。
+打开含有 AWS、Azure、Google Cloud 或 Kubernetes 图标的 `.drawio` 文件时，会用同类的 meguri 图案按图标的颜色显示，并保留原来的名称：再用 draw.io 打开时，显示的仍是原来的图标。没有对应图案的图标显示为矩形。“云”中的新图形在 draw.io 中是带文字的方框，“Kubernetes”中的图形则显示为 Kubernetes 的图标。
 
-如果您有权使用官方图标，可以把它们的文件作为自己的图形列表打开。
+meguri 不包含 Azure、Google Cloud 和 Kubernetes 的图标。如果您有权使用官方图标，可以把它们的文件作为自己的图形列表打开。
+
+### AWS 徽标
+
+在应用中，列表的“AWS”里有 [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/)。“查找图形”可以按简称、全称或用途找到它们，例如“s3”“负载均衡”“队列”。打开“AWS”或查找图形时才会加载这些图标。
+
+- **服务**：点击即可把徽标放到页面上，下方带有名称。按住 Alt 点击，会用线与所选图形相连。
+- **分组框**：AWS 云、账户、区域、可用区、VPC、子网、安全组、Auto Scaling 组等，使用 AWS 的颜色。放入其中的内容会随它一起移动。先选中图形再点击，分组框就会围住所选图形，例如选中服务器后点击“私有子网”。没有选中图形时，会在已有图形的后面放一个空的分组框。
+- **常见架构**：部署在两个可用区的 Web 应用、在 Fargate 上运行的容器、无服务器 API、静态网站、通过队列处理任务、数据湖。它们都是普通的图形和线，可以随意修改。
+
+“人员、设备与物品”中有深色和白色两种图标，各自带有能看清它的底色，在深色主题中也一样。
+
+这些图片由 AWS 以 [CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary) 许可发布。meguri 原样收录，meguri 自己的许可证不适用于它们。AWS 允许客户和合作伙伴用它们制作架构图。meguri 并非由 AWS 制作，也未获其认可。
+
+应用通过 `iconSets` 提供这样的图标集，内容可以是图标、分组框，以及由两者组成的架构。AWS 的图标集在 [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons)，尚未发布到 npm。自己的图标集可以这样写：
+
+```tsx file=src/WithIconSet.tsx
+import { DiagramEditor, type IconSet } from 'meguri/react';
+
+const team: IconSet = {
+  name: 'Our services',
+  read: async () => [
+    {
+      kind: 'icon',
+      id: 'pay',
+      name: 'Payments',
+      group: 'Services',
+      uses: 'money',
+      image: 'data:image/svg+xml;base64,…',
+    },
+    {
+      kind: 'frame',
+      id: 'zone',
+      name: 'Zone',
+      group: 'Frames',
+      color: '#1f5fbf',
+      width: 300,
+      height: 200,
+    },
+  ],
+};
+
+export function WithIconSet() {
+  return (
+    <div style={{ height: '40rem' }}>
+      <DiagramEditor label="Our services" iconSets={[team]} />
+    </div>
+  );
+}
+```
 
 ## 弯折线
 
@@ -1005,6 +1054,33 @@ export default function WithCatalog() {
 
 在单元格中书写时按 Tab 会转到下一个单元格，在最后一个单元格则会添加一行。方向键移到相邻的单元格，Delete 清空选中的单元格。写入 `.drawio` 文件时，表格的格式与 diagrams.net 的相同。
 
+## 数据库表
+
+图形列表的“实体与联系（ER 图）”中的“数据库表”是每列占一行的表。由 SQL 或 ER 图的[文本生成](#从文本生成图)的表也是同样的表。
+
+选中表后，格式面板会显示它的名称、说明和各列。在面板中或图上点按某一列，可以更改它的名称、类型、默认值和说明，把它设为键或必填，也可以移动或删除它。选择“引用”后，该列成为外键，类型变为与被引用的键相同，并连上一条线。“删除被引用的行时”就是该键的 `ON DELETE`。“添加引用列”会同时添加列：引用 `users` 时会添加 `user_id`。
+
+面板更改的只是行中的文字，所以也可以在图上按以下格式直接书写：
+
+```text
+FK, NN  user_id: bigint = 0  (who ordered)
+```
+
+名称前面是键：`PK` 表示主键，`FK` 表示外键，`NN` 表示必填（`NOT NULL`），`UK` 表示唯一。组合起来才唯一的列使用相同的编号，例如 `UK1`。表名后面也可以在括号中写说明。
+
+没有选中任何内容时，格式面板的“检查表”会列出可能需要确认的地方：没有主键的表、没有连线的外键、类型与所引用的列不同的列等。点按即可转到该处。
+
+“文件”菜单中的“导出表（SQL、文档）…”可以把页面上的表导出为 PostgreSQL、MySQL 或 SQLite 的 SQL，或列出各表各列的 Markdown 文档。某个数据库没有的类型会换成它在那里的名称。索引、`CHECK` 和 `ON UPDATE` 在读取和写出 SQL 时都不会保留。
+
+在代码中可以使用 `writeSql`。它也能在服务器上运行；页面上没有这样的表时，会抛出 `DiagramError`。
+
+```ts file=sql.ts
+import { diagramFromText, writeSql } from 'meguri/react';
+
+const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail text NOT NULL)');
+await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
+```
+
 ## 图片
 
 可以粘贴图片，把图片文件拖放到图上，或在图形列表中点按“文件中的图片或视频”。支持 PNG、JPEG、GIF、WebP、AVIF 和 SVG。大于 400 像素的图片在页面上会缩小显示，但会原样存入文件，所以大图片会让文件变大。图片的文字显示在图片下方。
@@ -1451,6 +1527,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `defaultOwnShapes`    | `readonly OwnShape[]`                   | 用户自己的图形的初始值，用于由编辑器自己保存的情况。                                                                                                                                                 |
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | 应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。                                                  |
+| `iconSets`            | `readonly IconSet[]`                    | 由他人绘制的图片集，例如云服务的徽标，以及围住它们的分组框和可作为起点的架构。它们列在图形下方，也可以用“查找图形”找到。使用者首次打开或查找时才会读取。                                             |
 | `templates`           | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                        |
 | `colors`              | `readonly ColorChoice[]`                | 颜色栏中最先列出的颜色，例如品牌颜色，用来代替内置的颜色：`{ value: '#1f5fbf', name: 'Sea' }`。仍可选择其他任何颜色。                                                                                |
 | `fonts`               | `readonly string[]`                     | 可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。                                                                                                                            |

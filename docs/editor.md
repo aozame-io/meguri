@@ -368,8 +368,8 @@ like any others from then on: they can be moved, written on and joined. The text
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
   Mind maps (`@startmindmap`) and work breakdowns (`@startwbs`) are read too
-- `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
-  its columns, and each foreign key a line
+- `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
+  becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
   column says, or its first one
 - a plain list. What is indented comes from the line above it, and `a -> b` or `a -> says -> b` joins two
@@ -667,7 +667,7 @@ A class comes with its title, a row for its fields and one for its methods. They
 twice to write in it, and copy a row for the next field. A “List” from the containers gets longer by itself with each text that
 you put into it.
 
-An entity relationship diagram has two ways to be drawn: with a table for each entity, or with the shapes under “Entities and
+An entity relationship diagram has two ways to be drawn: with a [table](#tables-of-a-database) for each entity, or with the shapes under “Entities and
 relations”, where attributes stand around their entity. There, a double edge says that something is weak, an underline that
 it is the key, and dashes that it is worked out from others.
 
@@ -703,12 +703,73 @@ keeps the name it had: opened in draw.io again, it has the pictures of draw.io.
 gateways and more. “Kubernetes” has pods, services, volumes and the rest of a cluster. They belong to no provider, but
 “Find a shape” knows the names of many services too: “s3” finds “Object storage”.
 
-The icons of AWS, Azure, Google Cloud and Kubernetes are not in meguri. A `.drawio` file that has them shows the picture of
-ours for the same kind of thing, in the color of the icon, and keeps the name: opened in draw.io again, it has its icons.
-Icons that have no such picture are rectangles. In draw.io a new shape of “Cloud” is a plain box with its text, and one
-of “Kubernetes” has the icon of Kubernetes.
+A `.drawio` file with icons of AWS, Azure, Google Cloud or Kubernetes shows the picture of ours for the same kind of thing, in
+the color of the icon, and keeps the name: opened in draw.io again, it has its icons. Icons that have no such picture are
+rectangles. In draw.io a new shape of “Cloud” is a plain box with its text, and one of “Kubernetes” has the icon of
+Kubernetes.
 
-If you may use the official icons, open their files as a list of shapes of your own.
+The icons of Azure, Google Cloud and Kubernetes are not in meguri. If you may use the official ones, open their files as a list
+of shapes of your own.
+
+### The logos of AWS
+
+The app has the [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) under “AWS” in the list. “Find a shape”
+finds them by their names, short or long, and by what they are for: “s3”, “load balancer”, “queue”. They are loaded when you
+open “AWS” or look for something.
+
+- **Services**: a press puts the logo on the page, with its name below it. Alt and a press joins it to the chosen shape.
+- **Groups**: AWS Cloud, account, Region, Availability Zone, VPC, subnets, security group, Auto Scaling group and more, in the
+  colors of AWS. What you put into one moves along with it. A group goes around the shapes that are chosen, so choose the
+  servers and press “Private subnet”. With nothing chosen it is empty, and goes behind what is there.
+- **Common architectures**: a web application in two zones, containers on Fargate, an API without servers, a static website, work
+  through a queue, and a data lake. They are normal shapes and lines to change as you like.
+
+“People, devices and things” has dark icons and white ones. Each has the paper behind it that it can be seen on, also in the
+dark theme.
+
+AWS gives these pictures out under the license
+[CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary). meguri has them unchanged, and its own
+license does not cover them. AWS lets its customers and partners make architecture diagrams with them. meguri is not made or
+endorsed by AWS.
+
+An app gives the editor such sets with `iconSets`: icons, frames, and plans made of both. The set of AWS is in
+[`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons), which is not on npm yet. A set of
+your own looks like this:
+
+```tsx file=src/WithIconSet.tsx
+import { DiagramEditor, type IconSet } from 'meguri/react';
+
+const team: IconSet = {
+  name: 'Our services',
+  read: async () => [
+    {
+      kind: 'icon',
+      id: 'pay',
+      name: 'Payments',
+      group: 'Services',
+      uses: 'money',
+      image: 'data:image/svg+xml;base64,…',
+    },
+    {
+      kind: 'frame',
+      id: 'zone',
+      name: 'Zone',
+      group: 'Frames',
+      color: '#1f5fbf',
+      width: 300,
+      height: 200,
+    },
+  ],
+};
+
+export function WithIconSet() {
+  return (
+    <div style={{ height: '40rem' }}>
+      <DiagramEditor label="Our services" iconSets={[team]} />
+    </div>
+  );
+}
+```
 
 ## Bending a line
 
@@ -1432,6 +1493,42 @@ the rows and columns that are missing. With no table chosen they become a new on
 Tab ends the writing in a cell and goes on in the next; after the last cell it adds a row. The arrow keys go from cell to
 cell, and Delete empties the cells that are chosen. Tables are written to `.drawio` files as diagrams.net has them.
 
+## Tables of a database
+
+“Database table” under “Entities and relations” in the list of shapes is a table with a row for each column. Tables that come
+[from a text](#from-a-text), of SQL or of an entity relationship diagram, are the same.
+
+With a table chosen, the format panel has its name, its description, and its columns. Press a column there or on the page to change its
+name, its type, its default value and its description, to make it a key or required, and to move or delete it. “Refers to” makes it a foreign
+key: it gets the type of the key there, and a line leads to it. “When that is deleted” is the `ON DELETE` of that key.
+“Add a reference to” adds the column as well: `user_id` for the table `users`.
+
+What the panel does is only text, so you can write a row on the page too, in this form:
+
+```text
+FK, NN  user_id: bigint = 0  (who ordered)
+```
+
+Before the name stand the keys: `PK` for the primary key, `FK` for a foreign key, `NN` for a required column (`NOT NULL`), and `UK`
+for a unique one. Columns that are only unique together have the same number: `UK1`. The name of the table can have a description
+in brackets as well.
+
+With nothing chosen, “Check of the tables” in the format panel says what may not be right yet: a table without a primary key, a
+foreign key without a line, or one with another type than what it refers to. A press on it goes there.
+
+“Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
+document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes, `CHECK` and `ON UPDATE`
+are not kept, neither when SQL is read nor when it is written.
+
+In code, `writeSql` does the same. It works on a server too, and throws a `DiagramError` when there is no such table on the page.
+
+```ts file=sql.ts
+import { diagramFromText, writeSql } from 'meguri/react';
+
+const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail text NOT NULL)');
+await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
+```
+
 ## Pictures
 
 Paste a picture, let its file go over the drawing, or press “Picture or video from a file” in the list of shapes. PNG, JPEG,
@@ -2022,6 +2119,7 @@ Working on a drawing together.
 | `defaultOwnShapes`    | `readonly OwnShape[]`                   | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
+| `iconSets`            | `readonly IconSet[]`                    | Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.       |
 | `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                  |
 | `colors`              | `readonly ColorChoice[]`                | The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.                                                                                                             |
 | `fonts`               | `readonly string[]`                     | The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.                                                                                                                                                             |

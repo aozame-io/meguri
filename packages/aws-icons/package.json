@@ -1,0 +1,15 @@
+{
+  "name": "@meguri-dev/aws-icons",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The AWS Architecture Icons for the editor meguri, with the groups that go around them and common architectures",
+  "license": "MIT AND CC-BY-ND-2.0",
+  "//": "コードは MIT。icons/ の絵は AWS のもので、CC BY-ND 2.0（icons/README.md）。手を加えない。npm にはまだ出さない",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@meguri-dev/core": "workspace:*"
+  }
+}

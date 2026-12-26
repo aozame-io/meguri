@@ -36,6 +36,7 @@ export {
   type FromWorkflowOptions,
   type GifPictureOptions,
   type HtmlOptions,
+  type IconSet,
   type Kit,
   type KitSource,
   type Layer,
@@ -61,11 +62,13 @@ export {
   type RuleSign,
   type Run,
   type ScaleRule,
+  type SetPart,
   type Comment,
   type Remark,
   type ScreenAsk,
   type Screens,
   type Shape,
+  type SqlOptions,
   type StepChange,
   type StepData,
   type StepKind,
@@ -85,6 +88,7 @@ export {
   writeDrawio,
   writeLibrary,
   writeMermaid,
+  writeSql,
 } from '@meguri-dev/core';
 export type { WorkflowOptions } from './workflow';
 

@@ -448,6 +448,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 由实体、属性和联系组成的 ER 图，以及几个符号。通过“查找图形”可以只列出某类图所需的图形。
 
+## diagrams-shapes--database-tables
+
+数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、文档）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
+
 ## diagrams-shapes--details-of-the-form
 
 带有尺寸的图形。选中其中一个，会出现小菱形，拖动即可改变形状。在格式面板的“形状调整”中，可以用数字设置同样的尺寸。
@@ -459,6 +463,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-shapes--cloud-services
 
 用不属于任何厂商的图案画出在云和集群中运行的部件。在列表中也可以用服务的名称查找。
+
+## diagrams-shapes--logos-of-aws
+
+用 AWS 官方徽标和分组框绘制的架构图。可以从列表的“AWS”中添加，也可以按服务名称查找。首次打开时才会加载。
 
 ## diagrams-shapes--all-forms
 

@@ -3,12 +3,13 @@ import { add, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
 import { around, isLocked, type Placed } from '../shapes/place';
 import type { Stamp } from './commands';
-import { containing, rehomed } from './containers';
+import { containing, rehomed, takesIn } from './containers';
 import { copyOf, topmost } from './copies';
 import { gridOf } from './drags';
 import type { Editor } from './editor';
 import { moved } from './edits';
 import { asideOf, framesIn, isFrame, namedApart } from './frames';
+import { framedChosen } from './framing';
 import { APART, freeFrom } from './growing';
 import { SECTION_ROOM } from './newShapes';
 import { sectionAt, withRoom } from './sections';
@@ -45,7 +46,11 @@ export function chosenHome(editor: Editor, without?: ReadonlySet<string>): Place
   if (thing === undefined) return undefined;
   const home = [thing, ...around(family, thing)].find(
     (one) =>
-      one.kind === 'shape' && one.container && !one.collapsed && without?.has(one.id) !== true,
+      one.kind === 'shape' &&
+      one.container &&
+      !one.collapsed &&
+      without?.has(one.id) !== true &&
+      takesIn(family, one, without ?? []),
   );
   return home === undefined || isLocked(family, home) ? undefined : placed.get(home.id);
 }
@@ -102,6 +107,12 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
 
   return {
     addToMiddle,
+    /** A frame from a list: around the chosen shapes, or else as everything else. */
+    addFrame(things: readonly Thing[]): void {
+      const [frame] = things;
+      if (frame?.kind === 'shape' && framedChosen(editor, frame)) show();
+      else addToMiddle(things);
+    },
     /** Things from elsewhere, there or as those from a list. */
     stamp(things: readonly Thing[], point?: Point): void {
       if (point === undefined) {

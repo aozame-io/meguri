@@ -448,6 +448,10 @@ Markdown のファイルを開くと、中の Mermaid の図が 1 つずつペ�
 
 実体と属性、関連をつないだ ER 図と、いくつかの記号です。「図形を探す」で、描きたい図に使う図形だけを出せます。
 
+## diagrams-shapes--database-tables
+
+データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
+
 ## diagrams-shapes--details-of-the-form
 
 寸法を持つ図形です。1 つ選ぶと小さなひし形が出て、引っぱると形が変わります。書式のパネルの「形の調整」では、同じ寸法を数字で決められます。
@@ -459,6 +463,10 @@ Markdown のファイルを開くと、中の Mermaid の図が 1 つずつペ�
 ## diagrams-shapes--cloud-services
 
 クラウドとクラスターで動くものを、どの会社のものでもない絵で描いた図です。一覧では、サービスの名前でも見つかります。
+
+## diagrams-shapes--logos-of-aws
+
+AWS の公式のロゴと囲みで描いた構成図です。一覧の「AWS」から置くか、サービスの名前で探します。読み込むのは、初めて開いたときです。
 
 ## diagrams-shapes--all-forms
 

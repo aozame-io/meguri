@@ -14,6 +14,7 @@ import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
+import { DatabaseWindow, type Databased } from './databaseWindow';
 import { DocumentWindow } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
 import { PictureWindow, type Pictured } from './pictureWindow';
@@ -69,6 +70,11 @@ const picturedNow = ({ editor }: Stage): Pictured => ({
   formulas: editor.formulas(),
 });
 
+const databasedNow = ({ editor, commands }: Stage): Databased => ({
+  things: editor.page().things,
+  problems: commands.databaseProblems().length,
+  name: editor.page().name,
+});
 /** The drawing as it is written in a `.drawio` file. Another `turn` puts it in the field again, whatever was typed there. */
 const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => ({
   text: writeDiagram(editor.diagram(), 'drawio'),
@@ -80,6 +86,8 @@ export function FileMenu(props: FileMenuProps) {
   const { stage, words, readOnly, hasSteps, fromTextId, templateWindow, onSave, onDownload } =
     props;
   const [pictureId, printId, documentId, xmlId] = [useId(), useId(), useId(), useId()];
+  const databaseId = useId();
+  const [databased, setDatabased] = useState<Databased | undefined>(undefined);
   const [whole, setWhole] = useState(false);
   const [written, setWritten] = useState<Written | undefined>(undefined);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
@@ -143,6 +151,13 @@ export function FileMenu(props: FileMenuProps) {
         {hasSlides ? (
           <MenuItem title={words.downloads.pptx} onClick={() => onDownload('pptx')} />
         ) : null}
+        {stage?.commands.hasDataTables() === true ? (
+          <MenuItem
+            title={words.asDatabase}
+            opens={databaseId}
+            onClick={() => setDatabased(databasedNow(stage))}
+          />
+        ) : null}
         <MenuSeparator />
         <MenuItem
           title={words.exportWith}
@@ -172,6 +187,7 @@ export function FileMenu(props: FileMenuProps) {
       {stage === undefined || readOnly ? null : (
         <XmlWindow id={xmlId} stage={stage} written={written} words={words} />
       )}
+      <DatabaseWindow id={databaseId} of={databased} words={words} />
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
       {whole && stage !== undefined ? (

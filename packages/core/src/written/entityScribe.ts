@@ -1,4 +1,5 @@
 /** How the statements of an entity relationship diagram of Mermaid are written. */
+import { columnOf } from '../database/row';
 import { newShape } from '../file/fresh';
 import { lookOf, type Tongue } from './drawn';
 import { ENTITY, RELATION, rowOf, SUBGRAPH } from './entities';
@@ -23,19 +24,22 @@ const isPlainName = (id: string): boolean =>
   );
 const token = (id: string): string => (isPlainName(id) ? id : `"${id}"`);
 
-/** The keys, the name, the type and the note of a row, as somebody may have written it on the page. */
-const ROW =
-  /^(?<keys>(?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*\s+)?(?<name>[^:]*?)(?:\s*:\s*(?<type>.*?))?(?:\s+\((?<note>.*)\))?$/su;
 const word = (text: string): string => {
   const clean = text.trim().replaceAll(/[^\p{L}\p{N}_[\]()-]+/gu, '_');
   return /^[\p{L}_]/u.test(clean) ? clean : `_${clean}`;
 };
+/** What Mermaid has no words for stands in the note. */
 function row(text: string): string {
-  const { keys = '', name = '', type = '', note } = ROW.exec(text.trim())?.groups ?? {};
-  const said = [word(type === '' ? 'any' : type), word(name), keys.trim()].filter(
-    (one) => one !== '',
-  );
-  return `${said.join(' ')}${note === undefined ? '' : ` ${quoted(note)}`}`;
+  const { keys, name, type, standard, note } = columnOf(text);
+  const own = keys.filter((key) => key === 'PK' || key === 'FK' || key === 'UK');
+  const said = [word(type === '' ? 'any' : type), word(name), own.join(', ')];
+  const notes = [
+    ...(keys.includes('NN') ? ['NOT NULL'] : []),
+    ...keys.filter((key) => /^UK\d/u.test(key)),
+    ...(standard === undefined ? [] : [`DEFAULT ${standard}`]),
+    ...(note === undefined ? [] : [note]),
+  ];
+  return `${said.filter((one) => one !== '').join(' ')}${notes.length === 0 ? '' : ` ${quoted(notes.join(', '))}`}`;
 }
 
 export const ENTITY_TONGUE: Tongue = {
