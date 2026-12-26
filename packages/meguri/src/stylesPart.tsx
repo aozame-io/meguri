@@ -10,7 +10,6 @@ import { Menu, MenuItem, Muted, ToolButton } from '#najimu-ui';
 import { ChooseRow, ColorChooser, ColorRow, NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
 import { NameField } from './nameField';
-import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -53,8 +52,7 @@ export function StylesPart({ commands, words }: StylesProps) {
               label={name}
               value={color}
               onChange={(next) => commands.changeColorStyle(id, { color: next })}
-              swatches={swatchesOf(words.colorNames)}
-              swatchesLabel={words.swatches}
+              words={words}
             />
             <ToolButton
               icon={<TrashIcon />}
@@ -66,8 +64,7 @@ export function StylesPart({ commands, words }: StylesProps) {
             label={words.darkColor}
             value={dark}
             standard={darkOf(color)}
-            swatches={swatchesOf(words.colorNames)}
-            swatchesLabel={words.swatches}
+            words={words}
             onChange={(next) => commands.changeColorStyle(id, { dark: next })}
           />
         </div>

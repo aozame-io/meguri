@@ -35,6 +35,12 @@ export const SeveralAtOnce: Story = {
   play: inEnglish(plays.changeCards),
 };
 
+/** A picture made of forms is turned into shapes, which then grow with their lines and corners. */
+export const ScaleWithLines: Story = {
+  args: { label: 'Badges', defaultDiagram: samples.badges },
+  play: inEnglish(plays.growBadge),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

@@ -7,7 +7,6 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '#icons';
 import { Choice, Muted, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow, TextRow } from './fields';
-import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
 import p from './panel.module.css';
@@ -38,10 +37,6 @@ const COLORS = [
 const KNOWN = new Set(['fillColor', 'strokeColor', 'fontColor', 'fontStyle', 'dashed']);
 
 type PartProps<T extends Rule> = { rule: T; words: DiagramWords; set: Set<T> };
-const colorsFor = (words: DiagramWords) => ({
-  swatches: swatchesOf(words.colorNames),
-  swatchesLabel: words.swatches,
-});
 
 /** What a rule makes of the things that it is for. */
 function LookRows({ rule, words, set }: PartProps<MatchRule>) {
@@ -57,7 +52,7 @@ function LookRows({ rule, words, set }: PartProps<MatchRule>) {
       {COLORS.map(({ name, word, standard }) => (
         <ColorRow
           key={name}
-          {...colorsFor(words)}
+          words={words}
           label={words[word]}
           value={style[name]}
           standard={standard}
@@ -112,7 +107,7 @@ function ScaleRows({ rule, words, set }: PartProps<ScaleRule>) {
         // oxlint-disable-next-line react/no-array-index-key -- a color is known by its place
         <div key={at} className={p['layer']}>
           <ColorRow
-            {...colorsFor(words)}
+            words={words}
             label={words.scaleColor(at + 1)}
             value={color}
             onChange={(next) => {
