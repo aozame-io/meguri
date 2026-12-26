@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { DiagramError, type Commands, type Shape, type Stage } from '@meguri-dev/core';
+import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@meguri-dev/core';
 import { isScribed } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
@@ -13,12 +13,20 @@ import type { DiagramWords } from './words';
 import d from './diagram.module.css';
 import s from './textPanel.module.css';
 
-type BesideProps = { commands: Commands; group: Shape; words: DiagramWords; narrow: boolean };
+type BesideProps = {
+  commands: Commands;
+  group: Shape;
+  words: DiagramWords;
+  narrow: boolean;
+  /** Whether only the text is saved. */
+  inMarkdown: boolean;
+};
 /** How long the typing rests before the drawing follows. */
 const REST = 400;
 
 /** The text of one group. The drawing follows what is typed, and the text what is drawn. */
-function Beside({ commands, group, words, narrow }: BesideProps) {
+function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
+  const bothWays = inMarkdown ? words.bothWaysInMarkdown : words.bothWays;
   const ref = useRef<HTMLDivElement>(null);
   const text = group.told?.text ?? '';
   const [wrong, setWrong] = useState('');
@@ -112,7 +120,7 @@ function Beside({ commands, group, words, narrow }: BesideProps) {
     <div ref={ref} className={s['beside']}>
       <FormField
         label={words.fromTextField}
-        hint={isScribed(text) ? words.bothWays : words.oneWay}
+        hint={isScribed(text) ? bothWays : words.oneWay}
         error={wrong}
       >
         {(control) => (
@@ -185,6 +193,7 @@ export function TextPanel(props: TextPanelProps) {
           group={group}
           words={words}
           narrow={narrow}
+          inMarkdown={formatOf(stage.editor.diagram()) === 'md'}
         />
       )}
     </div>
