@@ -13,7 +13,7 @@ export type LineLook = {
   /** How many steps further in than a line that says nothing of it. */
   readonly depth?: number | undefined;
 };
-export const DEEPEST = 8;
+const DEEPEST = 8;
 /** How wide a step is, and the room between a sign and the text, in font sizes. */
 export const STEP = 1.5;
 export const SIGN_GAP = 0.4;
