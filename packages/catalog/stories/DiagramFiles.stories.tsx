@@ -3,10 +3,12 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { turnSheets } from './diagramSheets';
 import { plays } from './plays';
 import { markdown } from './sampleMarkdown';
 import { plant } from './samplePlant';
 import { samples } from './samples';
+import { onSheets } from './sampleSheets';
 
 const LOCKED = { control: false } as const;
 /** A drawing in `DiagramEditor` as a picture, on paper, and as the text of a file. */
@@ -28,6 +30,12 @@ export const PictureWithSettings: Story = {
 /** “Print or save as PDF…” asks for the paper, and shows how the drawing lies on it: on one sheet, or on many to be put together. */
 export const OnPaper: Story = {
   play: inEnglish(plays.layOnPaper),
+};
+
+/** A page on sheets of A4, with another page behind it. “Paper and background” in the format panel, with nothing chosen, has both. It is printed on just these sheets. */
+export const SheetsAndBackground: Story = {
+  args: { label: 'A greenhouse', defaultDiagram: onSheets },
+  play: inEnglish(turnSheets),
 };
 
 /** A Mermaid flowchart with its text beside it: the drawing follows what is typed, and the text what is drawn. Comments and order stay. */

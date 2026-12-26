@@ -74,6 +74,13 @@ describe('lining up', () => {
       60, 60, 60,
     ]);
   });
+  test('what is in line already is left as it is, and makes no step to go back to', async () => {
+    const page = await read(THREE);
+    const top = aligned(page, seen(page), 'top');
+    expect(aligned(top, seen(top), 'top')).toBe(top);
+    const even = spreadOut(page, seen(page), 'x');
+    expect(spreadOut(even, seen(even), 'x')).toBe(even);
+  });
   test('too few change nothing', async () => {
     const page = await read(box('a', 0, 0, 40, 20) + box('b', 50, 30, 40, 20));
     const [first] = seen(page);
