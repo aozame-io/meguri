@@ -1057,9 +1057,11 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+F                     | Finds a text                                                                                 |
 | Shift+1                    | Shows everything                                                                             |
 
-On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
-that opens the field itself comes before the input method. Copies go through the clipboard as the text of a
-`.drawio` file.
+On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
+input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the
+drawing has the focus. An app that asks whether the drawing has the focus should use `contains` with
+`document.activeElement`. On a touch screen no field waits, so that the keyboard stays closed; tap a shape twice to write.
+Copies go through the clipboard as the text of a `.drawio` file.
 
 What you paste goes into the screen or the container that is chosen, to the place that it had in its own one; in an auto
 layout it comes last. So a button of one screen is soon on the next, at the same place. A copied screen stands beside the
