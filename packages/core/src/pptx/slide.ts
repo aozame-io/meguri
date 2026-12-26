@@ -21,6 +21,7 @@ import { scaled } from './scaling';
 import { shapeOf } from './shapes';
 import { Relations, type Media, type Sheet, type Shot } from './sheet';
 import { tableIn, tableOf } from './tables';
+import { idsIn, timingOf } from './timing';
 
 export type SlideWork = {
   readonly diagram: Diagram;
@@ -84,6 +85,11 @@ function heldIn(sheet: Sheet, frames: ReadonlySet<string>): (thing: Thing) => bo
 }
 
 type Made = { readonly thing: Thing; readonly parts: readonly XmlElement[] };
+/** Which thing each number on the slide belongs to. */
+const thingsBy = (made: readonly Made[]): Map<string, string> =>
+  new Map(
+    made.flatMap(({ thing, parts }) => parts.flatMap(idsIn).map((id) => [id, thing.id] as const)),
+  );
 /** What lies in a group is in one there too, however deep. */
 function inGroups(sheet: Sheet, made: readonly Made[]): XmlElement[] {
   const { family, placed } = sheet.scene;
@@ -205,11 +211,13 @@ export async function slideFile(
     // oxlint-disable-next-line no-await-in-loop
     parts.set(thing.id, await partsOf(thing));
   const made = shown.map((thing) => ({ thing, parts: parts.get(thing.id) ?? [] }));
-  const tree = treeOf(inGroups(sheet, made), paperOf(page.background ?? SLIDE_PAPER, theme));
+  const drawn = inGroups(sheet, made);
+  const tree = treeOf(drawn, paperOf(page.background ?? SLIDE_PAPER, theme));
+  const timing = timingOf(page, drawn, { thingOf: thingsBy(made), height: work.size.height });
   const fitting = fittingOf(page, scene, { ...work, measure });
   const isAsLarge = fitting.by === 1 && fitting.x === 0 && fitting.y === 0;
   return {
-    file: x('p:sld', NAMESPACES, isAsLarge ? tree : scaled(tree, fitting), FOLLOWS),
+    file: x('p:sld', NAMESPACES, isAsLarge ? tree : scaled(tree, fitting), FOLLOWS, timing),
     relations,
   };
 }
