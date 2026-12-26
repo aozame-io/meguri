@@ -94,3 +94,13 @@ export const OnItsSide: Story = {
   ],
   play: inEnglish(plays.showFormat),
 };
+
+/** With `catalogs`, the real components of a design system are listed with the shapes. In the drawing they are what they are in the app, and the panel sets their props and copies their code. */
+export const CatalogComponents: Story = {
+  args: {
+    label: 'Order sent',
+    defaultDiagram: samples.orderSent,
+    catalogs: [samples.catalog],
+  },
+  play: inEnglish(plays.changePart),
+};

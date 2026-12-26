@@ -162,3 +162,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The address of a catalog, and the button that opens it */
+.address {
+  display: flex;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+  margin-block-start: var(--najimu-space-s);
+}
+
+/* A catalog that the drawing has parts of, and that is not open */
+.wanted {
+  padding-block-end: var(--najimu-space-s);
+  overflow-wrap: anywhere;
+}

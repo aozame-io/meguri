@@ -55,6 +55,8 @@ export type Stage = {
   pinsOn: (options: PinOptions | undefined) => void;
   /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
   enter: (id: string | undefined) => boolean;
+  /** Asks for the real screens again that there was nothing for, as when a catalog has been opened since. */
+  renewScreens: () => void;
   /** Draws from now on: the place for the drawing has the size that it keeps. */
   appear: () => void;
   /** The look of the letters that are chosen in the field for a text, and the place of the buttons for it. */

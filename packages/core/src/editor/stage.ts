@@ -260,6 +260,10 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     letters: field,
     enter: (id) => screens?.enter(id) ?? false,
+    renewScreens() {
+      screens?.renew();
+      onDraw();
+    },
     appear() {
       hasAppeared = true;
       onDraw();

@@ -18,6 +18,22 @@ export type About = {
   readonly told?: Told | undefined;
 };
 
+export const datumOf = ({ data }: About, name: string): string | undefined => {
+  const value = data?.find((datum) => datum.name === name)?.value;
+  return value === '' ? undefined : value;
+};
+/** With another value under that name, or with none; the other data stays in its order. */
+export function withDatum<T extends About>(thing: T, name: string, value: string | undefined): T {
+  const data = thing.data ?? [];
+  const next =
+    value === undefined
+      ? data.filter((datum) => datum.name !== name)
+      : data.some((datum) => datum.name === name)
+        ? data.map((datum) => (datum.name === name ? { name, value } : datum))
+        : [...data, { name, value }];
+  return { ...thing, data: next.length === 0 ? undefined : next };
+}
+
 /** The tags in a text with spaces between them, each once. */
 export const tagsIn = (text: string): string[] => [
   ...new Set(text.split(/\s+/u).filter((tag) => tag !== '')),
