@@ -10,6 +10,10 @@ export class Painter {
      */
     static begin(canvas: HTMLCanvasElement): Painter | undefined;
     /**
+     * The boxes (left, top, right, bottom) of the things with these numbers.
+     */
+    boxes(numbers: Uint32Array | number[]): Float64Array;
+    /**
      * Things that are new, or look another way. `false` when one of them cannot be read.
      */
     bring(numbers: Float64Array | number[], texts: string): boolean;
@@ -19,20 +23,22 @@ export class Painter {
      */
     forget_stamps(): void;
     /**
-     * Puts what is seen together, for a screen of `size` dots and a view with `at`: the scale, and how far the sheet is moved. `now` is
-     * the time for what moves, and left out where nothing does. Says whether something moves; nothing when there is no room for all
-     * stamps.
+     * Puts what is seen together, for a screen of `size` dots and a view with `at`: the scale, and where the zero of the drawing is, in
+     * dots. `area` is the part of the screen that is painted: left, top, width and height. `now` is the time for what moves, and left out
+     * where nothing does. Says whether something moves, or, for a part, whether that cannot be painted alone; nothing when there is no
+     * room for all stamps.
      */
-    lay(stamps: any, size: Uint16Array | number[], at: Float64Array | number[], is_quick: boolean, now?: number | null): boolean | undefined;
+    lay(stamps: any, size: Uint16Array | number[], at: Float64Array | number[], area: Uint16Array | number[], is_quick: boolean, now?: number | null): boolean | undefined;
     order(numbers: Uint32Array | number[]): void;
     /**
      * The texture that the stamps with this page are on.
      */
     page(page: number, texture: WebGLTexture, width: number, height: number): void;
     /**
-     * Paints what was laid. The stamps are on their textures now. `false` when it cannot be done.
+     * Paints what was laid, with its left upper corner there, and nothing around it. The stamps are on their textures now. `false` when
+     * it cannot be done.
      */
-    paint(): boolean;
+    paint(left: number, top: number): boolean;
 }
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
@@ -41,19 +47,21 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_painter_free: (a: number, b: number) => void;
     readonly painter_begin: (a: any) => number;
+    readonly painter_boxes: (a: number, b: number, c: number, d: number) => void;
     readonly painter_bring: (a: number, b: number, c: number, d: number, e: number) => number;
     readonly painter_drop_things: (a: number, b: number, c: number) => void;
     readonly painter_forget_stamps: (a: number) => void;
-    readonly painter_lay: (a: number, b: any, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => number;
+    readonly painter_lay: (a: number, b: any, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => number;
     readonly painter_order: (a: number, b: number, c: number) => void;
     readonly painter_page: (a: number, b: number, c: any, d: number, e: number) => void;
-    readonly painter_paint: (a: number) => number;
+    readonly painter_paint: (a: number, b: number, c: number) => number;
     readonly __wbindgen_export: (a: number, b: number) => number;
     readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
     readonly __wbindgen_export4: (a: number) => void;
     readonly __wbindgen_export5: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
+    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
     readonly __wbindgen_start: () => void;
 }
 

@@ -28,6 +28,26 @@ export class Painter {
         return ret === 0 ? undefined : Painter.__wrap(ret);
     }
     /**
+     * The boxes (left, top, right, bottom) of the things with these numbers.
+     * @param {Uint32Array | number[]} numbers
+     * @returns {Float64Array}
+     */
+    boxes(numbers) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const ptr0 = passArray32ToWasm0(numbers, wasm.__wbindgen_export);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.painter_boxes(retptr, this.__wbg_ptr, ptr0, len0);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var v2 = getArrayF64FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_export3(r0, r1 * 8, 8);
+            return v2;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
      * Things that are new, or look another way. `false` when one of them cannot be read.
      * @param {Float64Array | number[]} numbers
      * @param {string} texts
@@ -63,31 +83,36 @@ export class Painter {
         wasm.painter_forget_stamps(this.__wbg_ptr);
     }
     /**
-     * Puts what is seen together, for a screen of `size` dots and a view with `at`: the scale, and how far the sheet is moved. `now` is
-     * the time for what moves, and left out where nothing does. Says whether something moves; nothing when there is no room for all
-     * stamps.
+     * Puts what is seen together, for a screen of `size` dots and a view with `at`: the scale, and where the zero of the drawing is, in
+     * dots. `area` is the part of the screen that is painted: left, top, width and height. `now` is the time for what moves, and left out
+     * where nothing does. Says whether something moves, or, for a part, whether that cannot be painted alone; nothing when there is no
+     * room for all stamps.
      * @param {any} stamps
      * @param {Uint16Array | number[]} size
      * @param {Float64Array | number[]} at
+     * @param {Uint16Array | number[]} area
      * @param {boolean} is_quick
      * @param {number | null} [now]
      * @returns {boolean | undefined}
      */
-    lay(stamps, size, at, is_quick, now) {
-        const val3 = +is_quick;
-        const val4 = +(isLikeNone(now) ? 0 : now);
-        let ptr0, len0, ptr1, len1;
+    lay(stamps, size, at, area, is_quick, now) {
+        const val4 = +is_quick;
+        const val5 = +(isLikeNone(now) ? 0 : now);
+        let ptr0, len0, ptr1, len1, ptr2, len2;
         try {
             ptr0 = passArray16ToWasm0(size, wasm.__wbindgen_export);
             len0 = WASM_VECTOR_LEN;
             ptr1 = passArrayF64ToWasm0(at, wasm.__wbindgen_export);
             len1 = WASM_VECTOR_LEN;
+            ptr2 = passArray16ToWasm0(area, wasm.__wbindgen_export);
+            len2 = WASM_VECTOR_LEN;
         } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 2, 2); }
             if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 8, 8); }
             if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 2, 2); }
             throw e;
         }
-        const ret = wasm.painter_lay(this.__wbg_ptr, stamps, ptr0, len0, ptr1, len1, val3, !isLikeNone(now), val4);
+        const ret = wasm.painter_lay(this.__wbg_ptr, stamps, ptr0, len0, ptr1, len1, ptr2, len2, val4, !isLikeNone(now), val5);
         return ret === 0xFFFFFF ? undefined : ret !== 0;
     }
     /**
@@ -109,11 +134,14 @@ export class Painter {
         wasm.painter_page(this.__wbg_ptr, page, texture, width, height);
     }
     /**
-     * Paints what was laid. The stamps are on their textures now. `false` when it cannot be done.
+     * Paints what was laid, with its left upper corner there, and nothing around it. The stamps are on their textures now. `false` when
+     * it cannot be done.
+     * @param {number} left
+     * @param {number} top
      * @returns {boolean}
      */
-    paint() {
-        const ret = wasm.painter_paint(this.__wbg_ptr);
+    paint(left, top) {
+        const ret = wasm.painter_paint(this.__wbg_ptr, left, top);
         return ret !== 0;
     }
 }

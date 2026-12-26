@@ -5,6 +5,7 @@
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import { shade, writeThing, type Flat, type Stamped } from './flat';
+import { Kept, restOf, type Area, type At } from './kept';
 import { NotDrawnError } from './looks';
 import { Stamps } from './stamps';
 
@@ -72,13 +73,17 @@ function brushOn(
     picture() {
       painter.forget_stamps();
       painted = undefined;
+      kept.at = undefined;
       onPicture();
     },
   });
+  const kept = new Kept(gl);
   let count = 0;
   /** What is on the canvas, while nothing in it moves. */
   let painted: { readonly what: Painted; readonly quick: boolean } | undefined;
   let known = new Map<Mark, Known>();
+  /** Which one from the back each thing is, by its number. */
+  let places: ReadonlyMap<number, number> = new Map();
   let last: Pick<Painted, 'marks' | 'isDark'> | undefined;
   const used = new Map<Mark, { readonly number: number; users: number }>();
   const next = (): number => {
@@ -112,52 +117,115 @@ function brushOn(
     writeThing(to, number, of, { isDark, stamp });
     return { number, stamps: own };
   };
-  /** Tells the program what is another than at the last time. */
-  const bring = (marks: readonly Mark[], isDark: boolean): boolean => {
+  /**
+   * Tells the program what is another than at the last time. Gives the boxes where that is seen: `'all'` when it may be everywhere. Nothing when
+   * the program cannot read it.
+   */
+  const bring = (
+    marks: readonly Mark[],
+    isDark: boolean,
+  ): readonly number[] | 'all' | undefined => {
+    const isOther = last?.isDark !== isDark;
     if (last?.isDark !== isDark) {
       forget([...known.values()]);
       known = new Map();
       stamps.shade = (color) => shade(color, isDark);
-    } else if (last.marks === marks) return true;
+    } else if (last.marks === marks) return [];
     const flat: Flat = { numbers: [], texts: [] };
     const now = new Map<Mark, Known>();
+    const fresh: number[] = [];
+    let [place, isInOrder] = [0, true];
     marks.forEach((of) => {
-      now.set(of, known.get(of) ?? write(flat, of, isDark));
+      const one = known.get(of);
+      const is = one ?? write(flat, of, isDark);
+      now.set(of, is);
+      if (one === undefined) fresh.push(is.number);
+      else {
+        const before = places.get(one.number) ?? 0;
+        isInOrder &&= before >= place;
+        place = before;
+      }
     });
     const isRead =
       flat.numbers.length === 0 ||
       painter.bring(Float64Array.from(flat.numbers), flat.texts.join('\n'));
-    painter.order(Uint32Array.from(marks, (of) => now.get(of)?.number ?? 0));
-    forget([...known].flatMap(([of, one]) => (now.has(of) ? [] : [one])));
+    const order = Uint32Array.from(marks, (of) => now.get(of)?.number ?? 0);
+    painter.order(order);
+    places = new Map(Array.from(order, (number, at) => [number, at]));
+    const gone = [...known].flatMap(([of, one]) => (now.has(of) ? [] : [one]));
+    const others = painter.boxes(Uint32Array.from([...fresh, ...gone.map(({ number }) => number)]));
+    forget(gone);
     known = now;
     last = { marks, isDark };
-    return isRead;
+    if (!isRead) return undefined;
+    return isOther || !isInOrder ? 'all' : [...others];
   };
-  const paintNow: Brush['paint'] = ({ marks, view, size, dots, isDark, moves }, quick) => {
-    if (!bring(marks, isDark)) return undefined;
-    const [width, height] = [size.width, size.height].map((side) => Math.round(side * dots));
-    if (width === undefined || height === undefined || width === 0 || height === 0)
+  /** Puts a part of the picture together. */
+  const lay = (
+    { width, height }: Size,
+    { scale, x, y }: At,
+    area: Area,
+    quick: boolean,
+    moves: boolean,
+  ): boolean | undefined =>
+    painter.lay(
+      stamps,
+      Uint16Array.of(width, height),
+      Float64Array.of(scale, x, y),
+      Uint16Array.from(area),
+      quick,
+      moves ? performance.now() : undefined,
+    );
+  /** Goes on from the last picture. `false` when it cannot. */
+  const goOn = (at: At, size: Size, changed: readonly number[], moves: boolean): boolean => {
+    if (kept.at === undefined || !kept.isOf(size)) return false;
+    const rest = restOf(kept.at, at, size, changed);
+    if (rest === undefined) return false;
+    kept.at = undefined;
+    if (rest.by.some((by) => by !== 0)) kept.push(rest.by);
+    const isDone = rest.areas.every((area) => {
+      if (lay(size, rest.at, area, false, moves) !== false) return false;
+      stamps.hand();
+      if (!painter.paint(area[0], area[1])) return false;
+      kept.take(area);
+      return true;
+    });
+    if (!isDone) return false;
+    kept.show();
+    kept.at = rest.at;
+    return true;
+  };
+  const paintNow: Brush['paint'] = ({ marks, view, size: place, dots, isDark, moves }, quick) => {
+    const changed = bring(marks, isDark);
+    if (changed === undefined) return undefined;
+    const size = {
+      width: Math.round(place.width * dots),
+      height: Math.round(place.height * dots),
+    };
+    const { width, height } = size;
+    if (width === 0 || height === 0) {
+      kept.at = undefined;
       return { moving: false };
+    }
     if (canvas.width !== width || canvas.height !== height)
       Object.assign(canvas, { width, height });
-    const lay = (): boolean | undefined =>
-      painter.lay(
-        stamps,
-        Uint16Array.of(width, height),
-        Float64Array.of(view.scale * dots, -view.x, -view.y),
-        quick,
-        moves ? performance.now() : undefined,
-      );
-    let moving = lay();
+    const scale = view.scale * dots;
+    const at = { scale, x: -view.x * scale, y: -view.y * scale };
+    if (!quick && changed !== 'all' && goOn(at, size, changed, moves)) return { moving: false };
+    kept.at = undefined;
+    const all: Area = [0, 0, width, height];
+    let moving = lay(size, at, all, quick, moves);
     if (moving === undefined) {
       // The sheets are full of letters that nobody sees any more
       stamps.clear();
       painter.forget_stamps();
-      moving = lay();
+      moving = lay(size, at, all, quick, moves);
     }
     if (moving === undefined) return undefined;
     stamps.hand();
-    return painter.paint() ? { moving } : undefined;
+    if (!painter.paint(0, 0)) return undefined;
+    if (!quick && !moving) kept.keep(at, size);
+    return { moving };
   };
   return {
     paint(what, quick) {
@@ -182,6 +250,7 @@ function brushOn(
         // It broke off in the middle of something, and is not used again
       }
       stamps.destroy();
+      kept.destroy();
       if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
