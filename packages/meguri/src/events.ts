@@ -9,7 +9,7 @@ export type PressEvent = {
 };
 
 /** A click: `detail` is 0 when it came from the keyboard. */
-export type ClickEvent = { detail: number };
+export type ClickEvent = { detail: number; altKey: boolean };
 /** Something was put on the page, by that click if there was one. */
 export type OnAdded = (by?: ClickEvent) => void;
 

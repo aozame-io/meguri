@@ -26,6 +26,12 @@ export const ConnectionPoints: Story = {
   play: inEnglish(plays.addPort),
 };
 
+/** A shape that is dragged from the list onto a line comes between the two that it joins. With Alt, a press in the list joins the new one with the chosen one. */
+export const BetweenTwo: Story = {
+  args: { label: 'Sign-in flow', defaultDiagram: samples.signIn },
+  play: inEnglish(plays.putBetween),
+};
+
 /** “Freehand” in the toolbar draws the way the pointer goes: here a ring around a shape, which does not cover it. */
 export const Freehand: Story = {
   play: inEnglish(plays.ringShape),

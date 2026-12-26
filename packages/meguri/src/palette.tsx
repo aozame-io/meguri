@@ -43,6 +43,10 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
       onPointerDown={(event: PressEvent) => dragIn(event, stage, stampOf(shape, name))}
       onClick={(event: ClickEvent) => {
         const what = stampOf(shape, name);
+        if (event.altKey && stage()?.commands.addJoined(what) === true) {
+          onAdded(event);
+          return;
+        }
         if (typeof what !== 'string' && isScreen(shape)) stage()?.commands.addScreen(what);
         else stage()?.commands.addToMiddle(what);
         onAdded(event);

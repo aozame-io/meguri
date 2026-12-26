@@ -17,6 +17,7 @@ import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { takeOffers } from './diagramOffers';
+import { putBetween } from './diagramOntoLine';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -49,6 +50,7 @@ import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
+  putBetween,
   takeOffers,
   findAction,
   makeList,
