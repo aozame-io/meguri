@@ -10,12 +10,9 @@ export async function putBetween(steps: Steps): Promise<void> {
   const drawing = await openShapes(steps);
   const count = (): number => drawing.querySelectorAll('.meguri-paper [data-thing]').length;
   await waitFor(() => expect(count()).toBe(12));
-  const line = Array.from(drawing.querySelectorAll('.meguri-paper [data-thing]'), (one) => ({
-    one,
-    box: one.getBoundingClientRect(),
-  })).find(({ one, box }) => one.textContent === '' && box.width < 30);
-  if (line === undefined) throw new Error('no line');
-  const { left, top, width, height } = line.box;
+  const line = drawing.querySelector('.meguri-paper [data-thing="a"]');
+  if (line === null) throw new Error('no line');
+  const { left, top, width, height } = line.getBoundingClientRect();
   const coords = { clientX: left + width / 2, clientY: top + height / 2 };
   const list = within(await canvas.findByRole('complementary', { name: 'Shapes' }));
   const diamond = await list.findByRole('button', { name: 'Diamond' });

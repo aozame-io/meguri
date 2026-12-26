@@ -20,6 +20,25 @@ function canvasFor(
   return canvasFor(page, width, height, scale / 1.5);
 }
 
+/**
+ * Firefox draws an SVG file before the SVG pictures in it are there, and says nothing of them. Those that the page has
+ * read already it has at once.
+ */
+function picturesIn(svg: string): Promise<readonly HTMLImageElement[]> {
+  if (!svg.includes('data:image/svg')) return Promise.resolve([]);
+  const { documentElement } = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const all = [...documentElement.querySelectorAll('image')].map((one) => one.getAttribute('href'));
+  const inside = [...new Set(all)].filter((href) => href?.startsWith('data:image/svg') === true);
+  const read = inside.map(async (href) => {
+    const image = document.createElement('img');
+    image.src = href ?? '';
+    // One that cannot be read is not drawn, and the others are
+    await image.decode().catch(() => undefined);
+    return image;
+  });
+  return Promise.all(read);
+}
+
 /** Draws it with so many dots for each of its own, or fewer where it is too large. `on`: a canvas of one that was as large. */
 export async function drawnOn(
   svg: string,
@@ -29,6 +48,7 @@ export async function drawnOn(
   if (typeof document === 'undefined')
     throw new Error('this takes a browser; drawPng also takes a painter, see meguri/resvg');
   const image = document.createElement('img');
+  const inside = await picturesIn(svg);
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     image.src = url;
@@ -40,6 +60,10 @@ export async function drawnOn(
     return context;
   } finally {
     URL.revokeObjectURL(url);
+    // Held until here, so that the browser forgets none of them
+    inside.forEach((one) => {
+      one.removeAttribute('src');
+    });
   }
 }
 

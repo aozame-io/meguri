@@ -1036,7 +1036,7 @@ Five more things under “Text” say how a text goes with its shape:
 - “Align both edges” makes all lines but the last of a paragraph as wide as the text may be.
 - “Paragraph spacing” is the room where a new line was begun by hand.
 - “Case” shows the letters as capitals or small ones. The text itself stays as it was typed.
-- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves. A line through them becomes the same kind.
+- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves.
 
 A shape that is as high as its text grows instead, up to the most lines. While you write, all of a cut text is there.
 diagrams.net knows none of these: the file keeps them, and the text is drawn there as usual. In the values of a drawing, they are

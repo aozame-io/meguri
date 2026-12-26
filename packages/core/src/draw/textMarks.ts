@@ -7,13 +7,19 @@ import { lettersLines } from '../textFlow';
 import { broken, dropOf, familyOf, sizeOf, type Measure } from './text';
 import { heightOf, type TextLine } from './textLines';
 import { linesInRoom, roomIn } from './textRoom';
+import { underline } from './underlines';
 
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
 
+const isUnder = (run: Run, look: TextLook): boolean => run.underline ?? look.underline;
+/** The plain lines. One of another kind is drawn by itself: see underlines.ts. */
 const decoration = (run: Run, look: TextLook): string | undefined =>
   lettersLines(
-    { underline: run.underline ?? look.underline, strike: run.strike ?? look.strike },
-    look,
+    {
+      underline: look.underlineAs === undefined && isUnder(run, look),
+      strike: run.strike ?? look.strike,
+    },
+    {},
   );
 
 /** `dy` is how far it stands below the piece before it. */
@@ -85,6 +91,18 @@ function backsOf({ pieces }: TextLine, look: TextLook, left: number, base: numbe
     return [backMark({ ...box, height: tidy(size * 1.2) }, run.back)];
   });
 }
+function undersOf({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
+  const { underlineAs } = look;
+  if (underlineAs === undefined) return [];
+  let x = left;
+  return pieces.flatMap(({ run, width, size, formula }) => {
+    const at = x;
+    x += width;
+    if (formula !== undefined || width === 0 || !isUnder(run, look)) return [];
+    const below = { x: at, base: base + dropOf(run, look), width };
+    return [underline(underlineAs, below, size, run.color ?? look.color)];
+  });
+}
 function lettersMark(
   { pieces }: TextLine,
   look: TextLook,
@@ -132,7 +150,11 @@ function linesMarks(
     const x = room.x + { left: 0, center: room.width / 2, right: room.width }[align];
     const before = { left: 0, center: line.width / 2, right: line.width }[align];
     const left = x - before + line.indent;
-    const backs = [...backsOf(line, look, left, base), ...signMarks(line, look, left, base)];
+    const backs = [
+      ...backsOf(line, look, left, base),
+      ...undersOf(line, look, left, base),
+      ...signMarks(line, look, left, base),
+    ];
     const isApart =
       line.isSpread ||
       line.pieces.some(({ formula, text }) => formula !== undefined || text === '\t');
