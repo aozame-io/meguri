@@ -3,7 +3,8 @@ import { expect, test } from 'bun:test';
 
 import { withTableText } from '../src/editor/tableLooks';
 import { newShape } from '../src/file/fresh';
-import { readHtml, writeHtml } from '../src/file/html';
+import { readHtml } from '../src/file/html';
+import { writeHtml } from '../src/file/htmlWrite';
 import { newPage, TEXT_LOOK, type RichText } from '../src/model';
 import {
   lettersSeen,

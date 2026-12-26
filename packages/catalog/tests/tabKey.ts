@@ -52,7 +52,11 @@ export async function tabThrough(view: Bun.WebView): Promise<string[]> {
   }
 }
 
+/** An editor has at least so many. A picture of a drawing has nothing to press, and so no place to stop at. */
+const LEAST_STOPS = `document.querySelector('[role="application"]') === null ? 0 : 10`;
+
 async function tabOn(view: Bun.WebView): Promise<string[]> {
+  const least = await view.evaluate<number>(LEAST_STOPS);
   const wrong = new Set<string>();
   // oxlint-disable-next-line no-restricted-syntax -- Tab を 1 回ずつ押し、一周したら止める
   for (let i = 0; i < MOST_STOPS; i += 1) {
@@ -61,7 +65,7 @@ async function tabOn(view: Bun.WebView): Promise<string[]> {
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const at = await view.evaluate<Focused>(FOCUSED);
     if (at === null || at.again)
-      return i < 10 ? ['the Tab key reaches nearly nothing'] : [...wrong];
+      return i < least ? ['the Tab key reaches nearly nothing'] : [...wrong];
     if (!at.seen) wrong.add(`no focus line on ${at.name}`);
     if (at.size === 0) wrong.add(`the focus is on ${at.name}, which is not visible`);
   }

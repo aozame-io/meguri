@@ -2,6 +2,7 @@
  * A text broken into lines, with a place for each piece. Done here and not by the browser, so that the picture in a
  * saved SVG file is the same everywhere: a file with HTML in it is shown by few programs besides browsers.
  */
+import { hasLists, lineLooks, signsOf, STEP } from '../lists';
 import type { Page, RichText, Run, TextLook } from '../model';
 import { RULE } from '../runs';
 import { splitAtFormulas, type Formula, type Formulas } from './formulas';
@@ -37,6 +38,10 @@ export type TextLine = {
   readonly base: number;
   /** It is a rule, as wide as the text may be. */
   readonly isRule: boolean;
+  /** How far in it begins, which is a part of its width. */
+  readonly indent: number;
+  /** The dot or the number before it. */
+  readonly sign?: { readonly text: string; readonly run: Run } | undefined;
 };
 const WIDE =
   /[\u{1100}-\u{115F}\u{2E80}-\u{A4CF}\u{AC00}-\u{D7A3}\u{F900}-\u{FAFF}\u{FE30}-\u{FE6F}\u{FF00}-\u{FF60}\u{FFE0}-\u{FFE6}\u{1F300}-\u{1FAFF}\u{20000}-\u{3FFFD}]/u;
@@ -76,6 +81,10 @@ export function measuring(page: Document): Measure {
     return width;
   };
 }
+
+/** What the browser says, or a guess where there is none. */
+export const lettersHere = (): Measure =>
+  typeof document === 'undefined' ? guessed : measuring(document);
 
 /** How large the letters of a run are in the end: those below or above the others are smaller. */
 export const sizeOf = ({ size, level }: Run, look: TextLook): number =>
@@ -124,7 +133,7 @@ function lineOf(all: readonly Piece[], look: TextLook): TextLine {
   }
   const isRule = pieces.length === 1 && pieces[0]?.text === RULE;
   const width = isRule ? 0 : pieces.reduce((sum, piece) => sum + piece.width, 0);
-  return { pieces: merged(pieces), width, height: base + below, base, isRule };
+  return { pieces: merged(pieces), width, height: base + below, base, isRule, indent: 0 };
 }
 
 /**
@@ -164,7 +173,7 @@ function inColumns(lines: readonly TextLine[], look: TextLook): TextLine[] {
         column += 1;
         return { ...piece, width: (wide[column] ?? 0) - (cells[i]?.[column] ?? 0) + gap };
       });
-      out.push({ ...line, pieces, width });
+      out.push({ ...line, pieces, width: width + line.indent });
     }
     table = [];
   };
@@ -197,16 +206,36 @@ export function broken(
   let long = 0;
   /** After a formula on a line of its own, what comes next begins another. */
   let isFull = false;
-  const finish = (): void => {
-    lines.push(lineOf(pieces, look));
+  const signs = hasLists(text) ? signsOf(lineLooks(text)) : [];
+  const inList = { line: 0, isBegun: false };
+  const indentNow = (): number => (signs[inList.line]?.steps ?? 0) * STEP * look.size;
+  /** The sign stands at the first line of what was written as one. */
+  const listed = (line: TextLine): TextLine => {
+    if (signs.length === 0) return line;
+    const [indent, sign] = [indentNow(), signs[inList.line]?.sign];
+    const run = pieces[0]?.run ?? { text: '' };
+    return {
+      ...line,
+      indent,
+      width: line.width + indent,
+      sign: sign === undefined || inList.isBegun ? undefined : { text: sign, run },
+    };
+  };
+  const finish = (isEnd = true): void => {
+    lines.push(listed(lineOf(pieces, look)));
+    inList.isBegun = !isEnd;
+    if (isEnd) inList.line += 1;
     pieces = [];
     long = 0;
     isFull = false;
   };
   const add = (piece: Piece): void => {
     const isSpace = piece.text.trim() === '';
-    const isOver = width !== undefined && !isSpace && long + piece.width > width * GIVE;
-    if (isFull || (isOver && pieces.length > 0)) finish();
+    const isOver =
+      width !== undefined &&
+      !isSpace &&
+      long + piece.width > Math.max(look.size, width - indentNow()) * GIVE;
+    if (isFull || (isOver && pieces.length > 0)) finish(false);
     // Nor does one where a line was broken
     if (isSpace && pieces.length === 0 && lines.length > 0 && width !== undefined) return;
     pieces.push(piece);
@@ -231,7 +260,7 @@ export function broken(
         continue;
       }
       const isBlock = part.kind === 'block';
-      if (isBlock && pieces.length > 0) finish();
+      if (isBlock && pieces.length > 0) finish(false);
       add({ run, text: part.written, width: (formula.width * size) / 1000, size, formula });
       isFull = isBlock;
     }

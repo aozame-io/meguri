@@ -4,13 +4,14 @@
  * safe to open.
  */
 import { tidy } from '../canvas/marks';
-import { plain, TEXT_LOOK, type RichText, type Run } from '../model';
-import { joined, RULE, ruleLines, sliced, spliced, type Letters } from '../runs';
+import { isInList, withLineLooks, type LineLook } from '../lists';
+import { TEXT_LOOK, type RichText, type Run } from '../model';
+import { joined, RULE, type Letters } from '../runs';
 import { colorOf } from './color';
 import { ENTITIES } from './entities';
 import { decoded } from './xml';
 
-/** `count` is how many points a list has so far, or cells a row. */
+/** `count` is how many cells a row has so far. */
 type Open = { tag: string; style: Letters; count: number };
 
 const TOKEN =
@@ -26,9 +27,6 @@ const SILENT = new Set(['script', 'style', 'title', 'template', 'noscript']);
 const FONT_SIZES = [10, 13, 16, 18, 24, 32, 48];
 /** From `h1` on, by how much their letters are larger than those around them. */
 const HEADINGS = [2, 1.5, 1.17, 1, 0.83, 0.67];
-/** Before the points of a list in a list. */
-const GAP = '\u{2003}';
-
 /** A size of CSS in pixels, for letters among others that are `around` pixels large. */
 function sizeOf(value: string, around: number): number | undefined {
   const { size, unit = '' } =
@@ -104,19 +102,36 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
   /** A line break that is owed: written when more text comes, so that a last `</div>` adds no line. */
   let isOwed = false;
   let isLineEmpty = true;
+  /** A point of a list has begun, and nothing stands in it so far. */
+  let isBare = false;
+  const looks: LineLook[] = [{}];
+  const depthNow = (): number => open.filter(({ tag }) => tag === 'ol' || tag === 'ul').length;
+  /** What a line that begins here is: in a point of a list, it goes on below that. */
+  const lineLook = (): LineLook =>
+    open.some(({ tag }) => tag === 'li') ? { depth: depthNow() } : {};
   const write = (text: string): void => {
-    if (isOwed) runs.push({ text: '\n' });
+    if (isOwed) {
+      runs.push({ text: '\n' });
+      looks.push(lineLook());
+    }
     isOwed = false;
     runs.push(open.reduce<Run>((run, { style }) => Object.assign(run, said(style)), { text }));
   };
   const sizeNow = (): number =>
     open.findLast(({ style }) => style.size !== undefined)?.style.size ?? size;
-  /** What stands before a point of a list. */
-  const point = (): string => {
-    const lists = open.filter((one) => one.tag === 'ol' || one.tag === 'ul');
-    const last = lists.at(-1);
-    if (last !== undefined) last.count += 1;
-    return `${GAP.repeat(Math.max(0, lists.length - 1))}${last?.tag === 'ol' ? `${String(last.count)}.` : '•'} `;
+  const beginPoint = (): void => {
+    write('');
+    const last = open.findLast(({ tag }) => tag === 'ol' || tag === 'ul');
+    const depth = depthNow() - 1;
+    looks[looks.length - 1] = {
+      list: last?.tag === 'ol' ? 'number' : 'dot',
+      ...(depth > 0 ? { depth } : {}),
+    };
+    isBare = true;
+  };
+  const endPoint = (): void => {
+    if (isBare) isOwed = true;
+    isBare = false;
   };
   const block = (): void => {
     if (!isLineEmpty) isOwed = true;
@@ -136,8 +151,10 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       if (text === '' || (text === ' ' && open.at(-1)?.tag === 'tr')) return;
       write(text);
       isLineEmpty = false;
+      isBare = false;
     } else if (groups['close'] === '/') {
       const at = open.findLastIndex((one) => one.tag === tag);
+      if (tag === 'li') endPoint();
       if (at !== -1) open.splice(at);
       if (BLOCKS.has(tag)) block();
       if (tag === 'td' || tag === 'th') {
@@ -147,7 +164,9 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       }
     } else if (tag === 'br') {
       write('\n');
+      looks.push(lineLook());
       isLineEmpty = true;
+      isBare = false;
     } else if (SILENT.has(tag)) silent = tag;
     else {
       if (BLOCKS.has(tag)) block();
@@ -166,16 +185,17 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       }
       if (tag === 'hr' || /\/\s*$/u.test(groups['attrs'] ?? '')) return;
       open.push({ tag, style: styleOf(tag, groups['attrs'] ?? '', sizeNow()), count: 0 });
-      if (tag === 'li') {
-        write(point());
-        isLineEmpty = false;
-      }
+      if (tag === 'li') beginPoint();
     }
   });
-  const text = joined(runs);
-  // A `<br>` at the very end is how an editor holds an empty line open, and is not seen
+  const text = withoutLastBreak(joined(runs), looks.at(-1)?.list !== undefined);
+  return looks.some(isInList) ? withLineLooks(text, looks) : text;
+}
+
+/** A `<br>` at the very end is how an editor holds an empty line open, and is not seen. An empty point of a list is. */
+function withoutLastBreak(text: RichText, isPoint: boolean): RichText {
   const last = text.at(-1);
-  return last?.text.endsWith('\n') === true
+  return !isPoint && last?.text.endsWith('\n') === true
     ? joined([...text.slice(0, -1), { ...last, text: last.text.slice(0, -1) }])
     : text;
 }
@@ -183,84 +203,3 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
 /** Only what is said: a color that nobody can read says nothing, and must not take the one around it away. */
 const said = (style: Letters): Letters =>
   Object.fromEntries(Object.entries(style).filter(([, value]) => value !== undefined));
-
-/** Stands for a rule while a text becomes HTML, where no other character can be mistaken for it. */
-const MARK = '\u{FFFF}';
-/** The rules marked, without the line breaks after them: a rule ends its line by itself. */
-const marked = (text: RichText): RichText =>
-  ruleLines(plain(text)).reduceRight<RichText>((now, at) => {
-    const isLast = plain(now).charAt(at + RULE.length) !== '\n';
-    return spliced(now, [at, at + RULE.length + (isLast ? 0 : 1)], MARK);
-  }, text);
-
-/** `before` is what stands before the text: a space there, or nothing at the start, says how its own is kept. */
-const inHtml = (text: string, before: string): string =>
-  text
-    // Several spaces, or one where a line begins, would be lost
-    .replaceAll(' ', (space, at: number) =>
-      /^$|[\n\u{FFFF} ]/u.test(at === 0 ? before : text.charAt(at - 1)) ? '\u{A0}' : space,
-    )
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('\u{A0}', '&nbsp;')
-    .replaceAll('\n', '<br>')
-    .replaceAll(MARK, '<hr>');
-
-const css = (run: Run): string =>
-  [
-    run.bold === false ? 'font-weight: normal;' : '',
-    run.italic === false ? 'font-style: normal;' : '',
-    run.color === undefined ? '' : `color: ${run.color};`,
-    run.size === undefined ? '' : `font-size: ${String(run.size)}px;`,
-    run.family === undefined ? '' : `font-family: ${run.family.replaceAll(/["&;<>]/gu, '')};`,
-    run.back === undefined ? '' : `background-color: ${run.back};`,
-  ]
-    .filter((part) => part !== '')
-    .join(' ');
-
-const runHtml = (run: Run, before: string): string => {
-  let inside = inHtml(run.text, before);
-  if (run.level !== undefined) inside = `<${run.level}>${inside}</${run.level}>`;
-  if (run.strike === true) inside = `<s>${inside}</s>`;
-  if (run.underline === true) inside = `<u>${inside}</u>`;
-  if (run.italic === true) inside = `<i>${inside}</i>`;
-  if (run.bold === true) inside = `<b>${inside}</b>`;
-  const style = css(run);
-  return style === '' ? inside : `<span style="${style}">${inside}</span>`;
-};
-const runsHtml = (text: RichText): string =>
-  text.map((run, i) => runHtml(run, text[i - 1]?.text.slice(-1) ?? '')).join('');
-
-/** Each line in a block of its own, which is what can say where it stands, and those with tabs as rows of a table. */
-function linesHtml(text: RichText): string {
-  let at = 0;
-  const lines = plain(text)
-    .split('\n')
-    .map((line) => {
-      const inside = sliced(text, at, at + line.length);
-      at += line.length + 1;
-      const align = inside[0]?.align;
-      const style = align === undefined ? '' : ` style="text-align: ${align};"`;
-      if (line.includes('\t')) return `<tr>${cellsHtml(inside, style)}</tr>`;
-      return `<div${style}>${line === '' ? '<br>' : runsHtml(marked(inside))}</div>`;
-    });
-  return lines.join('').replaceAll(/(?:<tr>.*?<\/tr>)+/gsu, '<table>$&</table>');
-}
-function cellsHtml(line: RichText, style: string): string {
-  let at = 0;
-  return plain(line)
-    .split('\t')
-    .map((cell) => {
-      const inside = sliced(line, at, at + cell.length);
-      at += cell.length + 1;
-      return `<td${style}>${runsHtml(inside)}</td>`;
-    })
-    .join('');
-}
-export const writeHtml = (text: RichText): string =>
-  text.some((run) => run.align !== undefined || run.text.includes('\t'))
-    ? linesHtml(text)
-    : runsHtml(marked(text)) + (plainEnd(text) ? '<br>' : '');
-/** Whether the text ends with a line break, which HTML would not show without another one. */
-const plainEnd = (text: RichText): boolean => text.at(-1)?.text.endsWith('\n') === true;

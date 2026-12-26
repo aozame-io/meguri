@@ -1,17 +1,17 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
 import type { Measure } from '../draw/text';
-import { DiagramError } from '../file/error';
-import { newShape, routeFor } from '../file/fresh';
+import { routeFor } from '../file/fresh';
 import type { Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
 import { isScribed, scribed, waysIn } from '../written/scribe';
-import { writtenThings } from '../written/written';
+import { isMermaid, writtenThings } from '../written/written';
 import type { Editor } from './editor';
 import { removed } from './edits';
 import { refitted } from './groups';
 import { inPlace, isMoved } from './tellingPlaces';
 import { gathered, scopeOf } from './tellingScope';
+import { toldGroup } from './toldGroup';
 
 type Way = { readonly route: Line['route']; readonly measure: Measure };
 
@@ -157,20 +157,25 @@ export function tellingCommands(editor: Editor, stamp: (things: readonly Thing[]
     const group = toldAround(editor.page(), editor.selection());
     return group === undefined ? undefined : nowOf(editor.page(), group).group;
   };
+  const thingsIn = (text: string): readonly Thing[] => {
+    const home = { ...way(), layer: editor.layer() };
+    // The screens of a flow are no parts of anything
+    return editor.diagram().format === 'flow'
+      ? writtenThings(text, home)
+      : toldGroup(text, editor.page(), home);
+  };
   return {
+    /** What a text of Mermaid tells, or nothing for any other text. */
+    toldIn(text: string): readonly Thing[] | undefined {
+      try {
+        return isMermaid(text) ? thingsIn(text) : undefined;
+      } catch {
+        return undefined;
+      }
+    },
     /** Puts what a text tells below all that is on the page, in a group that keeps the text. Throws a `DiagramError`. */
     tell(text: string): void {
-      // The screens of a flow are no parts of anything
-      if (editor.diagram().format === 'flow') {
-        stamp(writtenThings(text, { ...way(), layer: editor.layer() }));
-        return;
-      }
-      const box = { x: 0, y: 0, width: 0, height: 0 };
-      const group: Shape = { ...newShape('group', editor.layer(), box), told: { text } };
-      const inner = keyedThings(text, { ...way(), layer: group.id });
-      if (inner.length === 0) throw new DiagramError('the text has nothing to draw in it');
-      const things = [group, ...inner];
-      stamp(refitted({ ...editor.page(), things }, group.id).things);
+      stamp(thingsIn(text));
     },
     /**
      * The group with the text that the chosen things come from. The text says what the drawing does now, where that kind

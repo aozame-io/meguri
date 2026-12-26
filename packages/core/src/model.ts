@@ -13,6 +13,7 @@ import type { Flow } from './flow';
 import { newId } from './id';
 import type { Jump } from './jump';
 import type { Kit } from './kit';
+import type { ListKind } from './lists';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
 import type { Rule } from './rule';
@@ -43,6 +44,9 @@ export type Run = {
   readonly level?: 'sub' | 'sup' | undefined;
   /** For the line that begins with it. */
   readonly align?: 'left' | 'center' | 'right' | undefined;
+  /** The same for a line with a dot or a number before it, and for how many steps further in it stands. */
+  readonly list?: ListKind | undefined;
+  readonly depth?: number | undefined;
 };
 /** A text with its line breaks (`\n`) in it. */
 export type RichText = readonly Run[];

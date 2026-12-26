@@ -1,4 +1,5 @@
 /** Reads how things look out of a file of our own form: letters, fills, edges and the ends of lines. */
+import { LISTS } from '../lists';
 import {
   LOOK,
   NO_ARROW,
@@ -43,6 +44,8 @@ const run: Read<Run> = (value, at) => {
     back: get('back', color, undefined),
     align: get('align', oneOf('left', 'center', 'right'), undefined),
     level: get('level', maybe(oneOf('sub', 'sup')), undefined),
+    list: get('list', oneOf(...LISTS), undefined),
+    depth: get('depth', number, undefined),
   };
 };
 /** A text of one look is written as it is, and else as a list of its pieces. */

@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Shape, TextLook } from '@meguri-dev/core';
-import { withTableText } from '@meguri-dev/core/internal';
+import { listsSeen, withTableList, withTableText } from '@meguri-dev/core/internal';
 
 import {
   AlignCenterIcon,
@@ -9,12 +9,14 @@ import {
   AlignRightIcon,
   BoldIcon,
   ItalicIcon,
+  ListIcon,
   UnderlineIcon,
 } from '#icons';
 import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
 import { swatchesOf } from './swatches';
 
@@ -47,6 +49,11 @@ export function TextPart({
     { to: 'center', icon: <AlignCenterIcon /> },
     { to: 'right', icon: <AlignRightIcon /> },
   ] as const;
+  const lists = [
+    { list: 'dot', icon: <ListIcon /> },
+    { list: 'number', icon: <NumbersIcon /> },
+  ] as const;
+  const { isWritten, list: listNow } = listsSeen(editor.page(), ids);
   const fonts: (readonly [string, string])[] = [
     ...FONTS.map((family) => [family, family] as const),
     ['serif', words.fonts.serif],
@@ -91,6 +98,18 @@ export function TextPart({
             label={words.aligns[to]}
             pressed={look.align === to}
             onClick={() => set({ align: to })}
+          />
+        ))}
+        {lists.map(({ list, icon }) => (
+          <ToolButton
+            key={list}
+            icon={icon}
+            label={words.lists[list]}
+            pressed={listNow === list}
+            disabled={!isWritten}
+            onClick={() =>
+              editor.edit((page) => withTableList(page, ids, listNow === list ? undefined : list))
+            }
           />
         ))}
       </div>
