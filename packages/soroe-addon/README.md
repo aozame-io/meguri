@@ -41,11 +41,11 @@ and each new look of the page becomes a screen. The lines say what was typed and
 
 ## Options
 
-| Option      | Default               | What it is                                                          |
-| ----------- | --------------------- | ------------------------------------------------------------------- |
-| `flowGlob`  | `src/**/*.flow.json`  | Where the files are, from the root of the project                   |
-| `playsGlob` | `src/**/*.plays.json` | Where the saved diagrams of play functions are, for a built catalog |
-| `author`    | `user.name` of git    | The name on the comments that are written here                      |
+| Option      | Default              | What it is                                                          |
+| ----------- | -------------------- | ------------------------------------------------------------------- |
+| `flowGlob`  | `src/**/*.flow.json` | Where the files are, from the root of the project                   |
+| `playsGlob` | all folders          | Where the saved diagrams of play functions are, for a built catalog |
+| `author`    | `user.name` of git   | The name on the comments that are written here                      |
 
 The editor brings Preact and Najimu with it, so the catalog can use any framework. It takes the place of
 `@soroe/addon-flow`: use one of the two, as both make a page of the same files.
