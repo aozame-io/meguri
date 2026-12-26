@@ -158,9 +158,10 @@ export async function fillCard({ canvas, canvasElement, userEvent }: Steps): Pro
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}');
   await openFormat(canvas, userEvent);
-  const way = await canvas.findByRole('combobox', { name: 'Direction' });
-  // The panel follows what is chosen a moment later
-  await waitFor(() => expect(way).toHaveValue('row'));
+  // The panel follows what is chosen a moment later, with another field
+  const field = (): HTMLElement => canvas.getByRole('combobox', { name: 'Direction' });
+  await waitFor(() => expect(field()).toHaveValue('row'));
+  const way = field();
   await userEvent.selectOptions(way, 'column');
   await waitFor(() => expect(way).toHaveValue('column'));
   drawing.focus();
