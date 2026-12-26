@@ -28,8 +28,19 @@ export const placing =
     if (!isOver || editor.state().fixed) return;
     if (drops) {
       host.focus({ preventScroll: true });
-      commands.add(what, point);
+      const line = what === 'text' ? commands.lineAt(point) : undefined;
+      if (line !== undefined) {
+        editor.select([line]);
+        if (!commands.writeOnLineAt(line, point)) commands.writeOnLine(line, 'middle');
+        return;
+      }
+      const between = commands.withNewOnLine(what, point);
+      if (between === undefined) commands.add(what, point);
+      else commands.put(between);
       const [added] = editor.selection();
       if (what === 'text' && added !== undefined) commands.type(added);
-    } else editor.draft(commands.withNew(what, point, home).page);
+    } else
+      editor.draft(
+        (commands.withNewOnLine(what, point) ?? commands.withNew(what, point, home)).page,
+      );
   };

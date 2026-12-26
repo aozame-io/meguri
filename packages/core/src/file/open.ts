@@ -37,7 +37,7 @@ function markdownOf(bytes: Uint8Array<ArrayBuffer>): string {
   }
 }
 /** How the files of the Office programs began before they were archives. */
-const isOldVisio = (bytes: Uint8Array): boolean =>
+const isOldOffice = (bytes: Uint8Array): boolean =>
   [0xd0, 0xcf, 0x11, 0xe0].every((byte, i) => bytes[i] === byte);
 async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   if (!isPng(bytes)) return new TextDecoder().decode(bytes);
@@ -52,7 +52,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`) Gliffy (`.gliffy`), Mermaid (`.mmd`) or PlantUML (`.puml`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`) or PlantUML (`.puml`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
  * A text of Markdown is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
@@ -65,13 +65,16 @@ export async function readDiagram(
     const bytes = new Uint8Array(await text.arrayBuffer());
     if (isZip(bytes)) {
       // Loaded with the first such file: most pages never see one
-      const { readVisio } = await import('../visio/read');
-      return readVisio(bytes);
+      const { readOffice } = await import('../visio/office');
+      return readOffice(bytes);
     }
-    if (isOldVisio(bytes))
-      throw new DiagramError('a file of an old Visio (.vsd): save it as .vsdx there first', {
-        isTooOld: true,
-      });
+    if (isOldOffice(bytes))
+      throw new DiagramError(
+        'a file of an old Visio or PowerPoint (.vsd, .ppt), or one with a password: save it as .vsdx or .pptx there first',
+        {
+          isTooOld: true,
+        },
+      );
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
   if (isNamed) return readMarkdown(text);

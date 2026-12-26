@@ -1,5 +1,5 @@
 /** The next shape: what a press on an arrow beside a shape puts there, joined with a line. */
-import { add, type Box, type Point } from '../canvas/geometry';
+import { add, overlaps, type Box, type Point } from '../canvas/geometry';
 import { newLine, routeFor } from '../file/fresh';
 import { newId } from '../id';
 import { endAt, type End, type Line, type Page, type Shape } from '../model';
@@ -123,7 +123,7 @@ function continuedTo(
   const across = { x: Math.abs(way.y) * (width + 20), y: Math.abs(way.x) * (height + 20) };
   const others = (family.within.get(parent) ?? []).filter((thing) => thing.kind === 'shape');
   // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free
-  while (others.some(({ box }) => Math.hypot(box.x - spot.x, box.y - spot.y) < 1))
+  while (others.some(({ box }) => overlaps(box, { ...spot, width, height })))
     spot = add(spot, across);
   const copy = fresh(pattern, {
     text: next?.text ?? [],
@@ -147,19 +147,20 @@ export type ContinuingOptions = {
   workflow: (() => WorkflowRules | undefined) | undefined;
 };
 export const continuing = (editor: Editor, { show, workflow }: ContinuingOptions) => ({
-  /** A copy of the chosen shape beside it, with a line to it; after a step of a workflow, the next one. */
-  continue(side: Side, id = editor.selection()[0]): void {
+  /** A copy of the chosen shape beside it, with a line to it; after a step of a workflow, the next one. Or the other one that is given. */
+  continue(side: Side, id = editor.selection()[0], other?: Shape): void {
     const from = editor.scene().placed.get(id ?? '')?.shape;
     if (from === undefined) return;
     const lineOf = (parent: string, start: End, end: End): Line =>
       likeStandardLine(editor, newLine(parent, start, end, routeFor(editor.diagram())));
     const rules = workflow?.();
-    const isStep = rules?.steps.some(({ name }) => name === stepOf(from)) === true;
+    const isStep =
+      other === undefined && rules?.steps.some(({ name }) => name === stepOf(from)) === true;
     const kind = isStep ? stepAfter(rules, editor.page(), from.id, editor.measure) : undefined;
     // The app lets nothing come after it
     if (isStep && kind === undefined) return;
     const [step] = kind === undefined ? [] : stepStamp(kind, editor.measure);
-    const next = continuedTo(editor.page(), from.id, side, lineOf, step);
+    const next = continuedTo(editor.page(), from.id, side, lineOf, other ?? step);
     if (next === undefined) return;
     editor.edit(() => next.page, { select: [next.id] });
     // With the arrows beside it

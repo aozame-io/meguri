@@ -82,10 +82,13 @@ function known(
       return { shape: 'rhombus', ...PLAIN };
     return undefined;
   }
-  const isRing = flattened(stroke).every(({ x, y }) => {
+  const ring = flattened(stroke);
+  const isRound = ring.every(({ x, y }) => {
     const [across, down] = [(x - w / 2) / (w / 2), (y - h / 2) / (h / 2)];
     return Math.abs(Math.hypot(across, down) - 1) < 0.02;
   });
+  // All points of a piece that is cut off an ellipse are on that too
+  const isRing = isRound && Math.abs(areaOf(ring)) / 2 > 0.95 * (Math.PI / 4) * w * h;
   if (isRing) return { shape: 'ellipse', ...PLAIN };
   const corner = cornerOf(stroke, size, near);
   return corner === undefined ? undefined : { shape: 'rectangle', ...roundBy(corner) };

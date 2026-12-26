@@ -15,7 +15,7 @@ export const HANDLED = {
   [drawio.type]: [drawio.extension],
 } as const;
 
-/** What can be chosen in the app. A picture is opened when it carries its drawing, and a file of Visio, Mermaid or PlantUML is only read. */
+/** What can be chosen in the app. A picture is opened when it carries its drawing, and a file of Visio, PowerPoint, Mermaid or PlantUML is only read. */
 export const OPENS = {
   ...HANDLED,
   [flow.type]: ['.json'],
@@ -26,8 +26,13 @@ export const OPENS = {
   'application/vnd.ms-visio.drawing': ['.vsdx'],
   'application/vnd.ms-visio.drawing.macroenabled.12': ['.vsdm'],
   'application/vnd.ms-visio.template': ['.vstx'],
-  // An old one is opened to say what can be done with it
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+  'application/vnd.ms-powerpoint.presentation.macroenabled.12': ['.pptm'],
+  'application/vnd.openxmlformats-officedocument.presentationml.slideshow': ['.ppsx'],
+  'application/vnd.openxmlformats-officedocument.presentationml.template': ['.potx'],
+  // The old ones are opened to say what can be done with them
   'application/vnd.visio': ['.vsd'],
+  'application/vnd.ms-powerpoint': ['.ppt'],
   'application/gliffy+json': ['.gliffy'],
   'text/csv': ['.csv'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],

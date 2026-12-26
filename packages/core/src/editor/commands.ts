@@ -32,6 +32,7 @@ import { lookCommands } from './looks';
 import { maskCommands } from './masking';
 import { nearbyCommands } from './nearby';
 import { freshShape, pastedText, sizeOf } from './newShapes';
+import { ontoLineCommands } from './ontoLine';
 import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
 import { pasteInto } from './pasting';
@@ -196,7 +197,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...componentCommands(editor, show),
     ...containing(editor),
     ...cropCommands(editor),
-    ...growing(editor, { show, workflow: options.workflow }),
+    ...growing(editor, { show, withNew, workflow: options.workflow }),
     ...kindCommands(editor),
     ...kits,
     ...lineTextCommands(editor, show),
@@ -204,6 +205,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...lookCommands(editor),
     ...maskCommands(editor),
     ...nearbyCommands(editor, show),
+    ...ontoLineCommands(editor, adding),
     ...outlineCommands(editor),
     ...pageCommands(editor),
     ...portCommands(editor),
@@ -228,6 +230,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...zoomCommands(editor, screen),
     show,
     order,
+    put,
     add,
     withNew,
     stampBelow,

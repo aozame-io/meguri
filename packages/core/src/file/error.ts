@@ -3,7 +3,7 @@ export class DiagramError extends Error {
   override name = 'DiagramError';
   /** The file was made by a later version of the editor, and is not read, so that nothing in it is lost. */
   readonly isNewer: boolean;
-  /** The file is of a form from before 2013 that is not read. The program that made it can save it in a newer one. */
+  /** The file is of an old form of Visio or PowerPoint, or has a password, and is not read. The program that made it can save it in a newer one. */
   readonly isTooOld: boolean;
   /** In a text that is made into a drawing, the line that cannot be read, from 1. */
   readonly line: number | undefined;
