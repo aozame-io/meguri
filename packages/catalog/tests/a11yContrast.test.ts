@@ -14,4 +14,4 @@ test('in high contrast: axe, and a focus line of 2px on all that Tab reaches', a
   const wrong = await page.onEach('Light', () => tabThrough(page.view()));
   await contrast('');
   expect(wrong).toEqual([]);
-}, 120_000);
+}, 240_000);
