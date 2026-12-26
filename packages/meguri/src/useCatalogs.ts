@@ -76,11 +76,11 @@ export function useCatalogs(stage: Stage | undefined, props: Given): Catalogs {
     ),
   ];
   const screens: Screens = (name, ask) => {
-    // A shape that names a catalog gets nothing from elsewhere
-    if (ask.catalog === undefined) return props.screens?.(name, ask);
-    const frame = all.find(({ address }) => address === ask.catalog)?.show(name, ask.props);
+    const { catalog = '' } = ask;
+    const frame = all.find(({ address }) => address === catalog)?.show(name, ask.props);
     if (frame !== undefined) ask.follow(frame.set);
-    return frame?.element;
+    // A shape that names a catalog gets nothing from elsewhere
+    return frame === undefined && catalog === '' ? props.screens?.(name, ask) : frame?.element;
   };
   const shown = all.map(({ address }) => address).join(' ');
   useEffect(() => {

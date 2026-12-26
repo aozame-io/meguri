@@ -1,3 +1,4 @@
+import { isFilled } from '../body';
 /** One cell of a `.drawio` file as a thing of a drawing. */
 import type { Box, Point } from '../canvas/geometry';
 import {
@@ -38,6 +39,7 @@ import { passageOf } from './passages';
 import { portsIn } from './ports';
 import { routeIn } from './routes';
 import { shadeOf } from './shades';
+import { slotOf } from './slides';
 import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
@@ -184,7 +186,7 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
     look: {
       ...lookOf(find, true),
-      fill: body?.as === 'arrow' ? colorOf(find('fillColor')) : undefined,
+      fill: isFilled(body) ? colorOf(find('fillColor')) : undefined,
     },
     textLook: { ...textLookOf(find, true), wraps: false },
   };
@@ -238,6 +240,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     columns: columnsOf(find),
     ...clipsOf(find),
     ...exportsOf(find),
+    ...slotOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };

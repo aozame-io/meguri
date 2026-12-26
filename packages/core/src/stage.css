@@ -270,6 +270,24 @@
     fill-opacity: 0.09;
   }
 
+  /* An empty place on a slide */
+  .meguri-over [data-part="slot"] {
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .meguri-over [data-part="slot"] rect {
+    fill: none;
+    stroke: #8a8f98;
+    stroke-width: 1px;
+    stroke-dasharray: 5 4;
+  }
+
+  .meguri-over [data-part="slot"] text {
+    fill: #8a8f98;
+  }
+
   /* The name over a component */
   .meguri-over [data-part="component"] {
     font:
@@ -378,7 +396,7 @@
   }
 
   /* Over the drawing and its overlay, inside the frame: neither may hide it. A press shows where it is by itself */
-  .meguri-canvas:focus-visible:not([data-pointer]),
+  .meguri-canvas:focus-visible:not([data-pointer], [data-presents="slide"]:not([data-tabbed])),
   .meguri-canvas:not([data-pointer]) > .meguri-waiting:focus-visible {
     outline: 2px solid var(--najimu-accent-text, light-dark(#2a5bd7, #7ba0ff));
     outline-offset: -2px;

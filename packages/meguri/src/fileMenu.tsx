@@ -33,6 +33,8 @@ export type FileMenuProps = {
   fromTextId: string;
   fromTemplateId: string;
   onTemplates: () => void;
+  /** Opens the text beside the drawing, or closes it. */
+  onText: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
@@ -48,13 +50,12 @@ const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
 };
 const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg'];
 
-const presented = ({ editor, paints }: Stage, screens: Screens | undefined): Presented => ({
+const presented = ({ editor }: Stage, screens: Screens | undefined): Presented => ({
   diagram: editor.diagram(),
   page: editor.page().id,
   screens,
   formulas: editor.formulas(),
   whitePaper: editor.state().whitePaper,
-  paints,
 });
 
 const picturedNow = ({ editor }: Stage): Pictured => ({
@@ -72,6 +73,7 @@ export function FileMenu(props: FileMenuProps) {
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
   const editor = stage?.editor;
+  const hasSlides = stage?.commands.hasSlides() === true;
   const nothing = (editor?.selection().length ?? 0) === 0;
   // The form that the drawing came in is the first
   const files = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
@@ -89,7 +91,21 @@ export function FileMenu(props: FileMenuProps) {
                 onClick={props.onTemplates}
               />
             )}
-            {hasSteps ? null : <MenuItem title={words.fromText} opens={fromTextId} />}
+            {hasSteps ? null : (
+              <>
+                <MenuItem title={words.fromText} opens={fromTextId} />
+                <MenuItem title={words.asText} onClick={props.onText} />
+                {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
+                <MenuItem
+                  title={hasSlides ? words.addSlide : words.makeSlides}
+                  onClick={() => {
+                    const count = editor?.diagram().pages.length ?? 0;
+                    const name = words.slideName(hasSlides ? count + 1 : 1);
+                    stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
+                  }}
+                />
+              </>
+            )}
             <MenuSeparator />
           </>
         )}

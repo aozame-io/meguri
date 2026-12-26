@@ -93,6 +93,32 @@ export function bodyMarks(
         ...ink,
       }),
     ];
+  const { fill = 'none' } = line.look;
+  if (body.as === 'wire' || body.as === 'lined') {
+    const d = pathText(linePath(points, line));
+    const { strokeWidth } = line.look;
+    const over =
+      body.as === 'wire'
+        ? { 'stroke-width': strokeWidth, 'stroke-dasharray': String(3 * strokeWidth) }
+        : { 'stroke-width': Math.max(0, strokeWidth - 2) };
+    return [
+      mark('path', { d, fill: 'none', ...ink, 'stroke-dasharray': undefined }),
+      ...(fill === 'none'
+        ? []
+        : [mark('path', { d, fill: 'none', ...ink, stroke: fill, ...over })]),
+    ];
+  }
+  if (body.as === 'pipe') {
+    const [left, right] = [body.width / 2, -body.width / 2].map((by) => sideOf(points, by));
+    const [begin, ...rest] = [
+      ...linePath(left ?? [], line),
+      ...linePath(right?.toReversed() ?? [], line).map((move) =>
+        move.by === 'jump' ? ({ by: 'line', to: move.to } as const) : move,
+      ),
+    ];
+    const d = begin === undefined ? '' : pathText([begin, ...rest, CLOSE]);
+    return [mark('path', { d, fill, ...ink })];
+  }
   const sides = [body.width / 2, -body.width / 2].flatMap((by) =>
     linePath(sideOf(points, by), line),
   );

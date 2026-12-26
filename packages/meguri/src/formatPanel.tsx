@@ -29,16 +29,18 @@ import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
 import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
-import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
+import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
 import { ToldPart } from './fromText';
 import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
+import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
+import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
 import { swatchesOf } from './swatches';
@@ -159,6 +161,8 @@ export type FormatPanelProps = PanelProps & {
   screens: readonly ScreenChoice[] | undefined;
   catalogs: readonly Catalog[];
   onDownload: (...wanted: Wanted) => Promise<void>;
+  /** Opens the text beside the drawing. */
+  onText: () => void;
 };
 /** How the chosen things look and where they are; with nothing chosen, the page. */
 export function FormatPanel({
@@ -169,6 +173,7 @@ export function FormatPanel({
   screens,
   catalogs,
   onDownload,
+  onText,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
@@ -177,6 +182,7 @@ export function FormatPanel({
   if (first === undefined)
     return (
       <>
+        <SlidePart editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <StylesPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
@@ -192,24 +198,29 @@ export function FormatPanel({
   const isRuled = (placed.get(first.id) ?? lines.get(first.id))?.ruled !== undefined;
   const isCell = shape?.shape === CELL;
   const single = chosen.length === 1 && !isCell ? shape : undefined;
-  const given = single && fromCatalog(single);
+  const given = single === undefined ? undefined : fromCatalog(single);
+  // Without an address it is a screen of the app, unless the app has a catalog for those
+  const isScreen = given === undefined || given.catalog === '';
+  const isChosenAbove = isScreen && screens !== undefined;
+  const hasPart = !isScreen || catalogs.some(({ address }) => address === '');
   const isText = shape?.placed !== undefined && lines.has(shape.parent ?? '');
   return (
     <>
-      {single === undefined || given === undefined ? null : (
+      {single === undefined || screens === undefined || !isScreen ? null : (
+        <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
+      )}
+      {single === undefined || given === undefined || !hasPart ? null : (
         <CatalogPart
           editor={editor}
           words={words}
           shape={single}
           given={given}
           catalogs={catalogs}
+          isChosenAbove={isChosenAbove}
         />
       )}
-      {single === undefined || screens === undefined || given !== undefined ? null : (
-        <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
-      )}
       <KindPart commands={commands} words={words} />
-      <ToldPart commands={commands} words={words} />
+      <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />

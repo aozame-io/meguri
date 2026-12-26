@@ -4,7 +4,7 @@
  */
 import type { Box } from '../canvas/geometry';
 import { newId } from '../id';
-import type { Diagram, End, Kept, Line, Shape, Thing } from '../model';
+import type { Diagram, End, Kept, Line, Page, Shape, Thing } from '../model';
 import { LINE_STYLE, styleOfNew } from './names';
 import { readCell } from './readCell';
 import { el } from './xml';
@@ -24,6 +24,27 @@ export function blank(
     : { style: LINE_STYLE, edge: '1' };
   return { cell: el('mxCell', attrs, [geometry]), around: undefined };
 }
+
+/** What a page of our own is written into. */
+export const BLANK_PAGE: NonNullable<Page['kept']> = {
+  page: el('diagram', {}),
+  model: el('mxGraphModel', {
+    grid: '1',
+    gridSize: '10',
+    guides: '1',
+    tooltips: '1',
+    connect: '1',
+    arrows: '1',
+    fold: '1',
+    page: '1',
+    pageScale: '1',
+    pageWidth: '827',
+    pageHeight: '1169',
+    math: '0',
+    shadow: '0',
+  }),
+  root: undefined,
+};
 
 export function newShape(shape: string, parent: string, box: Box): Shape {
   const thing = readCell(blank({ kind: 'shape', shape }));

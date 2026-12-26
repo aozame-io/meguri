@@ -81,6 +81,11 @@
   border-inline-start: 1px solid var(--najimu-border);
 }
 
+/* A text has longer lines than the names of the rows */
+.format.wide {
+  width: 22rem;
+}
+
 /*
  * Around the drawing, for the menu of the right button. Two classes, as wherever a part of Najimu gets another look here:
  * which stylesheet comes last is up to the bundler of the app
@@ -102,7 +107,8 @@
   grid-area: 1 / 1;
 }
 
-.is-narrow .format {
+.is-narrow .format,
+.is-narrow .format.wide {
   width: auto;
   border-block-start: 1px solid var(--najimu-border);
   border-inline-start: 0;
@@ -113,7 +119,8 @@
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
 }
 
-.is-short .format {
+.is-short .format,
+.is-short .format.wide {
   grid-area: 1 / 2;
   width: 16rem;
   border-block-start: 0;
@@ -147,6 +154,12 @@
   padding: var(--najimu-space-2xs) var(--najimu-space-s);
   background: var(--najimu-bar-bg);
   border-block-start: 1px solid var(--najimu-border);
+}
+
+.at {
+  min-width: 4em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .tabs {

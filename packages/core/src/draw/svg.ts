@@ -3,8 +3,9 @@ import { grow } from '../canvas/geometry';
 import { mark, svgText, tidy } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
+import { SLIDE_PAPER, slideBox } from '../slide';
 import { ringStyle, RING_ROOM, withButtons, type Buttons } from './buttons';
-import { darkOf, isDarkPage, type Colors } from './dark';
+import { darkOf, isOwnPaper, type Colors } from './dark';
 import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
 import { sceneOf } from './scene';
@@ -17,7 +18,7 @@ export type SvgOptions = {
   readonly page?: number | undefined;
   /** The ids of what is drawn, with all that lies in it. Left out, everything on the page. */
   readonly only?: readonly string[] | undefined;
-  /** The space around the drawing. */
+  /** The space around the drawing. Left out, 10, and none around a slide. */
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
   readonly background?: string | undefined;
@@ -33,27 +34,34 @@ export type SvgOptions = {
   readonly formulas?: Formulas | undefined;
 };
 
-/** The color of the page. White has none: a picture is put on something white or dark itself. */
-function paperOf({ background }: Page, colors: Colors): string | undefined {
+/** The color of the page. White has none, save on a slide: a picture is put on something white or dark itself. */
+function paperOf(
+  { slide, background = slide && SLIDE_PAPER }: Page,
+  colors: Colors,
+): string | undefined {
   if (background === undefined || colors === 'light') return background;
   const dark = darkOf(background);
   return colors === 'dark' ? dark : `light-dark(${background}, ${dark})`;
 }
 const COLORS = { light: 'light', dark: 'dark', auto: 'both' } as const;
 
-/** The drawing as the text of an SVG file, as large as what is on the page. */
+/** The drawing as the text of an SVG file, as large as what is on the page, or as the slide. */
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
   const letters = options.measure ?? lettersHere();
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
-  const colors = isDarkPage(page) ? 'light' : COLORS[options.theme ?? 'light'];
+  const colors = isOwnPaper(page) ? 'light' : COLORS[options.theme ?? 'light'];
   const whole = sceneOf(page, { measure, live: false, colors });
   const scene = options.only === undefined ? whole : sceneOfOnly(whole, options.only);
-  const bounds = boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const slide = options.only === undefined ? slideBox(page) : undefined;
+  const bounds = slide ?? boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
   const hasButtons = Object.keys(options.buttons ?? {}).length > 0;
-  const margin = Math.max(options.margin ?? 10, hasButtons ? RING_ROOM : 0);
-  const { x, y, width, height } = grow(bounds, margin);
+  const room = slide === undefined ? 10 : 0;
+  const { x, y, width, height } = grow(
+    bounds,
+    Math.max(options.margin ?? room, hasButtons ? RING_ROOM : 0),
+  );
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const background = options.background ?? paperOf(page, colors);
   return svgText(

@@ -28,6 +28,18 @@
 
 用“文件”菜单中的“演示页面”，可以把页面一页一页地铺满窗口展示，用方向键翻页。
 
+## diagrams-slides
+
+用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+
+## diagrams-slides--first-slides
+
+从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
+
+## diagrams-slides--slide-show
+
+演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -86,7 +98,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--edited-by-text
 
-由文本生成的图，之后也可以用格式面板中的“编辑文本…”通过文本修改。
+由文本生成的图，之后也可以通过文本修改。点按格式面板中的“编辑文本”，文本就会显示在图的旁边。
 
 ## diagrams-diagrameditor--tables
 
@@ -264,6 +276,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 “打印或存为 PDF…”会询问纸张，并显示图在纸上的样子：可以放在一张纸上，也可以分成多张再拼起来。
 
+## diagrams-files--text-beside
+
+Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之变化；修改图，文本也会随之变化。注释和顺序保持原样。
+
 ## diagrams-files--look-as-text
 
 图形菜单中的“以文本编辑外观…”按 `.drawio` 文件中的写法显示外观，可以更改面板中没有的设置。
@@ -291,6 +307,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-lines--first-flow
 
 从空白的图开始绘制流程图。写着问题的菱形会随文字变大，点按旁边的箭头可以添加下一个步骤，双击连线可以在线上写下答案。
+
+## diagrams-lines--kinds-of-lines
+
+线的种类：双线、宽箭头、管道和条纹线。线也可以像表与表之间那样先向两侧伸出，采用等轴测图的斜度，或与图形保持间距。
+
+## diagrams-lines--organization-chart
+
+“按连线排列”下面的按钮一次为所有图形找好位置：流程、树形、组织结构图、思维导图或环形。在组织结构图中，最末一级上下叠放。
 
 ## diagrams-shapes
 

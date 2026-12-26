@@ -20,6 +20,7 @@ import type { InspectWords } from './inspectWords';
 import type { KindWords } from './kindWords';
 import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
+import type { LineWords } from './lineWords';
 import type { MenuWords } from './menuWords';
 import type { OutlineWords } from './outlineWords';
 import type { PictureLookWords } from './pictureLookWords';
@@ -28,6 +29,7 @@ import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
 import type { PrintWords } from './printWords';
 import type { RuleWords } from './ruleWords';
+import type { SlideWords } from './slideWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
 import type { ColorName } from './swatches';
@@ -59,6 +61,7 @@ export type DiagramWords = AboutWords &
   FromTextWords &
   InspectWords &
   KitWords &
+  LineWords &
   WayWords &
   PictureWords &
   PictureLookWords &
@@ -71,6 +74,7 @@ export type DiagramWords = AboutWords &
   PresentWords &
   PlayWords &
   RuleWords &
+  SlideWords &
   StackWords &
   StyleWords &
   TableWords &
@@ -152,7 +156,6 @@ export type DiagramWords = AboutWords &
     height: string;
     rotation: string;
     route: string;
-    routes: { straight: string; orthogonal: string; around: string; curved: string };
     lineStart: string;
     lineEnd: string;
     way: string;

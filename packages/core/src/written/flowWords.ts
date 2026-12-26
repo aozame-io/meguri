@@ -11,7 +11,10 @@ export const FLOW_TONGUE: Tongue = {
     if (shape === 'ellipse') return 'circle';
     return FORMS.has(shape) || mermaidName(shape) !== undefined ? shape : 'rectangle';
   },
-  headOf: (key) => (key === 'none' || key === 'oval' || key === 'cross' ? key : 'classic'),
+  headOf(key) {
+    if (key === 'none' || key === 'cross') return key;
+    return key.startsWith('oval') ? 'oval' : 'classic';
+  },
 };
 
 /** What is written behind a name for its form and text, as near as can be to what stood there. */

@@ -34,7 +34,7 @@ export default {
     decidedIn: '@najimu/ui',
     url: 'https://aozame-io.github.io/najimu/catalog/?path=/docs/design-system-tokens--docs',
   }),
-  ignoreFiles: ['**/node_modules/**', 'coverage/**', 'dist/**'],
+  ignoreFiles: ['**/node_modules/**', 'coverage/**', 'dist/**', 'site/.vitepress/{cache,dist}/**'],
   rules: {
     ...shared.rules,
     'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],

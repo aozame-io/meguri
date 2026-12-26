@@ -89,8 +89,7 @@ A drawing that goes from one form to the other and back is the same drawing, wit
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
 again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
 
-Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity`, broad arrows
-(`shape=flexArrow`), double lines (`shape=link`) and the small picture of a `label`; “Edit the look as text…” changes
+Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity` and the small picture of a `label`; “Edit the look as text…” changes
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
 beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
 
@@ -124,10 +123,9 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
-- A page that was made of a Mermaid flowchart gives that text again, with all that was changed on the page. Comments and
-  the order stay as they were written.
-- Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them. So does a page with
-  another kind of Mermaid diagram, once its texts or lines were changed on the page. Until then it gives its own text.
+- A page that was made of a text of Mermaid gives
+  that text again, with all that was changed on the page. Comments and the order stay as they were written.
+- Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them.
 - Mermaid lays out the diagram itself. Places, sizes, shadows, pictures and texts beside the shapes are not in the file, and
   a form that Mermaid does not have becomes the nearest one. Keep the `.megu` file for these.
 
@@ -214,6 +212,10 @@ the page is only looked at there. The files are looked for in `src/`; the option
 Above the drawing is a list of the scenarios in the file. Below it all screens and moves are written as a list, with
 links to the stories. Where a screen has several stories, a built catalog lets you choose there which one is shown.
 
+The components of the catalog are listed below the shapes. Press one to put it on the page, and change its props in the
+panel: that is for this one place in the drawing, and the stories stay as they are. Here every text is shown, in any
+language. A screen that stops in the middle of a play function has no props to change.
+
 The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
 commented on like any flow. “Save” writes it beside the stories, as `Form.plays.json` for `Form.stories.tsx`. The diagram
@@ -276,16 +278,16 @@ Bo,IT,Ann,#d5e8d4
 Cy,HR,Ann,#d5e8d4
 ```
 
-| Word                                                         | What it says                                                                                                                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`, `style`                                             | The text of a shape, and its look as in a `.drawio` file                                                                                                |
-| `stylename`, `styles`, `unknownstyle`, `labelname`, `labels` | A look or a text by what a column says                                                                                                                  |
-| `connect`                                                    | A line to each row that is named in the `from` column, looked up in the `to` column. `label`, `fromlabel`, `tolabel`, `style` and `invert` are optional |
-| `parent`, `parentstyle`, `identity`                          | The column that names the row it lies in, and the look of that one                                                                                      |
-| `width`, `height`, `padding`                                 | A number, `auto`, or `@` and the name of a column                                                                                                       |
-| `layout`                                                     | `auto`, `verticalflow`, `horizontalflow`, `organic`, `circle`, or `none` with the columns of `left` and `top`                                           |
-| `levelspacing`                                               | The least space between two rows of a flow                                                                                                              |
-| `ignore`, `link`                                             | Columns that are not kept with the shape, and the one with its address                                                                                  |
+| Word                                                         | What it says                                                                                                                                                |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`, `style`                                             | The text of a shape, and its look as in a `.drawio` file                                                                                                    |
+| `stylename`, `styles`, `unknownstyle`, `labelname`, `labels` | A look or a text by what a column says                                                                                                                      |
+| `connect`                                                    | A line to each row that is named in the `from` column, looked up in the `to` column. `label`, `fromlabel`, `tolabel`, `style` and `invert` are optional     |
+| `parent`, `parentstyle`, `identity`                          | The column that names the row it lies in, and the look of that one                                                                                          |
+| `width`, `height`, `padding`                                 | A number, `auto`, or `@` and the name of a column                                                                                                           |
+| `layout`                                                     | `auto`, `verticalflow`, `horizontalflow`, `verticaltree`, `horizontaltree`, `orgchart`, `organic`, `circle`, or `none` with the columns of `left` and `top` |
+| `levelspacing`                                               | The least space between two rows of a flow                                                                                                                  |
+| `ignore`, `link`                                             | Columns that are not kept with the shape, and the one with its address                                                                                      |
 
 `list`, `container`, `nodespacing` and `edgespacing` do nothing. A picture with an address of another server is not
 loaded.
@@ -295,19 +297,34 @@ does not know are left out. So are links, icons, pictures and the theme of a Mer
 titles, legends and `!include` of PlantUML. Everything is laid out here: `-left->` and the like say only whether something
 comes before or after.
 
-All that a text makes lies in one group, which keeps the text. “Edit the text…” in the format panel opens it again, for the
-group or for anything in it:
+All that a text makes lies in one group, which keeps the text. “Edit as text”, in the bar and in the File menu, shows it beside the
+drawing, for the group that is chosen or the only one on the page. The drawing follows what you type there:
 
 - Only what the text says differently is changed. Links, places and other things that were changed by hand stay.
 - Shapes stay where they were moved to, and new ones come beside those that they are joined to. As long as nothing was
   moved, and where the text turns the way that all goes, everything is laid out again.
 - What the text no longer names is taken away, with the lines that end there.
 
-A flowchart of Mermaid goes both ways: what is changed on the page is in the text when it is opened the next time. Texts,
+The diagrams of Mermaid go both ways: the text also follows what is changed on the page. Texts,
 forms, colors, lines, shapes that are added or deleted and the boxes around them are told, and so is a shape that was put on
 the diagram or joined to it with a line. Only the statements that say something else now are written anew. Comments, the
 order and everything that the editor does not know stay as they were written. What Mermaid has no words for, such as places,
 sizes and shadows, stays in the drawing.
+
+- Rows of a table and members of a class are told too, with their keys and types. A row of a database that names no type
+  gets the type `any`, and signs that Mermaid does not take in a name or a type become `_`.
+- The ends of a line have a meaning in a database (how many there are) and between classes (what one is to the other).
+  An end that has none there becomes “exactly one”, or an open arrow.
+- In a state diagram every line is an arrow. Small circles without a text are where all begins and ends.
+- In a sequence diagram, the higher message comes first in the text, and the lifelines follow from left to right. A message
+  that is drawn in a frame is told in that frame. Only a line between two lifelines is a message. Colors of lifelines and
+  messages stay in the drawing.
+
+All that is typed until you leave the field is one step to go back. When a line cannot be read, its number is shown, and the
+drawing stays as it was.
+
+A page that was drawn by hand can have such a text too: “Edit as text” in the File menu, then “Make a text of this page”.
+All on the page goes into one group, as a flowchart of Mermaid.
 
 With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
 changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,
@@ -570,7 +587,8 @@ In a `.drawio` file the outline is part of the shape, so that other programs can
 
 ## Lines that go around shapes
 
-“Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved. A line around
+“Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved, or in one of the
+[other ways](#kinds-of-lines). A line around
 shapes keeps 10 pixels away from the shapes that are not its own ends, or less where there is less room. It takes the way with the fewest corners, and looks
 for another one as soon as a shape is moved into it. Where the shapes leave no way out, it goes across them.
 
@@ -579,6 +597,23 @@ does not know this kind of line: there, a line around shapes is drawn with right
 between. The file keeps the choice, and here the line goes around again.
 
 A line goes across groups and lifelines, and does not avoid what its ends lie in, or what lies in its ends.
+
+## Kinds of lines
+
+Under “Line” in the format panel a line gets its way, its signs and what it is made of:
+
+- **Route** has, besides those above, right angles that go across or down first, lines “Between tables” that go straight out
+  to the sides before they turn, and two isometric ways, with slopes of 30 degrees. Taken by a dot, such a line goes
+  straight from point to point
+- **Squarely between the shapes** lets a straight line run exactly across or down, where the two shapes lie across from each
+  other
+- **Line kind** is one line, two lines, a broad arrow, a pipe, a wire with stripes, or a line with another color inside. The
+  last four have a color of their own, and those with a breadth a field for it
+- **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
+- **Gap at start** and **Gap at end** keep the line away from the shape
+
+`.drawio` files say all of this in the words of diagrams.net, such as `edgeStyle=entityRelationEdgeStyle`, `shape=pipe` and
+`sourcePerimeterSpacing`.
 
 ## Where lines cross
 
@@ -709,11 +744,19 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 
 - “Flow down” and “Flow to the right” put each shape after those whose lines lead to it, in rows or in columns.
   Where the lines go in a circle, some of them lead back.
+- “Tree down” and “Tree to the right” put what comes from a shape beside each other, and the shape in the middle of
+  them. The lines go from the middle of one side to the middle of the other.
+- “Organization chart” is such a tree where the last ones hang one under the other, so that it does not get so wide.
+- “Mind map” puts the first shape in the middle, and what comes from it on its left and right.
 - “Rings around the first one” puts the shape where the lines begin in the middle, and the others on rings around it.
 - “One circle” puts all of them on a circle.
 - “Groups by their lines” brings together what many lines join, which shows the groups in a large drawing.
 - “Move apart what overlaps” only moves shapes that lie on each other or have less than 10 pixels
   between them, by as little as it can.
+- “Only find new ways for the lines” leaves the shapes where they are.
+
+“Space between” says how far apart they stand, and “The other way round” lets what goes down go up, and what goes to the
+right go to the left. Both are for the next press of a button. What only moves apart has a quarter of the space between.
 
 With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
 which keeps its size, as long as lines join it there and it has no auto layout. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
@@ -1162,6 +1205,24 @@ A table, a class and a group count as one shape. A container is shown folded whe
 itself is not changed, and `readOnly` has the window too. In an app without the editor, `createExplorer` of
 `@meguri-dev/core` does the same.
 
+## Slides
+
+“Make slides” in the File menu makes the page a slide of 16 to 9, and the panel on the left gets a list of all slides. An
+empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slide comes after it.
+
+- The plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title,
+  one sentence, or a blank slide. The new slide comes after the one that is shown, with its size and background.
+- Drag a slide in the list to put it elsewhere. With the keyboard, the up and down arrows show the slide before or after,
+  with Alt they move it, and Delete removes it.
+- Press an empty place twice to write there. What an empty place says is only in the editor, not in pictures, on paper or
+  while presenting.
+- With nothing chosen, “Slide” in the panel on the right has the size (16 to 9 or 4 to 3, for all slides) and “Change the
+  layout”. Another layout keeps the texts that are written, also those it has no place for.
+- What is dragged lines up with the edges and the middle of the slide too.
+
+A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
+`.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+
 ## Presenting the pages
 
 “Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
@@ -1172,6 +1233,9 @@ as there is room. The button there fills the screen too, where the browser can d
 - A shape with a link to a page leads there with a press. With the keyboard, Enter chooses the first
   shape and Tab the next, and Enter on the one with the link goes there.
 - The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
+
+A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
+Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
 
 It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
 of `@meguri-dev/core` does the same.
@@ -1349,7 +1413,7 @@ The graphics card paints the shapes and lines, through WebGL 2 and a program of 
 needed. That helps most when thousands of things are in sight at once. The drawing looks the same, but letters may stand
 up to half a dot elsewhere. Until the program is there, and wherever it cannot run, the browser draws the shapes as SVG,
 as it does for prints and for downloads. Where there is no real graphics card, the browser does so too, unless
-thousands of things are in sight. `paints="svg"` leaves everything to the browser, and `paints="gpu"` always takes the card.
+thousands of things are in sight.
 
 The elements of the shapes stay on the page, unseen, for the pointer. Of a drawing with 300 or more shapes and lines,
 only those around the pointer are there: in a test of your own, move the pointer onto a shape before you look for its
@@ -1377,35 +1441,34 @@ The icons of cloud services, and working on a drawing together.
 
 <!-- props -->
 
-| Prop                  | Type                                    | What it is                                                                                                                                                                                                                                                                                                                               |
-| --------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` \*            | `string`                                | What the drawing is, in a few words: the name of the editor for screen readers.                                                                                                                                                                                                                                                          |
-| `diagram`             | `Diagram`                               | The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.                                                                                                                                                                      |
-| `defaultDiagram`      | `Diagram`                               | The drawing to begin with, when the editor keeps it itself.                                                                                                                                                                                                                                                                              |
-| `onChange`            | `(diagram: Diagram) => void`            | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                                                                                                 |
-| `onSave`              | `(diagram: Diagram) => void`            | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                                                                                      |
-| `onOpen`              | `() => void`                            | “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.                                                                                                                                                                                                                      |
-| `ownShapes`           | `readonly OwnShape[]`                   | The shapes of the reader's own below the list of shapes, when the app keeps them.                                                                                                                                                                                                                                                        |
-| `defaultOwnShapes`    | `readonly OwnShape[]`                   | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                                                                                                |
-| `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                                                                                                  |
-| `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                                                                                           |
-| `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                                                                                     |
-| `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                                                                                                |
-| `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                                                                                         |
-| `screens`             | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.                                                                    |
-| `screenList`          | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                                                                                              |
-| `catalogs`            | `readonly Catalog[]`                    | Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.                                                                                                     |
-| `catalogUrls`         | `readonly string[]`                     | Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.                                                                             |
-| `defaultCatalogUrls`  | `readonly string[]`                     | Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.                                                                                                                                                                                                                                           |
-| `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | The reader opened a catalog, or closed one.                                                                                                                                                                                                                                                                                              |
-| `scenario`            | `string`                                | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                                                                                           |
-| `author`              | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                                                                                                  |
-| `name`                | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                                                                                            |
-| `readOnly`            | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                                                                                         |
-| `paper`               | `"theme" \| "white"`                    | What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.                                                                                                                                                                                            |
-| `paints`              | `"svg" \| "gpu" \| "auto"`              | What paints the drawing: `svg` for the browser, `gpu` for the graphics card, which is quicker with large drawings. Where that cannot be used, the browser does it. Left out or `auto`, the browser does it also where there is no real graphics card, unless thousands of things are in sight. It is read once, when the editor is made. |
-| `locale`              | `string`                                | A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.                                                                                                                                                                                                                                                  |
-| `words`               | `DiagramOwnWords`                       | Words of your own in place of ours: `{ save: 'Publish' }`.                                                                                                                                                                                                                                                                               |
-| `className`           | `string`                                | For its place on the page, such as the height.                                                                                                                                                                                                                                                                                           |
+| Prop                  | Type                                    | What it is                                                                                                                                                                                                                                                            |
+| --------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` \*            | `string`                                | What the drawing is, in a few words: the name of the editor for screen readers.                                                                                                                                                                                       |
+| `diagram`             | `Diagram`                               | The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.                                                                                                   |
+| `defaultDiagram`      | `Diagram`                               | The drawing to begin with, when the editor keeps it itself.                                                                                                                                                                                                           |
+| `onChange`            | `(diagram: Diagram) => void`            | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                              |
+| `onSave`              | `(diagram: Diagram) => void`            | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                   |
+| `onOpen`              | `() => void`                            | “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.                                                                                                                                                   |
+| `ownShapes`           | `readonly OwnShape[]`                   | The shapes of the reader's own below the list of shapes, when the app keeps them.                                                                                                                                                                                     |
+| `defaultOwnShapes`    | `readonly OwnShape[]`                   | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
+| `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
+| `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
+| `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                  |
+| `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                             |
+| `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                      |
+| `screens`             | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. |
+| `screenList`          | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                           |
+| `catalogs`            | `readonly Catalog[]`                    | Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.                                  |
+| `catalogUrls`         | `readonly string[]`                     | Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.          |
+| `defaultCatalogUrls`  | `readonly string[]`                     | Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.                                                                                                                                                                        |
+| `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | The reader opened a catalog, or closed one.                                                                                                                                                                                                                           |
+| `scenario`            | `string`                                | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                        |
+| `author`              | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                               |
+| `name`                | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                         |
+| `readOnly`            | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                      |
+| `paper`               | `"theme" \| "white"`                    | What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.                                                                                                                         |
+| `locale`              | `string`                                | A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.                                                                                                                                                                               |
+| `words`               | `DiagramOwnWords`                       | Words of your own in place of ours: `{ save: 'Publish' }`.                                                                                                                                                                                                            |
+| `className`           | `string`                                | For its place on the page, such as the height.                                                                                                                                                                                                                        |
 
 <!-- /props -->

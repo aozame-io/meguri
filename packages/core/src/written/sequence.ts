@@ -101,11 +101,11 @@ export function counter() {
       if (start !== undefined && start > 0) now = start;
       if (step !== undefined && step > 0) by = step;
     },
-    before(label: string): string {
-      if (!isOn) return label;
+    next(): string | undefined {
+      if (!isOn) return undefined;
       const number = String(now);
       now += by;
-      return label === '' ? number : `${number}. ${label}`;
+      return number;
     },
   };
 }
@@ -214,7 +214,8 @@ export function readSequence(whole: string): Script {
           kind: 'message',
           from,
           to,
-          label: numbers.before(labelOf(text)),
+          label: labelOf(text),
+          number: numbers.next(),
           start,
           end,
           isDashed: arrow.includes('--'),

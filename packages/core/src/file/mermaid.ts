@@ -2,18 +2,9 @@
 import { lettersHere, type Measure } from '../draw/text';
 import { scopeOf } from '../editor/tellingScope';
 import { toldGroup } from '../editor/toldGroup';
-import {
-  newPage,
-  plain,
-  type Diagram,
-  type Line,
-  type Page,
-  type Shape,
-  type Thing,
-} from '../model';
-import { familyOf, isShown, placeOf, type Family } from '../shapes/place';
-import { keyedThings } from '../written/keys';
-import { isScribed, scribed, type Scope } from '../written/scribe';
+import { newPage, type Diagram, type Line, type Page, type Shape } from '../model';
+import { familyOf, isShown, placeOf } from '../shapes/place';
+import { scribed, type Scope } from '../written/scribe';
 import type { Home } from '../written/things';
 import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
@@ -25,12 +16,6 @@ export function readMermaid(text: string, name = 'Page-1'): Diagram {
   return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
 }
 
-const said = (thing: Thing): string => `${thing.told?.key ?? ''}\n${plain(thing.text)}`;
-/** Whether a group still is what its text told, but for places and looks. */
-function isAsTold(things: readonly Thing[], text: string, home: Home): boolean {
-  const [now, before] = [things, keyedThings(text, home)].map((all) => new Set(all.map(said)));
-  return now?.symmetricDifference(before ?? new Set()).size === 0;
-}
 /** The text that all on the page comes from, with what was changed since. */
 function ownText(page: Page, { family, things }: Scope, home: Home): string | undefined {
   const group = things.find(
@@ -42,8 +27,7 @@ function ownText(page: Page, { family, things }: Scope, home: Home): string | un
   const known = new Set([group.id, ...scope.things.map(({ id }) => id)]);
   if (things.some(({ id }) => !known.has(id))) return undefined;
   const own = { ...home, layer: group.id };
-  if (isScribed(text)) return scribed(text, { family, things: scope.things }, own)?.text;
-  return isAsTold(scope.things, text, own) ? text : undefined;
+  return scribed(text, { family, things: scope.things }, own)?.text;
 }
 
 /** Whether most lines go down, or to the right. */
@@ -64,8 +48,13 @@ function headerFor({ family, things }: Scope): string {
   return turns.reduce((sum, turn) => sum + turn, 0) > 0 ? 'flowchart LR' : 'flowchart TD';
 }
 
-const shownOn = (page: Page, family: Family): Thing[] =>
-  page.things.filter((thing) => thing.kind !== 'layer' && isShown(family, thing));
+/** All that is seen on a page, and how a flowchart of it begins. */
+export function drawnOn(page: Page): { scope: Scope; header: string } {
+  const family = familyOf(page.things);
+  const things = page.things.filter((thing) => thing.kind !== 'layer' && isShown(family, thing));
+  const scope = { family, things };
+  return { scope, header: headerFor(scope) };
+}
 
 export type MermaidOptions = {
   /** Which page, from 0. */
@@ -81,10 +70,8 @@ export type MermaidOptions = {
 export function writeMermaid(diagram: Diagram, options: MermaidOptions = {}): string {
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
-  const family = familyOf(page.things);
-  const scope = { family, things: shownOn(page, family) };
+  const { scope, header } = drawnOn(page);
   const home = { layer: '', route: 'around', measure: options.measure ?? lettersHere() } as const;
-  const header = headerFor(scope);
   const text = ownText(page, scope, home) ?? scribed(header, scope, home)?.text;
   if (text === undefined || text.trim() === header)
     throw new DiagramError('nothing on the page can be told in Mermaid');

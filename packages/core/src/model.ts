@@ -11,13 +11,15 @@ import type { Flow } from './flow';
 import { newId } from './id';
 import type { Jump } from './jump';
 import type { Kit } from './kit';
-import type { ListKind } from './lists';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
+import type { RichText } from './rich';
+import type { Routed } from './routing';
 import type { Rule } from './rule';
 import type { Fade, Shade } from './shade';
 import type { Way } from './shapes/knots';
 import type { Sketch } from './sketch';
+import type { Slide } from './slide';
 import type { Sides } from './stack';
 import type { Styled, Styles } from './style';
 import type { TextFlow } from './textFlow';
@@ -25,30 +27,8 @@ import type { TextFlow } from './textFlow';
 export type { About, Datum } from './about';
 export type { Flow } from './flow';
 export type { Fade } from './shade';
+export type { RichText, Run } from './rich';
 export { SKETCH_FILLS, type Sketch, type SketchFill } from './sketch';
-
-/** A piece of a text with one look. What is left out is as the whole text is. */
-export type Run = {
-  readonly text: string;
-  readonly bold?: boolean | undefined;
-  readonly italic?: boolean | undefined;
-  readonly underline?: boolean | undefined;
-  readonly strike?: boolean | undefined;
-  readonly color?: string | undefined;
-  readonly size?: number | undefined;
-  readonly family?: string | undefined;
-  /** A color behind these letters. */
-  readonly back?: string | undefined;
-  /** Small, below or above the others. */
-  readonly level?: 'sub' | 'sup' | undefined;
-  /** For the line that begins with it. */
-  readonly align?: 'left' | 'center' | 'right' | undefined;
-  /** The same for a line with a dot or a number before it, and for how many steps further in it stands. */
-  readonly list?: ListKind | undefined;
-  readonly depth?: number | undefined;
-};
-/** A text with its line breaks (`\n`) in it. */
-export type RichText = readonly Run[];
 
 export type Look = {
   /** A CSS color, or nothing for no fill. */
@@ -175,33 +155,27 @@ export type End = {
   readonly point: Point | undefined;
 };
 export type Arrow = { readonly head: string; readonly size: number; readonly filled: boolean };
-/** `around` has right angles too, and goes around the shapes in between. */
-type Route = 'straight' | 'orthogonal' | 'around';
-export type Leaning = 'across' | 'down';
-
-export type Line = Common & {
-  readonly kind: 'line';
-  readonly from: End;
-  readonly to: End;
-  /** The points it goes through on its way. */
-  readonly via: readonly Point[];
-  readonly route: Route;
-  /** The way that a line with right angles leaves and comes in. Left out, the shorter one. */
-  readonly leans?: Leaning | undefined;
-  readonly curved: boolean;
-  readonly start: Arrow;
-  readonly end: Arrow;
-  readonly flow?: Flow | undefined;
-  readonly jump?: Jump | undefined;
-  readonly passage?: Passage | undefined;
-  /** Left out, it is one stroke with signs at its ends. */
-  readonly body?: Body | undefined;
-  /** Where its text stands along it, from -1 to 1, and how far beside; and how far that is moved. */
-  readonly textAt: Point;
-  readonly textBy: Point;
-  readonly look: Look;
-  readonly textLook: TextLook;
-};
+export type Line = Common &
+  Routed & {
+    readonly kind: 'line';
+    readonly from: End;
+    readonly to: End;
+    /** The points it goes through on its way. */
+    readonly via: readonly Point[];
+    readonly curved: boolean;
+    readonly start: Arrow;
+    readonly end: Arrow;
+    readonly flow?: Flow | undefined;
+    readonly jump?: Jump | undefined;
+    readonly passage?: Passage | undefined;
+    /** Left out, it is one stroke with signs at its ends. */
+    readonly body?: Body | undefined;
+    /** Where its text stands along it, from -1 to 1, and how far beside; and how far that is moved. */
+    readonly textAt: Point;
+    readonly textBy: Point;
+    readonly look: Look;
+    readonly textLook: TextLook;
+  };
 export type Thing = Layer | Shape | Line;
 
 export type Page = {
@@ -218,6 +192,8 @@ export type Page = {
   /** What changes the look of things by their data. The first rule that sets something wins. */
   readonly rules?: readonly Rule[] | undefined;
   readonly comments?: readonly Comment[] | undefined;
+  /** Left out, the page has no end. */
+  readonly slide?: Slide | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;

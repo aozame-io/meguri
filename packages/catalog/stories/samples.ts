@@ -25,6 +25,7 @@ import { kits, signUp } from './sampleKits';
 import { rooms } from './sampleLengths';
 import { steps } from './sampleLists';
 import { circle } from './sampleMath';
+import { mermaid } from './sampleMermaid';
 import { office } from './sampleNetwork';
 import { phone } from './samplePassages';
 import { cup } from './samplePen';
@@ -37,6 +38,7 @@ import { search } from './sampleScreen';
 import { longPage } from './sampleScroll';
 import { running } from './sampleServices';
 import { shelf } from './sampleShelf';
+import { talk } from './sampleSlides';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
@@ -50,6 +52,7 @@ export const samples = {
   steps,
   room,
   shelf,
+  talk,
   longPage,
   columns,
   process,
@@ -63,6 +66,7 @@ export const samples = {
   empty,
   foreign,
   fromText,
+  mermaid,
   order,
   prices,
   services,

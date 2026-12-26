@@ -68,8 +68,9 @@ export { createExplorer, type Explorer, type ExplorerOptions } from './explore/e
 export type { Way } from './explore/joins';
 export { type MenuAsked } from './editor/doubleClick';
 export { createStage } from './editor/stage';
-export { paintInto, type StageLayers } from './editor/stageLayers';
 export type { Stage, StageOptions } from './editor/stageOptions';
+export { hasSlides, type SlideLayout } from './editor/slides';
+export { SLIDE_SIZES, type Slide, type Slot } from './slide';
 export type { StepChange } from './workflow/editing';
 export { type StepState, type StepStates, withStates } from './workflow/states';
 export { diagramFromWorkflow, type FromWorkflowOptions, type WorkflowDraft } from './workflow/made';
