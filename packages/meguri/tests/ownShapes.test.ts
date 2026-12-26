@@ -108,7 +108,7 @@ describe('in the editor', () => {
   });
   test('a library is opened below the others, and another file says that it is none', async () => {
     await open({ diagram: pair, defaultOwnShapes: [{ name: 'Mine', drawing: DRAWING }] });
-    const field = one('aside input[accept=".xml,.drawio"]');
+    const field = one('aside input[accept^=".xml,.drawio"]');
     const choose = async (text: string): Promise<void> => {
       Object.defineProperty(field, 'files', { value: [new File([text], 'a')], configurable: true });
       field.dispatchEvent(new Event('change', { bubbles: true }));
@@ -122,14 +122,16 @@ describe('in the editor', () => {
   });
   test('what is kept while a library is read stays', async () => {
     await open({ diagram: pair });
-    const { promise, resolve } = Promise.withResolvers<string>();
-    const file = Object.assign(new File([], 'a'), { text: () => promise });
-    const field = one('aside input[accept=".xml,.drawio"]');
+    const { promise, resolve } = Promise.withResolvers<ArrayBuffer>();
+    const file = Object.assign(new File([], 'a'), { arrayBuffer: () => promise });
+    const field = one('aside input[accept^=".xml,.drawio"]');
     Object.defineProperty(field, 'files', { value: [file], configurable: true });
     field.dispatchEvent(new Event('change', { bubbles: true }));
     await press(thing('a'), 60, 50);
     await click('Keep what is chosen as a shape');
-    resolve(await writeLibrary([{ name: 'Theirs', drawing: DRAWING }]));
+    resolve(
+      await new Blob([await writeLibrary([{ name: 'Theirs', drawing: DRAWING }])]).arrayBuffer(),
+    );
     await waitFor(() => names().length === 2);
     expect(names()).toEqual(['One', 'Theirs']);
   });

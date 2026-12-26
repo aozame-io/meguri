@@ -5,6 +5,7 @@ import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 import { inEnglish } from '../texts/language';
 import { turnSheets } from './diagramSheets';
 import { plays } from './plays';
+import { bakery } from './sampleGliffy';
 import { markdown } from './sampleMarkdown';
 import { plant } from './samplePlant';
 import { samples } from './samples';
@@ -63,6 +64,11 @@ export const LookAsText: Story = {
 /** A `.drawio` file looks as it was drawn, also where the panel has no field for it: rules between the parts of a class, broad arrows, double lines, small pictures beside a text. */
 export const FromDrawio: Story = {
   args: { label: 'Greenhouse', defaultDiagram: samples.foreign },
+};
+
+/** A file of Gliffy is opened with its shapes, colors, texts and lines, and they can be changed like all others. */
+export const FromGliffy: Story = {
+  args: { label: 'Bakery', defaultDiagram: bakery },
 };
 
 /** A `.puml` file of PlantUML, or its text pasted on the page, becomes shapes and lines. Lanes of an activity diagram stand side by side. */

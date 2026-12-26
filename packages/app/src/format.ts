@@ -26,6 +26,10 @@ export const OPENS = {
   'application/vnd.ms-visio.drawing': ['.vsdx'],
   'application/vnd.ms-visio.drawing.macroenabled.12': ['.vsdm'],
   'application/vnd.ms-visio.template': ['.vstx'],
+  // An old one is opened to say what can be done with it
+  'application/vnd.visio': ['.vsd'],
+  'application/gliffy+json': ['.gliffy'],
+  'text/csv': ['.csv'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
   [md.type]: [md.extension, '.markdown'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
