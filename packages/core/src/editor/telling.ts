@@ -1,13 +1,17 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
 import type { Measure } from '../draw/text';
-import { newShape, routeFor } from '../file/fresh';
+import { routeFor } from '../file/fresh';
 import type { Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
-import { writtenThings } from '../written/written';
+import { isScribed, scribed, waysIn } from '../written/scribe';
+import { isMermaid, writtenThings } from '../written/written';
 import type { Editor } from './editor';
 import { removed } from './edits';
 import { refitted } from './groups';
+import { inPlace, isMoved } from './tellingPlaces';
+import { gathered, scopeOf } from './tellingScope';
+import { toldGroup } from './toldGroup';
 
 type Way = { readonly route: Line['route']; readonly measure: Measure };
 
@@ -73,13 +77,24 @@ function underIds(things: readonly Thing[], known: Keyed): Thing[] {
 }
 
 /** What the text of a group told until now, or nothing where that cannot be known. */
-function toldBefore(group: Shape, way: Way): Thing[] {
+function toldBefore(group: Shape, way: Way): readonly Thing[] {
   try {
     return keyedThings(group.told?.text ?? '', { ...way, layer: group.id });
   } catch {
     return [];
   }
 }
+
+/** Whether the text gives one of the shapes another place or size. Then all are laid out again: else they would overlap. */
+const isLaidOut = (now: readonly Thing[], before: Keyed): boolean =>
+  now.some((thing) => {
+    const was = before.get(thing.told?.key ?? '');
+    return (
+      thing.kind === 'shape' &&
+      was?.kind === 'shape' &&
+      !(same(was.box, thing.box) && was.parent === thing.parent)
+    );
+  });
 
 /** The page with what another text tells in the group. Throws a `DiagramError` as `writtenThings` does. */
 function retold(page: Page, group: Shape, text: string, way: Way): Page {
@@ -88,24 +103,21 @@ function retold(page: Page, group: Shape, text: string, way: Way): Page {
   const known = byKey(page.things.filter(({ id }) => id !== group.id && inside.has(id)));
   const now = underIds(keyedThings(text, { ...way, layer: group.id }), known);
   const before = byKey(underIds(toldBefore(group, way), known));
-  // Where the text gives one of the shapes another place or size, all are laid out again: else they would overlap
-  const isLaidOut = now.some((thing) => {
-    const was = before.get(thing.told?.key ?? '');
-    return (
-      thing.kind === 'shape' &&
-      was?.kind === 'shape' &&
-      !(same(was.box, thing.box) && was.parent === thing.parent)
-    );
-  });
-  const next = now.map((thing) => {
+  const old = group.told?.text ?? '';
+  // What somebody put in its place stays there, as long as the text does not turn everything around
+  const isHeld =
+    isScribed(text) && waysIn(text) === waysIn(old) && isMoved([...known.values()], before);
+  const next = (isHeld ? inPlace(now, before, known) : now).map((thing) => {
     const key = thing.told?.key ?? '';
     const own = known.get(key);
-    return own === undefined ? thing : merged(own, before.get(key), thing, isLaidOut);
+    return own === undefined
+      ? thing
+      : merged(own, before.get(key), thing, isHeld || isLaidOut(now, before));
   });
   const stays = new Set(next.map(({ id }) => id));
   const gone = [...known.values()].flatMap(({ id }) => (stays.has(id) ? [] : [id]));
   const things = page.things.flatMap((thing) => {
-    if (thing.id === group.id) return [{ ...group, told: { ...group.told, text } }, ...next];
+    if (thing.id === group.id) return [{ ...thing, told: { ...group.told, text } }, ...next];
     return stays.has(thing.id) ? [] : [thing];
   });
   return refitted(removed({ ...page, things }, gone), group.id);
@@ -127,27 +139,56 @@ function toldAround(page: Page, ids: readonly string[]): Shape | undefined {
 
 export function tellingCommands(editor: Editor, stamp: (things: readonly Thing[]) => void) {
   const way = (): Way => ({ route: routeFor(editor.diagram()), measure: editor.measure });
-  const told = (): Shape | undefined => toldAround(editor.page(), editor.selection());
+  /** The text of a group as the page has it now, and the page where all that it is about has its keys. */
+  type Now = { readonly page: Page; readonly group: Shape };
+  const cache = new WeakMap<Page, Map<string, Now>>();
+  const nowOf = (page: Page, group: Shape): Now => {
+    const known = cache.get(page)?.get(group.id);
+    if (known !== undefined) return known;
+    const scope = scopeOf(page, group);
+    const found = scribed(group.told?.text ?? '', scope, { ...way(), layer: group.id });
+    const mended = found === undefined ? page : gathered(page, group, scope, found.keys);
+    const own = found === undefined ? group : { ...group, told: { text: found.text } };
+    const now = { page: mended, group: own };
+    cache.set(page, (cache.get(page) ?? new Map<string, Now>()).set(group.id, now));
+    return now;
+  };
+  const told = (): Shape | undefined => {
+    const group = toldAround(editor.page(), editor.selection());
+    return group === undefined ? undefined : nowOf(editor.page(), group).group;
+  };
+  const thingsIn = (text: string): readonly Thing[] => {
+    const home = { ...way(), layer: editor.layer() };
+    // The screens of a flow are no parts of anything
+    return editor.diagram().format === 'flow'
+      ? writtenThings(text, home)
+      : toldGroup(text, editor.page(), home);
+  };
   return {
+    /** What a text of Mermaid tells, or nothing for any other text. */
+    toldIn(text: string): readonly Thing[] | undefined {
+      try {
+        return isMermaid(text) ? thingsIn(text) : undefined;
+      } catch {
+        return undefined;
+      }
+    },
     /** Puts what a text tells below all that is on the page, in a group that keeps the text. Throws a `DiagramError`. */
     tell(text: string): void {
-      // The screens of a flow are no parts of anything
-      if (editor.diagram().format === 'flow') {
-        stamp(writtenThings(text, { ...way(), layer: editor.layer() }));
-        return;
-      }
-      const box = { x: 0, y: 0, width: 0, height: 0 };
-      const group: Shape = { ...newShape('group', editor.layer(), box), told: { text } };
-      const things = [group, ...keyedThings(text, { ...way(), layer: group.id })];
-      stamp(refitted({ ...editor.page(), things }, group.id).things);
+      stamp(thingsIn(text));
     },
-    /** The group with the text that the chosen things come from. */
+    /**
+     * The group with the text that the chosen things come from. The text says what the drawing does now, where that kind
+     * of text can be written.
+     */
     told,
     /** Changes the text of what is chosen, and what was made of it. Throws a `DiagramError`. */
     retell(text: string): void {
-      const group = told();
+      const group = toldAround(editor.page(), editor.selection());
       if (group === undefined || editor.state().fixed) return;
-      const page = retold(editor.page(), group, text, way());
+      const now = nowOf(editor.page(), group);
+      if (now.group.told?.text === text) return;
+      const page = retold(now.page, now.group, text, way());
       editor.edit(() => page, { select: [group.id] });
     },
   };

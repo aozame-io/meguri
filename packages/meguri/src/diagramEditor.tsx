@@ -135,6 +135,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
     stage.commands.fit();
   }, [stage, diagram]);
 
+  // Another check may find something else in the same drawing
+  useEffect(() => stage?.editor.set({}), [stage, props.workflow?.check]);
+
   const kits = useKits(stage, props.kits);
   useFormulas(stage, props.formulas, () => setFailed('noFormulas'));
 

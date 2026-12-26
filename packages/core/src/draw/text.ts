@@ -77,6 +77,10 @@ export function measuring(page: Document): Measure {
   };
 }
 
+/** What the browser says, or a guess where there is none. */
+export const lettersHere = (): Measure =>
+  typeof document === 'undefined' ? guessed : measuring(document);
+
 /** How large the letters of a run are in the end: those below or above the others are smaller. */
 export const sizeOf = ({ size, level }: Run, look: TextLook): number =>
   (size ?? look.size) * (level === undefined ? 1 : 0.75);

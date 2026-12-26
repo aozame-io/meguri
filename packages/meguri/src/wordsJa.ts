@@ -111,6 +111,7 @@ export const ja: DiagramWords = {
   downloads: {
     json: '専用形式（.megu）でダウンロード',
     drawio: 'drawio 形式でダウンロード',
+    mmd: 'Mermaid（.mmd）でダウンロード',
     flow: '画面遷移図（.flow.json）でダウンロード',
     png: 'PNG でダウンロード',
     svg: 'SVG でダウンロード',
@@ -276,5 +277,6 @@ export const ja: DiagramWords = {
   notOpened: 'ファイルを開けませんでした。壊れているか、図のファイルではありません。',
   tooNew:
     'このファイルは、もっと新しい版のエディターで作られています。ページを読み込み直すか、更新を待ってください。',
+  notInMermaid: 'このページには、Mermaid で書けるものがありません。',
   notMade: '画像を作れませんでした。このブラウザーには図が大きすぎるのかもしれません。',
 };

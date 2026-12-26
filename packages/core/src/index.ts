@@ -11,6 +11,7 @@ export type { Exported } from './exported';
 export { diagramFromText, type FromTextOptions } from './written/written';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, readDiagram, writeDiagram } from './file/open';
+export { writeMermaid, type MermaidOptions } from './file/mermaid';
 export { readDrawio } from './file/read';
 export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';
@@ -54,7 +55,7 @@ export { type MenuAsked } from './editor/doubleClick';
 export { createStage } from './editor/stage';
 export { paintInto, type StageLayers } from './editor/stageLayers';
 export type { Stage, StageOptions } from './editor/stageOptions';
-export type { StepChange, WorkflowRules } from './workflow/editing';
+export type { StepChange } from './workflow/editing';
 export { diagramFromWorkflow, type FromWorkflowOptions, type WorkflowDraft } from './workflow/made';
 export {
   workflowOf,
@@ -62,5 +63,7 @@ export {
   type StepKind,
   type Workflow,
   type WorkflowLine,
+  type WorkflowProblem,
+  type WorkflowRules,
   type WorkflowStep,
 } from './workflow/workflow';

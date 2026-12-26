@@ -3,7 +3,7 @@
 import type { StepChange, WorkflowLine, WorkflowStep } from '@meguri-dev/core';
 import { stepOf } from '@meguri-dev/core/internal';
 
-import { Muted } from '#najimu-ui';
+import { Muted, Tool } from '#najimu-ui';
 
 import { ArrangePart } from './arrangePart';
 import { TextRow } from './fields';
@@ -50,6 +50,40 @@ function Settings({ chosen, workflow, words, change }: SettingsProps) {
   );
 }
 
+/** What the app says is wrong: of what is chosen, or of all, where a press goes there. */
+function Problems({ editor, commands, words }: FormatPanelProps) {
+  const [only, second] = editor.selection();
+  const all = commands.problems();
+  const own = only === undefined ? all : all.filter(({ on }) => on === only);
+  if (own.length === 0 || second !== undefined) return null;
+  return (
+    <section className={s['part']} aria-label={words.problems}>
+      <h3 className={s['title']}>{words.problems}</h3>
+      <ul className={s['problems']}>
+        {own.map(({ text, on }, at) => (
+          // Two may say the same
+          // eslint-disable-next-line react/no-array-index-key
+          <li key={at}>
+            {on === undefined || on === only ? (
+              text
+            ) : (
+              <Tool
+                className={s['problem']}
+                onClick={() => {
+                  editor.select([on]);
+                  commands.show();
+                }}
+              >
+                {text}
+              </Tool>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** The format panel where the app has workflows: a step looks as its kind says, so there is only what the app asks of it. */
 export function StepPanel({
   workflow,
@@ -59,19 +93,28 @@ export function StepPanel({
   const chosen = commands.chosenStep();
   if (chosen !== undefined)
     return (
-      <Settings
-        key={chosen.id}
-        chosen={chosen}
-        workflow={workflow}
-        words={words}
-        change={(to) => commands.changeStep(chosen.id, to)}
-      />
+      <>
+        <Problems {...props} />
+        <Settings
+          key={chosen.id}
+          chosen={chosen}
+          workflow={workflow}
+          words={words}
+          change={(to) => commands.changeStep(chosen.id, to)}
+        />
+      </>
     );
   const all = editor.chosen();
   if (all.some((thing) => stepOf(thing) === undefined && thing.kind !== 'line'))
-    return <FormatPanel {...props} />;
+    return (
+      <>
+        <Problems {...props} />
+        <FormatPanel {...props} />
+      </>
+    );
   return (
     <>
+      <Problems {...props} />
       {all.length === 0 ? <PagePart editor={editor} words={words} math={math} /> : null}
       <ArrangePart commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />

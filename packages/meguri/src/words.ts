@@ -238,6 +238,8 @@ export type DiagramWords = AboutWords &
     /** It was made by a later version of the editor. */
     tooNew: string;
     /** The browser made no picture of the page. */
+    /** Nothing on the page can be written as a Mermaid file. */
+    notInMermaid: string;
     notMade: string;
   };
 
