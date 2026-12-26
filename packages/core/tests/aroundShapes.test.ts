@@ -61,6 +61,17 @@ describe('lines around shapes', () => {
     expect(back.at(-2)?.x).toBeGreaterThan(170);
     expect(back.at(-2)?.y).toBe(there[0]?.y ?? 0);
   });
+  test('the side where the name of an icon stands is left alone, but for something right there', () => {
+    const icon = shape('a', at(0, 0), { text: [{ text: 'LB' }] });
+    const named = { ...icon, textLook: { ...icon.textLook, beside: { x: 0, y: 1 } } };
+    const aside = wayIn(drawing(named, shape('b', at(200, 200)), line()));
+    expect(aside?.[0]).toEqual({ x: 80, y: 30 });
+    const under = wayIn(drawing(named, shape('b', at(0, 200)), line()));
+    expect(under).toEqual([
+      { x: 40, y: 60 },
+      { x: 40, y: 200 },
+    ]);
+  });
   test('what an end lies in, what lies in an end and what is only a group is not in the way', () => {
     const sheet = shape('sheet', { x: -50, y: -50, width: 600, height: 200 });
     expect(wayIn(drawing(sheet, ...ENDS, line()))).toEqual(STRAIGHT);

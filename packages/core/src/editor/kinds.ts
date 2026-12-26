@@ -3,6 +3,7 @@ import { newShape } from '../file/fresh';
 import type { Shape } from '../model';
 import { familyOf } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
+import { withRoom } from './diamonds';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { formNameOf, freshShape, isRounded } from './newShapes';
@@ -27,7 +28,7 @@ function followed<T extends object>(now: T, was: T, is: T): T {
   return { ...is, ...Object.fromEntries(changed) };
 }
 
-function reformed(shape: Shape, name: string): Shape {
+export function reformed(shape: Shape, name: string): Shape {
   const was = newShape(shape.shape, '', shape.box);
   const is = freshShape(name, '', shape.box);
   const look = followed(shape.look, was.look, is.look);
@@ -65,9 +66,12 @@ export function kindCommands(editor: Editor) {
     reform(name: string): void {
       if (!isForm(name)) return;
       const ids = changeable().map(({ id }) => id);
-      editor.edit((page) =>
-        patched(page, ids, (thing) => (thing.kind === 'shape' ? reformed(thing, name) : thing)),
-      );
+      editor.edit((page) => {
+        const next = patched(page, ids, (thing) =>
+          thing.kind === 'shape' ? reformed(thing, name) : thing,
+        );
+        return withRoom(next, ids, editor.measure);
+      });
     },
   };
 }

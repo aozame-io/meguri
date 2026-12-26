@@ -146,6 +146,12 @@ export function shapesFor(wanted: string, words: DiagramWords): string[] {
         .flatMap(({ shapeNames, shapeUses }) => [shapeNames[shape], shapeUses[shape]])
         .join(' '),
     );
-    return parts.every((part) => known.includes(part));
+    // Two letters are in many words: there they are meant as the beginning of one, as in ER diagram
+    const names = known.split(/[\s/（(]+/u);
+    return parts.every((part) =>
+      /^[a-z]{1,2}$/u.test(part)
+        ? names.some((name) => name.startsWith(part))
+        : known.includes(part),
+    );
   });
 }

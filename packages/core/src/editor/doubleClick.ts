@@ -21,8 +21,8 @@ type Clicks = {
   editor: Editor;
   commands: Commands;
   screens: ScreenLayer | undefined;
-  /** What the last press was on. */
-  pressed: () => string | undefined;
+  /** What the last press was on, and whether that was a handle over the drawing. */
+  pressed: () => { on: string | undefined; isHeld: boolean };
   pointOf: (at: { clientX: number; clientY: number }) => Point;
   /** What takes the pointer itself, and has the menu of the browser. */
   isOwn: (target: EventTarget | null) => boolean;
@@ -37,7 +37,10 @@ type Clicks = {
 };
 
 function doubleClicked({ editor, commands, screens, pressed }: Clicks, at: Point): void {
-  const id = pressed();
+  const { on, isHeld } = pressed();
+  // On what it is taken hold of by, such as the middle of a line, it is for the thing itself
+  const [chosen, ...others] = editor.selection();
+  const id = on ?? (isHeld && others.length === 0 ? chosen : undefined);
   if (id !== undefined && screens?.enter(id) === true) return;
   if (editor.state().fixed) return;
   const found = id === undefined ? undefined : meant(editor.scene(), id, editor.selection());
@@ -49,7 +52,7 @@ function doubleClicked({ editor, commands, screens, pressed }: Clicks, at: Point
     else commands.endCropping();
   } else if (found !== undefined) {
     if (!commands.writeOnLineAt(found, at)) commands.type(found);
-  } else if (id === undefined) {
+  } else if (id === undefined && !isHeld) {
     commands.add('text', at);
     const [added] = editor.selection();
     if (added !== undefined) commands.type(added);

@@ -15,11 +15,12 @@ import { cellTextsOf, tableWith } from './cellTexts';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
+import { continuedTo } from './continuing';
 import { copiedInto, fromClipboard, toClipboard, topmost } from './copies';
 import { cropCommands } from './cropping';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
-import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
+import { inserted, moved, ordered, type Place, type Side } from './edits';
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
 import { kitCommands } from './kits';
@@ -36,6 +37,7 @@ import { spotOfComment } from './pins';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
+import { AWAY } from './sideArrows';
 import { sightOf } from './sight';
 import { slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, likeStandardLine, standardCommands } from './standard';
@@ -73,10 +75,10 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     editor.set({ view });
   };
   /** Moves the sheet just as far as is needed to see what is chosen. */
-  const show = (): void => {
+  const show = (gap?: number): void => {
     const box = editor.bounds(editor.selection());
     const { view } = editor.state();
-    if (box !== undefined && screen().width > 0) setView(reveal(view, box, screen()));
+    if (box !== undefined && screen().width > 0) setView(reveal(view, box, screen(), gap));
   };
   /** Moves it just as far as is needed to see where a comment is. */
   const showComment = (place: CommentPlace): void => {
@@ -244,7 +246,8 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
             );
       if (next === undefined) return;
       editor.edit(() => next.page, { select: [next.id] });
-      show();
+      // With the arrows beside it
+      show(2 * AWAY);
     },
     copied: (): string | undefined =>
       editor.selection().length === 0

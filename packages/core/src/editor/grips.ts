@@ -2,7 +2,15 @@
 import type { Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 
+/** Everything that a press takes hold of what is chosen by. */
+export const HELD =
+  '[data-handle],[data-side],[data-turn],[data-end],[data-bend],[data-text],[data-fold]';
+
 export const reachOf = (touch: boolean): number => (touch ? 14 : 8);
+
+/** Whether something over the drawing is there to be taken hold of. */
+export const isGrip = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest(HELD) !== null;
 
 export function grip(at: Point, attrs: Mark['attrs'], touch: boolean, shape: Mark): Mark {
   const reach = reachOf(touch);

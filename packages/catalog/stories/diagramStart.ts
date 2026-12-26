@@ -5,7 +5,7 @@ import { askFirst } from './asking';
 import { openFormat, type Steps } from './diagramPanels';
 
 /** The list of shapes, which a narrow place closes once the drawing is there. */
-async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElement> {
+export async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElement> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelector('svg')).not.toBeNull());
   await new Promise((resolve) => {

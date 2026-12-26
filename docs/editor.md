@@ -397,6 +397,13 @@ To make another shape of one that is on the page, choose it and press “Change 
 place, its size, its text, its lines, and the look that was given to it. Several can be changed at once. Containers,
 tables, texts and pictures stay what they are.
 
+A diamond grows around its middle when its text would stand over the slopes, both when a shape becomes a diamond and when
+you write on one. A long text wraps between the slopes.
+
+The arrow beside a shape adds the same shape, joined with a line. After a diamond or a terminator comes a rectangle for the
+next step, with the size and the colors of the one before the diamond if there is one. Out of a lane it goes into the lane
+beside it, and beside a table comes an empty one with as many rows and columns. There is no arrow where a line comes in.
+
 A class comes with its title, a row for its fields and one for its methods. They are texts in a container, so press one
 twice to write in it, and copy a row for the next field.
 
