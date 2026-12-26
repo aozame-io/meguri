@@ -12,6 +12,7 @@ import { pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/place';
 import { TABLE } from '../shapes/tables';
 import { borderMarks, nibOf } from './borderMarks';
+import { blurredWhole, withEffects } from './effectMarks';
 import { fadedWords } from './fading';
 import { gradientId, gradientMark, shineMarks } from './gradient';
 import { laneMarks } from './laneMarks';
@@ -79,7 +80,8 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   // Drawn with the pen, it is hit where it is seen, not in the whole of its box
   const edge = shape.way && settled(shape, box, pathOfWay(sizedWay(shape.way, ...size)));
   const fill = hasGradient ? `url(#${gradientId(look)})` : (look.fill ?? 'none');
-  const d = pathText(shapePath(placed));
+  const outline = shapePath(placed);
+  const d = pathText(outline);
   const hasNoOutline = isBare(shape.shape);
   const isLine = shape.shape === 'line';
   const isInTable = shape.shape === TABLE || placed.edges !== undefined;
@@ -167,7 +169,15 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
       : []),
   ];
   const children: Mark[] = [
-    ...inStyle(forms, shape, live),
+    ...withEffects(
+      {
+        marks: inStyle(forms, shape, live),
+        form: edge ?? outline,
+        size: box,
+        casts: canPaint(shape),
+      },
+      look,
+    ),
     ...(shape.image === undefined ? [] : framed(shape, box, { d, fill, live })),
     ...fadedWords(
       boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
@@ -179,9 +189,10 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
     {
       transform: transformOf(placed),
       opacity: look.opacity === 1 ? undefined : look.opacity,
+      style: look.mix === undefined ? undefined : `mix-blend-mode:${look.mix}`,
       'data-thing': live ? shape.id : undefined,
     },
-    children,
+    blurredWhole(children, look, box),
     shape.id,
   );
   return linked(made, shape.link, live);

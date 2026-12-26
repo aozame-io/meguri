@@ -18,6 +18,7 @@ import { soundPaints } from '../paint';
 import { readBorder } from './borders';
 import { readFade } from './fades';
 import { readTextFlow } from './flows';
+import { readEffects } from './mixing';
 import { readPaint } from './paints';
 import { readShade } from './shades';
 import { readSpacing } from './spacings';
@@ -92,6 +93,7 @@ export const look: Read<Look> = (value, at) => {
     rounded: get('rounded', flag, LOOK.rounded),
     shadow: get('shadow', flag, LOOK.shadow),
     shade: get('shade', readShade, undefined),
+    ...readEffects(value, at),
     sketch: get('sketch', maybe(sketch), LOOK.sketch),
   };
 };

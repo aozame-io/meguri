@@ -99,6 +99,9 @@ export function cutting(
       }
       made = mark('g', { 'clip-path': `url(#${name})` }, [edge, made], id);
     });
+    // What it mixes with is outside of the frames
+    const { style } = whole.attrs;
+    if (style !== undefined) made = mark('g', { style }, [made], id);
     if (shiftOf === undefined) cutBefore.set(whole, { frames, made });
     return made;
   };
