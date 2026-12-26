@@ -84,6 +84,21 @@ describe('what it lists', () => {
     expect(names()).not.toContain('Save');
     expect(names().some((name) => name.startsWith('Page: '))).toBe(false);
   });
+  test('nothing that is found asks to choose a shape, but not where nothing can be changed', async () => {
+    const more = 'Choose a shape or a line';
+    await open({ diagram: pair });
+    await ask();
+    expect(palette().textContent).not.toContain(more);
+    await write('gradient');
+    expect(names()).toEqual([]);
+    expect(palette().textContent).toContain(`0 actions. ${more}`);
+    clear();
+    await open({ diagram: pair, readOnly: true });
+    await ask();
+    await write('gradient');
+    expect(palette().textContent).toContain('0 actions');
+    expect(palette().textContent).not.toContain(more);
+  });
   test.each([
     ['ja', '操作', '操作を探す…', '全体図'],
     ['zh-CN', '操作', '查找操作…', '全图'],
@@ -133,6 +148,63 @@ describe('what it does', () => {
     await key('Enter');
     expect(editor.edits()).toBe(0);
     expect(isOpen()).toBe(true);
+  });
+});
+
+describe('the parts of the format panel', () => {
+  test.each([
+    ['variable', 'Styles'],
+    ['gradient', 'Paints over the fill'],
+    ['shadow', 'Effects and mixing'],
+    ['animation', 'Motion'],
+    ['resize', 'Position and size'],
+    // What is in it says it too
+    ['multiply', 'Effects and mixing'],
+    ['tooltip', 'Link and data'],
+  ])('%s finds %s', async (text, part) => {
+    await open({ diagram: pair });
+    await press(thing('a'), 60, 50);
+    await ask();
+    await write(text);
+    expect(names()).toContain(part);
+  });
+  test('the variables of the page are found with nothing chosen', async () => {
+    await open({ diagram: pair });
+    await ask();
+    await write('variable');
+    expect(names()).toEqual(['Styles']);
+  });
+  test('one that is closed opens, stays open for the next shape, and has the keyboard', async () => {
+    const editor = await open({ diagram: pair });
+    await press(thing('a'), 60, 50);
+    const isShown = (): boolean =>
+      one('section[aria-label="Motion"] details').matches('details[open]');
+    expect(isShown()).toBe(false);
+    const seen = spyOn(HTMLElement.prototype, 'scrollIntoView');
+    await ask();
+    await write('animation');
+    await key('Enter');
+    expect(isShown()).toBe(true);
+    expect(seen).toHaveBeenCalled();
+    seen.mockRestore();
+    expect(document.activeElement).toBe(one('section[aria-label="Motion"] summary'));
+    // Asked for again it does not close
+    await ask();
+    await write('animation');
+    await key('Enter');
+    expect(isShown()).toBe(true);
+    await press(thing('b'), 60, 50);
+    expect(isShown()).toBe(true);
+    expect(editor.edits()).toBe(0);
+  });
+  test('one that is always open has its first field ready', async () => {
+    await open({ diagram: pair });
+    await press(thing('a'), 60, 50);
+    await ask();
+    await write('resize');
+    await key('Enter');
+    const { activeElement } = document;
+    expect(activeElement?.closest('section')?.getAttribute('aria-label')).toBe('Position and size');
   });
 });
 

@@ -3,6 +3,8 @@
 import type { Check, Styles, Worth } from '@meguri-dev/core';
 import { CHECKS, valuedIn, worthOf } from '@meguri-dev/core/internal';
 
+import { Muted } from '#najimu-ui';
+
 import { ChooseRow, ColorRow, NumberRow, TextRow } from './fields';
 import type { DiagramWords } from './words';
 
@@ -52,11 +54,11 @@ type CheckProps = {
   /** `group`: changes with the same one are one step to go back. */
   onChange: (check: Check | undefined, group?: string) => void;
 };
-/** What a style has to be for something to happen. There is nothing to choose in a drawing without styles. */
+/** What a style has to be for something to happen. A drawing without styles says how to get one. */
 export function CheckRows({ styles, words, check, onChange }: CheckProps) {
   const all = valuedIn(styles);
   const now = all.find(({ id }) => id === check?.style);
-  if (all.length === 0) return null;
+  if (all.length === 0) return <Muted>{words.checkNeeds}</Muted>;
   const worth = check && worthOf(styles, check.style);
   return (
     <>

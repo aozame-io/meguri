@@ -5,7 +5,7 @@ import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
 import { useEffect, useId, useState } from '#jsx';
 import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 
-import { useActionSearch } from './actionSearch';
+import type { ActionSearch } from './actionSearch';
 import { AppMenu, type MenuItemsOf } from './appMenu';
 import { AroundItems } from './aroundItems';
 import { copyPicture, type Failure } from './downloads';
@@ -31,14 +31,14 @@ export type DrawingProps = {
   onFailed: (what: Failure | undefined) => void;
   /** The window with the drawings to begin with, when there is one. */
   templates: TemplateWindow | undefined;
+  /** The window that finds an action by its name. */
+  actions: ActionSearch;
 };
 type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   stage: Stage;
   /** The window for the look as a text, and what fills it. */
   styleId: string;
   onStyle: () => void;
-  /** Opens the window that finds an action by its name. */
-  onFind: () => void;
 };
 
 /** The place of the drawing, with what a right click, a long press or the menu key brings up there. */
@@ -55,12 +55,10 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
   const styleId = useId();
   const [style, setStyle] = useState({ text: '', turn: 0 });
   const { words } = rest;
-  const { find, actionWindow } = useActionSearch(hostRef, words);
   const items = {
     ...rest,
     styleId,
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
-    onFind: find,
   };
   const Items = rest.readOnly ? LookingItems : EditingItems;
   const menu =
@@ -85,7 +83,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
         />
         <StartHint stage={stage} words={words} templates={rest.templates} />
       </ContextMenu>
-      {actionWindow}
+      {rest.actions.actionWindow}
       {rest.readOnly ? null : (
         <TextWindow
           id={styleId}
@@ -170,7 +168,7 @@ function LookingItems(props: ItemsProps) {
         </>
       )}
       <MenuItem title={words.fit} onClick={() => commands.fit()} />
-      <MenuItem title={words.findAction} onClick={props.onFind} />
+      <MenuItem title={words.findAction} onClick={props.actions.find} />
     </>
   );
 }
@@ -226,7 +224,7 @@ function EditingItems(props: ItemsProps) {
           onClick={() => commands.showRulers(!commands.hasRulers())}
         />
         <MenuItem title={words.fit} onClick={() => commands.fit()} />
-        <MenuItem title={words.findAction} onClick={props.onFind} />
+        <MenuItem title={words.findAction} onClick={props.actions.find} />
       </>
     );
   const chosen = editor.chosen();

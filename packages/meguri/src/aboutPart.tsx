@@ -195,8 +195,9 @@ function DataRows({ thing, words, set }: OneProps) {
   );
 }
 
-const isTold = ({ name, link, tooltip, data = [], placeholders }: About): boolean =>
-  [name, link, tooltip].some((one = '') => one !== '') || data.length > 0 || placeholders === true;
+/** A name alone does not open the part: every screen has one, and it is seen above the screen. */
+const isTold = ({ link, tooltip, data = [], placeholders }: About): boolean =>
+  [link, tooltip].some((one = '') => one !== '') || data.length > 0 || placeholders === true;
 
 /** Where a click on the chosen thing leads, and what is known about it. */
 export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing }) {

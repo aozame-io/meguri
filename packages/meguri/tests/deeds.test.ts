@@ -87,6 +87,10 @@ test('without styles, it can do nothing else, and nothing has to be so', async (
   await push('Add something that it does');
   expect(optionsOf('Does')).toEqual(['back']);
   expect(rowsOf('Only if')).toHaveLength(0);
+  // It says where a condition comes from
+  expect(one('section[aria-label="While you try the screens"]').textContent).toContain(
+    'add a value under “Styles”',
+  );
 });
 test('a style gets another value, in the field that suits it', async () => {
   const editor = await opened(STYLES);

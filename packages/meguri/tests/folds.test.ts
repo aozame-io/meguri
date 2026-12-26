@@ -4,7 +4,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
-import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
+import { BOX, cells, fileOf, PAIR, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, key, open, press, thing } from './editorStage';
 
 setupDom();
@@ -75,6 +75,24 @@ test.each([
       .replace('</mxCell>', '</mxCell></object>'),
   );
   expect(unfolded()).toEqual([title]);
+});
+
+test('a name alone does not open its part', async () => {
+  const read = await readDrawio(fileOf(cells(vertex('a', 'One', 'html=1;', BOX))));
+  const pages = read.pages.map((page) => ({
+    ...page,
+    things: page.things.map((shape) => ({ ...shape, name: 'Home' })),
+  }));
+  await open({ defaultDiagram: { ...read, pages } });
+  await press(thing('a'), 60, 30);
+  expect(one('section[aria-label="Link and data"]').querySelector('input')?.value).toBe('Home');
+  expect(unfolded()).toEqual([]);
+});
+
+test('nor does what is behind the text of a line, which every line has', async () => {
+  await open({ defaultDiagram: await readDrawio(fileOf(cells(PAIR))) });
+  await press(thing('l'), 230, 70);
+  expect(unfolded()).toEqual([]);
 });
 
 test('what was opened by hand is open for the next shape too, until it is closed', async () => {
