@@ -2,6 +2,7 @@
 import type { Commands } from './commands';
 import type { Editor } from './editor';
 import { isBeside } from './panelKeys';
+import { hasKeys } from './waiting';
 
 export type ClipboardOptions = {
   editor: Editor;
@@ -29,7 +30,7 @@ export function holdClipboard(
     // A text that is marked in a panel is copied as the text it is
     const isBesideIt =
       isBeside(host, whole, activeElement) && page.getSelection()?.isCollapsed !== false;
-    if ((activeElement !== host && !isBesideIt) || event.clipboardData === null) return;
+    if ((!hasKeys(host) && !isBesideIt) || event.clipboardData === null) return;
     const isFixed = editor.state().fixed;
     if (event.type === 'paste') {
       const text = event.clipboardData.getData('text/plain');

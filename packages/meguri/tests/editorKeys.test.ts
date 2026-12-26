@@ -46,9 +46,9 @@ describe('text', () => {
     expect(thing('a').textContent).toBe('');
     await type('First\nline');
     await key('Escape');
-    expect(all('[role="application"] [role="textbox"]')).toEqual([]);
+    expect(all('.meguri-field')).toEqual([]);
     expect(textsOf(editor.now())[0]).toBe('First\nline');
-    expect(document.activeElement).toBe(canvas());
+    expect(canvas().contains(document.activeElement)).toBe(true);
   });
   test('Enter of an input method does not end it, and Ctrl+Enter does', async () => {
     const editor = await open({ diagram: pair });
@@ -65,11 +65,30 @@ describe('text', () => {
   test('a letter begins it with the field already there', async () => {
     await open({ diagram: pair });
     await press(thing('a'), 60, 60);
+    // An input method needs it before the first key. It is not seen, and holds nothing that a search would find twice
+    const field = one('.meguri-waiting');
+    expect(document.activeElement).toBe(field);
+    expect(field.textContent).toBe('');
+    expect(field.getAttribute('aria-label')).toBe('Text: One');
     document.activeElement?.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'x', bubbles: true }),
     );
     // Without waiting: the letter itself comes right after
-    expect(document.activeElement?.role).toBe('textbox');
+    expect(document.activeElement).toBe(field);
+    expect(field.className).toBe('meguri-field');
+    expect(field.textContent).toBe('One');
+  });
+  test('no field waits while the drawing is only read, or while more than one thing is chosen', async () => {
+    await open({ diagram: pair });
+    await press(thing('a'), 60, 60);
+    await key('a', { ctrlKey: true });
+    expect(all('.meguri-waiting')).toEqual([]);
+    expect(document.activeElement).toBe(canvas());
+    expect(canvas().tabIndex).toBe(0);
+    clear();
+    await open({ diagram: pair, readOnly: true });
+    await press(thing('a'), 60, 60);
+    expect(all('.meguri-waiting')).toEqual([]);
   });
   test('a double click beside everything adds a text, which goes again when it stays empty', async () => {
     const editor = await open({ diagram: pair });

@@ -37,7 +37,7 @@ test('the name over a screen is pressed to choose it, and pressed twice for anot
   expect(first.getAttribute('aria-label')).toBe('Name');
   await key('Enter');
   expect(shape(editor.now(), 'home').name).toBe('Menu');
-  expect(document.activeElement).toBe(canvas());
+  expect(canvas().contains(document.activeElement)).toBe(true);
   // Neither Escape nor an empty name changes it
   await field('Cart');
   await key('Escape');

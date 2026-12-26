@@ -80,7 +80,7 @@ describe('the search', () => {
     expect(count()).toBe('3 of 3');
     await key('Escape');
     expect(all('[role="search"]')).toEqual([]);
-    expect(document.activeElement).toBe(canvas());
+    expect(canvas().contains(document.activeElement)).toBe(true);
   });
   test('Enter right after a letter goes on in the new list, before the next frame', async () => {
     await open({ diagram: two });

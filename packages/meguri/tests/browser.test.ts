@@ -158,7 +158,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     const count = `document.querySelector('[role="search"] [role="status"]').textContent`;
     await seen(`${count} === '1 of 1'`, '1');
     await view.press('Escape');
-    await seen(`document.activeElement.getAttribute('role') === 'application'`, '1');
+    await seen(`document.activeElement.closest('[role="application"]')`, '1');
     // What was found is chosen: the arrow key moves it
     await view.press('ArrowRight');
     expect(await seen<string>('window.edits === 1', 'window.file')).toContain('x="310" y="40"');

@@ -12,7 +12,7 @@ export async function askInFlow(steps: Steps): Promise<void> {
     waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(count));
   await userEvent.click(await canvas.findByRole('button', { name: 'Diamond' }));
   await drawn(1);
-  await waitFor(() => expect(drawing).toHaveFocus());
+  await waitFor(() => expect(drawing.contains(document.activeElement)).toBe(true));
   const write = async (text: string): Promise<void> => {
     const field = await within(drawing).findByRole('textbox');
     await waitFor(() => expect(field).toHaveFocus());

@@ -31,6 +31,19 @@ afterAll(async () => {
 
 const { seen, click } = handsOn(() => view);
 
+/** What an input method does: the letters it works on, one after another, and then the word. */
+const compose = async (...steps: string[]): Promise<void> => {
+  // oxlint-disable-next-line no-restricted-syntax -- one after another, as a hand types
+  for (const text of steps)
+    // oxlint-disable-next-line no-await-in-loop -- as above
+    await view.cdp('Input.imeSetComposition', {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    });
+  await view.cdp('Input.insertText', { text: steps.at(-1) ?? '' });
+};
+
 describe.each(FRAMEWORKS)('%s', (framework) => {
   test('letters of a text get a look of their own while it is typed', async () => {
     await view.navigate(`${app.url}${framework}.html`);
@@ -70,17 +83,6 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await inside(span('One t') + span('wo', bold));
 
     // An input method writes on with the look before the caret, and then with one that was asked for
-    const compose = async (...steps: string[]): Promise<void> => {
-      // oxlint-disable-next-line no-restricted-syntax -- one after another, as a hand types
-      for (const text of steps)
-        // oxlint-disable-next-line no-await-in-loop -- as above
-        await view.cdp('Input.imeSetComposition', {
-          text,
-          selectionStart: text.length,
-          selectionEnd: text.length,
-        });
-      await view.cdp('Input.insertText', { text: steps.at(-1) ?? '' });
-    };
     await view.press('End');
     await compose('ず', 'ずけ', '図形');
     await inside(span('One t') + span('wo図形', bold));
@@ -99,5 +101,19 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await seen<string>('window.edits === 1', 'window.file')).toContain(
       'value="One t&lt;b&gt;wo図形&lt;/b&gt;&lt;i&gt;線&lt;/i&gt;"',
     );
+  }, 30_000);
+  test('an input method has the first letter too, when it begins on a chosen shape', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[data-thing="a"]');
+    await seen(`document.activeElement.className === 'meguri-waiting'`, '1');
+    await compose('ｋ', 'か', 'かく', '確認');
+    await seen(`document.querySelector('.meguri-field')?.textContent === '確認'`, '1');
+    await view.press('Escape');
+    // The word stands for all that was there
+    expect(await seen<string>('window.edits === 1', 'window.file')).toContain('value="確認"');
+    // The keys of the drawing go to the drawing
+    await seen(`document.activeElement.className === 'meguri-waiting'`, '1');
+    await view.press('Delete');
+    await seen(`document.querySelector('[data-thing="a"]') === null`, '1');
   }, 30_000);
 });
