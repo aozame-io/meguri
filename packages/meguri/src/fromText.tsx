@@ -21,8 +21,10 @@ type TextWindowProps = {
   /** What the button is called that takes the text. */
   action: string;
   /** Takes the text, or throws a `DiagramError`. */
-  take: (text: string) => void;
+  take: (text: string) => void | Promise<void>;
   words: DiagramWords;
+  /** Said of a text that cannot be read at all. */
+  unknown?: string;
   /** Another number puts `text` in the field again, whatever was typed there. */
   turn?: number;
 };
@@ -30,17 +32,18 @@ type TextWindowProps = {
 /** A window for a text, which says what it cannot read. */
 export function TextWindow(props: TextWindowProps) {
   const { id, title, field: name, hint, text, action, take, words, turn = 0 } = props;
+  const { unknown = words.unknownText } = props;
   const ref = useRef<HTMLDivElement>(null);
   const [wrong, setWrong] = useState('');
-  const apply = (): void => {
+  const apply = async (): Promise<void> => {
     const field = ref.current?.querySelector('textarea');
     const dialog = ref.current?.closest('dialog');
     if (field === null || field === undefined) return;
     try {
-      take(field.value);
+      await take(field.value);
     } catch (error) {
       if (!(error instanceof DiagramError)) throw error;
-      setWrong(error.line === undefined ? words.unknownText : words.unreadLine(error.line));
+      setWrong(error.line === undefined ? unknown : words.unreadLine(error.line));
       field.focus();
       return;
     }
@@ -66,7 +69,12 @@ export function TextWindow(props: TextWindowProps) {
       </div>
       <DialogActions>
         <Button closes={id}>{words.cancel}</Button>
-        <Button tone="primary" onClick={apply}>
+        <Button
+          tone="primary"
+          onClick={() => {
+            void apply();
+          }}
+        >
           {action}
         </Button>
       </DialogActions>

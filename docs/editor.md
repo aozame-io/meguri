@@ -65,7 +65,7 @@ With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call
 device; with `onOpen`, the app opens one in a way of its own instead.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
-compressed pages, a page alone (`<mxGraphModel>`), an SVG or PNG that carries its drawing, a
+compressed pages, a page alone (`<mxGraphModel>`), an SVG, PNG or HTML file that carries its drawing, a
 [file of Visio](#files-of-visio), and a [file of Mermaid or PlantUML](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
 is refused as a whole, so that saving it here takes nothing out of it.
 
@@ -350,7 +350,16 @@ While something is chosen, the menu also downloads a picture with only that, and
 along when it is chosen too.
 
 “Picture with settings…” shows the picture before it is downloaded. There you choose its size in pixels, the margin, whether
-something is behind it, and colors for a dark page. Pick “Transparent” for a picture that goes on a slide or a colored page.
+something is behind it, colors for a dark page, and whether the grid is drawn too. Pick “Transparent” for a picture that goes on a slide or a colored page.
+Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the file may get; Safari cannot make WebP. Where
+[lines flow](#lines-on-which-something-moves), a GIF shows them moving where no SVG can be shown, such as in a chat.
+
+“Download HTML with all pages” makes one file that opens in any browser, with links from page to page and those of the
+shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
+diagrams.net exports is opened too.
+
+“Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
+changes” is one step that “Undo” takes back.
 
 To hand over the same pictures again and again, such as the icons and banners of an app, say it at the shapes themselves.
 Choose a shape and press the plus sign under “Export” in the format panel: a PNG in one to four times its size, or an SVG,
@@ -1363,6 +1372,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 a browser it needs nothing else. With `embed: true`, both `drawSvg` and `drawPng` put the drawing into the picture, for a `.drawio.svg`
 or a `.drawio.png`. `only` takes the ids of the things to draw, with all that lies in them; `embed` still puts all of the
 drawing into the file.
+
+`drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
+to 1, and `drawGif(diagram)` one in which the lines flow. These three take a browser. `drawHtml(diagram, { title, lang })`
+gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
 `archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a

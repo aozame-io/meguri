@@ -20,6 +20,9 @@ export type PictureLookWords = {
   preview: string;
   pictureSize: (width: number, height: number) => string;
   download: string;
+  withGrid: string;
+  /** Of a JPEG or a WebP. */
+  quality: string;
 };
 
 export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLookWords>> = {
@@ -41,6 +44,8 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
     preview: 'Preview',
     pictureSize: (width, height) => `${String(width)} × ${String(height)} px`,
     download: 'Download',
+    withGrid: 'Draw the grid',
+    quality: 'Quality',
   },
   ja: {
     pictureWith: '設定して画像にする…',
@@ -60,6 +65,8 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
     preview: 'プレビュー',
     pictureSize: (width, height) => `${String(width)} × ${String(height)} px`,
     download: 'ダウンロード',
+    withGrid: '格子も描く',
+    quality: '画質',
   },
   zh: {
     pictureWith: '按设置生成图片…',
@@ -79,5 +86,7 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
     preview: '预览',
     pictureSize: (width, height) => `${String(width)} × ${String(height)} px`,
     download: '下载',
+    withGrid: '同时绘制网格',
+    quality: '质量',
   },
 };

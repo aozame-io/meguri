@@ -22,6 +22,13 @@ export type FromTextWords = {
   makeTextHint: string;
   /** Several diagrams on the page were made of a text, and none is chosen. */
   chooseTold: string;
+  /** The window with the drawing as XML, and the item that opens it. */
+  asXml: string;
+  xmlField: string;
+  xmlHint: string;
+  takeXml: string;
+  /** The text in that window is no drawing. */
+  unknownXml: string;
   cancel: string;
   /** The text is none of the kinds that are known. */
   unknownText: string;
@@ -48,6 +55,12 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeTextHint:
       'This page has no text yet. It can become a flowchart of Mermaid: all on the page goes into one group, and you can change the text or the drawing.',
     chooseTold: 'Choose one of the diagrams that were made from a text.',
+    asXml: 'Edit as XML…',
+    xmlField: 'The drawing in the form of .drawio files',
+    xmlHint:
+      'All pages, as a .drawio file has them. A change there is one step that “Undo” takes back.',
+    takeXml: 'Take the changes',
+    unknownXml: 'This cannot be read as a drawing. A tag may not be closed.',
     cancel: 'Cancel',
     unknownText:
       'This is none of these diagrams of Mermaid or PlantUML, no CREATE TABLE of SQL and no CSV table with rows.',
@@ -70,6 +83,12 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeTextHint:
       'このページにはまだテキストがありません。Mermaid のフローチャートにすると、ページの中身が 1 つのグループに入り、テキストからも図からも直せます。',
     chooseTold: 'テキストから作った図のどれかを選んでください。',
+    asXml: 'XML で編集…',
+    xmlField: '.drawio 形式の図',
+    xmlHint:
+      'すべてのページを .drawio ファイルと同じ形で表示します。変更は「元に戻す」1 回で取り消せます。',
+    takeXml: '変更を反映する',
+    unknownXml: '図として読めません。閉じていないタグがないか確かめてください。',
     cancel: 'キャンセル',
     unknownText:
       '対応している Mermaid と PlantUML の図、SQL の CREATE TABLE、行のある CSV の表のどれでもありません。',
@@ -91,6 +110,11 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeTextHint:
       '此页面还没有文本。转为 Mermaid 流程图后，页面内容会放入一个组，之后既可以修改文本，也可以修改图。',
     chooseTold: '请选择一个由文本生成的图。',
+    asXml: '以 XML 编辑…',
+    xmlField: '.drawio 格式的图表',
+    xmlHint: '所有页面，与 .drawio 文件中的内容相同。所做的更改可以用一次“撤销”恢复。',
+    takeXml: '应用更改',
+    unknownXml: '无法读作图表。请检查是否有未闭合的标签。',
     cancel: '取消',
     unknownText:
       '这既不是受支持的 Mermaid 或 PlantUML 图，也不是 SQL 的 CREATE TABLE 语句或有数据行的 CSV 表格。',
