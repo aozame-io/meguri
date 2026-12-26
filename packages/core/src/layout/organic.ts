@@ -1,49 +1,7 @@
-/** Things that are joined pull each other, and all push each other away, until they are at rest: groups show by themselves. */
-import type { Point } from '../canvas/geometry';
+/** Things that are joined pull each other, and all push each other away, until they are at rest: groups show by themselves. The program in Rust does the sums. */
 import { calculated } from '../engine/engine';
 import { apart } from './apart';
 import { GAP, inParts, neighborsIn, walkFrom, type Graph, type Places } from './graph';
-
-const ROUNDS = 120;
-
-/** One round, each with each. The program in Rust does the same, and takes together what is far away. */
-function moved(places: Places, edges: Graph['edges'], rest: number, most: number): Places {
-  const by = places.map(({ x, y }) => {
-    const sum = { x: 0, y: 0 };
-    places.forEach((other) => {
-      const [dx, dy] = [x - other.x, y - other.y];
-      const push = (rest * rest) / Math.max(1, dx * dx + dy * dy);
-      sum.x += dx * push;
-      sum.y += dy * push;
-    });
-    return sum;
-  });
-  edges.forEach(([from, to]) => {
-    const [a, b, byA, byB] = [places[from], places[to], by[from], by[to]];
-    if (a === undefined || b === undefined || byA === undefined || byB === undefined) return;
-    const pull = Math.hypot(a.x - b.x, a.y - b.y) / rest;
-    const [dx, dy] = [(a.x - b.x) * pull, (a.y - b.y) * pull];
-    byA.x -= dx;
-    byA.y -= dy;
-    byB.x += dx;
-    byB.y += dy;
-  });
-  return places.map(({ x, y }, i) => {
-    const { x: dx, y: dy } = by[i] ?? { x: 0, y: 0 };
-    const long = Math.hypot(dx, dy);
-    const part = long > most ? most / long : 1;
-    return { x: x + dx * part, y: y + dy * part };
-  });
-}
-
-/** Without WebAssembly: the same groups, and with many things a wait. */
-export function settled(start: readonly Point[], edges: Graph['edges'], rest: number): Places {
-  let places = [...start];
-  // oxlint-disable-next-line no-restricted-syntax -- each round begins with the places of the one before
-  for (let round = 0; round < ROUNDS; round += 1)
-    places = moved(places, edges, rest, (rest * (1 - round / ROUNDS)) / 2);
-  return places;
-}
 
 function atRest(graph: Graph): Places {
   const { nodes, edges } = graph;
@@ -63,9 +21,10 @@ function atRest(graph: Graph): Places {
     ...start.flatMap(({ x, y }) => [x, y]),
     ...edges.flat(),
   ]);
+  // Without the program they stay where they start
   const places =
     found === undefined
-      ? settled(start, edges, rest)
+      ? start
       : nodes.map((_, i) => ({ x: found[2 * i] ?? 0, y: found[2 * i + 1] ?? 0 }));
   return apart(nodes, places, GAP / 2);
 }

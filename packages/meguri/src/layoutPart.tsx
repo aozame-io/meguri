@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
-import { type LayoutName, LAYOUTS } from '@meguri-dev/core/internal';
+import { type LayoutName, layoutsHere } from '@meguri-dev/core/internal';
 
 import { ToolButton } from '#najimu-ui';
 
@@ -91,7 +91,7 @@ export function LayoutPart({ commands, words }: { commands: Commands; words: Dia
     <section className={s['part']} aria-label={words.layout}>
       <h3 className={s['title']}>{words.layout}</h3>
       <div className={s['tools']}>
-        {LAYOUTS.map((name) => (
+        {layoutsHere().map((name) => (
           <ToolButton
             key={name}
             icon={<LayoutIcon name={name} />}

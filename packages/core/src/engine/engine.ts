@@ -32,18 +32,24 @@ export function start(program: string): Exports | undefined {
 let engine: Exports | undefined;
 let isStarted = false;
 
-/** Does a sum with the numbers, and gives back the points; none when it has no answer or cannot be done. */
-export function calculated(sum: Sum, numbers: readonly number[]): Float64Array | undefined {
+function started(): Exports | undefined {
   if (!isStarted) {
     isStarted = true;
     engine = start(WASM);
   }
-  if (engine === undefined) return undefined;
-  const { memory, room } = engine;
+  return engine;
+}
+export const canCalculate = (): boolean => started() !== undefined;
+
+/** Does a sum with the numbers, and gives back the points; none when it has no answer or cannot be done. */
+export function calculated(sum: Sum, numbers: readonly number[]): Float64Array | undefined {
+  const program = started();
+  if (program === undefined) return undefined;
+  const { memory, room } = program;
   // The place is asked for first: where the memory has to grow for it, the buffer of before is gone
   const place = room(numbers.length);
   new Float64Array(memory.buffer, place, numbers.length).set(numbers);
-  const points = engine[sum]();
+  const points = program[sum]();
   if (points === 0) return undefined;
   const written = room(points * 2);
   return new Float64Array(memory.buffer, written, points * 2).slice();
