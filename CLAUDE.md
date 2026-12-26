@@ -24,3 +24,4 @@
 - CI は、カタログの見た目を PR の向き先と比べ、違いがあれば落とす。`visual-report` を見て、わざと変えたものなら PR に「見た目の変更」のラベルを付け、落ちたジョブだけ回し直す。
 - npm への公開は `RELEASING.md` の手順で行い、最後の承認は人がする。
 - 使い方が変わったら `docs/`（英語が原文）と、`docs/ja`、`docs/zh` を一緒に直す。props のコメントを変えたら `packages/catalog/texts/props.ts` の訳も直し、`mise run docs:props` で表を書き直す。
+- サイト（`site/`、<https://aozame-io.github.io/meguri/>）は main に入ると公開される。`docs/` にページを足したら `site/locales.ts` の目次にも足す。アプリの場所 `/meguri/app/` は動かさない（入れた人のアプリが別のものになる）。

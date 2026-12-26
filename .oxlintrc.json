@@ -10,6 +10,8 @@
     "**/node_modules",
     "**/coverage",
     "dist",
+    "site/.vitepress/cache",
+    "site/.vitepress/dist",
     "examples",
     "packages/core/src/painter/glue.*"
   ],
