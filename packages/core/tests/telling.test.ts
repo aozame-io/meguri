@@ -1,58 +1,14 @@
 /** Diagrams of a text, changed by their text after somebody worked on them. */
 import { describe, expect, test } from 'bun:test';
 
-import { guessed } from '../src/draw/text';
-import { createCommands } from '../src/editor/commands';
-import { createEditor } from '../src/editor/editor';
 import { inserted, patched, withLook, withText } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { newLine, newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { writeDrawio } from '../src/file/write';
-import {
-  endAt,
-  newDiagram,
-  plain,
-  richOf,
-  type Diagram,
-  type Line,
-  type Shape,
-} from '../src/model';
+import { endAt, richOf } from '../src/model';
+import { open, told } from './toldEditor';
 
-function open(diagram: Diagram = newDiagram()) {
-  const editor = createEditor(diagram, {
-    measure: guessed,
-    onChange: () => undefined,
-    onDraw: () => undefined,
-  });
-  const commands = createCommands(editor, {
-    screen: () => ({ width: 800, height: 600 }),
-    newText: () => 'Text',
-    visit: () => undefined,
-  });
-  const things = () => editor.page().things;
-  const shape = (text: string): Shape => {
-    const found = things().find((one) => one.kind === 'shape' && plain(one.text) === text);
-    if (found?.kind !== 'shape') throw new Error(`no shape ${text}`);
-    return found;
-  };
-  const lines = (): Line[] => things().filter((one) => one.kind === 'line');
-  const texts = (): string[] =>
-    things().flatMap((one) =>
-      one.kind === 'shape' && one.shape !== 'group' ? [plain(one.text)] : [],
-    );
-  const joins = (): string[] => {
-    const named = (id: string | undefined): string =>
-      plain(things().find((one) => one.id === id)?.text ?? []);
-    return lines().map(({ from, to }) => `${named(from.thing)}>${named(to.thing)}`);
-  };
-  return { editor, commands, things, shape, lines, texts, joins };
-}
-function told(text: string) {
-  const all = open();
-  all.commands.tell(text);
-  return all;
-}
 const FLOW = 'flowchart TD\n  a[Order] --> b[Pay]\n  b --> c[Ship]';
 
 describe('the text of a diagram', () => {
@@ -91,11 +47,12 @@ describe('the text of a diagram', () => {
 
 describe('what was made by hand', () => {
   test('stays, unless the text says something else about that very thing', () => {
-    const { editor, commands, shape } = told(FLOW);
+    const { editor, commands, shape, text } = told(FLOW);
     const [order, ship] = [shape('Order').id, shape('Ship').id];
     editor.edit((page) => withLook(page, [order, ship], { fill: '#ff0000' }));
     editor.edit((page) => withText(page, order, richOf('Buy')));
-    commands.retell(`${FLOW}\n  style c fill:#00ff00`);
+    editor.select([order]);
+    commands.retell(text().replace('style c fill:#ff0000', 'style c fill:#00ff00'));
     expect(shape('Buy')).toMatchObject({ id: order, look: { fill: '#ff0000' } });
     expect(shape('Ship')).toMatchObject({ id: ship, look: { fill: '#00ff00' } });
   });
@@ -116,16 +73,16 @@ describe('what was made by hand', () => {
   });
 
   test('is a shape or a line that was added, also from outside', () => {
-    const { editor, commands, shape, joins, texts } = told(FLOW);
+    const { editor, commands, shape, joins, texts, text } = told(FLOW);
     const group = commands.told()?.id ?? '';
     const box = { x: 300, y: 0, width: 80, height: 40 };
     const note = { ...newShape('note', group, box), text: richOf('Mine') };
     const other = { ...newShape('rectangle', editor.layer(), box), text: richOf('Other') };
     const line = newLine(editor.layer(), endAt(other.id), endAt(shape('Pay').id), 'straight');
     editor.edit((page) => inserted(page, [note, other, line]));
-    commands.retell('flowchart TD\n  a[Order] --> b[Paid]');
-    expect(texts()).toEqual(['Order', 'Paid', 'Mine', 'Other']);
-    expect(joins()).toEqual(['Order>Paid', 'Other>Paid']);
+    commands.retell(text().replace('[Pay]', '[Paid]'));
+    expect(texts()).toEqual(['Order', 'Paid', 'Ship', 'Mine', 'Other']);
+    expect(joins()).toEqual(['Order>Paid', 'Paid>Ship', 'Other>Paid']);
   });
 
   test('leaves the group just around everything', () => {

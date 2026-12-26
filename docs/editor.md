@@ -188,6 +188,19 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 In `soroe dev`, “Save” writes the changes and the comments into the file. A built catalog has no server to save with, so
 the page is only looked at there. The files are looked for in `src/`; the option `flowGlob` names another place.
 
+The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
+each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
+commented on like any flow. “Save” writes it beside the stories, as `Form.plays.json` for `Form.stories.tsx`. The diagram
+is made anew each time the page is opened: places, names, comments and what you added stay, and what you deleted does not
+come back. A built catalog takes the saved diagrams from `src/`; the option `playsGlob` names another place.
+
+The screens are 390 wide and as high as the stories need. `parameters` of a component, or of `preview.ts` for all, set
+another size or leave the diagram out:
+
+```ts nocheck
+parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { disable: true } }
+```
+
 ## Templates
 
 “Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and
@@ -255,15 +268,20 @@ does not know are left out. So are links, icons, pictures and the theme of a Mer
 All that a text makes lies in one group, which keeps the text. “Edit the text…” in the format panel opens it again, for the
 group or for anything in it:
 
-- Only what the text says differently is changed. Colors, links and other things that were changed by hand stay, and so do
-  shapes and lines that were added.
-- Shapes stay where they were moved to, unless the new text gives a shape another size or place. Then all are laid out
-  again.
-- What the text no longer names is taken away, with the lines that end there. What was deleted on the page but is still in
-  the text comes back.
+- Only what the text says differently is changed. Links, places and other things that were changed by hand stay.
+- Shapes stay where they were moved to, and new ones come beside those that they are joined to. As long as nothing was
+  moved, and where the text turns the way that all goes, everything is laid out again.
+- What the text no longer names is taken away, with the lines that end there.
 
-Changes on the page are not written into the text. Taking the group apart ends all this, and leaves the shapes as they
-are. In a `*.flow.json` file there is no group, and the text is not kept.
+A flowchart of Mermaid goes both ways: what is changed on the page is in the text when it is opened the next time. Texts,
+forms, colors, lines, shapes that are added or deleted and the boxes around them are told, and so is a shape that was put on
+the diagram or joined to it with a line. Only the statements that say something else now are written anew. Comments, the
+order and everything that the editor does not know stay as they were written. What Mermaid has no words for, such as places,
+sizes and shadows, stays in the drawing.
+
+With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
+changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,
+and the text is not kept.
 
 In code, `diagramFromText` makes a new drawing. It works on a server too, and throws a `DiagramError` with the number of
 the line in `line`:
@@ -1308,6 +1326,7 @@ The icons of cloud services, and working on a drawing together.
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                                                                                                  |
 | `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                                                                                           |
 | `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                                                                                     |
+| `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                                                                                                |
 | `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                                                                                         |
 | `screens`             | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.                                                                    |
 | `screenList`          | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                                                                                              |

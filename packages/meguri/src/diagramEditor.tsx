@@ -11,7 +11,6 @@ import {
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, useLocale } from '#najimu-ui';
 
-import { CommentsPanel } from './commentsPanel';
 import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
@@ -20,14 +19,13 @@ import { download, OPENED, openedFile, type Failure, type Wanted } from './downl
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import { filesOf, type ClickEvent, type FieldEvent } from './events';
-import { FormatPanel } from './formatPanel';
-import { InspectPanel } from './inspectPanel';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
 import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
 import { printDiagram } from './printing';
 import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
+import { SidePanels } from './sidePanels';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useFormulas } from './useFormulas';
@@ -95,6 +93,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       },
       search: () => setSearches((times) => times + 1),
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
+      workflow: () => now.props.workflow,
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
       onMenu: setAsked,
@@ -134,6 +133,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
     stage.editor.open(diagram);
     stage.commands.fit();
   }, [stage, diagram]);
+
+  // Another check may find something else in the same drawing
+  useEffect(() => stage?.editor.set({}), [stage, props.workflow?.check]);
 
   const kits = useKits(stage, props.kits);
   useFormulas(stage, props.formulas, () => setFailed('noFormulas'));
@@ -178,6 +180,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         readOnly={readOnly}
         templates={props.templates ?? []}
         screens={catalogs.screens}
+        hasSteps={props.workflow !== undefined}
         narrow={panels.narrow}
         shapes={panels.shapes}
         format={panels.format}
@@ -227,6 +230,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             className={s['shapes']}
             stage={stage}
             words={words}
+            steps={props.workflow?.steps}
             kits={kits}
             catalogs={catalogs}
             name={name}
@@ -258,34 +262,17 @@ export function DiagramEditor(props: DiagramEditorProps) {
             hostRef.current?.focus({ preventScroll: true });
           }}
         />
-        {readOnly || !panels.format || stage === undefined || editor === undefined ? null : (
-          <aside className={s['format']} aria-label={words.format}>
-            <FormatPanel
-              editor={editor}
-              commands={stage.commands}
-              words={words}
-              math={props.formulas !== undefined}
-              screens={props.screenList}
-              catalogs={catalogs.all}
-              onDownload={save}
-            />
-          </aside>
-        )}
-        {!panels.inspect || stage === undefined ? null : (
-          <aside className={s['format']} aria-label={words.inspect}>
-            <InspectPanel commands={stage.commands} words={words} />
-          </aside>
-        )}
-        {!panels.comments || editor === undefined ? null : (
-          <aside className={s['format']} aria-label={words.comments}>
-            <CommentsPanel
-              editor={editor}
-              words={words}
-              locale={locale}
-              author={props.author}
-              commenting={commenting}
-            />
-          </aside>
+        {stage === undefined ? null : (
+          <SidePanels
+            props={props}
+            stage={stage}
+            words={words}
+            locale={locale}
+            panels={panels}
+            catalogs={catalogs.all}
+            commenting={commenting}
+            onDownload={save}
+          />
         )}
       </div>
       {stage === undefined ? null : <PageTabs stage={stage} words={words} readOnly={readOnly} />}

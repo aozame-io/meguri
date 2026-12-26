@@ -153,6 +153,13 @@ function LookPart({
   );
 }
 
+export type FormatPanelProps = PanelProps & {
+  commands: Commands;
+  math: boolean;
+  screens: readonly ScreenChoice[] | undefined;
+  catalogs: readonly Catalog[];
+  onDownload: (...wanted: Wanted) => Promise<void>;
+};
 /** How the chosen things look and where they are; with nothing chosen, the page. */
 export function FormatPanel({
   editor,
@@ -162,13 +169,7 @@ export function FormatPanel({
   screens,
   catalogs,
   onDownload,
-}: PanelProps & {
-  commands: Commands;
-  math: boolean;
-  screens: readonly ScreenChoice[] | undefined;
-  catalogs: readonly Catalog[];
-  onDownload: (...wanted: Wanted) => Promise<void>;
-}) {
+}: FormatPanelProps) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');

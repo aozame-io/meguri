@@ -19,6 +19,8 @@ import { boundsOf } from '../draw/scene';
 import { newLine, routeFor } from '../file/fresh';
 import type { End, Page } from '../model';
 import { spotOf } from '../shapes/tables';
+import { joinsIn } from '../workflow/joining';
+import type { WorkflowRules } from '../workflow/workflow';
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { inserted, withLine } from './edits';
@@ -35,6 +37,8 @@ export const SNAP = 6;
 export type DragTools = {
   editor: Editor;
   guide: (guides: Guides) => void;
+  /** What the app lets be joined. */
+  workflow?: (() => WorkflowRules | undefined) | undefined;
 };
 
 /** Size of the grid that things keep to; none while Ctrl or ⌘ is held. */
@@ -175,7 +179,7 @@ export type Ended = {
 };
 /** Draws a line from a shape or a free point to where the pointer goes. `click` is a press that went nowhere. */
 export function linking(
-  { editor, guide }: DragTools,
+  { editor, guide, workflow }: DragTools,
   from: End,
   { click, ended }: { click?: () => void; ended?: (line: Ended) => void } = {},
 ): Drag {
@@ -183,6 +187,7 @@ export function linking(
   const scene = editor.scene();
   const fresh = newLine(editor.layer(), from, from, routeFor(editor.diagram()));
   const line = likeStandardLine(fresh, editor.state().standard);
+  const mayJoin = joinsIn(page, workflow?.());
   let last: { page: Page; to: End } | undefined;
   // A line back to its own shape is meant only after the pointer was outside of it
   let hasLeft = from.thing === undefined;
@@ -200,9 +205,12 @@ export function linking(
       });
       const self = from.thing === undefined ? undefined : scene.placed.get(from.thing);
       hasLeft ||= self !== undefined && over !== self && isAway(self.box, sheetAt(editor, at));
-      last = { page: inserted(page, [withPassage(scene, { ...line, to: end })]), to: end };
-      guide({ target: over });
-      editor.draft(last.page);
+      const next = inserted(page, [withPassage(scene, { ...line, to: end })]);
+      const isRefused = !mayJoin({ from: from.thing, to: end.thing });
+      // The line follows the pointer all the same, and is gone when it is let go there
+      last = isRefused ? undefined : { page: next, to: end };
+      guide(isRefused ? { refused: over } : { target: over });
+      editor.draft(next);
     },
     end(_, hasMoved) {
       stop();
@@ -220,12 +228,16 @@ const isAway = (box: Box, { x, y }: Point): boolean =>
   x < box.x || y < box.y || x > box.x + box.width || y > box.y + box.height;
 
 /** Takes an end of a line to another place. */
-export function reconnecting({ editor, guide }: DragTools, which: 'from' | 'to'): Drag | undefined {
+export function reconnecting(
+  { editor, guide, workflow }: DragTools,
+  which: 'from' | 'to',
+): Drag | undefined {
   const page = editor.page();
   const scene = editor.scene();
   const [id] = editor.selection();
   const laid = id === undefined ? undefined : scene.lines.get(id);
   if (id === undefined || laid === undefined) return undefined;
+  const mayJoin = joinsIn(page, workflow?.());
   let last = page;
   const stop = (): void => {
     guide({});
@@ -240,9 +252,13 @@ export function reconnecting({ editor, guide }: DragTools, which: 'from' | 'to')
       });
       // The points of a line are counted from the corner of what it lies in
       const own = end.point === undefined ? end : { ...end, point: minus(end.point, laid.origin) };
-      last = withLine(page, [id], { [which]: own });
-      guide({ target: over });
-      editor.draft(last);
+      const next = withLine(page, [id], { [which]: own });
+      const { from, to } = laid.line;
+      const ends = { from: from.thing, to: to.thing };
+      const isRefused = !mayJoin({ ...ends, [which]: own.thing });
+      last = isRefused ? page : next;
+      guide(isRefused ? { refused: over } : { target: over });
+      editor.draft(next);
     },
     end(_, hasMoved) {
       stop();
@@ -258,3 +274,8 @@ export function boxAt(page: Page, point: Point, size: { width: number; height: n
   const grid = gridOf(page);
   return { x: onGrid(corner.x, grid), y: onGrid(corner.y, grid), ...size };
 }
+/** How far something goes for its middle to come there, in steps of the grid. */
+export const onGridBy = (page: Page, to: Point, from: Point): Point => ({
+  x: onGrid(to.x - from.x, page.gridSize),
+  y: onGrid(to.y - from.y, page.gridSize),
+});

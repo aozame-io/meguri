@@ -1,20 +1,27 @@
 /** Names for what a text became, which stay the same when another part of the text changes. */
 import { plain, type Thing } from '../model';
+import type { Names } from './drawn';
 import type { Home } from './things';
-import { writtenThings } from './written';
+import { toldBy } from './written';
 
 const LONGEST = 60;
 
+export type Keyed = { readonly things: readonly Thing[]; readonly names: Names };
+export const keyedThings = (text: string, home: Home): readonly Thing[] => keyed(text, home).things;
 /**
  * The things that a text tells, each with its key: the name that the text has for it, or else what it lies in or goes
  * between, and what it says.
  */
-export function keyedThings(text: string, home: Home): Thing[] {
+export function keyed(text: string, home: Home): Keyed {
   const names = new Map<string, string>();
+  const lines = new Map<string, string>();
   const name = (id: string, key: string): void => {
     names.set(id, key);
   };
-  const things = writtenThings(text, { ...home, name });
+  const nameLine = (id: string, number: number): void => {
+    lines.set(id, String(number));
+  };
+  const things = toldBy(text, { ...home, name, nameLine });
   const byId = new Map(things.map((thing) => [thing.id, thing]));
   const keys = new Map<string, string>();
   const counts = new Map<string, number>();
@@ -38,5 +45,5 @@ export function keyedThings(text: string, home: Home): Thing[] {
     return key;
   };
   const withKey = (thing: Thing): Thing => ({ ...thing, told: { key: keyOf(thing.id) } });
-  return things.map(withKey);
+  return { things: things.map(withKey), names: { things: names, lines } };
 }

@@ -84,6 +84,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           shaped: shapedIn(editor),
           cropped: croppedIn(editor),
           names: !fixed,
+          problems: fixed ? [] : commands.problems().flatMap(({ on }) => on ?? []),
+          goesOn: commands.goesOn(editor.selection()[0] ?? ''),
           handles:
             !fixed &&
             !isDragging &&
@@ -127,6 +129,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     visit: visitFrom(page),
     newText: () => words().newText,
     lead: options.lead,
+    workflow: options.workflow,
   });
   const screens =
     options.screens &&
@@ -150,6 +153,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   });
   const tools: DragTools = {
     editor,
+    workflow: options.workflow,
     guide(next) {
       guides = next;
       onDraw();

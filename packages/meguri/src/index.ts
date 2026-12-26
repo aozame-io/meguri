@@ -56,6 +56,7 @@ export {
   type ScreenAsk,
   type Screens,
   type Shape,
+  type StepChange,
   type StepData,
   type StepKind,
   type SvgOptions,
@@ -65,11 +66,13 @@ export {
   type WorkflowDraft,
   type WorkflowLine,
   workflowOf,
+  type WorkflowProblem,
   type WorkflowStep,
   writeDiagram,
   writeDrawio,
   writeLibrary,
 } from '@meguri-dev/core';
+export type { WorkflowOptions } from './workflow';
 
 export { saveFile } from './save';
 export type { ScreenChoice } from './screenPart';

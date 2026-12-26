@@ -140,6 +140,12 @@ async function tryCatalog(app: string): Promise<void> {
   await Bun.$`bunx --bun soroe build`.cwd(app);
   const index = await Bun.file(join(app, 'catalog-static/index.json')).text();
   if (!index.includes('shop-order-flow--docs')) throw new Error('no page for the flow');
+  const scripts = await Array.fromAsync(
+    new Bun.Glob('catalog-static/**/*.js').scan({ cwd: app, absolute: true }),
+  );
+  const codes = await Promise.all(scripts.map((script) => Bun.file(script).text()));
+  if (!codes.some((code) => code.includes('x-plays')))
+    throw new Error('no diagrams of play functions');
 }
 
 const app = await mkdtemp(join(tmpdir(), 'meguri-packed-'));

@@ -160,3 +160,24 @@
   flex-direction: column;
   gap: var(--najimu-space-2xs);
 }
+
+/* What an app says is wrong in a workflow */
+.problems {
+  display: grid;
+  gap: var(--najimu-space-2xs);
+  padding: 0;
+  margin: 0;
+  font-size: var(--najimu-text-s);
+  list-style: none;
+}
+
+.problems .problem {
+  justify-content: start;
+  width: 100%;
+  height: auto;
+  min-height: var(--najimu-control-s);
+  padding: var(--najimu-space-2xs) var(--najimu-space-xs);
+  font: inherit;
+  text-align: start;
+  white-space: normal;
+}

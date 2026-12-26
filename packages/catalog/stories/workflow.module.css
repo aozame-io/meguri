@@ -1,0 +1,6 @@
+/* A field of the app in the panel of the editor */
+.field {
+  display: grid;
+  gap: var(--najimu-space-2xs);
+  font-size: var(--najimu-text-s);
+}

@@ -283,3 +283,15 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-lines--first-flow
 
 从空白的图开始绘制流程图。写着问题的菱形会随文字变大，点按旁边的箭头可以添加下一个步骤，双击连线可以在线上写下答案。
+
+## diagrams-workflow
+
+带有 `workflow` 的 `DiagramEditor`。用于绘制由应用运行的工作流，例如审批流程。
+
+## diagrams-workflow--approval
+
+列表中只有应用定义的步骤，面板中显示应用需要了解的所选步骤的信息。
+
+## diagrams-workflow--mistakes
+
+由应用决定哪些步骤可以用线连接，以及哪里还需要修正。需要修正的地方在图上有标记，也会列在面板中，点按列表中的一项即可跳转到该处。

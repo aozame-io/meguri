@@ -69,6 +69,7 @@ export { type MenuAsked } from './editor/doubleClick';
 export { createStage } from './editor/stage';
 export { paintInto, type StageLayers } from './editor/stageLayers';
 export type { Stage, StageOptions } from './editor/stageOptions';
+export type { StepChange } from './workflow/editing';
 export { diagramFromWorkflow, type FromWorkflowOptions, type WorkflowDraft } from './workflow/made';
 export {
   workflowOf,
@@ -76,5 +77,7 @@ export {
   type StepKind,
   type Workflow,
   type WorkflowLine,
+  type WorkflowProblem,
+  type WorkflowRules,
   type WorkflowStep,
 } from './workflow/workflow';
