@@ -12,9 +12,9 @@ import {
 } from '@meguri-dev/core';
 import { isPlayable, startsOn } from '@meguri-dev/core/internal';
 
-import { ArrowLeftIcon, PlayIcon, ResetIcon } from '#icons';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Muted, Select, Tool, ToolButton } from '#najimu-ui';
+import { ArrowLeftIcon, CloseIcon, PlayIcon, ResetIcon } from '#icons';
+import { useEffect, useLayoutEffect, useRef, useState } from '#jsx';
+import { Button, Muted, Select, Tool, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';
@@ -71,8 +71,9 @@ function List({ label, value, options, onChange }: ListProps) {
 const DEVICES = ['none', 'phone', 'tablet', 'computer'] as const;
 type Device = (typeof DEVICES)[number];
 
+type PlayedProps = { began: Began; words: DiagramWords; onClose: () => void };
 /** The screens one at a time, from the chosen one or the first. */
-function Played({ began, words }: { began: Began; words: DiagramWords }) {
+function Played({ began, words, onClose }: PlayedProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scenarios, starts } = began;
   const [scenario, setScenario] = useState('');
@@ -159,6 +160,7 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
           options={DEVICES.map((one) => [one, words.playDevices[one]] as const)}
           onChange={(next) => setDevice(DEVICES.find((one) => one === next) ?? 'none')}
         />
+        <ToolButton icon={<CloseIcon />} label={words.playClose} onClick={onClose} />
       </div>
       <div className={s['screen']} data-device={device}>
         <div ref={ref} className={s['device']} />
@@ -180,13 +182,12 @@ function Played({ began, words }: { began: Began; words: DiagramWords }) {
 /** A button that plays the drawing in a window. There is none on a page without screens, frames that lead on or scroll, and components that do something. */
 export function PlayButton(props: PlayProps) {
   const { stage, words } = props;
-  const id = useId();
+  const ref = useRef<HTMLDialogElement>(null);
   const [began, setBegan] = useState<Began | undefined>(undefined);
   const isOpen = began !== undefined;
   useEffect(() => {
-    const window = document.querySelector(`#${CSS.escape(id)}`);
-    if (isOpen && window instanceof HTMLDialogElement && !window.open) window.showModal();
-  }, [id, isOpen]);
+    if (isOpen) ref.current?.showModal();
+  }, [isOpen]);
   const page = stage.editor.page();
   if (!isPlayable(stage.editor.diagram(), page)) return null;
   return (
@@ -200,12 +201,17 @@ export function PlayButton(props: PlayProps) {
         <PlayIcon />
         {words.playShort}
       </Tool>
-      <Dialog id={id} title={words.play} wide onClose={() => setBegan(undefined)}>
-        {began === undefined ? null : <Played began={began} words={words} />}
-        <DialogActions>
-          <Button closes={id}>{words.playClose}</Button>
-        </DialogActions>
-      </Dialog>
+      {/* All of the browser's window: on a phone nothing less shows a screen in its own size */}
+      {began === undefined ? null : (
+        <dialog
+          ref={ref}
+          className={s['window']}
+          aria-label={words.play}
+          onClose={() => setBegan(undefined)}
+        >
+          <Played began={began} words={words} onClose={() => ref.current?.close()} />
+        </dialog>
+      )}
     </>
   );
 }
