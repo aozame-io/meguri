@@ -89,7 +89,15 @@ export default function OpenPlan() {
 - 图形的数据成为它的[数据](#链接和数据)，链接成为链接。数据名称中的空格和符号会变成 `_`。背景页的内容放在使用它的每个页面的一个锁定图层上。
 - 图片只有在浏览器能够显示时才会保留。EMF 等格式会显示为虚线框。
 - 不读取公式、宏、批注和图层名称。隐藏图层上的图形会保留，并保持隐藏。图案填充会变成一种颜色。
-- 无法打开旧的 `.vsd` 文件。请先在 Visio 中另存为 `.vsdx`。
+- 无法打开旧的 `.vsd` 文件。请先在 Visio 中另存为 `.vsdx`。这时 `readDiagram` 的错误中 `isTooOld` 为 true。
+- 模具（`.vssx`）中的图形可以在图形列表下方的[我的图形](#自己的图形)中打开。
+
+## Gliffy 与 Lucidchart 文件
+
+“打开”和 `readDiagram` 也接受以下文件。与 Visio 一样只能读取，打开后的图采用专用格式。
+
+- **Gliffy**（`.gliffy`）：读取页面、图层、组、图形的颜色和文字、线条及其连接，以及文件内的图片。不认识的形状会在原位置变成矩形。线条端点的样子可能与原来不同。
+- **Lucidchart**：建议在 Lucidchart 中导出为 Visio 文件再打开。也可以读取“形状数据的 CSV”（`.csv`）中的页面、文字、容器和线条。这个表格中没有位置和颜色，因此由编辑器自动排列。
 
 ## Mermaid 文件
 
@@ -238,6 +246,7 @@ export default function OurTemplates() {
 - [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列
 - SQL 的 `CREATE TABLE`，以及之后添加键的 `ALTER TABLE … ADD FOREIGN KEY`。每个表变成列出各列的方框，每个外键变成一条线
 - 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
+- 带缩进的列表。缩进的行与上面的行相连；写成 `a -> b` 或 `a -> 线上的文字 -> b` 会用线连接两者
 
 表格前以 `#` 开头的行可以指定更多内容，写法与 diagrams.net 相同。`%name%` 会替换为该行 `name` 列的值：
 
@@ -886,7 +895,7 @@ export default function WithKits() {
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
@@ -897,7 +906,8 @@ export default function WithCatalog() {
 
 - **代码隔离运行。** 目录是来自别处的程序，因此每个组件都放在带 sandbox 的 `<iframe>` 中，无法接触外面的页面。仅写在文件中的网址不会自动加载：列表会提示图表中有来自该网址的组件，由您决定是否打开。
 - **目录必须允许其他网站读取**（`Access-Control-Allow-Origin`），例如 GitHub Pages。`soroe dev` 只能从同一台电脑上的页面读取。与编辑器同源的目录没有存储空间，因此使用 `localStorage` 的故事会出错。
-- **文字**：故事的网址只能传递半角英文字母、数字、空格、`-`、`_` 和十六进制颜色。有无法传递的文字时，面板会提示。这些文字仍会保留在图表和复制的代码中。
+- **大小**：放到页面上的组件会采用自身的大小，更改 props 时也会随之变化；您自己调整大小之后就不再变化。占满整行的组件保持最初的宽度。用 0.1.0-alpha.10 之前的 Soroe 生成的目录不会告知组件的大小。
+- **文字**：故事的网址可以传递各种语言的文字和数字、空格、`-`、`_`、`、。！？` 等标点以及十六进制颜色，不能传递其他符号和表情符号。有无法传递的文字时，面板会提示。这些文字仍会保留在图表和复制的代码中。用 0.1.0-alpha.10 之前的 Soroe 生成的目录只接受半角英文字母和数字。
 - **目录更新后**，下次打开图表时会使用新的版本。图表中只保存更改过的 props，其余部分跟随目录。故事或 props 消失时，面板会提示，已设置的内容仍保留在文件中。
 - **图片和打印**：编辑器位于该目录之中时，组件会按原样出现在图片里，前提是它在当前打开的页面上显示过。从文件加载的字体和其他网站的图片不会包含在内。来自其他地址的目录的组件，显示为写有组件名称和所设值的虚线框，因为浏览器不允许页面读取其他网站框架中的内容。在其他程序中打开时，是只有名称的虚线框。
 

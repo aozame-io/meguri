@@ -66,7 +66,7 @@ device; with `onOpen`, the app opens one in a way of its own instead.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
 compressed pages, a page alone (`<mxGraphModel>`), an SVG, PNG or HTML file that carries its drawing, a
-[file of Visio](#files-of-visio), and a [file of Mermaid or PlantUML](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
+[file of Visio](#files-of-visio), [of Gliffy or Lucidchart](#files-of-gliffy-and-lucidchart), and [of Mermaid or PlantUML](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
 is refused as a whole, so that saving it here takes nothing out of it.
 
 ## Two forms of files
@@ -111,7 +111,19 @@ form of Visio.
 - Pictures are taken over when a browser can show them. For others, such as EMF, there is a dashed frame.
 - Formulas, macros, comments and what a layer is called are not read. What is on hidden layers is there, and hidden.
   Hatched fillings become one color.
-- The older `.vsd` files cannot be opened. Save them as `.vsdx` in Visio first.
+- The older `.vsd` files cannot be opened. Save them as `.vsdx` in Visio first. The error of `readDiagram` has `isTooOld` then.
+- The shapes of a stencil (`.vssx`) are opened below the list of shapes, as [shapes of your own](#shapes-of-your-own).
+
+## Files of Gliffy and Lucidchart
+
+“Open” and `readDiagram` take these too. As with Visio, they are only read, and the drawing is one of our own form.
+
+- **Gliffy** (`.gliffy`): pages, layers, groups, shapes with their colors and texts, lines with what they are fastened to,
+  and the pictures in the file. A shape of a form that is not known here becomes a rectangle in its place. Some heads of
+  lines may look different.
+- **Lucidchart**: the best way is to export the document for Visio there, and to open that. The table that “Export” gives as
+  “CSV of shape data” (`.csv`) is read too, with its pages, texts, containers and lines. It does not say where things
+  stand or what color they have, so everything is laid out here.
 
 ## Files of Mermaid
 
@@ -307,6 +319,7 @@ like any others from then on: they can be moved, written on and joined. The text
   its columns, and each foreign key a line
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
   column says, or its first one
+- a plain list. What is indented comes from the line above it, and `a -> b` or `a -> says -> b` joins two
 
 Lines with a `#` before the table say more, in the words that diagrams.net has for them. `%name%` stands for what a row
 has in that column:
@@ -1239,7 +1252,7 @@ reader can open more of them:
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
@@ -1254,8 +1267,12 @@ export default function WithCatalog() {
 - **The catalog has to be readable from other sites** (`Access-Control-Allow-Origin`), as on GitHub Pages. `soroe dev` can be read
   from pages on the same machine only. A catalog at the same origin as the editor gets no storage, so a story that needs
   `localStorage` fails there.
-- **Texts:** the address of a story takes only Latin letters, digits, spaces, `-`, `_` and hex colors. The panel says so when
-  a text would be dropped. It stays in the drawing and in the copied code.
+- **Sizes:** what you put on the page takes the size of the component, and follows it while you set props, until you give it
+  a size yourself. A component that fills its window keeps the width that it begins with. Catalogs made with Soroe before
+  0.1.0-alpha.10 do not say how large a component is.
+- **Texts:** the address of a story takes letters and digits of any language, spaces, `-`, `_`, marks such as `、。！？` and
+  hex colors, but no other symbols and no emoji. The panel says so when a text would be dropped. It stays in the drawing and
+  in the copied code. Catalogs made with Soroe before 0.1.0-alpha.10 take only Latin letters and digits.
 - **A newer catalog** is used the next time the drawing is opened. The drawing holds only what was set, so all else follows
   the catalog. When a story or a prop is gone, the panel says so, and what was set stays in the file.
 - **Pictures and prints** show the components themselves where the editor is a page of that catalog, once they have been in

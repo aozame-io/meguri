@@ -95,7 +95,7 @@ export function OwnShapes(props: OwnShapesProps) {
   const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined) return;
     try {
-      const more = await readLibrary(await file.text());
+      const more = await readLibrary(file);
       // Others may have been kept or removed while it was read
       change([...latestRef.current.shapes, ...more]);
     } catch {
@@ -148,7 +148,7 @@ export function OwnShapes(props: OwnShapesProps) {
       <input
         ref={fileRef}
         type="file"
-        accept=".xml,.drawio"
+        accept=".xml,.drawio,.vssx,.vssm,.vsdx"
         hidden
         onChange={(event: FieldEvent) => {
           void open(filesOf(event));

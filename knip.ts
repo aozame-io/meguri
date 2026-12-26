@@ -42,7 +42,13 @@ export default {
     },
     // soroe が preset と、試すためのカタログ（sample/）を場所で読む。page.ts は preset の書くファイルが読む
     'packages/soroe-addon': {
-      entry: ['src/page.ts', 'sample/soroe.config.ts', 'sample/src/*.stories.ts'],
+      // tests/browser.test.ts が tests/elsewherePage.ts をパスで束ねる
+      entry: [
+        'src/page.ts',
+        'sample/soroe.config.ts',
+        'sample/src/*.stories.ts',
+        'tests/elsewherePage.ts',
+      ],
       project: ['**/*.ts', '**/*.tsx'],
     },
     // build.ts が src/main.ts を、tests/window/run.ts が隣の page.ts をパスで束ねる

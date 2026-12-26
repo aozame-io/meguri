@@ -10,6 +10,7 @@ import { sameBox } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import { catalogOf, propsOf, propsTextOf } from '../catalog/placed';
+import { storySize } from '../catalog/storySize';
 import type { Props } from '../catalog/values';
 import { cutBox } from '../draw/cutting';
 import { framePicture } from '../draw/framePicture';
@@ -17,6 +18,8 @@ import type { Scene } from '../draw/scene';
 import type { ScreenPictures } from '../draw/standIns';
 import type { Shape, Thing } from '../model';
 import type { Placed } from '../shapes/place';
+import type { Editor } from './editor';
+import { createFitting } from './fitting';
 import { createFront } from './front';
 
 /** What the shape says beside the name of its screen. */
@@ -107,6 +110,7 @@ export type ScreenLayer = {
 
 export function createScreens(
   host: HTMLElement,
+  editor: Editor,
   { open, before, onUse }: { open: Screens; before: Element | undefined; onUse: () => void },
 ): ScreenLayer {
   const page = host.ownerDocument;
@@ -115,6 +119,7 @@ export function createScreens(
   if (before === undefined) host.append(layer);
   else before.before(layer);
   const drawFront = createFront(layer);
+  const fitting = createFitting(editor, onUse);
   const shown = new Map<string, Shown>();
   let used: string | undefined;
   const stop = new AbortController();
@@ -190,6 +195,19 @@ export function createScreens(
   ['pointerdown', 'focusin'].forEach((name) => {
     page.addEventListener(name, leave, { signal: stop.signal, capture: true });
   });
+  page.defaultView?.addEventListener(
+    'message',
+    ({ source, data }: MessageEvent<unknown>) => {
+      const size = storySize(data);
+      if (size === undefined || source === null) return;
+      const [id] =
+        [...shown].find(
+          ([, { place }]) => place?.querySelector('iframe')?.contentWindow === source,
+        ) ?? [];
+      if (id !== undefined) fitting.heard(id, size);
+    },
+    { signal: stop.signal },
+  );
 
   return {
     enter,
@@ -260,6 +278,7 @@ export function createScreens(
         view,
         new Set([...shown].flatMap(([id, { place }]) => (place === undefined ? [] : [id]))),
       );
+      fitting.follow();
     },
     destroy() {
       stop.abort();

@@ -5,6 +5,7 @@
  */
 import { detailsIn, partsIn, refIn, type CatalogPart, type PartDetails } from './read';
 import { codeWith } from './snippet';
+import { storySize } from './storySize';
 import { argsOf, type Props } from './values';
 
 /** `address`: that is none. `unreachable`: nobody answers there, or not to other pages. `noCatalog`: something else is there. */
@@ -32,6 +33,8 @@ export type Catalog = {
   readonly show: (story: string, props: Props) => CatalogFrame | undefined;
   /** Whether every text reaches a part. One from another place only takes what fits into an address. */
   readonly takesAll?: boolean;
+  /** Whether its stories have been shown and did not say how large they are. Such an older catalog takes only Latin letters. */
+  readonly isOlder?: () => boolean;
 };
 export type CatalogFrame = {
   readonly element: HTMLElement;
@@ -111,6 +114,30 @@ function frameOf(address: string, story: string, title: string, props: Props): C
   return { element, set };
 }
 
+/** After this time, in milliseconds, a story that is there has said how large it is. */
+const SOON = 3000;
+function listenTo(address: string) {
+  const { origin } = new URL(address);
+  let [hasSpoken, isOlder] = [false, false];
+  const hear = ({ origin: from, data }: MessageEvent<unknown>): void => {
+    // A frame without rights is from nowhere
+    if ((from !== origin && from !== 'null') || storySize(data) === undefined) return;
+    hasSpoken = true;
+    removeEventListener('message', hear);
+  };
+  addEventListener('message', hear);
+  return {
+    isOlder: () => isOlder && !hasSpoken,
+    watch(frame: HTMLElement): void {
+      frame.addEventListener('load', () => {
+        setTimeout(() => {
+          isOlder = true;
+        }, SOON);
+      });
+    },
+  };
+}
+
 /** Reads the catalog at that address. Throws a `CatalogError` that says why, when there is none to read. */
 export async function openCatalog(place: string, own: { name?: string } = {}): Promise<Catalog> {
   const address = catalogAddress(place);
@@ -133,6 +160,7 @@ export async function openCatalog(place: string, own: { name?: string } = {}): P
     return url?.startsWith(address) === true ? fileAt(url, address) : Promise.resolve();
   };
   const known = new Map<string, Promise<PartDetails>>();
+  const heard = listenTo(address);
   return {
     address,
     name: own.name ?? nameOf(address),
@@ -156,8 +184,12 @@ export async function openCatalog(place: string, own: { name?: string } = {}): P
     },
     show(story, props) {
       const title = titles.get(story);
-      return title === undefined ? undefined : frameOf(address, story, title, props);
+      if (title === undefined) return undefined;
+      const frame = frameOf(address, story, title, props);
+      heard.watch(frame.element);
+      return frame;
     },
+    isOlder: heard.isOlder,
   };
 }
 

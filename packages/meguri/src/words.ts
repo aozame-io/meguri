@@ -258,6 +258,8 @@ export type DiagramWords = AboutWords &
     notOpened: string;
     /** It was made by a later version of the editor. */
     tooNew: string;
+    /** It is of a Visio from before 2013. */
+    tooOld: string;
     /** The browser made no picture of the page. */
     /** Nothing on the page can be written as a Mermaid file. */
     notInMermaid: string;

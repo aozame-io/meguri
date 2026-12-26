@@ -36,10 +36,14 @@ export const catalogsIn = ({ pages }: Diagram): string[] => [
   ),
 ];
 
-/** A frame does not say how large what is in it is. Whole pages begin larger than parts of one. */
+/** Until the part says how large it is, which older catalogs do not. Whole pages begin larger than parts of one. */
 const PART: Size = { width: 320, height: 160 };
 const PAGE: Size = { width: 1024, height: 768 };
 const PAGES = /^(?:pages?|screens?|views?|templates?|layouts?)\b/iu;
+
+/** Whether nobody has given the box another size yet. */
+export const hasStandardSize = ({ width, height }: Size): boolean =>
+  [PART, PAGE].some((size) => size.width === width && size.height === height);
 
 export type NewPart = {
   readonly catalog: string;
