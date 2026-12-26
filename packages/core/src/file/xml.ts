@@ -159,3 +159,13 @@ export function onOutermost(
   const inside = withAttrs(element, { id: undefined, value: undefined });
   return el('object', { label: value, [name]: text, id }, [inside]);
 }
+
+/** The same elements with one of them changed, which comes first when it was not among them. */
+export const replaced = (
+  all: readonly XmlElement[],
+  before: XmlElement | undefined,
+  now: XmlElement,
+): XmlElement[] =>
+  before !== undefined && all.includes(before)
+    ? all.map((one) => (one === before ? now : one))
+    : [now, ...all];

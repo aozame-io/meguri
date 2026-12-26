@@ -7,7 +7,7 @@ import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
 import { BOX, cells, fileOf } from '../../core/tests/samples';
-import { canvas, clear, open, press, thing, thingsOf, type Opened } from './editorStage';
+import { canvas, clear, onScreen, open, press, thing, thingsOf, type Opened } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -26,6 +26,12 @@ const screens = (name: string): HTMLElement => {
   return made;
 };
 
+/** At a point of the sheet. */
+const doubleClick = (x: number, y: number): void => {
+  const [clientX, clientY] = onScreen(x, y);
+  canvas().dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX, clientY }));
+};
+
 test.each(['json', 'drawio'] as const)(
   'a saved file (%p) shows the screen of its data',
   async (format) => {
@@ -37,10 +43,18 @@ test.each(['json', 'drawio'] as const)(
 test('a double click goes into the screen, and types no text', async () => {
   await open({ diagram: await withScreen(), screens });
   await press(thing('a'), 60, 60);
-  canvas().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  doubleClick(60, 30);
   await flush();
   expect(one('.meguri-screen').inert).toBe(false);
   expect(all('[role="application"] [role="textbox"]')).toEqual([]);
+});
+test('a double click on the name beside a screen changes the name', async () => {
+  await open({ diagram: await withScreen(), screens });
+  await press(thing('a'), 60, 60);
+  doubleClick(60, -10);
+  await flush();
+  expect(one('.meguri-screen').inert).toBe(true);
+  expect(all('[role="application"] [role="textbox"]')).toHaveLength(1);
 });
 test('without the prop there is no screen, and the shape is as usual', async () => {
   await open({ diagram: await withScreen() });

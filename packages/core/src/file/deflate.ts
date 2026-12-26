@@ -1,4 +1,6 @@
 /** The short form of a page in a `.drawio` file: the XML as `encodeURIComponent` writes it, deflated, in base64. */
+import { bytesOf } from '../bytes';
+
 export async function through(
   bytes: Uint8Array<ArrayBuffer>,
   change: CompressionStream | DecompressionStream,
@@ -8,7 +10,7 @@ export async function through(
 }
 
 export async function inflated(text: string): Promise<string> {
-  const packed = Uint8Array.from(atob(text.trim()), (char) => char.codePointAt(0) ?? 0);
+  const packed = bytesOf(text);
   const bytes = await through(packed, new DecompressionStream('deflate-raw'));
   return decodeURIComponent(new TextDecoder().decode(bytes));
 }
