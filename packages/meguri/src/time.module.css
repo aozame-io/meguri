@@ -51,7 +51,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
+  grid-template-columns: clamp(4.5rem, 30%, 8rem) minmax(0, 1fr);
   gap: var(--najimu-space-m);
   align-items: center;
   min-height: var(--najimu-control-s);
