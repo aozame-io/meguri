@@ -30,6 +30,8 @@ export type Offers = {
   colors?: readonly ColorChoice[];
   fonts?: readonly string[];
   iconSets?: readonly IconSet[];
+  defaultOpenShapes?: readonly string[];
+  onOpenShapesChange?: (names: readonly string[]) => void;
   /** The one that the words are in. */
   locale?: string;
 };
