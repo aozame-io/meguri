@@ -143,9 +143,9 @@ export function flowThings(file: Entry): FlowThings {
     const line = newLine(layer.id, endAt(from ?? ''), endAt(to ?? ''), 'around');
     const text = richOf(parts.get('label', string, ''));
     const data = dataOf(parts.get('data', entry, {}), `${at}.data`, true);
-    // There and back run on each other, so each says its text nearer to where it begins
+    // There and back run on each other, so each says its text on its own side, nearer to where it begins
     const isBack = edges.some(({ source, target }) => source === to && target === from);
-    const textAt = { x: isBack ? -0.5 : 0, y: 0 };
+    const textAt = isBack ? { x: -0.3, y: 14 } : { x: 0, y: 0 };
     const textLook = { ...line.textLook, size: 16 };
     return withData({ ...line, id: free(parts.need('id', string)), text, textAt, textLook }, data);
   });

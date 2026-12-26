@@ -56,6 +56,18 @@ test('two stories that begin alike become one diagram that branches', () => {
     scenarios: ['Wrong', 'Right'],
   });
 });
+test('what is done several times in a row stands once on a line', () => {
+  const keys = play(
+    'Keys',
+    ['', 'closed', ''],
+    ['userEvent.keyboard("{ArrowDown}")', 'closed', '', '↓'],
+    ['userEvent.keyboard("{ArrowDown}")', 'closed', '', '↓'],
+    ['userEvent.clear(<input>)', 'closed', '', 'Count: '],
+    ['userEvent.type(<input>, "20")', 'closed', '20', 'Count: 20'],
+    ['userEvent.keyboard("{Enter}")', 'open', '', 'Enter'],
+  );
+  expect(drawn(keys).moves).toEqual(['Start > ↓ ×2, Count: 20, Enter > Keys']);
+});
 test('one story has no scenarios to choose from', () => {
   const played = playedOf([right], words);
   expect(played?.scenarios).toEqual([]);
