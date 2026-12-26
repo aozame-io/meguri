@@ -1,3 +1,4 @@
+import { FILM_ADDRESS } from '../film';
 /** Opens a drawing in the form of our own, which `ownWrite.ts` writes. */
 import {
   LOOK,
@@ -22,6 +23,7 @@ import { readGoesBy } from './darks';
 import { readCheck, readTrigger } from './deeds';
 import { readEntrance } from './entrances';
 import { DiagramError } from './error';
+import { readFilm } from './films';
 import { readMeasures } from './handover';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -87,13 +89,23 @@ const data: Read<Datum[]> = (value, at) => {
   return found;
 };
 
+const IMAGE = /^data:image\/[\w.+-]+[;,]/u;
 type Pictures = Readonly<Record<string, string>>;
 /** Only a picture that is in the file: an address would be fetched by whoever opens it. */
 const picture: Read<string> = (value, at) => {
   const found = string(value, at);
-  if (!/^data:image\/[\w.+-]+[;,]/u.test(found)) throw wrong(at, 'a picture as a data: address');
+  if (!IMAGE.test(found) && !FILM_ADDRESS.test(found))
+    throw wrong(at, 'a picture as a data: address');
   return found;
 };
+/** Where no video can stand. */
+const still =
+  (image: Read<string | undefined>): Read<string | undefined> =>
+  (value, at) => {
+    const found = image(value, at);
+    if (found !== undefined && !IMAGE.test(found)) throw wrong(at, 'a picture');
+    return found;
+  };
 const pictureOf =
   (pictures: Pictures): Read<string | undefined> =>
   (value, at) => {
@@ -168,7 +180,8 @@ const thing =
       flipX: get('flipX', flag, false),
       flipY: get('flipY', flag, false),
       params: get('params', record(number), {}),
-      image: get('image', image, undefined),
+      image: get('image', still(image), undefined),
+      film: get('film', readFilm(image), undefined),
       chart: get('chart', readChart, undefined),
       ...readLying(value, at),
       container: get('container', flag, false),
@@ -200,7 +213,7 @@ const page =
       guides: get('guides', readGuides, undefined),
       measures: get('measures', readMeasures, undefined),
       paper: get('paper', readPaper, undefined),
-      backdrop: get('backdrop', readBackdrop(image), undefined),
+      backdrop: get('backdrop', readBackdrop(still(image)), undefined),
       kept: get('drawio', keptPage, undefined),
     };
   };

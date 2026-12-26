@@ -98,7 +98,8 @@ export {
   sizeOf,
 } from './editor/newShapes';
 export { offeredName } from './editor/moreShapes';
-export { PICTURES } from './editor/pictures';
+export { FILM_WAYS, type FilmWay } from './film';
+export { FILMS, PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
 export { DRAFT_PIN } from './editor/pins';

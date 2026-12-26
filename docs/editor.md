@@ -1395,14 +1395,21 @@ cell, and Delete empties the cells that are chosen. Tables are written to `.draw
 
 ## Pictures
 
-Paste a picture, let its file go over the drawing, or press “Picture from a file” in the list of shapes. PNG, JPEG,
+Paste a picture, let its file go over the drawing, or press “Picture or video from a file” in the list of shapes. PNG, JPEG,
 GIF, WebP, AVIF and SVG can be shown. A picture larger than 400 pixels is made smaller on the page, and goes into the
 file as it is, so large pictures make large files. The text of a picture stands below it.
 
 With a picture chosen, “Picture” in the format panel says how it lies in its frame: all of it, filling the frame, or stretched to
 the form of the frame.
 
-Double-click a picture, or press “Crop” in the panel, to cut a part out. All of the picture is then seen faintly, the
+A video (MP4 or WebM, up to 20 MB) comes in the same way. While you edit, it is one picture from the video with a sign on it. It
+plays in “Try the screens” and when you [present the pages](#presenting-the-pages), and what stands before it in the drawing is seen
+before it. At first it starts by itself, without a sound, and begins again at its end. “Video” in the format panel has “Starts when it is pressed”, “Stops
+at its end” and “With sound”. While you try the screens, a press stops it and another one lets it go on; when you present, it always
+starts by itself. Where the browser does not let one with sound begin by itself, it waits for a press. The video is in the file of the
+drawing, and pictures and prints have the one picture of it. A moving GIF comes in as a picture, and moves in “Try the screens”.
+
+Double-click a picture, or press “Crop" in the panel, to cut a part out. All of the picture is then seen faintly, the
 handles cut, and a drag on the picture pushes it along behind the frame. Escape, Enter or a press elsewhere is the end of it, and
 “Show all again” takes the crop back. The file keeps the whole picture: when a part of it is not for others to see, cut the picture itself before you put it in. To write under a picture,
 choose it and type.

@@ -5,14 +5,15 @@ import type { Commands } from './commands';
 import { containerAt } from './containers';
 import type { DragTools } from './drags';
 import { holdFiles } from './dropping';
+import { isTooLarge } from './films';
 import { picturesOf } from './pictures';
 
 type Bringing = {
   tools: DragTools;
   commands: Commands;
   pointOf: (at: { clientX: number; clientY: number }) => Point;
-  /** None of the files is a picture that can be shown. */
-  noPicture: (() => void) | undefined;
+  /** None of the files is a picture or a video that can be shown. */
+  noPicture: ((isTooLarge: boolean) => void) | undefined;
   whole: HTMLElement | null;
   signal: AbortSignal;
 };
@@ -26,7 +27,7 @@ export function holdBringing(
   const addPictures = async (files: readonly Blob[], point?: Point): Promise<void> => {
     const things = await picturesOf(files, host.ownerDocument);
     if (signal.aborted || editor.state().fixed) return;
-    if (things.length === 0) noPicture?.();
+    if (things.length === 0) noPicture?.(files.some(isTooLarge));
     else commands.stamp(things, point);
   };
   const onPictures = (files: readonly Blob[], point?: Point): void => {

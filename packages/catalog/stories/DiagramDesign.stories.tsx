@@ -71,6 +71,12 @@ export const Sections: Story = {
   play: inEnglish(plays.putSection),
 };
 
+/** A video in a screen. While the drawing is edited it is a picture with a sign, and in “Try the screens” it plays, below what stands before it. */
+export const Videos: Story = {
+  args: { label: 'A match', defaultDiagram: samples.filmed },
+  play: inEnglish(plays.playVideo),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },

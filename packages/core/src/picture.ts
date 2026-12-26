@@ -1,5 +1,6 @@
 /** Pictures in shapes: which part of one is shown, and how that lies in the box of its shape. */
 import type { Box } from './canvas/geometry';
+import type { Film } from './film';
 import type { Sides } from './stack';
 
 /** `cover` fills the box and lets go of what does not fit, `stretch` pulls the picture to the form of the box. */
@@ -7,6 +8,8 @@ export type Fit = 'cover' | 'stretch';
 export type Pictured = {
   /** A picture, as a `data:` address. */
   readonly image: string | undefined;
+  /** The video that the picture is from. */
+  readonly film?: Film | undefined;
   /** Left out, all of the picture is seen, and there may be room beside it. */
   readonly fit?: Fit | undefined;
   /** What is cut off at each side, as parts of the whole width and height. */

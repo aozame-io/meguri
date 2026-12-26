@@ -407,6 +407,16 @@
     fill: light-dark(#2b2f36, #f1ead2);
   }
 
+  /* Tells a video from a picture */
+  .meguri-over [data-part="film"] {
+    pointer-events: none;
+    fill: #fff;
+  }
+
+  .meguri-over [data-part="film"] circle {
+    fill: rgb(0 0 0 / 55%);
+  }
+
   .meguri-over [data-part="frame-name"] {
     font:
       500 11px/1 system-ui,
@@ -613,11 +623,25 @@
     background: light-dark(rgb(42 91 215 / 12%), rgb(123 160 255 / 16%));
   }
 
-  /* One that turns a component looks as the component does under the pointer */
+  /* One that turns a component looks as the component does under the pointer, and nothing dims a video */
   .meguri-play > button[data-turns]:hover:not(:focus-visible),
   .meguri-play-scroll > button[data-turns]:hover:not(:focus-visible) {
     outline: none;
     background: transparent;
+  }
+
+  /* A video that stands still, and starts with a press */
+  .meguri-play > button[data-paused]::after,
+  .meguri-play-scroll > button[data-paused]::after {
+    position: absolute;
+    inset: 0;
+    width: 48px;
+    height: 48px;
+    margin: auto;
+    content: "";
+    background: #fff;
+    filter: drop-shadow(0 0 3px rgb(0 0 0 / 60%));
+    clip-path: polygon(30% 18%, 82% 50%, 30% 82%);
   }
 
   /* The field a text is typed in, over its place on the paper */

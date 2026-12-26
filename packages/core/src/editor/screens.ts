@@ -6,21 +6,21 @@
  * chosen, moved and resized as any shape. Only the one that is in use takes the pointer and the keys itself.
  */
 import { datumOf, withDatum } from '../about';
-import { sameBox } from '../canvas/geometry';
-import { tidy } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import { catalogOf, propsOf, propsTextOf } from '../catalog/placed';
 import { storySize } from '../catalog/storySize';
 import type { Props } from '../catalog/values';
-import { cutBox } from '../draw/cutting';
 import { framePicture } from '../draw/framePicture';
 import type { Scene } from '../draw/scene';
 import type { ScreenPictures } from '../draw/standIns';
+import { filmOn, start, type Film } from '../film';
 import type { Shape, Thing } from '../model';
-import type { Placed } from '../shapes/place';
+import { radiusRule } from '../shapes/corners';
 import type { Editor } from './editor';
 import { createFitting } from './fitting';
 import { createFront } from './front';
+import { cutOf, isNear, spotOf } from './screenPlaces';
+import type { StageOptions } from './stageOptions';
 
 /** What the shape says beside the name of its screen. */
 export type ScreenAsk = {
@@ -43,42 +43,6 @@ export const screenOf = (shape: Shape): string | undefined => datumOf(shape, NAM
 /** With another screen, or with none; the other data stays in its order. */
 export const withScreen = <T extends Thing>(thing: T, value: string | undefined): T =>
   withDatum(thing, NAME, value);
-
-/** On the screen from the corner of the drawing, before it is turned. */
-function spotOf({ box, rotation }: Placed, { x, y, scale }: View): string {
-  const [left, top] = [(box.x - x) * scale, (box.y - y) * scale];
-  const [midX, midY] = [box.width / 2, box.height / 2];
-  const turn =
-    rotation === 0
-      ? ''
-      : ` translate(${String(midX)}px, ${String(midY)}px) rotate(${String(rotation)}deg) translate(${String(-midX)}px, ${String(-midY)}px)`;
-  return `translate(${String(left)}px, ${String(top)}px) scale(${String(scale)})${turn}`;
-}
-/** What the frames that it lies in leave of it, by their sides. One that is turned is left whole. */
-function cutOf(scene: Scene, id: string, { box, rotation }: Placed): string {
-  const left = rotation === 0 ? cutBox(scene, id, box) : box;
-  if (left === undefined) return 'inset(50%)';
-  if (left === box || sameBox(left, box)) return '';
-  const sides = [
-    left.y - box.y,
-    box.x + box.width - left.x - left.width,
-    box.y + box.height - left.y - left.height,
-    left.x - box.x,
-  ];
-  return `inset(${sides.map((side) => `${String(tidy(side))}px`).join(' ')})`;
-}
-/** Whether any of it may be in sight. A turned box is taken as the circle around it. */
-function isNear({ box, rotation }: Placed, view: View, screen: Size): boolean {
-  const { scale } = view;
-  const out = rotation === 0 ? 0 : Math.hypot(box.width, box.height) / 2;
-  const [left, top] = [(box.x - out - view.x) * scale, (box.y - out - view.y) * scale];
-  return (
-    left < screen.width &&
-    top < screen.height &&
-    left + (box.width + 2 * out) * scale > 0 &&
-    top + (box.height + 2 * out) * scale > 0
-  );
-}
 
 /** `place` is left out when the app has nothing for the name, so that it is not asked again for every frame. */
 type Shown = {
@@ -111,8 +75,10 @@ export type ScreenLayer = {
 export function createScreens(
   host: HTMLElement,
   editor: Editor,
-  { open, before, onUse }: { open: Screens; before: Element | undefined; onUse: () => void },
-): ScreenLayer {
+  { screens: open, films = false }: Pick<StageOptions, 'screens' | 'films'>,
+  { before, onUse }: { before: Element | undefined; onUse: () => void },
+): ScreenLayer | undefined {
+  if (open === undefined) return undefined;
   const page = host.ownerDocument;
   const layer = page.createElement('div');
   layer.className = 'meguri-screens';
@@ -130,6 +96,12 @@ export function createScreens(
     text.textContent = reason;
     return text;
   };
+  const playing = (film: Film, shape: Shape): HTMLElement => {
+    const video = filmOn(page, film, shape);
+    video.style.borderRadius = radiusRule(shape);
+    void start(video);
+    return video;
+  };
   const add = (id: string, name: string, shape: Shape, reason?: string): Shown => {
     const [catalog, props] = [catalogOf(shape), propsOf(shape)];
     let tell: Shown['tell'];
@@ -140,7 +112,12 @@ export function createScreens(
         tell = told;
       },
     };
-    const made = reason === undefined ? open(name, ask) : saying(reason);
+    const made =
+      reason === undefined
+        ? name === shape.film?.src
+          ? playing(shape.film, shape)
+          : open(name, ask)
+        : saying(reason);
     let place: HTMLElement | undefined;
     if (made !== undefined) {
       place = page.createElement('div');
@@ -237,7 +214,7 @@ export function createScreens(
       scene.order.forEach(({ id }) => {
         const placed = scene.placed.get(id);
         if (placed === undefined) return;
-        const screenName = screenOf(placed.shape);
+        const screenName = screenOf(placed.shape) ?? (films ? placed.shape.film?.src : undefined);
         const reason = screenName === undefined ? reasonOf(placed.shape) : undefined;
         const name = screenName ?? reason ?? '';
         if (name === '') return;

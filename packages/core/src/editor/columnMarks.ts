@@ -5,6 +5,7 @@ import { toScreen, type View } from '../canvas/view';
 import { columnBoxes, rowBoxes } from '../columns';
 import type { Shape } from '../model';
 import { componentMarks } from './componentMarks';
+import { filmMarks } from './films';
 import { frameNames } from './frameNames';
 import type { OverlayOptions } from './overlay';
 import { slotMarks } from './slotMarks';
@@ -71,5 +72,6 @@ export const frameMarks = (options: OverlayOptions): Mark[] =>
         ...componentMarks(options),
         ...frameNames(options),
         ...slotMarks(options),
+        ...filmMarks(options),
       ]
     : [];

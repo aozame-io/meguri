@@ -7,7 +7,7 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import { canvas, clear, click, open, onScreen, thingsOf } from './editorStage';
+import { canvas, clear, click, open, onScreen, press, thing, thingsOf } from './editorStage';
 
 setupDom();
 const image = (name: string, type = 'image/png'): File => new File(['dots'], name, { type });
@@ -35,14 +35,14 @@ const over = (name: string, files: File[], x: number, y: number): Event => {
   return Object.assign(withFiles(name, 'dataTransfer', files), { clientX, clientY });
 };
 const pictures = (diagram: Diagram): (string | undefined)[] =>
-  thingsOf(diagram).flatMap((thing) => (thing.kind === 'shape' ? [thing.image] : []));
+  thingsOf(diagram).flatMap((found) => (found.kind === 'shape' ? [found.image] : []));
 
 describe('pictures', () => {
   test('one from the device goes to the middle, not larger than 400, and into the file', async () => {
     const editor = await open({ diagram: newDiagram() });
     const field = one('aside input[type="file"][multiple]');
     const asked = spyOn(field, 'click');
-    await click('Picture from a file');
+    await click('Picture or video from a file');
     expect(asked).toHaveBeenCalledTimes(1);
     Object.defineProperty(field, 'files', { value: [image('a.png')], configurable: true });
     field.dispatchEvent(new Event('change', { bubbles: true }));
@@ -69,6 +69,34 @@ describe('pictures', () => {
     expect(first).toMatchObject({ parent: 'lane', box: { x: 90, y: 90 } });
     expect(second).toMatchObject({ parent: 'lane', box: { x: 110, y: 110 } });
     await waitFor(() => all('[data-part="target"]').length === 0);
+  });
+  test('a video that is too large is refused in words of its own', async () => {
+    const editor = await open({ diagram: newDiagram() });
+    const large = image('a.mp4', 'video/mp4');
+    Object.defineProperty(large, 'size', { value: 30 * 1024 * 1024 });
+    canvas().dispatchEvent(over('drop', [large], 300, 200));
+    await waitFor(() => all('[role="alert"]').length === 1);
+    expect(one('[role="alert"]').textContent).toContain('up to 20 MB');
+    expect(editor.edits()).toBe(0);
+  });
+  test('the panel says how a video plays, and leaves only its picture', async () => {
+    const video = vertex(
+      'film',
+      '',
+      `shape=image;image=${DOTS.replace(';base64', '')};meguriVideo=data:video/mp4,ZG90cw==;`,
+      'x="0" y="0" width="200" height="100"',
+    );
+    const editor = await open({ diagram: await readDrawio(fileOf(cells(video))) });
+    await press(thing('film'), 100, 50);
+    const part = 'section[aria-label="Video"]';
+    await waitFor(() => all(part).length === 1);
+    all(`${part} input`)[1]?.click();
+    await waitFor(() => editor.edits() === 1);
+    expect(thingsOf(editor.now())[0]).toMatchObject({ film: { once: true } });
+    one(`${part} button`).click();
+    await waitFor(() => all(part).length === 0);
+    expect(thingsOf(editor.now())[0]).toMatchObject({ image: DOTS });
+    expect(thingsOf(editor.now())[0]).not.toHaveProperty('film');
   });
   test('files that leave again are forgotten', async () => {
     const lane = vertex('lane', '', 'swimlane;', 'x="0" y="0" width="600" height="400"');

@@ -62,6 +62,7 @@ import { countHarvest, dressSlides, makeSlides, orderTurns, showSlides } from '.
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { growTree, makeChart } from './diagramTrees';
+import { playVideo } from './diagramVideo';
 import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
@@ -80,6 +81,7 @@ export const plays = {
   changeCards,
   growBadge,
   layInGrid,
+  playVideo,
   putSection,
   answerCard,
   maskPicture,

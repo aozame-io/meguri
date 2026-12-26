@@ -6,6 +6,7 @@ import { boundsOfAll } from '../draw/scene';
 import type { Shape } from '../model';
 import { cssIn } from './cssIn';
 import type { Editor } from './editor';
+import { filmCommands } from './films';
 import { handCommands } from './handing';
 import type { Guides } from './overlay';
 import { meant, thingAt } from './picking';
@@ -27,6 +28,7 @@ export type Read = {
 export const readCommands = (editor: Editor) => ({
   ...handCommands(editor),
   ...sectionCommands(editor),
+  ...filmCommands(editor),
   /** What can be read of the chosen things. */
   read(): Read | undefined {
     const scene = editor.scene();

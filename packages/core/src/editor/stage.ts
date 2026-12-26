@@ -142,13 +142,10 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     lead: options.lead,
     workflow: options.workflow,
   });
-  const screens =
-    options.screens &&
-    createScreens(host, editor, {
-      open: options.screens,
-      before: over.parentNode === host ? over : undefined,
-      onUse: onDraw,
-    });
+  const screens = createScreens(host, editor, options, {
+    before: over.parentNode === host ? over : undefined,
+    onUse: onDraw,
+  });
   const field = createTyping(host, editor, {
     className: 'meguri-field',
     label: () => words().typing,
@@ -250,7 +247,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     tools,
     commands,
     pointOf,
-    noPicture: () => options.noPicture?.(),
+    noPicture: options.noPicture,
     whole,
     signal,
   });

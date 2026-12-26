@@ -32,7 +32,9 @@ export function createViews(measure: Measure, scenario: string | undefined) {
     ): View {
       const scene = drawn(page, before);
       const doing = page.things.flatMap((thing) =>
-        thing.kind === 'shape' && thing.deeds !== undefined ? [thing.id] : [],
+        thing.kind === 'shape' && (thing.deeds !== undefined || thing.film !== undefined)
+          ? [thing.id]
+          : [],
       );
       const prototype = prototypeOf(scene, scenario, [...living, ...scrollingOn(page), ...doing]);
       const known = new Map<string, readonly Doing[]>();
