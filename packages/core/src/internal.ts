@@ -59,7 +59,7 @@ export { withColumns, withSquares } from './editor/frameColumns';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
 export { canStack, sizingsFor, withLimit, withSizing, withStack, withWay } from './editor/stacks';
 export { isForm } from './editor/kinds';
-export { LAYOUTS, type LayoutName, type LayoutSpace } from './editor/layouts';
+export { type LayoutName, layoutsHere, type LayoutSpace } from './editor/layouts';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
 export {

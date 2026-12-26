@@ -95,7 +95,8 @@ describe('the editor', () => {
     expect(path?.getAttribute('fill')).toBe(`light-dark(#ffffff, ${DARK_PAPER})`);
     expect(inked(path, 'fill')).toBe('#ffffff');
     expect(canvas().dataset['paper']).toBe('theme');
-    expect(canvas().querySelector('svg')?.getAttribute('style')).toBe(
+    // This DOM does not know such a color; policyBrowser.test.ts sees it in Chrome
+    expect(paperStyle({ background: '#fbf3c0' })).toBe(
       `background: light-dark(#fbf3c0, ${darkOf('#fbf3c0')})`,
     );
     expect(paperStyle({ background: undefined })).toBeUndefined();
