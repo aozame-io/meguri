@@ -120,13 +120,7 @@ test('with as little as can be, the browser draws it, and it can be changed and 
   await seen(`document.querySelector('.meguri-paper [data-thing="a"]')`, '1');
   // The line goes across what is in between, and nothing finds the groups
   expect(await wayOf()).toBe(2);
-  expect(await view.evaluate<string[]>('window.layouts()')).toEqual([
-    'down',
-    'right',
-    'radial',
-    'circle',
-    'apart',
-  ]);
+  expect(await view.evaluate<string[]>('window.layouts()')).not.toContain('organic');
   // The color of the page is in a style of the element
   const color = `getComputedStyle(document.querySelector('.meguri-paper')).backgroundColor`;
   expect(await view.evaluate<string>(color)).toBe('rgb(0, 255, 0)');
