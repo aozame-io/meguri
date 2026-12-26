@@ -19,7 +19,7 @@ async function status(path: string, word?: string): Promise<number> {
   return answer.status;
 }
 
-/** What a frame of another origin in the page gets. */
+/** What a frame of another origin in the page gets. A web view may have the pickers of its own, so it is asked for what only the window adds. */
 async function fromFrame(): Promise<unknown> {
   const { promise, resolve } = Promise.withResolvers<unknown>();
   addEventListener('message', ({ data }) => resolve(data), { once: true });
@@ -28,7 +28,7 @@ async function fromFrame(): Promise<unknown> {
   frame.srcdoc = `<script type="module">
     const asked = fetch('${location.origin}/~shell/read/0', { method: 'POST' });
     const said = await asked.then((answer) => answer.text(), () => 'refused');
-    const given = 'showOpenFilePicker' in window || 'launchQueue' in window;
+    const given = 'shellMayClose' in window;
     parent.postMessage({ said, given }, '*');
   </script>`;
   document.body.append(frame);

@@ -45,9 +45,9 @@ export default {
       entry: ['src/page.ts', 'sample/soroe.config.ts', 'sample/src/*.stories.ts'],
       project: ['**/*.ts', '**/*.tsx'],
     },
-    // build.ts が src/main.ts をパスで束ねる
+    // build.ts が src/main.ts を、tests/window/run.ts が隣の page.ts をパスで束ねる
     'packages/app': {
-      entry: ['src/main.ts'],
+      entry: ['src/main.ts', 'tests/window/page.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // build.ts が src/main.ts をパスで束ねる

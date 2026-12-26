@@ -56,6 +56,10 @@ const ON_WINDOWS: &str = "http://app.localhost/";
 fn name_of(id: WindowId) -> String {
     format!("{id:?}")
 }
+/// Windows runs what is added in every frame of the page, also in those of other sites. They must not come to know the word in it.
+pub fn of_page_itself(script: &str) -> String {
+    format!("if (window === window.top) {{ (() => {{ {script}\n}})(); }}")
+}
 fn is_own(address: &str) -> bool {
     [ADDRESS, ON_WINDOWS]
         .iter()
@@ -108,10 +112,7 @@ impl App {
             pass: pass(),
             news: self.news.clone(),
         });
-        let added = format!(
-            "(() => {{ const PASS = \"{}\";\n{}\n}})();",
-            host.pass, self.added
-        );
+        let added = of_page_itself(&format!("const PASS = \"{}\";\n{}", host.pass, self.added));
         let drawn = Drawn::new(&window, &self.language, &host.pass);
         let titled = host.clone();
         let name = name_of(id);
