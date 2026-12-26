@@ -35,6 +35,7 @@ import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
+import { SHEET_WORDS } from './sheetWords';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
@@ -77,6 +78,7 @@ export const ja: DiagramWords = {
   ...PICTURE_WORDS.ja,
   ...PICTURE_LOOK_WORDS.ja,
   ...PRINT_WORDS.ja,
+  ...SHEET_WORDS.ja,
   ...LAYOUT_WORDS.ja,
   ...FIND_WORDS.ja,
   ...KIND_WORDS.ja,

@@ -7,7 +7,7 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { plain, type Shape } from '../../core/src/model';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import { clear, click, onScreen, open, press, thing, thingsOf } from './editorStage';
+import { clear, click, key, onScreen, open, press, thing, thingsOf } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -59,6 +59,22 @@ test('what is left empty is gone again', async () => {
   await click('At the end');
   expect(texts()).toHaveLength(1);
   await write('');
+  expect(texts()).toHaveLength(0);
+});
+test('one step back takes a new text away, and never leaves an empty one', async () => {
+  const { texts } = await joined();
+  await press(thing('l'), 200, 130);
+  await click('At the end');
+  await write('1');
+  await key('z', { ctrlKey: true });
+  expect(texts()).toHaveLength(0);
+  await key('y', { ctrlKey: true });
+  expect(texts().map(({ text }) => plain(text))).toEqual(['1']);
+  await key('z', { ctrlKey: true });
+  await press(thing('l'), 200, 130);
+  await click('At the end');
+  await write('');
+  await key('z', { ctrlKey: true });
   expect(texts()).toHaveLength(0);
 });
 test('in the middle it is the own text of the line, while that has none', async () => {

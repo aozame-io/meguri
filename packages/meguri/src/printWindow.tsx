@@ -5,8 +5,8 @@ import { Button, Dialog, DialogActions, Muted } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { Pictured } from './pictureWindow';
-import { pageForPrint, type PrintLook } from './printing';
-import { lay, PAPERS, svgSize, type Paper, type PaperLook } from './sheets';
+import { laidFor, pageForPrint, printedOn, type PrintLook } from './printing';
+import { PAPERS, type Laid, type Paper, type PaperLook } from './sheets';
 import type { DiagramWords } from './words';
 
 import s from './picture.module.css';
@@ -22,11 +22,11 @@ type PrintWindowProps = {
 /** Each sheet holds the whole drawing and shows its part: more of them would only stop the browser. */
 const MOST_SHEETS = 200;
 const OWN = 'own';
+const OF_PAGE = 'page';
 const isPaper = (name: string): name is Paper => name in PAPERS;
 
 /** The sheets put together without their margins, with a line where one ends. */
-function sheetsPicture(svg: string, look: PaperLook): string {
-  const { columns, rows, wide, high, scale, left, top } = lay(svgSize(svg), look);
+function sheetsPicture(svg: string, { columns, rows, wide, high, scale, left, top }: Laid): string {
   const [width, height] = [columns * wide, rows * high];
   const cuts = [
     ...Array.from(
@@ -46,7 +46,9 @@ function sheetsPicture(svg: string, look: PaperLook): string {
 
 type FormProps = Omit<PrintWindowProps, 'of'> & { of: Pictured };
 function PrintForm({ id, of, words, onPrint }: FormProps) {
-  const [paper, setPaper] = useState<Paper | undefined>(undefined);
+  const [paper, setPaper] = useState<Paper | typeof OWN | typeof OF_PAGE>(() =>
+    of.diagram.pages.some((one) => one.paper !== undefined) ? OF_PAGE : OWN,
+  );
   const [turned, setTurned] = useState<PaperLook['turned']>('auto');
   const [fit, setFit] = useState<PaperLook['fit']>('one');
   const [across, setAcross] = useState(2);
@@ -54,21 +56,23 @@ function PrintForm({ id, of, words, onPrint }: FormProps) {
   const [margin, setMargin] = useState(10);
   const [alone, setAlone] = useState(false);
   const { diagram, page } = of;
-  const look = paper === undefined ? undefined : { paper, turned, fit, across, percent, margin };
+  const look = isPaper(paper) ? { paper, turned, fit, across, percent, margin } : undefined;
+  const asked: PrintLook = { paper: look, own: paper === OWN };
   const pages = alone ? [page] : diagram.pages.map((_, i) => i);
   const drawn = new Map(
-    [page, ...pages].map((i) => [i, pageForPrint(diagram, i, look !== undefined, of)]),
+    [page, ...pages].map((i) => {
+      const on = printedOn(diagram, i, asked);
+      const svg = pageForPrint(diagram, i, on, of);
+      return [i, { svg, laid: laidFor(svg, diagram.pages[i]?.paper, on, look) }];
+    }),
   );
   const sheets = pages
-    .map((i) => {
-      if (look === undefined) return 1;
-      const { columns, rows } = lay(svgSize(drawn.get(i) ?? ''), look);
-      return columns * rows;
-    })
+    .map((i) => drawn.get(i)?.laid)
+    .map((laid) => (laid === undefined ? 1 : laid.columns * laid.rows))
     .reduce((sum, count) => sum + count, 0);
   const isTooMany = sheets > MOST_SHEETS;
-  const shown = drawn.get(page) ?? '';
-  const preview = look === undefined ? shown : sheetsPicture(shown, look);
+  const { svg = '', laid } = drawn.get(page) ?? {};
+  const preview = laid === undefined ? svg : sheetsPicture(svg, laid);
   return (
     <>
       <div className={s['window']}>
@@ -78,14 +82,17 @@ function PrintForm({ id, of, words, onPrint }: FormProps) {
         <div className={s['rows']}>
           <ChooseRow
             label={words.paper}
-            value={paper ?? OWN}
+            value={paper}
             options={[
+              ...(diagram.pages.some((one) => one.paper !== undefined)
+                ? [[OF_PAGE, words.paperOfPage] as const]
+                : []),
               [OWN, words.ownPaper],
               ...Object.keys(PAPERS).map((name) => [name, name] as const),
             ]}
-            onChange={(to) => setPaper(isPaper(to) ? to : undefined)}
+            onChange={(to) => setPaper(to === OF_PAGE || isPaper(to) ? to : OWN)}
           />
-          {paper === undefined ? null : (
+          {look === undefined ? null : (
             <>
               <ChooseRow
                 label={words.paperTurned}
@@ -161,7 +168,7 @@ function PrintForm({ id, of, words, onPrint }: FormProps) {
           tone="primary"
           closes={id}
           disabled={isTooMany}
-          onClick={() => onPrint({ page: alone ? page : undefined, paper: look })}
+          onClick={() => onPrint({ page: alone ? page : undefined, ...asked })}
         >
           {words.goPrint}
         </Button>

@@ -185,6 +185,17 @@
     stroke: light-dark(#dcdfe5, #333438);
   }
 
+  .meguri-paper [data-part="sheets"],
+  .meguri-paper [data-part="sheet-cuts"] {
+    fill: none;
+    stroke: light-dark(#a9b0bd, #5b5f69);
+    stroke-width: 1px;
+  }
+
+  .meguri-paper [data-part="sheet-cuts"] {
+    stroke-dasharray: 6 4;
+  }
+
   /* What lies over the drawing is on its paper too */
   .meguri-over {
     --ink: light-dark(#2a5bd7, #7ba0ff);

@@ -62,18 +62,16 @@ describe('the file', () => {
           const slide = await slideOf(
             deck((layer) => [box('a', layer, { box: place, rotation, text: [{ text }] })]),
           );
-          const said = linesIn(slide).join('\n');
+          // A text of blanks only is one too
           const written = text.replaceAll(/[^\P{Cc}\t\n\r]/gu, '');
-          // Our own reader leaves out a text of some kinds of blanks only
-          const isBlank = written.trim() === '';
-          expect(isBlank ? said.trim() : said).toBe(isBlank ? '' : written);
+          expect(linesIn(slide).join('\n')).toBe(written);
         },
       ),
       {
         numRuns: 60,
         examples: [
+          [' ', 0, 0, 0, 0],
           ['\u{A0}', 0, 0, 100, 0],
-          [' ', 0, 0, 100, 0],
           ['!', 0, 0, 0, 0],
         ],
       },

@@ -27,10 +27,19 @@ function placeAt({ points }: Laid, spot: Exclude<LineSpot, 'middle'>): Point {
   return { x: along * 2 - 1, y: beside };
 }
 
+/**
+ * A new text on a line and what is first written in it are one step to go back: between them it is empty, and an empty one
+ * could neither be seen nor found.
+ */
+export const firstWriting = (id: string): string => `first writing ${id}`;
+
 export function lineTextCommands(editor: Editor, show: () => void) {
   const add = (line: string, placed: Point): void => {
     const text: Shape = { ...newLineText(line), placed };
-    editor.edit((page) => inserted(page, [text]), { select: [text.id] });
+    editor.edit((page) => inserted(page, [text]), {
+      select: [text.id],
+      group: firstWriting(text.id),
+    });
     show();
     editor.set({ typing: text.id });
   };
