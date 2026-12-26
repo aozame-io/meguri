@@ -63,6 +63,13 @@ export async function findStorage({ canvas, userEvent }: Steps): Promise<void> {
 /** Puts an architecture on the page, finds one more service by its short name, and puts a group around it. */
 export async function drawOnAws({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  // In its first moment the editor has the list open everywhere: a phone gets it closed right after
+  const isPhone = window.innerWidth < 600;
+  await waitFor(() =>
+    expect(canvas.queryAllByRole('searchbox', { name: 'Find a shape' })).toHaveLength(
+      isPhone ? 0 : 1,
+    ),
+  );
   const count = (): number => drawing.querySelectorAll('[data-thing]').length;
   /** On a phone the list closes with everything that is put on the page. */
   const find = async (words: string): Promise<void> => {
