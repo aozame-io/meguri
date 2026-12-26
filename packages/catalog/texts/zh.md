@@ -283,3 +283,11 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-design--lists
 
 文字的每一行前可以加圆点或编号，也可以在某一项下面再缩进一级。格式面板“文字”中的按钮会把所有行变成列表。
+
+## diagrams-workflow
+
+带有 `workflow` 的 `DiagramEditor`。用于绘制由应用运行的工作流，例如审批流程。
+
+## diagrams-workflow--approval
+
+列表中只有应用定义的步骤，面板中显示应用需要了解的所选步骤的信息。

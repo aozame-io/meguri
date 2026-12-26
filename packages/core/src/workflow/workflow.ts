@@ -44,13 +44,13 @@ export type Workflow = {
 
 const STEP = 'step';
 /** The name of the kind of step that a thing is; nothing for one that is no step. */
-function stepOf(thing: Thing | undefined): string | undefined {
+export function stepOf(thing: Thing | undefined): string | undefined {
   if (thing?.kind !== 'shape') return undefined;
   const kind = thing.data?.find(({ name }) => name === STEP)?.value;
   return kind === '' ? undefined : kind;
 }
 /** The data that the app has put there. */
-const dataOf = ({ data = [] }: Thing): StepData =>
+export const dataOf = ({ data = [] }: Thing): StepData =>
   Object.fromEntries(data.flatMap(({ name, value }) => (name === STEP ? [] : [[name, value]])));
 /** The thing with this data; it stays the step that it is. */
 export function withData<T extends Thing>(thing: T, data: StepData): T {
@@ -78,7 +78,7 @@ const textOf = ({ within }: Family, line: Thing): string =>
     .filter((text) => text !== '')
     .join(' ');
 
-function workflowIn(page: Page): Workflow {
+export function workflowIn(page: Page): Workflow {
   const family = familyOf(page.things);
   const steps = page.things.flatMap((thing): WorkflowStep[] => {
     const kind = stepOf(thing);

@@ -90,3 +90,53 @@ export const first = diagramFromWorkflow(
 ```
 
 设为 `direction: 'down'` 时，流程从上往下走。以下情况会抛出 `DiagramError`：两个 id 相同；线所连的步骤不存在；数据的名称里有空格（文件无法保存）。步骤和线共用一套 id：如果数据库里两者都用数字编号，请在其中一种前面加上前缀，例如 `line-1`。
+
+## 编辑器中只显示应用的步骤
+
+传入 `workflow` 后，编辑器就专用于应用的工作流。图形列表中只有应用的步骤，按步骤旁边的箭头会添加下一个步骤，面板中显示应用需要了解的所选步骤的信息。
+
+```tsx file=Flow.tsx
+import { DiagramEditor, type WorkflowOptions } from 'meguri/react';
+
+import { first } from './first';
+import { save } from './save';
+import { STEPS } from './steps';
+
+const workflow: WorkflowOptions = {
+  steps: STEPS,
+  settings: (chosen, change) =>
+    'kind' in chosen && chosen.kind === 'approval' ? (
+      <label>
+        Who approves
+        <select
+          value={chosen.data['approver']}
+          onChange={(event) => change({ data: { approver: event.currentTarget.value } })}
+        >
+          <option value="">Nobody yet</option>
+          <option value="lead">Team lead</option>
+          <option value="director">Director</option>
+        </select>
+      </label>
+    ) : null,
+};
+
+export function Flow() {
+  return (
+    <DiagramEditor
+      label="Expenses"
+      defaultDiagram={first}
+      workflow={workflow}
+      onSave={(diagram) => {
+        void save(diagram);
+      }}
+    />
+  );
+}
+```
+
+- `settings` 接收所选的步骤，或步骤之间所选的线。线没有 `kind`。返回的内容直接显示在面板中，可以使用所用框架的任何输入控件。返回 `null` 时，面板会说明没有可设置的内容。
+- `change` 只更改指定名称的 `data`，也可以更改 `text`。未指定的数据保持不变，传入 `undefined` 则删除该项。在一个输入框中连续输入的内容，撤销一次即可恢复。
+- 数据与文件中一样是文本。数字或列表请用 `JSON.stringify` 等方法转换为文本。
+- 不传 `settings` 时，该种类的每项数据都有一个文本输入框，以数据的名称命名。
+- 画笔、从文本插入和自带模板不会显示。通过 `templates` 传入的应用模板仍可使用。
+- 这只是限制了列表，并不会阻止其他图形进入文件。粘贴的内容或在别处绘制的内容会保留，但不算作步骤。

@@ -1,13 +1,12 @@
 /** What the buttons and the keys do. */
 import { grow, holdsBox, middle, type Point } from '../canvas/geometry';
-import { onGrid } from '../canvas/grid';
 import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
-import { newLine, routeFor } from '../file/fresh';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
+import { workflowCommands, type WorkflowRules } from '../workflow/editing';
 import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
@@ -15,12 +14,12 @@ import { cellTextsOf, tableWith } from './cellTexts';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
-import { continuedTo } from './continuing';
+import { continuing } from './continuing';
 import { copiedInto, fromClipboard, toClipboard, topmost } from './copies';
 import { cropCommands } from './cropping';
-import { boxAt } from './drags';
+import { boxAt, onGridBy } from './drags';
 import type { Editor } from './editor';
-import { inserted, moved, ordered, type Place, type Side } from './edits';
+import { inserted, moved, ordered, type Place } from './edits';
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
 import { kitCommands } from './kits';
@@ -37,10 +36,9 @@ import { spotOfComment } from './pins';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
-import { AWAY } from './sideArrows';
 import { sightOf } from './sight';
 import { slotAt, slotted, stacking, steppedInStack } from './stacks';
-import { likeStandard, likeStandardLine, standardCommands } from './standard';
+import { likeStandard, standardCommands } from './standard';
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
 import { cleared, wholeTables } from './tableEdits';
@@ -56,13 +54,16 @@ export type CommandOptions = {
   /** Opens an address. */
   visit: (address: string) => void;
   lead?: Lead | undefined;
+  /** What steps the workflows of the app have, when it has some. */
+  workflow?: (() => WorkflowRules | undefined) | undefined;
 };
 /** What can be put on the page: a new shape by its name, or copies of things. */
 export type Stamp = string | readonly Thing[];
 type Copies = { readonly page: Page; readonly ids: readonly string[] };
 export type Commands = ReturnType<typeof createCommands>;
 
-export function createCommands(editor: Editor, { screen, newText, visit, lead }: CommandOptions) {
+export function createCommands(editor: Editor, options: CommandOptions) {
+  const { screen, newText, visit, lead } = options;
   const kits = kitCommands(editor);
   const tables = tableCommands(editor);
   const isMain = (id: string): boolean =>
@@ -176,6 +177,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...combineCommands(editor),
     ...componentCommands(editor, show),
     ...containing(editor),
+    ...continuing(editor, { show, workflow: options.workflow }),
     ...cropCommands(editor),
     ...kindCommands(editor),
     ...kits,
@@ -194,6 +196,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...tagCommands(editor),
     ...tellingCommands(editor, (things) => stampBelow(things)),
     ...variantCommands(editor, show),
+    ...workflowCommands(editor),
     show,
     order,
     add,
@@ -232,22 +235,6 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
       editor.edit((page) =>
         ordered(page, wholeTables(familyOf(page.things), editor.selection()), to),
       );
-    },
-    /** A copy of the chosen shape beside it, with a line to it. */
-    continue(side: Side, id = editor.selection()[0]): void {
-      const next =
-        id === undefined
-          ? undefined
-          : continuedTo(editor.page(), id, side, (parent, from, to) =>
-              likeStandardLine(
-                newLine(parent, from, to, routeFor(editor.diagram())),
-                editor.state().standard,
-              ),
-            );
-      if (next === undefined) return;
-      editor.edit(() => next.page, { select: [next.id] });
-      // With the arrows beside it
-      show(2 * AWAY);
     },
     copied: (): string | undefined =>
       editor.selection().length === 0
@@ -290,7 +277,3 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
 /** Between what is on the page and what comes below it. */
 const APART = 40;
 const ZERO: Point = { x: 0, y: 0 };
-const onGridBy = (page: Page, to: Point, from: Point): Point => ({
-  x: onGrid(to.x - from.x, page.gridSize),
-  y: onGrid(to.y - from.y, page.gridSize),
-});

@@ -1,6 +1,7 @@
 /** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
 import type { Diagram } from '../model';
+import type { WorkflowRules } from '../workflow/editing';
 import type { Commands, Stamp } from './commands';
 import type { MenuAsked } from './doubleClick';
 import type { Editor } from './editor';
@@ -37,6 +38,8 @@ export type StageOptions = {
   screens?: Screens;
   /** What a press or Enter on a thing does while `fixed`, instead of opening its link. */
   lead?: Lead;
+  /** The steps that the workflows of the app have: the arrow beside one adds another, as its kind says. */
+  workflow?: () => WorkflowRules | undefined;
   /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
   whole?: HTMLElement | null;
 };
