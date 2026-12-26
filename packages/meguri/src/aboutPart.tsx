@@ -1,12 +1,22 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { About, Commands, Datum, Thing } from '@meguri-dev/core';
-import { isDataName, patched, targetOf, toPage, toToggle } from '@meguri-dev/core/internal';
+import {
+  isDataName,
+  patched,
+  stepsOf,
+  targetOf,
+  toPage,
+  toToggle,
+  withSteps,
+} from '@meguri-dev/core/internal';
 
 import { ExternalIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { Choice, Muted, TextArea, TextField, ToolButton } from '#najimu-ui';
 
+import { ActionRows } from './actionRows';
+import { stepOf } from './actionSteps';
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, TextRow } from './fields';
 import type { PanelProps } from './formatParts';
@@ -18,6 +28,7 @@ type Change = (change: About, group?: string) => void;
 type OneProps = { thing: Thing; words: DiagramWords; set: Change };
 
 const ADDRESS = 'address';
+const ACTS = 'acts';
 
 function LinkRows({
   editor,
@@ -30,25 +41,38 @@ function LinkRows({
   const link = thing.link ?? '';
   const target = targetOf(link);
   const page = target !== undefined && 'page' in target ? target.page : undefined;
-  const isAddress = target === undefined || 'address' in target;
+  const steps = stepsOf(link);
+  const isAddress = steps === undefined && (target === undefined || 'address' in target);
   const tags = commands.tags().map(({ name }) => [toToggle(name), words.toggleTag(name)] as const);
-  const isOther = !isAddress && page === undefined && tags.every(([to]) => to !== link);
+  const isActing = steps !== undefined && tags.every(([to]) => to !== link);
   const canOpen = target !== undefined && commands.hasLink(thing.id);
   return (
     <>
-      {pages.length < 2 && tags.length === 0 && isAddress ? null : (
-        <ChooseRow
-          label={words.linkTo}
-          value={isAddress ? ADDRESS : page === undefined ? link : toPage(page)}
-          options={[
-            [ADDRESS, words.linkAddress],
-            ...pages.map(({ id, name }) => [toPage(id), name] as const),
-            ...tags,
-            ...(isOther ? [[link, words.otherActions] as const] : []),
-          ]}
-          onChange={(to) => set({ link: to === ADDRESS ? undefined : to })}
+      <ChooseRow
+        label={words.linkTo}
+        value={isAddress ? ADDRESS : isActing ? ACTS : page === undefined ? link : toPage(page)}
+        options={[
+          [ADDRESS, words.linkAddress],
+          ...pages.map(({ id, name }) => [toPage(id), name] as const),
+          ...tags,
+          [ACTS, words.linkActs],
+        ]}
+        onChange={(to) => {
+          // One that the list has goes on with another step
+          if (to === ACTS)
+            set({ link: withSteps(link, [...(steps ?? []), stepOf('highlight', steps?.at(-1))]) });
+          else set({ link: to === ADDRESS ? undefined : to });
+        }}
+      />
+      {isActing ? (
+        <ActionRows
+          editor={editor}
+          commands={commands}
+          words={words}
+          link={link}
+          set={(next, group) => set({ link: next }, group)}
         />
-      )}
+      ) : null}
       {isAddress || canOpen ? (
         <div className={s['layer']}>
           {isAddress ? (
@@ -70,7 +94,9 @@ function LinkRows({
           ) : null}
         </div>
       ) : null}
-      {link !== '' && target === undefined ? <Muted>{words.linkRefused}</Muted> : null}
+      {link !== '' && steps === undefined && target === undefined ? (
+        <Muted>{words.linkRefused}</Muted>
+      ) : null}
     </>
   );
 }

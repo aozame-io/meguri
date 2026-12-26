@@ -7,6 +7,7 @@ import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
 import { pointOn, type Size } from '../canvas/view';
 import { measuring } from '../draw/text';
+import { isStill } from '../play/passing';
 import { holdBringing } from './bringing';
 import { createCommands } from './commands';
 import { croppedIn } from './cropping';
@@ -72,7 +73,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const draw = (): void => {
     frame = 0;
     if (!hasAppeared) return;
-    const { view, typing, fixed, tool } = editor.state();
+    const { view, typing, fixed, tool, glows } = editor.state();
     const scene = editor.scene();
     const seen = drawn.draw();
     paint(
@@ -81,6 +82,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         overlayOf({
           scene,
           view,
+          glows,
           seen: seen.has,
           // What was undone a moment ago has no frame any more
           selection: editor.selection().filter((id) => scene.family.byId.has(id)),
@@ -134,6 +136,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const commands = createCommands(editor, {
     screen,
     visit: visitFrom(page),
+    isCalm: () => isStill(page.defaultView),
     newText: () => words().newText,
     lead: options.lead,
     workflow: options.workflow,
@@ -154,9 +157,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         byKeys: byKeys(),
       }),
     done: () => host.focus({ preventScroll: true }),
-    next: (id, by) => {
-      commands.typeNext(id, by);
-    },
+    next: (id, by) => commands.typeNext(id, by),
   });
   const tools: DragTools = {
     editor,
@@ -282,6 +283,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       onDraw();
     },
     destroy() {
+      commands.endActions();
       stop.abort();
       map?.destroy();
       screens?.destroy();

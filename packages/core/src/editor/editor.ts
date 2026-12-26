@@ -263,7 +263,7 @@ export function createEditor(
     showPage(id: string): void {
       const next = state.fixed ? now().diagram.pages.find((one) => one.id === id) : undefined;
       const hidden = next === undefined ? [] : [...(hidesOn?.(next) ?? [])];
-      const veils = new Map(hidden.map((one) => [one, true] as const));
+      const veils = new Map(hidden.map((one) => [one, { hidden: true }] as const));
       state = { ...state, veils, arriving: undefined };
       aside({ page: id, selection: [] });
     },
