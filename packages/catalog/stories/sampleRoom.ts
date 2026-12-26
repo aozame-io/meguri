@@ -15,7 +15,7 @@ const CARDS: readonly Card[] = [
   [
     'case',
     'the night bus&lt;br&gt;ten in the evening',
-    'fillColor=#f3dcec;meguriCase=title;meguriParagraphGap=12;',
+    'fillColor=#f3dcec;meguriCase=title;meguriParagraphGap=12;fontStyle=4;meguriUnderline=wavy;',
     300,
     180,
   ],

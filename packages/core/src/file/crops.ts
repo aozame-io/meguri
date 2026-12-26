@@ -1,15 +1,33 @@
 /** How a picture lies in its shape, in the style of a cell and in the form of our own. */
 import { tidy } from '../canvas/marks';
 import { ACROSS, DOWN, soundCrop, type Pictured, type Small } from '../picture';
+import { soundTone, TONE_WAYS, type Tone } from '../tone';
 import { filmIn, filmOf } from './films';
 import { flag, numberOf, oneOf as oneIn, type Find } from './find';
 import { NAME } from './style';
 import { maybe, number, oneOf, partsOf, sides, type Read } from './values';
 
-type Lying = Pick<Pictured, 'fit' | 'crop' | 'small'>;
+type Lying = Pick<Pictured, 'fit' | 'crop' | 'small' | 'tone'>;
 type Placed = Lying & Pick<Pictured, 'film'>;
 /** Of our own: diagrams.net shows all of a picture, or stretches it. */
 const FIT = 'meguriFit';
+/** Of our own too: `light 0.2 contrast -0.1`. */
+const TONE = 'meguriTone';
+function toneOf(found: string | undefined): Tone | undefined {
+  const words = found?.trim().split(/\s+/u) ?? [];
+  return soundTone(
+    Object.fromEntries(
+      TONE_WAYS.map((way) => {
+        const at = words.indexOf(way);
+        return [way, at === -1 ? 0 : Number(words[at + 1])];
+      }),
+    ),
+  );
+}
+const toneIn = (tone: Tone): string =>
+  TONE_WAYS.flatMap((way) => (tone[way] === undefined ? [] : [`${way} ${String(tone[way])}`])).join(
+    ' ',
+  );
 const INSET = /^inset\((?<sides>[^)]*?)(?:\s+round\s[^)]*)?\)$/u;
 
 /** Like the `inset()` of CSS: one to four parts in percent. Its round corners are not drawn. Other ways to cut are left as they are. */
@@ -44,6 +62,7 @@ export const lyingOf = (find: Find): Placed => ({
   film: filmOf(find),
   fit: find(FIT) === 'cover' ? 'cover' : find('imageAspect') === '0' ? 'stretch' : undefined,
   crop: cropOf(find('clipPath')),
+  tone: toneOf(find(TONE)),
   ...smallOf(find),
 });
 /** A picture has its background and its border under names of their own, and nothing is drawn for the usual ones. */
@@ -76,7 +95,7 @@ const smallIn = (small: Small, shape: string): Record<string, string | undefined
 });
 /** `shape` is the name of the form that the picture is in. */
 export const lyingIn = (
-  { fit, crop, small, film }: Placed,
+  { fit, crop, small, film, tone }: Placed,
   shape: string,
 ): Record<string, string | undefined> => ({
   ...filmIn(film),
@@ -84,6 +103,7 @@ export const lyingIn = (
   imageAspect: fit === 'stretch' ? '0' : undefined,
   clipPath:
     crop && `inset(${[crop.top, crop.right, crop.bottom, crop.left].map(percent).join(' ')})`,
+  [TONE]: tone && toneIn(tone),
   ...(small && smallIn(small, shape)),
 });
 
@@ -96,6 +116,10 @@ const readSmall: Read<Small> = (value, at) => {
     valign: need('valign', oneOf(...DOWN)),
   };
 };
+const readTone: Read<Tone | undefined> = (value, at) => {
+  const { get } = partsOf(value, at);
+  return soundTone(Object.fromEntries(TONE_WAYS.map((way) => [way, get(way, number, 0)])));
+};
 export const readLying: Read<Lying> = (value, at) => {
   const { get } = partsOf(value, at);
   const crop = get('crop', maybe(sides), undefined);
@@ -103,5 +127,6 @@ export const readLying: Read<Lying> = (value, at) => {
     fit: get('fit', oneOf('cover', 'stretch'), undefined),
     crop: crop && soundCrop(crop),
     small: get('small', readSmall, undefined),
+    tone: get('tone', readTone, undefined),
   };
 };

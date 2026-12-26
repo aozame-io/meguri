@@ -13,6 +13,9 @@ const MANY = Array.from({ length: 400 }, (_, i) =>
     box((i % 20) * 60, Math.floor(i / 20) * 40),
   ),
 ).join('');
+/** All of it is rgb(200 100 40). */
+const BROWN =
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAEUlEQVR42mM4kaKBFTFQTwIAYdwqgRMvxcYAAAAASUVORK5CYII=';
 export const DRAWINGS = {
   few: vertex('a', 'One', RED, box(0, 0)) + vertex('b', '', RED, box(100, 60)),
   white: vertex('a', '', 'fillColor=#ffffff;strokeColor=none;', box(0, 0)),
@@ -33,6 +36,17 @@ export const DRAWINGS = {
       'fillColor=#0000ff;strokeColor=none;meguriEffects=inner #ffff00 1 0 0 0 5;',
       box(200, 20),
     ),
+  /** Without its colors, and lighter with more contrast. */
+  toned: ['color -1', 'light 0.2 contrast 0.5 warm -1']
+    .map((tone, i) =>
+      vertex(
+        `t${String(i)}`,
+        '',
+        `shape=image;imageAspect=0;image=data:image/png,${BROWN};meguriTone=${tone};`,
+        box(i * 100, 0),
+      ),
+    )
+    .join(''),
   flow: ['buy', 'look']
     .map(
       (way, i) =>

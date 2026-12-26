@@ -103,3 +103,16 @@ export function pathIn(of: Mark, by?: Matrix): string | undefined {
   }
   return undefined;
 }
+
+/** The room of a picture in its box, as `preserveAspectRatio` says it. */
+export function placed(
+  [x, y, width, height]: readonly [number, number, number, number],
+  fit: string,
+  { naturalWidth, naturalHeight }: HTMLImageElement,
+): [x: number, y: number, width: number, height: number] {
+  if (fit === 'none' || naturalWidth === 0 || naturalHeight === 0) return [x, y, width, height];
+  const sides = [width / naturalWidth, height / naturalHeight];
+  const by = fit.endsWith('slice') ? Math.max(...sides) : Math.min(...sides);
+  const [wide, high] = [naturalWidth * by, naturalHeight * by];
+  return [x + (width - wide) / 2, y + (height - high) / 2, wide, high];
+}

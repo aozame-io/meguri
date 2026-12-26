@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Shape } from '@meguri-dev/core';
-import { FILM_WAYS, NO_CROP } from '@meguri-dev/core/internal';
+import type { Commands, Editor, Shape } from '@meguri-dev/core';
+import { FILM_WAYS, NO_CROP, TONE_WAYS } from '@meguri-dev/core/internal';
 
 import { Button, Choice } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
+import { Fold } from './fold';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -45,10 +46,12 @@ export function FilmPart({
 
 /** How the chosen picture lies in its shape, and what is cut off. */
 export function PicturePart({
+  editor,
   commands,
   words,
   shape,
 }: {
+  editor: Editor;
   commands: Commands;
   words: DiagramWords;
   shape: Shape;
@@ -102,6 +105,25 @@ export function PicturePart({
           ))}
         </>
       ) : null}
+      <Fold editor={editor} title={words.tone} isSet={shape.tone !== undefined} level={4}>
+        {TONE_WAYS.map((way) => (
+          <NumberRow
+            key={way}
+            label={words.toneWays[way]}
+            value={Math.round((shape.tone?.[way] ?? 0) * 100)}
+            min={-100}
+            max={100}
+            step={5}
+            unit="%"
+            onChange={(percent) => commands.tonePicture({ [way]: percent / 100 })}
+          />
+        ))}
+        {shape.tone === undefined ? null : (
+          <Button size="s" onClick={() => commands.tonePicture(undefined)}>
+            {words.untone}
+          </Button>
+        )}
+      </Fold>
       {isSvg ? (
         <Button
           size="s"

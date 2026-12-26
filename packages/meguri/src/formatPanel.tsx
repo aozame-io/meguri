@@ -262,12 +262,12 @@ export function FormatPanel({
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
-      {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
+      {shape === undefined ? null : <PicturePart {...some} commands={commands} shape={shape} />}
       <TextPart {...some} look={first.textLook} shape={shape} />
       {shape === undefined || look.sketch !== undefined || !canPaint(shape) ? null : (
         <>
           <BorderPart {...some} look={look} shape={shape} />
-          <PaintsPart {...some} look={look} />
+          <PaintsPart {...some} commands={commands} look={look} />
         </>
       )}
       {shape === undefined || isCell || isText ? null : <FormPart {...some} shape={shape} />}

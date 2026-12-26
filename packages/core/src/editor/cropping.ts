@@ -6,6 +6,7 @@ import type { Page } from '../model';
 import { boxIn, cropFor, NO_CROP, soundCrop, wholeOf, type Fit } from '../picture';
 import type { Placed } from '../shapes/place';
 import type { Sides } from '../stack';
+import { soundTone, type Tone } from '../tone';
 import { sheetAt, type DragTools } from './drags';
 import type { Editor } from './editor';
 import { patched } from './edits';
@@ -125,6 +126,18 @@ export function cropCommands(editor: Editor) {
       editor.edit((page) => shows(page, placed, flat), {
         group: `${id} crop ${Object.keys(change).join(' ')}`,
       });
+    },
+    /** How light and how colorful the chosen pictures are shown, or as they are. */
+    tonePicture(change: Tone | undefined): void {
+      editor.edit(
+        (page) =>
+          patched(page, editor.selection(), (thing) =>
+            thing.kind === 'shape' && thing.image !== undefined
+              ? { ...thing, tone: change && soundTone({ ...thing.tone, ...change }) }
+              : thing,
+          ),
+        change === undefined ? {} : { group: `tone ${Object.keys(change).join(' ')}` },
+      );
     },
     /** How the chosen pictures lie in their boxes. */
     fitPicture(fit: Fit | undefined): void {

@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Look } from '@meguri-dev/core';
+import type { Commands, Look } from '@meguri-dev/core';
 import {
   angleOf,
   GAP,
@@ -16,10 +16,11 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { PlusIcon, TrashIcon } from '#icons';
-import { ToolButton } from '#najimu-ui';
+import { Button, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { StopRows, type PaintRowsProps } from './stopRows';
 
 import s from './panel.module.css';
 
@@ -62,64 +63,9 @@ function withStop({ stops }: Paint): Stop[] {
   return all.toSpliced(widest + 1, 0, { at, color: after?.color ?? FIRST });
 }
 
-type PaintRowsProps = Pick<SomeProps, 'words'> & {
-  paint: Paint;
-  /** Tells what to do with the paint as it is by then: two fields can change before the panel is drawn again. */
-  onChange: (change: (now: Paint) => Paint, group?: string) => void;
-};
-function StopRows({ words, paint, onChange }: PaintRowsProps) {
-  const { stops } = paint;
-  const set = (i: number, change: Partial<Stop>, group: string): void => {
-    onChange(
-      (now) => ({
-        ...now,
-        stops: now.stops.map((stop, j) => (i === j ? { ...stop, ...change } : stop)),
-      }),
-      `${group} ${String(i)}`,
-    );
-  };
-  return stops.map((stop, i) => (
-    <div key={words.stop(i + 1)} role="group" aria-label={words.stop(i + 1)} className={s['stop']}>
-      <div className={s['layer']}>
-        <ColorRow
-          words={words}
-          label={words.stop(i + 1)}
-          value={stop.color}
-          onChange={(color) => set(i, { color: color ?? stop.color }, 'color')}
-        />
-        {stops.length < 3 ? null : (
-          <ToolButton
-            icon={<TrashIcon />}
-            label={words.removeStop(i + 1)}
-            onClick={() => onChange((now) => ({ ...now, stops: now.stops.toSpliced(i, 1) }))}
-          />
-        )}
-      </div>
-      <div className={s['pairs']}>
-        <NumberRow
-          label={words.stopAt}
-          value={stop.at * 100}
-          min={0}
-          max={100}
-          step={5}
-          unit="%"
-          onChange={(percent) => set(i, { at: percent / 100 }, 'at')}
-        />
-        <NumberRow
-          label={words.stopOpacity}
-          value={(stop.opacity ?? 1) * 100}
-          min={0}
-          max={100}
-          step={5}
-          unit="%"
-          onChange={(percent) => set(i, { opacity: percent / 100 }, 'seen')}
-        />
-      </div>
-    </div>
-  ));
-}
 function PaintRows({ words, paint, onChange }: PaintRowsProps) {
   const { as, stops, gap = GAP, size = SIZE, opacity = 1 } = paint;
+  const { across = 0.5, down = 0.5, reach = 1 } = paint;
   const [first] = stops;
   const isGradient = isBlend(paint);
   const set = (change: Partial<Paint>, group: string): void =>
@@ -172,6 +118,39 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           onChange={(next) => set({ size: next }, 'size')}
         />
       )}
+      {isGradient && as !== 'linear' ? (
+        <>
+          <NumberRow
+            label={words.paintAcross}
+            value={across * 100}
+            min={-100}
+            max={200}
+            step={5}
+            unit="%"
+            onChange={(percent) => set({ across: percent / 100 }, 'across')}
+          />
+          <NumberRow
+            label={words.paintDown}
+            value={down * 100}
+            min={-100}
+            max={200}
+            step={5}
+            unit="%"
+            onChange={(percent) => set({ down: percent / 100 }, 'down')}
+          />
+        </>
+      ) : null}
+      {as === 'radial' || as === 'diamond' ? (
+        <NumberRow
+          label={words.paintReach}
+          value={reach * 100}
+          min={5}
+          max={400}
+          step={5}
+          unit="%"
+          onChange={(percent) => set({ reach: percent / 100 }, 'reach')}
+        />
+      ) : null}
       <NumberRow
         label={words.paintOpacity}
         value={opacity * 100}
@@ -186,7 +165,13 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
 }
 
 /** Gradients and patterns over the fill of the chosen shapes, the uppermost first. */
-export function PaintsPart({ editor, words, ids, look }: SomeProps & { look: Look }) {
+export function PaintsPart({
+  editor,
+  commands,
+  words,
+  ids,
+  look,
+}: SomeProps & { commands: Commands; look: Look }) {
   const { paints = [] } = look;
   const set = (change: (now: readonly Paint[]) => readonly Paint[], group?: string): void => {
     editor.edit(
@@ -208,6 +193,7 @@ export function PaintsPart({ editor, words, ids, look }: SomeProps & { look: Loo
       group === undefined ? undefined : `${String(i)} ${group}`,
     );
   const { paintKinds } = words;
+  const pulled = commands.blended()?.index;
   return (
     <section className={s['part']} aria-label={words.paints}>
       <div className={s['head']}>
@@ -248,6 +234,18 @@ export function PaintsPart({ editor, words, ids, look }: SomeProps & { look: Loo
                 onClick={() => set((now) => now.toSpliced(i, 1))}
               />
             </div>
+            {isBlend(paint) && ids.length === 1 ? (
+              <Button
+                size="s"
+                aria-pressed={pulled === i}
+                onClick={() => {
+                  if (pulled === i) commands.endBlending();
+                  else commands.blend(i);
+                }}
+              >
+                {words.pullPaint}
+              </Button>
+            ) : null}
             <PaintRows
               words={words}
               paint={paint}

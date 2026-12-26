@@ -1,12 +1,16 @@
 /** What a text does beyond how its letters look. All of it is left out where a text is as usual. */
 export const LETTER_CASES = ['upper', 'lower', 'title'] as const;
 export type LetterCase = (typeof LETTER_CASES)[number];
+/** What the line under the letters looks like, if it is not a plain one. */
+export const UNDERLINES = ['double', 'dotted', 'dashed', 'wavy'] as const;
 export const LONG_TEXTS = ['shrink', 'cut'] as const;
 export type TextFlow = {
   /** Its lines reach from one edge to the other, but for the last of each paragraph. */
   readonly justified?: boolean | undefined;
   /** How the letters are shown; they stay as they were typed. */
   readonly letterCase?: LetterCase | undefined;
+  /** The kind of the lines under the letters, where there are any. */
+  readonly underlineAs?: (typeof UNDERLINES)[number] | undefined;
   /** More room between the paragraphs, in pixels. */
   readonly paragraphGap?: number | undefined;
   /** What happens to a text that its shape has no room for: smaller letters, or “…” at its end. Else it stands over. */
@@ -18,22 +22,34 @@ export type TextFlow = {
 export const PLAIN_FLOW: Record<keyof TextFlow, undefined> = {
   justified: undefined,
   letterCase: undefined,
+  underlineAs: undefined,
   paragraphGap: undefined,
   long: undefined,
   maxLines: undefined,
 };
 /** Without what is as usual, so that a text that was changed back is the same as before. */
 export function soundFlow(flow: TextFlow): TextFlow {
-  const { justified, letterCase, paragraphGap = 0, long, maxLines = 0 } = flow;
+  const { justified, letterCase, underlineAs, paragraphGap = 0, long, maxLines = 0 } = flow;
   const lines = Math.floor(maxLines);
   return {
     ...(justified === true ? { justified } : {}),
     ...(letterCase === undefined ? {} : { letterCase }),
+    ...(underlineAs === undefined ? {} : { underlineAs }),
     ...(paragraphGap > 0 ? { paragraphGap: Math.min(400, paragraphGap) } : {}),
     ...(long === undefined ? {} : { long }),
     ...(long === 'cut' && lines > 0 ? { maxLines: Math.min(1000, lines) } : {}),
   };
 }
+
+/** The lines at some letters, as a `text-decoration`. */
+export const lettersLines = (
+  { underline, strike }: { readonly underline: boolean; readonly strike: boolean },
+  { underlineAs }: TextFlow,
+): string | undefined => {
+  if (!underline) return strike ? 'line-through' : undefined;
+  const kind = underlineAs === undefined ? '' : ` ${underlineAs}`;
+  return `underline${strike ? ' line-through' : ''}${kind}`;
+};
 
 /** The first letter of each word, where a word begins with a letter. An apostrophe is within a word. */
 const FIRST = /(?<![\p{L}\p{N}\p{M}'’])\p{L}/gu;

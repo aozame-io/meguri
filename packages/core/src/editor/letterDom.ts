@@ -4,6 +4,7 @@ import { familyOf, sizeOf } from '../draw/text';
 import { isInList, SIGN_GAP, signsOf, STEP, type LineLook } from '../lists';
 import { plain, type RichText, type Run, type TextLook } from '../model';
 import { joined, sliced, type Letters } from '../runs';
+import { lettersLines } from '../textFlow';
 
 /** How many letters lie before the first chosen one, and before the first after them. */
 export type Span = readonly [from: number, to: number];
@@ -28,11 +29,8 @@ export function letterDom(element: HTMLElement, look: TextLook) {
     const { style } = span;
     if (run.bold !== undefined) style.fontWeight = run.bold ? 'bold' : 'normal';
     if (run.italic !== undefined) style.fontStyle = run.italic ? 'italic' : 'normal';
-    const lines = [
-      (run.underline ?? look.underline) ? 'underline' : '',
-      (run.strike ?? look.strike) ? 'line-through' : '',
-    ];
-    style.textDecoration = lines.join(' ').trim();
+    const { underline = look.underline, strike = look.strike } = run;
+    style.textDecoration = lettersLines({ underline, strike }, look) ?? '';
     if (run.color !== undefined) style.color = `light-dark(${run.color}, ${darkOf(run.color)})`;
     if (run.size !== undefined) style.fontSize = `${String(run.size / look.size)}em`;
     if (run.family !== undefined) style.fontFamily = familyOf(run.family);

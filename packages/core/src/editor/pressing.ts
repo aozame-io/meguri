@@ -4,6 +4,7 @@ import { isHandle } from '../canvas/handles';
 import { toSheet } from '../canvas/view';
 import { endAt } from '../model';
 import { bending, movingText } from './bending';
+import { blendingAt } from './blending';
 import type { Commands } from './commands';
 import { croppingAt } from './cropping';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
@@ -85,6 +86,7 @@ export function beginPress(
       shapingAt(tools, commands, at) ??
       piecingAt(tools, commands, at) ??
       croppingAt(tools, at) ??
+      blendingAt(tools, at) ??
       onHandle(tools, commands, at));
   if (grip !== undefined) return grip;
   const id = thingAt(at.target);
@@ -95,6 +97,7 @@ export function beginPress(
   if (id === commands.pieced()?.placed.shape.id) commands.choosePiece(undefined);
   else commands.endPieces();
   commands.endCropping();
+  commands.endBlending();
   const selection = editor.selection();
   const found = id === undefined ? undefined : meant(editor.scene(), id, selection);
   // A finger moves the sheet, until it has chosen the thing it is on

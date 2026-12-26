@@ -1,5 +1,6 @@
 /** The keyboard on the drawing. */
 import type { Point } from '../canvas/geometry';
+import { blendingKey } from './blending';
 import type { Commands } from './commands';
 import { isComposing } from './composing';
 import { croppingKey } from './cropping';
@@ -178,6 +179,7 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   if (isComposing(event)) return false;
   if (pen.key(event) || shapingKey(editor, commands, event)) return true;
   if (piecingKey(editor, commands, event)) return true;
+  if (blendingKey(editor, event)) return true;
   if (croppingKey(editor, commands, event)) return true;
   if (arrow(options, event)) return true;
   if (event.ctrlKey || event.metaKey) return withCtrl(options, event);

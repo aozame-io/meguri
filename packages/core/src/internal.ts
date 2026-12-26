@@ -148,6 +148,7 @@ export { MOST_RULES, RULE_SIGNS } from './rule';
 export { isBpmn, numberFor, wordIn, type WordOf, type WordParam } from './shapes/bpmnWords';
 export { ink, type Params, type Part } from './shapes/form';
 export { type Fit, NO_CROP } from './picture';
+export { type Tone, TONE_WAYS, type ToneWay } from './tone';
 export type { Sides } from './stack';
 export { MOST_SHADE, SHADE } from './shade';
 export {

@@ -133,7 +133,8 @@ export async function pictureOf(
   if (shape.image === undefined || shape.image === '') return undefined;
   const { crop, fit, image } = shape;
   const window = pictureBox(shape, box);
-  const native = nativeOf(image);
+  // PowerPoint has other ways to change its colors: it gets the picture as it is seen
+  const native = shape.tone === undefined ? nativeOf(image) : undefined;
   const form = shape.look.rounded ? nameFor({ ...shape, shape: 'image' }, box) : undefined;
   if (native !== undefined) {
     const all = fitted(wholeOf(window, crop), native.size, fit);

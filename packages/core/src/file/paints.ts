@@ -9,8 +9,16 @@ import type { Find } from './find';
 import { color, list, number, oneOf, partsOf, type Read } from './values';
 
 const PAINTS = 'meguriPaints';
-const LETTERS = { angle: 'a', gap: 'g', size: 's', opacity: 'o' } as const;
-const PARTS = ['angle', 'gap', 'size', 'opacity'] as const;
+const LETTERS = {
+  angle: 'a',
+  gap: 'g',
+  size: 's',
+  opacity: 'o',
+  across: 'x',
+  down: 'y',
+  reach: 'r',
+} as const;
+const PARTS = ['angle', 'gap', 'size', 'opacity', 'across', 'down', 'reach'] as const;
 
 function stopOf(word: string): Stop[] {
   const [at = '', said, opacity] = word.split(':');
@@ -76,5 +84,8 @@ export const readPaint: Read<Paint> = (value, at) => {
     gap: maybe('gap'),
     size: maybe('size'),
     opacity: maybe('opacity'),
+    across: maybe('across'),
+    down: maybe('down'),
+    reach: maybe('reach'),
   };
 };

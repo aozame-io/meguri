@@ -15,6 +15,7 @@ import {
   type Values,
   type WordStyle,
 } from '../style';
+import { LETTER_CASES, UNDERLINES, type TextFlow } from '../textFlow';
 import type { ThemeFonts } from '../theme';
 import { extraIn, withExtraIn } from './extras';
 import { heard, said, type Find } from './find';
@@ -24,6 +25,7 @@ import {
   flag,
   list,
   number,
+  oneOf,
   partsOf,
   record,
   string,
@@ -67,6 +69,12 @@ const colorStyle: Read<ColorStyle> = (value, at) => {
     })),
   };
 };
+/** What a style says of a text beyond how its letters look. */
+const flowIn = (get: Parts['get']): Partial<TextStyleLook> => ({
+  letterCase: get<TextFlow['letterCase']>('letterCase', oneOf(...LETTER_CASES), undefined),
+  underlineAs: get<TextFlow['underlineAs']>('underlineAs', oneOf(...UNDERLINES), undefined),
+  paragraphGap: get('paragraphGap', number, undefined),
+});
 const textStyle: Read<TextStyle> = (value, at) => {
   const { need, get } = partsOf(value, at);
   return {
@@ -79,6 +87,7 @@ const textStyle: Read<TextStyle> = (value, at) => {
     underline: get('underline', flag, false),
     strike: get('strike', flag, false),
     ...readSpacing(value, at),
+    ...flowIn(get),
     ...modesIn<TextStyleLook>(value, at, (own) => ({
       size: own('size', number, undefined),
       family: own('family', string, undefined),
@@ -88,6 +97,7 @@ const textStyle: Read<TextStyle> = (value, at) => {
       strike: own('strike', flag, undefined),
       lineHeight: own('lineHeight', number, undefined),
       letterSpacing: own('letterSpacing', number, undefined),
+      ...flowIn(own),
     })),
   };
 };

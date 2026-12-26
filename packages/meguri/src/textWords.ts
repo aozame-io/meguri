@@ -18,6 +18,9 @@ export type TextWords = {
   /** How the letters are shown. */
   letterCase: string;
   letterCases: Readonly<Record<'typed' | 'upper' | 'lower' | 'title', string>>;
+  /** The kind of the line under the letters. */
+  underlineAs: string;
+  underlines: Readonly<Record<'plain' | 'double' | 'dotted' | 'dashed' | 'wavy', string>>;
   /** What happens to a text that its shape has no room for. */
   long: string;
   longs: Readonly<Record<'over' | 'shrink' | 'cut', string>>;
@@ -70,6 +73,14 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       lower: 'All small letters',
       title: 'Capital first letters',
     },
+    underlineAs: 'Kind of underline',
+    underlines: {
+      plain: 'Plain',
+      double: 'Double',
+      dotted: 'Dots',
+      dashed: 'Dashes',
+      wavy: 'Waves',
+    },
     long: 'Without room',
     longs: { over: 'Stand over the edge', shrink: 'Smaller letters', cut: 'End with “…”' },
     maxLines: 'Most lines (0: any)',
@@ -121,6 +132,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       lower: 'すべて小文字',
       title: '単語の頭を大文字',
     },
+    underlineAs: '下線の種類',
+    underlines: { plain: 'ふつう', double: '二重', dotted: '点線', dashed: '破線', wavy: '波線' },
     long: '入りきらないとき',
     longs: { over: 'はみ出す', shrink: '文字を小さくする', cut: '「…」で切る' },
     maxLines: '最大の行数（0 は制限なし）',
@@ -172,6 +185,8 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       lower: '全部小写',
       title: '首字母大写',
     },
+    underlineAs: '下划线样式',
+    underlines: { plain: '普通', double: '双线', dotted: '点线', dashed: '虚线', wavy: '波浪线' },
     long: '放不下时',
     longs: { over: '超出边缘', shrink: '缩小文字', cut: '以“…”结尾' },
     maxLines: '最多行数（0 为不限）',

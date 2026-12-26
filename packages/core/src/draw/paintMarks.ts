@@ -1,12 +1,14 @@
 /** The paints over the fill of a shape, as marks. What is not a plain gradient is made of forms, so that it is the same everywhere. */
-import { mark, tidy, type Mark } from '../canvas/marks';
+import type { Point } from '../canvas/geometry';
+import { mark, tidy, tidyPart, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { angleOf, GAP, inOrder, isPattern, SIZE, type Paint, type Stop } from '../paint';
+import { covering, longOf, middleOf } from '../paintPlaces';
 import { cutTo } from './pictureMarks';
 
 const nameOf = (text: string): string => `meguri-${text.replaceAll(/[^\w-]+/gu, '_')}`;
 const stopMark = ({ at, color, opacity }: Stop): Mark =>
-  mark('stop', { offset: at, 'stop-color': color, 'stop-opacity': opacity });
+  mark('stop', { offset: String(tidyPart(at)), 'stop-color': color, 'stop-opacity': opacity });
 const saidOf = (stops: readonly Stop[]): string =>
   stops.map(({ at, color, opacity = 1 }) => [at, color, opacity].join('_')).join('-');
 
@@ -29,33 +31,35 @@ const text = (value: number): string => String(tidy(value));
 const boxPath = (x: number, y: number, width: number, height: number): string =>
   `M${text(x)} ${text(y)}h${text(width)}v${text(height)}h${text(-width)}Z`;
 
-const turnedBy = (angle: number, { width, height }: Size, marks: Mark[]): Mark[] =>
+const turnedBy = (angle: number, { x, y }: Point, marks: Mark[]): Mark[] =>
   angle % 360 === 0
     ? marks
-    : [
-        mark(
-          'g',
-          { transform: `rotate(${text(angle)} ${text(width / 2)} ${text(height / 2)})` },
-          marks,
-        ),
-      ];
+    : [mark('g', { transform: `rotate(${text(angle)} ${text(x)} ${text(y)})` }, marks)];
 
-/** As long as in CSS: the first and the last color are just in two opposite corners. */
 function linear(paint: Paint, size: Size): Mark[] {
   const { width, height } = size;
   const angle = angleOf(paint);
-  const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)].map(
-    Math.abs,
-  );
-  const long = width * (sin ?? 0) + height * (cos ?? 0);
-  const wide = Math.hypot(width, height);
+  const [long, wide] = [longOf(angle, size), Math.hypot(width, height)];
   const d = boxPath((width - wide) / 2, (height - long) / 2, wide, long);
-  return turnedBy(angle - 180, size, shaded(d, inOrder(paint), 'down'));
+  return turnedBy(
+    angle - 180,
+    middleOf({ as: 'linear', stops: [] }, size),
+    shaded(d, inOrder(paint), 'down'),
+  );
+}
+function radial(paint: Paint, size: Size): Mark[] {
+  const { middle, half, stops } = covering(paint, size);
+  const d = boxPath(middle.x - half.x, middle.y - half.y, 2 * half.x, 2 * half.y);
+  return shaded(d, stops, 'around');
 }
 /** Four parts, each with a gradient from the middle to its corner. Each goes a little over the next, so that no gap is seen. */
-function diamond(paint: Paint, { width, height }: Size): Mark[] {
-  const [x, y, stops] = [width / 2, height / 2, inOrder(paint)];
-  const d = boxPath(0, 0, x + 0.5, y + 0.5);
+function diamond(paint: Paint, size: Size): Mark[] {
+  const {
+    middle: { x, y },
+    half,
+    stops,
+  } = covering(paint, size);
+  const d = boxPath(0, 0, half.x + 0.5, half.y + 0.5);
   const [gradient, corner] = shaded(d, stops, 'corner');
   if (gradient === undefined || corner === undefined) return [];
   const all = [
@@ -100,7 +104,8 @@ function colorAt(stops: readonly Stop[], at: number): { color: string; opacity: 
 const WEDGES = 120;
 function conic(paint: Paint, size: Size): Mark[] {
   const { width, height } = size;
-  const [x, y, far] = [width / 2, height / 2, Math.hypot(width, height)];
+  const { x, y } = middleOf(paint, size);
+  const far = Math.hypot(width, height) + Math.hypot(x - width / 2, y - height / 2);
   const stops = inOrder(paint);
   const isSolid = stops.every(({ opacity = 1 }) => opacity === 1);
   const spot = (turns: number): string => {
@@ -178,14 +183,14 @@ function marksOf(paint: Paint, size: Size, d: string): Mark[] {
   const [first] = paint.stops;
   if (paint.as === 'color')
     return [mark('path', { d, fill: first?.color, opacity: first?.opacity })];
-  if (paint.as === 'radial')
-    return cutTo(d, shaded(boxPath(0, 0, size.width, size.height), inOrder(paint), 'around'));
-  if (isPattern(paint)) return cutTo(d, turnedBy(angleOf(paint), size, [pattern(paint, size)]));
+  if (paint.as === 'radial') return cutTo(d, radial(paint, size));
+  const middle = middleOf(isPattern(paint) ? { as: 'dots', stops: [] } : paint, size);
+  if (isPattern(paint)) return cutTo(d, turnedBy(angleOf(paint), middle, [pattern(paint, size)]));
   if (paint.as === 'linear') return cutTo(d, linear(paint, size));
   return cutTo(
     d,
     paint.as === 'conic'
-      ? turnedBy(angleOf(paint), size, conic(paint, size))
+      ? turnedBy(angleOf(paint), middle, conic(paint, size))
       : diamond(paint, size),
   );
 }

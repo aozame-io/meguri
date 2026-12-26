@@ -7,6 +7,7 @@ import { canRound, formOf } from '../shapes/forms';
 import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
 import { stylesFor, type StyledPart, type Styles } from '../style';
+import { lettersLines } from '../textFlow';
 import { effectRules } from './effectRules';
 import { alignRule, caseRule, cutRules } from './flowRules';
 import { backgroundOf } from './paintRules';
@@ -177,7 +178,7 @@ function lookRules(shape: Shape, named: Named): Rule[] {
     ],
     ...borderRules(look, stroke, named('stroke')),
     ['border-radius', radius, named('radius')],
-    ...effectRules(look, canPaint(shape)),
+    ...effectRules(look, canPaint(shape), shape.image === undefined ? undefined : shape.tone),
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],
   ];
 }
@@ -198,11 +199,7 @@ const textRules = (thing: Shape | Line, named: Named): Rule[] => {
     ['font-size', px(look.size)],
     ['font-weight', look.bold ? '700' : undefined],
     ['font-style', look.italic ? 'italic' : undefined],
-    [
-      'text-decoration',
-      [look.underline ? 'underline' : [], look.strike ? 'line-through' : []].flat().join(' ') ||
-        undefined,
-    ],
+    ['text-decoration', lettersLines(look, look)],
     ['line-height', String(tidy(look.lineHeight))],
     ['letter-spacing', look.letterSpacing === 0 ? undefined : px(look.letterSpacing)],
     ['text-align', alignRule(look)],

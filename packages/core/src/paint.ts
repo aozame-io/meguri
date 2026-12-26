@@ -27,6 +27,11 @@ export type Paint = {
   readonly size?: number | undefined;
   /** From 0 to 1. */
   readonly opacity?: number | undefined;
+  /** Where the middle of a gradient is, as parts of the width and the height. Left out, the middle of the shape. */
+  readonly across?: number | undefined;
+  readonly down?: number | undefined;
+  /** How far one from the middle goes. Left out it is 1, and the last color is at the edges of the shape. */
+  readonly reach?: number | undefined;
 };
 export const isBlend = ({ as }: Paint): boolean => BLENDS.some((one) => one === as);
 export const isPattern = ({ as }: Paint): boolean => PATTERNS.some((one) => one === as);
@@ -44,7 +49,11 @@ const part = (value: number | undefined): number | undefined =>
 const known = (value: number | undefined, least: number, most: number): number | undefined =>
   value === undefined ? undefined : within(value, least, most);
 
-function soundPaint({ as, stops, angle, gap, size, opacity }: Paint): Paint {
+/** The middle may be a little beside the shape. */
+const placed = (value: number | undefined): number | undefined =>
+  value === undefined || Math.abs(value - 0.5) < 0.005 ? undefined : known(value, -1, 2);
+
+function soundPaint({ as, stops, angle, gap, size, opacity, ...round }: Paint): Paint {
   const all = stops.slice(0, MOST_STOPS).map(({ at, color, opacity: own }) => {
     const [place, seen] = [within(at, 0, 1), part(own)];
     return seen === undefined ? { at: place, color } : { at: place, color, opacity: seen };
@@ -54,6 +63,9 @@ function soundPaint({ as, stops, angle, gap, size, opacity }: Paint): Paint {
     gap: known(gap, 1, 1000),
     size: known(size, 0.1, 1000),
     opacity: part(opacity),
+    across: placed(round.across),
+    down: placed(round.down),
+    reach: round.reach === 1 ? undefined : known(round.reach, 0.05, 4),
   };
   return {
     as,

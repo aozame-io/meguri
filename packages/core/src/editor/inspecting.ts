@@ -4,6 +4,7 @@ import type { Box } from '../canvas/geometry';
 import type { Pressed } from '../canvas/gestures';
 import { boundsOfAll } from '../draw/scene';
 import type { Shape } from '../model';
+import { blendCommands } from './blending';
 import { cssIn } from './cssIn';
 import type { Editor } from './editor';
 import { filmCommands } from './films';
@@ -32,6 +33,7 @@ export const readCommands = (editor: Editor) => ({
   ...sectionCommands(editor),
   ...filmCommands(editor),
   ...motionCommands(editor),
+  ...blendCommands(editor),
   /** What can be read of the chosen things. */
   read(): Read | undefined {
     const scene = editor.scene();

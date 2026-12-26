@@ -189,7 +189,7 @@ export const Lists: Story = {
   play: inEnglish(plays.makeList),
 };
 
-/** Texts that are too long for their cards: in smaller letters, or cut after some lines. Below, one from edge to edge, and one in another case. */
+/** Texts that are too long for their cards: in smaller letters, or cut after some lines. Below, one from edge to edge, and one in another case with waves under it. */
 export const RoomForText: Story = {
   args: { label: 'Bus', defaultDiagram: samples.room },
   play: inEnglish(plays.giveLines),
@@ -199,6 +199,12 @@ export const RoomForText: Story = {
 export const LinesAsShapes: Story = {
   args: { label: 'A leaf', defaultDiagram: samples.leaf },
   play: inEnglish(plays.formLine),
+};
+
+/** The handles of a gradient are on the drawing: its middle, how far it goes, and each of its colors. */
+export const PulledGradient: Story = {
+  args: { label: 'Paints', defaultDiagram: samples.paints },
+  play: inEnglish(plays.pullSun),
 };
 
 /** Gradients in any number of colors and at any angle, and patterns, one over the other. The last shape gets a paint. */

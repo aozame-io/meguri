@@ -131,6 +131,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     film: thing.film && { ...thing.film, src: pictures.nameOf(thing.film.src) },
     fit: thing.fit,
     crop: thing.crop,
+    tone: thing.tone,
     small: thing.small,
     container: set(thing.container),
     collapsed: set(thing.collapsed),
