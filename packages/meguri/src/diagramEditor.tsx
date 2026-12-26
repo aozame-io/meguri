@@ -154,7 +154,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const save = async (...wanted: Wanted): Promise<void> => {
     if (stage !== undefined) setFailed(await download(stage, name, ...wanted));
   };
-  const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect'): void => {
+  const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect' | 'text'): void => {
     setPanels((before: Panels) => toggled(before, which));
   };
   /** Where the list lies over the drawing, it makes way for what was just put there. */
@@ -192,6 +192,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
         onComments={() => toggle('comments')}
         inspect={panels.inspect}
         onInspect={() => toggle('inspect')}
+        text={panels.text}
+        onText={() => toggle('text')}
         onOpen={props.onOpen ?? (() => askFile(fileRef.current))}
         onSave={
           onSave === undefined
@@ -268,6 +270,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             panels={panels}
             commenting={commenting}
             onDownload={save}
+            onText={() => toggle('text')}
           />
         )}
       </div>

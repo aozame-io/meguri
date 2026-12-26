@@ -35,6 +35,20 @@ export async function layOnPaper({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
 }
 
+/** Types another step into the text beside the drawing, which grows by it. */
+export async function writeBeside({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await canvas.findByRole('navigation', { name: 'Pages' });
+  // On a phone only the menu has it
+  await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  const field = await canvas.findByRole<HTMLTextAreaElement>('textbox', { name: 'Text' });
+  const before = drawing.querySelectorAll('[data-thing]').length;
+  await userEvent.type(field, '{Control>}{End}{/Control}{Enter}  C --> Thanks');
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(before + 2));
+  field.blur();
+}
+
 /** Writes another color into the look of the first shape. */
 export async function writeLook(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;

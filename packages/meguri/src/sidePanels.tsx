@@ -3,12 +3,14 @@
 import type { Stage } from '@meguri-dev/core';
 
 import { CommentsPanel } from './commentsPanel';
+import { cx } from './cx';
 import type { DiagramEditorProps } from './diagramEditorProps';
 import type { Wanted } from './downloads';
 import { FormatPanel } from './formatPanel';
 import { InspectPanel } from './inspectPanel';
 import type { Panels } from './panels';
 import { StepPanel } from './stepPanel';
+import { TextPanel } from './textPanel';
 import type { Commenting } from './useComments';
 import type { DiagramWords } from './words';
 
@@ -23,10 +25,11 @@ export type SidePanelsProps = {
   panels: Panels;
   commenting: Commenting;
   onDownload: (...wanted: Wanted) => Promise<void>;
+  onText: () => void;
 };
 /** What stands on the right of the drawing. */
 export function SidePanels(given: SidePanelsProps) {
-  const { props, stage, words, locale, panels, commenting, onDownload } = given;
+  const { props, stage, words, locale, panels, commenting, onDownload, onText } = given;
   const { editor, commands } = stage;
   const format = {
     editor,
@@ -35,6 +38,7 @@ export function SidePanels(given: SidePanelsProps) {
     math: props.formulas !== undefined,
     screens: props.screenList,
     onDownload,
+    onText,
   };
   return (
     <>
@@ -52,6 +56,11 @@ export function SidePanels(given: SidePanelsProps) {
           <InspectPanel commands={commands} words={words} />
         </aside>
       ) : null}
+      {props.readOnly === true || !panels.text ? null : (
+        <aside className={cx(s['format'], s['wide'])} aria-label={words.asText}>
+          <TextPanel stage={stage} words={words} narrow={panels.narrow} />
+        </aside>
+      )}
       {panels.comments ? (
         <aside className={s['format']} aria-label={words.comments}>
           <CommentsPanel

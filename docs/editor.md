@@ -283,19 +283,25 @@ loaded.
 What is written wrong is not guessed at: the window says which line it could not read. Names of forms that the editor
 does not know are left out. So are links, icons, pictures and the theme of a Mermaid diagram.
 
-All that a text makes lies in one group, which keeps the text. “Edit the text…” in the format panel opens it again, for the
-group or for anything in it:
+All that a text makes lies in one group, which keeps the text. “Edit as text”, in the bar and in the File menu, shows it beside the
+drawing, for the group that is chosen or the only one on the page. The drawing follows what you type there:
 
 - Only what the text says differently is changed. Links, places and other things that were changed by hand stay.
 - Shapes stay where they were moved to, and new ones come beside those that they are joined to. As long as nothing was
   moved, and where the text turns the way that all goes, everything is laid out again.
 - What the text no longer names is taken away, with the lines that end there.
 
-A flowchart of Mermaid goes both ways: what is changed on the page is in the text when it is opened the next time. Texts,
+A flowchart of Mermaid goes both ways: the text also follows what is changed on the page. Texts,
 forms, colors, lines, shapes that are added or deleted and the boxes around them are told, and so is a shape that was put on
 the diagram or joined to it with a line. Only the statements that say something else now are written anew. Comments, the
 order and everything that the editor does not know stay as they were written. What Mermaid has no words for, such as places,
 sizes and shadows, stays in the drawing.
+
+All that is typed until you leave the field is one step to go back. When a line cannot be read, its number is shown, and the
+drawing stays as it was.
+
+A page that was drawn by hand can have such a text too: “Edit as text” in the File menu, then “Make a text of this page”.
+All on the page goes into one group, as a flowchart of Mermaid.
 
 With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
 changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,

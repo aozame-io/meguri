@@ -156,6 +156,8 @@ export type FormatPanelProps = PanelProps & {
   math: boolean;
   screens: readonly ScreenChoice[] | undefined;
   onDownload: (...wanted: Wanted) => Promise<void>;
+  /** Opens the text beside the drawing. */
+  onText: () => void;
 };
 /** How the chosen things look and where they are; with nothing chosen, the page. */
 export function FormatPanel({
@@ -165,6 +167,7 @@ export function FormatPanel({
   math,
   screens,
   onDownload,
+  onText,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
@@ -195,7 +198,7 @@ export function FormatPanel({
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}
       <KindPart commands={commands} words={words} />
-      <ToldPart commands={commands} words={words} />
+      <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />

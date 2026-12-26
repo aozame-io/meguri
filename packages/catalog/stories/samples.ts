@@ -23,6 +23,7 @@ import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
 import { rooms } from './sampleLengths';
 import { circle } from './sampleMath';
+import { mermaid } from './sampleMermaid';
 import { office } from './sampleNetwork';
 import { phone } from './samplePassages';
 import { cup } from './samplePen';
@@ -56,6 +57,7 @@ export const samples = {
   empty,
   foreign,
   fromText,
+  mermaid,
   order,
   prices,
   services,
