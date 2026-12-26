@@ -586,6 +586,19 @@ A part of a text can look another way. While you write, choose some letters: the
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
 set in the format panel is for the whole text, and takes the place of what its parts had.
 
+### Lists
+
+“List with dots” and “List with numbers” under “Text” in the format panel put a sign before each line. While you write, the same
+buttons beside the field do so for the chosen lines. Or begin a line with `-` or `1.` and a space, and the list is there.
+
+- Enter begins the next point. In an empty one it ends the list.
+- Tab puts a line one step further in, and Shift+Tab back out. The numbers there are letters, and dots become circles.
+- Shift+Enter goes on below a point, without a sign.
+- Backspace at the start of a line takes its sign away.
+
+A `.drawio` file has them as the lists of HTML (`ul` and `ol`), which diagrams.net shows too. In the values of a drawing, a piece
+of a text says `list: 'dot'` or `'number'`, and `depth` for the steps.
+
 ## Lining up, groups and layers
 
 With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the

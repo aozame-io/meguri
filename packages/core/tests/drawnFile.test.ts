@@ -4,7 +4,8 @@ import { expect, test } from 'bun:test';
 import { sideOf } from '../src/draw/bodyMarks';
 import { drawSvg } from '../src/draw/svg';
 import { withText } from '../src/editor/edits';
-import { readHtml, writeHtml } from '../src/file/html';
+import { readHtml } from '../src/file/html';
+import { writeHtml } from '../src/file/htmlWrite';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { plain, richOf, type Diagram, type Line, type Shape } from '../src/model';
 import { RULE } from '../src/runs';
@@ -150,9 +151,7 @@ test('letters of HTML have their size, font, color behind and number', () => {
     text: 'A',
     back: '#ff0',
   });
-  expect(plain(readHtml('<ol><li>a<ul><li>b</li></ul></li><li>c</li></ol>'))).toBe(
-    '1. a\n\u{2003}• b\n2. c',
-  );
+  expect(plain(readHtml('<ol><li>a<ul><li>b</li></ul></li><li>c</li></ol>'))).toBe('a\nb\nc');
   expect(plain(readHtml('&eacute;&alpha;&Omega;&sigmaf;&ne;&nosuch;'))).toBe('éαΩς≠&nosuch;');
 });
 test('the letters of a run are kept in both kinds of files, and drawn', async () => {
