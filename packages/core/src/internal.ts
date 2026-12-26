@@ -81,3 +81,5 @@ export { type Language, type Template, type TemplateKind } from './templates/tem
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
 export { isSmooth } from './shapes/knots';
 export type { Side } from './canvas/gaps';
+export { stepStamp } from './workflow/editing';
+export { stepOf } from './workflow/workflow';

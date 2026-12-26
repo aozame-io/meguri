@@ -258,3 +258,8 @@ export function boxAt(page: Page, point: Point, size: { width: number; height: n
   const grid = gridOf(page);
   return { x: onGrid(corner.x, grid), y: onGrid(corner.y, grid), ...size };
 }
+/** How far something goes for its middle to come there, in steps of the grid. */
+export const onGridBy = (page: Page, to: Point, from: Point): Point => ({
+  x: onGrid(to.x - from.x, page.gridSize),
+  y: onGrid(to.y - from.y, page.gridSize),
+});

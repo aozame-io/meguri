@@ -37,6 +37,7 @@ import type { WayWords } from './wayWords';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
 import { zh } from './wordsZh';
+import type { WorkflowWords } from './workflowWords';
 
 /** The names of the shapes in the list, by the name of the form. */
 export type ShapeWords = Readonly<Record<string, string>>;
@@ -72,7 +73,8 @@ export type DiagramWords = AboutWords &
   StyleWords &
   TableWords &
   TagWords &
-  TextWords & {
+  TextWords &
+  WorkflowWords & {
     /** The name of the bar of buttons. */
     tools: string;
     select: string;

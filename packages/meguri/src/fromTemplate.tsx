@@ -85,12 +85,22 @@ export type FromTemplateProps = {
   language: Language;
   /** Those of the app. */
   own: readonly OwnShape[];
+  /** Whether ours are left out. */
+  onlyOwn: boolean;
   /** Whether it was opened yet: before that the pictures are not drawn. */
   shown: boolean;
 };
 
 /** A window with drawings to begin with, which puts the one that is pressed on the page. */
-export function FromTemplate({ id, stage, words, language, own, shown }: FromTemplateProps) {
+export function FromTemplate({
+  id,
+  stage,
+  words,
+  language,
+  own,
+  onlyOwn,
+  shown,
+}: FromTemplateProps) {
   const ref = useRef<HTMLDivElement>(null);
   const insert: Insert = (things) => {
     stage.commands.stampBelow(things);
@@ -112,7 +122,7 @@ export function FromTemplate({ id, stage, words, language, own, shown }: FromTem
             </ul>
           </section>
         )}
-        {shown
+        {shown && !onlyOwn
           ? TEMPLATE_KINDS.map((kind) => (
               <section key={kind} aria-label={words.templateKinds[kind]}>
                 <h3 className={s['title']}>{words.templateKinds[kind]}</h3>

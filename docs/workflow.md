@@ -97,3 +97,56 @@ export const first = diagramFromWorkflow(
 `direction: 'down'` lets it go down the page. It throws a `DiagramError` when two things have the same id, when a line ends at a
 step that is not there, and when the name of a piece of data has a space in it, which no file could hold. Steps and lines share their ids:
 when both are numbered in your database, put something before one of them, such as `line-1`.
+
+## Only your steps in the editor
+
+With `workflow` the editor is there for your flows. The list has your steps in place of the shapes, a press on an arrow beside a
+step adds the next one, and the panel has what you ask of the chosen step.
+
+```tsx file=Flow.tsx
+import { DiagramEditor, type WorkflowOptions } from 'meguri/react';
+
+import { first } from './first';
+import { save } from './save';
+import { STEPS } from './steps';
+
+const workflow: WorkflowOptions = {
+  steps: STEPS,
+  settings: (chosen, change) =>
+    'kind' in chosen && chosen.kind === 'approval' ? (
+      <label>
+        Who approves
+        <select
+          value={chosen.data['approver']}
+          onChange={(event) => change({ data: { approver: event.currentTarget.value } })}
+        >
+          <option value="">Nobody yet</option>
+          <option value="lead">Team lead</option>
+          <option value="director">Director</option>
+        </select>
+      </label>
+    ) : null,
+};
+
+export function Flow() {
+  return (
+    <DiagramEditor
+      label="Expenses"
+      defaultDiagram={first}
+      workflow={workflow}
+      onSave={(diagram) => {
+        void save(diagram);
+      }}
+    />
+  );
+}
+```
+
+- `settings` gets the chosen step, or the chosen line between steps, which has no `kind`. What it gives back stands in the panel:
+  any fields of your framework. With `null` the panel says that there is nothing to set.
+- `change` sets the `data` that you name, and the `text` if you like. Data that you do not name stays, and `undefined` takes a
+  piece away. Typing in one field is undone in one step.
+- Data is text, as it is in the file. Write a number or a list as text, such as with `JSON.stringify`.
+- Without `settings` each piece of data that the kind has gets a field for text, called by its name.
+- The pen, the texts and our templates are left out. Those of your own, from `templates`, are still there.
+- The list does not keep other shapes out of a file: what is pasted, or was drawn elsewhere, stays, and is no step.
