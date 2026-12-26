@@ -15,7 +15,8 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 ```
 
 - **In `soroe dev`** the map can be changed: move the screens, draw lines between them, choose another story for one, and
-  write comments. “Save” writes the `*.flow.json` file, and its form stays the one that
+  write comments. The components of the catalog are listed with the shapes, to be put on the map, and the panel changes
+  their props for this one place, in any language. “Save” writes the `*.flow.json` file, and its form stays the one that
   [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) reads.
 - **In a built catalog** there is no server to save with. The map is only looked at there, with the comments in the file.
 - **“Try the screens”** goes from one story to the next as the lines say, along one scenario if the file has some.

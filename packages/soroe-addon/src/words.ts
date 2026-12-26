@@ -15,6 +15,8 @@ export type FlowWords = {
   screen: (n: number) => string;
   /** A story after some of its interactions. */
   after: (name: string, until: number) => string;
+  /** The name of the list with the components of the catalog itself. */
+  here: string;
   /** The stories no longer show a screen that somebody has worked with. */
   out: string;
   scenario: string;
@@ -40,6 +42,7 @@ const en: FlowWords = {
   start: 'Start',
   screen: (n) => `Screen ${String(n)}`,
   after: (name, until) => `${name}, step ${String(until)}`,
+  here: 'This catalog',
   out: 'The stories no longer show this screen.',
   scenario: 'Scenario',
   allScenarios: 'All scenarios',
@@ -62,6 +65,7 @@ const ja: FlowWords = {
   start: '最初',
   screen: (n) => `画面 ${String(n)}`,
   after: (name, until) => `${name}（${String(until)} 番目の操作のあと）`,
+  here: 'このカタログ',
   out: 'この画面は、いまのストーリーには出てきません。',
   scenario: 'シナリオ',
   allScenarios: 'すべてのシナリオ',
@@ -83,6 +87,7 @@ const zh: FlowWords = {
   start: '起始',
   screen: (n) => `页面 ${String(n)}`,
   after: (name, until) => `${name}（第 ${String(until)} 步之后）`,
+  here: '此目录',
   out: '现在的 story 中已没有这个页面。',
   scenario: '场景',
   allScenarios: '全部场景',

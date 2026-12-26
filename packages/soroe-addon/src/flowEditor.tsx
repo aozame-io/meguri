@@ -4,10 +4,17 @@ import { scenariosOf } from '@meguri-dev/core';
 
 import '@najimu/ui/styles.css';
 import { Button, Muted, Notice, Select } from '@najimu/ui/preact';
-import { emit, indexEntries, on, storyFrame } from '@soroe/soroe/preview-api';
-import { DiagramEditor, writeDiagram, type Diagram, type ScreenChoice } from 'meguri/preact';
+import { emit, indexEntries, on } from '@soroe/soroe/preview-api';
+import {
+  DiagramEditor,
+  writeDiagram,
+  type Catalog,
+  type Diagram,
+  type ScreenChoice,
+} from 'meguri/preact';
 import { useEffect, useState } from 'preact/hooks';
 
+import { homeCatalog, screens } from './catalog';
 import { EVENTS, type Here, type Problem, type Save, type Saved } from './events';
 import { FlowList } from './flowList';
 import { languageNow } from './language';
@@ -35,21 +42,6 @@ function screenList({ pages }: Diagram, after: (name: string, until: number) => 
   return [...whole, ...partly].toSorted(
     (a, b) => order.indexOf(a.group ?? '') - order.indexOf(b.group ?? ''),
   );
-}
-
-/** The name comes from the file: only a story of this catalog is shown. */
-function screens(name: string): HTMLElement | undefined {
-  const { id, until } = storyNamed(name);
-  const story = storiesNow().find((one) => one.id === id);
-  if (story === undefined) {
-    const text = document.createElement('p');
-    text.className = s['missing'] ?? '';
-    text.textContent = wordsFor(languageNow()).unknownStory(id);
-    return text;
-  }
-  const frame = storyFrame(id, { until });
-  frame.title = `${story.title}: ${story.name}`;
-  return frame;
 }
 
 export type Flow = {
@@ -128,6 +120,13 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
   }, [diagram, isChanged, onEdit]);
   const language = languageNow();
   const words = wordsFor(language);
+  const [home, setHome] = useState<Catalog | undefined>(undefined);
+  useEffect(() => {
+    const read = async (): Promise<void> => {
+      setHome(await homeCatalog(words.here));
+    };
+    void read();
+  }, [words]);
   const save = (now: Diagram): void => {
     const text = writeDiagram(now);
     flow.onSave(again(text));
@@ -206,6 +205,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
         screens={screens}
         {...(chosen === undefined ? {} : { scenario: chosen })}
         screenList={screenList(diagram, words.after)}
+        {...(home === undefined ? {} : { catalogs: [home] })}
         {...(server === undefined ? {} : { onSave: save })}
         {...(server?.author === undefined ? {} : { author: server.author })}
       />
