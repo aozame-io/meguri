@@ -395,21 +395,24 @@ Some of it looks different here than in the program the file comes from:
 
 ## With a mouse
 
-| To do this                      | Do this                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| Add a shape                     | Press it in the list, or drag it to its place                              |
-| Join two shapes                 | Choose one and drag from the arrow beside it to the other                  |
-| Add a joined shape              | Press the arrow beside a shape                                             |
-| Write on a shape or a line      | Double-click it; Esc or a press elsewhere ends it                          |
-| Add a text                      | Double-click an empty place                                                |
-| Choose several                  | Drag a frame around them, or hold Shift                                    |
-| Move a copy                     | Hold Alt while you drag                                                    |
-| Move along one axis             | Hold Shift while you drag                                                  |
-| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines           |
-| Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays              |
-| Move the view                   | The wheel, the middle button, or Space and drag                            |
-| Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there |
-| See what can be done with it    | Press the right button, or hold a finger on it                             |
+| To do this                      | Do this                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| Add a shape                     | Press it in the list, or drag it to its place                                   |
+| Join two shapes                 | Choose one and drag from the arrow beside it to the other                       |
+| Add a joined shape              | Press the arrow beside a shape                                                  |
+| Write on a shape or a line      | Double-click it; Esc or a press elsewhere ends it                               |
+| Add a text                      | Double-click an empty place                                                     |
+| Choose several                  | Drag a frame around them, or hold Shift                                         |
+| Choose fewer                    | Hold Alt and Shift, and drag a frame around those that you do not want          |
+| Choose what is underneath       | Press again with Alt; each press goes one further down                          |
+| Make room between shapes        | Hold Ctrl and Shift, and drag on an empty place: what comes after it moves away |
+| Move a copy                     | Hold Alt while you drag                                                         |
+| Move along one axis             | Hold Shift while you drag                                                       |
+| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines                |
+| Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays                   |
+| Move the view                   | The wheel, the middle button, or Space and drag                                 |
+| Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there      |
+| See what can be done with it    | Press the right button, or hold a finger on it                                  |
 
 A line that ends at a shape follows it, and finds its way around the two shapes. Let go near one of the dots
 that the shape shows then, it stays fixed there. The dots are at the middles of the sides, and on a long side also halfway to
@@ -1253,31 +1256,37 @@ of `@meguri-dev/core` does the same.
 
 Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing.
 
-| Key                        | What it does                                                                                 |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| Enter                      | Chooses the first shape, then writes on the one that is chosen                               |
-| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                            |
-| Arrow keys                 | Move by one step of the grid, with Shift by 1; in a frame with auto layout, change the order |
-| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                |
-| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen        |
-| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                             |
-| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                        |
-| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                      |
-| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                     |
-| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                   |
-| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                             |
-| Ctrl+D, Ctrl+A             | Duplicate, choose everything                                                                 |
-| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                          |
-| Shift+F10, the menu key    | The menu of what is chosen                                                                   |
-| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                    |
-| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                               |
-| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                    |
-| Shift+A                    | Puts a frame with auto layout around what is chosen                                          |
-| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                  |
-| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                           |
-| Ctrl+L                     | Locks what is chosen                                                                         |
-| Ctrl+F                     | Finds a text                                                                                 |
-| Shift+1                    | Shows everything                                                                             |
+| Key                        | What it does                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| Enter                      | Chooses the first shape, then writes on the one that is chosen                                 |
+| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                              |
+| Arrow keys                 | Move by one step of the grid, with Shift by 1; in a frame with auto layout, change the order   |
+| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                  |
+| Alt+Enter, Alt+Shift+Enter | Adds a shape under the chosen one, or beside it on the same shape, as in an organization chart |
+| Alt+arrow                  | Chooses the nearest shape on that side                                                         |
+| Ctrl+arrow                 | Makes the shape wider, narrower, higher or lower by one step of the grid, with Shift by 1      |
+| Ctrl+R                     | Turns the shape by a quarter; the ends of a line change places                                 |
+| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen          |
+| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                               |
+| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                          |
+| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                        |
+| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                       |
+| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                     |
+| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                               |
+| Ctrl+D, Ctrl+A             | Duplicate, choose everything                                                                   |
+| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                            |
+| Shift+F10, the menu key    | The menu of what is chosen                                                                     |
+| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                      |
+| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                                 |
+| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                      |
+| Shift+A                    | Puts a frame with auto layout around what is chosen                                            |
+| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                    |
+| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                             |
+| Ctrl+L                     | Locks what is chosen                                                                           |
+| Ctrl+F                     | Finds a text                                                                                   |
+| Shift+1                    | Shows everything                                                                               |
+| Shift+2                    | Shows what is chosen                                                                           |
+| Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                         |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
 input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the

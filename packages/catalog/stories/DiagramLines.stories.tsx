@@ -7,6 +7,7 @@ import { plays } from './plays';
 import { lineKinds } from './sampleLineKinds';
 import { people } from './samplePeople';
 import { samples } from './samples';
+import { tree } from './sampleTree';
 
 const LOCKED = { control: false } as const;
 /** The lines of `DiagramEditor`: where they end at shapes, and what a hand draws. */
@@ -45,4 +46,10 @@ export const KindsOfLines: Story = {
 export const OrganizationChart: Story = {
   args: { label: 'People', defaultDiagram: people },
   play: inEnglish(plays.makeChart),
+};
+
+/** A tree grows without the pointer: Alt+Enter adds a shape under the chosen one, and with Shift one beside it, with a line like the others. Alt and an arrow key go from shape to shape. */
+export const TreeByKeyboard: Story = {
+  args: { label: 'A release', defaultDiagram: tree },
+  play: inEnglish(plays.growTree),
 };

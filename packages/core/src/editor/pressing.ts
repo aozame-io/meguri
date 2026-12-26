@@ -10,6 +10,7 @@ import { framing, linking, nearOf, reconnecting, resizing, turning, type DragToo
 import type { Side } from './edits';
 import { strokeAt } from './freehand';
 import { HELD } from './grips';
+import { makingRoom } from './makingRoom';
 import { moving } from './moving';
 import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
@@ -97,7 +98,8 @@ export function beginPress(
         );
       },
     };
-  return found === undefined ? framing(tools, at) : moving(tools, at, found);
+  if (found !== undefined) return moving(tools, at, found);
+  return at.mod && at.shift ? makingRoom(tools, at) : framing(tools, at);
 }
 
 /** A pointer over the drawing that is not pressed: what a line would begin at, or whether a click opens something. */

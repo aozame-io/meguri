@@ -320,6 +320,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 “按连线排列”下面的按钮一次为所有图形找好位置：流程、树形、组织结构图、思维导图或环形。在组织结构图中，最末一级上下叠放。
 
+## diagrams-lines--tree-by-keyboard
+
+不用鼠标也能扩展树形图：按 Alt+Enter 在所选图形的下级添加图形，按 Alt+Shift+Enter 在同级添加，连线与其他的一致。按 Alt+方向键可以移到附近的图形。
+
 ## diagrams-shapes
 
 `DiagramEditor` 图形列表中的图形。

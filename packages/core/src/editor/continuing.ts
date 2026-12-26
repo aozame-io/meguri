@@ -12,19 +12,14 @@ import { inserted, type Side } from './edits';
 import { reformed } from './kinds';
 import { sizeOf } from './newShapes';
 import { AWAY } from './sideArrows';
+import { WAYS } from './sideWays';
 import { likeStandardLine } from './standard';
 
 /** Room for a word on the line, such as Yes. */
 const BESIDE = 80;
-const TO: Readonly<Record<Side, Point>> = {
-  n: { x: 0, y: -1 },
-  e: { x: 1, y: 0 },
-  s: { x: 0, y: 1 },
-  w: { x: -1, y: 0 },
-};
 const BOX = 'rectangle';
 /** After one of these comes a step, and hardly ever another one of them. */
-const BEFORE_STEP: ReadonlySet<string> = new Set(['rhombus', 'terminator']);
+export const BEFORE_STEP: ReadonlySet<string> = new Set(['rhombus', 'terminator']);
 
 /** What the next one looks like: the same, or after a question or a start the step before it, or else a plain one. */
 function patternOf(family: Family, page: Page, from: Shape): Shape {
@@ -80,7 +75,8 @@ function emptied(family: Family, table: Shape, id: string): Shape[] {
     fresh(part, { id: ids.get(part.id) ?? newId(), parent: ids.get(part.parent ?? '') }),
   );
 }
-const fresh = (shape: Shape, change: Partial<Shape>): Shape => ({
+/** Such a shape again, with nothing that only the first one is. */
+export const fresh = (shape: Shape, change: Partial<Shape>): Shape => ({
   ...shape,
   text: [],
   component: undefined,
@@ -104,7 +100,7 @@ function continuedTo(
   if (spotOf(family, from) !== undefined) return undefined;
   if (from?.kind !== 'shape' || from.parent === undefined || from.placed !== undefined)
     return undefined;
-  const way = TO[side];
+  const way = WAYS[side];
   const pattern = next ?? patternOf(family, page, from);
   const { width, height } = pattern.box;
   const beside = (one: Box): Point => ({

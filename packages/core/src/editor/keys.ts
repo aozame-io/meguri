@@ -29,9 +29,34 @@ export type KeyOptions = {
   search: (() => void) | undefined;
 };
 
+/** One step of the grid, and with Shift the finest one. */
+function stepOf(editor: Editor, { shiftKey }: KeyboardEvent): number {
+  const { grid, gridSize } = editor.page();
+  return shiftKey || !grid ? 1 : gridSize;
+}
+/** With Ctrl an arrow key moves the right or the lower edge. */
+function growing(editor: Editor, commands: Commands, event: KeyboardEvent): boolean {
+  const way = ARROWS[event.key];
+  if (way === undefined || event.altKey || editor.state().fixed) return false;
+  if (editor.selection().length === 0) return false;
+  const step = stepOf(editor, event);
+  commands.growBy({ x: way.x * step, y: way.y * step });
+  return true;
+}
+/** Ctrl with plus, minus and zero, as the browser has it for the page. Of a drawing that is only read it stays that. */
+function zooming({ editor, commands }: KeyOptions, { key }: KeyboardEvent): boolean {
+  if (editor.state().fixed) return false;
+  if (key === '+' || key === '=' || key === ';') commands.zoomBy(1);
+  else if (key === '-' || key === '_') commands.zoomBy(-1);
+  else if (key === '0') commands.zoomTo(1);
+  else return false;
+  return true;
+}
+
 function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean {
   const way = ARROWS[event.key];
-  if (way === undefined || event.ctrlKey || event.metaKey) return false;
+  if (way === undefined) return false;
+  if (event.ctrlKey || event.metaKey) return growing(editor, commands, event);
   const { view, fixed } = editor.state();
   if (editor.selection().length === 0 || fixed) {
     editor.set({
@@ -44,19 +69,18 @@ function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean 
     return true;
   }
   if (event.altKey) {
-    if (!event.shiftKey) return false;
-    commands.continue(way.side);
+    if (event.shiftKey) commands.continue(way.side);
+    else commands.reach(way.side);
     return true;
   }
   if (commands.stepInTable(way)) return true;
-  const { grid, gridSize } = editor.page();
-  // One step of the grid, and with Shift the finest one
-  const step = event.shiftKey || !grid ? 1 : gridSize;
+  const step = stepOf(editor, event);
   commands.nudge({ x: way.x * step, y: way.y * step });
   return true;
 }
 
-function withCtrl({ editor, commands, save, search }: KeyOptions, event: KeyboardEvent): boolean {
+function withCtrl(options: KeyOptions, event: KeyboardEvent): boolean {
+  const { editor, commands, save, search } = options;
   const key = event.key.toLowerCase();
   if (event.altKey) {
     // With Alt a Mac writes another letter, so it is the place of the key that counts
@@ -67,6 +91,7 @@ function withCtrl({ editor, commands, save, search }: KeyOptions, event: Keyboar
     else return false;
     return true;
   }
+  if (zooming(options, event)) return true;
   if (key === 'z') {
     if (event.shiftKey) editor.redo();
     else editor.undo();
@@ -86,6 +111,8 @@ function withCtrl({ editor, commands, save, search }: KeyOptions, event: Keyboar
   else if (key === 'g') commands.group();
   else if (key === 'l') commands.lock();
   else if (key === 'f' && search !== undefined) search();
+  else if (key === 'r' && !editor.state().fixed && editor.selection().length > 0)
+    commands.turnQuarter();
   else if (key === 's' && save !== undefined) save();
   else return false;
   return true;
@@ -135,6 +162,14 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
   }
 }
 
+/** With Alt, Enter lets a tree grow: one more under the chosen shape, or with Shift beside it. */
+function branch({ editor, commands }: KeyOptions, { key, shiftKey }: KeyboardEvent): boolean {
+  if (key !== 'Enter' || editor.state().fixed || editor.selection().length === 0) return false;
+  if (shiftKey) commands.addSibling();
+  else commands.addChild();
+  return true;
+}
+
 /** Does what the key says. `true` when it was one of ours, which the browser then leaves alone. */
 export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   const { editor, commands, pen } = options;
@@ -143,9 +178,10 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   if (croppingKey(editor, commands, event)) return true;
   if (arrow(options, event)) return true;
   if (event.ctrlKey || event.metaKey) return withCtrl(options, event);
-  if (event.altKey) return false;
-  if (event.shiftKey && event.code === 'Digit1') {
-    commands.fit();
+  if (event.altKey) return branch(options, event);
+  if (event.shiftKey && (event.code === 'Digit1' || event.code === 'Digit2')) {
+    const chosen = editor.selection();
+    commands.fit(event.code === 'Digit2' && chosen.length > 0 ? chosen : undefined);
     return true;
   }
   if (single(options, event)) return true;
