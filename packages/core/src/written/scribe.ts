@@ -9,6 +9,7 @@ import { FLOW_TONGUE } from './flowWords';
 import { keyed, type Keyed } from './keys';
 import { bare } from './lines';
 import { rewriteLines } from './lineScribe';
+import { scribedIdeas } from './mindScribe';
 import { nameAfter, renamed, renamesOf, type Renames } from './renames';
 import type { Rewritten, Saying } from './saying';
 import { scribedScore } from './sequenceScribe';
@@ -52,6 +53,15 @@ const SCRIBES: readonly Scribe[] = [
 ];
 
 const SEQUENCE = /^sequenceDiagram\b/u;
+/** Kinds that are told in a way of their own. */
+const OWN: readonly (readonly [RegExp, typeof scribedScore])[] = [
+  [SEQUENCE, scribedScore],
+  [/^mindmap(?!\S)/u, scribedIdeas],
+];
+const ownScribe = (text: string): typeof scribedScore | undefined => {
+  const start = bare(text).trimStart();
+  return OWN.find(([header]) => header.test(start))?.[1];
+};
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };
 
 /** What the text says, or nothing where it cannot be read. */
@@ -190,9 +200,10 @@ function mended(
 /** The text for what is in the scope now. Nothing for a kind of text that is only read. */
 export function scribed(whole: string, scope: Scope, home: Home): Scribed | undefined {
   const { open = '', inner = whole, close = '' } = FENCED.exec(whole)?.groups ?? {};
-  if (SEQUENCE.test(bare(inner).trimStart())) {
+  const own = ownScribe(inner);
+  if (own !== undefined) {
     const told = tellingOf(inner, home);
-    const next = told && scribedScore(inner, scope, told, (text) => tellingOf(text, home));
+    const next = told && own(inner, scope, told, (text) => tellingOf(text, home));
     return next === undefined ? undefined : { ...next, text: `${open}${next.text}${close}` };
   }
   const scribe = scribeFor(inner);
@@ -216,4 +227,4 @@ const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?
 export const isInOrder = (text: string): boolean => SEQUENCE.test(bare(innerOf(text)).trimStart());
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
-  isInOrder(text) || scribeFor(innerOf(text)) !== undefined;
+  ownScribe(innerOf(text)) !== undefined || scribeFor(innerOf(text)) !== undefined;
