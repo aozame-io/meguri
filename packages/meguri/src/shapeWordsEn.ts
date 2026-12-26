@@ -205,6 +205,9 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
+  netLoadBalancer: 'lb alb',
+  netFirewall: 'waf security',
+  netDatabaseServer: 'db sql rds',
   ...CLOUD_USES,
   rectangle: 'process step box square input field',
   roundedRectangle: 'button field input',
@@ -217,7 +220,7 @@ export const SHAPE_USES: ShapeWords = {
   bpmnThrow: 'intermediate event',
   bpmnTimer: 'intermediate event clock',
   rhombus: 'decision branch if condition',
-  terminator: 'start end',
+  terminator: 'start stop end',
   parallelogram: 'data input output',
   cylinder: 'database storage queue',
   process: 'predefined function',
@@ -227,7 +230,7 @@ export const SHAPE_USES: ShapeWords = {
   desktopScreen: 'screen laptop computer browser web page prototype',
   dialogScreen: 'screen modal popup window alert confirm overlay prototype',
   stackFrame: 'auto layout stack list menu row scroll card button',
-  swimlane: 'lane pool frame group area boundary',
+  swimlane: 'lane pool frame group area boundary subnet',
   swimlaneOnSide: 'lane pool role',
   umlLifeline: 'sequence',
   message: 'mail',

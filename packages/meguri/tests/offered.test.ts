@@ -71,6 +71,14 @@ describe('looking for a shape', () => {
     expect(shapesFor('lifeline', ja)).toEqual(['umlLifeline']);
     expect(shapesFor('undefined', en)).toEqual([]);
   });
+  test('by the words that people have for the parts of a cloud', () => {
+    expect(shapesFor('API Gateway', ja)).toEqual(['cloudApi', 'cloudGateway']);
+    expect(shapesFor('WAF', ja)).toEqual(['netFirewall']);
+    expect(shapesFor('LB', ja)).toEqual(['netLoadBalancer']);
+    expect(shapesFor('サブネット', ja)).toContain('swimlane');
+    expect(shapesFor('ユーザー', ja)).toContain('netUser');
+    expect(shapesFor('スタート', ja)).toEqual(['terminator']);
+  });
   test('what is found takes the place of the kinds, until the field is empty', async () => {
     const editor = await open({ diagram: newDiagram() });
     const field = one('[aria-label="Find a shape"]');
