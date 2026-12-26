@@ -140,3 +140,38 @@ test('a component of the catalog is placed, changed, saved, and there again', as
   await seen(TEXTS.title, TEXTS.button);
   expect(await count()).toBe(before + 1);
 }, 60_000);
+
+test('what is on the map can be seen in the picture of it, too', async () => {
+  await openFlow();
+  await once(`const all = screens();
+    return all.length > 3 && all.every((text) => text.trim() !== '') ? true : null;`);
+  await once(`const view = document.querySelector('iframe').contentWindow;
+    const make = view.URL.createObjectURL;
+    view.URL.createObjectURL = (file) => { view.made = file; return make.call(view.URL, file); };
+    return true;`);
+  await press('Download SVG');
+  // Each screen as a picture, by how many dots of it are not white
+  const inked = await once<number[]>(`const view = document.querySelector('iframe').contentWindow;
+    if (view.inked !== undefined) return view.inked;
+    if (view.made === undefined || view.isRead) return null;
+    view.isRead = true;
+    (async () => {
+      const svg = new DOMParser().parseFromString(await view.made.text(), 'image/svg+xml');
+      view.inked = await Promise.all([...svg.querySelectorAll('image')].map(async (one) => {
+        const image = new Image();
+        image.src = one.getAttribute('href');
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        return data.reduce((sum, value, i) => sum + (i % 4 === 0 && value < 128 ? 1 : 0), 0);
+      }));
+    })();
+    return null;`);
+  expect(inked.length).toBeGreaterThanOrEqual(4);
+  inked.forEach((dots) => {
+    expect(dots).toBeGreaterThan(200);
+  });
+}, 60_000);

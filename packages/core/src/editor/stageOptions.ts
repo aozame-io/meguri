@@ -1,5 +1,6 @@
 /** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
+import type { ScreenPictures } from '../draw/standIns';
 import type { Diagram, Page } from '../model';
 import type { WorkflowRules } from '../workflow/workflow';
 import type { Commands, Stamp } from './commands';
@@ -56,6 +57,8 @@ export type Stage = {
   pinsOn: (options: PinOptions | undefined) => void;
   /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
   enter: (id: string | undefined) => boolean;
+  /** Pictures of the real screens that have been in sight on this page, for `drawSvg`. Those of other sites are not among them. */
+  screenPictures: () => Promise<ScreenPictures>;
   /** Asks for the real screens again that there was nothing for, as when a catalog has been opened since. */
   renewScreens: () => void;
   /** Draws from now on: the place for the drawing has the size that it keeps. */
@@ -63,4 +66,12 @@ export type Stage = {
   /** The look of the letters that are chosen in the field for a text, and the place of the buttons for it. */
   letters: Pick<Typing, 'barOn' | 'change'>;
   destroy: () => void;
+};
+
+/** What it says where the app has no words for it. */
+export const STAGE_WORDS = {
+  newText: 'Text',
+  typing: 'Text',
+  naming: 'Name',
+  prompts: { title: 'Title', subtitle: 'Subtitle', body: 'Text' },
 };

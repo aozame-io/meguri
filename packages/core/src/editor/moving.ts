@@ -11,7 +11,7 @@ import { gridOf, sheetAt, SNAP, type DragTools } from './drags';
 import { moved } from './edits';
 import { chosenBy, meant } from './picking';
 import { slotAt, slotted } from './stacks';
-import { standing } from './standing';
+import { guidesSeen, standing } from './standing';
 
 type Goal = {
   /** What is let go over a container goes into it, and what is let go beside its own comes out. */
@@ -36,6 +36,7 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
   const top = topmost(page, ids);
   const box = editor.bounds(top);
   const around = standing(editor.scene(), top);
+  const places = guidesSeen(editor);
   const copy = copyOf(page, ids, { x: 0, y: 0 }, editor.layer());
   const still = editor.scene();
   const own = withInner(still.family, top);
@@ -50,16 +51,19 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
           ? undefined
           : snapped({ ...box, ...add(box, to) }, at.alt ? around.all : around.others, {
               reach: SNAP / editor.state().view.scale,
+              places,
               axes: (['x', 'y'] as const).filter((axis) => to[axis] !== 0),
             });
-      const grid = moveOnGrid(box ?? to, to, gridOf(page, at));
+      const going = at.alt ? undefined : own;
+      const home = containerAt(still, sheetAt(editor, at), going);
+      // The squares of a frame begin in its corner, wherever that is
+      const corner = home?.shape.squares === undefined ? { x: 0, y: 0 } : home.box;
+      const grid = moveOnGrid(minus(box ?? to, corner), to, gridOf(page, at, home?.shape));
       // Something to line up with comes before the grid
       const by = {
         x: onto?.x === undefined ? grid.x : to.x + onto.x,
         y: onto?.y === undefined ? grid.y : to.y + onto.y,
       };
-      const going = at.alt ? undefined : own;
-      const home = containerAt(still, sheetAt(editor, at), going);
       const slot = home && slotAt(still, home, sheetAt(editor, at), going);
       // A stack finds the place, so there is nothing to line up with
       guide({ lines: home?.shape.stack === undefined ? onto?.lines : undefined, home });

@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { drawSvg, type Diagram, type Formulas } from '@meguri-dev/core';
+import { drawSvg, type Diagram, type Formulas, type ScreenPictures } from '@meguri-dev/core';
 
 import { useState } from '#jsx';
 import { Button, Choice, Dialog, DialogActions, Muted } from '#najimu-ui';
@@ -19,6 +19,8 @@ export type Pictured = {
   readonly page: number;
   readonly chosen: readonly string[];
   readonly formulas: Formulas | undefined;
+  /** Pictures of the real screens; `undefined` until they are made. */
+  readonly screens?: ScreenPictures | undefined;
 };
 type PictureWindowProps = {
   id: string;
@@ -60,12 +62,12 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
     grid,
     quality: quality / 100,
   };
-  const { diagram, page, formulas } = of;
+  const { diagram, page, formulas, screens } = of;
   const flows = diagram.pages[page]?.things.some(
     (thing) => thing.kind === 'line' && thing.flow !== undefined,
   );
   const only = chosen ? of.chosen : undefined;
-  const svg = drawSvg(diagram, { ...look, page, only, formulas });
+  const svg = drawSvg(diagram, { ...look, page, only, formulas, screens });
   // A PNG is white behind where the page says nothing, an SVG has nothing there
   const { background, slide } = diagram.pages[page] ?? {};
   const isBare = isClear || (kind === 'svg' && background === undefined && slide === undefined);

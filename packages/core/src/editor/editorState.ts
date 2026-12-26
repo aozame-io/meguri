@@ -29,6 +29,8 @@ export type EditorState = {
   readonly arriving: Arriving | undefined;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
+  /** Whether the rulers and the guide lines are seen; left out, they are where the page has such lines. */
+  readonly rulers: boolean | undefined;
   /** The id of a scenario that stands out from what it does not pass. */
   readonly scenario: string | undefined;
   /** Whether what flows along the lines stands still. */
@@ -54,6 +56,7 @@ export const beginning = (moment: Moment): EditorState => ({
   veils: NO_VEILS,
   arriving: undefined,
   whitePaper: false,
+  rulers: undefined,
   scenario: undefined,
   still: false,
   layer: undefined,

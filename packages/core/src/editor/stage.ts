@@ -27,23 +27,17 @@ import { thingAt } from './picking';
 import { commenting, createPins, type PinLayer } from './pins';
 import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
+import { rulingAt } from './ruling';
 import { createScreens } from './screens';
 import { shapedIn } from './shaping';
 import { holdKeys } from './stageKeys';
-import type { Stage, StageOptions } from './stageOptions';
+import { STAGE_WORDS, type Stage, type StageOptions } from './stageOptions';
 import { createTyping } from './typing';
 import { waitingFor } from './waiting';
 
-const WORDS = {
-  newText: 'Text',
-  typing: 'Text',
-  naming: 'Name',
-  prompts: { title: 'Title', subtitle: 'Subtitle', body: 'Text' },
-};
-
 export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
-  const words = () => ({ ...WORDS, ...options.words?.() });
+  const words = () => ({ ...STAGE_WORDS, ...options.words?.() });
   host.classList.add('meguri-canvas');
   const layer = (name: string): SVGElement => {
     const svg = page.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -103,6 +97,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
             typing === undefined &&
             tool !== 'hand' &&
             screens?.used() === undefined,
+          ruled: commands.hasRulers() ? screen() : undefined,
           touch,
         }),
       ]),
@@ -198,6 +193,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       Object.assign(host.dataset, { pointer: '' });
       host.focus({ preventScroll: true });
       pressed = { on: thingAt(at.target), isHeld: isGrip(at.target) };
+      const ruling = rulingAt(tools, at);
+      if (ruling !== undefined) return watched(ruling, dragged);
       if (editor.state().tool === 'comment')
         return commenting(editor, at, (place) => options.onComment?.(place));
       isDrawing = editor.state().tool === 'pen' && !editor.state().fixed;
@@ -275,6 +272,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     letters: field,
     enter: (id) => screens?.enter(id) ?? false,
+    screenPictures: async () => (await screens?.pictures()) ?? new Map(),
     renewScreens() {
       screens?.renew();
       onDraw();

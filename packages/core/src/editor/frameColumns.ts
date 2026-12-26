@@ -1,17 +1,24 @@
-/** Giving frames their columns. */
-import { columnsFor, soundColumns, type Columns } from '../columns';
+/** Giving frames what they are laid out by. */
+import { columnsFor, soundColumns, soundSquares, type Columns } from '../columns';
 import type { Page } from '../model';
 import { patched } from './edits';
 import { canStack } from './stacks';
 
-/** The page with those columns in the frames; without any for nothing. What is left out stays as it is. */
+const LENGTHS = { columns: 'width', rows: 'height' } as const;
+/** The page with those columns, or rows, in the frames; without any for nothing. What is left out stays as it is. */
 export const withColumns = (
   page: Page,
-  ids: readonly string[],
+  { ids, as = 'columns' }: { ids: readonly string[]; as?: keyof typeof LENGTHS },
   change: Partial<Columns> | undefined,
 ): Page =>
   patched(page, ids, (thing) => {
     if (thing.kind !== 'shape' || !canStack(thing)) return thing;
-    const { columns = columnsFor(thing.box.width) } = thing;
-    return { ...thing, columns: change && soundColumns({ ...columns, ...change }) };
+    const now = thing[as] ?? columnsFor(thing.box[LENGTHS[as]]);
+    return { ...thing, [as]: change && soundColumns({ ...now, ...change }) };
   });
+export const withSquares = (page: Page, ids: readonly string[], size: number | undefined): Page =>
+  patched(page, ids, (thing) =>
+    thing.kind === 'shape' && canStack(thing)
+      ? { ...thing, squares: size === undefined ? undefined : soundSquares(size) }
+      : thing,
+  );
