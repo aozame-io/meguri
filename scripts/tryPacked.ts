@@ -27,7 +27,7 @@ const drawing = diagramFromText('flowchart LR\\n  a[Cart] --> b[Pay]');
 export const Plan = () => <DiagramEditor label="Order" defaultDiagram={drawing} />;
 `;
 
-/** Run by Node, which takes another way through `exports` than Bun and a bundler. */
+/** Run without a bundler, which takes another way through `exports`. By Bun: what breaks only in Node does not show here. */
 const SERVER = `
 import { drawSvg } from '@meguri-dev/core';
 import { DiagramEditor, diagramFromText } from 'meguri/react';
@@ -113,10 +113,10 @@ async function tryApps(app: string): Promise<void> {
     }),
   );
   await Bun.write(join(app, 'server.js'), SERVER);
-  await Bun.$`node server.js`.cwd(app);
+  await Bun.$`bun server.js`.cwd(app);
 }
 
-/** The app of `docs/start.md`, with its own Vite and TypeScript. */
+/** The app of `docs/start.md`, with its own Vite. `--bun`, as the command of Vite would look for Node. */
 async function tryExample(app: string, ours: Record<string, string>): Promise<void> {
   const at = join(app, 'example');
   await cp(join(ROOT, 'examples/react'), at, { recursive: true });
@@ -131,7 +131,7 @@ async function tryExample(app: string, ours: Record<string, string>): Promise<vo
   };
   await Bun.write(join(at, 'package.json'), JSON.stringify(manifest));
   await Bun.$`bun install`.cwd(at).quiet();
-  await Bun.$`bun run build`.cwd(at).quiet();
+  await Bun.$`bun run --bun build`.cwd(at).quiet();
 }
 
 async function tryCatalog(app: string): Promise<void> {

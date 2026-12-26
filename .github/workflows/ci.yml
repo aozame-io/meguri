@@ -65,6 +65,7 @@ jobs:
       # コミットした Wasm が、今の Rust から作ったものか
       - run: mise run lint:engine
       - run: mise run lint:files
+      - run: mise run lint:conventions
       - run: mise run typecheck
       - run: mise run test:rust
       # まっさらなランナーでは Chrome の最初の起動が遅いので、試験が一斉に起こす前に 1 度だけ起こしておく。
