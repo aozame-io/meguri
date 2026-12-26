@@ -32,6 +32,12 @@ export const BetweenTwo: Story = {
   play: inEnglish(plays.putBetween),
 };
 
+/** On a phone or a tablet, a finger that stays on a shape of the list for a moment lifts it, and drags it to its place. Where the list lies over the drawing, it makes way. */
+export const ByFinger: Story = {
+  args: { label: 'Sign-in flow', defaultDiagram: samples.signIn },
+  play: inEnglish(plays.liftByFinger),
+};
+
 /** “Freehand” in the toolbar draws the way the pointer goes: here a ring around a shape, which does not cover it. */
 export const Freehand: Story = {
   play: inEnglish(plays.ringShape),

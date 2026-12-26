@@ -241,3 +241,18 @@
   width: 2rem;
   height: 2rem;
 }
+
+/* A finger that stays on one lifts it, and marks no words */
+.palette .shape,
+.kind .shape,
+.own .own-shape {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.palette .shape[data-lifted],
+.kind .shape[data-lifted],
+.own .own-shape[data-lifted] {
+  outline: 2px solid var(--najimu-accent);
+  outline-offset: -2px;
+}

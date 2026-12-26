@@ -19,7 +19,8 @@ import { clear, click, open, shape, thingsOf } from './editorStage';
 setupDom();
 afterEach(clear);
 const SHAPES = OFFERED.flatMap(([, shapes]) => shapes);
-const titles = (): string[] => all('aside button[title]').map((el) => el.title);
+const titles = (): string[] =>
+  all('aside button[title]').flatMap((el) => (el.closest('[hidden]') === null ? [el.title] : []));
 
 describe('the list', () => {
   test('every shape stands there once, with a name in each language', () => {
@@ -55,8 +56,10 @@ describe('the list', () => {
 
 describe('looking for a shape', () => {
   const kinds = (): HTMLElement[] =>
-    all('aside summary').filter((el) =>
-      Object.values(wordsOf('en', undefined).shapeKinds).includes(el.textContent),
+    all('aside summary').filter(
+      (el) =>
+        el.closest('[hidden]') === null &&
+        Object.values(wordsOf('en', undefined).shapeKinds).includes(el.textContent),
     );
   const [en, ja] = [wordsOf('en', undefined), wordsOf('ja', undefined)];
   test('by its name, by what it is used for, and in English in any language', () => {

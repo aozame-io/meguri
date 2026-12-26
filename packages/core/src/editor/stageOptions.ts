@@ -51,8 +51,8 @@ export type StageOptions = {
 export type Stage = {
   readonly editor: Editor;
   readonly commands: Commands;
-  /** Shows what is dragged in from outside where it would land; `undefined` when it left again. */
-  place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => void;
+  /** Shows what is dragged in from outside where it would land; `false` when that is beside the drawing. */
+  place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => boolean;
   /** Puts the pictures among the files on the page. */
   addPictures: (files: readonly Blob[]) => void;
   /** Draws the small picture of the page there; nowhere with `undefined`. */
