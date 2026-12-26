@@ -2,13 +2,14 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
+import { all, draw, one } from '../../../tests/stage';
 import { openCatalog } from '../../core/src/catalog/catalog';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, richOf, type Diagram } from '../../core/src/model';
 import { ADDRESS, serveCatalog } from '../../core/tests/catalogSamples';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { drawing, made } from '../../core/tests/stackSamples';
+import { DiagramEditor } from '../src/diagramEditor';
 import type { DiagramEditorProps } from '../src/diagramEditorProps';
 import { LIST as CATALOGS, quietFrames } from './catalogStage';
 import { canvas, clear, click, onScreen, open, pointer, thingsOf } from './editorStage';
@@ -138,30 +139,28 @@ test('what is open in the list stays so behind another tab, and is told to the a
 });
 
 test('on a phone the list closes with what is let go, and opens again as it was left', async () => {
-  const editor = await open({ defaultDiagram: newDiagram() });
   HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 390, 600);
-  globalThis.dispatchEvent(new Event('resize'));
-  await click('Shapes');
-  const kind = (title: string): HTMLDetailsElement => {
-    const found = all('aside details').find(
-      (el) => el.querySelector('summary')?.textContent === title,
-    );
-    if (!(found instanceof HTMLDetailsElement)) throw new Error(`no ${title}`);
-    return found;
-  };
+  draw(DiagramEditor, { label: 'Test', locale: 'en', defaultDiagram: pair });
+  await waitFor(() => canvas().querySelectorAll('[data-thing]').length === 3);
   const list = one(LIST);
-  if (list.hidden === true) await click('Shapes');
+  expect(list.hidden).toBe(true);
+  await click('Shapes');
   await click('General');
   await click('Flowchart');
   list.scrollTop = 120;
   list.dispatchEvent(new Event('scroll'));
-  await click('Shapes');
+  const sign = one('aside details[open] button[title]');
+  pointer('pointerdown', sign, START, FINGER);
+  await flush(LONG);
+  pointer('pointermove', document.body, [200, 500], FINGER);
+  pointer('pointerup', document.body, [200, 500], FINGER);
+  await flush();
+  expect(canvas().querySelectorAll('.meguri-paper [data-thing]')).toHaveLength(4);
   expect(list.hidden).toBe(true);
   list.scrollTop = 0;
   await click('Shapes');
   expect(one(LIST)).toBe(list);
   expect(list.hidden).toBe(false);
-  expect([kind('General').open, kind('Flowchart').open]).toEqual([false, true]);
-  expect(list.scrollTop).toBe(120);
-  expect(editor.edits()).toBe(0);
+  expect(all('aside details[open] > summary').map((el) => el.textContent)).toEqual(['Flowchart']);
+  await waitFor(() => list.scrollTop === 120);
 });

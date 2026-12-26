@@ -54,14 +54,15 @@ export function ShapesPanel(props: ShapesPanelProps) {
   useEffect(() => (ref.current === null ? undefined : holdList(ref.current)), []);
   useEffect(() => {
     const panel = ref.current;
-    if (panel === null || !isShown) return undefined;
-    // Not every browser keeps that of what is hidden
-    panel.scrollTop = scrolledRef.current;
     const scrolled = (): void => {
-      if (panel.hidden === false) scrolledRef.current = panel.scrollTop;
+      if (panel?.hidden === false) scrolledRef.current = panel.scrollTop;
     };
-    panel.addEventListener('scroll', scrolled);
-    return () => panel.removeEventListener('scroll', scrolled);
+    panel?.addEventListener('scroll', scrolled);
+    return () => panel?.removeEventListener('scroll', scrolled);
+  }, []);
+  useEffect(() => {
+    // Not every browser keeps that of what is hidden
+    if (ref.current !== null && isShown) ref.current.scrollTop = scrolledRef.current;
   }, [isShown]);
   const title = steps === undefined ? words.shapes : words.steps;
   const hasSlides = stage?.commands.hasSlides() === true;
