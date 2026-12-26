@@ -39,6 +39,7 @@ export function Plan() {
 - **Visio files in.** `.vsdx` files are opened with their shapes, connectors, text and theme colors.
 - **Mermaid in and out.** A `.mmd` file or a pasted text becomes a drawing. A flowchart that is changed there changes its text, with the
   comments left as they were.
+- **PlantUML in.** `.puml` files with sequence, class, use case, component, state and activity diagrams are opened the same way.
 - **Lines follow.** A line that ends at a shape moves with it and finds its way around the two shapes.
 - **By mouse, finger and keyboard.** Every shape can be reached, moved, joined and written on with the keyboard.
 - **Pictures.** `drawSvg` makes an SVG of a page, also on a server, and `drawPng` a PNG, in a browser or with resvg in Bun and Node.js. Both can carry

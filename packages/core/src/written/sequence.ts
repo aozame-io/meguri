@@ -15,7 +15,7 @@ const HEADS: Readonly<Record<string, readonly [start: string, end: string]>> = {
 /** `-x` comes last: it can be a part of a name, as in `a-xray->>b`. */
 const ARROWS = [/<<--?>>|--?>>|--?>|--?\)/u, /--?x/u] as const;
 
-const FIGURES: Readonly<Record<string, string>> = {
+export const FIGURES: Readonly<Record<string, string>> = {
   actor: 'person',
   boundary: 'umlBoundary',
   control: 'umlControl',
@@ -66,7 +66,7 @@ const NAMES: ReadonlySet<string> = new Set(
 );
 
 /** Who takes part, in the order that they are named in. */
-function cast() {
+export function cast() {
   const players = new Map<string, Player>();
   const companies: (Company & { players: string[] })[] = [];
   let isInCompany = false;
@@ -91,7 +91,7 @@ function cast() {
 }
 
 /** The numbers before the messages, from `autonumber` on. */
-function counter() {
+export function counter() {
   let [now, by] = [1, 1];
   let isOn = false;
   return {
