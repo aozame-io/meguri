@@ -6,10 +6,13 @@ import {
   DiagramView,
   type DiagramEditorProps,
   type WorkflowOptions,
+  type WorkflowStep,
 } from 'meguri/preact';
 
+import { useState } from '#hooks';
+
 import { inEnglish } from '../texts/language';
-import { chooseApprover, goToMistake } from './diagramWorkflow';
+import { chooseApprover, goToMistake, openStep } from './diagramWorkflow';
 import { approvalSteps, check, expenses, joins, progress, unfinished } from './sampleWorkflow';
 
 import s from './workflow.module.css';
@@ -64,4 +67,24 @@ export const Mistakes: Story = {
 /** `DiagramView` shows how far a request is, without the editor. The state is written on the step too, for those who do not tell the colors apart. */
 export const Progress: Story = {
   render: () => <DiagramView label="Expenses of June" diagram={expenses} states={progress} />,
+};
+
+function Asked() {
+  const [step, setStep] = useState<WorkflowStep | undefined>(undefined);
+  return (
+    <>
+      <DiagramView
+        label="Expenses of June"
+        diagram={expenses}
+        states={progress}
+        onPress={setStep}
+      />
+      <p role="status">{step === undefined ? 'Press a step.' : `You pressed: ${step.text}`}</p>
+    </>
+  );
+}
+/** With `onPress` each step is a button, and the app gets the step that was pressed: here it writes its name below. */
+export const Pressing: Story = {
+  render: () => <Asked />,
+  play: inEnglish(openStep),
 };

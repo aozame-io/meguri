@@ -295,3 +295,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-workflow--progress
 
 `DiagramView` 无需编辑器即可显示申请进行到哪一步。状态也会以文字写在步骤中，方便难以分辨颜色的人。
+
+## diagrams-workflow--pressing
+
+传入 `onPress` 后，每个步骤都会成为按钮，应用会收到被按下的步骤。此示例会在下方写出它的名称。

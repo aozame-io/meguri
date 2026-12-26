@@ -226,14 +226,42 @@ export function Progress({ drawing, states }: Props) {
 - To move about in a large drawing, take `<DiagramEditor readOnly />` instead. For a mail or a PDF, `withStates(diagram, states)` gives the drawing
   in these states to `drawPng` or `drawSvg`.
 
-| Prop        | Type                 | What it does                                                        |
-| ----------- | -------------------- | ------------------------------------------------------------------- |
-| `label`     | `string`             | What the drawing shows, in a few words, for screen readers          |
-| `diagram`   | `Diagram`            | The drawing                                                         |
-| `page`      | `number`             | Which page, from 0. Left out, the first                             |
-| `states`    | `StepStates`         | The state of steps and lines, by their ids                          |
-| `paper`     | `'theme' \| 'white'` | Colors for the theme of the page, or white paper. Left out, `theme` |
-| `className` | `string`             | For its place on the page                                           |
+| Prop        | Type                           | What it does                                                        |
+| ----------- | ------------------------------ | ------------------------------------------------------------------- |
+| `label`     | `string`                       | What the drawing shows, in a few words, for screen readers          |
+| `diagram`   | `Diagram`                      | The drawing                                                         |
+| `page`      | `number`                       | Which page, from 0. Left out, the first                             |
+| `states`    | `StepStates`                   | The state of steps and lines, by their ids                          |
+| `onPress`   | `(step: WorkflowStep) => void` | A step was pressed. With it, each step is a button                  |
+| `paper`     | `'theme' \| 'white'`           | Colors for the theme of the page, or white paper. Left out, `theme` |
+| `className` | `string`                       | For its place on the page                                           |
+
+### When a step is pressed
+
+With `onPress` the app is told which step was pressed, for instance to show who approved it and when.
+
+```tsx file=Pressed.tsx
+import { DiagramView, type Diagram, type WorkflowStep } from 'meguri/react';
+import { useState } from 'react';
+
+export function Pressed({ diagram }: { diagram: Diagram }) {
+  const [step, setStep] = useState<WorkflowStep>();
+  return (
+    <>
+      <DiagramView label="Expenses of June" diagram={diagram} onPress={setStep} />
+      <p role="status">
+        {step === undefined ? '' : `${step.text}: ${step.data['approver'] ?? ''}`}
+      </p>
+    </>
+  );
+}
+```
+
+- You get the step as `workflowOf` gives it: `id`, `kind`, `text`, `data` and `box`. What lies in a step, such as an icon, counts as that step.
+- Each step is a button then. The Tab key goes from one to the next, Enter and the space bar press it, and a screen reader reads its text
+  and what `says` has. When the states change, the focus stays on the step.
+- Lines are no buttons. A link on a step is left out, as a button cannot hold one.
+- Without `onPress` the view stays a picture, and the Tab key passes by.
 
 ## All of it in an app
 

@@ -204,14 +204,41 @@ export function Progress({ drawing, states }: Props) {
 - 色はページの `color-scheme` に従い、ダークテーマでは暗い色になります。`paper="white"` を渡すと、いつも白い紙の上に出ます。
 - 大きな図を動かしながら見せたいときは、代わりに `<DiagramEditor readOnly />` を使います。メールや PDF に載せるときは、`withStates(diagram, states)` で状態を付けた図を作り、`drawPng` か `drawSvg` に渡します。
 
-| Prop        | 型                   | 内容                                                   |
-| ----------- | -------------------- | ------------------------------------------------------ |
-| `label`     | `string`             | 何の図かを短く書いた言葉。読み上げに使います           |
-| `diagram`   | `Diagram`            | 図                                                     |
-| `page`      | `number`             | 何ページ目か。0 から数えます。省くと最初のページ       |
-| `states`    | `StepStates`         | 手順と線の状態を、id ごとに                            |
-| `paper`     | `'theme' \| 'white'` | ページのテーマに合わせた色か、白い紙か。省くと `theme` |
-| `className` | `string`             | ページの中での置き方に使います                         |
+| Prop        | 型                             | 内容                                                          |
+| ----------- | ------------------------------ | ------------------------------------------------------------- |
+| `label`     | `string`                       | 何の図かを短く書いた言葉。読み上げに使います                  |
+| `diagram`   | `Diagram`                      | 図                                                            |
+| `page`      | `number`                       | 何ページ目か。0 から数えます。省くと最初のページ              |
+| `states`    | `StepStates`                   | 手順と線の状態を、id ごとに                                   |
+| `onPress`   | `(step: WorkflowStep) => void` | 手順が押されたとき。渡すと、手順の 1 つずつがボタンになります |
+| `paper`     | `'theme' \| 'white'`           | ページのテーマに合わせた色か、白い紙か。省くと `theme`        |
+| `className` | `string`                       | ページの中での置き方に使います                                |
+
+### 手順が押されたとき
+
+`onPress` を渡すと、どの手順が押されたかがアプリに届きます。誰がいつ承認したかを出すときなどに使います。
+
+```tsx file=Pressed.tsx
+import { DiagramView, type Diagram, type WorkflowStep } from 'meguri/react';
+import { useState } from 'react';
+
+export function Pressed({ diagram }: { diagram: Diagram }) {
+  const [step, setStep] = useState<WorkflowStep>();
+  return (
+    <>
+      <DiagramView label="Expenses of June" diagram={diagram} onPress={setStep} />
+      <p role="status">
+        {step === undefined ? '' : `${step.text}: ${step.data['approver'] ?? ''}`}
+      </p>
+    </>
+  );
+}
+```
+
+- 届くのは、`workflowOf` が返すものと同じ手順です（`id`、`kind`、`text`、`data`、`box`）。手順の中に置いたアイコンなどを押しても、その手順として届きます。
+- 手順の 1 つずつがボタンになります。Tab キーで順に移り、Enter キーかスペースキーで押せます。読み上げソフトは、手順の文字と `says` を読みます。状態が変わっても、フォーカスは同じ手順に残ります。
+- 線はボタンになりません。ボタンの中にリンクは置けないので、手順に付いたリンクは外れます。
+- `onPress` を渡さなければ 1 枚の絵のままで、Tab キーも止まりません。
 
 ## 全部入りの見本
 
