@@ -564,11 +564,15 @@ it, and one that you open stays open for the next shape too.
 | To do this                   | On the glass                                                                 |
 | ---------------------------- | ---------------------------------------------------------------------------- |
 | Choose                       | Tap it                                                                       |
+| Add something from the list  | Tap it, or hold a finger on it for a moment and drag it to its place         |
 | Move something               | Drag what is chosen, or hold a finger on anything for a moment and then drag |
 | Move the view, zoom          | Drag anything that is not chosen, or an empty place; two fingers zoom        |
 | Write                        | Tap a shape twice, or an empty place for a new text                          |
 | Choose several               | Hold a finger on an empty place for a moment, and drag a frame around them   |
 | See what can be done with it | Hold a finger on it, and lift it                                             |
+
+The list closes when something was put on the page, and opens again as it was left: with the same kinds open, at the same
+place. While you drag something out of it, it makes way where it lies over the drawing.
 
 Apple Pencil and other styluses work as a mouse does: they draw a frame on an empty place at once. While one draws, the
 hand may lie on the glass. When the keyboard comes up, the drawing moves so that the text stays in sight. With a real keyboard

@@ -42,7 +42,9 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
       className={s['shape']}
       title={name}
       aria-label={name}
-      onPointerDown={(event: PressEvent) => dragIn(event, stage, stampOf(shape, name))}
+      onPointerDown={(event: PressEvent) =>
+        dragIn(event, { stage, what: stampOf(shape, name), onAdded })
+      }
       onClick={(event: ClickEvent) => {
         const what = stampOf(shape, name);
         if (event.altKey && stage()?.commands.addJoined(what) === true) {
@@ -87,7 +89,7 @@ function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPi
   );
 }
 
-/** The shapes to put on the page: a press puts one in the middle, a mouse drags one to its place. */
+/** The shapes to put on the page: a press puts one in the middle, a drag puts one in its place. */
 export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
   const [wanted, setWanted] = useState('');
   const offer = { stage, words, onAdded };
@@ -131,37 +133,31 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
           </section>
         ),
       )}
-      {found === undefined ? (
-        <div className={s['kinds']}>
-          <Accordion>
-            {OFFERED.map(([kind, shapes]) => (
-              <Disclosure
-                key={kind}
-                title={words.shapeKinds[kind]}
-                level={3}
-                open={kind === 'general'}
-              >
-                <div className={s['kind']}>
-                  {shapes.map((shape) => (
-                    <OfferedShape key={shape} shape={shape} {...offer} />
-                  ))}
-                  {kind === 'general' ? (
-                    <PictureButton words={words} onPictures={onPictures} />
-                  ) : null}
-                </div>
-              </Disclosure>
-            ))}
-            {sets.all.map((one) => (
-              <IconSetList
-                key={one.set.name}
-                {...one}
-                {...offer}
-                onOpen={() => sets.read(one.set)}
-              />
-            ))}
-          </Accordion>
-        </div>
-      ) : null}
+      {/* It stays, so that what was open in it still is after a search */}
+      <div className={s['kinds']} hidden={found !== undefined}>
+        <Accordion>
+          {OFFERED.map(([kind, shapes]) => (
+            <Disclosure
+              key={kind}
+              title={words.shapeKinds[kind]}
+              level={3}
+              open={kind === 'general'}
+            >
+              <div className={s['kind']}>
+                {shapes.map((shape) => (
+                  <OfferedShape key={shape} shape={shape} {...offer} />
+                ))}
+                {kind === 'general' ? (
+                  <PictureButton words={words} onPictures={onPictures} />
+                ) : null}
+              </div>
+            </Disclosure>
+          ))}
+          {sets.all.map((one) => (
+            <IconSetList key={one.set.name} {...one} {...offer} onOpen={() => sets.read(one.set)} />
+          ))}
+        </Accordion>
+      </div>
     </div>
   );
 }

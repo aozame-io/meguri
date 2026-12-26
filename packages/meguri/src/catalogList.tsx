@@ -51,7 +51,9 @@ function Offered({
               className={s['own-shape']}
               title={part.about ?? title}
               aria-label={title}
-              onPointerDown={(event: PressEvent) => dragIn(event, () => stage, made())}
+              onPointerDown={(event: PressEvent) =>
+                dragIn(event, { stage: () => stage, what: made(), onAdded })
+              }
               onClick={(event: ClickEvent) => {
                 stage.commands.addToMiddle(made());
                 onAdded(event);

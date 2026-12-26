@@ -68,7 +68,7 @@ function OnePart({ part, parts, stage, onAdded }: OnePartProps) {
         className={cx(s['own-shape'], s['part'], part.kind === 'plan' && s['plan'])}
         title={name}
         aria-label={name}
-        onPointerDown={(event: PressEvent) => dragIn(event, stage, things())}
+        onPointerDown={(event: PressEvent) => dragIn(event, { stage, what: things(), onAdded })}
         onClick={(event: ClickEvent) => {
           const commands = stage()?.commands;
           if (part.kind === 'plan') {

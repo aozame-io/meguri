@@ -175,8 +175,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
   const { onSave } = props;
-  const editor = stage?.editor;
-  const isWriting = editor?.state().typing !== undefined;
+  const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
       className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
@@ -235,9 +234,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
         </Notice>
       )}
       <div className={s['body']}>
-        {readOnly || !panels.shapes ? null : (
+        {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
+            isShown={panels.shapes}
             stage={stage}
             words={words}
             steps={props.workflow?.steps}

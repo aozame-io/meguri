@@ -2,6 +2,8 @@
 export type OutlineWords = {
   /** The tabs of the panel on the left. */
   leftPanel: string;
+  /** To who uses a finger, above the shapes. */
+  holdToDrag: string;
   /** The tab with the list, and the list itself. */
   contents: string;
   noContents: string;
@@ -16,6 +18,7 @@ export type OutlineWords = {
 export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> = {
   en: {
     leftPanel: 'What the panel shows',
+    holdToDrag: 'Hold one for a moment to drag it onto the page.',
     contents: 'Contents',
     noContents: 'There is nothing on the page yet.',
     hideEntry: (name) => `Hide “${name}”`,
@@ -26,6 +29,7 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
   },
   ja: {
     leftPanel: 'パネルに出すもの',
+    holdToDrag: '長押しすると、ドラッグして図に置けます。',
     contents: '中身',
     noContents: 'ページにはまだ何もありません。',
     hideEntry: (name) => `「${name}」を隠す`,
@@ -36,6 +40,7 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
   },
   zh: {
     leftPanel: '面板显示的内容',
+    holdToDrag: '长按后可以拖到图中。',
     contents: '内容',
     noContents: '页面上还没有任何内容。',
     hideEntry: (name) => `隐藏“${name}”`,
