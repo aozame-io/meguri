@@ -224,6 +224,8 @@ export const en: DiagramWords = {
     bpmn: 'BPMN',
     network: 'Network',
     arrows: 'Arrows',
+    entities: 'Entities and relations',
+    signs: 'Figures and signs',
   },
   findShape: 'Find a shape',
   noShape: 'No shape goes by that name.',

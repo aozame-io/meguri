@@ -236,6 +236,8 @@ export const ja: DiagramWords = {
     bpmn: 'BPMN',
     network: 'ネットワーク',
     arrows: '矢印',
+    entities: '実体と関連（ER 図）',
+    signs: '図形と記号',
   },
   findShape: '図形を探す',
   noShape: 'その名前の図形はありません。',

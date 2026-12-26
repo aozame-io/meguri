@@ -5,11 +5,12 @@ import { richOf, type Shape, type Thing } from '../model';
 import { INHERIT } from '../shapes/tableEdges';
 import { CELL, ROW, TABLE } from '../shapes/tables';
 import type { Stamp } from './commands';
-import { freshShape, isScreen, sizeOf } from './newShapes';
+import { freshShape, isScreen, sizeOf, STACK } from './newShapes';
 
 export const UML_CLASS = 'umlClass';
 export const TITLED_TABLE = 'titledTable';
 export const LANE_TABLE = 'laneTable';
+export const ITEM_LIST = 'itemList';
 
 const [WIDE, HIGH, GAP] = [160, 26, 8];
 
@@ -35,6 +36,33 @@ function umlClass(title: string): Thing[] {
     row(HIGH, '+ field: type'),
     { ...rule, look: { ...rule.look, strokeWidth: 1 } },
     row(2 * HIGH + GAP, '+ method(): type'),
+  ];
+}
+
+/** A title over lines of text, one below the other. It gets longer with each that is put into it. */
+function itemList(title: string): Thing[] {
+  const list = newShape('swimlane', '', box(0, 4 * HIGH));
+  const row = (i: number): Shape => {
+    const shape = newShape('text', list.id, box(i * HIGH, HIGH));
+    const inset = { ...shape.textLook.inset, left: 6 };
+    return {
+      ...shape,
+      text: richOf(`${title} ${String(i)}`),
+      textLook: { ...shape.textLook, align: 'left', inset },
+      sizing: { width: 'fill' },
+    };
+  };
+  return [
+    {
+      ...list,
+      text: richOf(title),
+      params: { ...list.params, startSize: HIGH },
+      stack: { ...STACK, gap: 0, padding: { top: 0, right: 0, bottom: 0, left: 0 } },
+      sizing: { height: 'content' },
+    },
+    row(1),
+    row(2),
+    row(3),
   ];
 }
 
@@ -101,5 +129,6 @@ export function stampOf(shape: string, name: string): Stamp {
   if (table !== undefined) return tableOf(name, table);
   if (isScreen(shape))
     return [{ ...freshShape(shape, '', { x: 0, y: 0, ...sizeOf(shape) }), name }];
+  if (shape === ITEM_LIST) return itemList(name);
   return shape === UML_CLASS ? umlClass(name) : shape;
 }

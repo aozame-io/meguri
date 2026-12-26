@@ -236,6 +236,8 @@ export const zh: DiagramWords = {
     bpmn: 'BPMN',
     network: '网络',
     arrows: '箭头',
+    entities: '实体与联系（ER 图）',
+    signs: '图形与符号',
   },
   findShape: '查找图形',
   noShape: '没有这个名称的图形。',

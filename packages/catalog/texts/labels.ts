@@ -9,6 +9,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Reading: '見るだけのとき',
     Files: 'ファイル',
     Lines: '線',
+    Shapes: '図形',
     Workflow: 'ワークフロー',
   },
   zh: {
@@ -17,6 +18,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Reading: '仅供查看',
     Files: '文件',
     Lines: '线',
+    Shapes: '图形',
     Workflow: '工作流',
   },
 };
@@ -64,6 +66,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'One Scenario': '1 つのシナリオ',
     'Style Rules': 'スタイルのルール',
     'Office Network': 'オフィスのネットワーク',
+    'Entities And Signs': '実体と記号',
     'Auto Layout': '自動レイアウト',
     Components: '部品',
     Wrapping: '折り返し',
@@ -138,6 +141,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'One Scenario': '一个场景',
     'Style Rules': '样式规则',
     'Office Network': '办公室网络',
+    'Entities And Signs': '实体与符号',
     'Auto Layout': '自动布局',
     Components: '组件',
     Wrapping: '换行',
