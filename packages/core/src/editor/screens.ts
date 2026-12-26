@@ -18,6 +18,8 @@ import type { Scene } from '../draw/scene';
 import type { ScreenPictures } from '../draw/standIns';
 import type { Shape, Thing } from '../model';
 import type { Placed } from '../shapes/place';
+import type { Editor } from './editor';
+import { createFitting } from './fitting';
 import { createFront } from './front';
 
 /** What the shape says beside the name of its screen. */
@@ -108,18 +110,8 @@ export type ScreenLayer = {
 
 export function createScreens(
   host: HTMLElement,
-  {
-    open,
-    before,
-    onUse,
-    onSize,
-  }: {
-    open: Screens;
-    before: Element | undefined;
-    onUse: () => void;
-    /** The story in the frame of that shape has said how large it is. */
-    onSize: (id: string, size: Size) => void;
-  },
+  editor: Editor,
+  { open, before, onUse }: { open: Screens; before: Element | undefined; onUse: () => void },
 ): ScreenLayer {
   const page = host.ownerDocument;
   const layer = page.createElement('div');
@@ -127,6 +119,7 @@ export function createScreens(
   if (before === undefined) host.append(layer);
   else before.before(layer);
   const drawFront = createFront(layer);
+  const fitting = createFitting(editor, onUse);
   const shown = new Map<string, Shown>();
   let used: string | undefined;
   const stop = new AbortController();
@@ -211,7 +204,7 @@ export function createScreens(
         [...shown].find(
           ([, { place }]) => place?.querySelector('iframe')?.contentWindow === source,
         ) ?? [];
-      if (id !== undefined) onSize(id, size);
+      if (id !== undefined) fitting.heard(id, size);
     },
     { signal: stop.signal },
   );
@@ -285,6 +278,7 @@ export function createScreens(
         view,
         new Set([...shown].flatMap(([id, { place }]) => (place === undefined ? [] : [id]))),
       );
+      fitting.follow();
     },
     destroy() {
       stop.abort();
