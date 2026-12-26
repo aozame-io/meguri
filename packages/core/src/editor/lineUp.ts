@@ -1,7 +1,7 @@
 /** Edits that line shapes up with each other: along an edge or a middle, as far apart, and as large. */
 import { boxAround, type Box, type Point } from '../canvas/geometry';
 import type { Page } from '../model';
-import { moved } from './edits';
+import { movedApart } from './edits';
 import { placedAt } from './sizes';
 
 export type AlignTo = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
@@ -33,11 +33,7 @@ export function aligned(page: Page, boxes: Boxes, to: AlignTo): Page {
     [...boxes.values()].flatMap((box) => [box, { x: box.x + box.width, y: box.y + box.height }]),
   );
   if (all === undefined || boxes.size < 2) return page;
-  let next = page;
-  boxes.forEach((box, id) => {
-    next = moved(next, [id], wayTo(box, all, to));
-  });
-  return next;
+  return movedApart(page, new Map(Array.from(boxes, ([id, box]) => [id, wayTo(box, all, to)])));
 }
 
 /** Leaves the first and the last where they are, and the same gap between each two. */
@@ -50,15 +46,15 @@ export function spreadOut(page: Page, boxes: Boxes, axis: Axis): Page {
   if (first === undefined || last === undefined || row.length < 3) return page;
   const filled = row.reduce((sum, [, box]) => sum + box[size], 0);
   const gap = (last[axis] + last[size] - first[axis] - filled) / (row.length - 1);
-  let next = page;
+  const ways = new Map<string, Point>();
   let at = first[axis];
   row.forEach(([id, box]) => {
     const by = at - box[axis];
     // The sum of many gaps is a hair off
-    if (Math.abs(by) > 1e-6) next = moved(next, [id], along(axis, by));
+    if (Math.abs(by) > 1e-6) ways.set(id, along(axis, by));
     at += box[size] + gap;
   });
-  return next;
+  return movedApart(page, ways);
 }
 
 /** Makes all as wide, or as high, as the largest. The boxes are those before a turn. */

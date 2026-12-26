@@ -32,16 +32,22 @@ export function combineCommands(editor: Editor) {
   const forms = (): { placed: Placed; path: Path }[] => {
     const { family, order, placed } = editor.scene();
     const chosen = new Set(editor.selection());
-    const found = order.flatMap((thing) => {
+    if (editor.state().fixed || chosen.size < 2) return [];
+    const plain = order.flatMap((thing) => {
       const at = chosen.has(thing.id) ? placed.get(thing.id) : undefined;
       if (at === undefined || thing.kind !== 'shape') return [];
       const isOwn = isLane(thing) || thing.container || thing.placed !== undefined;
       const holds = (family.within.get(thing.id)?.length ?? 0) > 0;
       const isPlain = !isOwn && !holds && at.edges === undefined && !NO_FORM.has(thing.shape);
-      const path = isPlain && !isLocked(family, thing) ? outlineOf(at) : undefined;
+      return isPlain && !isLocked(family, thing) ? [at] : [];
+    });
+    // The outlines take the most time, and with a line among many shapes there is no need for them
+    if (plain.length !== chosen.size) return [];
+    const found = plain.flatMap((at) => {
+      const path = outlineOf(at);
       return path === undefined ? [] : [{ placed: at, path }];
     });
-    return !editor.state().fixed && found.length > 1 && found.length === chosen.size ? found : [];
+    return found.length === chosen.size ? found : [];
   };
   return {
     canCombine: (): boolean => forms().length > 0,

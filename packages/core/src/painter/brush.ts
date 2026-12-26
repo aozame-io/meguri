@@ -2,6 +2,7 @@
  * What paints marks with the graphics card (`packages/core/painter`, Rust as WebAssembly, over WebGL2). It is loaded when it is
  * asked for first, and where it cannot be, or something cannot be painted, there is none: the browser draws the SVG itself.
  */
+import { bytesOf } from '../bytes';
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import { shade, writeThing, type Flat, type Stamped } from './flat';
@@ -35,7 +36,7 @@ let program: Promise<Program | undefined> | undefined;
 async function loaded(): Promise<Program | undefined> {
   try {
     const [glue, { WASM }] = await Promise.all([programOf(), import('./wasm')]);
-    const bytes = Uint8Array.from(atob(WASM), (letter) => letter.codePointAt(0) ?? 0);
+    const bytes = bytesOf(WASM);
     await glue.default({ module_or_path: bytes });
     return glue;
   } catch {
