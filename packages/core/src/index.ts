@@ -2,6 +2,7 @@
  * The part of meguri that knows no framework and no design system: drawings and their files, pictures of them, drawings
  * from a text, and the drawing on the screen.
  */
+export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export { type Font, guessed, type Measure } from './draw/text';
