@@ -46,6 +46,27 @@
     height: 100%;
   }
 
+  /* The things of the drawing, painted by the graphics card (editor/drawnLayer.ts), which goes by this color for the theme */
+  .meguri-drawn {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    color: light-dark(#000, #fff);
+    pointer-events: none;
+    transition: color 1ms;
+  }
+
+  .meguri-drawn[hidden] {
+    display: none;
+  }
+
+  /* The things below it, there for the pointer only */
+  .meguri-paper [data-unseen] {
+    opacity: 0;
+  }
+
   .meguri-paper {
     z-index: -1;
     background: light-dark(#fff, #1a1a1a);
@@ -114,6 +135,10 @@
     .meguri-canvas[data-flow="on"] .meguri-paper [data-flow],
     .meguri-canvas[data-flow="on"] .meguri-front [data-flow] {
       animation: meguri-stage-flow var(--time) linear var(--wait) infinite var(--way);
+    }
+
+    .meguri-canvas[data-flow="on"] .meguri-paper [data-unseen] [data-flow] {
+      animation: none;
     }
   }
 

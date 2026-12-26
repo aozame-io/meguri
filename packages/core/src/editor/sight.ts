@@ -13,6 +13,7 @@ import { asRuled, cornersOn, type Placed } from '../shapes/place';
 
 /** With fewer things than this, all are drawn: leaving some out would save nothing. */
 const FEW = 300;
+export const isLarge = (scene: Scene): boolean => scene.order.length >= FEW;
 
 export const sightOf = ({ x, y, scale }: View, { width, height }: Size): Box => ({
   x,
@@ -60,7 +61,7 @@ function lineReach(laid: Laid): Box | undefined {
 
 const known = new WeakMap<Placed | Laid, Box>();
 /** A box that a thing is drawn within. Larger than needed, which costs less than to miss a part of it. */
-function reachOf(scene: Scene, id: string): Box | undefined {
+export function reachOf(scene: Scene, id: string): Box | undefined {
   const placed = scene.placed.get(id);
   const drawn = placed ?? scene.lines.get(id);
   if (drawn === undefined) return undefined;
@@ -75,6 +76,8 @@ export type Seen = {
   /** The marks to draw: the same array as last time while nothing in it is another. */
   readonly marks: readonly Mark[];
   readonly has: (id: string) => boolean;
+  /** Those that are drawn, from the back to the front. */
+  readonly ids: ReadonlySet<string>;
 };
 
 export function createSight(): (scene: Scene, view: View, screen: Size) => Seen {
@@ -90,7 +93,7 @@ export function createSight(): (scene: Scene, view: View, screen: Size) => Seen 
   };
   return (scene, view, screen) => {
     // A place without a size is not laid out yet
-    const isWhole = scene.order.length < FEW || screen.width === 0 || screen.height === 0;
+    const isWhole = !isLarge(scene) || screen.width === 0 || screen.height === 0;
     part = isWhole ? undefined : partFor(view, screen);
     if (last?.scene === scene && last.part === part) return last.seen;
     const area = part?.area;
@@ -109,7 +112,7 @@ export function createSight(): (scene: Scene, view: View, screen: Size) => Seen 
         : new Set(scene.order.flatMap(({ id }) => (has(id) ? [id] : [])));
     const marks =
       area === undefined ? scene.marks : [...ids].flatMap((id) => scene.markOf(id) ?? []);
-    last = { scene, part, seen: { marks, has }, ids };
+    last = { scene, part, seen: { marks, has, ids }, ids };
     return last.seen;
   };
 }

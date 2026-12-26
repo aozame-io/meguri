@@ -7,7 +7,6 @@ import type { Point } from '../canvas/geometry';
 import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
 import { toSheet, type Size } from '../canvas/view';
-import { paperStyle } from '../draw/dark';
 import { measuring } from '../draw/text';
 import { holdBringing } from './bringing';
 import { createCommands, type Commands, type Stamp } from './commands';
@@ -16,11 +15,11 @@ import { holdClicks } from './doubleClick';
 import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
-import { gridMarks } from './gridMarks';
 import { createRuler } from './inspecting';
 import { visitFrom } from './links';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
+import { createPaper } from './paper';
 import { createPen, type Pen } from './pen';
 import { thingAt } from './picking';
 import { commenting, createPins, type PinLayer, type PinOptions } from './pins';
@@ -28,7 +27,6 @@ import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
 import { createScreens } from './screens';
 import { shapedIn } from './shaping';
-import { createSight } from './sight';
 import { holdKeys } from './stageKeys';
 import { layersOf } from './stageLayers';
 import type { StageOptions } from './stageOptions';
@@ -55,14 +53,11 @@ export type Stage = {
 };
 
 const WORDS = { newText: 'Text', typing: 'Text', naming: 'Name' };
-let count = 0;
 
 export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
   const words = () => ({ ...WORDS, ...options.words?.() });
   host.classList.add('meguri-canvas');
-  count += 1;
-  const gridId = `meguri-grid-${String(count)}`;
   const [paper, over] = layersOf(host);
   /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
   const isOwn = (target: EventTarget | null): boolean =>
@@ -76,28 +71,23 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let hasAppeared = false;
   let frame = 0;
   /** The last press was one of the pen. */
-  let isDrawn = false;
+  let isDrawing = false;
   let pressed: string | undefined;
   let map: Minimap | undefined;
   let pins: PinLayer | undefined;
 
-  const sight = createSight();
+  const drawn = createPaper(host, [paper, over], {
+    paints: options.paints,
+    editor: () => editor,
+    screen: () => screen(),
+    again: () => onDraw(),
+  });
   const draw = (): void => {
     frame = 0;
     if (!hasAppeared) return;
     const { view, typing, fixed, tool } = editor.state();
     const scene = editor.scene();
-    const shown = editor.page();
-    const { scale } = view;
-    const seen = sight(scene, view, screen());
-    const transform = `scale(${String(scale)}) translate(${String(-view.x)} ${String(-view.y)})`;
-    paint(
-      paper,
-      mark('svg', { style: paperStyle(shown) }, [
-        ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
-        mark('g', { transform }, seen.marks, 'things'),
-      ]),
-    );
+    const seen = drawn.draw();
     paint(
       over,
       mark('svg', {}, [
@@ -199,8 +189,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       pressed = thingAt(at.target);
       if (editor.state().tool === 'comment')
         return commenting(editor, at, (place) => options.onComment?.(place));
-      isDrawn = editor.state().tool === 'pen' && !editor.state().fixed;
-      const answer = isDrawn ? pen.press(at) : beginPress(tools, commands, at);
+      isDrawing = editor.state().tool === 'pen' && !editor.state().fixed;
+      const answer = isDrawing ? pen.press(at) : beginPress(tools, commands, at);
       return answer === undefined || 'pan' in answer
         ? answer
         : watched(answer, (isHeld) => {
@@ -230,12 +220,13 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     pressed: () => pressed,
     pointOf,
     isOwn,
-    isDrawing: () => isDrawn,
+    isDrawing: () => isDrawing,
     cancel: gestures.cancel,
     naming: () => words().naming,
     onMenu: options.onMenu,
     signal,
   });
+  drawn.hold(pointOf, signal);
   watchFocus(host, signal);
   const { whole = null, search } = options;
   holdKeys(host, {
@@ -290,6 +281,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       resize.disconnect();
       field.destroy();
       page.defaultView?.cancelAnimationFrame(frame);
+      drawn.destroy();
       paper.remove();
       over.remove();
     },

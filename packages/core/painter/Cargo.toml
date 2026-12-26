@@ -1,0 +1,35 @@
+# 大きな図を GPU で描く。WebAssembly にして src/painter/ に入れる（mise run build:painter）
+[package]
+name = "meguri-painter"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+vello_common = "0.5.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+vello_gpu = {
+  version = "0.5.0",
+  default-features = false,
+  features = [
+    "full_image_support",
+    "std",
+    "webgl",
+  ]
+}
+# scripts/diagramEngine.ts が呼ぶ wasm-bindgen（mise.toml）と同じ版にする
+wasm-bindgen = "=0.2.131"
+web-sys = { version = "0.3", features = ["HtmlCanvasElement", "WebGlTexture"] }
+
+[profile.release]
+opt-level = 3
+strip = true
+lto = true
+panic = "abort"
+codegen-units = 1

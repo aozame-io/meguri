@@ -19,20 +19,23 @@ async function bundle(config: Bun.BuildConfig): Promise<Bun.BuildArtifact[]> {
   return built.outputs;
 }
 
-/** 束ねて配る、他の人のコードのライセンス。Preact（MIT）、MathJax と、その化学式の読み取り（どちらも Apache-2.0）。 */
+/** 束ねて配る、他の人のコードのライセンス。Preact（MIT）、MathJax と、その化学式の読み取り（どちらも Apache-2.0）、
+ * GPU で描くプログラムに入っている Rust の部品（MIT など）。 */
 async function licenses(): Promise<string> {
   const mathjax = await Bun.resolve('mathjax-full/LICENSE', join(import.meta.dir, '../core'));
   const parser = await Bun.resolve('mhchemparser/LICENSE.txt', dirname(mathjax));
   // LICENSE は preact の `exports` に無いので、package.json の隣から取る
   const manifestAt = await Bun.resolve('preact/package.json', import.meta.dir);
   const preact = join(dirname(manifestAt), 'LICENSE');
-  const [framework, first, second] = await Promise.all(
-    [preact, mathjax, parser].map((file) => Bun.file(file).text()),
+  const crates = join(import.meta.dir, '../core/src/painter/licenses.txt');
+  const [framework, first, second, painter] = await Promise.all(
+    [preact, mathjax, parser, crates].map((file) => Bun.file(file).text()),
   );
   return [
     `preact (https://preactjs.com)\n\n${framework}`,
     `mathjax-full (https://www.mathjax.org)\n\n${first}`,
     `mhchemparser (https://github.com/mhchem/mhchemParser)\n\n${second}`,
+    `meguri-painter\n\n${painter}`,
   ].join('\n\n');
 }
 
