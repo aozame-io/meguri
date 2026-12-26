@@ -41,7 +41,7 @@ function direct(page: Page, copy: string, main: Main, diagram: Pages): Page {
   return next;
 }
 
-const roleOf = ({ id, role }: Thing): string => role ?? id;
+export const roleOf = ({ id, role }: Thing): string => role ?? id;
 /** One variant as if its things were those of the other that stand for the same. */
 function seenAs(from: Main, to: Main): { main: Main; idOf: (id: string) => string } {
   const known = new Map(

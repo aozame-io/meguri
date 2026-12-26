@@ -25,7 +25,7 @@ import { bodyOf } from './bodies';
 import { borderOf } from './borders';
 import { colorOf } from './color';
 import { clipsOf, columnsOf } from './columns';
-import { componentOf, linksOf } from './components';
+import { asksOf, componentOf, linksOf } from './components';
 import { inPicture, lyingOf } from './crops';
 import { darksOf } from './darks';
 import { flowOf, sketchOf } from './effects';
@@ -282,6 +282,7 @@ export function readCell(kept: Kept): Thing {
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
     ...linksOf(find),
+    ...asksOf(find),
     ...styledOf(find),
     ...entersOf(find),
     darks: darksOf(kept),

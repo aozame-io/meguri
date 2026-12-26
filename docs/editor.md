@@ -1082,6 +1082,20 @@ a list of the variants. The copy becomes the one you choose and keeps what you c
 inside a copy of a card can be another variant than in the other cards. The variants do not follow each other: a new
 color goes into each of them, or into a [style](#styles) that they share.
 
+Say what may be different in the copies, so that nobody has to look for it. Choose something in the component, and type a
+name in the panel under “What copies can change”:
+
+- **Its words**: each copy has a field with that name, such as “Label”.
+- **Show or hide it**: each copy has a check box, such as “Badge”.
+- **Another component here**: for a copy of another component, such as an icon. Each copy of the card has a list of all
+  components to choose from.
+
+Things with the same name are changed together. For a frame there is “Copies put in here what they like”: what lies there in the
+component is only what a new copy begins with, and later changes there do not go to the copies.
+
+“Description” and “Web page about it” tell others how the component is meant. They see both when they choose a copy, and the
+description when the pointer rests on it in the list.
+
 Variants can differ in more than one thing, such as a button in two states and two sizes. Choose a variant, type a name
 like “Size” into “New property” and press the plus sign. Each variant then has a name and a value for every property, and
 the panel of a copy has a list for each. When you choose “Large”, the copy becomes the large variant that is most like it

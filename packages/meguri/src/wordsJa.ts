@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { ASK_WORDS } from './askWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
@@ -101,6 +102,7 @@ export const ja: DiagramWords = {
   ...WORKFLOW_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...COMMENT_WORDS.ja,
+  ...ASK_WORDS.ja,
   ...COMPONENT_WORDS.ja,
   ...OUTLINE_WORDS.ja,
   ...PLAY_WORDS.ja,

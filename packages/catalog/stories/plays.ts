@@ -1,3 +1,4 @@
+import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
 import { changeCards } from './diagramCards';
@@ -62,6 +63,7 @@ export const plays = {
   changeCards,
   growBadge,
   layInGrid,
+  answerCard,
   maskPicture,
   turnToEvening,
   changeBorder,

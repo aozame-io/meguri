@@ -51,7 +51,7 @@ export function ComponentItems(props: ComponentListProps & { diagram: Diagram })
           <li key={one.id} className={s['own']}>
             <Tool
               className={s['own-shape']}
-              title={name}
+              title={one.note === undefined ? name : `${name}\n${one.note}`}
               onPointerDown={(event: PressEvent) => dragIn(event, () => stage, one.things)}
               onClick={(event: ClickEvent) => {
                 stage.commands.addToMiddle(one.things);

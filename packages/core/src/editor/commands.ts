@@ -10,6 +10,7 @@ import { workflowCommands } from '../workflow/editing';
 import type { WorkflowRules } from '../workflow/workflow';
 import { addingCommands } from './adding';
 import { arranging } from './arranging';
+import { askCommands } from './asking';
 import { bendCommands } from './bending';
 import { cellTextsOf, tableWith } from './cellTexts';
 import { combineCommands } from './combining';
@@ -221,6 +222,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...tagCommands(editor),
     ...telling,
     ...unpackCommands(editor),
+    ...askCommands(editor),
     ...variantCommands(editor, show),
     ...workflowCommands(editor, options.workflow),
     ...zoomCommands(editor, screen),

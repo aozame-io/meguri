@@ -49,7 +49,7 @@ const wordsIn = (styles: Styles, id: string): string | undefined =>
 const switchIn = (styles: Styles, id: string): boolean | undefined =>
   styles.switches?.find((one) => one.id === id)?.on;
 /** With these words, which look as its first ones did. */
-const saying = (thing: Drawn, words: string): Drawn => ({
+export const saying = (thing: Drawn, words: string): Drawn => ({
   ...thing,
   text: words === '' ? [] : [{ ...thing.text[0], text: words }],
 });

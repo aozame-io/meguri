@@ -2,6 +2,7 @@ import type { Language } from '@meguri-dev/core/internal';
 
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
+import type { AskWords } from './askWords';
 import type { BorderWords } from './borderWords';
 import type { BpmnWords } from './bpmnWords';
 import type { CastWords } from './castWords';
@@ -60,6 +61,7 @@ export type DiagramWords = AboutWords &
   BpmnWords &
   CatalogWords &
   CommentWords &
+  AskWords &
   ComponentWords &
   CombineWords &
   DocumentWords &

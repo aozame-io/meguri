@@ -1,5 +1,6 @@
 /** The drawings of the stories, by the names that the stories have for them. */
 import { unfolding } from './sampleActions';
+import { asking } from './sampleAsks';
 import { badges } from './sampleBadges';
 import { borders } from './sampleBorders';
 import { process } from './sampleBpmn';
@@ -75,6 +76,7 @@ export const samples = {
   poster,
   hills,
   gridded,
+  asking,
   masked,
   moded,
   products,

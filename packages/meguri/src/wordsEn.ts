@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 import { ARROW_NAMES } from './arrowWords';
+import { ASK_WORDS } from './askWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
@@ -101,6 +102,7 @@ export const en: DiagramWords = {
   ...WORKFLOW_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
   ...COMMENT_WORDS.en,
+  ...ASK_WORDS.en,
   ...COMPONENT_WORDS.en,
   ...OUTLINE_WORDS.en,
   ...PLAY_WORDS.en,
