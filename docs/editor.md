@@ -146,7 +146,7 @@ form of Visio.
 [made from a text](#from-a-text). The drawing keeps the text, so either can be changed. It is saved as `.megu`; the file of
 Mermaid stays as it is. A Mermaid text that is pasted on the page becomes a diagram in the same way.
 
-Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml` in one becomes a page.
+Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml`, `@startmindmap` and `@startwbs` in one becomes a page.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
@@ -329,7 +329,8 @@ like any others from then on: they can be moved, written on and joined. The text
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
   relationship diagram, a sequence diagram or a mind map
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
-  component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side
+  component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
+  Mind maps (`@startmindmap`) and work breakdowns (`@startwbs`) are read too
 - `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
   its columns, and each foreign key a line
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`

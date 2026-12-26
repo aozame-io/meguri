@@ -31,7 +31,7 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
   [/^classDiagram(?:-v2)?\b/u, sketched(readClasses)],
   [/^erDiagram\b/u, sketched(readEntities)],
   [/^sequenceDiagram\b/u, (text, home) => playedThings(readSequence(text), home)],
-  [/^mindmap(?!\S)/u, (text, home) => ideaThings(readIdeas(text), home)],
+  [/^mindmap(?!\S)/u, (text, home) => ideaThings(readIdeas(text).ideas, home)],
 ];
 
 /** The text of a code block of a Markdown file, when it is one. */

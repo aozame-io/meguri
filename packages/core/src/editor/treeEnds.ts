@@ -25,8 +25,9 @@ export function treeEnds(name: LayoutName, gap: number, from: Box, to: Box): End
   /** What hangs in a chart is gone to from the side. */
   const isHung = (one: Box, other: Box): boolean =>
     name === 'chart' && Math.abs(other.x - one.x - one.width / 2 - gap / 2) < 0.01;
+  // Only the lower one can hang
   const at = (one: Box, other: Box, y: 0 | 1): Point =>
-    isHung(other, one) ? { x: 0, y: HALF } : { x: HALF, y };
+    y === 0 && isHung(other, one) ? { x: 0, y: HALF } : { x: HALF, y };
   if (from.y + from.height <= to.y) return [at(from, to, 1), at(to, from, 0)];
   if (to.y + to.height <= from.y) return [at(from, to, 0), at(to, from, 1)];
   return undefined;
