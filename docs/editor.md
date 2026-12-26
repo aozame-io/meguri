@@ -1127,6 +1127,10 @@ With the whole table chosen, the format panel has the number of its rows and col
 With cells chosen it has buttons that add, move, delete and select rows and columns, and that merge cells or split them
 again. A merged cell shows the text of its first cell; the others come back when it is split.
 
+More buttons draw and remove lines: all of the chosen cells, those between them, those around them, or those on one side. With
+the whole table chosen they are for all of its cells. The last two make rows as high as each other, or columns as wide, in
+the room that the chosen ones have.
+
 Pull a cell at its right or lower edge to make its column or row larger, and the table grows with it. A table that is
 pulled itself shares its new size among its cells. Dragging a cell moves the whole table.
 

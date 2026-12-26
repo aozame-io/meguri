@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { findEntities, pullTail } from './diagramShapes';
+import { findEntities, lineCells, pullTail } from './diagramShapes';
+import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 
@@ -26,4 +27,10 @@ export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };
 export const DetailsOfTheForm: Story = {
   args: { label: 'Forms', defaultDiagram: forms },
   play: inEnglish(pullTail),
+};
+
+/** A table with a line only below it. The buttons under “Table” draw and remove the lines of the chosen cells, or of all with the whole table chosen. */
+export const LinesOfCells: Story = {
+  args: { label: 'Prices', defaultDiagram: prices },
+  play: inEnglish(lineCells),
 };
