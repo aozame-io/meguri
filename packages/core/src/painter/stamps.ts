@@ -1,12 +1,11 @@
-import { toned } from '../tone';
 /**
  * Letters and pictures for the graphics card. The browser draws them, as it has the fonts and reads the pictures, onto sheets that the card
  * gets as textures. The program asks for each one when it is seen first (`packages/core/painter/src/painting.rs`), and again
  * when the view is zoomed.
  */
+import { toned } from '../tone';
 import type { Letters, Stamped } from './flat';
 import { placed, realOf } from './forms';
-import { drawLines } from './letterLines';
 
 /** The sides of a sheet, in dots. */
 const SIDE = 2048;
@@ -40,6 +39,9 @@ type Kept = { readonly asked: string; readonly said: number[] };
 const fontOf = ({ look }: Letters): string =>
   `${look['font-style']} ${look['font-weight']} ${look['font-size']}px ${look['font-family']}`;
 const isSeen = (color: string): boolean => color !== 'none' && color !== 'transparent';
+/** Where the lines at letters are, and how thick, in parts of their size. */
+const LINES = { underline: 0.1, 'line-through': -0.31 };
+const THICK = 0.07;
 
 export class Stamps {
   readonly #gl: WebGL2RenderingContext;
@@ -248,7 +250,10 @@ export class Stamps {
           to.fillStyle = color;
           to.globalAlpha = realOf(look['fill-opacity'], 1);
           to.fillText(text, start + left, y + down);
-          drawLines(to, lines, { x: start + left, base: y + down, width: wide }, size);
+          Object.entries(LINES).forEach(([name, at]) => {
+            if (!lines.includes(name)) return;
+            to.fillRect(start + left, y + down + (at - THICK / 2) * size, wide, THICK * size);
+          });
         });
       },
     };

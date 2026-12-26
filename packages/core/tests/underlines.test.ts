@@ -1,14 +1,15 @@
-/** The kinds of lines under letters: in pictures, on the graphics card, in CSS, PowerPoint files and styles of texts. */
+/** The kinds of lines under letters: in pictures, in CSS, PowerPoint files and styles of texts. */
 import { describe, expect, test } from 'bun:test';
 
+import type { Mark } from '../src/canvas/marks';
 import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
+import { underline } from '../src/draw/underlines';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { withTextLook } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { richOf, type Diagram, type Page, type RichText, type TextLook } from '../src/model';
-import { drawLines } from '../src/painter/letterLines';
 import { lettersLines, UNDERLINES } from '../src/textFlow';
 import { slideWith, shapeAt, sp } from './deckSamples';
 import { deck, box } from './pptxDeck';
@@ -25,68 +26,64 @@ const pageOf = ({ pages: [page] }: Diagram): Page => {
 };
 
 describe('in a picture', () => {
-  test('a kind says something only where there is a line', () => {
+  test('as CSS, a kind says something only where there is a line', () => {
     const none = { underline: false, strike: false };
     expect(lettersLines(none, { underlineAs: 'wavy' })).toBeUndefined();
     expect(lettersLines({ ...none, strike: true }, { underlineAs: 'wavy' })).toBe('line-through');
     expect(lettersLines({ ...none, underline: true }, {})).toBe('underline');
-    expect(lettersLines({ underline: true, strike: true }, { underlineAs: 'dotted' })).toBe(
-      'underline line-through dotted',
+    expect(lettersLines({ ...none, underline: true }, { underlineAs: 'dotted' })).toBe(
+      'underline dotted',
     );
   });
-  test.each([...UNDERLINES])('%s', (underlineAs) => {
-    expect(drawSvg(holding({ underline: true, underlineAs }))).toContain(
-      `text-decoration="underline ${underlineAs}"`,
-    );
+  const pathsIn = (diagram: Diagram): string[] =>
+    [...drawSvg(diagram).matchAll(/<path [^>]*fill="none"[^>]*>/gu)].map(([one]) => one);
+  test.each([...UNDERLINES])('%s is a shape, and no plain line is there', (underlineAs) => {
+    const diagram = holding({ underline: true, underlineAs, color: '#123456' });
+    expect(pathsIn(diagram)).toHaveLength(1);
+    expect(pathsIn(diagram)[0]).toContain('stroke="#123456"');
+    expect(drawSvg(diagram)).not.toContain('text-decoration');
   });
-  test('one part of a text can have it alone', () => {
-    const text = [{ text: 'a ' }, { text: 'b', underline: true }];
-    const svg = drawSvg(holding({ underlineAs: 'double' }, text));
-    expect(svg.match(/text-decoration="[^"]*"/gu)).toEqual(['text-decoration="underline double"']);
+  test('a plain one is that of the letters', () => {
+    const diagram = holding({ underline: true });
+    expect(pathsIn(diagram)).toHaveLength(0);
+    expect(drawSvg(diagram)).toContain('text-decoration="underline"');
+  });
+  test('the line through the letters stays a plain one', () => {
+    const svg = drawSvg(holding({ underline: true, strike: true, underlineAs: 'wavy' }));
+    expect(svg).toContain('text-decoration="line-through"');
+  });
+  test('one part of a text can have it alone, in its color and where it stands', () => {
+    const text = [{ text: 'aaaa' }, { text: 'b', underline: true, color: '#ff0000' }];
+    const [path = '', ...more] = pathsIn(holding({ underlineAs: 'dotted', align: 'left' }, text));
+    expect(more).toEqual([]);
+    expect(path).toContain('stroke="#ff0000"');
+    expect(Number(/d="M([\d.]+)/u.exec(path)?.[1])).toBeGreaterThan(20);
+  });
+  test('each line of a text has its own', () => {
+    const two = holding({ underline: true, underlineAs: 'double' }, richOf('one\ntwo'));
+    expect(pathsIn(two)).toHaveLength(2);
   });
 });
 
-/** What a canvas was told, with numbers to a tenth. */
-function told(lines: string, width = 100): string[] {
-  const said: string[] = [];
-  const note =
-    (name: string) =>
-    (...all: readonly unknown[]): void => {
-      const numbers = all.flat().map((one) => (typeof one === 'number' ? one.toFixed(1) : ''));
-      said.push(`${name} ${numbers.join(' ')}`.trim());
-    };
-  const names =
-    'save restore beginPath rect clip moveTo lineTo quadraticCurveTo stroke setLineDash';
-  const pen: object = Object.fromEntries(names.split(' ').map((name) => [name, note(name)]));
-  drawLines(pen as CanvasRenderingContext2D, lines, { x: 10, base: 50, width }, 20);
-  return said;
-}
-describe('on the graphics card', () => {
-  test('a plain line is under the letters, and one through them above', () => {
-    expect(told('underline')).toContain('moveTo 10.0 52.0');
-    expect(told('underline')).toContain('lineTo 110.0 52.0');
-    expect(told('line-through')).toContain('moveTo 10.0 43.8');
-    expect(told('underline line-through').filter((one) => one === 'stroke')).toHaveLength(2);
-    expect(told('')).toEqual([]);
-  });
+describe('the shape of it', () => {
+  const drawn = (as: (typeof UNDERLINES)[number], width = 100): Mark['attrs'] =>
+    underline(as, { x: 10, base: 50, width }, 20, '#ff0000').attrs;
   test('two lines stand below each other', () => {
-    expect(told('underline double').filter((one) => one.startsWith('moveTo'))).toEqual([
-      'moveTo 10.0 52.0',
-      'moveTo 10.0 54.8',
-    ]);
+    expect(drawn('double')['d']).toBe('M10 52H110M10 54.8H110');
+    expect(drawn('double')['stroke-dasharray']).toBeUndefined();
   });
-  test('dots are as long as they are thick, and dashes longer, and both end with the line', () => {
-    expect(told('underline dotted')[0]).toBe('setLineDash 1.4 1.4');
-    expect(told('underline dashed')[0]).toBe('setLineDash 4.2 2.8');
-    expect(told('underline dotted').at(-1)).toBe('setLineDash');
+  test('dots are as long as they are thick, and dashes longer', () => {
+    expect(drawn('dotted')).toMatchObject({ d: 'M10 52H110', 'stroke-dasharray': '1.4 1.4' });
+    expect(drawn('dashed')).toMatchObject({ d: 'M10 52H110', 'stroke-dasharray': '4.2 2.8' });
   });
-  test('waves go up and down, to the end of the letters and not over it', () => {
-    const all = told('underline wavy', 24);
-    expect(all).toContain('rect 10.0 33.4 24.0 40.0');
-    const waves = all.filter((one) => one.startsWith('quadraticCurveTo'));
-    expect(waves).toHaveLength(4);
-    const ups = waves.map((one) => Number(one.split(' ')[2]) - 53.4);
-    expect(ups.map(Math.sign)).toEqual([-1, 1, -1, 1]);
+  test('waves go up and down, and end even where the letters do', () => {
+    const steps = String(drawn('wavy', 40)['d']).split('q').slice(1);
+    const numbers = steps.map((step) => step.split(' ').map(Number));
+    expect(numbers).toHaveLength(6);
+    expect(numbers.map(([, up = 0]) => Math.sign(up))).toEqual([-1, 1, -1, 1, -1, 1]);
+    expect(numbers.reduce((sum, step) => sum + (step[2] ?? 0), 0)).toBeCloseTo(40, 0);
+    // A short letter has a whole wave too
+    expect(String(drawn('wavy', 2)['d']).match(/q/gu)).toHaveLength(2);
   });
 });
 
