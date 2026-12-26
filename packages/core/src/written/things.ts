@@ -214,6 +214,8 @@ export type Home = {
   readonly measure?: Measure | undefined;
   /** Is told what the text calls a shape, by the id of that. */
   readonly name?: ((id: string, key: string) => void) | undefined;
+  /** Is told which line of the text one on the page is, by its number among them. */
+  readonly nameLine?: ((id: string, number: number) => void) | undefined;
 };
 /** Shapes and lines for a layer, with the corner of all together at its beginning. */
 export function thingsOf(sketch: Sketch, home: Home): Thing[] {
@@ -238,11 +240,13 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
     things.push(...shapes);
   });
   const ports = portsOf(sketch, boxes);
-  sketch.edges.forEach((edge) => {
+  sketch.edges.forEach((edge, i) => {
     const at = ports.get(edge);
     const [from, to] = [ids.get(edge.from), ids.get(edge.to)];
     if (edge.hidden === true || from === undefined || to === undefined) return;
-    things.push(...linesOf(edge, home, [endAt(from, at?.from), endAt(to, at?.to)]));
+    const lines = linesOf(edge, home, [endAt(from, at?.from), endAt(to, at?.to)]);
+    home.nameLine?.(lines[0]?.id ?? '', i);
+    things.push(...lines);
   });
   return things;
 }
