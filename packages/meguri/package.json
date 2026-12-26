@@ -53,7 +53,8 @@
     }
   },
   "dependencies": {
-    "@meguri-dev/core": "workspace:*"
+    "@meguri-dev/core": "workspace:*",
+    "marked": "^18.4.4"
   },
   "devDependencies": {
     "@najimu/icons": "0.1.3",

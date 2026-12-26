@@ -50,7 +50,7 @@ export type Failure =
 
 /** What the field for a file takes. */
 export const OPENED =
-  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid,.puml,.plantuml,.pu';
+  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {
@@ -104,7 +104,7 @@ export async function download(
     formulas: editor.formulas(),
   };
   const embed = kind.startsWith('drawio.');
-  if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
+  if (kind === 'json' || kind === 'drawio' || kind === 'flow' || kind === 'md') {
     const { extension, type } = DIAGRAM_FILES[kind];
     await saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
   } else if (kind === 'mmd') {

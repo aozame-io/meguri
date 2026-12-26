@@ -36,6 +36,7 @@ Ctrl+S（⌘S）写回您打开的文件。对每个文件，浏览器会询问�
 - 新图保存为 `.megu` 文件。从 `.drawio` 打开的图仍保存为 `.drawio`，因此 draw.io 仍可以打开它。要换成另一种格式，请在“另存为”中选择文件类型。
 - “打开”也可以打开[页面流程图](./editor.md#页面流程图)（`*.flow.json`），保存后仍是 `*.flow.json`。
 - “打开”也可以打开 [Visio 文件](./editor.md#visio-文件)（`.vsdx`）。它会保存为新的 `.megu` 或 `.drawio` 文件，原来的文件保持不变。[Mermaid 文件](./editor.md#mermaid-文件)（`.mmd`）和 PlantUML 文件（`.puml`）也一样。
+- “打开”也可以打开 [Markdown 文件](./editor.md#markdown-文件)（`.md`）。其中每个 Mermaid 图成为一个页面，保存时写回同一个文件。不保存位置和大小。
 - 如果打开之后其他程序更改了文件，应用会在覆盖之前询问。
 - 关闭有未保存更改的窗口之前，会先询问。
 - 从 SVG 或 PNG 打开的图会保存为单独的文件，原来的图片保持不变。

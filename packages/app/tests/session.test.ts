@@ -99,6 +99,31 @@ describe('the two forms', () => {
     expect(offered.slice(2)).toEqual(['.drawio', '.megu']);
   });
 
+  test('a file of Markdown gets the changes of its diagrams back, and nothing else', async () => {
+    const text =
+      '\uFEFF# Plan  \r\n\r\n```mermaid\r\ngraph TD\r\n  a[One] --> b\r\n```\r\n\r\nWords ';
+    const file = fakeFile('plan.md', text);
+    await launched(file);
+    const { opened } = session.state();
+    const [page] = opened.pages;
+    if (page === undefined) throw new Error('no page');
+    const things = page.things.map((thing) =>
+      thing.kind === 'shape' && thing.text.some((run) => run.text === 'One')
+        ? { ...thing, text: [{ text: 'Two' }] }
+        : thing,
+    );
+    session.edit({ ...opened, pages: [{ ...page, things }] });
+    await session.save();
+    expect(file.text).toBe(text.replace('One', 'Two'));
+    const offered: string[] = [];
+    platform().showSaveFilePicker = async ({ types }) => {
+      offered.push(...types.flatMap(({ accept }) => Object.values(accept).flat()));
+      return abort();
+    };
+    await session.saveAs();
+    expect(offered).toEqual(['.md', '.megu', '.drawio']);
+  });
+
   test('a file of a newer version is not opened, and so never written over', async () => {
     const text = writeDiagram(newDiagram('One')).replace(/"version": \d+/u, '"version": 999');
     const file = fakeFile('later.megu', text);
