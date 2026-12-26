@@ -19,7 +19,7 @@ import {
   TrashIcon,
   UndoIcon,
 } from '#icons';
-import { useId, useState } from '#jsx';
+import { useId } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#najimu-ui';
 
 import { AroundItems } from './aroundItems';
@@ -30,6 +30,7 @@ import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { hasText } from './hasText';
 import type { PrintLook } from './printing';
+import type { TemplateWindow } from './templateWindow';
 import { MoreTools, ViewTools } from './viewTools';
 import { languageOf, type DiagramWords } from './words';
 
@@ -42,6 +43,8 @@ export type DiagramBarProps = {
   readOnly: boolean;
   /** The drawings to begin with that the app brings. */
   templates: readonly OwnShape[];
+  /** The window with those and with ours. */
+  templateWindow: TemplateWindow | undefined;
   screens: Screens | undefined;
   /** Whether only the steps of the app are drawn: then there is nothing to draw freely with. */
   hasSteps: boolean;
@@ -81,8 +84,6 @@ export function DiagramBar(props: DiagramBarProps) {
   const hasComments = props.commented || said.length > 0;
   const waiting = said.filter(({ done }) => done !== true).length;
   const fromTextId = useId();
-  const fromTemplateId = useId();
-  const [asked, setAsked] = useState(false);
   // What only looks at a drawing has few tools, and room for all of them
   const isShort = narrow && !readOnly;
   const mayDraw = !readOnly && !props.hasSteps;
@@ -108,12 +109,7 @@ export function DiagramBar(props: DiagramBarProps) {
           onClick={props.onShapes}
         />
       )}
-      <FileMenu
-        {...props}
-        fromTextId={fromTextId}
-        fromTemplateId={fromTemplateId}
-        onTemplates={() => setAsked(true)}
-      />
+      <FileMenu {...props} fromTextId={fromTextId} />
       {between}
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
@@ -236,15 +232,15 @@ export function DiagramBar(props: DiagramBarProps) {
           {isShort ? <MoreTools {...props} /> : null}
           {stage === undefined ? null : (
             <>
-              {props.hasSteps && props.templates.length === 0 ? null : (
+              {props.templateWindow === undefined ? null : (
                 <FromTemplate
-                  id={fromTemplateId}
+                  id={props.templateWindow.id}
                   stage={stage}
                   words={words}
                   language={languageOf(locale)}
                   own={props.templates}
                   onlyOwn={props.hasSteps}
-                  shown={asked}
+                  shown={props.templateWindow.asked}
                 />
               )}
               {props.hasSteps ? null : (

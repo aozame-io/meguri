@@ -10,6 +10,8 @@ import { AppMenu, type MenuItemsOf } from './appMenu';
 import { AroundItems } from './aroundItems';
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';
+import { StartHint } from './startHint';
+import type { TemplateWindow } from './templateWindow';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -27,6 +29,8 @@ export type DrawingProps = {
   items: MenuItemsOf | undefined;
   /** What the browser does not let the menu do; nothing when it did. */
   onFailed: (what: Failure | undefined) => void;
+  /** The window with the drawings to begin with, when there is one. */
+  templates: TemplateWindow | undefined;
 };
 type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   stage: Stage;
@@ -79,6 +83,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
           aria-label={rest.words.canvas}
           aria-describedby={rest.readOnly ? undefined : helpId}
         />
+        <StartHint stage={stage} words={words} templates={rest.templates} />
       </ContextMenu>
       {actionWindow}
       {rest.readOnly ? null : (
@@ -241,12 +246,7 @@ function EditingItems(props: ItemsProps) {
           void copy(() => commands.remove());
         }}
       />
-      <MenuItem
-        title={words.copy}
-        onClick={() => {
-          void copy();
-        }}
-      />
+      <MenuItem title={words.copy} onClick={() => void copy()} />
       <PictureItem {...props} />
       {pasteItem}
       <MenuItem title={words.duplicate} onClick={() => commands.duplicate()} />

@@ -14,11 +14,12 @@ import { isPlayable, startsOn } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, PlayIcon, ResetIcon } from '#icons';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#najimu-ui';
+import { Button, Dialog, DialogActions, Muted, Select, Tool, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';
 
+import bar from './diagram.module.css';
 import s from './play.module.css';
 
 export type PlayProps = { stage: Stage; words: DiagramWords; screens: Screens | undefined };
@@ -190,11 +191,15 @@ export function PlayButton(props: PlayProps) {
   if (!isPlayable(stage.editor.diagram(), page)) return null;
   return (
     <>
-      <ToolButton
-        icon={<PlayIcon />}
-        label={words.play}
+      <Tool
+        className={bar['try']}
+        aria-label={words.play}
+        title={words.play}
         onClick={() => setBegan(beginning(props))}
-      />
+      >
+        <PlayIcon />
+        {words.playShort}
+      </Tool>
       <Dialog id={id} title={words.play} wide onClose={() => setBegan(undefined)}>
         {began === undefined ? null : <Played began={began} words={words} />}
         <DialogActions>

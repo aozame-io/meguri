@@ -26,7 +26,7 @@ import { turnToEvening } from './diagramModes';
 import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
 import { takeOffers } from './diagramOffers';
-import { putBetween } from './diagramOntoLine';
+import { liftByFinger, putBetween } from './diagramOntoLine';
 import { addPaint, pullSun } from './diagramPaints';
 import {
   changeOwner,
@@ -47,6 +47,7 @@ import {
 import { askOnTop } from './diagramPassages';
 import { formLine, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
+import { beginPrototype } from './diagramPrototype';
 import {
   chooseFirst,
   findAction,
@@ -69,6 +70,7 @@ import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
+  liftByFinger,
   putBetween,
   pullSun,
   editTimes,
@@ -86,6 +88,7 @@ export const plays = {
   growBadge,
   layInGrid,
   playVideo,
+  beginPrototype,
   putSection,
   sizeFrame,
   answerCard,

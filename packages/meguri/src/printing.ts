@@ -8,6 +8,7 @@ import {
   type Formulas,
   type Page,
   type ScreenPictures,
+  type Stage,
 } from '@meguri-dev/core';
 import { framesOn, mark, svgText } from '@meguri-dev/core/internal';
 
@@ -161,6 +162,18 @@ export function printed(
     ...pages.map(({ body }) => body),
     '</body></html>',
   ].join('');
+}
+
+/** Prints what the editor shows, once the pictures of the screens in it are there. */
+export async function printStage(
+  stage: Stage | undefined,
+  name: string,
+  look: PrintLook,
+): Promise<void> {
+  if (stage === undefined) return;
+  const formulas = stage.editor.formulas();
+  const screens = await stage.screenPictures();
+  printDiagram(stage.editor.diagram(), name, { formulas, screens }, look);
 }
 
 /** Opens the browser's window for printing. */

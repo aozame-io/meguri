@@ -22,10 +22,11 @@ import { filesOf, type ClickEvent, type FieldEvent } from './events';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
 import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
-import { printDiagram, type PrintLook } from './printing';
+import { printStage } from './printing';
 import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
+import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
@@ -157,12 +158,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const save = async (...wanted: Wanted): Promise<void> => {
     if (stage !== undefined) setFailed(await download(stage, { name, words }, ...wanted));
   };
-  const print = async (look: PrintLook): Promise<void> => {
-    if (stage === undefined) return;
-    const formulas = stage.editor.formulas();
-    const screens = await stage.screenPictures();
-    printDiagram(stage.editor.diagram(), name, { formulas, screens }, look);
-  };
   const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect' | 'text'): void => {
     setPanels((before: Panels) => toggled(before, which));
   };
@@ -172,7 +167,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (by?.detail !== 0) hostRef.current?.focus({ preventScroll: true });
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
-  const { onSave } = props;
+  const { onSave, templates: own = [] } = props;
+  const templates = useTemplateWindow(props.workflow === undefined || own.length > 0);
   const editor = stage?.editor;
   const isWriting = editor?.state().typing !== undefined;
   return (
@@ -185,7 +181,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
         words={words}
         locale={locale}
         readOnly={readOnly}
-        templates={props.templates ?? []}
+        templates={own}
+        templateWindow={templates}
         screens={catalogs.screens}
         hasSteps={props.workflow !== undefined}
         narrow={panels.narrow}
@@ -215,7 +212,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           void save(...wanted);
         }}
         onPrint={(look) => {
-          void print(look);
+          void printStage(stage, name, look);
         }}
       />
       <input
@@ -233,9 +230,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
         </Notice>
       )}
       <div className={s['body']}>
-        {readOnly || !panels.shapes ? null : (
+        {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
+            isShown={panels.shapes}
             stage={stage}
             words={words}
             steps={props.workflow?.steps}
@@ -259,6 +257,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           readOnly={readOnly}
           asked={asked}
           items={props.menuItems}
+          templates={readOnly ? undefined : templates}
           onFailed={setFailed}
         />
         <OverCanvas

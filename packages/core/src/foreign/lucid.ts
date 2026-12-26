@@ -4,10 +4,6 @@ import { readCsv, type Row } from '../written/csvText';
 import type { SketchEdge, SketchGroup, SketchNode } from '../written/sketch';
 import { thingsOf } from '../written/things';
 
-/** The column names are written with and without capitals. */
-export const isLucid = (text: string): boolean =>
-  /^\uFEFF?"?id"?,"?name"?,"?shape library"?,"?page id"?,/iu.test(text);
-
 const FORMS: Readonly<Record<string, string>> = {
   decision: 'rhombus',
   terminator: 'terminator',

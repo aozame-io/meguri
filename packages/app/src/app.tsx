@@ -8,8 +8,8 @@ import { DiagramEditor, type Diagram } from 'meguri/preact';
 
 import { useEffect, useState } from '#jsx';
 
-import { keepCatalogs, keptCatalogs } from './catalogs';
 import { formOf } from './format';
+import { CATALOGS, keep, kept, OPEN_SHAPES } from './kept';
 import { platform } from './platform';
 import type { Session } from './session';
 import type { Language, Words } from './words';
@@ -44,7 +44,8 @@ function onKey(session: Session, event: KeyboardEvent): void {
 export function App({ language, words, session, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
   const [explained, setExplained] = useState(false);
-  const [catalogUrls, setCatalogUrls] = useState(keptCatalogs);
+  const [catalogUrls, setCatalogUrls] = useState(() => kept(CATALOGS) ?? []);
+  const [openShapes, setOpenShapes] = useState(() => kept(OPEN_SHAPES));
   /** The file whose note was closed. */
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
@@ -144,10 +145,15 @@ export function App({ language, words, session, pwa }: AppProps) {
           onSave={() => void session.save()}
           formulas={mathjax}
           iconSets={ICON_SETS}
+          {...(openShapes && { defaultOpenShapes: openShapes })}
+          onOpenShapesChange={(names) => {
+            setOpenShapes(names);
+            keep(OPEN_SHAPES, names);
+          }}
           catalogUrls={catalogUrls}
           onCatalogUrlsChange={(urls) => {
             setCatalogUrls(urls);
-            keepCatalogs(urls);
+            keep(CATALOGS, urls);
           }}
         />
         {asked === undefined ? null : (

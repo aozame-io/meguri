@@ -26,6 +26,10 @@ export type PlayWords = DeedWords &
     playEnd: string;
     /** What to do about that, for whoever can edit the drawing. */
     playHint: string;
+    /** On the button, a part of its name. */
+    playShort: string;
+    /** Other words by which that button is found. */
+    playFinds: string;
     playClose: string;
     /** How the screen that a line leads to comes. */
     passage: string;
@@ -66,7 +70,10 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playOn: 'Seen on',
     playDevices: { none: 'No device', phone: 'Phone', tablet: 'Tablet', computer: 'Computer' },
     playEnd: 'Nothing leads on from here.',
-    playHint: 'Draw a line from a button to another screen, and a press on it leads there.',
+    playHint:
+      'Choose a button and take a screen from “A press leads to”, or draw a line to one. A press on it then leads there.',
+    playShort: 'Try',
+    playFinds: 'prototype preview play present simulate run',
     playClose: 'Close',
     passage: 'While you try the screens',
     passageAs: 'The next screen',
@@ -142,7 +149,10 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
       computer: 'パソコン',
     },
     playEnd: 'ここから進む先はありません。',
-    playHint: 'ボタンからほかの画面へ線を引くと、押して進めるようになります。',
+    playHint:
+      'ボタンを選んで「押すと進む画面」を決めるか、ほかの画面へ線を引くと、押して進めるようになります。',
+    playShort: '試す',
+    playFinds: 'プロトタイプ 試作 再生 プレビュー 実行 デモ',
     playClose: '閉じる',
     passage: '画面を試すときの動き',
     passageAs: '次の画面の出方',
@@ -213,7 +223,9 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     playOn: '显示设备',
     playDevices: { none: '无设备', phone: '手机', tablet: '平板电脑', computer: '电脑' },
     playEnd: '从这里没有后续页面。',
-    playHint: '从按钮向其他页面画一条线，点按按钮即可前往。',
+    playHint: '选中按钮并设置“点按后前往”，或向其他页面画一条线，点按按钮即可前往。',
+    playShort: '试用',
+    playFinds: '原型 预览 播放 演示 运行',
     playClose: '关闭',
     passage: '试用页面时的动画',
     passageAs: '下一页面的出现方式',

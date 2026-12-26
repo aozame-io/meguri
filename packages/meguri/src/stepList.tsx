@@ -28,7 +28,11 @@ export function StepList({ steps, stage, words, onAdded }: StepListProps) {
             className={s['own-shape']}
             title={kind.title}
             onPointerDown={(event: PressEvent) =>
-              dragIn(event, () => stage, stepStamp(kind, stage.editor.measure))
+              dragIn(event, {
+                stage: () => stage,
+                what: stepStamp(kind, stage.editor.measure),
+                onAdded,
+              })
             }
             onClick={(event: ClickEvent) => {
               stage.commands.addToMiddle(stepStamp(kind, stage.editor.measure));

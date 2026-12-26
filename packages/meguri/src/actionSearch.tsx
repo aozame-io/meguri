@@ -20,7 +20,12 @@ const nameOf = (el: Element): string => {
 };
 
 /** All that can be pressed in the editor now, also in the menus that are closed. The buttons say it themselves, so that no list has to be kept beside them. */
-function actionsIn(editor: Element, own: string): Command[] {
+function actionsIn(editor: Element, words: DiagramWords): Command[] {
+  const own = words.findAction;
+  const finds = new Map([
+    [words.play, words.playFinds],
+    [words.fromTemplate, words.templateFinds],
+  ]);
   const named = Array.from(editor.querySelectorAll<HTMLElement>(PRESSED), (el) => {
     const part = el.closest('section[aria-label]');
     const name = nameOf(el);
@@ -36,7 +41,12 @@ function actionsIn(editor: Element, own: string): Command[] {
     if (label === '' || label === own || found.has(label) || el.closest(LEFT_OUT) !== null) return;
     found.set(label, el);
   });
-  return Array.from(found, ([label, el]) => ({ id: label, title: label, onRun: () => el.click() }));
+  return Array.from(found, ([label, el]) => ({
+    id: label,
+    title: label,
+    keywords: finds.get(label) ?? '',
+    onRun: () => el.click(),
+  }));
 }
 
 /** The window that finds an action by its name, and what opens it. Ctrl+K does so too. */
@@ -50,7 +60,7 @@ export function useActionSearch(
     const editor = hostRef.current?.closest('section');
     const palette = document.querySelector(`#${CSS.escape(id)}`);
     if (!editor || !(palette instanceof HTMLDialogElement) || palette.open) return;
-    setCommands(actionsIn(editor, words.findAction));
+    setCommands(actionsIn(editor, words));
     palette.showModal();
   };
   const findRef = useRef(find);

@@ -26,6 +26,22 @@ function write(text: string): void {
 const kinds = (things: ReturnType<typeof thingsOf>): string =>
   things.map((thing) => (thing.kind === 'shape' ? thing.shape : thing.kind)).join(' ');
 
+test('says what of a dump did not come into the drawing', async () => {
+  const editor = await open();
+  dialogOf('Insert from text').showModal();
+  write(
+    'CREATE TABLE a (b int CHECK (b > 0)); CREATE VIEW v AS SELECT 1; CREATE VIEW w AS SELECT 2',
+  );
+  await click('Insert');
+  await flush();
+  expect(editor.edits()).toBe(1);
+  const [said, ...others] = all('dialog').filter((el) => el.hasAttribute('open'));
+  expect(others).toEqual([]);
+  expect(said?.textContent).toContain('CHECK (1), VIEW (2)');
+  // It stays to be read beside the button for the text
+  expect(all('aside section').some((el) => el.textContent.includes('VIEW (2)'))).toBe(true);
+});
+
 test('puts the diagram on the page as one step, and says what it cannot read', async () => {
   const editor = await open();
   const dialog = dialogOf('Insert from text');

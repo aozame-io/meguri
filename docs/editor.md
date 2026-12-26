@@ -212,6 +212,10 @@ The name comes from the file, so look it up in a list of your own and do not tak
 With `screenList`, the format panel has a field to choose the screen of a shape: `[{ name, title, group }]`, where `name`
 is what `screens` is asked for.
 
+To begin a prototype, put “Prototype of an app” from the [templates](#templates) on a page and press “Try”: it is a small shop to
+go through. For screens of your own, take “Phone screen” from the list of shapes twice, put a button on the first one, and
+choose the second one from “A press leads to” in the format panel. That draws the line, which can be drawn by hand as well.
+
 “Try the screens” in the bar shows them one at a time, from the chosen one or the first, and goes on as the lines say.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
 seen while you try the screens. Press beside the buttons, and for a moment you see where they are. The other moves are buttons below the screen. A page of your own has the button too, as
@@ -333,9 +337,11 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## Templates
 
-“Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and
+“Insert a template” in the File menu has sixteen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
 ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
 there already, in the language of the editor, and is made of ordinary shapes and lines.
+
+A page with nothing on it shows a button for this too, until the first shape is there.
 
 With `templates` the app adds its own, which come first. `drawing` is the text of a `.drawio` file, of which the first
 page is taken:
@@ -564,11 +570,15 @@ it, and one that you open stays open for the next shape too.
 | To do this                   | On the glass                                                                 |
 | ---------------------------- | ---------------------------------------------------------------------------- |
 | Choose                       | Tap it                                                                       |
+| Add something from the list  | Tap it, or hold a finger on it for a moment and drag it to its place         |
 | Move something               | Drag what is chosen, or hold a finger on anything for a moment and then drag |
 | Move the view, zoom          | Drag anything that is not chosen, or an empty place; two fingers zoom        |
 | Write                        | Tap a shape twice, or an empty place for a new text                          |
 | Choose several               | Hold a finger on an empty place for a moment, and drag a frame around them   |
 | See what can be done with it | Hold a finger on it, and lift it                                             |
+
+The list closes when something was put on the page, and opens again as it was left: with the same kinds open, at the same
+place. While you drag something out of it, it makes way where it lies over the drawing.
 
 Apple Pencil and other styluses work as a mouse does: they draw a frame on an empty place at once. While one draws, the
 hand may lie on the glass. When the keyboard comes up, the drawing moves so that the text stays in sight. With a real keyboard
@@ -1508,15 +1518,19 @@ FK, NN  user_id: bigint = 0  (who ordered)
 ```
 
 Before the name stand the keys: `PK` for the primary key, `FK` for a foreign key, `NN` for a required column (`NOT NULL`), and `UK`
-for a unique one. Columns that are only unique together have the same number: `UK1`. The name of the table can have a description
+for a unique one, and `IX` for an index. Columns that are only unique together, or in one index, have the same number: `UK1`, `IX1`. A second
+number is their place when it is not that of the rows: `IX1.2`. The name of the table can have a description
 in brackets as well.
 
 With nothing chosen, “Check of the tables” in the format panel says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
 “Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
-document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes, `CHECK` and `ON UPDATE`
-are not kept, neither when SQL is read nor when it is written.
+document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes get names of their own.
+
+A drawing does not hold all that a database can have. When you insert SQL with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
+expression, another order), a window says what did not come into the drawing and how often, and so does the format panel
+with the whole diagram chosen. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
 
 In code, `writeSql` does the same. It works on a server too, and throws a `DiagramError` when there is no such table on the page.
 
@@ -2118,6 +2132,8 @@ Working on a drawing together.
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
 | `iconSets`            | `readonly IconSet[]`                    | Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.       |
+| `defaultOpenShapes`   | `readonly string[]`                     | The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out.                                                                                                                                        |
+| `onOpenShapesChange`  | `(names: readonly string[]) => void`    | A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.                                                                                                                                                    |
 | `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                  |
 | `colors`              | `readonly ColorChoice[]`                | The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.                                                                                                             |
 | `fonts`               | `readonly string[]`                     | The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.                                                                                                                                                             |

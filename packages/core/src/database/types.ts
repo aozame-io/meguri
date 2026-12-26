@@ -81,6 +81,9 @@ export function typeIn(dialect: Dialect, { type, standard, keys }: ColumnText): 
       : { type: serial, countsUp: dialect === 'mysql' };
   if (dialect === 'postgres' && word === 'tinyint' && rest === '(1)')
     return { type: 'boolean', countsUp };
+  // MySQL has no keys over texts of any length
+  if (dialect === 'mysql' && word === 'text' && keys.some((key) => /^(?:PK|FK|UK)/u.test(key)))
+    return { type: 'varchar(255)', countsUp };
   const name = NAMES[dialect][word];
   if (word === '') return { type: dialect === 'mysql' ? 'varchar(255)' : 'text', countsUp };
   if (dialect !== 'mysql' && WHOLE.has(word))
@@ -101,7 +104,10 @@ export function valueIn(dialect: Dialect, standard: string, type: string): strin
   const bare = standard.replace(/::[\w ]+(?:\(\d+\))?$/u, '');
   if (dialect === 'mysql') {
     if (/^gen_random_uuid\(\)$/iu.test(bare)) return '(uuid())';
-    return LONG.test(type.toLowerCase()) && !bare.startsWith('(') ? `(${bare})` : bare;
+    // Of what is worked out, only the time of now stands there without brackets
+    const isWorkedOut = /^(?!now\b|current_|localtime)\w+\(/iu.test(bare);
+    const needs = isWorkedOut || LONG.test(type.toLowerCase());
+    return needs && !bare.startsWith('(') ? `(${bare})` : bare;
   }
   if (/^now\(\)$/iu.test(bare)) return 'CURRENT_TIMESTAMP';
   return /^\w+\(/u.test(bare) ? `(${bare})` : bare;

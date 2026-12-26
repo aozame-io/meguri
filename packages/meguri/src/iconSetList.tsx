@@ -17,9 +17,15 @@ import s from './palette.module.css';
 
 type Common = { stage: () => Stage | undefined; words: DiagramWords; onAdded: OnAdded };
 
-type LaterProps = { title: string; level: 3 | 4; onOpen?: () => void; children: () => ReactNode };
+type LaterProps = {
+  title: string;
+  level: 3 | 4;
+  open?: boolean;
+  onOpen?: () => void;
+  children: () => ReactNode;
+};
 /** What is in it is made when it is opened: hundreds of pictures would slow down the whole list. */
-function Later({ title, level, onOpen, children }: LaterProps) {
+function Later({ title, level, open = false, onOpen, children }: LaterProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const latestRef = useRef(onOpen);
@@ -33,12 +39,13 @@ function Later({ title, level, onOpen, children }: LaterProps) {
       setIsOpen(true);
       latestRef.current?.();
     };
+    toggled();
     details?.addEventListener('toggle', toggled);
     return () => details?.removeEventListener('toggle', toggled);
   }, []);
   return (
     <div ref={ref}>
-      <Disclosure title={title} level={level}>
+      <Disclosure title={title} level={level} open={open}>
         {isOpen ? children() : null}
       </Disclosure>
     </div>
@@ -68,7 +75,7 @@ function OnePart({ part, parts, stage, onAdded }: OnePartProps) {
         className={cx(s['own-shape'], s['part'], part.kind === 'plan' && s['plan'])}
         title={name}
         aria-label={name}
-        onPointerDown={(event: PressEvent) => dragIn(event, stage, things())}
+        onPointerDown={(event: PressEvent) => dragIn(event, { stage, what: things(), onAdded })}
         onClick={(event: ClickEvent) => {
           const commands = stage()?.commands;
           if (part.kind === 'plan') {
@@ -106,13 +113,13 @@ export function PartList({ shown, ...given }: PartsProps) {
   );
 }
 
-type IconSetListProps = Common & ReadSet & { onOpen: () => void };
+type IconSetListProps = Common & ReadSet & { open: boolean; onOpen: () => void };
 /** All that is in a set, by its groups. */
-export function IconSetList({ set, parts, onOpen, ...common }: IconSetListProps) {
+export function IconSetList({ set, parts, open, onOpen, ...common }: IconSetListProps) {
   const { words } = common;
   const { name, credit } = set;
   return (
-    <Later title={name} level={3} onOpen={onOpen}>
+    <Later title={name} level={3} open={open} onOpen={onOpen}>
       {() => (
         <div className={s['kind-rows']}>
           {typeof parts === 'string' ? (
