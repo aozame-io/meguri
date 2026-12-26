@@ -192,6 +192,13 @@ function LimitRows({ editor, words, ids, sizing }: SomeProps & { sizing: Sizing 
   );
 }
 
+/** A text is as large as its letters from the start. */
+const isPlainText = ({ shape, sizing = {} }: Shape): boolean =>
+  shape === 'text' &&
+  Object.entries(sizing).every(
+    ([side, by]) => (side === 'width' || side === 'height') && by === 'content',
+  );
+
 /** How a frame puts what lies in it in a row, and what the sides of a shape go by. */
 export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Shape }) {
   const can = sizingsFor(editor.scene().family, shape);
@@ -206,7 +213,9 @@ export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Sh
       <Fold
         editor={editor}
         title={words.stack}
-        isSet={stack !== undefined || shape.sizing !== undefined || isInOne}
+        isSet={
+          stack !== undefined || isInOne || (shape.sizing !== undefined && !isPlainText(shape))
+        }
       >
         {isStack ? (
           <ChooseRow

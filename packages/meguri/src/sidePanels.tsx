@@ -41,6 +41,7 @@ export function SidePanels(given: SidePanelsProps) {
     catalogs,
     onDownload,
     onText,
+    narrow: panels.narrow,
   };
   return (
     <>

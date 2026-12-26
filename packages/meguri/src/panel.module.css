@@ -66,8 +66,8 @@
 
 .checks {
   display: flex;
-  flex-direction: column;
-  gap: var(--najimu-space-xs);
+  flex-wrap: wrap;
+  gap: var(--najimu-space-xs) var(--najimu-space-m);
 }
 
 .tools {

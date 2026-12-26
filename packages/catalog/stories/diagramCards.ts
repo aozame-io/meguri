@@ -2,7 +2,7 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, unfold, type Steps } from './diagramPanels';
 
 /** Chooses all cards, puts the same gap between them, and names them. */
 export async function changeCards(steps: Steps): Promise<void> {
@@ -15,6 +15,7 @@ export async function changeCards(steps: Steps): Promise<void> {
   await expect(gap).toHaveValue(null);
   await userEvent.type(gap, '16');
   await waitFor(() => expect(gap).toHaveValue(16));
+  await unfold(canvas, userEvent, 'Text and names of all');
   const part = within(canvas.getByRole('region', { name: 'Text and names of all' }));
   await userEvent.type(part.getByRole('textbox', { name: 'Names' }), 'Day #');
   const give = part.getByRole('button', { name: 'Give names' });

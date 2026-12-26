@@ -563,7 +563,8 @@ shows with which. A side that you pull stops at the edges of others too.
 Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 
 The format panel shows what most drawings need: the place, the look and the text. The rest is closed under its title, such
-as “Auto layout”, “More about the text”, “Tags” and “Link and data”. A part is open where the chosen shape has something in
+as “Auto layout”, “More about the text”, “More about the line”, “Tags” and “Link and data”. With several shapes chosen,
+so are “Make one shape” and “Arrange by the lines”, and on a phone “Position and size”. A part is open where the chosen shape has something in
 it, and one that you open stays open for the next shape too.
 
 ### Phones, tablets and Apple Pencil
@@ -891,7 +892,8 @@ Under “Line” in the format panel a line gets its way, its signs and what it 
 - **Line kind** is one line, two lines, a broad arrow, a pipe, a wire with stripes, or a line with another color inside. The
   last four have a color of their own, and those with a breadth a field for it
 - **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
-- **Gap at start** and **Gap at end** keep the line away from the shape
+- **Gap at start** and **Gap at end** keep the line away from the shape. They are under “More about the line”, as the
+  sizes of the ends, the flow and the crossings are
 
 `.drawio` files say all of this in the words of diagrams.net, such as `edgeStyle=entityRelationEdgeStyle`, `shape=pipe` and
 `sourcePerimeterSpacing`.

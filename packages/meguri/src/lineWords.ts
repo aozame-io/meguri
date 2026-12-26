@@ -16,6 +16,8 @@ export type LineWords = {
   /** How much broader the head of a broad arrow is. */
   headWidth: string;
   lineFill: string;
+  /** What few need of a line. */
+  moreLine: string;
   /** Of the signs at the ends. */
   startSize: string;
   endSize: string;
@@ -50,6 +52,7 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
     bodyWidth: 'Breadth',
     headWidth: 'Extra breadth of the head',
     lineFill: 'Color inside the line',
+    moreLine: 'More about the line',
     startSize: 'Start size',
     endSize: 'End size',
     startGap: 'Gap at start',
@@ -80,6 +83,7 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
     bodyWidth: '線の幅',
     headWidth: '矢じりの張り出し',
     lineFill: '線の中の色',
+    moreLine: '線の細かい設定',
     startSize: '始点の大きさ',
     endSize: '終点の大きさ',
     startGap: '始点のすき間',
@@ -110,6 +114,7 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
     bodyWidth: '线的宽度',
     headWidth: '箭头加宽',
     lineFill: '线内颜色',
+    moreLine: '更多线条设置',
     startSize: '起点大小',
     endSize: '终点大小',
     startGap: '起点间距',

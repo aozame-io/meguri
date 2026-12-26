@@ -1,20 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Catalog, Commands, Look, Shape } from '@meguri-dev/core';
-import {
-  canPaint,
-  canRound,
-  CELL,
-  DASHES,
-  dashName,
-  fromCatalog,
-  isByRule,
-  lookSeen,
-  SKETCH_FILLS,
-  withTableLook,
-} from '@meguri-dev/core/internal';
-
-import { Choice, Muted } from '#najimu-ui';
+import type { Catalog, Commands } from '@meguri-dev/core';
+import { canPaint, CELL, fromCatalog, isByRule, lookSeen } from '@meguri-dev/core/internal';
 
 import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';
@@ -33,12 +20,10 @@ import { ContainerPart } from './containerPart';
 import { DataProblems } from './dataTablePart';
 import { DeedPart } from './deedPart';
 import type { Wanted } from './downloads';
-import { EdgeRows } from './edgeRows';
 import { EffectsPart } from './effectsPart';
 import { EnterPart } from './enterPart';
 import { ExportPart } from './exportPart';
-import { ChooseRow, ColorRow, NumberRow } from './fields';
-import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
+import { PagePart, PlacePart, type PanelProps } from './formatParts';
 import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
@@ -47,6 +32,7 @@ import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
+import { LookPart } from './lookPart';
 import { MotionPart } from './motionPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
@@ -64,111 +50,6 @@ import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
 import { WayPart } from './wayPart';
 
-import s from './panel.module.css';
-
-function LookPart({
-  editor,
-  words,
-  ids,
-  look,
-  shape,
-  byRule,
-}: SomeProps & { look: Look; shape: Shape | undefined; byRule: boolean }) {
-  const set = (change: Partial<Look>, group?: string): void => {
-    editor.edit((page) => withTableLook(page, ids, change), group === undefined ? {} : { group });
-  };
-  return (
-    <section className={s['part']} aria-label={words.look}>
-      <h3 className={s['title']}>{words.look}</h3>
-      {byRule ? <Muted>{words.byRule}</Muted> : null}
-      {shape === undefined ? null : (
-        <ColorRow
-          words={words}
-          label={words.fill}
-          value={look.fill}
-          standard="#ffffff"
-          onChange={(fill) => set({ fill, gradient: undefined }, 'fill')}
-        />
-      )}
-      <ColorRow
-        words={words}
-        label={words.stroke}
-        value={look.stroke}
-        standard="#000000"
-        onChange={(stroke) => set({ stroke }, 'stroke')}
-      />
-      <NumberRow
-        label={words.strokeWidth}
-        value={look.strokeWidth}
-        min={0}
-        max={100}
-        step={0.5}
-        onChange={(strokeWidth) => set({ strokeWidth }, 'width')}
-      />
-      <ChooseRow
-        label={words.dash}
-        value={dashName(look.dash)}
-        options={[
-          ['solid', words.dashes.solid],
-          ['dashed', words.dashes.dashed],
-          ['dotted', words.dashes.dotted],
-        ]}
-        onChange={(name) => set({ dash: DASHES[name] ?? [] })}
-      />
-      <NumberRow
-        label={words.opacity}
-        value={look.opacity * 100}
-        min={0}
-        max={100}
-        step={5}
-        unit="%"
-        onChange={(percent) => set({ opacity: percent / 100 }, 'opacity')}
-      />
-      <div className={s['checks']}>
-        {shape === undefined || canRound(shape.shape) ? (
-          <Choice
-            type="checkbox"
-            checked={look.rounded}
-            onChange={(rounded: boolean) => set({ rounded })}
-          >
-            {words.rounded}
-          </Choice>
-        ) : null}
-        {shape === undefined ? null : (
-          <Choice
-            type="checkbox"
-            checked={look.shadow}
-            onChange={(shadow: boolean) => set({ shadow })}
-          >
-            {words.shadow}
-          </Choice>
-        )}
-        <Choice
-          type="checkbox"
-          checked={look.sketch !== undefined}
-          onChange={(on: boolean) => set({ sketch: on ? { fill: 'hachure' } : undefined })}
-        >
-          {words.sketch}
-        </Choice>
-      </div>
-      {shape === undefined ? null : (
-        <EdgeRows editor={editor} words={words} ids={ids} look={look} shape={shape} />
-      )}
-      {shape === undefined || look.sketch === undefined ? null : (
-        <ChooseRow
-          label={words.sketchFill}
-          value={look.sketch.fill}
-          options={SKETCH_FILLS.map((fill) => [fill, words.sketchFills[fill]])}
-          onChange={(to) => {
-            const fill = SKETCH_FILLS.find((one) => one === to) ?? 'hachure';
-            set({ sketch: { ...look.sketch, fill } });
-          }}
-        />
-      )}
-    </section>
-  );
-}
-
 export type FormatPanelProps = PanelProps & {
   commands: Commands;
   math: boolean;
@@ -177,6 +58,8 @@ export type FormatPanelProps = PanelProps & {
   onDownload: (...wanted: Wanted) => Promise<void>;
   /** Opens the text beside the drawing. */
   onText: () => void;
+  /** Little room, below the drawing. */
+  narrow: boolean;
 };
 /** How the chosen things look and where they are; with nothing chosen, the page. */
 export function FormatPanel({
@@ -188,6 +71,7 @@ export function FormatPanel({
   catalogs,
   onDownload,
   onText,
+  narrow,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
@@ -203,7 +87,7 @@ export function FormatPanel({
         <GuidesPart editor={editor} commands={commands} words={words} />
         <StylesPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
-        <LayoutPart commands={commands} words={words} />
+        <LayoutPart editor={editor} commands={commands} words={words} />
         <LayersPart editor={editor} words={words} />
         <TagsPart commands={commands} words={words} />
       </>
@@ -236,7 +120,6 @@ export function FormatPanel({
         />
       )}
       <EnterPart commands={commands} words={words} />
-      <KindPart commands={commands} words={words} />
       <TablePart editor={editor} commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
@@ -244,17 +127,22 @@ export function FormatPanel({
       <ChartPart key={`chart ${ids.join(' ')}`} commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       {chosen.length < 2 ? null : (
-        <SeveralPart key={`several ${ids.join(' ')}`} commands={commands} words={words} />
+        <SeveralPart
+          key={`several ${ids.join(' ')}`}
+          editor={editor}
+          commands={commands}
+          words={words}
+        />
       )}
       <ScalePart commands={commands} words={words} />
       {single === undefined ? null : isText ? (
         <OnLinePart {...some} shape={single} />
       ) : (
-        <PlacePart {...some} shape={single} />
+        <PlacePart {...some} narrow={narrow} shape={single} />
       )}
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
-      <CombinePart key={ids.join(' ')} commands={commands} words={words} />
-      <LayoutPart commands={commands} words={words} />
+      <CombinePart key={ids.join(' ')} editor={editor} commands={commands} words={words} />
+      <LayoutPart editor={editor} commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
@@ -273,6 +161,7 @@ export function FormatPanel({
           <PaintsPart {...some} commands={commands} look={look} />
         </>
       )}
+      <KindPart commands={commands} words={words} />
       {shape === undefined || isCell || isText ? null : <FormPart {...some} shape={shape} />}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       <WayPart key={`way ${ids.join(' ')}`} editor={editor} commands={commands} words={words} />

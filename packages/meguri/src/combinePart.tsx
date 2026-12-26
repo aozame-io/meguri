@@ -7,7 +7,8 @@ import { PencilIcon } from '#icons';
 import { useState } from '#jsx';
 import { Button, Muted, ToolButton } from '#najimu-ui';
 
-import type { DiagramWords } from './words';
+import { Fold } from './fold';
+import type { PanelProps } from './formatParts';
 
 import s from './panel.module.css';
 
@@ -20,7 +21,7 @@ const DRAWINGS: Readonly<Record<Combine, { filled: string; left?: string }>> = {
 };
 
 /** Makes one shape of several chosen ones, and changes how it was made. */
-export function CombinePart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+export function CombinePart({ editor, commands, words }: PanelProps & { commands: Commands }) {
   const [isEmpty, setIsEmpty] = useState(false);
   const made = commands.madeBy();
   if (made === undefined && !commands.canCombine()) return null;
@@ -28,48 +29,49 @@ export function CombinePart({ commands, words }: { commands: Commands; words: Di
   const isShown = commands.pieced() !== undefined;
   return (
     <section className={s['part']} aria-label={title}>
-      <h3 className={s['title']}>{title}</h3>
-      <div className={s['tools']}>
-        {COMBINES.map((how) => (
-          <ToolButton
-            key={how}
-            icon={
-              <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
-                <path d={DRAWINGS[how].filled} fill="currentColor" />
-                <path d={DRAWINGS[how].left ?? ''} fill="none" stroke="currentColor" />
-              </svg>
-            }
-            label={words.combines[how]}
-            pressed={made === undefined ? undefined : made === how}
-            onClick={() =>
-              setIsEmpty(!(made === undefined ? commands.combine(how) : commands.remake(how)))
-            }
-          />
-        ))}
-        {made === undefined ? null : (
-          <ToolButton
-            icon={<PencilIcon />}
-            label={words.editPieces}
-            pressed={isShown}
-            onClick={() => {
-              if (isShown) commands.endPieces();
-              else commands.showPieces();
-            }}
-          />
-        )}
-      </div>
-      <div className={s['tools']}>
-        {made === undefined ? (
-          <Button size="s" onClick={() => commands.divideForms()}>
-            {words.divideForms}
-          </Button>
-        ) : (
-          <Button size="s" onClick={() => commands.takeApart()}>
-            {words.takeApart}
-          </Button>
-        )}
-      </div>
-      <div role="status">{isEmpty ? <Muted>{words.nothingLeft}</Muted> : null}</div>
+      <Fold editor={editor} title={title} isSet={made !== undefined}>
+        <div className={s['tools']}>
+          {COMBINES.map((how) => (
+            <ToolButton
+              key={how}
+              icon={
+                <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d={DRAWINGS[how].filled} fill="currentColor" />
+                  <path d={DRAWINGS[how].left ?? ''} fill="none" stroke="currentColor" />
+                </svg>
+              }
+              label={words.combines[how]}
+              pressed={made === undefined ? undefined : made === how}
+              onClick={() =>
+                setIsEmpty(!(made === undefined ? commands.combine(how) : commands.remake(how)))
+              }
+            />
+          ))}
+          {made === undefined ? null : (
+            <ToolButton
+              icon={<PencilIcon />}
+              label={words.editPieces}
+              pressed={isShown}
+              onClick={() => {
+                if (isShown) commands.endPieces();
+                else commands.showPieces();
+              }}
+            />
+          )}
+        </div>
+        <div className={s['tools']}>
+          {made === undefined ? (
+            <Button size="s" onClick={() => commands.divideForms()}>
+              {words.divideForms}
+            </Button>
+          ) : (
+            <Button size="s" onClick={() => commands.takeApart()}>
+              {words.takeApart}
+            </Button>
+          )}
+        </div>
+        <div role="status">{isEmpty ? <Muted>{words.nothingLeft}</Muted> : null}</div>
+      </Fold>
     </section>
   );
 }
