@@ -129,6 +129,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     measure: measuring(page),
     onChange: (diagram) => options.onChange?.(diagram),
     onDraw,
+    hidesOn: options.hidesOn,
   });
   editor.set({ fixed: options.fixed ?? false });
   const screen = (): Size => ({ width: host.clientWidth, height: host.clientHeight });
@@ -156,9 +157,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         byKeys: byKeys(),
       }),
     done: () => host.focus({ preventScroll: true }),
-    next: (id, by) => {
-      commands.typeNext(id, by);
-    },
+    next: (id, by) => commands.typeNext(id, by),
   });
   const tools: DragTools = {
     editor,

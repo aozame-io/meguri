@@ -66,3 +66,19 @@ export async function showSlides({ canvas, userEvent }: Steps): Promise<void> {
   // The buttons stay for as long as one has the focus, also in the picture of this story
   window.getByRole('button', { name: 'Next page' }).focus();
 }
+
+/** Lets the bed of the summer come first. */
+export async function orderTurns({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+  const turns = (): HTMLElement | null => canvas.queryByRole('region', { name: 'Coming up' });
+  // On a phone the panels are closed
+  if (turns() === null) await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+  await userEvent.click(
+    await canvas.findByRole('button', { name: '2. Tomatoes in summer, Under glass until May' }),
+  );
+  await waitFor(() => expect(canvas.getByText('Turn 2 of 3')).toBeVisible());
+  await userEvent.click(canvas.getByRole('button', { name: 'Come earlier' }));
+  await waitFor(() => expect(canvas.getByText('Turn 1 of 3')).toBeVisible());
+  await expect(canvas.getByRole('button', { name: 'Come earlier' })).toBeDisabled();
+}

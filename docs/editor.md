@@ -1405,10 +1405,24 @@ empty drawing becomes the first slide. A drawing with something on it keeps its 
 - “Theme” has six sets of colors and fonts for all slides. The paper, the titles, the texts and the shapes that are added go
   by it, and what got another color or font by hand keeps it. The fonts are below the themes. The colors are
   [styles](#styles) of the drawing: change one there, and all slides follow.
+- Things can [come up one after the other](#things-that-come-up) while the slide is shown.
 - What is dragged lines up with the edges and the middle of the slide too.
 
 A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
 `.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+
+### Things that come up
+
+Choose something on a slide, and say under “Coming up” in the panel how it comes: it appears, fades in, or rises. While
+the slide is shown, each press brings the next turn, and the next slide follows after the last one. A step back takes the
+last turn away again.
+
+- What you choose together comes together. The arrows let a turn come earlier or later, and “Together with others” puts
+  the chosen things into the turn before.
+- What lies in a container or a group comes with it, and a line with the last of the shapes that it is tied to.
+- With nothing chosen, the panel lists the turns of the slide. Press one to choose what comes in it.
+- While you edit, in pictures and on paper, everything is there. For readers who ask their system for less motion, things
+  appear at once.
 
 ### Files for PowerPoint
 
@@ -1421,7 +1435,8 @@ texts sit in the layouts of the file, and its colors and fonts are those of the 
   shows its frame and its name.
 - A shape or a line that PowerPoint does not know becomes a free form in the same look. Its outline can be changed, but a
   line of that kind does not follow a shape.
-- What moves stands still, and PowerPoint takes its own fonts for those that a computer does not have, so a line of text can
+- Things that [come up](#things-that-come-up) do so there too. A part of a group that would come by itself is there at once.
+- What flows along a line stands still, and PowerPoint takes its own fonts for those that a computer does not have, so a line of text can
   break at another word.
 - A page of the drawing that is no slide comes as a slide too, made smaller where it has to be.
 

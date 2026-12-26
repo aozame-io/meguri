@@ -3,7 +3,7 @@ import { begin, type History } from '../canvas/history';
 import type { View } from '../canvas/view';
 import type { Page } from '../model';
 import type { LettersSeen } from '../runs';
-import { NO_VEILS, type Veils } from './acting';
+import { NO_VEILS, type Arriving, type Veils } from './acting';
 import type { Glow } from './glowMarks';
 import type { Moment } from './moments';
 import type { Shaping } from './shaping';
@@ -28,6 +28,8 @@ export type EditorState = {
   readonly veils: Veils;
   /** What a link makes stand out for a moment. */
   readonly glows: readonly Glow[];
+  /** What comes up on a slide right now. */
+  readonly arriving: Arriving | undefined;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
   /** Whether the rulers and the guide lines are seen; left out, they are where the page has such lines. */
@@ -56,6 +58,7 @@ export const beginning = (moment: Moment): EditorState => ({
   fixed: false,
   veils: NO_VEILS,
   glows: [],
+  arriving: undefined,
   whitePaper: false,
   rulers: undefined,
   scenario: undefined,
