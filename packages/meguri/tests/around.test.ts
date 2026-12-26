@@ -32,7 +32,8 @@ beforeAll(async () => {
 });
 afterEach(clear);
 
-const asides = (): (string | null)[] => all('aside').map((el) => el.getAttribute('aria-label'));
+const asides = (): (string | null)[] =>
+  all('aside:not([hidden])').map((el) => el.getAttribute('aria-label'));
 const item = async (name: string, title: string): Promise<void> => {
   await click(name);
   all('button')

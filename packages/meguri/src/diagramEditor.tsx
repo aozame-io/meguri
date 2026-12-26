@@ -170,9 +170,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
   const { onSave, templates: own = [] } = props;
-  const templateWindow = useTemplateWindow();
-  // Our templates have no steps of the app
-  const templates = props.workflow === undefined || own.length > 0 ? templateWindow : undefined;
+  const templates = useTemplateWindow(props.workflow === undefined || own.length > 0);
   const editor = stage?.editor;
   const isWriting = editor?.state().typing !== undefined;
   return (
@@ -234,9 +232,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
         </Notice>
       )}
       <div className={s['body']}>
-        {readOnly || !panels.shapes ? null : (
+        {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
+            isShown={panels.shapes}
             stage={stage}
             words={words}
             steps={props.workflow?.steps}

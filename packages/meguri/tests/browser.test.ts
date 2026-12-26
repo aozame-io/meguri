@@ -232,7 +232,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await click('[aria-label="Find a shape"]');
     await view.type('sequence');
     // “se” alone still finds the ellipse, and the list moves when the rest of the word is there
-    await seen(`document.querySelector('[title="Ellipse"]') === null`, '1');
+    await seen(`document.querySelector('[title="Ellipse"]').checkVisibility() === false`, '1');
     await click('[title="Lifeline"]');
     expect(await seen<string>('window.edits === 1', 'window.file')).toContain('shape=umlLifeline');
     await click('[aria-label="Find a shape"]');

@@ -29,3 +29,30 @@ export async function putBetween(steps: Steps): Promise<void> {
   await userEvent.keyboard('{/Alt}');
   await waitFor(() => expect(count()).toBe(16));
 }
+
+/** Holds a finger on an ellipse of the list until it is lifted, and lets it go below the others. */
+export async function liftByFinger(steps: Steps): Promise<void> {
+  const { canvas } = steps;
+  const drawing = await openShapes(steps);
+  const count = (): number => drawing.querySelectorAll('.meguri-paper [data-thing]').length;
+  await waitFor(() => expect(count()).toBe(12));
+  const list = within(await canvas.findByRole('complementary', { name: 'Shapes' }));
+  const ellipse = await list.findByRole('button', { name: 'Ellipse' });
+  const from = ellipse.getBoundingClientRect();
+  const { left, bottom, width } = drawing.getBoundingClientRect();
+  const touch = (name: string, clientX: number, clientY: number): boolean =>
+    ellipse.dispatchEvent(
+      new PointerEvent(name, {
+        bubbles: true,
+        pointerId: 1,
+        pointerType: 'touch',
+        clientX,
+        clientY,
+      }),
+    );
+  touch('pointerdown', from.x + 5, from.y + 5);
+  await waitFor(() => expect(ellipse).toHaveAttribute('data-lifted'));
+  touch('pointermove', left + width / 2, bottom - 60);
+  touch('pointerup', left + width / 2, bottom - 60);
+  await waitFor(() => expect(count()).toBe(13));
+}

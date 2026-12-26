@@ -2,13 +2,14 @@
 /** @jsxImportSource #jsx */
 import type { Kit, OwnShape, Stage, StepKind } from '@meguri-dev/core';
 
-import { useEffect, useId, useState } from '#jsx';
+import { useEffect, useId, useRef, useState } from '#jsx';
 import { TabPanel, Tabs } from '#najimu-ui';
 
 import { CatalogList } from './catalogList';
 import { ComponentList } from './componentList';
 import { cx } from './cx';
 import type { Failure } from './downloads';
+import { holdList } from './dragIn';
 import type { OnAdded } from './events';
 import { KitList } from './kitList';
 import { Outline } from './outline';
@@ -23,6 +24,8 @@ import s from './outline.module.css';
 
 export type ShapesPanelProps = {
   className: string | undefined;
+  /** Closed, it is only hidden: opened again, it is as it was left. */
+  isShown: boolean;
   stage: Stage | undefined;
   words: DiagramWords;
   /** The steps of the app, when only they can be put on the page. */
@@ -42,10 +45,24 @@ export type ShapesPanelProps = {
 
 /** What can be put on the page: the shapes of the editor, pictures, and the reader's own. And what is there already. */
 export function ShapesPanel(props: ShapesPanelProps) {
-  const { className, stage, words, steps, kits, catalogs, name, own } = props;
+  const { className, isShown, stage, words, steps, kits, catalogs, name, own } = props;
   const { onOwn, onAdded, onFailed } = props;
   const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents'>('shapes');
   const id = useId();
+  const ref = useRef<HTMLElement>(null);
+  const scrolledRef = useRef(0);
+  useEffect(() => (ref.current === null ? undefined : holdList(ref.current)), []);
+  useEffect(() => {
+    const panel = ref.current;
+    if (panel === null || !isShown) return undefined;
+    // Not every browser keeps that of what is hidden
+    panel.scrollTop = scrolledRef.current;
+    const scrolled = (): void => {
+      if (panel.hidden === false) scrolledRef.current = panel.scrollTop;
+    };
+    panel.addEventListener('scroll', scrolled);
+    return () => panel.removeEventListener('scroll', scrolled);
+  }, [isShown]);
   const title = steps === undefined ? words.shapes : words.steps;
   const hasSlides = stage?.commands.hasSlides() === true;
   // Slides are what one begins with, as soon as there are any
@@ -53,11 +70,13 @@ export function ShapesPanel(props: ShapesPanelProps) {
     if (!hasSlides) return;
     setChosen('slides');
     // The panel is wider by now, and the drawing has less room
-    stage.commands.fit();
+    if (ref.current?.hidden === false) stage.commands.fit();
   }, [stage, hasSlides]);
   const tab = chosen === 'slides' && !hasSlides ? 'shapes' : chosen;
   return (
     <aside
+      ref={ref}
+      hidden={!isShown}
       className={cx(className, tab === 'contents' ? s['is-wide'] : hasSlides && s['has-slides'])}
       aria-label={title}
     >
@@ -74,6 +93,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
         onSelect={setChosen}
       />
       <TabPanel tabs={id} selected={tab}>
+        {tab === 'shapes' ? <p className={s['by-finger']}>{words.holdToDrag}</p> : null}
         {tab === 'slides' && stage !== undefined ? <SlideList stage={stage} words={words} /> : null}
         {tab === 'contents' && stage !== undefined ? <Outline stage={stage} words={words} /> : null}
         {tab === 'shapes' && steps !== undefined && stage !== undefined ? (

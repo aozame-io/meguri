@@ -181,6 +181,11 @@
   box-shadow: var(--najimu-shadow-m);
 }
 
+/* Only out of sight: without the element the browser would lose the finger that drags */
+.is-narrow .shapes[data-dragging] {
+  opacity: 0;
+}
+
 .pages {
   display: flex;
   flex: none;
