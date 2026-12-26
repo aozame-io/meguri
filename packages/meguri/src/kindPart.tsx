@@ -15,14 +15,18 @@ import type { DiagramWords } from './words';
 import palette from './palette.module.css';
 import s from './panel.module.css';
 
-const FORMS = OFFERED.flatMap(([, shapes]) => shapes).filter(isForm);
+let forms: readonly string[] | undefined;
+/** Looked for when the list is opened first: each is made for that. */
+const allForms = (): readonly string[] =>
+  (forms ??= OFFERED.flatMap(([, shapes]) => shapes).filter(isForm));
 
 /** Gives the chosen shapes another form, from the list of shapes without what holds others. */
 export function KindPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
   const [open, setOpen] = useState(false);
   const [wanted, setWanted] = useState('');
   if (!commands.canReform()) return null;
-  const found = wanted.trim() === '' ? FORMS : shapesFor(wanted, words).filter(isForm);
+  const every = open ? allForms() : [];
+  const found = wanted.trim() === '' ? every : shapesFor(wanted, words).filter(isForm);
   return (
     <section className={s['part']} aria-label={words.form}>
       <Button
