@@ -42,8 +42,8 @@ export type FileMenuProps = {
 
 /** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. */
 const FILES: Readonly<Record<DiagramFormat, readonly DownloadKind[]>> = {
-  json: ['json', 'drawio'],
-  drawio: ['drawio', 'json'],
+  json: ['json', 'drawio', 'mmd'],
+  drawio: ['drawio', 'json', 'mmd'],
   flow: ['flow', 'json', 'drawio'],
 };
 const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg'];

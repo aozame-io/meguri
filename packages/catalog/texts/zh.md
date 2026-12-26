@@ -295,3 +295,11 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-workflow--approval
 
 列表中只有应用定义的步骤，面板中显示应用需要了解的所选步骤的信息。
+
+## diagrams-workflow--mistakes
+
+由应用决定哪些步骤可以用线连接，以及哪里还需要修正。需要修正的地方在图上有标记，也会列在面板中，点按列表中的一项即可跳转到该处。
+
+## diagrams-workflow--progress
+
+`DiagramView` 无需编辑器即可显示申请进行到哪一步。状态也会以文字写在步骤中，方便难以分辨颜色的人。

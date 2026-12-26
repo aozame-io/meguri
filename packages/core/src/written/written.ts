@@ -32,10 +32,17 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
 const unfenced = (text: string): string =>
   /^\s*```[^\n]*\n(?<inner>[\s\S]*?)\n[^\S\n]*```\s*$/u.exec(text)?.groups?.['inner'] ?? text;
 
-function drawn(text: string, home: Home): Thing[] {
-  const clean = unfenced(text);
+const readerOf = (clean: string): Drawing | undefined => {
   const start = bare(clean).trimStart();
-  const reader = MERMAID.find(([header]) => header.test(start))?.[1];
+  return MERMAID.find(([header]) => header.test(start))?.[1];
+};
+/** Whether a text begins as one of the diagrams of Mermaid that are known here. */
+export const isMermaid = (text: string): boolean => readerOf(unfenced(text)) !== undefined;
+
+/** What a text tells, which can be nothing: all of it may have been taken away. */
+export function toldBy(text: string, home: Home): Thing[] {
+  const clean = unfenced(text);
+  const reader = readerOf(clean);
   if (reader !== undefined) return reader(clean, home);
   if (isSql(clean)) return thingsOf(readSql(clean), home);
   if (isCsv(clean)) return csvThings(readCsv(clean), home);
@@ -46,7 +53,7 @@ function drawn(text: string, home: Home): Thing[] {
 
 /** The things that a text tells. */
 export function writtenThings(text: string, home: Home): Thing[] {
-  const things = drawn(text, home);
+  const things = toldBy(text, home);
   if (things.length === 0) throw new DiagramError('the text has nothing to draw in it');
   return things;
 }

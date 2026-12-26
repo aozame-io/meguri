@@ -6,7 +6,8 @@ import type { CommentPlace } from '../comment';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
-import { workflowCommands, type WorkflowRules } from '../workflow/editing';
+import { workflowCommands } from '../workflow/editing';
+import type { WorkflowRules } from '../workflow/workflow';
 import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
@@ -168,6 +169,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     bring,
     sight: () => sightOf(editor.state().view, screen()),
   };
+  const telling = tellingCommands(editor, stampBelow);
   const pasting = pasteInto(editor, { ...adding, isMain });
 
   return {
@@ -194,9 +196,9 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...styleCommands(editor),
     ...tables,
     ...tagCommands(editor),
-    ...tellingCommands(editor, (things) => stampBelow(things)),
+    ...telling,
     ...variantCommands(editor, show),
-    ...workflowCommands(editor),
+    ...workflowCommands(editor, options.workflow),
     show,
     order,
     add,
@@ -247,8 +249,10 @@ export function createCommands(editor: Editor, options: CommandOptions) {
         const lines = text.replaceAll('\r\n', '\n').replaceAll(/^\n+|\n+$/gu, '');
         const clean = lines.trim();
         if (clean === '' || tables.fillCells(lines)) return;
-        const fresh = tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), clean)];
-        if (point === undefined) pasting(fresh);
+        const told = telling.toldIn(text);
+        const fresh = told ??
+          tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), clean)];
+        if (point === undefined) (told === undefined ? pasting : stampBelow)(fresh);
         else add(fresh, point);
       } else if (point === undefined) pasting(things);
       else add(things, point);

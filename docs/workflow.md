@@ -150,3 +150,92 @@ export function Flow() {
 - Without `settings` each piece of data that the kind has gets a field for text, called by its name.
 - The pen, the texts and our templates are left out. Those of your own, from `templates`, are still there.
 - The list does not keep other shapes out of a file: what is pasted, or was drawn elsewhere, stays, and is no step.
+
+## What may be joined, and what is still wrong
+
+Give `joins` and `check` beside the `steps` in `workflow`, and the editor keeps to the first and shows what the second finds.
+
+```ts file=rules.ts
+import type { WorkflowOptions } from 'meguri/react';
+
+/** Nothing goes into a request, and nothing on from the end. */
+export const joins: WorkflowOptions['joins'] = (from, to) =>
+  from.kind !== 'end' && to.kind !== 'request';
+
+export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
+  ...(steps.some(({ kind }) => kind === 'end') ? [] : [{ text: 'The flow has no end.' }]),
+  ...steps
+    .filter(({ id, kind }) => kind !== 'end' && !lines.some(({ from }) => from === id))
+    .map(({ id, text }) => ({ on: id, text: `Nothing comes after “${text}”.` })),
+  ...lines
+    .filter(({ from, to }) => from === undefined || to === undefined)
+    .map(({ id }) => ({ on: id, text: 'This line ends at no step.' })),
+];
+```
+
+- `joins` says whether a line may go from the one step to the other. While a line is drawn, a step that it cannot end at has a red
+  frame, and the line is gone when it is let go there. The arrows beside a step add only what may come after it, and a step that
+  nothing may follow has none. It is asked for a step that is not made yet too, which has the `id` `''`.
+- `check` gets the workflow of the page that is seen, as `workflowOf` gives it, after each edit. Each thing that it finds has a
+  `text`, and with `on` the id of the step or the line that it is about. That one gets a sign on the drawing, and the panel
+  lists all of them while nothing is chosen. A press on one leads there.
+- Neither keeps a wrong drawing from being saved, as a flow is often left half done. What was pasted, or drawn before the rule was there,
+  can break `joins` too. So look at it again before a flow is run, on the server too: `check?.(workflowOf(diagram))`.
+
+## How far it is
+
+`DiagramView` shows a drawing and nothing more. With `states` each step looks like the state that it is in.
+
+```tsx file=Progress.tsx
+import { DiagramView, readDiagram, type StepState } from 'meguri/react';
+import { use, useMemo } from 'react';
+
+type State = 'done' | 'waiting' | 'sentBack';
+const LOOKS: Record<State, StepState> = {
+  done: { fill: '#d5e8d4', stroke: '#2d7600', says: 'Approved' },
+  waiting: { fill: '#fff2cc', stroke: '#9a6700', strokeWidth: 3, says: 'Waiting' },
+  sentBack: { fill: '#f8cecc', stroke: '#b0201a', dash: [4, 3], says: 'Sent back' },
+};
+
+type Props = {
+  /** The saved drawing, once: another promise would load it again. */
+  drawing: ReturnType<typeof readDiagram>;
+  /** From what runs the flow, by the ids of the steps. */
+  states: Record<string, State>;
+};
+export function Progress({ drawing, states }: Props) {
+  const looks = useMemo(
+    () => Object.fromEntries(Object.entries(states).map(([id, state]) => [id, LOOKS[state]])),
+    [states],
+  );
+  return <DiagramView label="Expenses of June" diagram={use(drawing)} states={looks} />;
+}
+```
+
+- A state has a `fill`, `stroke`, `strokeWidth`, `dash` and `opacity`, as far as you give them, and `says`: a word or two that stand
+  below the text of the step. Not everybody tells the colors apart, and a screen reader says none of them, so do not leave it out.
+  Lines have an id and take a state too.
+- The view is a picture in the page. A page that shows only this does not load the editor: its script is about 100 KB when
+  compressed, or 120 KB with `readDiagram`. The editor has 330 KB, and styles beside it. The view needs neither styles nor a
+  `UiProvider`.
+- It is in the first HTML of a server as well. The widths of texts are estimated there, and measured in the browser before
+  the page is seen.
+- It is as wide as there is room, up to its own size. For a wide flow on a phone, put it into an element with `overflow-x: auto`, and
+  give it a `min-width` with `className`.
+- The colors follow the `color-scheme` of your page, so the dark theme gets dark ones. `paper="white"` keeps it on white paper.
+- To move about in a large drawing, take `<DiagramEditor readOnly />` instead. For a mail or a PDF, `withStates(diagram, states)` gives the drawing
+  in these states to `drawPng` or `drawSvg`.
+
+| Prop        | Type                 | What it does                                                        |
+| ----------- | -------------------- | ------------------------------------------------------------------- |
+| `label`     | `string`             | What the drawing shows, in a few words, for screen readers          |
+| `diagram`   | `Diagram`            | The drawing                                                         |
+| `page`      | `number`             | Which page, from 0. Left out, the first                             |
+| `states`    | `StepStates`         | The state of steps and lines, by their ids                          |
+| `paper`     | `'theme' \| 'white'` | Colors for the theme of the page, or white paper. Left out, `theme` |
+| `className` | `string`             | For its place on the page                                           |
+
+## All of it in an app
+
+[`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) is a small React app with all of this: a claim that is approved step by step, and
+the editor for how that goes, which is loaded only when somebody asks for it.

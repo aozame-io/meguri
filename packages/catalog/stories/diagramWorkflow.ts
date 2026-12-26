@@ -16,3 +16,16 @@ export async function chooseApprover({ canvas, userEvent }: Steps): Promise<void
   await userEvent.selectOptions(who(), 'Accounting');
   await waitFor(() => expect(who()).toHaveValue('accounting'));
 }
+
+/** Goes through the list of what is wrong to the line that has no word on it, and back to the list. */
+export async function goToMistake({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('application', { name: 'Drawing' });
+  const signs = (): number => canvasElement.querySelectorAll('[data-part="problem"]').length;
+  await waitFor(() => expect(signs()).toBe(2));
+  await openFormat(canvas, userEvent);
+  const wrong = { name: 'Say when this way is taken.' };
+  await userEvent.click(await canvas.findByRole('button', wrong));
+  await canvas.findByRole('region', { name: 'Line between steps' });
+  await userEvent.click(canvas.getByRole('application', { name: 'Drawing' }));
+  await canvas.findByRole('button', wrong);
+}

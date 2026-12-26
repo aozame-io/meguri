@@ -287,6 +287,23 @@
     stroke-width: 3px;
   }
 
+  /* A step that the app does not let the line end at */
+  .meguri-over [data-part="refused"] {
+    fill: none;
+    stroke: light-dark(#c62f2f, #ff8f8f);
+    stroke-width: 3px;
+    stroke-dasharray: 5 4;
+  }
+
+  /* What is wrong in a workflow */
+  .meguri-over [data-part="problem"] {
+    pointer-events: none;
+    fill: light-dark(#c62f2f, #ff8f8f);
+    stroke: var(--paper);
+    stroke-width: 3px;
+    paint-order: stroke;
+  }
+
   .meguri-over [data-part="handle"],
   .meguri-over [data-part="port"] {
     fill: var(--paper);

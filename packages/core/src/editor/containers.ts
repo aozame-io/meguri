@@ -66,9 +66,12 @@ export function standingIn({ box, rotation }: Placed, shape: Shape): Shape {
 
 const layerOver = (family: Family, thing: Thing): Thing | undefined =>
   around(family, thing).find((outer) => outer.kind === 'layer');
+/** The group of a text: other than in any group, its shapes go into the boxes in it and out of them. */
+const isTold = (thing: Thing | undefined): boolean =>
+  thing?.kind === 'shape' && thing.told?.text !== undefined;
 /** What shapes can be taken out of, and put into. */
 export const isHome = (thing: Thing | undefined): boolean =>
-  thing?.kind === 'layer' || isContainer(thing);
+  thing?.kind === 'layer' || isContainer(thing) || isTold(thing);
 
 /** A line between two things of one container lies in that container too, so that it is folded and moved with it. */
 function settledLine(family: Family, line: Line): Line {
@@ -88,6 +91,10 @@ function settledLine(family: Family, line: Line): Line {
   return { ...shiftedLine(loose, { x: -corner.x, y: -corner.y }), parent: home.id };
 }
 
+/** Where something lies that is taken out of a container. */
+const outside = (family: Family, thing: Thing): Thing | undefined =>
+  around(family, thing).find(isTold) ?? layerOver(family, thing);
+
 const inFront = (page: Page, changed: ReadonlyMap<string, Thing>): Page => ({
   ...page,
   things: [...page.things.filter((thing) => !changed.has(thing.id)), ...changed.values()],
@@ -106,7 +113,7 @@ export function rehomed(page: Page, ids: readonly string[], home: string | undef
     const thing = family.byId.get(id);
     if (thing?.kind !== 'shape' || thing.placed !== undefined) return;
     const from = family.byId.get(thing.parent ?? '');
-    const target = to ?? (isContainer(from) ? layerOver(family, from) : undefined);
+    const target = to ?? (isContainer(from) ? outside(family, from) : undefined);
     if (target === undefined || target === from || own.has(target.id) || !isHome(from)) return;
     const loose = onSheet(family, thing);
     if (loose.kind !== 'shape') return;
