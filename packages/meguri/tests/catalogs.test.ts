@@ -1,57 +1,26 @@
 /** Parts of catalogs in the editor: opened by the app or the reader, put on the page, and given other props. */
-import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { openCatalog } from '../../core/src/catalog/catalog';
-import { fromCatalog, type FromCatalog } from '../../core/src/catalog/placed';
-import { newDiagram } from '../../core/src/model';
+import { partShape } from '../../core/src/catalog/placed';
+import { newDiagram, type Diagram } from '../../core/src/model';
 import { ADDRESS, serveCatalog } from '../../core/tests/catalogSamples';
-import { clear, click, open, thingsOf, type Opened } from './editorStage';
+import { frames, LIST, PANEL, partsNow, quietFrames, rowOf, type } from './catalogStage';
+import { clear, click, open, thingsOf } from './editorStage';
 
 setupDom();
-beforeAll(() => {
-  // happy-dom loads no page into a frame, and says so for each
-  const addresses = new WeakMap<object, string>();
-  Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
-    configurable: true,
-    get(this: object) {
-      return addresses.get(this) ?? '';
-    },
-    set(this: object, address: string) {
-      addresses.set(this, address);
-    },
-  });
-});
+quietFrames();
 let stop = (): void => undefined;
 afterEach(() => {
   clear();
   stop();
 });
 
-const LIST = 'section[aria-label="Catalogs"]';
-const PANEL = 'section[aria-label="Component of a catalog"]';
 const serve = (): void => {
   ({ stop } = serveCatalog());
 };
-const type = async (field: Element, text: string): Promise<void> => {
-  if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
-  field.value = text;
-  field.dispatchEvent(new InputEvent('input', { bubbles: true }));
-  await flush();
-};
-const rowOf = (name: string): Element => {
-  const row = all(`${PANEL} label`).find((label) => label.textContent.startsWith(name));
-  const field = row?.querySelector('input, select');
-  if (field === null || field === undefined) throw new Error(`no field ${name}`);
-  return field;
-};
-const partsNow = ({ now }: Opened): (FromCatalog | undefined)[] =>
-  thingsOf(now()).flatMap((thing) => (thing.kind === 'shape' ? [fromCatalog(thing)] : []));
-const frames = (): string[] =>
-  all('.meguri-screen iframe').map((frame) =>
-    frame instanceof HTMLIFrameElement ? frame.src : '',
-  );
 
 test('a part of a catalog of the app is put on the page, and takes other props', async () => {
   serve();
@@ -79,6 +48,47 @@ test('a part of a catalog of the app is put on the page, and takes other props',
   expect(one(PANEL).textContent).toContain('does not show these texts: label');
   await type(rowOf('label'), 'Add to cart');
   expect(partsNow(editor)).toMatchObject([{ props: { tone: 'danger' } }]);
+});
+
+/** With a screen that only the app knows. */
+const withApp = (diagram: Diagram): Diagram => ({
+  ...diagram,
+  pages: diagram.pages.map((page) => ({
+    ...page,
+    things: [
+      ...page.things,
+      partShape({ catalog: '', name: 'App', group: '', story: { id: 'app', name: 'App' } }),
+    ],
+  })),
+});
+test('screens without an address belong to the catalog around the editor, and the others to the app', async () => {
+  serve();
+  const home = { ...(await openCatalog(ADDRESS, { name: 'Here' })), address: '' };
+  const asked: string[] = [];
+  const editor = await open({
+    defaultDiagram: withApp(newDiagram()),
+    catalogs: [home],
+    screens(name) {
+      asked.push(name);
+      return document.createElement('div');
+    },
+    screenList: [
+      { name: 'parts-button--primary', title: 'Primary' },
+      { name: 'app', title: 'App' },
+    ],
+  });
+  one(`${LIST} button[aria-label="Button"]`).click();
+  await waitFor(() => all(`${PANEL} label`).length > 3);
+  // The story is chosen among all screens, in the field above
+  expect(all(`${PANEL} label`).map((label) => label.textContent)).not.toContain('Story');
+  await type(rowOf('label'), 'Buy');
+  const shown = { catalog: '', story: 'parts-button--primary', props: { label: 'Buy' } };
+  expect(partsNow(editor)).toEqual([{ ...shown, story: 'app', props: {} }, shown]);
+  expect(thingsOf(editor.now()).flatMap(({ data }) => data?.map(({ name }) => name) ?? [])).toEqual(
+    ['screen', 'screen', 'props'],
+  );
+  expect(asked).toEqual(['app']);
+  expect(all('section[aria-label="Screen"]')).toHaveLength(1);
 });
 
 test('the reader opens and closes a catalog by its address', async () => {

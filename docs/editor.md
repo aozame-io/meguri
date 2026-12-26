@@ -212,6 +212,10 @@ the page is only looked at there. The files are looked for in `src/`; the option
 Above the drawing is a list of the scenarios in the file. Below it all screens and moves are written as a list, with
 links to the stories. Where a screen has several stories, a built catalog lets you choose there which one is shown.
 
+The components of the catalog are listed below the shapes. Press one to put it on the page, and change its props in the
+panel: that is for this one place in the drawing, and the stories stay as they are. Here every text is shown, in any
+language. A screen that stops in the middle of a play function has no props to change.
+
 The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
 commented on like any flow. “Save” writes it beside the stories, as `Form.plays.json` for `Form.stories.tsx`. The diagram
