@@ -18,6 +18,7 @@ import { readComment } from './comments';
 import { readComponent, readTold } from './components';
 import { readLying } from './crops';
 import { readGoesBy } from './darks';
+import { readEntrance } from './entrances';
 import { DiagramError } from './error';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -111,6 +112,7 @@ const thing =
       role: get('role', string, undefined),
       told: get('told', readTold, undefined),
       ...readGoesBy(value, at),
+      enters: get('enters', readEntrance, undefined),
       kept: get('drawio', kept, undefined),
       name: get('name', string, undefined),
       link: get('link', string, undefined),

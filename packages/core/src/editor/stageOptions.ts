@@ -1,6 +1,6 @@
 /** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
-import type { Diagram } from '../model';
+import type { Diagram, Page } from '../model';
 import type { WorkflowRules } from '../workflow/workflow';
 import type { Commands, Stamp } from './commands';
 import type { MenuAsked } from './doubleClick';
@@ -33,6 +33,8 @@ export type StageOptions = {
   screens?: Screens;
   /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */
   rests?: () => boolean;
+  /** What is hidden on a page at first, each time that it is shown while `fixed`. */
+  hidesOn?: (page: Page) => Iterable<string>;
   /** What a press or Enter on a thing does while `fixed`, instead of opening its link. */
   lead?: Lead;
   /** The steps that the workflows of the app have: the arrow beside one adds another, as its kind says. */

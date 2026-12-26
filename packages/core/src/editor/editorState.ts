@@ -3,7 +3,7 @@ import { begin, type History } from '../canvas/history';
 import type { View } from '../canvas/view';
 import type { Page } from '../model';
 import type { LettersSeen } from '../runs';
-import { NO_VEILS, type Veils } from './acting';
+import { NO_VEILS, type Arriving, type Veils } from './acting';
 import type { Moment } from './moments';
 import type { Shaping } from './shaping';
 import type { Standard } from './standard';
@@ -25,6 +25,8 @@ export type EditorState = {
   readonly fixed: boolean;
   /** What links have shown and hidden in a drawing that is only looked at. */
   readonly veils: Veils;
+  /** What comes up on a slide right now. */
+  readonly arriving: Arriving | undefined;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
   /** The id of a scenario that stands out from what it does not pass. */
@@ -50,6 +52,7 @@ export const beginning = (moment: Moment): EditorState => ({
   cropping: undefined,
   fixed: false,
   veils: NO_VEILS,
+  arriving: undefined,
   whitePaper: false,
   scenario: undefined,
   still: false,

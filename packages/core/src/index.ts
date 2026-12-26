@@ -75,6 +75,7 @@ export { createStage } from './editor/stage';
 export type { Stage, StageOptions } from './editor/stageOptions';
 export { hasSlides, type SlideLayout } from './editor/slides';
 export { THEMES, type SlideTheme, type ThemeColor, type ThemeFonts, type ThemeName } from './theme';
+export type { Entrance } from './entrance';
 export { SLIDE_SIZES, type Slide, type Slot } from './slide';
 export type { StepChange } from './workflow/editing';
 export { type StepState, type StepStates, withStates } from './workflow/states';

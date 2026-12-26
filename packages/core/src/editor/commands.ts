@@ -21,6 +21,7 @@ import { cropCommands } from './cropping';
 import { boxAt, onGridBy } from './drags';
 import type { Editor } from './editor';
 import { inserted, moved, ordered, type Place } from './edits';
+import { enteringCommands } from './entering';
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
 import { kitCommands } from './kits';
@@ -200,6 +201,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...replaceCommands(editor),
     ...stacking(editor),
     ...slideCommands(editor, fit),
+    ...enteringCommands(editor),
     ...themeCommands(editor),
     ...standardCommands(editor),
     ...styleCommands(editor),

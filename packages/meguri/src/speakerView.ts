@@ -4,6 +4,7 @@
  * into the page that they were begun in.
  */
 import { drawSvg, type Diagram, type Formulas } from '@meguri-dev/core';
+import { pageAfter } from '@meguri-dev/core/internal';
 
 import type { DiagramWords } from './words';
 
@@ -18,9 +19,15 @@ export type SpeakerOptions = {
   /** The window was closed, by the speaker or from here. */
   readonly onClose: () => void;
 };
+type Showing = {
+  /** How many turns of things have come up. */
+  readonly came: number;
+  readonly canGo: boolean;
+  readonly canGoBack: boolean;
+};
 export type SpeakerView = {
-  /** Shows a page, counted from 0. */
-  readonly show: (at: number) => void;
+  /** Shows a page, counted from 0, as the others see it. */
+  readonly show: (at: number, how: Showing) => void;
   readonly close: () => void;
 };
 
@@ -74,14 +81,19 @@ export function openSpeakerView(options: SpeakerOptions): SpeakerView | undefine
     element.append(...inside);
     return element;
   };
-  const pictureOf = (at: number): string =>
-    `data:image/svg+xml,${encodeURIComponent(
-      drawSvg(diagram, {
-        page: at,
-        formulas,
-        background: diagram.pages[at]?.background ?? '#ffffff',
-      }),
+  const pictureOf = (at: number, came = Infinity): string => {
+    const pages = diagram.pages.map((one, i) => (i === at ? pageAfter(one, came) : one));
+    return `data:image/svg+xml,${encodeURIComponent(
+      drawSvg(
+        { ...diagram, pages },
+        {
+          page: at,
+          formulas,
+          background: diagram.pages[at]?.background ?? '#ffffff',
+        },
+      ),
     )}`;
+  };
 
   let { since } = options;
   const time = made('time', {});
@@ -127,6 +139,7 @@ export function openSpeakerView(options: SpeakerOptions): SpeakerView | undefine
     step(by);
   });
   let isOpen = true;
+  let shownAt: number | undefined;
   const end = (): void => {
     if (!isOpen) return;
     isOpen = false;
@@ -142,19 +155,23 @@ export function openSpeakerView(options: SpeakerOptions): SpeakerView | undefine
   // Without the page it was opened from, it shows nothing any more
   window.addEventListener('pagehide', close);
   return {
-    show(at) {
+    show(at, { came, canGo, canGoBack }) {
       const { pages } = diagram;
       const isLast = at >= pages.length - 1;
       place.textContent = words.pageOf(at + 1, pages.length, pages[at]?.name ?? '');
-      now.src = pictureOf(at);
+      now.src = pictureOf(at, came);
       next.hidden = isLast;
       if (!isLast) next.src = pictureOf(at + 1);
       nextName.textContent = isLast ? words.speakerEnd : words.speakerNext;
       const { notes: written = words.noNotes } = pages[at] ?? {};
-      notes.textContent = written;
-      notes.scrollTop = 0;
-      back.disabled = at <= 0;
-      onward.disabled = isLast;
+      // Who has scrolled down to read goes on there while things come up
+      if (at !== shownAt) {
+        notes.textContent = written;
+        notes.scrollTop = 0;
+      }
+      shownAt = at;
+      back.disabled = !canGoBack;
+      onward.disabled = !canGo;
     },
     close,
   };

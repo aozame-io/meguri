@@ -8,6 +8,7 @@ import type { Box, Point } from './canvas/geometry';
 import type { Arranged } from './columns';
 import type { Comment } from './comment';
 import type { Component } from './component';
+import type { Entrance } from './entrance';
 import type { XmlElement } from './file/xml';
 import type { Flow } from './flow';
 import { newId } from './id';
@@ -52,6 +53,8 @@ type Common = About & {
   readonly role?: string | undefined;
   readonly styled?: Styled | undefined;
   readonly darks?: Darks | undefined;
+  /** When it comes up on a slide that is shown to others. Left out, it is there from the beginning. */
+  readonly enters?: Entrance | undefined;
   readonly hidden: boolean;
   readonly locked: boolean;
   /** Whether the rules of the page leave it as it is. */

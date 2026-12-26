@@ -29,6 +29,7 @@ import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
 import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
+import { EnterPart } from './enterPart';
 import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
@@ -222,6 +223,7 @@ export function FormatPanel({
           isChosenAbove={isChosenAbove}
         />
       )}
+      <EnterPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
