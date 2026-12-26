@@ -11,7 +11,7 @@ import { colorOf } from './color';
 import { withCommentsIn } from './comments';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { blank, BLANK_PAGE } from './fresh';
-import { writeHtml } from './html';
+import { writeHtml } from './htmlWrite';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
 import { STRAIGHT } from './routes';

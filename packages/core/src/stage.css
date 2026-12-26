@@ -505,6 +505,21 @@
     border-radius: var(--najimu-radius-s, 4px);
   }
 
+  /* The dot or the number of a line in a list, which ends just before the text */
+  .meguri-field > [data-sign]::before {
+    box-sizing: border-box;
+    display: inline-block;
+    width: var(--sign-place);
+    padding-inline-end: var(--sign-gap);
+    margin-inline-start: calc(-1 * var(--sign-place));
+    font-size: var(--sign-size);
+    line-height: 0;
+    color: var(--sign-color, inherit);
+    text-align: end;
+    white-space: pre;
+    content: attr(data-sign) / "";
+  }
+
   /* The page gives it a size and a place. A grid of one cell, so that this asks for no `position` */
   .meguri-map {
     --paper: light-dark(#fff, #1a1a1a);

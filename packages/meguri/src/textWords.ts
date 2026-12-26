@@ -9,6 +9,8 @@ export type TextWords = {
   italic: string;
   underline: string;
   strike: string;
+  /** Dots or numbers before the lines. */
+  lists: Readonly<Record<'dot' | 'number', string>>;
   lineHeight: string;
   letterSpacing: string;
   /** How far the text stays from the edges of its shape. */
@@ -37,6 +39,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: 'Italic',
     underline: 'Underline',
     strike: 'Strikethrough',
+    lists: { dot: 'List with dots', number: 'List with numbers' },
     lineHeight: 'Line height',
     letterSpacing: 'Letter spacing',
     textSides: 'Room at the sides',
@@ -58,6 +61,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下線',
     strike: '取り消し線',
+    lists: { dot: '箇条書き', number: '番号付きの箇条書き' },
     lineHeight: '行間',
     letterSpacing: '字間',
     textSides: '文字の左右の余白',
@@ -79,6 +83,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     italic: '斜体',
     underline: '下划线',
     strike: '删除线',
+    lists: { dot: '项目符号列表', number: '编号列表' },
     lineHeight: '行高',
     letterSpacing: '字间距',
     textSides: '文字左右边距',

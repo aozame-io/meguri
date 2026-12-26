@@ -102,6 +102,40 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       'value="One t&lt;b&gt;wo図形&lt;/b&gt;&lt;i&gt;線&lt;/i&gt;"',
     );
   }, 30_000);
+  test('lists are typed with keys, with a button and with an input method', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    /** Each line with the sign before it. */
+    const lines = (...wanted: string[]): Promise<unknown> =>
+      seen(
+        `JSON.stringify(Array.from(document.querySelectorAll('.meguri-field > div'), (one) => (one.dataset.sign ?? '') + one.textContent)) === ${JSON.stringify(JSON.stringify(wanted))}`,
+        '1',
+      );
+    await click('[data-thing="a"]');
+    await seen(`document.activeElement.className === 'meguri-waiting'`, '1');
+    await view.type('-');
+    await view.type(' ');
+    await view.type('one');
+    await lines('•one');
+    await view.press('Enter');
+    await compose('ふ', 'ふた', '二つ');
+    await view.press('Enter');
+    await view.press('Tab');
+    await view.type('in');
+    await lines('•one', '•二つ', '◦in');
+    await view.press('Enter');
+    await view.press('Enter');
+    await click('[role="toolbar"] [aria-label="List with numbers"]');
+    await view.type('last');
+    await lines('•one', '•二つ', '◦in', '1.last');
+    await view.press('Enter');
+    await view.press('Backspace');
+    await view.type('end');
+    await lines('•one', '•二つ', '◦in', '1.last', 'end');
+    await view.press('Escape');
+    expect(await seen<string>('window.edits === 1', 'window.file')).toContain(
+      'value="&lt;ul&gt;&lt;li&gt;one&lt;/li&gt;&lt;li&gt;二つ&lt;ul&gt;&lt;li&gt;in&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;&lt;ol&gt;&lt;li&gt;last&lt;/li&gt;&lt;/ol&gt;&lt;div&gt;end&lt;/div&gt;"',
+    );
+  }, 30_000);
   test('an input method has the first letter too, when it begins on a chosen shape', async () => {
     await view.navigate(`${app.url}${framework}.html`);
     await click('[data-thing="a"]');

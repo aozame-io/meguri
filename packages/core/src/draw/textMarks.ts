@@ -1,6 +1,7 @@
 /** The text of a shape or a line as marks. */
 import type { Box, Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
+import { SIGN_GAP } from '../lists';
 import type { RichText, Run, TextLook } from '../model';
 import { broken, dropOf, familyOf, heightOf, sizeOf, type Measure, type TextLine } from './text';
 
@@ -99,6 +100,17 @@ function lettersMark(
     }),
   );
 }
+/** How much of the way in shows where the letters begin, are in the middle, or end. */
+const FROM = { left: 1, center: 0.5, right: 0 } as const;
+/** The dot or the number of a list, which ends just before the text. */
+function signMarks({ sign }: TextLine, look: TextLook, left: number, base: number): Mark[] {
+  if (sign === undefined) return [];
+  const { size = look.size, color, family, bold, italic } = sign.run;
+  const run = { text: sign.text, size, color, family, bold, italic };
+  const at = { x: tidy(left - SIGN_GAP * look.size), y: base, 'text-anchor': 'end' };
+  const plain = { ...look, underline: false, strike: false };
+  return [mark('text', { ...at, ...lettersOf(look) }, [pieceMark(run, sign.text, plain)])];
+}
 /** `room` is from where to where the lines go: those of a text that runs over it stay beside each other. */
 function linesMarks(
   lines: readonly TextLine[],
@@ -118,10 +130,11 @@ function linesMarks(
     const align = line.pieces[0]?.run.align ?? look.align;
     const x = room.x + { left: 0, center: room.width / 2, right: room.width }[align];
     const before = { left: 0, center: line.width / 2, right: line.width }[align];
-    const backs = backsOf(line, look, x - before, base);
+    const left = x - before + line.indent;
+    const backs = [...backsOf(line, look, left, base), ...signMarks(line, look, left, base)];
     if (line.pieces.some(({ formula, text }) => formula !== undefined || text === '\t'))
-      return [...backs, ...piecesMarks(line, look, x - before, base)];
-    return [...backs, lettersMark(line, look, { x, base, align })];
+      return [...backs, ...piecesMarks(line, look, left, base)];
+    return [...backs, lettersMark(line, look, { x: x + line.indent * FROM[align], base, align })];
   });
 }
 

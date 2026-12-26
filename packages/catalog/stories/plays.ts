@@ -9,6 +9,7 @@ import { layOnPaper, makePicture, writeLook } from './diagramFiles';
 import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
+import { makeList } from './diagramLists';
 import {
   changeOwner,
   changeRules,
@@ -37,6 +38,7 @@ import { changeTheme } from './diagramThemes';
 import { ways } from './diagramWays';
 
 export const plays = {
+  makeList,
   showFormat,
   startButton,
   askInFlow,

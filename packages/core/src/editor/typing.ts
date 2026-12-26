@@ -7,7 +7,8 @@ import { isComposing } from './composing';
 import { withRoom } from './diamonds';
 import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
-import { createLetterField, type LetterField } from './letterField';
+import { createLetterField } from './letterField';
+import type { LetterField } from './letterFieldTypes';
 import { placeOf, putBeside } from './typingPlace';
 import { hasKeys, isByHand, WAITING } from './waiting';
 
@@ -156,7 +157,11 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     else if (isShortcut && key.toLowerCase() === 'z') field.step(event.shiftKey ? 1 : -1);
     else if (isShortcut && key.toLowerCase() === 'y') field.step(1);
     else if (event.altKey && key === 'F10') bar?.element.querySelector('button')?.focus();
-    else if (key === 'Tab') {
+    else if (key === 'Backspace' && !isShortcut && !event.altKey && field.unlist()) {
+      // The line has no sign any more
+    } else if (key === 'Tab' && field.indent(event.shiftKey ? -1 : 1)) {
+      // Further in, or out
+    } else if (key === 'Tab') {
       close();
       options.next?.(id, event.shiftKey ? -1 : 1);
     } else if (key === 'Escape' || (key === 'Enter' && isShortcut)) close();

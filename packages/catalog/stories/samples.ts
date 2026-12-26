@@ -22,6 +22,7 @@ import { foreign } from './sampleForeign';
 import { card, teas } from './sampleFrames';
 import { kits, signUp } from './sampleKits';
 import { rooms } from './sampleLengths';
+import { steps } from './sampleLists';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
 import { phone } from './samplePassages';
@@ -43,6 +44,7 @@ export const samples = {
   phone,
   rooms,
   signs,
+  steps,
   shelf,
   talk,
   longPage,

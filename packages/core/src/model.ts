@@ -15,6 +15,7 @@ import type { Jump } from './jump';
 import type { Kit } from './kit';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
+import type { RichText } from './rich';
 import type { Rule } from './rule';
 import type { Fade, Shade } from './shade';
 import type { Way } from './shapes/knots';
@@ -26,27 +27,8 @@ import type { Styled, Styles } from './style';
 export type { About, Datum } from './about';
 export type { Flow } from './flow';
 export type { Fade } from './shade';
+export type { RichText, Run } from './rich';
 export { SKETCH_FILLS, type Sketch, type SketchFill } from './sketch';
-
-/** A piece of a text with one look. What is left out is as the whole text is. */
-export type Run = {
-  readonly text: string;
-  readonly bold?: boolean | undefined;
-  readonly italic?: boolean | undefined;
-  readonly underline?: boolean | undefined;
-  readonly strike?: boolean | undefined;
-  readonly color?: string | undefined;
-  readonly size?: number | undefined;
-  readonly family?: string | undefined;
-  /** A color behind these letters. */
-  readonly back?: string | undefined;
-  /** Small, below or above the others. */
-  readonly level?: 'sub' | 'sup' | undefined;
-  /** For the line that begins with it. */
-  readonly align?: 'left' | 'center' | 'right' | undefined;
-};
-/** A text with its line breaks (`\n`) in it. */
-export type RichText = readonly Run[];
 
 export type Look = {
   /** A CSS color, or nothing for no fill. */
