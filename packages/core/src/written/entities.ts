@@ -27,20 +27,32 @@ const COUNTS: Readonly<Record<string, string>> = {
 };
 const escaped = (text: string): string => text.replaceAll(/[|{}()+]/gu, String.raw`\$&`);
 const COUNT = Object.keys(COUNTS).map(escaped).join('|');
-const RELATION = new RegExp(
+export const RELATION = new RegExp(
   String.raw`^(?<from>${NAME})(?::::(?<fromWorn>[\w,-]+))?\s*(?<start>${COUNT})\s*(?<line>--|\.\.|optionally to|to)\s*(?<end>${COUNT})\s*(?<to>${NAME})(?::::(?<toWorn>[\w,-]+))?\s*(?::(?<label>.*))?$`,
-  'u',
+  'du',
 );
-const ENTITY = new RegExp(
+export const ENTITY = new RegExp(
   String.raw`^(?<id>${NAME})\s*(?:\[(?<label>[^\]]*)\])?(?::::(?<worn>[\w,-]+))?\s*(?<open>\{)?(?<close>\s*\})?$`,
-  'u',
+  'du',
 );
+export const SUBGRAPH = /^subgraph\s+(?<id>"[^"]*"|[^\s[]+)\s*(?:\[(?<label>.*)\])?$/du;
 const FIELD =
   /^(?<type>\S+)\s+(?<name>\S+)(?:\s+(?<keys>(?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s+"(?<note>[^"]*)")?$/u;
 
 /** One row of a table, the same for every kind of text. */
 export const fieldRow = (name: string, type: string, keys: readonly string[]): string =>
   `${keys.length === 0 ? '' : `${keys.join(', ')}  `}${name}${type === '' ? '' : `: ${type}`}`;
+
+/** A row as it is read by a person, or nothing for a line that is none. */
+export function rowOf(line: string): string | undefined {
+  const field = FIELD.exec(line)?.groups;
+  if (field === undefined) return undefined;
+  const { type = '', name = '', keys, note } = field;
+  const own = keys?.split(',').map((key) => key.trim()) ?? [];
+  const isKey = name.startsWith('*') && !own.includes('PK');
+  const row = fieldRow(name.replace(/^\*/u, ''), type, isKey ? ['PK', ...own] : own);
+  return note === undefined ? row : `${row}  (${labelOf(note)})`;
+}
 
 export function readEntities(whole: string): Sketch {
   const draft = drafting();
@@ -65,23 +77,16 @@ export function readEntities(whole: string): Sketch {
           current = undefined;
           return true;
         }
-        const field = FIELD.exec(line)?.groups;
-        if (field === undefined) return null;
-        const { type = '', name = '', keys, note } = field;
-        const own = keys?.split(',').map((key) => key.trim()) ?? [];
-        const isKey = name.startsWith('*') && !own.includes('PK');
-        const row = fieldRow(name.replace(/^\*/u, ''), type, isKey ? ['PK', ...own] : own);
-        current.push(note === undefined ? row : `${row}  (${labelOf(note)})`);
+        const row = rowOf(line);
+        if (row === undefined) return null;
+        current.push(row);
         return true;
       },
     ],
     [/^direction\s+(?<to>\w+)$/u, ({ to }) => draft.turn(directionOf(to) ?? 'down')],
     [/^(?<line>(?:classDef|class|style)\s.*)$/u, ({ line = '' }) => looks.read(line)],
     [/^(?:accTitle|accDescr|title)\b/u, () => undefined],
-    [
-      /^subgraph\s+(?<id>"[^"]*"|[^\s[]+)\s*(?:\[(?<label>.*)\])?$/u,
-      ({ id = '', label }) => draft.openGroup(labelOf(id), labelOf(label ?? id)),
-    ],
+    [SUBGRAPH, ({ id = '', label }) => draft.openGroup(labelOf(id), labelOf(label ?? id))],
     [/^end$/u, () => draft.closeGroup()],
     [
       RELATION,

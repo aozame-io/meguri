@@ -123,10 +123,10 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
-- A page that was made of a Mermaid flowchart gives that text again, with all that was changed on the page. Comments and
-  the order stay as they were written.
+- A page that was made of a flowchart, a state diagram, a class diagram or an entity relationship diagram of Mermaid gives
+  that text again, with all that was changed on the page. Comments and the order stay as they were written.
 - Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them. So does a page with
-  another kind of Mermaid diagram, once its texts or lines were changed on the page. Until then it gives its own text.
+  a sequence diagram, once its texts or lines were changed on the page. Until then it gives its own text.
 - Mermaid lays out the diagram itself. Places, sizes, shadows, pictures and texts beside the shapes are not in the file, and
   a form that Mermaid does not have becomes the nearest one. Keep the `.megu` file for these.
 
@@ -302,11 +302,17 @@ drawing, for the group that is chosen or the only one on the page. The drawing f
   moved, and where the text turns the way that all goes, everything is laid out again.
 - What the text no longer names is taken away, with the lines that end there.
 
-A flowchart of Mermaid goes both ways: the text also follows what is changed on the page. Texts,
+Flowcharts, state diagrams, class diagrams and entity relationship diagrams of Mermaid go both ways: the text also follows what is changed on the page. Texts,
 forms, colors, lines, shapes that are added or deleted and the boxes around them are told, and so is a shape that was put on
 the diagram or joined to it with a line. Only the statements that say something else now are written anew. Comments, the
 order and everything that the editor does not know stay as they were written. What Mermaid has no words for, such as places,
 sizes and shadows, stays in the drawing.
+
+- Rows of a table and members of a class are told too, with their keys and types. A row of a database that names no type
+  gets the type `any`, and signs that Mermaid does not take in a name or a type become `_`.
+- The ends of a line have a meaning in a database (how many there are) and between classes (what one is to the other).
+  An end that has none there becomes “exactly one”, or an open arrow.
+- In a state diagram every line is an arrow. Small circles without a text are where all begins and ends.
 
 All that is typed until you leave the field is one step to go back. When a line cannot be read, its number is shown, and the
 drawing stays as it was.

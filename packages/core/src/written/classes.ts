@@ -5,7 +5,7 @@ import { classes, labelOf } from './words';
 
 const NAME = String.raw`(?:\x60[^\x60]+\x60|[\p{L}\p{N}_][\p{L}\p{N}_.-]*(?:~[^\s:]+~)?)`;
 /** The signs of a line before and after it. */
-const HEADS: Readonly<Record<string, string>> = {
+export const HEADS: Readonly<Record<string, string>> = {
   '<|': 'blockHollow',
   '|>': 'blockHollow',
   '*': 'diamond',
@@ -14,15 +14,15 @@ const HEADS: Readonly<Record<string, string>> = {
   '>': 'open',
   '()': 'oval',
 };
-const RELATION = new RegExp(
+export const RELATION = new RegExp(
   String.raw`^(?<from>${NAME})\s*(?<startLabel>"[^"]*")?\s*(?<start><\||\*|o|<|\(\))?(?<line>--|\.\.)(?<end>\|>|\*|o(?![\p{L}\p{N}_])|>|\(\))?\s*(?<endLabel>"[^"]*")?\s*(?<to>${NAME})\s*(?::(?<label>.*))?$`,
-  'u',
+  'du',
 );
-const CLASS = new RegExp(
+export const CLASS = new RegExp(
   String.raw`^class\s+(?<name>${NAME})\s*(?:\[(?<label>"[^"]*")\])?(?::::(?<worn>[\w-]+))?\s*(?:<<(?<kind>[^>]+)>>)?\s*(?<open>\{\s*(?<inner>.*?)(?<close>\})?)?$`,
-  'u',
+  'du',
 );
-const MEMBER = new RegExp(String.raw`^(?<name>${NAME})\s*:(?!:)(?<member>.*)$`, 'u');
+export const MEMBER = new RegExp(String.raw`^(?<name>${NAME})\s*:(?!:)(?<member>.*)$`, 'du');
 
 /** `List~int~` is written `List<int>`. */
 function generic(text: string): string {
@@ -37,6 +37,10 @@ function generic(text: string): string {
   });
 }
 
+/** A member as it is read by a person. The signs for how its letters are to look are left out: static and abstract. */
+export const memberOf = (text: string): string =>
+  generic(labelOf(text.trim().replace(/[$*]$/u, '')));
+
 type Class = {
   label: string | undefined;
   kind: string | undefined;
@@ -44,7 +48,12 @@ type Class = {
   methods: string[];
 };
 
-const idOf = (name: string): string => name.replaceAll('`', '').replace(/~.*$/u, '');
+/** The name of a class without what it is made of: `List~int~`. */
+export const idOf = (name: string): string => name.replaceAll('`', '').replace(/~.*$/u, '');
+
+export const NAMESPACE = /^namespace\s+(?<id>[^\s{["]+)\s*(?:\[(?<label>"[^"]*")\])?\s*\{$/du;
+export const NOTE = /^note\s+(?:for\s+(?<of>\S+)\s+)?(?<text>"[^"]*")$/du;
+export const SIGN = /^<<(?<kind>[^>]+)>>\s*(?<name>\S+)$/du;
 
 export function readClasses(whole: string): Sketch {
   const draft = drafting();
@@ -69,10 +78,7 @@ export function readClasses(whole: string): Sketch {
     const kind = /^<<(?<kind>.+)>>$/u.exec(member)?.groups?.['kind'];
     if (kind !== undefined) one.kind = kind.trim();
     else if (member !== '')
-      // Signs for how letters are to look: static and abstract
-      (member.includes('(') ? one.methods : one.fields).push(
-        generic(labelOf(member.replace(/[$*]$/u, ''))),
-      );
+      (member.includes('(') ? one.methods : one.fields).push(memberOf(member));
   };
   const addNote = (text: string, of?: string): void => {
     notes += 1;
@@ -125,18 +131,12 @@ export function readClasses(whole: string): Sketch {
         });
       },
     ],
-    [
-      /^namespace\s+(?<id>[^\s{["]+)\s*(?:\[(?<label>"[^"]*")\])?\s*\{$/u,
-      ({ id = '', label }) => draft.openGroup(id, labelOf(label ?? id)),
-    ],
+    [NAMESPACE, ({ id = '', label }) => draft.openGroup(id, labelOf(label ?? id))],
     [/^\}$/u, () => draft.closeGroup()],
     [/^direction\s+(?<to>\w+)$/u, ({ to }) => draft.turn(directionOf(to) ?? 'down')],
+    [NOTE, ({ of, text = '' }) => addNote(text, of)],
     [
-      /^note\s+(?:for\s+(?<of>\S+)\s+)?(?<text>"[^"]*")$/u,
-      ({ of, text = '' }) => addNote(text, of),
-    ],
-    [
-      /^<<(?<kind>[^>]+)>>\s*(?<name>\S+)$/u,
+      SIGN,
       ({ kind = '', name = '' }) => {
         classOf(name).kind = kind.trim();
       },
