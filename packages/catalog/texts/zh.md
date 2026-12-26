@@ -176,6 +176,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。
 
+## diagrams-reading--one-scenario
+
+传入 `scenario` 后，经过各页面的一条路线会突出显示，这条路线不经过的部分画得较淡。
+
 ## diagrams-diagrameditor--screen-flow
 
 这是一个 `*.flow.json` 文件。传入 `screens` 后，图形中会显示应用真正的页面；传入 `screenList` 后，可以在面板中选择显示哪个页面。点按“试用页面”，可以沿着连线逐页前进。

@@ -2,6 +2,7 @@
 import { mkdir } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 import { DiagramError, readDiagram } from '@meguri-dev/core';
 
@@ -39,10 +40,13 @@ export async function heldBy(key: string): Promise<{ content?: string } | undefi
   if (file === undefined) return undefined;
   return playsFile(key) === undefined ? {} : { content: await contentOf(file) };
 }
-/** Where the page is in the sidebar: the `title` of the file, or else `<epic>/UX Flow`. */
+/** Where the page is in the sidebar: the `title` of the file, or else `<epic>/UX Flow`, with the `variant` behind it. */
 function titleOf(content: unknown, file: string): string {
   const epic = textIn(content, 'epic') || basename(file, '.flow.json');
-  return textIn(content, 'title') || `${epic}/UX Flow`;
+  const variant = textIn(content, 'variant');
+  return (
+    textIn(content, 'title') || [epic, 'UX Flow', variant].filter((part) => part !== '').join('/')
+  );
 }
 
 /** `node_modules/.cache/meguri` of the project that the file is in. */
@@ -94,12 +98,20 @@ async function writeCode(file: string, code: string): Promise<void> {
   await Bun.write(file, code);
 }
 
+/** The root of the project. Soroe does not tell its addons, and `soroe build --cwd <dir>` runs elsewhere. */
+export function rootOf(args: string[]): string {
+  const { values } = parseArgs({ args, options: { cwd: { type: 'string' } }, strict: false });
+  return resolve(typeof values.cwd === 'string' ? values.cwd : '.');
+}
+
 /**
  * Writes the module that draws what play functions do, on the docs page of their component. The saved diagrams are in it,
  * since a built catalog has no server to ask.
  */
-export async function previewFor(playsGlob: string): Promise<string> {
-  const root = process.cwd();
+export async function previewFor(
+  playsGlob: string,
+  root = rootOf(process.argv.slice(2)),
+): Promise<string> {
   const files = await Array.fromAsync(new Bun.Glob(playsGlob).scan({ cwd: root }));
   const contents = await Promise.all(
     files

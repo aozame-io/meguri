@@ -36,6 +36,8 @@ export type DiagramEditorProps = {
   screens?: Screens;
   /** The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape. */
   screenList?: readonly ScreenChoice[];
+  /** The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same. */
+  scenario?: string;
   /** The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`. */
   author?: string;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
