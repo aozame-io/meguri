@@ -288,6 +288,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 从空白的图开始绘制流程图。写着问题的菱形会随文字变大，点按旁边的箭头可以添加下一个步骤，双击连线可以在线上写下答案。
 
+## diagrams-shapes
+
+`DiagramEditor` 图形列表中的图形。
+
+## diagrams-shapes--entities-and-signs
+
+由实体、属性和联系组成的 ER 图，以及几个符号。通过“查找图形”可以只列出某类图所需的图形。
+
 ## diagrams-design--lists
 
 文字的每一行前可以加圆点或编号，也可以在某一项下面再缩进一级。格式面板“文字”中的按钮会把所有行变成列表。
@@ -307,3 +315,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-workflow--progress
 
 `DiagramView` 无需编辑器即可显示申请进行到哪一步。状态也会以文字写在步骤中，方便难以分辨颜色的人。
+
+## diagrams-workflow--pressing
+
+传入 `onPress` 后，每个步骤都会成为按钮，应用会收到被按下的步骤。此示例会在下方写出它的名称。

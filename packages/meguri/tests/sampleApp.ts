@@ -37,7 +37,7 @@ const HOOKS: Record<Framework, string> = {
 /**
  * The page of one framework: an editor on the file, which tells `window` what it is now. With `?held` the app keeps
  * the drawing itself, and `window.away()` takes the editor off the page. With `?again` the app draws itself twice
- * before the first frame.
+ * before the first frame. With `?pressed` there is no editor but a `DiagramView`, whose steps say how often they were pressed.
  */
 async function bundle(app: string, framework: Framework): Promise<void> {
   const entry = join(app, `${framework}.tsx`);
@@ -45,13 +45,14 @@ async function bundle(app: string, framework: Framework): Promise<void> {
     entry,
     `/** @jsxRuntime automatic */
 /** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
-import { DiagramEditor, readDrawio, writeDrawio } from 'meguri/${framework}';
+import { DiagramEditor, diagramFromWorkflow, DiagramView, readDrawio, writeDrawio } from 'meguri/${framework}';
 import { useState } from '${HOOKS[framework]}';
 import { UiProvider } from '@najimu/ui/${framework}';
 ${MOUNT[framework]}
-const first = await readDrawio(await (await fetch('/sample.drawio')).text());
+const text = await (await fetch('/sample.drawio')).text();
+const first = text === '' ? undefined : await readDrawio(text);
 window.edits = 0;
-window.file = writeDrawio(first);
+window.file = first && writeDrawio(first);
 const tell = (diagram) => { window.edits += 1; window.file = writeDrawio(diagram); };
 function Held() {
   const [diagram, setDiagram] = useState(first);
@@ -66,9 +67,18 @@ function Again() {
   window.again = () => setTimes(1);
   return <div data-times={times}><DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} /></div>;
 }
+const flow = diagramFromWorkflow(
+  { steps: [{ id: 'one', kind: 'step', text: 'One' }, { id: 'two', kind: 'step', text: 'Two' }], lines: [{ from: 'one', to: 'two' }] },
+  { steps: [{ name: 'step', title: 'Step' }] },
+);
+function Pressed() {
+  const [states, setStates] = useState({});
+  const press = ({ id }) => { window.edits += 1; setStates({ ...states, [id]: { says: 'pressed ' + window.edits } }); };
+  return <DiagramView label="A flow" diagram={flow} states={states} onPress={press} />;
+}
 mount(
   <UiProvider>
-    {location.search === '?held' ? <Held /> : location.search === '?again' ? <Again /> : <DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} />}
+    {location.search === '?pressed' ? <Pressed /> : location.search === '?held' ? <Held /> : location.search === '?again' ? <Again /> : <DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} />}
   </UiProvider>,
   document.getElementById('root'),
 );

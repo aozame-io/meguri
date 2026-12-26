@@ -457,8 +457,8 @@ dots duplicates the page, with everything on it but the comments, or moves it to
 
 ## The list of shapes
 
-The list has the shapes in eight kinds: general ones, screens, containers, the signs of flowcharts, those of
-UML, those of BPMN, the devices of a network, and arrows.
+The list has the shapes in ten kinds: general ones, screens, containers, the signs of flowcharts, those of
+UML, entities and their relations, those of BPMN, the devices of a network, arrows, and figures and signs.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen, and the next letters you type are
 its text.
@@ -480,7 +480,12 @@ next step, with the size and the colors of the one before the diamond if there i
 beside it, and beside a table comes an empty one with as many rows and columns. There is no arrow where a line comes in.
 
 A class comes with its title, a row for its fields and one for its methods. They are texts in a container, so press one
-twice to write in it, and copy a row for the next field.
+twice to write in it, and copy a row for the next field. A “List” from the containers gets longer by itself with each text that
+you put into it.
+
+An entity relationship diagram has two ways to be drawn: with a table for each entity, or with the shapes under “Entities and
+relations”, where attributes stand around their entity. There, a double edge says that something is weak, an underline that
+it is the key, and dashes that it is worked out from others.
 
 For a sequence diagram, place lifelines side by side and draw the messages between their dashed stems. A message stays
 at the height where you let its end go, and moves with the lifeline.

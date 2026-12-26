@@ -17,6 +17,7 @@ const plugin: BunPlugin = {
     build.onResolve({ filter: /^#najimu-ui$/u }, () => find('@najimu/ui/react'));
     build.onResolve({ filter: /^#icons$/u }, () => find('@najimu/icons/react'));
     build.onResolve({ filter: /^#jsx$/u }, () => find('../../meguri/src/runtime.react.ts'));
+    build.onResolve({ filter: /^#hooks$/u }, () => find('react'));
     build.onResolve({ filter: /^#jsx\/./u }, ({ path }) => find(path.replace('#jsx', 'react')));
   },
 };

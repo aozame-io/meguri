@@ -47,12 +47,14 @@ export { type AlignTo, type Axis } from './editor/lineUp';
 export {
   FRAME,
   formNameOf,
+  iconLook,
   iconParams,
   isRounded,
   isScreen,
   LANE_ON_SIDE,
   sizeOf,
 } from './editor/newShapes';
+export { offeredName } from './editor/moreShapes';
 export { PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
@@ -67,7 +69,7 @@ export {
   withTableLook,
   withTableText,
 } from './editor/tableLooks';
-export { LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
+export { ITEM_LIST, LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
