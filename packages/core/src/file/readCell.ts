@@ -1,3 +1,4 @@
+import { isFilled } from '../body';
 /** One cell of a `.drawio` file as a thing of a drawing. */
 import type { Box, Point } from '../canvas/geometry';
 import {
@@ -184,7 +185,7 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
     look: {
       ...lookOf(find, true),
-      fill: body?.as === 'arrow' ? colorOf(find('fillColor')) : undefined,
+      fill: isFilled(body) ? colorOf(find('fillColor')) : undefined,
     },
     textLook: { ...textLookOf(find, true), wraps: false },
   };

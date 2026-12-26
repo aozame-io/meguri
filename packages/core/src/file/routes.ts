@@ -1,6 +1,8 @@
 /** How the style of a cell says which way a line takes, and the other way around. */
-import type { Leaning, Line } from '../model';
-import { flag, type Find } from './find';
+import type { Line } from '../model';
+import { isSlanted, type Apart, type Leaning, type Routed } from '../routing';
+import { flag, numberOf, type Find } from './find';
+import { number, partsOf, type Read } from './values';
 
 /** Of our own: the line goes around the shapes in between. diagrams.net keeps it, and draws a line with right angles. */
 const AROUND = 'meguriAround';
@@ -8,23 +10,59 @@ const AROUND = 'meguriAround';
 export const STRAIGHT = 'noEdgeStyle';
 
 const ELBOW = 'elbowEdgeStyle';
+const ENTITY = 'entityRelationEdgeStyle';
+const ISOMETRIC = 'isometricEdgeStyle';
 function leaningOf(find: Find): Leaning | undefined {
   const style = find('edgeStyle');
-  if (style === 'entityRelationEdgeStyle') return 'across';
+  if (style === ENTITY) return 'entity';
+  const isDown = find('elbow') === 'vertical';
+  if (style === ISOMETRIC) return isDown ? 'isometricDown' : 'isometric';
   if (style !== ELBOW) return undefined;
-  return find('elbow') === 'vertical' ? 'down' : 'across';
+  return isDown ? 'down' : 'across';
 }
-export function routeIn(find: Find): Pick<Line, 'route' | 'leans'> {
+const FROM = 'sourcePerimeterSpacing';
+const TO = 'targetPerimeterSpacing';
+const UPRIGHT = 'orthogonal';
+export const readApart: Read<Apart> = (value, at) => {
+  const { need } = partsOf(value, at);
+  return { from: need('from', number), to: need('to', number) };
+};
+function endingOf(find: Find): Pick<Routed, 'apart' | 'upright'> {
+  const [from, to] = [numberOf(find(FROM), 0), numberOf(find(TO), 0)];
+  return {
+    ...(from === 0 && to === 0 ? {} : { apart: { from, to } }),
+    ...(flag(find(UPRIGHT)) ? { upright: true } : {}),
+  };
+}
+export function routeIn(find: Find): Routed {
   const style = find('edgeStyle') ?? 'none';
-  if (style === '' || style === 'none' || flag(find(STRAIGHT))) return { route: 'straight' };
+  const ends = endingOf(find);
+  if (style === '' || style === 'none' || flag(find(STRAIGHT)))
+    return { route: 'straight', ...ends };
   const leans = leaningOf(find);
   return {
     route: flag(find(AROUND)) ? 'around' : 'orthogonal',
     ...(leans === undefined ? {} : { leans }),
+    ...ends,
   };
 }
-export const routeAs = ({ route, leans }: Line): Record<string, string | undefined> => ({
-  edgeStyle: route === 'straight' ? 'none' : leans === undefined ? 'orthogonalEdgeStyle' : ELBOW,
-  elbow: leans === undefined ? undefined : leans === 'down' ? 'vertical' : 'horizontal',
-  [AROUND]: route === 'around' ? '1' : undefined,
-});
+function styleOf({ route, leans }: Line): string {
+  if (route === 'straight') return 'none';
+  if (leans === undefined) return 'orthogonalEdgeStyle';
+  if (leans === 'entity') return ENTITY;
+  return isSlanted(leans) ? ISOMETRIC : ELBOW;
+}
+const spacing = (by = 0): string | undefined => (by === 0 ? undefined : String(by));
+export function routeAs(line: Line): Record<string, string | undefined> {
+  const { route, leans, apart, upright } = line;
+  const turns = leans === undefined || leans === 'entity' ? undefined : leans;
+  const isDown = turns === 'down' || turns === 'isometricDown';
+  return {
+    edgeStyle: styleOf(line),
+    elbow: turns === undefined ? undefined : isDown ? 'vertical' : 'horizontal',
+    [AROUND]: route === 'around' ? '1' : undefined,
+    [FROM]: spacing(apart?.from),
+    [TO]: spacing(apart?.to),
+    [UPRIGHT]: upright === true ? '1' : undefined,
+  };
+}
