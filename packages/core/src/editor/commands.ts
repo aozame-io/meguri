@@ -21,6 +21,7 @@ import { cropCommands } from './cropping';
 import { boxAt, onGridBy } from './drags';
 import type { Editor } from './editor';
 import { inserted, moved, ordered, type Place } from './edits';
+import { hollowBehind } from './framing';
 import { growing } from './growing';
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
@@ -149,7 +150,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const { page: next, ids } = copiedInto(page, what, ZERO, editor.layer(), isMain);
     const box = editor.boundsIn(next, ids);
     const by = box === undefined ? ZERO : onGridBy(page, point, middle(box));
-    return { page: rehomed(moved(next, ids, by), ids, home?.shape.id), ids };
+    return { page: hollowBehind(rehomed(moved(next, ids, by), ids, home?.shape.id), ids), ids };
   };
   /** Puts something new there, into the container that it is let go over. */
   const add = (what: Stamp, point: Point): void => {

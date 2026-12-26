@@ -45,7 +45,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false } = props;
   const { className, paper = 'theme' } = props;
   const locale = useLocale(props.locale);
-  const words = { ...wordsOf(locale, props.words), offers: props };
+  const words = { ...wordsOf(locale, props.words), offers: { ...props, locale } };
   const helpId = useId();
   const hostRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);

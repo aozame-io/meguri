@@ -13,6 +13,7 @@
 | `packages/core`        | 図の本体。読み書き、SVG と PNG、画面での操作。Najimu もフレームワークも使わない                            |
 | `packages/meguri`      | `core` に、Najimu のパネルを付けたエディター。React、Preact、hono/jsx で使える                             |
 | `packages/app`         | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                                              |
+| `packages/aws-icons`   | AWS の公式のアイコン（CC BY-ND 2.0、手を加えない）と、囲みと、よくある構成。アプリが、使うときに読み込む   |
 | `packages/demo`        | 入れる前に試せるページ。1 つの HTML で、サーバーなしで開ける（`mise run build:demo`）                      |
 | `packages/shell`       | 作ってある Web アプリを、OS の WebView を使って自分の窓で開く小さな枠（試作）                              |
 | `packages/soroe-addon` | [Soroe](https://github.com/aozame-io/soroe) のカタログで、本物のストーリーを並べた画面遷移図を開くアドオン |
@@ -48,4 +49,4 @@ Chrome が見つからないときは、`BUN_CHROME_PATH` に実行ファイル�
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](LICENSE)。`packages/aws-icons/icons` の絵は AWS のもので、[CC BY-ND 2.0](packages/aws-icons/icons/README.md) です

@@ -59,3 +59,31 @@ export async function findStorage({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'cloud');
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Object storage' })).toBeVisible());
 }
+
+/** Puts an architecture on the page, finds one more service by its short name, and puts a group around it. */
+export async function drawOnAws({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const count = (): number => drawing.querySelectorAll('[data-thing]').length;
+  /** On a phone the list closes with everything that is put on the page. */
+  const find = async (words: string): Promise<void> => {
+    if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    const field = await canvas.findByRole('searchbox', { name: 'Find a shape' });
+    await userEvent.clear(field);
+    await userEvent.type(field, words);
+  };
+  await find('fargate');
+  const plan = await canvas.findByRole(
+    'button',
+    { name: 'Containers on Fargate' },
+    { timeout: 10_000 },
+  );
+  await userEvent.click(plan);
+  await waitFor(() => expect(count()).toBe(14));
+  await find('s3');
+  await userEvent.click(await canvas.findByRole('button', { name: 'Amazon S3' }));
+  await waitFor(() => expect(count()).toBe(15));
+  await find('data center');
+  await userEvent.click(await canvas.findByRole('button', { name: 'Corporate data center' }));
+  await waitFor(() => expect(count()).toBe(16));
+}

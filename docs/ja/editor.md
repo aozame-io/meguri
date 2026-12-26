@@ -504,9 +504,58 @@ ER 図は 2 通りの描き方ができます。実体ごとに表を置く描�
 
 一覧の「クラウド」には、仮想マシン、関数、コンテナ、ストレージ、キュー、ゲートウェイなど、クラウドで動くシステムの部品があります。「Kubernetes」には、Pod、Service、PersistentVolume など、クラスターの中のものがあります。どの会社のものでもない絵ですが、「図形を探す」ではサービスの名前でも見つかります。たとえば「s3」で「オブジェクトストレージ」が出ます。
 
-AWS、Azure、Google Cloud、Kubernetes のアイコンは meguri に入っていません。それらを使った `.drawio` ファイルを開くと、同じ役割の meguri の絵を、アイコンの色で表示します。元の名前はファイルに残るので、draw.io で開き直すと元のアイコンに戻ります。当てはまる絵が無いアイコンは四角になります。「クラウド」の新しい図形は、draw.io では文字の付いた四角に、「Kubernetes」の図形は Kubernetes のアイコンになります。
+AWS、Azure、Google Cloud、Kubernetes のアイコンを使った `.drawio` ファイルを開くと、同じ役割の meguri の絵を、アイコンの色で表示します。元の名前はファイルに残るので、draw.io で開き直すと元のアイコンに戻ります。当てはまる絵が無いアイコンは四角になります。「クラウド」の新しい図形は、draw.io では文字の付いた四角に、「Kubernetes」の図形は Kubernetes のアイコンになります。
 
-公式のアイコンを使ってよい場合は、そのファイルを自分の図形の一覧として開けます。
+Azure、Google Cloud、Kubernetes のアイコンは meguri に入っていません。公式のアイコンを使ってよい場合は、そのファイルを自分の図形の一覧として開けます。
+
+### AWS のロゴ
+
+アプリでは、一覧の「AWS」に [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) があります。「図形を探す」では、短い名前でも長い名前でも、役割でも見つかります。たとえば「s3」「ロードバランサー」「キュー」で探せます。読み込むのは、「AWS」を開いたときか、何かを探したときです。
+
+- **サービス**: 押すと、名前の付いたロゴがページに置かれます。Alt を押しながら押すと、選んだ図形と線でつながります。
+- **囲み**: AWS クラウド、アカウント、リージョン、アベイラビリティーゾーン、VPC、サブネット、セキュリティグループ、Auto Scaling グループなどが、AWS の色で並びます。中に入れたものは、囲みと一緒に動きます。図形を選んでから押すと、選んだ図形を囲みます。たとえばサーバーを選んで「プライベートサブネット」を押します。何も選んでいないときは空の囲みになり、今ある図形の後ろに置かれます。
+- **よくある構成**: 2 つのゾーンに置く Web アプリ、Fargate で動かすコンテナ、サーバーレスの API、静的な Web サイト、キューを通す処理、データレイクです。普通の図形と線なので、自由に直せます。
+
+「人、端末、もの」には、黒いアイコンと白いアイコンがあります。ダークテーマでも見えるように、それぞれに合う色を後ろに敷いています。
+
+この絵は、AWS が [CC BY-ND 2.0](https://github.com/awslabs/aws-icons-for-plantuml#license-summary) で配っているものです。meguri は手を加えずに入れていて、meguri のライセンスはこの絵には及びません。AWS は、利用者とパートナーがこの絵で構成図を作ることを認めています。meguri は AWS が作ったものでも、推奨しているものでもありません。
+
+アプリからは、こうした絵の集まりを `iconSets` で渡します。中身は、アイコン、囲み、その両方で作った構成です。AWS のものは [`packages/aws-icons`](https://github.com/aozame-io/meguri/tree/main/packages/aws-icons) にあり、npm にはまだ出していません。自分のものは次のように作ります。
+
+```tsx file=src/WithIconSet.tsx
+import { DiagramEditor, type IconSet } from 'meguri/react';
+
+const team: IconSet = {
+  name: 'Our services',
+  read: async () => [
+    {
+      kind: 'icon',
+      id: 'pay',
+      name: 'Payments',
+      group: 'Services',
+      uses: 'money',
+      image: 'data:image/svg+xml;base64,…',
+    },
+    {
+      kind: 'frame',
+      id: 'zone',
+      name: 'Zone',
+      group: 'Frames',
+      color: '#1f5fbf',
+      width: 300,
+      height: 200,
+    },
+  ],
+};
+
+export function WithIconSet() {
+  return (
+    <div style={{ height: '40rem' }}>
+      <DiagramEditor label="Our services" iconSets={[team]} />
+    </div>
+  );
+}
+```
 
 ## 線を曲げる
 
@@ -1449,6 +1498,7 @@ WebAssembly を動かせないブラウザーは、1 行目と同じです。Web
 | `defaultOwnShapes`    | `readonly OwnShape[]`                   | 利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。                                                                                                                                                                                                      |
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | 図形が登録されたか、削除されたときに呼ばれます。                                                                                                                                                                                                                              |
 | `kits`                | `readonly KitSource[]`                  | アプリの部品集。部品とスタイルをこの図でも使えるようにする図です。使ったものはファイルに残ります。別の版を渡すと、使う人に更新のボタンが出ます。`id` はどの版でも同じにしてください。                                                                                         |
+| `iconSets`            | `readonly IconSet[]`                    | ほかの人が描いた絵の集まり。クラウドのロゴと、その囲みと、よくある構成などです。図形の一覧の下に並び、「図形を探す」でも見つかります。使う人が初めて開くか、何かを探したときに読み込みます。                                                                                  |
 | `templates`           | `readonly OwnShape[]`                   | アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。                                                                                                                                 |
 | `colors`              | `readonly ColorChoice[]`                | 色を選ぶ欄に最初に並べる色（ブランドの色など）。用意された色の代わりに出ます。`{ value: '#1f5fbf', name: 'Sea' }` のように書きます。ほかの色も選べます。                                                                                                                      |
 | `fonts`               | `readonly string[]`                     | 選べるフォントの名前。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。                                                                                                                                                              |

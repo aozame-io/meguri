@@ -43,6 +43,7 @@ export type { Columns, Scrolls } from './columns';
 export type { PageGuides } from './pageGuides';
 export type { Comment, CommentPlace, Remark } from './comment';
 export type { Kit, KitSource } from './kit';
+export type { IconSet, Planned, SetFrame, SetIcon, SetPart, SetPlan } from './iconSet';
 export type { Motion, MotionKey } from './motion';
 export type { Passage } from './passage';
 export type { Check, Deed, Setting, Trigger, Worth } from './trigger';
