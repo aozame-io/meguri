@@ -2,13 +2,13 @@
 import { afterAll, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
 import { newDiagram, readDiagram, writeDiagram } from '@meguri-dev/core';
 import type { ServerChannel } from '@soroe/soroe/core-server';
 
 import { EVENTS, playsFile, playsKey } from '../src/events';
-import { heldBy, pageFor, previewFor, rootOf, saved } from '../src/files';
+import { heldBy, pageFor, previewFor, saved } from '../src/files';
 import { experimental_serverChannel } from '../src/preset';
 
 const FLOW = { epic: 'Shop', nodes: [{ id: 'a', data: { label: 'A' } }], edges: [] };
@@ -36,13 +36,6 @@ test('the variant of a file stands behind the title', async () => {
   await Bun.write(file, JSON.stringify({ ...FLOW, variant: 'Guest' }));
   const { title } = await pageFor(file);
   expect(title).toBe('Shop/UX Flow/Guest');
-});
-test.each([
-  [['build'], '.'],
-  [['build', '--cwd', 'shop', '--out', 'x'], 'shop'],
-  [['dev', '--cwd=shop', '--port', '1', '--cwd', '/shop'], '/shop'],
-])('the root of the project, after %p', (args, root) => {
-  expect(rootOf(args)).toBe(resolve(root));
 });
 test('what was changed on the page is written', async () => {
   const text = await renamed();
@@ -140,7 +133,7 @@ test('all saved diagrams are found, wherever the stories are, but not those of w
     './stories/deep/B.plays.json',
   ]);
 });
-test('with --cwd, a diagram is beside its stories in that folder', async () => {
+test('in another folder than this one, a diagram is beside its stories in that folder', async () => {
   await Bun.write(join(dir, 'shop/Cart.stories.ts'), '');
   const own = playsKey('./Cart.stories.ts');
   const root = join(dir, 'shop');
