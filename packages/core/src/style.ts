@@ -95,7 +95,7 @@ export const stylesFor = (
   part: StyledPart,
 ): readonly { readonly id: string; readonly name: string }[] => {
   if (part === 'text') return texts;
-  if (part === 'words') return words;
+  if (part === 'words') return [...words, ...lengths];
   if (part === 'shown') return switches;
   return LENGTH_PARTS.some((one) => one === part) ? lengths : colors;
 };

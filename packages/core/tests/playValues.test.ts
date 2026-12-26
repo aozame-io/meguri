@@ -1,0 +1,81 @@
+/** Styles as variables while the screens are tried: what they are worth, and what a press gives them. */
+import { describe, expect, test } from 'bun:test';
+
+import { isMet, withSetting, worthOf } from '../src/play/values';
+import type { Styles } from '../src/style';
+import type { Check, Deed } from '../src/trigger';
+import { PLAY_STYLES as STYLES } from './playSamples';
+
+describe('a value', () => {
+  test('each kind of style has one, in the mode that the drawing is in', () => {
+    const night = { ...STYLES, mode: 'night' };
+    expect(['ink', 'count', 'hello', 'agreed', 'gone'].map((id) => worthOf(STYLES, id))).toEqual([
+      '#111111',
+      2,
+      'Hello',
+      false,
+      undefined,
+    ]);
+    expect(['ink', 'count', 'hello'].map((id) => worthOf(night, id))).toEqual([
+      '#eeeeee',
+      2,
+      'Good night',
+    ]);
+  });
+  test.each([
+    [{ style: 'count', how: 'is', than: 2 }, true],
+    [{ style: 'count', how: 'is', than: 3 }, false],
+    [{ style: 'count', how: 'isNot', than: 3 }, true],
+    [{ style: 'count', how: 'more', than: 1 }, true],
+    [{ style: 'count', how: 'more', than: 2 }, false],
+    [{ style: 'count', how: 'less', than: 3 }, true],
+    [{ style: 'count', how: 'less', than: 2 }, false],
+    [{ style: 'agreed', how: 'is', than: false }, true],
+    [{ style: 'hello', how: 'is', than: 'Hello' }, true],
+    // Words have no more and less
+    [{ style: 'hello', how: 'more', than: 'A' }, false],
+    // Another kind than it was
+    [{ style: 'count', how: 'is', than: '2' }, false],
+    [{ style: 'gone', how: 'is', than: 'x' }, true],
+  ] as const satisfies [Check, boolean][])('%p: %p', (check, met) => {
+    expect(isMet(STYLES, check)).toBe(met);
+  });
+  test('without a check it always holds', () => {
+    expect(isMet(STYLES, undefined)).toBe(true);
+  });
+  test('it can be set, added to and turned', () => {
+    const then = (...deeds: Exclude<Deed, { does: 'back' }>[]): Styles =>
+      deeds.reduce(withSetting, STYLES);
+    expect(worthOf(then({ does: 'set', style: 'hello', to: 'Hi' }), 'hello')).toBe('Hi');
+    expect(worthOf(then({ does: 'set', style: 'ink', to: '#ff0000' }), 'ink')).toBe('#ff0000');
+    expect(worthOf(then({ does: 'add', style: 'count', by: 3 }), 'count')).toBe(5);
+    const turn = { does: 'turn', style: 'agreed' } as const;
+    expect(worthOf(then(turn), 'agreed')).toBe(true);
+    expect(worthOf(then(turn, turn), 'agreed')).toBe(false);
+  });
+  test('a sum has no more digits than its parts', () => {
+    const tenth = { ...STYLES, lengths: [{ id: 'count', name: 'Count', length: 0.1 }] };
+    const sum = withSetting(tenth, { does: 'add', style: 'count', by: 0.2 });
+    expect(worthOf(sum, 'count')).toBe(0.3);
+  });
+  test('a length is never less than none', () => {
+    expect(worthOf(withSetting(STYLES, { does: 'add', style: 'count', by: -9 }), 'count')).toBe(0);
+  });
+  test('in a mode it is changed for that one', () => {
+    const night = { ...STYLES, mode: 'night' };
+    const said = withSetting(night, { does: 'set', style: 'hello', to: 'Sleep well' });
+    expect(worthOf(said, 'hello')).toBe('Sleep well');
+    expect(worthOf({ ...said, mode: undefined }, 'hello')).toBe('Hello');
+  });
+  test.each([
+    { does: 'set', style: 'count', to: 'many' },
+    { does: 'set', style: 'count', to: 2 },
+    { does: 'set', style: 'gone', to: 2 },
+    { does: 'add', style: 'hello', by: 1 },
+    { does: 'turn', style: 'count' },
+    { does: 'mode', mode: 'gone' },
+    { does: 'mode', mode: undefined },
+  ] as const)('%p changes nothing', (deed) => {
+    expect(withSetting(STYLES, deed)).toBe(STYLES);
+  });
+});

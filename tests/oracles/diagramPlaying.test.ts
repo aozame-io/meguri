@@ -23,7 +23,8 @@ import {
 import type { Thing } from '../../packages/core/src/model';
 import { PASSAGE_PLACES, PASSAGES, type Passage } from '../../packages/core/src/passage';
 import { createPlayer, type Player } from '../../packages/core/src/play/player';
-import { HAND_CUES, type Trigger } from '../../packages/core/src/trigger';
+import type { Styles } from '../../packages/core/src/style';
+import { HAND_CUES, type Check, type Deed, type Trigger } from '../../packages/core/src/trigger';
 import {
   cancel,
   down,
@@ -55,6 +56,7 @@ type Way = {
   to: number;
   trigger: Trigger | undefined;
   passage: Passage | undefined;
+  when: Check | undefined;
 };
 type Act = { does: (typeof ACTS)[number]; x: number; y: number; which: number };
 const ACTS = [
@@ -69,7 +71,15 @@ const ACTS = [
   'beside',
   'restart',
 ] as const;
-type Made = { ways: Way[]; backs: boolean[]; acts: Act[] };
+type Made = { ways: Way[]; deeds: Deed[][]; acts: Act[] };
+const STYLES: Styles = {
+  colors: [],
+  texts: [],
+  lengths: [{ id: 'count', name: 'Count', length: 1 }],
+  words: [{ id: 'said', name: 'Said', words: 'small' }],
+  switches: [{ id: 'on', name: 'On', on: true, modes: { night: { on: false } } }],
+  modes: [{ id: 'night', name: 'Night' }],
+};
 
 const trigger: Arbitrary<Trigger> = oneof(
   constantFrom(...HAND_CUES).map((on): Trigger => ({ on })),
@@ -82,6 +92,29 @@ const passage: Arbitrary<Passage> = record({
   time: constant(0),
   keeps: boolean(),
 });
+const when: Arbitrary<Check | undefined> = option(
+  constantFrom<Check[]>(
+    { style: 'count', how: 'more', than: 2 },
+    { style: 'count', how: 'less', than: 2 },
+    { style: 'on', how: 'is', than: true },
+    { style: 'said', how: 'isNot', than: 'small' },
+  ),
+  { nil: undefined },
+);
+const deed: Arbitrary<Deed> = record({
+  does: constantFrom<Deed[]>(
+    { does: 'back' },
+    { does: 'add', style: 'count', by: 1 },
+    { does: 'add', style: 'count', by: -1 },
+    { does: 'set', style: 'said', to: '' },
+    { does: 'set', style: 'said', to: 'small' },
+    { does: 'turn', style: 'on' },
+    { does: 'mode', mode: 'night' },
+    { does: 'mode', mode: undefined },
+  ),
+  trigger: option(trigger, { nil: undefined }),
+  when,
+}).chain(({ does, ...own }) => constantFrom<Deed>({ ...does, ...own }));
 const inputs: Arbitrary<Made> = record({
   ways: array(
     record({
@@ -90,10 +123,11 @@ const inputs: Arbitrary<Made> = record({
       to: nat(SCREENS - 1),
       trigger: option(trigger, { nil: undefined }),
       passage: option(passage, { nil: undefined }),
+      when,
     }),
     { minLength: 1, maxLength: 12 },
   ),
-  backs: array(boolean(), { minLength: SCREENS, maxLength: SCREENS }),
+  deeds: array(array(deed, { maxLength: 3 }), { minLength: SCREENS, maxLength: SCREENS }),
   acts: array(
     record({
       does: constantFrom(...ACTS),
@@ -107,8 +141,8 @@ const inputs: Arbitrary<Made> = record({
 
 const idOf = (screen: number, part?: string): string => [`s${String(screen)}`, part ?? ''].join('');
 /** Two whole screens, and two small ones that lie on others. */
-const thingsOf = ({ ways, backs }: Made): Thing[] => [
-  ...backs.flatMap((goesBack, i): Thing[] => {
+const thingsOf = ({ ways, deeds }: Made): Thing[] => [
+  ...deeds.flatMap((own, i): Thing[] => {
     const x = i * 400;
     const height = i < 2 ? 400 : 200;
     return [
@@ -116,7 +150,9 @@ const thingsOf = ({ ways, backs }: Made): Thing[] => [
       shape(idOf(i, 'large'), x, { box: { x: x + 20, y: 20, width: 160, height: 160 } }),
       shape(idOf(i, 'small'), x, {
         box: { x: x + 60, y: 60, width: 50, height: 50 },
-        deeds: goesBack ? [{ does: 'back' }] : [],
+        deeds: own,
+        styled: { shown: 'on', words: 'said' },
+        text: [{ text: 'small' }],
       }),
     ];
   }),
@@ -125,6 +161,7 @@ const thingsOf = ({ ways, backs }: Made): Thing[] => [
       id: `way${String(i)}`,
       trigger: way.trigger,
       passage: way.passage,
+      when: way.when,
     }),
   ),
 ];
@@ -164,7 +201,9 @@ oracle<Made>({
   edges: [],
   async check(made) {
     const host = hostOf();
-    const player = createPlayer(host, { page: pageOf(...thingsOf(made)), start: idOf(0) });
+    const page = pageOf(...thingsOf(made));
+    const diagram = { pages: [page], styles: STYLES };
+    const player = createPlayer(host, { diagram, page, start: idOf(0) });
     const first = player.now()?.id;
     try {
       made.acts.forEach((one) => {

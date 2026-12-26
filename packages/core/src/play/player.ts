@@ -1,10 +1,8 @@
 /** Goes through the screens of a drawing one by one, as a reader of the finished app would. */
-import { holds } from '../canvas/geometry';
-import { boundsOf } from '../draw/scene';
 import { measureOn, measuring } from '../draw/text';
 import { visitFrom } from '../editor/links';
 import type { Screens } from '../editor/screens';
-import type { Diagram, Page } from '../model';
+import type { Page } from '../model';
 import type { Passage } from '../passage';
 import { createCues, type Lasting } from './cues';
 import type { Doing } from './doings';
@@ -12,13 +10,15 @@ import { createLayer } from './layer';
 import { nameOf, type Move } from './moves';
 import { isStill, pass } from './passing';
 import { placeAll, type Shown, type Step } from './placing';
-import { turningOf } from './turning';
+import { turningOf, type Played } from './turning';
+import { livingUnder } from './under';
+import { withSetting } from './values';
 import { createViews } from './views';
 
 export type PlayerOptions = {
   readonly page: Page;
-  /** The drawing that the page is of. Without it, only components on the page itself have other variants. */
-  readonly diagram?: Pick<Diagram, 'pages'> | undefined;
+  /** The drawing that the page is of. Without it, only components on the page itself have other variants, and there are no styles. */
+  readonly diagram?: Played | undefined;
   /** What a shape shows whose data has a `screen`. The others are shown as they are drawn. */
   readonly screens?: Screens | undefined;
   /** The id of the shape to begin with, or of one on it. Left out, the first screen that no line leads to. */
@@ -70,7 +70,12 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   const measure = measureOn(options.page, measuring(page));
   const turning = turningOf(options.diagram ?? { pages: [options.page] }, options.page, measure);
   const views = createViews(measure, options.scenario);
-  let view = views.viewOf(turning.page(), turning.living());
+  const seen = () => ({
+    page: turning.page(),
+    styles: turning.styles(),
+    living: turning.living(),
+  });
+  let view = views.viewOf(seen());
   const stand = page.createElement('div');
   stand.className = 'meguri-player';
   host.append(stand);
@@ -113,57 +118,45 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     });
     return step;
   };
-  const go = (move: Move): void => {
-    lead(move, true);
-  };
   /** What began with the pointer over it or pressed can be ended again. */
   const act = ({ does, trigger }: Doing): Lasting | undefined => {
-    if ('visit' in does) visit(does.visit);
-    else if ('back' in does) back();
-    else {
-      // Nobody may be there who asked for it: the focus is not taken from elsewhere
-      const step = lead(does.go, trigger?.on !== 'wait' && trigger?.on !== 'hover');
-      if (step === undefined) return undefined;
-      const end = (): void => {
-        if (way.at(-1) === step) back();
-      };
-      return { end, element: layers.at(-1)?.frame };
+    const styles = does.reduce(
+      (now, one) => ('set' in one ? withSetting(now, one.set) : now),
+      turning.styles(),
+    );
+    if (turning.restyle(styles)) {
+      redraw();
+      cues.refresh();
+      options.onChange?.();
     }
-    return undefined;
+    does.forEach((one) => {
+      if ('visit' in one) visit(one.visit);
+    });
+    const move = does.flatMap((one) => ('go' in one ? [one.go] : []))[0];
+    if (move === undefined) {
+      if (does.some((one) => 'back' in one)) back();
+      return undefined;
+    }
+    // Nobody may be there who asked for it: the focus is not taken from elsewhere
+    const step = lead(move, trigger?.on !== 'wait' && trigger?.on !== 'hover');
+    if (step === undefined) return undefined;
+    const end = (): void => {
+      if (way.at(-1) === step) back();
+    };
+    return { end, element: layers.at(-1)?.frame };
   };
   const press = (id: string): void => {
     if (!turning.press(id)) return;
     redraw();
     options.onChange?.();
   };
-  /** The front one of those that change under the pointer. */
-  const under = ({ clientX, clientY }: PointerEvent): string | undefined => {
-    const { scene, prototype, living } = view;
-    const front = layers.at(-1);
-    if (front === undefined || living.length === 0) return undefined;
-    const [box, seen] = [boundsOf(scene, front.id), front.frame.getBoundingClientRect()];
-    if (box === undefined || seen.width === 0) return undefined;
-    const scale = seen.width / box.width;
-    const point = {
-      x: box.x + (clientX - seen.left) / scale,
-      y: box.y + (clientY - seen.top) / scale,
-    };
-    const here = new Set([front.id, ...prototype.inside(front.id)]);
-    const still = views.drawn(turning.still());
-    // One that gets smaller under the pointer would else come and go
-    return scene.order.findLast(
-      ({ id: one }) =>
-        living.includes(one) &&
-        here.has(one) &&
-        [scene, still].some((each) => {
-          const own = front.boxIn(each, one);
-          return own !== undefined && holds(own, point);
-        }),
-    )?.id;
-  };
   const point = (event: PointerEvent): void => {
     // A finger is over nothing before it presses
-    if (event.pointerType !== 'touch' && turning.hover(under(event))) redraw();
+    if (
+      event.pointerType !== 'touch' &&
+      turning.hover(livingUnder(event, layers.at(-1), view, views.drawn(turning.still())))
+    )
+      redraw();
   };
   const leave = (): void => {
     if (turning.hover(undefined)) redraw();
@@ -242,7 +235,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     );
   };
   const refresh = (): void => {
-    view = views.viewOf(turning.page(), turning.living(), view.scene);
+    view = views.viewOf(seen(), view.scene);
   };
   /** Takes the page as it is after something on it became another variant. */
   const redraw = (): void => {
@@ -270,6 +263,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     run: act,
     isMoving: () => isPassing,
   });
+  const doingsNow = (): readonly Doing[] => view.doings(way.at(-1)?.id ?? '');
   const resize = new ResizeObserver(fit);
   resize.observe(host);
   show();
@@ -279,8 +273,15 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
       const id = way.at(-1)?.id;
       return id === undefined ? undefined : { id, name: nameOf(view.scene, id) };
     },
-    moves: () => view.prototype.from(way.at(-1)?.id ?? ''),
-    go,
+    moves: () =>
+      doingsNow().flatMap(({ does }) => does.flatMap((one) => ('go' in one ? one.go : []))),
+    go(move) {
+      const doing = doingsNow().find(({ does }) =>
+        does.some((one) => 'go' in one && one.go.line === move.line && one.go.to === move.to),
+      );
+      if (doing === undefined) lead(move, true);
+      else act(doing);
+    },
     canGoBack: () => way.length > 1,
     back,
     canRestart: () => way.length > 1 || turning.isChanged(),

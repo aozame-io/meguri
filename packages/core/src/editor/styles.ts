@@ -2,13 +2,12 @@
 import { newId } from '../id';
 import { allStyles } from '../kit';
 import { plain, type Page } from '../model';
-import { inMode, modesOn } from '../modes';
+import { altered, inMode, modesOn } from '../modes';
 import {
   eachStyle,
   NO_STYLES,
   STYLED_PARTS,
   textStyleOf,
-  type AnyStyle,
   type ColorStyle,
   type LengthStyle,
   type StyledPart,
@@ -93,13 +92,6 @@ export const partsAt = (thing: Drawn): { part: StyledPart; isSet: boolean }[] =>
   });
 
 type Change<T> = Partial<Omit<T, 'id' | 'modes'>>;
-/** The style with other values: those that it has in the mode, if there is one. Its name is the same in all of them. */
-function changed<T extends AnyStyle>(one: T, change: { name?: string }, mode?: string): T {
-  const { name = one.name, ...values } = change;
-  if (mode === undefined || Object.keys(values).length === 0) return { ...one, ...values, name };
-  return { ...one, name, modes: { ...one.modes, [mode]: { ...one.modes?.[mode], ...values } } };
-}
-
 export function styleCommands(editor: Editor) {
   const stylesNow = (): Styles => editor.diagram().styles ?? NO_STYLES;
   const put = (change: (styles: Styles) => Styles, group?: string): void => {
@@ -110,13 +102,7 @@ export function styleCommands(editor: Editor) {
   };
   /** Changes one style in the mode that the drawing is in. */
   const alter = (id: string, change: { name?: string }): void => {
-    put(
-      (styles) =>
-        eachStyle(styles, (those) =>
-          those.map((one) => (one.id === id ? changed(one, change, styles.mode) : one)),
-        ),
-      `style ${id} ${Object.keys(change).join(' ')}`,
-    );
+    put((styles) => altered(styles, id, change), `style ${id} ${Object.keys(change).join(' ')}`);
   };
   return {
     ...colorCommands(editor),

@@ -75,7 +75,10 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     if (real?.contains(target) === true) return;
     const whole = view()
       .doings(id)
-      .find(({ at, trigger, does }) => at === id && trigger === undefined && !('go' in does));
+      .find(
+        ({ at, trigger, does }) =>
+          at === id && trigger === undefined && does.every((one) => !('go' in one)),
+      );
     if (whole !== undefined) {
       tools.act(whole);
       return;

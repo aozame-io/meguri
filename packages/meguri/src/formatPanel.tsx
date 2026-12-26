@@ -29,6 +29,7 @@ import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
+import { DeedPart } from './deedPart';
 import type { Wanted } from './downloads';
 import { EdgeRows } from './edgeRows';
 import { EffectsPart } from './effectsPart';
@@ -45,7 +46,7 @@ import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { PaintsPart } from './paintsPart';
-import { DeedPart, PassagePart } from './passagePart';
+import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
@@ -271,7 +272,7 @@ export function FormatPanel({
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
-      {line === undefined ? null : <PassagePart {...some} line={line} />}
+      {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />
       {shape === undefined || isCell ? null : (
@@ -286,7 +287,7 @@ export function FormatPanel({
           }}
         />
       )}
-      {shape === undefined ? null : <DeedPart {...some} shape={shape} />}
+      {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <TagRows commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>

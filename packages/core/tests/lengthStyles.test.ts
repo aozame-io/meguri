@@ -9,7 +9,7 @@ import { withLook } from '../src/editor/edits';
 import { kitFrom } from '../src/editor/kits';
 import { withStack, withWay } from '../src/editor/stacks';
 import { readDiagram, writeDiagram } from '../src/file/open';
-import type { Diagram } from '../src/model';
+import { plain, type Diagram } from '../src/model';
 import { withRadius } from '../src/shapes/corners';
 import { A, B, drawing, frame, get, HUG } from './stackSamples';
 
@@ -117,4 +117,16 @@ test('the CSS names them', () => {
   const css = cssOfShape(placed, { family, styles: commands.styles() });
   expect(css).toContain('gap: 16px; /* Space */');
   expect(css).toMatch(/padding: .*; \/\* Space \*\//u);
+});
+test('a shape can say one as its number', async () => {
+  const { commands, editor, shape, id } = spaced();
+  const said = (one: string): string => plain(shape(one).text);
+  editor.select(['b']);
+  const before = said('a');
+  commands.applyStyle('words', id);
+  expect(said('b')).toBe('16');
+  commands.changeLengthStyle(id, { length: 2.5 });
+  expect([said('a'), said('b')]).toEqual([before, '2.5']);
+  const again = await readDiagram(writeDiagram(editor.diagram(), 'drawio'));
+  expect(open(again).shape('b').styled).toMatchObject({ words: id });
 });

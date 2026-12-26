@@ -2,6 +2,7 @@ import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
 import { changeCards } from './diagramCards';
+import { orderTwo } from './diagramCart';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -81,6 +82,7 @@ export const plays = {
   ...ways,
   askOnTop,
   pullToOrder,
+  orderTwo,
   addPicture,
   addPort,
   changeColumns,

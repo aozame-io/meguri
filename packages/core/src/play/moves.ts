@@ -11,7 +11,7 @@ import { plain, type Arrow, type Line, type Shape } from '../model';
 import { turnedAround, type Passage } from '../passage';
 import { isLane } from '../shapes/lanes';
 import { around } from '../shapes/place';
-import type { Trigger } from '../trigger';
+import type { Check, Trigger } from '../trigger';
 import { scenariosAt } from './scenarios';
 
 export type Move = {
@@ -32,6 +32,8 @@ export type Move = {
   readonly passage?: Passage | undefined;
   /** What begins it. `undefined` for a press. */
   readonly trigger?: Trigger | undefined;
+  /** What a style has to be for it. */
+  readonly when?: Check | undefined;
 };
 
 const area = ({ width, height }: Box): number => width * height;
@@ -130,7 +132,7 @@ export function prototypeOf(
   const moves = new Map<string, Move[]>();
   const reached = new Set<string>();
   const add = (
-    { id: line, passage: wanted, trigger }: Pick<Line, 'id' | 'passage' | 'trigger'>,
+    { id: line, passage: wanted, trigger, when }: Pick<Line, 'id' | 'passage' | 'trigger' | 'when'>,
     label: string,
     [begin, end]: readonly [string, string],
   ): void => {
@@ -156,6 +158,7 @@ export function prototypeOf(
         place,
         ...(passage === undefined ? {} : { passage }),
         ...(trigger === undefined ? {} : { trigger }),
+        ...(when === undefined ? {} : { when }),
       },
     ]);
     if (!isHere) reached.add(to);

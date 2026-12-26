@@ -5,7 +5,15 @@ import { setupDom } from '../../../tests/dom';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Line, Page, Shape, Thing } from '../src/model';
 import { PASSAGE_EASES, PASSAGE_PLACES, type Passage } from '../src/passage';
-import { HAND_CUES, LONGEST_WAIT, SHORTEST_WAIT, type Deed, type Trigger } from '../src/trigger';
+import {
+  HAND_CUES,
+  LONGEST_WAIT,
+  SHORTEST_WAIT,
+  type Check,
+  type Deed,
+  type Trigger,
+  type Worth,
+} from '../src/trigger';
 import { line, of, pageOf, shape } from './playSamples';
 
 setupDom();
@@ -29,6 +37,8 @@ const TRIGGERS: readonly Trigger[] = [
   { on: 'key', key: 'あ' },
   { on: 'wait', time: 1500 },
 ];
+const WORTHS: readonly Worth[] = ['', 'Hello, you; and = @ ? %', 'あ', 0, -1.5, true, false];
+const MORE: Check = { style: 'n', how: 'more', than: 3 };
 
 describe.each(FORMS)('%s', (form) => {
   test('what begins a move', async () => {
@@ -44,8 +54,29 @@ describe.each(FORMS)('%s', (form) => {
     const deeds: readonly Deed[] = [
       { does: 'back' },
       ...TRIGGERS.map((trigger): Deed => ({ does: 'back', trigger })),
+      ...WORTHS.flatMap((to): Deed[] => [
+        { does: 'set', style: 'a/b c', to },
+        { does: 'back', when: { style: 'x?@,', how: 'isNot', than: to } },
+      ]),
+      { does: 'add', style: 'n', by: -2.5, trigger: { on: 'down' }, when: MORE },
+      { does: 'turn', style: 's' },
+      { does: 'mode', mode: 'night' },
+      { does: 'mode', mode: undefined },
     ];
     expect(shapeIn(await again(pageOf(shape('a', 0, { deeds })), form))?.deeds).toEqual(deeds);
+  });
+  test('when a line is one to go on', async () => {
+    const checks: readonly Check[] = [
+      MORE,
+      ...WORTHS.map((than): Check => ({ style: 'a b', how: 'is', than })),
+    ];
+    const found = await Promise.all(
+      checks.map(async (when) => {
+        const page = pageOf(shape('a', 0), shape('b', 400), line('a', 'b', { when }));
+        return lineIn(await again(page, form))?.when;
+      }),
+    );
+    expect(found).toEqual([...checks]);
   });
   test('a shape that does nothing says nothing', async () => {
     const page = pageOf(shape('a', 0, { deeds: [] }));
@@ -95,6 +126,23 @@ describe('a file that someone else wrote', () => {
   ])('%s has a sound time', async (word, time) => {
     const read = await styled(`meguriTrigger=${word};`);
     expect(read?.trigger).toEqual({ on: 'wait', time });
+  });
+  test.each([
+    'jump',
+    'set',
+    'set n',
+    'set n x5',
+    'set n nmany',
+    'add n sfive',
+    'turn',
+    '%E0%A4%A',
+    '',
+  ])('%s is nothing that a shape does', async (deed) => {
+    const read = await readDiagram(
+      `<mxfile><diagram id="p" name="P"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="a" style="meguriDeeds=${deed},back @ dance ? n over n5;" vertex="1" parent="1"><mxGeometry width="10" height="10" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>`,
+    );
+    // What it does stays, though nobody knows what begins it
+    expect(shapeIn(read.pages[0]?.things ?? [])?.deeds).toEqual([{ does: 'back' }]);
   });
   test('a color that is none, and a speed that nobody knows, are left out', async () => {
     const read = await styled('meguriPassage=over 300;meguriShade=url(x);meguriEase=wild;');

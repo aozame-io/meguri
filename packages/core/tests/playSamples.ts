@@ -12,6 +12,19 @@ import {
   type Thing,
 } from '../src/model';
 import { prototypeOf } from '../src/play/moves';
+import type { Styles } from '../src/style';
+
+/** One style of each kind, and a mode. */
+export const PLAY_STYLES: Styles = {
+  colors: [{ id: 'ink', name: 'Ink', color: '#111111', modes: { night: { color: '#eeeeee' } } }],
+  texts: [],
+  lengths: [{ id: 'count', name: 'Count', length: 2 }],
+  words: [
+    { id: 'hello', name: 'Hello', words: 'Hello', modes: { night: { words: 'Good night' } } },
+  ],
+  switches: [{ id: 'agreed', name: 'Agreed', on: false }],
+  modes: [{ id: 'night', name: 'Night' }],
+};
 
 export const all = (selector: string): HTMLElement[] => [
   ...document.querySelectorAll<HTMLElement>(selector),

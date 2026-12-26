@@ -172,26 +172,4 @@ describe('what begins a move, and how it goes', () => {
     // Now it is a move, and something begins it
     expect(all(`${section} select`)).toHaveLength(2);
   });
-  test('a shape on a screen can go back by itself', async () => {
-    const editor = await open({ defaultDiagram: page(true) });
-    await press(thing('first'), 50, 10);
-    const deeds = () => {
-      const shape = thingsOf(editor.now()).find(({ id }) => id === 'first');
-      return shape?.kind === 'shape' ? shape.deeds : undefined;
-    };
-    const back = () => all(`${section} input[type="checkbox"]`)[0];
-    back()?.click();
-    await flush();
-    expect(deeds()).toEqual([{ does: 'back' }]);
-    await chooseIn('Begins', 'wait');
-    expect(deeds()).toEqual([{ does: 'back', trigger: { on: 'wait', time: 800 } }]);
-    back()?.click();
-    await flush();
-    expect(deeds()).toBeUndefined();
-  });
-  test('a shape beside the screens has nothing to go back to', async () => {
-    await open({ defaultDiagram: page(false) });
-    await press(thing('first'), 50, 50);
-    expect(all(section)).toHaveLength(0);
-  });
 });

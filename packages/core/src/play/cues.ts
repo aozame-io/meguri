@@ -42,7 +42,8 @@ export function createCues(stand: HTMLElement, { front, run, isMoving }: CueTool
   const page = stand.ownerDocument;
   const ending = new AbortController();
   const { signal } = ending;
-  let timers: ReturnType<typeof setTimeout>[] = [];
+  /** What waits on this screen, or has waited already, by its key. */
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Where the pointer was last, wherever that is on the page. */
   let last: Point | undefined;
   /** The shapes that the pointer is over. `undefined` as long as the screen is new. */
@@ -165,28 +166,38 @@ export function createCues(stand: HTMLElement, { front, run, isMoving }: CueTool
     start(doing);
   });
 
+  const wait = (): void => {
+    const doings = front()?.doings ?? [];
+    const there = new Set(doings.map(({ key: name }) => name));
+    timers.forEach((timer, name) => {
+      if (there.has(name)) return;
+      clearTimeout(timer);
+      timers.delete(name);
+    });
+    doings.forEach((doing) => {
+      const { key: name, trigger } = doing;
+      if (trigger?.on !== 'wait' || timers.has(name)) return;
+      const go = (): void => {
+        start(front()?.doings.find((one) => one.key === name));
+      };
+      timers.set(name, setTimeout(go, trigger.time));
+    });
+  };
   const stop = (): void => {
     timers.forEach((timer) => {
       clearTimeout(timer);
     });
-    timers = [];
+    timers.clear();
   };
   return {
     /** Another screen is in front now. */
     changed(): void {
       stop();
       over = undefined;
-      timers =
-        front()?.doings.flatMap((doing) =>
-          doing.trigger?.on === 'wait'
-            ? [
-                setTimeout(() => {
-                  start(doing);
-                }, doing.trigger.time),
-              ]
-            : [],
-        ) ?? [];
+      wait();
     },
+    /** Something else can be done on the same screen. What has waited there does not wait again. */
+    refresh: wait,
     destroy(): void {
       stop();
       ending.abort();

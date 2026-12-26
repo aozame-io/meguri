@@ -77,6 +77,12 @@ export const Triggers: Story = {
   play: inEnglish(plays.pullToOrder),
 };
 
+/** The styles are the memory of the screens: a press adds to a number, shows a ribbon, and the same button leads elsewhere while the cart is empty. */
+export const Remembering: Story = {
+  args: { label: 'A cart', defaultDiagram: samples.cart },
+  play: inEnglish(plays.orderTwo),
+};
+
 /** A frame that is a screen shows nothing beyond its edge: a row of cards that goes on, or a round form that is only half on it. */
 export const CutOff: Story = {
   args: { label: 'A tea shop', defaultDiagram: samples.shelf },

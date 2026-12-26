@@ -255,9 +255,30 @@ Not everything has to begin with a press. “Begins” in the same part of the p
 What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
 tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
 
-A shape on a screen, or the screen itself, can go back without a line: choose it and switch on “Goes back to the last
-screen”. With “After a while”, a word of thanks goes by itself. A press on a shape with a link opens that link in a new tab,
+A shape on a screen, or the screen itself, can go back without a line: choose it, press the plus sign beside “While you try the
+screens”, and it “Goes back to the last screen”. With “After a while”, a word of thanks goes by itself. A press on a shape with a link opens that link in a new tab,
 unless a line begins there with a press.
+
+### Screens that remember
+
+A cart that counts, a box that is ticked, a button that leads elsewhere once you agreed: the [styles](#styles) are the memory of
+the screens while you try them. The same plus sign gives a shape, or a screen, something to do with them:
+
+| Choice                      | What it is for                                                           |
+| --------------------------- | ------------------------------------------------------------------------ |
+| Gives a style a value       | Other words, another color or number, or something that is shown at last |
+| Adds to a number (a length) | One more in the cart, or one less. It stops at 0                         |
+| Shows or hides, in turn     | A check mark, a menu, a part that folds out                              |
+| Changes the mode            | The whole app in the evening, or in another language                     |
+
+A shape can do several things, one after the other, and then go on where its line leads. To show a number, choose the length under
+“Words” in the “Styles” of a shape: its text is the number then.
+
+“Only if” compares a style with a value, on a line as well as for what a shape does. Draw two lines from one button, one of them
+“Only if” the cart is 0: it goes there as long as the cart is empty, and where the other one leads after that. Of several lines, the first one whose
+condition holds is taken, before those without a condition. A place where nothing would happen is no button.
+
+“Start again” gives all styles their first values again. The drawing itself does not change while you try it.
 
 Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
 drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with
@@ -1177,7 +1198,8 @@ A style is a color, a text or a length with a name. Use it in many places, chang
 - Choose a shape, and press the plus sign under “Styles” in the format panel to make a style of its fill, its line, the
   color of its text, or its text. A style of a text has the font, its size, and whether it is bold, italic, underlined or
   struck through. Its name can be typed at once.
-- A length is for the gap and the padding of a frame that lays out what is in it, and for the corner radius of a shape. Let
+- A length is for the gap and the padding of a frame that lays out what is in it, and for the corner radius of a shape. Chosen
+  under “Words” of a shape, its number is the text. Let
   all cards go by one length, and change the room in them in one place.
 - Choose other things, and choose the style in the same place.
 - Choose nothing, and the panel lists all styles of the drawing. Change, rename or delete them there. The plus sign
