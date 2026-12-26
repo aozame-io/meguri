@@ -71,6 +71,8 @@ export { ALIKE, type Alike } from './editor/several';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns, withSquares } from './editor/frameColumns';
+export { isFrame } from './editor/frames';
+export { framesOn, hasFrames } from './editor/frameSheets';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
 export {
   canStack,

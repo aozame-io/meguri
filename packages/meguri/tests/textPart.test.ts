@@ -31,16 +31,18 @@ async function give(label: string, value: string): Promise<void> {
 }
 const lines = (): (string | null)[] =>
   [...thing('a').querySelectorAll('tspan')].map((it) => it.getAttribute('text-decoration'));
+/** Those that are shapes of their own. */
+const shapes = (): number => thing('a').querySelectorAll('path[fill="none"]').length;
 
 test('a kind of underline comes with the line, and the usual one leaves it', async () => {
   const look = await opened();
   await give('Kind of underline', 'wavy');
   expect(look()).toMatchObject({ underline: true, underlineAs: 'wavy' });
-  expect(lines()).toEqual(['underline wavy']);
+  expect([lines(), shapes()]).toEqual([[null], 1]);
   await give('Kind of underline', 'plain');
   expect(look().underline).toBe(true);
   expect(look().underlineAs).toBeUndefined();
-  expect(lines()).toEqual(['underline']);
+  expect([lines(), shapes()]).toEqual([['underline'], 0]);
   canvas().focus();
   await key('z', { ctrlKey: true });
   await key('z', { ctrlKey: true });
@@ -50,7 +52,7 @@ test('where one word has a line already, the others get none', async () => {
   const look = await opened('One &lt;u&gt;two&lt;/u&gt;');
   await give('Kind of underline', 'double');
   expect(look()).toMatchObject({ underline: false, underlineAs: 'double' });
-  expect(lines().filter((line) => line !== null)).toEqual(['underline double']);
+  expect(shapes()).toBe(1);
 });
 test('the field for writing has the same line', async () => {
   await opened('One', 'fontStyle=4;meguriUnderline=dotted;');

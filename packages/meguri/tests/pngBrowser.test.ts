@@ -135,6 +135,24 @@ test('a page that is too large for the browser gets fewer pixels, and not an emp
   expect(width).toBeLessThan(100_000);
   expect(color).toEqual([255, 0, 0, 255]);
 }, 30_000);
+test('an SVG file in the drawing is in the picture too, beside one that cannot be read', async () => {
+  // Firefox needs it to be read before: see picturesIn in raster.ts
+  const inside = (svg: string): string => `data:image/svg+xml,${btoa(svg)}`;
+  const green =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path fill="#00ff00" d="M0 0h9v9h-9Z"/></svg>';
+  const image = (id: string, svg: string, x: number): string =>
+    vertex(
+      id,
+      '',
+      `shape=image;imageAspect=0;image=${inside(svg)};`,
+      `x="${String(x)}" y="0" width="60" height="60"`,
+    );
+  const file = fileOf(cells(image('a', green, 0) + image('b', '<svg', 100)));
+  const read = await png(file, {}, 60, 60);
+  expect(read.slice(2)).toEqual([0, 255, 0, 255]);
+  const broken = await png(file, {}, 270, 70);
+  expect(broken.slice(2)).toEqual([255, 255, 255, 255]);
+});
 type Told = { type: string; size: number; sides: number[]; color: number[] };
 const picture = (kind: string, options: object, x: number, y: number): Promise<Told> =>
   view.evaluate<Told>(

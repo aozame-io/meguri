@@ -484,6 +484,8 @@ printing. Choose “Save as PDF” there to get a file. Texts and lines stay sha
 - **As large as the drawing**: each page is on a sheet of its own size. This suits a PDF that is read on a screen.
   Firefox may take the paper of its own window instead; then choose one of the papers here.
 - **As set for the page**: the sheets that the [page has itself](#paper-and-background). This comes first when a page has some.
+- **One sheet for each frame**: each frame is on a sheet of its own size, without what is around it. A frame of
+  A4 becomes a page of A4, and one of B4 beside it a page of B4 in the same PDF. A page without frames is printed as it is.
 - **A4, Letter and others**: “Fit on one sheet” makes a large drawing smaller. “Fit the width” and “In percent” spread it
   over many sheets, which you can put together to a poster. Red lines in the preview show where a sheet ends.
 
@@ -631,6 +633,12 @@ that the others after it stand on, or else below it. Below an icon stands its na
 each copy of one, stands beside those that are there, with its name over it. To give it another name, double-click the name or its line in
 [the list of what is on the page](#the-list-of-what-is-on-the-page). A press on the name chooses the screen. The names are only seen while you edit, and tell the
 way in “Try the screens”.
+
+A frame gets another size by name: choose it, and take one from “Size of the frame” in the format panel. There are papers from A5 to
+A3, B4 and B5, postcards and business cards, phones, tablets, computers, and pictures for the web such as a square post or the
+preview of a link. “Swap width and height” lays it on its side. “Paper” in “Screens” is a frame that begins as A4, and frames of
+different sizes can stand on one page. What lies in a frame stays where it is, unless it [goes by a side](#when-a-container-gets-another-size).
+On paper, 100 pixels are one inch, as on [the paper of a page](#paper-and-background).
 
 A “Section” is a box with a title around screens that belong together. Choose the screens and take “Put a section around it”
 from “Order and groups” or from the menu of a right click: they stay where they are. They move along with the section, and are tried as
@@ -975,7 +983,7 @@ Five more things under “Text” say how a text goes with its shape:
 - “Align both edges” makes all lines but the last of a paragraph as wide as the text may be.
 - “Paragraph spacing” is the room where a new line was begun by hand.
 - “Case” shows the letters as capitals or small ones. The text itself stays as it was typed.
-- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves. A line through them becomes the same kind.
+- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves.
 
 A shape that is as high as its text grows instead, up to the most lines. While you write, all of a cut text is there.
 diagrams.net knows none of these: the file keeps them, and the text is drawn there as usual. In the values of a drawing, they are
