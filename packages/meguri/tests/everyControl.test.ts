@@ -127,11 +127,6 @@ const isSound = async (diagram: Diagram): Promise<void> => {
  */
 const OPENING: ReadonlySet<string> = new Set([
   'Shape / Change the shape',
-  'Look / Fill: #ffffff',
-  'Look / Line: #000000',
-  'Text / Text color: #000000',
-  'Colors in the selection / Color 1 (2×): #ffffff',
-  'Colors in the selection / Color 2 (2×): #000000',
   'Auto layout / Limit how small and large it gets',
   'Arrange by the lines / Only find new ways for the lines',
   'Arrange by the lines / Space between',
@@ -142,6 +137,8 @@ const OPENING: ReadonlySet<string> = new Set([
   'Style rules / Close',
   'Layers / Layer 1',
 ]);
+/** A button with a color on it opens what that is chosen with. */
+const isColor = (name: string): boolean => /: #[\da-f]{6}$/u.test(name);
 /** Parts that are the same for whatever is chosen: they are tried once. */
 const common = ['Text', 'Look', 'Tags', 'Link and data'] as const;
 const seen = new Set<string>();
@@ -192,7 +189,7 @@ test.each(Object.keys(SAMPLES))(
       });
     };
     await tryAll(1);
-    expect(idle.filter((name) => !OPENING.has(name))).toEqual([...sameAs]);
+    expect(idle.filter((name) => !OPENING.has(name) && !isColor(name))).toEqual([...sameAs]);
   },
   120_000,
 );
