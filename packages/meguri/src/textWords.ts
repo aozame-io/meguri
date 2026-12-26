@@ -33,6 +33,8 @@ export type TextWords = {
   wraps: string;
   textBack: string;
   textEdge: string;
+  /** The title of what is asked for seldom. */
+  moreText: string;
   /** How far the text stays from the edges of its shape. */
   textSides: string;
   textEnds: string;
@@ -90,6 +92,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     wraps: 'Break long lines',
     textBack: 'Behind the text',
     textEdge: 'Frame of the text',
+    moreText: 'More about the text',
     textSides: 'Room at the sides',
     textEnds: 'Room above and below',
     letters: 'Chosen letters',
@@ -140,6 +143,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     wraps: '長い行を折り返す',
     textBack: '文字の背景',
     textEdge: '文字の枠線',
+    moreText: '文字の細かい設定',
     textSides: '文字の左右の余白',
     textEnds: '文字の上下の余白',
     letters: '選んだ文字',
@@ -190,6 +194,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     wraps: '长行自动换行',
     textBack: '文字背景',
     textEdge: '文字边框',
+    moreText: '更多文字设置',
     textSides: '文字左右边距',
     textEnds: '文字上下边距',
     letters: '选中的文字',

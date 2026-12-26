@@ -13,6 +13,21 @@ export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent
   if (!isShown()) await user.click(button);
 }
 
+/** Opens the format panel, and in it a part that is closed until it is asked for. */
+export async function unfold(
+  canvas: Steps['canvas'],
+  user: Steps['userEvent'],
+  title: string,
+): Promise<void> {
+  await openFormat(canvas, user);
+  const heading = await canvas.findByRole('heading', { name: title });
+  const part = heading.closest('details');
+  if (part?.open === false) await user.click(heading);
+  // It opens in a slow motion, and nothing in it has the focus before
+  const field = part?.querySelector('input, select');
+  await waitFor(() => expect(field?.checkVisibility()).toBe(true));
+}
+
 /** Opens the format panel: beside the drawing, or below it where that is narrow too. */
 export async function showFormat({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });

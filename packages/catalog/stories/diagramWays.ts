@@ -1,6 +1,6 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, unfold, type Steps } from './diagramPanels';
 /** What the stories of following lines and of looking for shapes do. */
 import { pressTool } from './pressTool';
 
@@ -164,7 +164,7 @@ async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
   drawing.focus();
   await userEvent.keyboard('{Enter}');
-  await openFormat(canvas, userEvent);
+  await unfold(canvas, userEvent, 'More about the text');
   await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
   const room = await canvas.findByRole('spinbutton', { name: /^Room at the sides/u });
   await userEvent.clear(room);
@@ -257,7 +257,7 @@ async function hideByTag({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(count()).toBe(12));
   drawing.focus();
   await userEvent.keyboard('{Enter}');
-  await openFormat(canvas, userEvent);
+  await unfold(canvas, userEvent, 'Tags');
   const chosen = within(await canvas.findByRole('region', { name: 'Tags' }));
   await userEvent.type(chosen.getByRole('textbox', { name: 'New tag' }), 'later{Enter}');
   await expect(await chosen.findByRole('checkbox', { name: 'later' })).toBeChecked();
