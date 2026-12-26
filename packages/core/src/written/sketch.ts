@@ -21,6 +21,8 @@ export type SketchNode = {
   /** The size where the text does not say how large it is: the dot where a machine starts. */
   readonly size?: { readonly width: number; readonly height: number } | undefined;
   readonly flipped?: boolean | undefined;
+  /** Its text stands under it: it is too small for that. */
+  readonly isSmall?: boolean | undefined;
   /** The group that it lies in. */
   readonly group: string | undefined;
   readonly look?: SketchLook | undefined;
@@ -38,6 +40,8 @@ export type SketchEdge = {
   readonly endLabel?: string | undefined;
   /** Only holds the two together. */
   readonly hidden?: boolean | undefined;
+  /** Goes against the flow: what it comes to stands before what it leaves. */
+  readonly isBack?: boolean | undefined;
 };
 export type Direction = 'down' | 'up' | 'right' | 'left';
 export type SketchGroup = {
@@ -45,6 +49,7 @@ export type SketchGroup = {
   readonly label: string;
   readonly group: string | undefined;
   readonly direction?: Direction | undefined;
+  readonly look?: SketchLook | undefined;
 };
 export type Sketch = {
   readonly nodes: readonly SketchNode[];
@@ -53,6 +58,8 @@ export type Sketch = {
   readonly direction: Direction;
   /** How far apart two rows are at least. */
   readonly between?: number | undefined;
+  /** The groups are lanes side by side, that the flow goes through. Everything lies in one of them. */
+  readonly hasLanes?: boolean | undefined;
 };
 
 const DIRECTIONS: Readonly<Record<string, Direction>> = {
@@ -84,11 +91,11 @@ export function drafting() {
       const group = known.group ?? open.at(-1);
       nodes.set(id, { ...known, group, ...what, look: { ...known.look, ...what.look } });
     },
-    openGroup(id: string, label: string): void {
+    openGroup(id: string, label: string, what: Pick<SketchGroup, 'look'> = {}): void {
       // A line may have named it before
       nodes.delete(id);
       // One that is opened again stays where it was, so that none can come to lie in itself
-      groups.set(id, { group: open.at(-1), ...groups.get(id), id, label });
+      groups.set(id, { group: open.at(-1), ...groups.get(id), ...what, id, label });
       open.push(id);
     },
     /** `false` where none is open. */

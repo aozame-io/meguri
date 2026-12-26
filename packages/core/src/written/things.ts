@@ -16,9 +16,10 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
+import { lanesOf } from './lanes';
 import { breaksIn } from './lines';
 import { portsOf } from './ports';
-import { ROW, RULE, sizeOf, titleHeight, type Size } from './sizes';
+import { roomOf, ROW, RULE, sizeOf, titleHeight, type Size } from './sizes';
 import type { Direction, Sketch, SketchEdge, SketchLook, SketchNode } from './sketch';
 
 /** Around what lies in a group. */
@@ -66,7 +67,7 @@ export function placing(sketch: Sketch, measure: Measure) {
       ...sketch.nodes
         .filter((one) => one.group === group)
         .map((node) => {
-          const { width, height } = sizeOf(node, measure);
+          const { width, height } = roomOf(node, measure);
           return { id: node.id, width, height };
         }),
     ];
@@ -78,7 +79,7 @@ export function placing(sketch: Sketch, measure: Measure) {
       const to = numbers.get(seenIn(edge.to, group) ?? '');
       if (from === undefined || to === undefined || from === to) return [];
       between = Math.max(between, roomFor(edge, isAcross, measure));
-      return [[from, to]];
+      return [edge.isBack === true ? [to, from] : [from, to]];
     });
     const nodes = isAcross ? inner.map(lyingDown) : inner;
     const middles = flowDown({ nodes, edges, between }).map(({ x, y }) =>
@@ -112,7 +113,26 @@ export function placing(sketch: Sketch, measure: Measure) {
       ? { ...whole, height: whole.height + BACK }
       : { ...whole, width: whole.width + BACK };
   };
-  return (): Placing => ({ size: lay(undefined, sketch.direction), boxes });
+  const inLanes = (): Size => {
+    lanesOf(sketch, measure, TITLE).forEach((box, id) => {
+      boxes.set(id, box);
+    });
+    const all = sketch.groups.flatMap(({ id }) => boxes.get(id) ?? []);
+    return {
+      width: Math.max(...all.map(({ x, width }) => x + width)),
+      height: Math.max(...all.map(({ height }) => height)),
+    };
+  };
+  return (): Placing => {
+    const size = sketch.hasLanes === true ? inLanes() : lay(undefined, sketch.direction);
+    sketch.nodes.forEach((node) => {
+      const room = boxes.get(node.id);
+      if (node.isSmall !== true || room === undefined) return;
+      const own = sizeOf(node, measure);
+      boxes.set(node.id, { ...room, ...own, x: Math.round(room.x + (room.width - own.width) / 2) });
+    });
+    return { size, boxes };
+  };
 }
 /** How far apart two rows have to be, so that what is written on the line between them can be read. */
 function roomFor(edge: SketchEdge, isAcross: boolean, measure: Measure): number {
@@ -177,7 +197,8 @@ const FORMS: Readonly<Record<string, string>> = {
 function shapesOf(node: SketchNode, parent: string, box: Box): Shape[] {
   if (node.rows !== undefined) return tableOf(node, parent, box);
   const form = FORMS[node.shape] ?? node.shape;
-  const shape = written(newShape(form, parent, box), node.label);
+  const below = node.isSmall === true ? ({ beside: { x: 0, y: 1 }, valign: 'top' } as const) : {};
+  const shape = written(newShape(form, parent, box), node.label, below);
   const note = node.shape === 'note' ? { fill: '#fff9c4' } : {};
   const made = looked(shape, { ...note, ...node.look });
   const rounded = node.shape === 'roundedRectangle' || made.look.rounded;
@@ -228,7 +249,8 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
   // Groups come before what lies in them, as the text opens them first
   sketch.groups.forEach((group) => {
     const parent = ids.get(group.group ?? '') ?? layer;
-    const shape = written(newShape('swimlane', parent, boxOf(group.id)), group.label);
+    const lane = looked(newShape('swimlane', parent, boxOf(group.id)), group.look);
+    const shape = written(lane, group.label);
     ids.set(group.id, shape.id);
     home.name?.(shape.id, group.id);
     things.push({ ...shape, params: { ...shape.params, startSize: TITLE } });
@@ -239,7 +261,15 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
     home.name?.(shapes[0]?.id ?? '', node.id);
     things.push(...shapes);
   });
-  const ports = portsOf(sketch, boxes);
+  const ports = portsOf(
+    sketch,
+    boxes,
+    new Map(
+      sketch.nodes
+        .filter(({ isSmall }) => isSmall === true)
+        .map((node) => [node.id, roomOf(node, measure).height]),
+    ),
+  );
   sketch.edges.forEach((edge, i) => {
     const at = ports.get(edge);
     const [from, to] = [ids.get(edge.from), ids.get(edge.to)];

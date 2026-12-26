@@ -276,6 +276,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 `.drawio` 文件会按原来的样子显示，包括面板中没有对应设置的外观：类图中的分隔线、宽箭头、双线，以及文字旁的小图片。
 
+## diagrams-files--from-plant-uml
+
+打开 PlantUML 的 `.puml` 文件，或把文本粘贴到页面上，就会变成图形和线。活动图的泳道会并排排列。
+
 ## diagrams-lines
 
 `DiagramEditor` 中的线：连接到图形的位置，以及手绘的线。

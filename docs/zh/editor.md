@@ -59,7 +59,7 @@ export default function OpenPlan() {
 
 传入 `onSave` 后，在图上按 Ctrl+S（⌘S）或选择“文件”菜单中的“保存”就会调用它。同一个菜单还可以打开设备上的文件；传入 `onOpen` 后，改由应用用自己的方式打开。
 
-`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG 和 PNG，[Visio 文件](#visio-文件)，以及 [Mermaid 文件](#mermaid-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
+`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），带有绘图数据的 SVG 和 PNG，[Visio 文件](#visio-文件)，以及 [Mermaid 和 PlantUML 文件](#mermaid-文件)。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
 
 ## 两种文件格式
 
@@ -94,6 +94,8 @@ export default function OpenPlan() {
 ## Mermaid 文件
 
 “打开”和 `readDiagram` 也接受 [Mermaid](https://mermaid.js.org) 的文件（`.mmd`、`.mermaid`），内容须是[可以从文本生成的图](#从文本生成图)之一。图中会保留原来的文本，因此既可以在图上修改，也可以通过文本修改。图保存为 `.megu`，原来的 Mermaid 文件保持不变。把 Mermaid 文本粘贴到页面上，同样会变成图。
+
+PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，每个 `@startuml` 成为一页。
 
 “文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
 
@@ -196,6 +198,7 @@ export default function OurTemplates() {
 “文件”菜单中的“从文本生成图”会把文本变成图形和线，放在页面已有内容的下方。之后它们与其他图形和线一样，可以移动、写字和连接。可以使用的文本有：
 
 - [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图、ER 图或时序图
+- [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列
 - SQL 的 `CREATE TABLE`，以及之后添加键的 `ALTER TABLE … ADD FOREIGN KEY`。每个表变成列出各列的方框，每个外键变成一条线
 - 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
 
@@ -225,7 +228,7 @@ Cy,HR,Ann,#d5e8d4
 
 `list`、`container`、`nodespacing` 和 `edgespacing` 不起作用。其他服务器上的图片不会加载。
 
-写错的地方不会靠猜测补全：窗口会说明哪一行无法读取。编辑器不认识的形状名称会被忽略，Mermaid 图中的链接、图标、图片和主题也不会加入。
+写错的地方不会靠猜测补全：窗口会说明哪一行无法读取。编辑器不认识的形状名称会被忽略，Mermaid 图中的链接、图标、图片和主题，以及 PlantUML 的 `skinparam`、标题、图例和 `!include` 也不会加入。图形的排列由编辑器决定，`-left->` 之类的方向只用来决定排在前面还是后面。
 
 由文本生成的内容放在一个组里，原来的文本也保存在组中。点按工具栏或“文件”菜单中的“用文本编辑”，文本就会显示在图的旁边。显示的是所选组的文本；如果页面上只有一个这样的组，则不必选中。修改文本时，图会立即随之变化：
 

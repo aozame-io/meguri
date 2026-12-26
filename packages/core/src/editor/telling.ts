@@ -5,6 +5,7 @@ import { newShape, routeFor } from '../file/fresh';
 import { drawnOn } from '../file/mermaid';
 import { newId } from '../id';
 import type { Line, Page, Shape, Thing } from '../model';
+import { isPlant } from '../plant/text';
 import { around, familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
 import { isScribed, scribed, waysIn } from '../written/scribe';
@@ -174,10 +175,10 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
       : toldGroup(text, editor.page(), home);
   };
   return {
-    /** What a text of Mermaid tells, or nothing for any other text. */
+    /** What a text of Mermaid or PlantUML tells, or nothing for any other text. */
     toldIn(text: string): readonly Thing[] | undefined {
       try {
-        return isMermaid(text) ? thingsIn(text) : undefined;
+        return isMermaid(text) || isPlant(text) ? thingsIn(text) : undefined;
       } catch {
         return undefined;
       }
