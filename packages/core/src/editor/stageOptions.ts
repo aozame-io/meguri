@@ -14,12 +14,6 @@ export type StageOptions = {
   diagram: Diagram;
   /** Only to look at: nothing in it can be changed. */
   fixed?: boolean;
-  /**
-   * What paints the drawing: `svg`, the browser, or `gpu`, the graphics card, which is quicker with large drawings. Where that cannot be
-   * used, the browser does it. With `auto`, as when it is left out, it does it, too, where the page has no real graphics card, unless
-   * thousands of things are seen.
-   */
-  paints?: 'svg' | 'gpu' | 'auto' | undefined;
   /** What a new text says, and the name of the field a text is typed in. */
   words?: () => { newText: string; typing: string; naming?: string };
   onChange?: (diagram: Diagram) => void;
@@ -47,7 +41,6 @@ export type StageOptions = {
 export type Stage = {
   readonly editor: Editor;
   readonly commands: Commands;
-  readonly paints: StageOptions['paints'];
   /** Shows what is dragged in from outside where it would land; `undefined` when it left again. */
   place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => void;
   /** Puts the pictures among the files on the page. */

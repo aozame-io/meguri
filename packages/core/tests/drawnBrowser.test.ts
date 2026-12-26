@@ -28,10 +28,18 @@ beforeAll(async () => {
     import ${from('stage.css')};
     const files = ${JSON.stringify(files)};
     let stage;
-    window.show = async (name, paints = 'gpu') => {
+    // The program that does what a card would is taken for one, so that it paints a small drawing too
+    if (location.search === '?card') {
+      const { prototype } = WebGL2RenderingContext;
+      const { getParameter } = prototype;
+      prototype.getParameter = function (name) {
+        return name === 0x9246 ? 'A card' : getParameter.call(this, name);
+      };
+    }
+    window.show = async (name) => {
       stage?.destroy();
       const diagram = await readDiagram(files[name]);
-      stage = createStage(document.querySelector('#plan'), { diagram, paints });
+      stage = createStage(document.querySelector('#plan'), { diagram });
       stage.editor.set({ view: { x: -20, y: -20, scale: 1 } });
       stage.appear();
       window.stage = stage;
@@ -85,7 +93,7 @@ beforeAll(async () => {
       ...(path === undefined || path === '' ? {} : { path }),
     },
   });
-  await view.navigate(server.url.href);
+  await view.navigate(`${server.url.href}?card`);
 }, 60_000);
 afterAll(async () => {
   view.close();
@@ -94,8 +102,8 @@ afterAll(async () => {
 });
 
 const { seen, drag } = handsOn(() => view);
-const show = async (name: keyof typeof DRAWINGS, paints = 'gpu'): Promise<void> => {
-  await seen('window.ready', `window.show('${name}', '${paints}').then(() => 1)`);
+const show = async (name: keyof typeof DRAWINGS): Promise<void> => {
+  await seen('window.ready', `window.show('${name}').then(() => 1)`);
 };
 const painted = (): Promise<unknown> => seen('window.isPainted() && window.isUnseen()', '1');
 /** The page begins 8 from the corner of the window, and the drawing 20 from the corner of its place. */
@@ -269,7 +277,8 @@ test('however many letters were seen, they take one canvas, and none in the end'
   expect(await view.evaluate<number>('window.dots()')).toBeLessThan(1024 * 1024);
 });
 test('left to itself, it takes the card only if there is one, or for a large drawing', async () => {
-  await show('few', 'auto');
+  await view.navigate(server.url.href);
+  await show('few');
   await seen('window.canvas()', 'new Promise((next) => setTimeout(next, 500))');
   const isReal = await view.evaluate<boolean>(`(() => {
     const gl = document.createElement('canvas').getContext('webgl2');
