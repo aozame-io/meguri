@@ -8,9 +8,11 @@ import { cssIn } from './cssIn';
 import type { Editor } from './editor';
 import { filmCommands } from './films';
 import { handCommands } from './handing';
+import { motionRules } from './motionRules';
 import type { Guides } from './overlay';
 import { meant, thingAt } from './picking';
 import { sectionCommands } from './sections';
+import { motionCommands } from './timing';
 
 export type Read = {
   /** What it takes up on the sheet; of one shape that is turned, as it is without the turn. */
@@ -29,6 +31,7 @@ export const readCommands = (editor: Editor) => ({
   ...handCommands(editor),
   ...sectionCommands(editor),
   ...filmCommands(editor),
+  ...motionCommands(editor),
   /** What can be read of the chosen things. */
   read(): Read | undefined {
     const scene = editor.scene();
@@ -42,13 +45,15 @@ export const readCommands = (editor: Editor) => ({
       second === undefined
         ? cssIn(scene, first, { styles: editor.diagram().styles, way: editor.state().colorWay })
         : undefined;
+    const still = editor.drawn().things.find(({ id }) => id === first);
+    const motion = still?.kind === 'shape' && css !== undefined ? motionRules(still) : '';
     const [one, other] = [boundsOfAll(scene, [first]), boundsOfAll(scene, [second ?? ''])];
     const isInside = scene.family.byId.get(placed?.shape.parent ?? '')?.kind === 'shape';
     return {
       box,
       shape: placed?.shape,
       inside: isInside && placed?.shape.placed === undefined ? placed?.shape.box : undefined,
-      css,
+      css: motion === '' ? css : `${css ?? ''}\n${motion}`,
       gaps: one && other && third === undefined ? gapsBetween(one, other) : undefined,
     };
   },

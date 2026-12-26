@@ -184,11 +184,10 @@ const isSlide = ({ slide }: Page): boolean => slide !== undefined;
 const isUntouched = ({ things }: Page): boolean => things.every(({ kind }) => kind === 'layer');
 
 export function slideCommands(editor: Editor, fit: () => void) {
-  const place = (): number => editor.diagram().pages.indexOf(editor.page());
   /** The slide that a new one is like: the one that is shown, or the nearest before it. */
   const model = (): Page | undefined => {
     const { pages } = editor.diagram();
-    return pages.slice(0, place() + 1).findLast(isSlide) ?? pages.find(isSlide);
+    return pages.slice(0, editor.place() + 1).findLast(isSlide) ?? pages.find(isSlide);
   };
   /** Shows a page, and all of it when it is not as large as the one before. */
   const openPage = (id: string): void => {
@@ -213,7 +212,7 @@ export function slideCommands(editor: Editor, fit: () => void) {
         styles,
       );
       const isFirst = pages.length === 1 && like === undefined && isUntouched(editor.page());
-      const at = place() + 1;
+      const at = editor.place() + 1;
       // What is shown stays the page that a way back leads to
       const first = { ...next, id: editor.page().id };
       editor.editAll((diagram) => ({

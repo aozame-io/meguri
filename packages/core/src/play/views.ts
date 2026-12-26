@@ -9,7 +9,9 @@ import { scrollingOn } from './scrolling';
 import { isMet } from './values';
 
 export type View = {
+  /** Everything where it is by now, and where it is drawn. */
   readonly scene: Scene;
+  readonly still: Scene;
   readonly prototype: Prototype;
   /** All that can be done on a screen. */
   readonly doings: (screen: string) => readonly Doing[];
@@ -32,7 +34,7 @@ export function createViews(measure: Measure, scenario: string | undefined) {
     ): View {
       const scene = drawn(page, before);
       const doing = page.things.flatMap((thing) =>
-        thing.kind === 'shape' && (thing.deeds !== undefined || thing.film !== undefined)
+        thing.kind === 'shape' && (thing.deeds ?? thing.film ?? thing.motion) !== undefined
           ? [thing.id]
           : [],
       );
@@ -44,7 +46,12 @@ export function createViews(measure: Measure, scenario: string | undefined) {
         known.set(screen, found);
         return found;
       };
-      return { scene, prototype, doings, living };
+      return { scene, still: scene, prototype, doings, living };
+    },
+    /** The same with the shapes where they have moved to. What there is to do goes by how it is drawn. */
+    movedTo(view: View, page: Page, before = view.scene): View {
+      const scene = page === view.still.page ? view.still : drawn(page, before);
+      return scene === view.scene ? view : { ...view, scene };
     },
   };
 }

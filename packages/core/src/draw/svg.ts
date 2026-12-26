@@ -3,6 +3,7 @@ import { boxAround, cornersOf, grow, type Box } from '../canvas/geometry';
 import { mark, svgText, tidy, type Mark } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
+import { pageAt } from '../shapes/motions';
 import { sheetsUnder } from '../sheet';
 import { SLIDE_PAPER, slideBox } from '../slide';
 import { behind } from './backdrop';
@@ -23,6 +24,10 @@ export type SvgOptions = {
   readonly only?: readonly string[] | undefined;
   /** As large as the sheets of paper that the drawing lies on, when its page has such: `paper` of the page. Left out, as large as the drawing. */
   readonly sheets?: boolean | undefined;
+  /** The part of the sheet that is seen. Left out, all that is drawn, with the `margin` around it. */
+  readonly area?: Box | undefined;
+  /** How long the motions of its shapes have gone on, in milliseconds. Left out, everything is where it is drawn. */
+  readonly time?: number | undefined;
   /** The space around the drawing. Left out, 10, and none around a slide. */
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
@@ -67,8 +72,9 @@ const COLORS = { light: 'light', dark: 'dark', auto: 'both' } as const;
 
 /** The drawing as the text of an SVG file, as large as what is on the page, or as the slide. */
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
-  const drawn = diagram.pages[options.page ?? 0];
-  if (drawn === undefined) throw new RangeError('the drawing has no such page');
+  const asked = diagram.pages[options.page ?? 0];
+  if (asked === undefined) throw new RangeError('the drawing has no such page');
+  const drawn = options.time === undefined ? asked : pageAt(asked, options.time);
   const page = withStandIns(drawn, options.screens);
   const letters = options.measure ?? lettersHere();
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
@@ -83,10 +89,8 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const bounds = slide ?? (onSheets ? sheetsUnder(page.paper, drawing) : drawing);
   const hasButtons = Object.keys(options.buttons ?? {}).length > 0;
   const room = slide === undefined && !onSheets ? 10 : 0;
-  const { x, y, width, height } = grow(
-    bounds,
-    Math.max(options.margin ?? room, hasButtons ? RING_ROOM : 0),
-  );
+  const { x, y, width, height } =
+    options.area ?? grow(bounds, Math.max(options.margin ?? room, hasButtons ? RING_ROOM : 0));
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const background = options.background ?? paperOf(page, colors);
   const things = withButtons(scene, options.buttons ?? {});

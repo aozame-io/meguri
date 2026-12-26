@@ -25,8 +25,8 @@ export type NumberRowProps = {
   /** Left out, the field is empty: what is chosen has more than one. */
   value: number | undefined;
   onChange: (value: number) => void;
-  min?: number;
-  max?: number;
+  min?: number | undefined;
+  max?: number | undefined;
   step?: number;
   unit?: string;
 };

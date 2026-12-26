@@ -17,6 +17,9 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     letters,
     colorWay,
     earlier,
+    time,
+    records,
+    runs,
   } = state;
   return [
     history,
@@ -33,6 +36,10 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     letters,
     colorWay,
     earlier,
+    // While it goes on, only the timeline follows it
+    runs ? undefined : time,
+    records,
+    runs,
   ];
 };
 

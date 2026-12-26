@@ -99,6 +99,17 @@ export {
 } from './editor/newShapes';
 export { offeredName } from './editor/moreShapes';
 export { FILM_WAYS, type FilmWay } from './film';
+export {
+  clockOf,
+  LONGEST_MOTION,
+  MOTION_AGAIN,
+  MOTION_KINDS,
+  MOTION_WAYS,
+  motionLike,
+  type MotionAgain,
+  type MotionKind,
+  type MotionWay,
+} from './motion';
 export { FILMS, PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';

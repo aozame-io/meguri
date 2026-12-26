@@ -460,7 +460,7 @@ While something is chosen, “Shows” can say that the picture has only that, w
 it is chosen too.
 
 Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the file may get; Safari cannot make WebP. Where
-[lines flow](#lines-on-which-something-moves), a GIF shows them moving where no SVG can be shown, such as in a chat.
+[lines flow](#lines-on-which-something-moves) or [shapes move](#shapes-that-move-by-themselves), a GIF shows that where no SVG can be shown, such as in a chat.
 
 The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
 shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
@@ -831,6 +831,28 @@ dots is kept to.
 The button “Stop the flow” above the drawing holds everything still. For a person whose system asks for less motion,
 nothing moves in the first place. An SVG file moves too, and follows the same setting. In a PNG file and on paper, the dots
 stand still on the line.
+
+## Shapes that move by themselves
+
+“Motion” in the format panel lets the chosen shape fade in, rise or grow into place, turn around, grow and shrink, or go to
+and fro. Below it you say how long that lasts, and whether it happens once, again and again, or there and back. While you
+edit, everything stays where it is drawn.
+
+“Edit the times…” opens the timeline below the drawing. It has a row for each shape that moves, and those of the chosen
+shape show its keys: what its place, size, turn or opacity is at which time. In between, the shape goes from one to the next.
+
+- Move the slider to see the drawing at a time, or press “Play the motions”.
+- Type a value in “Motion” while a time is shown, and it becomes a key at that time.
+- With “Record what I move”, what you drag, resize or turn on the drawing becomes a key as well. Without it, you change the
+  shape itself, and its motion goes along.
+- Drag a key to another time, or press the left and right arrow keys on it. Delete takes it away. “Speed” says how the
+  shape goes on to the chosen key.
+
+In “Try the screens” and when you [present the pages](#presenting-the-pages), the motions begin when their screen or page
+comes. For a person whose system asks for less motion, everything stands where its motion ends. A
+[GIF](#pictures-printing-and-pdf) shows the motions too, up to 20 seconds of them. Other pictures and paper show the shapes
+where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. Lines do not move by themselves, but
+the ends that are on a shape go along with it.
 
 ## Changing the form of a shape
 
@@ -1827,8 +1849,12 @@ a browser it needs nothing else. With `embed: true`, both `drawSvg` and `drawPng
 or a `.drawio.png`. `only` takes the ids of the things to draw, with all that lies in them; `embed` still puts all of the
 drawing into the file.
 
+With `time`, `drawSvg` and `drawPng` draw the page as it is that many milliseconds after its
+[motions](#shapes-that-move-by-themselves) began. `area` (`{ x, y, width, height }`) says which part of the page is seen, so
+that several such pictures have the same frame.
+
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
-to 1, and `drawGif(diagram)` one in which the lines flow. These three take a browser. `drawHtml(diagram, { title, lang })`
+to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and

@@ -2,6 +2,7 @@
 import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
 import type { Handed } from './handover';
+import type { Motion } from './motion';
 import type { Slot } from './slide';
 import type { Anchors, Sizing, Stack } from './stack';
 import type { Deed } from './trigger';
@@ -49,6 +50,8 @@ export type Arranged = Handed & {
   readonly ports?: readonly Point[] | undefined;
   /** On a slide: what its text is there. */
   readonly slot?: Slot | undefined;
+  /** How it moves by itself while the screens are tried and slides are shown. */
+  readonly motion?: Motion | undefined;
 };
 
 export const soundSpan = (count: number): number => within(Math.round(count), 1, MOST_COLUMNS);

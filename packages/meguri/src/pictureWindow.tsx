@@ -65,7 +65,9 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
   };
   const { diagram, page, formulas, screens } = of;
   const flows = diagram.pages[page]?.things.some(
-    (thing) => thing.kind === 'line' && thing.flow !== undefined,
+    (thing) =>
+      (thing.kind === 'line' && thing.flow !== undefined) ||
+      (thing.kind === 'shape' && thing.motion !== undefined),
   );
   const isPages = kind === 'html';
   const only = chosen && !isPages ? of.chosen : undefined;

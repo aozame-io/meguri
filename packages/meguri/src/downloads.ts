@@ -77,7 +77,7 @@ async function putPicture(picture: Promise<Blob>): Promise<void> {
 export async function copyPicture(stage: Stage): Promise<Failure | undefined> {
   const { editor } = stage;
   const diagram = editor.diagram();
-  const [page, only] = [diagram.pages.indexOf(editor.page()), editor.selection()];
+  const [page, only] = [editor.place(), editor.selection()];
   try {
     const draw = async (): Promise<Blob> => {
       const screens = await stage.screenPictures();
@@ -121,7 +121,7 @@ export async function download(
   const diagram = editor.diagram();
   const shown = {
     ...look,
-    page: diagram.pages.indexOf(editor.page()),
+    page: editor.place(),
     only: chosen ? editor.selection() : undefined,
     formulas: editor.formulas(),
     screens: DRAWINGS.has(kind) ? undefined : await stage.screenPictures(),

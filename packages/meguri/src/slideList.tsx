@@ -37,7 +37,7 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
   const { editor, commands } = stage;
   const diagram = editor.diagram();
   const { pages } = diagram;
-  const now = editor.page();
+  const now = editor.drawn();
   const listRef = useRef<HTMLOListElement>(null);
   /** What a key in the list began to change: the focus goes to the slide that is shown once that is done. */
   const leftRef = useRef<{ pages: readonly Page[]; now: string } | undefined>(undefined);

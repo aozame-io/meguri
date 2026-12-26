@@ -12,6 +12,7 @@ import { comingOn } from '../entrance';
 import type { Diagram } from '../model';
 import { slideBox } from '../slide';
 import { createTurns } from './entering';
+import { firstTime, showing } from './showing';
 
 export type PresenterOptions = {
   readonly diagram: Diagram;
@@ -59,6 +60,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     fixed: true,
     // Also for a page that a link leads to: nothing is seen on it that comes later, not even for a moment
     hidesOn: (next) => (hides ? comingOn(next).keys() : []),
+    timeOn: (next) => firstTime(next, host.ownerDocument.defaultView),
     rests: () => slideNow() !== undefined,
     screens: screens ?? (() => undefined),
     films: true,
@@ -69,11 +71,15 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
       // A link leads to another page too
       const isOther = next[0] !== told[0];
       told = next;
-      if (isOther) fit();
+      if (isOther) {
+        fit();
+        moving.begin();
+      }
       onChange?.();
     },
   });
   const { editor } = stage;
+  const moving = showing(editor, host.ownerDocument.defaultView);
   const turns = createTurns(editor, host.ownerDocument.defaultView);
   editor.set({ whitePaper });
   if (formulas !== undefined) editor.setFormulas(formulas);
@@ -207,6 +213,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
   if (page !== undefined && pages.some(({ id }) => id === page)) editor.showPage(page);
   turns.begin(false);
   fit();
+  moving.begin();
   stage.appear();
 
   return {
@@ -220,6 +227,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
       stop.abort();
       resize.disconnect();
       turns.destroy();
+      moving.destroy();
       stage.destroy();
       delete host.dataset['presents'];
       host.toggleAttribute('data-tabbed', false);

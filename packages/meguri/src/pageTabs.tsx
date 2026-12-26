@@ -24,7 +24,7 @@ export type PageTabsProps = { stage: Stage; words: DiagramWords; readOnly: boole
 export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
   const { editor, commands } = stage;
   const { pages } = editor.diagram();
-  const now = editor.page();
+  const now = editor.drawn();
   const [naming, setNaming] = useState(false);
   const tabsRef = useRef<HTMLSpanElement>(null);
   // Taking the field away blurs it, before the next drawing: then it is over already

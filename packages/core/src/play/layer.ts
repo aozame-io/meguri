@@ -28,6 +28,8 @@ export type Layer = {
   readonly frame: HTMLElement;
   /** Draws what the shapes look like now, and leaves a real screen as it is. */
   readonly draw: () => void;
+  /** Only puts what is there where it is by now. */
+  readonly move: () => void;
   /** Where a shape of that scene is seen, as far as things are scrolled now. */
   readonly boxIn: (scene: Scene, id: string) => Box | undefined;
   /** The place of a shape that something begins at, or the whole screen. */
@@ -137,6 +139,15 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   const runs = new Map<string, (event: MouseEvent) => void>();
   /** One of the buttons of each shape. */
   let elements = new Map<string, HTMLElement>();
+  let standing: readonly { readonly id: string; readonly place: HTMLElement }[] = [];
+  /** Where a shape can be pressed now. One that has not come into sight yet has its place, and nobody sees that. */
+  const spotNow = (one: string): (Spot & { readonly isSeen: boolean }) | undefined => {
+    const { scene, still } = view();
+    const spot = areas.spotOf(scene, one);
+    if (spot !== undefined || scene === still) return spot && { ...spot, isSeen: true };
+    const drawn = areas.spotOf(still, one);
+    return drawn && { ...drawn, isSeen: false };
+  };
   const placed = (
     key: string,
     { label, spot: { box } }: { label: string; spot: Spot },
@@ -192,18 +203,19 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     return [...turns, ...running, ...others, ...presses];
   };
   const draw = (): void => {
-    const { scene, prototype, doings } = view();
+    const { still, prototype, doings } = view();
     const inside = [...(real === undefined ? [id] : []), ...prototype.inside(id)];
-    const laid = areas.lay(scene, inside);
+    const laid = areas.lay(still, inside);
     // The videos have to be there for their buttons
     picture();
     const dragged = new Set(
       doings(id).flatMap(({ at, trigger }) => (trigger?.on === 'drag' ? [at] : [])),
     );
     const all = placesOf().flatMap(({ key, id: one, label, press }) => {
-      const spot = areas.spotOf(scene, one);
+      const spot = spotNow(one);
       if (spot === undefined) return [];
       const place = placed(key, { label, spot }, press);
+      place.style.visibility = spot.isSeen ? '' : 'hidden';
       place.toggleAttribute('data-turns', key.startsWith('turn ') || key.startsWith('film '));
       place.toggleAttribute('data-paused', key.startsWith('film ') && films.isPaused(one) === true);
       // A finger would scroll the page instead
@@ -213,6 +225,7 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     frame.style.touchAction = dragged.has(id) ? 'none' : '';
     const next = new Map(all.map(({ key, place }) => [key, place]));
     elements = new Map(all.map(({ id: one, place }) => [one, place]));
+    standing = all;
     // The smaller one lies on the larger one, whichever comes first in the drawing
     const sized = [...all, ...laid].toSorted((a, b) => sizeOf(b.box) - sizeOf(a.box));
     sized.forEach(({ place }, rank) => {
@@ -231,11 +244,21 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     });
     if (focused !== undefined) (next.get(focused) ?? frame).focus({ preventScroll: true });
   };
+  const move = (): void => {
+    picture();
+    standing.forEach(({ id: one, place }) => {
+      const spot = spotNow(one);
+      if (spot === undefined) return;
+      place.style.visibility = spot.isSeen ? '' : 'hidden';
+      put(place, spot.box);
+    });
+  };
   draw();
   return {
     id,
     frame,
     draw,
+    move,
     isReal: real !== undefined,
     scrolledBy: (one) => areas.scrolledBy(one),
     elementOf: (one) => (one === id ? frame : elements.get(one)),

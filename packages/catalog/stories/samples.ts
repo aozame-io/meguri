@@ -39,6 +39,7 @@ import { masked } from './sampleMasks';
 import { circle } from './sampleMath';
 import { mermaid } from './sampleMermaid';
 import { moded } from './sampleModes';
+import { welcomed } from './sampleMotions';
 import { moving } from './sampleMoving';
 import { office } from './sampleNetwork';
 import { paints } from './samplePaints';
@@ -89,6 +90,7 @@ export const samples = {
   hills,
   gridded,
   filmed,
+  welcomed,
   sectioned,
   asking,
   masked,

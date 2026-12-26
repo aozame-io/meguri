@@ -26,6 +26,7 @@ import { printDiagram, type PrintLook } from './printing';
 import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
+import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useFormulas } from './useFormulas';
@@ -286,6 +287,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           />
         )}
       </div>
+      <TimePanel stage={stage} words={words} />
       {stage === undefined ? null : <PageTabs stage={stage} words={words} readOnly={readOnly} />}
       <div className={s['said']} id={helpId}>
         {words.canvasHelp}
