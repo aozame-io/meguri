@@ -84,7 +84,7 @@ export function shapingAt(
   );
 }
 
-const STEPS: Readonly<Record<string, Point>> = {
+export const STEPS: Readonly<Record<string, Point>> = {
   ArrowUp: { x: 0, y: -1 },
   ArrowRight: { x: 1, y: 0 },
   ArrowDown: { x: 0, y: 1 },

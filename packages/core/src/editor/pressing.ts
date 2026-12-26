@@ -14,6 +14,7 @@ import { makingRoom } from './makingRoom';
 import { moving } from './moving';
 import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
+import { piecingAt } from './pieces';
 import { aimAt } from './ports';
 import { pullingAt } from './pulling';
 import { framingKnots, shapingAt } from './shapingHands';
@@ -82,6 +83,7 @@ export function beginPress(
     ? undefined
     : (pullingAt(tools, at) ??
       shapingAt(tools, commands, at) ??
+      piecingAt(tools, commands, at) ??
       croppingAt(tools, at) ??
       onHandle(tools, commands, at));
   if (grip !== undefined) return grip;
@@ -90,6 +92,8 @@ export function beginPress(
   if (framed !== undefined) return framed;
   if (id === commands.shaped()?.placed.shape.id) commands.chooseKnot(undefined);
   else commands.endShaping();
+  if (id === commands.pieced()?.placed.shape.id) commands.choosePiece(undefined);
+  else commands.endPieces();
   commands.endCropping();
   const selection = editor.selection();
   const found = id === undefined ? undefined : meant(editor.scene(), id, selection);

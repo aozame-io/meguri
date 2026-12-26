@@ -1,7 +1,7 @@
 /** Everything that the buttons and the keys can do, each with something by chance to do it to. */
 import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
-import { COMBINES } from '../src/shapes/combine';
+import { COMBINES } from '../src/shapes/knots';
 import type { Told } from './toldEditor';
 
 export type Chance = {
@@ -121,6 +121,13 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
       pick(lines())?.id ?? '',
       pick(['start', 'middle', 'end'] as const) ?? 'middle',
     ),
+  divideForms: (told) => (roomy(told) ? told.commands.divideForms() : undefined),
+  remake: ({ commands }, { pick }) => commands.remake(pick(COMBINES) ?? 'unite'),
+  showPieces: ({ commands }) => commands.showPieces(),
+  choosePiece: ({ commands }, { number }) => commands.choosePiece(number(0, 2)),
+  movePiece: ({ commands }, chance) => commands.movePiece(point(chance)),
+  removePiece: ({ commands }) => commands.removePiece(),
+  takeApart: ({ commands }) => commands.takeApart(),
   shape: ({ commands }) => commands.shape(),
   endShaping: ({ commands }) => commands.endShaping(),
   putKnot: ({ commands }, chance) => commands.putKnot(chance.number(0, 4), point(chance)),

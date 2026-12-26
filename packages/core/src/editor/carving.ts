@@ -59,7 +59,11 @@ const filledAs = ({ look }: Shape): Shape['look'] => ({
   border: undefined,
 });
 /** A shape of the same place and look right before that one, along another way. */
-function withTwin(page: Page, placed: Placed, { way, look }: Pick<Shape, 'look'> & { way: Way }) {
+export function withTwin(
+  page: Page,
+  placed: Placed,
+  { way, look }: Pick<Shape, 'look'> & { way: Way },
+) {
   const { shape } = placed;
   const fresh = newShape('rectangle', shape.parent ?? '', shape.box);
   const twin: Shape = { ...fresh, rotation: shape.rotation, look };

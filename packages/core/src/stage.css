@@ -241,6 +241,22 @@
     stroke-width: 1.5px;
   }
 
+  /* One of the forms that a shape was made of */
+  .meguri-over [data-part="piece"],
+  .meguri-over [data-part="piece-chosen"] {
+    pointer-events: all;
+    fill: var(--ink);
+    fill-opacity: 0;
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+    stroke-dasharray: 5 4;
+  }
+
+  .meguri-over [data-part="piece-chosen"] {
+    fill-opacity: 0.12;
+    stroke-dasharray: none;
+  }
+
   .meguri-over [data-part="way"] {
     stroke-opacity: 0.4;
     stroke-width: 3px;

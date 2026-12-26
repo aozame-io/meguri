@@ -1,8 +1,8 @@
 import type { Border } from '../border';
 /** The line along a way as a form of its own: as wide as that, with its ends and its corners. */
 import { add, distance, minus, type Point } from '../canvas/geometry';
-import { combined, type Combine } from './combine';
-import { besideKnot, pathOfWay, piecesOf, type Way } from './knots';
+import { combined } from './combine';
+import { type Combine, besideKnot, pathOfWay, piecesOf, type Way } from './knots';
 import { pointOf, sliced, type Piece } from './meeting';
 import { CLOSE, type Move, type Path } from './path';
 

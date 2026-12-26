@@ -95,7 +95,7 @@ export function shapeCommands(editor: Editor) {
       const found = outline();
       if (found !== undefined) put(found.placed, found.way);
       else if (placed.shape.way === undefined) return;
-      editor.set({ shaping: { id: placed.shape.id, knot: undefined } });
+      editor.set({ shaping: { id: placed.shape.id, knot: undefined }, piecing: undefined });
     },
     endShaping(): void {
       if (editor.state().shaping !== undefined) editor.set({ shaping: undefined });

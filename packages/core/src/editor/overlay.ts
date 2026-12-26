@@ -29,6 +29,7 @@ import { gapMarks, type Gaps } from './gapMarks';
 import { glowMarks, type Glow } from './glowMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
+import { pieceMarks, type Pieced } from './pieces';
 import { ownPorts, portMarks } from './ports';
 import { problemMarks } from './problemMarks';
 import { leverMarks } from './pulling';
@@ -66,6 +67,7 @@ export type OverlayOptions = {
   /** The shape whose points are shown in place of its handles. */
   shaped: Shaped | undefined;
   /** The picture that is being cut: all of it is seen, and the handles cut. */
+  pieced: Pieced | undefined;
   cropped: Placed | undefined;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;
@@ -201,8 +203,9 @@ function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
 }
 
 function handlesOf(options: OverlayOptions): Mark[] {
-  const { scene, view, selection, touch, shaped, cropped } = options;
+  const { scene, view, selection, touch, shaped, pieced, cropped } = options;
   if (shaped !== undefined) return knotMarks(shaped.way, { view, touch, ...shaped, divides: true });
+  if (pieced !== undefined) return pieceMarks(pieced, view);
   const [only] = selection;
   if (only !== undefined && selection.length === 1 && scene.lines.has(only))
     return lineHandles(options, only);

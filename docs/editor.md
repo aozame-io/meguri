@@ -743,8 +743,21 @@ Choose two or more shapes that have an outline, and use “Make one shape” in 
 - **Cut out what overlaps** leaves the rest.
 
 The shape furthest back keeps its look, its text and its lines, and gets the lines of the others. The others are gone,
-with their texts; Undo brings them back. Curves stay curves, and the points of the new shape can be moved as those of one
+with their texts. Curves stay curves, and the points of the new shape can be moved as those of one
 that was drawn with the pen, also around its holes. Pictures, texts, containers, tables and open forms cannot be used.
+
+The new shape remembers the outlines that it was made of, so all of this can change later in the format panel, under “Made of
+several shapes”:
+
+- Press another of the four buttons to make it in that way.
+- Double-click it, or press Enter or “Move the shapes in it”, to see the outlines. Drag one, or go to it with Tab and use the
+  arrow keys. Delete takes it out, and Esc or a press elsewhere ends it.
+- **Take apart** makes a shape of each again. They all look as the one shape did.
+
+Once you move a point of the outline, it is one form as any other, and does not remember them.
+
+**Cut into pieces** cuts the chosen shapes where their edges cross, and leaves each piece as a shape that looks as the one in
+front there did. To build a form of areas, cut the shapes, delete the pieces that you do not need, and unite the others.
 
 In a `.drawio` file the outline is part of the shape, so that other programs can draw it.
 

@@ -198,7 +198,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--one-shape-of-several
 
-把选中的多个图形合成一个：合并、剪切、只保留重叠部分，或剪掉重叠部分。
+把选中的多个图形合成一个：合并、剪切、只保留重叠部分，或剪掉重叠部分。之后仍可移动原来的图形。
 
 ## diagrams-diagrameditor--styles
 

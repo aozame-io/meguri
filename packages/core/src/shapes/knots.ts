@@ -13,6 +13,9 @@ export type Knot = {
   /** Where it goes on to. */
   readonly after?: Point | undefined;
 };
+/** How several forms are made one. */
+export const COMBINES = ['unite', 'subtract', 'intersect', 'exclude'] as const;
+export type Combine = (typeof COMBINES)[number];
 export type Way = {
   readonly knots: readonly Knot[];
   /** Whether it goes back to its first point. */
@@ -22,7 +25,10 @@ export type Way = {
    * lies apart. Left out, there is only one.
    */
   readonly starts?: readonly number[] | undefined;
+  /** What it was made of, from the back to the front, so that each can still be moved. Any other change loses them. */
+  readonly made?: Made | undefined;
 };
+export type Made = { readonly how: Combine; readonly of: readonly Way[] };
 
 /** From where to where the knots are of one ring, for each ring. */
 export const spansOf = ({ knots, starts = [] }: Way): [number, number][] =>
@@ -84,6 +90,9 @@ const knotAt = ({ at, before, after }: Knot, put: (point: Point) => Point): Knot
 export const wayAt = (way: Way, put: (point: Point) => Point): Way => ({
   ...way,
   knots: way.knots.map((knot) => knotAt(knot, put)),
+  ...(way.made === undefined
+    ? {}
+    : { made: { ...way.made, of: way.made.of.map((one) => wayAt(one, put)) } }),
 });
 
 type Curve = readonly [number, number, number, number];
@@ -169,7 +178,7 @@ export const smoothKnot = (at: Point, after: Point): Knot =>
 export const movedKnot = (knot: Knot, by: Point): Knot => knotAt(knot, (point) => add(point, by));
 
 const replacedKnot = (way: Way, index: number, knots: readonly Knot[]): Way => ({
-  ...way,
+  closed: way.closed,
   ...(way.starts === undefined
     ? {}
     : { starts: way.starts.map((start) => (start > index ? start + knots.length - 1 : start)) }),

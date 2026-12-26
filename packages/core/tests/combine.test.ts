@@ -6,9 +6,9 @@ import { guessed } from '../src/draw/text';
 import { combineCommands } from '../src/editor/combining';
 import { createEditor } from '../src/editor/editor';
 import { readDrawio } from '../src/file/read';
-import { COMBINES, combined, piecesIn, type Combine } from '../src/shapes/combine';
+import { combined, piecesIn } from '../src/shapes/combine';
 import { isInside, outlineOf } from '../src/shapes/inside';
-import { boundsOfWay, pathOfWay, type Way } from '../src/shapes/knots';
+import { boundsOfWay, type Combine, COMBINES, pathOfWay, type Way } from '../src/shapes/knots';
 import { CLOSE, closed, curve, ellipse, jump, type Path } from '../src/shapes/path';
 import { cells, fileOf, vertex } from './samples';
 

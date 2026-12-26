@@ -30,7 +30,6 @@ import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
 import { rulingAt } from './ruling';
 import { createScreens } from './screens';
-import { shapedIn } from './shaping';
 import { holdKeys } from './stageKeys';
 import { STAGE_WORDS, type Stage, type StageOptions } from './stageOptions';
 import { createTyping } from './typing';
@@ -87,7 +86,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           // What was undone a moment ago has no frame any more
           selection: editor.selection().filter((id) => scene.family.byId.has(id)),
           guides,
-          shaped: shapedIn(editor),
+          shaped: commands.shaped(),
+          pieced: commands.pieced(),
           cropped: croppedIn(editor),
           names: !fixed,
           prompts: words().prompts,

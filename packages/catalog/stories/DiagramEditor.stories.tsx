@@ -211,7 +211,7 @@ export const DrawnWithThePen: Story = {
   play: inEnglish(plays.shapeCup),
 };
 
-/** Choose several shapes to make one of them: put together, cut out of each other, or only where they overlap. */
+/** Choose several shapes to make one of them: put together, cut out of each other, or only where they overlap. What it was made of can still be moved. */
 export const OneShapeOfSeveral: Story = {
   args: { label: 'A ticket', defaultDiagram: samples.ticket },
   play: inEnglish(plays.cutTicket),
