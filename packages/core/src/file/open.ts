@@ -1,9 +1,11 @@
 /** Opens and saves a drawing in any of the forms. */
 import type { Diagram, DiagramFormat } from '../model';
 import { isZip, readVisio } from '../visio/read';
+import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
+import { readMermaid } from './mermaid';
 import { isOwn, parseJson, readOwn } from './ownRead';
 import { writeOwn } from './ownWrite';
 import { isPng, textInPng } from './pngText';
@@ -33,7 +35,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), which becomes one of our own form. Throws a `DiagramError` when it is something else.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`) or Mermaid (`.mmd`), which becomes one of our own form. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(source: string | Blob): Promise<Diagram> {
   let text = source;
@@ -42,6 +44,7 @@ export async function readDiagram(source: string | Blob): Promise<Diagram> {
     if (isZip(bytes)) return readVisio(bytes);
     text = await textOf(bytes);
   }
+  if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) return readDrawio(text);
   const file = parseJson(text);
   return isFlow(file) ? readFlow(file) : readOwn(file);

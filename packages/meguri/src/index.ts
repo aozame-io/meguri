@@ -32,6 +32,7 @@ export {
   type Look,
   type MatchRule,
   type Measure,
+  type MermaidOptions,
   newDiagram,
   type OwnShape,
   type Page,
@@ -64,6 +65,7 @@ export {
   writeDiagram,
   writeDrawio,
   writeLibrary,
+  writeMermaid,
 } from '@meguri-dev/core';
 export type { WorkflowOptions } from './workflow';
 

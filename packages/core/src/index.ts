@@ -11,6 +11,7 @@ export type { Exported } from './exported';
 export { diagramFromText, type FromTextOptions } from './written/written';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, readDiagram, writeDiagram } from './file/open';
+export { writeMermaid, type MermaidOptions } from './file/mermaid';
 export { readDrawio } from './file/read';
 export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';

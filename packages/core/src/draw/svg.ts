@@ -8,7 +8,7 @@ import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
 import { sceneOf } from './scene';
 import { sceneOfOnly } from './sceneOnly';
-import { guessed, measureOn, measuring, withFormulas, type Measure } from './text';
+import { lettersHere, measureOn, withFormulas, type Measure } from './text';
 import { boundsWithTexts } from './textBounds';
 
 export type SvgOptions = {
@@ -38,8 +38,7 @@ const paperOf = ({ background }: Page, colors: 'light' | 'dark'): string | undef
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
-  const letters =
-    options.measure ?? (typeof document === 'undefined' ? guessed : measuring(document));
+  const letters = options.measure ?? lettersHere();
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
   const colors = options.theme === 'dark' && !isDarkPage(page) ? 'dark' : 'light';
   const whole = sceneOf(page, { measure, live: false, colors });
