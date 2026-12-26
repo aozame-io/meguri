@@ -140,3 +140,29 @@ export function Flow() {
 - `settings` を渡さないと、種類が持つデータごとに文字の欄が出ます。欄の名前はデータの名前です。
 - ペン、テキストからの挿入、用意してあるひな形は出ません。`templates` で渡したアプリのひな形は使えます。
 - 一覧から選べなくなるだけで、ほかの図形がファイルに入るのを防ぐものではありません。貼り付けたものや別の場所で描いたものは残り、手順としては数えません。
+
+## つなげる手順と、直すところを決める
+
+`workflow` の `steps` と並べて `joins` と `check` を渡します。エディターは `joins` の決まりを守り、`check` が見つけたことを表示します。
+
+```ts file=rules.ts
+import type { WorkflowOptions } from 'meguri/react';
+
+/** Nothing goes into a request, and nothing on from the end. */
+export const joins: WorkflowOptions['joins'] = (from, to) =>
+  from.kind !== 'end' && to.kind !== 'request';
+
+export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
+  ...(steps.some(({ kind }) => kind === 'end') ? [] : [{ text: 'The flow has no end.' }]),
+  ...steps
+    .filter(({ id, kind }) => kind !== 'end' && !lines.some(({ from }) => from === id))
+    .map(({ id, text }) => ({ on: id, text: `Nothing comes after “${text}”.` })),
+  ...lines
+    .filter(({ from, to }) => from === undefined || to === undefined)
+    .map(({ id }) => ({ on: id, text: 'This line ends at no step.' })),
+];
+```
+
+- `joins` は、ある手順から別の手順へ線を引いてよいかを答えます。線を引いている間、つなげない手順には赤い枠が付き、そこで離すと線はできません。手順の横の矢印で足されるのは、次に来てよい手順だけです。次に何も来られない手順には、矢印が出ません。まだ作っていない手順についても聞かれます。そのときの `id` は `''` です。
+- `check` は、編集のたびに、いま見ているページのワークフローを `workflowOf` と同じ形で受け取ります。見つけたことは `text` に書き、`on` に手順か線の id を入れると、図の上のその場所に印が付きます。何も選んでいないときはパネルに一覧が出て、押すとその場所へ移ります。
+- どちらも、間違った図の保存は止めません。途中のまま保存することも多いからです。貼り付けた図や、決まりができる前に描いた図は、`joins` に合わないこともあります。ワークフローを動かす前に、サーバーでも `check?.(workflowOf(diagram))` で確かめてください。

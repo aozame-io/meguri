@@ -32,7 +32,8 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
 const unfenced = (text: string): string =>
   /^\s*```[^\n]*\n(?<inner>[\s\S]*?)\n[^\S\n]*```\s*$/u.exec(text)?.groups?.['inner'] ?? text;
 
-function drawn(text: string, home: Home): Thing[] {
+/** What a text tells, which can be nothing: all of it may have been taken away. */
+export function toldBy(text: string, home: Home): Thing[] {
   const clean = unfenced(text);
   const start = bare(clean).trimStart();
   const reader = MERMAID.find(([header]) => header.test(start))?.[1];
@@ -46,7 +47,7 @@ function drawn(text: string, home: Home): Thing[] {
 
 /** The things that a text tells. */
 export function writtenThings(text: string, home: Home): Thing[] {
-  const things = drawn(text, home);
+  const things = toldBy(text, home);
   if (things.length === 0) throw new DiagramError('the text has nothing to draw in it');
   return things;
 }

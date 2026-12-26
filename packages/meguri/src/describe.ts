@@ -34,6 +34,7 @@ export function describe({ editor, commands }: Stage, words: DiagramWords): stri
     ...(component?.kind === 'copy' && component.shape.id === only.id
       ? [words.copyOfComponent(name)]
       : []),
+    ...commands.problems().flatMap(({ on, text }) => (on === only.id ? [text] : [])),
     ...(targetOf(only.link) === undefined ? [] : [words.hasLink]),
   ];
   return [said, ...about].join(', ');

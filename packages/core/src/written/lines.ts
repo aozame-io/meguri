@@ -1,20 +1,29 @@
 /** A text that is read line by line, as most kinds of Mermaid text are. */
 import { DiagramError } from '../file/error';
 
-/** The text without comments and what is written before the diagram, with every line where it was. */
+/**
+ * The text with spaces for its comments and for what is written before the diagram. Every letter of the rest stands
+ * where it was.
+ */
 export function bare(text: string): string {
   const lines = text
-    .replaceAll('\r', '')
+    .replaceAll('\r', ' ')
     .replaceAll(/%%\{[\s\S]*?\}%%/gu, blankOf)
     .split('\n');
   const first = lines.findIndex((line) => line.trim() !== '');
-  if (lines[first]?.trim() === '---') {
-    const end = lines.findIndex((line, i) => i > first && line.trim() === '---');
-    lines.fill('', first, end + 1);
-  }
-  return lines.map((line) => (/^\s*%%/u.test(line) ? '' : line)).join('\n');
+  const end =
+    lines[first]?.trim() === '---'
+      ? lines.findIndex((line, i) => i > first && line.trim() === '---')
+      : -1;
+  return lines
+    .map((line, i) => ((i >= first && i <= end) || /^\s*%%/u.test(line) ? blankOf(line) : line))
+    .join('\n');
 }
-const blankOf = (text: string): string => text.replaceAll(/[^\n]/gu, '');
+const blankOf = (text: string): string =>
+  text
+    .split('\n')
+    .map((line) => ' '.repeat(line.length))
+    .join('\n');
 
 export const breaksIn = (text: string): number => text.match(/\n/gu)?.length ?? 0;
 export const lineAt = (text: string, at: number): number => breaksIn(text.slice(0, at)) + 1;

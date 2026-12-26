@@ -4,8 +4,15 @@ import { expect, test } from 'bun:test';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
-import { diagramFromWorkflow, DiagramError, workflowOf, type StepKind } from '../src/index';
+import {
+  diagramFromWorkflow,
+  DiagramError,
+  workflowOf,
+  type StepKind,
+  type WorkflowRules,
+} from '../src/index';
 import { stepStamp } from '../src/internal';
+import { joinsIn } from '../src/workflow/joining';
 
 const APPROVAL: StepKind = { name: 'approval', title: 'Approval', data: { approver: 'lead' } };
 const steps: StepKind[] = [
@@ -14,7 +21,7 @@ const steps: StepKind[] = [
   { name: 'condition', title: 'Condition', shape: 'rhombus' },
 ];
 const nothing = (): void => undefined;
-function start() {
+function start(more: Partial<WorkflowRules> = {}) {
   const first = diagramFromWorkflow(
     {
       steps: [
@@ -30,7 +37,7 @@ function start() {
     screen: () => ({ width: 800, height: 600 }),
     newText: () => 'Text',
     visit: nothing,
-    workflow: () => ({ steps }),
+    workflow: () => ({ steps, ...more }),
   });
   return { editor, commands, now: () => workflowOf(editor.diagram()) };
 }
@@ -82,4 +89,55 @@ test('two presses put two steps beside each other', () => {
     .steps.slice(-2)
     .map(({ box }) => box);
   expect(one).not.toEqual(two);
+});
+
+const [request, , condition] = steps;
+const JOINS: Partial<WorkflowRules> = {
+  // Nothing comes after a condition, and no approval after another
+  joins: (from, to) => from.kind !== 'condition' && from.kind !== to.kind,
+  check: ({ lines, steps: all }) =>
+    all.flatMap(({ id }) =>
+      lines.some(({ from }) => from === id) ? [] : [{ on: id, text: `Nothing after ${id}` }],
+    ),
+};
+
+test('what comes next is something that the app lets come there', () => {
+  const { commands, now } = start(JOINS);
+  commands.continue('e', 'b');
+  expect(now().steps[2]?.kind).toBe(request?.name);
+  expect(commands.goesOn('b')).toBe(true);
+  if (condition === undefined) throw new Error('no condition');
+  commands.addToMiddle(stepStamp(condition, guessed));
+  const last = now().steps.at(-1)?.id ?? '';
+  expect(commands.goesOn(last)).toBe(false);
+  commands.continue('e', last);
+  expect(now().steps).toHaveLength(4);
+});
+
+test('only two steps can be refused', () => {
+  const { editor } = start();
+  const may = joinsIn(editor.page(), { steps, joins: () => false });
+  expect(may({ from: 'a', to: 'b' })).toBe(false);
+  expect(may({ from: 'a', to: undefined })).toBe(true);
+  expect(may({ from: undefined, to: 'b' })).toBe(true);
+  expect(joinsIn(editor.page(), undefined)({ from: 'a', to: 'b' })).toBe(true);
+});
+
+test('what is wrong is asked again after an edit, and not before', () => {
+  let times = 0;
+  const { editor, commands } = start({
+    check(workflow) {
+      times += 1;
+      return JOINS.check?.(workflow) ?? [];
+    },
+  });
+  expect(commands.problems()).toEqual([{ on: 'b', text: 'Nothing after b' }]);
+  commands.problems();
+  editor.select(['b']);
+  commands.problems();
+  expect(times).toBe(1);
+  commands.continue('e', 'b');
+  expect(commands.problems()).toHaveLength(1);
+  expect(commands.problems()[0]?.on).not.toBe('b');
+  expect(times).toBe(2);
 });

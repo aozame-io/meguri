@@ -268,15 +268,20 @@ does not know are left out. So are links, icons, pictures and the theme of a Mer
 All that a text makes lies in one group, which keeps the text. “Edit the text…” in the format panel opens it again, for the
 group or for anything in it:
 
-- Only what the text says differently is changed. Colors, links and other things that were changed by hand stay, and so do
-  shapes and lines that were added.
-- Shapes stay where they were moved to, unless the new text gives a shape another size or place. Then all are laid out
-  again.
-- What the text no longer names is taken away, with the lines that end there. What was deleted on the page but is still in
-  the text comes back.
+- Only what the text says differently is changed. Links, places and other things that were changed by hand stay.
+- Shapes stay where they were moved to, and new ones come beside those that they are joined to. As long as nothing was
+  moved, and where the text turns the way that all goes, everything is laid out again.
+- What the text no longer names is taken away, with the lines that end there.
 
-Changes on the page are not written into the text. Taking the group apart ends all this, and leaves the shapes as they
-are. In a `*.flow.json` file there is no group, and the text is not kept.
+A flowchart of Mermaid goes both ways: what is changed on the page is in the text when it is opened the next time. Texts,
+forms, colors, lines, shapes that are added or deleted and the boxes around them are told, and so is a shape that was put on
+the diagram or joined to it with a line. Only the statements that say something else now are written anew. Comments, the
+order and everything that the editor does not know stay as they were written. What Mermaid has no words for, such as places,
+sizes and shadows, stays in the drawing.
+
+With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
+changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,
+and the text is not kept.
 
 In code, `diagramFromText` makes a new drawing. It works on a server too, and throws a `DiagramError` with the number of
 the line in `line`:
