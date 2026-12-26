@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { newSlide } from '../../core/src/editor/slides';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { SLIDE_SIZES } from '../../core/src/slide';
+import { readZip } from '../../core/src/visio/zip';
 import { clear, click, key, open, pointer } from './editorStage';
 
 setupDom();
@@ -67,4 +68,40 @@ test('in the show, a press on the slide goes on, and nothing beside the slide is
   pointer('pointerup', one(host), [400, 300]);
   await flush();
   expect(at()).toBe('2 of 3: Two');
+});
+
+/** The names in the File menu. */
+const offered = (): string[] =>
+  all('button, [role="menuitem"]').map(({ textContent }) => textContent.trim());
+test('only a drawing with slides can be downloaded for PowerPoint', async () => {
+  await open();
+  await click('File');
+  expect(offered()).toContain('Download .drawio');
+  expect(offered()).not.toContain('Download PowerPoint (.pptx)');
+});
+test.each([
+  ['en', 'File', 'Download PowerPoint (.pptx)', 'Add a title'],
+  ['ja', 'ファイル', 'PowerPoint（.pptx）', '見出しを入力'],
+] as const)('downloads all slides for PowerPoint, in %s', async (locale, file, item, prompt) => {
+  const saved = new Map<string, Blob>();
+  URL.createObjectURL = (blob: Blob) => {
+    saved.set('last', blob);
+    return 'blob:last';
+  };
+  HTMLAnchorElement.prototype.click = function save(this: HTMLAnchorElement) {
+    const blob = saved.get('last');
+    if (blob !== undefined) saved.set(this.download, blob);
+  };
+  await open({ defaultDiagram: deck, name: 'talk', locale });
+  await click(file);
+  await click(item);
+  await waitFor(() => saved.has('talk.pptx'));
+  const zip = readZip(new Uint8Array((await saved.get('talk.pptx')?.arrayBuffer()) ?? []));
+  const read = async (name: string): Promise<string> =>
+    new TextDecoder().decode(await zip.read(name));
+  expect(await zip.read('ppt/slides/slide3.xml')).toBeDefined();
+  expect(await zip.read('ppt/slides/slide4.xml')).toBeUndefined();
+  // What an empty place says is in the layout, not on the slide
+  expect(await read('ppt/slideLayouts/slideLayout1.xml')).toContain(prompt);
+  expect(await read('ppt/slides/slide1.xml')).not.toContain(prompt);
 });
