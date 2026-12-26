@@ -336,6 +336,13 @@
     stroke-width: 1.5px;
   }
 
+  /* What changes the form of a shape and not its size */
+  .meguri-over [data-part="lever"] {
+    fill: var(--guide);
+    stroke: var(--paper);
+    stroke-width: 1.5px;
+  }
+
   /* Where a line can be bent, and the place of its text: fainter than what is there already */
   .meguri-over [data-part="bend"] {
     fill: var(--ink);

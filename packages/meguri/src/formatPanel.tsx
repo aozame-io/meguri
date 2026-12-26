@@ -32,6 +32,7 @@ import { EdgeRows } from './edgeRows';
 import { ExportPart } from './exportPart';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
+import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
@@ -247,6 +248,9 @@ export function FormatPanel({
           <BorderPart key={ids.join(' ')} {...some} look={look} shape={shape} />
           <PaintsPart {...some} look={look} />
         </>
+      )}
+      {shape === undefined || isCell || isText ? null : (
+        <FormPart key={ids.join(' ')} {...some} shape={shape} />
       )}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />

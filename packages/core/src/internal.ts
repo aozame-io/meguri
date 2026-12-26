@@ -111,6 +111,8 @@ export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './sha
 export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
+export { LEVER_NAMES, type Lever, type LeverName } from './shapes/lever';
+export { leversOf, pulledTo } from './shapes/levers';
 export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
 export { around, familyOf, isOnLine } from './shapes/place';
 export { isPlayable } from './play/playable';

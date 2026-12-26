@@ -15,6 +15,7 @@ import { moving } from './moving';
 import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
 import { aimAt } from './ports';
+import { pullingAt } from './pulling';
 import { shapingAt } from './shaping';
 
 const isSide = (name: string | undefined): name is Side =>
@@ -79,7 +80,10 @@ export function beginPress(
   if (!fixed && tool === 'freehand') return strokeAt(tools, at);
   const grip = fixed
     ? undefined
-    : (shapingAt(tools, commands, at) ?? croppingAt(tools, at) ?? onHandle(tools, commands, at));
+    : (pullingAt(tools, at) ??
+      shapingAt(tools, commands, at) ??
+      croppingAt(tools, at) ??
+      onHandle(tools, commands, at));
   if (grip !== undefined) return grip;
   const id = thingAt(at.target);
   if (id === commands.shaped()?.placed.shape.id) commands.chooseKnot(undefined);

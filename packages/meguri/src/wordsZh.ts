@@ -13,6 +13,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { EXPLORE_WORDS } from './exploreWords';
 import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
+import { FORM_WORDS } from './formWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { INSPECT_WORDS } from './inspectWords';
@@ -64,6 +65,7 @@ export const zh: DiagramWords = {
   ...BORDER_WORDS.zh,
   ...EXPORT_WORDS.zh,
   ...PAINT_WORDS.zh,
+  ...FORM_WORDS.zh,
   ...WAY_WORDS.zh,
   ...PICTURE_WORDS.zh,
   ...PICTURE_LOOK_WORDS.zh,

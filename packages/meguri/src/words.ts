@@ -16,6 +16,7 @@ import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
 import type { ExportWords } from './exportWords';
 import type { FindWords } from './findWords';
+import type { FormWords } from './formWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { InspectWords } from './inspectWords';
@@ -63,6 +64,7 @@ export type DiagramWords = AboutWords &
   BorderWords &
   ExportWords &
   PaintWords &
+  FormWords &
   FromTemplateWords &
   FromTextWords &
   InspectWords &
