@@ -1,11 +1,11 @@
-/** The shapes and lines of a mind map: the first thing in the middle, and what comes from it on both sides. */
+/** The shapes and lines of a mind map: the first thing in the middle, and what comes from it on both sides or below it. */
 import type { Box } from '../canvas/geometry';
 import { guessed } from '../draw/text';
 import { treeEnds } from '../editor/treeEnds';
 import { GAP } from '../layout/graph';
-import { mindMap } from '../layout/trees';
+import { chart, mindMap } from '../layout/trees';
 import { endAt, type Thing } from '../model';
-import { PLAIN, type Ideas } from './mindmap';
+import { PLAIN, type Idea } from './mindmap';
 import { sizeOf } from './sizes';
 import type { SketchLook, SketchNode } from './sketch';
 import { linesOf, shapesOf, type Home } from './things';
@@ -23,7 +23,17 @@ const COLORS = [
 const curved = (thing: Thing): Thing =>
   thing.kind === 'line' ? { ...thing, curved: true } : thing;
 
-export function ideaThings({ ideas }: Ideas, home: Home): Thing[] {
+export type IdeaShape = Pick<Idea, 'key' | 'label' | 'shape' | 'parent'> & {
+  readonly look?: SketchLook | undefined;
+};
+const LAYOUTS = { mind: mindMap, chart };
+
+/** With `chart` all of it stands below the first one, with straight lines. */
+export function ideaThings(
+  ideas: readonly IdeaShape[],
+  home: Home,
+  layout: keyof typeof LAYOUTS = 'mind',
+): Thing[] {
   const { layer, measure = guessed } = home;
   const nodes = ideas.map(({ key, label, shape }): SketchNode => ({
     id: key,
@@ -35,7 +45,7 @@ export function ideaThings({ ideas }: Ideas, home: Home): Thing[] {
   const edges = ideas.flatMap(({ parent }, i) =>
     parent === undefined ? [] : [[parent, i] as const],
   );
-  const middles = mindMap({ nodes: sizes, edges, gap: GAP / 2 });
+  const middles = LAYOUTS[layout]({ nodes: sizes, edges, gap: GAP / 2 });
   const cornerOf = (axis: 'x' | 'y', side: 'width' | 'height'): number[] => {
     const all = sizes.map((size, i) => (middles[i]?.[axis] ?? 0) - size[side] / 2);
     const first = Math.min(...all);
@@ -53,14 +63,15 @@ export function ideaThings({ ideas }: Ideas, home: Home): Thing[] {
   let branches = 0;
   ideas.forEach(({ parent }) => {
     const color = COLORS[branches % COLORS.length] ?? MIDDLE;
-    if (parent === 0) branches += 1;
-    if (parent === undefined || parent === 0)
+    const isFirst = parent !== undefined && ideas[parent]?.parent === undefined;
+    if (isFirst) branches += 1;
+    if (parent === undefined || isFirst)
       looks.push(parent === undefined ? MIDDLE : { ...color, strokeWidth: 1 });
     else looks.push({ fill: '#ffffff', stroke: looks[parent]?.stroke });
   });
   const shapes = boxes.map((box, i) => {
-    const { key = '', label = '', shape = PLAIN } = ideas[i] ?? {};
-    const node = { id: key, label, shape, group: undefined, look: looks[i] };
+    const { key = '', label = '', shape = PLAIN, look } = ideas[i] ?? {};
+    const node = { id: key, label, shape, group: undefined, look: { ...looks[i], ...look } };
     return shapesOf(node, layer, box);
   });
   const idOf = (i: number): string => shapes[i]?.[0]?.id ?? '';
@@ -69,11 +80,12 @@ export function ideaThings({ ideas }: Ideas, home: Home): Thing[] {
   });
   const lines = edges.flatMap(([from, to], i) => {
     const [a, b] = [boxes[from], boxes[to]];
-    const [out, into] = (a && b && treeEnds('mind', GAP, a, b)) ?? [];
+    const [out, into] = (a && b && treeEnds(layout, GAP / 2, a, b)) ?? [];
     const look = { stroke: looks[to]?.stroke, strokeWidth: 2 };
     const edge = { from: '', to: '', label: '', start: 'none', end: 'none', look };
     const ends = [endAt(idOf(from), out), endAt(idOf(to), into)] as const;
-    const made = linesOf(edge, { ...home, route: 'orthogonal' }, ends).map(curved);
+    const straight = linesOf(edge, { ...home, route: 'orthogonal' }, ends);
+    const made = layout === 'mind' ? straight.map(curved) : straight;
     home.nameLine?.(made[0]?.id ?? '', i);
     return made;
   });
