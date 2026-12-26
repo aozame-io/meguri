@@ -334,8 +334,20 @@
     cursor: grab;
   }
 
+  /* It waits for the first letter (editor/waiting.ts), and is as large as the drawing, for the line around that */
+  .meguri-waiting {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+    caret-color: transparent;
+    outline: none;
+  }
+
   /* Over the drawing and its overlay, inside the frame: neither may hide it. A press shows where it is by itself */
-  .meguri-canvas:focus-visible:not([data-pointer]) {
+  .meguri-canvas:focus-visible:not([data-pointer]),
+  .meguri-canvas:not([data-pointer]) > .meguri-waiting:focus-visible {
     outline: 2px solid var(--najimu-accent-text, light-dark(#2a5bd7, #7ba0ff));
     outline-offset: -2px;
   }

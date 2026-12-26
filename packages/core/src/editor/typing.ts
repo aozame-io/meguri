@@ -1,44 +1,15 @@
 /** The field in which the text of a thing is typed, over the place where it stands. */
-import { add, type Box, type Point } from '../canvas/geometry';
 import { toScreen } from '../canvas/view';
-import { besideLine } from '../lines/route';
 import { plain, type RichText, type TextLook, type Thing } from '../model';
 import { settledLetters, type Letters, type LetterSign } from '../runs';
-import { familyOf, isOnLine, textBox } from '../shapes/place';
+import { familyOf, isOnLine } from '../shapes/place';
 import { isComposing } from './composing';
 import { withRoom } from './diamonds';
 import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
 import { createLetterField, type LetterField } from './letterField';
-
-type Place = { readonly box: Box; readonly look: TextLook };
-/** The box on the sheet that the text has, before it is turned. */
-function placeOf(editor: Editor, thing: Thing): Place | undefined {
-  const scene = editor.scene();
-  if (thing.kind === 'line') {
-    const points = scene.lines.get(thing.id)?.points ?? [];
-    const spot: Point = add(besideLine(points, thing.textAt), thing.textBy);
-    return {
-      look: (scene.lines.get(thing.id)?.ruled ?? thing).textLook,
-      box: { x: spot.x - 70, y: spot.y - 10, width: 140, height: 20 },
-    };
-  }
-  const placed = scene.placed.get(thing.id);
-  if (thing.kind !== 'shape' || placed === undefined) return undefined;
-  const { box } = placed;
-  const { beside } = thing.textLook;
-  const area = textBox(placed);
-  const wide = Math.max(area.width, 60);
-  return {
-    look: (placed.ruled ?? thing).textLook,
-    box: {
-      x: box.x + area.x + (area.width - wide) / 2 + beside.x * box.width,
-      y: box.y + area.y + beside.y * box.height,
-      width: wide,
-      height: area.height,
-    },
-  };
-}
+import { placeOf, putBeside } from './typingPlace';
+import { hasKeys, WAITING } from './waiting';
 
 export type Typing = {
   /** Opens, moves or closes the field, as the state of the editor says. */
@@ -58,6 +29,8 @@ const KEYS: Readonly<Record<string, LetterSign>> = {
 };
 export type TypingOptions = {
   className: string | undefined;
+  /** The thing whose text the next letter begins. */
+  waitsFor?: () => string | undefined;
   label: () => string;
   /** The field is gone: the keyboard goes back to the drawing. */
   done: () => void;
@@ -65,30 +38,28 @@ export type TypingOptions = {
   next?: ((id: string, by: 1 | -1) => void) | undefined;
 };
 
-const GAP = 8;
-/** Puts the buttons over the field, or under it where there is no room, and never out of the drawing. */
-function putBeside(bar: HTMLElement, field: HTMLElement, host: HTMLElement): void {
-  const [whole, own, from] = [host, field, bar.offsetParent ?? host].map((one) =>
-    one.getBoundingClientRect(),
-  );
-  if (whole === undefined || own === undefined || from === undefined) return;
-  bar.style.maxWidth = `${String(whole.width - 2 * GAP)}px`;
-  const { offsetWidth: wide, offsetHeight: high } = bar;
-  const over = own.top - high - GAP;
-  const under = Math.min(own.bottom + GAP, whole.bottom - high - GAP);
-  const x = Math.max(whole.left + GAP, Math.min(own.left, whole.right - wide - GAP));
-  const y = over >= whole.top + GAP ? over : under;
-  bar.style.left = `${String(x - from.left)}px`;
-  bar.style.top = `${String(y - from.top)}px`;
-}
-
 export function createTyping(host: HTMLElement, editor: Editor, options: TypingOptions): Typing {
-  let open: { id: string; field: LetterField; before: RichText } | undefined;
+  let open: { id: string; field: LetterField; before: RichText; isWaiting: boolean } | undefined;
+  /** What the drawing had before a field waited in it. */
+  let tabIndex: number | undefined;
+  /** The way back with Shift and Tab would end at the drawing, and so here again. */
+  const skip = (): void => {
+    tabIndex ??= host.tabIndex;
+    host.tabIndex = -1;
+  };
+  const wait = (field: LetterField): void => {
+    if (field.element !== sheet.activeElement) field.focus();
+    skip();
+  };
+  const reachAgain = (): void => {
+    if (tabIndex !== undefined) host.tabIndex = tabIndex;
+    tabIndex = undefined;
+  };
   let bar: { element: HTMLElement; stop: AbortController } | undefined;
   const sheet = host.ownerDocument;
 
   const place = (): void => {
-    if (open === undefined) return;
+    if (open === undefined || open.isWaiting) return;
     const { element } = open.field;
     const thing = editor.page().things.find((one) => one.id === open?.id);
     const found = thing === undefined ? undefined : placeOf(editor, thing);
@@ -119,8 +90,15 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     });
     if (bar !== undefined) putBeside(bar.element, element, host);
   };
+  /** Takes a field away that was only waiting. The focus is somewhere else by then, so that the drawing does not lose it. */
+  const leave = (last: typeof open): void => {
+    if (last?.isWaiting !== true) return;
+    if (last.field.element === sheet.activeElement) options.done();
+    last.field.destroy();
+    if (open?.isWaiting !== true) reachAgain();
+  };
   const close = (): void => {
-    if (open === undefined) return;
+    if (open?.isWaiting !== false) return;
     const { id, field, before } = open;
     open = undefined;
     const text = field.text();
@@ -143,7 +121,20 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       });
     if (hadFocus) options.done();
   };
+  /** The field that waited is seen from now on. It stays the same one: an input method may be at work in it already. */
+  const show = (): void => {
+    if (open === undefined) return;
+    const { element } = open.field;
+    open.isWaiting = false;
+    open.field.show();
+    reachAgain();
+    element.setAttribute('aria-label', options.label());
+    element.className = options.className ?? '';
+    place();
+    choose();
+  };
   const keys = (event: KeyboardEvent): void => {
+    if (open?.isWaiting === true) return;
     // Everything that is typed here is for the field, not for the drawing under it
     event.stopPropagation();
     // Enter and Escape of an input method choose or drop its suggestion
@@ -167,48 +158,78 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     target instanceof Node &&
     (bar?.element.contains(target) === true || open?.field.element.contains(target) === true);
   const left = ({ relatedTarget }: FocusEvent): void => {
-    if (!isHere(relatedTarget)) close();
+    if (isHere(relatedTarget)) return;
+    // A waiting field stays: a menu or a window that opens now gives the focus back to it
+    if (open?.isWaiting !== true) close();
+    // A screen in the drawing is used now, and gives nothing back
+    else if (relatedTarget instanceof Node && host.contains(relatedTarget)) {
+      const last = open;
+      open = undefined;
+      leave(last);
+    } else reachAgain();
   };
   const choose = (): void => {
+    if (open?.isWaiting === true) return;
     const letters = open?.field.seen();
     if (JSON.stringify(letters) !== JSON.stringify(editor.state().letters)) editor.set({ letters });
   };
-  const begin = (id: string, before: RichText, look: TextLook): void => {
+  const begin = (
+    { id, text: before }: Pick<Thing, 'id' | 'text'>,
+    look: TextLook,
+    isWaiting: boolean,
+  ): void => {
+    const own = { id, before, isWaiting };
     const field = createLetterField({
       page: sheet,
       text: before,
       look,
       onInput: place,
       onChoose: choose,
+      isWaiting: () => own.isWaiting,
+      onFirst: () => editor.set({ typing: id }),
     });
     const { element } = field;
-    if (options.className !== undefined) element.className = options.className;
+    element.className = isWaiting ? WAITING : (options.className ?? '');
+    element.tabIndex = -1;
     element.setAttribute('role', 'textbox');
     element.setAttribute('aria-multiline', 'true');
-    element.setAttribute('aria-label', options.label());
+    const label = options.label();
+    element.setAttribute('aria-label', isWaiting ? `${label}: ${plain(before)}` : label);
     element.addEventListener('keydown', keys);
     element.addEventListener('blur', left);
     host.append(element);
-    open = { id, field, before };
+    open = Object.assign(own, { field });
     place();
     field.focus();
     choose();
+    if (isWaiting) skip();
   };
 
   return {
     draw() {
       const { typing } = editor.state();
-      if (open !== undefined && typing !== open.id) {
+      const waited = typing === undefined ? options.waitsFor?.() : undefined;
+      const wanted = editor.page().things.find((one) => one.id === (typing ?? waited));
+      const last = open;
+      if (last?.isWaiting === true) {
+        if (typing === undefined && !hasKeys(host)) return;
+        if (wanted?.id === last.id && wanted.text === last.before) {
+          if (typing === undefined) wait(last.field);
+          else show();
+          return;
+        }
+        open = undefined;
+      } else if (open !== undefined && typing !== open.id) {
         // Undone or taken away from under the field: what was typed goes with it
         const { field } = open;
         open = undefined;
         field.destroy();
       }
-      const thing = editor.page().things.find((one) => one.id === typing);
-      const look = thing === undefined ? undefined : placeOf(editor, thing)?.look;
-      if (open === undefined && thing !== undefined && look !== undefined)
-        begin(thing.id, thing.text, look);
+      const look = wanted === undefined ? undefined : placeOf(editor, wanted)?.look;
+      if (open === undefined && wanted !== undefined && look !== undefined)
+        begin(wanted, look, typing === undefined);
       else place();
+      leave(last);
     },
     change: (letters) => open?.field.change(letters),
     barOn(element) {
@@ -236,6 +257,9 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     // What was typed so far is kept: the app may take the editor away at any time
     destroy() {
       close();
+      const last = open;
+      open = undefined;
+      leave(last);
       bar?.stop.abort();
     },
   };
