@@ -46,13 +46,13 @@ import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
+import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
 import { SeveralPart } from './severalPart';
 import { SheetPart } from './sheetPart';
 import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
-import { swatchesOf } from './swatches';
 import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
@@ -71,14 +71,13 @@ function LookPart({
   const set = (change: Partial<Look>, group?: string): void => {
     editor.edit((page) => withTableLook(page, ids, change), group === undefined ? {} : { group });
   };
-  const colors = { swatches: swatchesOf(words.colorNames), swatchesLabel: words.swatches };
   return (
     <section className={s['part']} aria-label={words.look}>
       <h3 className={s['title']}>{words.look}</h3>
       {byRule ? <Muted>{words.byRule}</Muted> : null}
       {shape === undefined ? null : (
         <ColorRow
-          {...colors}
+          words={words}
           label={words.fill}
           value={look.fill}
           standard="#ffffff"
@@ -86,7 +85,7 @@ function LookPart({
         />
       )}
       <ColorRow
-        {...colors}
+        words={words}
         label={words.stroke}
         value={look.stroke}
         standard="#000000"
@@ -239,6 +238,7 @@ export function FormatPanel({
       {chosen.length < 2 ? null : (
         <SeveralPart key={`several ${ids.join(' ')}`} commands={commands} words={words} />
       )}
+      <ScalePart commands={commands} words={words} />
       {single === undefined ? null : isText ? (
         <OnLinePart {...some} shape={single} />
       ) : (

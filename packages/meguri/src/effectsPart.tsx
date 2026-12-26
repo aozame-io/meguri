@@ -18,7 +18,6 @@ import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
-import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
 
@@ -43,8 +42,7 @@ function EffectRows({ words, effect, onChange }: EffectRowsProps) {
       <ColorRow
         label={words.shadowColor}
         value={color}
-        swatches={swatchesOf(words.colorNames)}
-        swatchesLabel={words.swatches}
+        words={words}
         onChange={(next) => onChange({ color: next ?? color })}
       />
       <NumberRow

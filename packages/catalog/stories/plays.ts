@@ -1,3 +1,4 @@
+import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
 import { changeCards } from './diagramCards';
 import { changePart } from './diagramCatalog';
@@ -57,6 +58,7 @@ export const plays = {
   addEffect,
   addGuideLine,
   changeCards,
+  growBadge,
   changeBorder,
   showFormat,
   startButton,
