@@ -117,7 +117,7 @@ export function StepPanel({
       <Problems {...props} />
       {all.length === 0 ? <PagePart editor={editor} words={words} math={math} /> : null}
       <ArrangePart commands={commands} words={words} />
-      <LayoutPart commands={commands} words={words} />
+      <LayoutPart editor={editor} commands={commands} words={words} />
     </>
   );
 }

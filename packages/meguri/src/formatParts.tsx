@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Editor, Page, Shape } from '@meguri-dev/core';
-import { placedAt, turnedTo } from '@meguri-dev/core/internal';
+import { isFrame, placedAt, turnedTo } from '@meguri-dev/core/internal';
 
 import { Choice } from '#najimu-ui';
 
 import { ColorRow, NumberRow } from './fields';
+import { Fold } from './fold';
 import { FrameRows } from './frameRows';
 import type { DiagramWords } from './words';
 
@@ -14,8 +15,9 @@ import s from './panel.module.css';
 export type PanelProps = { editor: Editor; words: DiagramWords };
 export type SomeProps = PanelProps & { ids: readonly string[] };
 
-/** Where one shape is, and how large. */
-export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape }) {
+type PlaceProps = PanelProps & { shape: Shape; narrow: boolean };
+/** Where one shape is, and how large. On a phone that is mostly done with the fingers, so only a frame shows its size at once. */
+export function PlacePart({ editor, words, shape, narrow }: PlaceProps) {
   const placed = editor.scene().placed.get(shape.id);
   if (placed === undefined) return null;
   const { box } = placed;
@@ -41,9 +43,8 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
       }}
     />
   );
-  return (
-    <section className={s['part']} aria-label={words.place}>
-      <h3 className={s['title']}>{words.place}</h3>
+  const rows = (
+    <>
       <div className={s['pairs']}>
         {row('x')}
         {row('y')}
@@ -59,6 +60,20 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
         />
       </div>
       <FrameRows editor={editor} words={words} shape={shape} />
+    </>
+  );
+  return (
+    <section className={s['part']} aria-label={words.place}>
+      {narrow ? (
+        <Fold editor={editor} title={words.place} isSet={isFrame(family, shape)}>
+          {rows}
+        </Fold>
+      ) : (
+        <>
+          <h3 className={s['title']}>{words.place}</h3>
+          {rows}
+        </>
+      )}
     </section>
   );
 }

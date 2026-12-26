@@ -7,6 +7,7 @@ import {
   isFilled,
   JUMPS,
   keyOfArrow,
+  NO_ARROW,
   patched,
   withLine,
   withLook,
@@ -16,6 +17,7 @@ import {
 import { Choice } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 import type { BodyName, RouteName } from './lineWords';
 
@@ -64,6 +66,13 @@ const BODY_NAMES = ['single', 'double', 'arrow', 'pipe', 'wire', 'lined'] as con
 
 /** Wide enough to be seen, where a file that says nothing means 6. */
 const HOP = 10;
+
+/** Whether a line has something of what few need. */
+const isFine = ({ start, end, apart, flow, jump }: Line): boolean =>
+  flow !== undefined ||
+  jump !== undefined ||
+  [apart?.from, apart?.to].some((gap = 0) => gap !== 0) ||
+  [start, end].some(({ head, size }) => head !== 'none' && size !== NO_ARROW.size);
 
 /** The way of lines, and what stands at their ends. */
 export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line }) {
@@ -158,74 +167,76 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
           onChange={(key) => set({ [end]: arrowOf(key, line[end]) })}
         />
       ))}
-      <div className={s['pairs']}>
-        {(['start', 'end'] as const).map((end) =>
-          line[end].head === 'none' ? null : (
+      <Fold editor={editor} title={words.moreLine} isSet={isFine(line)} level={4}>
+        <div className={s['pairs']}>
+          {(['start', 'end'] as const).map((end) =>
+            line[end].head === 'none' ? null : (
+              <NumberRow
+                key={end}
+                label={end === 'start' ? words.startSize : words.endSize}
+                value={line[end].size}
+                min={1}
+                max={200}
+                onChange={(size) => set({ [end]: { ...line[end], size } }, `${end}-size`)}
+              />
+            ),
+          )}
+          {(['from', 'to'] as const).map((end) => (
             <NumberRow
               key={end}
-              label={end === 'start' ? words.startSize : words.endSize}
-              value={line[end].size}
-              min={1}
-              max={200}
-              onChange={(size) => set({ [end]: { ...line[end], size } }, `${end}-size`)}
+              label={end === 'from' ? words.startGap : words.endGap}
+              value={apart[end]}
+              min={0}
+              max={1000}
+              onChange={(by) => set({ apart: { ...apart, [end]: by } }, `${end}-gap`)}
             />
-          ),
-        )}
-        {(['from', 'to'] as const).map((end) => (
-          <NumberRow
-            key={end}
-            label={end === 'from' ? words.startGap : words.endGap}
-            value={apart[end]}
-            min={0}
-            max={1000}
-            onChange={(by) => set({ apart: { ...apart, [end]: by } }, `${end}-gap`)}
-          />
-        ))}
-      </div>
-      <ChooseRow
-        label={words.flow}
-        value={line.flow?.as ?? 'none'}
-        options={[
-          ['none', words.flows.none],
-          ['dash', words.flows.dash],
-          ['dot', words.flows.dot],
-          ['ring', words.flows.ring],
-        ]}
-        onChange={(to) => {
-          const as = FLOWS.find((one) => one === to);
-          // The time means something else for each of them, so it does not go over to another
-          set({ flow: as && { as, reverse: line.flow?.reverse ?? false } });
-        }}
-      />
-      {line.flow === undefined ? null : (
-        <Choice
-          type="checkbox"
-          checked={line.flow.reverse}
-          onChange={(reverse: boolean) => set({ flow: line.flow && { ...line.flow, reverse } })}
-        >
-          {words.flowReverse}
-        </Choice>
-      )}
-      {line.curved ? null : (
+          ))}
+        </div>
         <ChooseRow
-          label={words.jump}
-          value={line.jump?.as ?? 'none'}
-          options={(['none', ...JUMPS] as const).map((as) => [as, words.jumps[as]])}
+          label={words.flow}
+          value={line.flow?.as ?? 'none'}
+          options={[
+            ['none', words.flows.none],
+            ['dash', words.flows.dash],
+            ['dot', words.flows.dot],
+            ['ring', words.flows.ring],
+          ]}
           onChange={(to) => {
-            const as = JUMPS.find((one) => one === to);
-            set({ jump: as && { as, size: line.jump?.size ?? HOP } });
+            const as = FLOWS.find((one) => one === to);
+            // The time means something else for each of them, so it does not go over to another
+            set({ flow: as && { as, reverse: line.flow?.reverse ?? false } });
           }}
         />
-      )}
-      {line.curved || line.jump === undefined ? null : (
-        <NumberRow
-          label={words.jumpSize}
-          value={line.jump.size}
-          min={1}
-          max={100}
-          onChange={(size) => set({ jump: line.jump && { ...line.jump, size } }, 'jump')}
-        />
-      )}
+        {line.flow === undefined ? null : (
+          <Choice
+            type="checkbox"
+            checked={line.flow.reverse}
+            onChange={(reverse: boolean) => set({ flow: line.flow && { ...line.flow, reverse } })}
+          >
+            {words.flowReverse}
+          </Choice>
+        )}
+        {line.curved ? null : (
+          <ChooseRow
+            label={words.jump}
+            value={line.jump?.as ?? 'none'}
+            options={(['none', ...JUMPS] as const).map((as) => [as, words.jumps[as]])}
+            onChange={(to) => {
+              const as = JUMPS.find((one) => one === to);
+              set({ jump: as && { as, size: line.jump?.size ?? HOP } });
+            }}
+          />
+        )}
+        {line.curved || line.jump === undefined ? null : (
+          <NumberRow
+            label={words.jumpSize}
+            value={line.jump.size}
+            min={1}
+            max={100}
+            onChange={(size) => set({ jump: line.jump && { ...line.jump, size } }, 'jump')}
+          />
+        )}
+      </Fold>
     </section>
   );
 }

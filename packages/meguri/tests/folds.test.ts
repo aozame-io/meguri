@@ -1,10 +1,11 @@
 /** Which parts of the format panel are open: those with something in them, and those that were opened by hand. */
 import { afterEach, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
+import { all, draw, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import { BOX, cells, fileOf, PAIR, vertex } from '../../core/tests/samples';
+import { DiagramEditor } from '../src/diagramEditor';
 import { canvas, clear, click, key, open, press, thing } from './editorStage';
 
 setupDom();
@@ -92,6 +93,7 @@ test('a name alone does not open its part', async () => {
 test('nor does what is behind the text of a line, which every line has', async () => {
   await open({ defaultDiagram: await readDrawio(fileOf(cells(PAIR))) });
   await press(thing('l'), 230, 70);
+  expect(titles('details')).toContain('More about the line');
   expect(unfolded()).toEqual([]);
 });
 
@@ -127,4 +129,58 @@ test('the points of a form are open while they are worked on', async () => {
   // The button that ends it is still there
   await click('Edit points');
   expect(unfolded()).toEqual(['Points of the shape']);
+});
+
+test.each(['endSize=12;', 'flowAnimation=1;', 'jumpStyle=arc;', 'sourcePerimeterSpacing=4;'])(
+  'a line with %s shows it',
+  async (style) => {
+    const file = fileOf(cells(PAIR.replace('edgeStyle=', `${style}edgeStyle=`)));
+    await open({ defaultDiagram: await readDrawio(file) });
+    await press(thing('l'), 230, 70);
+    expect(unfolded()).toEqual(['More about the line']);
+  },
+);
+
+test('with several shapes chosen, what they have in common comes before what is made of them', async () => {
+  await start();
+  canvas().focus();
+  await key('a', { ctrlKey: true });
+  expect(unfolded()).toEqual([]);
+  expect(titles('details').slice(0, 3)).toEqual([
+    'Text and names of all',
+    'Make one shape',
+    'Arrange by the lines',
+  ]);
+});
+
+test('with nothing chosen, the page can be arranged at once', async () => {
+  await start();
+  canvas().focus();
+  await key('Escape');
+  await key('Escape');
+  expect(unfolded()).toEqual(['Arrange by the lines']);
+});
+
+test('a new text has nothing open, though it is as large as its letters', async () => {
+  await open({});
+  await click('Text');
+  await key('Escape');
+  expect(unfolded()).toEqual([]);
+  expect(titles('details')).toContain('Auto layout');
+});
+
+test.each([
+  ['Rectangle', []],
+  // Its size is chosen from a list
+  ['Phone screen', ['Position and size', 'Container']],
+])('on a phone, where %s is stays closed unless its size is chosen there', async (name, shown) => {
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 390, 600);
+  draw(DiagramEditor, { label: 'Test', locale: 'en' });
+  await waitFor(() => all('nav').length > 0);
+  await flush();
+  await click('Shapes');
+  await click(name);
+  await click('Format');
+  expect(titles('details')[0]).toBe('Position and size');
+  expect(unfolded()).toEqual(shown);
 });

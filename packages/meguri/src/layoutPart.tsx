@@ -7,7 +7,8 @@ import { useState } from '#jsx';
 import { Choice, ToolButton } from '#najimu-ui';
 
 import { NumberRow } from './fields';
-import type { DiagramWords } from './words';
+import { Fold } from './fold';
+import type { PanelProps } from './formatParts';
 
 import s from './panel.module.css';
 
@@ -130,7 +131,7 @@ function LayoutIcon({ name }: { name: LayoutName }) {
 }
 
 /** Finds places for the chosen shapes by the lines between them; with none chosen, for the whole layer. */
-export function LayoutPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+export function LayoutPart({ editor, commands, words }: PanelProps & { commands: Commands }) {
   const [space, setSpace] = useState(commands.layoutSpace());
   const change = (by: Partial<LayoutSpace>): void => {
     commands.setLayoutSpace(by);
@@ -139,32 +140,33 @@ export function LayoutPart({ commands, words }: { commands: Commands; words: Dia
   if (commands.inLayout() < 2) return null;
   return (
     <section className={s['part']} aria-label={words.layout}>
-      <h3 className={s['title']}>{words.layout}</h3>
-      <div className={s['tools']}>
-        {layoutsHere().map((name) => (
-          <ToolButton
-            key={name}
-            icon={<LayoutIcon name={name} />}
-            label={words.layouts[name]}
-            onClick={() => commands.layOut(name)}
-          />
-        ))}
-      </div>
-      <NumberRow
-        label={words.layoutGap}
-        value={space.gap}
-        min={0}
-        max={1000}
-        step={10}
-        onChange={(gap) => change({ gap })}
-      />
-      <Choice
-        type="checkbox"
-        checked={space.isTurned}
-        onChange={(isTurned: boolean) => change({ isTurned })}
-      >
-        {words.layoutTurned}
-      </Choice>
+      <Fold editor={editor} title={words.layout} isSet={editor.selection().length === 0}>
+        <div className={s['tools']}>
+          {layoutsHere().map((name) => (
+            <ToolButton
+              key={name}
+              icon={<LayoutIcon name={name} />}
+              label={words.layouts[name]}
+              onClick={() => commands.layOut(name)}
+            />
+          ))}
+        </div>
+        <NumberRow
+          label={words.layoutGap}
+          value={space.gap}
+          min={0}
+          max={1000}
+          step={10}
+          onChange={(gap) => change({ gap })}
+        />
+        <Choice
+          type="checkbox"
+          checked={space.isTurned}
+          onChange={(isTurned: boolean) => change({ isTurned })}
+        >
+          {words.layoutTurned}
+        </Choice>
+      </Fold>
     </section>
   );
 }
