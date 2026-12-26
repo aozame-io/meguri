@@ -3,13 +3,15 @@ import type { Box } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Look, Shape } from '../model';
 import { canPaint } from '../paint';
-import type { Part, Pen } from '../shapes/form';
-import { canRound, formOf, isBare, radiusOf } from '../shapes/forms';
+import { isRectangle, radiiOf, roundingOf } from '../shapes/corners';
+import { CORNER_SMOOTH, type Part, type Pen } from '../shapes/form';
+import { canRound, formOf, isBare } from '../shapes/forms';
 import { pathOfWay, sizedWay } from '../shapes/knots';
-import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
+import { isLane, paramsOf } from '../shapes/lanes';
 import { pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/place';
 import { TABLE } from '../shapes/tables';
+import { borderMarks, nibOf } from './borderMarks';
 import { fadedWords } from './fading';
 import { gradientId, gradientMark, shineMarks } from './gradient';
 import { laneMarks } from './laneMarks';
@@ -52,9 +54,7 @@ export function shapePath({ shape, box }: Placed): Path {
   return settled(
     shape,
     box,
-    isRound
-      ? rounded(outline, (isLane(shape) ? laneRadius : radiusOf)(width, height, params))
-      : outline,
+    isRound ? rounded(outline, roundingOf({ ...shape, box }), params[CORNER_SMOOTH]) : outline,
   );
 }
 
@@ -88,14 +88,23 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const isFilled = look.fill !== undefined || paints !== undefined;
   const form = edge === undefined ? d : pathText(edge);
   const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);
+  const lined = penned(look, formOf(shape.shape).pen?.(paramsOf(shape)));
+  const nib = nibOf(lined);
+  const border = canPaint(shape)
+    ? borderMarks(
+        { d: form, size: box, radii: isRectangle(shape) ? radiiOf({ ...shape, box }) : undefined },
+        lined,
+      )
+    : undefined;
+  /** Whether the line is drawn by itself, after what lies on the fill. */
+  const isApart = paints !== undefined || border !== undefined;
   const parts = on.flatMap((part) =>
     partMark(
       { ...part, path: settled(shape, box, part.path) },
-      edge === undefined || paints === undefined ? look : { ...look, stroke: undefined },
+      edge === undefined || !isApart ? look : { ...look, stroke: undefined },
       fill,
     ),
   );
-  const nib = pen(penned(look, formOf(shape.shape).pen?.(paramsOf(shape))));
   const forms: Mark[] = [
     ...tooltipMarks(shape, said, live),
     ...(hasGradient ? [gradientMark(look)] : []),
@@ -137,17 +146,21 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
           mark('path', {
             d,
             fill: isLine ? 'none' : fill,
-            ...(paints === undefined ? nib : {}),
+            ...(isApart ? {} : nib),
             'pointer-events': live && !isLine ? 'all' : undefined,
           }),
         ]),
     ...(edge === undefined ? [] : parts),
-    ...(paints === undefined
-      ? []
-      : [
-          ...paintMarks(paints, { width, height }, form),
-          mark('path', { d: form, fill: 'none', ...nib, 'pointer-events': 'none' }),
-        ]),
+    ...(paints === undefined ? [] : paintMarks(paints, box, form)),
+    ...(isApart
+      ? [
+          mark(
+            'g',
+            { 'pointer-events': 'none' },
+            border ?? [mark('path', { d: form, fill: 'none', ...nib })],
+          ),
+        ]
+      : []),
     ...(edge === undefined ? parts : []),
     ...(shape.params['glass'] === 1 && look.fill !== undefined && !hasNoOutline
       ? shineMarks(d)

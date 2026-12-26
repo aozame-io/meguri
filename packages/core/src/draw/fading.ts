@@ -20,6 +20,8 @@ const withAttrs = (of: Mark, attrs: Mark['attrs']): Mark => ({
 });
 
 const WORDS = 'words';
+/** The key of a line that is drawn as a form of its own: it is seen through as a line is. */
+export const BORDER = 'border';
 /** The marks of a text, with the lines in it and what is behind it: they are seen through as a whole. */
 export const fadedWords = (marks: Mark[], fade: Fade | undefined): Mark[] =>
   fade === undefined || marks.length === 0
@@ -32,7 +34,9 @@ function fadedForm(of: Mark, fade: Fade): Mark {
   if (tag === 'image') return of;
   // What has one of its own, such as a shadow, keeps it
   const own: Mark['attrs'] = {
-    ...(isInk(attrs['fill']) ? { 'fill-opacity': attrs['fill-opacity'] ?? part(fade.fill) } : {}),
+    ...(isInk(attrs['fill'])
+      ? { 'fill-opacity': attrs['fill-opacity'] ?? part(key === BORDER ? fade.stroke : fade.fill) }
+      : {}),
     ...(isInk(attrs['stroke'])
       ? { 'stroke-opacity': attrs['stroke-opacity'] ?? part(fade.stroke) }
       : {}),

@@ -45,34 +45,56 @@ export function ellipse(x: number, y: number, width: number, height: number): Pa
   ];
 }
 
+/** How the corners of a form are: one radius for all or one for each, and how early the curve begins, from 0 to 1. */
+type Corners = { readonly isClosed?: boolean; readonly smooth?: number };
 /** A closed form with its corners rounded, by less where a side is short. */
-export function roundedCorners(corners: readonly Point[], radius: number, isClosed = true): Path {
+export function roundedCorners(
+  corners: readonly Point[],
+  radius: number | readonly number[],
+  { isClosed = true, smooth = 0 }: Corners = {},
+): Path {
   const moves: Move[] = [];
   const last = corners.length - 1;
+  const early = 1 + Math.min(1, Math.max(0, smooth));
+  // The middle of the curve stays about where that of the circle is
+  const bend = smooth === 0 ? ROUND : (4 - (4 - 3 * ROUND) / early) / 3;
+  const radiusAt = (i: number): number =>
+    (typeof radius === 'number' ? radius : (radius[i] ?? 0)) * early;
   corners.forEach((corner, i) => {
-    const before = corners[i === 0 ? last : i - 1] ?? corner;
-    const after = corners[i === last ? 0 : i + 1] ?? corner;
+    const [earlier, later] = [i === 0 ? last : i - 1, i === last ? 0 : i + 1];
     if (!isClosed && (i === 0 || i === last)) {
       moves.push({ by: i === 0 ? 'jump' : 'line', to: corner });
       return;
     }
-    const [a, b] = [cutFrom(corner, before, radius), cutFrom(corner, after, radius)];
+    const own = radiusAt(i);
+    if (own === 0) {
+      moves.push({ by: moves.length === 0 ? 'jump' : 'line', to: corner });
+      return;
+    }
+    const [a, b] = [earlier, later].map((other) =>
+      cutFrom(corner, corners[other] ?? corner, own, radiusAt(other)),
+    );
+    if (a === undefined || b === undefined) return;
     moves.push(
       { by: moves.length === 0 ? 'jump' : 'line', to: a },
-      { by: 'curve', one: between(a, corner, ROUND), two: between(b, corner, ROUND), to: b },
+      { by: 'curve', one: between(a, corner, bend), two: between(b, corner, bend), to: b },
     );
   });
   return isClosed ? [...moves, CLOSE] : moves;
 }
 /** A closed form of straight pieces, with its corners rounded. */
-export const rounded = (outline: Path, radius: number): Path =>
+export const rounded = (outline: Path, radius: number | readonly number[], smooth?: number): Path =>
   roundedCorners(
     outline.flatMap((move): Point[] => (move.by === 'close' ? [] : [move.to])),
     radius,
+    smooth === undefined ? {} : { smooth },
   );
-function cutFrom(corner: Point, other: Point, radius: number): Point {
+/** Two corners share the side between them by their radii. */
+function cutFrom(corner: Point, other: Point, radius: number, radiusThere: number): Point {
   const long = Math.hypot(other.x - corner.x, other.y - corner.y);
-  return long === 0 ? corner : between(corner, other, Math.min(radius, long / 2) / long);
+  if (long === 0) return corner;
+  const part = radius === radiusThere ? 0.5 : radius / (radius + radiusThere);
+  return between(corner, other, Math.min(radius, long * part) / long);
 }
 
 /** Every point of the path put somewhere else: turned, mirrored, moved. */

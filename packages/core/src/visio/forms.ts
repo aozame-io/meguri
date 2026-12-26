@@ -173,7 +173,7 @@ function stencil(filled: Path, drawn: Path, { width, height }: Size): string {
 /** Corners as round as the shape says, where straight pieces meet. */
 const softened = (stroke: Path, radius: number): Path =>
   radius > 0 && isStraight(stroke) && stroke.length > 2
-    ? roundedCorners(cornersOf(stroke), radius, isClosed(stroke))
+    ? roundedCorners(cornersOf(stroke), radius, { isClosed: isClosed(stroke) })
     : stroke;
 
 /** `rounding` is how round the corners are. Nothing when nothing of the shape is seen. */

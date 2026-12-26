@@ -3,7 +3,7 @@ import { tidy } from '../canvas/marks';
 import type { Line, Look, Shape } from '../model';
 import { canPaint } from '../paint';
 import { SHADE, type Shade } from '../shade';
-import { cornerRadius } from '../shapes/corners';
+import { radiusRule } from '../shapes/corners';
 import { canRound, formOf } from '../shapes/forms';
 import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
@@ -132,15 +132,33 @@ const tonesOf =
     return color === undefined || dark === undefined ? color : `light-dark(${color}, ${dark})`;
   };
 
+/** A line outside of the edge is an `outline`, which takes no room. */
+function borderRules(look: Look, stroke: string | undefined, name: string | undefined): Rule[] {
+  const { border, strokeWidth } = look;
+  if (stroke === undefined) return [];
+  const own = border?.sides;
+  if (own !== undefined)
+    return [
+      ['border', `${dashed(look)} ${stroke}`, name],
+      ['border-width', [own.top, own.right, own.bottom, own.left].map(px).join(' ')],
+    ];
+  return [
+    [
+      border?.place === 'outside' ? 'outline' : 'border',
+      `${px(strokeWidth)} ${dashed(look)} ${stroke}`,
+      name,
+    ],
+  ];
+}
 function lookRules(shape: Shape, named: Named): Rule[] {
   const { look } = shape;
-  const { gradientTo, strokeWidth, opacity, shadow } = look;
+  const { gradientTo, opacity, shadow } = look;
   const [fill, gradient, stroke] = [look.fill, look.gradient, look.stroke].map(tonesOf(shape));
   const radius =
     shape.shape === 'ellipse'
       ? '50%'
       : look.rounded && canRound(shape.shape)
-        ? px(cornerRadius(shape))
+        ? radiusRule(shape)
         : undefined;
   const isPlain = fill === undefined || gradient === undefined;
   const paints = canPaint(shape) ? look.paints : undefined;
@@ -155,11 +173,7 @@ function lookRules(shape: Shape, named: Named): Rule[] {
       paints === undefined ? plain : backgroundOf(paints, plain, tonesOf(shape)),
       isPlain && paints === undefined ? named('fill') : undefined,
     ],
-    [
-      'border',
-      stroke === undefined ? undefined : `${px(strokeWidth)} ${dashed(look)} ${stroke}`,
-      named('stroke'),
-    ],
+    ...borderRules(look, stroke, named('stroke')),
     ['border-radius', radius, named('radius')],
     ['box-shadow', shadow ? shadeRule(look.shade ?? SHADE) : undefined],
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],

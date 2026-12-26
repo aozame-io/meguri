@@ -1,4 +1,5 @@
 import { ABOUT_WORDS } from './aboutWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
@@ -56,6 +57,7 @@ export const zh: DiagramWords = {
   lineUp: '对齐',
   ...INSPECT_WORDS.zh,
   ...KIT_WORDS.zh,
+  ...BORDER_WORDS.zh,
   ...EXPORT_WORDS.zh,
   ...PAINT_WORDS.zh,
   ...WAY_WORDS.zh,

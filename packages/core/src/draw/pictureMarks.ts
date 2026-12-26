@@ -28,11 +28,11 @@ export function pictureMarks(shown: Pictured, size: Size, edge?: string): Mark[]
   return marks.length === 0 || edge === undefined ? marks : cutTo(edge, marks);
 }
 /** Only what lies within that form is seen of the marks. */
-export function cutTo(edge: string, marks: Mark[]): Mark[] {
+export function cutTo(edge: string, marks: Mark[], rule?: 'evenodd'): Mark[] {
   // The same in every drawing with such a form
   const id = `meguri-edge-${edge.replaceAll(/[^\w-]+/gu, '_')}`;
   return [
-    mark('clipPath', { id }, [mark('path', { d: edge })]),
+    mark('clipPath', { id }, [mark('path', { d: edge, 'clip-rule': rule })]),
     mark('g', { 'clip-path': `url(#${id})` }, marks),
   ];
 }

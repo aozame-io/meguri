@@ -19,6 +19,7 @@ import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
+import { BorderPart } from './borderPart';
 import { BpmnPart } from './bpmnPart';
 import { CatalogPart } from './catalogPart';
 import { ColorsPart } from './colorsPart';
@@ -231,7 +232,10 @@ export function FormatPanel({
       <ColorsPart commands={commands} words={words} />
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
       {shape === undefined || look.sketch !== undefined || !canPaint(shape) ? null : (
-        <PaintsPart {...some} look={look} />
+        <>
+          <BorderPart key={ids.join(' ')} {...some} look={look} shape={shape} />
+          <PaintsPart {...some} look={look} />
+        </>
       )}
       {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
       <WayPart commands={commands} words={words} />

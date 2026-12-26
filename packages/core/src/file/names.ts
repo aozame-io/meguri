@@ -1,4 +1,5 @@
 /** The names of forms in `.drawio` files, and the style that a new thing of each form gets there. */
+import { CORNER_RADII, CORNER_SMOOTH } from '../shapes/form';
 import { deviceFor, NETWORK_STYLES } from './networkNames';
 import { NAME, parseStyle, type StyleMap } from './style';
 
@@ -182,6 +183,8 @@ export const PARAMS = [
   'size',
   'arcSize',
   'absoluteArcSize',
+  ...CORNER_RADII,
+  CORNER_SMOOTH,
   'position',
   'position2',
   'base',

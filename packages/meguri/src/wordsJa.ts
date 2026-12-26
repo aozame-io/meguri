@@ -1,4 +1,5 @@
 import { ABOUT_WORDS } from './aboutWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
@@ -56,6 +57,7 @@ export const ja: DiagramWords = {
   lineUp: '整列',
   ...INSPECT_WORDS.ja,
   ...KIT_WORDS.ja,
+  ...BORDER_WORDS.ja,
   ...EXPORT_WORDS.ja,
   ...PAINT_WORDS.ja,
   ...WAY_WORDS.ja,

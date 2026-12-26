@@ -1,5 +1,6 @@
 /** The drawings of the stories, by the names that the stories have for them. */
 import { unfolding } from './sampleActions';
+import { borders } from './sampleBorders';
 import { process } from './sampleBpmn';
 import { catalog, orderSent } from './sampleCatalog';
 import { columns } from './sampleColumns';
@@ -51,6 +52,7 @@ export const samples = {
   steps,
   room,
   paints,
+  borders,
   shelf,
   longPage,
   columns,

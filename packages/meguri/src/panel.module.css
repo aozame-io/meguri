@@ -10,6 +10,14 @@
   border-block-start: 1px solid var(--najimu-border);
 }
 
+/* From the edge, and not from the words of the title, so that the fields line up with those of the other parts */
+.inside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-s);
+  margin-inline-start: calc(-1 * (var(--najimu-icon-m) + var(--najimu-space-s)));
+}
+
 .title {
   margin: 0;
   font-size: var(--najimu-text-s);

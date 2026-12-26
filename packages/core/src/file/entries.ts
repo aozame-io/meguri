@@ -7,6 +7,7 @@ import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { bodyIn } from './bodies';
+import { borderIn } from './borders';
 import { clipsIn, columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
@@ -37,6 +38,7 @@ const looks = (look: Look): Entries => ({
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
   ...paintsIn(look.paints),
+  ...borderIn(look.border),
   swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',
   strokeWidth: numbered(look.strokeWidth),

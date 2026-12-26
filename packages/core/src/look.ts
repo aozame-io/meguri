@@ -1,4 +1,5 @@
 /** How shapes, lines and texts look, and how they do if nothing is said. */
+import type { Border } from './border';
 import type { Point } from './canvas/geometry';
 import type { Paint } from './paint';
 import type { Fade, Shade } from './shade';
@@ -22,6 +23,8 @@ export type Look = {
   readonly dash: readonly number[];
   /** Those lengths are for a line of any width. */
   readonly dashStays?: boolean | undefined;
+  /** Where the line lies, and how it looks at its ends and corners. Left out, all of it is as usual. */
+  readonly border?: Border | undefined;
   /** From 0 to 1. */
   readonly opacity: number;
   readonly fade?: Fade | undefined;

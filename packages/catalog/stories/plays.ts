@@ -1,3 +1,4 @@
+import { changeBorder } from './diagramBorders';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -43,6 +44,7 @@ export const plays = {
   makeList,
   giveLines,
   addPaint,
+  changeBorder,
   showFormat,
   startButton,
   askInFlow,

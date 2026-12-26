@@ -1,4 +1,5 @@
 import { ABOUT_WORDS } from './aboutWords';
+import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
 import { CATALOG_WORDS } from './catalogWords';
@@ -56,6 +57,7 @@ export const en: DiagramWords = {
   lineUp: 'Line up',
   ...INSPECT_WORDS.en,
   ...KIT_WORDS.en,
+  ...BORDER_WORDS.en,
   ...EXPORT_WORDS.en,
   ...PAINT_WORDS.en,
   ...WAY_WORDS.en,
