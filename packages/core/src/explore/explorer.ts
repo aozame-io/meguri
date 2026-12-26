@@ -7,6 +7,7 @@ import { sceneOf } from '../draw/scene';
 import { measuring } from '../draw/text';
 import type { Screens } from '../editor/screens';
 import { createStage, type Stage } from '../editor/stage';
+import type { StageOptions } from '../editor/stageOptions';
 import { plain, type Diagram, type Page } from '../model';
 import { familyOf } from '../shapes/place';
 import { busiest, joinsOf, type Way } from './joins';
@@ -19,6 +20,8 @@ export type ExplorerOptions = {
   /** What the sign says that stands for the shapes that were left out. */
   readonly more?: ((count: number) => string) | undefined;
   readonly screens?: Screens | undefined;
+  /** What paints it, as in the options of the editor. */
+  readonly paints?: StageOptions['paints'];
   readonly formulas?: Formulas | undefined;
   /** Another shape or more of them are shown, or another one is chosen with the keyboard. */
   readonly onChange?: () => void;
@@ -95,6 +98,7 @@ export function createExplorer(host: HTMLElement, options: ExplorerOptions): Exp
   const stage = createStage(host, {
     diagram: drawn(),
     fixed: true,
+    paints: options.paints,
     lead,
     ...(options.screens === undefined ? {} : { screens: options.screens }),
     onState() {

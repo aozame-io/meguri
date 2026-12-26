@@ -37,7 +37,7 @@ export function createPaper(
   count += 1;
   const gridId = `meguri-grid-${String(count)}`;
   const sight = createSight();
-  const { paints = 'svg' } = how;
+  const { paints = 'auto' } = how;
   const canvas =
     paints === 'svg' ? undefined : createDrawnLayer(host, over, how.again, paints === 'gpu');
   /** The graphics card has painted the things. */
