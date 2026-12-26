@@ -33,11 +33,16 @@ beforeAll(async () => {
 });
 afterEach(clear);
 
-const write = async (text: string): Promise<void> => {
+/** Types, and lets the page draw it, but not yet show it. */
+const typeIn = async (text: string): Promise<void> => {
   const field = one('[role="search"] input');
   if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
   field.value = text;
   field.dispatchEvent(new Event('input', { bubbles: true }));
+  await Promise.resolve();
+};
+const write = async (text: string): Promise<void> => {
+  await typeIn(text);
   await flush();
 };
 const count = (): string => one('[role="search"] [role="status"]').textContent;
@@ -76,6 +81,21 @@ describe('the search', () => {
     await key('Escape');
     expect(all('[role="search"]')).toEqual([]);
     expect(document.activeElement).toBe(canvas());
+  });
+  test('Enter right after a letter goes on in the new list, before the next frame', async () => {
+    await open({ diagram: two });
+    await click('Find a text');
+    await write('nowhere');
+    await typeIn('email');
+    expect(count()).toBe('1 of 3');
+    await key('Enter');
+    expect(count()).toBe('2 of 3');
+    // And the other way: from the last of a long list into a short one
+    await key('Enter');
+    await typeIn('mail arrives');
+    await key('Enter');
+    expect(count()).toBe('1 of 1');
+    expect(one('[aria-current="page"]').textContent).toBe('Page 1');
   });
   test('says when there is none, and its buttons go both ways', async () => {
     await open({ diagram: two });
