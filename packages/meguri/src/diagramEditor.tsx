@@ -124,6 +124,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
     stage?.editor.set({ whitePaper: paper === 'white' });
   }, [stage, readOnly, paper]);
   useEffect(() => {
+    stage?.editor.set({ scenario: props.scenario });
+  }, [stage, props.scenario]);
+  useEffect(() => {
     const now = latestRef.current;
     // hono/jsx runs an effect again though nothing it names has changed
     if (diagram === undefined || stage === undefined || diagram === now.given) return;

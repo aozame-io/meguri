@@ -147,7 +147,9 @@ export function Flow({ diagram }: { diagram: Diagram }) {
 
 点按叠放页面的外侧、点按“返回”，或沿通向后面页面的连线前进，都会关闭它。动画的用时可以设置，“返回”时动画方向相反。如果系统设置为减少动态效果，页面会直接切换。
 
-如果文件中有 `scenarios`，可以在该窗口的列表中选择一个场景，之后只会出现这个场景的页面和跳转。在图中，图形和线的数据 `scenarios` 里写着场景的 ID，用逗号分隔。没有写的线，属于两端页面共同所在的场景。
+如果文件中有 `scenarios`，可以在该窗口的列表中选择一个场景，之后只会出现这个场景的页面和跳转。在图中，图形和线的数据 `scenarios` 里写着场景的 ID，用逗号分隔。没有写的线，属于两端页面共同所在的场景。把其中一个 ID 传给 `scenario`，该场景不经过的部分会在图中变淡。
+
+如果图形还没有对应的页面，可以在数据 `noStoryReason` 中写明原因，例如“计划 5 月制作”。这段文字会显示在图形里。
 
 ## 在 Soroe 目录中使用
 
@@ -160,6 +162,8 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 ```
 
 在 `soroe dev` 中点按“保存”，图的更改和评论会写入文件。构建后的目录没有可以保存的服务器，因此只能查看。文件从 `src/` 中查找，在其他位置时用 `flowGlob` 指定。
+
+图的上方可以选择文件中的场景。图的下方列出所有页面和跳转，并带有打开 story 的链接。如果一个页面有多个 story，在构建后的目录中可以在这里选择显示哪一个。
 
 如果组件的 story 带有 play 函数，它的文档页面末尾也会出现一张图。插件会播放这些 story，页面外观每变化一次就成为一个页面，线上写着输入的文字和按下的按钮。它和其他页面流程图一样，可以编辑、试用和评论。点按“保存”后，会写入 story 旁边的文件，例如 `Form.stories.tsx` 对应 `Form.plays.json`。每次打开页面时都会重新生成这张图，但移动过的位置、改过的名称、评论和添加的内容会保留，删除的内容不会再出现。构建后的目录从 `src/` 中查找已保存的图，在其他位置时用 `playsGlob` 指定。
 
@@ -1005,6 +1009,7 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 | `catalogUrls`         | `readonly string[]`                     | 由使用者打开和关闭的目录的网址，由应用保存时使用。传入它或 `defaultCatalogUrls` 后会出现网址输入框；都省略时，只能使用应用的 `catalogs`。目录的代码在隔离的框架中运行。                                  |
 | `defaultCatalogUrls`  | `readonly string[]`                     | 使用者打开的目录网址的初始值，由编辑器自己保存时使用。一开始不打开任何目录时传入 `[]`。                                                                                                                  |
 | `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | 使用者打开或关闭目录时调用。                                                                                                                                                                             |
+| `scenario`            | `string`                                | 要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。                                                                                   |
 | `author`              | `string`                                | 使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。                                                                 |
 | `name`                | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                            |
 | `readOnly`            | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                               |

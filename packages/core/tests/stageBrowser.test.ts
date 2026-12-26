@@ -209,3 +209,17 @@ test('one that was never in sight is not made', async () => {
   await view.evaluate('new Promise((next) => setTimeout(next, 100))');
   expect(await view.evaluate<string[]>('window.opened')).toEqual([]);
 });
+test('a shape without a screen says why, has nothing to go into, and fades with its scenario', async () => {
+  await showing(false, {});
+  await view.evaluate(`(() => {
+    const diagram = window.stage.editor.diagram();
+    const data = [{ name: 'noStoryReason', value: 'Planned for May' }, { name: 'scenarios', value: 'later' }];
+    window.show(false, { ...diagram, pages: diagram.pages.map((page) => ({ ...page, things: page.things.map((thing) =>
+      thing.id === 'a' ? { ...thing, data } : thing) })) });
+  })()`);
+  await seen(`document.querySelector('${A}')?.textContent === 'Planned for May'`, '1');
+  await twice(await spotOf(A));
+  expect(await view.evaluate<boolean>(`document.querySelector('${A}').inert`)).toBe(true);
+  await view.evaluate(`(() => { window.stage.editor.set({ scenario: 'now' }); })()`);
+  await seen(`document.querySelector('${A}').style.opacity === '0.2'`, '1');
+});

@@ -44,6 +44,8 @@ export type DiagramEditorProps = {
   defaultCatalogUrls?: readonly string[];
   /** The reader opened a catalog, or closed one. */
   onCatalogUrlsChange?: (urls: readonly string[]) => void;
+  /** The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same. */
+  scenario?: string;
   /** The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`. */
   author?: string;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
