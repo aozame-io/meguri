@@ -61,7 +61,8 @@
 .row .name {
   display: block;
   width: auto;
-  height: var(--najimu-control-s);
+  height: auto;
+  min-height: var(--najimu-control-s);
   padding: 0 var(--najimu-space-xs);
   overflow: hidden;
   text-overflow: ellipsis;
