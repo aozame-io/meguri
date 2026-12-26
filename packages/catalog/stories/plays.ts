@@ -1,4 +1,5 @@
 import { changeBorder } from './diagramBorders';
+import { changeCards } from './diagramCards';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -41,18 +42,20 @@ import { cutShelf } from './diagramShelf';
 import { countHarvest, dressSlides, makeSlides, orderTurns, showSlides } from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
-import { makeChart } from './diagramTrees';
+import { growTree, makeChart } from './diagramTrees';
 import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
   makeList,
+  growTree,
   makeChart,
   writeXml,
   giveLines,
   addPaint,
   addEffect,
   addGuideLine,
+  changeCards,
   changeBorder,
   showFormat,
   startButton,

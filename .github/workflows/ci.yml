@@ -117,11 +117,11 @@ jobs:
       - name: 見た目を base と比べる
         if: github.event_name == 'pull_request'
         env:
-          BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          # 取り出したのは PR を base に取り込んだコミットで、1 つ目の親がその base。ブランチの先は、CI のあいだに進むことがある
+          git worktree add --detach "$RUNNER_TEMP/base" 'HEAD^1'
           if ! mise run test:visual:base "$RUNNER_TEMP/base"; then
             labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name')
             if grep -Fxq '見た目の変更' <<<"$labels"; then

@@ -3,8 +3,11 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { findEntities } from './diagramShapes';
+import { findEntities, findStorage, lineCells, pullTail } from './diagramShapes';
+import { shopInCloud } from './sampleCloud';
+import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
+import { forms } from './sampleForms';
 
 const LOCKED = { control: false } as const;
 /** The shapes that `DiagramEditor` has in its list, on a page. */
@@ -20,3 +23,21 @@ type Story = StoryObj<DiagramEditorProps>;
 
 /** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */
 export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };
+
+/** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */
+export const DetailsOfTheForm: Story = {
+  args: { label: 'Forms', defaultDiagram: forms },
+  play: inEnglish(pullTail),
+};
+
+/** A table with a line only below it. The buttons under “Table” draw and remove the lines of the chosen cells, or of all with the whole table chosen. */
+export const LinesOfCells: Story = {
+  args: { label: 'Prices', defaultDiagram: prices },
+  play: inEnglish(lineCells),
+};
+
+/** What runs in a cloud and in a cluster, with pictures that belong to no provider. The list finds them by the names of services too. */
+export const CloudServices: Story = {
+  args: { label: 'A shop', defaultDiagram: shopInCloud },
+  play: inEnglish(findStorage),
+};

@@ -19,12 +19,6 @@ export async function swapColor(steps: Steps): Promise<void> {
     );
   const blue = fills();
   const opener = part.getByRole('button', { name: /^Color 4 \(3×\)/u });
-  // A popover of Najimu that is pressed between its drawing and its effects opens empty. They follow the next frame
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      setTimeout(resolve);
-    });
-  });
   await userEvent.click(opener);
   const swatch = await waitFor(() => part.getByRole('radio', { name: 'Green' }));
   await userEvent.click(swatch);

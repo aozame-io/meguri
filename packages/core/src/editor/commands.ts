@@ -12,17 +12,15 @@ import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
 import { cellTextsOf, tableWith } from './cellTexts';
-import { chartCommands } from './charting';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
-import { continuing } from './continuing';
 import { copiedInto, fromClipboard, toClipboard, topmost } from './copies';
 import { cropCommands } from './cropping';
 import { boxAt, onGridBy } from './drags';
 import type { Editor } from './editor';
 import { inserted, moved, ordered, type Place } from './edits';
-import { enteringCommands } from './entering';
+import { growing } from './growing';
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
 import { kitCommands } from './kits';
@@ -30,6 +28,7 @@ import { lineTextCommands } from './lineTexts';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
 import { lookCommands } from './looks';
+import { nearbyCommands } from './nearby';
 import { freshShape, pastedText, sizeOf } from './newShapes';
 import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
@@ -39,8 +38,10 @@ import { spotOfComment } from './pins';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { rulerCommands } from './ruling';
+import { severalCommands } from './several';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
+import { sizing } from './sizing';
 import { slideCommands } from './slides';
 import { slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, standardCommands } from './standard';
@@ -104,9 +105,9 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     )
       fit();
   };
-  /** Shows everything, not larger than it is. */
-  const fit = (): void => {
-    const box = editor.bounds();
+  /** Shows everything, or all of these, not larger than it is. */
+  const fit = (ids?: readonly string[]): void => {
+    const box = editor.bounds(ids);
     const size = screen();
     if (box !== undefined && size.width > 0) setView(fitted(grow(box, 1), size));
   };
@@ -186,26 +187,27 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...addingCommands(editor, adding),
     ...arranging(editor),
     ...bendCommands(editor),
-    ...chartCommands(editor),
     ...combineCommands(editor),
     ...componentCommands(editor, show),
     ...containing(editor),
-    ...continuing(editor, { show, workflow: options.workflow }),
     ...cropCommands(editor),
+    ...growing(editor, { show, workflow: options.workflow }),
     ...kindCommands(editor),
     ...kits,
     ...lineTextCommands(editor, show),
     ...shapeCommands(editor),
     ...lookCommands(editor),
+    ...nearbyCommands(editor, show),
     ...outlineCommands(editor),
     ...pageCommands(editor),
     ...portCommands(editor),
     ...readCommands(editor),
     ...rulerCommands(editor, center),
+    ...severalCommands(editor),
     ...replaceCommands(editor),
+    ...sizing(editor),
     ...stacking(editor),
     ...slideCommands(editor, fit),
-    ...enteringCommands(editor),
     ...themeCommands(editor),
     ...standardCommands(editor),
     ...styleCommands(editor),

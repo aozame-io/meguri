@@ -1,7 +1,7 @@
 /** What the stories of the shapes do in the list of them. */
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import type { Steps } from './diagramPanels';
+import { openFormat, type Steps } from './diagramPanels';
 
 /** Looks for all that an ER diagram is made of. */
 export async function findEntities({ canvas, userEvent }: Steps): Promise<void> {
@@ -18,4 +18,44 @@ export async function findEntities({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() =>
     expect(canvas.getByRole('button', { name: 'Identifying relationship' })).toBeVisible(),
   );
+}
+
+/** Makes the tail of the speech bubble longer, by its number. */
+export async function pullTail({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(canvasElement.querySelectorAll('[data-thing]')).toHaveLength(12));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Details of the form' }));
+  const tail = part.getByRole('spinbutton', { name: /^Measure of the form/u });
+  await userEvent.clear(tail);
+  await userEvent.type(tail, '45');
+  await waitFor(() => expect(tail).toHaveValue(45));
+}
+
+/** Takes the lines between the columns of a table away, by those around it and between its cells. */
+export async function lineCells({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Table' }));
+  await userEvent.click(part.getByRole('button', { name: 'No lines' }));
+  const below = part.getByRole('button', { name: 'Line below' });
+  await waitFor(() => expect(below).toHaveAttribute('aria-pressed', 'false'));
+  await userEvent.click(below);
+  await userEvent.click(part.getByRole('button', { name: 'Same height for the rows' }));
+  await waitFor(() => expect(below).toHaveAttribute('aria-pressed', 'true'));
+}
+
+/** Looks for a store by the name that one provider has for it. */
+export async function findStorage({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(18));
+  if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'cloud');
+  await waitFor(() => expect(canvas.getByRole('button', { name: 'Object storage' })).toBeVisible());
 }

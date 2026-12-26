@@ -19,7 +19,8 @@ import s from './panel.module.css';
 
 export type NumberRowProps = {
   label: string;
-  value: number;
+  /** Left out, the field is empty: what is chosen has more than one. */
+  value: number | undefined;
   onChange: (value: number) => void;
   min?: number;
   max?: number;
@@ -31,7 +32,8 @@ export type NumberRowProps = {
 const fieldIn = (label: HTMLElement | null): HTMLInputElement | null =>
   label?.querySelector('input') ?? null;
 
-const shown = (value: number): string => String(Math.round(value * 100) / 100);
+const shown = (value: number | undefined): string =>
+  value === undefined ? '' : String(Math.round(value * 100) / 100);
 
 /** A number with its name before it. What is typed counts at once; an empty field changes nothing. */
 export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: NumberRowProps) {
@@ -44,7 +46,11 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
     const field = fieldIn(ref.current);
     if (field === null) return;
     const isActive = field === field.ownerDocument.activeElement;
-    if (isActive && (field.value === '' || givenRef.current.includes(value))) return;
+    if (
+      isActive &&
+      (field.value === '' || (value !== undefined && givenRef.current.includes(value)))
+    )
+      return;
     // Empty is 0 as a number; hono/jsx draws the field empty, as it knows no `defaultValue`
     if (field.value === '' || Number(field.value) !== Number(shown(value)))
       field.value = shown(value);

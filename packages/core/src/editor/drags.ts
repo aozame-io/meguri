@@ -12,7 +12,7 @@ import {
 import type { Drag, Pressed } from '../canvas/gestures';
 import { onGrid } from '../canvas/grid';
 import { follows, HANDLES, resized, type Handle } from '../canvas/handles';
-import { framed } from '../canvas/selection';
+import { framed, without } from '../canvas/selection';
 import { snappedEdges } from '../canvas/snapping';
 import { toSheet } from '../canvas/view';
 import { boundsOf } from '../draw/scene';
@@ -139,7 +139,7 @@ export function turning({ editor }: DragTools, from: Pressed): Drag | undefined 
   };
 }
 
-/** Draws a frame, and chooses what is wholly in it. */
+/** Draws a frame, and chooses what is wholly in it. With Alt and Shift that is no longer chosen. */
 export function framing({ editor, guide }: DragTools, from: Pressed): Drag {
   const start = sheetAt(editor, from);
   const before = editor.selection();
@@ -157,7 +157,8 @@ export function framing({ editor, guide }: DragTools, from: Pressed): Drag {
   return {
     move(at) {
       const marquee = boxFrom(start, sheetAt(editor, at));
-      editor.select(framed(before, inside(marquee), at.shift));
+      const found = inside(marquee);
+      editor.select(at.alt && at.shift ? without(before, found) : framed(before, found, at.shift));
       guide({ marquee });
     },
     end(at, hasMoved) {
