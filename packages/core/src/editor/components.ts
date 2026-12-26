@@ -61,7 +61,7 @@ function released(page: Page, copy: Shape, main: Main): Page {
 
 export function componentCommands(editor: Editor, show: () => void) {
   /** The chosen things that can be a component together, outside of others and their copies. */
-  const loners = (): string[] => {
+  const loners = (): readonly string[] => {
     const { family } = editor.scene();
     const ids = topmost(editor.page(), editor.selection());
     const areFree = ids.every((id) => {
