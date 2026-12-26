@@ -1,4 +1,5 @@
 /** The docs page of a flow. The editor comes with the first page that has one, not with every story. */
+import { partsLoaded } from './partsLoaded';
 
 type Shown = {
   readonly element: HTMLElement;
@@ -27,7 +28,7 @@ export function flowPage(file: unknown, key: string): HTMLElement {
   };
   shown.set(key, made);
   const show = async (): Promise<void> => {
-    const { showFlow } = await import('./editor');
+    const { showFlow } = await partsLoaded();
     const [content = ''] = contents;
     made.changed = await showFlow(element, {
       content,

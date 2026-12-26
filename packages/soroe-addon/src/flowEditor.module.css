@@ -1,7 +1,5 @@
-/* As wide as the window: the text column of docs pages is too narrow for a map */
+/* widen.ts makes it as wide as the window */
 .flow {
-  /* stylelint-disable-next-line najimu/token-values -- the width of the window, not a space */
-  margin-inline: calc(50% - 50vw + var(--najimu-space-xl));
   font-size: var(--najimu-text-m);
   color: var(--najimu-text);
 }

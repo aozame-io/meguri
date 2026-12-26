@@ -1,8 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 import { scenariosOf } from '@meguri-dev/core';
-
-import '@najimu/ui/styles.css';
 import { Button, Muted, Notice, Select } from '@najimu/ui/preact';
 import { emit, indexEntries, on } from '@soroe/soroe/preview-api';
 import {
@@ -12,13 +10,14 @@ import {
   type Diagram,
   type ScreenChoice,
 } from 'meguri/preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import { homeCatalog, screens } from './catalog';
 import { EVENTS, type Here, type Problem, type Save, type Saved } from './events';
 import { FlowList } from './flowList';
 import { languageNow } from './language';
 import { storyNamed } from './storyName';
+import { widen } from './widen';
 import { wordsFor } from './words';
 
 import s from './flowEditor.module.css';
@@ -68,6 +67,8 @@ const again = (text: string): string => JSON.stringify(JSON.parse(text));
 type FlowEditorProps = { flow: Flow; first: First; answer: Here | undefined; listen: Listen };
 export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
   const { key, onHeld } = flow;
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => (ref.current === null ? undefined : widen(ref.current)), []);
   // Nobody answers in a catalog that was built: there it is only looked at
   const [server, setServer] = useState(answer);
   const [diagram, setDiagram] = useState(first.now);
@@ -148,7 +149,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
   const chosen = scenarios.find(({ id }) => id === scenario)?.id;
   const title = flow.title ?? diagram.pages[0]?.name.split('/').at(-1) ?? '';
   return (
-    <div className={s['flow']}>
+    <div className={s['flow']} ref={ref}>
       <div className={s['head']}>
         {flow.title === undefined ? (
           <h1 className={s['title']}>{title}</h1>

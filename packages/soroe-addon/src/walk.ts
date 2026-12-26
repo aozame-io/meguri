@@ -2,38 +2,18 @@
 import { walkPlay } from '@soroe/soroe/preview-api';
 
 import { watchActions } from './actions';
-import { entryIn, isEntry } from './json';
 import { lookOf } from './look';
 import type { Play, Stop } from './plays';
+import { PHONE, type Settings } from './settings';
 
-import s from './playsPart.module.css';
+import s from './walk.module.css';
 
 export type PlayedStory = { readonly id: string; readonly name: string };
 
-const PHONE = { width: 390, height: 720 };
 const LOWEST = 120;
 /** Around the story in its window. */
 const SPACE = 32;
 const ROOT = 'storybook-root';
-
-/** `parameters.flow`: `{ disable: true }`, or the window of the screens (`{ screen: { width, height } }`). */
-export type Settings = {
-  readonly isOff: boolean;
-  readonly width: number;
-  /** Left out, as high as the stories need. */
-  readonly height: number | undefined;
-};
-const pixels = (value: unknown): number | undefined =>
-  typeof value === 'number' && value > 0 ? value : undefined;
-export function settingsOf(parameter: unknown): Settings {
-  const given = isEntry(parameter) ? parameter : {};
-  const { width, height } = entryIn(given, 'screen');
-  return {
-    isOff: given['disable'] === true,
-    width: pixels(width) ?? PHONE.width,
-    height: pixels(height),
-  };
-}
 
 /** How high the page is, without the empty rest of the window. Something over the page needs all of it. */
 function heightOf({ body }: Document): number {
@@ -82,9 +62,16 @@ export async function walk(
   place: HTMLElement,
   stories: readonly PlayedStory[],
   settings: Settings,
+  onWalked: () => void,
 ): Promise<Walked> {
   // They wait for each other: two at once would take each other's focus
-  const walked = await Promise.all(stories.map((story) => walkOne(place, story, settings)));
+  const walked = await Promise.all(
+    stories.map(async (story) => {
+      const one = await walkOne(place, story, settings);
+      onWalked();
+      return one;
+    }),
+  );
   return {
     plays: walked.map(({ play }) => play),
     size: {
