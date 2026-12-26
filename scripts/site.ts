@@ -55,7 +55,7 @@ async function writeLicenses(): Promise<void> {
   const texts = await Promise.all(
     [...names, ...more].map(async (name) => {
       const cwd = join(ROOT, 'node_modules', name);
-      const files = await Array.fromAsync(new Bun.Glob('{LICENSE*,fonts/OFL.txt}').scan({ cwd }));
+      const files = await Array.fromAsync(new Bun.Glob('**/{LICENSE*,OFL.txt}').scan({ cwd }));
       if (files.length === 0) throw new Error(`${name} has no license`);
       const found = await Promise.all(files.map((file) => Bun.file(join(cwd, file)).text()));
       return [name, ...found].join('\n\n');
