@@ -30,6 +30,14 @@ const DRAWINGS = {
   few: vertex('a', 'One', RED, box(0, 0)) + vertex('b', '', RED, box(100, 60)),
   white: vertex('a', '', 'fillColor=#ffffff;strokeColor=none;', box(0, 0)),
   many: MANY,
+  letters: Array.from({ length: 24 }, (_, i) =>
+    vertex(
+      `l${String(i)}`,
+      '█',
+      'text;strokeColor=none;fillColor=none;fontColor=#ff0000;fontSize=700;',
+      `x="${String(i * 1000)}" y="0" width="700" height="700"`,
+    ),
+  ).join(''),
 };
 
 beforeAll(async () => {
@@ -52,6 +60,16 @@ beforeAll(async () => {
       stage.appear();
       window.stage = stage;
     };
+    // How many dots there are on all canvases that were made for letters and pictures
+    const made = [];
+    const { createElement } = Document.prototype;
+    Document.prototype.createElement = function (...asked) {
+      const element = createElement.apply(this, asked);
+      if (asked[0] === 'canvas') made.push(element);
+      return element;
+    };
+    window.dots = () => made.filter((one) => one.className === '')
+      .reduce((sum, { width, height }) => sum + width * height, 0);
     window.canvas = () => document.querySelector('.meguri-drawn');
     window.isPainted = () => window.canvas()?.hidden === false;
     window.isUnseen = () => document.querySelector('.meguri-paper [data-unseen]') !== null;
@@ -202,6 +220,35 @@ test('the browser draws it for a printer, and when the card is lost', async () =
     `window.canvas().getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`,
   );
   await seen('!window.isPainted() && !window.isUnseen()', '1');
+});
+test('when the card comes back, it paints again', async () => {
+  await show('few');
+  await painted();
+  await view.evaluate(`(() => {
+    window.lost = window.canvas().getContext('webgl2').getExtension('WEBGL_lose_context');
+    window.lost.loseContext();
+  })()`);
+  await seen('!window.isPainted() && !window.isUnseen()', '1');
+  await view.evaluate('window.lost.restoreContext()');
+  await painted();
+  expect(await view.evaluate<string>('window.colorAt(24, 24)')).toBe('255 0 0 255');
+});
+test('however many letters were seen, they take one canvas, and none in the end', async () => {
+  await show('letters');
+  await painted();
+  const colors = await view.evaluate<string[]>(`Array.from({ length: 24 }).reduce(
+    async (before, _, i) => {
+      const colors = await before;
+      window.stage.editor.set({ view: { x: i * 1000, y: 0, scale: 0.5 } });
+      return [...colors, await window.colorAt(175, 175)];
+    },
+    Promise.resolve([]),
+  )`);
+  expect(new Set(colors)).toEqual(new Set(['255 0 0 255']));
+  // And small ones to measure letters with
+  expect(await view.evaluate<number>('window.dots()')).toBeLessThan(2 * 2048 * 2048);
+  await view.evaluate('window.stage.destroy()');
+  expect(await view.evaluate<number>('window.dots()')).toBeLessThan(1024 * 1024);
 });
 test('left to itself, it takes the card only if there is one, or for a large drawing', async () => {
   await show('few', 'auto');

@@ -91,11 +91,22 @@ export function createDrawnLayer(
     return card === 'real' || (card === 'program' && count > MANY);
   };
 
+  // As when the page was in the background for a while, on a phone
   canvas.addEventListener(
     'webglcontextlost',
-    () => {
+    (event) => {
+      // Else it never comes back
+      event.preventDefault();
       giveUp();
       again();
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    'webglcontextrestored',
+    () => {
+      refused = undefined;
+      void start();
     },
     { signal },
   );
