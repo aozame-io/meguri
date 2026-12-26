@@ -62,3 +62,11 @@ export type Stage = {
   letters: Pick<Typing, 'barOn' | 'change'>;
   destroy: () => void;
 };
+
+/** What it says where the app has no words for it. */
+export const STAGE_WORDS = {
+  newText: 'Text',
+  typing: 'Text',
+  naming: 'Name',
+  prompts: { title: 'Title', subtitle: 'Subtitle', body: 'Text' },
+};

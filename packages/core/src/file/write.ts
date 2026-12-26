@@ -8,16 +8,15 @@ import type { Diagram, End, Line, Page, Shape, TextLook, Thing } from '../model'
 import { sameLetters } from '../runs';
 import { withAboutIn } from './about';
 import { colorOf } from './color';
-import { withCommentsIn } from './comments';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { blank, BLANK_PAGE, newBase } from './fresh';
 import { writeHtml } from './htmlWrite';
 import { styleOfNew } from './names';
+import { withPageIn } from './pageExtras';
 import { geometryOf, readCell } from './readCell';
 import { STRAIGHT } from './routes';
-import { withRulesIn } from './rules';
 import { withSharedIn } from './shared';
-import { sizeAs, withNotesIn, withSlideIn } from './slides';
+import { sizeAs } from './slides';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
 import {
@@ -230,24 +229,14 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
     strange.delete(element);
     return found.flatMap((one) => ['\n', one]);
   };
-  const withNotes = (outermost: XmlElement): XmlElement =>
-    withSharedIn(
-      withNotesIn(
-        withSlideIn(
-          withCommentsIn(withRulesIn(outermost, page.rules), page.comments),
-          page.slide,
-          kept.model,
-        ),
-        page.notes,
-      ),
-      shared,
-    );
-  const rows: XmlNode[] = hasTop ? [] : ['\n', withNotes(el('mxCell', { id: base }))];
+  const withExtras = (outermost: XmlElement): XmlElement =>
+    withSharedIn(withPageIn(outermost, page, kept.model), shared);
+  const rows: XmlNode[] = hasTop ? [] : ['\n', withExtras(el('mxCell', { id: base }))];
   rows.push(...behind(undefined));
   // A line of the file for each thing: what changed can be seen in a version control system
   things.forEach((thing) => {
     const element = elementOf(thing);
-    rows.push('\n', hasTop && thing === top ? withNotes(element) : element);
+    rows.push('\n', hasTop && thing === top ? withExtras(element) : element);
     if (thing.kept !== undefined) rows.push(...behind(thing.kept.around ?? thing.kept.cell));
   });
   const root = el('root', kept.root?.attrs ?? {}, rows);

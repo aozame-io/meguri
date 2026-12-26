@@ -23,6 +23,7 @@ import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
+import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { readApart } from './routes';
 import { readRule } from './rules';
@@ -186,6 +187,7 @@ const page =
       comments: get('comments', list(readComment), undefined),
       slide: get('slide', readSlide, undefined),
       notes: get('notes', readNotes, undefined),
+      guides: get('guides', readGuides, undefined),
       kept: get('drawio', keptPage, undefined),
     };
   };

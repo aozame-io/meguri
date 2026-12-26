@@ -789,6 +789,20 @@ With nothing chosen, the format panel lists the layers of the page. New things g
 hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
 chosen, the same panel moves it to another layer.
 
+### Rulers and guide lines
+
+Shift+R shows a ruler at the upper and the left edge of the drawing, and so do the menu of the right button on an empty place
+and “Show rulers” in the format panel. Shift+R hides them again. The part of a ruler that what is chosen takes up is colored.
+
+- Drag out of a ruler to put a guide line on the page. It stops at the edges and the middles of shapes, unless you hold Ctrl
+  or ⌘, and its place stands beside the pointer.
+- Drag a line to move it, and back into its ruler to be rid of it.
+- With nothing chosen, the format panel has a list of the lines. There you add one, type its exact place, or remove it.
+
+What you move or pull stops at the lines. They belong to the page and are saved with it, in a `.drawio` file in a word of our
+own. While the rulers are hidden, the lines are hidden too and nothing stops at them. Pictures, prints and a drawing with
+`readOnly` have none of this.
+
 ### The list of what is on the page
 
 “Contents” at the top of the panel on the left lists everything on the page: what is in front comes first, and what lies
@@ -895,11 +909,15 @@ the rest of it: choose it, and switch on “Stays when the frame scrolls”. A r
 While you edit, nothing scrolls: make the frame larger for a while, or choose what is hidden in the list. A frame that is
 turned does not scroll.
 
-### Column guides
+### Columns, rows and squares
 
-Choose a container or a frame and switch on “Show columns” under “Column guides” in the format panel. It then has columns
+Choose a container or a frame and switch on “Show columns” under “Layout guides” in the format panel. It then has columns
 over it, and what you move in it, or pull larger, stops at their edges. You choose how many there are, how far apart, and
 the margin at the left and the right. The columns are as wide as the frame has room for.
+Rows are made in the same way, one below the other.
+
+“Show squares” puts a net of squares over the frame, 8 wide at first. What you move or pull in the frame then keeps to the
+squares in place of the grid of the page, and to the corner of the frame wherever that is.
 
 They are only there while you edit: pictures, prints and a drawing with `readOnly` do not have them. A `.drawio` file
 keeps them in a word of its own. In a frame that is turned, the columns are seen, and nothing lines up with them.
@@ -1367,6 +1385,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+L                     | Locks what is chosen                                                                         |
 | Ctrl+F                     | Finds a text                                                                                 |
 | Shift+1                    | Shows everything                                                                             |
+| Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                     |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
 input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the

@@ -19,6 +19,7 @@ import type { ExportWords } from './exportWords';
 import type { FindWords } from './findWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
+import type { GuideWords } from './guideWords';
 import type { InspectWords } from './inspectWords';
 import type { KindWords } from './kindWords';
 import type { KitWords } from './kitWords';
@@ -63,6 +64,7 @@ export type DiagramWords = AboutWords &
   ExploreWords &
   BorderWords &
   CastWords &
+  GuideWords &
   ExportWords &
   PaintWords &
   FromTemplateWords &

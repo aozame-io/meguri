@@ -148,7 +148,8 @@
   font-weight: var(--najimu-weight-bold);
 }
 
-/* One paint over a fill, and one color in it */
+/* One paint over a fill, one color in it, and one kind of guides */
+.guides,
 .paint,
 .stop {
   display: flex;

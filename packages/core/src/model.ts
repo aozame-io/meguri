@@ -15,6 +15,7 @@ import type { Jump } from './jump';
 import type { Kit } from './kit';
 import type { Look, TextLook } from './look';
 import type { Markdown } from './markdown';
+import type { PageGuides } from './pageGuides';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
 import type { RichText } from './rich';
@@ -144,6 +145,7 @@ export type Page = {
   readonly slide?: Slide | undefined;
   /** What the speaker wants to say. The others do not see it. */
   readonly notes?: string | undefined;
+  readonly guides?: PageGuides | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;

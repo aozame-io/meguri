@@ -7,6 +7,7 @@ import { inflated } from './deflate';
 import { DiagramError } from './error';
 import { numberOf } from './find';
 import { drawingInHtml, isHtml } from './inHtml';
+import { guidesIn } from './pageGuides';
 import { keptOf, readCell } from './readCell';
 import { rulesIn } from './rules';
 import { sharedIn } from './shared';
@@ -44,6 +45,7 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
     comments: commentsIn(things[0]?.kept?.around),
     slide: slideIn(things[0]?.kept?.around, model),
     notes: notesIn(things[0]?.kept?.around),
+    guides: guidesIn(things[0]?.kept?.around),
     kept: { page, model, root },
   };
 }
