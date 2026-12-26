@@ -90,3 +90,53 @@ export const first = diagramFromWorkflow(
 ```
 
 `direction: 'down'` にすると、上から下へ進む図になります。次のときは `DiagramError` を投げます。同じ id が 2 つあるとき、線の先の手順が無いとき、データの名前に空白があるとき（ファイルに書けないため）です。id は手順と線を合わせて 1 つずつです。データベースで両方に番号を振っているなら、`line-1` のように片方の前に何か付けてください。
+
+## エディターにアプリの手順だけを出す
+
+`workflow` を渡すと、エディターがアプリのワークフロー専用になります。図形の一覧にはアプリの手順だけが並び、手順の横の矢印を押すと次の手順が足されます。パネルには、選んだ手順についてアプリが聞きたいことの欄が出ます。
+
+```tsx file=Flow.tsx
+import { DiagramEditor, type WorkflowOptions } from 'meguri/react';
+
+import { first } from './first';
+import { save } from './save';
+import { STEPS } from './steps';
+
+const workflow: WorkflowOptions = {
+  steps: STEPS,
+  settings: (chosen, change) =>
+    'kind' in chosen && chosen.kind === 'approval' ? (
+      <label>
+        Who approves
+        <select
+          value={chosen.data['approver']}
+          onChange={(event) => change({ data: { approver: event.currentTarget.value } })}
+        >
+          <option value="">Nobody yet</option>
+          <option value="lead">Team lead</option>
+          <option value="director">Director</option>
+        </select>
+      </label>
+    ) : null,
+};
+
+export function Flow() {
+  return (
+    <DiagramEditor
+      label="Expenses"
+      defaultDiagram={first}
+      workflow={workflow}
+      onSave={(diagram) => {
+        void save(diagram);
+      }}
+    />
+  );
+}
+```
+
+- `settings` は、選んだ手順か、手順をつなぐ線を受け取ります。線には `kind` がありません。返したものがそのままパネルに出るので、使っているフレームワークの好きな欄を置けます。`null` を返すと、設定する項目がないことがパネルに出ます。
+- `change` は、名前を挙げた `data` だけを変えます。`text` も変えられます。挙げなかったデータは残り、`undefined` を渡すと消えます。1 つの欄に続けて打った文字は、1 回で元に戻せます。
+- データはファイルの中と同じく文字列です。数や一覧は、`JSON.stringify` などで文字列にして入れてください。
+- `settings` を渡さないと、種類が持つデータごとに文字の欄が出ます。欄の名前はデータの名前です。
+- ペン、テキストからの挿入、用意してあるひな形は出ません。`templates` で渡したアプリのひな形は使えます。
+- 一覧から選べなくなるだけで、ほかの図形がファイルに入るのを防ぐものではありません。貼り付けたものや別の場所で描いたものは残り、手順としては数えません。
