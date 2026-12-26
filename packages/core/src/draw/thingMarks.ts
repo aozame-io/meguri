@@ -37,11 +37,11 @@ const partMark = ({ path, as, pen: nib, own }: Part, shapeLook: Look, paper: str
   const d = pathText(path);
   const look = penned({ ...shapeLook, stroke: own?.stroke ?? shapeLook.stroke }, nib);
   const [fill, opacity] = [own?.fill ?? paper, own?.opacity];
-  if (as === 'ink') return [mark('path', { d, fill: 'none', opacity, ...pen(look) })];
+  if (as === 'ink') return [mark('path', { d, fill: 'none', opacity, ...nibOf(look) })];
   if (as === 'plain') return [mark('path', { d, fill, opacity })];
   if (as === 'solid') return [mark('path', { d, fill: look.stroke ?? 'none', ...pen(look) })];
   return [
-    mark('path', { d, fill, opacity, ...pen(look) }),
+    mark('path', { d, fill, opacity, ...nibOf(look) }),
     ...(as === 'shade' ? [mark('path', { d, fill: '#000000', 'fill-opacity': 0.06 })] : []),
   ];
 };

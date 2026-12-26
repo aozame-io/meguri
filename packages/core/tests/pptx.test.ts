@@ -67,7 +67,14 @@ describe('the file', () => {
           expect(linesIn(slide).join('\n')).toBe(written);
         },
       ),
-      { numRuns: 60, examples: [[' ', 0, 0, 0, 0]] },
+      {
+        numRuns: 60,
+        examples: [
+          [' ', 0, 0, 0, 0],
+          ['\u{A0}', 0, 0, 100, 0],
+          ['!', 0, 0, 0, 0],
+        ],
+      },
     );
   });
 });

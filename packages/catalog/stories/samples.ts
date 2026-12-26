@@ -1,5 +1,6 @@
 /** The drawings of the stories, by the names that the stories have for them. */
 import { unfolding } from './sampleActions';
+import { badges } from './sampleBadges';
 import { borders } from './sampleBorders';
 import { process } from './sampleBpmn';
 import { cards } from './sampleCards';
@@ -43,7 +44,7 @@ import { search } from './sampleScreen';
 import { longPage } from './sampleScroll';
 import { running } from './sampleServices';
 import { shelf } from './sampleShelf';
-import { talk } from './sampleSlides';
+import { beds, talk } from './sampleSlides';
 import { shop } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
@@ -57,12 +58,14 @@ export const samples = {
   steps,
   room,
   paints,
+  badges,
   borders,
   effects,
   guides,
   cards,
   shelf,
   talk,
+  beds,
   longPage,
   columns,
   process,

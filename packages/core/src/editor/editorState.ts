@@ -3,12 +3,12 @@ import { begin, type History } from '../canvas/history';
 import type { View } from '../canvas/view';
 import type { Page } from '../model';
 import type { LettersSeen } from '../runs';
-import { NO_VEILS, type Veils } from './acting';
+import { NO_VEILS, type Arriving, type Veils } from './acting';
 import type { Moment } from './moments';
 import type { Shaping } from './shaping';
 import type { Standard } from './standard';
 
-export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
+export type ToolName = 'select' | 'scale' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
 export type EditorState = {
   readonly history: History<Moment>;
   /** The page as it looks in the middle of a drag, before that is an edit. */
@@ -25,6 +25,8 @@ export type EditorState = {
   readonly fixed: boolean;
   /** What links have shown and hidden in a drawing that is only looked at. */
   readonly veils: Veils;
+  /** What comes up on a slide right now. */
+  readonly arriving: Arriving | undefined;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
   /** Whether the rulers and the guide lines are seen; left out, they are where the page has such lines. */
@@ -52,6 +54,7 @@ export const beginning = (moment: Moment): EditorState => ({
   cropping: undefined,
   fixed: false,
   veils: NO_VEILS,
+  arriving: undefined,
   whitePaper: false,
   rulers: undefined,
   scenario: undefined,

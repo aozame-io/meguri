@@ -32,6 +32,10 @@ Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、�
 
 `DiagramEditor` で作るスライドです。決まった大きさのページを、左の一覧で足したり並べ替えたりします。
 
+## diagrams-slides--coming-up
+
+図形を 1 つずつ順番に出せます。パネルの「順番に出す」で、出かたと、何回目に押したときに出るかを決めます。
+
 ## diagrams-slides--first-slides
 
 「ファイル」メニューの「スライドを作る」で始めます。プラスのボタンで型を選ぶと、文字を入れる場所のあるスライドが増えます。
@@ -239,6 +243,10 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 ## diagrams-design--several-at-once
 
 選んだカード全部のすき間をそろえ、同じ文字を書き、番号の付いた名前を付けます。
+
+## diagrams-design--scale-with-lines
+
+SVG の画像を図形に変え、線の太さと角の丸みも同じ割合で大きくします。
 
 ## diagrams-design--screen-motion
 

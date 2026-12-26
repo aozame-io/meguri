@@ -32,6 +32,10 @@
 
 用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
 
+## diagrams-slides--coming-up
+
+可以让图形依次出现。在面板的“依次出现”中设置出现方式，以及第几次按下时出现。
+
 ## diagrams-slides--first-slides
 
 从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
@@ -239,6 +243,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-design--several-at-once
 
 为选中的所有卡片设置相同的间距、写上相同的文字，并取带编号的名称。
+
+## diagrams-design--scale-with-lines
+
+把 SVG 图片转换为图形，再连同线条粗细和圆角一起放大。
 
 ## diagrams-design--screen-motion
 

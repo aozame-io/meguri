@@ -20,7 +20,6 @@ import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
-import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
 
@@ -79,12 +78,11 @@ function StopRows({ words, paint, onChange }: PaintRowsProps) {
       `${group} ${String(i)}`,
     );
   };
-  const colors = { swatches: swatchesOf(words.colorNames), swatchesLabel: words.swatches };
   return stops.map((stop, i) => (
     <div key={words.stop(i + 1)} role="group" aria-label={words.stop(i + 1)} className={s['stop']}>
       <div className={s['layer']}>
         <ColorRow
-          {...colors}
+          words={words}
           label={words.stop(i + 1)}
           value={stop.color}
           onChange={(color) => set(i, { color: color ?? stop.color }, 'color')}
@@ -134,8 +132,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
         <ColorRow
           label={words.stop(1)}
           value={first?.color ?? FIRST}
-          swatches={swatchesOf(words.colorNames)}
-          swatchesLabel={words.swatches}
+          words={words}
           onChange={(color) => {
             if (color === undefined) return;
             const colored = (stop: Stop, i: number): Stop => (i === 0 ? { ...stop, color } : stop);

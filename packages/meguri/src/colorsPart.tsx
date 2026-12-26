@@ -3,7 +3,6 @@
 import type { Commands } from '@meguri-dev/core';
 
 import { ColorRow } from './fields';
-import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -21,8 +20,7 @@ export function ColorsPart({ commands, words }: { commands: Commands; words: Dia
           key={i}
           label={words.usedColor(i + 1, count)}
           value={color}
-          swatches={swatchesOf(words.colorNames)}
-          swatchesLabel={words.swatches}
+          words={words}
           onChange={(next) => {
             if (next !== undefined) commands.changeUsedColor(i, next);
           }}
