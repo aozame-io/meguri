@@ -93,10 +93,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     const css = await Bun.file(join(app.dir, 'node_modules/@najimu/ui/styles.css')).text();
     const changed = await view.evaluate<string[]>(`(() => {
       const all = [...document.querySelectorAll('.meguri-ui-diagram-editor, .meguri-ui-diagram-editor *')];
-      const looks = () => all.map((element) => {
-        const style = getComputedStyle(element); // Variables are left out: their spaces differ, and what they change shows elsewhere
-        return [...style].flatMap((name) => name.startsWith('--') ? [] : name + ': ' + style.getPropertyValue(name));
-      });
+      // The names are the same for all. Variables are left out: their spaces differ, and what they change shows elsewhere
+      const names = [...getComputedStyle(all[0])].filter((name) => !name.startsWith('--'));
+      const looks = () => all.map((element, i, _, style = getComputedStyle(element)) =>
+        names.map((name) => name + ': ' + style.getPropertyValue(name)));
       const before = looks();
       document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }));
       return looks().flatMap((look, i) =>
