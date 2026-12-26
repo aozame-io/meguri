@@ -10,6 +10,7 @@ import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
+import { addPaint } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -40,6 +41,7 @@ import { ways } from './diagramWays';
 export const plays = {
   makeList,
   giveLines,
+  addPaint,
   showFormat,
   startButton,
   askInFlow,

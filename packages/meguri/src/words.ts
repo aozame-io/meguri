@@ -21,6 +21,7 @@ import type { KitWords } from './kitWords';
 import type { LayoutWords } from './layoutWords';
 import type { MenuWords } from './menuWords';
 import type { OutlineWords } from './outlineWords';
+import type { PaintWords } from './paintWords';
 import type { PictureLookWords } from './pictureLookWords';
 import type { PictureWords } from './pictureWords';
 import type { PlayWords } from './playWords';
@@ -53,6 +54,7 @@ export type DiagramWords = AboutWords &
   EffectWords &
   ExploreWords &
   ExportWords &
+  PaintWords &
   FromTemplateWords &
   FromTextWords &
   InspectWords &

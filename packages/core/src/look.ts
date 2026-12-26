@@ -1,0 +1,94 @@
+/** How shapes, lines and texts look, and how they do if nothing is said. */
+import type { Point } from './canvas/geometry';
+import type { Paint } from './paint';
+import type { Fade, Shade } from './shade';
+import type { Sketch } from './sketch';
+import type { Sides } from './stack';
+import type { TextFlow } from './textFlow';
+
+export type Look = {
+  /** A CSS color, or nothing for no fill. */
+  readonly fill: string | undefined;
+  /** A second color that the fill runs into. */
+  readonly gradient: string | undefined;
+  readonly gradientTo: 'north' | 'east' | 'south' | 'west' | 'radial';
+  /** Over the fill, from the bottom up. */
+  readonly paints?: readonly Paint[] | undefined;
+  /** The color of a lane below its title; nothing lets the paper be seen. */
+  readonly body: string | undefined;
+  readonly stroke: string | undefined;
+  readonly strokeWidth: number;
+  /** The lengths of the dashes and the gaps, for a line of width 1; none for a whole line. */
+  readonly dash: readonly number[];
+  /** Those lengths are for a line of any width. */
+  readonly dashStays?: boolean | undefined;
+  /** From 0 to 1. */
+  readonly opacity: number;
+  readonly fade?: Fade | undefined;
+  readonly rounded: boolean;
+  readonly shadow: boolean;
+  /** Left out, it is the usual shadow. */
+  readonly shade?: Shade | undefined;
+  /** Drawn as if by hand. */
+  readonly sketch: Sketch | undefined;
+};
+
+export type TextLook = TextFlow & {
+  readonly size: number;
+  readonly family: string;
+  readonly color: string;
+  readonly bold: boolean;
+  readonly italic: boolean;
+  readonly underline: boolean;
+  readonly strike: boolean;
+  /** From one line to the next, in text sizes. */
+  readonly lineHeight: number;
+  /** Between the letters, in pixels. Less than 0, they stand closer. */
+  readonly letterSpacing: number;
+  readonly align: 'left' | 'center' | 'right';
+  readonly valign: 'top' | 'middle' | 'bottom';
+  /** Whether long lines go on below; else they run over the edge. */
+  readonly wraps: boolean;
+  /** Written from the bottom to the top. */
+  readonly sideways: boolean;
+  /** It is not shown. */
+  readonly unseen?: boolean | undefined;
+  /** A color behind the letters. */
+  readonly back: string | undefined;
+  readonly edge?: string | undefined;
+  /** Beside, above or below the shape rather than on it: -1, 0 or 1 on each axis. */
+  readonly beside: Point;
+  readonly inset: Sides;
+};
+
+export const LOOK: Look = {
+  fill: '#ffffff',
+  gradient: undefined,
+  gradientTo: 'south',
+  body: undefined,
+  stroke: '#000000',
+  strokeWidth: 1,
+  dash: [],
+  opacity: 1,
+  rounded: false,
+  shadow: false,
+  sketch: undefined,
+};
+export const TEXT_LOOK: TextLook = {
+  size: 12,
+  family: 'Helvetica',
+  color: '#000000',
+  bold: false,
+  italic: false,
+  underline: false,
+  strike: false,
+  lineHeight: 1.2,
+  letterSpacing: 0,
+  align: 'center',
+  valign: 'middle',
+  wraps: true,
+  sideways: false,
+  back: undefined,
+  beside: { x: 0, y: 0 },
+  inset: { top: 2, right: 2, bottom: 2, left: 2 },
+};

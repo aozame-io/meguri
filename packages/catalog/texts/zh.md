@@ -288,6 +288,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 卡片放不下的文字：一种缩小文字，一种在设定的行数处截断。下面两张分别是两端对齐的文字，以及首字母显示为大写的文字。
 
+## diagrams-design--gradients-and-patterns
+
+颜色数量和角度都不受限制的渐变，以及图案，可以层层叠加。最后一个图形在格式面板中添加填充。
+
 ## diagrams-workflow
 
 带有 `workflow` 的 `DiagramEditor`。用于绘制由应用运行的工作流，例如审批流程。

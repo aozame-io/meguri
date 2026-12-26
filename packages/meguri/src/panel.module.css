@@ -139,6 +139,19 @@
   font-weight: var(--najimu-weight-bold);
 }
 
+/* One paint over a fill, and one color in it */
+.paint,
+.stop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-s);
+}
+
+.paint + .paint {
+  padding-block-start: var(--najimu-space-s);
+  border-block-start: 1px dashed var(--najimu-border);
+}
+
 /* A title with a menu at the end of its line */
 .head {
   display: flex;

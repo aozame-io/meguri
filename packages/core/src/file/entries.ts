@@ -17,6 +17,7 @@ import { fadeIn, unseenIn } from './fades';
 import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
 import { TURNS } from './names';
+import { paintsIn } from './paints';
 import { passageIn } from './passages';
 import { portsAs } from './ports';
 import { routeAs } from './routes';
@@ -35,6 +36,7 @@ const looks = (look: Look): Entries => ({
   fillColor: look.fill ?? 'none',
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
+  ...paintsIn(look.paints),
   swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',
   strokeWidth: numbered(look.strokeWidth),

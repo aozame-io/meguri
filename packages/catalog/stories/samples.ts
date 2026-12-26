@@ -25,6 +25,7 @@ import { rooms } from './sampleLengths';
 import { steps } from './sampleLists';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
+import { paints } from './samplePaints';
 import { phone } from './samplePassages';
 import { cup } from './samplePen';
 import { hills } from './samplePictures';
@@ -46,6 +47,7 @@ export const samples = {
   signs,
   steps,
   room,
+  paints,
   shelf,
   longPage,
   columns,

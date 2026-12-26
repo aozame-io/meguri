@@ -106,3 +106,9 @@ export const RoomForText: Story = {
   args: { label: 'Bus', defaultDiagram: samples.room },
   play: inEnglish(plays.giveLines),
 };
+
+/** Gradients in any number of colors and at any angle, and patterns, one over the other. The last shape gets a paint. */
+export const GradientsAndPatterns: Story = {
+  args: { label: 'Paints', defaultDiagram: samples.paints },
+  play: inEnglish(plays.addPaint),
+};

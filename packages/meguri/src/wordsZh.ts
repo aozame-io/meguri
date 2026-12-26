@@ -17,6 +17,7 @@ import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
+import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
 import { PICTURE_WORDS } from './pictureWords';
 import { PLAY_WORDS } from './playWords';
@@ -55,6 +56,7 @@ export const zh: DiagramWords = {
   ...INSPECT_WORDS.zh,
   ...KIT_WORDS.zh,
   ...EXPORT_WORDS.zh,
+  ...PAINT_WORDS.zh,
   ...WAY_WORDS.zh,
   ...PICTURE_WORDS.zh,
   ...PICTURE_LOOK_WORDS.zh,

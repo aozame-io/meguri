@@ -24,6 +24,20 @@ export {
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
 export { MOST_EXPORTS, soundExports } from './exported';
+export {
+  angleOf,
+  canPaint,
+  GAP,
+  isBlend,
+  MOST_PAINTS,
+  MOST_STOPS,
+  PAINT_KINDS,
+  SIZE,
+  soundPaints,
+  type Paint,
+  type PaintKind,
+  type Stop,
+} from './paint';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns } from './editor/frameColumns';

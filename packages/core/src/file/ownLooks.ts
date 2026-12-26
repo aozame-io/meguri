@@ -13,8 +13,10 @@ import {
   type Sketch,
   type TextLook,
 } from '../model';
+import { soundPaints } from '../paint';
 import { readFade } from './fades';
 import { readTextFlow } from './flows';
+import { readPaint } from './paints';
 import { readShade } from './shades';
 import { readSpacing } from './spacings';
 import {
@@ -66,6 +68,7 @@ const sketch: Read<Sketch> = (value, at) => {
 export const look: Read<Look> = (value, at) => {
   const { get } = partsOf(value, at);
   const fade = get('fade', readFade, undefined);
+  const paints = soundPaints(get('paints', list(readPaint), []));
   return {
     fill: get('fill', maybe(color), LOOK.fill),
     gradient: get('gradient', maybe(color), LOOK.gradient),
@@ -74,6 +77,7 @@ export const look: Read<Look> = (value, at) => {
       oneOf('north', 'east', 'south', 'west', 'radial'),
       LOOK.gradientTo,
     ),
+    ...(paints === undefined ? {} : { paints }),
     body: get('body', maybe(color), LOOK.body),
     stroke: get('stroke', maybe(color), LOOK.stroke),
     strokeWidth: get('strokeWidth', number, LOOK.strokeWidth),

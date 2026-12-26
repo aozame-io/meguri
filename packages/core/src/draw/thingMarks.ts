@@ -2,6 +2,7 @@
 import type { Box } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Look, Shape } from '../model';
+import { canPaint } from '../paint';
 import type { Part, Pen } from '../shapes/form';
 import { canRound, formOf, isBare, radiusOf } from '../shapes/forms';
 import { pathOfWay, sizedWay } from '../shapes/knots';
@@ -12,6 +13,7 @@ import { TABLE } from '../shapes/tables';
 import { fadedWords } from './fading';
 import { gradientId, gradientMark, shineMarks } from './gradient';
 import { laneMarks } from './laneMarks';
+import { paintMarks } from './paintMarks';
 import { pictureMarks } from './pictureMarks';
 import { shadowMarks, withShadow } from './shadow';
 import { tableMarks } from './tableMarks';
@@ -81,24 +83,33 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const hasNoOutline = isBare(shape.shape);
   const isLine = shape.shape === 'line';
   const isInTable = shape.shape === TABLE || placed.edges !== undefined;
+  // What lies over the fill also lies over the inner half of the edge, so that is drawn after it
+  const paints = look.sketch === undefined && canPaint(shape) ? look.paints : undefined;
+  const isFilled = look.fill !== undefined || paints !== undefined;
+  const form = edge === undefined ? d : pathText(edge);
   const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);
   const parts = on.flatMap((part) =>
-    partMark({ ...part, path: settled(shape, box, part.path) }, look, fill),
+    partMark(
+      { ...part, path: settled(shape, box, part.path) },
+      edge === undefined || paints === undefined ? look : { ...look, stroke: undefined },
+      fill,
+    ),
   );
+  const nib = pen(penned(look, formOf(shape.shape).pen?.(paramsOf(shape))));
   const forms: Mark[] = [
     ...tooltipMarks(shape, said, live),
     ...(hasGradient ? [gradientMark(look)] : []),
-    ...(look.shadow && (!hasNoOutline || (edge !== undefined && look.fill !== undefined))
-      ? shadowMarks(look, edge === undefined ? d : pathText(edge), box)
+    ...(look.shadow && (!hasNoOutline || (edge !== undefined && isFilled))
+      ? shadowMarks(look, form, box)
       : []),
     ...(live && edge !== undefined
       ? [
           mark('path', {
             d: pathText(edge),
-            fill: look.fill === undefined ? 'none' : 'transparent',
+            fill: isFilled ? 'transparent' : 'none',
             stroke: 'transparent',
             'stroke-width': Math.max(12, look.strokeWidth),
-            'pointer-events': look.fill === undefined ? 'stroke' : 'all',
+            'pointer-events': isFilled ? 'all' : 'stroke',
           }),
         ]
       : []),
@@ -126,11 +137,18 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
           mark('path', {
             d,
             fill: isLine ? 'none' : fill,
-            ...pen(penned(look, formOf(shape.shape).pen?.(paramsOf(shape)))),
+            ...(paints === undefined ? nib : {}),
             'pointer-events': live && !isLine ? 'all' : undefined,
           }),
         ]),
-    ...parts,
+    ...(edge === undefined ? [] : parts),
+    ...(paints === undefined
+      ? []
+      : [
+          ...paintMarks(paints, { width, height }, form),
+          mark('path', { d: form, fill: 'none', ...nib, 'pointer-events': 'none' }),
+        ]),
+    ...(edge === undefined ? parts : []),
     ...(shape.params['glass'] === 1 && look.fill !== undefined && !hasNoOutline
       ? shineMarks(d)
       : []),
