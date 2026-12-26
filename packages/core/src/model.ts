@@ -12,6 +12,7 @@ import { newId } from './id';
 import type { Jump } from './jump';
 import type { Kit } from './kit';
 import type { ListKind } from './lists';
+import type { Markdown } from './markdown';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
 import type { Routed } from './routing';
@@ -221,8 +222,8 @@ export type Page = {
       }
     | undefined;
 };
-/** `json` is the form of our own, `drawio` that of diagrams.net, and `flow` a `*.flow.json` file: screens and moves. */
-export type DiagramFormat = 'json' | 'drawio' | 'flow';
+/** `json` is the form of our own, `drawio` that of diagrams.net, `flow` a `*.flow.json` file: screens and moves, and `md` a text of Markdown with diagrams of Mermaid. */
+export type DiagramFormat = 'json' | 'drawio' | 'flow' | 'md';
 export type Diagram = {
   readonly pages: readonly Page[];
   readonly styles?: Styles | undefined;
@@ -231,6 +232,8 @@ export type Diagram = {
   readonly format?: DiagramFormat | undefined;
   /** The `*.flow.json` file as it was read, so that writing changes only what was edited. */
   readonly flow?: Readonly<Record<string, unknown>> | undefined;
+  /** The text of Markdown as it was read. */
+  readonly markdown?: Markdown | undefined;
   readonly kept: XmlElement | undefined;
 };
 

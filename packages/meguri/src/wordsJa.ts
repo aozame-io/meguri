@@ -116,6 +116,7 @@ export const ja: DiagramWords = {
     json: '専用形式（.megu）でダウンロード',
     drawio: 'drawio 形式でダウンロード',
     mmd: 'Mermaid（.mmd）でダウンロード',
+    md: 'Markdown（.md）でダウンロード',
     flow: '画面遷移図（.flow.json）でダウンロード',
     png: 'PNG でダウンロード',
     svg: 'SVG でダウンロード',

@@ -20,6 +20,10 @@ export type Words = {
   /** The file comes from a later version of the app. */
   readonly newer: string;
   readonly notSaved: string;
+  /** What a file of Markdown does not keep. */
+  readonly markdown: string;
+  /** The same for one without a diagram that can be shown. */
+  readonly bareMarkdown: string;
   readonly discard: Asked;
   readonly overwrite: Asked;
   readonly cancel: string;
@@ -44,6 +48,10 @@ const en: Words = {
   newer:
     'This file was saved by a newer version of the app. Open the app again to update it, then try once more.',
   notSaved: 'The file could not be saved. “Save as” puts the diagram in another place.',
+  markdown:
+    'Each Mermaid diagram of this Markdown file is a page here. Saving changes only their text: places, sizes and shadows are not kept. “Save as” with .megu keeps them.',
+  bareMarkdown:
+    'There is no Mermaid diagram in this Markdown file that can be shown here. What you draw is added at its end as one.',
   discard: {
     title: 'Discard your changes?',
     text: 'The changes since the last time you saved will be lost.',
@@ -74,6 +82,10 @@ const ja: Words = {
   newer:
     'このファイルは、新しいバージョンのアプリで保存されています。アプリを開き直して更新してから、もう一度開いてください。',
   notSaved: 'ファイルを保存できませんでした。「名前を付けて保存」で別の場所に保存できます。',
+  markdown:
+    'この Markdown ファイルの Mermaid の図を、1 つずつページにしています。保存すると図のテキストだけが変わり、場所、大きさ、影は残りません。残したいときは「名前を付けて保存」で .megu にしてください。',
+  bareMarkdown:
+    'この Markdown ファイルには、ここで表示できる Mermaid の図がありません。図を描いて保存すると、ファイルの最後に入ります。',
   discard: {
     title: '変更を破棄しますか？',
     text: '最後に保存したあとの変更が失われます。',
@@ -103,6 +115,10 @@ const zh: Words = {
   notOpened: '无法打开此文件。文件可能已损坏，或者不是图表文件。',
   newer: '此文件由更新版本的应用保存。请重新打开应用以更新，然后再试一次。',
   notSaved: '无法保存文件。可以用“另存为”保存到其他位置。',
+  markdown:
+    '此 Markdown 文件中的每个 Mermaid 图在这里是一个页面。保存时只更改图的文本，不保留位置、大小和阴影。要保留它们，请用“另存为”保存为 .megu。',
+  bareMarkdown:
+    '此 Markdown 文件中没有可以在这里显示的 Mermaid 图。绘制后保存，图会添加到文件末尾。',
   discard: { title: '放弃更改？', text: '上次保存之后的更改将会丢失。', yes: '放弃' },
   overwrite: {
     title: '覆盖此文件？',

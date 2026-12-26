@@ -280,6 +280,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 打开 PlantUML 的 `.puml` 文件，或把文本粘贴到页面上，就会变成图形和线。活动图的泳道会并排排列。
 
+## diagrams-files--from-markdown
+
+打开 Markdown 文件时，其中每个 Mermaid 图成为一个页面，页面名称取自上方最近的标题。保存时只更改图的文本。
+
 ## diagrams-lines
 
 `DiagramEditor` 中的线：连接到图形的位置，以及手绘的线。

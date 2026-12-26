@@ -116,6 +116,7 @@ export const en: DiagramWords = {
     json: 'Download .megu',
     drawio: 'Download .drawio',
     mmd: 'Download Mermaid (.mmd)',
+    md: 'Download Markdown (.md)',
     flow: 'Download as .flow.json',
     png: 'Download PNG',
     svg: 'Download SVG',

@@ -116,6 +116,7 @@ export const zh: DiagramWords = {
     json: '下载 .megu',
     drawio: '下载 .drawio',
     mmd: '下载 Mermaid（.mmd）',
+    md: '下载 Markdown（.md）',
     flow: '下载 .flow.json',
     png: '下载 PNG',
     svg: '下载 SVG',

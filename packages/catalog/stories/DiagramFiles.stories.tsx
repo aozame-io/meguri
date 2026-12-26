@@ -4,6 +4,7 @@ import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
 import { plays } from './plays';
+import { markdown } from './sampleMarkdown';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 
@@ -33,6 +34,11 @@ export const OnPaper: Story = {
 export const TextBeside: Story = {
   args: { label: 'An order', defaultDiagram: samples.mermaid },
   play: inEnglish(plays.writeBeside),
+};
+
+/** A file of Markdown has a page for each Mermaid diagram in it, called as the heading above. Saving changes only their text. */
+export const FromMarkdown: Story = {
+  args: { label: 'How we ship', defaultDiagram: markdown },
 };
 
 /** “Edit the look as text…” in the menu of a shape shows its look as a `.drawio` file has it, for what the panel has no field for. */

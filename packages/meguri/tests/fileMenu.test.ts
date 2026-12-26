@@ -79,6 +79,20 @@ test('downloads a page as Mermaid, and says when there is nothing to write', asy
   expect(one('[role="alert"]').textContent).toContain('that Mermaid has words for');
   expect(saved.size).toBe(0);
 });
+test('downloads a file of Markdown only for a drawing that came in one', async () => {
+  catchFiles();
+  const text = 'Words \n\n```mermaid\ngraph TD\n  a --> b\n```\n';
+  await open({ defaultDiagram: await readDiagram(text), name: 'plan' });
+  await menu('File', 'Download Markdown (.md)');
+  await waitFor(() => saved.has('plan.md'));
+  expect(saved.get('plan.md')).toBe(text);
+  clear();
+  await open({ diagram: pair, name: 'plan' });
+  await click('File');
+  expect(all('[role="menuitem"]').map((item) => item.textContent)).not.toContain(
+    'Download Markdown (.md)',
+  );
+});
 test('downloads a picture of what is chosen only', async () => {
   catchFiles();
   await open({ diagram: pair, name: 'plan' });

@@ -132,6 +132,22 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `
 In code, `writeMermaid(diagram, { page: 0 })` gives the text of a page. It throws a `DiagramError` when nothing on the page can
 be told in Mermaid.
 
+## Files of Markdown
+
+“Open” and `readDiagram` also take a text of Markdown (`.md`, `.markdown`). Each code block of `mermaid` in it that can be drawn
+becomes a page, called as the heading above it. The file stays a file of Markdown when it is saved:
+
+- Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
+  changes: words, spaces, line ends and other code blocks.
+- Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram is not saved either.
+- A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
+- Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
+- The file has to be in UTF-8. Any other is not opened, because it could not be written back.
+
+`readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
+it. `writeDiagram(diagram)` gives the whole file again.
+
 ## Screen flows
 
 A `*.flow.json` file lists the screens of an app and the moves between them, in the form of

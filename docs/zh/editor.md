@@ -105,6 +105,19 @@ PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，每个
 
 在代码中，`writeMermaid(diagram, { page: 0 })` 返回一页的文本。如果页面上没有任何可用 Mermaid 表示的内容，会抛出 `DiagramError`。
 
+## Markdown 文件
+
+“打开”和 `readDiagram` 也接受 Markdown 文件（`.md`、`.markdown`）。其中每个可以绘制的 `mermaid` 代码块成为一个页面，页面名称取自上方最近的标题。保存后仍是 Markdown 文件：
+
+- 只重写内容有变化的图，并写回原来的代码块。其余的文字、空格、换行和其他代码块一个字符也不会改变。
+- 位置、大小和阴影无法用 Mermaid 表达，因此不会保存。要保留它们，请保存为 `.megu`。
+- 放在时序图、状态图、类图或 ER 图之外的图形也不会保存。
+- 添加的页面作为新的图写到文件末尾。删除页面时，对应的图也会从文件中删除。
+- 不支持的图和含有无法读取的行的图不会成为页面，在文件中保持原样。
+- 文件必须使用 UTF-8 编码。其他编码的文件无法正确写回，因此不会打开。
+
+`readDiagram(text, { name: 'plan.md' })` 根据名称按 Markdown 读取。没有名称时，根据文本中是否有 Mermaid 图来判断。`writeDiagram(diagram)` 返回整个文件的文本。
+
 ## 页面流程图
 
 `*.flow.json` 文件列出应用的页面以及页面之间的跳转，格式与 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) 相同。`readDiagram` 把它打开为一张图：每个页面是一个图形，每个分支是一个菱形，每次跳转是一条线。保存后仍是 `*.flow.json`，其他工具照样能读出页面、分支和跳转。这种格式没有位置存放的内容，例如页面的位置、颜色和旁边的备注，会写在 `x-meguri` 下，其他工具会跳过它。打开后没有修改的文件，保存后与原来相同。
