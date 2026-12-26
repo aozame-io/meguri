@@ -79,8 +79,13 @@ impl<D: Drawer> Painting<'_, D> {
         let is_layer = filter.is_some() || group.faint < 1.0 || is_mixed;
         if is_layer {
             let faint = (group.faint < 1.0).then_some(group.faint);
-            self.scene
-                .push_layer(None, is_mixed.then(|| group.mix.into()), faint, None, filter.cloned());
+            self.scene.push_layer(
+                None,
+                is_mixed.then(|| group.mix.into()),
+                faint,
+                None,
+                filter.cloned(),
+            );
         }
         let done = group.parts.iter().try_for_each(|part| self.part(part, at));
         if is_layer {

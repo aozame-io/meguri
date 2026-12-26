@@ -244,7 +244,8 @@ mod tests {
     fn a_thing_is_read_with_all_that_lies_in_it() {
         let numbers = [
             7.0, // the number of the thing
-            1.0, 1.0, 0.0, 0.0, 1.0, 10.0, 20.0, 0.5, 1.0, 0.0, 0.0, // a group, moved, faint and mixed
+            1.0, 1.0, 0.0, 0.0, 1.0, 10.0, 20.0, 0.5, 1.0, 0.0,
+            0.0, // a group, moved, faint and mixed
             2.0, 0.0, 1.0, 1.0, 1.0, 0.5, 2.0, 4.0, 1.0, 1.0, 0.0, 0.0, 2.0, 6.0, 3.0,
             0.0, // a form
             3.0, 4.0, 12.0, 0.0, 0.0, 50.0, 12.0, // letters
