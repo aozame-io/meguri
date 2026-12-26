@@ -117,6 +117,8 @@ export const stylesIn = ({
 ];
 /** What they have in common. */
 export type AnyStyle = InModes<object> & { readonly id: string; readonly name: string };
+const some = <T>(all: readonly T[]): readonly T[] | undefined =>
+  all.length === 0 ? undefined : all;
 /** The same change for each of them, whatever it is for. */
 export const eachStyle = (
   { colors, texts, lengths, words, switches, ...rest }: Styles,
@@ -125,9 +127,9 @@ export const eachStyle = (
   ...rest,
   colors: change(colors),
   texts: change(texts),
-  ...(lengths === undefined ? {} : { lengths: change(lengths) }),
-  ...(words === undefined ? {} : { words: change(words) }),
-  ...(switches === undefined ? {} : { switches: change(switches) }),
+  lengths: some(change(lengths ?? [])),
+  words: some(change(words ?? [])),
+  switches: some(change(switches ?? [])),
 });
 /** What a thing goes by for its look. What it says, how things lie in it and whether it is seen stay its own. */
 const OWN: ReadonlySet<StyledPart> = new Set(['gap', 'across', 'down', 'words', 'shown']);

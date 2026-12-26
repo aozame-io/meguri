@@ -7,10 +7,11 @@ import { patched } from './edits';
 
 export function modeCommands(editor: Editor) {
   const put = (change: (styles: Styles) => Styles, group?: string): void => {
-    editor.editAll(
-      (diagram): Diagram => ({ ...diagram, styles: change(diagram.styles ?? NO_STYLES) }),
-      group,
-    );
+    editor.editAll((diagram): Diagram => {
+      const { styles = NO_STYLES } = diagram;
+      const next = change(styles);
+      return next === styles ? diagram : { ...diagram, styles: next };
+    }, group);
   };
   return {
     /** Adds a mode, in which everything is as it is now, and shows the drawing in it. */
@@ -25,29 +26,34 @@ export function modeCommands(editor: Editor) {
     },
     renameMode(id: string, name: string): void {
       put(
-        ({ modes = [], ...styles }) => ({
+        (styles) => ({
           ...styles,
-          modes: modes.map((one) => (one.id === id ? { ...one, name } : one)),
+          modes: styles.modes?.map((one) => (one.id === id ? { ...one, name } : one)),
         }),
         `mode ${id} name`,
       );
     },
     /** What was in it is as it is without a mode. */
     removeMode(id: string): void {
-      put(({ modes = [], mode, ...styles }) =>
-        eachStyle(
-          {
-            ...styles,
-            modes: modes.filter((one) => one.id !== id),
-            mode: mode === id ? undefined : mode,
-          },
-          (those) => those.map((one) => alike(one, undefined, id)),
-        ),
-      );
+      put((styles) => {
+        const { modes = [], mode } = styles;
+        const left = modes.filter((one) => one.id !== id);
+        if (left.length === modes.length) return styles;
+        const next = {
+          ...styles,
+          modes: left.length === 0 ? undefined : left,
+          mode: mode === id ? undefined : mode,
+        };
+        return eachStyle(next, (those) => those.map((one) => alike(one, undefined, id)));
+      });
     },
     /** Shows the drawing in a mode, or as it is without one. */
     showMode(mode: string | undefined): void {
-      put((styles) => ({ ...styles, mode }));
+      put((styles) =>
+        mode === undefined || styles.modes?.some(({ id }) => id === mode) === true
+          ? { ...styles, mode }
+          : styles,
+      );
     },
     /** Shows the chosen shapes, and all that lies in them, in a mode of their own. */
     giveMode(mode: string | undefined): void {

@@ -109,7 +109,7 @@ test('a mode has its own values, for the drawing or for one frame', async () => 
   await nothing();
   await give('Mode', mode);
   await click('Delete the mode “German”');
-  expect(editor.now().styles?.modes).toEqual([]);
+  expect(editor.now().styles?.modes).toBeUndefined();
   expect(field('Mode')).toBeUndefined();
   expect(textsOf(editor.now())).toEqual(['Buy', 'Buy']);
 });
