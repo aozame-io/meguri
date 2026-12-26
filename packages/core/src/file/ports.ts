@@ -1,7 +1,7 @@
 import type { Point } from '../canvas/geometry';
 /** The places of a shape that lines are fixed to: `points=[[0,0.5],[1,0.5,0]]` in a style, as parts of width and height. */
-import { tidy } from '../canvas/marks';
-import type { Find } from './find';
+import { tidyPart } from '../canvas/marks';
+import { FAR, type Find } from './find';
 
 type Ported = { ports?: readonly Point[] };
 
@@ -9,7 +9,8 @@ function placeOf(entry: unknown): Point[] {
   if (!Array.isArray(entry)) return [];
   const parts: readonly unknown[] = entry;
   const [x, y] = parts;
-  return typeof x === 'number' && typeof y === 'number' ? [{ x, y }] : [];
+  if (typeof x !== 'number' || typeof y !== 'number') return [];
+  return Math.max(Math.abs(x), Math.abs(y)) > FAR ? [] : [{ x, y }];
 }
 
 export function portsIn(find: Find): Ported {
@@ -27,5 +28,5 @@ export function portsIn(find: Find): Ported {
 export const portsAs = (
   ports: readonly Point[] | undefined,
 ): Record<string, string | undefined> => ({
-  points: ports && JSON.stringify(ports.map(({ x, y }) => [tidy(x), tidy(y)])),
+  points: ports && JSON.stringify(ports.map(({ x, y }) => [tidyPart(x), tidyPart(y)])),
 });

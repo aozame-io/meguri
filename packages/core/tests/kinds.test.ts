@@ -144,3 +144,13 @@ test('a picture has only what was asked for, with what lies in it, and is as lar
   expect(widthOf(drawn([idOf('c')]))).toBeLessThan(widthOf(drawn([idOf('s')])));
   expect(textsIn(drawn([]))).toEqual([]);
 });
+
+test('a text that does not wrap still does not in another form, after the file is opened again', async () => {
+  const source = await readDrawio(cells(PAIR.replaceAll('whiteSpace=wrap;', '')));
+  const { editor, commands, shape } = open(source);
+  editor.select(['a']);
+  commands.reform('cylinder');
+  const again = await readDrawio(writeDrawio(editor.diagram()));
+  const back = again.pages[0]?.things.find(({ id }) => id === 'a');
+  expect(back).toMatchObject({ shape: 'cylinder', textLook: shape('a').textLook });
+});
