@@ -5,6 +5,7 @@ import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
 import { useEffect, useId, useState } from '#jsx';
 import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 
+import { useActionSearch } from './actionSearch';
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';
 import type { DiagramWords } from './words';
@@ -28,6 +29,8 @@ type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   /** The window for the look as a text, and what fills it. */
   styleId: string;
   onStyle: () => void;
+  /** Opens the window that finds an action by its name. */
+  onFind: () => void;
 };
 
 /** The place of the drawing, with what a right click, a long press or the menu key brings up there. */
@@ -44,10 +47,12 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
   const styleId = useId();
   const [style, setStyle] = useState({ text: '', turn: 0 });
   const { words } = rest;
+  const { find, actionWindow } = useActionSearch(hostRef, words);
   const items = {
     ...rest,
     styleId,
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
+    onFind: find,
   };
   const menu =
     stage === undefined ? null : rest.readOnly ? (
@@ -69,6 +74,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
           aria-describedby={rest.readOnly ? undefined : helpId}
         />
       </ContextMenu>
+      {actionWindow}
       {rest.readOnly ? null : (
         <TextWindow
           id={styleId}
@@ -153,6 +159,7 @@ function LookingItems(props: ItemsProps) {
         </>
       )}
       <MenuItem title={words.fit} onClick={() => commands.fit()} />
+      <MenuItem title={words.findAction} onClick={props.onFind} />
     </>
   );
 }
@@ -208,6 +215,7 @@ function EditingItems(props: ItemsProps) {
           onClick={() => commands.showRulers(!commands.hasRulers())}
         />
         <MenuItem title={words.fit} onClick={() => commands.fit()} />
+        <MenuItem title={words.findAction} onClick={props.onFind} />
       </>
     );
   const chosen = editor.chosen();

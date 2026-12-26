@@ -46,7 +46,7 @@ test('goes from the chosen shape to the next, further and back, and shows it on 
   expect(named('Show more').hasAttribute('disabled')).toBe(true);
   one('dialog [role="application"]').focus();
   await key('Tab');
-  expect(all('dialog [role="status"]').at(-1)?.textContent).toBe('Rectangle “b”, 2 of 5');
+  expect(all('dialog[open] [role="status"]').at(-1)?.textContent).toBe('Rectangle “b”, 2 of 5');
   await key('Enter');
   expect(one('dialog [role="status"]').textContent).toBe('b 1 in, 1 out');
   await click('Back');

@@ -1369,6 +1369,10 @@ The pencil in the search puts other words in their place: “Replace” in the t
 next, and “Replace all” in all of them, on every page. The new words take the look of the ones that were there, and undo
 brings all of them back in one step.
 
+Ctrl+K, or “Find an action…” in the menu of the right button on an empty place, lists all that can be done now: the
+buttons of the editor, the items of its menus and the shapes of the list. Type a part of the name, such as `front` or `png`, and press
+Enter. What fits to the chosen shapes is only there while they are chosen.
+
 “Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 
@@ -1480,6 +1484,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                             |
 | Ctrl+L                     | Locks what is chosen                                                                           |
 | Ctrl+F                     | Finds a text                                                                                   |
+| Ctrl+K                     | Finds an action by its name                                                                    |
 | Shift+1                    | Shows everything                                                                               |
 | Shift+2                    | Shows what is chosen                                                                           |
 | Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                         |
