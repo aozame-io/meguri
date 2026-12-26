@@ -1,7 +1,9 @@
-/** The words of the window that makes a picture of the page. */
+/** The words of the window that makes a picture of the page, or a file with all of them. */
 export type PictureLookWords = {
-  /** The item of the menu, and the name of the window. */
-  pictureWith: string;
+  /** The item of the menu, and the name of the window. It names some kinds, so that a search for them finds it. */
+  exportWith: string;
+  /** What is in a file of that kind. */
+  htmlHolds: string;
   fileKind: string;
   pictureOf: string;
   wholePage: string;
@@ -27,7 +29,8 @@ export type PictureLookWords = {
 
 export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLookWords>> = {
   en: {
-    pictureWith: 'Picture with settings…',
+    exportWith: 'Export (PNG, SVG, HTML)…',
+    htmlHolds: 'All pages in one file, which opens in any browser. The links work in it.',
     fileKind: 'File',
     pictureOf: 'Shows',
     wholePage: 'The whole page',
@@ -48,7 +51,9 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
     quality: 'Quality',
   },
   ja: {
-    pictureWith: '設定して画像にする…',
+    exportWith: '書き出す（PNG、SVG、HTML など）…',
+    htmlHolds:
+      'すべてのページが 1 つのファイルに入り、どのブラウザーでも開けます。リンクも使えます。',
     fileKind: 'ファイル',
     pictureOf: '写すもの',
     wholePage: 'ページ全体',
@@ -69,7 +74,8 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
     quality: '画質',
   },
   zh: {
-    pictureWith: '按设置生成图片…',
+    exportWith: '导出（PNG、SVG、HTML 等）…',
+    htmlHolds: '所有页面都在一个文件中，可用任何浏览器打开，链接也有效。',
     fileKind: '文件',
     pictureOf: '内容',
     wholePage: '整个页面',
