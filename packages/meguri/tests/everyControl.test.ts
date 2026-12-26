@@ -120,7 +120,10 @@ const isSound = async (diagram: Diagram): Promise<void> => {
   );
 };
 
-/** What opens something, or says how the next press is meant: only that press changes the drawing. */
+/**
+ * What opens something, says how the next press is meant, or changes only the view. A new control of that kind is added
+ * here; any other one that changes nothing is not wired to the drawing.
+ */
 const OPENING: ReadonlySet<string> = new Set([
   'Shape / Change the shape',
   'Look / Fill: #ffffff',
@@ -135,6 +138,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Arrange by the lines / Space between',
   'Arrange by the lines / The other way round',
   'Page / White paper in the dark theme',
+  'Rulers and guide lines / Show rulers',
   'Style rules / Edit the rules…',
   'Style rules / Close',
   'Layers / Layer 1',
