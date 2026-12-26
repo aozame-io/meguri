@@ -75,3 +75,7 @@ export function newLine(parent: string, from: End, to: End, route: Line['route']
   if (thing.kind !== 'line') throw new TypeError('not a line');
   return { ...thing, id: newId(), parent, from, to, route, kept: undefined };
 }
+
+/** An id for the cell that the layers lie in, which nothing has yet. */
+export const newBase = (known: ReadonlySet<string>, id = 'base'): string =>
+  known.has(id) ? newBase(known, `${id}-`) : id;

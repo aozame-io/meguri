@@ -104,6 +104,16 @@ export { ink, type Params, type Part } from './shapes/form';
 export { type Fit, NO_CROP } from './picture';
 export type { Sides } from './stack';
 export { MOST_SHADE, SHADE } from './shade';
+export {
+  EFFECT_KINDS,
+  EFFECTS,
+  MIXES,
+  MOST_EFFECTS,
+  soundEffects,
+  type Effect,
+  type EffectKind,
+  type Mix,
+} from './effects';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/combine';
 export { soundBorder, type Border } from './border';
