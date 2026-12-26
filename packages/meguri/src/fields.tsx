@@ -124,7 +124,7 @@ export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: Te
   );
 }
 
-type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor'>;
+type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor' | 'offers'>;
 export type ColorChooserProps = {
   label: string;
   value: string;
@@ -144,7 +144,7 @@ export function ColorChooser(props: ColorChooserProps) {
       <ColorInput />
       <ColorPlane />
       <ColorSlider channel="hue" />
-      <ColorSwatches label={words.swatches} swatches={swatchesOf(words.colorNames)} />
+      <ColorSwatches label={words.swatches} swatches={swatchesOf(words)} />
       {canPickColor() ? (
         <Button
           size="s"

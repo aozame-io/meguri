@@ -1,7 +1,9 @@
 /** What an app gives the editor. */
 import type { Catalog, Diagram, Formulas, KitSource, OwnShape, Screens } from '@meguri-dev/core';
 
+import type { MenuItemsOf } from './appMenu';
 import type { ScreenChoice } from './screenPart';
+import type { ColorChoice } from './swatches';
 import type { DiagramOwnWords } from './words';
 import type { WorkflowOptions } from './workflow';
 
@@ -28,6 +30,12 @@ export type DiagramEditorProps = {
   kits?: readonly KitSource[];
   /** Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file. */
   templates?: readonly OwnShape[];
+  /** The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen. */
+  colors?: readonly ColorChoice[];
+  /** The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`. */
+  fonts?: readonly string[];
+  /** More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be. */
+  menuItems?: MenuItemsOf;
   /** Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data. */
   workflow?: WorkflowOptions;
   /** What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written. */

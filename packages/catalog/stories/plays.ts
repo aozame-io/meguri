@@ -21,6 +21,7 @@ import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
+import { takeOffers } from './diagramOffers';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -53,6 +54,7 @@ import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
+  takeOffers,
   findAction,
   makeList,
   growTree,
