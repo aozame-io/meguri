@@ -6,6 +6,7 @@ import { el } from '../file/xml';
 import { newId } from '../id';
 import { organic } from '../layout/organic';
 import { circle } from '../layout/round';
+import { chart, treeDown, treeRight } from '../layout/trees';
 import { endAt, plain, type End, type Line, type Shape, type Thing } from '../model';
 import { filled, finder, listOf, shapesOf, sizesOf, withHtml } from './csvShapes';
 import type { Connection, Csv } from './csvText';
@@ -14,12 +15,16 @@ import type { Size } from './sizes';
 import type { Direction, SketchEdge, SketchGroup, SketchNode } from './sketch';
 import { placing, type Home } from './things';
 
-type Layout = Direction | 'organic' | 'circle' | 'none';
+type Tree = 'tree' | 'treeRight' | 'chart';
+type Flow = Extract<Direction, 'down' | 'right'>;
+type Layout = Flow | Tree | 'organic' | 'circle' | 'none';
 function layoutOf({ said }: Csv): Layout {
   const name = (said('layout') ?? 'auto').toLowerCase();
   if (name === 'none' && said('left') !== undefined && said('top') !== undefined) return 'none';
   if (name.includes('organic')) return 'organic';
   if (name.includes('circle')) return 'circle';
+  if (name.includes('orgchart')) return 'chart';
+  if (name.includes('tree')) return name.startsWith('horizontal') ? 'treeRight' : 'tree';
   return name.startsWith('horizontal') ? 'right' : 'down';
 }
 
@@ -130,7 +135,10 @@ export function csvThings(csv: Csv, home: Home): Thing[] {
       to: endAt(idIn(joined.to), port?.to),
     };
     // Where there is no flow, a line goes straight if its style says nothing else
-    return lineOf(joined, ends, { layer, route: isFlow ? route : undefined });
+    return lineOf(joined, ends, {
+      layer,
+      route: layout === 'none' || layout === 'circle' || layout === 'organic' ? undefined : route,
+    });
   });
   return [...placed, ...lines];
 }
@@ -142,9 +150,10 @@ const at = (shape: Shape, { x, y }: Point, { width, height }: Size): Shape => ({
 const number = (value: string | undefined): number =>
   Math.max(-1e6, Math.min(1e6, Number(value) || 0));
 
+const FREE = { circle, organic, chart, tree: treeDown, treeRight } as const;
 /** The corner of the room of each shape, where there is no flow. */
 function placesOf(
-  layout: Layout,
+  layout: Exclude<Layout, Flow>,
   rooms: readonly Size[],
   joins: readonly Joined[],
   { rows, said }: Csv,
@@ -154,7 +163,7 @@ function placesOf(
     return rows.map((row) => ({ x: number(row.get(left)), y: number(row.get(top)) }));
   }
   const edges = joins.map(({ from, to }) => [from, to] as const);
-  const middles = (layout === 'circle' ? circle : organic)({ nodes: rooms, edges });
+  const middles = FREE[layout]({ nodes: rooms, edges });
   const corners = middles.map(({ x, y }, i) => ({
     x: x - (rooms[i]?.width ?? 0) / 2,
     y: y - (rooms[i]?.height ?? 0) / 2,
