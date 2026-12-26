@@ -25,6 +25,7 @@ import type { GuideWords } from './guideWords';
 import type { InspectWords } from './inspectWords';
 import type { KindWords } from './kindWords';
 import type { KitWords } from './kitWords';
+import { LANGUAGES } from './languages';
 import type { LayoutWords } from './layoutWords';
 import type { LineWords } from './lineWords';
 import type { MenuWords } from './menuWords';
@@ -48,9 +49,6 @@ import type { TableWords } from './tableWords';
 import type { TagWords } from './tagWords';
 import type { TextWords } from './textWords';
 import type { WayWords } from './wayWords';
-import { en } from './wordsEn';
-import { ja } from './wordsJa';
-import { zh } from './wordsZh';
 import type { WorkflowWords } from './workflowWords';
 
 /** The names of the shapes in the list, by the name of the form. */
@@ -278,7 +276,6 @@ export type DiagramOwnWords = {
       : DiagramWords[Key];
 };
 
-const KNOWN = { en, ja, zh } as const;
 /** Of the languages that there are words for, the one of a locale such as `ja-JP`. */
 export function languageOf(locale: string): Language {
   const language = locale.split('-')[0]?.toLowerCase();
@@ -287,7 +284,7 @@ export function languageOf(locale: string): Language {
 
 /** The words for a locale such as `ja-JP`, with the app's own in place of ours. English for what we do not know. */
 export function wordsOf(locale: string, own: DiagramOwnWords | undefined): DiagramWords {
-  const words = KNOWN[languageOf(locale)];
+  const words = LANGUAGES[languageOf(locale)];
   if (own === undefined) return words;
   // A group of words, such as the names of the shapes, may have some of its own too
   const merged = Object.entries({ ...words, ...own }).map(([name, value]) => {

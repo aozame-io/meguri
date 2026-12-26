@@ -8,8 +8,10 @@ import type { FinishOptions } from '@okeru/okeru/finish';
 import { newDiagram, readDiagram } from 'meguri/preact';
 
 import { flush, setupDom } from '../../../tests/dom';
+import { LANGUAGES } from '../../meguri/src/languages';
 import { buildApp } from '../build';
 import { manifest } from '../manifest';
+import { codeOf } from '../oneLanguage';
 import { formOf, savedName } from '../src/format';
 import { languageOf, wordsIn } from '../src/words';
 import { drawing } from './fakes';
@@ -59,15 +61,59 @@ async function neededBy(file: string, known: ReadonlySet<string>): Promise<Reado
   );
 }
 
+/** The file with the words of the editor in each language. */
+async function wordFiles(): Promise<ReadonlyMap<string, string>> {
+  const scripts = files.filter((file) => /^part-.*\.js$/u.test(file));
+  const codes = await Promise.all(scripts.map((file) => Bun.file(join(out, file)).text()));
+  return new Map(
+    Object.entries(LANGUAGES).map(([name, { leads }]) => [
+      name,
+      scripts.find((_, i) => codes[i]?.includes(leads) === true) ?? '',
+    ]),
+  );
+}
+
+test('the words of each language are in a file of their own, none of them there at the start', async () => {
+  const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
+  const needed = await neededBy(main, new Set());
+  const byLanguage = await wordFiles();
+  const own = [...byLanguage.values()];
+  expect(new Set(own).size).toBe(3);
+  expect(own.filter((file) => file === '' || needed.has(file))).toEqual([]);
+});
+
+/** What the words say, whatever a function among them is asked about. */
+const said = (value: unknown): unknown => {
+  if (typeof value === 'function')
+    return [1, 2].map((one): unknown => Reflect.apply(value, undefined, [one, one, one]));
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.entries(value).map(([key, one]) => [key, said(one)]);
+};
+test.each(Object.entries(LANGUAGES))(
+  'the words written into the file of %s say the same',
+  async (name, words) => {
+    const file = join(out, `../words-${name}-${String(process.pid)}.js`);
+    await Bun.write(file, `export const words = ${codeOf(words)};`);
+    const read = (await import(file)) as { words: unknown };
+    await rm(file);
+    expect(said(read.words)).toEqual(said(words));
+  },
+);
+
 test('the app starts with little to load', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
   // All of them: code that moves from one file into another one that is loaded at once makes nothing smaller
   const needed = [...(await neededBy(main, new Set()))];
-  const size = needed.reduce((sum, file) => sum + Bun.file(join(out, file)).size, 0);
+  const byLanguage = await wordFiles();
+  const sizes = [...byLanguage.values()].map((file) => Bun.file(join(out, file)).size);
+  const size = needed.reduce(
+    (sum, file) => sum + Bun.file(join(out, file)).size,
+    Math.max(...sizes),
+  );
   expect(needed.length).toBeGreaterThan(1);
   // It was 1,210,000 when this was written, and 100,000 more take about 0.04 s on a slow phone. An `import()` helps only for
   // what shares little with the rest: with the writer of PowerPoint files behind one, which takes most of `core`, the sum was
-  // 35,000 larger. When it comes near the limit, the words of the editor are the first to try: only those of one language
+  // 35,000 larger. Of the words of the editor only one language is loaded (oneLanguage.ts), the longest counts here
   expect(size).toBeLessThan(1_500_000);
 });
 
