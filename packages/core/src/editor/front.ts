@@ -6,7 +6,7 @@ import { grow, overlaps, type Box } from '../canvas/geometry';
 import { mark, paint, type Mark } from '../canvas/marks';
 import type { View } from '../canvas/view';
 import { boundsOf, type Scene } from '../draw/scene';
-import { shadeReach } from '../shade';
+import { castReach } from '../effects';
 import { asRuled, cornersOn } from '../shapes/place';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -15,11 +15,12 @@ const EDGE = 16;
 
 const shadeIn = (scene: Scene, id: string): number => {
   const placed = scene.placed.get(id);
-  return placed === undefined ? 0 : shadeReach(asRuled(placed).shape.look);
+  return placed === undefined ? 0 : castReach(asRuled(placed).shape.look);
 };
 
 /** The marks of all that stand before one of the screens and may cover some of it. */
 function marksOver(scene: Scene, screens: ReadonlySet<string>): Mark[] {
+  if (screens.size === 0) return [];
   const below: Box[] = [];
   const found: Mark[] = [];
   scene.order.forEach(({ id }) => {

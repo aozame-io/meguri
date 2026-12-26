@@ -3,6 +3,7 @@
  * `packages/core/painter/src/reading.rs`. Colors, and what a part has from the one around it, are settled here.
  */
 import type { Mark } from '../canvas/marks';
+import { MIXES } from '../effects';
 import { boxOf, matrixOf, pathIn, realOf, type Matrix } from './forms';
 import { HEIRED, lookOf, markIn, NotDrawnError, type Look } from './looks';
 
@@ -196,6 +197,11 @@ function writeImage(to: Writing, of: Mark): void {
   to.numbers.push(3, to.stamp(of, { kind: 'image', href, fit, box }), 0, ...box);
 }
 
+/** The number of the way in which its colors mix with those below: 0 is the usual one. */
+function mixOf({ style }: Mark['attrs']): number {
+  const name = /mix-blend-mode:\s*(?<name>[\w-]+)/u.exec(String(style ?? ''))?.groups?.['name'];
+  return Math.max(0, MIXES.map(String).indexOf(name ?? 'normal'));
+}
 function writeFilter(to: Writing, value: string | number | undefined): void {
   const filter = to.named.get(referred(String(value ?? '')) ?? '');
   const [first, ...others] = markIn(filter?.children ?? []);
@@ -236,10 +242,15 @@ function writePart(to: Writing, of: Mark, around: Look): void {
   const room = roomOf(of);
   const clip = clipOf(to, attrs['clip-path']) ?? room.clip;
   const at = transform === undefined ? room.at : matrixOf(transform);
+  const mix = mixOf(attrs);
   const isGroup =
-    at !== IDENTITY || opacity !== undefined || filter !== undefined || clip !== undefined;
+    at !== IDENTITY ||
+    opacity !== undefined ||
+    filter !== undefined ||
+    clip !== undefined ||
+    mix > 0;
   if (isGroup) {
-    to.numbers.push(1, ...at, realOf(opacity, 1), clip === undefined ? 0 : 1);
+    to.numbers.push(1, ...at, realOf(opacity, 1), mix, clip === undefined ? 0 : 1);
     if (clip !== undefined) {
       to.texts.push(clip.d);
       to.numbers.push(clip.rule === 'evenodd' ? 1 : 0);

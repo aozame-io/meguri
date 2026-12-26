@@ -225,17 +225,11 @@ const isHome = (family: Family, id: string | undefined): boolean => {
 };
 export function stacking(editor: Editor) {
   /** The chosen shapes that can lie in another one than they do. */
-  const loose = (): Row => {
-    const { family } = editor.scene();
-    return topmost(editor.page(), editor.selection()).flatMap((id): [string, Box][] => {
-      const thing = family.byId.get(id);
-      const box = editor.bounds([id]);
-      return thing?.kind === 'shape' &&
-        thing.placed === undefined &&
-        isHome(family, thing.parent) &&
-        box !== undefined
-        ? [[id, box]]
-        : [];
+  const loose = (): string[] => {
+    const { family, placed } = editor.scene();
+    return topmost(editor.page(), editor.selection()).filter((id) => {
+      const shape = placed.get(id)?.shape;
+      return shape !== undefined && shape.placed === undefined && isHome(family, shape.parent);
     });
   };
   return {
@@ -248,7 +242,10 @@ export function stacking(editor: Editor) {
     canStack: (): boolean => loose().length > 0,
     /** Puts a stack around the chosen shapes, where they stand. */
     stack(): void {
-      const row = loose();
+      const row: Row = loose().flatMap((id): [string, Box][] => {
+        const box = editor.bounds([id]);
+        return box === undefined ? [] : [[id, box]];
+      });
       const all = boxAround(
         row.flatMap(([, box]) => [box, { x: box.x + box.width, y: box.y + box.height }]),
       );
@@ -266,9 +263,7 @@ export function stacking(editor: Editor) {
       // Into the same container first, at the place of the first one: what lies in the frame then comes along
       if (parents.size === 1 && home?.kind === 'shape') next = rehomed(next, [frame.id], home.id);
       next = slotted(next, [frame.id], '', ids[0]);
-      ids.forEach((id) => {
-        next = rehomed(next, [id], frame.id);
-      });
+      next = rehomed(next, ids, frame.id);
       editor.edit(() => next, { select: [frame.id] });
     },
   };
