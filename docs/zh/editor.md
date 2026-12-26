@@ -830,7 +830,7 @@ export default function WithKits() {
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
