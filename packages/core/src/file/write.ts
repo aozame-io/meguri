@@ -145,10 +145,8 @@ function styleFor(style: string, before: Thing, now: Thing): string {
   // What a new one of that form has says something else than this one, where that did not change
   const cell = withAttrs(before.kept?.cell ?? el('mxCell', { vertex: '1' }), { style: formed });
   const read = readCell({ cell, around: undefined });
-  return patchStyle(
-    formed,
-    read.kind === 'shape' ? changesOf(entriesOf(read), entriesOf(now)) : {},
-  );
+  if (read.kind !== 'shape') return formed;
+  return patchStyle(formed, changesOf(entriesOf(read), entriesOf(now)));
 }
 
 /** A cell alone has no place for a link or data: an `object` around it carries them, with its text and its id. */
