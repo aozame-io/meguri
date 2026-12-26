@@ -82,6 +82,13 @@ export function FileMenu(props: FileMenuProps) {
   const [written, setWritten] = useState<Written | undefined>(undefined);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
+  const show = async (): Promise<void> => {
+    if (stage === undefined) return;
+    const now = picturedNow(stage);
+    setPictured(now);
+    const screens = await stage.screenPictures();
+    if (screens.size > 0) setPictured({ ...now, screens });
+  };
   const editor = stage?.editor;
   const hasSlides = stage?.commands.hasSlides() === true;
   const nothing = (editor?.selection().length ?? 0) === 0;
@@ -146,7 +153,7 @@ export function FileMenu(props: FileMenuProps) {
           title={words.pictureWith}
           opens={pictureId}
           onClick={() => {
-            if (stage !== undefined) setPictured(picturedNow(stage));
+            void show();
           }}
         />
         <MenuSeparator />
@@ -154,7 +161,7 @@ export function FileMenu(props: FileMenuProps) {
           title={words.print}
           opens={printId}
           onClick={() => {
-            if (stage !== undefined) setPictured(picturedNow(stage));
+            void show();
           }}
         />
         <MenuItem

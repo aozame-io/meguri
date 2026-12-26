@@ -5,7 +5,7 @@ import { drawSvg, type SvgOptions } from './svg';
 
 export type HtmlOptions = Pick<
   SvgOptions,
-  'margin' | 'grid' | 'theme' | 'embed' | 'measure' | 'formulas'
+  'margin' | 'grid' | 'theme' | 'embed' | 'measure' | 'formulas' | 'screens'
 > & {
   /** What the tab of the browser says. Left out, the name of the first page. */
   readonly title?: string | undefined;

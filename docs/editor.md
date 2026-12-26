@@ -1054,8 +1054,10 @@ export default function WithCatalog() {
   a text would be dropped. It stays in the drawing and in the copied code.
 - **A newer catalog** is used the next time the drawing is opened. The drawing holds only what was set, so all else follows
   the catalog. When a story or a prop is gone, the panel says so, and what was set stays in the file.
-- **Pictures, prints and other programs** show a dashed box with the name of the component: a browser does not let a page take a
-  picture of a frame.
+- **Pictures and prints** show the components themselves where the editor is a page of that catalog, once they have been in
+  sight on the page that is open. Fonts from files, and pictures from other sites, are left out. Of a catalog at another
+  address they show a dashed box with the name of the component and what was set: a browser lets no page look into a
+  frame from elsewhere. Other programs show the box with the name.
 
 ## Tables
 

@@ -72,11 +72,16 @@ async function putPicture(picture: Promise<Blob>): Promise<void> {
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture })]);
 }
 /** Puts a picture of what is chosen on the clipboard. */
-export async function copyPicture({ editor }: Stage): Promise<Failure | undefined> {
+export async function copyPicture(stage: Stage): Promise<Failure | undefined> {
+  const { editor } = stage;
   const diagram = editor.diagram();
   const [page, only] = [diagram.pages.indexOf(editor.page()), editor.selection()];
   try {
-    const picture = drawPng(diagram, { page, only, formulas: editor.formulas() });
+    const draw = async (): Promise<Blob> => {
+      const screens = await stage.screenPictures();
+      return drawPng(diagram, { page, only, formulas: editor.formulas(), screens });
+    };
+    const picture = draw();
     await Promise.all([picture, putPicture(picture)]);
   } catch {
     return 'noPictureCopy';
@@ -90,18 +95,22 @@ function pictureOf(kind: DownloadKind, diagram: Diagram, look: PictureOptions): 
   if (kind === 'jpeg' || kind === 'webp') return drawPicture(diagram, kind, look);
   return drawPng(diagram, { ...look, embed: kind === 'drawio.png' });
 }
+/** The kinds that are no picture. */
+const DRAWINGS: ReadonlySet<DownloadKind> = new Set(['json', 'drawio', 'flow', 'mmd']);
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
-  { editor }: Stage,
+  stage: Stage,
   name: string,
   ...[kind, chosen = false, look]: Wanted
 ): Promise<Failure | undefined> {
+  const { editor } = stage;
   const diagram = editor.diagram();
   const shown = {
     ...look,
     page: diagram.pages.indexOf(editor.page()),
     only: chosen ? editor.selection() : undefined,
     formulas: editor.formulas(),
+    screens: DRAWINGS.has(kind) ? undefined : await stage.screenPictures(),
   };
   const embed = kind.startsWith('drawio.');
   if (kind === 'json' || kind === 'drawio' || kind === 'flow') {
@@ -116,7 +125,11 @@ export async function download(
     }
   } else if (kind === 'exports') {
     try {
-      const files = await drawExports(diagram, { only: shown.only, formulas: shown.formulas });
+      const files = await drawExports(diagram, {
+        only: shown.only,
+        formulas: shown.formulas,
+        screens: shown.screens,
+      });
       const [first] = files;
       if (files.length === 1 && first !== undefined) await saveFile(first.file, first.name);
       else if (files.length > 1) await saveFile(await archiveOf(files), `${name}.zip`);
@@ -124,8 +137,12 @@ export async function download(
       return 'notMade';
     }
   } else if (kind === 'html') {
-    const { formulas } = shown;
-    await saveText(drawHtml(diagram, { title: name, formulas }), `${name}.html`, 'text/html');
+    const { formulas, screens } = shown;
+    await saveText(
+      drawHtml(diagram, { title: name, formulas, screens }),
+      `${name}.html`,
+      'text/html',
+    );
   } else if (kind.endsWith('svg'))
     await saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {

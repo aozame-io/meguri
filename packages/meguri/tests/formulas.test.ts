@@ -74,7 +74,7 @@ describe('a picture', () => {
     expect(svg).toMatch(/<g transform="translate\([^"]* scale\(0\.02\)" fill="#ff0000"/u);
     expect(svg).toContain(`role="img" aria-label="${E}"><path d="mc^2"`);
     expect(svg).toContain('>E is </');
-    expect(printed(diagram, 'plan', boxes)).toContain('role="img"');
+    expect(printed(diagram, 'plan', { formulas: boxes })).toContain('role="img"');
   });
   test('has the text as it is written without what draws them, and where the page has none', async () => {
     const diagram = await withText(E);

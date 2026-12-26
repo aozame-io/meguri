@@ -10,6 +10,7 @@ import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
 import { sceneOf } from './scene';
 import { sceneOfOnly } from './sceneOnly';
+import { withStandIns, type ScreenPictures } from './standIns';
 import { lettersHere, measureOn, withFormulas, type Measure } from './text';
 import { boundsWithTexts } from './textBounds';
 
@@ -34,6 +35,8 @@ export type SvgOptions = {
   readonly measure?: Measure | undefined;
   /** What draws the formulas in the texts: `await mathjax()` from `meguri/math`. Left out, they stay as they are written. */
   readonly formulas?: Formulas | undefined;
+  /** Pictures of the real screens in it, by the ids of their shapes: `await stage.screenPictures()`. Left out, a screen is the shape that it lies on, with what is set for it. */
+  readonly screens?: ScreenPictures | undefined;
 };
 
 /** The color of the page. White has none, save on a slide: a picture is put on something white or dark itself. */
@@ -60,8 +63,9 @@ const COLORS = { light: 'light', dark: 'dark', auto: 'both' } as const;
 
 /** The drawing as the text of an SVG file, as large as what is on the page, or as the slide. */
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
-  const page = diagram.pages[options.page ?? 0];
-  if (page === undefined) throw new RangeError('the drawing has no such page');
+  const drawn = diagram.pages[options.page ?? 0];
+  if (drawn === undefined) throw new RangeError('the drawing has no such page');
+  const page = withStandIns(drawn, options.screens);
   const letters = options.measure ?? lettersHere();
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
   const colors = isOwnPaper(page) ? 'light' : COLORS[options.theme ?? 'light'];
