@@ -194,7 +194,7 @@ const FORMS: Readonly<Record<string, string>> = {
   circle: 'ellipse',
   roundedRectangle: 'rectangle',
 };
-function shapesOf(node: SketchNode, parent: string, box: Box): Shape[] {
+export function shapesOf(node: SketchNode, parent: string, box: Box): Shape[] {
   if (node.rows !== undefined) return tableOf(node, parent, box);
   const form = FORMS[node.shape] ?? node.shape;
   const below = node.isSmall === true ? ({ beside: { x: 0, y: 1 }, valign: 'top' } as const) : {};
@@ -216,7 +216,11 @@ const arrow = (key: string): Arrow => {
   const head = arrowOf(key, NO_ARROW);
   return key === 'none' || key === 'classic' ? head : { ...head, size: BIG_HEAD };
 };
-function linesOf(edge: SketchEdge, { layer, route }: Home, ends: readonly [End, End]): Thing[] {
+export function linesOf(
+  edge: SketchEdge,
+  { layer, route }: Home,
+  ends: readonly [End, End],
+): Thing[] {
   const [from, to] = ends;
   const line = looked(newLine(layer, from, to, route), edge.look);
   const made: Line = {

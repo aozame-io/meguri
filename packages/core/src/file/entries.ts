@@ -126,7 +126,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...sizingIn(thing.sizing, thing.stack === undefined && canFitText(thing)),
         ...anchorsIn(thing.anchors),
         ...portsAs(thing.ports),
-        ...columnsIn(thing.columns),
+        ...columnsIn(thing),
         ...clipsIn(thing),
         ...exportsIn(thing.exports),
         ...chartIn(thing.chart),

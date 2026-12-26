@@ -17,7 +17,8 @@ import { snappedEdges } from '../canvas/snapping';
 import { toSheet } from '../canvas/view';
 import { boundsOf } from '../draw/scene';
 import { newLine, routeFor } from '../file/fresh';
-import type { End, Page } from '../model';
+import type { End, Page, Shape } from '../model';
+import { NO_GUIDES } from '../pageGuides';
 import { spotOf } from '../shapes/tables';
 import { joinsIn } from '../workflow/joining';
 import type { WorkflowRules } from '../workflow/workflow';
@@ -30,7 +31,7 @@ import { meant } from './picking';
 import { aimAt } from './ports';
 import { placedAt, turnedTo } from './sizes';
 import { likeStandardLine } from './standard';
-import { standing } from './standing';
+import { guidesSeen, standing } from './standing';
 
 /** How near an edge has to come to another to line up with it, in pixels. */
 export const SNAP = 6;
@@ -41,9 +42,9 @@ export type DragTools = {
   workflow?: (() => WorkflowRules | undefined) | undefined;
 };
 
-/** Size of the grid that things keep to; none while Ctrl or ⌘ is held. */
-export const gridOf = (page: Page, at?: Pressed): number =>
-  page.grid && at?.mod !== true ? page.gridSize : 0;
+/** Size of the grid that things keep to, in a frame with squares that of those; none while Ctrl or ⌘ is held. */
+export const gridOf = (page: Page, at?: Pressed, frame?: Pick<Shape, 'squares'>): number =>
+  at?.mod === true ? 0 : (frame?.squares ?? (page.grid ? page.gridSize : 0));
 export const sheetAt = (editor: Editor, at: Pressed): Point => toSheet(editor.state().view, at.at);
 
 /** Pulls what is chosen larger or smaller. */
@@ -62,12 +63,14 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
   );
   const whole = single?.box ?? editor.bounds(ids);
   const around = standing(scene, topmost(page, ids)).others;
+  const places = guidesSeen(editor);
+  const frame = scene.placed.get(single?.shape.parent ?? '')?.shape;
   const [across, down] = HANDLES[handle];
   let last = page;
   return {
     move(at) {
       if (whole === undefined) return;
-      const grid = gridOf(page, at);
+      const grid = gridOf(page, at, frame);
       const by = minus(sheetAt(editor, at), start);
       const rotation = single?.rotation ?? 0;
       const keepsRatio = at.shift || single?.shape.shape === 'image';
@@ -82,6 +85,7 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
       const onto = snappedEdges(resized(whole, handle, by), isFree ? around : [], {
         reach: SNAP / editor.state().view.scale,
         pulls: { x: across, y: down },
+        places: isFree ? places : NO_GUIDES,
       });
       const to = {
         ...flat,

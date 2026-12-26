@@ -2,9 +2,32 @@ import type { EditorState } from '@meguri-dev/core/internal';
 
 /** What the panels show of the editor. A drag that is going on is not among it, so they are not drawn with it. */
 export const shownOf = (state: EditorState): readonly unknown[] => {
-  const { history, view, tool, fixed, whitePaper, still, shaping, cropping, typing, letters } =
-    state;
-  return [history, view.scale, tool, fixed, whitePaper, still, shaping, cropping, typing, letters];
+  const {
+    history,
+    view,
+    tool,
+    fixed,
+    whitePaper,
+    rulers,
+    still,
+    shaping,
+    cropping,
+    typing,
+    letters,
+  } = state;
+  return [
+    history,
+    view.scale,
+    tool,
+    fixed,
+    whitePaper,
+    rulers,
+    still,
+    shaping,
+    cropping,
+    typing,
+    letters,
+  ];
 };
 
 /** Which panels stand beside the drawing. */

@@ -10,6 +10,9 @@ export type Snapped = {
   readonly lines: readonly GuideLine[];
 };
 type Axis = 'x' | 'y';
+/** Places to line up with that have no end: under `x` those of lines from top to bottom. */
+export type Places = Readonly<Record<Axis, readonly number[]>>;
+const NO_PLACES: Places = { x: [], y: [] };
 
 const SIZE = { x: 'width', y: 'height' } as const;
 /** The places of a box that can line up: its two edges and its middle. */
@@ -19,8 +22,13 @@ const spots = (box: Box, axis: Axis): [number, number, number] => {
 };
 const same = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6;
 
+type Near = { axis: Axis; reach: number; places: Places };
 /** The shortest way to line up along one axis. Of two that are as short, an edge to an edge or a middle to a middle. */
-function nearest(box: Box, others: readonly Box[], axis: Axis, reach: number): number | undefined {
+function nearest(
+  box: Box,
+  others: readonly Box[],
+  { axis, reach, places }: Near,
+): number | undefined {
   // Asked for every shape of the page at each step of a drag, so nothing is made on the way
   let best: number | undefined;
   let least = reach;
@@ -42,6 +50,14 @@ function nearest(box: Box, others: readonly Box[], axis: Axis, reach: number): n
         }
       }
     }
+  places[axis].forEach((place) => {
+    own.forEach((spot) => {
+      const by = place - spot;
+      if (best === undefined ? Math.abs(by) > reach : Math.abs(by) >= least) return;
+      best = by;
+      least = Math.abs(by);
+    });
+  });
   return best;
 }
 
@@ -63,14 +79,14 @@ function linesOf(box: Box, others: readonly Box[], axis: Axis): GuideLine[] {
   });
 }
 
-/** Lines a box up with others that are no further than `reach` off, along the given axes. */
+/** Lines a box up with others, and with places, that are no further than `reach` off, along the given axes. */
 export function snapped(
   box: Box,
   others: readonly Box[],
-  { reach, axes }: { reach: number; axes: readonly Axis[] },
+  { reach, axes, places = NO_PLACES }: { reach: number; axes: readonly Axis[]; places?: Places },
 ): Snapped {
   const [x, y] = (['x', 'y'] as const).map((axis) =>
-    axes.includes(axis) ? nearest(box, others, axis, reach) : undefined,
+    axes.includes(axis) ? nearest(box, others, { axis, reach, places }) : undefined,
   );
   const there = { ...box, x: box.x + (x ?? 0), y: box.y + (y ?? 0) };
   return {
@@ -87,7 +103,11 @@ export function snapped(
 export function snappedEdges(
   box: Box,
   others: readonly Box[],
-  { reach, pulls }: { reach: number; pulls: Readonly<Record<Axis, number>> },
+  {
+    reach,
+    pulls,
+    places = NO_PLACES,
+  }: { reach: number; pulls: Readonly<Record<Axis, number>>; places?: Places },
 ): { box: Box; lines: readonly GuideLine[]; axes: readonly Axis[] } {
   let next = box;
   const axes = (['x', 'y'] as const).filter((axis) => {
@@ -95,10 +115,13 @@ export function snappedEdges(
     if (pulls[axis] === 0) return false;
     const [start, , end] = spots(box, axis);
     const edge = pulls[axis] < 0 ? start : end;
-    const ways = others.flatMap((other) => {
-      const [from, , to] = spots(other, axis);
-      return [from - edge, to - edge];
-    });
+    const ways = [
+      ...others.flatMap((other) => {
+        const [from, , to] = spots(other, axis);
+        return [from - edge, to - edge];
+      }),
+      ...places[axis].map((place) => place - edge),
+    ];
     const by = ways.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a), Infinity);
     const length = box[size] + Math.sign(pulls[axis]) * by;
     if (Math.abs(by) > reach || length < 1) return false;

@@ -54,7 +54,8 @@ export {
 } from './paint';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
-export { withColumns } from './editor/frameColumns';
+export { withColumns, withSquares } from './editor/frameColumns';
+export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
 export { canStack, sizingsFor, withLimit, withSizing, withStack, withWay } from './editor/stacks';
 export { isForm } from './editor/kinds';
 export { LAYOUTS, type LayoutName, type LayoutSpace } from './editor/layouts';

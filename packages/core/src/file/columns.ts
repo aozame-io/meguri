@@ -1,5 +1,5 @@
-/** The columns of a frame in a file. A style has a word of our own for them, which diagrams.net keeps. */
-import { soundColumns, type Arranged, type Columns, type Scrolls } from '../columns';
+/** The columns, rows and squares of a frame in a file. A style has a word of our own for them, which diagrams.net keeps. */
+import { soundColumns, soundSquares, type Arranged, type Columns, type Scrolls } from '../columns';
 import { soundExports } from '../exported';
 import { SLOTS } from '../slide';
 import { readExported } from './exported';
@@ -8,6 +8,8 @@ import { readAnchors, readSizing, readStack } from './stacks';
 import { flag, list, number, oneOf, partsOf, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
+const ROWS = 'meguriRows';
+const SQUARES = 'meguriSquares';
 const CLIPS = 'meguriClip';
 const STAYS = 'meguriStays';
 const SCROLLS = 'meguriScroll';
@@ -29,6 +31,8 @@ export const readArranged: Read<Arranged> = (value, at) => {
     sizing: get('sizing', readSizing, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
+    rows: get('rows', readColumns, undefined),
+    squares: get('squares', (size, on) => soundSquares(number(size, on)), undefined),
     clips: get('clips', flag, undefined),
     scrolls: get('scrolls', oneOf(...WAYS), undefined),
     stays: get('stays', flag, undefined),
@@ -38,14 +42,32 @@ export const readArranged: Read<Arranged> = (value, at) => {
 };
 
 /** How many, the gap and the margin. Anything else is left as it is. */
-export function columnsOf(find: Find): Columns | undefined {
-  const parts = find(COLUMNS)?.trim().split(/\s+/u).map(Number) ?? [];
+function sharesOf(find: Find, name: string): Columns | undefined {
+  const parts = find(name)?.trim().split(/\s+/u).map(Number) ?? [];
   const [count, gap = 0, margin = 0] = parts;
   if (count === undefined || !parts.every((part) => Number.isFinite(part))) return undefined;
   return soundColumns({ count, gap, margin });
 }
-export const columnsIn = (columns: Columns | undefined): Record<string, string | undefined> => ({
-  [COLUMNS]: columns && [columns.count, columns.gap, columns.margin].join(' '),
+const sharesIn = (shares: Columns | undefined): string | undefined =>
+  shares && [shares.count, shares.gap, shares.margin].join(' ');
+
+export function columnsOf(find: Find): Pick<Arranged, 'columns' | 'rows' | 'squares'> {
+  const [columns, rows] = [sharesOf(find, COLUMNS), sharesOf(find, ROWS)];
+  const size = Number(find(SQUARES)?.trim() ?? '');
+  return {
+    ...(columns === undefined ? {} : { columns }),
+    ...(rows === undefined ? {} : { rows }),
+    ...(size > 0 && Number.isFinite(size) ? { squares: soundSquares(size) } : {}),
+  };
+}
+export const columnsIn = ({
+  columns,
+  rows,
+  squares,
+}: Arranged): Record<string, string | undefined> => ({
+  [COLUMNS]: sharesIn(columns),
+  [ROWS]: sharesIn(rows),
+  [SQUARES]: squares === undefined ? undefined : String(squares),
 });
 
 export function clipsOf(find: Find): Pick<Arranged, 'clips' | 'scrolls' | 'stays'> {

@@ -243,7 +243,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     stack: stackOf(find),
     anchors: anchorsOf(find),
     ...portsIn(find),
-    columns: columnsOf(find),
+    ...columnsOf(find),
     ...clipsOf(find),
     ...exportsOf(find),
     ...chartOf(find),

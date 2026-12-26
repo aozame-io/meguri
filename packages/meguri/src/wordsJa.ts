@@ -17,6 +17,7 @@ import { EXPORT_WORDS } from './exportWords';
 import { FIND_WORDS } from './findWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
+import { GUIDE_WORDS } from './guideWords';
 import { INSPECT_WORDS } from './inspectWords';
 import { KIND_WORDS } from './kindWords';
 import { KIT_WORDS } from './kitWords';
@@ -65,6 +66,7 @@ export const ja: DiagramWords = {
   ...KIT_WORDS.ja,
   ...BORDER_WORDS.ja,
   ...CAST_WORDS.ja,
+  ...GUIDE_WORDS.ja,
   ...EXPORT_WORDS.ja,
   ...PAINT_WORDS.ja,
   ...WAY_WORDS.ja,
