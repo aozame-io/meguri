@@ -13,6 +13,10 @@
     "#jsx/*": {
       "react": "react/*",
       "default": "preact/*"
+    },
+    "#hooks": {
+      "react": "react",
+      "default": "preact/hooks"
     }
   },
   "devDependencies": {
