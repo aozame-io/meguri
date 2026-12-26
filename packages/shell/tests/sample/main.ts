@@ -4,6 +4,7 @@
  */
 type Writable = { write: (text: string) => Promise<void>; close: () => Promise<void> };
 type Handle = {
+  readonly name: string;
   getFile: () => Promise<File>;
   createWritable: () => Promise<Writable>;
   isSameEntry: (other: Handle) => Promise<boolean>;
@@ -41,7 +42,28 @@ async function write(handle: Handle, text: string): Promise<void> {
   await into.close();
 }
 
+/** Questions that the page takes back while the window answers. On a Mac each late answer is an error that the window has to stand. */
+async function takeBack(): Promise<void> {
+  const asked = Array.from({ length: 500 }, async (_, at) => {
+    const signal = AbortSignal.timeout(1 + (at % 20));
+    await fetch('./manifest.webmanifest', { signal }).catch(() => undefined);
+  });
+  await Promise.all(asked);
+}
+
+/** Has something to lose, and says when it is asked whether it may be closed (../quit.ts). */
+async function holdOn(handle: Handle): Promise<void> {
+  let asked = 0;
+  addEventListener('beforeunload', (event) => {
+    event.preventDefault();
+    asked += 1;
+    void write(handle, `asked ${String(asked)}`);
+  });
+  await write(handle, 'ready');
+}
+
 async function run(handle: Handle): Promise<void> {
+  await takeBack();
   const file = await handle.getFile();
   await write(handle, 'written over');
   const again = await handle.getFile();
@@ -63,5 +85,5 @@ async function run(handle: Handle): Promise<void> {
 }
 
 launchQueue.setConsumer(({ files: [handle] }) => {
-  if (handle !== undefined) void run(handle);
+  if (handle !== undefined) void (handle.name === 'quit.txt' ? holdOn(handle) : run(handle));
 });
