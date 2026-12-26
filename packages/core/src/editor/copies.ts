@@ -1,5 +1,5 @@
 /** Copies of things: in the page, and through the clipboard as a `.drawio` text, which other programs read too. */
-import type { Box, Point } from '../canvas/geometry';
+import { middle, type Box, type Point } from '../canvas/geometry';
 import { sceneOf } from '../draw/scene';
 import { guessed } from '../draw/text';
 import { readDrawio } from '../file/read';
@@ -53,9 +53,18 @@ export function loose(page: Page, ids: readonly string[]): Thing[] {
   const things = copied(page, [...top]);
   const coming = new Set(things.map((thing) => thing.id));
   const { lines, placed } = sceneOf(page, { measure: guessed, live: false });
+  /** The ends of a line that is not in the scene, as it is hidden: in the middle of its shapes. */
+  const unseenEnds = ({ from, to }: Line): Point[] =>
+    [from, to].map((end) => {
+      const thing = family.byId.get(end.thing ?? '');
+      const spot = thing?.kind === 'shape' ? middle(placeOf(family, thing).box) : end.point;
+      return spot ?? { x: 0, y: 0 };
+    });
   return things.map((thing) => {
-    if (thing.kind === 'line')
-      return untied(thing, lines.get(thing.id)?.points ?? [], (id) => coming.has(id));
+    if (thing.kind === 'line') {
+      const points = lines.get(thing.id)?.points ?? unseenEnds(thing);
+      return untied(thing, points, (id) => coming.has(id));
+    }
     if (thing.kind !== 'shape' || !top.has(thing.id)) return thing;
     const outer = around(family, thing);
     if (outer.every((one) => one.kind === 'layer')) return thing;

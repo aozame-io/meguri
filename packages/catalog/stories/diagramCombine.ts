@@ -16,4 +16,6 @@ export async function cutTicket(steps: Steps): Promise<void> {
     await canvas.findByRole('button', { name: 'Cut the front ones out of the back one' }),
   );
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Move the shapes in it' }));
+  await waitFor(() => expect(drawing.querySelectorAll('[data-piece]')).toHaveLength(8));
 }

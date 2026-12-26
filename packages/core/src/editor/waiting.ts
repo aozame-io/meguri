@@ -5,6 +5,7 @@
  */
 import { croppedIn } from './cropping';
 import type { Editor } from './editor';
+import { piecedIn } from './pieces';
 import { shapedIn } from './shaping';
 
 export const WAITING = 'meguri-waiting';
@@ -44,6 +45,7 @@ export function waitingFor(
     return undefined;
   if (thing === undefined || thing.kind === 'layer') return undefined;
   if (thing.kind === 'shape' && thing.shape === 'group') return undefined;
-  if (shapedIn(editor) !== undefined || croppedIn(editor) !== undefined) return undefined;
+  const isIn = shapedIn(editor) ?? piecedIn(editor) ?? croppedIn(editor);
+  if (isIn !== undefined) return undefined;
   return hasKeys(host) && (byKeys || !(touch || isByHand(host))) ? thing.id : undefined;
 }

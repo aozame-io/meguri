@@ -3,8 +3,9 @@
 import type { Commands } from '@meguri-dev/core';
 import { type Combine, COMBINES } from '@meguri-dev/core/internal';
 
+import { PencilIcon } from '#icons';
 import { useState } from '#jsx';
-import { Muted, ToolButton } from '#najimu-ui';
+import { Button, Muted, ToolButton } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 
@@ -18,13 +19,16 @@ const DRAWINGS: Readonly<Record<Combine, { filled: string; left?: string }>> = {
   exclude: { filled: 'M2 2h8v4a4 4 0 0 0-4 4H2ZM10 6a4 4 0 1 1-4 4h4Z' },
 };
 
-/** Makes one shape of several chosen ones. */
+/** Makes one shape of several chosen ones, and changes how it was made. */
 export function CombinePart({ commands, words }: { commands: Commands; words: DiagramWords }) {
   const [isEmpty, setIsEmpty] = useState(false);
-  if (!commands.canCombine()) return null;
+  const made = commands.madeBy();
+  if (made === undefined && !commands.canCombine()) return null;
+  const title = made === undefined ? words.combine : words.madeOf;
+  const isShown = commands.pieced() !== undefined;
   return (
-    <section className={s['part']} aria-label={words.combine}>
-      <h3 className={s['title']}>{words.combine}</h3>
+    <section className={s['part']} aria-label={title}>
+      <h3 className={s['title']}>{title}</h3>
       <div className={s['tools']}>
         {COMBINES.map((how) => (
           <ToolButton
@@ -36,9 +40,34 @@ export function CombinePart({ commands, words }: { commands: Commands; words: Di
               </svg>
             }
             label={words.combines[how]}
-            onClick={() => setIsEmpty(!commands.combine(how))}
+            pressed={made === undefined ? undefined : made === how}
+            onClick={() =>
+              setIsEmpty(!(made === undefined ? commands.combine(how) : commands.remake(how)))
+            }
           />
         ))}
+        {made === undefined ? null : (
+          <ToolButton
+            icon={<PencilIcon />}
+            label={words.editPieces}
+            pressed={isShown}
+            onClick={() => {
+              if (isShown) commands.endPieces();
+              else commands.showPieces();
+            }}
+          />
+        )}
+      </div>
+      <div className={s['tools']}>
+        {made === undefined ? (
+          <Button size="s" onClick={() => commands.divideForms()}>
+            {words.divideForms}
+          </Button>
+        ) : (
+          <Button size="s" onClick={() => commands.takeApart()}>
+            {words.takeApart}
+          </Button>
+        )}
       </div>
       <div role="status">{isEmpty ? <Muted>{words.nothingLeft}</Muted> : null}</div>
     </section>

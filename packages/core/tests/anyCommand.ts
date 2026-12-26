@@ -1,7 +1,7 @@
 /** Everything that the buttons and the keys can do, each with something by chance to do it to. */
 import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
-import { COMBINES } from '../src/shapes/combine';
+import { COMBINES } from '../src/shapes/knots';
 import type { Told } from './toldEditor';
 
 export type Chance = {
@@ -121,12 +121,27 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
       pick(lines())?.id ?? '',
       pick(['start', 'middle', 'end'] as const) ?? 'middle',
     ),
+  divideForms: (told) => (roomy(told) ? told.commands.divideForms() : undefined),
+  remake: ({ commands }, { pick }) => commands.remake(pick(COMBINES) ?? 'unite'),
+  showPieces: ({ commands }) => commands.showPieces(),
+  choosePiece: ({ commands }, { number }) => commands.choosePiece(number(0, 2)),
+  movePiece: ({ commands }, chance) => commands.movePiece(point(chance)),
+  removePiece: ({ commands }) => commands.removePiece(),
+  takeApart: ({ commands }) => commands.takeApart(),
   shape: ({ commands }) => commands.shape(),
   endShaping: ({ commands }) => commands.endShaping(),
   putKnot: ({ commands }, chance) => commands.putKnot(chance.number(0, 4), point(chance)),
+  chooseKnots: ({ commands }, { number }) => commands.chooseKnots([number(0, 2), number(3, 6)]),
+  moveKnots: ({ commands }, chance) => commands.moveKnots(point(chance)),
+  removeChosenKnots: ({ commands }) => commands.removeKnots(),
+  cutAt: ({ commands }, { number }) => commands.cutAt(number(0, 4)),
+  joinWays: ({ commands }) => commands.joinWays(),
+  formLine: ({ commands }) => commands.formLine(),
+  grow: ({ commands }, { number }) => commands.grow(number(-12, 12)),
+  simplify: ({ commands }) => commands.simplify(),
   turnKnot: ({ commands }, { number }) => commands.turnKnot(number(0, 4)),
   divide: ({ commands }, { number }) => commands.divide(number(0, 4)),
-  removeKnot: ({ commands }, { number }) => commands.removeKnot(number(0, 4)),
+  removeKnots: ({ commands }, { number }) => commands.removeKnots([number(0, 4)]),
   closeWay: ({ commands }, chance) => commands.closeWay(isYes(chance)),
   copyLook: ({ commands }) => commands.copyLook(),
   pasteLook: ({ commands }) => commands.pasteLook(),

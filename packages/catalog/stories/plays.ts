@@ -43,7 +43,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { askOnTop } from './diagramPassages';
-import { ringShape, shapeCup } from './diagramPen';
+import { formLine, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { chooseFirst, findAction, findNoUndo, listContents, readCard } from './diagramReading';
 import { giveLines } from './diagramRoom';
@@ -120,6 +120,7 @@ export const plays = {
   ringShape,
   scrollShop,
   settleComment,
+  formLine,
   shapeCup,
   spreadLines,
   stopFlow,

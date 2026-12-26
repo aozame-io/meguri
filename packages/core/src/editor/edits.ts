@@ -2,7 +2,7 @@
 import { add, turned, type Point } from '../canvas/geometry';
 import type { Component } from '../component';
 import { newId } from '../id';
-import type { Line, Look, Page, RichText, Shape, TextLook, Thing } from '../model';
+import type { End, Line, Look, Page, RichText, Shape, TextLook, Thing } from '../model';
 import { worded } from '../runs';
 import { around, familyOf, withInner } from '../shapes/place';
 import { changedAt, linesAt, placesOf } from '../shapes/things';
@@ -251,3 +251,17 @@ export type Side = 'n' | 'e' | 's' | 'w';
 
 export const named = (page: Page, id: string, name: string): Page =>
   page.id === id ? { ...page, name } : page;
+
+/** The lines of some shapes, given to another one. One from it to itself would say nothing, and goes with them. */
+export function retied(page: Page, from: readonly string[], to: string): Page {
+  const old = new Set(from);
+  const end = (one: End): End =>
+    one.thing !== undefined && old.has(one.thing) ? { ...one, thing: to, at: undefined } : one;
+  const things = page.things.map((thing): Thing => {
+    if (thing.kind !== 'line') return thing;
+    const next = { ...thing, from: end(thing.from), to: end(thing.to) };
+    const isLoop = next.from.thing === to && next.to.thing === to;
+    return isLoop ? thing : next;
+  });
+  return { ...page, things };
+}

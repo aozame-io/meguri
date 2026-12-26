@@ -5,12 +5,10 @@
  */
 import { distance, minus, overlaps, type Point } from '../canvas/geometry';
 import { boxNear, gathering, isInside, nearFor, outlineOf, type Outline } from './inside';
-import type { Knot, Way } from './knots';
+import type { Combine, Knot, Way } from './knots';
 import { crossesItself, meetings, nearest, pointOf, sliced, type Piece } from './meeting';
 import type { Path } from './path';
 
-export const COMBINES = ['unite', 'subtract', 'intersect', 'exclude'] as const;
-export type Combine = (typeof COMBINES)[number];
 /** What is left, by the forms that a place lies in. The first one is what the others are cut out of. */
 const RULES: Readonly<Record<Combine, (inside: readonly boolean[]) => boolean>> = {
   unite: (inside) => inside.includes(true),
