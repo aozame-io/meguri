@@ -1,14 +1,20 @@
 {
   "epic": "Shop",
   "title": "Shop/Order flow",
-  "scenarios": [{ "id": "order", "label": "Order coffee" }],
+  "scenarios": [
+    { "id": "order", "label": "Order coffee" },
+    { "id": "leave", "label": "Leave" }
+  ],
   "nodes": [
     {
       "id": "coffee",
       "data": {
         "label": "Coffee",
-        "stories": [{ "id": "shop-pages--coffee" }],
-        "scenarios": ["order"]
+        "stories": [
+          { "id": "shop-pages--coffee" },
+          { "id": "shop-pages--sold-out", "label": "Sold out" }
+        ],
+        "scenarios": ["order", "leave"]
       }
     },
     {
@@ -26,10 +32,19 @@
         "stories": [{ "id": "shop-pages--thanks" }],
         "scenarios": ["order"]
       }
+    },
+    {
+      "id": "left",
+      "data": {
+        "label": "See you",
+        "noStoryReason": "Planned for May",
+        "scenarios": ["leave"]
+      }
     }
   ],
   "edges": [
     { "id": "buy", "source": "coffee", "target": "checkout", "label": "To the cart" },
-    { "id": "order", "source": "checkout", "target": "thanks", "label": "Order" }
+    { "id": "order", "source": "checkout", "target": "thanks", "label": "Order" },
+    { "id": "leave", "source": "coffee", "target": "left", "label": "Close" }
   ]
 }

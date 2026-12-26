@@ -8,6 +8,7 @@ import { routeOf, besideLine } from '../lines/route';
 import { shiftOf, wayShift } from '../lines/shift';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { Overlaid } from '../shapes/overlaid';
+import { fainter } from '../shapes/passing';
 import {
   cornersOn,
   familyOf,
@@ -19,7 +20,6 @@ import {
   type Family,
   type Placed,
 } from '../shapes/place';
-import { ruledThings } from '../shapes/ruling';
 import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
 import { cutBox, cutting } from './cutting';
@@ -121,7 +121,7 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   // With and without formulas, the same text looks different
   const before = (last?.page.math === true) === (page.math === true) ? last : undefined;
   const family = familyOf(page.things);
-  const looking = familyOf(ruledThings(page));
+  const looking = familyOf(fainter(page, options.scenario));
   const step = before && stepFrom(before, page, family);
   const order = step?.order ?? painted(family);
   const taken = step === undefined ? undefined : before;

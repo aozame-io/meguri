@@ -1,4 +1,10 @@
-import { DiagramView, workflowOf, type Diagram, type StepState } from 'meguri/react';
+import {
+  DiagramView,
+  workflowOf,
+  type Diagram,
+  type StepState,
+  type WorkflowStep,
+} from 'meguri/react';
 import { useMemo, useState } from 'react';
 
 import { check, PEOPLE } from './flow';
@@ -34,13 +40,16 @@ function wayOf(diagram: Diagram, amount: number, approvals: number) {
 export function Claim({ diagram }: { diagram: Diagram }) {
   const [amount, setAmount] = useState(1200);
   const [approvals, setApprovals] = useState(1);
+  const [pressed, setPressed] = useState<string>();
   const problems = useMemo(() => check?.(workflowOf(diagram)) ?? [], [diagram]);
   const { looks, waits } = useMemo(
     () => wayOf(diagram, amount, approvals),
     [diagram, amount, approvals],
   );
   if (problems.length > 0) return <p>The flow is not ready: {problems[0]?.text}</p>;
-  const who = Object.entries(PEOPLE).find(([id]) => id === waits?.data['approver'])?.[1];
+  const nameOf = (step?: WorkflowStep) =>
+    Object.entries(PEOPLE).find(([id]) => id === step?.data['approver'])?.[1];
+  const step = workflowOf(diagram).steps.find(({ id }) => id === pressed);
   return (
     <>
       <p>
@@ -57,7 +66,9 @@ export function Claim({ diagram }: { diagram: Diagram }) {
           />
         </label>
       </p>
-      <p role="status">{waits === undefined ? 'It is paid.' : `It waits for: ${who ?? ''}`}</p>
+      <p role="status">
+        {waits === undefined ? 'It is paid.' : `It waits for: ${nameOf(waits) ?? ''}`}
+      </p>
       <p>
         <button
           type="button"
@@ -70,7 +81,17 @@ export function Claim({ diagram }: { diagram: Diagram }) {
           Start again
         </button>
       </p>
-      <DiagramView label="How far the claim is" diagram={diagram} states={looks} />
+      <DiagramView
+        label="How far the claim is"
+        diagram={diagram}
+        states={looks}
+        onPress={({ id }) => setPressed(id)}
+      />
+      <p role="status">
+        {step === undefined
+          ? 'Press a step to read more about it.'
+          : [step.text, looks[step.id]?.says ?? 'Not yet', nameOf(step)].filter(Boolean).join(', ')}
+      </p>
     </>
   );
 }

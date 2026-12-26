@@ -29,3 +29,14 @@ export async function goToMistake({ canvas, canvasElement, userEvent }: Steps): 
   await userEvent.click(canvas.getByRole('application', { name: 'Drawing' }));
   await canvas.findByRole('button', wrong);
 }
+
+/** Presses one step with the pointer, and the next one with the keyboard. */
+export async function openStep({ canvas, userEvent }: Steps): Promise<void> {
+  const status = canvas.getByRole('status');
+  await userEvent.click(await canvas.findByRole('button', { name: /^Request/u }));
+  await waitFor(() => expect(status).toHaveTextContent('You pressed'));
+  const before = status.textContent;
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  await waitFor(() => expect(status.textContent).not.toBe(before));
+}
