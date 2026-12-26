@@ -114,11 +114,11 @@ describe('answering', () => {
   test('a press on the sign opens it; a reply, and settling it', async () => {
     const opened = await open({ diagram: await pair([BY_KEN]), author: 'Mika' });
     await openFirst();
+    // That of somebody else is not one's own to delete
+    expect(one(PANEL).textContent).not.toContain('Delete');
     await write('Reply', 'Yes', 'Send');
     expect(commentsOf(opened)[0]?.replies).toMatchObject([{ by: 'Mika', text: 'Yes' }]);
     expect(one(PANEL).textContent).toContain('Yes');
-    // That of somebody else is not one's own to delete
-    expect(one(PANEL).textContent).not.toContain('Delete');
     await click('Settle');
     expect(commentsOf(opened)[0]?.done).toBe(true);
     await signs();

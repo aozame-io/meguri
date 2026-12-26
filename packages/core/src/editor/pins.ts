@@ -1,4 +1,4 @@
-import { middle, turned, type Point } from '../canvas/geometry';
+import { add, middle, minus, turned, type Point } from '../canvas/geometry';
 /** The signs of comments on the drawing: buttons over it, in the same size at every zoom, and the press that puts a new one. */
 import type { Drag, Pressed } from '../canvas/gestures';
 import { toScreen, toSheet, type View } from '../canvas/view';
@@ -7,6 +7,7 @@ import type { Scene } from '../draw/scene';
 import { pointOn } from '../shapes/place';
 import type { Editor } from './editor';
 import { thingAt } from './picking';
+import { STEPS } from './shapingHands';
 
 export type Pin = CommentPlace & {
   readonly id: string;
@@ -19,6 +20,8 @@ export type Pin = CommentPlace & {
 export type PinOptions = {
   readonly pins: () => readonly Pin[];
   readonly onPress: (id: string) => void;
+  /** Where a sign was moved to. Left out, they stay. */
+  readonly onMove?: ((id: string, place: CommentPlace) => void) | undefined;
 };
 
 /** On the sheet. `undefined` while the shape that it goes with is not there or not seen. */
@@ -60,23 +63,92 @@ export const commenting = (
   },
 });
 
+/** The sign of what is still written: it has no comment to move. */
+export const DRAFT_PIN = '+';
+/** How far a press may slip, in pixels. */
+const SLOP = 4;
+const pointOf = ({ clientX, clientY }: PointerEvent): Point => ({ x: clientX, y: clientY });
+
 export type PinLayer = {
   draw: (scene: Scene, view: View) => void;
   holds: (target: EventTarget | null) => boolean;
   destroy: () => void;
 };
-export function createPins(host: HTMLElement, { pins, onPress }: PinOptions): PinLayer {
+export function createPins(
+  host: HTMLElement,
+  editor: Editor,
+  { pins, onPress, onMove }: PinOptions,
+): PinLayer {
   const layer = host.ownerDocument.createElement('div');
   layer.className = 'meguri-pins';
   host.append(layer);
   const shown = new Map<string, HTMLButtonElement>();
-  const add = (id: string): HTMLButtonElement => {
+  /** The sign that is dragged: where the pointer took it, and how far it is by now. */
+  let held: { id: string; from: Point; by: Point; hasMoved: boolean } | undefined;
+  /** The click that comes after a drag opens nothing. */
+  let dropped: string | undefined;
+  const spotNow = (id: string): Point | undefined => {
+    const pin = pins().find((one) => one.id === id);
+    return pin && spotOfComment(editor.scene(), pin);
+  };
+  const letGo = (): void => {
+    held = undefined;
+    editor.set({});
+  };
+  /** The thing below a place of the window, as if no sign were there. */
+  const below = (x: number, y: number): string | undefined => {
+    const all = host.ownerDocument.elementsFromPoint(x, y);
+    return thingAt(all.find((one) => host.contains(one) && !layer.contains(one)) ?? null);
+  };
+  const holdMoves = (id: string, button: HTMLButtonElement, move: NonNullable<typeof onMove>) => {
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || id === DRAFT_PIN) return;
+      button.setPointerCapture(event.pointerId);
+      dropped = undefined;
+      held = { id, from: pointOf(event), by: { x: 0, y: 0 }, hasMoved: false };
+    });
+    button.addEventListener('pointermove', (event) => {
+      if (held?.id !== id) return;
+      const by = minus(pointOf(event), held.from);
+      const hasMoved = held.hasMoved || Math.hypot(by.x, by.y) > SLOP;
+      held = { ...held, by, hasMoved };
+      if (hasMoved) editor.set({});
+    });
+    button.addEventListener('pointerup', () => {
+      const [was, spot] = [held, spotNow(id)];
+      if (was?.id !== id) return;
+      if (!was.hasMoved || spot === undefined) {
+        held = undefined;
+        return;
+      }
+      // Its corner is what stands on the place, and not the pointer
+      const { view } = editor.state();
+      const at = add(toScreen(view, spot), was.by);
+      const { left, top } = host.getBoundingClientRect();
+      move(id, placeAt(editor.scene(), below(left + at.x, top + at.y), toSheet(view, at)));
+      letGo();
+      dropped = id;
+    });
+    button.addEventListener('pointercancel', letGo);
+    button.addEventListener('keydown', (event) => {
+      const by = STEPS[event.key];
+      const [pin, spot] = [pins().find((one) => one.id === id), spotNow(id)];
+      if (by === undefined || pin === undefined || spot === undefined || id === DRAFT_PIN) return;
+      event.preventDefault();
+      const far = event.shiftKey ? 1 : 10;
+      move(id, placeAt(editor.scene(), pin.on, add(spot, { x: by.x * far, y: by.y * far })));
+    });
+  };
+  const buttonFor = (id: string): HTMLButtonElement => {
     const button = host.ownerDocument.createElement('button');
     button.type = 'button';
     button.className = 'meguri-pin';
-    button.addEventListener('click', () => {
-      onPress(id);
+    button.addEventListener('click', (event) => {
+      const isDrop = dropped === id && event.detail !== 0;
+      dropped = undefined;
+      if (!isDrop) onPress(id);
     });
+    if (onMove !== undefined) holdMoves(id, button, onMove);
     shown.set(id, button);
     layer.append(button);
     return button;
@@ -88,11 +160,14 @@ export function createPins(host: HTMLElement, { pins, onPress }: PinOptions): Pi
         const spot = spotOfComment(scene, pin);
         if (spot === undefined) return;
         left.delete(pin.id);
-        const button = shown.get(pin.id) ?? add(pin.id);
+        const button = shown.get(pin.id) ?? buttonFor(pin.id);
         if (button.textContent !== pin.sign) button.textContent = pin.sign;
         button.setAttribute('aria-label', pin.label);
         button.setAttribute('aria-pressed', String(pin.isOpen));
-        const { x, y } = toScreen(view, spot);
+        const at = toScreen(view, spot);
+        const isHeld = held?.id === pin.id && held.hasMoved;
+        const { x, y } = isHeld && held !== undefined ? add(at, held.by) : at;
+        button.toggleAttribute('data-held', isHeld);
         button.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
       });
       left.forEach((id) => {

@@ -8,6 +8,8 @@ export type Remark = {
   /** When, as in `2026-12-24T09:30:00.000Z`. */
   readonly at: string;
   readonly text: string;
+  /** Whether it was put in other words since then. */
+  readonly edited?: boolean | undefined;
 };
 export type CommentPlace = {
   /** The shape that it goes with. */

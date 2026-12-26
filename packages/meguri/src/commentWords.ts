@@ -22,6 +22,19 @@ export type CommentWords = {
   deleteComment: string;
   /** On the same button, once it was pressed. */
   deleteForGood: string;
+  findComments: string;
+  /** Whose are listed. */
+  commentsOf: string;
+  everybody: string;
+  allPages: string;
+  /** While some are there, but none that is looked for. */
+  noneFound: string;
+  onPage: (name: string) => string;
+  editComment: string;
+  keepComment: string;
+  /** Behind the time of one that was put in other words. */
+  edited: string;
+  movePin: string;
 };
 
 export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> = {
@@ -43,6 +56,16 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     showSettled: 'Show settled ones',
     deleteComment: 'Delete',
     deleteForGood: 'Delete for good',
+    findComments: 'Find in the comments',
+    commentsOf: 'By',
+    everybody: 'Everybody',
+    allPages: 'On all pages',
+    noneFound: 'No comment is like that.',
+    onPage: (name) => `Page “${name}”`,
+    editComment: 'Edit',
+    keepComment: 'Save',
+    edited: 'edited',
+    movePin: 'A sign can be dragged to another place, or moved with the arrow keys.',
   },
   ja: {
     comments: 'コメント',
@@ -62,6 +85,16 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     showSettled: '解決済みも表示',
     deleteComment: '削除',
     deleteForGood: '元に戻せません。削除する',
+    findComments: 'コメントを探す',
+    commentsOf: '書いた人',
+    everybody: '全員',
+    allPages: 'すべてのページ',
+    noneFound: '当てはまるコメントはありません。',
+    onPage: (name) => `ページ「${name}」`,
+    editComment: '直す',
+    keepComment: '保存',
+    edited: '直した',
+    movePin: '図の上の印は、ドラッグか矢印キーで動かせます。',
   },
   zh: {
     comments: '评论',
@@ -80,5 +113,15 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     showSettled: '显示已解决的评论',
     deleteComment: '删除',
     deleteForGood: '无法撤销，确认删除',
+    findComments: '查找评论',
+    commentsOf: '作者',
+    everybody: '所有人',
+    allPages: '所有页面',
+    noneFound: '没有符合的评论。',
+    onPage: (name) => `页面“${name}”`,
+    editComment: '编辑',
+    keepComment: '保存',
+    edited: '已编辑',
+    movePin: '图上的标记可以拖动，也可以用方向键移动。',
   },
 };

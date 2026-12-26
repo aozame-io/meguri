@@ -58,7 +58,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
-  const commenting = useComments(stage, words, panels.comments);
+  const commenting = useComments(stage, { words, on: panels.comments, author: props.author });
   const catalogs = useCatalogs(stage, props);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({

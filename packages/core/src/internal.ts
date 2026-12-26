@@ -100,6 +100,7 @@ export { offeredName } from './editor/moreShapes';
 export { PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
+export { DRAFT_PIN } from './editor/pins';
 export { darkOf } from './draw/dark';
 export { partsAt } from './editor/styles';
 export { type Change, type Difference } from './comparing';

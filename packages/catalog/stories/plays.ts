@@ -53,6 +53,7 @@ import {
   readCard,
   readNotes,
 } from './diagramReading';
+import { findComment } from './diagramRemarks';
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
@@ -110,6 +111,7 @@ export const plays = {
   cutTicket,
   drawnThings,
   fillCard,
+  findComment,
   findNoUndo,
   foldOrder,
   holdClose,

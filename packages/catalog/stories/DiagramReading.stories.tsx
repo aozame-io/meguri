@@ -44,6 +44,17 @@ export const NotesToBuild: Story = {
   play: inEnglish(plays.readNotes),
 };
 
+/** Comments are found by a word or by who wrote them. Who wrote one can put it in other words, and its sign goes where it is dragged. */
+export const FindingComments: Story = {
+  args: {
+    label: 'From shop to order',
+    defaultDiagram: samples.reviewed,
+    screens: samples.screens,
+    author: 'Mika',
+  },
+  play: inEnglish(plays.findComment),
+};
+
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   play: inEnglish(plays.findNoUndo),

@@ -7,12 +7,13 @@ import { onOutermost, type XmlElement } from './xml';
 const COMMENTS = 'meguriComments';
 
 const remark: Read<Remark> = (value, at) => {
-  const { need } = partsOf(value, at);
+  const { need, get } = partsOf(value, at);
   return {
     id: need('id', string),
     by: need('by', string),
     at: need('at', string),
     text: need('text', string),
+    ...(get('edited', flag, false) ? { edited: true } : {}),
   };
 };
 export const readComment: Read<Comment> = (value, at) => {
@@ -26,13 +27,24 @@ export const readComment: Read<Comment> = (value, at) => {
   };
 };
 /** As it is written, with what says nothing left out. */
-export const commentAs = ({ id, on, place, by, at, text, done, replies }: Comment): object => ({
+export const commentAs = ({
+  id,
+  on,
+  place,
+  by,
+  at,
+  text,
+  edited,
+  done,
+  replies,
+}: Comment): object => ({
   id,
   on,
   place: [place.x, place.y],
   by,
   at,
   text,
+  edited: edited === true ? true : undefined,
   done: done === true ? true : undefined,
   replies: replies.length === 0 ? undefined : replies,
 });
