@@ -110,6 +110,17 @@
     border: 0;
   }
 
+  .meguri-screen > .meguri-screen-reason {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    margin: 0;
+    overflow: hidden;
+    font: 20px/1.5 var(--najimu-font, sans-serif);
+    color: light-dark(#5a6472, #a8b1bf);
+    text-align: center;
+  }
+
   /* Shapes and lines that stand before a screen (editor/front.ts). The order of the screens is their z-index too */
   .meguri-front {
     position: absolute;
@@ -485,6 +496,21 @@
     background: light-dark(#fff, #1a1a1a);
     border: 0;
     border-radius: var(--najimu-radius-s, 4px);
+  }
+
+  /* The dot or the number of a line in a list, which ends just before the text */
+  .meguri-field > [data-sign]::before {
+    box-sizing: border-box;
+    display: inline-block;
+    width: var(--sign-place);
+    padding-inline-end: var(--sign-gap);
+    margin-inline-start: calc(-1 * var(--sign-place));
+    font-size: var(--sign-size);
+    line-height: 0;
+    color: var(--sign-color, inherit);
+    text-align: end;
+    white-space: pre;
+    content: attr(data-sign) / "";
   }
 
   /* The page gives it a size and a place. A grid of one cell, so that this asks for no `position` */

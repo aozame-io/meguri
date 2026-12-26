@@ -1,4 +1,5 @@
 /** Texts of which each piece can look another way: parts of them, and what is changed about those. */
+import type { ListKind } from './lists';
 import type { RichText, Run, TextLook, Thing } from './model';
 
 /** How letters look, where that is not as the whole text. */
@@ -11,11 +12,23 @@ export type LettersSeen = {
   readonly strike: boolean;
   readonly color: string | undefined;
   readonly size: number | undefined;
+  /** The kind of list that the lines with these letters are in. */
+  readonly list?: ListKind | undefined;
 };
 
 const SIGNS = ['bold', 'italic', 'underline', 'strike'] as const;
 export type LetterSign = (typeof SIGNS)[number];
-const KEYS = [...SIGNS, 'color', 'size', 'family', 'back', 'level', 'align'] as const;
+const KEYS = [
+  ...SIGNS,
+  'color',
+  'size',
+  'family',
+  'back',
+  'level',
+  'align',
+  'list',
+  'depth',
+] as const;
 const alike = (a: Letters, b: Letters): boolean => KEYS.every((key) => a[key] === b[key]);
 export const sameLetters = (a: RichText, b: RichText): boolean =>
   a.length === b.length &&

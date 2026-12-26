@@ -1,0 +1,58 @@
+/** What the editor knows beside the drawing: how far it is in its steps, what is seen, and what the pointer does. */
+import { begin, type History } from '../canvas/history';
+import type { View } from '../canvas/view';
+import type { Page } from '../model';
+import type { LettersSeen } from '../runs';
+import { NO_VEILS, type Veils } from './acting';
+import type { Moment } from './moments';
+import type { Shaping } from './shaping';
+import type { Standard } from './standard';
+
+export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
+export type EditorState = {
+  readonly history: History<Moment>;
+  /** The page as it looks in the middle of a drag, before that is an edit. */
+  readonly draft: Page | undefined;
+  readonly view: View;
+  readonly tool: ToolName;
+  /** The thing whose text is being typed. */
+  readonly typing: string | undefined;
+  /** How the chosen letters of it look. */
+  readonly letters: LettersSeen | undefined;
+  readonly shaping: Shaping | undefined;
+  /** The picture that the handles cut now. */
+  readonly cropping: string | undefined;
+  readonly fixed: boolean;
+  /** What links have shown and hidden in a drawing that is only looked at. */
+  readonly veils: Veils;
+  /** Whether the paper is white in the dark theme too. */
+  readonly whitePaper: boolean;
+  /** The id of a scenario that stands out from what it does not pass. */
+  readonly scenario: string | undefined;
+  /** Whether what flows along the lines stands still. */
+  readonly still: boolean;
+  /** The layer that new things go into, while it can be seen and changed. */
+  readonly layer: string | undefined;
+  /** What new things look like. */
+  readonly standard: Standard;
+};
+
+const FIRST_VIEW: View = { x: -40, y: -40, scale: 1 };
+
+export const beginning = (moment: Moment): EditorState => ({
+  history: begin(moment),
+  draft: undefined,
+  view: FIRST_VIEW,
+  tool: 'select',
+  typing: undefined,
+  letters: undefined,
+  shaping: undefined,
+  cropping: undefined,
+  fixed: false,
+  veils: NO_VEILS,
+  whitePaper: false,
+  scenario: undefined,
+  still: false,
+  layer: undefined,
+  standard: {},
+});

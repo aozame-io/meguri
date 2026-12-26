@@ -190,7 +190,10 @@ less motion, the screens change at once.
 
 Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
 drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with
-the screens at its ends.
+the screens at its ends. The prop `scenario` takes one of these ids and draws faintly what the scenario does not pass.
+
+While there is no screen for a shape, its data `noStoryReason` can say why, such as “Planned for May”. The shape shows
+that text.
 
 ## In a Soroe catalog
 
@@ -205,6 +208,9 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 
 In `soroe dev`, “Save” writes the changes and the comments into the file. A built catalog has no server to save with, so
 the page is only looked at there. The files are looked for in `src/`; the option `flowGlob` names another place.
+
+Above the drawing is a list of the scenarios in the file. Below it all screens and moves are written as a list, with
+links to the stories. Where a screen has several stories, a built catalog lets you choose there which one is shown.
 
 The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
@@ -627,6 +633,19 @@ style. diagrams.net has neither of these two: it keeps them in the file, and dra
 A part of a text can look another way. While you write, choose some letters: the buttons beside the field make them bold, larger, smaller or
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
 set in the format panel is for the whole text, and takes the place of what its parts had.
+
+### Lists
+
+“List with dots” and “List with numbers” under “Text” in the format panel put a sign before each line. While you write, the same
+buttons beside the field do so for the chosen lines. Or begin a line with `-` or `1.` and a space, and the list is there.
+
+- Enter begins the next point. In an empty one it ends the list.
+- Tab puts a line one step further in, and Shift+Tab back out. The numbers there are letters, and dots become circles.
+- Shift+Enter goes on below a point, without a sign.
+- Backspace at the start of a line takes its sign away.
+
+A `.drawio` file has them as the lists of HTML (`ul` and `ol`), which diagrams.net shows too. In the values of a drawing, a piece
+of a text says `list: 'dot'` or `'number'`, and `depth` for the steps.
 
 ## Lining up, groups and layers
 
@@ -1203,6 +1222,8 @@ export default function Shown({ diagram }: { diagram: Diagram }) {
 }
 ```
 
+To only show a drawing, without moving about in it, [`DiagramView`](workflow.md#how-far-it-is) is much lighter.
+
 ## A picture without the editor
 
 `drawSvg` gives a page as the text of an SVG file. It also runs on a server, where the widths of texts are
@@ -1257,7 +1278,7 @@ is dark by itself looks the same in both themes, and pictures are not changed.
 
 With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
-`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`.
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
 
 ## Large drawings
 
@@ -1314,6 +1335,7 @@ The icons of cloud services, and working on a drawing together.
 | `formulas`          | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                                                                                         |
 | `screens`           | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.                                                                    |
 | `screenList`        | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                                                                                              |
+| `scenario`          | `string`                                | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                                                                                           |
 | `author`            | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                                                                                                  |
 | `name`              | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                                                                                            |
 | `readOnly`          | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                                                                                         |

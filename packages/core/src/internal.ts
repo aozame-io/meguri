@@ -49,7 +49,13 @@ export { darkOf } from './draw/dark';
 export { partsAt } from './editor/styles';
 export { hasStyles, stylesFor } from './style';
 export { type TableAxis } from './editor/tableEdits';
-export { lookSeen, withTableLook, withTableText } from './editor/tableLooks';
+export {
+  listsSeen,
+  lookSeen,
+  withTableList,
+  withTableLook,
+  withTableText,
+} from './editor/tableLooks';
 export { LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';

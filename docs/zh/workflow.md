@@ -166,3 +166,80 @@ export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
 - `joins` 回答是否可以从一个步骤向另一个步骤画线。画线时，不能连接的步骤会显示红框，在那里松开则不会生成线。步骤旁边的箭头只会添加允许接在后面的步骤；后面不能接任何步骤时，不显示箭头。对于尚未创建的步骤也会询问，此时 `id` 为 `''`。
 - `check` 在每次编辑后接收当前页面的工作流，形式与 `workflowOf` 相同。把发现的问题写在 `text` 中，在 `on` 中填入步骤或线的 id，图上的对应位置就会出现标记。没有选中任何内容时，面板会列出所有问题，点按即可跳转到该处。
 - 两者都不会阻止保存有错误的图，因为工作流常常会在未完成时保存。粘贴的内容，或在制定规则之前绘制的内容，也可能不符合 `joins`。运行工作流之前，请在服务器上也用 `check?.(workflowOf(diagram))` 检查。
+
+## 显示进行到哪一步
+
+`DiagramView` 只用于显示图。传入 `states` 后，每个步骤会按各自的状态显示。
+
+```tsx file=Progress.tsx
+import { DiagramView, readDiagram, type StepState } from 'meguri/react';
+import { use, useMemo } from 'react';
+
+type State = 'done' | 'waiting' | 'sentBack';
+const LOOKS: Record<State, StepState> = {
+  done: { fill: '#d5e8d4', stroke: '#2d7600', says: 'Approved' },
+  waiting: { fill: '#fff2cc', stroke: '#9a6700', strokeWidth: 3, says: 'Waiting' },
+  sentBack: { fill: '#f8cecc', stroke: '#b0201a', dash: [4, 3], says: 'Sent back' },
+};
+
+type Props = {
+  /** The saved drawing, once: another promise would load it again. */
+  drawing: ReturnType<typeof readDiagram>;
+  /** From what runs the flow, by the ids of the steps. */
+  states: Record<string, State>;
+};
+export function Progress({ drawing, states }: Props) {
+  const looks = useMemo(
+    () => Object.fromEntries(Object.entries(states).map(([id, state]) => [id, LOOKS[state]])),
+    [states],
+  );
+  return <DiagramView label="Expenses of June" diagram={use(drawing)} states={looks} />;
+}
+```
+
+- 状态中可以写 `fill`、`stroke`、`strokeWidth`、`dash`、`opacity` 中需要更改的项，以及 `says`。`says` 是显示在步骤文字下方的一两个词。有些人难以分辨颜色，屏幕阅读器也不会读出颜色，所以请不要省略。线也有 id，同样可以传入状态。
+- 图会成为页面中的一张图片。只使用它的页面不会加载编辑器：压缩后的脚本约 100 KB，加上 `readDiagram` 约 120 KB；而编辑器约 330 KB，还需要样式。`DiagramView` 既不需要样式，也不需要 `UiProvider`。
+- 服务器生成的首个 HTML 中也包含图。文字宽度在服务器上是估算的，在浏览器中会于显示之前重新测量。
+- 宽度会占满所在位置，但不超过原始大小。在手机上显示较宽的图时，请放入带有 `overflow-x: auto` 的元素，并通过 `className` 设置 `min-width`。
+- 颜色跟随页面的 `color-scheme`，在深色主题中会变为深色。`paper="white"` 则始终显示在白纸上。
+- 需要移动查看大图时，请改用 `<DiagramEditor readOnly />`。用于邮件或 PDF 时，先用 `withStates(diagram, states)` 得到带有状态的图，再传给 `drawPng` 或 `drawSvg`。
+
+| Prop        | 类型                           | 说明                                         |
+| ----------- | ------------------------------ | -------------------------------------------- |
+| `label`     | `string`                       | 用几个词说明这是什么图，供屏幕阅读器使用     |
+| `diagram`   | `Diagram`                      | 图                                           |
+| `page`      | `number`                       | 第几页，从 0 开始。省略时为第一页            |
+| `states`    | `StepStates`                   | 各步骤和线的状态，以 id 为键                 |
+| `onPress`   | `(step: WorkflowStep) => void` | 步骤被按下时。传入后，每个步骤都是按钮       |
+| `paper`     | `'theme' \| 'white'`           | 使用页面主题的颜色，或白纸。省略时为 `theme` |
+| `className` | `string`                       | 用于在页面中的布局                           |
+
+### 按下步骤时
+
+传入 `onPress` 后，应用会得知哪个步骤被按下，例如用来显示谁在何时批准。
+
+```tsx file=Pressed.tsx
+import { DiagramView, type Diagram, type WorkflowStep } from 'meguri/react';
+import { useState } from 'react';
+
+export function Pressed({ diagram }: { diagram: Diagram }) {
+  const [step, setStep] = useState<WorkflowStep>();
+  return (
+    <>
+      <DiagramView label="Expenses of June" diagram={diagram} onPress={setStep} />
+      <p role="status">
+        {step === undefined ? '' : `${step.text}: ${step.data['approver'] ?? ''}`}
+      </p>
+    </>
+  );
+}
+```
+
+- 收到的步骤与 `workflowOf` 返回的相同：`id`、`kind`、`text`、`data`、`box`。按下步骤中的图标等内容，也算按下该步骤。
+- 每个步骤都会成为按钮：用 Tab 键依次移动，用 Enter 键或空格键按下，屏幕阅读器会读出步骤的文字和 `says`。状态改变后，焦点仍留在同一步骤上。
+- 线不会成为按钮。按钮中不能包含链接，因此步骤上的链接会被去掉。
+- 不传 `onPress` 时，图仍只是一张图片，Tab 键也不会停留。
+
+## 完整示例
+
+[`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) 是包含以上全部内容的小型 React 应用：可以逐步审批一份申请，用来修改流程的编辑器只在打开时才加载。
