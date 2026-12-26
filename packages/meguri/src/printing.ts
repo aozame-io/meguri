@@ -2,7 +2,7 @@
  * Prints the drawing through the browser, whose window for that also saves it as a PDF: with lines and letters that stay
  * sharp, and a text that can be searched.
  */
-import { type Diagram, drawSvg, type Formulas } from '@meguri-dev/core';
+import { type Diagram, drawSvg, type Formulas, type ScreenPictures } from '@meguri-dev/core';
 import { mark, svgText } from '@meguri-dev/core/internal';
 
 import { lay, svgSize, type PaperLook } from './sheets';
@@ -22,18 +22,24 @@ const px = (value: number): string => `${value.toFixed(3)}px`;
 
 type Printed = { style: string; body: string };
 
+/** What the drawing needs beside itself. */
+export type PrintedWith = {
+  readonly formulas?: Formulas | undefined;
+  readonly screens?: ScreenPictures | undefined;
+};
 /** The page as a picture, as it is on the paper. */
 export const pageForPrint = (
   diagram: Diagram,
   page: number,
   isOnPaper: boolean,
-  formulas: Formulas | undefined,
+  { formulas, screens }: PrintedWith,
 ): string =>
   drawSvg(diagram, {
     page,
     background: diagram.pages[page]?.background ?? '#ffffff',
     margin: isOnPaper && diagram.pages[page]?.slide === undefined ? EDGE : undefined,
     formulas,
+    screens,
   });
 
 /** A sheet that is as large as the picture. */
@@ -73,12 +79,12 @@ function onPaper(svg: string, name: string, look: PaperLook): Printed {
 export function printed(
   diagram: Diagram,
   name: string,
-  formulas?: Formulas,
+  given: PrintedWith = {},
   { page: only, paper }: PrintLook = {},
 ): string {
   const pages = diagram.pages.flatMap((_, i) => {
     if (only !== undefined && only !== i) return [];
-    const svg = pageForPrint(diagram, i, paper !== undefined, formulas);
+    const svg = pageForPrint(diagram, i, paper !== undefined, given);
     const sheet = `p${String(i)}`;
     return [paper === undefined ? ownSheet(svg, sheet) : onPaper(svg, sheet, paper)];
   });
@@ -99,7 +105,7 @@ export function printed(
 export function printDiagram(
   diagram: Diagram,
   name: string,
-  formulas?: Formulas,
+  given?: PrintedWith,
   look?: PrintLook,
 ): void {
   const page = document;
@@ -108,7 +114,7 @@ export function printDiagram(
   // Not `hidden`: Firefox prints nothing then
   frame.style.cssText = 'position:fixed;inset:auto 0 0 auto;width:0;height:0;border:0';
   frame.ariaHidden = 'true';
-  frame.srcdoc = printed(diagram, name, formulas, look);
+  frame.srcdoc = printed(diagram, name, given, look);
   frame.addEventListener('load', () => {
     const view = frame.contentWindow;
     view?.addEventListener('afterprint', () => frame.remove());

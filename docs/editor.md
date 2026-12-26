@@ -140,7 +140,7 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
   changes: words, spaces, line ends and other code blocks.
 - Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from a sequence, state, class or entity relationship diagram is not saved either.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram, or from a mind map, is not saved either.
 - A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
@@ -275,7 +275,7 @@ export default function OurTemplates() {
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
-  relationship diagram or a sequence diagram
+  relationship diagram, a sequence diagram or a mind map
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side
 - `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
@@ -338,6 +338,8 @@ sizes and shadows, stays in the drawing.
 - In a sequence diagram, the higher message comes first in the text, and the lifelines follow from left to right. A message
   that is drawn in a frame is told in that frame. Only a line between two lifelines is a message. Colors of lifelines and
   messages stay in the drawing.
+- In a mind map, a shape that you join to another one comes from it in the text. Colors, a second line to the same shape and texts
+  on lines stay in the drawing.
 
 All that is typed until you leave the field is one step to go back. When a line cannot be read, its number is shown, and the
 drawing stays as it was.
@@ -1119,8 +1121,10 @@ export default function WithCatalog() {
   a text would be dropped. It stays in the drawing and in the copied code.
 - **A newer catalog** is used the next time the drawing is opened. The drawing holds only what was set, so all else follows
   the catalog. When a story or a prop is gone, the panel says so, and what was set stays in the file.
-- **Pictures, prints and other programs** show a dashed box with the name of the component: a browser does not let a page take a
-  picture of a frame.
+- **Pictures and prints** show the components themselves where the editor is a page of that catalog, once they have been in
+  sight on the page that is open. Fonts from files, and pictures from other sites, are left out. Of a catalog at another
+  address they show a dashed box with the name of the component and what was set: a browser lets no page look into a
+  frame from elsewhere. Other programs show the box with the name.
 
 ## Tables
 

@@ -1,5 +1,6 @@
-/** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
+/** What the page around it gives the drawing on the screen, and what it gets back. */
+import type { ScreenPictures } from '../draw/standIns';
 import type { Diagram } from '../model';
 import type { WorkflowRules } from '../workflow/workflow';
 import type { Commands, Stamp } from './commands';
@@ -54,6 +55,8 @@ export type Stage = {
   pinsOn: (options: PinOptions | undefined) => void;
   /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
   enter: (id: string | undefined) => boolean;
+  /** Pictures of the real screens that have been in sight on this page, for `drawSvg`. Those of other sites are not among them. */
+  screenPictures: () => Promise<ScreenPictures>;
   /** Asks for the real screens again that there was nothing for, as when a catalog has been opened since. */
   renewScreens: () => void;
   /** Draws from now on: the place for the drawing has the size that it keeps. */
