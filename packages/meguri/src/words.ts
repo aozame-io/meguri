@@ -37,6 +37,7 @@ import type { RuleWords } from './ruleWords';
 import type { SeveralWords } from './severalWords';
 /** The words of the editor. `words` of the editor replaces any of them. */
 import type { ShapeKind } from './shapeKinds';
+import type { SheetWords } from './sheetWords';
 import type { SlideWords } from './slideWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
@@ -81,6 +82,7 @@ export type DiagramWords = AboutWords &
   PictureWords &
   PictureLookWords &
   PrintWords &
+  SheetWords &
   LayoutWords &
   FindWords &
   KindWords &

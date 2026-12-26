@@ -48,6 +48,29 @@ const PIXELS = 96 / 25.4;
 const sheetsFor = (length: number, each: number): number =>
   Math.max(1, Math.ceil(length / each - 0.001));
 
+/** A sheet of a page, whose sizes are in hundredths of an inch, in millimetres. */
+export const mmOf = (side: number): number => side * 0.254;
+export const paperFrom = (mm: number): number => Math.round(mm / 0.254);
+/** The sheets that a page has itself. The picture is as large as all of them. */
+export function laidAs(
+  [width, height]: readonly [number, number],
+  paper: { readonly width: number; readonly height: number },
+): Laid {
+  const scale = 0.96;
+  return {
+    width: mmOf(paper.width),
+    height: mmOf(paper.height),
+    margin: 0,
+    wide: paper.width * scale,
+    high: paper.height * scale,
+    columns: sheetsFor(width, paper.width),
+    rows: sheetsFor(height, paper.height),
+    scale,
+    left: 0,
+    top: 0,
+  };
+}
+
 /** The sheets for a drawing of that size. */
 export function lay([width, height]: readonly [number, number], look: PaperLook): Laid {
   const [short, long] = PAPERS[look.paper];

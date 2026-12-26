@@ -34,6 +34,7 @@ import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
+import { SHEET_WORDS } from './sheetWords';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
@@ -76,6 +77,7 @@ export const zh: DiagramWords = {
   ...PICTURE_WORDS.zh,
   ...PICTURE_LOOK_WORDS.zh,
   ...PRINT_WORDS.zh,
+  ...SHEET_WORDS.zh,
   ...LAYOUT_WORDS.zh,
   ...FIND_WORDS.zh,
   ...KIND_WORDS.zh,
