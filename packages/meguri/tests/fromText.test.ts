@@ -54,30 +54,6 @@ test('puts the diagram on the page as one step, and says what it cannot read', a
   await click('Undo');
   expect(kinds(thingsOf(editor.now()))).toBe('');
 });
-test('the text can be edited later, and changes the diagram as one step', async () => {
-  const editor = await open();
-  const dialog = one('dialog:has(textarea)');
-  if (!(dialog instanceof HTMLDialogElement)) throw new TypeError('no dialog');
-  dialog.showModal();
-  write('graph TD\n  a --> b');
-  await click('Insert');
-  await flush();
-  const field = one('[aria-label="Made from a text"] textarea');
-  if (!(field instanceof HTMLTextAreaElement)) throw new TypeError('no field');
-  expect(field.value).toBe('graph TD\n  a --> b');
-  field.value = 'graph TD\n  a ->';
-  await click('Apply');
-  expect(field.closest('dialog')?.textContent).toContain('Line 2 could not be read.');
-  field.value = 'graph TD\n  a --> b --> c';
-  await click('Apply');
-  await flush();
-  expect(kinds(thingsOf(editor.now()))).toBe('group rectangle rectangle rectangle line line');
-  await click('Undo');
-  await flush();
-  expect(kinds(thingsOf(editor.now()))).toBe('group rectangle rectangle line');
-  const again = one('[aria-label="Made from a text"] textarea');
-  expect(again instanceof HTMLTextAreaElement && again.value).toBe('graph TD\n  a --> b');
-});
 test('is not there to look at only', async () => {
   await open({ readOnly: true });
   expect(document.querySelector('dialog textarea')).toBeNull();

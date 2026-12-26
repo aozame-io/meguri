@@ -14,6 +14,9 @@ export type AddonOptions = {
   author?: string;
 };
 
+/** What soroe adds to the options: the folder of the project. Up to 0.1.0-alpha.9 it does not. */
+type Given = AddonOptions & { root?: string };
+
 const indexer: Indexer = {
   test: /\.flow\.json$/u,
   async createIndex(file) {
@@ -42,8 +45,8 @@ export const experimental_indexers = (existing: Indexer[] = []): Indexer[] => [
 
 export const previewAnnotations = async (
   entries: string[] = [],
-  { playsGlob = 'src/**/*.plays.json' }: AddonOptions = {},
-): Promise<string[]> => [...entries, await previewFor(playsGlob)];
+  { playsGlob = 'src/**/*.plays.json', root }: Given = {},
+): Promise<string[]> => [...entries, await previewFor(playsGlob, root)];
 
 async function gitName(): Promise<string | undefined> {
   try {

@@ -6,7 +6,7 @@ import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
-import { layOnPaper, makePicture, writeLook } from './diagramFiles';
+import { layOnPaper, makePicture, writeBeside, writeLook } from './diagramFiles';
 import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
@@ -91,5 +91,6 @@ export const plays = {
   turnPaper,
   turnWrap,
   updateKit,
+  writeBeside,
   writeLook,
 };

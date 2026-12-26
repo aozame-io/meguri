@@ -25,6 +25,9 @@ export type FlowWords = {
   noStory: string;
   unknownStory: (id: string) => string;
   storyOf: (screen: string) => string;
+  playFailed: (name: string, error: string) => string;
+  /** What follows from that for the diagram. */
+  playsMissing: string;
 };
 
 const en: FlowWords = {
@@ -48,6 +51,8 @@ const en: FlowWords = {
   noStory: 'No story yet',
   unknownStory: (id) => `There is no story “${id}”`,
   storyOf: (screen) => `Story of ${screen}`,
+  playFailed: (name, error) => `The play function of “${name}” failed: ${error}`,
+  playsMissing: 'The screens after that are missing until it passes. Their places are kept.',
 };
 const ja: FlowWords = {
   save: '保存',
@@ -70,6 +75,8 @@ const ja: FlowWords = {
   noStory: 'ストーリーはまだありません',
   unknownStory: (id) => `ストーリー「${id}」がありません`,
   storyOf: (screen) => `${screen}のストーリー`,
+  playFailed: (name, error) => `「${name}」の play 関数が失敗しました：${error}`,
+  playsMissing: '直るまで、その先の画面は図に出ません。置いた場所は覚えています。',
 };
 const zh: FlowWords = {
   save: '保存',
@@ -91,6 +98,8 @@ const zh: FlowWords = {
   noStory: '尚无 story',
   unknownStory: (id) => `没有 story“${id}”`,
   storyOf: (screen) => `${screen}的 story`,
+  playFailed: (name, error) => `“${name}”的 play 函数失败：${error}`,
+  playsMissing: '修复之前，图中不会显示之后的页面。它们的位置会保留。',
 };
 export const wordsFor = (language: string): FlowWords =>
   language.startsWith('ja') ? ja : language.startsWith('zh') ? zh : en;

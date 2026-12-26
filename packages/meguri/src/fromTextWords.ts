@@ -10,10 +10,18 @@ export type FromTextWords = {
   madeOfText: string;
   /** The button there. */
   editItsText: string;
-  /** The title of the window that it opens. */
-  editText: string;
-  editTextHint: string;
-  applyText: string;
+  /** The panel with the text beside the drawing, and the ways to it. */
+  asText: string;
+  /** What is said of a text that also follows the drawing. */
+  bothWays: string;
+  /** What is said of one that does not. */
+  oneWay: string;
+  copyText: string;
+  /** For a page that no text made. */
+  makeText: string;
+  makeTextHint: string;
+  /** Several diagrams on the page were made of a text, and none is chosen. */
+  chooseTold: string;
   cancel: string;
   /** The text is none of the kinds that are known. */
   unknownText: string;
@@ -29,11 +37,17 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     fromTextField: 'Text',
     insert: 'Insert',
     madeOfText: 'Made from a text',
-    editItsText: 'Edit the text…',
-    editText: 'Edit the text',
-    editTextHint:
-      'What the text says differently is changed in the diagram. The rest stays as you made it, but shapes are laid out again when their sizes or places change.',
-    applyText: 'Apply',
+    editItsText: 'Edit the text',
+    asText: 'Edit as text',
+    bothWays:
+      'The drawing follows what you type, and the text what you draw. Places, sizes and shadows are only in the drawing.',
+    oneWay:
+      'The drawing follows what you type. What you change in the drawing does not come into this text.',
+    copyText: 'Copy the text',
+    makeText: 'Make a text of this page',
+    makeTextHint:
+      'This page has no text yet. It can become a flowchart of Mermaid: all on the page goes into one group, and you can change the text or the drawing.',
+    chooseTold: 'Choose one of the diagrams that were made from a text.',
     cancel: 'Cancel',
     unknownText:
       'This is none of these diagrams of Mermaid or PlantUML, no CREATE TABLE of SQL and no CSV table with rows.',
@@ -46,11 +60,16 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     fromTextField: 'テキスト',
     insert: '図に入れる',
     madeOfText: 'テキストから作った図',
-    editItsText: 'テキストを直す…',
-    editText: 'テキストを直す',
-    editTextHint:
-      'テキストで変えたところだけが図に反映され、手で変えた色などは残ります。図形の大きさや並びが変わるときは、全体を並べ直します。',
-    applyText: '反映',
+    editItsText: 'テキストを直す',
+    asText: 'テキストで直す',
+    bothWays:
+      'テキストを直すと図が変わり、図を直すとテキストも変わります。場所、大きさ、影は図にだけ残ります。',
+    oneWay: 'テキストを直すと図が変わります。図で変えたことは、このテキストには入りません。',
+    copyText: 'テキストをコピー',
+    makeText: 'このページをテキストにする',
+    makeTextHint:
+      'このページにはまだテキストがありません。Mermaid のフローチャートにすると、ページの中身が 1 つのグループに入り、テキストからも図からも直せます。',
+    chooseTold: 'テキストから作った図のどれかを選んでください。',
     cancel: 'キャンセル',
     unknownText:
       '対応している Mermaid と PlantUML の図、SQL の CREATE TABLE、行のある CSV の表のどれでもありません。',
@@ -63,11 +82,15 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     fromTextField: '文本',
     insert: '插入',
     madeOfText: '由文本生成的图',
-    editItsText: '编辑文本…',
-    editText: '编辑文本',
-    editTextHint:
-      '只有文本中改动的部分会反映到图中，手动修改的颜色等会保留。图形的大小或排列发生变化时，会重新排列全部图形。',
-    applyText: '应用',
+    editItsText: '编辑文本',
+    asText: '用文本编辑',
+    bothWays: '修改文本，图会随之变化；修改图，文本也会随之变化。位置、大小和阴影只保留在图中。',
+    oneWay: '修改文本，图会随之变化。在图上所做的修改不会写入这段文本。',
+    copyText: '复制文本',
+    makeText: '把此页面转为文本',
+    makeTextHint:
+      '此页面还没有文本。转为 Mermaid 流程图后，页面内容会放入一个组，之后既可以修改文本，也可以修改图。',
+    chooseTold: '请选择一个由文本生成的图。',
     cancel: '取消',
     unknownText:
       '这既不是受支持的 Mermaid 或 PlantUML 图，也不是 SQL 的 CREATE TABLE 语句或有数据行的 CSV 表格。',

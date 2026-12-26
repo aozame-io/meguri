@@ -33,6 +33,8 @@ export type FileMenuProps = {
   fromTextId: string;
   fromTemplateId: string;
   onTemplates: () => void;
+  /** Opens the text beside the drawing, or closes it. */
+  onText: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
@@ -89,7 +91,12 @@ export function FileMenu(props: FileMenuProps) {
                 onClick={props.onTemplates}
               />
             )}
-            {hasSteps ? null : <MenuItem title={words.fromText} opens={fromTextId} />}
+            {hasSteps ? null : (
+              <>
+                <MenuItem title={words.fromText} opens={fromTextId} />
+                <MenuItem title={words.asText} onClick={props.onText} />
+              </>
+            )}
             <MenuSeparator />
           </>
         )}

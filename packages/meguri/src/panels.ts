@@ -13,6 +13,8 @@ export type Panels = {
   format: boolean;
   comments: boolean;
   inspect: boolean;
+  /** The text that a diagram was made of. */
+  text: boolean;
   narrow: boolean;
   /** Narrow because it is low: a phone on its side. A panel goes beside the drawing there. */
   short: boolean;
@@ -22,6 +24,7 @@ export const PANELS: Panels = {
   format: true,
   comments: false,
   inspect: false,
+  text: false,
   narrow: false,
   short: false,
 };
@@ -45,7 +48,7 @@ export const rearranged = (before: Panels, room: Room): Panels =>
     ? { ...before, ...room }
     : { ...(room.narrow ? NARROW_PANELS : PANELS), ...room };
 
-const RIGHT = { format: false, comments: false, inspect: false };
+const RIGHT = { format: false, comments: false, inspect: false, text: false };
 /** Two on the same side, or any two where there is no room, take the place of each other. */
 export const toggled = (before: Panels, which: Exclude<keyof Panels, keyof Room>): Panels => ({
   ...before,

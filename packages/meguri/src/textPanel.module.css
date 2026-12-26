@@ -1,0 +1,23 @@
+/* The text beside the drawing, as high as its place */
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-s);
+  align-items: stretch;
+  min-height: 100%;
+  padding: var(--najimu-space-m);
+}
+
+.beside {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--najimu-space-s);
+}
+
+.row {
+  display: flex;
+  gap: var(--najimu-space-s);
+  align-items: center;
+}
