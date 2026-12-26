@@ -4,6 +4,7 @@
  */
 export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
+export { DiagramView, type DiagramViewProps } from './diagramView';
 export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export {
   type About,
@@ -52,6 +53,8 @@ export {
   type StepChange,
   type StepData,
   type StepKind,
+  type StepState,
+  type StepStates,
   type SvgOptions,
   type TextLook,
   type Thing,
@@ -61,6 +64,7 @@ export {
   workflowOf,
   type WorkflowProblem,
   type WorkflowStep,
+  withStates,
   writeDiagram,
   writeDrawio,
   writeLibrary,

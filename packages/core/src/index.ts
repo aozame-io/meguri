@@ -4,7 +4,7 @@
  */
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
-export type { Font, Measure } from './draw/text';
+export { type Font, guessed, type Measure } from './draw/text';
 export { drawPng, type Painter, type PngOptions } from './draw/png';
 export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from './draw/exports';
 export type { Exported } from './exported';
@@ -55,6 +55,7 @@ export { createStage } from './editor/stage';
 export { paintInto, type StageLayers } from './editor/stageLayers';
 export type { Stage, StageOptions } from './editor/stageOptions';
 export type { StepChange } from './workflow/editing';
+export { type StepState, type StepStates, withStates } from './workflow/states';
 export { diagramFromWorkflow, type FromWorkflowOptions, type WorkflowDraft } from './workflow/made';
 export {
   workflowOf,
