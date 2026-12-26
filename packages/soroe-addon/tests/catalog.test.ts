@@ -9,15 +9,10 @@ import type { homeCatalog, screens } from '../src/catalog';
 setupDom();
 
 const STORY = 'parts-button--primary';
-/** What was said to the frames, in order. */
+/** What was changed in the frames, in order. */
 let told: unknown[] = [];
 let asked: unknown[] = [];
 let loaded: Record<string, unknown> = {};
-const saying = {
-  postMessage(message: unknown, origin: string) {
-    told.push([message, origin]);
-  },
-};
 
 let addon: { homeCatalog: typeof homeCatalog; screens: typeof screens };
 let stop = (): void => undefined;
@@ -34,8 +29,13 @@ beforeAll(async () => {
       const frame = document.createElement('iframe');
       // happy-dom loads no address, and says so for each
       frame.srcdoc = '';
-      Object.defineProperty(frame, 'contentWindow', { value: saying });
       return frame;
+    },
+    updateFrameArgs(frame: HTMLIFrameElement, args: unknown) {
+      told.push([frame, 'update', args]);
+    },
+    resetFrameArgs(frame: HTMLIFrameElement, keys: unknown) {
+      told.push([frame, 'reset', keys]);
     },
   }));
   addon = await import('../src/catalog');
@@ -51,21 +51,6 @@ afterEach(() => {
   document.head.replaceChildren();
 });
 
-type Heard = { type: string; source?: unknown; origin?: string; soroe?: unknown };
-/** A message as the page gets it, from the story in the frame if nothing else is said. */
-function hear({ type, source = saying, origin = location.origin, soroe = true }: Heard): void {
-  const event = new MessageEvent('message', { origin, data: { soroe, type } });
-  Object.defineProperty(event, 'source', { value: source });
-  dispatchEvent(event);
-}
-const update = (args: object): unknown => [
-  { soroe: true, type: 'updateArgs', args },
-  'http://localhost:6006',
-];
-const reset = (...keys: string[]): unknown => [
-  { soroe: true, type: 'resetArgs', keys },
-  'http://localhost:6006',
-];
 /** A shape that shows the story, and the way to give it other props. */
 function shown(name: string, props: ScreenAsk['props'] = {}) {
   let set: (next: ScreenAsk['props']) => void = () => undefined;
@@ -82,71 +67,34 @@ function shown(name: string, props: ScreenAsk['props'] = {}) {
 }
 
 describe('a story in a frame', () => {
-  test('gets its props once it is drawn, and not before', () => {
+  test('has its props from the beginning', () => {
     const { element } = shown(STORY, { label: 'カートに入れる' });
     expect(element.title).toBe('Parts/Button: Primary');
-    hear({ type: 'previewReady' });
-    expect(told).toEqual([]);
-    hear({ type: 'storyRendered' });
-    expect(told).toEqual([update({ label: 'カートに入れる' })]);
-    // It says so after each change, too: that must not go round in circles
-    hear({ type: 'storyRendered' });
-    expect(told).toHaveLength(1);
-  });
-  test('one without props is told nothing', () => {
-    shown(STORY);
-    hear({ type: 'storyRendered' });
+    expect(asked).toEqual([[STORY, { until: undefined, args: { label: 'カートに入れる' } }]]);
     expect(told).toEqual([]);
   });
   test('hears only what is new, and goes back to its own where a prop is taken away', () => {
-    const { set } = shown(STORY, { label: 'A', size: 1 });
-    // The last of those that came before it was drawn
-    set({ label: 'B', size: 1 });
+    const { element, set } = shown(STORY, { label: 'A', size: 1 });
+    set({ label: 'A', size: 1 });
     expect(told).toEqual([]);
-    hear({ type: 'storyRendered' });
     set({ label: 'B', size: 1 });
-    expect(told.splice(0)).toEqual([update({ label: 'B', size: 1 })]);
+    expect(told.splice(0)).toEqual([[element, 'update', { label: 'B', size: 1 }]]);
     set({ label: 'B' });
-    expect(told.splice(0)).toEqual([reset('size')]);
+    expect(told.splice(0)).toEqual([[element, 'reset', ['size']]]);
     set({ size: 0 });
-    expect(told.splice(0)).toEqual([reset('label'), update({ size: 0 })]);
+    expect(told.splice(0)).toEqual([
+      [element, 'reset', ['label']],
+      [element, 'update', { size: 0 }],
+    ]);
     set({});
-    expect(told).toEqual([reset('size')]);
-  });
-  test('gets them again after it was loaded anew', () => {
-    shown(STORY, { label: 'A' });
-    hear({ type: 'storyRendered' });
-    hear({ type: 'previewReady' });
-    hear({ type: 'storyRendered' });
-    expect(told).toEqual([update({ label: 'A' }), update({ label: 'A' })]);
-  });
-  test.each<[string, Heard]>([
-    ['another site', { type: 'storyRendered', origin: 'https://elsewhere.example' }],
-    ['another frame', { type: 'storyRendered', source: { postMessage: () => undefined } }],
-    ['nobody', { type: 'storyRendered', source: null }],
-    ['something that is not Soroe', { type: 'storyRendered', soroe: false }],
-    ['the story, about something else', { type: 'storyMissing' }],
-  ])('a word from %s changes nothing', (_, heard) => {
-    shown(STORY, { label: 'A' });
-    hear(heard);
-    expect(told).toEqual([]);
-  });
-  test('nothing listens any more for one that has left the page', () => {
-    const { element } = shown(STORY, { label: 'A' });
-    hear({ type: 'previewReady' });
-    element.remove();
-    // The first word after that is the last one it hears
-    hear({ type: 'previewReady' });
-    document.body.append(element);
-    hear({ type: 'storyRendered' });
-    expect(told).toEqual([]);
+    expect(told).toEqual([[element, 'reset', ['size']]]);
   });
   test('may stop after some of its interactions', () => {
     shown(`${STORY}#2`);
     shown(STORY);
     expect(asked).toEqual([
-      [STORY, { until: 2 }],
-      [STORY, { until: undefined }],
+      [STORY, { until: 2, args: {} }],
+      [STORY, { until: undefined, args: {} }],
     ]);
   });
   test.each(['parts-button--gone', 'parts-button--docs', '', '../secret', 'https://x.example'])(

@@ -61,7 +61,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         events.create_proxy(),
     )?;
     #[cfg(target_os = "macos")]
-    let _menu = window::menu()?;
+    let _menu = window::menu(events.create_proxy())?;
     let has_begun = Cell::new(!paths.is_empty());
     for path in paths {
         app.open(&events, Some(path))?;

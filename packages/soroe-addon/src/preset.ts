@@ -14,7 +14,7 @@ export type AddonOptions = {
   author?: string;
 };
 
-/** What soroe adds to the options: the folder of the project. Up to 0.1.0-alpha.9 it does not. */
+/** What soroe adds to the options: the folder of the project. */
 type Given = AddonOptions & { root?: string };
 
 const indexer: Indexer = {
