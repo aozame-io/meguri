@@ -1125,11 +1125,26 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 
 形状的元素会以不可见的方式留在页面上，供指针使用。形状和线条达到 300 个的图中，只有指针周围的元素存在。在自己的测试中查找元素之前，请先把指针移到该形状上。
 
-## 不允许 WebAssembly 的页面
+## 使用 Content-Security-Policy 的页面
 
-线的路径由一个 WebAssembly 小程序计算。它包含在脚本中，不需要另外放置文件。如果页面的 Content-Security-Policy 写有 `script-src`，请加上 `'wasm-unsafe-eval'`。
+使用 Content-Security-Policy 的页面需要允许以下内容：
 
-如果不允许，或浏览器无法启动该程序，编辑器仍可使用，只是线只会避开自己两端的图形，在大图中“按连线聚集”也会更慢。文件内容不受影响。
+```text
+script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:
+```
+
+如果图中要显示其他网站的图片，请把地址加到 `img-src`；如果形状中要显示其他页面，请加到 `frame-src`。
+
+允许得更少时，编辑器仍可使用，文件内容不受影响，只是缺少以下功能：
+
+| 未允许的内容                     | 缺少的功能                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `'wasm-unsafe-eval'`             | 由浏览器以 SVG 绘制，同时看到数千个对象时会变慢；线只会避开自己两端的图形；排列按钮中没有“按连线聚集” |
+| `style-src` 的 `'unsafe-inline'` | 打印时不符合纸张大小                                                                                  |
+| `img-src` 的 `data:` 和 `blob:`  | 预览、PNG 下载，以及文件中包含的图片                                                                  |
+| `font-src` 的 `data:`            | 编辑器按钮等处的文字使用系统字体                                                                      |
+
+无法运行 WebAssembly 的浏览器与第一行相同。两个 WebAssembly 程序都包含在脚本中，不需要另外放置文件。
 
 ## 在服务器上
 

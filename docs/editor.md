@@ -1559,13 +1559,27 @@ The elements of the shapes stay on the page, unseen, for the pointer. Of a drawi
 only those around the pointer are there: in a test of your own, move the pointer onto a shape before you look for its
 element.
 
-## Where WebAssembly is not allowed
+## With a Content-Security-Policy
 
-The ways of the lines are worked out by a small program in WebAssembly, which is part of the script: there is no file
-to put anywhere. A page whose Content-Security-Policy names `script-src` has to allow it with `'wasm-unsafe-eval'`.
+This is what a page with a Content-Security-Policy has to allow:
 
-Without it, and in a browser that cannot start the program, the editor works all the same, but lines go around their
-own two shapes only, and “Groups by their lines” takes longer in a large drawing. The files stay as they are.
+```text
+script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:
+```
+
+Add the addresses of what your drawings show from elsewhere: pictures to `img-src`, and pages in shapes to `frame-src`.
+
+The editor also works where less is allowed. The files stay as they are, and only this is missing:
+
+| Not allowed                      | What is missing                                                                                                                                                                           |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'wasm-unsafe-eval'`             | The browser draws the shapes as SVG, which is slower with thousands of them in sight. Lines go around their own two shapes only. “Groups by their lines” is not among the ways to arrange |
+| `'unsafe-inline'` in `style-src` | Prints do not have the size of their sheets                                                                                                                                               |
+| `data:` and `blob:` in `img-src` | Previews, PNG downloads, and pictures that are in the file                                                                                                                                |
+| `data:` in `font-src`            | The letters of the editor's own buttons are those of the system                                                                                                                           |
+
+A browser that cannot start WebAssembly is like the first row. The two programs in WebAssembly are part of the script:
+there is no file to put anywhere.
 
 ## On a server
 

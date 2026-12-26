@@ -12,7 +12,7 @@ import { newLine, newShape } from '../src/file/fresh';
 import { apart } from '../src/layout/apart';
 import type { Graph } from '../src/layout/graph';
 import { flowDown } from '../src/layout/layered';
-import { organic, settled } from '../src/layout/organic';
+import { organic } from '../src/layout/organic';
 import { endAt, newDiagram, type Line, type Page, type Shape, type Thing } from '../src/model';
 
 const size = { width: 100, height: 40 };
@@ -204,7 +204,7 @@ describe('the layouts', () => {
       });
     });
   });
-  test('groups by their lines come out as groups, also without WebAssembly', () => {
+  test('groups by their lines come out as groups', () => {
     const edges: [number, number][] = [
       [0, 1],
       [1, 2],
@@ -214,18 +214,14 @@ describe('the layouts', () => {
       [5, 3],
       [2, 3],
     ];
-    const start = edges.slice(0, 6).map((_, i) => ({ x: i * 10, y: (i % 2) * 10 }));
-    [settled(start, edges, 160), organic({ nodes: start.map(() => size), edges })].forEach(
-      (places) => {
-        const away = (a: number, b: number): number =>
-          Math.hypot(
-            (places[a]?.x ?? 0) - (places[b]?.x ?? 0),
-            (places[a]?.y ?? 0) - (places[b]?.y ?? 0),
-          );
-        expect(away(0, 1)).toBeLessThan(away(0, 4));
-        expect(away(4, 5)).toBeLessThan(away(1, 5));
-      },
-    );
+    const places = organic({ nodes: Array.from({ length: 6 }, () => size), edges });
+    const away = (a: number, b: number): number =>
+      Math.hypot(
+        (places[a]?.x ?? 0) - (places[b]?.x ?? 0),
+        (places[a]?.y ?? 0) - (places[b]?.y ?? 0),
+      );
+    expect(away(0, 1)).toBeLessThan(away(0, 4));
+    expect(away(4, 5)).toBeLessThan(away(1, 5));
   });
   test('a crowd that finds no rest is put one below the other', () => {
     const sizes = Array.from({ length: 300 }, () => size);
