@@ -73,3 +73,50 @@ test('a press on a link leads to its page, and nothing can be changed', async ()
   expect(things()).toEqual(['c']);
   expect(editor.edits()).toBe(0);
 });
+
+test('fills the screen where the browser lets it, and goes on in the window where it does not', async () => {
+  const shown: Element[] = [];
+  let isAllowed = true;
+  Object.defineProperties(document, {
+    fullscreenEnabled: { configurable: true, value: true },
+    fullscreenElement: { configurable: true, get: () => shown[0] ?? null },
+    exitFullscreen: {
+      configurable: true,
+      value() {
+        shown.length = 0;
+        return Promise.resolve();
+      },
+    },
+  });
+  HTMLElement.prototype.requestFullscreen = function request() {
+    if (!isAllowed) return Promise.reject(new TypeError('not allowed'));
+    shown.push(this);
+    return Promise.resolve();
+  };
+  await open({ defaultDiagram: three });
+  await present();
+  const whole = one(`${WINDOW} > div`);
+  await click('Full screen');
+  expect(shown).toEqual([whole]);
+  await click('Full screen');
+  expect(shown).toEqual([]);
+  isAllowed = false;
+  await click('Full screen');
+  expect(shown).toEqual([]);
+  expect(await turn('ArrowRight')).toBe('2 of 3: Page 2');
+  Reflect.deleteProperty(document, 'fullscreenEnabled');
+});
+
+test('the window is gone when it is closed, and begins at the page that is shown the next time', async () => {
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+  await open({ defaultDiagram: three });
+  await present();
+  await turn('End');
+  await click('End');
+  expect(all(WINDOW)).toHaveLength(0);
+  await present();
+  expect(at()).toBe('1 of 3: Page 1');
+});

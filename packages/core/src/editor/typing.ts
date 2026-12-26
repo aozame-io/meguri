@@ -11,6 +11,7 @@ import { removed, withText, withTextLook } from './edits';
 import { alignRule, caseRule } from './flowRules';
 import { createLetterField } from './letterField';
 import type { LetterField } from './letterFieldTypes';
+import { firstWriting } from './lineTexts';
 import { placeOf, putBeside } from './typingPlace';
 import { hasKeys, isByHand, WAITING } from './waiting';
 
@@ -129,14 +130,15 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       plain(text).trim() === '' &&
       thing.slot === undefined &&
       (thing.shape === 'text' || isOnLine(familyOf(editor.page().things), thing));
-    if (isGone) editor.edit((page) => removed(page, [id]));
+    const step = before.length === 0 ? { group: firstWriting(id) } : {};
+    if (isGone) editor.edit((page) => removed(page, [id]), step);
     else if (thing !== undefined && JSON.stringify(text) !== JSON.stringify(before))
       editor.edit((page) => {
         if (thing.kind === 'layer') return page;
         const settled = settledLetters(text, thing.textLook);
         const next = withTextLook(withText(page, id, settled.text), [id], settled.look);
         return withRoom(next, [id], editor.measure);
-      });
+      }, step);
     if (hadFocus) options.done();
   };
   /** The field that waited is seen from now on. It stays the same one: an input method may be at work in it already. */

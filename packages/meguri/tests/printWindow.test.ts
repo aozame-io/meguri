@@ -1,0 +1,114 @@
+/** The window that asks for the paper: how many sheets it says there will be, and what is printed then. */
+import { afterEach, expect, test } from 'bun:test';
+
+import { flush, setupDom } from '../../../tests/dom';
+import { all, clear, draw, one } from '../../../tests/stage';
+import { readDrawio } from '../../core/src/file/read';
+import { cells, fileOf, vertex } from '../../core/tests/samples';
+import type { PrintLook } from '../src/printing';
+import { PrintWindow } from '../src/printWindow';
+import { en } from '../src/wordsEn';
+
+setupDom();
+afterEach(clear);
+
+const page = (width: number, height: number): string =>
+  cells(vertex('a', '', '', `x="0" y="0" width="${String(width)}" height="${String(height)}"`));
+/** Opens the window for a drawing with these pages, and gives what was printed. */
+async function open(...pages: readonly string[]): Promise<PrintLook[]> {
+  const asked: PrintLook[] = [];
+  draw(PrintWindow, {
+    id: 'print',
+    of: { diagram: await readDrawio(fileOf(...pages)), page: 0, chosen: [], formulas: undefined },
+    words: en,
+    onPrint(look: PrintLook) {
+      asked.push(look);
+    },
+  });
+  await flush();
+  return asked;
+}
+const field = (label: string): HTMLInputElement | HTMLSelectElement | undefined =>
+  all('label')
+    .find((row) => row.querySelector('span')?.textContent === label)
+    ?.querySelector<HTMLInputElement | HTMLSelectElement>('input, select') ?? undefined;
+const set = async (label: string, value: string): Promise<void> => {
+  const found = field(label);
+  if (found === undefined) throw new Error(`no field ${label}`);
+  found.value = value;
+  const name = found.tagName === 'SELECT' ? 'change' : 'input';
+  found.dispatchEvent(new Event(name, { bubbles: true }));
+  await flush();
+};
+const said = (): string => one('[role="status"]').textContent;
+const button = (): HTMLButtonElement => {
+  const found = all('button').find(({ textContent }) => textContent === 'Print…');
+  if (!(found instanceof HTMLButtonElement)) throw new Error('no button to print');
+  return found;
+};
+const preview = (): string => decodeURIComponent(one('img').getAttribute('src') ?? '');
+
+test('without a paper each page is a sheet as large as what is on it', async () => {
+  const asked = await open(page(2000, 100), page(100, 100));
+  expect(said()).toBe('2 sheets');
+  expect(field('Orientation')).toBeUndefined();
+  await set('Pages', 'this');
+  expect(said()).toBe('1 sheet');
+  button().click();
+  expect(asked).toEqual([{ page: 0, paper: undefined, own: true }]);
+});
+
+test('a drawing that is wider than the paper goes over as many sheets as it needs', async () => {
+  const asked = await open(page(2000, 100));
+  // One page has none to choose from
+  expect(field('Pages')).toBeUndefined();
+  await set('Paper', 'A4');
+  expect(said()).toBe('1 sheet');
+  await set('Size', 'percent');
+  // 2000 pixels are 529 mm, and an A4 sheet on its side has 277 mm without the margins
+  expect(said()).toBe('2 sheets');
+  expect(preview()).toContain('stroke-dasharray');
+  await set('Orientation', 'portrait');
+  // 190 mm on each
+  expect(said()).toBe('3 sheets');
+  await set('Margin', '50');
+  // 110 mm on each
+  expect(said()).toBe('5 sheets');
+  button().click();
+  expect(asked).toEqual([
+    {
+      page: undefined,
+      paper: {
+        paper: 'A4',
+        turned: 'portrait',
+        fit: 'percent',
+        across: 2,
+        percent: 100,
+        margin: 50,
+      },
+      own: false,
+    },
+  ]);
+});
+
+test('the width can be spread over a number of sheets', async () => {
+  await open(page(2000, 100));
+  await set('Paper', 'A4');
+  await set('Size', 'across');
+  expect(said()).toBe('2 sheets');
+  await set('Sheets side by side', '4');
+  expect(said()).toBe('4 sheets');
+});
+
+test('so many sheets that the browser would stop are not printed', async () => {
+  const asked = await open(page(2000, 2000));
+  await set('Paper', 'A4');
+  await set('Size', 'percent');
+  await set('Percent', '1000');
+  expect(said()).toContain('No more than 200 sheets');
+  expect(button().disabled).toBe(true);
+  button().click();
+  expect(asked).toEqual([]);
+  await set('Percent', '100');
+  expect(button().disabled).toBe(false);
+});
