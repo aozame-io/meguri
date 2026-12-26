@@ -1,6 +1,7 @@
 /** What the buttons and keys do in a table. */
 import type { Point } from '../canvas/geometry';
 import type { Page } from '../model';
+import type { Side } from '../shapes/tableEdges';
 import {
   cellAt,
   columnsOf,
@@ -21,6 +22,7 @@ import {
   type Part,
   type TableAxis,
 } from './tableEdits';
+import { isLined, withCellLines, withEvenLines, type CellLines } from './tableLines';
 import { merged, split } from './tableMerge';
 
 export type TableState = {
@@ -30,6 +32,8 @@ export type TableState = {
   readonly isPart: boolean;
   readonly canMerge: boolean;
   readonly canSplit: boolean;
+  /** Whether the chosen cells have a line all along one of their sides. */
+  readonly isLined: (side: Side) => boolean;
   readonly canMove: (axis: TableAxis, by: 1 | -1) => boolean;
 };
 
@@ -93,6 +97,7 @@ export function tableCommands(editor: Editor) {
         isPart: !whole,
         canMerge: !whole && chosen.length > 1,
         canSplit: chosen.some(isMerged),
+        isLined: (side) => isLined(now, side),
         canMove: (axis, by) => !whole && movedLines(page, now, axis, by) !== page,
       };
     },
@@ -140,6 +145,16 @@ export function tableCommands(editor: Editor) {
         },
         { group: `${axis} ${id}` },
       );
+    },
+    /** Lines between the chosen cells or around them, or none. Those of the whole table when that is chosen. */
+    lineCells(lines: CellLines): void {
+      const now = part();
+      if (now !== undefined) editor.edit((page) => withCellLines(page, now, lines));
+    },
+    /** Rows of the same height, or columns of the same width, in the room of the chosen ones. */
+    evenLines(axis: TableAxis): void {
+      const now = part();
+      if (now !== undefined) editor.edit((page) => withEvenLines(page, now, axis));
     },
     mergeCells: (): void => {
       const now = part();

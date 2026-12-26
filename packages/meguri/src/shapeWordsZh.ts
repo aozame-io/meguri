@@ -1,7 +1,9 @@
 /** The names of the shapes in Chinese, and other words that each is found by. */
+import { cloudNames, CLOUD_USES } from './cloudWords';
 import type { ShapeWords } from './words';
 
 export const SHAPE_NAMES: ShapeWords = {
+  ...cloudNames('zh'),
   rectangle: '矩形',
   ellipse: '椭圆',
   rhombus: '菱形',
@@ -201,6 +203,7 @@ export const SHAPE_NAMES: ShapeWords = {
 };
 
 export const SHAPE_USES: ShapeWords = {
+  ...CLOUD_USES,
   rectangle: '处理 方框 输入框 卡片',
   roundedRectangle: '按钮',
   rhombus: '判断 分支 条件',

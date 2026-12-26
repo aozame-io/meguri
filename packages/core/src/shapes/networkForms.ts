@@ -1,11 +1,18 @@
 /** The forms of the devices of a network. Each keeps the picture of its own size and is stretched to its box. */
+import { CLOUD_DEVICES } from './cloudForms';
+import { CLUSTER_DEVICES } from './clusterForms';
 import { COMPUTERS } from './computers';
 import { CONNECTIONS } from './connections';
 import type { Device } from './deviceTools';
 import { box, type Form } from './form';
 import { mapped, type Path } from './path';
 
-export const DEVICES: Readonly<Record<string, Device>> = { ...COMPUTERS, ...CONNECTIONS };
+export const DEVICES: Readonly<Record<string, Device>> = {
+  ...COMPUTERS,
+  ...CONNECTIONS,
+  ...CLOUD_DEVICES,
+  ...CLUSTER_DEVICES,
+};
 
 function formFor({ size, body, on = [] }: Device): Form {
   const put = (path: Path, width: number, height: number): Path =>

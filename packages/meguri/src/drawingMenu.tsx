@@ -255,6 +255,12 @@ function EditingItems(props: ItemsProps) {
       {commands.hasHome() ? (
         <MenuItem title={words.selectHome} onClick={() => commands.chooseHome()} />
       ) : null}
+      {commands.hasTrunk() ? (
+        <>
+          <MenuItem title={words.addChild} onClick={() => commands.addChild()} />
+          <MenuItem title={words.addSibling} onClick={() => commands.addSibling()} />
+        </>
+      ) : null}
       <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />
       <MenuItem title={words.toBack} onClick={() => commands.arrange('back')} />
       {second === undefined ? null : (
