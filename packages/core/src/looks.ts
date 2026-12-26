@@ -11,16 +11,20 @@ export const dashName = (dash: readonly number[]): string =>
 
 /** Forms that are offered hollow as well. */
 const HOLLOW = 'Hollow';
+const [ARROWS, OTHERS] = [
+  ['classic', 'classicThin', 'open', 'openThin', 'block', 'blockThin', 'doubleBlock'],
+  ['async', 'openAsync', 'oval', 'diamond', 'diamondThin', 'box'],
+];
+const FILLED = new Set([...ARROWS, ...OTHERS].filter((key) => !key.startsWith('open')));
+const both = (key: string): string[] => (FILLED.has(key) ? [key, `${key}${HOLLOW}`] : [key]);
 export const ARROW_KEYS: readonly string[] = [
   'none',
-  'classic',
-  'open',
-  'block',
-  'blockHollow',
-  'oval',
+  ...ARROWS.flatMap(both),
+  ...OTHERS.flatMap(both),
+  'circlePlus',
+  'halfCircle',
   'cross',
-  'diamond',
-  'diamondHollow',
+  'dash',
   'ERone',
   'ERmandOne',
   'ERmany',
@@ -29,10 +33,11 @@ export const ARROW_KEYS: readonly string[] = [
   'ERzeroToMany',
 ];
 export const keyOfArrow = ({ head, filled }: Arrow): string =>
-  !filled && (head === 'block' || head === 'diamond') ? `${head}${HOLLOW}` : head;
+  !filled && FILLED.has(head) ? `${head}${HOLLOW}` : head;
 
 /** The signs of a database diagram have circles that the line does not show through. */
-const isOpen = (key: string): boolean => key.endsWith(HOLLOW) || key.startsWith('ER');
+const isOpen = (key: string): boolean =>
+  key.endsWith(HOLLOW) || key === 'circlePlus' || key.startsWith('ER');
 export function arrowOf(key: string, before: Arrow): Arrow {
   if (key === 'none') return { ...before, head: 'none' };
   const size = before.head === 'none' ? NO_ARROW.size : before.size;
