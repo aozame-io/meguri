@@ -56,6 +56,10 @@
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
 
+## diagrams-reading--finding-actions
+
+按 Ctrl+K 可以用名称的一部分查找按钮和菜单项，按 Enter 即可执行。
+
 ## diagrams-reading--link-steps
 
 一个链接可以依次执行多个动作。这里会依次突出显示订单的流程。可以在格式面板中添加和修改动作。
