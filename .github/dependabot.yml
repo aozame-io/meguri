@@ -20,6 +20,7 @@ updates:
   - package-ecosystem: cargo
     directories:
       - /packages/core/engine
+      - /packages/core/painter
       - /packages/shell/host
     schedule:
       interval: weekly

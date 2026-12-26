@@ -1,0 +1,290 @@
+/**
+ * Letters and pictures for the graphics card. The browser draws them, as it has the fonts and reads the pictures, onto sheets that the card
+ * gets as textures. The program asks for each one when it is seen first (`packages/core/painter/src/painting.rs`), and again
+ * when the view is zoomed.
+ */
+import type { Letters, Stamped } from './flat';
+import { realOf } from './forms';
+
+/** The sides of a sheet, in dots. */
+const SIDE = 2048;
+/** So many dots there may be on all of them. Then they are begun anew. */
+const MOST = 12 * SIDE * SIDE;
+/** Beside a stamp, so that nothing of the next one is seen in it. */
+const EDGE = 1;
+
+type Sheet = {
+  readonly pen: CanvasRenderingContext2D;
+  readonly texture: WebGLTexture;
+  readonly wide: number;
+  readonly high: number;
+  /** Where the next one goes: in a row of stamps, which is so high. */
+  x: number;
+  y: number;
+  row: number;
+  /** The program has not heard of it: it cannot while it asks for a stamp. */
+  isNew: boolean;
+  /** From where to where it is another than the texture. */
+  from: number;
+  to: number;
+};
+/** The left upper corner in the drawing, the size there, and how it is drawn with one dot to a unit. */
+type Drawn = {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly draw: (pen: CanvasRenderingContext2D) => void;
+};
+type Kept = { readonly asked: string; readonly said: number[] };
+
+const fontOf = ({ look }: Letters): string =>
+  `${look['font-style']} ${look['font-weight']} ${look['font-size']}px ${look['font-family']}`;
+const isSeen = (color: string): boolean => color !== 'none' && color !== 'transparent';
+/** Where the lines at letters are, and how thick, in parts of their size. */
+const LINES = { underline: 0.1, 'line-through': -0.31 };
+const THICK = 0.07;
+
+/** The room of a picture in its box, as `preserveAspectRatio` says it. */
+function placed(
+  [x, y, width, height]: readonly [number, number, number, number],
+  fit: string,
+  { naturalWidth, naturalHeight }: HTMLImageElement,
+): [x: number, y: number, width: number, height: number] {
+  if (fit === 'none' || naturalWidth === 0 || naturalHeight === 0) return [x, y, width, height];
+  const sides = [width / naturalWidth, height / naturalHeight];
+  const by = fit.endsWith('slice') ? Math.max(...sides) : Math.min(...sides);
+  const [wide, high] = [naturalWidth * by, naturalHeight * by];
+  return [x + (width - wide) / 2, y + (height - high) / 2, wide, high];
+}
+
+export class Stamps {
+  readonly #gl: WebGL2RenderingContext;
+  readonly #page: Document;
+  readonly #onSheet: (index: number, sheet: Pick<Sheet, 'texture' | 'wide' | 'high'>) => void;
+  readonly #onPicture: () => void;
+  readonly #ruler: CanvasRenderingContext2D;
+  readonly #largest: number;
+  readonly #all = new Map<number, Stamped>();
+  readonly #kept = new Map<number, Kept>();
+  readonly #pictures = new Map<string, HTMLImageElement>();
+  #sheets: Sheet[] = [];
+  /** The colors for the paper. */
+  shade: (color: string) => string = (color) => color;
+
+  /** `onSheet`: there is another texture. `onPicture`: one that was not there yet can be drawn now. */
+  constructor(
+    gl: WebGL2RenderingContext,
+    page: Document,
+    on: {
+      sheet: (index: number, sheet: Pick<Sheet, 'texture' | 'wide' | 'high'>) => void;
+      picture: () => void;
+    },
+  ) {
+    this.#gl = gl;
+    this.#page = page;
+    this.#onSheet = on.sheet;
+    this.#onPicture = on.picture;
+    this.#ruler = this.#penOf(1, 1);
+    this.#largest = Math.min(4096, Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)));
+  }
+  set(number: number, stamped: Stamped): void {
+    this.#all.set(number, stamped);
+  }
+  drop(number: number): void {
+    this.#all.delete(number);
+    this.#kept.delete(number);
+  }
+  /** Begins the sheets anew. */
+  clear(): void {
+    this.#kept.clear();
+    this.#sheets.forEach(({ texture }) => {
+      this.#gl.deleteTexture(texture);
+    });
+    this.#sheets = [];
+  }
+  /** What the program calls (`painter.rs`), which says there what it gets. */
+  draw(number: number, scale: number, part: Float64Array): number[] {
+    const asked = `${String(scale)} ${part.join(' ')}`;
+    const kept = this.#kept.get(number);
+    if (kept?.asked === asked) return kept.said;
+    const stamped = this.#all.get(number);
+    const drawn = stamped && (stamped.kind === 'text' ? this.#text(stamped) : this.#image(stamped));
+    if (drawn === undefined) return [0];
+    const said = this.#stamped(drawn, scale, part);
+    if (said.length > 0) this.#kept.set(number, { asked, said });
+    return said;
+  }
+  /** Gives the card what was drawn since the last time. */
+  hand(): void {
+    const gl = this.#gl;
+    const changed = this.#sheets.filter(({ from, to }) => to > from);
+    if (changed.length === 0) return;
+    this.#sheets.forEach((sheet, index) => {
+      if (sheet.isNew) this.#onSheet(index, sheet);
+      sheet.isNew = false;
+    });
+    gl.activeTexture(gl.TEXTURE0);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    changed.forEach((sheet) => {
+      const { pen, texture, wide, from, to } = sheet;
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, from);
+      gl.texSubImage2D(
+        gl.TEXTURE_2D,
+        0,
+        0,
+        from,
+        wide,
+        to - from,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        pen.canvas,
+      );
+      Object.assign(sheet, { from: sheet.high, to: 0 });
+    });
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+  }
+
+  #penOf(width: number, height: number): CanvasRenderingContext2D {
+    const canvas = this.#page.createElement('canvas');
+    Object.assign(canvas, { width, height });
+    const pen = canvas.getContext('2d');
+    if (pen === null) throw new Error('no canvas to draw on');
+    return pen;
+  }
+  #newSheet(wide: number, high: number): Sheet | undefined {
+    const gl = this.#gl;
+    const dots = this.#sheets.reduce((sum, one) => sum + one.wide * one.high, wide * high);
+    if (dots > MOST && this.#sheets.length > 0) return undefined;
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, wide, high);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    const pen = this.#penOf(wide, high);
+    const sheet = { pen, texture, wide, high, isNew: true, x: 0, y: 0, row: 0, from: high, to: 0 };
+    this.#sheets.push(sheet);
+    return sheet;
+  }
+  /** A sheet with room for that at its `x` and `y`. */
+  #room(wide: number, high: number): Sheet | undefined {
+    const fits = (sheet: Sheet): boolean => {
+      if (sheet.x + wide <= sheet.wide && sheet.y + Math.max(sheet.row, high) <= sheet.high)
+        return true;
+      if (wide > sheet.wide || sheet.y + sheet.row + high > sheet.high) return false;
+      Object.assign(sheet, { x: 0, y: sheet.y + sheet.row, row: 0 });
+      return true;
+    };
+    // Those before it are nearly full
+    const last = this.#sheets.findLast((sheet) => sheet.wide === SIDE);
+    if (last !== undefined && fits(last)) return last;
+    return wide > SIDE / 2 || high > SIDE / 2
+      ? this.#newSheet(wide, high)
+      : this.#newSheet(SIDE, SIDE);
+  }
+  #stamped(drawn: Drawn, scale: number, part: Float64Array): number[] {
+    const [left = 0, top = 0, right = 0, bottom = 0] = part;
+    const [x, y] = [Math.max(left, drawn.x), Math.max(top, drawn.y)];
+    const width = Math.min(right, drawn.x + drawn.width) - x;
+    const height = Math.min(bottom, drawn.y + drawn.height) - y;
+    if (width <= 0 || height <= 0) return [0];
+    const dots = Math.min(scale, (this.#largest - 4 * EDGE) / Math.max(width, height));
+    const [wide, high] = [Math.ceil(width * dots) + 1, Math.ceil(height * dots) + 1];
+    const sheet = this.#room(wide + 2 * EDGE, high + 2 * EDGE);
+    if (sheet === undefined) return [];
+    const { pen } = sheet;
+    const [toX, toY] = [sheet.x + EDGE, sheet.y + EDGE];
+    pen.save();
+    pen.beginPath();
+    pen.rect(toX, toY, wide, high);
+    pen.clip();
+    pen.setTransform(dots, 0, 0, dots, toX - x * dots, toY - y * dots);
+    drawn.draw(pen);
+    pen.restore();
+    sheet.x += wide + 2 * EDGE;
+    sheet.row = Math.max(sheet.row, high + 2 * EDGE);
+    sheet.from = Math.min(sheet.from, sheet.y);
+    sheet.to = Math.max(sheet.to, sheet.y + sheet.row);
+    return [this.#sheets.indexOf(sheet), toX, toY, toX + wide, toY + high, x, y, dots];
+  }
+
+  #text({ x, y, anchor, pieces }: Extract<Stamped, { kind: 'text' }>): Drawn {
+    const pen = this.#ruler;
+    let [width, base, above, below] = [0, 0, 0, 0];
+    const laid = pieces.map((piece) => {
+      const set = (to: CanvasRenderingContext2D): void => {
+        to.font = fontOf(piece);
+        to.letterSpacing = `${piece.look['letter-spacing']}px`;
+        to.textRendering = 'geometricPrecision';
+      };
+      set(pen);
+      const text = piece.text.replaceAll(/[\n\r\t]/gu, ' ');
+      const size = realOf(piece.look['font-size']);
+      const measured = pen.measureText(text);
+      const at = { left: width, base: (base += piece.drop), width: measured.width };
+      width += measured.width;
+      above = Math.max(above, measured.actualBoundingBoxAscent - base, size - base);
+      below = Math.max(below, measured.actualBoundingBoxDescent + base, size * 0.3 + base);
+      return { ...at, set, text, size, piece };
+    });
+    const start =
+      x -
+      { start: 0, middle: width / 2, end: width }[
+        anchor === 'middle' || anchor === 'end' ? anchor : 'start'
+      ];
+    // A slanted letter leans out of its place
+    const beside = Math.max(...laid.map(({ size }) => size)) * 0.4;
+    return {
+      x: start - beside,
+      y: y - above - 1,
+      width: width + 2 * beside,
+      height: above + below + 2,
+      draw: (to) => {
+        laid.forEach(({ left, base: down, width: wide, set, text, size, piece }) => {
+          const { look, lines = '' } = piece;
+          const color = this.shade(look.fill);
+          if (!isSeen(color)) return;
+          set(to);
+          to.fillStyle = color;
+          to.globalAlpha = realOf(look['fill-opacity'], 1);
+          to.fillText(text, start + left, y + down);
+          Object.entries(LINES).forEach(([name, at]) => {
+            if (!lines.includes(name)) return;
+            to.fillRect(start + left, y + down + (at - THICK / 2) * size, wide, THICK * size);
+          });
+        });
+      },
+    };
+  }
+  #image({ href, fit, box }: Extract<Stamped, { kind: 'image' }>): Drawn | undefined {
+    const picture = this.#pictures.get(href) ?? this.#asked(href);
+    if (!picture.complete || picture.naturalWidth === 0) return undefined;
+    const [x, y, width, height] = box;
+    const at = placed(box, fit, picture);
+    return {
+      x,
+      y,
+      width,
+      height,
+      draw(pen) {
+        pen.beginPath();
+        pen.rect(x, y, width, height);
+        pen.clip();
+        pen.imageSmoothingQuality = 'high';
+        pen.drawImage(picture, ...at);
+      },
+    };
+  }
+  #asked(href: string): HTMLImageElement {
+    const picture = this.#page.createElement('img');
+    this.#pictures.set(href, picture);
+    picture.addEventListener('load', () => {
+      this.#onPicture();
+    });
+    picture.src = href;
+    return picture;
+  }
+}

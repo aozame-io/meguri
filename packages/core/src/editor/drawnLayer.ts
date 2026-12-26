@@ -1,0 +1,139 @@
+/**
+ * The things of the drawing on a canvas, painted by the graphics card (`../painter/brush.ts`). The SVG of the stage stays below it: with
+ * the paper and the grid, and with the things too, unseen, so that the browser says as ever what is under the pointer. Until the
+ * canvas can paint, and wherever it cannot, the things in the SVG are seen.
+ */
+import type { Mark } from '../canvas/marks';
+import type { Size, View } from '../canvas/view';
+import type { Brush } from '../painter/brush';
+
+/** The view rests when it has kept its scale so long, in milliseconds. Then the letters are made sharp. */
+const REST = 120;
+
+export type DrawnLayer = {
+  /** `false` when the browser has to draw them. */
+  draw: (marks: readonly Mark[], view: View, size: Size, moves: boolean) => boolean;
+  destroy: () => void;
+};
+
+/** Without a real graphics card, the browser is as quick as long as no more things than this are seen. */
+const MANY = 2000;
+
+/** `isAlways`: also where the browser would be quicker. `again`: it can paint now, or no longer, or what it painted is another now. `before`: what lies over it. */
+export function createDrawnLayer(
+  host: HTMLElement,
+  before: Node,
+  again: () => void,
+  isAlways: boolean,
+): DrawnLayer {
+  const page = host.ownerDocument;
+  const window = page.defaultView;
+  const canvas = page.createElement('canvas');
+  canvas.className = 'meguri-drawn';
+  canvas.ariaHidden = 'true';
+  canvas.hidden = true;
+  before.parentNode?.insertBefore(canvas, before);
+  const stop = new AbortController();
+  const { signal } = stop;
+  let brush: Brush | undefined;
+  let isPrinting = false;
+  let scale: number | undefined;
+  let rest: ReturnType<typeof setTimeout> | undefined;
+  let frame = 0;
+  let last: Parameters<DrawnLayer['draw']> | undefined;
+  /** What the browser said of the marks that it has to draw itself, until there are others. */
+  let refused: readonly Mark[] | undefined;
+
+  const giveUp = (): void => {
+    brush?.destroy();
+    brush = undefined;
+    canvas.hidden = true;
+  };
+  const still = window?.matchMedia('(prefers-reduced-motion: reduce)');
+  const paint = (quick: boolean): boolean => {
+    if (brush === undefined || last === undefined) return false;
+    const [marks, view, size, moves] = last;
+    const what = {
+      marks,
+      view,
+      size,
+      dots: window?.devicePixelRatio ?? 1,
+      // The style of it is a pair of colors, as those of the drawing are
+      isDark: window?.getComputedStyle(canvas).color === 'rgb(255, 255, 255)',
+      moves: moves && still?.matches !== true,
+    };
+    const done = brush.paint(what, quick);
+    if (done === undefined) return false;
+    window?.cancelAnimationFrame(frame);
+    if (done.moving) frame = window?.requestAnimationFrame(() => void paint(quick)) ?? 0;
+    return true;
+  };
+  const sharpen = (): void => {
+    if (!paint(false)) again();
+  };
+
+  const start = async (): Promise<void> => {
+    const { brushFor } = await import('../painter/brush');
+    const made = await brushFor(canvas, again);
+    if (signal.aborted) made?.destroy();
+    else if (made !== undefined) {
+      brush = made;
+      again();
+    }
+  };
+  void start();
+
+  canvas.addEventListener(
+    'webglcontextlost',
+    () => {
+      giveUp();
+      again();
+    },
+    { signal },
+  );
+  // Whatever makes the theme another one, the color of the canvas becomes another one with it
+  canvas.addEventListener('transitionrun', again, { signal });
+  window?.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again, { signal });
+  still?.addEventListener('change', again, { signal });
+  // On paper the lines and letters of the browser are sharper
+  const print = (isBegun: boolean) => (): void => {
+    isPrinting = isBegun;
+    again();
+  };
+  window?.addEventListener('beforeprint', print(true), { signal });
+  window?.addEventListener('afterprint', print(false), { signal });
+
+  return {
+    draw(...asked) {
+      last = asked;
+      const [marks, view] = asked;
+      const isDrawn =
+        !isPrinting &&
+        marks !== refused &&
+        brush !== undefined &&
+        (isAlways || brush.isReal || marks.length > MANY);
+      if (isDrawn) {
+        const quick = scale !== undefined && scale !== view.scale;
+        ({ scale } = view);
+        // It is seen first: a hidden one has no color
+        canvas.hidden = false;
+        clearTimeout(rest);
+        if (paint(quick)) {
+          if (quick) rest = setTimeout(sharpen, REST);
+          return true;
+        }
+        refused = marks;
+      }
+      window?.cancelAnimationFrame(frame);
+      canvas.hidden = true;
+      return false;
+    },
+    destroy() {
+      stop.abort();
+      clearTimeout(rest);
+      window?.cancelAnimationFrame(frame);
+      giveUp();
+      canvas.remove();
+    },
+  };
+}

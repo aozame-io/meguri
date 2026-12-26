@@ -4,8 +4,15 @@
   "extends": ["./node_modules/@aozame/dev-tools/oxlint.json"],
   // 共通の決まりからは引き継がれない。要らなくなった無効化コメントを見つける
   "options": { "reportUnusedDisableDirectives": "error" },
-  // examples/ は、入れた人の手元の依存で書く見本。型とビルドは `mise run test:packed` が確かめる
-  "ignorePatterns": ["**/node_modules", "**/coverage", "dist", "examples"],
+  // examples/ は、入れた人の手元の依存で書く見本。型とビルドは `mise run test:packed` が確かめる。
+  // glue.* は wasm-bindgen が作ったもの（mise run build:painter）
+  "ignorePatterns": [
+    "**/node_modules",
+    "**/coverage",
+    "dist",
+    "examples",
+    "packages/core/src/painter/glue.*"
+  ],
   "overrides": [
     {
       // Preact の `onChange` は DOM の change（欄を離れたとき）。打つたびに動かすなら `onInput` と書く。

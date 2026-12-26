@@ -79,7 +79,12 @@ run = "bunx --bun dev-tools rust lint"
 [tasks."lint:engine"]
 description = "コミットした Wasm（packages/core/src/engine/wasm.ts）が、今の Rust から作ったものかを見る"
 depends = ["setup"]
-run = "bun scripts/diagramEngine.ts check"
+run = "bun scripts/diagramEngine.ts check engine"
+
+[tasks."lint:painter"]
+description = "コミットした Wasm と JavaScript（packages/core/src/painter の wasm.ts と glue.*）が、今の Rust から作ったものかを見る"
+depends = ["setup"]
+run = "bun scripts/diagramEngine.ts check painter"
 
 [tasks."lint:staged"]
 description = "コミットしようとしているファイルだけ lint する（pre-commit）"
@@ -185,7 +190,12 @@ run = ["bun scripts/docs.ts --write", "bun fmt --no-script docs"]
 [tasks."build:engine"]
 description = "計算（packages/core/engine の Rust）を WebAssembly にして、packages/core/src/engine/wasm.ts に入れる"
 depends = ["setup"]
-run = "bun scripts/diagramEngine.ts build"
+run = "bun scripts/diagramEngine.ts build engine"
+
+[tasks."build:painter"]
+description = "GPU で描くプログラム（packages/core/painter の Rust）を WebAssembly にして、packages/core/src/painter に入れる"
+depends = ["setup"]
+run = "bun scripts/diagramEngine.ts build painter"
 
 [tasks.pack]
 description = "npm に出す 3 つ（packages/core、packages/meguri、packages/soroe-addon）を、出す形で dist/ に書き出す"
@@ -232,7 +242,7 @@ run = "bun packages/app/native.ts dist/native"
 
 [tasks.audit]
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner。api.osv.dev に届くこと）"
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock -L packages/shell/host/Cargo.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock -L packages/core/painter/Cargo.lock -L packages/shell/host/Cargo.lock"
 
 [tasks."secrets:staged"]
 description = "コミットしようとしている差分に鍵が無いか調べる（pre-commit）"
@@ -254,6 +264,7 @@ depends = [
   "lint:unused",
   "lint:rust",
   "lint:engine",
+  "lint:painter",
   "lint:files",
   "lint:conventions",
   "lint:actions",
@@ -273,6 +284,7 @@ depends = [
   "lint:unused",
   "lint:rust",
   "lint:engine",
+  "lint:painter",
   "lint:files",
   "lint:conventions",
   "typecheck",
