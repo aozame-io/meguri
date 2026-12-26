@@ -1,7 +1,7 @@
 /** What the buttons and the keys do. */
 import { grow, holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
-import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
+import { fitted, reveal, toSheet, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
@@ -54,6 +54,7 @@ import { tellingCommands } from './telling';
 import { themeCommands } from './theming';
 import { unpackCommands } from './unpacking';
 import { variantCommands } from './variants';
+import { zoomCommands } from './zooming';
 
 export type CommandOptions = {
   /** The size of the canvas on the screen. */
@@ -220,6 +221,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...unpackCommands(editor),
     ...variantCommands(editor, show),
     ...workflowCommands(editor, options.workflow),
+    ...zoomCommands(editor, screen),
     show,
     order,
     add,
@@ -279,22 +281,8 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       else add(things, point);
       show();
     },
-    zoomBy(by: 1 | -1): void {
-      const { view } = editor.state();
-      const { width, height } = screen();
-      setView(zoomedAt(view, { x: width / 2, y: height / 2 }, nextStep(view.scale, by)));
-    },
-    zoomTo(scale: number): void {
-      const { width, height } = screen();
-      setView(zoomedAt(editor.state().view, { x: width / 2, y: height / 2 }, scale));
-    },
     fit,
     showComment,
-    /** After its height has changed: what was in the middle when it was `times` as high is there again. */
-    keepMiddle(times: number): void {
-      const { x, y, scale } = editor.state().view;
-      setView({ scale, x, y: y + ((times - 1) * screen().height) / 2 / scale });
-    },
     ...linkCommands(editor, { visit, fit, bring, lead }),
   };
 }
