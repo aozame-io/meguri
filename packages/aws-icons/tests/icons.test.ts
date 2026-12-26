@@ -14,7 +14,8 @@ import {
 
 import { partThings } from '../../core/src/iconSet';
 import { drawnBy } from '../../core/src/templates/templates';
-import { partsFor } from '../../meguri/src/offered';
+import { areSetsFirst, partsFor, shapesFor } from '../../meguri/src/offered';
+import { wordsOf } from '../../meguri/src/words';
 import source from '../icons/aws-icons-mermaid.json' with { type: 'json' };
 import { aws } from '../src/index';
 import { USES } from '../src/uses';
@@ -88,6 +89,30 @@ test.each([
   ['可用区', 'Availability Zone'],
 ])('“%s” finds “%s” first', (wanted, name) => {
   expect(partsFor(wanted, parts)[0]?.name).toBe(name);
+});
+
+test.each([
+  // Names of services: ours are only used for them
+  ['s3', 'en', true],
+  ['s3', 'ja', true],
+  ['lambda', 'ja', true],
+  ['lamb', 'en', true],
+  ['EC2', 'zh', true],
+  ['vpc', 'en', true],
+  ['dynamodb', 'en', true],
+  // Shapes of ours that are called so
+  ['user', 'en', false],
+  ['queue', 'en', false],
+  ['database', 'en', false],
+  ['データベース', 'ja', false],
+  ['rectangle', 'ja', false],
+  ['四角', 'ja', false],
+  ['矩形', 'zh', false],
+])('looking for “%s” in %s, the logos stand first: %p', (wanted, locale, isFirst) => {
+  const words = wordsOf(locale, undefined);
+  const known = { en: parts, ja, zh }[locale] ?? parts;
+  const seen = { found: shapesFor(wanted, words), parts: partsFor(wanted, known) };
+  expect(areSetsFirst(wanted, seen, words)).toBe(isFirst);
 });
 
 test('the words to find a service by belong to one that is there', () => {

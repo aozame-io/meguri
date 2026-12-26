@@ -114,6 +114,25 @@ test('looking for something reads it too, and says so until it is there', async 
   expect(names()).toEqual([]);
 });
 
+test('its icons stand above our shapes that are only used for the same', async () => {
+  const lambda: SetPart = { kind: 'icon', id: 'fn', name: 'Lambda', group: 'Services', image };
+  await openWith(made(async () => [...PARTS, lambda]));
+  /** What is seen of these names, from above, and whether it is of the set. */
+  const seen = (...wanted: readonly string[]): string[] =>
+    all(wanted.map((name) => `${LIST} button[aria-label="${name}"]`).join(', '))
+      .filter((el) => el.closest('[hidden]') === null)
+      .map(
+        (el) =>
+          `${el.closest('section[aria-label="Team"]') ? 'Team: ' : ''}${el.getAttribute('aria-label')}`,
+      );
+  await find('lambda');
+  await waitFor(() => seen('Lambda', 'Function').length === 2);
+  expect(seen('Lambda', 'Function')).toEqual(['Team: Lambda', 'Function']);
+  // Ours that are called so come before
+  await find('person');
+  expect(seen('Person')).toEqual(['Person', 'Team: Person']);
+});
+
 test('one that cannot be read says so, and is read when it is opened again', async () => {
   let isOnline = false;
   await openWith(

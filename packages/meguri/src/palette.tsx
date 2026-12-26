@@ -17,7 +17,7 @@ import {
   type PressEvent,
 } from './events';
 import { IconSetList, PartList } from './iconSetList';
-import { OFFERED, partsFor, shapesFor } from './offered';
+import { areSetsFirst, OFFERED, partsFor, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
 import { useIconSets } from './useIconSets';
 import { useOpenKinds } from './useOpenKinds';
@@ -110,6 +110,27 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
   }));
   const isReading = inSets.some(({ parts }) => parts === 'reading');
   const hasNone = found?.length === 0 && inSets.every(({ shown }) => shown.length === 0);
+  const setsFirst = areSetsFirst(
+    wanted,
+    { found: found ?? [], parts: inSets.flatMap(({ shown }) => shown) },
+    words,
+  );
+  const own =
+    found === undefined || found.length === 0 ? null : (
+      <div key="own" className={s['palette']}>
+        {found.map((shape) => (
+          <OfferedShape key={shape} shape={shape} {...offer} />
+        ))}
+      </div>
+    );
+  const logos = inSets.map(({ set, parts, shown }) =>
+    shown.length === 0 || typeof parts === 'string' ? null : (
+      <section key={set.name} className={s['found']} aria-label={set.name}>
+        <h3 className={s['title']}>{set.name}</h3>
+        <PartList shown={shown} parts={parts} {...offer} />
+      </section>
+    ),
+  );
   return (
     <div>
       <div className={s['find']}>
@@ -122,24 +143,10 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
           }}
         />
       </div>
-      {found === undefined ? null : (
-        <div className={s['palette']}>
-          {found.map((shape) => (
-            <OfferedShape key={shape} shape={shape} {...offer} />
-          ))}
-        </div>
-      )}
       <p className={s['nothing']} role="status">
         {hasNone ? (isReading ? words.readingSet : words.noShape) : ''}
       </p>
-      {inSets.map(({ set, parts, shown }) =>
-        shown.length === 0 || typeof parts === 'string' ? null : (
-          <section key={set.name} className={s['found']} aria-label={set.name}>
-            <h3 className={s['title']}>{set.name}</h3>
-            <PartList shown={shown} parts={parts} {...offer} />
-          </section>
-        ),
-      )}
+      {setsFirst ? [logos, own] : [own, logos]}
       {/* It stays, so that what was open in it still is after a search */}
       <div ref={ref} className={s['kinds']} hidden={found !== undefined}>
         <Accordion>
