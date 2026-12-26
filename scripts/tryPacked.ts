@@ -162,6 +162,14 @@ async function tryCatalog(app: string): Promise<void> {
   const codes = await Promise.all(scripts.map((script) => Bun.file(script).text()));
   if (!codes.some((code) => code.includes('x-plays')))
     throw new Error('no diagrams of play functions');
+  const sheets = await Array.fromAsync(
+    new Bun.Glob('catalog-static/**/*.css').scan({ cwd: app, absolute: true }),
+  );
+  const styles = await Promise.all(sheets.map((sheet) => Bun.file(sheet).text()));
+  if (styles.some((text) => /najimu|meguri/u.test(text)))
+    throw new Error('the styles of the editor are on the pages of the stories');
+  if (!codes.some((code) => code.includes('.meguri-paper{')))
+    throw new Error('the editor has no styles');
 }
 
 const app = await mkdtemp(join(tmpdir(), 'meguri-packed-'));
