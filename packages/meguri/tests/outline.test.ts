@@ -42,6 +42,8 @@ test('things are chosen in the list, and what is chosen on the drawing is opened
   await click('Back');
   expect(chosen()).toBe(1);
   await press(thing('in'), 110, 60);
+  // It opens in an effect and is drawn once more: on a busy machine that is later than one wait
+  await waitFor(() => names().length > 2);
   expect(names()).toEqual(['Rectangle', 'Inside', 'Back']);
   expect(lineOf('in').getAttribute('aria-selected')).toBe('true');
 });
