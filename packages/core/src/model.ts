@@ -14,6 +14,7 @@ import type { Component } from './component';
 import type { Entrance } from './entrance';
 import type { XmlElement } from './file/xml';
 import type { Flow } from './flow';
+import type { Measured } from './handover';
 import { newId } from './id';
 import type { Jump } from './jump';
 import type { Kit } from './kit';
@@ -162,6 +163,8 @@ export type Page = {
   /** What the speaker wants to say. The others do not see it. */
   readonly notes?: string | undefined;
   readonly guides?: PageGuides | undefined;
+  /** Distances that whoever builds it is to see. One whose shapes are gone is not shown. */
+  readonly measures?: readonly Measured[] | undefined;
   /** The size of the sheets of paper it is meant for, in hundredths of an inch. Left out, no sheets are shown. */
   readonly paper?: Size | undefined;
   /** What lies behind all things. */

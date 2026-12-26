@@ -39,6 +39,8 @@ const OWN = new Set([
   'role',
   'asks',
   'exports',
+  'ready',
+  'note',
 ]);
 /** What a copy has for itself, wherever its component stands. */
 const PLACE = new Set(['name', 'parent', 'placed', 'rotation', 'hidden', 'locked']);
@@ -241,6 +243,8 @@ export function alike(page: Page, id: string, step: Step): Page {
           ...common,
           component: undefined,
           exports: undefined,
+          ready: undefined,
+          note: undefined,
           box: boxIn(thing.id) ?? piece.box,
         }
       : { ...piece, ...common };

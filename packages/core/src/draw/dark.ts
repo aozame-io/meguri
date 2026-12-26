@@ -26,7 +26,7 @@ const twoDigits = (part: number): string =>
 
 /** Red, green and blue from 0 to 1, and the rest of a `#rrggbbaa`. */
 type Parts = { readonly rgb: readonly number[]; readonly alpha: string };
-function partsOf(color: string): Parts | undefined {
+export function partsOf(color: string): Parts | undefined {
   const found = RGB.exec(color)?.groups;
   if (found !== undefined)
     return {
@@ -40,13 +40,13 @@ function partsOf(color: string): Parts | undefined {
   return { rgb, alpha: whole.slice(6) };
 }
 
-const linear = (value: number): number =>
+export const linear = (value: number): number =>
   value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 const curved = (value: number): number =>
   value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055;
 
 type Lab = readonly [lightness: number, a: number, b: number];
-function labOf([r = 0, g = 0, b = 0]: readonly number[]): Lab {
+export function labOf([r = 0, g = 0, b = 0]: readonly number[]): Lab {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459949 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);

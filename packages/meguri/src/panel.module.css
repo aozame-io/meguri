@@ -221,6 +221,41 @@
   white-space: normal;
 }
 
+.said {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ticks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--najimu-space-2xs) var(--najimu-space-s);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.ticks legend {
+  padding: 0;
+  margin-block-end: var(--najimu-space-2xs);
+}
+
+/* Lines of CSS that are not as they were */
+.lines {
+  padding: var(--najimu-space-xs);
+  margin: 0;
+  overflow-x: auto;
+  font-size: var(--najimu-text-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
+}
+
+.lines:focus-visible {
+  outline: 2px solid var(--najimu-accent-text);
+  outline-offset: 2px;
+}
+
 /* The page about a component: in the color of the text on every theme */
 .site {
   color: inherit;

@@ -26,14 +26,6 @@ export type Gaps = { readonly to: Box; readonly all: readonly Gap[] };
 
 export function gapMarks({ to, all }: Gaps, view: View): Mark[] {
   const corner = toScreen(view, to);
-  const lines = all.map(({ from, to: end }) => {
-    const [a, b] = [toScreen(view, from), toScreen(view, end)];
-    const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-    return mark('path', { d, 'data-part': 'guide' });
-  });
-  const labels = all.flatMap(({ from, to: end, length }) =>
-    numberMarks(toScreen(view, between(from, end)), length),
-  );
   return [
     mark('rect', {
       x: corner.x,
@@ -42,8 +34,18 @@ export function gapMarks({ to, all }: Gaps, view: View): Mark[] {
       height: to.height * view.scale,
       'data-part': 'guide',
     }),
-    ...lines,
-    // Over all of the lines
-    ...labels,
+    ...wayMarks(all, view),
   ];
+}
+export function wayMarks(all: readonly Gap[], view: View): Mark[] {
+  const lines = all.map(({ from, to: end }) => {
+    const [a, b] = [toScreen(view, from), toScreen(view, end)];
+    const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+    return mark('path', { d, 'data-part': 'guide' });
+  });
+  const labels = all.flatMap(({ from, to: end, length }) =>
+    numberMarks(toScreen(view, between(from, end)), length),
+  );
+  // The numbers over all of the lines
+  return [...lines, ...labels];
 }

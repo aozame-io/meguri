@@ -242,6 +242,14 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     const text = commands.told()?.told?.text;
     if (text?.startsWith('graph') === true) commands.retell(`${text}\n  q --> r`);
   },
+  markReady: ({ commands }, chance) => commands.markReady(isYes(chance)),
+  writeNote: ({ commands }, { pick }) =>
+    commands.writeNote(
+      pick([{ text: 'a;b=%\n#fff' }, { text: '' }, { tells: ['size', 'text'] }]) ?? {},
+    ),
+  keepMeasure: ({ commands }, chance) => commands.keepMeasure(isYes(chance)),
+  compareWith: ({ editor, commands }) => commands.compareWith(editor.diagram()),
+  showNotes: ({ commands }, chance) => commands.showNotes(isYes(chance)),
   undo: ({ editor }) => editor.undo(),
   redo: ({ editor }) => editor.redo(),
 };
@@ -252,6 +260,9 @@ export function askAll({ commands }: Told): void {
   commands.chosenStep();
   commands.copied();
   commands.read();
+  commands.changes();
+  commands.isMeasured();
+  commands.notedMarks(() => true);
   commands.table();
   commands.variants();
   commands.component();

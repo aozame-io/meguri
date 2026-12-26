@@ -38,6 +38,12 @@ export const MeasuresAndCss: Story = {
   play: inEnglish(plays.readCard),
 };
 
+/** For whoever builds it: the sign on the corner says that the form is ready, and a note and a distance stay on the drawing. */
+export const NotesToBuild: Story = {
+  args: { label: 'A form', defaultDiagram: samples.handed, readOnly: false },
+  play: inEnglish(plays.readNotes),
+};
+
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   play: inEnglish(plays.findNoUndo),

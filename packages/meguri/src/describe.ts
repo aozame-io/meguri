@@ -13,6 +13,12 @@ export function kindNameOf(thing: Thing, words: DiagramWords): string {
   );
 }
 
+/** What it is found by in a list: its name, or else its text, or the kind that it is. */
+export function calledOf(thing: Thing, words: DiagramWords): string {
+  const text = plain(thing.text).replaceAll(/\s+/gu, ' ').trim();
+  return thing.name ?? (text === '' ? kindNameOf(thing, words) : text);
+}
+
 export function describe({ editor, commands }: Stage, words: DiagramWords): string {
   const chosen = editor.chosen();
   const [only] = chosen;

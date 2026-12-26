@@ -29,6 +29,7 @@ import { foreign } from './sampleForeign';
 import { card, teas } from './sampleFrames';
 import { gridded } from './sampleGrid';
 import { guides } from './sampleGuides';
+import { handed } from './sampleHanding';
 import { hands } from './sampleHands';
 import { kits, signUp } from './sampleKits';
 import { leaf } from './sampleLeaf';
@@ -108,6 +109,7 @@ export const samples = {
   screens,
   shopFlow,
   card,
+  handed,
   teas,
   kits,
   signUp,

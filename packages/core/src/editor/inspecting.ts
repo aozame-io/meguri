@@ -4,9 +4,9 @@ import type { Box } from '../canvas/geometry';
 import type { Pressed } from '../canvas/gestures';
 import { boundsOfAll } from '../draw/scene';
 import type { Shape } from '../model';
-import { NO_STYLES } from '../style';
-import { cssOfLine, cssOfShape } from './css';
+import { cssIn } from './cssIn';
 import type { Editor } from './editor';
+import { handCommands } from './handing';
 import type { Guides } from './overlay';
 import { meant, thingAt } from './picking';
 
@@ -24,24 +24,27 @@ export type Read = {
 };
 
 export const readCommands = (editor: Editor) => ({
+  ...handCommands(editor),
   /** What can be read of the chosen things. */
   read(): Read | undefined {
     const scene = editor.scene();
     const ids = editor.selection();
     const [first, second, third] = ids;
     if (first === undefined) return undefined;
-    const around = { family: scene.family, styles: editor.diagram().styles ?? NO_STYLES };
     const placed = second === undefined ? scene.placed.get(first) : undefined;
     const box = placed?.box ?? boundsOfAll(scene, ids);
     if (box === undefined) return undefined;
-    const line = second === undefined ? scene.lines.get(first) : undefined;
+    const css =
+      second === undefined
+        ? cssIn(scene, first, { styles: editor.diagram().styles, way: editor.state().colorWay })
+        : undefined;
     const [one, other] = [boundsOfAll(scene, [first]), boundsOfAll(scene, [second ?? ''])];
     const isInside = scene.family.byId.get(placed?.shape.parent ?? '')?.kind === 'shape';
     return {
       box,
       shape: placed?.shape,
       inside: isInside && placed?.shape.placed === undefined ? placed?.shape.box : undefined,
-      css: placed ? cssOfShape(placed, around) : line && cssOfLine(line.line, around),
+      css,
       gaps: one && other && third === undefined ? gapsBetween(one, other) : undefined,
     };
   },

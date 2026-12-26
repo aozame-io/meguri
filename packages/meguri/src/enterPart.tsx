@@ -1,12 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Thing } from '@meguri-dev/core';
-import { ENTRANCES, plain } from '@meguri-dev/core/internal';
+import type { Commands } from '@meguri-dev/core';
+import { ENTRANCES } from '@meguri-dev/core/internal';
 
 import { ArrowDownIcon, ArrowUpIcon } from '#icons';
 import { Choice, Tool, ToolButton } from '#najimu-ui';
 
-import { kindNameOf } from './describe';
+import { calledOf } from './describe';
 import { ChooseRow } from './fields';
 import type { PanelProps } from './formatParts';
 import type { DiagramWords } from './words';
@@ -66,10 +66,6 @@ export function EnterPart({ commands, words }: EnterProps) {
   );
 }
 
-const nameOf = (thing: Thing, words: DiagramWords): string => {
-  const text = plain(thing.text).replaceAll(/\s+/gu, ' ').trim();
-  return thing.name ?? (text === '' ? kindNameOf(thing, words) : text);
-};
 /** What comes up on the slide, in its order, while nothing is chosen. A press chooses it. */
 export function TurnsPart({ editor, commands, words }: PanelProps & { commands: Commands }) {
   const turns = commands.turns();
@@ -84,7 +80,7 @@ export function TurnsPart({ editor, commands, words }: PanelProps & { commands: 
               className={s['layer-name']}
               onClick={() => editor.select(things.map(({ id }) => id))}
             >
-              {`${String(i + 1)}. ${things.map((thing) => nameOf(thing, words)).join(', ')}`}
+              {`${String(i + 1)}. ${things.map((thing) => calledOf(thing, words)).join(', ')}`}
             </Tool>
           </li>
         ))}

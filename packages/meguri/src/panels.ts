@@ -15,6 +15,8 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     cropping,
     typing,
     letters,
+    colorWay,
+    earlier,
   } = state;
   return [
     history,
@@ -29,6 +31,8 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     cropping,
     typing,
     letters,
+    colorWay,
+    earlier,
   ];
 };
 

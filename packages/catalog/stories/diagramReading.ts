@@ -42,6 +42,23 @@ export async function readCard(steps: Steps): Promise<void> {
   await expect(await canvas.findByText(/display: flex;/u)).toBeVisible();
 }
 
+/** Opens the panel with the notes, goes to the form that is ready, and writes the colors another way. */
+export async function readNotes(steps: Steps): Promise<void> {
+  const { canvas, canvasElement, userEvent } = steps;
+  await drawnThings(4)(steps);
+  await pressTool(steps, 'Measures and CSS');
+  await waitFor(() =>
+    expect(
+      canvasElement.querySelectorAll('[data-part="note"], [data-part="measure"]'),
+    ).toHaveLength(2),
+  );
+  const ready = within(await canvas.findByRole('region', { name: 'Ready to build' }));
+  await userEvent.click(ready.getByRole('button'));
+  await expect(await canvas.findByRole('checkbox', { name: 'Ready to build' })).toBeChecked();
+  await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Colors' }), 'oklch');
+  await expect(await canvas.findByText(/background: oklch/u)).toBeVisible();
+}
+
 /** What only looks at a drawing has no buttons that change it. */
 export async function findNoUndo({ canvas }: Steps): Promise<void> {
   await canvas.findByRole('button', { name: 'Zoom in' });
