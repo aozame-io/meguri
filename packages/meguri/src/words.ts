@@ -12,7 +12,7 @@ import type { CombineWords } from './combineWords';
 import type { CommentWords } from './commentWords';
 import type { ComponentWords } from './componentWords';
 import type { DocumentWords } from './documentWords';
-import type { DownloadKind } from './downloads';
+import type { FileKind } from './downloads';
 import type { EdgeWords } from './edgeWords';
 import type { EffectWords } from './effectWords';
 import type { ExploreWords } from './exploreWords';
@@ -140,7 +140,7 @@ export type DiagramWords = AboutWords &
     open: string;
     save: string;
     /** By what comes out: the drawing, a picture of the page, or a picture that carries the drawing. */
-    downloads: Readonly<Record<DownloadKind, string>>;
+    downloads: Readonly<Record<FileKind, string>>;
     /** The name of the list of shapes, and of the button that shows it. */
     shapes: string;
     /** The name of the panel with the look, and of the button that shows it. */

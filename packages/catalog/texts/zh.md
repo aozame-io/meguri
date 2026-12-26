@@ -82,7 +82,7 @@
 
 ## diagrams-files--picture-with-settings
 
-在“文件”菜单的“按设置生成图片…”中，可以选择大小、边距和背景，先看效果再下载。
+在“文件”菜单的“导出（PNG、SVG、HTML 等）…”中，可以选择大小、边距和背景，先看效果再下载。
 
 ## diagrams-files--as-xml
 

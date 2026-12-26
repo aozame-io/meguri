@@ -41,14 +41,36 @@ const menu = async (name: string, item: string): Promise<void> => {
   found.click();
   await flush();
 };
+/** Gives a list of the window the choice with that title. */
+const pick = async (title: string): Promise<void> => {
+  const row = all('dialog:has(img) select')
+    .filter((found) => found instanceof HTMLSelectElement)
+    .find(({ options }) => [...options].some((option) => option.textContent === title));
+  if (row === undefined) throw new Error(`no ${title}`);
+  row.value = [...row.options].find((option) => option.textContent === title)?.value ?? '';
+  row.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+};
+const check = async (title: string): Promise<void> => {
+  const label = all('dialog:has(img) label').find((found) => found.textContent.includes(title));
+  label?.querySelector('input')?.click();
+  await flush();
+};
+/** Opens the window for it, and takes the file as it is offered there. */
+const exportAs = async (kind: string, more?: () => Promise<void>): Promise<void> => {
+  await menu('File', 'Export (PNG, SVG, HTML)…');
+  await pick(kind);
+  await more?.();
+  await click('Download');
+};
 
 test('downloads the drawing and the picture of the page', async () => {
   catchFiles();
   await open({ diagram: pair, name: 'plan' });
   await menu('File', 'Download .drawio');
-  await menu('File', 'Download SVG');
+  await exportAs('SVG');
   await menu('File', 'Download .megu');
-  await menu('File', 'Download SVG that can be edited (.drawio.svg)');
+  await exportAs('SVG', () => check('Can be opened'));
   await waitFor(() => saved.size === 4);
   const again = await Promise.all(
     ['plan.megu', 'plan.drawio.svg'].map((name) => readDiagram(saved.get(name) ?? '')),
@@ -60,7 +82,7 @@ test('downloads the drawing and the picture of the page', async () => {
   expect(textsOf(back)).toEqual(['One', 'Two', 'goes']);
   expect(saved.get('plan.svg')).toStartWith('<svg');
   // There is no canvas here to make a picture on
-  await menu('File', 'Download PNG');
+  await exportAs('PNG');
   await waitFor(() => all('[role="alert"]').length > 0);
   expect(one('[role="alert"]').textContent).toStartWith('The picture could not be made');
 });
@@ -97,15 +119,18 @@ test('downloads a file of Markdown only for a drawing that came in one', async (
 test('downloads a picture of what is chosen only', async () => {
   catchFiles();
   await open({ diagram: pair, name: 'plan' });
-  await menu('File', 'Download SVG');
-  expect(all('[role="menuitem"]').map((item) => item.textContent)).not.toContain(
-    'Download what is chosen as SVG',
-  );
+  await exportAs('SVG');
+  expect(one('dialog').textContent).not.toContain('What is chosen');
   await waitFor(() => saved.has('plan.svg'));
   expect(saved.get('plan.svg')).toContain('>Two<');
   await press(thing('a'), 10, 10);
   saved.clear();
-  await menu('File', 'Download what is chosen as SVG');
+  // The page is what most want, also with something still chosen from drawing
+  await exportAs('SVG');
+  await waitFor(() => saved.has('plan.svg'));
+  expect(saved.get('plan.svg')).toContain('>Two<');
+  saved.clear();
+  await exportAs('SVG', () => pick('What is chosen'));
   await waitFor(() => saved.has('plan.svg'));
   expect(saved.get('plan.svg')).toContain('>One<');
   expect(saved.get('plan.svg')).not.toContain('>Two<');
@@ -115,25 +140,17 @@ test('a window makes a picture as it is asked for, and shows it first', async ()
   catchFiles();
   await open({ diagram: pair, name: 'plan' });
   await press(thing('a'), 10, 10);
-  await menu('File', 'Picture with settings…');
-  const rows = (): HTMLSelectElement[] =>
-    all('dialog select').filter((row) => row instanceof HTMLSelectElement);
-  const choose = async (title: string): Promise<void> => {
-    const row = rows().find(({ options }) => [...options].some((o) => o.textContent === title));
-    if (row === undefined) throw new Error(`no ${title}`);
-    row.value = [...row.options].find((o) => o.textContent === title)?.value ?? '';
-    row.dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
-  };
+  await menu('File', 'Export (PNG, SVG, HTML)…');
   const preview = (): string =>
     decodeURIComponent(one('img[alt="Preview"]').getAttribute('src') ?? '');
-  // What is chosen, as something is
-  expect(preview()).not.toContain('>Two<');
-  await choose('The whole page');
   expect(preview()).toContain('>Two<');
-  await choose('SVG');
-  await choose('Transparent');
-  await choose('A dark page');
+  await pick('What is chosen');
+  expect(preview()).not.toContain('>Two<');
+  await pick('The whole page');
+  expect(preview()).toContain('>Two<');
+  await pick('SVG');
+  await pick('Transparent');
+  await pick('A dark page');
   await click('Download');
   await waitFor(() => saved.has('plan.svg'));
   expect(saved.get('plan.svg')).toBe(preview().replace('data:image/svg+xml,', ''));
@@ -147,35 +164,20 @@ test('each kind of file has the fields that it can go by', async () => {
     one_.kind === 'line' ? { ...one_, flow: { as: 'dash', reverse: false } } : one_,
   );
   await open({ diagram: { ...pair, pages: [flowing] }, name: 'plan' });
-  await menu('File', 'Picture with settings…');
-  const kind = (): HTMLSelectElement => {
-    const field = one('dialog select');
-    if (!(field instanceof HTMLSelectElement)) throw new Error('no list');
-    return field;
-  };
+  await menu('File', 'Export (PNG, SVG, HTML)…');
   const shows = (text: string): boolean =>
     all('dialog label').some((label) => label.textContent.includes(text));
-  const choose = async (value: string): Promise<boolean[]> => {
-    kind().value = value;
-    kind().dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
+  const fields = async (kind: string): Promise<boolean[]> => {
+    await pick(kind);
     return ['Size', 'Quality', 'Behind it', 'Can be opened'].map(shows);
   };
-  expect(Array.from(kind().options, ({ value }) => value)).toEqual([
-    'png',
-    'jpeg',
-    'webp',
-    'svg',
-    'gif',
-  ]);
-  expect(await choose('png')).toEqual([true, false, true, true]);
-  expect(await choose('jpeg')).toEqual([true, true, false, false]);
-  expect(await choose('webp')).toEqual([true, true, true, false]);
-  expect(await choose('gif')).toEqual([true, false, false, false]);
-  expect(await choose('svg')).toEqual([false, false, true, true]);
-  const grid = all('dialog label').find((label) => label.textContent.includes('grid'));
-  grid?.querySelector('input')?.click();
-  await flush();
+  expect(one('dialog:has(img) select').textContent).toBe('PNGJPEGWebPSVGGIFHTML');
+  expect(await fields('PNG')).toEqual([true, false, true, true]);
+  expect(await fields('JPEG')).toEqual([true, true, false, false]);
+  expect(await fields('WebP')).toEqual([true, true, true, false]);
+  expect(await fields('GIF')).toEqual([true, false, false, false]);
+  expect(await fields('SVG')).toEqual([false, false, true, true]);
+  await check('grid');
   await click('Download');
   await waitFor(() => saved.has('plan.svg'));
   expect(saved.get('plan.svg')).toContain('<pattern');
@@ -183,7 +185,14 @@ test('each kind of file has the fields that it can go by', async () => {
 test('downloads all pages as HTML, which opens again', async () => {
   catchFiles();
   await open({ diagram: pair, name: 'plan' });
-  await menu('File', 'Download HTML with all pages');
+  // What is chosen for a picture says nothing about a file with all pages
+  await press(thing('a'), 10, 10);
+  await exportAs('PNG', async () => {
+    await pick('What is chosen');
+    await pick('HTML');
+    expect(one('dialog:has(img)').querySelectorAll('select')).toHaveLength(1);
+    expect(one('dialog:has(img)').textContent).toContain('All pages in one file');
+  });
   await waitFor(() => saved.has('plan.html'));
   const html = saved.get('plan.html') ?? '';
   expect(html).toContain('<title>plan</title>');

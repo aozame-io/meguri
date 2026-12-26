@@ -1,4 +1,4 @@
-/** What the editor says about the form of a shape, the look of new ones, and pictures of what is chosen. */
+/** What the editor says about the form of a shape, the look of new ones, and a picture of what is chosen. */
 export type KindWords = {
   /** The part of the format panel, and its button. */
   form: string;
@@ -7,8 +7,6 @@ export type KindWords = {
   findForm: string;
   setStandard: string;
   clearStandard: string;
-  chosenPng: string;
-  chosenSvg: string;
   copyPicture: string;
   /** The browser did not take the picture. */
   noPictureCopy: string;
@@ -21,8 +19,6 @@ export const KIND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KindWords>> = {
     findForm: 'Find another shape',
     setStandard: 'Use this look for new ones',
     clearStandard: 'Reset the look of new ones',
-    chosenPng: 'Download what is chosen as PNG',
-    chosenSvg: 'Download what is chosen as SVG',
     copyPicture: 'Copy as a picture',
     noPictureCopy:
       'The browser does not let a picture be copied. Download it from the File menu instead.',
@@ -33,8 +29,6 @@ export const KIND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KindWords>> = {
     findForm: '変える形を探す',
     setStandard: 'この見た目を標準にする',
     clearStandard: '標準の見た目を元に戻す',
-    chosenPng: '選んだものを PNG でダウンロード',
-    chosenSvg: '選んだものを SVG でダウンロード',
     copyPicture: '画像としてコピー',
     noPictureCopy:
       '画像のコピーを、ブラウザーが許可していません。代わりに「ファイル」からダウンロードしてください。',
@@ -45,8 +39,6 @@ export const KIND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KindWords>> = {
     findForm: '查找其他形状',
     setStandard: '将此样式设为默认',
     clearStandard: '恢复原来的默认样式',
-    chosenPng: '将所选内容下载为 PNG',
-    chosenSvg: '将所选内容下载为 SVG',
     copyPicture: '复制为图片',
     noPictureCopy: '浏览器不允许复制图片。请改为从“文件”菜单下载。',
   },

@@ -8,8 +8,8 @@ import type { Steps } from './diagramPanels';
 export async function makePicture({ canvas, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Picture with settings…' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Picture with settings…' }));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Export (PNG, SVG, HTML)…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)…' }));
   await userEvent.selectOptions(
     await window.findByRole('combobox', { name: 'Behind it' }),
     'Transparent',

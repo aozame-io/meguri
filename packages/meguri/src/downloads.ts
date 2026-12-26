@@ -22,13 +22,11 @@ import {
 import { saveFile, saveText } from './save';
 import type { SlideWords } from './slideWords';
 
-/**
- * The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. `exports` are the pictures
- * that shapes are exported as.
- */
+/** What the menu downloads at once. `exports` are the pictures that shapes are exported as. */
+export type FileKind = DiagramFormat | 'mmd' | 'exports' | 'pptx';
+/** The kinds with `drawio` are pictures that carry the drawing, so that they can be opened again. */
 export type DownloadKind =
-  | DiagramFormat
-  | 'mmd'
+  | FileKind
   | 'svg'
   | 'png'
   | 'jpeg'
@@ -36,9 +34,7 @@ export type DownloadKind =
   | 'gif'
   | 'html'
   | 'drawio.svg'
-  | 'drawio.png'
-  | 'exports'
-  | 'pptx';
+  | 'drawio.png';
 /** What went wrong with a file, by the name of the words that say so. */
 export type Failure =
   | 'noClipboard'
