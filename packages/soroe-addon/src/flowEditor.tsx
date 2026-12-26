@@ -57,6 +57,8 @@ export type Flow = {
   readonly onEdit?: ((unsaved: Diagram | undefined) => void) | undefined;
   /** For a part of a page, which has a title over it already. Left out, it is the title of the page. */
   readonly title?: string | undefined;
+  /** The play functions that failed, in words. */
+  readonly failed?: readonly string[] | undefined;
 };
 /** `now` has what was not saved yet, too. */
 export type First = { readonly now: Diagram; readonly saved: Diagram };
@@ -194,6 +196,14 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
               {words.showFile}
             </Button>
           ) : null}
+        </Notice>
+      )}
+      {flow.failed === undefined || flow.failed.length === 0 ? null : (
+        <Notice tone="warning">
+          {flow.failed.map((text) => (
+            <div key={text}>{text}</div>
+          ))}
+          {words.playsMissing}
         </Notice>
       )}
       <DiagramEditor
