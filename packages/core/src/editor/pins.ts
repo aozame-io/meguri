@@ -98,12 +98,13 @@ export function createPins(
   /** The thing below a place of the window, as if no sign were there. */
   const below = (x: number, y: number): string | undefined => {
     const all = host.ownerDocument.elementsFromPoint(x, y);
-    return thingAt(all.find((one) => host.contains(one) && !layer.contains(one)) ?? null);
+    return all.flatMap((one) => (host.contains(one) ? (thingAt(one) ?? []) : []))[0];
   };
   const holdMoves = (id: string, button: HTMLButtonElement, move: NonNullable<typeof onMove>) => {
     button.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || id === DRAFT_PIN) return;
-      button.setPointerCapture(event.pointerId);
+      // One that a test makes up has no pointer to hold
+      if (event.isTrusted) button.setPointerCapture(event.pointerId);
       dropped = undefined;
       held = { id, from: pointOf(event), by: { x: 0, y: 0 }, hasMoved: false };
     });

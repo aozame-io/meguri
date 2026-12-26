@@ -21,4 +21,14 @@ export async function findComment({ canvas, canvasElement, userEvent }: Steps): 
   sign.focus();
   await userEvent.keyboard('{ArrowRight}{ArrowRight}');
   await waitFor(() => expect(sign.style.translate).not.toBe(before));
+  // Pulled up and to the left it goes with what lies there
+  const moved = sign.style.translate;
+  const { x, y } = sign.getBoundingClientRect();
+  await userEvent.pointer([
+    { keys: '[MouseLeft>]', target: sign, coords: { x, y } },
+    { target: sign, coords: { x: x - 30, y: y - 20 } },
+    { keys: '[/MouseLeft]', target: sign, coords: { x: x - 30, y: y - 20 } },
+  ]);
+  await waitFor(() => expect(sign.style.translate).not.toBe(moved));
+  await expect(sign).not.toHaveAttribute('data-held');
 }
