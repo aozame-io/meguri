@@ -99,8 +99,9 @@ export function ShapesPanel(props: ShapesPanelProps) {
         {tab === 'shapes' && steps !== undefined && stage !== undefined ? (
           <StepList steps={steps} stage={stage} words={words} onAdded={onAdded} />
         ) : null}
-        {tab === 'shapes' && steps === undefined ? (
-          <>
+        {steps === undefined ? (
+          // As for the whole panel: what is open in it stays so while another tab is shown
+          <div hidden={tab !== 'shapes'}>
             <Palette
               stage={() => stage}
               words={words}
@@ -135,7 +136,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
               onAdded={onAdded}
               onFailed={() => onFailed('notOpened')}
             />
-          </>
+          </div>
         ) : null}
       </TabPanel>
     </aside>

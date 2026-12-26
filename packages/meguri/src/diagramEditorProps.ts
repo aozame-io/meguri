@@ -38,6 +38,10 @@ export type DiagramEditorProps = {
   kits?: readonly KitSource[];
   /** Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something. */
   iconSets?: readonly IconSet[];
+  /** The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out. */
+  defaultOpenShapes?: readonly string[];
+  /** A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them. */
+  onOpenShapesChange?: (names: readonly string[]) => void;
   /** Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file. */
   templates?: readonly OwnShape[];
   /** The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen. */

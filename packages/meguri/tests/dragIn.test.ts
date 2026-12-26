@@ -116,6 +116,27 @@ test('beside the drawing nothing is put there, nor when the browser takes the fi
   expect(canvas().querySelectorAll('[data-thing]')).toHaveLength(3);
 });
 
+test('what is open in the list stays so behind another tab, and is told to the app', async () => {
+  const told: (readonly string[])[] = [];
+  await open({
+    defaultDiagram: newDiagram(),
+    defaultOpenShapes: ['uml', 'Team'],
+    iconSets: [{ name: 'Team', read: () => Promise.resolve([]) }],
+    onOpenShapesChange: (names) => {
+      told.push(names);
+    },
+  });
+  const openNow = (): (string | undefined)[] =>
+    all('aside details[open] > summary').map((el) => el.textContent);
+  expect(openNow()).toEqual(['UML', 'Team']);
+  await click('Flowchart');
+  await waitFor(() => told.length > 0);
+  expect(told.at(-1)).toEqual(['flowchart', 'uml', 'Team']);
+  await click('Contents');
+  await click('Shapes');
+  expect(openNow()).toEqual(['Flowchart', 'UML', 'Team']);
+});
+
 test('on a phone the list closes with what is let go, and opens again as it was left', async () => {
   const editor = await open({ defaultDiagram: newDiagram() });
   HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 390, 600);

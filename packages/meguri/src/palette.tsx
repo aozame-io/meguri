@@ -20,6 +20,7 @@ import { IconSetList, PartList } from './iconSetList';
 import { OFFERED, partsFor, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
 import { useIconSets } from './useIconSets';
+import { useOpenKinds } from './useOpenKinds';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
@@ -94,6 +95,12 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
   const [wanted, setWanted] = useState('');
   const offer = { stage, words, onAdded };
   const sets = useIconSets(words.offers?.iconSets, words.offers?.locale);
+  const ref = useRef<HTMLDivElement>(null);
+  const opensAtFirst = useOpenKinds(
+    ref,
+    [...OFFERED.map(([kind]) => kind), ...sets.all.map(({ set }) => set.name)],
+    words.offers,
+  );
   const isFinding = wanted.trim() !== '';
   const found = isFinding ? shapesFor(wanted, words) : undefined;
   const inSets = sets.all.map(({ set, parts }) => ({
@@ -134,14 +141,14 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
         ),
       )}
       {/* It stays, so that what was open in it still is after a search */}
-      <div className={s['kinds']} hidden={found !== undefined}>
+      <div ref={ref} className={s['kinds']} hidden={found !== undefined}>
         <Accordion>
           {OFFERED.map(([kind, shapes]) => (
             <Disclosure
               key={kind}
               title={words.shapeKinds[kind]}
               level={3}
-              open={kind === 'general'}
+              open={opensAtFirst(kind)}
             >
               <div className={s['kind']}>
                 {shapes.map((shape) => (
@@ -154,7 +161,13 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
             </Disclosure>
           ))}
           {sets.all.map((one) => (
-            <IconSetList key={one.set.name} {...one} {...offer} onOpen={() => sets.read(one.set)} />
+            <IconSetList
+              key={one.set.name}
+              {...one}
+              {...offer}
+              open={opensAtFirst(one.set.name)}
+              onOpen={() => sets.read(one.set)}
+            />
           ))}
         </Accordion>
       </div>
