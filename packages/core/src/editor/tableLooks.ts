@@ -1,4 +1,5 @@
 /** How a chosen table looks and is changed: most of what is said of it is meant for its cells. */
+import { kindOf, lineLooks, withList, type ListKind } from '../lists';
 import type { Look, Page, Shape, TextLook, Thing } from '../model';
 import { withoutLetters } from '../runs';
 import { paramsOf, titleOf } from '../shapes/lanes';
@@ -51,4 +52,26 @@ export function withTableText(page: Page, ids: readonly string[], change: Partia
   return patched(withTextLook(page, all, change), all, (thing: Thing) =>
     thing.text.length === 0 ? thing : { ...thing, text: withoutLetters(thing.text, change) },
   );
+}
+
+/** The lines of the whole text as points of a list, or as none. */
+export const withTableList = (
+  page: Page,
+  ids: readonly string[],
+  list: ListKind | undefined,
+): Page =>
+  patched(page, [...ids, ...partsOf(page, ids)], (thing: Thing) =>
+    thing.text.length === 0 ? thing : { ...thing, text: withList(thing.text, list) },
+  );
+/** The kind of list that all of their texts are, and whether there is a text at all. */
+export function listsSeen(
+  page: Page,
+  ids: readonly string[],
+): { readonly isWritten: boolean; readonly list: ListKind | undefined } {
+  const all = new Set([...ids, ...partsOf(page, ids)]);
+  const texts = page.things.filter(({ id, text }) => all.has(id) && text.length > 0);
+  return {
+    isWritten: texts.length > 0,
+    list: kindOf(texts.flatMap(({ text }) => lineLooks(text))),
+  };
 }

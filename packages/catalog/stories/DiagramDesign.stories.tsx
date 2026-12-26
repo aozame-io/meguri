@@ -104,3 +104,9 @@ export const CatalogComponents: Story = {
   },
   play: inEnglish(plays.changePart),
 };
+
+/** Dots or numbers before the lines of a text, also further in below a point. “Text” in the format panel makes a list of all lines. */
+export const Lists: Story = {
+  args: { label: 'Tea', defaultDiagram: samples.steps },
+  play: inEnglish(plays.makeList),
+};

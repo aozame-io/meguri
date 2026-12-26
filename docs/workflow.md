@@ -181,3 +181,61 @@ export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
   lists all of them while nothing is chosen. A press on one leads there.
 - Neither keeps a wrong drawing from being saved, as a flow is often left half done. What was pasted, or drawn before the rule was there,
   can break `joins` too. So look at it again before a flow is run, on the server too: `check?.(workflowOf(diagram))`.
+
+## How far it is
+
+`DiagramView` shows a drawing and nothing more. With `states` each step looks like the state that it is in.
+
+```tsx file=Progress.tsx
+import { DiagramView, readDiagram, type StepState } from 'meguri/react';
+import { use, useMemo } from 'react';
+
+type State = 'done' | 'waiting' | 'sentBack';
+const LOOKS: Record<State, StepState> = {
+  done: { fill: '#d5e8d4', stroke: '#2d7600', says: 'Approved' },
+  waiting: { fill: '#fff2cc', stroke: '#9a6700', strokeWidth: 3, says: 'Waiting' },
+  sentBack: { fill: '#f8cecc', stroke: '#b0201a', dash: [4, 3], says: 'Sent back' },
+};
+
+type Props = {
+  /** The saved drawing, once: another promise would load it again. */
+  drawing: ReturnType<typeof readDiagram>;
+  /** From what runs the flow, by the ids of the steps. */
+  states: Record<string, State>;
+};
+export function Progress({ drawing, states }: Props) {
+  const looks = useMemo(
+    () => Object.fromEntries(Object.entries(states).map(([id, state]) => [id, LOOKS[state]])),
+    [states],
+  );
+  return <DiagramView label="Expenses of June" diagram={use(drawing)} states={looks} />;
+}
+```
+
+- A state has a `fill`, `stroke`, `strokeWidth`, `dash` and `opacity`, as far as you give them, and `says`: a word or two that stand
+  below the text of the step. Not everybody tells the colors apart, and a screen reader says none of them, so do not leave it out.
+  Lines have an id and take a state too.
+- The view is a picture in the page. A page that shows only this does not load the editor: its script is about 100 KB when
+  compressed, or 120 KB with `readDiagram`. The editor has 330 KB, and styles beside it. The view needs neither styles nor a
+  `UiProvider`.
+- It is in the first HTML of a server as well. The widths of texts are estimated there, and measured in the browser before
+  the page is seen.
+- It is as wide as there is room, up to its own size. For a wide flow on a phone, put it into an element with `overflow-x: auto`, and
+  give it a `min-width` with `className`.
+- The colors follow the `color-scheme` of your page, so the dark theme gets dark ones. `paper="white"` keeps it on white paper.
+- To move about in a large drawing, take `<DiagramEditor readOnly />` instead. For a mail or a PDF, `withStates(diagram, states)` gives the drawing
+  in these states to `drawPng` or `drawSvg`.
+
+| Prop        | Type                 | What it does                                                        |
+| ----------- | -------------------- | ------------------------------------------------------------------- |
+| `label`     | `string`             | What the drawing shows, in a few words, for screen readers          |
+| `diagram`   | `Diagram`            | The drawing                                                         |
+| `page`      | `number`             | Which page, from 0. Left out, the first                             |
+| `states`    | `StepStates`         | The state of steps and lines, by their ids                          |
+| `paper`     | `'theme' \| 'white'` | Colors for the theme of the page, or white paper. Left out, `theme` |
+| `className` | `string`             | For its place on the page                                           |
+
+## All of it in an app
+
+[`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) is a small React app with all of this: a claim that is approved step by step, and
+the editor for how that goes, which is loaded only when somebody asks for it.

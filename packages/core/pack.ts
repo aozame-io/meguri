@@ -29,6 +29,17 @@ const exported = (name: keyof typeof ENTRIES): Record<string, string> => ({
   default: `./${name}.js`,
 });
 
+/**
+ * The files that `index.ts` passes on, each with a script of its own that no app imports by name. So `index.js` has only the names
+ * in it, and a bundler takes no more than what an app uses: a page that shows a drawing comes without the editor.
+ */
+async function parts(): Promise<string[]> {
+  const index = await Bun.file(join(HERE, ENTRIES.index)).text();
+  return new Bun.Transpiler({ loader: 'ts' })
+    .scanImports(index)
+    .map(({ path }) => `${path.replace('./', 'src/')}.ts`);
+}
+
 async function folder(path: string): Promise<string> {
   await mkdir(path, { recursive: true });
   return path;
@@ -36,7 +47,9 @@ async function folder(path: string): Promise<string> {
 
 export async function packCore(outdir: string): Promise<void> {
   const { outputs, success } = await Bun.build({
-    entrypoints: Object.values(ENTRIES).map((source) => join(HERE, source)),
+    entrypoints: [...Object.values(ENTRIES), ...(await parts())].map((source) =>
+      join(HERE, source),
+    ),
     external: EXTERNAL,
     splitting: true,
     naming: { entry: '[name].[ext]', chunk: 'part-[hash].[ext]' },
@@ -47,9 +60,9 @@ export async function packCore(outdir: string): Promise<void> {
     entries: Object.values(ENTRIES).map((source) => source.replace('src/', '')),
     external: EXTERNAL,
   });
-  // Their names change with what is in them, so the ones of the last time would stay beside the new
+  // Many names change with what is in them, so the ones of the last time would stay beside the new
   // oxlint-disable-next-line no-restricted-syntax -- the files come one by one from an async iterator
-  for await (const old of new Bun.Glob('part-*.js').scan({
+  for await (const old of new Bun.Glob('*.js').scan({
     cwd: await folder(outdir),
     absolute: true,
   }))

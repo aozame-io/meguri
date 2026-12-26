@@ -9,7 +9,9 @@ import { drawSvg, type SvgOptions } from './svg';
 /** Makes a PNG file of an SVG file, with that many pixels for each one of it. */
 export type Painter = (svg: string, scale: number) => Promise<Uint8Array<ArrayBuffer>>;
 
-export type PngOptions = SvgOptions & {
+export type PngOptions = Omit<SvgOptions, 'theme'> & {
+  /** `dark` for a picture on a dark page, as with `drawSvg`. Left out, `light`. */
+  readonly theme?: 'light' | 'dark' | undefined;
   /** How many pixels stand for one of the drawing. A picture that is too large for the browser gets fewer. */
   readonly scale?: number | undefined;
   /** What draws it where there is no browser: `await resvg()` from `meguri/resvg`. Left out, the browser does. */

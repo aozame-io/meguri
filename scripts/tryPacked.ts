@@ -1,6 +1,6 @@
 /**
  * Installs what `mise run pack` wrote into an empty project, as from npm, and uses it there: types and a bundle for each
- * framework, a page drawn on a server, a catalog of Soroe with the addon, and the app in `examples/`. The tests of `packages/` put the folders
+ * framework, a page drawn on a server, a catalog of Soroe with the addon, and the apps in `examples/`. The tests of `packages/` put the folders
  * in place by hand, so a file or a dependency that the manifests leave out shows only here.
  *
  * usage: bun scripts/tryPacked.ts
@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import example from '../examples/react/package.json' with { type: 'json' };
+import flowExample from '../examples/workflow/package.json' with { type: 'json' };
 import root from '../package.json' with { type: 'json' };
 import core from '../packages/core/package.json' with { type: 'json' };
 import editor from '../packages/meguri/package.json' with { type: 'json' };
@@ -21,16 +22,24 @@ type Framework = keyof typeof JSX;
 const FRAMEWORKS = ['react', 'preact', 'hono'] as const satisfies Framework[];
 
 const plan = (framework: Framework): string => `/** @jsxImportSource ${JSX[framework]} */
-import { DiagramEditor, diagramFromText } from 'meguri/${framework}';
+import { DiagramEditor, diagramFromText, DiagramView } from 'meguri/${framework}';
 
 const drawing = diagramFromText('flowchart LR\\n  a[Cart] --> b[Pay]');
-export const Plan = () => <DiagramEditor label="Order" defaultDiagram={drawing} />;
+const steps = [{ name: 'approval', title: 'Approval' }];
+export const Plan = () => (
+  <DiagramEditor
+    label="Order"
+    defaultDiagram={drawing}
+    workflow={{ steps, settings: (step, change) => <button onClick={() => change({ text: 'Lead' })}>{step.text}</button> }}
+  />
+);
+export const Seen = () => <DiagramView label="Order" diagram={drawing} states={{ a: { fill: '#d5e8d4', says: 'Done' } }} />;
 `;
 
 /** Run without a bundler, which takes another way through `exports`. By Bun: what breaks only in Node does not show here. */
 const SERVER = `
 import { drawSvg } from '@meguri-dev/core';
-import { DiagramEditor, diagramFromText } from 'meguri/react';
+import { DiagramEditor, diagramFromText, DiagramView } from 'meguri/react';
 import 'meguri/preact';
 import 'meguri/hono';
 import { createElement } from 'react';
@@ -40,6 +49,8 @@ const defaultDiagram = diagramFromText('flowchart LR\\n  a[Cart] --> b[Pay]');
 if (!drawSvg(defaultDiagram).includes('Cart')) throw new Error('no drawing');
 const html = renderToString(createElement(DiagramEditor, { label: 'Order', defaultDiagram }));
 if (!html.includes('Order')) throw new Error('no editor');
+const view = renderToString(createElement(DiagramView, { label: 'Order', diagram: defaultDiagram }));
+if (!view.includes('>Cart<')) throw new Error('no view');
 `;
 
 const CATALOG = `import { defineConfig } from '@soroe/soroe';
@@ -116,14 +127,19 @@ async function tryApps(app: string): Promise<void> {
   await Bun.$`bun server.js`.cwd(app);
 }
 
-/** The app of `docs/start.md`, with its own Vite. `--bun`, as the command of Vite would look for Node. */
-async function tryExample(app: string, ours: Record<string, string>): Promise<void> {
-  const at = join(app, 'example');
-  await cp(join(ROOT, 'examples/react'), at, { recursive: true });
+const EXAMPLES = { react: example, workflow: flowExample } as const;
+/** An app of `examples/`, with its own Vite. `--bun`, as the command of Vite would look for Node. */
+async function tryExample(
+  app: string,
+  ours: Record<string, string>,
+  name: keyof typeof EXAMPLES,
+): Promise<void> {
+  const at = join(app, 'examples', name);
+  await cp(join(ROOT, 'examples', name), at, { recursive: true });
   const manifest = {
-    ...example,
+    ...EXAMPLES[name],
     dependencies: {
-      ...example.dependencies,
+      ...EXAMPLES[name].dependencies,
       '@najimu/ui': editor.devDependencies['@najimu/ui'],
       meguri: ours['meguri'],
     },
@@ -154,7 +170,7 @@ try {
   await install(app, ours);
   await tryApps(app);
   await tryCatalog(app);
-  await tryExample(app, ours);
+  await Promise.all([tryExample(app, ours, 'react'), tryExample(app, ours, 'workflow')]);
   console.log('固めた 3 つは、空のプロジェクトで動きました');
 } finally {
   await rm(app, { recursive: true, force: true });

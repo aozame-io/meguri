@@ -65,8 +65,8 @@ With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call
 device; with `onOpen`, the app opens one in a way of its own instead.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
-compressed pages, a page alone (`<mxGraphModel>`), an SVG or PNG that carries its drawing, and a
-[file of Visio](#files-of-visio). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
+compressed pages, a page alone (`<mxGraphModel>`), an SVG or PNG that carries its drawing, a
+[file of Visio](#files-of-visio), and a [file of Mermaid](#files-of-mermaid). For anything else it throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
 is refused as a whole, so that saving it here takes nothing out of it.
 
 ## Two forms of files
@@ -113,6 +113,24 @@ form of Visio.
 - Formulas, macros, comments and what a layer is called are not read. What is on hidden layers is there, and hidden.
   Hatched fillings become one color.
 - The older `.vsd` files cannot be opened. Save them as `.vsdx` in Visio first.
+
+## Files of Mermaid
+
+“Open” and `readDiagram` take the files of [Mermaid](https://mermaid.js.org) (`.mmd`, `.mermaid`) with one of the diagrams that can be
+[made from a text](#from-a-text). The drawing keeps the text, so either can be changed. It is saved as `.megu`; the file of
+Mermaid stays as it is. A Mermaid text that is pasted on the page becomes a diagram in the same way.
+
+“Download Mermaid” in the File menu writes the page as a `.mmd` file:
+
+- A page that was made of a Mermaid flowchart gives that text again, with all that was changed on the page. Comments and
+  the order stay as they were written.
+- Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them. So does a page with
+  another kind of Mermaid diagram, once its texts or lines were changed on the page. Until then it gives its own text.
+- Mermaid lays out the diagram itself. Places, sizes, shadows, pictures and texts beside the shapes are not in the file, and
+  a form that Mermaid does not have becomes the nearest one. Keep the `.megu` file for these.
+
+In code, `writeMermaid(diagram, { page: 0 })` gives the text of a page. It throws a `DiagramError` when nothing on the page can
+be told in Mermaid.
 
 ## Screen flows
 
@@ -603,6 +621,19 @@ style. diagrams.net has neither of these two: it keeps them in the file, and dra
 A part of a text can look another way. While you write, choose some letters: the buttons beside the field make them bold, larger, smaller or
 another color, and “As the rest of the text” takes that back. With nothing chosen, they are for what you type next. What you
 set in the format panel is for the whole text, and takes the place of what its parts had.
+
+### Lists
+
+“List with dots” and “List with numbers” under “Text” in the format panel put a sign before each line. While you write, the same
+buttons beside the field do so for the chosen lines. Or begin a line with `-` or `1.` and a space, and the list is there.
+
+- Enter begins the next point. In an empty one it ends the list.
+- Tab puts a line one step further in, and Shift+Tab back out. The numbers there are letters, and dots become circles.
+- Shift+Enter goes on below a point, without a sign.
+- Backspace at the start of a line takes its sign away.
+
+A `.drawio` file has them as the lists of HTML (`ul` and `ol`), which diagrams.net shows too. In the values of a drawing, a piece
+of a text says `list: 'dot'` or `'number'`, and `depth` for the steps.
 
 ## Lining up, groups and layers
 
@@ -1219,6 +1250,8 @@ export default function Shown({ diagram }: { diagram: Diagram }) {
 }
 ```
 
+To only show a drawing, without moving about in it, [`DiagramView`](workflow.md#how-far-it-is) is much lighter.
+
 ## A picture without the editor
 
 `drawSvg` gives a page as the text of an SVG file. It also runs on a server, where the widths of texts are
@@ -1273,7 +1306,7 @@ is dark by itself looks the same in both themes, and pictures are not changed.
 
 With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
-`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`.
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
 
 ## Large drawings
 

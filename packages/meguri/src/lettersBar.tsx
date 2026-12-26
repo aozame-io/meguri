@@ -2,10 +2,19 @@
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
 
-import { BoldIcon, EraserIcon, ItalicIcon, MinusIcon, PlusIcon, UnderlineIcon } from '#icons';
+import {
+  BoldIcon,
+  EraserIcon,
+  ItalicIcon,
+  ListIcon,
+  MinusIcon,
+  PlusIcon,
+  UnderlineIcon,
+} from '#icons';
 import { useLayoutEffect, useRef } from '#jsx';
 import { ToolButton } from '#najimu-ui';
 
+import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
 import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
@@ -17,6 +26,10 @@ const SIGNS = [
   { sign: 'italic', icon: <ItalicIcon /> },
   { sign: 'underline', icon: <UnderlineIcon /> },
   { sign: 'strike', icon: <StrikeIcon /> },
+] as const;
+const LISTS = [
+  { list: 'dot', icon: <ListIcon /> },
+  { list: 'number', icon: <NumbersIcon /> },
 ] as const;
 /** The strong colors; the soft ones cannot be read on paper. */
 const STRONG = 8;
@@ -41,6 +54,15 @@ export function LettersBar({ stage, words }: { stage: Stage; words: DiagramWords
           label={words[sign]}
           pressed={letters?.[sign] === true}
           onClick={() => change({ [sign]: letters?.[sign] !== true })}
+        />
+      ))}
+      {LISTS.map(({ list, icon }) => (
+        <ToolButton
+          key={list}
+          icon={icon}
+          label={words.lists[list]}
+          pressed={letters?.list === list}
+          onClick={() => change({ list: letters?.list === list ? undefined : list })}
         />
       ))}
       <ToolButton

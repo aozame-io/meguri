@@ -1,5 +1,11 @@
 /** An app that has requests approved: the steps it knows, and the way of a claim for expenses. */
-import { diagramFromWorkflow, type StepKind, type WorkflowOptions } from 'meguri/preact';
+import {
+  diagramFromWorkflow,
+  type StepKind,
+  type StepState,
+  type StepStates,
+  type WorkflowOptions,
+} from 'meguri/preact';
 
 export const approvalSteps: readonly StepKind[] = [
   { name: 'request', title: 'Request', shape: 'terminator', look: { fill: '#dae8fc' } },
@@ -68,3 +74,19 @@ export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
       : [],
   ),
 ];
+
+const DONE: StepState = { fill: '#d5e8d4', stroke: '#2d7600' };
+const LATER: StepState = { opacity: 0.45 };
+/** A claim that waits for the director. */
+export const progress: StepStates = {
+  start: { ...DONE, says: 'Sent' },
+  'line-1': { stroke: '#2d7600', strokeWidth: 2 },
+  lead: { ...DONE, says: 'Approved' },
+  'line-2': { stroke: '#2d7600', strokeWidth: 2 },
+  large: DONE,
+  'line-3': { stroke: '#2d7600', strokeWidth: 2 },
+  director: { fill: '#fff2cc', stroke: '#9a6700', strokeWidth: 3, says: 'Waiting' },
+  'line-4': LATER,
+  'line-5': LATER,
+  done: LATER,
+};

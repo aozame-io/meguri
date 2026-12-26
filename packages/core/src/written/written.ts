@@ -32,11 +32,17 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
 const unfenced = (text: string): string =>
   /^\s*```[^\n]*\n(?<inner>[\s\S]*?)\n[^\S\n]*```\s*$/u.exec(text)?.groups?.['inner'] ?? text;
 
+const readerOf = (clean: string): Drawing | undefined => {
+  const start = bare(clean).trimStart();
+  return MERMAID.find(([header]) => header.test(start))?.[1];
+};
+/** Whether a text begins as one of the diagrams of Mermaid that are known here. */
+export const isMermaid = (text: string): boolean => readerOf(unfenced(text)) !== undefined;
+
 /** What a text tells, which can be nothing: all of it may have been taken away. */
 export function toldBy(text: string, home: Home): Thing[] {
   const clean = unfenced(text);
-  const start = bare(clean).trimStart();
-  const reader = MERMAID.find(([header]) => header.test(start))?.[1];
+  const reader = readerOf(clean);
   if (reader !== undefined) return reader(clean, home);
   if (isSql(clean)) return thingsOf(readSql(clean), home);
   if (isCsv(clean)) return csvThings(readCsv(clean), home);
