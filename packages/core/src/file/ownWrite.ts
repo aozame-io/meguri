@@ -133,6 +133,8 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     placed: pairMaybe(thing.placed),
     stack: thing.stack,
     sizing: thing.sizing,
+    span: thing.span,
+    floats: set(thing.floats === true),
     anchors: thing.anchors,
     ports: thing.ports?.map(pair),
     columns: thing.columns,

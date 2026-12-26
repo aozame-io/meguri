@@ -11,7 +11,7 @@ import type { Side } from '../shapes/fitting';
 import { around, familyOf, type Family } from '../shapes/place';
 import { anyOf } from '../shapes/things';
 import { patched } from './edits';
-import { sideAlong, stackAround, withSide } from './stackParts';
+import { columnsIn, sideAlong, stackAround, withSide } from './stackParts';
 import { PART, roomOf, sizerOf } from './stackSizes';
 import { boxByText } from './textSizes';
 
@@ -111,7 +111,12 @@ export function stacked(before: Page, after: Page, measure: Measure): Page {
       const thing = family.byId.get(id);
       return thing?.kind === 'shape' ? [thing] : [];
     });
-  const { sizeOf, extent, natural, spread, bandsOf } = sizerOf(page, family, marked, measure);
+  const { sizeOf, extent, natural, spread, bandsOf, cellsOf, dropsOf } = sizerOf(
+    page,
+    family,
+    marked,
+    measure,
+  );
   const outer = shapes().filter((shape) => stackAround(family, shape) === undefined);
   (['width', 'height'] as const).forEach((side) => {
     outer.forEach((shape) => {
@@ -138,14 +143,25 @@ export function stacked(before: Page, after: Page, measure: Measure): Page {
     if (along === undefined || across === undefined) return;
     bandsOf(shape).forEach(({ members, start, length }) => {
       const extents = members.map((member) => extent(member, along));
-      const starts = startsOf(shape, sizeOf(shape)[along], extents);
+      const columns = columnsIn(shape);
+      const starts =
+        columns === undefined
+          ? startsOf(shape, sizeOf(shape)[along], extents)
+          : cellsOf(shape, members, columns).map(
+              (cell, i) =>
+                cell.start +
+                Math.max(0, cell.end - cell.start - (extents[i] ?? 0)) * PART[stack.along],
+            );
+      const drops = stack.align === 'baseline' && stack.way === 'row' ? dropsOf(members) : [];
       members.forEach((member, i) => {
         const size = sizeOf(member);
         const deep = extent(member, across);
         // A shape that is turned stands in the middle of what it takes
         const first = (starts[i] ?? 0) + ((extents[i] ?? 0) - size[along]) / 2;
         const other =
-          start + Math.max(0, length - deep) * PART[stack.align] + (deep - size[across]) / 2;
+          start +
+          (drops[i] ?? Math.max(0, length - deep) * PART[stack.align]) +
+          (deep - size[across]) / 2;
         const [x, y] = stack.way === 'row' ? [first, other] : [other, first];
         boxes.set(member.id, { ...size, x, y });
       });

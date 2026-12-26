@@ -1,5 +1,12 @@
 /** The columns, rows and squares of a frame in a file. A style has a word of our own for them, which diagrams.net keeps. */
-import { soundColumns, soundSquares, type Arranged, type Columns, type Scrolls } from '../columns';
+import {
+  soundColumns,
+  soundSpan,
+  soundSquares,
+  type Arranged,
+  type Columns,
+  type Scrolls,
+} from '../columns';
 import { soundExports } from '../exported';
 import { SLOTS } from '../slide';
 import { readExported } from './exported';
@@ -13,6 +20,8 @@ const SQUARES = 'meguriSquares';
 const CLIPS = 'meguriClip';
 const MASKS = 'meguriMask';
 const STAYS = 'meguriStays';
+const FLOATS = 'meguriFloats';
+const SPAN = 'meguriSpan';
 const SCROLLS = 'meguriScroll';
 const WAYS = ['down', 'across', 'both'] as const satisfies readonly Scrolls[];
 
@@ -30,6 +39,8 @@ export const readArranged: Read<Arranged> = (value, at) => {
   return {
     stack: get('stack', readStack, undefined),
     sizing: get('sizing', readSizing, undefined),
+    span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
+    floats: get('floats', flag, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
     rows: get('rows', readColumns, undefined),
@@ -72,14 +83,19 @@ export const columnsIn = ({
   [SQUARES]: squares === undefined ? undefined : String(squares),
 });
 
-export function clipsOf(find: Find): Pick<Arranged, 'clips' | 'masks' | 'scrolls' | 'stays'> {
+export function clipsOf(
+  find: Find,
+): Pick<Arranged, 'clips' | 'floats' | 'masks' | 'scrolls' | 'span' | 'stays'> {
   const way = find(SCROLLS);
+  const span = Number(find(SPAN)?.trim() ?? '');
   const scrolls = WAYS.find((one) => one === way);
   return {
     ...(find(CLIPS) === '1' ? { clips: true } : {}),
     ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
     ...(find(STAYS) === '1' ? { stays: true } : {}),
+    ...(find(FLOATS) === '1' ? { floats: true } : {}),
+    ...(span > 1 && Number.isFinite(span) ? { span: soundSpan(span) } : {}),
   };
 }
 export const clipsIn = ({
@@ -87,9 +103,13 @@ export const clipsIn = ({
   masks,
   scrolls,
   stays,
+  floats,
+  span,
 }: Arranged): Record<string, string | undefined> => ({
   [CLIPS]: clips === true ? '1' : undefined,
   [MASKS]: masks === true ? '1' : undefined,
   [SCROLLS]: scrolls,
   [STAYS]: stays === true ? '1' : undefined,
+  [FLOATS]: floats === true ? '1' : undefined,
+  [SPAN]: span === undefined ? undefined : String(span),
 });

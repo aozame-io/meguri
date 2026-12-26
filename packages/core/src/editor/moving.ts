@@ -22,7 +22,13 @@ type Goal = {
 };
 const settled = (next: Page, going: readonly string[], { home, slot }: Goal): Page => {
   const put = rehomed(next, going, home?.shape.id);
-  return home?.shape.stack === undefined ? put : slotted(put, going, home.shape.id, slot);
+  if (home?.shape.stack === undefined) return put;
+  // What floats stands where it is let go, and in front of what it stood in front of
+  const queued = put.things.filter(
+    (thing) => going.includes(thing.id) && !(thing.kind === 'shape' && thing.floats === true),
+  );
+  const ids = queued.map(({ id }) => id);
+  return ids.length === 0 ? put : slotted(put, ids, home.shape.id, slot);
 };
 
 /**
@@ -44,6 +50,7 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
   const copy = copyOf(page, ids, { x: 0, y: 0 }, editor.layer());
   const still = editor.scene();
   const own = withInner(still.family, top);
+  const doesFloat = top.every((one) => still.placed.get(one)?.shape.floats === true);
   let last: { page: Page; ids: readonly string[] } = { page, ids };
   return {
     move(at) {
@@ -70,7 +77,8 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
       };
       const slot = home && slotAt(still, home, sheetAt(editor, at), going);
       // A stack finds the place, so there is nothing to line up with
-      guide({ lines: home?.shape.stack === undefined ? onto?.lines : undefined, home });
+      const isFree = doesFloat || home?.shape.stack === undefined;
+      guide({ lines: isFree ? onto?.lines : undefined, home });
       last = at.alt
         ? { page: settled(moved(copy.page, copy.ids, by), copy.ids, { home, slot }), ids: copy.ids }
         : { page: settled(moved(page, top, by), top, { home, slot }), ids };

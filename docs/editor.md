@@ -1042,6 +1042,15 @@ width goes on in the next line there, if its text wraps.
 tags does. The frame has to have a width for that: a fixed one, or a most width. For cards in a grid, let them fill the
 frame and give them a least width: as many as fit stand in a line, and share it.
 
+“Grid” as the direction puts the shapes into columns that are all equally wide. Choose how many there are, and how many of
+them a shape goes over. “Fill the frame” makes a shape as wide as its columns.
+
+“Place freely, outside of the auto layout” takes a shape out of the order: it stays where you put it, such as a badge on
+the corner of a card. When the frame gets another size, it goes by what you chose under “With the container”.
+
+In a frame that is laid out side by side, “First lines of the texts” lets texts of different sizes stand on one line, such
+as a price and its currency.
+
 A `.drawio` file keeps the auto layout in words of its own. In diagrams.net everything stands in the same place, and
 does not move by itself.
 

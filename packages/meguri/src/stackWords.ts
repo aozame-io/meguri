@@ -6,7 +6,13 @@ export type StackWords = {
   /** The title over the fields. */
   stack: string;
   stackWay: string;
-  stackWays: Named<Stack['way'] | 'none'>;
+  stackWays: Named<Stack['way'] | 'grid' | 'none'>;
+  /** Of a grid. */
+  stackColumns: string;
+  /** Over how many of them a shape goes. */
+  span: string;
+  /** Lets a shape stay where it is put in such a frame. */
+  floats: string;
   gap: string;
   /** Lets what has no room go into another line. */
   wrap: string;
@@ -15,7 +21,7 @@ export type StackWords = {
   paddingDown: string;
   stackAlign: string;
   stackAlong: string;
-  stackAligns: Named<Stack['along']>;
+  stackAligns: Named<Stack['along'] | Stack['align']>;
   /** What the width and the height go by. */
   widthBy: string;
   heightBy: string;
@@ -73,7 +79,10 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     squareSize: 'Side of a square',
     stack: 'Auto layout',
     stackWay: 'Direction',
-    stackWays: { none: 'None', row: 'Side by side', column: 'Top to bottom' },
+    stackWays: { none: 'None', row: 'Side by side', column: 'Top to bottom', grid: 'Grid' },
+    stackColumns: 'Columns of the grid',
+    span: 'Goes over columns',
+    floats: 'Place freely, outside of the auto layout',
     gap: 'Gap',
     wrap: 'Wrap into several lines',
     lineGap: 'Gap between lines',
@@ -81,7 +90,13 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     paddingDown: 'Padding, top and bottom',
     stackAlign: 'Across',
     stackAlong: 'Along',
-    stackAligns: { start: 'Start', center: 'Center', end: 'End', between: 'Spread out' },
+    stackAligns: {
+      start: 'Start',
+      center: 'Center',
+      end: 'End',
+      between: 'Spread out',
+      baseline: 'First lines of the texts',
+    },
     widthBy: 'Width by',
     heightBy: 'Height by',
     sizings: { fixed: 'Fixed', content: 'Fit the content', fill: 'Fill the frame' },
@@ -125,7 +140,10 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     squareSize: '升目の大きさ',
     stack: '自動レイアウト',
     stackWay: '並べる向き',
-    stackWays: { none: 'なし', row: '横に並べる', column: '縦に並べる' },
+    stackWays: { none: 'なし', row: '横に並べる', column: '縦に並べる', grid: '升目に並べる' },
+    stackColumns: '升目の列の数',
+    span: 'またがる列の数',
+    floats: '自動レイアウトから外して自由に置く',
     gap: '間隔',
     wrap: '入りきらないときは折り返す',
     lineGap: '行の間隔',
@@ -133,7 +151,13 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     paddingDown: '上下の余白',
     stackAlign: 'そろえる位置',
     stackAlong: '詰める位置',
-    stackAligns: { start: '先頭', center: '中央', end: '末尾', between: '均等に広げる' },
+    stackAligns: {
+      start: '先頭',
+      center: '中央',
+      end: '末尾',
+      between: '均等に広げる',
+      baseline: '文字の 1 行目',
+    },
     widthBy: '幅の決め方',
     heightBy: '高さの決め方',
     sizings: { fixed: '固定', content: '中身に合う', fill: 'いっぱい' },
@@ -177,7 +201,10 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     squareSize: '方格边长',
     stack: '自动布局',
     stackWay: '排列方向',
-    stackWays: { none: '无', row: '横向排列', column: '纵向排列' },
+    stackWays: { none: '无', row: '横向排列', column: '纵向排列', grid: '网格排列' },
+    stackColumns: '网格的列数',
+    span: '跨越的列数',
+    floats: '脱离自动布局，自由放置',
     gap: '间距',
     wrap: '放不下时换行',
     lineGap: '行间距',
@@ -185,7 +212,13 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     paddingDown: '上下边距',
     stackAlign: '对齐位置',
     stackAlong: '分布位置',
-    stackAligns: { start: '开头', center: '居中', end: '末尾', between: '均匀分布' },
+    stackAligns: {
+      start: '开头',
+      center: '居中',
+      end: '末尾',
+      between: '均匀分布',
+      baseline: '文字的第一行',
+    },
     widthBy: '宽度方式',
     heightBy: '高度方式',
     sizings: { fixed: '固定', content: '适应内容', fill: '填满框架' },

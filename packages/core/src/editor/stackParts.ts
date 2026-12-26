@@ -13,7 +13,7 @@ export const LIMITS = {
 export const sideAlong = ({ way }: NonNullable<Shape['stack']>): Side =>
   way === 'row' ? 'width' : 'height';
 const isMember = (thing: Thing): thing is Shape =>
-  thing.kind === 'shape' && !thing.hidden && thing.placed === undefined;
+  thing.kind === 'shape' && !thing.hidden && thing.placed === undefined && thing.floats !== true;
 /** What stands one after the other in a stack, in its order. */
 export const membersOf = (family: Family, stack: Shape): Shape[] =>
   (family.within.get(stack.id) ?? []).filter(isMember);
@@ -27,7 +27,12 @@ export function stackAround(family: Family, shape: Shape): Shape | undefined {
 
 /** Whether what has no room beside the others goes into a line of its own. */
 export const isWrapped = ({ stack }: Shape): boolean =>
-  stack?.way === 'row' && stack.wraps === true;
+  stack?.way === 'row' && (stack.wraps === true || stack.columns !== undefined);
+/** How many columns there are; none in a stack where each shape is as wide as it is. */
+export const columnsIn = ({ stack }: Shape): number | undefined =>
+  stack?.way === 'row' ? stack.columns : undefined;
+export const spanOf = ({ span = 1 }: Shape, columns: number): number =>
+  Math.min(columns, Math.max(1, span));
 
 /** What the sides go by after one of them goes by something else. A side with a length of its own has no limits. */
 export function withSide(

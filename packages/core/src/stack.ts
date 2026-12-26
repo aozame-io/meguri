@@ -6,13 +6,15 @@ export type Stack = {
   readonly gap: number;
   /** Whether what has no room in a row goes into another line below. */
   readonly wraps?: boolean | undefined;
+  /** How many stand in each of those lines, in columns that are equally wide. Left out, as many as there is room for. */
+  readonly columns?: number | undefined;
   /** From one of those lines to the next. Left out, it is as large as `gap`. */
   readonly lineGap?: number | undefined;
   /** From the edge of the shape to what lies in it. */
   readonly padding: Sides;
-  /** Where they stand across the way. */
-  readonly align: 'start' | 'center' | 'end';
-  /** Where they stand along it, when there is room to spare; `between` puts that room between them. */
+  /** Where they stand across the way; `baseline` lets the first lines of their texts stand on one, in a row. */
+  readonly align: 'start' | 'center' | 'end' | 'baseline';
+  /** Where they stand along it, or in their columns, when there is room to spare; `between` puts that room between them. */
   readonly along: 'start' | 'center' | 'end' | 'between';
 };
 export type Sides = {

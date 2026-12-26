@@ -3,7 +3,9 @@
 import type { Shape, Sizing, Stack } from '@meguri-dev/core';
 import {
   canStack,
+  MOST_COLUMNS,
   sizingsFor,
+  withGrid,
   withLimit,
   withSizing,
   withStack,
@@ -15,21 +17,37 @@ import { Choice } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { InStackRows } from './inStackRows';
 
 import s from './panel.module.css';
 
-const WAYS = ['row', 'column'] as const;
+const WAYS = ['row', 'column', 'grid'] as const;
 const ALIGNS = ['start', 'center', 'end'] as const;
 const ALONG = [...ALIGNS, 'between'] as const;
+const IN_ROW = [...ALIGNS, 'baseline'] as const;
+/** What a grid begins with. */
+const COLUMNS = 3;
 const SIDES = ['width', 'height'] as const;
 
 function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) {
-  const { padding } = stack;
+  const { padding, way, columns } = stack;
+  const isGrid = way === 'row' && columns !== undefined;
+  const wraps = isGrid || stack.wraps === true;
+  const aligns = way === 'row' ? IN_ROW : ALIGNS;
   const set = (change: Partial<Stack>, group?: string): void => {
     editor.edit((page) => withStack(page, ids, change), group === undefined ? {} : { group });
   };
   return (
     <>
+      {isGrid ? (
+        <NumberRow
+          label={words.stackColumns}
+          value={columns}
+          min={1}
+          max={MOST_COLUMNS}
+          onChange={(count) => editor.edit((page) => withGrid(page, ids, count), { group: 'grid' })}
+        />
+      ) : null}
       <NumberRow
         label={words.gap}
         value={stack.gap}
@@ -37,20 +55,20 @@ function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) 
         max={1000}
         onChange={(gap) => set({ gap }, 'gap')}
       />
-      {stack.way === 'row' ? (
+      {way === 'row' && !isGrid ? (
         <div className={s['checks']}>
           <Choice
             type="checkbox"
             checked={stack.wraps === true}
-            onChange={(wraps: boolean) =>
-              set(wraps ? { wraps } : { wraps: undefined, lineGap: undefined })
+            onChange={(on: boolean) =>
+              set(on ? { wraps: true } : { wraps: undefined, lineGap: undefined })
             }
           >
             {words.wrap}
           </Choice>
         </div>
       ) : null}
-      {stack.way === 'row' && stack.wraps === true ? (
+      {way === 'row' && wraps ? (
         <NumberRow
           label={words.lineGap}
           value={stack.lineGap ?? stack.gap}
@@ -75,14 +93,14 @@ function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) 
       />
       <ChooseRow
         label={words.stackAlign}
-        value={stack.align}
-        options={ALIGNS.map((to) => [to, words.stackAligns[to]] as const)}
-        onChange={(to) => set({ align: ALIGNS.find((one) => one === to) ?? 'start' })}
+        value={aligns.find((one) => one === stack.align) ?? 'start'}
+        options={aligns.map((to) => [to, words.stackAligns[to]] as const)}
+        onChange={(to) => set({ align: IN_ROW.find((one) => one === to) ?? 'start' })}
       />
       <ChooseRow
         label={words.stackAlong}
-        value={stack.along}
-        options={ALONG.map((to) => [to, words.stackAligns[to]] as const)}
+        value={isGrid && stack.along === 'between' ? 'start' : stack.along}
+        options={(isGrid ? ALIGNS : ALONG).map((to) => [to, words.stackAligns[to]] as const)}
         onChange={(to) => set({ along: ALONG.find((one) => one === to) ?? 'start' })}
       />
     </>
@@ -177,25 +195,33 @@ function LimitRows({ editor, words, ids, sizing }: SomeProps & { sizing: Sizing 
 export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Shape }) {
   const can = sizingsFor(editor.scene().family, shape);
   const isStack = canStack(shape);
-  if (!isStack && !can.content && !can.fill) return null;
+  const home = editor.scene().family.byId.get(shape.parent ?? '');
+  const isInOne = home?.kind === 'shape' && home.stack !== undefined;
+  if (!isStack && !can.content && !can.fill && !isInOne) return null;
   const { stack } = shape;
+  const now = stack?.way === 'row' && stack.columns !== undefined ? 'grid' : stack?.way;
   return (
     <section className={s['part']} aria-label={words.stack}>
       <h3 className={s['title']}>{words.stack}</h3>
       {isStack ? (
         <ChooseRow
           label={words.stackWay}
-          value={stack?.way ?? 'none'}
+          value={now ?? 'none'}
           options={(['none', ...WAYS] as const).map((way) => [way, words.stackWays[way]] as const)}
           onChange={(to) => {
             const way = WAYS.find((one) => one === to);
-            editor.edit((page) => withWay(page, ids, way));
+            editor.edit((page) =>
+              way === 'grid'
+                ? withGrid(page, ids, COLUMNS)
+                : withWay(withGrid(page, ids, undefined), ids, way),
+            );
           }}
         />
       ) : null}
       {stack === undefined ? null : (
         <StackRows editor={editor} words={words} ids={ids} stack={stack} />
       )}
+      <InStackRows {...{ editor, words, ids, shape }} />
       {can.content || can.fill
         ? SIDES.map((side) => (
             <SideRow key={side} {...{ editor, words, ids, side, can }} sizing={shape.sizing} />

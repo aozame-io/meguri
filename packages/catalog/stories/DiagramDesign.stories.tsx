@@ -47,6 +47,12 @@ export const Masks: Story = {
   play: inEnglish(plays.maskPicture),
 };
 
+/** Cards in a grid: all columns are equally wide, and the first card goes over two of them. The badge is in the frame and takes no part in that. The price and what is behind it stand on one line. */
+export const GridOfCards: Story = {
+  args: { label: 'Tea shop', defaultDiagram: samples.gridded },
+  play: inEnglish(plays.layInGrid),
+};
+
 /** “Try the screens” moves as the finished app would: a line says whether the next screen fades in, pushes the last one away, or lies on it as a dialog does. */
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },
