@@ -26,6 +26,8 @@ export type LetterField = {
   toggle: (sign: LetterSign) => void;
   /** Takes the last typing back, or does it again. */
   step: (by: -1 | 1) => void;
+  /** Shows the text, which is not in the field while that waits. */
+  show: () => void;
   /** The keyboard comes to it, with all of the text chosen the first time. */
   focus: () => void;
   destroy: () => void;
@@ -38,6 +40,10 @@ type FieldOptions = {
   onInput: () => void;
   /** Other letters are chosen, or they look another way. */
   onChoose: () => void;
+  /** Whether it is only there so that the first letter lands in it. */
+  isWaiting: () => boolean;
+  /** That letter is on its way, from the keyboard, an input method or a list of signs. */
+  onFirst: () => void;
 };
 
 /** What the menu for a text on phones and tablets asks for. */
@@ -56,6 +62,8 @@ export function createLetterField({
   look,
   onInput,
   onChoose,
+  isWaiting,
+  onFirst,
 }: FieldOptions): LetterField {
   const element = page.createElement('div');
   try {
@@ -71,6 +79,8 @@ export function createLetterField({
   let next: Letters | undefined;
   let start: number | undefined;
   let isComposing = false;
+  /** The first letter came while the field was waiting. */
+  let isBegun = false;
   let typedAt = -Infinity;
   const past: Step[] = [];
   const undone: Step[] = [];
@@ -167,6 +177,15 @@ export function createLetterField({
     'beforeinput',
     (event) => {
       if (event.isComposing) return;
+      if (isWaiting()) {
+        // Everything else is a key of the drawing, and so is the space bar
+        if (event.inputType !== 'insertText' || event.data === ' ') {
+          event.preventDefault();
+          return;
+        }
+        isBegun = true;
+        onFirst();
+      }
       const sign = ASKED[event.inputType];
       const isLine = event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak';
       const isStep = event.inputType === 'historyUndo' || event.inputType === 'historyRedo';
@@ -184,6 +203,8 @@ export function createLetterField({
   element.addEventListener(
     'paste',
     (event) => {
+      // It is for the drawing
+      if (isWaiting()) return;
       event.preventDefault();
       const added = event.clipboardData?.getData('text/plain').replaceAll(/\r\n?/gu, '\n') ?? '';
       if (added !== '') insert(added);
@@ -195,6 +216,9 @@ export function createLetterField({
     () => {
       isComposing = true;
       start = chosen()?.[0];
+      if (!isWaiting()) return;
+      isBegun = true;
+      onFirst();
     },
     { signal },
   );
@@ -218,11 +242,11 @@ export function createLetterField({
   page.addEventListener(
     'selectionchange',
     () => {
-      if (ask()) onChoose();
+      if (!isWaiting() && ask()) onChoose();
     },
     { signal },
   );
-  write(now);
+  if (!isWaiting()) write(now);
 
   return {
     element,
@@ -231,6 +255,12 @@ export function createLetterField({
     change,
     toggle,
     step,
+    show() {
+      if (page.activeElement !== element) element.focus({ preventScroll: true });
+      // The first letter is in it already, and stands for all that was there
+      if (!isBegun) write(now);
+      if (!isBegun) choose(at);
+    },
     focus() {
       element.focus({ preventScroll: true });
       choose(at);

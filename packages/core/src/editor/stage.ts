@@ -34,6 +34,7 @@ import { holdKeys } from './stageKeys';
 import { layersOf } from './stageLayers';
 import type { StageOptions } from './stageOptions';
 import { createTyping, type Typing } from './typing';
+import { waitingFor } from './waiting';
 
 export type Stage = {
   readonly editor: Editor;
@@ -166,6 +167,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const field = createTyping(host, editor, {
     className: 'meguri-field',
     label: () => words().typing,
+    waitsFor: () => waitingFor(host, editor, isDragging || touch || screens?.used() !== undefined),
     done: () => host.focus({ preventScroll: true }),
     next: (id, by) => {
       commands.typeNext(id, by);
@@ -237,7 +239,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     onMenu: options.onMenu,
     signal,
   });
-  watchFocus(host, signal);
+  watchFocus(host, onDraw, signal);
   const { whole = null, search } = options;
   holdKeys(host, {
     editor,

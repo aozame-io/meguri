@@ -55,7 +55,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
 
     await click('[data-thing="a"]');
     await view.press('Enter');
-    await seen(`document.activeElement.role === 'textbox'`, '1');
+    await seen(`document.activeElement.matches('.meguri-field')`, '1');
     await view.press('a', { modifiers: ['Control'] });
     await view.type('Sign in 図');
     await view.press('Escape');
@@ -158,7 +158,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     const count = `document.querySelector('[role="search"] [role="status"]').textContent`;
     await seen(`${count} === '1 of 1'`, '1');
     await view.press('Escape');
-    await seen(`document.activeElement.getAttribute('role') === 'application'`, '1');
+    await seen(`document.activeElement.closest('[role="application"]')`, '1');
     // What was found is chosen: the arrow key moves it
     await view.press('ArrowRight');
     expect(await seen<string>('window.edits === 1', 'window.file')).toContain('x="310" y="40"');
@@ -277,7 +277,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     );
     await click('[data-thing="a"]');
     await view.press('Enter');
-    await seen(`document.activeElement.role === 'textbox'`, '1');
+    await seen(`document.activeElement.matches('.meguri-field')`, '1');
     await view.type('Half');
     await view.evaluate('window.away()');
     expect(await seen<string>(`document.querySelector('#gone')`, 'window.file')).toContain(

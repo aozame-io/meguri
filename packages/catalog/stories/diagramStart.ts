@@ -21,7 +21,7 @@ export async function startButton(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   const drawing = await openShapes(steps);
   await userEvent.click(await canvas.findByRole('button', { name: 'Rounded rectangle' }));
-  await waitFor(() => expect(drawing).toHaveFocus());
+  await waitFor(() => expect(drawing.contains(document.activeElement)).toBe(true));
   await userEvent.keyboard('Order');
   await userEvent.keyboard('{Escape}');
   await openFormat(canvas, userEvent);
@@ -90,7 +90,7 @@ export async function layScreens(steps: Steps): Promise<void> {
   await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'iphone');
   await userEvent.click(await canvas.findByRole('button', { name: 'Phone screen' }));
   await drawn(1);
-  await waitFor(() => expect(drawing).toHaveFocus());
+  await waitFor(() => expect(drawing.contains(document.activeElement)).toBe(true));
   await userEvent.keyboard('{Control>}d{/Control}');
   await drawn(2);
   await userEvent.dblClick(within(drawing).getByText('Phone screen 2'));
