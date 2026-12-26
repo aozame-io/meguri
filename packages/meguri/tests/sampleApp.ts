@@ -36,7 +36,8 @@ const HOOKS: Record<Framework, string> = {
 
 /**
  * The page of one framework: an editor on the file, which tells `window` what it is now. With `?held` the app keeps
- * the drawing itself, and `window.away()` takes the editor off the page.
+ * the drawing itself, and `window.away()` takes the editor off the page. With `?again` the app draws itself twice
+ * before the first frame.
  */
 async function bundle(app: string, framework: Framework): Promise<void> {
   const entry = join(app, `${framework}.tsx`);
@@ -60,12 +61,18 @@ function Held() {
   if (!on) return <p id="gone">gone</p>;
   return <DiagramEditor label="A sample" diagram={diagram} onChange={(next) => { tell(next); setDiagram(next); }} />;
 }
+function Again() {
+  const [times, setTimes] = useState(0);
+  window.again = () => setTimes(1);
+  return <div data-times={times}><DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} /></div>;
+}
 mount(
   <UiProvider>
-    {location.search === '?held' ? <Held /> : <DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} />}
+    {location.search === '?held' ? <Held /> : location.search === '?again' ? <Again /> : <DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} />}
   </UiProvider>,
   document.getElementById('root'),
-);`,
+);
+window.again?.();`,
   );
   const built = await Bun.build({
     entrypoints: [entry],

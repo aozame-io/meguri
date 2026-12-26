@@ -71,6 +71,18 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await seen(`document.querySelectorAll('[data-thing]').length === 4`, '1');
   }, 30_000);
 
+  // hono/jsx starts an effect once for each drawing before the first frame
+  test('there is one drawing, also in an app that draws itself again at once', async () => {
+    await view.navigate(`${app.url}${framework}.html?again`);
+    await click('[data-thing="a"]');
+    expect(
+      await view.evaluate<number>(`document.querySelectorAll('[data-thing="a"]').length`),
+    ).toBe(1);
+    await view.press('Delete');
+    await seen(`document.querySelector('[data-thing="a"]') === null`, '1');
+    expect(await view.evaluate<number>('window.edits')).toBe(1);
+  }, 30_000);
+
   // Vite puts them in another order while an app is written than in what it builds
   test('looks the same whichever stylesheet comes last', async () => {
     await view.navigate(`${app.url}${framework}.html`);
