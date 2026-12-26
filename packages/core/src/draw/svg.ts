@@ -1,9 +1,11 @@
 /** A page as an SVG file, which every program that shows pictures can open. */
-import { grow, type Box } from '../canvas/geometry';
+import { boxAround, cornersOf, grow, type Box } from '../canvas/geometry';
 import { mark, svgText, tidy, type Mark } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
+import { sheetsUnder } from '../sheet';
 import { SLIDE_PAPER, slideBox } from '../slide';
+import { behind } from './backdrop';
 import { ringStyle, RING_ROOM, withButtons, type Buttons } from './buttons';
 import { darkOf, isOwnPaper, type Colors } from './dark';
 import { FLOW_STYLE } from './flow';
@@ -19,6 +21,8 @@ export type SvgOptions = {
   readonly page?: number | undefined;
   /** The ids of what is drawn, with all that lies in it. Left out, everything on the page. */
   readonly only?: readonly string[] | undefined;
+  /** As large as the sheets of paper that the drawing lies on, when its page has such: `paper` of the page. Left out, as large as the drawing. */
+  readonly sheets?: boolean | undefined;
   /** The space around the drawing. Left out, 10, and none around a slide. */
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
@@ -72,9 +76,13 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const whole = sceneOf(page, { measure, live: false, colors });
   const scene = options.only === undefined ? whole : sceneOfOnly(whole, options.only);
   const slide = options.only === undefined ? slideBox(page) : undefined;
-  const bounds = slide ?? boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const back = options.only === undefined ? behind(diagram, page, { measure, colors }) : undefined;
+  const boxes = [boundsWithTexts(scene, measure), back?.bounds].flatMap((box) => box ?? []);
+  const drawing = boxAround(boxes.flatMap(cornersOf)) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const onSheets = options.sheets === true && page.paper !== undefined;
+  const bounds = slide ?? (onSheets ? sheetsUnder(page.paper, drawing) : drawing);
   const hasButtons = Object.keys(options.buttons ?? {}).length > 0;
-  const room = slide === undefined ? 10 : 0;
+  const room = slide === undefined && !onSheets ? 10 : 0;
   const { x, y, width, height } = grow(
     bounds,
     Math.max(options.margin ?? room, hasButtons ? RING_ROOM : 0),
@@ -99,6 +107,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
         ...(background === undefined
           ? []
           : [mark('rect', { x, y, width, height, fill: background })]),
+        ...(back?.marks ?? []),
         ...(options.grid === true ? gridMarks(page.gridSize, { x, y, width, height }, colors) : []),
         ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
         // Colors mix with those of other things, and not with the paper

@@ -16,6 +16,7 @@ import { withPageIn } from './pageExtras';
 import { geometryOf, readCell } from './readCell';
 import { STRAIGHT } from './routes';
 import { withSharedIn } from './shared';
+import { sheetsAs } from './sheets';
 import { sizeAs } from './slides';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
@@ -256,6 +257,7 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
       ...((kept.model.attrs['math'] === '1') === (page.math === true)
         ? {}
         : { math: page.math === true ? '1' : '0' }),
+      ...sheetsAs(kept.model, page),
       ...sizeAs(page.slide),
     },
   );

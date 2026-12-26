@@ -36,7 +36,7 @@ export const BLANK_PAGE: NonNullable<Page['kept']> = {
     connect: '1',
     arrows: '1',
     fold: '1',
-    page: '1',
+    page: '0',
     pageScale: '1',
     pageWidth: '827',
     pageHeight: '1169',

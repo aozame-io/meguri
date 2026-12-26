@@ -10,6 +10,7 @@ import { SLIDE_PAPER, slideBox } from '../slide';
 import { createDrawnLayer } from './drawnLayer';
 import type { Editor } from './editor';
 import { gridMarks } from './gridMarks';
+import { sheetMarks } from './sheetMarks';
 import { createSight, isLarge, type Seen } from './sight';
 import { around, holdTouch } from './touching';
 
@@ -49,6 +50,8 @@ export function createPaper(
     const { view } = editor.state();
     const shown = editor.page();
     const slide = slideBox(shown);
+    const back = editor.behind();
+    const sheets = shown.paper === undefined ? [] : sheetMarks(shown.paper, scene, view);
     const transform = `scale(${String(view.scale)}) translate(${String(-view.x)} ${String(-view.y)})`;
     paint(
       paper,
@@ -60,7 +63,9 @@ export function createPaper(
                 mark('rect', { ...slide, fill: shown.background ?? SLIDE_PAPER }),
               ]),
             ]),
+        ...(back.length === 0 ? [] : [mark('g', { transform }, back, 'behind')]),
         ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
+        ...sheets,
         // Colors mix with those of other things, and not with the paper
         mark(
           'g',
