@@ -1217,6 +1217,44 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 
 没有选中任何内容时，格式面板中有“深色主题下也使用白纸”，选中后图与浅色主题下相同。在应用中传入 `paper="white"` 也有同样的效果。下载和打印始终使用白纸的颜色；要在深色页面中放图片，请使用 `drawSvg(diagram, { theme: 'dark' })`，`drawPng` 也有同样的 `theme`。把 SVG 直接放入页面的 HTML 时，用 `theme: 'auto'` 可以跟随该页面的主题。
 
+## 应用自己的颜色、字体和菜单项
+
+- `colors` 是颜色栏中最先列出的颜色，用来代替内置的颜色。输入文字时旁边显示其中的前八个。仍然可以选择其他任何颜色。
+- `fonts` 是可选字体的名称，用来代替内置的字体。请在页面中用 `@font-face` 等方式加载这些字体。
+- `menuItems` 向[右键菜单](#右键菜单)中添加项目。它是一个函数，因此可以根据所选内容决定显示哪些项目。`onClick` 执行应用中的操作。`edit` 返回修改后的图，一次撤销即可恢复；设置 `readOnly` 时不显示这样的项目。用 Ctrl+K 也能找到它们。
+
+```tsx file=src/Branded.tsx
+import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
+
+const colors: ColorChoice[] = [
+  { value: '#0b3954', name: 'Night' },
+  { value: '#bfd7ea', name: 'Mist' },
+  { value: '#ff5a5f', name: 'Coral' },
+];
+const menuItems: MenuItemsOf = ({ chosen }) =>
+  chosen.length === 0
+    ? []
+    : [
+        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
+        {
+          title: 'Hide it',
+          edit: (diagram) => ({
+            ...diagram,
+            pages: diagram.pages.map((page) => ({
+              ...page,
+              things: page.things.map((thing) =>
+                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
+              ),
+            })),
+          }),
+        },
+      ];
+
+export function Branded() {
+  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
+}
+```
+
 ## 大型图
 
 图形和线合计达到 300 个时，页面上只放置可见部分及其周围的内容，其余的在视图靠近时才放上去。全图、查找和保存的文件始终包含全部内容。在自己的测试中查找某个图形的元素之前，请先把它移到可见范围内。
@@ -1271,6 +1309,9 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | 应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。                                                  |
 | `templates`           | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                        |
+| `colors`              | `readonly ColorChoice[]`                | 颜色栏中最先列出的颜色，例如品牌颜色，用来代替内置的颜色：`{ value: '#1f5fbf', name: 'Sea' }`。仍可选择其他任何颜色。                                                                                |
+| `fonts`               | `readonly string[]`                     | 可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。                                                                                                                            |
+| `menuItems`           | `MenuItemsOf`                           | 添加到右键菜单中内置项目下方的项目。每次绘制菜单时都会带着所选内容调用。项目包含 `title`，以及 `onClick` 或返回修改后的图的 `edit`。                                                                 |
 | `workflow`            | `WorkflowOptions`                       | 应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。                                                             |
 | `formulas`            | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                          |
 | `screens`             | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。 |

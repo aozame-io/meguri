@@ -44,7 +44,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false } = props;
   const { className, paper = 'theme' } = props;
   const locale = useLocale(props.locale);
-  const words = wordsOf(locale, props.words);
+  const words = { ...wordsOf(locale, props.words), offers: props };
   const helpId = useId();
   const hostRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -259,6 +259,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           words={words}
           readOnly={readOnly}
           asked={asked}
+          items={props.menuItems}
           onFailed={setFailed}
         />
         <OverCanvas
