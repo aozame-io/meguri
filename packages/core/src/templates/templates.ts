@@ -3,11 +3,12 @@ import { newPage, type Diagram } from '../model';
 import type { Home } from '../written/things';
 import { FLOWS } from './flows';
 import { PLANS } from './plans';
+import { SCREENS } from './screens';
 import { SOFTWARE } from './software';
 import type { Language, Template, TemplateKind } from './template';
 
-export const TEMPLATE_KINDS: readonly TemplateKind[] = ['flows', 'software', 'plans'];
-export const TEMPLATES: readonly Template[] = [...FLOWS, ...SOFTWARE, ...PLANS];
+export const TEMPLATE_KINDS: readonly TemplateKind[] = ['screens', 'flows', 'software', 'plans'];
+export const TEMPLATES: readonly Template[] = [...SCREENS, ...FLOWS, ...SOFTWARE, ...PLANS];
 
 export const nameOf = ({ words }: Template, language: Language): string => words[language][0] ?? '';
 

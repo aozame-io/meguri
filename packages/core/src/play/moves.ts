@@ -232,7 +232,9 @@ export function prototypeOf(
         ...shapes.filter((shape) => screenOf(shape) !== undefined),
         ...shapes.filter((shape) => moves.has(shape.id)),
       ];
-      return first?.id ?? lively.find(({ id: one }) => isOn(one))?.id;
+      // With no line yet, the first frame is what there is to see
+      const frame = shapes.find((shape) => isFrame(scene.family, shape));
+      return (first ?? lively.find(({ id: one }) => isOn(one)) ?? frame)?.id;
     },
     inside: (id) =>
       scene.order.flatMap((thing) => {

@@ -71,6 +71,12 @@ export const Sections: Story = {
   play: inEnglish(plays.putSection),
 };
 
+/** An empty page offers the templates itself. “Prototype of an app” is a small shop whose screens can be tried at once. To join screens of your own, choose a button and take a screen from “A press leads to”. */
+export const Prototype: Story = {
+  args: { label: 'New app', defaultDiagram: samples.empty },
+  play: inEnglish(plays.beginPrototype),
+};
+
 /** Frames of different sizes on one page: papers, and pictures for the web. “Size of the frame” in the format panel has them by name, and the button below it swaps width and height. */
 export const FrameSizes: Story = {
   args: { label: 'Tea fair', defaultDiagram: samples.framesOfSizes },

@@ -5,6 +5,9 @@ export type DeedWords = {
   /** With no deed yet. */
   noDeeds: string;
   addDeed: string;
+  /** The screen that a press leads to, and none. */
+  leads: string;
+  leadsNowhere: string;
   /** For a screen that is one to begin with. */
   starts: string;
   /** One of them, counted from 1. */
@@ -28,7 +31,9 @@ export type DeedWords = {
 
 export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
   en: {
-    noDeeds: 'Lets it go back or change a style, without a line to another screen.',
+    noDeeds: 'The plus sign adds more: going back, or changing a style.',
+    leads: 'A press leads to',
+    leadsNowhere: 'None',
     starts: 'One to begin with',
     addDeed: 'Add something that it does',
     deedNumber: (number) => `Does ${String(number)}`,
@@ -53,7 +58,9 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     checkThan: 'This value',
   },
   ja: {
-    noDeeds: 'ほかの画面へ線を引かなくても、前の画面に戻ったり、スタイルの値を変えたりできます。',
+    noDeeds: '＋ で、前の画面に戻ることや、スタイルの値を変えることも足せます。',
+    leads: '押すと進む画面',
+    leadsNowhere: 'なし',
     starts: '始まりの画面にする',
     addDeed: 'することを足す',
     deedNumber: (number) => `すること ${String(number)}`,
@@ -83,7 +90,9 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     checkThan: '比べる値',
   },
   zh: {
-    noDeeds: '不用画线到其他页面，也能返回上一页面或更改样式的值。',
+    noDeeds: '用 ＋ 还可以添加返回上一页面，或更改样式的值。',
+    leads: '点按后前往',
+    leadsNowhere: '无',
     starts: '设为起始页面',
     addDeed: '添加动作',
     deedNumber: (number) => `动作 ${String(number)}`,

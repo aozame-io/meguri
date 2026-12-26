@@ -25,7 +25,13 @@ const COLORS = [BLUE, GREEN, ORANGE, PURPLE] as const;
 const colorAt = (i: number): Color => COLORS[i % COLORS.length] ?? BLUE;
 
 type Style = { color?: Color | undefined; look?: Partial<Look>; text?: Partial<TextLook> };
-function shapeIn(parent: string, form: string, box: Box, text: string, style: Style = {}): Shape {
+export function shapeIn(
+  parent: string,
+  form: string,
+  box: Box,
+  text: string,
+  style: Style = {},
+): Shape {
   const { color, look, text: textLook } = style;
   const shape = newShape(form, parent, box);
   const colors = color === undefined ? {} : { fill: color[0], stroke: color[1] };

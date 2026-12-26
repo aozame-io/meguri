@@ -93,6 +93,7 @@ describe('the window', () => {
     const dialog = await show();
     expect(dialog.querySelectorAll('img')).toHaveLength(TEMPLATES.length);
     expect(Array.from(dialog.querySelectorAll('h3'), (el) => el.textContent)).toEqual([
+      'Prototypes to try',
       'Flows',
       'Software',
       'Ideas and plans',
@@ -103,6 +104,21 @@ describe('the window', () => {
     expect(thingsOf(editor.now()).some((thing) => plain(thing.text) === 'Idea')).toBe(true);
     await click('Undo');
     expect(thingsOf(editor.now())).toEqual([]);
+  });
+  test('is offered on an empty page, until something stands there', async () => {
+    await open();
+    const hint = 'Choose a shape, or start from a template.';
+    const says = (): boolean => all('p').some((el) => el.textContent === hint);
+    expect(says()).toBe(true);
+    await click('Rectangle');
+    expect(says()).toBe(false);
+  });
+  test('is not offered to those who only look, nor in place of the steps of an app', async () => {
+    await open({ readOnly: true });
+    expect(document.body.textContent).not.toContain('start from a template');
+    clear();
+    await open({ workflow: { steps: [] } });
+    expect(document.body.textContent).not.toContain('start from a template');
   });
   test('has those of the app first', async () => {
     const drawing = fileOf(

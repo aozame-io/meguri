@@ -68,6 +68,10 @@ describe('moves', () => {
     expect(from('sketch').map(({ to }) => to)).toEqual(['next']);
     expect(inside('sketch')).toEqual(['card', 'button', 'arrow']);
   });
+  test('with no line yet, the first frame is where to begin', () => {
+    const frame = { container: true, clips: true };
+    expect(of(shape('one', 0, frame), shape('two', 400, frame)).start()).toBe('one');
+  });
   test('a page without shapes has nowhere to begin', () => {
     expect(of().start()).toBeUndefined();
   });

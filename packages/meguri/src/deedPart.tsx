@@ -6,7 +6,10 @@ import {
   isOnScreen,
   isWholeScreen,
   isPlayable,
+  leadsTo,
+  leadTo,
   patched,
+  screensFrom,
   valuedIn,
   worthOf,
 } from '@meguri-dev/core/internal';
@@ -131,6 +134,8 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
     (isPlayable(editor.diagram(), editor.page()) && isOnScreen(editor.scene(), shape.id));
   if (!isShown) return null;
   const styles = commands.styles();
+  const scene = editor.scene();
+  const screens = isWholeScreen(scene, shape.id) ? [] : screensFrom(scene, shape.id);
   /** Two fields can change before the panel is drawn again, so each is told of the deeds as they are by then. */
   const put = (change: (now: readonly Deed[]) => readonly Deed[], group?: string): void => {
     editor.edit(
@@ -168,6 +173,17 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
           {words.starts}
         </Choice>
       ) : null}
+      {screens.length === 0 || ids.length > 1 ? null : (
+        <ChooseRow
+          label={words.leads}
+          value={leadsTo(scene, shape.id) ?? ''}
+          options={[
+            ['', words.leadsNowhere],
+            ...screens.map(({ id, name }) => [id, name] as const),
+          ]}
+          onChange={(to) => leadTo(editor, shape.id, to === '' ? undefined : to)}
+        />
+      )}
       {deeds.length === 0 ? <Muted>{words.noDeeds}</Muted> : null}
       {deeds.map((deed, i) => {
         const number = i + 1;
