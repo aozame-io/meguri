@@ -262,6 +262,22 @@ describe('while the screens are tried', () => {
     open([film('film', {}, { parent: 'home', box: { x: 150, y: -10, width: 80, height: 30 } })]);
     expect(video().style.clipPath).toBe('inset(10px 30px 0px 0px)');
   });
+  test('it is as round as the frame in whose corner it lies, and else not cut', () => {
+    const round = { ...shape('card', 0).look, rounded: true };
+    const card = shape('card', 0, {
+      parent: 'home',
+      container: true,
+      clips: true,
+      look: round,
+      params: { absoluteArcSize: 1, arcSize: 40 },
+      box: { x: 50, y: 50, width: 80, height: 90 },
+    });
+    open([card, film('film', {}, { parent: 'card', box: { x: 0, y: 0, width: 80, height: 30 } })]);
+    expect(video().style.clipPath).toBe('inset(0px 0px 0px 0px round 20px 20px 0px 0px)');
+    player?.destroy();
+    open([card, film('film', {}, { parent: 'card', box: { x: 5, y: 5, width: 20, height: 30 } })]);
+    expect(video().style.clipPath).toBe('');
+  });
   test('a screen with nothing but a video on it is one to begin with', () => {
     open([film('film', {}, { parent: 'home' })], { start: undefined });
     expect(player?.now()?.id).toBe('home');

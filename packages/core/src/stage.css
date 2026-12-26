@@ -638,10 +638,10 @@
     width: 48px;
     height: 48px;
     margin: auto;
-    clip-path: polygon(30% 18%, 82% 50%, 30% 82%);
     content: "";
     background: #fff;
     filter: drop-shadow(0 0 3px rgb(0 0 0 / 60%));
+    clip-path: polygon(30% 18%, 82% 50%, 30% 82%);
   }
 
   /* The field a text is typed in, over its place on the paper */

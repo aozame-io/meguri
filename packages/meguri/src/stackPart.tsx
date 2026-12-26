@@ -16,6 +16,7 @@ import { useState } from '#jsx';
 import { Choice } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
+import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 import { InStackRows } from './inStackRows';
 
@@ -202,32 +203,39 @@ export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Sh
   const now = stack?.way === 'row' && stack.columns !== undefined ? 'grid' : stack?.way;
   return (
     <section className={s['part']} aria-label={words.stack}>
-      <h3 className={s['title']}>{words.stack}</h3>
-      {isStack ? (
-        <ChooseRow
-          label={words.stackWay}
-          value={now ?? 'none'}
-          options={(['none', ...WAYS] as const).map((way) => [way, words.stackWays[way]] as const)}
-          onChange={(to) => {
-            const way = WAYS.find((one) => one === to);
-            editor.edit((page) =>
-              way === 'grid'
-                ? withGrid(page, ids, COLUMNS)
-                : withWay(withGrid(page, ids, undefined), ids, way),
-            );
-          }}
-        />
-      ) : null}
-      {stack === undefined ? null : (
-        <StackRows editor={editor} words={words} ids={ids} stack={stack} />
-      )}
-      <InStackRows {...{ editor, words, ids, shape }} />
-      {can.content || can.fill
-        ? SIDES.map((side) => (
-            <SideRow key={side} {...{ editor, words, ids, side, can }} sizing={shape.sizing} />
-          ))
-        : null}
-      <LimitRows key={shape.id} {...{ editor, words, ids }} sizing={shape.sizing} />
+      <Fold
+        editor={editor}
+        title={words.stack}
+        isSet={stack !== undefined || shape.sizing !== undefined || isInOne}
+      >
+        {isStack ? (
+          <ChooseRow
+            label={words.stackWay}
+            value={now ?? 'none'}
+            options={(['none', ...WAYS] as const).map(
+              (way) => [way, words.stackWays[way]] as const,
+            )}
+            onChange={(to) => {
+              const way = WAYS.find((one) => one === to);
+              editor.edit((page) =>
+                way === 'grid'
+                  ? withGrid(page, ids, COLUMNS)
+                  : withWay(withGrid(page, ids, undefined), ids, way),
+              );
+            }}
+          />
+        ) : null}
+        {stack === undefined ? null : (
+          <StackRows editor={editor} words={words} ids={ids} stack={stack} />
+        )}
+        <InStackRows {...{ editor, words, ids, shape }} />
+        {can.content || can.fill
+          ? SIDES.map((side) => (
+              <SideRow key={side} {...{ editor, words, ids, side, can }} sizing={shape.sizing} />
+            ))
+          : null}
+        <LimitRows key={shape.id} {...{ editor, words, ids }} sizing={shape.sizing} />
+      </Fold>
     </section>
   );
 }

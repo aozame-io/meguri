@@ -259,23 +259,21 @@ export function FormatPanel({
       <StyledPart editor={editor} commands={commands} words={words} />
       <ColorsPart commands={commands} words={words} />
       <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
+      {line === undefined ? null : <LinePart {...some} line={line} />}
+      {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
+      {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
+      <TextPart {...some} look={first.textLook} shape={shape} />
       {shape === undefined || look.sketch !== undefined || !canPaint(shape) ? null : (
         <>
-          <BorderPart key={ids.join(' ')} {...some} look={look} shape={shape} />
+          <BorderPart {...some} look={look} shape={shape} />
           <PaintsPart {...some} look={look} />
         </>
       )}
-      {shape === undefined || isCell || isText ? null : (
-        <FormPart key={`form ${ids.join(' ')}`} {...some} shape={shape} />
-      )}
+      {shape === undefined || isCell || isText ? null : <FormPart {...some} shape={shape} />}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
-      {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
-      {shape === undefined ? null : <PicturePart commands={commands} words={words} shape={shape} />}
-      <WayPart key={`way ${ids.join(' ')}`} commands={commands} words={words} />
-      {line === undefined ? null : <LinePart {...some} line={line} />}
+      <WayPart key={`way ${ids.join(' ')}`} editor={editor} commands={commands} words={words} />
       {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
-      <TextPart {...some} look={first.textLook} shape={shape} />
       {shape === undefined || isCell ? null : (
         <ContainerPart {...some} commands={commands} shape={shape} />
       )}
@@ -289,7 +287,7 @@ export function FormatPanel({
         />
       )}
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
-      <TagRows commands={commands} words={words} chosen={chosen} />
+      <TagRows editor={editor} commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>
   );

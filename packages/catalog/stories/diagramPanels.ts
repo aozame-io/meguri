@@ -13,6 +13,21 @@ export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent
   if (!isShown()) await user.click(button);
 }
 
+/** Opens the format panel, and in it a part that is closed until it is asked for. */
+export async function unfold(
+  canvas: Steps['canvas'],
+  user: Steps['userEvent'],
+  title: string,
+): Promise<void> {
+  await openFormat(canvas, user);
+  const heading = await canvas.findByRole('heading', { name: title });
+  const part = heading.closest('details');
+  if (part?.open === false) await user.click(heading);
+  // It opens in a slow motion, and nothing in it has the focus before
+  const field = part?.querySelector('input, select');
+  await waitFor(() => expect(field?.checkVisibility()).toBe(true));
+}
+
 /** Opens the format panel: beside the drawing, or below it where that is narrow too. */
 export async function showFormat({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
@@ -143,9 +158,10 @@ export async function fillCard({ canvas, canvasElement, userEvent }: Steps): Pro
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}');
   await openFormat(canvas, userEvent);
-  const way = await canvas.findByRole('combobox', { name: 'Direction' });
-  // The panel follows what is chosen a moment later
-  await waitFor(() => expect(way).toHaveValue('row'));
+  // The panel follows what is chosen a moment later, with another field
+  const field = (): HTMLElement => canvas.getByRole('combobox', { name: 'Direction' });
+  await waitFor(() => expect(field()).toHaveValue('row'));
+  const way = field();
   await userEvent.selectOptions(way, 'column');
   await waitFor(() => expect(way).toHaveValue('column'));
   drawing.focus();

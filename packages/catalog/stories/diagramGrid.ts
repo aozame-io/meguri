@@ -12,9 +12,10 @@ export async function layInGrid(steps: Steps): Promise<void> {
   drawing.focus();
   await userEvent.keyboard('{Enter}');
   await openFormat(canvas, userEvent);
-  const way = await canvas.findByRole('combobox', { name: 'Direction' });
-  // The panel follows what is chosen a moment later
-  await waitFor(() => expect(way).toHaveValue('row'));
+  // The panel follows what is chosen a moment later, with another field
+  const field = (): HTMLElement => canvas.getByRole('combobox', { name: 'Direction' });
+  await waitFor(() => expect(field()).toHaveValue('row'));
+  const way = field();
   await userEvent.selectOptions(way, 'grid');
   const columns = await canvas.findByRole('spinbutton', { name: /^Columns of the grid/u });
   await waitFor(() => expect(columns).toHaveValue(3));

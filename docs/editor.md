@@ -551,6 +551,10 @@ shows with which. A side that you pull stops at the edges of others too.
 
 Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 
+The format panel shows what most drawings need: the place, the look and the text. The rest is closed under its title, such
+as “Auto layout”, “More about the text”, “Tags” and “Link and data”. A part is open where the chosen shape has something in
+it, and one that you open stays open for the next shape too.
+
 ### Phones, tablets and Apple Pencil
 
 | To do this                   | On the glass                                                                 |

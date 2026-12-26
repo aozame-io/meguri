@@ -12,6 +12,7 @@ import {
 import { Choice } from '#najimu-ui';
 
 import { NumberRow } from './fields';
+import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 
 import s from './panel.module.css';
@@ -46,61 +47,62 @@ export function ColumnsPart({ editor, words, ids, shape }: SomeProps & { shape: 
   if (!canStack(shape) || (!hasSome && !shape.container)) return null;
   return (
     <section className={s['part']} aria-label={words.layoutGuides}>
-      <h3 className={s['title']}>{words.layoutGuides}</h3>
-      {SHARES.map(([as, shows, fields]) => {
-        const shares = shape[as];
-        return (
-          <div key={as} className={s['guides']}>
-            <Choice
-              type="checkbox"
-              checked={shares !== undefined}
-              onChange={(on: boolean) =>
-                editor.edit((page) => withColumns(page, { ids, as }, on ? {} : undefined))
-              }
-            >
-              {words[shows]}
-            </Choice>
-            {shares === undefined
-              ? null
-              : fields.map(([name, word, min, max]) => (
-                  <NumberRow
-                    key={name}
-                    label={words[word]}
-                    value={shares[name]}
-                    min={min}
-                    max={max}
-                    onChange={(value) => {
-                      editor.edit((page) => withColumns(page, { ids, as }, { [name]: value }), {
-                        group: `${as} ${name}`,
-                      });
-                    }}
-                  />
-                ))}
-          </div>
-        );
-      })}
-      <div className={s['guides']}>
-        <Choice
-          type="checkbox"
-          checked={squares !== undefined}
-          onChange={(on: boolean) =>
-            editor.edit((page) => withSquares(page, ids, on ? SQUARE : undefined))
-          }
-        >
-          {words.showSquares}
-        </Choice>
-        {squares === undefined ? null : (
-          <NumberRow
-            label={words.squareSize}
-            value={squares}
-            min={1}
-            max={MOST_GAP}
-            onChange={(size) => {
-              editor.edit((page) => withSquares(page, ids, size), { group: 'squares' });
-            }}
-          />
-        )}
-      </div>
+      <Fold editor={editor} title={words.layoutGuides} isSet={hasSome}>
+        {SHARES.map(([as, shows, fields]) => {
+          const shares = shape[as];
+          return (
+            <div key={as} className={s['guides']}>
+              <Choice
+                type="checkbox"
+                checked={shares !== undefined}
+                onChange={(on: boolean) =>
+                  editor.edit((page) => withColumns(page, { ids, as }, on ? {} : undefined))
+                }
+              >
+                {words[shows]}
+              </Choice>
+              {shares === undefined
+                ? null
+                : fields.map(([name, word, min, max]) => (
+                    <NumberRow
+                      key={name}
+                      label={words[word]}
+                      value={shares[name]}
+                      min={min}
+                      max={max}
+                      onChange={(value) => {
+                        editor.edit((page) => withColumns(page, { ids, as }, { [name]: value }), {
+                          group: `${as} ${name}`,
+                        });
+                      }}
+                    />
+                  ))}
+            </div>
+          );
+        })}
+        <div className={s['guides']}>
+          <Choice
+            type="checkbox"
+            checked={squares !== undefined}
+            onChange={(on: boolean) =>
+              editor.edit((page) => withSquares(page, ids, on ? SQUARE : undefined))
+            }
+          >
+            {words.showSquares}
+          </Choice>
+          {squares === undefined ? null : (
+            <NumberRow
+              label={words.squareSize}
+              value={squares}
+              min={1}
+              max={MOST_GAP}
+              onChange={(size) => {
+                editor.edit((page) => withSquares(page, ids, size), { group: 'squares' });
+              }}
+            />
+          )}
+        </div>
+      </Fold>
     </section>
   );
 }

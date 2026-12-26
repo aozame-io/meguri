@@ -33,4 +33,9 @@ export async function playVideo(steps: Steps): Promise<void> {
   await userEvent.click(press);
   await waitFor(() => expect(video.paused).toBe(true));
   await userEvent.click(within(window).getByRole('button', { name: 'Close' }));
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Present the pages' }));
+  const show = await canvas.findByRole('dialog', { name: 'Present the pages' });
+  await waitFor(() => expect(show.querySelector('video')?.currentTime).toBeGreaterThan(0));
+  await userEvent.click(within(show).getByRole('button', { name: 'End' }));
 }

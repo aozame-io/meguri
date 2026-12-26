@@ -13,9 +13,10 @@ import {
   type LeverName,
 } from '@meguri-dev/core/internal';
 
-import { Choice, Disclosure } from '#najimu-ui';
+import { Choice } from '#najimu-ui';
 
 import { NumberRow } from './fields';
+import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 
 import s from './panel.module.css';
@@ -72,84 +73,80 @@ export function FormPart({ editor, words, ids, shape }: SomeProps & { shape: Sha
   );
   return (
     <section className={s['part']} aria-label={words.formDetails}>
-      <Disclosure
+      <Fold
+        editor={editor}
         title={words.formDetails}
-        level={3}
-        open={levers.length > 0 || piece !== undefined || rays !== undefined}
+        isSet={levers.length > 0 || piece !== undefined || rays !== undefined}
       >
-        <div className={s['inside']}>
-          {levers.map(({ name, value, most, unit }) => (
+        {levers.map(({ name, value, most, unit }) => (
+          <NumberRow
+            key={name}
+            label={words.levers[name]}
+            value={unit === 'px' ? value : value * 100}
+            min={0}
+            max={unit === 'px' ? Math.floor(most) : most * 100}
+            unit={unit === 'px' ? 'px' : '%'}
+            onChange={(next) => pull(name, unit === 'px' ? next : next / 100)}
+          />
+        ))}
+        {rays === undefined ? null : (
+          <>
             <NumberRow
-              key={name}
-              label={words.levers[name]}
-              value={unit === 'px' ? value : value * 100}
-              min={0}
-              max={unit === 'px' ? Math.floor(most) : most * 100}
-              unit={unit === 'px' ? 'px' : '%'}
-              onChange={(next) => pull(name, unit === 'px' ? next : next / 100)}
+              label={words.cornerCount}
+              value={rays.corners}
+              min={FEWEST_CORNERS}
+              max={MOST_CORNERS}
+              onChange={(corners) => change((now) => withRays(now, { corners }), 'corners')}
             />
-          ))}
-          {rays === undefined ? null : (
-            <>
-              <NumberRow
-                label={words.cornerCount}
-                value={rays.corners}
-                min={FEWEST_CORNERS}
-                max={MOST_CORNERS}
-                onChange={(corners) => change((now) => withRays(now, { corners }), 'corners')}
-              />
-              <NumberRow
-                label={words.starDepth}
-                value={Math.round(rays.inner * 100)}
-                min={1}
-                max={100}
-                unit="%"
-                onChange={(percent) =>
-                  change((now) => withRays(now, { inner: percent / 100 }), 'inner')
-                }
-              />
-            </>
-          )}
-          {piece === undefined ? null : (
-            <>
-              {degrees('startAngle', piece[0])}
-              {degrees('endAngle', piece[1])}
-            </>
-          )}
-          {shape.shape === 'mxgraph.basic.partConcEllipse' ? (
             <NumberRow
-              label={words.arcWidth}
-              value={(params['arcWidth'] ?? 0.5) * 100}
-              min={0}
+              label={words.starDepth}
+              value={Math.round(rays.inner * 100)}
+              min={1}
               max={100}
               unit="%"
-              onChange={(percent) => set('arcWidth', percent / 100, 'arcWidth')}
+              onChange={(percent) =>
+                change((now) => withRays(now, { inner: percent / 100 }), 'inner')
+              }
             />
-          ) : null}
-          {shape.shape === 'isoCube' ? (
-            <NumberRow
-              label={words.isoAngle}
-              value={params['isoAngle'] ?? 15}
-              min={1}
-              max={60}
-              unit="°"
-              onChange={(angle) => set('isoAngle', angle, 'isoAngle')}
-            />
-          ) : null}
+          </>
+        )}
+        {piece === undefined ? null : (
+          <>
+            {degrees('startAngle', piece[0])}
+            {degrees('endAngle', piece[1])}
+          </>
+        )}
+        {shape.shape === 'mxgraph.basic.partConcEllipse' ? (
           <NumberRow
-            label={words.roomForLines}
-            value={params['perimeterSpacing'] ?? 0}
+            label={words.arcWidth}
+            value={(params['arcWidth'] ?? 0.5) * 100}
             min={0}
-            max={MOST_ROOM}
-            unit="px"
-            onChange={(room) => set('perimeterSpacing', room, 'room')}
+            max={100}
+            unit="%"
+            onChange={(percent) => set('arcWidth', percent / 100, 'arcWidth')}
           />
-          {shape.look.fill === undefined || isBare(shape.shape)
-            ? null
-            : check('glass', words.glass)}
-          {DOUBLED.has(shape.shape) ? check('double', words.doubleEdge) : null}
-        </div>
-      </Disclosure>
+        ) : null}
+        {shape.shape === 'isoCube' ? (
+          <NumberRow
+            label={words.isoAngle}
+            value={params['isoAngle'] ?? 15}
+            min={1}
+            max={60}
+            unit="°"
+            onChange={(angle) => set('isoAngle', angle, 'isoAngle')}
+          />
+        ) : null}
+        <NumberRow
+          label={words.roomForLines}
+          value={params['perimeterSpacing'] ?? 0}
+          min={0}
+          max={MOST_ROOM}
+          unit="px"
+          onChange={(room) => set('perimeterSpacing', room, 'room')}
+        />
+        {shape.look.fill === undefined || isBare(shape.shape) ? null : check('glass', words.glass)}
+        {DOUBLED.has(shape.shape) ? check('double', words.doubleEdge) : null}
+      </Fold>
     </section>
   );
 }

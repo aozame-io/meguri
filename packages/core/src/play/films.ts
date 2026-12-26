@@ -1,6 +1,6 @@
 /** The videos on a screen while it is tried. What stands before one in the drawing is drawn before it here too. */
 import type { Box } from '../canvas/geometry';
-import { mark, paint, tidy, type Mark } from '../canvas/marks';
+import { mark, paint, type Mark } from '../canvas/marks';
 import { filmOn, start } from '../film';
 import type { Shape } from '../model';
 import { radiusRule } from '../shapes/corners';
@@ -9,21 +9,16 @@ import { px } from './sizes';
 
 const SVG = 'http://www.w3.org/2000/svg';
 type Drawn = { readonly id: string; readonly mark: Mark };
-/** Where a video stands, from the corner of the screen, and what is left of it there. */
+/** Where a video stands, from the corner of the screen. */
 export type Standing = {
   readonly shape: Shape;
   readonly box: Box;
-  readonly left: Box;
+  /** What frames leave of it, in the words of CSS. */
+  readonly cut: string;
   readonly rotation: number;
 };
 
-const place = (video: HTMLVideoElement, { shape, box, left, rotation }: Standing): void => {
-  const sides = [
-    left.y - box.y,
-    box.x + box.width - left.x - left.width,
-    box.y + box.height - left.y - left.height,
-    left.x - box.x,
-  ];
+const place = (video: HTMLVideoElement, { shape, box, cut, rotation }: Standing): void => {
   Object.assign(video.style, {
     left: px(box.x),
     top: px(box.y),
@@ -31,8 +26,7 @@ const place = (video: HTMLVideoElement, { shape, box, left, rotation }: Standing
     height: px(box.height),
     transform: rotation === 0 ? '' : `rotate(${String(rotation)}deg)`,
     borderRadius: radiusRule(shape),
-    // One that is turned is left whole, as real screens are
-    clipPath: rotation === 0 ? `inset(${sides.map((side) => px(tidy(side))).join(' ')})` : '',
+    clipPath: cut,
     opacity: String(shape.look.opacity),
   });
 };

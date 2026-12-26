@@ -2,6 +2,8 @@
 import { add, minus, type Box, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import { catalogOf, propsOf } from '../catalog/placed';
+import { framesOf } from '../draw/cutting';
+import { insetOf } from '../draw/inset';
 import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
 import type { Doing } from './doings';
@@ -125,7 +127,8 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
         shape: at.shape,
         rotation: at.rotation,
         box: from(placed, { x, y }),
-        left: from(left, { x, y }),
+        // One that is turned is left whole, as real screens are
+        cut: at.rotation === 0 ? insetOf(placed, left, framesOf(scene, one)) : '',
       };
     });
   };

@@ -1,8 +1,7 @@
 /** Where a real screen lies over the drawing, and what is seen of it. */
-import { sameBox } from '../canvas/geometry';
-import { tidy } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
-import { cutBox } from '../draw/cutting';
+import { cutBox, framesOf } from '../draw/cutting';
+import { insetOf } from '../draw/inset';
 import type { Scene } from '../draw/scene';
 import type { Placed } from '../shapes/place';
 
@@ -20,14 +19,7 @@ export function spotOf({ box, rotation }: Placed, { x, y, scale }: View): string
 export function cutOf(scene: Scene, id: string, { box, rotation }: Placed): string {
   const left = rotation === 0 ? cutBox(scene, id, box) : box;
   if (left === undefined) return 'inset(50%)';
-  if (left === box || sameBox(left, box)) return '';
-  const sides = [
-    left.y - box.y,
-    box.x + box.width - left.x - left.width,
-    box.y + box.height - left.y - left.height,
-    left.x - box.x,
-  ];
-  return `inset(${sides.map((side) => `${String(tidy(side))}px`).join(' ')})`;
+  return rotation === 0 ? insetOf(box, left, framesOf(scene, id)) : '';
 }
 /** Whether any of it may be in sight. A turned box is taken as the circle around it. */
 export function isNear({ box, rotation }: Placed, view: View, screen: Size): boolean {

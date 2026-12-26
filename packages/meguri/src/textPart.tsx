@@ -1,7 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Shape, TextLook } from '@meguri-dev/core';
-import { CELL, isLane, listsSeen, withTableList, withTableText } from '@meguri-dev/core/internal';
+import {
+  CELL,
+  isLane,
+  listsSeen,
+  TEXT_LOOK,
+  withTableList,
+  withTableText,
+} from '@meguri-dev/core/internal';
 
 import {
   AlignCenterIcon,
@@ -15,6 +22,7 @@ import {
 import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { Fold } from './fold';
 import { fontsIn } from './fonts';
 import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
@@ -24,6 +32,21 @@ import { FlowRows } from './textFlowRows';
 import { TextPlaceRows } from './textPlaceRows';
 
 import s from './panel.module.css';
+
+/** Whether something is not as usual that is asked for seldom. */
+const isFine = (look: TextLook): boolean =>
+  (
+    [
+      'lineHeight',
+      'letterSpacing',
+      'paragraphGap',
+      'letterCase',
+      'long',
+      'back',
+      'edge',
+      'sideways',
+    ] as const
+  ).some((name) => look[name] !== TEXT_LOOK[name]);
 
 /** How the letters of the chosen things look. */
 export function TextPart({
@@ -121,26 +144,6 @@ export function TextPart({
           onChange={(valign) => set({ valign })}
         />
       )}
-      {shape === undefined ? null : (
-        <>
-          <NumberRow
-            label={words.textSides}
-            value={look.align === 'right' ? inset.right : inset.left}
-            min={0}
-            max={400}
-            unit="px"
-            onChange={(room) => set({ inset: { ...inset, left: room, right: room } }, 'sides')}
-          />
-          <NumberRow
-            label={words.textEnds}
-            value={look.valign === 'bottom' ? inset.bottom : inset.top}
-            min={0}
-            max={400}
-            unit="px"
-            onChange={(room) => set({ inset: { ...inset, top: room, bottom: room } }, 'ends')}
-          />
-        </>
-      )}
       <ChooseRow
         label={words.font}
         value={look.family}
@@ -158,31 +161,6 @@ export function TextPart({
         max={400}
         onChange={(size) => set({ size }, 'size')}
       />
-      <NumberRow
-        label={words.lineHeight}
-        value={look.lineHeight}
-        min={0.5}
-        max={5}
-        step={0.1}
-        unit="×"
-        onChange={(lineHeight) => set({ lineHeight }, 'lineHeight')}
-      />
-      <NumberRow
-        label={words.letterSpacing}
-        value={look.letterSpacing}
-        min={-20}
-        max={200}
-        step={0.1}
-        unit="px"
-        onChange={(letterSpacing) => set({ letterSpacing }, 'letterSpacing')}
-      />
-      <TextPlaceRows
-        words={words}
-        look={look}
-        hasPlace={shape !== undefined && !isLane(shape) && shape.shape !== CELL}
-        set={set}
-      />
-      <FlowRows words={words} look={look} isBox={shape !== undefined} set={set} />
       <ColorRow
         label={words.textColor}
         value={look.color}
@@ -191,6 +169,53 @@ export function TextPart({
           if (color !== undefined) set({ color }, 'color');
         }}
       />
+      <Fold editor={editor} title={words.moreText} isSet={isFine(look)} level={4}>
+        {shape === undefined ? null : (
+          <>
+            <NumberRow
+              label={words.textSides}
+              value={look.align === 'right' ? inset.right : inset.left}
+              min={0}
+              max={400}
+              unit="px"
+              onChange={(room) => set({ inset: { ...inset, left: room, right: room } }, 'sides')}
+            />
+            <NumberRow
+              label={words.textEnds}
+              value={look.valign === 'bottom' ? inset.bottom : inset.top}
+              min={0}
+              max={400}
+              unit="px"
+              onChange={(room) => set({ inset: { ...inset, top: room, bottom: room } }, 'ends')}
+            />
+          </>
+        )}
+        <NumberRow
+          label={words.lineHeight}
+          value={look.lineHeight}
+          min={0.5}
+          max={5}
+          step={0.1}
+          unit="×"
+          onChange={(lineHeight) => set({ lineHeight }, 'lineHeight')}
+        />
+        <NumberRow
+          label={words.letterSpacing}
+          value={look.letterSpacing}
+          min={-20}
+          max={200}
+          step={0.1}
+          unit="px"
+          onChange={(letterSpacing) => set({ letterSpacing }, 'letterSpacing')}
+        />
+        <TextPlaceRows
+          words={words}
+          look={look}
+          hasPlace={shape !== undefined && !isLane(shape) && shape.shape !== CELL}
+          set={set}
+        />
+        <FlowRows words={words} look={look} isBox={shape !== undefined} set={set} />
+      </Fold>
     </section>
   );
 }
