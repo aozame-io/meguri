@@ -31,6 +31,7 @@ import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
+import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
@@ -65,6 +66,7 @@ export const ja: DiagramWords = {
   ...KIT_WORDS.ja,
   ...BORDER_WORDS.ja,
   ...CAST_WORDS.ja,
+  ...SEVERAL_WORDS.ja,
   ...GUIDE_WORDS.ja,
   ...EXPORT_WORDS.ja,
   ...PAINT_WORDS.ja,

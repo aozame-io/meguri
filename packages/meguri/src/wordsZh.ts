@@ -31,6 +31,7 @@ import { PLAY_WORDS } from './playWords';
 import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
+import { SEVERAL_WORDS } from './severalWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
@@ -65,6 +66,7 @@ export const zh: DiagramWords = {
   ...KIT_WORDS.zh,
   ...BORDER_WORDS.zh,
   ...CAST_WORDS.zh,
+  ...SEVERAL_WORDS.zh,
   ...GUIDE_WORDS.zh,
   ...EXPORT_WORDS.zh,
   ...PAINT_WORDS.zh,
