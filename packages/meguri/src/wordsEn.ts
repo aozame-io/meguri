@@ -240,6 +240,8 @@ export const en: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: 'Network',
+    cloud: 'Cloud',
+    cluster: 'Kubernetes',
     arrows: 'Arrows',
     entities: 'Entities and relations',
     signs: 'Figures and signs',

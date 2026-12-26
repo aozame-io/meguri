@@ -49,3 +49,13 @@ export async function lineCells({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(part.getByRole('button', { name: 'Same height for the rows' }));
   await waitFor(() => expect(below).toHaveAttribute('aria-pressed', 'true'));
 }
+
+/** Looks for a store by the name that one provider has for it. */
+export async function findStorage({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(18));
+  if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'cloud');
+  await waitFor(() => expect(canvas.getByRole('button', { name: 'Object storage' })).toBeVisible());
+}

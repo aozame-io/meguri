@@ -252,6 +252,8 @@ export const ja: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: 'ネットワーク',
+    cloud: 'クラウド',
+    cluster: 'Kubernetes',
     arrows: '矢印',
     entities: '実体と関連（ER 図）',
     signs: '図形と記号',

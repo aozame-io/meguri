@@ -406,7 +406,8 @@ attributes back, and an edit changes only the things it is about.
 
 Some of it looks different here than in the program the file comes from:
 
-- Shapes from libraries, such as the icons of cloud services, are drawn as rectangles with their text.
+- Shapes from libraries that meguri does not know are drawn as rectangles with their text. For the usual icons of cloud
+  services there is a picture of our own.
 - A shape that somebody made in diagrams.net (“Edit Shape”) is drawn as it is. Letters and pictures within its form are left
   out.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
@@ -562,6 +563,19 @@ it, and lines end at the box around its picture. The colors are those of “Look
 
 The pictures are our own. A file of draw.io with its network shapes shows the picture that comes closest to each, and
 keeps the name it had: opened in draw.io again, it has the pictures of draw.io.
+
+## Clouds and clusters
+
+“Cloud” in the list has what a system in a cloud is made of: virtual machines, functions, containers, storage, queues,
+gateways and more. “Kubernetes” has pods, services, volumes and the rest of a cluster. They belong to no provider, but
+“Find a shape” knows the names of many services too: “s3” finds “Object storage”.
+
+The icons of AWS, Azure, Google Cloud and Kubernetes are not in meguri. A `.drawio` file that has them shows the picture of
+ours for the same kind of thing, in the color of the icon, and keeps the name: opened in draw.io again, it has its icons.
+Icons that have no such picture are rectangles. In draw.io a new shape of “Cloud” is a plain box with its text, and one
+of “Kubernetes” has the icon of Kubernetes.
+
+If you may use the official icons, open their files as a list of shapes of your own.
 
 ## Bending a line
 
@@ -1576,7 +1590,7 @@ after `@najimu/ui/styles.css`.
 
 ## Not here yet
 
-The icons of cloud services, and working on a drawing together.
+Working on a drawing together.
 
 ## Props
 

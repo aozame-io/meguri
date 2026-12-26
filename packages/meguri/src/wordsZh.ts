@@ -252,6 +252,8 @@ export const zh: DiagramWords = {
     uml: 'UML',
     bpmn: 'BPMN',
     network: '网络',
+    cloud: '云',
+    cluster: 'Kubernetes',
     arrows: '箭头',
     entities: '实体与联系（ER 图）',
     signs: '图形与符号',

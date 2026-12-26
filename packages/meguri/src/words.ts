@@ -247,6 +247,8 @@ export type DiagramWords = AboutWords &
         | 'entities'
         | 'bpmn'
         | 'network'
+        | 'cloud'
+        | 'cluster'
         | 'arrows'
         | 'signs',
         string
