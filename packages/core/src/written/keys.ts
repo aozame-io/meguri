@@ -6,7 +6,12 @@ import { toldBy } from './written';
 
 const LONGEST = 60;
 
-export type Keyed = { readonly things: readonly Thing[]; readonly names: Names };
+export type Keyed = {
+  readonly things: readonly Thing[];
+  readonly names: Names;
+  /** What the things of a sequence diagram are in the text, by their ids. */
+  readonly marks: ReadonlyMap<string, string>;
+};
 export const keyedThings = (text: string, home: Home): readonly Thing[] => keyed(text, home).things;
 /**
  * The things that a text tells, each with its key: the name that the text has for it, or else what it lies in or goes
@@ -15,13 +20,17 @@ export const keyedThings = (text: string, home: Home): readonly Thing[] => keyed
 export function keyed(text: string, home: Home): Keyed {
   const names = new Map<string, string>();
   const lines = new Map<string, string>();
+  const marks = new Map<string, string>();
+  const mark = (id: string, what: string): void => {
+    marks.set(id, what);
+  };
   const name = (id: string, key: string): void => {
     names.set(id, key);
   };
   const nameLine = (id: string, number: number): void => {
     lines.set(id, String(number));
   };
-  const things = toldBy(text, { ...home, name, nameLine });
+  const things = toldBy(text, { ...home, name, nameLine, mark });
   const byId = new Map(things.map((thing) => [thing.id, thing]));
   const keys = new Map<string, string>();
   const counts = new Map<string, number>();
@@ -45,5 +54,5 @@ export function keyed(text: string, home: Home): Keyed {
     return key;
   };
   const withKey = (thing: Thing): Thing => ({ ...thing, told: { key: keyOf(thing.id) } });
-  return { things: things.map(withKey), names: { things: names, lines } };
+  return { things: things.map(withKey), names: { things: names, lines }, marks };
 }

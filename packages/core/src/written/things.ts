@@ -235,6 +235,8 @@ export type Home = {
   readonly measure?: Measure | undefined;
   /** Is told what the text calls a shape, by the id of that. */
   readonly name?: ((id: string, key: string) => void) | undefined;
+  /** Is told which step of a sequence diagram a thing is: `message 0` is the first message. */
+  readonly mark?: ((id: string, mark: string) => void) | undefined;
   /** Is told which line of the text one on the page is, by its number among them. */
   readonly nameLine?: ((id: string, number: number) => void) | undefined;
 };

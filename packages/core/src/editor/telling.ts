@@ -8,7 +8,7 @@ import type { Line, Page, Shape, Thing } from '../model';
 import { isPlant } from '../plant/text';
 import { around, familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
-import { isScribed, scribed, waysIn } from '../written/scribe';
+import { isInOrder, isScribed, scribed, waysIn } from '../written/scribe';
 import { isMermaid, writtenThings } from '../written/written';
 import type { Editor } from './editor';
 import { removed } from './edits';
@@ -110,7 +110,10 @@ function retold(page: Page, group: Shape, text: string, way: Way): Page {
   const old = group.told?.text ?? '';
   // What somebody put in its place stays there, as long as the text does not turn everything around
   const isHeld =
-    isScribed(text) && waysIn(text) === waysIn(old) && isMoved([...known.values()], before);
+    isScribed(text) &&
+    !isInOrder(text) &&
+    waysIn(text) === waysIn(old) &&
+    isMoved([...known.values()], before);
   const next = (isHeld ? inPlace(now, before, known) : now).map((thing) => {
     const key = thing.told?.key ?? '';
     const own = known.get(key);
