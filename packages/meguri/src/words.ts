@@ -4,6 +4,7 @@ import type { Language } from '@meguri-dev/core/internal';
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { BpmnWords } from './bpmnWords';
+import type { CatalogWords } from './catalogWords';
 import type { CombineWords } from './combineWords';
 import type { CommentWords } from './commentWords';
 import type { ComponentWords } from './componentWords';
@@ -47,6 +48,7 @@ type ArrowWords = Readonly<Record<string, string>>;
 
 export type DiagramWords = AboutWords &
   BpmnWords &
+  CatalogWords &
   CommentWords &
   ComponentWords &
   CombineWords &

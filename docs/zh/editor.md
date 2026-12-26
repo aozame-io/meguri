@@ -665,6 +665,36 @@ export default function WithKits() {
 
 编辑器通过 `id` 识别新版本，因此所有版本请使用相同的 `id`。图表只需读取一次，不要在每次绘制页面时都读取。
 
+## 组件目录（使用设计系统的真实组件）
+
+已发布的 [Soroe](https://github.com/aozame-io/soroe) 目录可以作为组件库使用。其中的组件列在图形列表的“组件集”下方，放到图表中后显示的是真实的组件，而不是图片。
+
+- 在“组件目录”的输入框中输入目录的网址，然后点按“+”。目录中任何页面的网址都可以。
+- 点按组件，或将其拖到页面上。搜索时也能找到单个故事，例如“Button: Danger”。
+- 选中组件后，可以在面板中更改故事和 props，支持文字、数字、选项和开关。接受函数、列表或元素的 props 无法在此更改。
+- “复制代码”会给出带有图表中所设 props 的组件代码，可用于应用。
+- 双击可以直接操作组件本身，点按其外部即可结束。
+
+应用用 `openCatalog` 打开目录，再通过 `catalogs` 传入。传入 `defaultCatalogUrls` 或 `catalogUrls` 后，使用者还可以打开其他目录：
+
+```tsx file=WithCatalog.tsx
+import { DiagramEditor, openCatalog } from 'meguri/preact';
+
+const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
+
+export default function WithCatalog() {
+  return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
+}
+```
+
+没有可读取的目录时，`openCatalog` 会抛出 `CatalogError`，原因在 `problem` 中。
+
+- **代码隔离运行。** 目录是来自别处的程序，因此每个组件都放在带 sandbox 的 `<iframe>` 中，无法接触外面的页面。仅写在文件中的网址不会自动加载：列表会提示图表中有来自该网址的组件，由您决定是否打开。
+- **目录必须允许其他网站读取**（`Access-Control-Allow-Origin`），例如 GitHub Pages。`soroe dev` 只能从同一台电脑上的页面读取。与编辑器同源的目录没有存储空间，因此使用 `localStorage` 的故事会出错。
+- **文字**：故事的网址只能传递半角英文字母、数字、空格、`-`、`_` 和十六进制颜色。有无法传递的文字时，面板会提示。这些文字仍会保留在图表和复制的代码中。
+- **目录更新后**，下次打开图表时会使用新的版本。图表中只保存更改过的 props，其余部分跟随目录。故事或 props 消失时，面板会提示，已设置的内容仍保留在文件中。
+- **图片、打印和其他程序**中显示为带有组件名称的虚线框，因为浏览器不允许页面截取框架中的内容。
+
 ## 表格
 
 图形列表中有普通表格、带标题的表格，以及用来画跨部门流程的泳道表格。第一次点按选中整个表格，第二次选中单元格。按住 Shift 再点按另一个单元格，可以选中两者之间的所有单元格。
@@ -985,31 +1015,35 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 
 <!-- props -->
 
-| prop                | 类型                                    | 说明                                                                                                                                                                                                     |
-| ------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` \*          | `string`                                | 用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。                                                                                                                                                     |
-| `diagram`           | `Diagram`                               | 由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。                                                                      |
-| `defaultDiagram`    | `Diagram`                               | 初始的图，用于由编辑器自己保存图的情况。                                                                                                                                                                 |
-| `onChange`          | `(diagram: Diagram) => void`            | 编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。                                                                                                                                               |
-| `onSave`            | `(diagram: Diagram) => void`            | 在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。                                                                                                        |
-| `onOpen`            | `() => void`                            | 选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。                                                                                                                   |
-| `ownShapes`         | `readonly OwnShape[]`                   | 用户自己的图形，显示在图形列表下方，用于由应用保存的情况。                                                                                                                                               |
-| `defaultOwnShapes`  | `readonly OwnShape[]`                   | 用户自己的图形的初始值，用于由编辑器自己保存的情况。                                                                                                                                                     |
-| `onOwnShapesChange` | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                                   |
-| `kits`              | `readonly KitSource[]`                  | 应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。                                                      |
-| `templates`         | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                            |
-| `workflow`          | `WorkflowOptions`                       | 应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。                                                                 |
-| `formulas`          | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                              |
-| `screens`           | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。     |
-| `screenList`        | `readonly ScreenChoice[]`               | 面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。                                                                                                 |
-| `scenario`          | `string`                                | 要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。                                                                                   |
-| `author`            | `string`                                | 使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。                                                                 |
-| `name`              | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                            |
-| `readOnly`          | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                               |
-| `paper`             | `"theme" \| "white"`                    | 深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。                                                                                                                 |
-| `paints`            | `"svg" \| "gpu" \| "auto"`              | 由谁来绘制图：`svg` 是浏览器，`gpu` 是显卡，图较大时显卡更快。无法使用显卡时由浏览器绘制。省略或设为 `auto` 时，如果没有真正的显卡，除非同时看到数千个对象，否则由浏览器绘制。只在创建编辑器时读取一次。 |
-| `locale`            | `string`                                | 界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。                                                                                                                                  |
-| `words`             | `DiagramOwnWords`                       | 用自己的文字替换内置文字：`{ save: 'Publish' }`。                                                                                                                                                        |
-| `className`         | `string`                                | 用于它在页面中的位置，例如高度。                                                                                                                                                                         |
+| prop                  | 类型                                    | 说明                                                                                                                                                                                                     |
+| --------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` \*            | `string`                                | 用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。                                                                                                                                                     |
+| `diagram`             | `Diagram`                               | 由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。                                                                      |
+| `defaultDiagram`      | `Diagram`                               | 初始的图，用于由编辑器自己保存图的情况。                                                                                                                                                                 |
+| `onChange`            | `(diagram: Diagram) => void`            | 编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。                                                                                                                                               |
+| `onSave`              | `(diagram: Diagram) => void`            | 在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。                                                                                                        |
+| `onOpen`              | `() => void`                            | 选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。                                                                                                                   |
+| `ownShapes`           | `readonly OwnShape[]`                   | 用户自己的图形，显示在图形列表下方，用于由应用保存的情况。                                                                                                                                               |
+| `defaultOwnShapes`    | `readonly OwnShape[]`                   | 用户自己的图形的初始值，用于由编辑器自己保存的情况。                                                                                                                                                     |
+| `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | 保存或删除图形时调用。                                                                                                                                                                                   |
+| `kits`                | `readonly KitSource[]`                  | 应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。                                                      |
+| `templates`           | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                            |
+| `workflow`            | `WorkflowOptions`                       | 应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。                                                                 |
+| `formulas`            | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                              |
+| `screens`             | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。     |
+| `screenList`          | `readonly ScreenChoice[]`               | 面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。                                                                                                 |
+| `catalogs`            | `readonly Catalog[]`                    | 应用用 `openCatalog` 打开的组件目录，例如自己的设计系统的目录。其中的组件会与图形一起列出，在图表中显示为真实的组件，并可在面板中更改 props。                                                            |
+| `catalogUrls`         | `readonly string[]`                     | 由使用者打开和关闭的目录的网址，由应用保存时使用。传入它或 `defaultCatalogUrls` 后会出现网址输入框；都省略时，只能使用应用的 `catalogs`。目录的代码在隔离的框架中运行。                                  |
+| `defaultCatalogUrls`  | `readonly string[]`                     | 使用者打开的目录网址的初始值，由编辑器自己保存时使用。一开始不打开任何目录时传入 `[]`。                                                                                                                  |
+| `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | 使用者打开或关闭目录时调用。                                                                                                                                                                             |
+| `scenario`            | `string`                                | 要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。                                                                                   |
+| `author`              | `string`                                | 使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。                                                                 |
+| `name`                | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                            |
+| `readOnly`            | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                               |
+| `paper`               | `"theme" \| "white"`                    | 深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。                                                                                                                 |
+| `paints`              | `"svg" \| "gpu" \| "auto"`              | 由谁来绘制图：`svg` 是浏览器，`gpu` 是显卡，图较大时显卡更快。无法使用显卡时由浏览器绘制。省略或设为 `auto` 时，如果没有真正的显卡，除非同时看到数千个对象，否则由浏览器绘制。只在创建编辑器时读取一次。 |
+| `locale`              | `string`                                | 界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。                                                                                                                                  |
+| `words`               | `DiagramOwnWords`                       | 用自己的文字替换内置文字：`{ save: 'Publish' }`。                                                                                                                                                        |
+| `className`           | `string`                                | 用于它在页面中的位置，例如高度。                                                                                                                                                                         |
 
 <!-- /props -->

@@ -3,6 +3,18 @@
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
 export { mark, svgText } from './canvas/marks';
+export { catalogAddress, codeOf, partWith } from './catalog/catalog';
+export {
+  catalogsIn,
+  type FromCatalog,
+  fromCatalog,
+  partShape,
+  propsOf,
+  withProps,
+  withStory,
+} from './catalog/placed';
+export { optionOf, takenBy } from './catalog/read';
+export { fitsAddress } from './catalog/values';
 export { measuring } from './draw/text';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';

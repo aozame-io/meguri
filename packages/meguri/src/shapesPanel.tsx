@@ -5,6 +5,7 @@ import type { Kit, OwnShape, Stage, StepKind } from '@meguri-dev/core';
 import { useEffect, useId, useState } from '#jsx';
 import { TabPanel, Tabs } from '#najimu-ui';
 
+import { CatalogList } from './catalogList';
 import { ComponentList } from './componentList';
 import { cx } from './cx';
 import type { Failure } from './downloads';
@@ -15,6 +16,7 @@ import { OwnShapes } from './ownShapes';
 import { Palette } from './palette';
 import { SlideList } from './slideList';
 import { StepList } from './stepList';
+import type { Catalogs } from './useCatalogs';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
@@ -27,6 +29,7 @@ export type ShapesPanelProps = {
   steps: readonly StepKind[] | undefined;
   /** Components and styles of other drawings, from the app. */
   kits: readonly Kit[];
+  catalogs: Catalogs;
   /** The name of the library that is downloaded. */
   name: string;
   own: readonly OwnShape[];
@@ -39,7 +42,8 @@ export type ShapesPanelProps = {
 
 /** What can be put on the page: the shapes of the editor, pictures, and the reader's own. And what is there already. */
 export function ShapesPanel(props: ShapesPanelProps) {
-  const { className, stage, words, steps, kits, name, own, onOwn, onAdded, onFailed } = props;
+  const { className, stage, words, steps, kits, catalogs, name, own } = props;
+  const { onOwn, onAdded, onFailed } = props;
   const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents'>('shapes');
   const id = useId();
   const title = steps === undefined ? words.shapes : words.steps;
@@ -98,6 +102,9 @@ export function ShapesPanel(props: ShapesPanelProps) {
                 onAdded={onAdded}
                 onFailed={onFailed}
               />
+            )}
+            {stage === undefined ? null : (
+              <CatalogList stage={stage} words={words} catalogs={catalogs} onAdded={onAdded} />
             )}
             <OwnShapes
               shapes={own}
