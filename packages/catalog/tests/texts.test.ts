@@ -27,6 +27,7 @@ beforeAll(async () => {
     'diagrams-reading',
     'diagrams-files',
     'diagrams-lines',
+    'diagrams-slides',
   ];
   const docs = await Promise.all(
     pages.map((page) =>

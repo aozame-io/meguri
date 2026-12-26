@@ -1,0 +1,120 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import { drawSvg, type Diagram, type Formulas, type Page, type Stage } from '@meguri-dev/core';
+import { plain, SLIDE_LAYOUTS } from '@meguri-dev/core/internal';
+
+import { EllipsisIcon, PlusIcon } from '#icons';
+import { useEffect, useRef } from '#jsx';
+import { Menu, MenuItem } from '#najimu-ui';
+
+import { dragLine } from './dragEntry';
+import type { KeyEvent, PressEvent } from './events';
+import type { DiagramWords } from './words';
+
+import s from './slideList.module.css';
+
+type Picture = { readonly formulas: Formulas | undefined; readonly src: string };
+/** A page that did not change is not drawn again. */
+const pictures = new WeakMap<Page, Picture>();
+function pictureOf(diagram: Diagram, page: Page, formulas: Formulas | undefined): string {
+  const known = pictures.get(page);
+  if (known !== undefined && known.formulas === formulas) return known.src;
+  const svg = drawSvg(diagram, { page: diagram.pages.indexOf(page), formulas });
+  const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  pictures.set(page, { formulas, src });
+  return src;
+}
+
+/** What is written as its title, or else its name. */
+function titleOf({ name, things }: Page): string {
+  const title = things.find((thing) => thing.kind === 'shape' && thing.slot === 'title');
+  const written = title === undefined ? '' : plain(title.text).trim().replaceAll(/\s+/gu, ' ');
+  return written === '' ? name : written;
+}
+
+/** The slides as small pictures: to show one, to put it elsewhere, and to add more. */
+export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords }) {
+  const { editor, commands } = stage;
+  const diagram = editor.diagram();
+  const { pages } = diagram;
+  const now = editor.page();
+  const listRef = useRef<HTMLOListElement>(null);
+  /** The keyboard is in the list, and stays at the slide that is shown. */
+  const isByKeyRef = useRef(false);
+  useEffect(() => {
+    const shown = listRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    shown?.scrollIntoView({ block: 'nearest' });
+    if (isByKeyRef.current) shown?.focus();
+    isByKeyRef.current = false;
+  });
+  const press = (event: KeyEvent & { altKey: boolean }): void => {
+    const by = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : undefined;
+    const isRemoving = event.key === 'Delete' || event.key === 'Backspace';
+    if (by === undefined && !isRemoving) return;
+    event.preventDefault();
+    isByKeyRef.current = true;
+    const next = pages[pages.indexOf(now) + (by ?? 0)];
+    if (by === undefined) editor.removePage(now.id);
+    else if (event.altKey) commands.movePage(by);
+    else if (next !== undefined) commands.openPage(next.id);
+  };
+  return (
+    <div className={s['slides']}>
+      <div className={s['tools']}>
+        <Menu label={words.addSlide} icon={<PlusIcon />}>
+          {SLIDE_LAYOUTS.map((layout) => (
+            <MenuItem
+              key={layout}
+              title={words.slideLayouts[layout]}
+              onClick={() => commands.addSlide(words.slideName(pages.length + 1), layout)}
+            />
+          ))}
+        </Menu>
+        <Menu label={words.slideMenu} icon={<EllipsisIcon />}>
+          <MenuItem
+            title={words.duplicatePage}
+            onClick={() => commands.duplicatePage(words.slideName(pages.length + 1))}
+          />
+          {commands.canMovePage(-1) ? (
+            <MenuItem title={words.pageBack} onClick={() => commands.movePage(-1)} />
+          ) : null}
+          {commands.canMovePage(1) ? (
+            <MenuItem title={words.pageOn} onClick={() => commands.movePage(1)} />
+          ) : null}
+          {pages.length < 2 ? null : (
+            <MenuItem title={words.removePage} onClick={() => editor.removePage(now.id)} />
+          )}
+        </Menu>
+      </div>
+      <ol ref={listRef} className={s['list']} aria-label={words.slides}>
+        {pages.map((page, i) => (
+          <li key={page.id} className={s['item']} data-entry={page.id}>
+            <span className={s['number']} aria-hidden="true">
+              {i + 1}
+            </span>
+            <button
+              type="button"
+              className={s['slide']}
+              aria-label={words.slideLabel(i + 1, titleOf(page))}
+              aria-current={page.id === now.id ? 'page' : undefined}
+              onKeyDown={press}
+              onPointerDown={(event: PressEvent) =>
+                dragLine(event, {
+                  canHold: () => false,
+                  canDrop: ({ id }) => id !== page.id,
+                  drop: ({ id, where }) => {
+                    const next = pages[pages.findIndex((one) => one.id === id) + 1];
+                    commands.putPage(page.id, where === 'before' ? id : next?.id);
+                  },
+                })
+              }
+              onClick={() => commands.openPage(page.id)}
+            >
+              <img src={pictureOf(diagram, page, editor.formulas())} alt="" draggable={false} />
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

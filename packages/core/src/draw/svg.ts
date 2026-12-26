@@ -3,7 +3,8 @@ import { grow } from '../canvas/geometry';
 import { mark, svgText, tidy } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
-import { darkOf, isDarkPage } from './dark';
+import { SLIDE_PAPER, slideBox } from '../slide';
+import { darkOf, isOwnPaper } from './dark';
 import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
 import { sceneOf } from './scene';
@@ -16,7 +17,7 @@ export type SvgOptions = {
   readonly page?: number | undefined;
   /** The ids of what is drawn, with all that lies in it. Left out, everything on the page. */
   readonly only?: readonly string[] | undefined;
-  /** The space around the drawing. */
+  /** The space around the drawing. Left out, 10, and none around a slide. */
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
   readonly background?: string | undefined;
@@ -30,22 +31,26 @@ export type SvgOptions = {
   readonly formulas?: Formulas | undefined;
 };
 
-/** The color of the page. White has none: a picture is put on something white or dark itself. */
-const paperOf = ({ background }: Page, colors: 'light' | 'dark'): string | undefined =>
+/** The color of the page. White has none, save on a slide: a picture is put on something white or dark itself. */
+const paperOf = (
+  { slide, background = slide && SLIDE_PAPER }: Page,
+  colors: 'light' | 'dark',
+): string | undefined =>
   background === undefined || colors === 'light' ? background : darkOf(background);
 
-/** The drawing as the text of an SVG file, as large as what is on the page. */
+/** The drawing as the text of an SVG file, as large as what is on the page, or as the slide. */
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
   const letters =
     options.measure ?? (typeof document === 'undefined' ? guessed : measuring(document));
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
-  const colors = options.theme === 'dark' && !isDarkPage(page) ? 'dark' : 'light';
+  const colors = options.theme === 'dark' && !isOwnPaper(page) ? 'dark' : 'light';
   const whole = sceneOf(page, { measure, live: false, colors });
   const scene = options.only === undefined ? whole : sceneOfOnly(whole, options.only);
-  const bounds = boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
-  const { x, y, width, height } = grow(bounds, options.margin ?? 10);
+  const slide = options.only === undefined ? slideBox(page) : undefined;
+  const bounds = slide ?? boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const { x, y, width, height } = grow(bounds, options.margin ?? (slide === undefined ? 10 : 0));
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const background = options.background ?? paperOf(page, colors);
   return svgText(

@@ -19,6 +19,7 @@ import type { Rule } from './rule';
 import type { Fade, Shade } from './shade';
 import type { Way } from './shapes/knots';
 import type { Sketch } from './sketch';
+import type { Slide } from './slide';
 import type { Sides } from './stack';
 import type { Styled, Styles } from './style';
 
@@ -215,6 +216,8 @@ export type Page = {
   /** What changes the look of things by their data. The first rule that sets something wins. */
   readonly rules?: readonly Rule[] | undefined;
   readonly comments?: readonly Comment[] | undefined;
+  /** Left out, the page has no end. */
+  readonly slide?: Slide | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;

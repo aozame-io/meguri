@@ -9,8 +9,16 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Reading: '見るだけのとき',
     Files: 'ファイル',
     Lines: '線',
+    Slides: 'スライド',
   },
-  zh: { Diagrams: '绘图', Design: '界面设计', Reading: '仅供查看', Files: '文件', Lines: '线' },
+  zh: {
+    Diagrams: '绘图',
+    Design: '界面设计',
+    Reading: '仅供查看',
+    Files: '文件',
+    Lines: '线',
+    Slides: '幻灯片',
+  },
 };
 
 /** Names of stories. */
@@ -22,6 +30,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Finding: '探すとき',
     'On Its Side': '横向きのスマホ',
     Exploring: 'つながりをたどる',
+    'First Slides': 'はじめてのスライド',
+    'Slide Show': 'スライドの発表',
     'Connection Points': '線をつなぐ点',
     Freehand: 'フリーハンド',
     'First Flow': '最初の流れ図',
@@ -90,6 +100,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Empty: '空状态',
     Finding: '查找',
     Exploring: '沿连线浏览',
+    'First Slides': '第一份幻灯片',
+    'Slide Show': '演示幻灯片',
     'Connection Points': '连接点',
     Freehand: '自由绘制',
     'First Flow': '第一张流程图',

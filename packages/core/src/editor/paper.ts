@@ -6,6 +6,7 @@ import type { Point } from '../canvas/geometry';
 import { mark, paint, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { paperStyle } from '../draw/dark';
+import { SLIDE_PAPER, slideBox } from '../slide';
 import { createDrawnLayer } from './drawnLayer';
 import type { Editor } from './editor';
 import { gridMarks } from './gridMarks';
@@ -52,10 +53,18 @@ export function createPaper(
       isDrawn && isLarge(scene) ? near.flatMap((id) => scene.markOf(id) ?? []) : seen.marks;
     const { view } = editor.state();
     const shown = editor.page();
+    const slide = slideBox(shown);
     const transform = `scale(${String(view.scale)}) translate(${String(-view.x)} ${String(-view.y)})`;
     paint(
       paper,
       mark('svg', { style: paperStyle(shown) }, [
+        ...(slide === undefined
+          ? []
+          : [
+              mark('g', { transform }, [
+                mark('rect', { ...slide, fill: shown.background ?? SLIDE_PAPER }),
+              ]),
+            ]),
         ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
         mark('g', { transform, 'data-unseen': isDrawn ? '' : undefined }, things, 'things'),
       ]),

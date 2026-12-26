@@ -174,13 +174,15 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
       <Choice type="checkbox" checked={page.grid} onChange={(grid: boolean) => set({ grid })}>
         {words.grid}
       </Choice>
-      <Choice
-        type="checkbox"
-        checked={editor.state().whitePaper}
-        onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
-      >
-        {words.whitePaper}
-      </Choice>
+      {page.slide === undefined ? (
+        <Choice
+          type="checkbox"
+          checked={editor.state().whitePaper}
+          onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
+        >
+          {words.whitePaper}
+        </Choice>
+      ) : null}
       {math ? (
         <Choice
           type="checkbox"

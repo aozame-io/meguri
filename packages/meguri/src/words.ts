@@ -27,6 +27,7 @@ import type { PlayWords } from './playWords';
 import type { PresentWords } from './presentWords';
 import type { PrintWords } from './printWords';
 import type { RuleWords } from './ruleWords';
+import type { SlideWords } from './slideWords';
 import type { StackWords } from './stackWords';
 import type { StyleWords } from './styleWords';
 import type { ColorName } from './swatches';
@@ -68,6 +69,7 @@ export type DiagramWords = AboutWords &
   PresentWords &
   PlayWords &
   RuleWords &
+  SlideWords &
   StackWords &
   StyleWords &
   TableWords &

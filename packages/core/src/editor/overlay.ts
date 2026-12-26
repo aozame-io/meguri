@@ -30,6 +30,7 @@ import { knotMarks } from './knotMarks';
 import { ownPorts, portMarks } from './ports';
 import type { Shaped } from './shaping';
 import { AWAY, sideArrows, type Frame } from './sideArrows';
+import type { Prompts } from './slotMarks';
 
 export type Guides = {
   /** How far something is from what is chosen. */
@@ -60,6 +61,8 @@ export type OverlayOptions = {
   handles: boolean;
   /** Whether components have their names over them, and frames their columns. */
   names: boolean;
+  /** What an empty place on a slide says. */
+  prompts: Prompts;
   /** A finger needs more to hit than a mouse. */
   touch: boolean;
 };

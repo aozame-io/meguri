@@ -28,6 +28,38 @@
   border-block-start: 1px solid var(--najimu-border);
 }
 
+/* A slide has the whole screen, and the buttons lie over it */
+.is-slide {
+  position: relative;
+  /* stylelint-disable-next-line najimu/token-values -- what is beside a slide on a wall is no light, in every theme */
+  background: #000;
+}
+
+.is-slide .bar {
+  position: absolute;
+  inset-block-end: var(--najimu-space-m);
+  inset-inline-start: 50%;
+  max-width: calc(100% - 2 * var(--najimu-space-m));
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+  box-shadow: var(--najimu-shadow-m);
+  translate: -50%;
+  transition: opacity var(--najimu-motion-slow);
+}
+
+.is-slide .bar:dir(rtl) {
+  translate: 50%;
+}
+
+.is-idle {
+  cursor: none;
+}
+
+.is-idle .bar:not(:focus-within, :hover) {
+  opacity: 0;
+}
+
 .at {
   min-width: 0;
   overflow: hidden;

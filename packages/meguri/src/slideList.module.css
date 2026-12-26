@@ -1,0 +1,80 @@
+/* The slides as small pictures, in the panel on the left */
+.slides {
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-xs);
+  padding: var(--najimu-space-s);
+}
+
+.tools {
+  display: flex;
+  gap: var(--najimu-space-2xs);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* The room between two slides belongs to them, so that a dragged one always has a place */
+.item {
+  position: relative;
+  display: flex;
+  gap: var(--najimu-space-xs);
+  align-items: flex-start;
+  padding-block: var(--najimu-space-2xs);
+}
+
+.number {
+  flex: none;
+  width: 1.5em;
+  font-variant-numeric: tabular-nums;
+  color: var(--najimu-text-muted);
+  text-align: end;
+}
+
+.slide {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
+}
+
+.slide[aria-current],
+.slide:focus-visible {
+  outline: 2px solid var(--najimu-accent-text);
+  outline-offset: 1px;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  max-height: 9rem;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+/* Where the dragged slide goes */
+.item[data-drop="before"]::before,
+.item[data-drop="after"]::before {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  content: "";
+  background: var(--najimu-accent-text);
+}
+
+.item[data-drop="before"]::before {
+  inset-block-start: -1px;
+}
+
+.item[data-drop="after"]::before {
+  inset-block-end: -1px;
+}

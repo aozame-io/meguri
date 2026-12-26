@@ -35,7 +35,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
   const [kind, setKind] = useState<'png' | 'svg'>('png');
   const [chosen, setChosen] = useState(of.chosen.length > 0);
   const [scale, setScale] = useState(2);
-  const [margin, setMargin] = useState(10);
+  const [margin, setMargin] = useState(of.diagram.pages[of.page]?.slide === undefined ? 10 : 0);
   const [clear, setClear] = useState(false);
   const [dark, setDark] = useState(false);
   const [editable, setEditable] = useState(false);
@@ -49,7 +49,8 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
   const only = chosen ? of.chosen : undefined;
   const svg = drawSvg(diagram, { ...look, page, only, formulas });
   // A PNG is white behind where the page says nothing, an SVG has nothing there
-  const isBare = clear || (kind === 'svg' && diagram.pages[page]?.background === undefined);
+  const { background, slide } = diagram.pages[page] ?? {};
+  const isBare = clear || (kind === 'svg' && background === undefined && slide === undefined);
   const [width, height] = svgSize(svg).map((side) =>
     Math.ceil(kind === 'png' ? side * scale : side),
   );

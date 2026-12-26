@@ -39,6 +39,7 @@ import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
 import { AWAY } from './sideArrows';
 import { sightOf } from './sight';
+import { slideCommands } from './slides';
 import { slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, likeStandardLine, standardCommands } from './standard';
 import { styleCommands } from './styles';
@@ -147,7 +148,8 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     const { page, ids } = withNew(things, center(), undefined);
     const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
     const by =
-      all === undefined || box === undefined
+      // Below a slide it would be out of it
+      all === undefined || box === undefined || editor.page().slide !== undefined
         ? ZERO
         : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
     put({ page: moved(page, ids, by), ids });
@@ -188,6 +190,7 @@ export function createCommands(editor: Editor, { screen, newText, visit, lead }:
     ...readCommands(editor),
     ...replaceCommands(editor),
     ...stacking(editor),
+    ...slideCommands(editor, fit),
     ...standardCommands(editor),
     ...styleCommands(editor),
     ...tables,

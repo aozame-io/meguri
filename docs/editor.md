@@ -1042,6 +1042,24 @@ A table, a class and a group count as one shape. A container is shown folded whe
 itself is not changed, and `readOnly` has the window too. In an app without the editor, `createExplorer` of
 `@meguri-dev/core` does the same.
 
+## Slides
+
+“Make slides” in the File menu makes the page a slide of 16 to 9, and the panel on the left gets a list of all slides. An
+empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slide comes after it.
+
+- The plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title,
+  one sentence, or a blank slide. The new slide comes after the one that is shown, with its size and background.
+- Drag a slide in the list to put it elsewhere. With the keyboard, the up and down arrows show the slide before or after,
+  with Alt they move it, and Delete removes it.
+- Press an empty place twice to write there. What an empty place says is only in the editor, not in pictures, on paper or
+  while presenting.
+- With nothing chosen, “Slide” in the panel on the right has the size (16 to 9 or 4 to 3, for all slides) and “Change the
+  layout”. Another layout keeps the texts that are written, also those it has no place for.
+- What is dragged lines up with the edges and the middle of the slide too.
+
+A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
+`.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+
 ## Presenting the pages
 
 “Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
@@ -1052,6 +1070,9 @@ as there is room. The button there fills the screen too, where the browser can d
 - A shape with a link to a page leads there with a press. With the keyboard, Enter chooses the first
   shape and Tab the next, and Enter on the one with the link goes there.
 - The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
+
+A slide fills the screen, and what lies beside it is not seen. A click, Enter or a swipe goes on to the next one too, a
+slide cannot be moved, and the buttons go when the pointer rests.
 
 It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
 of `@meguri-dev/core` does the same.

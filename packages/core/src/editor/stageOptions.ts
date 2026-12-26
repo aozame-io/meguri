@@ -7,6 +7,7 @@ import type { Editor } from './editor';
 import type { Lead } from './links';
 import type { PinOptions } from './pins';
 import type { Screens } from './screens';
+import type { Prompts } from './slotMarks';
 import type { Typing } from './typing';
 
 export type StageOptions = {
@@ -19,8 +20,8 @@ export type StageOptions = {
    * thousands of things are seen.
    */
   paints?: 'svg' | 'gpu' | 'auto' | undefined;
-  /** What a new text says, and the name of the field a text is typed in. */
-  words?: () => { newText: string; typing: string; naming?: string };
+  /** What a new text says, the name of the field a text is typed in, and what empty places on a slide say. */
+  words?: () => { newText: string; typing: string; naming?: string; prompts?: Prompts };
   onChange?: (diagram: Diagram) => void;
   /** Something that the panels show is another now. */
   onState?: () => void;
@@ -35,6 +36,8 @@ export type StageOptions = {
   onComment?: (place: CommentPlace) => void;
   /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
   screens?: Screens;
+  /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */
+  rests?: () => boolean;
   /** What a press or Enter on a thing does while `fixed`, instead of opening its link. */
   lead?: Lead;
   /** The whole editor, with the panels. The keys with Ctrl work in all of it. */

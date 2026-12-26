@@ -118,6 +118,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     const isGone =
       thing?.kind === 'shape' &&
       plain(text).trim() === '' &&
+      thing.slot === undefined &&
       (thing.shape === 'text' || isOnLine(familyOf(editor.page().things), thing));
     if (isGone) editor.edit((page) => removed(page, [id]));
     else if (thing !== undefined && JSON.stringify(text) !== JSON.stringify(before))

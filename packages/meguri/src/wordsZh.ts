@@ -24,6 +24,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -70,6 +71,7 @@ export const zh: DiagramWords = {
   ...EFFECT_WORDS.zh,
   ...EXPLORE_WORDS.zh,
   ...RULE_WORDS.zh,
+  ...SLIDE_WORDS.zh,
   ...STACK_WORDS.zh,
   ...STYLE_WORDS.zh,
   ...TABLE_WORDS.zh,

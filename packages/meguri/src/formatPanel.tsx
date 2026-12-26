@@ -37,6 +37,7 @@ import { PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
+import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
 import { StyledPart, StylesPart } from './stylesPart';
 import { swatchesOf } from './swatches';
@@ -172,6 +173,7 @@ export function FormatPanel({
   if (first === undefined)
     return (
       <>
+        <SlidePart editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <StylesPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />

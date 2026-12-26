@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Kit, OwnShape, Stage } from '@meguri-dev/core';
 
-import { useId, useState } from '#jsx';
+import { useEffect, useId, useState } from '#jsx';
 import { TabPanel, Tabs } from '#najimu-ui';
 
 import { ComponentList } from './componentList';
@@ -13,6 +13,7 @@ import { KitList } from './kitList';
 import { Outline } from './outline';
 import { OwnShapes } from './ownShapes';
 import { Palette } from './palette';
+import { SlideList } from './slideList';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
@@ -36,22 +37,36 @@ export type ShapesPanelProps = {
 /** What can be put on the page: the shapes of the editor, pictures, and the reader's own. And what is there already. */
 export function ShapesPanel(props: ShapesPanelProps) {
   const { className, stage, words, kits, name, own, onOwn, onAdded, onFailed } = props;
-  const [tab, setTab] = useState<'shapes' | 'contents'>('shapes');
+  const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents'>('shapes');
   const id = useId();
+  const hasSlides = stage?.commands.hasSlides() === true;
+  // Slides are what one begins with, as soon as there are any
+  useEffect(() => {
+    if (!hasSlides) return;
+    setChosen('slides');
+    // The panel is wider by now, and the drawing has less room
+    stage.commands.fit();
+  }, [stage, hasSlides]);
+  const tab = chosen === 'slides' && !hasSlides ? 'shapes' : chosen;
   return (
-    <aside className={cx(className, tab === 'contents' && s['is-wide'])} aria-label={words.shapes}>
+    <aside
+      className={cx(className, tab === 'contents' ? s['is-wide'] : hasSlides && s['has-slides'])}
+      aria-label={words.shapes}
+    >
       <Tabs
         id={id}
         className={s['tabs']}
         label={words.leftPanel}
         items={[
+          ...(hasSlides ? [{ id: 'slides' as const, title: words.slides }] : []),
           { id: 'shapes', title: words.shapes },
           { id: 'contents', title: words.contents },
         ]}
         selected={tab}
-        onSelect={setTab}
+        onSelect={setChosen}
       />
       <TabPanel tabs={id} selected={tab}>
+        {tab === 'slides' && stage !== undefined ? <SlideList stage={stage} words={words} /> : null}
         {tab === 'contents' && stage !== undefined ? <Outline stage={stage} words={words} /> : null}
         {tab === 'shapes' ? (
           <>

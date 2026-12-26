@@ -79,5 +79,7 @@ export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
+export { SLIDE_LAYOUTS } from './editor/slides';
+export { type SlideSize, slideSizeOf } from './slide';
 export { isSmooth } from './shapes/knots';
 export type { Side } from './canvas/gaps';

@@ -1,10 +1,15 @@
-import { fitted } from '../canvas/view';
-/** Shows the pages of a drawing one at a time, each as large as there is room, for others to look at. */
+import { fitted, MAX_SCALE, toScreen } from '../canvas/view';
+/**
+ * Shows the pages of a drawing one at a time, each as large as there is room, for others to look at. A slide fills the place
+ * and nothing beside it is seen, and a click goes on to the next.
+ */
 import type { Formulas } from '../draw/formulas';
+import { thingAt } from '../editor/picking';
 import type { Screens } from '../editor/screens';
 import { createStage } from '../editor/stage';
 import type { Stage, StageOptions } from '../editor/stageOptions';
 import type { Diagram } from '../model';
+import { slideBox } from '../slide';
 
 export type PresenterOptions = {
   readonly diagram: Diagram;
@@ -34,6 +39,8 @@ export type Presenter = {
 
 /** A small drawing is made larger, though not so much that a single shape fills the wall. */
 const LARGEST = 3;
+/** A finger that goes this far to the side turns the slide, in pixels. */
+const SWIPE = 40;
 const ONWARD = new Set(['ArrowRight', 'ArrowDown', 'PageDown']);
 const BACK = new Set(['ArrowLeft', 'ArrowUp', 'PageUp']);
 
@@ -45,9 +52,11 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
   const stage = createStage(host, {
     diagram: { ...diagram, pages },
     fixed: true,
+    rests: () => slideNow() !== undefined,
     paints: options.paints,
     ...(screens === undefined ? {} : { screens }),
     onState() {
+      cut();
       const next = [editor.page().id, editor.selection()];
       if (next.every((value, i) => value === told[i])) return;
       // A link leads to another page too
@@ -58,13 +67,33 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     },
   });
   const { editor } = stage;
-  host.dataset['presents'] = '';
   editor.set({ whitePaper });
   if (formulas !== undefined) editor.setFormulas(formulas);
+  function slideNow() {
+    return slideBox(editor.page());
+  }
+  const room = () => ({ width: host.clientWidth, height: host.clientHeight });
   function fit(): void {
     const box = editor.bounds();
-    const size = { width: host.clientWidth, height: host.clientHeight };
-    if (box !== undefined && size.width > 0) editor.set({ view: fitted(box, size, 32, LARGEST) });
+    const isSlide = slideNow() !== undefined;
+    if (box === undefined || room().width === 0) return;
+    const [gap, most] = isSlide ? [0, MAX_SCALE] : [32, LARGEST];
+    editor.set({ view: fitted(box, room(), gap, most) });
+  }
+  /** What lies beside a slide is not for others. */
+  function cut(): void {
+    const slide = slideNow();
+    host.dataset['presents'] = slide === undefined ? 'page' : 'slide';
+    if (slide === undefined) {
+      host.style.clipPath = '';
+      return;
+    }
+    const { view } = editor.state();
+    const { width, height } = room();
+    const [from, to] = [slide, { x: slide.width, y: slide.height }].map((at) => toScreen(view, at));
+    if (from === undefined || to === undefined) return;
+    const sides = [from.y, width - to.x, height - to.y, from.x];
+    host.style.clipPath = `inset(${sides.map((side) => `${Math.max(0, side).toFixed(2)}px`).join(' ')})`;
   }
   const at = (): number => pages.findIndex(({ id }) => id === editor.page().id);
   const go = (to: number): void => {
@@ -75,10 +104,13 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
   };
   const step = (by: 1 | -1): void => go(at() + by);
 
+  /** A slide on which nothing is chosen: a press on a key or on it is for the next one. */
+  const isPlain = (): boolean => slideNow() !== undefined && editor.selection().length === 0;
   const press = ({ key, shiftKey, target }: KeyboardEvent): boolean => {
     if (ONWARD.has(key)) step(1);
     else if (BACK.has(key)) step(-1);
     else if (key === ' ' && target === host) step(shiftKey ? -1 : 1);
+    else if (key === 'Enter' && target === host && isPlain()) step(1);
     else if (key === 'Home') go(0);
     else if (key === 'End') go(pages.length - 1);
     else return false;
@@ -104,6 +136,39 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     },
     { capture: true, signal: stop.signal },
   );
+  /** Where the pointer came down, unless that was on a link or a real screen. The click is then told of the whole place. */
+  let down: { readonly x: number; readonly y: number } | undefined;
+  host.addEventListener(
+    'pointerdown',
+    ({ target, clientX, clientY, button, isPrimary }) => {
+      const id = thingAt(target);
+      const isOnScreen = target instanceof Element && target.closest('.meguri-screen') !== null;
+      const isFree = !isOnScreen && (id === undefined || !stage.commands.hasLink(id));
+      const counts = isFree && isPrimary && button === 0 && slideNow() !== undefined;
+      down = counts ? { x: clientX, y: clientY } : undefined;
+    },
+    { capture: true, signal: stop.signal },
+  );
+  host.addEventListener(
+    'pointerup',
+    ({ clientX, clientY, pointerType }) => {
+      const from = down;
+      down = undefined;
+      if (from === undefined) return;
+      const [across, along] = [clientX - from.x, clientY - from.y];
+      const isSwipe = Math.abs(across) > SWIPE && Math.abs(across) > Math.abs(along);
+      if (pointerType === 'touch' && isSwipe) step(across < 0 ? 1 : -1);
+      else if (Math.hypot(across, along) < SWIPE) step(1);
+    },
+    { signal: stop.signal },
+  );
+  host.addEventListener(
+    'pointercancel',
+    () => {
+      down = undefined;
+    },
+    { signal: stop.signal },
+  );
   const resize = new ResizeObserver(fit);
   resize.observe(host);
   if (page !== undefined && pages.some(({ id }) => id === page)) editor.showPage(page);
@@ -120,6 +185,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
       resize.disconnect();
       stage.destroy();
       delete host.dataset['presents'];
+      host.style.clipPath = '';
     },
   };
 }

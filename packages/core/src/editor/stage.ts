@@ -35,7 +35,12 @@ import type { Stage, StageOptions } from './stageOptions';
 import { createTyping } from './typing';
 import { waitingFor } from './waiting';
 
-const WORDS = { newText: 'Text', typing: 'Text', naming: 'Name' };
+const WORDS = {
+  newText: 'Text',
+  typing: 'Text',
+  naming: 'Name',
+  prompts: { title: 'Title', subtitle: 'Subtitle', body: 'Text' },
+};
 
 export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
@@ -84,6 +89,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           shaped: shapedIn(editor),
           cropped: croppedIn(editor),
           names: !fixed,
+          prompts: words().prompts,
           handles:
             !fixed &&
             !isDragging &&
@@ -172,7 +178,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const gestures = holdGestures(host, {
     view: () => editor.state().view,
     setView(view) {
-      editor.set({ view });
+      if (options.rests?.() !== true) editor.set({ view });
     },
     leaves: (target) => screens?.holds(target) === true,
     press(at) {

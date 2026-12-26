@@ -24,6 +24,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -70,6 +71,7 @@ export const en: DiagramWords = {
   ...EFFECT_WORDS.en,
   ...EXPLORE_WORDS.en,
   ...RULE_WORDS.en,
+  ...SLIDE_WORDS.en,
   ...STACK_WORDS.en,
   ...STYLE_WORDS.en,
   ...TABLE_WORDS.en,

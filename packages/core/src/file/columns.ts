@@ -1,6 +1,7 @@
 /** The columns of a frame in a file. A style has a word of our own for them, which diagrams.net keeps. */
 import { soundColumns, type Arranged, type Columns, type Scrolls } from '../columns';
 import { soundExports } from '../exported';
+import { SLOTS } from '../slide';
 import { readExported } from './exported';
 import type { Find } from './find';
 import { readAnchors, readSizing, readStack } from './stacks';
@@ -31,6 +32,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     clips: get('clips', flag, undefined),
     scrolls: get('scrolls', oneOf(...WAYS), undefined),
     stays: get('stays', flag, undefined),
+    slot: get('slot', oneOf(...SLOTS), undefined),
     ...(exports === undefined ? {} : { exports }),
   };
 };

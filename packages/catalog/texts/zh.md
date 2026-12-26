@@ -279,3 +279,15 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-lines--first-flow
 
 从空白的图开始绘制流程图。写着问题的菱形会随文字变大，点按旁边的箭头可以添加下一个步骤，双击连线可以在线上写下答案。
+
+## diagrams-slides
+
+用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+
+## diagrams-slides--first-slides
+
+从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
+
+## diagrams-slides--slide-show
+
+演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。

@@ -84,7 +84,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       diagram: first,
       fixed: now.props.readOnly === true,
       paints: now.props.paints,
-      words: () => ({ ...now.words, naming: now.words.name }),
+      words: () => ({ ...now.words, naming: now.words.name, prompts: now.words.slidePrompts }),
       save() {
         const { onSave } = now.props;
         return onSave === undefined ? undefined : () => onSave(made.editor.diagram());
