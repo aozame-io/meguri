@@ -3,8 +3,8 @@
  * piece the places right beside it on both sides say whether it is an edge of what comes out, and the edges are joined to
  * rings again. The curves stay curves.
  */
-import { distance, minus, type Point } from '../canvas/geometry';
-import { isInside, nearFor, outlineOf, type Outline } from './inside';
+import { distance, minus, overlaps, type Point } from '../canvas/geometry';
+import { boxNear, gathering, isInside, nearFor, outlineOf, type Outline } from './inside';
 import type { Knot, Way } from './knots';
 import { crossesItself, meetings, nearest, pointOf, sliced, type Piece } from './meeting';
 import type { Path } from './path';
@@ -58,24 +58,18 @@ type Cut = {
   readonly end: Point;
 };
 
-/** Gives points that are all but the same one place. */
-function gathering(near: number): (point: Point) => Point {
-  const places: Point[] = [];
-  return (point) => {
-    const known = places.find((place) => distance(place, point) <= near);
-    if (known === undefined) places.push(point);
-    return known ?? point;
-  };
-}
-
 function cutUp(pieces: readonly Piece[], near: number): Cut[] {
   const place = gathering(near * 2);
   pieces.forEach(({ curve }) => {
     place(curve[0]);
   });
   const cuts = pieces.map((piece) => [...crossesItself(piece)]);
+  // Most of them are far from each other
+  const boxes = pieces.map(({ curve }) => boxNear(curve, near * 2));
   pieces.forEach((one, i) => {
     pieces.slice(i + 1).forEach((other, past) => {
+      const [mine, its] = [boxes[i], boxes[i + 1 + past]];
+      if (mine === undefined || its === undefined || !overlaps(mine, its)) return;
       const met = meetings(one, other, near);
       cuts[i]?.push(...met.map(([t]) => t));
       cuts[i + 1 + past]?.push(...met.map(([, t]) => t));

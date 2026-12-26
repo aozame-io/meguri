@@ -10,11 +10,12 @@ import type { OverlayOptions } from './overlay';
 const IN = 11;
 
 export function foldSigns({ scene, view, touch }: OverlayOptions): Mark[] {
-  return scene.order.flatMap(({ id }) => {
+  return scene.order.flatMap((shape) => {
+    if (shape.kind !== 'shape' || !shape.container || !shape.foldable) return [];
+    const { id } = shape;
     const placed = scene.placed.get(id);
-    if (placed === undefined) return [];
-    const { shape, box, rotation } = placed;
-    if (!shape.container || !shape.foldable || isLocked(scene.family, shape)) return [];
+    if (placed === undefined || isLocked(scene.family, shape)) return [];
+    const { box, rotation } = placed;
     const title = textBox(placed);
     const room = Math.min(title.width, title.height) * view.scale;
     // Far away there is no room for it, and the panel folds as well

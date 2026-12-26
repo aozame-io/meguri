@@ -39,6 +39,8 @@ function pictures(paint: Paint, tone: Tone): string[] {
     checks: () => [
       `repeating-conic-gradient(${color} 0 25%, transparent 0 50%) 0 0 / ${px(2 * gap)} ${px(2 * gap)}`,
     ],
+    // It has no word for that
+    grain: () => [],
     color: () => [`linear-gradient(${color}, ${color})`],
   };
   return made[paint.as]();
@@ -55,8 +57,8 @@ export const backgroundOf = (
   paints: readonly Paint[],
   fill: string | undefined,
   tone: Tone,
-): string =>
+): string | undefined =>
   [
     ...paints.toReversed().flatMap((paint) => pictures(paint, tone)),
     ...(fill === undefined ? [] : [fill]),
-  ].join(', ');
+  ].join(', ') || undefined;

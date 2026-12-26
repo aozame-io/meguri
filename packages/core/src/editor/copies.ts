@@ -9,15 +9,24 @@ import { around, familyOf, placeOf } from '../shapes/place';
 import { copied, inserted, moved, renamed, type IsMain } from './edits';
 import { wholeTables } from './tableEdits';
 
+/** By the chosen ones: every part of the panels asks for them again. */
+const topmosts = new WeakMap<
+  readonly string[],
+  { readonly things: Page['things']; readonly top: readonly string[] }
+>();
 /** The things that were chosen themselves, and not something they lie in. For a cell that is its table. */
-export function topmost(page: Page, ids: readonly string[]): string[] {
+export function topmost(page: Page, ids: readonly string[]): readonly string[] {
+  const before = topmosts.get(ids);
+  if (before?.things === page.things) return before.top;
   const family = familyOf(page.things);
   const whole = wholeTables(family, ids);
   const chosen = new Set(whole);
-  return whole.filter((id) => {
+  const top = whole.filter((id) => {
     const thing = family.byId.get(id);
     return thing !== undefined && !around(family, thing).some((outer) => chosen.has(outer.id));
   });
+  topmosts.set(ids, { things: page.things, top });
+  return top;
 }
 
 const standing = (shape: Shape, box: Box, rotation: number): Shape => ({

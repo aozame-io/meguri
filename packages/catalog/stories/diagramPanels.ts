@@ -5,7 +5,7 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 export type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
 /** The panel follows a selection a moment later, and listens to what opens in it only after that: sooner than a hand is. */
-export const settled = (): Promise<void> =>
+const settled = (): Promise<void> =>
   new Promise((resolve) => {
     requestAnimationFrame(() => {
       setTimeout(resolve, 50);

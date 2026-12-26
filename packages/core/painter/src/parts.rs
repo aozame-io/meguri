@@ -2,7 +2,7 @@
 use std::cell::Cell;
 use vello_common::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_common::kurbo::{Affine, BezPath, Join, Rect, Shape, Stroke};
-use vello_common::peniko::{Color, Fill, Gradient};
+use vello_common::peniko::{Color, Fill, Gradient, Mix};
 
 /// What a line or an area is painted with.
 #[derive(Clone, Debug)]
@@ -80,15 +80,29 @@ pub struct Stamp {
     pub size: Option<f64>,
     pub spot: Cell<Option<Spot>>,
 }
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Group {
     pub parts: Vec<Part>,
     /// From the place of what lies in it to the place that it lies in.
     pub at: Affine,
     pub faint: f32,
+    /// How its colors mix with those below it.
+    pub mix: Mix,
     /// What is outside of it is cut off.
     pub clip: Option<(BezPath, Fill)>,
     pub filter: Option<Filter>,
+}
+impl Default for Group {
+    fn default() -> Self {
+        Self {
+            parts: vec![],
+            at: Affine::IDENTITY,
+            faint: 1.0,
+            mix: Mix::Normal,
+            clip: None,
+            filter: None,
+        }
+    }
 }
 #[derive(Debug)]
 pub enum What {

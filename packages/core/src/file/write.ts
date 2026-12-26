@@ -10,7 +10,7 @@ import { withAboutIn } from './about';
 import { colorOf } from './color';
 import { withCommentsIn } from './comments';
 import { changesOf, entriesOf, type Entries } from './entries';
-import { blank, BLANK_PAGE } from './fresh';
+import { blank, BLANK_PAGE, newBase } from './fresh';
 import { writeHtml } from './htmlWrite';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
@@ -20,7 +20,15 @@ import { withSharedIn } from './shared';
 import { sizeAs, withNotesIn, withSlideIn } from './slides';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
-import { el, elementsOf, withAttrs, writeXml, type XmlElement, type XmlNode } from './xml';
+import {
+  el,
+  elementsOf,
+  replaced,
+  withAttrs,
+  writeXml,
+  type XmlElement,
+  type XmlNode,
+} from './xml';
 
 const numbered = (value: number): string => String(tidy(value));
 const pointAs = ({ x, y }: Point, as?: string): XmlElement =>
@@ -137,10 +145,8 @@ function styleFor(style: string, before: Thing, now: Thing): string {
   // What a new one of that form has says something else than this one, where that did not change
   const cell = withAttrs(before.kept?.cell ?? el('mxCell', { vertex: '1' }), { style: formed });
   const read = readCell({ cell, around: undefined });
-  return patchStyle(
-    formed,
-    read.kind === 'shape' ? changesOf(entriesOf(read), entriesOf(now)) : {},
-  );
+  if (read.kind !== 'shape') return formed;
+  return patchStyle(formed, changesOf(entriesOf(read), entriesOf(now)));
 }
 
 /** A cell alone has no place for a link or data: an `object` around it carries them, with its text and its id. */
@@ -151,7 +157,14 @@ function wrapped(cell: XmlElement, thing: Thing): XmlElement {
   return el('object', { label: cell.attrs['value'] ?? '', ...about, id: thing.id }, [inside]);
 }
 
+/** A thing is never changed, only replaced: when the drawing is saved again, most of them are the same. */
+const written = new WeakMap<Thing, XmlElement>();
 export function elementOf(thing: Thing): XmlElement {
+  const element = written.get(thing) ?? elementFor(thing);
+  written.set(thing, element);
+  return element;
+}
+function elementFor(thing: Thing): XmlElement {
   const kept = thing.kept ?? blank(thing);
   const before = readCell(kept);
   let { cell } = kept;
@@ -260,18 +273,6 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
   const inside = replaced(elementsOf(kept.page), kept.model, model);
   return withAttrs(el('diagram', kept.page.attrs, inside), { id: page.id, name: page.name });
 }
-/** The same elements with one of them changed, which comes first when it was not among them. */
-const replaced = (
-  all: readonly XmlElement[],
-  before: XmlElement | undefined,
-  now: XmlElement,
-): XmlElement[] =>
-  before !== undefined && all.includes(before)
-    ? all.map((one) => (one === before ? now : one))
-    : [now, ...all];
-const newBase = (known: ReadonlySet<string>, id = 'base'): string =>
-  known.has(id) ? newBase(known, `${id}-`) : id;
-
 /** The drawing as the text of a `.drawio` file, in its plain form. */
 export function writeDrawio(diagram: Diagram): string {
   const file = diagram.kept ?? el('mxfile', { host: 'meguri' });

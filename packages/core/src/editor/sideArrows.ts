@@ -30,10 +30,10 @@ function sidesFree(scene: Scene, id: string | undefined): typeof SIDES {
 }
 
 /** The lines that end at it, on the screen. An arrow over one would be in the way of its text, and hide its tip. */
-const arriving = ({ lines }: Scene, view: View, id: string | undefined): Point[][] =>
-  [...lines.values()]
-    .filter(({ line }) => line.to.thing === id)
-    .map(({ points }) => points.map((point) => toScreen(view, point)));
+const arriving = ({ order, lines }: Scene, view: View, id: string | undefined): Point[][] =>
+  order
+    .filter((thing) => thing.kind === 'line' && thing.to.thing === id)
+    .map((line) => (lines.get(line.id)?.points ?? []).map((point) => toScreen(view, point)));
 
 export function sideArrows(
   scene: Scene,
