@@ -5,7 +5,6 @@
 import type { Box, Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
 import type { Selection } from '../canvas/selection';
-import type { View } from '../canvas/view';
 import type { Comment } from '../comment';
 import { isOwnPaper } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
@@ -13,46 +12,19 @@ import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import { withFormulas, type Measure } from '../draw/text';
 import type { DrawOptions } from '../draw/thingParts';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
-import type { LettersSeen } from '../runs';
 import { familyOf, placeOf } from '../shapes/place';
 import { slideBox } from '../slide';
-import { createVeiling, NO_VEILS, type Veils } from './acting';
+import { createVeiling, NO_VEILS } from './acting';
+import { beginning, type EditorState } from './editorState';
 import { named, withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
 import { momentOf, withCommentsOf, type Moment } from './moments';
 import { settled } from './settling';
-import type { Shaping } from './shaping';
 import { placedAt } from './sizes';
-import type { Standard } from './standard';
 import { withStyles } from './styles';
 
-export type ToolName = 'select' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
-export type EditorState = {
-  readonly history: History<Moment>;
-  /** The page as it looks in the middle of a drag, before that is an edit. */
-  readonly draft: Page | undefined;
-  readonly view: View;
-  readonly tool: ToolName;
-  /** The thing whose text is being typed. */
-  readonly typing: string | undefined;
-  /** How the chosen letters of it look. */
-  readonly letters: LettersSeen | undefined;
-  readonly shaping: Shaping | undefined;
-  /** The picture that the handles cut now. */
-  readonly cropping: string | undefined;
-  readonly fixed: boolean;
-  /** What links have shown and hidden in a drawing that is only looked at. */
-  readonly veils: Veils;
-  /** Whether the paper is white in the dark theme too. */
-  readonly whitePaper: boolean;
-  /** Whether what flows along the lines stands still. */
-  readonly still: boolean;
-  /** The layer that new things go into, while it can be seen and changed. */
-  readonly layer: string | undefined;
-  /** What new things look like. */
-  readonly standard: Standard;
-};
+export type { EditorState, ToolName } from './editorState';
 export type EditorOptions = {
   measure: Measure;
   /** The drawing changed: once for each edit, not for every move of a drag. */
@@ -63,25 +35,8 @@ export type EditorOptions = {
 type EditOptions = { select?: Selection; group?: string; kits?: Diagram['kits'] };
 export type Editor = ReturnType<typeof createEditor>;
 
-const FIRST_VIEW: View = { x: -40, y: -40, scale: 1 };
-
 export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: EditorOptions) {
-  let state: EditorState = {
-    history: begin(momentOf(diagram)),
-    draft: undefined,
-    view: FIRST_VIEW,
-    tool: 'select',
-    typing: undefined,
-    letters: undefined,
-    shaping: undefined,
-    cropping: undefined,
-    fixed: false,
-    veils: NO_VEILS,
-    whitePaper: false,
-    still: false,
-    layer: undefined,
-    standard: {},
-  };
+  let state: EditorState = beginning(momentOf(diagram));
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
@@ -181,7 +136,11 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     selection: (): Selection => now().selection,
     /** What is on the screen: the draft of a drag, or the page. */
     scene(): Scene {
-      const { typing } = state;
+      const { typing, scenario } = state;
+      if (drawing.scenario !== scenario) {
+        drawing = { ...drawing, scenario };
+        scene = undefined;
+      }
       let shown = state.draft ?? seen();
       if (typing !== undefined) {
         if (bare?.page !== shown || bare.typing !== typing)

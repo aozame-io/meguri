@@ -14,6 +14,8 @@ export type DrawOptions = {
   readonly live: boolean;
   /** The colors for the paper it is drawn on. */
   readonly colors?: Colors | undefined;
+  /** The id of a scenario: what it does not pass is drawn faintly. */
+  readonly scenario?: string | undefined;
 };
 
 export function dashes({ dash, dashStays, strokeWidth }: Edge): string | undefined {

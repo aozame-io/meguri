@@ -24,3 +24,23 @@
 .editor {
   height: max(420px, calc(100vh - 140px));
 }
+
+.missing {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--najimu-text-muted);
+  text-align: center;
+}
+
+.list {
+  margin-block: var(--najimu-space-m);
+}
+
+.list summary {
+  cursor: pointer;
+}
+
+.screen {
+  margin-block-start: var(--najimu-space-m);
+}

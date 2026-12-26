@@ -1,13 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import { Button, Muted, Notice } from '@najimu/ui/preact';
+import { scenariosOf } from '@meguri-dev/core';
 
 import '@najimu/ui/styles.css';
+import { Button, Muted, Notice, Select } from '@najimu/ui/preact';
 import { emit, indexEntries, on, storyFrame } from '@soroe/soroe/preview-api';
 import { DiagramEditor, writeDiagram, type Diagram, type ScreenChoice } from 'meguri/preact';
 import { useEffect, useState } from 'preact/hooks';
 
 import { EVENTS, type Here, type Problem, type Save, type Saved } from './events';
+import { FlowList } from './flowList';
 import { languageNow } from './language';
 import { storyNamed } from './storyName';
 import { wordsFor } from './words';
@@ -39,7 +41,12 @@ function screenList({ pages }: Diagram, after: (name: string, until: number) => 
 function screens(name: string): HTMLElement | undefined {
   const { id, until } = storyNamed(name);
   const story = storiesNow().find((one) => one.id === id);
-  if (story === undefined) return undefined;
+  if (story === undefined) {
+    const text = document.createElement('p');
+    text.className = s['missing'] ?? '';
+    text.textContent = wordsFor(languageNow()).unknownStory(id);
+    return text;
+  }
   const frame = storyFrame(id, { until });
   frame.title = `${story.title}: ${story.name}`;
   return frame;
@@ -73,6 +80,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
   const [server, setServer] = useState(answer);
   const [diagram, setDiagram] = useState(first.now);
   const [base, setBase] = useState({ content: flow.content, text: writeDiagram(first.saved) });
+  const [scenario, setScenario] = useState('');
   const [problem, setProblem] = useState<Problem | undefined>(undefined);
   // What somebody else has written into the file, while something here is not saved
   const [theirs, setTheirs] = useState<string | undefined>(undefined);
@@ -135,6 +143,10 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
       removeEventListener('beforeunload', ask);
     };
   }, [isChanged]);
+  const [page] = diagram.pages;
+  const scenarios = page === undefined ? [] : scenariosOf(diagram, page);
+  // One that is no longer in the file is chosen no more
+  const chosen = scenarios.find(({ id }) => id === scenario)?.id;
   const title = flow.title ?? diagram.pages[0]?.name.split('/').at(-1) ?? '';
   return (
     <div className={s['flow']}>
@@ -145,6 +157,20 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
           <h2 id="interaction-flow" className={s['title']}>
             {title}
           </h2>
+        )}
+        {scenarios.length === 0 ? null : (
+          <Select
+            aria-label={words.scenario}
+            value={chosen ?? ''}
+            onChange={(event) => setScenario(event.currentTarget.value)}
+          >
+            <option value="">{words.allScenarios}</option>
+            {scenarios.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </Select>
         )}
         {server === undefined || !isChanged ? null : (
           <>
@@ -178,9 +204,16 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
         readOnly={server === undefined}
         locale={language}
         screens={screens}
+        {...(chosen === undefined ? {} : { scenario: chosen })}
         screenList={screenList(diagram, words.after)}
         {...(server === undefined ? {} : { onSave: save })}
         {...(server?.author === undefined ? {} : { author: server.author })}
+      />
+      <FlowList
+        diagram={diagram}
+        words={words}
+        // To look at another story of a screen is no edit where nothing can be edited
+        onPick={server === undefined ? setDiagram : undefined}
       />
     </div>
   );

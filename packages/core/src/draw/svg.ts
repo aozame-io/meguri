@@ -4,6 +4,7 @@ import { mark, svgText, tidy } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
 import { SLIDE_PAPER, slideBox } from '../slide';
+import { ringStyle, RING_ROOM, withButtons, type Buttons } from './buttons';
 import { darkOf, isOwnPaper, type Colors } from './dark';
 import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
@@ -23,6 +24,8 @@ export type SvgOptions = {
   readonly background?: string | undefined;
   /** `dark` for a picture on a dark page: the paper becomes dark, and each color gets one that stands out from it as much. `auto` for an SVG inside of a page, whose `color-scheme` then decides. Left out, `light`. */
   readonly theme?: 'light' | 'dark' | 'auto' | undefined;
+  /** The names of shapes that are buttons in an SVG inside of a page, by their ids. Each can be reached with the Tab key, and has its id as `data-thing`. What a press does is up to the page. */
+  readonly buttons?: Buttons | undefined;
   /** Puts the drawing itself into the file as well (`.drawio.svg`), so that it can be opened again and edited: all of it, also with `only`. */
   readonly embed?: boolean | undefined;
   /** How wide a text is. Left out, the browser is asked; where there is none, it is guessed. */
@@ -53,7 +56,12 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const scene = options.only === undefined ? whole : sceneOfOnly(whole, options.only);
   const slide = options.only === undefined ? slideBox(page) : undefined;
   const bounds = slide ?? boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
-  const { x, y, width, height } = grow(bounds, options.margin ?? (slide === undefined ? 10 : 0));
+  const hasButtons = Object.keys(options.buttons ?? {}).length > 0;
+  const room = slide === undefined ? 10 : 0;
+  const { x, y, width, height } = grow(
+    bounds,
+    Math.max(options.margin ?? room, hasButtons ? RING_ROOM : 0),
+  );
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const background = options.background ?? paperOf(page, colors);
   return svgText(
@@ -64,6 +72,8 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
         width,
         height,
         viewBox: [x, y, width, height].map((value) => String(tidy(value))).join(' '),
+        // As a picture it would hide the buttons in it from some screen readers
+        role: hasButtons ? 'none' : undefined,
         content: options.embed === true ? writeDrawio(diagram) : undefined,
       },
       [
@@ -71,7 +81,8 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
           ? []
           : [mark('rect', { x, y, width, height, fill: background })]),
         ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
-        ...scene.marks,
+        ...withButtons(scene, options.buttons ?? {}),
+        ...(hasButtons ? [mark('style', {}, [ringStyle(colors)])] : []),
       ],
     ),
   );
