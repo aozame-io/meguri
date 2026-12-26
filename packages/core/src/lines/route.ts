@@ -1,10 +1,12 @@
 /** The way of a line on the sheet: from what it begins at to what it ends at, through the points in between. */
-import { between, distance, middle, minus, type Box, type Point } from '../canvas/geometry';
-import type { End, Leaning, Line } from '../model';
+import { between, distance, holds, middle, minus, type Box, type Point } from '../canvas/geometry';
+import type { End, Line } from '../model';
+import { isSlanted, type Leaning } from '../routing';
 import type { Placed } from '../shapes/place';
 import { around, type Walls } from './around';
 import { fixedOn, leaves, meets, sideOf, wayOf, type Way } from './edge';
 import { JETTY, withoutStraight, type Port } from './orthogonal';
+import { entityWay, isometricCorner, keptApart, uprightAims } from './slants';
 
 export type Find = (id: string) => Placed | undefined;
 
@@ -17,7 +19,17 @@ type Known = { placed: Placed | undefined; end: End };
 const looseAt = ({ end, placed }: Known): Point =>
   placed === undefined ? (end.point ?? HERE) : middle(placed.box);
 
-function straight(from: Known, to: Known, via: readonly Point[]): Point[] {
+function straight(
+  from: Known,
+  to: Known,
+  { via, upright }: Pick<Line, 'via' | 'upright'>,
+): Point[] {
+  const isLoose = via.length === 0 && from.end.at === undefined && to.end.at === undefined;
+  if (upright === true && isLoose && from.placed !== undefined && to.placed !== undefined) {
+    const aims = uprightAims(from.placed.box, to.placed.box);
+    if (aims !== undefined)
+      return [meets(from.placed, aims[1], aims[0]), meets(to.placed, aims[0], aims[1])];
+  }
   const next = via[0] ?? aim(to);
   const last = via.at(-1) ?? aim(from);
   return [tip(from, next), ...via, tip(to, last)];
@@ -81,7 +93,7 @@ function portOf(one: Known, leans?: Leaning, shut?: Way): Port {
   return end.at === undefined
     ? {
         exits: { across: [east, west], down: [north, south], any: [north, east, south, west] }[
-          leans ?? 'any'
+          leans === 'across' || leans === 'down' ? leans : 'any'
         ].flatMap((exit) => (exit === undefined || exit.way === shut ? [] : exit)),
         box,
       }
@@ -148,6 +160,34 @@ function squared(
   return withoutStraight([...tipOf(first, start), ...points, ...tipOf(end, goal)]);
 }
 
+/** The sides that a line between tables can leave by: that of its fixed place, or either. */
+function sidesOf({ exits }: Port): Parameters<typeof entityWay>[0] {
+  const all = exits.flatMap(({ point, way }) => {
+    if (way === 'n' || way === 's') return [];
+    return way === undefined
+      ? [
+          { point, to: 1 as const },
+          { point, to: -1 as const },
+        ]
+      : [{ point, to: way === 'e' ? (1 as const) : (-1 as const) }];
+  });
+  // One at the top or below goes out to whatever side is nearer
+  const ways = exits.flatMap(({ point }) => [
+    { point, to: 1 as const },
+    { point, to: -1 as const },
+  ]);
+  return all.length === 0 ? ways : all;
+}
+function slanted(from: Known, to: Known, leans: Leaning): Point[] {
+  if (leans === 'entity') return entityWay(sidesOf(portOf(from)), sidesOf(portOf(to)));
+  const corner = isometricCorner(aim(from), aim(to), leans === 'isometricDown');
+  // So near to one of them that there is no room for a corner, or that the way has this slope anyway
+  const isWithin = [from, to].some(
+    ({ placed }) => placed !== undefined && holds(placed.box, corner),
+  );
+  return straight(from, to, { via: isWithin ? [] : [corner] });
+}
+
 /** A loop beside a shape, for a line that comes back to where it began. */
 function looped(placed: Placed): Point[] {
   const { box } = placed;
@@ -163,8 +203,7 @@ function looped(placed: Placed): Point[] {
   ];
 }
 
-/** `walls` is what the line goes around; left out, it goes across what is in between. */
-export function routeOf(line: Line, find: Find, walls: Walls = NO_WALLS): Point[] {
+function wayBetween(line: Line, find: Find, walls: Walls): Point[] {
   const known = (end: End): Known => ({
     end,
     placed: end.thing === undefined ? undefined : find(end.thing),
@@ -172,9 +211,24 @@ export function routeOf(line: Line, find: Find, walls: Walls = NO_WALLS): Point[
   const [from, to] = [known(line.from), known(line.to)];
   const isLoose = line.via.length === 0 && line.from.at === undefined && line.to.at === undefined;
   if (from.placed !== undefined && from.placed === to.placed && isLoose) return looped(from.placed);
-  return line.route === 'straight'
-    ? straight(from, to, line.via)
-    : squared([from, to], line, walls);
+  const { route, leans, via } = line;
+  if (leans !== undefined && isSlanted(leans))
+    return via.length === 0 ? slanted(from, to, leans) : straight(from, to, line);
+  return route === 'straight' ? straight(from, to, line) : squared([from, to], line, walls);
+}
+
+/** The room that a shape keeps free around itself. */
+const roomAt = ({ thing }: End, find: Find): number =>
+  (thing === undefined ? undefined : find(thing))?.shape.params['perimeterSpacing'] ?? 0;
+/** `walls` is what the line goes around; left out, it goes across what is in between. */
+export function routeOf(line: Line, find: Find, walls: Walls = NO_WALLS): Point[] {
+  const { apart } = line;
+  const points = wayBetween(line, find, walls);
+  const [from, to] = [
+    (apart?.from ?? 0) + roomAt(line.from, find),
+    (apart?.to ?? 0) + roomAt(line.to, find),
+  ];
+  return from === 0 && to === 0 ? points : keptApart(points, { from, to });
 }
 
 const lengthOf = (points: readonly Point[]): number =>

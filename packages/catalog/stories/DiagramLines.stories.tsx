@@ -4,6 +4,7 @@ import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
 import { plays } from './plays';
+import { lineKinds } from './sampleLineKinds';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
@@ -32,4 +33,9 @@ export const Freehand: Story = {
 export const FirstFlow: Story = {
   args: { label: 'New flow', defaultDiagram: samples.empty },
   play: inEnglish(plays.askInFlow),
+};
+
+/** What a line can be: two strokes, a broad arrow, a pipe, a wire. It can go out to the sides first as between tables, have the slopes of an isometric drawing, and keep away from the shapes. */
+export const KindsOfLines: Story = {
+  args: { label: 'Lines', defaultDiagram: lineKinds },
 };
