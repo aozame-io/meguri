@@ -51,6 +51,6 @@ export { createPresenter, type Presenter, type PresenterOptions } from './play/p
 export { createExplorer, type Explorer, type ExplorerOptions } from './explore/explorer';
 export type { Way } from './explore/joins';
 export { type MenuAsked } from './editor/doubleClick';
-export { createStage, type Stage } from './editor/stage';
+export { createStage } from './editor/stage';
 export { paintInto, type StageLayers } from './editor/stageLayers';
-export type { StageOptions } from './editor/stageOptions';
+export type { Stage, StageOptions } from './editor/stageOptions';

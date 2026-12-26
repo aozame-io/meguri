@@ -8,11 +8,11 @@ import { mark, paint } from '../canvas/marks';
 import { pointOn, type Size } from '../canvas/view';
 import { measuring } from '../draw/text';
 import { holdBringing } from './bringing';
-import { createCommands, type Commands, type Stamp } from './commands';
+import { createCommands } from './commands';
 import { croppedIn } from './cropping';
 import { holdClicks } from './doubleClick';
 import type { DragTools } from './drags';
-import { createEditor, type Editor } from './editor';
+import { createEditor } from './editor';
 import { watchFocus } from './focusLine';
 import { isGrip } from './grips';
 import { createRuler } from './inspecting';
@@ -24,37 +24,16 @@ import { overlayOf, type Guides } from './overlay';
 import { createPaper } from './paper';
 import { createPen, type Pen } from './pen';
 import { thingAt } from './picking';
-import { commenting, createPins, type PinLayer, type PinOptions } from './pins';
+import { commenting, createPins, type PinLayer } from './pins';
 import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
 import { createScreens } from './screens';
 import { shapedIn } from './shaping';
 import { holdKeys } from './stageKeys';
 import { layersOf } from './stageLayers';
-import type { StageOptions } from './stageOptions';
-import { createTyping, type Typing } from './typing';
+import type { Stage, StageOptions } from './stageOptions';
+import { createTyping } from './typing';
 import { waitingFor } from './waiting';
-
-export type Stage = {
-  readonly editor: Editor;
-  readonly commands: Commands;
-  readonly paints: StageOptions['paints'];
-  /** Shows what is dragged in from outside where it would land; `undefined` when it left again. */
-  place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => void;
-  /** Puts the pictures among the files on the page. */
-  addPictures: (files: readonly Blob[]) => void;
-  /** Draws the small picture of the page there; nowhere with `undefined`. */
-  mapOn: (place: HTMLElement | undefined) => void;
-  /** Shows these signs of comments; none with `undefined`. */
-  pinsOn: (options: PinOptions | undefined) => void;
-  /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
-  enter: (id: string | undefined) => boolean;
-  /** Draws from now on: the place for the drawing has the size that it keeps. */
-  appear: () => void;
-  /** The look of the letters that are chosen in the field for a text, and the place of the buttons for it. */
-  letters: Pick<Typing, 'barOn' | 'change'>;
-  destroy: () => void;
-};
 
 const WORDS = { newText: 'Text', typing: 'Text', naming: 'Name' };
 

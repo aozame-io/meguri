@@ -2,8 +2,8 @@ import { fitted } from '../canvas/view';
 /** Shows the pages of a drawing one at a time, each as large as there is room, for others to look at. */
 import type { Formulas } from '../draw/formulas';
 import type { Screens } from '../editor/screens';
-import { createStage, type Stage } from '../editor/stage';
-import type { StageOptions } from '../editor/stageOptions';
+import { createStage } from '../editor/stage';
+import type { Stage, StageOptions } from '../editor/stageOptions';
 import type { Diagram } from '../model';
 
 export type PresenterOptions = {

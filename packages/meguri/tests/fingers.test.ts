@@ -21,10 +21,15 @@ import {
 
 setupDom();
 let pair: Diagram;
+let asked: typeof globalThis.matchMedia;
 beforeAll(async () => {
+  asked = globalThis.matchMedia;
   pair = await readDrawio(fileOf(cells(PAIR)));
 });
-afterEach(clear);
+afterEach(() => {
+  clear();
+  globalThis.matchMedia = asked;
+});
 
 describe('a finger', () => {
   const touch = { pointerType: 'touch' };
@@ -56,7 +61,8 @@ describe('a finger', () => {
     expect(shape(editor.now(), 'a').box.x).toBe(140);
   });
   test('writes after two taps, in letters that Safari does not zoom to', async () => {
-    globalThis.matchMedia = ((query: string) => ({ matches: query.includes('coarse') })) as never;
+    globalThis.matchMedia = (query) =>
+      Object.assign(new EventTarget(), { matches: query.includes('coarse') }) as MediaQueryList;
     await open({ diagram: pair });
     const [clientX, clientY] = onScreen(60, 60);
     const tap = async (): Promise<void> => {
