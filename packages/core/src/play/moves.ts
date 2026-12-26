@@ -30,6 +30,8 @@ export type Move = {
   readonly place: Box | undefined;
   /** How that screen comes. `undefined` for at once. */
   readonly passage?: Passage | undefined;
+  /** The screens of the section that it leads to: the one that was seen last there comes, or else `to`. */
+  readonly among?: readonly string[] | undefined;
   /** What begins it. `undefined` for a press. */
   readonly trigger?: Trigger | undefined;
   /** What a style has to be for it. */
@@ -48,7 +50,11 @@ function wholeOf(scene: Scene, id: string): string | undefined {
   if (box === undefined) return wholeOf(scene, framesOf(scene, id)[0]?.shape.id ?? '');
   const under = scene.order.flatMap((thing): { shape: Shape; bounds: Box }[] => {
     const bounds = thing.kind === 'shape' ? seenBounds(scene, thing.id) : undefined;
-    return thing.kind === 'shape' && bounds !== undefined && thing.id !== id && !isLane(thing)
+    return thing.kind === 'shape' &&
+      bounds !== undefined &&
+      thing.id !== id &&
+      !isLane(thing) &&
+      thing.section !== true
       ? [{ shape: thing, bounds }]
       : [];
   });
@@ -139,6 +145,21 @@ export function prototypeOf(
     if (!wholes.has(id)) wholes.set(id, wholeOf(scene, id));
     return wholes.get(id);
   };
+  /** The screens in a section, those first that a reader can begin with. `undefined` for anything else. */
+  const screensIn = (id: string | undefined): string[] | undefined =>
+    scene.placed.get(id ?? '')?.shape.section === true
+      ? scene.order
+          .flatMap((thing) =>
+            isFrame(scene.family, thing) &&
+            around(scene.family, thing).some((home) => home.id === id)
+              ? [thing]
+              : [],
+          )
+          .toSorted((a, b) => Number(b.starts === true) - Number(a.starts === true))
+          .map((frame) => frame.id)
+      : undefined;
+  /** The screen that is meant with a shape. */
+  const entryOf = (id: string | undefined): string | undefined => screensIn(id)?.[0] ?? whole(id);
   const moves = new Map<string, Move[]>();
   const reached = new Set<string>();
   const add = (
@@ -146,8 +167,11 @@ export function prototypeOf(
     label: string,
     [begin, end]: readonly [string, string],
   ): void => {
-    const [from, to] = [whole(begin), whole(end)];
-    if (from === undefined || to === undefined) return;
+    const among = screensIn(end);
+    const [from, to] = [whole(begin), among === undefined ? whole(end) : among[0]];
+    // A section is no screen that something could begin at
+    if (from === undefined || to === undefined || screensIn(from) !== undefined) return;
+    if (among?.includes(from) === true) return;
     // Only a line that says so leads to another place of the same screen, and only that can be scrolled to
     const [scrolls, isHere] = [wanted?.as === 'scroll', from === to];
     if (isHere && !scrolls) return;
@@ -162,16 +186,20 @@ export function prototypeOf(
       ...(moves.get(from) ?? []),
       {
         line,
-        label: label || pressed.trim() || nameOf(scene, isHere ? end : to),
+        label: label || pressed.trim() || nameOf(scene, isHere || among !== undefined ? end : to),
         to: isHere ? end : to,
         at: begin,
         place,
+        ...(among === undefined ? {} : { among }),
         ...(passage === undefined ? {} : { passage }),
         ...(trigger === undefined ? {} : { trigger }),
         ...(when === undefined ? {} : { when }),
       },
     ]);
-    if (!isHere) reached.add(to);
+    if (!isHere)
+      (among ?? [to]).forEach((one) => {
+        reached.add(one);
+      });
   };
   scene.order.forEach(({ id }) => {
     const line = scene.lines.get(id)?.line;
@@ -179,7 +207,7 @@ export function prototypeOf(
     if (line === undefined || from === undefined || to === undefined) return;
     // One that says nothing of scenarios goes with the screens at its ends
     const own = scenario === undefined ? undefined : scenariosAt(line)?.includes(scenario);
-    if (!(own ?? (passes(whole(from)) && passes(whole(to))))) return;
+    if (!(own ?? (passes(entryOf(from)) && passes(entryOf(to))))) return;
     const label = plain(line.text).trim();
     const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
     if (isOn || !isBack) add(line, label, [from, to]);
@@ -193,7 +221,7 @@ export function prototypeOf(
   return {
     from: (id) => moves.get(id) ?? [],
     start(id) {
-      const wanted = whole(id);
+      const wanted = entryOf(id);
       if (wanted !== undefined && isOn(wanted)) return wanted;
       const shapes = scene.order.flatMap((thing) =>
         thing.kind === 'shape' && isOn(thing.id) ? [thing] : [],

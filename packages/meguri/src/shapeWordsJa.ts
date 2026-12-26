@@ -34,6 +34,7 @@ export const SHAPE_NAMES: ShapeWords = {
   tabletScreen: 'タブレットの画面',
   desktopScreen: 'パソコンの画面',
   dialogScreen: 'ダイアログ',
+  section: 'セクション',
   stackFrame: 'フレーム（自動レイアウト）',
   swimlane: 'コンテナー',
   swimlaneOnSide: 'コンテナー（見出しが左）',
@@ -222,6 +223,7 @@ export const SHAPE_USES: ShapeWords = {
   tabletScreen: '画面 アイパッド アプリ 試作',
   desktopScreen: '画面 PC デスクトップ ブラウザー ウェブ サイト 試作',
   dialogScreen: '画面 確認 窓 モーダル ポップアップ 警告 重ねる 試作',
+  section: '区切り まとめる 画面 グループ 見出し 範囲 区画',
   stackFrame:
     'オートレイアウト 自動レイアウト 枠 並べる リスト 一覧 メニュー スクロール カード ボタン スタック',
   swimlane: 'レーン 枠 囲み 囲う 範囲 グループ サブネット',

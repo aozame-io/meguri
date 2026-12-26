@@ -184,6 +184,7 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     commands.replaceAll(pick(['a', 'e', 'Text']) ?? 'a', pick(['', 'x', '<b>']) ?? ''),
   fitText: ({ commands }) => commands.fitText(),
   stack: ({ commands }) => commands.stack(),
+  section: ({ commands }) => commands.section('Part'),
   setStandard: ({ commands }) => commands.setStandard(),
   clearStandard: ({ commands }) => commands.clearStandard(),
   addColorStyle: ({ commands }, { pick }) =>

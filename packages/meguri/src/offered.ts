@@ -2,6 +2,7 @@
 import {
   BPMN_SHAPES,
   FRAME,
+  SECTION,
   ITEM_LIST,
   LANE_ON_SIDE,
   LANE_TABLE,
@@ -48,7 +49,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'message',
     ],
   ],
-  ['screens', ['phoneScreen', 'tabletScreen', 'desktopScreen', 'dialogScreen', FRAME]],
+  ['screens', ['phoneScreen', 'tabletScreen', 'desktopScreen', 'dialogScreen', FRAME, SECTION]],
   ['containers', ['swimlane', LANE_ON_SIDE, ITEM_LIST, TITLED_TABLE, LANE_TABLE]],
   [
     'flowchart',

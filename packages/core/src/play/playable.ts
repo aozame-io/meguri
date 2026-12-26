@@ -12,7 +12,11 @@ const isCut = (thing: Thing): boolean => thing.kind === 'shape' && thing.clips =
 
 /** Something that can be a screen. Most drawings have none, and need no further look. */
 const isOuter = (thing: Thing): boolean =>
-  thing.kind === 'shape' && thing.container && !isLane(thing) && thing.shape !== 'group';
+  thing.kind === 'shape' &&
+  thing.container &&
+  !isLane(thing) &&
+  thing.section !== true &&
+  thing.shape !== 'group';
 
 export function isPlayable(diagram: Parameters<typeof hasTurns>[0], page: Page): boolean {
   if (page.things.some((thing) => thing.kind === 'shape' && screenOf(thing) !== undefined))

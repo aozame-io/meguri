@@ -1,5 +1,5 @@
 /** Frames that stand on the sheet by themselves, such as the screens of an app: they have names, and stand side by side. */
-import { overlaps, type Box, type Point } from '../canvas/geometry';
+import { holdsBox, overlaps, type Box, type Point } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import type { Page, Shape, Thing } from '../model';
 import type { Family } from '../shapes/place';
@@ -8,16 +8,25 @@ import { patched } from './edits';
 /** Between two screens there is room for the lines that lead from one to the other. */
 const APART = 80;
 
-/** A container without a title of its own, in nothing but a layer. */
+/** Whether something stands there as on the sheet: in a layer, or in a section that stands so itself. */
+export const isGround = (family: Family, id: string | undefined): boolean => {
+  const thing = family.byId.get(id ?? '');
+  return thing?.kind !== 'shape' || (thing.section === true && isGround(family, thing.parent));
+};
+
+/** A container without a title of its own, in nothing but layers and sections. */
 export const isFrame = (family: Family, thing: Thing | undefined): thing is Shape =>
   thing?.kind === 'shape' &&
   thing.container &&
   thing.shape === 'rectangle' &&
-  family.byId.get(thing.parent ?? '')?.kind !== 'shape';
+  thing.section !== true &&
+  isGround(family, thing.parent);
 
-export const framesIn = ({ order, family, placed }: Scene): Box[] =>
+/** All of them, or those that stand in a section. */
+export const framesIn = ({ order, family, placed }: Scene, section?: string): Box[] =>
   order.flatMap((thing) => {
-    const box = isFrame(family, thing) ? placed.get(thing.id)?.box : undefined;
+    const isMeant = section === undefined || thing.parent === section;
+    const box = isMeant && isFrame(family, thing) ? placed.get(thing.id)?.box : undefined;
     return box === undefined ? [] : [box];
   });
 
@@ -28,8 +37,13 @@ const pastGrid = (value: number, size: number): number =>
 export function asideOf(scene: Scene, beside: Box, box: Box, grid: number): Point {
   const { family, placed } = scene;
   const others = scene.order.flatMap((thing) => {
-    const isOwn = thing.kind === 'shape' && family.byId.get(thing.parent ?? '')?.kind !== 'shape';
-    return (isOwn ? placed.get(thing.id)?.box : undefined) ?? [];
+    const isOwn = thing.kind === 'shape' && isGround(family, thing.parent);
+    const own = isOwn ? placed.get(thing.id)?.box : undefined;
+    // The section that it stands in is no neighbor
+    return own === undefined ||
+      (thing.kind === 'shape' && thing.section === true && holdsBox(own, beside))
+      ? []
+      : [own];
   });
   const { y } = beside;
   let x = pastGrid(beside.x + beside.width + APART, grid);

@@ -1,12 +1,13 @@
 /** What is chosen, in words: said to a screen reader as the choice changes. */
 import type { Stage, Thing } from '@meguri-dev/core';
-import { offeredName, plain, targetOf } from '@meguri-dev/core/internal';
+import { offeredName, plain, SECTION, targetOf } from '@meguri-dev/core/internal';
 
 import type { DiagramWords } from './words';
 
 /** The kind of thing that it is. */
 export function kindNameOf(thing: Thing, words: DiagramWords): string {
   if (thing.kind !== 'shape') return words.connector;
+  if (thing.section === true) return words.shapeNames[SECTION] ?? words.otherShape;
   if (thing.way !== undefined) return words.drawnForm;
   return (
     words.shapeNames[thing.shape] ?? words.shapeNames[offeredName(thing.shape)] ?? words.otherShape
