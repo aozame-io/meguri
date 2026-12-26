@@ -190,7 +190,7 @@ describe('lines', () => {
     const made = thingsOf(editor.now())[3];
     expect(made).toMatchObject({
       shape: 'ellipse',
-      box: { x: 300, y: 160 },
+      box: { x: 300, y: 180 },
       look: { fill: '#d6e8fb' },
       text: [],
     });

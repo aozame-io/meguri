@@ -6,6 +6,7 @@ import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './dia
 import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { layOnPaper, makePicture, writeLook } from './diagramFiles';
+import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import {
@@ -35,6 +36,7 @@ import { ways } from './diagramWays';
 
 export const plays = {
   startButton,
+  askInFlow,
   layDialog,
   layScreens,
   ...ways,

@@ -27,3 +27,9 @@ export const ConnectionPoints: Story = {
 export const Freehand: Story = {
   play: inEnglish(plays.ringShape),
 };
+
+/** A flow chart from nothing: a question grows with its text, the arrow beside it adds the step that follows, and a double click on the line writes the answer there. */
+export const FirstFlow: Story = {
+  args: { label: 'New flow', defaultDiagram: samples.empty },
+  play: inEnglish(plays.askInFlow),
+};

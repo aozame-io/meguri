@@ -6,6 +6,7 @@ import { plain, type RichText, type TextLook, type Thing } from '../model';
 import { settledLetters, type Letters, type LetterSign } from '../runs';
 import { familyOf, isOnLine, textBox } from '../shapes/place';
 import { isComposing } from './composing';
+import { withRoom } from './diamonds';
 import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
 import { createLetterField, type LetterField } from './letterField';
@@ -137,7 +138,8 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       editor.edit((page) => {
         if (thing.kind === 'layer') return page;
         const settled = settledLetters(text, thing.textLook);
-        return withTextLook(withText(page, id, settled.text), [id], settled.look);
+        const next = withTextLook(withText(page, id, settled.text), [id], settled.look);
+        return withRoom(next, [id], editor.measure);
       });
     if (hadFocus) options.done();
   };

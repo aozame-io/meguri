@@ -1,0 +1,136 @@
+/** The next shape: what a press on an arrow beside a shape puts there, joined with a line. */
+import { add, type Box, type Point } from '../canvas/geometry';
+import { newId } from '../id';
+import { endAt, type End, type Line, type Page, type Shape } from '../model';
+import { around, familyOf, type Family } from '../shapes/place';
+import { cellAt, gridOf, isTable, spotOf } from '../shapes/tables';
+import { inserted, type Side } from './edits';
+import { reformed } from './kinds';
+import { sizeOf } from './newShapes';
+
+/** Room for a word on the line, such as Yes. */
+const BESIDE = 80;
+const TO: Readonly<Record<Side, Point>> = {
+  n: { x: 0, y: -1 },
+  e: { x: 1, y: 0 },
+  s: { x: 0, y: 1 },
+  w: { x: -1, y: 0 },
+};
+const BOX = 'rectangle';
+/** After one of these comes a step, and hardly ever another one of them. */
+const BEFORE_STEP: ReadonlySet<string> = new Set(['rhombus', 'terminator']);
+
+/** What the next one looks like: the same, or after a question or a start the step before it, or else a plain one. */
+function patternOf(family: Family, page: Page, from: Shape): Shape {
+  if (!BEFORE_STEP.has(from.shape)) return from;
+  const before = page.things
+    .filter((thing) => thing.kind === 'line')
+    .filter(({ to }) => to.thing === from.id)
+    .map((line) => family.byId.get(line.from.thing ?? ''))
+    .find((thing) => thing?.kind === 'shape' && thing.shape === BOX && !thing.container);
+  if (before?.kind === 'shape') return before;
+  return reformed({ ...from, box: { ...from.box, ...sizeOf(BOX) } }, BOX);
+}
+
+const isLane = (shape: Shape): boolean => shape.container && shape.shape === 'swimlane';
+const beyond = (lane: Box, next: Box, way: Point): boolean => {
+  const [out, wide] = [add(lane, { x: lane.width * way.x, y: lane.height * way.y }), 1];
+  const isBeside =
+    way.x === 0
+      ? Math.abs(next.x - lane.x) <= wide && Math.abs(next.width - lane.width) <= wide
+      : Math.abs(next.y - lane.y) <= wide && Math.abs(next.height - lane.height) <= wide;
+  if (!isBeside) return false;
+  const edge = way.x + way.y > 0 ? out : { x: lane.x - next.width, y: lane.y - next.height };
+  return Math.abs(way.x === 0 ? next.y - edge.y : next.x - edge.x) <= wide;
+};
+/** The lane that one comes to on that side: a cell of the same table, or a container right beside this one. */
+function nextLane(family: Family, lane: Shape, way: Point): Shape | undefined {
+  const spot = spotOf(family, lane);
+  if (spot?.column !== undefined) {
+    const found = cellAt(spot.grid, spot.row + way.y, spot.column + way.x);
+    return found?.container === true ? found : undefined;
+  }
+  if (!isLane(lane)) return undefined;
+  return (family.within.get(lane.parent ?? '') ?? []).find(
+    (thing): thing is Shape =>
+      thing.kind === 'shape' && isLane(thing) && beyond(lane.box, thing.box, way),
+  );
+}
+const leaves = (box: Box, lane: Shape): boolean =>
+  box.x < 0 ||
+  box.y < 0 ||
+  box.x + box.width > lane.box.width ||
+  box.y + box.height > lane.box.height;
+
+const layerOver = (family: Family, shape: Shape): string | undefined =>
+  around(family, shape).find(({ kind }) => kind === 'layer')?.id;
+
+/** A table with the same rows and columns, and nothing written in it. */
+function emptied(family: Family, table: Shape, id: string): Shape[] {
+  const { rows, cells } = gridOf(family, table);
+  const parts = [...rows, ...cells.flat()];
+  const ids = new Map([[table.id, id], ...parts.map((part) => [part.id, newId()] as const)]);
+  return parts.map((part) =>
+    fresh(part, { id: ids.get(part.id) ?? newId(), parent: ids.get(part.parent ?? '') }),
+  );
+}
+const fresh = (shape: Shape, change: Partial<Shape>): Shape => ({
+  ...shape,
+  text: [],
+  component: undefined,
+  role: undefined,
+  told: undefined,
+  exports: undefined,
+  ...change,
+});
+
+/** A shape on one side of another, with a line from the one to the other. Out of a lane it comes into the next one. */
+export function continuedTo(
+  page: Page,
+  id: string,
+  side: Side,
+  lineOf: (parent: string, from: End, to: End) => Line,
+): { page: Page; id: string } | undefined {
+  const family = familyOf(page.things);
+  const from = family.byId.get(id);
+  if (spotOf(family, from) !== undefined) return undefined;
+  if (from?.kind !== 'shape' || from.parent === undefined || from.placed !== undefined)
+    return undefined;
+  const way = TO[side];
+  const pattern = patternOf(family, page, from);
+  const { width, height } = pattern.box;
+  const beside = (one: Box): Point => ({
+    x: one.x + (one.width - width) / 2 + way.x * ((one.width + width) / 2 + BESIDE),
+    y: one.y + (one.height - height) / 2 + way.y * ((one.height + height) / 2 + BESIDE),
+  });
+  const lane = family.byId.get(from.parent);
+  const isOut = (box: Box): boolean => lane?.kind === 'shape' && leaves(box, lane);
+  const over =
+    lane?.kind === 'shape' && isOut({ ...beside(from.box), width, height })
+      ? nextLane(family, lane, way)
+      : undefined;
+  // As far from the edge of the next lane as the first one is from that of its own
+  let spot =
+    over === undefined
+      ? beside(from.box)
+      : add(from.box, { x: (from.box.width - width) / 2, y: (from.box.height - height) / 2 });
+  const parent = over?.id ?? from.parent;
+  // Beside those that were made this way before
+  const across = { x: Math.abs(way.y) * (width + 20), y: Math.abs(way.x) * (height + 20) };
+  const others = (family.within.get(parent) ?? []).filter((thing) => thing.kind === 'shape');
+  // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free
+  while (others.some(({ box }) => Math.hypot(box.x - spot.x, box.y - spot.y) < 1))
+    spot = add(spot, across);
+  const copy = fresh(pattern, {
+    id: newId(),
+    parent,
+    box: { ...pattern.box, ...spot },
+    rotation: from.rotation,
+    copyOf: pattern.component === undefined ? pattern.copyOf : pattern.id,
+  });
+  const parts = isTable(from) ? emptied(family, from, copy.id) : [];
+  // A lane would cover what lies in the one before it
+  const home = over === undefined ? from.parent : (layerOver(family, from) ?? from.parent);
+  const line = lineOf(home, endAt(id), endAt(copy.id));
+  return { page: inserted(page, [copy, ...parts, line]), id: copy.id };
+}

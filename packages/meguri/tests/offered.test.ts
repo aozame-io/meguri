@@ -62,6 +62,9 @@ describe('looking for a shape', () => {
   test('by its name, by what it is used for, and in English in any language', () => {
     expect(shapesFor('decision', en)).toEqual(['rhombus']);
     expect(shapesFor('  ARROW double ', en)).toEqual(['doubleArrow']);
+    // Two letters begin a word: there are many with `er` in them
+    expect(shapesFor('ER', ja)).toEqual(['titledTable', 'umlClass']);
+    expect(shapesFor('クラウド', ja)).toEqual(['cloud']);
     expect(shapesFor('データベース', ja)).toEqual(['cylinder', 'netDatabaseServer']);
     expect(shapesFor('ﾗｲﾌﾗｲﾝ', ja)).toEqual(['umlLifeline']);
     expect(shapesFor('lifeline', ja)).toEqual(['umlLifeline']);

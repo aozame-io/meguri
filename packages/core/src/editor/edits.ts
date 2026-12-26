@@ -2,20 +2,9 @@
 import { add, turned, type Point } from '../canvas/geometry';
 import type { Component } from '../component';
 import { newId } from '../id';
-import {
-  type End,
-  endAt,
-  type Line,
-  type Look,
-  type Page,
-  type RichText,
-  type Shape,
-  type TextLook,
-  type Thing,
-} from '../model';
+import type { Line, Look, Page, RichText, Shape, TextLook, Thing } from '../model';
 import { worded } from '../runs';
 import { around, familyOf, withInner } from '../shapes/place';
-import { spotOf } from '../shapes/tables';
 import { changedAt, linesAt, placesOf } from '../shapes/things';
 
 export const patched = (page: Page, ids: Iterable<string>, change: (thing: Thing) => Thing): Page =>
@@ -248,50 +237,7 @@ export const withText = (page: Page, id: string, text: RichText): Page =>
 export const withLine = (page: Page, ids: readonly string[], change: Partial<Line>): Page =>
   patched(page, ids, (thing) => (thing.kind === 'line' ? { ...thing, ...change } : thing));
 
-const BESIDE = 60;
 export type Side = 'n' | 'e' | 's' | 'w';
-const TO: Readonly<Record<Side, Point>> = {
-  n: { x: 0, y: -1 },
-  e: { x: 1, y: 0 },
-  s: { x: 0, y: 1 },
-  w: { x: -1, y: 0 },
-};
-/** A copy of the shape on one side of it, with a line from the one to the other. */
-export function continuedTo(
-  page: Page,
-  id: string,
-  side: Side,
-  lineOf: (parent: string, from: End, to: End) => Line,
-): { page: Page; id: string } | undefined {
-  const family = familyOf(page.things);
-  const from = family.byId.get(id);
-  if (spotOf(family, from) !== undefined) return undefined;
-  if (from?.kind !== 'shape' || from.parent === undefined || from.placed !== undefined)
-    return undefined;
-  const way = TO[side];
-  const { width, height } = from.box;
-  const by = { x: way.x * (width + BESIDE), y: way.y * (height + BESIDE) };
-  // Beside those that were made this way before
-  const across = { x: Math.abs(way.y) * (width + 20), y: Math.abs(way.x) * (height + 20) };
-  const others = (family.within.get(from.parent) ?? []).filter((thing) => thing.kind === 'shape');
-  let spot = add(from.box, by);
-  // oxlint-disable-next-line no-restricted-syntax -- goes on until a place is free
-  while (others.some(({ box }) => Math.hypot(box.x - spot.x, box.y - spot.y) < 1))
-    spot = add(spot, across);
-  const copy: Shape = {
-    ...from,
-    id: newId(),
-    text: [],
-    box: { ...from.box, ...spot },
-    component: undefined,
-    role: undefined,
-    told: undefined,
-    exports: undefined,
-    copyOf: from.component === undefined ? from.copyOf : from.id,
-  };
-  const line = lineOf(from.parent, endAt(id), endAt(copy.id));
-  return { page: inserted(page, [copy, line]), id: copy.id };
-}
 
 export const named = (page: Page, id: string, name: string): Page =>
   page.id === id ? { ...page, name } : page;

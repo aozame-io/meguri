@@ -15,6 +15,7 @@ import { holdClicks } from './doubleClick';
 import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { watchFocus } from './focusLine';
+import { isGrip } from './grips';
 import { createRuler } from './inspecting';
 import { visitFrom } from './links';
 import { createMinimap, type Minimap } from './minimap';
@@ -72,7 +73,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let frame = 0;
   /** The last press was one of the pen. */
   let isDrawing = false;
-  let pressed: string | undefined;
+  let pressed: { on: string | undefined; isHeld: boolean } = { on: undefined, isHeld: false };
   let map: Minimap | undefined;
   let pins: PinLayer | undefined;
 
@@ -186,7 +187,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       ruler.clear();
       Object.assign(host.dataset, { pointer: '' });
       host.focus({ preventScroll: true });
-      pressed = thingAt(at.target);
+      pressed = { on: thingAt(at.target), isHeld: isGrip(at.target) };
       if (editor.state().tool === 'comment')
         return commenting(editor, at, (place) => options.onComment?.(place));
       isDrawing = editor.state().tool === 'pen' && !editor.state().fixed;
