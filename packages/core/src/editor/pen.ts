@@ -12,7 +12,7 @@ import { containerAt, rehomed } from './containers';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import { inserted } from './edits';
 import { likeStandard } from './standard';
-import { drawnShape } from './ways';
+import { drawnShape, unfilled } from './ways';
 
 /** So near to a point it is meant, in pixels. */
 const reachOf = (touch: boolean): number => (touch ? 16 : 8);
@@ -32,8 +32,11 @@ export function createPen({ editor, guide }: DragTools): Pen {
   let page: Page | undefined;
 
   const shapeOf = (way: Way): Shape => {
-    const shape = likeStandard(drawnShape(way, editor.layer()), editor.state().standard);
-    return { ...shape, id, look: way.closed ? shape.look : { ...shape.look, fill: undefined } };
+    const shape = drawnShape(way, editor.layer());
+    const like = way.closed
+      ? likeStandard(editor, shape)
+      : unfilled(likeStandard(editor, unfilled(shape)));
+    return { ...like, id };
   };
   const show = (next?: Knot, closed = false): void => {
     const all = next === undefined ? knots : [...knots, next];

@@ -59,3 +59,9 @@ export function reshaped(page: Page, { shape, box, rotation }: Placed, way: Way)
   );
   return placedAt(next, new Map([[shape.id, { ...spot, width, height }]]));
 }
+
+/** Only its line: a way that is open, or a ring around something, covers nothing. */
+export const unfilled = (shape: Shape): Shape => ({
+  ...shape,
+  look: { ...shape.look, fill: undefined },
+});

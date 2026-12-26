@@ -50,6 +50,19 @@ export function cut(params: Params, side: number, part: number, fixed: number, m
 export const lengthOf = (params: Params, name: string, standard: number, most: number): number =>
   Math.max(0, Math.min(params[name] ?? standard, most));
 
+/** From the upper left corner on, the way a clock goes. */
+export type Radii = readonly [number, number, number, number];
+export const CORNER_RADII = [
+  'meguriRadiusTopLeft',
+  'meguriRadiusTopRight',
+  'meguriRadiusBottomRight',
+  'meguriRadiusBottomLeft',
+] as const;
+/** From 0 for a quarter of a circle to 1, where the curve begins early and nobody sees where. */
+export const CORNER_SMOOTH = 'meguriCornerSmooth';
+export const hasOwnRadii = (params: Params): boolean =>
+  CORNER_RADII.some((name) => params[name] !== undefined);
+
 export const ink = (path: Path): Part => ({ path, as: 'ink' });
 export const box = (width: number, height: number): Path =>
   closed([0, 0], [width, 0], [width, height], [0, height]);

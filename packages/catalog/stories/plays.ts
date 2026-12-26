@@ -1,3 +1,4 @@
+import { changeBorder } from './diagramBorders';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -11,6 +12,7 @@ import { askInFlow } from './diagramFlow';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
+import { addPaint } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -34,7 +36,7 @@ import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReadin
 import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
-import { makeSlides, showSlides } from './diagramSlides';
+import { dressSlides, makeSlides, showSlides } from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { makeChart } from './diagramTrees';
@@ -46,6 +48,8 @@ export const plays = {
   makeChart,
   writeXml,
   giveLines,
+  addPaint,
+  changeBorder,
   showFormat,
   startButton,
   askInFlow,
@@ -80,6 +84,7 @@ export const plays = {
   listContents,
   makePicture,
   makeSlides,
+  dressSlides,
   showSlides,
   readCard,
   ringShape,

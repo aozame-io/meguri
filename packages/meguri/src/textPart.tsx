@@ -15,6 +15,7 @@ import {
 import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { fontsIn } from './fonts';
 import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
 import { NumbersIcon } from './numbersIcon';
@@ -23,17 +24,6 @@ import { swatchesOf } from './swatches';
 import { FlowRows } from './textFlowRows';
 
 import s from './panel.module.css';
-
-/** Those that most computers have. Where one is missing, another takes its place. */
-const FONTS = [
-  'Helvetica',
-  'Arial',
-  'Verdana',
-  'Georgia',
-  'Times New Roman',
-  'Courier New',
-  'Comic Sans MS',
-];
 
 /** How the letters of the chosen things look. */
 export function TextPart({
@@ -56,11 +46,7 @@ export function TextPart({
     { list: 'number', icon: <NumbersIcon /> },
   ] as const;
   const { isWritten, list: listNow } = listsSeen(editor.page(), ids);
-  const fonts: (readonly [string, string])[] = [
-    ...FONTS.map((family) => [family, family] as const),
-    ['serif', words.fonts.serif],
-    ['monospace', words.fonts.monospace],
-  ];
+  const fonts = fontsIn(words);
   const { top, middle, bottom } = words.valigns;
   const { inset } = look;
   return (

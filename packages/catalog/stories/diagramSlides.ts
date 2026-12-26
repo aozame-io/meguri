@@ -34,6 +34,22 @@ export async function makeSlides({ canvas, userEvent }: Steps): Promise<void> {
   await expect(await panel.findByRole('button', { name: 'Slide 1: Spring plans' })).toBeVisible();
 }
 
+/** Gives the slides another theme, and adds a shape in its colors. */
+export async function dressSlides({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const drawn = (): Element[] => [...drawing.querySelectorAll('[data-thing]')];
+  await waitFor(() => expect(drawn()).toHaveLength(2));
+  // On a phone the panels are closed
+  const themes = (): HTMLElement | null =>
+    canvas.queryByRole('group', { name: 'Colors and fonts' });
+  if (themes() === null) await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+  await waitFor(() => expect(themes()).toBeVisible());
+  const dusk = await canvas.findByRole('button', { name: 'Dusk' });
+  await userEvent.click(dusk);
+  await waitFor(() => expect(dusk).toHaveAttribute('aria-pressed', 'true'));
+  await expect(await canvas.findByRole('group', { name: 'Accent 1' })).toBeInTheDocument();
+}
+
 /** Shows the slides, and goes on to the second with a click. */
 export async function showSlides({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });

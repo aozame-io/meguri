@@ -1,5 +1,5 @@
 /** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
-import { tidy } from '../canvas/marks';
+import { tidy, tidyPart } from '../canvas/marks';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
 import { LINE_DOWN } from '../shapes/fileForms';
@@ -7,6 +7,7 @@ import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { bodyIn } from './bodies';
+import { borderIn } from './borders';
 import { clipsIn, columnsIn } from './columns';
 import { componentIn, linksIn } from './components';
 import { asPicture, lyingIn } from './crops';
@@ -17,6 +18,7 @@ import { fadeIn, unseenIn } from './fades';
 import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
 import { TURNS } from './names';
+import { paintsIn } from './paints';
 import { passageIn } from './passages';
 import { portsAs } from './ports';
 import { routeAs } from './routes';
@@ -31,11 +33,14 @@ export type Entries = Record<string, string | undefined>;
 
 const bit = (on: boolean): string => (on ? '1' : '0');
 const numbered = (value: number): string => String(tidy(value));
+const parted = (value: number): string => String(tidyPart(value));
 
 const looks = (look: Look): Entries => ({
   fillColor: look.fill ?? 'none',
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
+  ...paintsIn(look.paints),
+  ...borderIn(look.border),
   swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',
   strokeWidth: numbered(look.strokeWidth),
@@ -100,7 +105,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
             if (name === LINE_DOWN) return ['line', 'vertical'];
             if (name === CELL_LINES) return ['tableRender', 'collapsed'];
             if (name === TAB_ON_RIGHT) return ['tabPosition', 'right'];
-            return [name, wordFor(name, value) ?? numbered(value)];
+            return [name, wordFor(name, value) ?? parted(value)];
           }),
         ),
         rotation: numbered(thing.rotation),
@@ -132,10 +137,10 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...jumpIn(thing.jump),
         ...passageIn(thing.passage),
         ...bodyIn(thing.body),
-        exitX: thing.from.at === undefined ? undefined : numbered(thing.from.at.x),
-        exitY: thing.from.at === undefined ? undefined : numbered(thing.from.at.y),
-        entryX: thing.to.at === undefined ? undefined : numbered(thing.to.at.x),
-        entryY: thing.to.at === undefined ? undefined : numbered(thing.to.at.y),
+        exitX: thing.from.at === undefined ? undefined : parted(thing.from.at.x),
+        exitY: thing.from.at === undefined ? undefined : parted(thing.from.at.y),
+        entryX: thing.to.at === undefined ? undefined : parted(thing.to.at.x),
+        entryY: thing.to.at === undefined ? undefined : parted(thing.to.at.y),
       }),
 });
 

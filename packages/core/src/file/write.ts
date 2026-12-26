@@ -17,7 +17,7 @@ import { geometryOf, readCell } from './readCell';
 import { STRAIGHT } from './routes';
 import { withRulesIn } from './rules';
 import { withSharedIn } from './shared';
-import { sizeAs, withSlideIn } from './slides';
+import { sizeAs, withNotesIn, withSlideIn } from './slides';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
 import {
@@ -136,12 +136,19 @@ function styleFor(style: string, before: Thing, now: Thing): string {
   // Another form: its name, and what the old form alone had, go
   const form = Object.fromEntries(parseStyle(styleOfNew(now.shape)));
   const gone = { [NAME]: undefined, shape: undefined, perimeter: undefined };
-  return patchStyle(style, {
+  const formed = patchStyle(style, {
     ...gone,
     ...form,
     ...changes,
     shape: changes['shape'] ?? form['shape'],
   });
+  // What a new one of that form has says something else than this one, where that did not change
+  const cell = withAttrs(before.kept?.cell ?? el('mxCell', { vertex: '1' }), { style: formed });
+  const read = readCell({ cell, around: undefined });
+  return patchStyle(
+    formed,
+    read.kind === 'shape' ? changesOf(entriesOf(read), entriesOf(now)) : {},
+  );
 }
 
 /** A cell alone has no place for a link or data: an `object` around it carries them, with its text and its id. */
@@ -227,10 +234,13 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
   };
   const withNotes = (outermost: XmlElement): XmlElement =>
     withSharedIn(
-      withSlideIn(
-        withCommentsIn(withRulesIn(outermost, page.rules), page.comments),
-        page.slide,
-        kept.model,
+      withNotesIn(
+        withSlideIn(
+          withCommentsIn(withRulesIn(outermost, page.rules), page.comments),
+          page.slide,
+          kept.model,
+        ),
+        page.notes,
       ),
       shared,
     );

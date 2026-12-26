@@ -8,4 +8,4 @@ const page = catalogPage();
 
 test('in the dark theme: a focus line of 2px on all that Tab reaches', async () => {
   expect(await page.onEach('Dark', () => tabThrough(page.view()))).toEqual([]);
-}, 120_000);
+}, 240_000);

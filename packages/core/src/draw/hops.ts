@@ -19,9 +19,9 @@ const isCurve = (points: readonly Point[], line: Line): boolean => line.curved &
 
 /** The way as a pen draws it: with sharp or round corners, or as one curve through its points. */
 export function linePath(points: readonly Point[], line: Line): Path {
-  if (isCurve(points, line)) return roundedCorners(points, Infinity, false);
+  if (isCurve(points, line)) return roundedCorners(points, Infinity, { isClosed: false });
   return line.look.rounded
-    ? roundedCorners(points, 10, false)
+    ? roundedCorners(points, 10, { isClosed: false })
     : open(...points.map(({ x, y }) => [x, y] as const));
 }
 
