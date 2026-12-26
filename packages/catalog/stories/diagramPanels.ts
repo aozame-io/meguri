@@ -4,14 +4,6 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 
 export type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
-/** The panel follows a selection a moment later, and listens to what opens in it only after that: sooner than a hand is. */
-const settled = (): Promise<void> =>
-  new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      setTimeout(resolve, 50);
-    });
-  });
-
 /** Shows the format panel. On a phone it is closed at first. */
 export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent']): Promise<void> {
   const isShown = (): boolean => canvas.queryByRole('complementary', { name: 'Format' }) !== null;
@@ -19,7 +11,6 @@ export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent
   // Open or closed: an open one is drawn a moment after its button
   await waitFor(() => expect(isShown()).toBe(button.getAttribute('aria-pressed') === 'true'));
   if (!isShown()) await user.click(button);
-  await settled();
 }
 
 /** Opens the format panel: beside the drawing, or below it where that is narrow too. */
