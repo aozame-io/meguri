@@ -42,6 +42,7 @@ test('what few need is closed for a usual shape, and what most need is no part t
     'Details of the form',
     'Points of the shape',
     'Container',
+    'Motion',
     'Tags',
     'Link and data',
   ]);
