@@ -14,7 +14,7 @@ export async function changeColumns(steps: Steps): Promise<void> {
   drawing.focus();
   await userEvent.keyboard('{Enter}');
   await openFormat(canvas, userEvent);
-  const part = within(await canvas.findByRole('region', { name: 'Column guides' }));
+  const part = within(await canvas.findByRole('region', { name: 'Layout guides' }));
   const count = part.getByRole('spinbutton', { name: 'Columns' });
   await waitFor(() => expect(count).toHaveValue(12));
   await userEvent.clear(count);

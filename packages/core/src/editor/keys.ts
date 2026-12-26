@@ -184,6 +184,10 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
     commands.fit(event.code === 'Digit2' && chosen.length > 0 ? chosen : undefined);
     return true;
   }
+  if (event.shiftKey && event.key === 'R' && editor.selection().length === 0) {
+    if (!editor.state().fixed) commands.showRulers(!commands.hasRulers());
+    return true;
+  }
   if (single(options, event)) return true;
   const [only, second] = editor.selection();
   // A letter begins to type the text of the chosen thing. It lands in the field, which has the focus by then

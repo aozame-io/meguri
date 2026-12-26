@@ -6,7 +6,7 @@ type Row = readonly [en: string, ja: string, zh: string, uses: string];
 export const CLOUD_SHAPES: Readonly<Record<string, Row>> = {
   cloudMachine: ['Virtual machine', '仮想マシン', '虚拟机', 'instance compute vm ec2'],
   cloudFunction: ['Function', '関数', '函数', 'serverless lambda faas'],
-  cloudContainer: ['Container', 'コンテナ', '容器', 'docker'],
+  cloudContainer: ['Software container', 'ソフトウェアコンテナ', '软件容器', 'docker'],
   cloudCluster: ['Cluster', 'クラスター', '集群', 'kubernetes ecs eks aks gke'],
   cloudRegistry: ['Image registry', 'イメージの置き場', '镜像仓库', 'container docker ecr'],
   cloudBucket: ['Object storage', 'オブジェクトストレージ', '对象存储', 'bucket s3 blob'],

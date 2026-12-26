@@ -53,7 +53,10 @@ createStage(host, {
 - A screen moves with its shape. A double click, or Enter on the chosen shape, lets the reader use it; a press beside it
   ends that, and so does Escape when it is not an `<iframe>`.
 - It is made when it first comes into sight. What stands before it in the order of the
-  drawing is seen over it. Screens are not in the SVG, the PNG or the print.
+  drawing is seen over it.
+- `drawSvg` and `drawPng` draw the shape and not the screen. For the screens too, give them pictures of these:
+  `drawPng(diagram, { screens: await stage.screenPictures() })`. That has the `<iframe>`s of the same origin that have been in
+  sight; no page can look into the others.
 
 ## Playing a drawing
 

@@ -203,6 +203,10 @@ function EditingItems(props: ItemsProps) {
         {commands.hasStandard() ? (
           <MenuItem title={words.clearStandard} onClick={() => commands.clearStandard()} />
         ) : null}
+        <MenuItem
+          title={commands.hasRulers() ? words.hideRulers : words.showRulers}
+          onClick={() => commands.showRulers(!commands.hasRulers())}
+        />
         <MenuItem title={words.fit} onClick={() => commands.fit()} />
       </>
     );

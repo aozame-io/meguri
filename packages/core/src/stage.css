@@ -263,11 +263,56 @@
     fill: var(--paper);
   }
 
+  /* The rulers, and the guide lines that are pulled out of them */
+  .meguri-over [data-rules] {
+    pointer-events: auto;
+    cursor: ew-resize;
+  }
+
+  .meguri-over [data-rules="y"] {
+    cursor: ns-resize;
+  }
+
+  .meguri-over [data-part="rule"] > path {
+    pointer-events: stroke;
+  }
+
+  .meguri-over [data-part="ruler"],
+  .meguri-over [data-part="ruler-corner"] {
+    font:
+      9px/1 ui-monospace,
+      monospace;
+    fill: light-dark(#f4f5f7, #242529);
+  }
+
+  .meguri-over [data-part="ruler"] > path {
+    fill: none;
+    stroke: light-dark(#a9aeb8, #62666f);
+    stroke-width: 1px;
+  }
+
+  .meguri-over [data-part="ruler"] > text {
+    fill: light-dark(#565b66, #b3b7c0);
+  }
+
+  /* How far what is chosen reaches */
+  .meguri-over [data-part="span"] {
+    fill: var(--ink);
+    fill-opacity: 0.25;
+  }
+
   /* The columns of a frame */
   .meguri-over [data-part="columns"] {
     pointer-events: none;
     fill: var(--guide);
     fill-opacity: 0.09;
+  }
+
+  .meguri-over [data-part="squares"] {
+    fill: none;
+    stroke: var(--guide);
+    stroke-opacity: 0.25;
+    stroke-width: 1px;
   }
 
   /* An empty place on a slide */

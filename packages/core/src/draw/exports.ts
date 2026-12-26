@@ -5,6 +5,7 @@ import { plain, type Diagram, type Shape } from '../model';
 import { around, familyOf } from '../shapes/place';
 import type { Formulas } from './formulas';
 import { drawPng, type Painter } from './png';
+import type { ScreenPictures } from './standIns';
 import { drawSvg } from './svg';
 
 export type ExportOptions = {
@@ -14,6 +15,8 @@ export type ExportOptions = {
   readonly formulas?: Formulas | undefined;
   /** What draws the PNG files where there is no browser: `await resvg()` from `meguri/resvg`. */
   readonly painter?: Painter | undefined;
+  /** Pictures of the real screens, as with `drawSvg`. */
+  readonly screens?: ScreenPictures | undefined;
 };
 export type ExportedFile = { readonly name: string; readonly file: Blob };
 
@@ -71,12 +74,12 @@ export const hasExports = ({ pages }: Diagram): boolean =>
 /** The files for the exports of the shapes: nothing behind a shape is on its picture, and nothing around it. PNG files need a browser or a `painter`. */
 export async function drawExports(
   diagram: Diagram,
-  { only, formulas, painter }: ExportOptions = {},
+  { only, formulas, painter, screens }: ExportOptions = {},
 ): Promise<ExportedFile[]> {
   const files: ExportedFile[] = [];
   // oxlint-disable-next-line no-restricted-syntax -- one after the other: a browser has room for few large canvases at once
   for (const { kind, scale, page, id, name } of jobsOf(diagram, only)) {
-    const look = { page, only: [id], margin: 0, background: 'none', formulas };
+    const look = { page, only: [id], margin: 0, background: 'none', formulas, screens };
     const file =
       kind === 'svg'
         ? new Blob([drawSvg(diagram, look)], { type: 'image/svg+xml' })
