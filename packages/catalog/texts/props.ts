@@ -21,6 +21,8 @@ export const PROPS_JA: Words = {
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
   'Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.':
     'アプリの部品集。部品とスタイルをこの図でも使えるようにする図です。使ったものはファイルに残ります。別の版を渡すと、使う人に更新のボタンが出ます。`id` はどの版でも同じにしてください。',
+  'Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.':
+    'ほかの人が描いた絵の集まり。クラウドのロゴと、その囲みと、よくある構成などです。図形の一覧の下に並び、「図形を探す」でも見つかります。使う人が初めて開くか、何かを探したときに読み込みます。',
   'Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.':
     'アプリが `openCatalog` で開いたコンポーネントのカタログ。自分たちのデザインシステムのカタログなどを渡します。コンポーネントが図形と一緒に並び、図の中に本物が表示され、パネルで props を変えられます。',
   'Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.':
@@ -82,6 +84,8 @@ export const PROPS_ZH: Words = {
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
   'Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.':
     '应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。',
+  'Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.':
+    '由他人绘制的图片集，例如云服务的徽标，以及围住它们的分组框和可作为起点的架构。它们列在图形下方，也可以用“查找图形”找到。使用者首次打开或查找时才会读取。',
   'Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.':
     '应用用 `openCatalog` 打开的组件目录，例如自己的设计系统的目录。其中的组件会与图形一起列出，在图表中显示为真实的组件，并可在面板中更改 props。',
   'Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.':

@@ -1,5 +1,5 @@
 /**
- * What the icons of cloud services in `.drawio` files are for. The icons belong to their providers and are not here: one
+ * What the icons of cloud services in `.drawio` files are for. The icons belong to their providers and are not in core: one
  * of our own pictures, for the same kind of thing, stands in their place, and the name in the file stays.
  */
 import { CLOUD_DEVICES } from '../shapes/cloudForms';

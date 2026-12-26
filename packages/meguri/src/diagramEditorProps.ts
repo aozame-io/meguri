@@ -1,5 +1,13 @@
 /** What an app gives the editor. */
-import type { Catalog, Diagram, Formulas, KitSource, OwnShape, Screens } from '@meguri-dev/core';
+import type {
+  Catalog,
+  Diagram,
+  Formulas,
+  IconSet,
+  KitSource,
+  OwnShape,
+  Screens,
+} from '@meguri-dev/core';
 
 import type { MenuItemsOf } from './appMenu';
 import type { ScreenChoice } from './screenPart';
@@ -28,6 +36,8 @@ export type DiagramEditorProps = {
   onOwnShapesChange?: (shapes: readonly OwnShape[]) => void;
   /** Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions. */
   kits?: readonly KitSource[];
+  /** Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something. */
+  iconSets?: readonly IconSet[];
   /** Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file. */
   templates?: readonly OwnShape[];
   /** The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen. */

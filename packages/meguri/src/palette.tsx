@@ -16,8 +16,10 @@ import {
   type OnAdded,
   type PressEvent,
 } from './events';
-import { OFFERED, shapesFor } from './offered';
+import { IconSetList, PartList } from './iconSetList';
+import { OFFERED, partsFor, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
+import { useIconSets } from './useIconSets';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
@@ -89,14 +91,26 @@ function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPi
 export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
   const [wanted, setWanted] = useState('');
   const offer = { stage, words, onAdded };
-  const found = wanted.trim() === '' ? undefined : shapesFor(wanted, words);
+  const sets = useIconSets(words.offers?.iconSets, words.offers?.locale);
+  const isFinding = wanted.trim() !== '';
+  const found = isFinding ? shapesFor(wanted, words) : undefined;
+  const inSets = sets.all.map(({ set, parts }) => ({
+    set,
+    parts,
+    shown: isFinding && typeof parts !== 'string' ? partsFor(wanted, parts) : [],
+  }));
+  const isReading = inSets.some(({ parts }) => parts === 'reading');
+  const hasNone = found?.length === 0 && inSets.every(({ shown }) => shown.length === 0);
   return (
     <div>
       <div className={s['find']}>
         <SearchField
           aria-label={words.findShape}
           placeholder={words.findShape}
-          onInput={(event: FieldEvent) => setWanted(valueOf(event))}
+          onInput={(event: FieldEvent) => {
+            setWanted(valueOf(event));
+            sets.all.forEach(({ set }) => sets.read(set));
+          }}
         />
       </div>
       {found === undefined ? null : (
@@ -107,8 +121,16 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
         </div>
       )}
       <p className={s['nothing']} role="status">
-        {found?.length === 0 ? words.noShape : ''}
+        {hasNone ? (isReading ? words.readingSet : words.noShape) : ''}
       </p>
+      {inSets.map(({ set, parts, shown }) =>
+        shown.length === 0 || typeof parts === 'string' ? null : (
+          <section key={set.name} className={s['found']} aria-label={set.name}>
+            <h3 className={s['title']}>{set.name}</h3>
+            <PartList shown={shown} parts={parts} {...offer} />
+          </section>
+        ),
+      )}
       {found === undefined ? (
         <div className={s['kinds']}>
           <Accordion>
@@ -128,6 +150,14 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
                   ) : null}
                 </div>
               </Disclosure>
+            ))}
+            {sets.all.map((one) => (
+              <IconSetList
+                key={one.set.name}
+                {...one}
+                {...offer}
+                onOpen={() => sets.read(one.set)}
+              />
             ))}
           </Accordion>
         </div>
