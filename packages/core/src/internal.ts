@@ -30,12 +30,16 @@ export { ordered, patched, removed, withLine, withLook, withText } from './edito
 export { layersOf, movedToLayer, withLayer } from './editor/layers';
 export {
   LONGEST_PASSAGE,
+  PASSAGE_EASES,
+  PASSAGE_PLACES,
   PASSAGE_SIDES,
   PASSAGE_TIME,
   PASSAGES,
   soundTime,
-  type PassageSide,
+  type PassageEase,
+  type PassagePlace,
 } from './passage';
+export { CUES, LONGEST_WAIT, SHORTEST_WAIT, soundWait, triggerFor, type CueName } from './trigger';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
 export { MOST_EXPORTS, soundExports } from './exported';
@@ -141,6 +145,7 @@ export { leversOf, pulledTo } from './shapes/levers';
 export { FEWEST_CORNERS, MOST_CORNERS, raysOf, withRays } from './shapes/rays';
 export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
 export { around, familyOf, isOnLine } from './shapes/place';
+export { isOneScreen, isOnScreen } from './play/moves';
 export { isPlayable } from './play/playable';
 export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';

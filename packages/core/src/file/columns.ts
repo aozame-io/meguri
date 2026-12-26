@@ -11,6 +11,7 @@ import { soundExports } from '../exported';
 import { SLOTS } from '../slide';
 import { readExported } from './exported';
 import { heard, said, type Find } from './find';
+import { readDeed } from './passages';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { flag, list, number, oneOf, partsOf, string, type Read } from './values';
 
@@ -37,6 +38,7 @@ const readColumns: Read<Columns> = (value, at) => {
 export const readArranged: Read<Arranged> = (value, at) => {
   const { get } = partsOf(value, at);
   const exports = soundExports(get('exports', list(readExported), []));
+  const deeds = get('deeds', list(readDeed), []);
   return {
     stack: get('stack', readStack, undefined),
     sizing: get('sizing', readSizing, undefined),
@@ -53,6 +55,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     stays: get('stays', flag, undefined),
     slot: get('slot', oneOf(...SLOTS), undefined),
     ...(exports === undefined ? {} : { exports }),
+    ...(deeds.length === 0 ? {} : { deeds }),
   };
 };
 

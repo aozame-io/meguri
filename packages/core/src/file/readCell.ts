@@ -40,7 +40,7 @@ import { jumpOf } from './jumps';
 import { effectsOf } from './mixing';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { paintsOf } from './paints';
-import { passageOf } from './passages';
+import { deedsOf, leadingOf } from './passages';
 import { portsIn } from './ports';
 import { routeIn } from './routes';
 import { shadeOf } from './shades';
@@ -186,7 +186,7 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     end: arrowOf(find, 'end'),
     flow: flowOf(find),
     jump: jumpOf(find),
-    passage: passageOf(find),
+    ...leadingOf(find),
     body,
     textAt: { x: numberOf(geometry?.attrs['x'], 0), y: numberOf(geometry?.attrs['y'], 0) },
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
@@ -248,6 +248,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     ...exportsOf(find),
     ...chartOf(find),
     ...slotOf(find),
+    ...deedsOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
     textLook: textLookOf(find, false),
   };

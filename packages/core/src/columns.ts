@@ -3,6 +3,7 @@ import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
 import type { Slot } from './slide';
 import type { Anchors, Sizing, Stack } from './stack';
+import type { Deed } from './trigger';
 
 export type Columns = {
   readonly count: number;
@@ -35,6 +36,8 @@ export type Arranged = {
   readonly scrolls?: Scrolls | undefined;
   /** Whether it stays where it is while the frame around it scrolls. */
   readonly stays?: boolean | undefined;
+  /** What it does by itself while the screens are tried. */
+  readonly deeds?: readonly Deed[] | undefined;
   /** The pictures that it is exported as. */
   readonly exports?: readonly Exported[] | undefined;
   /** Where lines can be fixed to it, as parts of its width and height; left out, the places that every shape has. */

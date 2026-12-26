@@ -105,6 +105,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
       flow: thing.flow,
       jump: thing.jump,
       passage: thing.passage,
+      trigger: thing.trigger,
       body: thing.body,
       ...common,
       textAt: textAt.x === 0 && textAt.y === 0 ? undefined : pair(textAt),
@@ -151,6 +152,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     exports: thing.exports,
     chart: chartAs(thing.chart),
     slot: thing.slot,
+    deeds: some(thing.deeds ?? []),
     ...looks,
   };
 }

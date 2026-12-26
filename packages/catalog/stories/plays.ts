@@ -15,6 +15,7 @@ import { layOnPaper, makePicture, writeBeside, writeDocument, writeLook } from '
 import { askInFlow } from './diagramFlow';
 import { layInGrid } from './diagramGrid';
 import { addGuideLine } from './diagramGuides';
+import { pullToOrder } from './diagramHands';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
@@ -74,6 +75,7 @@ export const plays = {
   layScreens,
   ...ways,
   askOnTop,
+  pullToOrder,
   addPicture,
   addPort,
   changeColumns,
