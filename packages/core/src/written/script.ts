@@ -19,6 +19,8 @@ export type Message = {
   readonly from: string;
   readonly to: string;
   readonly label: string;
+  /** What stands before it where messages are counted. */
+  readonly number?: string | undefined;
   /** What stands at its ends: a key of `ARROW_KEYS`. */
   readonly start: string;
   readonly end: string;
@@ -27,6 +29,11 @@ export type Message = {
   /** Whether the one it comes to begins to work with it, or the one it comes from ends. */
   readonly begins: boolean;
   readonly ends: boolean;
+};
+/** What is written on the line of a message. */
+export const writtenOn = ({ label, number }: Message): string => {
+  if (number === undefined) return label;
+  return label === '' ? number : `${number}. ${label}`;
 };
 export type Note = {
   readonly kind: 'note';

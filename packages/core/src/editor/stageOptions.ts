@@ -8,20 +8,15 @@ import type { Editor } from './editor';
 import type { Lead } from './links';
 import type { PinOptions } from './pins';
 import type { Screens } from './screens';
+import type { Prompts } from './slotMarks';
 import type { Typing } from './typing';
 
 export type StageOptions = {
   diagram: Diagram;
   /** Only to look at: nothing in it can be changed. */
   fixed?: boolean;
-  /**
-   * What paints the drawing: `svg`, the browser, or `gpu`, the graphics card, which is quicker with large drawings. Where that cannot be
-   * used, the browser does it. With `auto`, as when it is left out, it does it, too, where the page has no real graphics card, unless
-   * thousands of things are seen.
-   */
-  paints?: 'svg' | 'gpu' | 'auto' | undefined;
-  /** What a new text says, and the name of the field a text is typed in. */
-  words?: () => { newText: string; typing: string; naming?: string };
+  /** What a new text says, the name of the field a text is typed in, and what empty places on a slide say. */
+  words?: () => { newText: string; typing: string; naming?: string; prompts?: Prompts };
   onChange?: (diagram: Diagram) => void;
   /** Something that the panels show is another now. */
   onState?: () => void;
@@ -36,6 +31,8 @@ export type StageOptions = {
   onComment?: (place: CommentPlace) => void;
   /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
   screens?: Screens;
+  /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */
+  rests?: () => boolean;
   /** What a press or Enter on a thing does while `fixed`, instead of opening its link. */
   lead?: Lead;
   /** The steps that the workflows of the app have: the arrow beside one adds another, as its kind says. */
@@ -47,7 +44,6 @@ export type StageOptions = {
 export type Stage = {
   readonly editor: Editor;
   readonly commands: Commands;
-  readonly paints: StageOptions['paints'];
   /** Shows what is dragged in from outside where it would land; `undefined` when it left again. */
   place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => void;
   /** Puts the pictures among the files on the page. */

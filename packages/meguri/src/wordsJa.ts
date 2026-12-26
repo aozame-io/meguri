@@ -1,4 +1,5 @@
 import { ABOUT_WORDS } from './aboutWords';
+import { ARROW_NAMES } from './arrowWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
@@ -17,6 +18,7 @@ import { INSPECT_WORDS } from './inspectWords';
 import { KIND_WORDS } from './kindWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
 import { PAINT_WORDS } from './paintWords';
@@ -27,6 +29,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -77,6 +80,7 @@ export const ja: DiagramWords = {
   ...EFFECT_WORDS.ja,
   ...EXPLORE_WORDS.ja,
   ...RULE_WORDS.ja,
+  ...SLIDE_WORDS.ja,
   ...STACK_WORDS.ja,
   ...STYLE_WORDS.ja,
   ...TABLE_WORDS.ja,
@@ -170,12 +174,7 @@ export const ja: DiagramWords = {
   height: '高さ',
   rotation: '角度',
   route: '線の通り方',
-  routes: {
-    straight: '直線',
-    orthogonal: '直角',
-    around: '図形をよける',
-    curved: '曲線',
-  },
+  ...LINE_WORDS.ja,
   lineStart: '始点',
   lineEnd: '終点',
   way: '線の通り道',
@@ -265,23 +264,7 @@ export const ja: DiagramWords = {
     purple: '紫',
     red: '赤',
   },
-  arrowNames: {
-    none: 'なし',
-    classic: '矢印',
-    open: '開いた矢印',
-    block: '三角',
-    blockHollow: '白抜きの三角',
-    oval: '点',
-    cross: 'ばつ印',
-    diamond: 'ひし形',
-    diamondHollow: '白抜きのひし形',
-    ERone: '1',
-    ERmandOne: '必ず1つ',
-    ERmany: '多',
-    ERoneToMany: '1以上',
-    ERzeroToOne: '0か1',
-    ERzeroToMany: '0以上',
-  },
+  arrowNames: ARROW_NAMES.ja,
   notOpened: 'ファイルを開けませんでした。壊れているか、図のファイルではありません。',
   tooNew:
     'このファイルは、もっと新しい版のエディターで作られています。ページを読み込み直すか、更新を待ってください。',

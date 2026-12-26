@@ -1,4 +1,5 @@
 import { ABOUT_WORDS } from './aboutWords';
+import { ARROW_NAMES } from './arrowWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
@@ -17,6 +18,7 @@ import { INSPECT_WORDS } from './inspectWords';
 import { KIND_WORDS } from './kindWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
 import { PAINT_WORDS } from './paintWords';
@@ -27,6 +29,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -77,6 +80,7 @@ export const en: DiagramWords = {
   ...EFFECT_WORDS.en,
   ...EXPLORE_WORDS.en,
   ...RULE_WORDS.en,
+  ...SLIDE_WORDS.en,
   ...STACK_WORDS.en,
   ...STYLE_WORDS.en,
   ...TABLE_WORDS.en,
@@ -158,12 +162,7 @@ export const en: DiagramWords = {
   height: 'Height',
   rotation: 'Rotation',
   route: 'Route',
-  routes: {
-    straight: 'Straight',
-    orthogonal: 'Right angles',
-    around: 'Around shapes',
-    curved: 'Curved',
-  },
+  ...LINE_WORDS.en,
   lineStart: 'Start',
   lineEnd: 'End',
   way: 'Way of the line',
@@ -253,23 +252,7 @@ export const en: DiagramWords = {
     purple: 'Purple',
     red: 'Red',
   },
-  arrowNames: {
-    none: 'None',
-    classic: 'Arrow',
-    open: 'Open arrow',
-    block: 'Triangle',
-    blockHollow: 'Hollow triangle',
-    oval: 'Dot',
-    cross: 'A cross',
-    diamond: 'Diamond',
-    diamondHollow: 'Hollow diamond',
-    ERone: 'One',
-    ERmandOne: 'Exactly one',
-    ERmany: 'Many',
-    ERoneToMany: 'One or more',
-    ERzeroToOne: 'Zero or one',
-    ERzeroToMany: 'Zero or more',
-  },
+  arrowNames: ARROW_NAMES.en,
   notOpened: 'This file could not be opened. It is damaged, or it is not a diagram.',
   tooNew:
     'This file was made by a later version of this editor. Load the page again, or ask for an update.',

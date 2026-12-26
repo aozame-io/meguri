@@ -9,7 +9,7 @@ const on = (radius: number, angle: number) => ({
 });
 
 /** The one that the most can be come to from, over lines in their own way; of those, the one with the most lines. */
-function rootOf({ nodes, edges }: Graph): number {
+export function rootOf({ nodes, edges }: Graph): number {
   const next: number[][] = nodes.map(() => []);
   const isEnd = new Set<number>();
   edges.forEach(([from, to]) => {
@@ -31,6 +31,7 @@ function rootOf({ nodes, edges }: Graph): number {
 /** Rings around the root. Each gets as much of the ring as what follows it needs. */
 export const radial = (graph: Graph): Places =>
   inParts(graph, (part) => {
+    const { gap = GAP } = part;
     const root = rootOf(part);
     const { order, depth, before } = walkFrom([root], neighborsIn(part));
     const sizeOf = (node: number): number => across(part.nodes[node] ?? { width: 0, height: 0 });
@@ -39,7 +40,7 @@ export const radial = (graph: Graph): Places =>
     const inner = new Map<number, number>();
     const most: number[] = [];
     order.toReversed().forEach((node) => {
-      const own = Math.max(sizeOf(node) + GAP, inner.get(node) ?? 0);
+      const own = Math.max(sizeOf(node) + gap, inner.get(node) ?? 0);
       room.set(node, own);
       const parent = before.get(node);
       if (parent !== undefined) inner.set(parent, (inner.get(parent) ?? 0) + own);
@@ -57,7 +58,7 @@ export const radial = (graph: Graph): Places =>
     const radii: number[] = [0];
     // oxlint-disable-next-line no-restricted-syntax -- each ring lies around the one before
     for (let ring = 1; ring < most.length; ring += 1) {
-      const apart = ((most[ring - 1] ?? 0) + (most[ring] ?? 0)) / 2 + GAP;
+      const apart = ((most[ring - 1] ?? 0) + (most[ring] ?? 0)) / 2 + gap;
       radii[ring] = Math.max((radii[ring - 1] ?? 0) + apart, ring === 1 ? least : 0);
     }
     const places: Places = [];
@@ -100,9 +101,10 @@ function radiusFor(reaches: readonly number[]): number {
 export const circle = (graph: Graph): Places =>
   inParts(graph, (part) => {
     if (part.nodes.length < 2) return part.nodes.map(() => ({ x: 0, y: 0 }));
+    const { gap = GAP } = part;
     const { order } = walkFrom([rootOf(part)], neighborsIn(part));
     const reaches = order.map(
-      (node) => (across(part.nodes[node] ?? { width: 0, height: 0 }) + GAP) / 2,
+      (node) => (across(part.nodes[node] ?? { width: 0, height: 0 }) + gap) / 2,
     );
     const radius = radiusFor(reaches);
     const turns = turnsOn(radius, reaches);

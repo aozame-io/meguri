@@ -94,6 +94,8 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
       via: some(thing.via.map(pair)),
       route: thing.route === 'straight' ? undefined : thing.route,
       leans: thing.leans,
+      apart: thing.apart,
+      upright: thing.upright,
       curved: set(thing.curved),
       start: arrowAs(thing.start),
       end: arrowAs(thing.end),
@@ -138,6 +140,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     scrolls: thing.scrolls,
     stays: set(thing.stays === true),
     exports: thing.exports,
+    slot: thing.slot,
     ...looks,
   };
 }
@@ -205,6 +208,7 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('grid', page.grid ? undefined : false),
       part('gridSize', page.gridSize === 10 ? undefined : page.gridSize),
       part('background', page.background),
+      part('slide', page.slide),
       part('math', page.math === true ? true : undefined),
       part('rules', page.rules?.map(ruleAs)),
       part('drawio', drawio),

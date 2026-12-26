@@ -16,6 +16,7 @@ export {
 export { optionOf, takenBy } from './catalog/read';
 export { fitsAddress } from './catalog/values';
 export { measuring } from './draw/text';
+export { isScribed } from './written/scribe';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';
 export type { TraitState } from './editor/traits';
@@ -23,6 +24,7 @@ export { isComposing } from './editor/composing';
 export { type EditorState, type ToolName } from './editor/editor';
 export { screenOf, withScreen } from './editor/screens';
 export { isBareKit, kitFrom, kitOnce, type KitState } from './editor/kits';
+export { isFilled, type Body } from './body';
 export { ordered, patched, removed, withLine, withLook, withText } from './editor/edits';
 export { layersOf, movedToLayer, withLayer } from './editor/layers';
 export {
@@ -55,7 +57,7 @@ export { canHold } from './editor/containers';
 export { withColumns } from './editor/frameColumns';
 export { canStack, sizingsFor, withLimit, withSizing, withStack, withWay } from './editor/stacks';
 export { isForm } from './editor/kinds';
-export { type LayoutName, LAYOUTS } from './editor/layouts';
+export { LAYOUTS, type LayoutName, type LayoutSpace } from './editor/layouts';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
 export {
@@ -115,6 +117,8 @@ export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';
 export { drawnAlone, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
+export { SLIDE_LAYOUTS } from './editor/slides';
+export { type SlideSize, slideSizeOf } from './slide';
 export { isSmooth } from './shapes/knots';
 export type { Side } from './canvas/gaps';
 export { stepStamp } from './workflow/editing';

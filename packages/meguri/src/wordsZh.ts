@@ -1,4 +1,5 @@
 import { ABOUT_WORDS } from './aboutWords';
+import { ARROW_NAMES } from './arrowWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
@@ -17,6 +18,7 @@ import { INSPECT_WORDS } from './inspectWords';
 import { KIND_WORDS } from './kindWords';
 import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
 import { OUTLINE_WORDS } from './outlineWords';
 import { PAINT_WORDS } from './paintWords';
@@ -27,6 +29,7 @@ import { PRESENT_WORDS } from './presentWords';
 import { PRINT_WORDS } from './printWords';
 import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
+import { SLIDE_WORDS } from './slideWords';
 import { STACK_WORDS } from './stackWords';
 import { STYLE_WORDS } from './styleWords';
 import { TABLE_WORDS } from './tableWords';
@@ -77,6 +80,7 @@ export const zh: DiagramWords = {
   ...EFFECT_WORDS.zh,
   ...EXPLORE_WORDS.zh,
   ...RULE_WORDS.zh,
+  ...SLIDE_WORDS.zh,
   ...STACK_WORDS.zh,
   ...STYLE_WORDS.zh,
   ...TABLE_WORDS.zh,
@@ -170,12 +174,7 @@ export const zh: DiagramWords = {
   height: '高',
   rotation: '角度',
   route: '线条走向',
-  routes: {
-    straight: '直线',
-    orthogonal: '直角',
-    around: '绕开图形',
-    curved: '曲线',
-  },
+  ...LINE_WORDS.zh,
   lineStart: '起点',
   lineEnd: '终点',
   way: '线的路径',
@@ -265,23 +264,7 @@ export const zh: DiagramWords = {
     purple: '紫色',
     red: '红色',
   },
-  arrowNames: {
-    none: '无',
-    classic: '箭头',
-    open: '开口箭头',
-    block: '三角形',
-    blockHollow: '空心三角形',
-    oval: '圆点',
-    cross: '叉号',
-    diamond: '菱形',
-    diamondHollow: '空心菱形',
-    ERone: '一',
-    ERmandOne: '有且仅有一',
-    ERmany: '多',
-    ERoneToMany: '一或多',
-    ERzeroToOne: '零或一',
-    ERzeroToMany: '零或多',
-  },
+  arrowNames: ARROW_NAMES.zh,
   notOpened: '无法打开此文件。文件已损坏，或不是图表文件。',
   tooNew: '此文件由更新版本的编辑器创建。请重新加载页面，或等待更新。',
   notInMermaid: '此页面上没有可用 Mermaid 表示的内容。',

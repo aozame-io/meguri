@@ -29,6 +29,12 @@ export const OnPaper: Story = {
   play: inEnglish(plays.layOnPaper),
 };
 
+/** A Mermaid flowchart with its text beside it: the drawing follows what is typed, and the text what is drawn. Comments and order stay. */
+export const TextBeside: Story = {
+  args: { label: 'An order', defaultDiagram: samples.mermaid },
+  play: inEnglish(plays.writeBeside),
+};
+
 /** “Edit the look as text…” in the menu of a shape shows its look as a `.drawio` file has it, for what the panel has no field for. */
 export const LookAsText: Story = {
   play: inEnglish(plays.writeLook),

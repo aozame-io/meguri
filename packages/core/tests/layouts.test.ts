@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { Box } from '../src/canvas/geometry';
-import { canBeLaidOut, laidOut } from '../src/editor/layouts';
+import {
+  canBeLaidOut,
+  laidOut,
+  LAYOUT_SPACE,
+  LAYOUTS,
+  type LayoutName,
+} from '../src/editor/layouts';
 import { newLine, newShape } from '../src/file/fresh';
 import { apart } from '../src/layout/apart';
 import type { Graph } from '../src/layout/graph';
@@ -72,6 +78,97 @@ describe('laid out by the lines', () => {
     expect(boxes(after, 'b').get('b')).toMatchObject({ x: 60, y: 110 });
     expect(find(after, 'c')).toBe(find(page, 'c'));
     expect(find(after, 'ab')).toBe(find(page, 'ab'));
+  });
+  describe('as a tree', () => {
+    const family = (): Page =>
+      pageOf(
+        ...['a', 'b', 'c', 'd', 'e'].map((id) => shape(id)),
+        line('a', 'b'),
+        line('c', 'a', { via: [{ x: 1, y: 1 }] }),
+        line('b', 'd'),
+        line('b', 'e'),
+      );
+    const arrange = (name: LayoutName, space = LAYOUT_SPACE): Page => {
+      const page = family();
+      return laidOut(page, boxes(page, 'a', 'b', 'c', 'd', 'e'), name, space);
+    };
+    const endsOf = (page: Page, id: string): unknown => {
+      const found = find(page, id);
+      return found?.kind === 'line' ? [found.from.at, found.to.at, found.via.length] : undefined;
+    };
+    test('the lines go from side to side, also those that lead to what they come from', () => {
+      const [top, bottom] = [
+        { x: 0.5, y: 0 },
+        { x: 0.5, y: 1 },
+      ];
+      const [left, right] = [
+        { x: 0, y: 0.5 },
+        { x: 1, y: 0.5 },
+      ];
+      expect(endsOf(arrange('tree'), 'ab')).toEqual([bottom, top, 0]);
+      expect(endsOf(arrange('tree'), 'ca')).toEqual([bottom, top, 0]);
+      expect(endsOf(arrange('tree', { gap: 40, isTurned: true }), 'ab')).toEqual([top, bottom, 0]);
+      expect(endsOf(arrange('treeRight'), 'bd')).toEqual([right, left, 0]);
+      expect(endsOf(arrange('treeRight', { gap: 40, isTurned: true }), 'bd')).toEqual([
+        left,
+        right,
+        0,
+      ]);
+      // To what hangs in a chart they go from the side
+      expect(endsOf(arrange('chart'), 'bd')).toEqual([bottom, left, 0]);
+      expect(endsOf(arrange('chart'), 'be')).toEqual([bottom, left, 0]);
+      expect(endsOf(arrange('chart'), 'ab')).toEqual([bottom, top, 0]);
+    });
+    test.each(['down', 'tree', 'chart', 'right', 'treeRight', 'mind'] as const)(
+      '%s the other way round is its picture in a mirror',
+      (name) => {
+        const places = (isTurned: boolean): Box[] => [
+          ...boxes(arrange(name, { gap: 30, isTurned }), 'a', 'b', 'c', 'd', 'e').values(),
+        ];
+        const [one, other] = [places(false), places(true)];
+        const isDown = name === 'down' || name === 'tree' || name === 'chart';
+        const sums = one.map(({ x, y }, i) =>
+          isDown ? y + (other[i]?.y ?? 0) : x + (other[i]?.x ?? 0),
+        );
+        // On whole pixels, so half a one more or less
+        expect(Math.max(...sums) - Math.min(...sums)).toBeLessThanOrEqual(1);
+        expect(one).not.toEqual(other);
+        // The corner of all stays where it is
+        [one, other].forEach((all) => {
+          expect(Math.min(...all.map(({ x }) => x))).toBe(50);
+          expect(Math.min(...all.map(({ y }) => y))).toBe(70);
+        });
+      },
+    );
+    test('more room between puts them further apart, for every layout that moves them', () => {
+      const wide = (name: LayoutName, gap: number): number => {
+        const all = [
+          ...boxes(arrange(name, { gap, isTurned: false }), 'a', 'b', 'c', 'd', 'e').values(),
+        ];
+        return Math.max(...all.map(({ x, y }) => x + y));
+      };
+      LAYOUTS.filter((name) => name !== 'lines').forEach((name) => {
+        expect(wide(name, 100)).toBeGreaterThan(wide(name, 10));
+      });
+    });
+    test('only the lines find new ways, and all else stays', () => {
+      const [before, after] = [family(), arrange('lines')];
+      expect(endsOf(after, 'ca')).toEqual([undefined, undefined, 0]);
+      expect(boxes(after, 'a', 'b', 'c')).toEqual(boxes(before, 'a', 'b', 'c'));
+    });
+    test('a line to something inside of one is not in the middle of that', () => {
+      const page = pageOf(
+        shape('a'),
+        shape('box', { container: true }),
+        shape('inner', { parent: 'box' }),
+        line('a', 'inner'),
+      );
+      expect(endsOf(laidOut(page, boxes(page, 'a', 'box'), 'tree'), 'ainner')).toEqual([
+        { x: 0.5, y: 1 },
+        undefined,
+        0,
+      ]);
+    });
   });
   test('one alone stays, and so do lifelines and what is locked', () => {
     const page = pageOf(shape('a'));

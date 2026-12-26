@@ -30,18 +30,29 @@ import { beginPress, hovered } from './pressing';
 import { createScreens } from './screens';
 import { shapedIn } from './shaping';
 import { holdKeys } from './stageKeys';
-import { layersOf } from './stageLayers';
 import type { Stage, StageOptions } from './stageOptions';
 import { createTyping } from './typing';
 import { waitingFor } from './waiting';
 
-const WORDS = { newText: 'Text', typing: 'Text', naming: 'Name' };
+const WORDS = {
+  newText: 'Text',
+  typing: 'Text',
+  naming: 'Name',
+  prompts: { title: 'Title', subtitle: 'Subtitle', body: 'Text' },
+};
 
 export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
   const words = () => ({ ...WORDS, ...options.words?.() });
   host.classList.add('meguri-canvas');
-  const [paper, over] = layersOf(host);
+  const layer = (name: string): SVGElement => {
+    const svg = page.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', name);
+    host.append(svg);
+    return svg;
+  };
+  const [paper, over] = [layer('meguri-paper'), layer('meguri-over')];
   /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
   const isOwn = (target: EventTarget | null): boolean =>
     target instanceof Element &&
@@ -60,7 +71,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let pins: PinLayer | undefined;
 
   const drawn = createPaper(host, [paper, over], {
-    paints: options.paints,
     editor: () => editor,
     screen: () => screen(),
     again: () => onDraw(),
@@ -84,6 +94,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           shaped: shapedIn(editor),
           cropped: croppedIn(editor),
           names: !fixed,
+          prompts: words().prompts,
           problems: fixed ? [] : commands.problems().flatMap(({ on }) => on ?? []),
           goesOn: commands.goesOn(editor.selection()[0] ?? ''),
           handles:
@@ -176,7 +187,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const gestures = holdGestures(host, {
     view: () => editor.state().view,
     setView(view) {
-      editor.set({ view });
+      if (options.rests?.() !== true) editor.set({ view });
     },
     leaves: (target) => screens?.holds(target) === true,
     press(at) {
@@ -249,7 +260,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   return {
     editor,
     commands,
-    paints: options.paints,
     place: placing(host, tools, commands, pointOf),
     addPictures,
     mapOn(place) {

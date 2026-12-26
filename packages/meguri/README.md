@@ -37,7 +37,7 @@ export function Plan() {
 - **`.drawio` files in and out.** They can be opened here and in the programs that write them. What a file holds that
   this editor does not know stays in it when it is saved.
 - **Visio files in.** `.vsdx` files are opened with their shapes, connectors, text and theme colors.
-- **Mermaid in and out.** A `.mmd` file or a pasted text becomes a drawing. A flowchart that is changed there changes its text, with the
+- **Mermaid in and out.** A `.mmd` file or a pasted text becomes a drawing. A diagram that is changed there changes its text, with the
   comments left as they were.
 - **PlantUML in.** `.puml` files with sequence, class, use case, component, state and activity diagrams are opened the same way.
 - **Lines follow.** A line that ends at a shape moves with it and finds its way around the two shapes.

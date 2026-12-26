@@ -59,6 +59,7 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
           }),
         ],
   );
+  const isWire = line.body?.as === 'wire' || line.body?.as === 'lined';
   const spot = add(besideLine(points, line.textAt), line.textBy);
   const made = mark(
     'g',
@@ -80,7 +81,12 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
           ]
         : []),
       ...inStyle(
-        line.body === undefined ? [way, ...arrows] : bodyMarks(line, line.body, points, pen(look)),
+        line.body === undefined
+          ? [way, ...arrows]
+          : [
+              ...bodyMarks(line, line.body, isWire ? drawn : points, pen(look)),
+              ...(isWire ? arrows : []),
+            ],
         line,
         live,
       ),

@@ -1,0 +1,82 @@
+/* エディターの画面（Najimu）と同じ書体と色。:lang() は VitePress が言語ごとに決めている並びを上書きするため */
+:root,
+:lang(ja),
+:lang(zh) {
+  --vp-font-family-base: "Najimu Sans", system-ui, sans-serif;
+  --vp-font-family-mono: "Najimu Mono", ui-monospace, monospace;
+}
+
+:root {
+  --vp-c-brand-1: #4a4ac4;
+  --vp-c-brand-2: #5b5bd6;
+  --vp-c-brand-3: #5b5bd6;
+  --vp-c-brand-soft: rgb(91 91 214 / 14%);
+}
+
+.dark {
+  --vp-c-brand-1: #a9a9f5;
+  --vp-c-brand-2: #8f8ff0;
+  --vp-c-brand-3: #5b5bd6;
+  --vp-c-brand-soft: rgb(143 143 240 / 18%);
+}
+
+.site-shot {
+  position: relative;
+  display: block;
+  max-width: 1152px;
+  margin: 0 24px 56px;
+}
+
+.site-shot img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+}
+
+.site-shot-label {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #5b5bd6;
+  border-radius: 20px;
+}
+
+.dark .site-shot-light,
+html:not(.dark) .site-shot-dark {
+  display: none;
+}
+
+@media (width >= 1248px) {
+  .site-shot {
+    margin-inline: auto;
+  }
+}
+
+.site-notice {
+  /* the home page has no padding of its own around it in a narrow window */
+  max-width: min(1152px, 100vw - 48px);
+  padding: 10px 16px;
+  margin: 0 auto 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-brand-soft);
+  border-radius: 8px;
+}
+
+.site-notice a {
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+}
+
+/* 日本語の題名を語の途中で折らない（auto-phrase の無いブラウザでは今までどおり） */
+h1:lang(ja),
+.tagline:lang(ja) {
+  word-break: auto-phrase;
+}

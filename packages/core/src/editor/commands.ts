@@ -38,6 +38,7 @@ import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
+import { slideCommands } from './slides';
 import { slotAt, slotted, stacking, steppedInStack } from './stacks';
 import { likeStandard, standardCommands } from './standard';
 import { styleCommands } from './styles';
@@ -149,7 +150,8 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const { page, ids } = withNew(things, center(), undefined);
     const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
     const by =
-      all === undefined || box === undefined
+      // Below a slide it would be out of it
+      all === undefined || box === undefined || editor.page().slide !== undefined
         ? ZERO
         : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
     put({ page: moved(page, ids, by), ids });
@@ -169,7 +171,11 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     bring,
     sight: () => sightOf(editor.state().view, screen()),
   };
-  const telling = tellingCommands(editor, stampBelow);
+  const isInSight = (id: string): boolean => {
+    const box = editor.bounds([id]);
+    return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
+  };
+  const telling = tellingCommands(editor, { stamp: stampBelow, isInSight, bring });
   const pasting = pasteInto(editor, { ...adding, isMain });
 
   return {
@@ -192,6 +198,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...readCommands(editor),
     ...replaceCommands(editor),
     ...stacking(editor),
+    ...slideCommands(editor, fit),
     ...standardCommands(editor),
     ...styleCommands(editor),
     ...tables,

@@ -25,6 +25,9 @@ const blankOf = (text: string): string =>
     .map((line) => ' '.repeat(line.length))
     .join('\n');
 
+/** The sign that may end a statement, unless it ends an entity such as `#quot;`. */
+export const LAST = /(?<![#&]\w*);$/u;
+
 export const breaksIn = (text: string): number => text.match(/\n/gu)?.length ?? 0;
 export const lineAt = (text: string, at: number): number => breaksIn(text.slice(0, at)) + 1;
 
@@ -45,7 +48,7 @@ export function readLines(text: string, rules: readonly Rule[]): void {
   let isFirst = true;
   text.split('\n').forEach((whole, i) => {
     // One space at a time: the rules have many places for spaces, and would try every way to share out a long run
-    const line = whole.replaceAll(/\s+/gu, ' ').trim().replace(/;$/u, '').trim();
+    const line = whole.replaceAll(/\s+/gu, ' ').trim().replace(LAST, '').trim();
     if (line === '') return;
     if (isFirst) {
       isFirst = false;

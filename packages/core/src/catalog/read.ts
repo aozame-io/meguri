@@ -147,7 +147,7 @@ export function detailsIn(part: string, docgen: unknown, stories: unknown): Part
     props: known.length === 0 ? used(facts.values()) : known,
     imports: (textIn(docs, 'import') ?? '')
       .split('\n')
-      .filter((line) => line.split(/\W+/u).includes(name)),
+      .filter((line) => name !== '' && line.split(/\W+/u).includes(name)),
     stories: facts,
   };
 }

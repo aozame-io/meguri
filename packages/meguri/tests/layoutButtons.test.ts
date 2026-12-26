@@ -1,8 +1,8 @@
 /** The buttons that arrange by the lines: what they take, and that each is one step. */
 import { afterEach, expect, test } from 'bun:test';
 
-import { setupDom } from '../../../tests/dom';
-import { all } from '../../../tests/stage';
+import { flush, setupDom } from '../../../tests/dom';
+import { all, one } from '../../../tests/stage';
 import { newLine, newShape } from '../../core/src/file/fresh';
 import { endAt, newDiagram, type Diagram, type Shape } from '../../core/src/model';
 import { canvas, clear, click, key, open, press, shape, thing } from './editorStage';
@@ -73,4 +73,35 @@ test('two chosen ones go apart, and one alone gets no buttons', async () => {
   await click('Move apart what overlaps');
   const [a, b] = ['a', 'b'].map((id) => shape(editor.now(), id).box);
   expect((b?.y ?? 0) - (a?.y ?? 0)).toBeGreaterThanOrEqual(50);
+});
+
+test('the room between and the way are kept for the next layout', async () => {
+  const editor = await open({ diagram: drawing() });
+  const boxesNow = () => ['a', 'b'].map((id) => shape(editor.now(), id).box);
+  const field = one('[aria-label="Arrange by the lines"] input[type="number"]');
+  if (!(field instanceof HTMLInputElement)) throw new Error('no field');
+  field.value = '100';
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  await flush();
+  // Nothing moves before a button is pressed
+  expect(editor.edits()).toBe(0);
+  await click('Tree to the right');
+  const [a, b] = boxesNow();
+  expect((b?.x ?? 0) - (a?.x ?? 0)).toBe(80 + 150);
+  all('[aria-label="Arrange by the lines"] input[type="checkbox"]').at(0)?.click();
+  await flush();
+  await click('Tree down');
+  const [c, d] = boxesNow();
+  expect((c?.y ?? 0) - (d?.y ?? 0)).toBe(40 + 150);
+});
+test('new ways for the lines are one step, and no shape moves', async () => {
+  const before = drawing();
+  const editor = await open({ diagram: before });
+  await click('Mind map');
+  const placed = shape(editor.now(), 'b').box;
+  await click('Only find new ways for the lines');
+  expect(shape(editor.now(), 'b').box).toEqual(placed);
+  await click('Undo');
+  await click('Undo');
+  expect(shape(editor.now(), 'b').box).toEqual(shape(before, 'b').box);
 });

@@ -15,6 +15,8 @@ export type FlowWords = {
   screen: (n: number) => string;
   /** A story after some of its interactions. */
   after: (name: string, until: number) => string;
+  /** The name of the list with the components of the catalog itself. */
+  here: string;
   /** The stories no longer show a screen that somebody has worked with. */
   out: string;
   scenario: string;
@@ -25,6 +27,9 @@ export type FlowWords = {
   noStory: string;
   unknownStory: (id: string) => string;
   storyOf: (screen: string) => string;
+  playFailed: (name: string, error: string) => string;
+  /** What follows from that for the diagram. */
+  playsMissing: string;
 };
 
 const en: FlowWords = {
@@ -40,6 +45,7 @@ const en: FlowWords = {
   start: 'Start',
   screen: (n) => `Screen ${String(n)}`,
   after: (name, until) => `${name}, step ${String(until)}`,
+  here: 'This catalog',
   out: 'The stories no longer show this screen.',
   scenario: 'Scenario',
   allScenarios: 'All scenarios',
@@ -48,6 +54,8 @@ const en: FlowWords = {
   noStory: 'No story yet',
   unknownStory: (id) => `There is no story “${id}”`,
   storyOf: (screen) => `Story of ${screen}`,
+  playFailed: (name, error) => `The play function of “${name}” failed: ${error}`,
+  playsMissing: 'The screens after that are missing until it passes. Their places are kept.',
 };
 const ja: FlowWords = {
   save: '保存',
@@ -62,6 +70,7 @@ const ja: FlowWords = {
   start: '最初',
   screen: (n) => `画面 ${String(n)}`,
   after: (name, until) => `${name}（${String(until)} 番目の操作のあと）`,
+  here: 'このカタログ',
   out: 'この画面は、いまのストーリーには出てきません。',
   scenario: 'シナリオ',
   allScenarios: 'すべてのシナリオ',
@@ -70,6 +79,8 @@ const ja: FlowWords = {
   noStory: 'ストーリーはまだありません',
   unknownStory: (id) => `ストーリー「${id}」がありません`,
   storyOf: (screen) => `${screen}のストーリー`,
+  playFailed: (name, error) => `「${name}」の play 関数が失敗しました：${error}`,
+  playsMissing: '直るまで、その先の画面は図に出ません。置いた場所は覚えています。',
 };
 const zh: FlowWords = {
   save: '保存',
@@ -83,6 +94,7 @@ const zh: FlowWords = {
   start: '起始',
   screen: (n) => `页面 ${String(n)}`,
   after: (name, until) => `${name}（第 ${String(until)} 步之后）`,
+  here: '此目录',
   out: '现在的 story 中已没有这个页面。',
   scenario: '场景',
   allScenarios: '全部场景',
@@ -91,6 +103,8 @@ const zh: FlowWords = {
   noStory: '尚无 story',
   unknownStory: (id) => `没有 story“${id}”`,
   storyOf: (screen) => `${screen}的 story`,
+  playFailed: (name, error) => `“${name}”的 play 函数失败：${error}`,
+  playsMissing: '修复之前，图中不会显示之后的页面。它们的位置会保留。',
 };
 export const wordsFor = (language: string): FlowWords =>
   language.startsWith('ja') ? ja : language.startsWith('zh') ? zh : en;

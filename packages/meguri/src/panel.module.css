@@ -72,6 +72,7 @@
 
 .tools {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--najimu-space-2xs);
 }
 

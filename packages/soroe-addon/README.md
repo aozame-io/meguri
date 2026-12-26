@@ -15,7 +15,8 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 ```
 
 - **In `soroe dev`** the map can be changed: move the screens, draw lines between them, choose another story for one, and
-  write comments. “Save” writes the `*.flow.json` file, and its form stays the one that
+  write comments. The components of the catalog are listed with the shapes, to be put on the map, and the panel changes
+  their props for this one place, in any language. “Save” writes the `*.flow.json` file, and its form stays the one that
   [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) reads.
 - **In a built catalog** there is no server to save with. The map is only looked at there, with the comments in the file.
 - **“Try the screens”** goes from one story to the next as the lines say, along one scenario if the file has some.
@@ -33,6 +34,8 @@ and each new look of the page becomes a screen. The lines say what was typed and
   stories: `Form.stories.tsx` has `Form.plays.json`. Commit that file.
 - It is made anew each time from the stories. Places, names, comments and what you added stay, and what you deleted does
   not come back. A screen that the stories no longer show goes, unless something of yours hangs on it.
+- When a play function fails, a note over the diagram says which one and why. This needs a Soroe newer than
+  0.1.0-alpha.9.
 - `parameters: { flow: { screen: { width: 1280, height: 800 } } }` sets the size of the screens, which are else 390 wide
   and as high as the stories need. `{ flow: { disable: true } }` leaves the diagram out.
 

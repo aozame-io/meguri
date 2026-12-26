@@ -5,7 +5,8 @@
  */
 import { GAP, inParts, type Graph, type Places } from './graph';
 
-const BETWEEN_ROWS = 60;
+/** How much further apart rows are than what is beside each other in them. */
+const ROWS = 1.5;
 /** The room that a line takes that goes through a row. */
 const LINE = 1;
 const SWEEPS = 12;
@@ -157,7 +158,7 @@ function settled(
     .map((place, i) => place + (offsets[i] ?? 0));
 }
 
-function layeredPart({ nodes, edges, between = BETWEEN_ROWS }: Graph): Places {
+function layeredPart({ nodes, edges, gap = GAP, between = gap * ROWS }: Graph): Places {
   const straight = withoutCircles(nodes.length, edges);
   const rowOf = rowsOf(nodes.length, straight);
   const first = Math.min(...rowOf);
@@ -191,7 +192,7 @@ function layeredPart({ nodes, edges, between = BETWEEN_ROWS }: Graph): Places {
     return row.map((node, i) => {
       const [width, before] = [widths[node] ?? 0, row[i - 1]];
       if (before !== undefined)
-        end += ((widths[before] ?? 0) + width) / 2 + (isLine(node) && isLine(before) ? 15 : GAP);
+        end += ((widths[before] ?? 0) + width) / 2 + (isLine(node) && isLine(before) ? 15 : gap);
       return end;
     });
   });

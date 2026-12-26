@@ -96,7 +96,7 @@ test('a line that leaves at a side or at the top goes on to do that', async () =
   const leaning = {
     'edgeStyle=elbowEdgeStyle;': 'across',
     'edgeStyle=elbowEdgeStyle;elbow=vertical;': 'down',
-    'edgeStyle=entityRelationEdgeStyle;': 'across',
+    'edgeStyle=entityRelationEdgeStyle;': 'entity',
     'edgeStyle=orthogonalEdgeStyle;': undefined,
   } as const;
   const all = Object.entries(leaning).map(async ([style, leans]) => {

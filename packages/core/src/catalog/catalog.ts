@@ -19,7 +19,10 @@ export class CatalogError extends Error {
 }
 
 export type Catalog = {
-  /** Where it is, ending in `/`. A drawing holds this for each part that comes from here. */
+  /**
+   * Where it is, ending in `/`. A drawing holds this for each part that comes from here. `''` for the catalog that the
+   * editor is a page of: its parts are the shapes with a `screen` and no address.
+   */
   readonly address: string;
   readonly name: string;
   readonly parts: readonly CatalogPart[];

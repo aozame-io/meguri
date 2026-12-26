@@ -198,6 +198,7 @@ export const PARAMS = [
   'notch',
   'arrowHead',
   'double',
+  'perimeterSpacing',
   'glass',
   'swimlaneLine',
   'arrowWidth',

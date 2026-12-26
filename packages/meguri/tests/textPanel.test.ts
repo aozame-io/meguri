@@ -1,0 +1,105 @@
+/** The text beside the drawing, where either changes the other. */
+import { afterEach, expect, test } from 'bun:test';
+
+import { flush, setupDom, waitFor } from '../../../tests/dom';
+import { all, one } from '../../../tests/stage';
+import { readDiagram } from '../../core/src/file/open';
+import { newDiagram, type Diagram } from '../../core/src/model';
+import { diagramFromText } from '../../core/src/written/written';
+import { canvas, clear, click, open, textsOf } from './editorStage';
+
+setupDom();
+afterEach(clear);
+
+const FLOW = 'graph TD\n  a --> b';
+const field = (): HTMLTextAreaElement => {
+  const found = one('aside textarea');
+  if (!(found instanceof HTMLTextAreaElement)) throw new TypeError('no field');
+  return found;
+};
+function type(text: string): void {
+  field().focus();
+  field().value = text;
+  field().dispatchEvent(new Event('input', { bubbles: true }));
+}
+const send = (name: string): boolean => field().dispatchEvent(new Event(name, { bubbles: true }));
+const panel = (): string => one('aside[aria-label="Edit as text"]').textContent;
+
+test('the drawing follows what is typed, and says which line it cannot read', async () => {
+  const editor = await open({ defaultDiagram: await readDiagram(FLOW) });
+  await click('Edit as text');
+  expect(field().value).toBe(FLOW);
+  expect(document.activeElement).not.toBe(field());
+
+  type('graph TD\n  a --> b --> c');
+  expect(editor.edits()).toBe(0);
+  await waitFor(() => editor.edits() === 1);
+  expect(textsOf(editor.now()).join('')).toBe('abc');
+  type('graph TD\n  a --> b --> c\n  c -');
+  await waitFor(() => panel().includes('Line 3 could not be read.'));
+  expect(editor.edits()).toBe(1);
+  // What cannot be read is still there to be mended
+  field().blur();
+  await flush();
+  expect(field().value).toEndWith('c -');
+  type('graph TD\n  a --> b --> c --> d');
+  field().blur();
+  await flush();
+  expect(textsOf(editor.now())).toContain('d');
+  expect(panel()).not.toContain('could not be read');
+});
+test('the text follows the drawing', async () => {
+  await open({ defaultDiagram: await readDiagram(FLOW) });
+  await click('Edit as text');
+  type('graph TD\n  a --> b --> c');
+  field().blur();
+  await flush();
+  canvas().focus();
+  await click('Undo');
+  await waitFor(() => field().value === FLOW);
+  expect(panel()).toContain('The drawing follows what you type, and the text what you draw.');
+});
+test('half a word of an input method is not read yet', async () => {
+  const editor = await open({ defaultDiagram: await readDiagram(FLOW) });
+  await click('Edit as text');
+  field().focus();
+  send('compositionstart');
+  type(`${FLOW}\n  b --> と`);
+  await Bun.sleep(500);
+  expect(editor.edits()).toBe(0);
+  field().value = `${FLOW}\n  b --> 戸`;
+  send('compositionend');
+  await waitFor(() => editor.edits() === 1);
+  expect(textsOf(editor.now())).toContain('戸');
+});
+test('a text that only goes one way says so', async () => {
+  await open({ defaultDiagram: await readDiagram('@startuml\nA -> B: hi\n@enduml') });
+  await click('Edit as text');
+  expect(panel()).toContain('does not come into this text');
+});
+/** Shapes and a line of a text that is not kept. */
+const drawn = (): Diagram => diagramFromText(FLOW);
+test('a page that no text made gets one', async () => {
+  await open({ defaultDiagram: drawn() });
+  expect(all('button').some((button) => button.getAttribute('aria-label') === 'Edit as text')).toBe(
+    false,
+  );
+  await click('File');
+  await click('Edit as text');
+  await click('Make a text of this page');
+  expect(field().value).toBe('flowchart TD\n  a --> b');
+  clear();
+  await open({ defaultDiagram: newDiagram('One') });
+  await click('File');
+  await click('Edit as text');
+  await click('Make a text of this page');
+  expect(panel()).toContain('nothing on this page that Mermaid has words for');
+});
+test('the format panel leads to the text', async () => {
+  await open({ defaultDiagram: await readDiagram(FLOW) });
+  canvas().focus();
+  canvas().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await flush();
+  await click('Edit the text');
+  expect(field().value).toBe(FLOW);
+});

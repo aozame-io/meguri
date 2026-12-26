@@ -1,19 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Editor, Line, Page, Shape } from '@meguri-dev/core';
-import {
-  ARROW_KEYS,
-  arrowOf,
-  JUMPS,
-  keyOfArrow,
-  placedAt,
-  turnedTo,
-  withLine,
-} from '@meguri-dev/core/internal';
+import type { Editor, Page, Shape } from '@meguri-dev/core';
+import { placedAt, turnedTo } from '@meguri-dev/core/internal';
 
 import { Choice } from '#najimu-ui';
 
-import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { ColorRow, NumberRow } from './fields';
 import { swatchesOf } from './swatches';
 import type { DiagramWords } from './words';
 
@@ -70,98 +62,6 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
   );
 }
 
-const FLOWS = ['dash', 'dot', 'ring'] as const;
-const ROUTES = ['straight', 'orthogonal', 'around'] as const;
-
-/** Wide enough to be seen, where a file that says nothing means 6. */
-const HOP = 10;
-
-/** The way of lines, and what stands at their ends. */
-export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line }) {
-  const set = (change: Partial<Line>, group?: string): void => {
-    editor.edit((page) => withLine(page, ids, change), group === undefined ? {} : { group });
-  };
-  const arrows = ARROW_KEYS.map((key) => [key, words.arrowNames[key] ?? key] as const);
-  const route = line.curved ? 'curved' : line.route;
-  const known = (value: string): (readonly [string, string])[] =>
-    ARROW_KEYS.includes(value) ? arrows : [...arrows, [value, value]];
-  return (
-    <section className={s['part']} aria-label={words.connector}>
-      <h3 className={s['title']}>{words.connector}</h3>
-      <ChooseRow
-        label={words.route}
-        value={route}
-        options={[
-          ['around', words.routes.around],
-          ['orthogonal', words.routes.orthogonal],
-          ['straight', words.routes.straight],
-          ['curved', words.routes.curved],
-        ]}
-        onChange={(to) =>
-          set({
-            curved: to === 'curved',
-            route: ROUTES.find((one) => one === to) ?? 'orthogonal',
-            leans: undefined,
-          })
-        }
-      />
-      {(['start', 'end'] as const).map((end) => (
-        <ChooseRow
-          key={end}
-          label={end === 'start' ? words.lineStart : words.lineEnd}
-          value={keyOfArrow(line[end])}
-          options={known(keyOfArrow(line[end]))}
-          onChange={(key) => set({ [end]: arrowOf(key, line[end]) })}
-        />
-      ))}
-      <ChooseRow
-        label={words.flow}
-        value={line.flow?.as ?? 'none'}
-        options={[
-          ['none', words.flows.none],
-          ['dash', words.flows.dash],
-          ['dot', words.flows.dot],
-          ['ring', words.flows.ring],
-        ]}
-        onChange={(to) => {
-          const as = FLOWS.find((one) => one === to);
-          // The time means something else for each of them, so it does not go over to another
-          set({ flow: as && { as, reverse: line.flow?.reverse ?? false } });
-        }}
-      />
-      {line.flow === undefined ? null : (
-        <Choice
-          type="checkbox"
-          checked={line.flow.reverse}
-          onChange={(reverse: boolean) => set({ flow: line.flow && { ...line.flow, reverse } })}
-        >
-          {words.flowReverse}
-        </Choice>
-      )}
-      {line.curved ? null : (
-        <ChooseRow
-          label={words.jump}
-          value={line.jump?.as ?? 'none'}
-          options={(['none', ...JUMPS] as const).map((as) => [as, words.jumps[as]])}
-          onChange={(to) => {
-            const as = JUMPS.find((one) => one === to);
-            set({ jump: as && { as, size: line.jump?.size ?? HOP } });
-          }}
-        />
-      )}
-      {line.curved || line.jump === undefined ? null : (
-        <NumberRow
-          label={words.jumpSize}
-          value={line.jump.size}
-          min={1}
-          max={100}
-          onChange={(size) => set({ jump: line.jump && { ...line.jump, size } }, 'jump')}
-        />
-      )}
-    </section>
-  );
-}
-
 /** The page, while nothing on it is chosen. */
 export function PagePart({ editor, words, math }: PanelProps & { math: boolean }) {
   const page = editor.page();
@@ -174,13 +74,15 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
       <Choice type="checkbox" checked={page.grid} onChange={(grid: boolean) => set({ grid })}>
         {words.grid}
       </Choice>
-      <Choice
-        type="checkbox"
-        checked={editor.state().whitePaper}
-        onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
-      >
-        {words.whitePaper}
-      </Choice>
+      {page.slide === undefined ? (
+        <Choice
+          type="checkbox"
+          checked={editor.state().whitePaper}
+          onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
+        >
+          {words.whitePaper}
+        </Choice>
+      ) : null}
       {math ? (
         <Choice
           type="checkbox"

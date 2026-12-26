@@ -46,10 +46,10 @@ export function settled(start: readonly Point[], edges: Graph['edges'], rest: nu
 }
 
 function atRest(graph: Graph): Places {
-  const { nodes, edges } = graph;
+  const { nodes, edges, gap = GAP } = graph;
   const sizes = nodes.map(({ width, height }) => Math.hypot(width, height));
   /** How far apart two are at rest that are joined. */
-  const rest = sizes.reduce((sum, size) => sum + size, 0) / nodes.length + GAP * 1.5;
+  const rest = sizes.reduce((sum, size) => sum + size, 0) / nodes.length + gap * 1.5;
   // From the middle outwards, near to what each is joined with. The same drawing always gives the same places
   const start: Places = [];
   walkFrom([0], neighborsIn(graph)).order.forEach((node, i) => {
@@ -67,7 +67,7 @@ function atRest(graph: Graph): Places {
     found === undefined
       ? settled(start, edges, rest)
       : nodes.map((_, i) => ({ x: found[2 * i] ?? 0, y: found[2 * i + 1] ?? 0 }));
-  return apart(nodes, places, GAP / 2);
+  return apart(nodes, places, gap / 2);
 }
 
 export const organic = (graph: Graph): Places => inParts(graph, atRest);

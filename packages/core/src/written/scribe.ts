@@ -1,20 +1,28 @@
 /** The Mermaid text of things on a page: the one that they were made of, with all that was changed in the drawing. */
 import type { Thing } from '../model';
 import { familyOf, type Family } from '../shapes/place';
+import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
 import { drawnBy, type Drawn, type Names, type Tongue } from './drawn';
+import { ENTITY_GRAMMAR, ENTITY_TONGUE } from './entityScribe';
 import { namedGroups, rewriteFlow } from './flowScribe';
 import { FLOW_TONGUE } from './flowWords';
 import { keyed, type Keyed } from './keys';
 import { bare } from './lines';
+import { rewriteLines } from './lineScribe';
+import { nameAfter, renamed, renamesOf, type Renames } from './renames';
 import type { Rewritten, Saying } from './saying';
+import { scribedScore } from './sequenceScribe';
+import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
 
 type Scribe = {
   readonly header: RegExp;
   readonly tongue: Tongue;
-  readonly rewrite: (text: string, was: Saying, now: Saying) => Rewritten;
+  readonly rewrite: (text: string, was: Saying, now: Saying, renames: Renames) => Rewritten;
   /** The text said in another way, that has a name for everything. */
   readonly tidied?: (text: string) => string;
+  /** Whether all may be written anew where the old text cannot be mended. */
+  readonly isAnew?: boolean;
 };
 const SCRIBES: readonly Scribe[] = [
   {
@@ -23,8 +31,27 @@ const SCRIBES: readonly Scribe[] = [
     rewrite: rewriteFlow,
     tidied: namedGroups,
   },
+  {
+    header: /^erDiagram\b/u,
+    tongue: ENTITY_TONGUE,
+    rewrite: rewriteLines(ENTITY_GRAMMAR),
+    isAnew: true,
+  },
+  {
+    header: /^classDiagram(?:-v2)?\b/u,
+    tongue: CLASS_TONGUE,
+    rewrite: rewriteLines(CLASS_GRAMMAR),
+    isAnew: true,
+  },
+  {
+    header: /^stateDiagram(?:-v2)?\b/u,
+    tongue: STATE_TONGUE,
+    rewrite: rewriteLines(STATE_GRAMMAR),
+    isAnew: true,
+  },
 ];
 
+const SEQUENCE = /^sequenceDiagram\b/u;
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };
 
 /** What the text says, or nothing where it cannot be read. */
@@ -40,15 +67,25 @@ const drawnIn = ({ things, names }: Keyed, tongue: Tongue): Drawn =>
 
 const same = (a: object | undefined, b: object): boolean => {
   const others = new Map(Object.entries(a ?? {}));
-  return Object.entries(b).every(([name, value]) => name === 'look' || others.get(name) === value);
+  return Object.entries(b).every(
+    ([name, value]) => name === 'look' || name === 'line' || others.get(name) === value,
+  );
 };
+/** What a note is called in the text: they have numbers there. */
+const numbered = (order: readonly string[], id: string): string =>
+  `note ${String(order.indexOf(id) + 1)}`;
 /** Whether a text says all that it should, but for looks that it has no words for. */
 function isSaid(
-  { nodes, groups, edges }: Saying,
+  { nodes, groups, edges, notes = new Map() }: Saying,
   wanted: Saying,
   order: readonly string[],
+  noteOrder: readonly string[],
 ): boolean {
   return (
+    notes.size === (wanted.notes?.size ?? 0) &&
+    [...(wanted.notes ?? [])].every(([id, note]) =>
+      same(notes.get(numbered(noteOrder, id)), note),
+    ) &&
     nodes.size === wanted.nodes.size &&
     groups.size === wanted.groups.size &&
     [...wanted.nodes].every(([id, node]) => same(nodes.get(id), node)) &&
@@ -65,14 +102,26 @@ export type Scribed = {
 /** Those that a text is about: `ids`, which are known to it by the keys that they were told with. */
 export type Scope = { readonly family: Family; readonly things: readonly Thing[] };
 
-function keysFor({ names }: Drawn, order: readonly string[], told: Keyed): Map<string, string> {
+/** The keys for what is on the page, of the things that the new text tells. */
+function keysFor(
+  now: Names,
+  { edges, notes = [] }: Rewritten,
+  told: Keyed,
+  toldNames: Names,
+): Map<string, string> {
   const keys = new Map(told.things.map(({ id, told: own }) => [id, own?.key ?? '']));
   const flip = (all: ReadonlyMap<string, string>): Map<string, string> =>
     new Map([...all].map(([id, name]) => [name, keys.get(id) ?? '']));
-  const [things, lines] = [flip(told.names.things), flip(told.names.lines)];
+  const [things, lines] = [flip(toldNames.things), flip(told.names.lines)];
+  const lineIn = (key: string): string => String(edges.indexOf(key));
+  const nameIn = (name: string): string => {
+    if (notes.includes(name)) return numbered(notes, name);
+    const { side, key } = /^(?<side>start|end):(?<key>.*)$/su.exec(name)?.groups ?? {};
+    return side === undefined || key === undefined ? name : `${side}:${lineIn(key)}`;
+  };
   const found = [
-    ...[...names.things].map(([id, name]) => [id, things.get(name)] as const),
-    ...[...names.lines].map(([id, key]) => [id, lines.get(String(order.indexOf(key)))] as const),
+    ...[...now.things].map(([id, name]) => [id, things.get(nameIn(name))] as const),
+    ...[...now.lines].map(([id, key]) => [id, lines.get(lineIn(key))] as const),
   ];
   return new Map(found.flatMap(([id, key]) => (key === undefined ? [] : [[id, key] as const])));
 }
@@ -90,7 +139,7 @@ const FENCED = /^(?<open>\s*```[^\n]*\n)(?<inner>[\s\S]*?)(?<close>\n[^\S\n]*```
 function mended(
   text: string,
   { family, things }: Scope,
-  { tongue, rewrite }: Scribe,
+  { tongue, rewrite, isAnew = false }: Scribe,
   home: Home,
   old: readonly Thing[] | undefined,
 ): Scribed | undefined {
@@ -114,22 +163,38 @@ function mended(
     lines: known(before?.names.lines, 'line'),
   };
   const words = text.match(/[\p{L}\p{N}_]+/gu) ?? [];
-  const now = drawnBy(family, things, tongue, names, words);
-  const checked = ({ text: next, edges }: Rewritten): Scribed | undefined => {
-    const told = tellingOf(next, home);
-    return told !== undefined && isSaid(drawnIn(told, tongue).saying, now.saying, edges)
-      ? { text: next, keys: keysFor(now, edges, told) }
+  const drawn = drawnBy(family, things, tongue, names, words);
+  const was = before === undefined ? NOTHING : drawnIn(before, tongue).saying;
+  const renames = renamesOf(was, drawn.saying, tongue, words);
+  const now = renamed(drawn.saying, renames);
+  const nowNames = {
+    things: new Map([...drawn.names.things].map(([id, name]) => [id, nameAfter(renames, name)])),
+    lines: drawn.names.lines,
+  };
+  const checked = (next: Rewritten): Scribed | undefined => {
+    const told = tellingOf(next.text, home);
+    if (told === undefined) return undefined;
+    const { saying, names: toldNames } = drawnIn(told, tongue);
+    return isSaid(saying, now, next.edges, next.notes ?? [])
+      ? { text: next.text, keys: keysFor(nowNames, next, told, toldNames) }
       : undefined;
   };
-  if (before !== undefined)
-    return checked(rewrite(text, drawnIn(before, tongue).saying, now.saying));
   const header = /^[^\n;]*/u.exec(bare(text).trimStart())?.[0].trim() ?? '';
-  return checked(rewrite(header, NOTHING, now.saying));
+  const mendedText =
+    before === undefined ? undefined : checked(rewrite(text, renamed(was, renames), now, renames));
+  return before !== undefined && (mendedText !== undefined || !isAnew)
+    ? mendedText
+    : checked(rewrite(header, NOTHING, now, new Map()));
 }
 
 /** The text for what is in the scope now. Nothing for a kind of text that is only read. */
 export function scribed(whole: string, scope: Scope, home: Home): Scribed | undefined {
   const { open = '', inner = whole, close = '' } = FENCED.exec(whole)?.groups ?? {};
+  if (SEQUENCE.test(bare(inner).trimStart())) {
+    const told = tellingOf(inner, home);
+    const next = told && scribedScore(inner, scope, told, (text) => tellingOf(text, home));
+    return next === undefined ? undefined : { ...next, text: `${open}${next.text}${close}` };
+  }
   const scribe = scribeFor(inner);
   if (scribe === undefined) return undefined;
   const old = tellingOf(inner, home)?.things;
@@ -146,6 +211,9 @@ export const waysIn = (text: string): string =>
   [...bare(text).matchAll(/^\s*(?:flowchart(?:-elk)?|graph|direction)\s+(?<to>[A-Z]{2})\b/gmu)]
     .map(({ groups }) => groups?.['to'] ?? '')
     .join(' ');
+const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?? text;
+/** Whether places in the drawing mean something in the text: what is above comes first there. */
+export const isInOrder = (text: string): boolean => SEQUENCE.test(bare(innerOf(text)).trimStart());
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
-  scribeFor(FENCED.exec(text)?.groups?.['inner'] ?? text) !== undefined;
+  isInOrder(text) || scribeFor(innerOf(text)) !== undefined;

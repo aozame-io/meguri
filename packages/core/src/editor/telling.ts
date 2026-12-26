@@ -1,11 +1,14 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
 import type { Measure } from '../draw/text';
-import { routeFor } from '../file/fresh';
+import { DiagramError } from '../file/error';
+import { newShape, routeFor } from '../file/fresh';
+import { drawnOn } from '../file/mermaid';
+import { newId } from '../id';
 import type { Line, Page, Shape, Thing } from '../model';
 import { isPlant } from '../plant/text';
 import { around, familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
-import { isScribed, scribed, waysIn } from '../written/scribe';
+import { isInOrder, isScribed, scribed, waysIn } from '../written/scribe';
 import { isMermaid, writtenThings } from '../written/written';
 import type { Editor } from './editor';
 import { removed } from './edits';
@@ -107,7 +110,10 @@ function retold(page: Page, group: Shape, text: string, way: Way): Page {
   const old = group.told?.text ?? '';
   // What somebody put in its place stays there, as long as the text does not turn everything around
   const isHeld =
-    isScribed(text) && waysIn(text) === waysIn(old) && isMoved([...known.values()], before);
+    isScribed(text) &&
+    !isInOrder(text) &&
+    waysIn(text) === waysIn(old) &&
+    isMoved([...known.values()], before);
   const next = (isHeld ? inPlace(now, before, known) : now).map((thing) => {
     const key = thing.told?.key ?? '';
     const own = known.get(key);
@@ -124,21 +130,25 @@ function retold(page: Page, group: Shape, text: string, way: Way): Page {
   return refitted(removed({ ...page, things }, gone), group.id);
 }
 
+const isTeller = (thing: Thing): thing is Shape =>
+  thing.kind === 'shape' && thing.told?.text !== undefined;
 /** The group with the text that all of the things come from. */
 function toldAround(page: Page, ids: readonly string[]): Shape | undefined {
   const family = familyOf(page.things);
   const groups = ids.map((id) => {
     const thing = family.byId.get(id);
-    return thing === undefined
-      ? undefined
-      : [thing, ...around(family, thing)].find(
-          (one): one is Shape => one.kind === 'shape' && one.told?.text !== undefined,
-        );
+    return thing === undefined ? undefined : [thing, ...around(family, thing)].find(isTeller);
   });
   return groups.every((group) => group === groups[0]) ? groups[0] : undefined;
 }
 
-export function tellingCommands(editor: Editor, stamp: (things: readonly Thing[]) => void) {
+type TellingOptions = {
+  readonly stamp: (things: readonly Thing[]) => void;
+  /** Whether all of a thing is on the screen. */
+  readonly isInSight: (id: string) => boolean;
+  readonly bring: (ids: readonly string[]) => void;
+};
+export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: TellingOptions) {
   const way = (): Way => ({ route: routeFor(editor.diagram()), measure: editor.measure });
   /** The text of a group as the page has it now, and the page where all that it is about has its keys. */
   type Now = { readonly page: Page; readonly group: Shape };
@@ -158,6 +168,8 @@ export function tellingCommands(editor: Editor, stamp: (things: readonly Thing[]
     const group = toldAround(editor.page(), editor.selection());
     return group === undefined ? undefined : nowOf(editor.page(), group).group;
   };
+  /** The page before somebody began to type in the text of a group, and after the last letter. */
+  let writing: { group: string; before: Page; after: Page; step: string } | undefined;
   const thingsIn = (text: string): readonly Thing[] => {
     const home = { ...way(), layer: editor.layer() };
     // The screens of a flow are no parts of anything
@@ -191,6 +203,52 @@ export function tellingCommands(editor: Editor, stamp: (things: readonly Thing[]
       if (now.group.told?.text === text) return;
       const page = retold(now.page, now.group, text, way());
       editor.edit(() => page, { select: [group.id] });
+    },
+    /** The group of what is chosen, or else the only one on the page: its text can stand beside the drawing. */
+    toldHere(): Shape | undefined {
+      const chosen = told();
+      if (chosen !== undefined) return chosen;
+      const [group, ...others] = editor.page().things.filter(isTeller);
+      return group === undefined || others.length > 0
+        ? undefined
+        : nowOf(editor.page(), group).group;
+    },
+    /**
+     * The text of a group while it is typed. All until `endWriting` is one step, and each time the page is made of the one
+     * before it: what a half-typed name took away is there again with its place and look. Throws a `DiagramError`.
+     */
+    write(id: string, text: string): void {
+      const page = editor.page();
+      if (writing?.group !== id || writing.after !== page)
+        writing = { group: id, before: page, after: page, step: `write ${newId()}` };
+      const { before, step } = writing;
+      const group = before.things.find((thing) => thing.id === id);
+      if (group === undefined || !isTeller(group) || editor.state().fixed) return;
+      const now = nowOf(before, group);
+      const next =
+        now.group.told?.text === text ? before : retold(now.page, now.group, text, way());
+      const wasInSight = isInSight(id);
+      editor.edit(() => next, { group: step });
+      writing = { ...writing, after: editor.page() };
+      // It grows out of sight while it is written. Who looks at a part of it goes on to do so
+      if (wasInSight) bring([id]);
+    },
+    endWriting(): void {
+      writing = undefined;
+    },
+    /** Puts all that is seen on the page into a group with a text of Mermaid, so that both can be changed. */
+    makeTold(): void {
+      const page = editor.page();
+      const { scope, header } = drawnOn(page);
+      const empty = newShape('group', editor.layer(), { x: 0, y: 0, width: 0, height: 0 });
+      const found = scribed(header, scope, { ...way(), layer: empty.id });
+      if (found === undefined || found.keys.size === 0)
+        throw new DiagramError('nothing on the page can be told in Mermaid');
+      const group: Shape = { ...empty, told: { text: found.text } };
+      const things = [...page.things, group];
+      const whole = { family: familyOf(things), things: scope.things };
+      const next = refitted(gathered({ ...page, things }, group, whole, found.keys), group.id);
+      editor.edit(() => next, { select: [group.id] });
     },
   };
 }

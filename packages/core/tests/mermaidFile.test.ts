@@ -16,7 +16,7 @@ flowchart LR
   door["Front door"] --> hall{Anyone?}
   hall -- yes --> room
 `;
-const ER = 'erDiagram\n  ORDER ||--o{ LINE : has\n';
+const CALLS = 'sequenceDiagram\n  Shop->>Bank: pay\n';
 
 /** Writes on what is chosen. */
 const write = ({ editor }: Pick<Told, 'editor'>, text: string): void => {
@@ -66,14 +66,13 @@ test('an empty page has nothing to write', () => {
   expect(() => writeMermaid(newDiagram())).toThrow(DiagramError);
   expect(() => writeMermaid(newDiagram(), { page: 3 })).toThrow(RangeError);
 });
-test('a kind that is only read is written as it was, until it is changed', async () => {
-  const before = await readDiagram(ER);
-  expect(writeMermaid(before)).toBe(ER);
+test('a sequence that is changed on the page is still one in the file', async () => {
+  const before = await readDiagram(CALLS);
+  expect(writeMermaid(before)).toBe(CALLS);
   const editor = open(before);
-  editor.editor.select([editor.shape('LINE').id]);
-  write(editor, 'ITEM');
-  const text = writeMermaid(editor.editor.diagram());
-  expect([text.startsWith('flowchart '), text.includes('ITEM')]).toEqual([true, true]);
+  editor.editor.select([editor.shape('Bank').id]);
+  write(editor, 'Till');
+  expect(writeMermaid(editor.editor.diagram())).toBe(CALLS.replace('Bank', 'Till'));
 });
 
 const told = (diagram: Diagram): string[] =>

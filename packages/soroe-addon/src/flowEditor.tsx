@@ -2,10 +2,17 @@
 /** @jsxImportSource preact */
 import { scenariosOf } from '@meguri-dev/core';
 import { Button, Muted, Notice, Select } from '@najimu/ui/preact';
-import { emit, indexEntries, on, storyFrame } from '@soroe/soroe/preview-api';
-import { DiagramEditor, writeDiagram, type Diagram, type ScreenChoice } from 'meguri/preact';
+import { emit, indexEntries, on } from '@soroe/soroe/preview-api';
+import {
+  DiagramEditor,
+  writeDiagram,
+  type Catalog,
+  type Diagram,
+  type ScreenChoice,
+} from 'meguri/preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { homeCatalog, screens } from './catalog';
 import { EVENTS, type Here, type Problem, type Save, type Saved } from './events';
 import { FlowList } from './flowList';
 import { languageNow } from './language';
@@ -36,21 +43,6 @@ function screenList({ pages }: Diagram, after: (name: string, until: number) => 
   );
 }
 
-/** The name comes from the file: only a story of this catalog is shown. */
-function screens(name: string): HTMLElement | undefined {
-  const { id, until } = storyNamed(name);
-  const story = storiesNow().find((one) => one.id === id);
-  if (story === undefined) {
-    const text = document.createElement('p');
-    text.className = s['missing'] ?? '';
-    text.textContent = wordsFor(languageNow()).unknownStory(id);
-    return text;
-  }
-  const frame = storyFrame(id, { until });
-  frame.title = `${story.title}: ${story.name}`;
-  return frame;
-}
-
 export type Flow = {
   /** The file, as `JSON.stringify` writes it. */
   readonly content: string;
@@ -65,6 +57,8 @@ export type Flow = {
   readonly onEdit?: ((unsaved: Diagram | undefined) => void) | undefined;
   /** For a part of a page, which has a title over it already. Left out, it is the title of the page. */
   readonly title?: string | undefined;
+  /** The play functions that failed, in words. */
+  readonly failed?: readonly string[] | undefined;
 };
 /** `now` has what was not saved yet, too. */
 export type First = { readonly now: Diagram; readonly saved: Diagram };
@@ -129,6 +123,13 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
   }, [diagram, isChanged, onEdit]);
   const language = languageNow();
   const words = wordsFor(language);
+  const [home, setHome] = useState<Catalog | undefined>(undefined);
+  useEffect(() => {
+    const read = async (): Promise<void> => {
+      setHome(await homeCatalog(words.here));
+    };
+    void read();
+  }, [words]);
   const save = (now: Diagram): void => {
     const text = writeDiagram(now);
     flow.onSave(again(text));
@@ -197,6 +198,14 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
           ) : null}
         </Notice>
       )}
+      {flow.failed === undefined || flow.failed.length === 0 ? null : (
+        <Notice tone="warning">
+          {flow.failed.map((text) => (
+            <div key={text}>{text}</div>
+          ))}
+          {words.playsMissing}
+        </Notice>
+      )}
       <DiagramEditor
         className={s['editor'] ?? ''}
         label={title}
@@ -207,6 +216,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
         screens={screens}
         {...(chosen === undefined ? {} : { scenario: chosen })}
         screenList={screenList(diagram, words.after)}
+        {...(home === undefined ? {} : { catalogs: [home] })}
         {...(server === undefined ? {} : { onSave: save })}
         {...(server?.author === undefined ? {} : { author: server.author })}
       />

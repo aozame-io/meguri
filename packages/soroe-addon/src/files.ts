@@ -98,7 +98,7 @@ async function writeCode(file: string, code: string): Promise<void> {
   await Bun.write(file, code);
 }
 
-/** The root of the project. Soroe does not tell its addons, and `soroe build --cwd <dir>` runs elsewhere. */
+/** The root of the project. Soroe up to 0.1.0-alpha.9 does not tell its addons, and `soroe build --cwd <dir>` runs elsewhere. */
 export function rootOf(args: string[]): string {
   const { values } = parseArgs({ args, options: { cwd: { type: 'string' } }, strict: false });
   return resolve(typeof values.cwd === 'string' ? values.cwd : '.');
