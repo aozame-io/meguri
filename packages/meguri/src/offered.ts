@@ -271,3 +271,23 @@ export function partsFor(wanted: string, parts: readonly SetPart[]): SetPart[] {
     .toSorted((a, b) => a.rank - b.rank)
     .map(({ part }) => part);
 }
+
+/**
+ * Whether what was found in the sets stands above our own shapes: when it is called so, and ours are only used for it.
+ * “s3” is a logo before it is any storage, while “user” is a shape of ours before it is one of many pictures.
+ */
+export function areSetsFirst(
+  wanted: string,
+  { found, parts }: { found: readonly string[]; parts: readonly SetPart[] },
+  words: DiagramWords,
+): boolean {
+  const asked = askedIn(wanted);
+  const isCalled = (...names: readonly (string | undefined)[]): boolean => {
+    const known = folded(names.join(' '));
+    return isKnown(known, wordsIn(known), asked);
+  };
+  return (
+    parts.some(({ name }) => isCalled(name)) &&
+    !found.some((shape) => isCalled(words.shapeNames[shape], SHAPE_NAMES[shape]))
+  );
+}

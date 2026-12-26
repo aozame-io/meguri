@@ -706,7 +706,7 @@ keeps the name it had: opened in draw.io again, it has the pictures of draw.io.
 
 “Cloud” in the list has what a system in a cloud is made of: virtual machines, functions, containers, storage, queues,
 gateways and more. “Kubernetes” has pods, services, volumes and the rest of a cluster. They belong to no provider, but
-“Find a shape” knows the names of many services too: “s3” finds “Object storage”.
+“Find a shape” knows the names of many services too: “s3” finds “Object storage”, below the logo of Amazon S3 where the app has that.
 
 A `.drawio` file with icons of AWS, Azure, Google Cloud or Kubernetes shows the picture of ours for the same kind of thing, in
 the color of the icon, and keeps the name: opened in draw.io again, it has its icons. Icons that have no such picture are
