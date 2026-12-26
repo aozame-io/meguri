@@ -17,6 +17,7 @@ import {
 import { Button, Choice } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 
 import s from './panel.module.css';
@@ -49,101 +50,107 @@ export function ContainerPart({
   const side = hasSideTitle(shape) ? 'left' : 'top';
   return (
     <section className={s['part']} aria-label={words.container}>
-      <h3 className={s['title']}>{words.container}</h3>
-      {all.length === 0 ? null : (
-        <ChooseRow
-          label={words.isIn}
-          value={now ?? ''}
-          options={[
-            ['', words.noContainer],
-            ...all.map((one, i) => [one.id, nameOf(one, i)] as const),
-          ]}
-          onChange={(id) => commands.putInto(id === '' ? undefined : id)}
-        />
-      )}
-      {all.find(({ id }) => id === now)?.scrolls === undefined ? null : (
-        <Choice
-          type="checkbox"
-          checked={shape.stays === true}
-          onChange={(stays: boolean) => set((one) => ({ ...one, stays: stays || undefined }))}
-        >
-          {words.stays}
-        </Choice>
-      )}
-      {holds && !isLane(shape) ? (
-        <Choice
-          type="checkbox"
-          checked={shape.container}
-          onChange={(container: boolean) =>
-            set((one) => (!canHold(one) || isLane(one) ? one : { ...one, container }))
-          }
-        >
-          {words.holds}
-        </Choice>
-      ) : null}
-      {shape.container && canStack(shape) ? (
-        <Choice
-          type="checkbox"
-          checked={shape.clips === true}
-          onChange={(clips: boolean) =>
-            set((one) => (canStack(one) ? { ...one, clips: clips || undefined } : one))
-          }
-        >
-          {words.clips}
-        </Choice>
-      ) : null}
-      {shape.container && canStack(shape) ? (
-        <ChooseRow
-          label={words.scrolls}
-          value={(shape.clips === true ? shape.scrolls : undefined) ?? 'none'}
-          options={SCROLL_WAYS.map((way) => [way, words.scrollWays[way]] as const)}
-          onChange={(way) => {
-            // What scrolls is cut off at the edges too
-            const change = way === 'none' ? { scrolls: undefined } : { scrolls: way, clips: true };
-            set((one) => (one.container && canStack(one) ? { ...one, ...change } : one));
-          }}
-        />
-      ) : null}
-      {shape.container ? (
-        <Button size="s" onClick={() => commands.fold(!shape.collapsed)}>
-          {shape.collapsed ? words.unfold : words.fold}
-        </Button>
-      ) : null}
-      {isLane(shape) ? (
-        <>
+      <Fold
+        editor={editor}
+        title={words.container}
+        isSet={now !== undefined || shape.container || isLane(shape)}
+      >
+        {all.length === 0 ? null : (
           <ChooseRow
-            label={words.titleAt}
-            value={side}
+            label={words.isIn}
+            value={now ?? ''}
             options={[
-              ['top', words.titleSides.top],
-              ['left', words.titleSides.left],
+              ['', words.noContainer],
+              ...all.map((one, i) => [one.id, nameOf(one, i)] as const),
             ]}
-            onChange={(to) =>
-              set((one) =>
-                withTitle(one, { textLook: { ...one.textLook, sideways: to === 'left' } }),
-              )
-            }
+            onChange={(id) => commands.putInto(id === '' ? undefined : id)}
           />
-          <NumberRow
-            label={words.titleSize}
-            value={titleOf(shape.box.width, shape.box.height, paramsOf(shape))}
-            min={isTable(shape) ? 0 : 1}
-            max={400}
-            onChange={(startSize) =>
-              set((one) => withTitle(one, { params: { ...one.params, startSize } }), 'title')
+        )}
+        {all.find(({ id }) => id === now)?.scrolls === undefined ? null : (
+          <Choice
+            type="checkbox"
+            checked={shape.stays === true}
+            onChange={(stays: boolean) => set((one) => ({ ...one, stays: stays || undefined }))}
+          >
+            {words.stays}
+          </Choice>
+        )}
+        {holds && !isLane(shape) ? (
+          <Choice
+            type="checkbox"
+            checked={shape.container}
+            onChange={(container: boolean) =>
+              set((one) => (!canHold(one) || isLane(one) ? one : { ...one, container }))
             }
-          />
-          <ColorRow
-            label={words.body}
-            value={shape.look.body}
-            standard="#ffffff"
-            words={words}
-            onChange={(body) => {
-              editor.edit((page) => withLook(page, ids, { body }), { group: 'body' });
+          >
+            {words.holds}
+          </Choice>
+        ) : null}
+        {shape.container && canStack(shape) ? (
+          <Choice
+            type="checkbox"
+            checked={shape.clips === true}
+            onChange={(clips: boolean) =>
+              set((one) => (canStack(one) ? { ...one, clips: clips || undefined } : one))
+            }
+          >
+            {words.clips}
+          </Choice>
+        ) : null}
+        {shape.container && canStack(shape) ? (
+          <ChooseRow
+            label={words.scrolls}
+            value={(shape.clips === true ? shape.scrolls : undefined) ?? 'none'}
+            options={SCROLL_WAYS.map((way) => [way, words.scrollWays[way]] as const)}
+            onChange={(way) => {
+              // What scrolls is cut off at the edges too
+              const change =
+                way === 'none' ? { scrolls: undefined } : { scrolls: way, clips: true };
+              set((one) => (one.container && canStack(one) ? { ...one, ...change } : one));
             }}
           />
-        </>
-      ) : null}
+        ) : null}
+        {shape.container ? (
+          <Button size="s" onClick={() => commands.fold(!shape.collapsed)}>
+            {shape.collapsed ? words.unfold : words.fold}
+          </Button>
+        ) : null}
+        {isLane(shape) ? (
+          <>
+            <ChooseRow
+              label={words.titleAt}
+              value={side}
+              options={[
+                ['top', words.titleSides.top],
+                ['left', words.titleSides.left],
+              ]}
+              onChange={(to) =>
+                set((one) =>
+                  withTitle(one, { textLook: { ...one.textLook, sideways: to === 'left' } }),
+                )
+              }
+            />
+            <NumberRow
+              label={words.titleSize}
+              value={titleOf(shape.box.width, shape.box.height, paramsOf(shape))}
+              min={isTable(shape) ? 0 : 1}
+              max={400}
+              onChange={(startSize) =>
+                set((one) => withTitle(one, { params: { ...one.params, startSize } }), 'title')
+              }
+            />
+            <ColorRow
+              label={words.body}
+              value={shape.look.body}
+              standard="#ffffff"
+              words={words}
+              onChange={(body) => {
+                editor.edit((page) => withLook(page, ids, { body }), { group: 'body' });
+              }}
+            />
+          </>
+        ) : null}
+      </Fold>
     </section>
   );
 }

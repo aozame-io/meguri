@@ -60,7 +60,11 @@ export async function spreadLines(steps: Steps): Promise<void> {
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}');
   await openFormat(canvas, userEvent);
   await expect(apart()).toBe(24);
-  const lines = await canvas.findByRole('spinbutton', { name: /^Line height/u });
+  // The panel follows what is chosen a moment later
+  await waitFor(() =>
+    expect(canvas.getByRole('spinbutton', { name: /^Line height/u })).toHaveValue(1.7),
+  );
+  const lines = canvas.getByRole('spinbutton', { name: /^Line height/u });
   await userEvent.clear(lines);
   await userEvent.type(lines, '0.9');
   await waitFor(() => expect(apart()).toBe(13));

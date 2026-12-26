@@ -4,10 +4,11 @@ import type { Page } from '@meguri-dev/core';
 import { PICTURES, picturesOf } from '@meguri-dev/core/internal';
 
 import { useRef } from '#jsx';
-import { Button, Disclosure } from '#najimu-ui';
+import { Button } from '#najimu-ui';
 
 import { filesOf, type FieldEvent } from './events';
 import { ChooseRow, NumberRow } from './fields';
+import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
 import { mmOf, paperFrom, PAPERS, type Paper } from './sheets';
 
@@ -76,78 +77,72 @@ export function SheetPart({ editor, words }: PanelProps) {
   );
   return (
     <section className={s['part']} aria-label={words.sheets}>
-      <Disclosure
+      <Fold
+        editor={editor}
         title={words.sheets}
-        level={3}
-        open={paper !== undefined || backdrop !== undefined}
+        isSet={paper !== undefined || backdrop !== undefined}
       >
-        <div className={s['inside']}>
-          <ChooseRow
-            label={words.paper}
-            value={paper === undefined ? NONE : (nameOf(paper) ?? OTHER)}
-            options={[
-              [NONE, words.noSheets],
-              ...Object.keys(PAPERS).map((name) => [name, name] as const),
-              ...(paper !== undefined && nameOf(paper) === undefined
-                ? [[OTHER, words.otherSheet] as const]
-                : []),
-            ]}
-            onChange={(to) => {
-              if (to === NONE) set({ paper: undefined });
-              if (!isPaper(to)) return;
-              const isWide = paper !== undefined && paper.width > paper.height;
-              set({ paper: isWide ? turned(sheetOf(to)) : sheetOf(to) });
-            }}
-          />
-          {paper === undefined ? null : (
-            <>
-              {side('width', words.sheetWidth, paper)}
-              {side('height', words.sheetHeight, paper)}
-              <Button size="s" onClick={() => set({ paper: turned(paper) })}>
-                {words.turnSheet}
-              </Button>
-            </>
-          )}
-          <ChooseRow
-            label={words.behindPage}
-            value={
-              backdrop === undefined
-                ? NONE
-                : 'image' in backdrop
-                  ? PICTURE
-                  : `page ${backdrop.page}`
-            }
-            options={[
-              [NONE, words.nothingBehind],
-              ...(picture === undefined ? [] : [[PICTURE, words.pictureBehind] as const]),
-              ...others.map(({ id, name }) => [`page ${id}`, name] as const),
-            ]}
-            onChange={(to) => {
-              if (to === NONE) set({ backdrop: undefined });
-              if (to.startsWith('page ')) set({ backdrop: { page: to.slice('page '.length) } });
-            }}
-          />
-          {picture === undefined ? null : (
-            <>
-              {place('width', words.pictureWidth, picture)}
-              <div className={s['pairs']}>
-                {place('x', words.x, picture)}
-                {place('y', words.y, picture)}
-              </div>
-            </>
-          )}
-          <Button size="s" onClick={() => fileRef.current?.click()}>
-            {words.choosePicture}
-          </Button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept={PICTURES}
-            hidden
-            onChange={(event: FieldEvent) => void bring(filesOf(event))}
-          />
-        </div>
-      </Disclosure>
+        <ChooseRow
+          label={words.paper}
+          value={paper === undefined ? NONE : (nameOf(paper) ?? OTHER)}
+          options={[
+            [NONE, words.noSheets],
+            ...Object.keys(PAPERS).map((name) => [name, name] as const),
+            ...(paper !== undefined && nameOf(paper) === undefined
+              ? [[OTHER, words.otherSheet] as const]
+              : []),
+          ]}
+          onChange={(to) => {
+            if (to === NONE) set({ paper: undefined });
+            if (!isPaper(to)) return;
+            const isWide = paper !== undefined && paper.width > paper.height;
+            set({ paper: isWide ? turned(sheetOf(to)) : sheetOf(to) });
+          }}
+        />
+        {paper === undefined ? null : (
+          <>
+            {side('width', words.sheetWidth, paper)}
+            {side('height', words.sheetHeight, paper)}
+            <Button size="s" onClick={() => set({ paper: turned(paper) })}>
+              {words.turnSheet}
+            </Button>
+          </>
+        )}
+        <ChooseRow
+          label={words.behindPage}
+          value={
+            backdrop === undefined ? NONE : 'image' in backdrop ? PICTURE : `page ${backdrop.page}`
+          }
+          options={[
+            [NONE, words.nothingBehind],
+            ...(picture === undefined ? [] : [[PICTURE, words.pictureBehind] as const]),
+            ...others.map(({ id, name }) => [`page ${id}`, name] as const),
+          ]}
+          onChange={(to) => {
+            if (to === NONE) set({ backdrop: undefined });
+            if (to.startsWith('page ')) set({ backdrop: { page: to.slice('page '.length) } });
+          }}
+        />
+        {picture === undefined ? null : (
+          <>
+            {place('width', words.pictureWidth, picture)}
+            <div className={s['pairs']}>
+              {place('x', words.x, picture)}
+              {place('y', words.y, picture)}
+            </div>
+          </>
+        )}
+        <Button size="s" onClick={() => fileRef.current?.click()}>
+          {words.choosePicture}
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept={PICTURES}
+          hidden
+          onChange={(event: FieldEvent) => void bring(filesOf(event))}
+        />
+      </Fold>
     </section>
   );
 }

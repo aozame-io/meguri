@@ -19,6 +19,7 @@ import { ActionRows } from './actionRows';
 import { stepOf } from './actionSteps';
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, TextRow } from './fields';
+import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
 import type { DiagramWords } from './words';
 
@@ -194,6 +195,9 @@ function DataRows({ thing, words, set }: OneProps) {
   );
 }
 
+const isTold = ({ name, link, tooltip, data = [], placeholders }: About): boolean =>
+  [name, link, tooltip].some((one = '') => one !== '') || data.length > 0 || placeholders === true;
+
 /** Where a click on the chosen thing leads, and what is known about it. */
 export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing }) {
   const { editor, words, thing } = props;
@@ -205,26 +209,27 @@ export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing
   };
   return (
     <section className={s['part']} aria-label={words.about}>
-      <h3 className={s['title']}>{words.about}</h3>
-      {thing.kind === 'shape' && thing.component !== undefined ? null : (
-        <TextRow
-          key={`${thing.id} name`}
-          mayBeEmpty
-          label={words.name}
-          value={thing.name ?? ''}
-          onChange={(name) => set({ name: name === '' ? undefined : name }, 'name')}
-        />
-      )}
-      <LinkRows {...props} set={set} />
-      <TooltipRow thing={thing} words={words} set={set} />
-      <DataRows key={thing.id} thing={thing} words={words} set={set} />
-      <Choice
-        type="checkbox"
-        checked={thing.placeholders === true}
-        onChange={(placeholders: boolean) => set({ placeholders })}
-      >
-        {words.placeholders}
-      </Choice>
+      <Fold editor={editor} title={words.about} isSet={isTold(thing)}>
+        {thing.kind === 'shape' && thing.component !== undefined ? null : (
+          <TextRow
+            key={`${thing.id} name`}
+            mayBeEmpty
+            label={words.name}
+            value={thing.name ?? ''}
+            onChange={(name) => set({ name: name === '' ? undefined : name }, 'name')}
+          />
+        )}
+        <LinkRows {...props} set={set} />
+        <TooltipRow thing={thing} words={words} set={set} />
+        <DataRows key={thing.id} thing={thing} words={words} set={set} />
+        <Choice
+          type="checkbox"
+          checked={thing.placeholders === true}
+          onChange={(placeholders: boolean) => set({ placeholders })}
+        >
+          {words.placeholders}
+        </Choice>
+      </Fold>
     </section>
   );
 }

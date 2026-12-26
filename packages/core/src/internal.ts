@@ -130,7 +130,7 @@ export { routeFor } from './file/fresh';
 export { ARROW_KEYS, arrowOf, DASHES, dashName, keyOfArrow } from './looks';
 export { newId } from './id';
 export { type Jump, JUMPS } from './jump';
-export { type Flow, plain, richOf, SKETCH_FILLS, type SketchFill } from './model';
+export { type Flow, plain, richOf, SKETCH_FILLS, type SketchFill, TEXT_LOOK } from './model';
 export { MOST_RULES, RULE_SIGNS } from './rule';
 export { isBpmn, numberFor, wordIn, type WordOf, type WordParam } from './shapes/bpmnWords';
 export { ink, type Params, type Part } from './shapes/form';
