@@ -17,7 +17,9 @@ export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Pro
   const paint = within(await part.findByRole('group', { name: 'Paint 1' }));
   await expect(paint.getAllByRole('group')).toHaveLength(2);
   await userEvent.selectOptions(paint.getByRole('combobox', { name: 'Kind' }), 'lines');
-  await userEvent.type(paint.getByRole('spinbutton', { name: /^Angle/u }), '45');
+  // The fields of the gradient go first, and what is typed into them would go with them
   await waitFor(() => expect(paint.getByRole('spinbutton', { name: /^Gap/u })).toHaveValue(12));
+  await userEvent.type(paint.getByRole('spinbutton', { name: /^Angle/u }), '45');
+  await waitFor(() => expect(paint.getByRole('spinbutton', { name: /^Angle/u })).toHaveValue(45));
   await expect(paint.queryByRole('group')).toBeNull();
 }
