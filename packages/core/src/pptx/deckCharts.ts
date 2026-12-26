@@ -7,7 +7,7 @@ import { fillIn, strokeIn } from './deckLooks';
 import type { DeckWork } from './deckPart';
 import type { About, Placing } from './deckShapes';
 import { toldIn } from './deckText';
-import { allIn, deepIn, fromPoints, into, isOn, saying } from './deckXml';
+import { allIn, deepIn, into, isOn, letterSize, saying } from './deckXml';
 
 const KINDS: Readonly<Record<string, ChartKind>> = {
   barChart: 'column',
@@ -135,7 +135,7 @@ export function chartFrom(
   const beside = toldIn(letters, { ...source, styles: [into(letters, 'p', 'pPr')] });
   const paragraph = into(letters, 'p', 'pPr', 'defRPr');
   const ink = theme.inkIn(into(paragraph, 'solidFill'));
-  const size = fromPoints(paragraph?.attrs['sz']) ?? LETTERS;
+  const size = letterSize(paragraph?.attrs['sz']) ?? LETTERS;
   const title = into(file, 'chart', 'title');
   const rich = into(title, 'tx', 'rich');
   const head = toldIn(rich, {

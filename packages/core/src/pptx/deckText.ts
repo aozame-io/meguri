@@ -4,7 +4,17 @@ import type { Run, TextLook } from '../model';
 import { joined } from '../runs';
 import type { Sides } from '../stack';
 import type { DeckTheme, Ink, StyleOf } from './deckColors';
-import { allIn, fromPoints, into, isOn, partFrom, pixels, saying, tidy } from './deckXml';
+import {
+  allIn,
+  fromPoints,
+  into,
+  isOn,
+  letterSize,
+  partFrom,
+  pixels,
+  saying,
+  tidy,
+} from './deckXml';
 
 export type TextSource = {
   readonly theme: DeckTheme;
@@ -79,7 +89,7 @@ function lettersOf(own: Asked, { theme, linkOf }: TextSource): Letters {
   const baseline = partFrom(attr(own, 'baseline')) ?? 0;
   const isLinked = link !== undefined;
   return {
-    size: fromPoints(attr(own, 'sz')) ?? STANDARD_SIZE,
+    size: letterSize(attr(own, 'sz')) ?? STANDARD_SIZE,
     family: typeface ?? theme.font('+mn-lt') ?? 'Helvetica',
     bold: isOn(attr(own, 'b')),
     italic: isOn(attr(own, 'i')),

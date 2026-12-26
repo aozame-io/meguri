@@ -75,6 +75,11 @@ export function pixels(value: string | undefined): number | undefined {
 /** Hundredths of a point, for letters. */
 export const fromPoints = (value: string | undefined): number | undefined =>
   near(sound((read(value) / 100) * POINT));
+/** How large letters are. The format has room for 1 to 4,000 points; letters without a size could not be laid. */
+export const letterSize = (value: string | undefined): number | undefined => {
+  const size = fromPoints(value);
+  return size === undefined ? undefined : near(Math.min(4000 * POINT, Math.max(POINT, size)));
+};
 /** Parts of a whole, which are counted to 100,000 or written with a percent sign. */
 export const partFrom = (value: string | undefined): number | undefined =>
   value?.endsWith('%') === true

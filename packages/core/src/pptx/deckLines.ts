@@ -1,9 +1,10 @@
 /** Lines of a PowerPoint file: they stay tied to their shapes. */
-import { middle, turned, type Point } from '../canvas/geometry';
+import { distance, middle, turned, type Point } from '../canvas/geometry';
 import { newLine } from '../file/fresh';
 import type { XmlElement } from '../file/xml';
+import { routeOf } from '../lines/route';
 import { endAt, endOn, type End, type Line, type Thing } from '../model';
-import { familyOf, placeOf } from '../shapes/place';
+import { familyOf, placeOf, type Placed } from '../shapes/place';
 import { strokeOf } from './deckLooks';
 import type { DeckWork } from './deckPart';
 import { aboutOf, type Placing } from './deckShapes';
@@ -157,20 +158,34 @@ export function tied(
 ): Thing[] {
   if (loose.size === 0) return [...things];
   const family = familyOf(things);
-  const endFor = ({ number, at }: Loose, free: End): End => {
+  const endFor = ({ number, at }: Loose, apart: End): End => {
     const id = ids.get(number ?? '');
     const shape = id === undefined ? undefined : family.byId.get(id);
-    if (shape?.kind !== 'shape') return free;
+    if (shape?.kind !== 'shape') return apart;
     const placed = placeOf(family, shape);
     const part = partIn(placed, at);
     const near = { x: inside(part.x), y: inside(part.y) };
     const { width, height } = placed.box;
     const far = Math.hypot((part.x - near.x) * width, (part.y - near.y) * height);
-    return far > NEAR ? free : endAt(shape.id, { x: round(near.x), y: round(near.y) });
+    return far > NEAR ? apart : endAt(shape.id, { x: round(near.x), y: round(near.y) });
+  };
+  const find = (id: string): Placed | undefined => {
+    const shape = family.byId.get(id);
+    return shape?.kind === 'shape' ? placeOf(family, shape) : undefined;
+  };
+  /** One that goes the same way without its corners does not need them, and follows its shapes better so. */
+  const free = (line: Line): Line => {
+    if (line.route !== 'orthogonal' || line.via.length === 0) return line;
+    const alone = { ...line, via: [] };
+    const [as, by] = [routeOf(line, find), routeOf(alone, find)];
+    const isSame =
+      as.length === by.length &&
+      as.every((point, i) => distance(point, by[i] ?? { x: Number.NaN, y: 0 }) < 1);
+    return isSame ? alone : line;
   };
   return things.map((thing): Thing => {
     const own = loose.get(thing.id);
     if (own === undefined || thing.kind !== 'line') return thing;
-    return { ...thing, from: endFor(own.from, thing.from), to: endFor(own.to, thing.to) };
+    return free({ ...thing, from: endFor(own.from, thing.from), to: endFor(own.to, thing.to) });
   });
 }

@@ -14,7 +14,7 @@ const KIND = 'http://schemas.openxmlformats.org/officeDocument/2006/relationship
 export const emu = (pixels: number): string => String(Math.round(pixels * 9525));
 
 export type Box = readonly [x: number, y: number, width: number, height: number];
-export const xfrm = ([x, y, width, height]: Box, more = '', name = 'a:xfrm'): string =>
+const xfrm = ([x, y, width, height]: Box, more = '', name = 'a:xfrm'): string =>
   `<${name} ${more}><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(width)}" cy="${emu(height)}"/></${name}>`;
 export const preset = (name: string, guides: Readonly<Record<string, number>> = {}): string =>
   `<a:prstGeom prst="${name}"><a:avLst>${Object.entries(guides)
