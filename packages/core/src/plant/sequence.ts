@@ -103,7 +103,8 @@ export function readSequence(text: string): Script {
           kind: 'message',
           from: a,
           to: b,
-          label: numbers.before(saidIn(said)),
+          label: saidIn(said),
+          number: numbers.next(),
           start: headOf(start),
           end: headOf(end),
           isDashed: (line + rest).length > 1,
@@ -135,10 +136,11 @@ export function readSequence(text: string): Script {
       ({ said = '' }) => {
         const last = working.last();
         if (last === undefined) return null;
-        const label = numbers.before(saidIn(said));
         const to = last.by ?? last.id;
         const looks = { start: 'none', end: 'block', isDashed: true, begins: false, ends: true };
-        send({ kind: 'message', from: last.id, to, label, ...looks });
+        const label = saidIn(said);
+        const number = numbers.next();
+        send({ kind: 'message', from: last.id, to, label, number, ...looks });
         return true;
       },
     ],

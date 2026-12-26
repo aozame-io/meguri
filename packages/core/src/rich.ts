@@ -1,0 +1,25 @@
+/** Texts of which each piece can have a look of its own. */
+import type { ListKind } from './lists';
+
+/** A piece of a text with one look. What is left out is as the whole text is. */
+export type Run = {
+  readonly text: string;
+  readonly bold?: boolean | undefined;
+  readonly italic?: boolean | undefined;
+  readonly underline?: boolean | undefined;
+  readonly strike?: boolean | undefined;
+  readonly color?: string | undefined;
+  readonly size?: number | undefined;
+  readonly family?: string | undefined;
+  /** A color behind these letters. */
+  readonly back?: string | undefined;
+  /** Small, below or above the others. */
+  readonly level?: 'sub' | 'sup' | undefined;
+  /** For the line that begins with it. */
+  readonly align?: 'left' | 'center' | 'right' | undefined;
+  /** The same for a line with a dot or a number before it, and for how many steps further in it stands. */
+  readonly list?: ListKind | undefined;
+  readonly depth?: number | undefined;
+};
+/** A text with its line breaks (`\n`) in it. */
+export type RichText = readonly Run[];

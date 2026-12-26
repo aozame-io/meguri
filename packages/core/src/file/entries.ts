@@ -21,6 +21,7 @@ import { passageIn } from './passages';
 import { portsAs } from './ports';
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
+import { slotIn } from './slides';
 import { spacingIn } from './spacings';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
@@ -118,6 +119,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...columnsIn(thing.columns),
         ...clipsIn(thing),
         ...exportsIn(thing.exports),
+        ...slotIn(thing.slot),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

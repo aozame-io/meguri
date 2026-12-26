@@ -11,6 +11,7 @@ import { bare } from './lines';
 import { rewriteLines } from './lineScribe';
 import { nameAfter, renamed, renamesOf, type Renames } from './renames';
 import type { Rewritten, Saying } from './saying';
+import { scribedScore } from './sequenceScribe';
 import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
 
@@ -50,6 +51,7 @@ const SCRIBES: readonly Scribe[] = [
   },
 ];
 
+const SEQUENCE = /^sequenceDiagram\b/u;
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };
 
 /** What the text says, or nothing where it cannot be read. */
@@ -188,6 +190,11 @@ function mended(
 /** The text for what is in the scope now. Nothing for a kind of text that is only read. */
 export function scribed(whole: string, scope: Scope, home: Home): Scribed | undefined {
   const { open = '', inner = whole, close = '' } = FENCED.exec(whole)?.groups ?? {};
+  if (SEQUENCE.test(bare(inner).trimStart())) {
+    const told = tellingOf(inner, home);
+    const next = told && scribedScore(inner, scope, told, (text) => tellingOf(text, home));
+    return next === undefined ? undefined : { ...next, text: `${open}${next.text}${close}` };
+  }
   const scribe = scribeFor(inner);
   if (scribe === undefined) return undefined;
   const old = tellingOf(inner, home)?.things;
@@ -204,6 +211,9 @@ export const waysIn = (text: string): string =>
   [...bare(text).matchAll(/^\s*(?:flowchart(?:-elk)?|graph|direction)\s+(?<to>[A-Z]{2})\b/gmu)]
     .map(({ groups }) => groups?.['to'] ?? '')
     .join(' ');
+const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?? text;
+/** Whether places in the drawing mean something in the text: what is above comes first there. */
+export const isInOrder = (text: string): boolean => SEQUENCE.test(bare(innerOf(text)).trimStart());
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
-  scribeFor(FENCED.exec(text)?.groups?.['inner'] ?? text) !== undefined;
+  isInOrder(text) || scribeFor(innerOf(text)) !== undefined;

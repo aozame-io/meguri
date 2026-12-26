@@ -159,8 +159,18 @@ export function isDarkPage({ background }: Pick<Page, 'background'>): boolean {
   return parts !== undefined && luminanceOf(parts.rgb.map(linear)) < 0.18;
 }
 
+/** Whether the page is seen in its own colors in every theme. A slide is made for others, who are to see what was made. */
+export const isOwnPaper = (page: Pick<Page, 'background' | 'slide'>): boolean =>
+  page.slide !== undefined || isDarkPage(page);
+
+/** What lies around a slide. */
+const DESK = '#e4e5e8';
 /** The color of the page as the style of what lies behind the drawing on the screen. */
-export const paperStyle = ({ background }: Pick<Page, 'background'>): string | undefined =>
-  background === undefined
-    ? undefined
-    : `background: light-dark(${background}, ${darkOf(background)})`;
+export function paperStyle({
+  background,
+  slide,
+}: Pick<Page, 'background' | 'slide'>): string | undefined {
+  if (slide !== undefined) return `background: ${DESK}`;
+  if (background === undefined) return undefined;
+  return `background: light-dark(${background}, ${darkOf(background)})`;
+}

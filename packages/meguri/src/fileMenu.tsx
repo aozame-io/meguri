@@ -82,6 +82,7 @@ export function FileMenu(props: FileMenuProps) {
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
   const editor = stage?.editor;
+  const hasSlides = stage?.commands.hasSlides() === true;
   const nothing = (editor?.selection().length ?? 0) === 0;
   // The form that the drawing came in is the first
   const files = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
@@ -108,6 +109,15 @@ export function FileMenu(props: FileMenuProps) {
                   opens={xmlId}
                   onClick={() => {
                     if (stage !== undefined) setWritten(writtenNow(stage, written));
+                  }}
+                />
+                {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
+                <MenuItem
+                  title={hasSlides ? words.addSlide : words.makeSlides}
+                  onClick={() => {
+                    const count = editor?.diagram().pages.length ?? 0;
+                    const name = words.slideName(hasSlides ? count + 1 : 1);
+                    stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
                   }}
                 />
               </>

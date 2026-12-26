@@ -125,9 +125,12 @@ export type CatalogPartProps = PanelProps & {
   shape: Shape;
   given: FromCatalog;
   catalogs: readonly Catalog[];
+  /** Whether a field above this has all stories already. */
+  isChosenAbove: boolean;
 };
 /** The part of a catalog that a shape shows: which of its stories, and its props. */
-export function CatalogPart({ editor, words, shape, given, catalogs }: CatalogPartProps) {
+export function CatalogPart(all: CatalogPartProps) {
+  const { editor, words, shape, given, catalogs, isChosenAbove } = all;
   const catalog = catalogs.find(({ address }) => address === given.catalog);
   const part = catalog && partWith(catalog, given.story);
   // The story may be gone while the component is still there
@@ -147,6 +150,8 @@ export function CatalogPart({ editor, words, shape, given, catalogs }: CatalogPa
         <Muted>{words.catalogWanted(given.catalog)}</Muted>
       </section>
     );
+  // A screen that the app has beside its catalog, or a story that stops on its way
+  if (given.catalog === '' && part === undefined) return null;
   const { props } = given;
   const first = details?.stories.get(given.story)?.given ?? {};
   const set = (name: string, value: PropValue | undefined): void => {
@@ -168,7 +173,7 @@ export function CatalogPart({ editor, words, shape, given, catalogs }: CatalogPa
   return (
     <section className={s['part']} aria-label={words.catalogPart}>
       <h3 className={s['title']}>{near?.name ?? words.catalogPart}</h3>
-      {near === undefined ? null : (
+      {near === undefined || isChosenAbove ? null : (
         <ChooseRow
           label={words.story}
           value={given.story}

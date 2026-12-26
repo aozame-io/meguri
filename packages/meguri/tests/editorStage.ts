@@ -75,6 +75,7 @@ function send(name: string, target: Element, at: [number, number], mods: Mods = 
       clientX,
       clientY,
       pointerId: 1,
+      isPrimary: true,
       button: 0,
       pointerType: 'mouse',
       ...mods,

@@ -123,10 +123,9 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
-- A page that was made of a flowchart, a state diagram, a class diagram or an entity relationship diagram of Mermaid gives
+- A page that was made of a text of Mermaid gives
   that text again, with all that was changed on the page. Comments and the order stay as they were written.
-- Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them. So does a page with
-  a sequence diagram, once its texts or lines were changed on the page. Until then it gives its own text.
+- Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them.
 - Mermaid lays out the diagram itself. Places, sizes, shadows, pictures and texts beside the shapes are not in the file, and
   a form that Mermaid does not have becomes the nearest one. Keep the `.megu` file for these.
 
@@ -212,6 +211,10 @@ the page is only looked at there. The files are looked for in `src/`; the option
 
 Above the drawing is a list of the scenarios in the file. Below it all screens and moves are written as a list, with
 links to the stories. Where a screen has several stories, a built catalog lets you choose there which one is shown.
+
+The components of the catalog are listed below the shapes. Press one to put it on the page, and change its props in the
+panel: that is for this one place in the drawing, and the stories stay as they are. Here every text is shown, in any
+language. A screen that stops in the middle of a play function has no props to change.
 
 The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
@@ -302,7 +305,7 @@ drawing, for the group that is chosen or the only one on the page. The drawing f
   moved, and where the text turns the way that all goes, everything is laid out again.
 - What the text no longer names is taken away, with the lines that end there.
 
-Flowcharts, state diagrams, class diagrams and entity relationship diagrams of Mermaid go both ways: the text also follows what is changed on the page. Texts,
+The diagrams of Mermaid go both ways: the text also follows what is changed on the page. Texts,
 forms, colors, lines, shapes that are added or deleted and the boxes around them are told, and so is a shape that was put on
 the diagram or joined to it with a line. Only the statements that say something else now are written anew. Comments, the
 order and everything that the editor does not know stay as they were written. What Mermaid has no words for, such as places,
@@ -313,6 +316,9 @@ sizes and shadows, stays in the drawing.
 - The ends of a line have a meaning in a database (how many there are) and between classes (what one is to the other).
   An end that has none there becomes “exactly one”, or an open arrow.
 - In a state diagram every line is an arrow. Small circles without a text are where all begins and ends.
+- In a sequence diagram, the higher message comes first in the text, and the lifelines follow from left to right. A message
+  that is drawn in a frame is told in that frame. Only a line between two lifelines is a message. Colors of lifelines and
+  messages stay in the drawing.
 
 All that is typed until you leave the field is one step to go back. When a line cannot be read, its number is shown, and the
 drawing stays as it was.
@@ -1208,6 +1214,24 @@ A table, a class and a group count as one shape. A container is shown folded whe
 itself is not changed, and `readOnly` has the window too. In an app without the editor, `createExplorer` of
 `@meguri-dev/core` does the same.
 
+## Slides
+
+“Make slides” in the File menu makes the page a slide of 16 to 9, and the panel on the left gets a list of all slides. An
+empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slide comes after it.
+
+- The plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title,
+  one sentence, or a blank slide. The new slide comes after the one that is shown, with its size and background.
+- Drag a slide in the list to put it elsewhere. With the keyboard, the up and down arrows show the slide before or after,
+  with Alt they move it, and Delete removes it.
+- Press an empty place twice to write there. What an empty place says is only in the editor, not in pictures, on paper or
+  while presenting.
+- With nothing chosen, “Slide” in the panel on the right has the size (16 to 9 or 4 to 3, for all slides) and “Change the
+  layout”. Another layout keeps the texts that are written, also those it has no place for.
+- What is dragged lines up with the edges and the middle of the slide too.
+
+A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
+`.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+
 ## Presenting the pages
 
 “Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
@@ -1218,6 +1242,9 @@ as there is room. The button there fills the screen too, where the browser can d
 - A shape with a link to a page leads there with a press. With the keyboard, Enter chooses the first
   shape and Tab the next, and Enter on the one with the link goes there.
 - The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
+
+A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
+Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
 
 It shows the drawing as it was when it began, and `readOnly` has it too. In an app without the editor, `createPresenter`
 of `@meguri-dev/core` does the same.

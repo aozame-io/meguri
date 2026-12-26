@@ -185,6 +185,21 @@ description = "docs/ の props の表を、エディターのソースのコメ�
 depends = ["setup"]
 run = ["bun scripts/docs.ts --write", "bun fmt --no-script docs"]
 
+[tasks."site:dev"]
+description = "ガイドのサイト（site/。docs/ を VitePress で表示）を開く。アプリや見本は入らない"
+depends = ["setup"]
+run = "bunx --bun vitepress dev site"
+
+[tasks."site:build"]
+description = "公開するサイト（ガイド、アプリ、見本、カタログ）を site/.vitepress/dist に書き出す。行き先の無いリンクで落ちる"
+depends = ["setup"]
+run = "bun scripts/site.ts"
+
+[tasks."site:preview"]
+description = "書き出したサイトを配信する（http://localhost:4173/meguri/）"
+depends = ["setup"]
+run = "bunx --bun vitepress preview site"
+
 # --- ビルド --------------------------------------------------------------------
 
 [tasks."build:engine"]

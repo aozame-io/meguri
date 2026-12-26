@@ -3,6 +3,8 @@ coverage
 /dist
 /visual-report
 /native-report
+/site/.vitepress/cache
+/site/.vitepress/dist
 # cargo の出力
 target
 *.log
