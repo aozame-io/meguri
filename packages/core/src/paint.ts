@@ -5,7 +5,7 @@ import { isLane } from './shapes/lanes';
 import { CELL, TABLE } from './shapes/tables';
 
 const BLENDS = ['linear', 'radial', 'conic', 'diamond'] as const;
-const PATTERNS = ['dots', 'lines', 'grid', 'checks'] as const;
+const PATTERNS = ['dots', 'lines', 'grid', 'checks', 'grain'] as const;
 export const PAINT_KINDS = [...BLENDS, ...PATTERNS, 'color'] as const;
 export type PaintKind = (typeof PAINT_KINDS)[number];
 /** A color, and where it is on the way from 0 to 1. */

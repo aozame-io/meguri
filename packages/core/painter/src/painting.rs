@@ -4,7 +4,7 @@ use vello_common::TextureId;
 use vello_common::geometry::RectU16;
 use vello_common::kurbo::{Affine, Rect};
 use vello_common::paint::{ImageSource, TextureRegion};
-use vello_common::peniko::{Extend, Fill, ImageBrush, ImageQuality, ImageSampler};
+use vello_common::peniko::{Extend, Fill, ImageBrush, ImageQuality, ImageSampler, Mix};
 use vello_gpu::Scene;
 
 /// Letters that are smaller on the screen are only dust, and take the most time of a drawing that is seen as a whole.
@@ -75,11 +75,12 @@ impl<D: Drawer> Painting<'_, D> {
         let filter = group.filter.as_ref();
         let filter = filter.filter(|filter| crate::parts::spread(filter) * scale_of(at) > SHARP);
         self.is_blurred |= filter.is_some();
-        let is_layer = filter.is_some() || group.faint < 1.0;
+        let is_mixed = group.mix != Mix::Normal;
+        let is_layer = filter.is_some() || group.faint < 1.0 || is_mixed;
         if is_layer {
             let faint = (group.faint < 1.0).then_some(group.faint);
             self.scene
-                .push_layer(None, None, faint, None, filter.cloned());
+                .push_layer(None, is_mixed.then(|| group.mix.into()), faint, None, filter.cloned());
         }
         let done = group.parts.iter().try_for_each(|part| self.part(part, at));
         if is_layer {

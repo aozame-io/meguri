@@ -3,6 +3,7 @@ import { ARROW_NAMES } from './arrowWords';
 import { BORDER_WORDS } from './borderWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
 import { BPMN_WORDS } from './bpmnWords';
+import { CAST_WORDS } from './castWords';
 import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
@@ -61,6 +62,7 @@ export const en: DiagramWords = {
   ...INSPECT_WORDS.en,
   ...KIT_WORDS.en,
   ...BORDER_WORDS.en,
+  ...CAST_WORDS.en,
   ...EXPORT_WORDS.en,
   ...PAINT_WORDS.en,
   ...WAY_WORDS.en,

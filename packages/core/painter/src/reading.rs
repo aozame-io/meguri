@@ -4,7 +4,7 @@ use std::cell::Cell;
 use vello_common::color::{DynamicColor, parse_color};
 use vello_common::filter_effects::Filter;
 use vello_common::kurbo::{Affine, BezPath, Cap, Join, Rect, Shape, Stroke};
-use vello_common::peniko::{Color, Fill, Gradient};
+use vello_common::peniko::{Color, Fill, Gradient, Mix};
 
 /// What the page wrote is something else than what is read here.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -139,9 +139,33 @@ impl<'a> Reader<'a> {
             _ => Err(Unread),
         }
     }
+    /// In the order of `MIXES` in `packages/core/src/effects.ts`.
+    fn mix(&mut self) -> Read<Mix> {
+        const ALL: [Mix; 16] = [
+            Mix::Normal,
+            Mix::Multiply,
+            Mix::Screen,
+            Mix::Overlay,
+            Mix::Darken,
+            Mix::Lighten,
+            Mix::ColorDodge,
+            Mix::ColorBurn,
+            Mix::HardLight,
+            Mix::SoftLight,
+            Mix::Difference,
+            Mix::Exclusion,
+            Mix::Hue,
+            Mix::Saturation,
+            Mix::Color,
+            Mix::Luminosity,
+        ];
+        let number = self.count()?;
+        ALL.get(number as usize).copied().ok_or(Unread)
+    }
     fn group(&mut self) -> Read<Group> {
         let at = Affine::new(self.reals()?);
         let faint = self.part()?;
+        let mix = self.mix()?;
         let clip = if self.count()? == 1 {
             Some((self.path()?, self.rule()?))
         } else {
@@ -152,6 +176,7 @@ impl<'a> Reader<'a> {
             parts: self.parts()?,
             at,
             faint,
+            mix,
             clip,
             filter,
         })
@@ -203,7 +228,6 @@ impl<'a> Reader<'a> {
         let number = self.count()?;
         let group = Group {
             parts: self.parts()?,
-            faint: 1.0,
             ..Group::default()
         };
         Ok(Some((number, group.into())))
@@ -220,7 +244,7 @@ mod tests {
     fn a_thing_is_read_with_all_that_lies_in_it() {
         let numbers = [
             7.0, // the number of the thing
-            1.0, 1.0, 0.0, 0.0, 1.0, 10.0, 20.0, 0.5, 0.0, 0.0, // a group, moved and faint
+            1.0, 1.0, 0.0, 0.0, 1.0, 10.0, 20.0, 0.5, 1.0, 0.0, 0.0, // a group, moved, faint and mixed
             2.0, 0.0, 1.0, 1.0, 1.0, 0.5, 2.0, 4.0, 1.0, 1.0, 0.0, 0.0, 2.0, 6.0, 3.0,
             0.0, // a form
             3.0, 4.0, 12.0, 0.0, 0.0, 50.0, 12.0, // letters
@@ -238,6 +262,7 @@ mod tests {
         let What::Group(group) = &thing.parts[0].what else {
             panic!("it has a group in it")
         };
+        assert_eq!(group.mix, Mix::Multiply);
         let [form, letters] = &group.parts[..] else {
             panic!("there are two parts in it")
         };

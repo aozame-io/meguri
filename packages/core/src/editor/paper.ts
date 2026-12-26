@@ -61,7 +61,13 @@ export function createPaper(
               ]),
             ]),
         ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
-        mark('g', { transform, 'data-unseen': isDrawn ? '' : undefined }, things, 'things'),
+        // Colors mix with those of other things, and not with the paper
+        mark(
+          'g',
+          { transform, 'data-unseen': isDrawn ? '' : undefined, style: 'isolation:isolate' },
+          things,
+          'things',
+        ),
       ]),
     );
   };
