@@ -140,3 +140,29 @@ export function Flow() {
 - 不传 `settings` 时，该种类的每项数据都有一个文本输入框，以数据的名称命名。
 - 画笔、从文本插入和自带模板不会显示。通过 `templates` 传入的应用模板仍可使用。
 - 这只是限制了列表，并不会阻止其他图形进入文件。粘贴的内容或在别处绘制的内容会保留，但不算作步骤。
+
+## 规定哪些步骤可以连接，以及检查错误
+
+在 `workflow` 中与 `steps` 一起传入 `joins` 和 `check`。编辑器遵守 `joins` 的规则，并显示 `check` 找到的问题。
+
+```ts file=rules.ts
+import type { WorkflowOptions } from 'meguri/react';
+
+/** Nothing goes into a request, and nothing on from the end. */
+export const joins: WorkflowOptions['joins'] = (from, to) =>
+  from.kind !== 'end' && to.kind !== 'request';
+
+export const check: WorkflowOptions['check'] = ({ steps, lines }) => [
+  ...(steps.some(({ kind }) => kind === 'end') ? [] : [{ text: 'The flow has no end.' }]),
+  ...steps
+    .filter(({ id, kind }) => kind !== 'end' && !lines.some(({ from }) => from === id))
+    .map(({ id, text }) => ({ on: id, text: `Nothing comes after “${text}”.` })),
+  ...lines
+    .filter(({ from, to }) => from === undefined || to === undefined)
+    .map(({ id }) => ({ on: id, text: 'This line ends at no step.' })),
+];
+```
+
+- `joins` 回答是否可以从一个步骤向另一个步骤画线。画线时，不能连接的步骤会显示红框，在那里松开则不会生成线。步骤旁边的箭头只会添加允许接在后面的步骤；后面不能接任何步骤时，不显示箭头。对于尚未创建的步骤也会询问，此时 `id` 为 `''`。
+- `check` 在每次编辑后接收当前页面的工作流，形式与 `workflowOf` 相同。把发现的问题写在 `text` 中，在 `on` 中填入步骤或线的 id，图上的对应位置就会出现标记。没有选中任何内容时，面板会列出所有问题，点按即可跳转到该处。
+- 两者都不会阻止保存有错误的图，因为工作流常常会在未完成时保存。粘贴的内容，或在制定规则之前绘制的内容，也可能不符合 `joins`。运行工作流之前，请在服务器上也用 `check?.(workflowOf(diagram))` 检查。

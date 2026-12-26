@@ -4,8 +4,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps, type WorkflowOptions } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { chooseApprover } from './diagramWorkflow';
-import { approvalSteps, expenses } from './sampleWorkflow';
+import { chooseApprover, goToMistake } from './diagramWorkflow';
+import { approvalSteps, check, expenses, joins, unfinished } from './sampleWorkflow';
 
 import s from './workflow.module.css';
 
@@ -45,4 +45,13 @@ const askWho: WorkflowOptions['settings'] = (chosen, change) =>
 export const Approval: Story = {
   args: { workflow: { steps: approvalSteps, settings: askWho } },
   play: inEnglish(chooseApprover),
+};
+
+/** The app says which steps a line may join, and what is still wrong: with a sign on the drawing, and in a list whose lines lead there. */
+export const Mistakes: Story = {
+  args: {
+    defaultDiagram: unfinished,
+    workflow: { steps: approvalSteps, settings: askWho, joins, check },
+  },
+  play: inEnglish(goToMistake),
 };

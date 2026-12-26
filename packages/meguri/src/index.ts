@@ -59,6 +59,7 @@ export {
   type WorkflowDraft,
   type WorkflowLine,
   workflowOf,
+  type WorkflowProblem,
   type WorkflowStep,
   writeDiagram,
   writeDrawio,

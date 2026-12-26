@@ -1,7 +1,7 @@
 /** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
 import type { Diagram } from '../model';
-import type { WorkflowRules } from '../workflow/editing';
+import type { WorkflowRules } from '../workflow/workflow';
 import type { Commands, Stamp } from './commands';
 import type { MenuAsked } from './doubleClick';
 import type { Editor } from './editor';
