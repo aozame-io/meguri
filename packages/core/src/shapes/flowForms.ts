@@ -5,7 +5,7 @@ import { closed, CLOSE, curve, jump, line, open } from './path';
 export const FLOW_FORMS = {
   document: {
     outline(w, h, params) {
-      const wave = Math.min(params['size'] ?? 0.3, 1) * h;
+      const wave = lengthOf(params, 'size', 0.3, 1) * h;
       const foot = h - wave / 2;
       return [
         jump(0, 0),
@@ -20,7 +20,7 @@ export const FLOW_FORMS = {
       x: 0,
       y: 0,
       width: w,
-      height: h * (1 - Math.min(params['size'] ?? 0.3, 1)),
+      height: h * (1 - lengthOf(params, 'size', 0.3, 1)),
     }),
   },
   process: {
@@ -70,7 +70,7 @@ export const FLOW_FORMS = {
   },
   offPageConnector: {
     outline(w, h, params) {
-      const tip = Math.min(params['size'] ?? 0.375, 1) * h;
+      const tip = lengthOf(params, 'size', 0.375, 1) * h;
       return closed([0, 0], [w, 0], [w, h - tip], [w / 2, h], [0, h - tip]);
     },
   },
@@ -88,7 +88,7 @@ export const FLOW_FORMS = {
   },
   tape: {
     outline(w, h, params) {
-      const wave = Math.min(params['size'] ?? 0.4, 1) * h;
+      const wave = lengthOf(params, 'size', 0.4, 1) * h;
       const [top, foot] = [wave / 2, h - wave / 2];
       return [
         jump(0, top),

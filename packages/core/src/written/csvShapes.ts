@@ -1,6 +1,7 @@
 /** The shapes of the rows of a table with commas. They have no places yet. */
 import { broken, type Measure } from '../draw/text';
 import { heightOf } from '../draw/textLines';
+import { nameOfData } from '../file/about';
 import { readCell } from '../file/readCell';
 import { el, type XmlElement } from '../file/xml';
 import { newId } from '../id';
@@ -26,13 +27,25 @@ export const listOf = (text = ''): string[] =>
 export const withHtml = (style: string): string =>
   /(?:^|;)html=1(?:;|$)/u.test(style) ? style : `${style.replace(/;?$/u, ';')}html=1;`;
 
-/** The columns that are kept with a shape. In a file their names have to be names of attributes. */
-function dataOf(row: Row, ignored: ReadonlySet<string>): Record<string, string> {
-  const kept = [...row].filter(([name, value]) => !ignored.has(name) && value !== '');
-  return Object.fromEntries(
-    kept.map(([name, value]) => [name.replaceAll(/^[^a-z_]|[^\w.-]/giu, '_'), value]),
-  );
+/** What the data of a shape is called, by the columns that are kept with it: in a file these are names of attributes. */
+function dataNames(columns: readonly string[], ignored: ReadonlySet<string>): Map<string, string> {
+  const names = new Map<string, string>();
+  const taken = new Set<string>();
+  columns.forEach((column) => {
+    if (ignored.has(column) || names.has(column)) return;
+    const name = nameOfData(column, taken);
+    names.set(column, name);
+    taken.add(name);
+  });
+  return names;
 }
+const dataOf = (row: Row, names: ReadonlyMap<string, string>): Record<string, string> =>
+  Object.fromEntries(
+    [...names].flatMap(([column, name]) => {
+      const value = row.get(column) ?? '';
+      return value === '' ? [] : [[name, value]];
+    }),
+  );
 
 /** A cell as diagrams.net would make it, in the element with its columns. */
 function carried(label: string, cell: XmlElement, data: Record<string, string>): Thing {
@@ -103,7 +116,7 @@ export function shapesOf(csv: Csv, layer: string): RowShapes {
   });
   const holders = new Set(parents.filter((one) => one !== undefined));
   const values = named('vars');
-  const ignored = new Set(listOf(said('ignore')));
+  const names = dataNames(csv.columns, new Set(listOf(said('ignore'))));
   const [byStyle, byLabel] = [said('stylename'), said('labelname')];
   const label =
     said('label') ?? (csv.columns.includes('name') ? '%name%' : `%${csv.columns[0] ?? ''}%`);
@@ -122,7 +135,7 @@ export function shapesOf(csv: Csv, layer: string): RowShapes {
       el('mxGeometry', { as: 'geometry' }),
     ]);
     const data = {
-      ...dataOf(row, ignored),
+      ...dataOf(row, names),
       ...(link === undefined || link === '' ? {} : { link }),
     };
     const shape = carried(filled(ownLabel ?? label, row, values), cell, data);

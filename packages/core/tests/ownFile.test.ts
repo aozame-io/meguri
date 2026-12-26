@@ -143,3 +143,12 @@ describe('what is refused, and where it says the file is wrong', () => {
     expect(list.message).toBe('the drawing is damaged');
   });
 });
+
+test('a place that is too far out to be drawn is refused', async () => {
+  // The way around the shapes was looked for without an end
+  const way = await refused(altered('[200,20]', '[1e308,20]'));
+  expect(way.message).toContain('10000000');
+  const size = await refused(altered('[40,40,120,80]', '[40,40,-1e9,80]'));
+  expect(size.message).toContain('box');
+  expect(await readDiagram(altered('[200,20]', '[10000000,20]'))).toBeDefined();
+});
