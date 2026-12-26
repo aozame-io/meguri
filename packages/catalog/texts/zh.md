@@ -210,7 +210,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--pictures-in-frames
 
-同一张图片的四种显示方式：显示全部、填满边框、裁剪一部分、圆形。双击图片后，可用控制点裁剪。
+同一张图片的四种显示方式：显示全部、填满边框、裁剪一部分、圆形。双击图片后，可用控制点裁剪。在面板的“亮度与颜色”中，可以改变照片的颜色。
 
 ## diagrams-diagrameditor--line-and-letter-spacing
 
@@ -462,7 +462,11 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-design--room-for-text
 
-用 `DiagramEditor` 制作的幻灯片：大小固定的页面，可在左侧列表中添加和排序。
+放不进卡片的文字：缩小，或在几行之后截断。下面是两端对齐的文字，以及首字母显示为大写并带波浪线的文字。
+
+## diagrams-design--pulled-gradient
+
+在图上显示渐变的控制点。拖动即可改变中心、范围和每种颜色的位置。
 
 ## diagrams-design--gradients-and-patterns
 

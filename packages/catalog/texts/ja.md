@@ -210,7 +210,7 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 
 ## diagrams-diagrameditor--pictures-in-frames
 
-同じ画像の 4 通りの見せ方です。全体を入れる、枠いっぱいに広げる、一部を切り抜く、丸くする。画像をダブルクリックすると、ハンドルで切り抜けます。
+同じ画像の 4 通りの見せ方です。全体を入れる、枠いっぱいに広げる、一部を切り抜く、丸くする。画像をダブルクリックすると、ハンドルで切り抜けます。パネルの「明るさと色」では、写真の色を変えられます。
 
 ## diagrams-diagrameditor--line-and-letter-spacing
 
@@ -462,7 +462,11 @@ Markdown のファイルを開くと、中の Mermaid の図が 1 つずつペ�
 
 ## diagrams-design--room-for-text
 
-`DiagramEditor` で作るスライドです。決まった大きさのページを、左の一覧で足したり並べ替えたりします。
+カードに入りきらない文字です。小さくするか、何行かで切ります。下は、両端をそろえた文字、単語の頭を大文字で見せて波線を引いた文字です。
+
+## diagrams-design--pulled-gradient
+
+グラデーションのハンドルを、図の上に出しています。中心、広がり、色ごとの位置を、引っぱって変えられます。
 
 ## diagrams-design--gradients-and-patterns
 

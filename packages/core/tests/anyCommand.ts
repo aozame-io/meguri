@@ -3,6 +3,7 @@ import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
 import { MOTION_AGAIN, MOTION_KINDS, MOTION_WAYS } from '../src/motion';
 import { COMBINES } from '../src/shapes/knots';
+import { TONE_WAYS } from '../src/tone';
 import type { Told } from './toldEditor';
 
 export type Chance = {
@@ -194,6 +195,10 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   lengthenMotion: ({ commands }, { number }) => commands.lengthenMotion(number(1, 40) * 100),
   repeatMotion: ({ commands }, { pick }) =>
     commands.repeatMotion(pick([...MOTION_AGAIN, undefined])),
+  tonePicture: ({ commands }, { pick, number }) =>
+    commands.tonePicture(pick([{ [pick(TONE_WAYS) ?? 'light']: number(-15, 15) / 10 }, undefined])),
+  blend: ({ commands }, chance) =>
+    isYes(chance) ? commands.blend(chance.number(0, 2)) : commands.endBlending(),
   setStandard: ({ commands }) => commands.setStandard(),
   clearStandard: ({ commands }) => commands.clearStandard(),
   addColorStyle: ({ commands }, { pick }) =>

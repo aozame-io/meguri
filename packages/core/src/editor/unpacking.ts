@@ -70,6 +70,7 @@ export function unpackCommands(editor: Editor) {
     if (thing?.kind !== 'shape' || second !== undefined || editor.state().fixed) return undefined;
     const isPlain =
       thing.crop === undefined &&
+      thing.tone === undefined &&
       thing.small === undefined &&
       thing.component === undefined &&
       thing.placed === undefined &&

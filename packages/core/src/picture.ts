@@ -2,6 +2,7 @@
 import type { Box } from './canvas/geometry';
 import type { Film } from './film';
 import type { Sides } from './stack';
+import type { Tone } from './tone';
 
 /** `cover` fills the box and lets go of what does not fit, `stretch` pulls the picture to the form of the box. */
 export type Fit = 'cover' | 'stretch';
@@ -14,6 +15,8 @@ export type Pictured = {
   readonly fit?: Fit | undefined;
   /** What is cut off at each side, as parts of the whole width and height. */
   readonly crop?: Sides | undefined;
+  /** How light and how colorful it is shown. */
+  readonly tone?: Tone | undefined;
   /** It is as large as this and stands at a side of the shape, beside its text. Left out, it is as large as the shape. */
   readonly small?: Small | undefined;
 };

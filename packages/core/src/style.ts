@@ -17,7 +17,17 @@ export type ColorStyle = InModes<{ readonly color: string; readonly dark: string
 /** What a style says of a text. Its color has a style of its own. */
 export type TextStyleLook = Pick<
   TextLook,
-  'size' | 'family' | 'bold' | 'italic' | 'underline' | 'strike' | 'lineHeight' | 'letterSpacing'
+  | 'size'
+  | 'family'
+  | 'bold'
+  | 'italic'
+  | 'underline'
+  | 'strike'
+  | 'lineHeight'
+  | 'letterSpacing'
+  | 'letterCase'
+  | 'underlineAs'
+  | 'paragraphGap'
 >;
 export type TextStyle = InModes<TextStyleLook> &
   TextStyleLook & { readonly id: string; readonly name: string };
@@ -145,6 +155,9 @@ export const textStyleOf = ({
   strike,
   lineHeight,
   letterSpacing,
+  letterCase,
+  underlineAs,
+  paragraphGap,
 }: TextStyleLook): TextStyleLook => ({
   size,
   family,
@@ -154,4 +167,7 @@ export const textStyleOf = ({
   strike,
   lineHeight,
   letterSpacing,
+  letterCase,
+  underlineAs,
+  paragraphGap,
 });

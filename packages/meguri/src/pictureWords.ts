@@ -1,4 +1,4 @@
-import type { FilmWay, Fit, Sides } from '@meguri-dev/core/internal';
+import type { FilmWay, Fit, Sides, ToneWay } from '@meguri-dev/core/internal';
 
 /** What the editor says about how a picture lies in its shape, in each language. */
 export type PictureWords = {
@@ -12,6 +12,11 @@ export type PictureWords = {
   endCropping: string;
   /** Shows all of it again. */
   uncropPicture: string;
+  /** How light and how colorful it is shown. */
+  tone: string;
+  toneWays: Readonly<Record<ToneWay, string>>;
+  /** Shows its colors as they are in the file. */
+  untone: string;
   inFilm: string;
   filmWays: Readonly<Record<FilmWay, string>>;
   /** Leaves only the picture of a video. */
@@ -34,6 +39,9 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     },
     endCropping: 'Finish cropping',
     uncropPicture: 'Show all again',
+    tone: 'Light and color',
+    toneWays: { light: 'Brightness', contrast: 'Contrast', color: 'Saturation', warm: 'Warmth' },
+    untone: 'Back to its own colors',
     inFilm: 'Video',
     filmWays: {
       waits: 'Starts when it is pressed',
@@ -51,6 +59,9 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     cutOff: { top: '上を切る', right: '右を切る', bottom: '下を切る', left: '左を切る' },
     endCropping: '切り抜きを終える',
     uncropPicture: '元に戻す',
+    tone: '明るさと色',
+    toneWays: { light: '明るさ', contrast: 'コントラスト', color: '鮮やかさ', warm: '暖かさ' },
+    untone: '元の色に戻す',
     inFilm: '動画',
     filmWays: {
       waits: '押すと始まる',
@@ -68,6 +79,9 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     cutOff: { top: '裁去上边', right: '裁去右边', bottom: '裁去下边', left: '裁去左边' },
     endCropping: '完成裁剪',
     uncropPicture: '恢复原图',
+    tone: '亮度与颜色',
+    toneWays: { light: '亮度', contrast: '对比度', color: '饱和度', warm: '色温' },
+    untone: '恢复原来的颜色',
     inFilm: '视频',
     filmWays: {
       waits: '点按后开始',

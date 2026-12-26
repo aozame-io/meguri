@@ -88,6 +88,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           guides,
           shaped: commands.shaped(),
           pieced: commands.pieced(),
+          blended: commands.blended(),
           cropped: croppedIn(editor),
           names: !fixed,
           prompts: words().prompts,

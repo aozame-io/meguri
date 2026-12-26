@@ -1,6 +1,7 @@
 /** What the story of gradients and patterns does. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
 
 /** Puts stripes over the last shape. */
@@ -22,5 +23,40 @@ export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Pro
   await userEvent.type(paint.getByRole('spinbutton', { name: /^Angle/u }), '45');
   await expect(paint.queryByRole('group')).toBeNull();
   // How far the panel went by itself depends on when the fields came
+  canvas.getByRole('region', { name: 'Paints over the fill' }).scrollIntoView();
+}
+
+/** Pulls the light of the sun to its upper left corner, and leaves the handles there. */
+export async function pullSun(steps: Steps): Promise<void> {
+  const { canvas, canvasElement, userEvent } = steps;
+  await drawnThings(8)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  drawing.focus();
+  await userEvent.keyboard('{Enter}{Tab}');
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Paints over the fill' }));
+  await userEvent.click(await part.findByRole('button', { name: 'Pull it on the drawing' }));
+  const handle = (name: string): Element => {
+    const found = canvasElement.querySelector(
+      `[data-blend="${name}"] [pointer-events="all"], [data-blend="${name}"][pointer-events="all"]`,
+    );
+    if (found === null) throw new Error(`no handle ${name}`);
+    return found;
+  };
+  await waitFor(() => expect(handle('middle')).toBeInTheDocument());
+  const { left, top, width, height } = handle('middle').getBoundingClientRect();
+  const reach =
+    (canvasElement.querySelector('[data-thing="sun"]')?.getBoundingClientRect().width ?? 0) / 5;
+  const from = { clientX: left + width / 2, clientY: top + height / 2 };
+  const to = { clientX: from.clientX - reach, clientY: from.clientY - reach };
+  await userEvent.pointer([
+    { keys: '[MouseLeft>]', target: handle('middle'), coords: from },
+    { target: drawing, coords: to },
+    { keys: '[/MouseLeft]', target: drawing, coords: to },
+  ]);
+  const across = part.getByRole<HTMLInputElement>('spinbutton', {
+    name: /^Middle, from the left/u,
+  });
+  await waitFor(() => expect(Number(across.value)).toBeLessThan(40));
   canvas.getByRole('region', { name: 'Paints over the fill' }).scrollIntoView();
 }

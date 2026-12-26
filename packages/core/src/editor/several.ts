@@ -42,15 +42,9 @@ const PARTS: Readonly<Record<Alike, (thing: Drawn) => unknown>> = {
     dashStays,
     border,
   ],
-  letters: ({ textLook: { size, family, color, bold, italic, underline, strike } }) => [
-    size,
-    family,
-    color,
-    bold,
-    italic,
-    underline,
-    strike,
-  ],
+  letters: ({
+    textLook: { size, family, color, bold, italic, underline, strike, underlineAs },
+  }) => [size, family, color, bold, italic, underline, strike, underline ? underlineAs : undefined],
   form: formOf,
 };
 /** The parts of a table are only alike each other. */

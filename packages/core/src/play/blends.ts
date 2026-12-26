@@ -70,6 +70,7 @@ export const bodyOf = (thing: Drawn): string => {
     image,
     fit,
     crop,
+    tone,
     small,
     chart,
     way,
@@ -79,7 +80,7 @@ export const bodyOf = (thing: Drawn): string => {
   } = thing;
   return JSON.stringify([
     [lookOf(look), shape, flipX, flipY, Object.keys(params).toSorted()],
-    [image, fit, crop, small, chart, way, clips, masks, collapsed],
+    [image, fit, crop, tone, small, chart, way, clips, masks, collapsed],
   ]);
 };
 export const wordsOf = ({ text, textLook }: Drawn): string =>

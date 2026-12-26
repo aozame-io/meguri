@@ -123,6 +123,7 @@ test('both kinds of files keep it, and say nothing of a usual text', async () =>
   const change = {
     justified: true,
     letterCase: 'title',
+    underlineAs: 'wavy',
     paragraphGap: 7.5,
     long: 'cut',
     maxLines: 3,
@@ -135,7 +136,9 @@ test('both kinds of files keep it, and say nothing of a usual text', async () =>
   );
   read.forEach(({ textLook }) => expect(textLook).toMatchObject(change));
   formats.forEach((format) => {
-    expect(writeDiagram(holding({}), format)).not.toMatch(/justif|case|gap|long|maxLines/iu);
+    expect(writeDiagram(holding({}), format)).not.toMatch(
+      /justif|case|underlineAs|meguriUnderline|gap|long|maxLines/iu,
+    );
   });
 });
 

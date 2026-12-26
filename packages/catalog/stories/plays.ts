@@ -26,7 +26,7 @@ import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
 import { takeOffers } from './diagramOffers';
 import { putBetween } from './diagramOntoLine';
-import { addPaint } from './diagramPaints';
+import { addPaint, pullSun } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -69,6 +69,7 @@ import { writeXml } from './diagramXml';
 
 export const plays = {
   putBetween,
+  pullSun,
   editTimes,
   takeOffers,
   findAction,
