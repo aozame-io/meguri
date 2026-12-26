@@ -396,10 +396,24 @@ printing. Choose “Save as PDF” there to get a file. Texts and lines stay sha
 
 - **As large as the drawing**: each page is on a sheet of its own size. This suits a PDF that is read on a screen.
   Firefox may take the paper of its own window instead; then choose one of the papers here.
+- **As set for the page**: the sheets that the [page has itself](#paper-and-background). This comes first when a page has some.
 - **A4, Letter and others**: “Fit on one sheet” makes a large drawing smaller. “Fit the width” and “In percent” spread it
   over many sheets, which you can put together to a poster. Red lines in the preview show where a sheet ends.
 
 `name` is the name of all these files, without the end.
+
+### Paper and background
+
+With nothing chosen, “Paper and background” in the format panel says on what paper the page is for: A4, Letter and others,
+or a size in millimetres. The drawing then shows where each sheet ends, and there are as many sheets as it needs. Printing
+takes just these sheets, in their real size. Other pictures leave the paper out.
+
+Behind the drawing can lie a picture from a file, or another page, such as a frame with a title that many pages share. A
+change to that page is seen on all of them. What lies behind cannot be chosen by a press, and it comes along in pictures and
+on paper. What lies behind the other page itself is not shown.
+
+In a `.drawio` file both are kept as the page view and the background image of diagrams.net. A picture that is only a link
+is kept, but not fetched or shown. A [slide](#slides) has its own size and background, and not this part.
 
 ## What is kept in a file
 

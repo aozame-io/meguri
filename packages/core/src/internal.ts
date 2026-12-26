@@ -79,6 +79,7 @@ export { placedAt, turnedTo } from './editor/sizes';
 export { darkOf } from './draw/dark';
 export { partsAt } from './editor/styles';
 export { hasStyles, stylesFor } from './style';
+export { picturesOf } from './editor/pictures';
 export { type TableAxis } from './editor/tableEdits';
 export { CELL_LINE_KINDS, type CellLines } from './editor/tableLines';
 export {

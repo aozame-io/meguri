@@ -4,8 +4,10 @@
  */
 import type { Box, Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
+import type { Mark } from '../canvas/marks';
 import type { Selection } from '../canvas/selection';
 import type { Comment } from '../comment';
+import { behind } from '../draw/backdrop';
 import { isOwnPaper } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
@@ -37,6 +39,7 @@ export type Editor = ReturnType<typeof createEditor>;
 
 export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: EditorOptions) {
   let state: EditorState = beginning(momentOf(diagram));
+  let back: { readonly by: readonly unknown[]; readonly marks: readonly Mark[] } | undefined;
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
@@ -151,6 +154,20 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       }
       if (scene?.page !== shown) scene = sceneOf(shown, drawing, scene);
       return scene;
+    },
+    /** What lies behind the things. */
+    behind(): readonly Mark[] {
+      const { backdrop } = page();
+      if (backdrop === undefined) return [];
+      const all = now().diagram;
+      const by = [
+        backdrop,
+        drawing.measure,
+        'page' in backdrop ? all.pages.find(({ id }) => id === backdrop.page) : undefined,
+      ];
+      if (back?.by.some((one, i) => one !== by[i]) !== false)
+        back = { by, marks: behind(all, page(), drawing).marks };
+      return back.marks;
     },
     chosen(): readonly Thing[] {
       const { things } = page();

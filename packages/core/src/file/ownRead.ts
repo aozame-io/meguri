@@ -27,6 +27,7 @@ import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { readApart } from './routes';
 import { readRule } from './rules';
+import { readBackdrop, readPaper } from './sheets';
 import { readNotes, readSlide } from './slides';
 import { soundPage } from './sound';
 import { readStyles } from './styles';
@@ -188,6 +189,8 @@ const page =
       slide: get('slide', readSlide, undefined),
       notes: get('notes', readNotes, undefined),
       guides: get('guides', readGuides, undefined),
+      paper: get('paper', readPaper, undefined),
+      backdrop: get('backdrop', readBackdrop(image), undefined),
       kept: get('drawio', keptPage, undefined),
     };
   };

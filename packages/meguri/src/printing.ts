@@ -2,10 +2,16 @@
  * Prints the drawing through the browser, whose window for that also saves it as a PDF: with lines and letters that stay
  * sharp, and a text that can be searched.
  */
-import { type Diagram, drawSvg, type Formulas, type ScreenPictures } from '@meguri-dev/core';
+import {
+  type Diagram,
+  drawSvg,
+  type Formulas,
+  type Page,
+  type ScreenPictures,
+} from '@meguri-dev/core';
 import { mark, svgText } from '@meguri-dev/core/internal';
 
-import { lay, svgSize, type PaperLook } from './sheets';
+import { laidAs, lay, svgSize, type Laid, type PaperLook } from './sheets';
 
 /** A PDF page cannot be longer than 200 inches. */
 const MOST = 200 * 96;
@@ -15,8 +21,10 @@ const EDGE = 2;
 export type PrintLook = {
   /** The place of the only page to print, from 0. Left out, all of them. */
   page?: number | undefined;
-  /** Left out, each sheet is as large as what is on its page. */
+  /** Left out, the paper that a page has itself, and where it has none, a sheet as large as what is on the page. */
   paper?: PaperLook | undefined;
+  /** A sheet as large as what is on it also for a page that has paper. */
+  own?: boolean | undefined;
 };
 const px = (value: number): string => `${value.toFixed(3)}px`;
 
@@ -27,20 +35,42 @@ export type PrintedWith = {
   readonly formulas?: Formulas | undefined;
   readonly screens?: ScreenPictures | undefined;
 };
+/** On what a page is printed: on its own paper, on another one, or on a sheet as large as the drawing. */
+export type PrintedOn = 'its' | 'other' | 'own';
+export const printedOn = (diagram: Diagram, page: number, { paper, own }: PrintLook): PrintedOn =>
+  paper === undefined
+    ? own !== true &&
+      diagram.pages[page]?.paper !== undefined &&
+      diagram.pages[page].slide === undefined
+      ? 'its'
+      : 'own'
+    : 'other';
 /** The page as a picture, as it is on the paper. */
 export const pageForPrint = (
   diagram: Diagram,
   page: number,
-  isOnPaper: boolean,
+  on: PrintedOn,
   { formulas, screens }: PrintedWith,
 ): string =>
   drawSvg(diagram, {
     page,
     background: diagram.pages[page]?.background ?? '#ffffff',
-    margin: isOnPaper && diagram.pages[page]?.slide === undefined ? EDGE : undefined,
+    margin: on === 'other' && diagram.pages[page]?.slide === undefined ? EDGE : undefined,
+    sheets: on === 'its',
     formulas,
     screens,
   });
+
+/** How the picture of a page lies on its sheets; nothing when there is one as large as itself. */
+export function laidFor(
+  svg: string,
+  its: Page['paper'],
+  on: PrintedOn,
+  paper: PaperLook | undefined,
+): Laid | undefined {
+  if (on === 'its' && its !== undefined) return laidAs(svgSize(svg), its);
+  return paper === undefined ? undefined : lay(svgSize(svg), paper);
+}
 
 /** A sheet that is as large as the picture. */
 function ownSheet(svg: string, name: string): Printed {
@@ -55,9 +85,8 @@ function ownSheet(svg: string, name: string): Printed {
 }
 
 /** The picture on sheets of that paper, each with its part of it. */
-function onPaper(svg: string, name: string, look: PaperLook): Printed {
+function onPaper(svg: string, name: string, laid: Laid): Printed {
   const [width, height] = svgSize(svg);
-  const laid = lay([width, height], look);
   const { columns, rows, wide, high, scale, left, top } = laid;
   const sheets = Array.from({ length: columns * rows }, (_, i) => {
     const [x, y] = [left - (i % columns) * wide, top - Math.floor(i / columns) * high];
@@ -80,13 +109,15 @@ export function printed(
   diagram: Diagram,
   name: string,
   given: PrintedWith = {},
-  { page: only, paper }: PrintLook = {},
+  look: PrintLook = {},
 ): string {
   const pages = diagram.pages.flatMap((_, i) => {
-    if (only !== undefined && only !== i) return [];
-    const svg = pageForPrint(diagram, i, paper !== undefined, given);
+    if (look.page !== undefined && look.page !== i) return [];
+    const on = printedOn(diagram, i, look);
+    const svg = pageForPrint(diagram, i, on, given);
+    const laid = laidFor(svg, diagram.pages[i]?.paper, on, look.paper);
     const sheet = `p${String(i)}`;
-    return [paper === undefined ? ownSheet(svg, sheet) : onPaper(svg, sheet, paper)];
+    return [laid === undefined ? ownSheet(svg, sheet) : onPaper(svg, sheet, laid)];
   });
   return [
     '<!doctype html><html><head><meta charset="utf-8">',

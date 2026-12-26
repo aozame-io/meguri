@@ -22,7 +22,7 @@ export const grow = (box: Box, by: number): Box => ({
   width: box.width + 2 * by,
   height: box.height + 2 * by,
 });
-const cornersOf = ({ x, y, width, height }: Box): [Point, Point, Point, Point] => [
+export const cornersOf = ({ x, y, width, height }: Box): [Point, Point, Point, Point] => [
   { x, y },
   { x: x + width, y },
   { x: x + width, y: y + height },
