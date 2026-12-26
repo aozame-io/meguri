@@ -1,9 +1,10 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
+import { DiagramEditor, DiagramView, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
 import { findEntities, findStorage, lineCells, pullTail } from './diagramShapes';
+import { allForms } from './sampleAllForms';
 import { shopInCloud } from './sampleCloud';
 import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
@@ -40,4 +41,9 @@ export const LinesOfCells: Story = {
 export const CloudServices: Story = {
   args: { label: 'A shop', defaultDiagram: shopInCloud },
   play: inEnglish(findStorage),
+};
+
+/** Every form that a shape can have, with the signs of BPMN. A form that changes is seen here. */
+export const AllForms: Story = {
+  render: () => <DiagramView label="All forms" diagram={allForms} />,
 };
