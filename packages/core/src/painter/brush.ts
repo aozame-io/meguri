@@ -23,8 +23,6 @@ type Painted = {
   readonly moves: boolean;
 };
 export type Brush = {
-  /** There is a graphics card, and not only a program that does what one would, as far as the browser tells. */
-  readonly isReal: boolean;
   /** `quick`: the letters need not be as sharp as they can be. Tells whether something moves; nothing when it cannot be painted. */
   paint: (what: Painted, quick: boolean) => { moving: boolean } | undefined;
   destroy: () => void;
@@ -58,12 +56,6 @@ const isSame = (one: Painted, other: Painted): boolean =>
   one.view.x === other.view.x &&
   one.view.y === other.view.y &&
   one.view.scale === other.view.scale;
-
-function isRealCard(gl: WebGL2RenderingContext): boolean {
-  const told = gl.getExtension('WEBGL_debug_renderer_info');
-  const name = String(gl.getParameter(told?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
-  return !/swiftshader|llvmpipe|softpipe|software|basic render/iu.test(name);
-}
 
 function brushOn(
   canvas: HTMLCanvasElement,
@@ -168,7 +160,6 @@ function brushOn(
     return painter.paint() ? { moving } : undefined;
   };
   return {
-    isReal: isRealCard(gl),
     paint(what, quick) {
       if (isBroken) return undefined;
       if (painted !== undefined && !(painted.quick && !quick) && isSame(painted.what, what))

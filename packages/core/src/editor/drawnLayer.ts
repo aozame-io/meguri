@@ -6,6 +6,7 @@
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import type { Brush } from '../painter/brush';
+import { cardOf } from '../painter/card';
 
 /** The view rests when it has kept its scale so long, in milliseconds. Then the letters are made sharp. */
 const REST = 120;
@@ -72,7 +73,9 @@ export function createDrawnLayer(
     if (!paint(false)) again();
   };
 
+  let isAsked = false;
   const start = async (): Promise<void> => {
+    isAsked = true;
     const { brushFor } = await import('../painter/brush');
     const made = await brushFor(canvas, again);
     if (signal.aborted) made?.destroy();
@@ -81,7 +84,12 @@ export function createDrawnLayer(
       again();
     }
   };
-  void start();
+  /** Whether the graphics card is to paint so many things. */
+  const isFor = (count: number): boolean => {
+    if (isAlways) return true;
+    const card = cardOf(page);
+    return card === 'real' || (card === 'program' && count > MANY);
+  };
 
   canvas.addEventListener(
     'webglcontextlost',
@@ -91,7 +99,7 @@ export function createDrawnLayer(
     },
     { signal },
   );
-  // Whatever makes the theme another one, the color of the canvas becomes another one with it
+  // Whatever makes the theme another one, this begins a transition on the canvas (`stage.css`)
   canvas.addEventListener('transitionrun', again, { signal });
   window?.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again, { signal });
   still?.addEventListener('change', again, { signal });
@@ -107,11 +115,9 @@ export function createDrawnLayer(
     draw(...asked) {
       last = asked;
       const [marks, view] = asked;
-      const isDrawn =
-        !isPrinting &&
-        marks !== refused &&
-        brush !== undefined &&
-        (isAlways || brush.isReal || marks.length > MANY);
+      const isWanted = isFor(marks.length);
+      if (isWanted && !isAsked) void start();
+      const isDrawn = isWanted && !isPrinting && marks !== refused && brush !== undefined;
       if (isDrawn) {
         const quick = scale !== undefined && scale !== view.scale;
         ({ scale } = view);

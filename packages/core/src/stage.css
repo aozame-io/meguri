@@ -55,7 +55,10 @@
     height: 100%;
     color: light-dark(#000, #fff);
     pointer-events: none;
-    transition: color 1ms;
+
+    /* Not seen. That it changes tells of another theme, when the color above is already the new one */
+    outline-color: light-dark(#000, #fff);
+    transition: outline-color 1ms;
   }
 
   .meguri-drawn[hidden] {

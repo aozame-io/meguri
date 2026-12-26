@@ -28,6 +28,7 @@ const MANY = Array.from({ length: 400 }, (_, i) =>
 ).join('');
 const DRAWINGS = {
   few: vertex('a', 'One', RED, box(0, 0)) + vertex('b', '', RED, box(100, 60)),
+  white: vertex('a', '', 'fillColor=#ffffff;strokeColor=none;', box(0, 0)),
   many: MANY,
 };
 
@@ -137,6 +138,45 @@ test('of a large drawing, only the things around the pointer are there, and take
     await view.evaluate<number>(`window.stage.editor.scene().placed.get('m0').box.y`),
   ).toBeLessThan(-40);
   expect(await view.evaluate<string[]>('window.stage.editor.selection()')).toEqual(['m0']);
+});
+/** A dot of the window as a person sees it, without anything that would paint the drawing again. */
+async function seenAt(x: number, y: number): Promise<string> {
+  const picture = await view.screenshot({ format: 'png', encoding: 'base64' });
+  return view.evaluate<string>(`(async () => {
+    const image = await createImageBitmap(await (await fetch('data:image/png;base64,${picture}')).blob());
+    const pen = new OffscreenCanvas(1, 1).getContext('2d');
+    pen.drawImage(image, ${String(-x)} * devicePixelRatio, ${String(-y)} * devicePixelRatio);
+    return [...pen.getImageData(0, 0, 1, 1).data].join(' ');
+  })()`);
+}
+test('it takes the colors of the theme when that changes', async () => {
+  await show('white');
+  await painted();
+  const inside = onPage(10, 5);
+  expect(await seenAt(...inside)).toBe('255 255 255 255');
+  await view.evaluate(`document.documentElement.style.colorScheme = 'light dark', 1`);
+  const theme = async (value: string): Promise<void> => {
+    const features = [{ name: 'prefers-color-scheme', value }];
+    await view.cdp('Emulation.setEmulatedMedia', { features });
+    await Bun.sleep(300);
+  };
+  await theme('dark');
+  expect(await seenAt(...inside)).not.toBe('255 255 255 255');
+  await theme('light');
+  expect(await seenAt(...inside)).toBe('255 255 255 255');
+});
+test('what it knows the theme by is the new one at once, also while a transition tells of it', async () => {
+  await show('few');
+  await painted();
+  const colors = await view.evaluate<string[]>(`(() => {
+    const { style } = document.documentElement;
+    return ['light', 'dark'].map((scheme) => {
+      style.colorScheme = scheme;
+      return getComputedStyle(window.canvas()).color;
+    });
+  })()`);
+  await view.evaluate(`document.documentElement.style.colorScheme = '', 1`);
+  expect(colors).toEqual(['rgb(0, 0, 0)', 'rgb(255, 255, 255)']);
 });
 test('without WebGL, the browser draws it', async () => {
   await view.evaluate(`(() => {

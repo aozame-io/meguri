@@ -11,9 +11,10 @@ export type StageOptions = {
   fixed?: boolean;
   /**
    * What paints the drawing: `svg`, the browser, or `gpu`, the graphics card, which is quicker with large drawings. Where that cannot be
-   * used, the browser does it. With `auto` it does it, too, where the page has no real graphics card, unless the drawing is large.
+   * used, the browser does it. With `auto`, as when it is left out, it does it, too, where the page has no real graphics card, unless
+   * thousands of things are seen.
    */
-  paints?: 'svg' | 'gpu' | 'auto';
+  paints?: 'svg' | 'gpu' | 'auto' | undefined;
   /** What a new text says, and the name of the field a text is typed in. */
   words?: () => { newText: string; typing: string; naming?: string };
   onChange?: (diagram: Diagram) => void;
