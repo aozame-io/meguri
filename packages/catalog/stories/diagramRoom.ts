@@ -12,7 +12,10 @@ export async function giveLines({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.keyboard('{Enter}{Tab}');
   await openFormat(canvas, userEvent);
   const text = within(await canvas.findByRole('region', { name: 'Text' }));
-  await expect(text.getByRole('combobox', { name: 'Without room' })).toHaveValue('cut');
+  // The panel is drawn a moment after another card was chosen
+  await waitFor(() =>
+    expect(text.getByRole('combobox', { name: 'Without room' })).toHaveValue('cut'),
+  );
   const field = text.getByRole('spinbutton', { name: 'Most lines (0: any)' });
   const before = within(drawing).getByText(/…$/u).textContent;
   await userEvent.clear(field);

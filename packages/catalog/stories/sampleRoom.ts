@@ -9,7 +9,7 @@ type Card = readonly [id: string, text: string, style: string, x: number, y: num
 const card = ([id, text, style, x, y]: Card): string =>
   `<mxCell id="${id}" value="${text}" style="${WRAP}${PLACE}${style}" vertex="1" parent="1"><mxGeometry x="${String(x)}" y="${String(y)}" width="240" height="120" as="geometry"/></mxCell>`;
 const CARDS: readonly Card[] = [
-  ['small', LONG, 'fillColor=#dcefe0;meguriLongText=shrink;', 40, 40],
+  ['small', LONG, 'fillColor=#dcefe0;fontSize=24;meguriLongText=shrink;', 40, 40],
   ['cut', LONG, 'fillColor=#fbe3b5;meguriLongText=cut;meguriMaxLines=2;', 300, 40],
   ['edges', LONG, 'fillColor=#dbe7fb;fontSize=12;meguriJustify=1;', 40, 180],
   [
