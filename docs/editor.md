@@ -204,20 +204,45 @@ soon as there is a screen from the list of shapes, or a line that leads from one
 
 Choose a line, and “While you try the screens” in the format panel says how the next screen comes:
 
-| Choice                   | What you see                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| Is there at once         | The next screen, without a motion                                               |
-| Fades in                 | One goes as the other comes                                                     |
-| Pushes the last one away | Both move, from the side that you choose                                        |
-| Slides over the last one | Only the next one moves                                                         |
-| Lies on the last one     | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
+| Choice                              | What you see                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| Is there at once                    | The next screen, without a motion                                               |
+| Fades in                            | One goes as the other comes                                                     |
+| Pushes the last one away            | Both move, from the side that you choose                                        |
+| Slides over the last one            | Only the next one moves                                                         |
+| Lies on the last one                | The last one stays behind it, darker: for a dialog, a menu or a sheet at a side |
+| Takes the place of what lies on top | One dialog goes and the next one stands there, on the same screen               |
+
+A line between two things on the same screen is no move, unless you choose “Scrolls to it”: then the frame around its end
+scrolls until that is in sight.
 
 A line that you draw from a screen to a dialog, or to another frame that is much lower than the screen, lies on the last one from
 the start.
 
 What lies on a screen goes away with a press beside it, with “Back”, or with a line that leads to the screen behind it.
-You choose how long the motion takes, and “Back” shows it the other way around. For readers who asked their system for
+With “Stays when you press beside it”, a press there does nothing. It stands in the middle, at a side, in a corner, or right
+under what was pressed, as a menu does. The color on the screen behind it can be another one, or none.
+
+You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. For readers who asked their system for
 less motion, the screens change at once.
+
+Not everything has to begin with a press. “Begins” in the same part of the panel has these too:
+
+| Choice                                                        | What happens                                                      |
+| ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint  |
+| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                             |
+| When it is pressed down, when it is let go                    | One half of a press                                               |
+| When it is dragged                                            | It is pulled a little way, in any direction                       |
+| With a key                                                    | Press the key in the field. It works while no field has the focus |
+| After a while                                                 | The screen goes on by itself                                      |
+
+What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
+tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
+
+A shape on a screen, or the screen itself, can go back without a line: choose it and switch on “Goes back to the last
+screen”. With “After a while”, a word of thanks goes by itself. A press on a shape with a link opens that link in a new tab,
+unless a line begins there with a press.
 
 Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
 drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with
@@ -1729,6 +1754,47 @@ With nothing chosen, the format panel has “White paper in the dark theme”, w
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
 `drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
 
+## Colors, fonts and menu items of your app
+
+- `colors` are the colors that every color field offers first, in place of ours. The first eight are also beside a text
+  that is being written. Any other color can still be chosen.
+- `fonts` are the names of the fonts to choose from, in place of ours. Load them on the page, as with `@font-face`.
+- `menuItems` adds to the [menu of the right button](#the-menu-of-the-right-button). It is a function, so that the items can depend on what is chosen.
+  `onClick` does something in your app. `edit` returns the drawing as it is to be, which is one step to undo; with `readOnly`
+  such an item is not there. Ctrl+K finds the items too.
+
+```tsx file=src/Branded.tsx
+import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
+
+const colors: ColorChoice[] = [
+  { value: '#0b3954', name: 'Night' },
+  { value: '#bfd7ea', name: 'Mist' },
+  { value: '#ff5a5f', name: 'Coral' },
+];
+const menuItems: MenuItemsOf = ({ chosen }) =>
+  chosen.length === 0
+    ? []
+    : [
+        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
+        {
+          title: 'Hide it',
+          edit: (diagram) => ({
+            ...diagram,
+            pages: diagram.pages.map((page) => ({
+              ...page,
+              things: page.things.map((thing) =>
+                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
+              ),
+            })),
+          }),
+        },
+      ];
+
+export function Branded() {
+  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
+}
+```
+
 ## Large drawings
 
 From 300 shapes and lines on, only those in and around the part in sight are put on the page. The others follow as
@@ -1794,6 +1860,9 @@ Working on a drawing together.
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
 | `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
 | `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                  |
+| `colors`              | `readonly ColorChoice[]`                | The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.                                                                                                             |
+| `fonts`               | `readonly string[]`                     | The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.                                                                                                                                                             |
+| `menuItems`           | `MenuItemsOf`                           | More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.                                                     |
 | `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                             |
 | `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                      |
 | `screens`             | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. |

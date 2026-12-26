@@ -71,6 +71,12 @@ export const ScreenMotion: Story = {
   play: inEnglish(plays.askOnTop),
 };
 
+/** Not everything begins with a press: a menu comes under the pointer, a price is there as long as its button is held, an order is pulled, and the thanks go by themselves after a while. */
+export const Triggers: Story = {
+  args: { label: 'Green tea', defaultDiagram: samples.hands },
+  play: inEnglish(plays.pullToOrder),
+};
+
 /** A frame that is a screen shows nothing beyond its edge: a row of cards that goes on, or a round form that is only half on it. */
 export const CutOff: Story = {
   args: { label: 'A tea shop', defaultDiagram: samples.shelf },
@@ -175,4 +181,21 @@ export const LinesAndCorners: Story = {
 export const Effects: Story = {
   args: { label: 'Effects', defaultDiagram: samples.effects },
   play: inEnglish(plays.addEffect),
+};
+
+/** An app gives the colors and fonts of its brand to choose from, and items of its own for the menu of the right button. */
+export const OwnOffers: Story = {
+  args: {
+    label: 'Sign-in flow',
+    defaultDiagram: samples.signIn,
+    colors: [
+      { value: '#0b3954', name: 'Night' },
+      { value: '#bfd7ea', name: 'Mist' },
+      { value: '#ff5a5f', name: 'Coral' },
+      { value: '#fdf5df', name: 'Sand' },
+    ],
+    fonts: ['Inter'],
+    menuItems: ({ chosen }) => (chosen.length === 0 ? [] : [{ title: 'Ask the team' }]),
+  },
+  play: inEnglish(plays.takeOffers),
 };

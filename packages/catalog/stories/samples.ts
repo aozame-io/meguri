@@ -28,6 +28,7 @@ import { foreign } from './sampleForeign';
 import { card, teas } from './sampleFrames';
 import { gridded } from './sampleGrid';
 import { guides } from './sampleGuides';
+import { hands } from './sampleHands';
 import { kits, signUp } from './sampleKits';
 import { rooms } from './sampleLengths';
 import { steps } from './sampleLists';
@@ -57,6 +58,7 @@ export const samples = {
   catalog,
   orderSent,
   phone,
+  hands,
   rooms,
   signs,
   steps,

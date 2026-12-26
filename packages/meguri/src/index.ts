@@ -4,6 +4,8 @@
  */
 export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
+export type { AppMenuItem, MenuItemsOf, MenuPlace } from './appMenu';
+export type { ColorChoice } from './swatches';
 export { DiagramView, type DiagramViewProps } from './diagramView';
 export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export {

@@ -45,7 +45,7 @@ import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { PaintsPart } from './paintsPart';
-import { PassagePart } from './passagePart';
+import { DeedPart, PassagePart } from './passagePart';
 import { PicturePart } from './picturePart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
@@ -286,6 +286,7 @@ export function FormatPanel({
           }}
         />
       )}
+      {shape === undefined ? null : <DeedPart {...some} shape={shape} />}
       <TagRows commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>

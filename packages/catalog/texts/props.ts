@@ -31,6 +31,12 @@ export const PROPS_JA: Words = {
     '利用者がカタログを開いたか、閉じたときに呼ばれます。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
+  "The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.":
+    "色を選ぶ欄に最初に並べる色（ブランドの色など）。用意された色の代わりに出ます。`{ value: '#1f5fbf', name: 'Sea' }` のように書きます。ほかの色も選べます。",
+  'The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.':
+    '選べるフォントの名前。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。',
+  'More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.':
+    '右クリックのメニューで、用意された項目の下に足す項目。メニューを描くたびに、選んでいるものを渡して呼ばれます。項目には `title` と、`onClick` か、変えたあとの図を返す `edit` を書きます。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     'アプリのワークフロー（承認の流れなど）。図形の一覧にはアプリの手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。図は `workflowOf` でデータとして読めます。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
@@ -85,6 +91,12 @@ export const PROPS_ZH: Words = {
   'The reader opened a catalog, or closed one.': '使用者打开或关闭目录时调用。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
+  "The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.":
+    "颜色栏中最先列出的颜色，例如品牌颜色，用来代替内置的颜色：`{ value: '#1f5fbf', name: 'Sea' }`。仍可选择其他任何颜色。",
+  'The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.':
+    '可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。',
+  'More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.':
+    '添加到右键菜单中内置项目下方的项目。每次绘制菜单时都会带着所选内容调用。项目包含 `title`，以及 `onClick` 或返回修改后的图的 `edit`。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     '应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':

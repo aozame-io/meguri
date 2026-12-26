@@ -55,6 +55,20 @@ export function createAreas(frame: HTMLElement, screen: string, onScroll: () => 
       const place = areas.get(id)?.place;
       return place === undefined ? NOWHERE : { x: place.scrollLeft, y: place.scrollTop };
     },
+    /** Scrolls all that is around a shape until it is seen, from the outside in. */
+    reveal(scene: Scene, id: string, isCalm: boolean): void {
+      const thing = scene.family.byId.get(id);
+      const box = boundsOf(scene, id);
+      if (thing === undefined || box === undefined) return;
+      around(scene.family, thing).forEach((outer) => {
+        const place = areas.get(outer.id)?.place;
+        const corner = boundsOf(scene, outer.id);
+        if (place === undefined || corner === undefined || staysIn(scene.family, id, outer.id))
+          return;
+        const { x, y } = minus(box, corner);
+        place.scrollTo({ left: x, top: y, behavior: isCalm ? 'instant' : 'smooth' });
+      });
+    },
     /** Makes an area for each of the shapes that has more in it than is seen, and gives them back. */
     lay(scene: Scene, ids: readonly string[]): (Spot & { readonly place: HTMLElement })[] {
       const contents = new Map(ids.map((id) => [id, contentOf(scene, id)] as const));

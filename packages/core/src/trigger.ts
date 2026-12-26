@@ -1,0 +1,33 @@
+/** What begins a move or a deed while a drawing is tried as a prototype. Left out, it is a press. */
+export const HAND_CUES = ['hover', 'enter', 'leave', 'hold', 'down', 'up', 'drag'] as const;
+export const CUES = [...HAND_CUES, 'key', 'wait'] as const;
+export type CueName = (typeof CUES)[number];
+/**
+ * `hover` and `hold` last as long as the pointer is over it or pressed, and then all is as before. The others stay:
+ * `enter` and `leave` when the pointer comes or goes, `down` and `up` with the button or finger, `drag` when it is
+ * pulled, `key` with a key of the keyboard, and `wait` a while after the screen came.
+ */
+export type Trigger =
+  | { readonly on: (typeof HAND_CUES)[number] }
+  /** The key as the browser names it: `Enter`, `ArrowRight`, `a`. */
+  | { readonly on: 'key'; readonly key: string }
+  /** In milliseconds. */
+  | { readonly on: 'wait'; readonly time: number };
+
+export const WAIT_TIME = 800;
+/** A screen that would go at once is never seen, and two of them would go around without an end. */
+export const SHORTEST_WAIT = 100;
+export const LONGEST_WAIT = 60_000;
+export const soundWait = (time: number): number =>
+  Math.min(LONGEST_WAIT, Math.max(SHORTEST_WAIT, Math.round(time)));
+/** The one that a kind begins with in the panel. */
+export const triggerFor = (on: CueName): Trigger =>
+  on === 'key' ? { on, key: 'Enter' } : on === 'wait' ? { on, time: WAIT_TIME } : { on };
+
+/** What a shape does by itself while the screens are tried, without a line that leads anywhere. */
+export type Deed = {
+  readonly trigger?: Trigger | undefined;
+  /** `back` goes to the screen before, or takes away what lies on it. */
+  readonly does: (typeof DEEDS)[number];
+};
+export const DEEDS = ['back'] as const;

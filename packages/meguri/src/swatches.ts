@@ -1,3 +1,5 @@
+import type { DiagramWords } from './words';
+
 /** The colors that are offered first: a soft and a strong one of each, which can be told apart in print. */
 const COLORS = [
   { value: '#ffffff', name: 'white' },
@@ -19,7 +21,26 @@ const COLORS = [
 ] as const;
 export type ColorName = (typeof COLORS)[number]['name'];
 
-export const swatchesOf = (
-  names: Readonly<Record<ColorName, string>>,
-): { value: string; title: string }[] =>
-  COLORS.map(({ value, name }) => ({ value, title: names[name] }));
+/** A color of the app, as `#rrggbb`, and what it is called. */
+export type ColorChoice = { value: string; name: string };
+/** What the app gives to choose from. */
+export type Offers = {
+  colors?: readonly ColorChoice[];
+  fonts?: readonly string[];
+};
+type Swatch = { value: string; title: string };
+/** Those of the app, or ours. */
+export const swatchesOf = ({
+  offers,
+  colorNames,
+}: Pick<DiagramWords, 'offers' | 'colorNames'>): Swatch[] =>
+  offers?.colors?.map(({ value, name }) => ({ value, title: name })) ??
+  COLORS.map(({ value, name }) => ({ value, title: colorNames[name] }));
+
+/** How many there is room for beside the text. */
+const FEW = 8;
+/** The colors for letters: our strong ones, or the first of the app. */
+export const letterSwatchesOf = (words: DiagramWords): Swatch[] =>
+  words.offers?.colors === undefined
+    ? swatchesOf(words).slice(-FEW)
+    : swatchesOf(words).slice(0, FEW);
