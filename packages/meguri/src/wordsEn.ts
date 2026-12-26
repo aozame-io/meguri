@@ -132,6 +132,7 @@ export const en: DiagramWords = {
     'drawio.png': 'Download PNG that can be edited (.drawio.png)',
     'drawio.svg': 'Download SVG that can be edited (.drawio.svg)',
     exports: 'Download all exports',
+    pptx: 'Download PowerPoint (.pptx)',
   },
   shapes: 'Shapes',
   format: 'Format',
