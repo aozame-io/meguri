@@ -28,6 +28,7 @@ import { lineTextCommands } from './lineTexts';
 import { mainsOf } from './linking';
 import { linkCommands, type Lead } from './links';
 import { lookCommands } from './looks';
+import { maskCommands } from './masking';
 import { nearbyCommands } from './nearby';
 import { freshShape, pastedText, sizeOf } from './newShapes';
 import { outlineCommands } from './outline';
@@ -200,6 +201,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...lineTextCommands(editor, show),
     ...shapeCommands(editor),
     ...lookCommands(editor),
+    ...maskCommands(editor),
     ...nearbyCommands(editor, show),
     ...outlineCommands(editor),
     ...pageCommands(editor),

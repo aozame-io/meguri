@@ -16,6 +16,10 @@ export type Scrolls = 'down' | 'across' | 'both';
 export type Arranged = {
   readonly stack?: Stack | undefined;
   readonly sizing?: Sizing | undefined;
+  /** In a stack with columns: over how many of them it goes. */
+  readonly span?: number | undefined;
+  /** Whether it stays where it was put in a stack, which goes on as if it were not there. */
+  readonly floats?: boolean | undefined;
   readonly anchors?: Anchors | undefined;
   readonly columns?: Columns | undefined;
   readonly rows?: Columns | undefined;
@@ -23,6 +27,8 @@ export type Arranged = {
   readonly squares?: number | undefined;
   /** Whether what lies in it is cut off where it reaches beyond it. */
   readonly clips?: boolean | undefined;
+  /** Whether its form cuts what stands in front of it in the same thing, and is not seen itself. */
+  readonly masks?: boolean | undefined;
   /** Which way what is cut off comes into sight while the screens are tried. It counts only with `clips`. */
   readonly scrolls?: Scrolls | undefined;
   /** Whether it stays where it is while the frame around it scrolls. */
@@ -35,6 +41,7 @@ export type Arranged = {
   readonly slot?: Slot | undefined;
 };
 
+export const soundSpan = (count: number): number => within(Math.round(count), 1, MOST_COLUMNS);
 /** More would be no wider than the lines between them. */
 export const MOST_COLUMNS = 48;
 export const MOST_GAP = 1000;

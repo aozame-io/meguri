@@ -1,5 +1,6 @@
 /** What is done with stacks: made out of what stands on the page, given another order, and their sides another length. */
 import { boxAround, grow, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
+import { soundSpan } from '../columns';
 import type { Scene } from '../draw/scene';
 import type { Page, Shape } from '../model';
 import { canFitText, type Side } from '../shapes/fitting';
@@ -177,11 +178,25 @@ export function withWay(page: Page, ids: readonly string[], way: Way | undefined
   });
   return next;
 }
+/** A stack with that many columns; with none, one line after the other. */
+export const withGrid = (page: Page, ids: readonly string[], columns: number | undefined): Page =>
+  columns === undefined
+    ? withStack(page, ids, { columns })
+    : withStack(withWay(page, ids, 'row'), ids, { columns: soundSpan(columns) });
 export const withStack = (page: Page, ids: readonly string[], change: Partial<Stack>): Page =>
   reshaped(page, ids, (shape) =>
     shape.stack === undefined ? shape : { ...shape, stack: { ...shape.stack, ...change } },
   );
 
+const unfilled = (shape: Shape, side: Side, by: Sizing[Side]): Shape =>
+  by === 'fill' ? freed(shape, side) : shape;
+/** Whether shapes in a stack keep the place that they were put at. They cannot fill the stack any more then. */
+export const withFloats = (page: Page, ids: readonly string[], floats: boolean): Page =>
+  reshaped(page, ids, (shape) => {
+    if (!floats) return { ...shape, floats: undefined };
+    const { width, height } = shape.sizing ?? {};
+    return { ...unfilled(unfilled(shape, 'width', width), 'height', height), floats };
+  });
 /** What the sides of a shape can go by, besides a length of their own. */
 export function sizingsFor(family: Family, shape: Shape): { content: boolean; fill: boolean } {
   return {

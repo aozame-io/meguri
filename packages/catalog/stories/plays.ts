@@ -12,10 +12,12 @@ import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import { layOnPaper, makePicture, writeBeside, writeDocument, writeLook } from './diagramFiles';
 import { askInFlow } from './diagramFlow';
+import { layInGrid } from './diagramGrid';
 import { addGuideLine } from './diagramGuides';
 import { drawnThings, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
+import { maskPicture } from './diagramMasks';
 import { addPaint } from './diagramPaints';
 import {
   changeOwner,
@@ -58,6 +60,8 @@ export const plays = {
   addGuideLine,
   changeCards,
   growBadge,
+  layInGrid,
+  maskPicture,
   changeBorder,
   showFormat,
   startButton,

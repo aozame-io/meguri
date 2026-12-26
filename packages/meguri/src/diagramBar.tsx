@@ -154,6 +154,12 @@ export function DiagramBar(props: DiagramBarProps) {
             <MenuItem title={words.toBack} onClick={() => commands?.arrange('back')} />
             <MenuSeparator />
             {count < 2 ? null : <MenuItem title={words.group} onClick={() => commands?.group()} />}
+            {commands?.canMask() === true ? (
+              <MenuItem title={words.mask} onClick={() => commands.mask()} />
+            ) : null}
+            {commands?.hasMask() === true ? (
+              <MenuItem title={words.unmask} onClick={() => commands.unmask()} />
+            ) : null}
             {commands?.canStack() === true ? (
               <MenuItem title={words.makeStack} onClick={() => commands.stack()} />
             ) : null}

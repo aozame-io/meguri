@@ -141,6 +141,7 @@ export const SHAPE_NAMES: ShapeWords = {
   netUsb: 'USB stick',
   netGamepad: 'Game controller',
   itemList: 'List',
+  polygon: 'Polygon',
   pentagon: 'Pentagon',
   octagon: 'Octagon',
   starOfFour: 'Star with four points',

@@ -187,6 +187,12 @@ const besideBox = (box: Box, beside: Point): Box => ({
 export const textAround = (text: RichText, look: TextLook, box: Box, measure: Measure): Box =>
   textArea(text, look, besideBox(box, look.beside), measure).around;
 
+/** How far below the upper edge of the box the letters of the first line stand. */
+export function firstBase(text: RichText, look: TextLook, box: Box, measure: Measure): number {
+  const { around, lines } = textArea(text, look, besideBox(box, look.beside), measure);
+  return around.y - box.y + (lines[0]?.base ?? 0);
+}
+
 export function boxText(text: RichText, asked: TextLook, box: Box, measure: Measure): Mark[] {
   if (text.length === 0 || asked.unseen === true) return [];
   const outer = besideBox(box, asked.beside);

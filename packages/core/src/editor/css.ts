@@ -18,6 +18,7 @@ type Rule = readonly [name: string, value: string | undefined, style?: string | 
 
 const px = (value: number): string => (tidy(value) === 0 ? '0' : `${String(tidy(value))}px`);
 const FLEX = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
+const ITEMS = { start: 'flex-start', center: 'center', end: 'flex-end', baseline: 'baseline' };
 
 /** The four sides, as short as CSS has them. */
 function sides(values: readonly [number, number, number, number]): string {
@@ -63,6 +64,8 @@ function sizeRules(shape: Shape, home: Shape | undefined, stack: Stack | undefin
   const side = (name: 'width' | 'height', axis: 'x' | 'y'): Rule[] => {
     const isAlong = stack !== undefined && (stack.way === 'row') === (name === 'width');
     if (sizing[name] === 'content') return [[name, 'fit-content']];
+    if (sizing[name] === 'fill' && isAlong && stack.columns !== undefined)
+      return [['justify-self', 'stretch']];
     if (sizing[name] === 'fill' && stack !== undefined)
       return [isAlong ? ['flex', '1'] : ['align-self', 'stretch']];
     const whole = home?.box[name] ?? 0;
@@ -85,17 +88,26 @@ function sizeRules(shape: Shape, home: Shape | undefined, stack: Stack | undefin
 }
 
 const stackRules = (
-  { way, gap, wraps, lineGap, padding, align, along }: Stack,
+  { way, gap, wraps, columns, lineGap, padding, align, along }: Stack,
   named: Named,
 ): Rule[] => [
-  ['display', 'flex'],
-  ['flex-direction', way],
-  ['flex-wrap', wraps === true ? 'wrap' : undefined],
-  ['align-items', FLEX[align]],
-  ['justify-content', along === 'start' ? undefined : FLEX[along]],
+  ...(way === 'row' && columns !== undefined
+    ? ([
+        ['display', 'grid'],
+        ['grid-template-columns', `repeat(${String(columns)}, minmax(0, 1fr))`],
+        ['align-items', ITEMS[align].replace('flex-', '')],
+        ['justify-items', along === 'between' ? 'start' : along],
+      ] satisfies Rule[])
+    : ([
+        ['display', 'flex'],
+        ['flex-direction', way],
+        ['flex-wrap', wraps === true ? 'wrap' : undefined],
+        ['align-items', ITEMS[align]],
+        ['justify-content', along === 'start' ? undefined : FLEX[along]],
+      ] satisfies Rule[])),
   [
     'gap',
-    wraps === true && lineGap !== undefined && lineGap !== gap
+    (wraps === true || columns !== undefined) && lineGap !== undefined && lineGap !== gap
       ? `${px(lineGap)} ${px(gap)}`
       : px(gap),
     named('gap'),
@@ -240,6 +252,12 @@ export function cssOfShape(placed: Placed, { family, styles }: Around): string {
   const rules: Rule[] = [
     ...(home === undefined || stack !== undefined ? [] : placeRules(shape, home)),
     ...sizeRules(shape, home, stack),
+    [
+      'grid-column',
+      stack?.columns !== undefined && shape.span !== undefined
+        ? `span ${String(Math.min(stack.columns, shape.span))}`
+        : undefined,
+    ],
     // The lengths here are from edge to edge
     ['box-sizing', 'border-box'],
     ...(shape.stack === undefined ? [] : stackRules(shape.stack, named)),

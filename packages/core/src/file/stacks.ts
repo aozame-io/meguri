@@ -2,13 +2,14 @@
  * Stacks in a file, and what the sides of a shape go by. A style has words of our own for them: diagrams.net keeps those,
  * and shows everything where it was when the file was saved.
  */
+import { soundSpan } from '../columns';
 import type { Anchors, Sizing, Stack } from '../stack';
 import { numberOf, oneOf, type Find } from './find';
 import { flag, number, oneOf as named, partsOf, sides, type Read } from './values';
 
 const WAYS = ['row', 'column'] as const;
-const ALIGNS = ['start', 'center', 'end'] as const;
-const ALONG = [...ALIGNS, 'between'] as const;
+const ALONG = ['start', 'center', 'end', 'between'] as const;
+const ALIGNS = ['start', 'center', 'end', 'baseline'] as const;
 const SIZINGS = ['content', 'fill'] as const;
 const ANCHORS = ['end', 'both', 'center', 'scale'] as const;
 const LIMITS = [
@@ -25,6 +26,11 @@ export const readStack: Read<Stack> = (value, at) => {
     way: need('way', named(...WAYS)),
     gap: get('gap', number, 0),
     wraps: get<boolean | undefined>('wraps', flag, undefined),
+    columns: get<number | undefined>(
+      'columns',
+      (count, on) => soundSpan(number(count, on)),
+      undefined,
+    ),
     lineGap: get<number | undefined>('lineGap', number, undefined),
     padding: get('padding', sides, NO_PADDING),
     align: get('align', named(...ALIGNS), 'start'),
@@ -46,6 +52,7 @@ export function stackOf(find: Find): Stack | undefined {
   const way = WAYS.find((one) => one === find('meguriStack'));
   if (way === undefined) return undefined;
   const lineGap = find('meguriLineGap');
+  const columns = numberOf(find('meguriStackColumns'), 0);
   const [top = 0, right = 0, bottom = 0, left = 0] = (find('meguriPadding') ?? '')
     .split(' ')
     .map((side) => numberOf(side, 0));
@@ -53,6 +60,7 @@ export function stackOf(find: Find): Stack | undefined {
     way,
     gap: numberOf(find('meguriGap'), 0),
     ...(find('meguriWraps') === '1' ? { wraps: true } : {}),
+    ...(columns >= 1 ? { columns: soundSpan(columns) } : {}),
     ...(lineGap === undefined ? {} : { lineGap: numberOf(lineGap, 0) }),
     padding: { top, right, bottom, left },
     align: oneOf(find('meguriAlign'), ALIGNS, 'start'),
@@ -66,6 +74,7 @@ export const stackIn = (stack: Stack | undefined): Record<string, string | undef
     meguriStack: stack.way,
     meguriGap: String(stack.gap),
     meguriWraps: stack.wraps === true ? '1' : undefined,
+    meguriStackColumns: stack.columns === undefined ? undefined : String(stack.columns),
     meguriLineGap: stack.lineGap === undefined ? undefined : String(stack.lineGap),
     meguriPadding: [top, right, bottom, left].join(' '),
     meguriAlign: stack.align,

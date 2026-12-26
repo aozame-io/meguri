@@ -141,6 +141,7 @@ export const SHAPE_NAMES: ShapeWords = {
   netUsb: 'USB メモリー',
   netGamepad: 'ゲームコントローラー',
   itemList: '箇条書きの箱',
+  polygon: '多角形',
   pentagon: '五角形',
   octagon: '八角形',
   starOfFour: '四つ角の星',

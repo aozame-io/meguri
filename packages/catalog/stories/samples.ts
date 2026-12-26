@@ -25,10 +25,12 @@ import { signs } from './sampleExports';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { foreign } from './sampleForeign';
 import { card, teas } from './sampleFrames';
+import { gridded } from './sampleGrid';
 import { guides } from './sampleGuides';
 import { kits, signUp } from './sampleKits';
 import { rooms } from './sampleLengths';
 import { steps } from './sampleLists';
+import { masked } from './sampleMasks';
 import { circle } from './sampleMath';
 import { mermaid } from './sampleMermaid';
 import { office } from './sampleNetwork';
@@ -71,6 +73,8 @@ export const samples = {
   process,
   poster,
   hills,
+  gridded,
+  masked,
   products,
   sizes,
   wired,

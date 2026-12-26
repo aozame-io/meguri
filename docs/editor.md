@@ -646,6 +646,14 @@ that was drawn with the pen, also around its holes. Pictures, texts, containers,
 
 In a `.drawio` file the outline is part of the shape, so that other programs can draw it.
 
+### Masks
+
+To see a picture or some shapes only within the form of another one, put that form behind them, choose all of them, and use “Mask with the
+back one” in the menu “Order and groups” or of the right button. They become a group, where the shape furthest back is not seen itself any more, but
+cuts the others. Double-click in the group to move what is cut. “Remove the mask” shows all of it again.
+
+A mask cuts by its outline, and its color and its opacity do not count. In diagrams.net nothing is cut, and the shape is seen behind the others.
+
 ## Lines that go around shapes
 
 “Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved, or in one of the
@@ -705,6 +713,8 @@ follows. A rectangle with rounded corners has one for its radius. Escape takes t
 “Details of the form” in the format panel has the same measures in numbers, and sets them for all chosen shapes that have them.
 It also has:
 
+- “Corners” of a polygon or a star, from 3 to 60, and their “Inner radius”: 100% is a polygon, and less makes a sharper star. The
+  polygon is among “Figures and signs” in the list of shapes
 - the angles of a pie, an arc and a piece of a ring, and the slope of an isometric cube
 - “Gap to the lines”, which lets lines end a little before the shape
 - “Glass shine”, a light over the upper half of the fill
@@ -1031,6 +1041,15 @@ width goes on in the next line there, if its text wraps.
 “Wrap into several lines” lets a frame that is laid out side by side go on below when it has no more room, as a list of
 tags does. The frame has to have a width for that: a fixed one, or a most width. For cards in a grid, let them fill the
 frame and give them a least width: as many as fit stand in a line, and share it.
+
+“Grid” as the direction puts the shapes into columns that are all equally wide. Choose how many there are, and how many of
+them a shape goes over. “Fill the frame” makes a shape as wide as its columns.
+
+“Place freely, outside of the auto layout” takes a shape out of the order: it stays where you put it, such as a badge on
+the corner of a card. When the frame gets another size, it goes by what you chose under “With the container”.
+
+In a frame that is laid out side by side, “First lines of the texts” lets texts of different sizes stand on one line, such
+as a price and its currency.
 
 A `.drawio` file keeps the auto layout in words of its own. In diagrams.net everything stands in the same place, and
 does not move by itself.

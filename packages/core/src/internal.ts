@@ -57,7 +57,16 @@ export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns, withSquares } from './editor/frameColumns';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
-export { canStack, sizingsFor, withLimit, withSizing, withStack, withWay } from './editor/stacks';
+export {
+  canStack,
+  sizingsFor,
+  withGrid,
+  withFloats,
+  withLimit,
+  withSizing,
+  withStack,
+  withWay,
+} from './editor/stacks';
 export { isForm } from './editor/kinds';
 export { type LayoutName, layoutsHere, type LayoutSpace } from './editor/layouts';
 export { legendOf } from './editor/legend';
@@ -128,6 +137,7 @@ export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
 export { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
 export { LEVER_NAMES, type Lever, type LeverName } from './shapes/lever';
 export { leversOf, pulledTo } from './shapes/levers';
+export { FEWEST_CORNERS, MOST_CORNERS, raysOf, withRays } from './shapes/rays';
 export { closed, mapped, open, type Path, pathText, rounded } from './shapes/path';
 export { around, familyOf, isOnLine } from './shapes/place';
 export { isPlayable } from './play/playable';

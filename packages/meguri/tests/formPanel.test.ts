@@ -1,11 +1,12 @@
 /** The part of the panel for the form of a shape, the signs that pull it, and where its text stands. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import type { Diagram, Shape } from '../../core/src/model';
+import { raysOf } from '../../core/src/shapes/rays';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { wordsOf } from '../src/words';
 import {
@@ -82,6 +83,38 @@ const pull = async (name: string, by: readonly [number, number]): Promise<void> 
   pointer('pointerup', canvas(), [toX, toY]);
   await flush();
 };
+
+describe('corners', () => {
+  test('of a star are a number, and so is how deep it goes in', async () => {
+    const editor = await start('shape=mxgraph.basic.star;');
+    expect([fieldOf(FORM, 'Corners').value, fieldOf(FORM, 'Inner radius').value]).toEqual([
+      '5',
+      '38',
+    ]);
+    await change(FORM, 'Corners', '9');
+    await change(FORM, 'Inner radius', '100');
+    expect(raysOf(shape(editor.now(), 's0'))).toEqual({ corners: 9, inner: 1 });
+    expect(raysOf(await again(editor.now()))).toEqual({ corners: 9, inner: 1 });
+    await key('z', { ctrlKey: true });
+    await waitFor(() => fieldOf(FORM, 'Inner radius').value === '38');
+    expect(raysOf(shape(editor.now(), 's0'))?.corners).toBe(9);
+  });
+  test('of all chosen stars change, and nothing of the others', async () => {
+    const editor = await start('shape=mxgraph.basic.star;', '', 'shape=mxgraph.basic.pentagon;');
+    canvas().focus();
+    await key('a', { ctrlKey: true });
+    await change(FORM, 'Corners', '7');
+    expect(['s0', 's1', 's2'].map((id) => raysOf(shape(editor.now(), id)))).toEqual([
+      { corners: 7, inner: 0.382 },
+      undefined,
+      { corners: 7, inner: 1 },
+    ]);
+  });
+  test('are not asked for where there are none', async () => {
+    await start('ellipse;');
+    expect(rowOf(FORM, 'Corners')).toBeUndefined();
+  });
+});
 
 describe('the signs on the drawing', () => {
   test('are there for the only chosen shape that has something to pull', async () => {

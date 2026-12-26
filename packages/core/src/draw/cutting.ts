@@ -4,6 +4,7 @@ import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Shape } from '../model';
 import { pathText } from '../shapes/path';
 import { around, asRuled, cornersOn, type Placed } from '../shapes/place';
+import { doesMask, isMask, maskOf } from './masks';
 import type { Scene } from './scene';
 import { shapePath, transformOf } from './thingMarks';
 
@@ -18,9 +19,11 @@ export type Cutting = {
   /** How far a thing that lies in that frame is moved. */
   readonly shiftOf?: (frame: string, id: string) => Point;
 };
-export const cuts = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
+const clipsIn = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
+/** Whether something else is seen only in part because of it. */
+export const cuts = (shape: Shape): boolean => clipsIn(shape) || isMask(shape);
 
-/** The frames that cut a thing, from the nearest outwards. */
+/** The frames and masks that cut a thing, from the nearest outwards. */
 export function framesOf(
   { family, placed }: Standing,
   id: string,
@@ -28,9 +31,12 @@ export function framesOf(
 ): Placed[] {
   const thing = family.byId.get(id);
   if (thing === undefined) return [];
-  return around(family, thing).flatMap((outer) => {
-    const frame = placed.get(outer.id);
-    return frame !== undefined && cuts(frame.shape) && counts?.(outer.id) !== false ? [frame] : [];
+  return [thing, ...around(family, thing)].flatMap((one) => {
+    const [frame, mask] = [placed.get(one.id), placed.get(maskOf(family, one) ?? '')];
+    const isFrame = one !== thing && frame !== undefined && clipsIn(frame.shape);
+    return [isFrame ? frame : undefined, mask].flatMap((by) =>
+      by !== undefined && counts?.(by.shape.id) !== false ? [by] : [],
+    );
   });
 }
 
@@ -79,6 +85,8 @@ export function cutting(
   how: Cutting = {},
 ): (id: string) => Mark | undefined {
   return (id) => {
+    const thing = scene.family.byId.get(id);
+    if (thing !== undefined && doesMask(scene.family, thing)) return undefined;
     const whole = wholeOf(id);
     const frames = framesOf(scene, id, how);
     if (whole === undefined || frames.length === 0) return whole;

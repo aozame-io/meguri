@@ -3,7 +3,7 @@ import { readDrawio, type Diagram } from 'meguri/preact';
 
 const HILLS = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320"><rect width="480" height="320" fill="#cfe8f7"/><circle cx="350" cy="90" r="36" fill="#ffd166"/><path d="M0 220Q120 120 240 210T480 180V320H0Z" fill="#7fb685"/><path d="M0 270Q140 190 280 260T480 240V320H0Z" fill="#3f7d58"/><path d="M96 250V206L126 184L156 206V250Z" fill="#fff7ea"/><path d="M88 210L126 180L164 210Z" fill="#c8553d"/></svg>`;
 // Without `;base64`, which would end the word in the style of a cell
-const PICTURE = `data:image/svg+xml,${btoa(HILLS)}`;
+export const PICTURE = `data:image/svg+xml,${btoa(HILLS)}`;
 const CELLS = [
   ['whole', 'Whole', '', 'x="40" y="60" width="200" height="200"'],
   ['cover', 'Fills the frame', 'meguriFit=cover;', 'x="280" y="60" width="200" height="200"'],

@@ -4,6 +4,7 @@ import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
 import { LINE_DOWN } from '../shapes/fileForms';
 import { canFitText } from '../shapes/fitting';
+import { pointsFor, POINTS } from '../shapes/rays';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { bodyIn } from './bodies';
@@ -112,6 +113,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
             return [name, wordFor(name, value) ?? parted(value)];
           }),
         ),
+        ...(thing.shape === 'polygon' ? { [POINTS]: pointsFor(thing.params) } : {}),
         rotation: numbered(thing.rotation),
         flipH: bit(thing.flipX),
         flipV: bit(thing.flipY),

@@ -8,6 +8,9 @@ export type FormWords = {
   startAngle: string;
   endAngle: string;
   arcWidth: string;
+  /** Of a polygon or a star. */
+  cornerCount: string;
+  starDepth: string;
   isoAngle: string;
   glass: string;
   doubleEdge: string;
@@ -41,6 +44,8 @@ export const FORM_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FormWords>> = {
     startAngle: 'From the angle',
     endAngle: 'To the angle',
     arcWidth: 'Breadth of the ring',
+    cornerCount: 'Corners',
+    starDepth: 'Inner radius',
     isoAngle: 'Slope',
     glass: 'Glass shine',
     doubleEdge: 'Second edge inside',
@@ -71,6 +76,8 @@ export const FORM_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FormWords>> = {
     startAngle: '始まりの角度',
     endAngle: '終わりの角度',
     arcWidth: '輪の太さ',
+    cornerCount: '角の数',
+    starDepth: '内側の半径',
     isoAngle: '傾き',
     glass: 'ガラスのつや',
     doubleEdge: '枠を二重にする',
@@ -101,6 +108,8 @@ export const FORM_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FormWords>> = {
     startAngle: '起始角度',
     endAngle: '结束角度',
     arcWidth: '圆环粗细',
+    cornerCount: '角的数量',
+    starDepth: '内侧半径',
     isoAngle: '倾斜度',
     glass: '玻璃光泽',
     doubleEdge: '双层边框',

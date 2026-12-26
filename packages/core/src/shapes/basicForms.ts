@@ -1,25 +1,9 @@
 /** Forms of the basic kind that files of diagrams.net ask for by name: stars, signs and pieces of a ring. Drawn by us. */
 import { corners, ink, inks, lengthOf, type Form, type Params } from './form';
 import { closed, CLOSE, curve, ellipse, jump, line, type Move, type Path } from './path';
+import { rays, raysForm } from './rays';
 import { around, disc, spot, whole } from './turns';
 
-type Corner = readonly [x: number, y: number];
-
-/** Points around the middle, every other one nearer to it when `inner` says so. They fill the box. */
-function rays(w: number, h: number, count: number, inner = 1): Path {
-  const all = inner === 1 ? count : count * 2;
-  const spots = Array.from({ length: all }, (_, i): Corner => {
-    const [sine, cosine] = [Math.sin((i / all) * 2 * Math.PI), Math.cos((i / all) * 2 * Math.PI)];
-    const far = inner !== 1 && i % 2 === 1 ? inner : 1;
-    return [sine * far, -cosine * far];
-  });
-  const [xs, ys] = [spots.map(([x]) => x), spots.map(([, y]) => y)];
-  const [left, top] = [Math.min(...xs), Math.min(...ys)];
-  const [wide, high] = [Math.max(...xs) - left, Math.max(...ys) - top];
-  return closed(
-    ...spots.map(([x, y]) => [((x - left) / wide) * w, ((y - top) / high) * h] as const),
-  );
-}
 /** From where to where a piece of a cake goes, as parts of the turn. */
 function piece(params: Params, start: number, end: number): [number, number] {
   const [from, to] = [params['startAngle'] ?? start, params['endAngle'] ?? end].map(
@@ -34,14 +18,14 @@ function ring(w: number, h: number, wide: number): Path {
 }
 
 export const BASIC = {
-  '4_point_star_2': { outline: (w, h) => rays(w, h, 4, 0.4) },
-  '6_point_star': { outline: (w, h) => rays(w, h, 6, 0.58) },
-  '8_point_star': { outline: (w, h) => rays(w, h, 8, 0.6) },
+  '4_point_star_2': raysForm('mxgraph.basic.4_point_star_2'),
+  '6_point_star': raysForm('mxgraph.basic.6_point_star'),
+  '8_point_star': raysForm('mxgraph.basic.8_point_star'),
   sun: {
-    outline: (w, h) => rays(w, h, 16, 0.7),
+    outline: (w, h) => rays(w, h, { corners: 16, inner: 0.7 }),
     on: (w, h) => inks(ellipse(w * 0.2, h * 0.2, w * 0.6, h * 0.6)),
   },
-  pentagon: { outline: (w, h) => rays(w, h, 5) },
+  pentagon: raysForm('mxgraph.basic.pentagon'),
   octagon2: {
     outline(w, h, params) {
       const cut = lengthOf(params, 'dx', 15, Math.min(w, h) / 2);
