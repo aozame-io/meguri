@@ -6,40 +6,15 @@ import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
 import { handsOn } from '../../../tests/handsOn';
+import { DRAWINGS } from './drawnSamples';
 import { colorOn, farthest, pictureOf } from './pictures';
-import { cells, fileOf, vertex } from './samples';
+import { cells, fileOf } from './samples';
 
 warmChrome();
 
 let dir: string;
 let server: ReturnType<typeof Bun.serve>;
 let view: Bun.WebView;
-
-const RED = 'fillColor=#ff0000;strokeColor=none;';
-const box = (x: number, y: number): string =>
-  `x="${String(x)}" y="${String(y)}" width="40" height="20"`;
-/** So many that only those around the pointer are there for the browser. The first is red, and one has a link. */
-const MANY = Array.from({ length: 400 }, (_, i) =>
-  vertex(
-    `m${String(i)}`,
-    '',
-    i === 0 ? RED : 'fillColor=#0000ff;strokeColor=none;',
-    box((i % 20) * 60, Math.floor(i / 20) * 40),
-  ),
-).join('');
-const DRAWINGS = {
-  few: vertex('a', 'One', RED, box(0, 0)) + vertex('b', '', RED, box(100, 60)),
-  white: vertex('a', '', 'fillColor=#ffffff;strokeColor=none;', box(0, 0)),
-  many: MANY,
-  letters: Array.from({ length: 24 }, (_, i) =>
-    vertex(
-      `l${String(i)}`,
-      '█',
-      'text;strokeColor=none;fillColor=none;fontColor=#ff0000;fontSize=700;',
-      `x="${String(i * 1000)}" y="0" width="700" height="700"`,
-    ),
-  ).join(''),
-};
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'meguri-drawn-'));
@@ -196,6 +171,20 @@ test('of a large drawing, only the things around the pointer are there, and take
   expect(await view.evaluate<string[]>('window.stage.editor.selection()')).toEqual(['m0']);
 });
 const seenAt = (x: number, y: number): Promise<string> => colorOn(view, x, y);
+test('what a scenario does not pass is painted faintly, and as ever without one', async () => {
+  await show('flow');
+  await painted();
+  const color = (x: number): Promise<string> =>
+    view.evaluate<string>(`window.colorAt(${String(x)}, 30)`);
+  const choose = (scenario: string): Promise<unknown> =>
+    view.evaluate(`window.stage.editor.set({ scenario: ${scenario} }), 1`);
+  await choose(`'buy'`);
+  expect([await color(40), await color(140)]).toEqual(['255 0 0 255', '255 0 0 51']);
+  await choose(`'look'`);
+  expect([await color(40), await color(140)]).toEqual(['255 0 0 51', '255 0 0 255']);
+  await choose('undefined');
+  expect([await color(40), await color(140)]).toEqual(['255 0 0 255', '255 0 0 255']);
+});
 test('it takes the colors of the theme when that changes', async () => {
   await show('white');
   await painted();

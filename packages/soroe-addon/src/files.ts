@@ -39,10 +39,13 @@ export async function heldBy(key: string): Promise<{ content?: string } | undefi
   if (file === undefined) return undefined;
   return playsFile(key) === undefined ? {} : { content: await contentOf(file) };
 }
-/** Where the page is in the sidebar: the `title` of the file, or else `<epic>/UX Flow`. */
+/** Where the page is in the sidebar: the `title` of the file, or else `<epic>/UX Flow`, with the `variant` behind it. */
 function titleOf(content: unknown, file: string): string {
   const epic = textIn(content, 'epic') || basename(file, '.flow.json');
-  return textIn(content, 'title') || `${epic}/UX Flow`;
+  const variant = textIn(content, 'variant');
+  return (
+    textIn(content, 'title') || [epic, 'UX Flow', variant].filter((part) => part !== '').join('/')
+  );
 }
 
 /** `node_modules/.cache/meguri` of the project that the file is in. */

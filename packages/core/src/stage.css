@@ -110,6 +110,17 @@
     border: 0;
   }
 
+  .meguri-screen > .meguri-screen-reason {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    margin: 0;
+    overflow: hidden;
+    font: 20px/1.5 var(--najimu-font, sans-serif);
+    color: light-dark(#5a6472, #a8b1bf);
+    text-align: center;
+  }
+
   /* Shapes and lines that stand before a screen (editor/front.ts). The order of the screens is their z-index too */
   .meguri-front {
     position: absolute;

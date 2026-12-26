@@ -76,7 +76,15 @@ function isNear({ box, rotation }: Placed, view: View, screen: Size): boolean {
 }
 
 /** `place` is left out when the app has nothing for the name, so that it is not asked again for every frame. */
-type Shown = { readonly name: string; readonly place: HTMLElement | undefined };
+type Shown = {
+  readonly name: string;
+  readonly place: HTMLElement | undefined;
+  /** It says why there is no screen, and has nothing to use. */
+  readonly isReason?: boolean;
+};
+/** Why a shape has no screen yet, as the data `noStoryReason` of a flow says. */
+const reasonOf = ({ data }: Shape): string =>
+  data?.find(({ name }) => name === 'noStoryReason')?.value ?? '';
 export type ScreenLayer = {
   draw: (scene: Scene, view: View, screen: Size) => void;
   /** Lets the pointer and the keys into the screen of that shape; with `undefined` into none. `false` when it shows none. */
@@ -101,8 +109,14 @@ export function createScreens(
   let used: string | undefined;
   const stop = new AbortController();
 
-  const add = (id: string, name: string): Shown => {
-    const made = open(name);
+  const saying = (reason: string): HTMLElement => {
+    const text = page.createElement('p');
+    text.className = 'meguri-screen-reason';
+    text.textContent = reason;
+    return text;
+  };
+  const add = (id: string, name: string, reason: string | undefined): Shown => {
+    const made = reason === undefined ? open(name) : saying(reason);
     let place: HTMLElement | undefined;
     if (made !== undefined) {
       place = page.createElement('div');
@@ -113,7 +127,7 @@ export function createScreens(
       place.append(made);
       layer.append(place);
     }
-    const now = { name, place };
+    const now = { name, place, isReason: reason !== undefined };
     shown.set(id, now);
     return now;
   };
@@ -123,7 +137,8 @@ export function createScreens(
     if (used === id) used = undefined;
   };
   const enter = (id: string | undefined): boolean => {
-    const next = id === undefined ? undefined : shown.get(id)?.place;
+    const wanted = id === undefined ? undefined : shown.get(id);
+    const next = wanted?.isReason === true ? undefined : wanted?.place;
     if (id !== undefined && next === undefined) return false;
     if (id === used) return true;
     const last = used === undefined ? undefined : shown.get(used)?.place;
@@ -156,18 +171,21 @@ export function createScreens(
       let depth = 0;
       scene.order.forEach(({ id }) => {
         const placed = scene.placed.get(id);
-        const name = placed === undefined ? undefined : screenOf(placed.shape);
-        if (placed === undefined || name === undefined) return;
+        if (placed === undefined) return;
+        const screenName = screenOf(placed.shape);
+        const reason = screenName === undefined ? reasonOf(placed.shape) : undefined;
+        const name = screenName ?? reason ?? '';
+        if (name === '') return;
         left.delete(id);
         depth += 1;
         let now = shown.get(id);
         const near = isNear(placed, view, screen);
-        if (now !== undefined && now.name !== name) {
+        if (now !== undefined && (now.name !== name || now.isReason !== (reason !== undefined))) {
           drop(id);
           now = undefined;
         }
         // One that was never in sight is not loaded; one that was keeps what was done in it
-        if (now === undefined && near) now = add(id, name);
+        if (now === undefined && near) now = add(id, name, reason);
         if (now?.place === undefined) return;
         const { style } = now.place;
         style.display = near ? '' : 'none';
@@ -178,6 +196,8 @@ export function createScreens(
         style.clipPath = cutOf(scene, id, placed);
         // Not by their order in the page: an `<iframe>` that is put elsewhere loads anew
         style.zIndex = String(depth);
+        const { opacity } = (placed.ruled ?? placed.shape).look;
+        style.opacity = opacity === 1 ? '' : String(opacity);
       });
       left.forEach((id) => {
         drop(id);

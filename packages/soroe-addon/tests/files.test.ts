@@ -32,6 +32,11 @@ test('a file gets a page that imports it, with the title from its epic', async (
   expect(title).toBe('Shop/UX Flow');
   expect(await Bun.file(importPath).text()).toContain(JSON.stringify(file));
 });
+test('the variant of a file stands behind the title', async () => {
+  await Bun.write(file, JSON.stringify({ ...FLOW, variant: 'Guest' }));
+  const { title } = await pageFor(file);
+  expect(title).toBe('Shop/UX Flow/Guest');
+});
 test('what was changed on the page is written', async () => {
   const text = await renamed();
   expect(await saved({ key, base: BASE, text })).toBeUndefined();

@@ -34,3 +34,13 @@ export const MeasuresAndCss: Story = {
 export const ReadOnly: Story = {
   play: inEnglish(plays.findNoUndo),
 };
+
+/** With `scenario`, one way through the screens stands out, and what it does not pass is drawn faintly. */
+export const OneScenario: Story = {
+  args: {
+    label: 'From shop to order',
+    defaultDiagram: samples.shopFlow,
+    screens: samples.screens,
+    scenario: 'typo',
+  },
+};

@@ -172,7 +172,10 @@ less motion, the screens change at once.
 
 Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
 drawing, the data `scenarios` of a shape or a line has their ids, with commas between them. A line without it goes with
-the screens at its ends.
+the screens at its ends. The prop `scenario` takes one of these ids and draws faintly what the scenario does not pass.
+
+While there is no screen for a shape, its data `noStoryReason` can say why, such as “Planned for May”. The shape shows
+that text.
 
 ## In a Soroe catalog
 
@@ -187,6 +190,9 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
 
 In `soroe dev`, “Save” writes the changes and the comments into the file. A built catalog has no server to save with, so
 the page is only looked at there. The files are looked for in `src/`; the option `flowGlob` names another place.
+
+Above the drawing is a list of the scenarios in the file. Below it all screens and moves are written as a list, with
+links to the stories. Where a screen has several stories, a built catalog lets you choose there which one is shown.
 
 The docs page of a component whose stories have play functions ends with a diagram, too. The addon plays the stories, and
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
@@ -1285,6 +1291,7 @@ The icons of cloud services, and working on a drawing together.
 | `formulas`          | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                                                                                         |
 | `screens`           | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.                                                                    |
 | `screenList`        | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                                                                                              |
+| `scenario`          | `string`                                | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                                                                                           |
 | `author`            | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                                                                                                  |
 | `name`              | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                                                                                            |
 | `readOnly`          | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                                                                                         |
