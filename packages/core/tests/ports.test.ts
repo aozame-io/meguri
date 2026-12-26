@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
+import { patched } from '../src/editor/edits';
 import { aimAt, portsOf } from '../src/editor/ports';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
@@ -87,4 +88,20 @@ test('a place is made where it is asked for, on the edge when that is near, and 
   expect(commands.hasOwnPorts()).toBe(false);
   editor.select([]);
   expect(commands.hasPort(at)).toBeUndefined();
+});
+
+test('places on a wide shape are written so exactly that no line moves', async () => {
+  const { editor } = open(await read('points=[[0,0.5]];', 'width="4000" height="60"'));
+  const third = { x: 1 / 3, y: 0 };
+  editor.edit((page) =>
+    patched(page, ['a'], (thing) =>
+      thing.kind === 'shape' ? { ...thing, ports: [third] } : thing,
+    ),
+  );
+  const [port] = shapeOf(await readDrawio(writeDrawio(editor.diagram()))).ports ?? [];
+  // In pixels of the shape
+  expect(Math.abs((port?.x ?? 0) - third.x) * 4000).toBeLessThan(0.5);
+});
+test('a place that is far beyond every shape is passed over', async () => {
+  expect(shapeOf(await read('points=[[1e300,0],[0,0.5]];')).ports).toEqual([{ x: 0, y: 0.5 }]);
 });

@@ -18,12 +18,23 @@ const RESERVED = new Set([
 ]);
 const FIRST = String.raw`A-Z_a-z\u{C0}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{2FF}\u{370}-\u{37D}\u{37F}-\u{1FFF}\u{200C}\u{200D}\u{2070}-\u{218F}\u{2C00}-\u{2FEF}\u{3001}-\u{D7FF}\u{F900}-\u{FDCF}\u{FDF0}-\u{FFFD}\u{10000}-\u{EFFFF}`;
 /** A name as XML has it. Without `:`, which needs a declaration: diagrams.net would not open the file. */
-const NAME = new RegExp(
-  `^[${FIRST}][${FIRST}\\-.0-9\\u{B7}\\u{300}-\\u{36F}\\u{203F}\\u{2040}]*$`,
-  'u',
-);
+const LATER = String.raw`${FIRST}\-.0-9\u{B7}\u{300}-\u{36F}\u{203F}\u{2040}`;
+const NAME = new RegExp(`^[${FIRST}][${LATER}]*$`, 'u');
 /** Whether something can be kept by this name: it has to be one that an attribute can have. */
 export const isDataName = (name: string): boolean => NAME.test(name) && !RESERVED.has(name);
+const FIRST_ONE = new RegExp(`^[${FIRST}]`, 'u');
+const NO_LATER = new RegExp(`[^${LATER}]`, 'gu');
+/** A name as near to the text as an attribute can have, and never one of those that are `taken`. */
+export function nameOfData(text: string, taken: ReadonlySet<string>): string {
+  const later = text.replaceAll(NO_LATER, '_');
+  // `2026` is a name with something before it
+  const name = FIRST_ONE.test(later) ? later : `_${later}`;
+  const free = (count: number): string => {
+    const next = count === 1 ? name : `${name}_${String(count)}`;
+    return taken.has(next) ? free(count + 1) : next;
+  };
+  return free(1);
+}
 
 export function aboutOf(around: XmlElement | undefined): About {
   if (around === undefined) return {};
