@@ -291,6 +291,7 @@ A shape can do several things, one after the other, and then go on where its lin
 “Only if” compares a style with a value, on a line as well as for what a shape does. Draw two lines from one button, one of them
 “Only if” the cart is 0: it goes there as long as the cart is empty, and where the other one leads after that. Of several lines, the first one whose
 condition holds is taken, before those without a condition. A place where nothing would happen is no button.
+In a drawing without styles the panel says how to add a value, in the place of “Only if”.
 
 “Start again” gives all styles their first values again. The drawing itself does not change while you try it.
 
@@ -1002,7 +1003,7 @@ A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill 
 
 ## More shadows, blurs and mixing colors
 
-“Shadow” in the format panel gives a shape one shadow, which diagrams.net shows too. “Shadows and mixing” is for what goes beyond
+“Shadow” in the format panel gives a shape one shadow, which diagrams.net shows too. “Effects and mixing” is for what goes beyond
 that. The plus sign adds an effect on top of the others, up to eight.
 
 - A shadow has a color, an opacity, a place, a blur and a spread, which makes it wider than the shape, or smaller.
@@ -1708,8 +1709,10 @@ next, and “Replace all” in all of them, on every page. The new words take th
 brings all of them back in one step.
 
 Ctrl+K, or “Find an action…” in the menu of the right button on an empty place, lists all that can be done now: the
-buttons of the editor, the items of its menus and the shapes of the list. Type a part of the name, such as `front` or `png`, and press
-Enter. What fits to the chosen shapes is only there while they are chosen.
+buttons of the editor, the items of its menus, the shapes of the list and the parts of the format panel. Type a part of
+the name, such as `front` or `png`, and press Enter. A part of the panel opens and comes into sight. It is found by what
+is in it, and by other names too: `variable` finds “Styles”, and `gradient` finds “Paints over the fill”. What fits to
+the chosen shapes is only there while they are chosen. On a phone, “Find an action…” is in “More tools”.
 
 “Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.

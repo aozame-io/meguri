@@ -12,7 +12,7 @@ export async function addEffect({ canvas, userEvent }: Steps): Promise<void> {
   await openFormat(canvas, userEvent);
   // The panel may still be that of the card before, which has a button of the same name
   await waitFor(() => expect(canvas.getByRole('spinbutton', { name: 'X' })).toHaveValue(340));
-  const part = within(await canvas.findByRole('region', { name: 'Shadows and mixing' }));
+  const part = within(await canvas.findByRole('region', { name: 'Effects and mixing' }));
   await userEvent.click(part.getByRole('button', { name: 'Add an effect' }));
   const first = within(await part.findByRole('group', { name: 'Effect 1' }));
   await userEvent.selectOptions(first.getByRole('combobox', { name: 'Kind' }), 'inner');

@@ -34,7 +34,9 @@ import { TextPlaceRows } from './textPlaceRows';
 import s from './panel.module.css';
 
 /** Whether something is not as usual that is asked for seldom. */
-const isFine = (look: TextLook): boolean =>
+const isFine = (look: TextLook, onLine: boolean): boolean =>
+  // A line has something behind its text from the start
+  (!onLine && look.back !== undefined) ||
   (
     [
       'lineHeight',
@@ -43,7 +45,6 @@ const isFine = (look: TextLook): boolean =>
       'letterCase',
       'underlineAs',
       'long',
-      'back',
       'edge',
       'sideways',
     ] as const
@@ -178,7 +179,12 @@ export function TextPart({
           if (color !== undefined) set({ color }, 'color');
         }}
       />
-      <Fold editor={editor} title={words.moreText} isSet={isFine(look)} level={4}>
+      <Fold
+        editor={editor}
+        title={words.moreText}
+        isSet={isFine(look, shape === undefined)}
+        level={4}
+      >
         {shape === undefined ? null : (
           <>
             <NumberRow

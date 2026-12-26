@@ -11,7 +11,7 @@ import { canvas, clear, click, key, open, press, shape, thing, type Opened } fro
 setupDom();
 afterEach(clear);
 
-const PART = 'section[aria-label="Shadows and mixing"]';
+const PART = 'section[aria-label="Effects and mixing"]';
 const opened = async (style = ''): Promise<Opened> => {
   const second = vertex('b', 'Two', 'html=1;', 'x="300" y="0" width="80" height="40"');
   const got = await open({

@@ -98,6 +98,7 @@ export function MoreTools(props: DiagramBarProps) {
           <MenuSeparator />
         </>
       )}
+      <MenuItem title={words.findAction} onClick={props.onFind} />
       <MenuItem title={words.search} onClick={props.onSearch} />
       <MenuItem title={words.map} onClick={props.onMap} />
       <MenuItem title={words.inspect} onClick={props.onInspect} />

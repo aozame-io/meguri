@@ -17,7 +17,7 @@ export type CastWords = {
 
 export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
   en: {
-    effects: 'Shadows and mixing',
+    effects: 'Effects and mixing',
     addEffect: 'Add an effect',
     effect: (number) => `Effect ${String(number)}`,
     removeEffect: (number) => `Remove effect ${String(number)}`,
@@ -46,7 +46,7 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     },
   },
   ja: {
-    effects: '影と混ぜ方',
+    effects: '効果と混ぜ方',
     addEffect: '効果を足す',
     effect: (number) => `効果 ${String(number)}`,
     removeEffect: (number) => `効果 ${String(number)} を外す`,
@@ -75,7 +75,7 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     },
   },
   zh: {
-    effects: '阴影与混合',
+    effects: '效果与混合',
     addEffect: '添加效果',
     effect: (number) => `效果 ${String(number)}`,
     removeEffect: (number) => `移除效果 ${String(number)}`,

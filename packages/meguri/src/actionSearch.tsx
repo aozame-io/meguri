@@ -5,6 +5,7 @@ import { WAITING } from '@meguri-dev/core/internal';
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { CommandPalette, type Command } from '#najimu-ui';
 
+import { FOUND_PARTS } from './findWords';
 import type { DiagramWords } from './words';
 
 const PRESSED = 'button, input[type="checkbox"]';
@@ -25,6 +26,7 @@ function actionsIn(editor: Element, words: DiagramWords): Command[] {
   const finds = new Map([
     [words.play, words.playFinds],
     [words.fromTemplate, words.templateFinds],
+    [words.makeComponent, words.partFinds.component],
   ]);
   const named = Array.from(editor.querySelectorAll<HTMLElement>(PRESSED), (el) => {
     const part = el.closest('section[aria-label]');
@@ -49,18 +51,53 @@ function actionsIn(editor: Element, words: DiagramWords): Command[] {
   }));
 }
 
+const CONTROLS = 'input, select, textarea, button, summary';
+
+/** The parts of the format panel, by their titles, by what can be set in them and by the names other tools have for them. */
+function partsIn(editor: Element, words: DiagramWords): Command[] {
+  const finds = new Map(FOUND_PARTS.map((part) => [words[part], words.partFinds[part]] as const));
+  const panel = editor.querySelector(`aside[aria-label="${CSS.escape(words.format)}"]`);
+  return Array.from(panel?.querySelectorAll<HTMLElement>('h3, h4') ?? [], (title) => {
+    const name = title.textContent.trim();
+    const part = title.closest('details') ?? title.closest('section');
+    const inside = Array.from(
+      part?.querySelectorAll('label, option') ?? [],
+      (el) => el.textContent,
+    );
+    return {
+      id: `part ${name}`,
+      title: name,
+      keywords: [finds.get(name) ?? '', ...inside].join(' '),
+      onRun: () => {
+        const summary = title.closest('summary');
+        // As by hand, so that it is open for what is chosen next too
+        if (summary?.closest('details')?.open === false) summary.click();
+        part?.scrollIntoView({ block: 'start' });
+        (summary ?? part?.querySelector<HTMLElement>(CONTROLS))?.focus({ preventScroll: true });
+      },
+    };
+  });
+}
+
+export type ActionSearch = {
+  /** Opens the window. */
+  find: () => void;
+  actionWindow: ReturnType<typeof CommandPalette>;
+};
+
 /** The window that finds an action by its name, and what opens it. Ctrl+K does so too. */
 export function useActionSearch(
   hostRef: { current: HTMLElement | null },
   words: DiagramWords,
-): { find: () => void; actionWindow: ReturnType<typeof CommandPalette> } {
+  readOnly: boolean,
+): ActionSearch {
   const id = useId();
   const [commands, setCommands] = useState<readonly Command[]>([]);
   const find = (): void => {
     const editor = hostRef.current?.closest('section');
     const palette = document.querySelector(`#${CSS.escape(id)}`);
     if (!editor || !(palette instanceof HTMLDialogElement) || palette.open) return;
-    setCommands(actionsIn(editor, words));
+    setCommands([...actionsIn(editor, words), ...partsIn(editor, words)]);
     palette.showModal();
   };
   const findRef = useRef(find);
@@ -89,7 +126,9 @@ export function useActionSearch(
       title={words.actions}
       searchLabel={words.findAction}
       commands={commands}
-      countText={words.actionCount}
+      countText={(count) =>
+        `${words.actionCount(count)}${count > 0 || readOnly ? '' : words.actionNone}`
+      }
     />
   );
   return { find, actionWindow };

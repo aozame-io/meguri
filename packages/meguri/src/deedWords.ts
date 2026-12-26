@@ -23,6 +23,8 @@ export type DeedWords = {
   deedOff: string;
   /** What a style has to be for it. */
   check: string;
+  /** Where a condition comes from, while there is nothing it could ask about. */
+  checkNeeds: string;
   noCheck: string;
   checkHow: string;
   checks: Readonly<Record<Check['how'], string>>;
@@ -52,6 +54,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deedOn: 'Shown',
     deedOff: 'Hidden',
     check: 'Only if',
+    checkNeeds: 'For a condition, first choose nothing and add a value under “Styles”.',
     noCheck: 'Always',
     checkHow: 'How',
     checks: { is: 'Is', isNot: 'Is not', more: 'Is more than', less: 'Is less than' },
@@ -79,6 +82,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deedOn: '出す',
     deedOff: '隠す',
     check: '条件',
+    checkNeeds: '条件を付けるには、先に、何も選ばずに「スタイル」で値を作ります。',
     noCheck: 'いつでも',
     checkHow: '比べ方',
     checks: {
@@ -111,6 +115,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deedOn: '显示',
     deedOff: '隐藏',
     check: '条件',
+    checkNeeds: '要设置条件，请先取消选择，在“样式”中添加一个值。',
     noCheck: '始终',
     checkHow: '比较方式',
     checks: { is: '等于', isNot: '不等于', more: '大于', less: '小于' },

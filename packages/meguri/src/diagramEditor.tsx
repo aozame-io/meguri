@@ -11,6 +11,7 @@ import {
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, useLocale } from '#najimu-ui';
 
+import { useActionSearch } from './actionSearch';
 import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
@@ -168,9 +169,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
   const { onSave, templates: own = [] } = props;
+  const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(props.workflow === undefined || own.length > 0);
-  const editor = stage?.editor;
-  const isWriting = editor?.state().typing !== undefined;
+  const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
       className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
@@ -191,6 +192,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         map={mapped}
         onMap={() => setMapped(!mapped)}
         onSearch={() => setSearches((times) => times + 1)}
+        onFind={actions.find}
         onShapes={() => toggle('shapes')}
         onFormat={() => toggle('format')}
         commented={props.author !== undefined}
@@ -258,6 +260,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           asked={asked}
           items={props.menuItems}
           templates={readOnly ? undefined : templates}
+          actions={actions}
           onFailed={setFailed}
         />
         <OverCanvas

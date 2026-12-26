@@ -55,6 +55,8 @@ export type DiagramBarProps = {
   map: boolean;
   onMap: () => void;
   onSearch: () => void;
+  /** Opens the window that finds an action by its name. */
+  onFind: () => void;
   onShapes: () => void;
   onFormat: () => void;
   /** Whether comments can be written here. Those that are there can always be read. */
