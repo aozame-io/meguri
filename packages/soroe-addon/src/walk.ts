@@ -1,21 +1,17 @@
 /** Plays stories out of sight, and notes what the page looks like at every stop. */
-import { walkPlay } from '@soroe/soroe/preview-api';
+import { walkPlay, type PlayEnd } from '@soroe/soroe/preview-api';
 
 import { watchActions } from './actions';
-import { isEntry, textIn } from './json';
 import { lookOf } from './look';
 import type { Play, Stop } from './plays';
 import { PHONE, type Settings } from './settings';
 
 import s from './walk.module.css';
 
-/** In its types it says nothing at its end, but later ones do. */
-const walkTold: (...given: Parameters<typeof walkPlay>) => Promise<unknown> = walkPlay;
-/** How a play function ended. Soroe up to 0.1.0-alpha.9 does not say it. */
-export function failureOf(end: unknown): string | undefined {
-  if (!isEntry(end) || typeof end['status'] !== 'string' || end['status'] === 'passed')
-    return undefined;
-  const [line = ''] = textIn(end, 'error').trim().split('\n');
+/** The first line of why a play function did not get to its end; `undefined` when it did. */
+export function failureOf(end: PlayEnd): string | undefined {
+  if (end.status === 'passed') return undefined;
+  const [line = ''] = end.error.trim().split('\n');
   return line;
 }
 
@@ -55,7 +51,7 @@ async function walkOne(
   const stops: Stop[] = [];
   let height = LOWEST;
   let actions: ReturnType<typeof watchActions> | undefined;
-  const end = await walkTold(frame, id, ({ done, document: page }) => {
+  const end = await walkPlay(frame, id, ({ done, document: page }) => {
     actions ??= watchActions(page);
     const words = actions.take();
     stops.push({ until: done.length, label: done.at(-1) ?? '', look: lookOf(page), words });

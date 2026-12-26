@@ -140,6 +140,11 @@ description = "小さなアプリを本物の窓（packages/shell）で開き、
 depends = ["setup"]
 run = "bun packages/shell/tests/window.ts"
 
+[tasks."test:quit"]
+description = "Mac で、保存していない変更があるときに Command+Q を押すと、終わる前に聞くか見る（キーを押すので、画面と、osascript への許可が要る）"
+depends = ["setup"]
+run = "bun packages/shell/tests/quit.ts"
+
 [tasks."test:native"]
 description = "アプリ全体を本物の窓で開き、ファイルを開く、動かす、保存するを試す（画面が要る）"
 depends = ["setup"]

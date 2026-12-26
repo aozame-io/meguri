@@ -2,7 +2,6 @@
 import { mkdir, readdir } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
 
 import { DiagramError, readDiagram } from '@meguri-dev/core';
 
@@ -38,7 +37,7 @@ async function fileOf(key: string, root: string): Promise<string | undefined> {
 /** What the page has to know of its file; `undefined` when it has none. */
 export async function heldBy(
   key: string,
-  root = rootOf(),
+  root = process.cwd(),
 ): Promise<{ content?: string } | undefined> {
   const file = await fileOf(key, root);
   if (file === undefined) return undefined;
@@ -102,12 +101,6 @@ async function writeCode(file: string, code: string): Promise<void> {
   await Bun.write(file, code);
 }
 
-/** The root of the project. Soroe up to 0.1.0-alpha.9 does not tell its addons, and `soroe build --cwd <dir>` runs elsewhere. */
-export function rootOf(args = process.argv.slice(2)): string {
-  const { values } = parseArgs({ args, options: { cwd: { type: 'string' } }, strict: false });
-  return resolve(typeof values.cwd === 'string' ? values.cwd : '.');
-}
-
 /** The saved diagrams. Without a glob, all in the folders of the project, but not in what is installed there. */
 async function playsFiles(root: string, glob?: string): Promise<string[]> {
   const scan = (pattern: string, cwd = root): Promise<string[]> =>
@@ -131,7 +124,7 @@ async function playsFiles(root: string, glob?: string): Promise<string[]> {
  * Writes the module that draws what play functions do, on the docs page of their component. The saved diagrams are in it,
  * since a built catalog has no server to ask.
  */
-export async function previewFor(playsGlob?: string, root = rootOf()): Promise<string> {
+export async function previewFor(playsGlob?: string, root = process.cwd()): Promise<string> {
   const files = await playsFiles(root, playsGlob);
   const contents = await Promise.all(
     files
@@ -157,7 +150,7 @@ drawPlays(${JSON.stringify(Object.fromEntries(contents), null, 2)});
 /** Says why it was not written, if so. */
 export async function saved(
   { key, base, text }: Save,
-  root = rootOf(),
+  root = process.cwd(),
 ): Promise<Refused | undefined> {
   const file = await fileOf(key, root);
   if (file === undefined) return { problem: 'failed' };
