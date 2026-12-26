@@ -3,5 +3,6 @@ import shared from '@aozame/dev-tools/oxfmt';
 
 export default {
   ...shared,
-  ignorePatterns: ['**/node_modules', '**/coverage', 'dist'],
+  // glue.* は wasm-bindgen が作ったまま置く（mise run lint:painter が比べる）
+  ignorePatterns: ['**/node_modules', '**/coverage', 'dist', 'packages/core/src/painter/glue.*'],
 };

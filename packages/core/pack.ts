@@ -21,6 +21,8 @@ export const BROUGHT = ['mathjax-full', '@resvg/resvg-js'] as const;
 /** Loaded with the first page that has formulas, and only an app with some installs MathJax. So it is with resvg. */
 const EXTERNAL = ['mathjax-full/*', '@resvg/resvg-js'];
 const TEXTS = ['README.md', 'LICENSE'];
+/** Of the crates in the program that paints with the graphics card, which is among the scripts. */
+const LICENSES = 'licenses.txt';
 
 const exported = (name: keyof typeof ENTRIES): Record<string, string> => ({
   types: ENTRIES[name].replace('src/', './types/').replace(/\.ts$/u, '.d.ts'),
@@ -56,6 +58,7 @@ export async function packCore(outdir: string): Promise<void> {
     ...outputs.map((file) => Bun.write(join(outdir, basename(file.path)), file)),
     writeDeclarations(join(outdir, 'types'), types),
     Bun.write(join(outdir, 'stage.css'), Bun.file(join(HERE, 'src/stage.css'))),
+    Bun.write(join(outdir, LICENSES), Bun.file(join(HERE, 'src/painter', LICENSES))),
     ...TEXTS.map((file) => Bun.write(join(outdir, file), Bun.file(join(HERE, file)))),
   ]);
   const { name, version, description, keywords, license, homepage, bugs, repository } = own;
@@ -69,7 +72,7 @@ export async function packCore(outdir: string): Promise<void> {
     homepage,
     bugs,
     repository,
-    files: ['*.js', 'types', 'stage.css', ...TEXTS],
+    files: ['*.js', 'types', 'stage.css', LICENSES, ...TEXTS],
     sideEffects: ['*.css'],
     exports: {
       '.': exported('index'),

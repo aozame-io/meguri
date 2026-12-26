@@ -871,6 +871,10 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 
 图形和线合计达到 300 个时，页面上只放置可见部分及其周围的内容，其余的在视图靠近时才放上去。全图、查找和保存的文件始终包含全部内容。在自己的测试中查找某个图形的元素之前，请先把它移到可见范围内。
 
+传入 `paints="gpu"` 后，形状和线条由显卡绘制。它使用 WebGL 2 和一个约 220 KB 的程序，程序在需要时才加载。同时看到数千个对象时效果最明显。图的外观不变，但文字的位置最多可能相差半个像素。程序加载之前以及无法运行时，由浏览器以 SVG 绘制；打印和下载也始终使用 SVG。`paints="auto"` 在没有真正的显卡时，除较大的图以外也交给浏览器绘制。
+
+形状的元素会以不可见的方式留在页面上，供指针使用。形状和线条达到 300 个的图中，只有指针周围的元素存在。在自己的测试中查找元素之前，请先把指针移到该形状上。
+
 ## 不允许 WebAssembly 的页面
 
 线的路径由一个 WebAssembly 小程序计算。它包含在脚本中，不需要另外放置文件。如果页面的 Content-Security-Policy 写有 `script-src`，请加上 `'wasm-unsafe-eval'`。
@@ -909,6 +913,7 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 | `name`              | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                        |
 | `readOnly`          | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                           |
 | `paper`             | `"theme" \| "white"`                    | 深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。                                                                                                             |
+| `paints`            | `"svg" \| "gpu" \| "auto"`              | 由谁来绘制图：`svg` 是浏览器，`gpu` 是显卡，图较大时显卡更快。无法使用显卡时由浏览器绘制。`auto` 在没有真正的显卡时，除较大的图以外也交给浏览器。只在创建编辑器时读取一次。                          |
 | `locale`            | `string`                                | 界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。                                                                                                                              |
 | `words`             | `DiagramOwnWords`                       | 用自己的文字替换内置文字：`{ save: 'Publish' }`。                                                                                                                                                    |
 | `className`         | `string`                                | 用于它在页面中的位置，例如高度。                                                                                                                                                                     |

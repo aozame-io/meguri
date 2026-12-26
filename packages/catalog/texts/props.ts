@@ -37,6 +37,8 @@ export const PROPS_JA: Words = {
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使っている人の名前。書いたコメントに付きます。渡すと、`readOnly` のときもコメントを書けます。省くと、ファイルにあるコメントを読むだけです。コメントは `onChange` に渡る図に入ります。',
+  'What paints the drawing: `svg` for the browser, `gpu` for the graphics card, which is quicker with large drawings. Where that cannot be used, the browser does it; with `auto` also where there is no real graphics card, unless the drawing is large. It is read once, when the editor is made.':
+    '図を描くもの。`svg` はブラウザー、`gpu` は GPU で、大きな図では GPU が速くなります。GPU を使えない環境ではブラウザーが描きます。`auto` は、本物の GPU が無い環境でも、大きな図のほかはブラウザーに任せます。エディターを作るときに 1 度だけ読みます。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
     '言葉のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
   "Words of your own in place of ours: `{ save: 'Publish' }`.":
@@ -80,6 +82,8 @@ export const PROPS_ZH: Words = {
     '只供查看：可以移动、缩放和下载，不能修改。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。',
+  'What paints the drawing: `svg` for the browser, `gpu` for the graphics card, which is quicker with large drawings. Where that cannot be used, the browser does it; with `auto` also where there is no real graphics card, unless the drawing is large. It is read once, when the editor is made.':
+    '由谁来绘制图：`svg` 是浏览器，`gpu` 是显卡，图较大时显卡更快。无法使用显卡时由浏览器绘制。`auto` 在没有真正的显卡时，除较大的图以外也交给浏览器。只在创建编辑器时读取一次。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
     '界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
   "Words of your own in place of ours: `{ save: 'Publish' }`.":

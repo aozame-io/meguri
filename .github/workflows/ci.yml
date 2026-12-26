@@ -43,8 +43,9 @@ jobs:
         with:
           path: |
             packages/core/engine/target
+            packages/core/painter/target
             packages/shell/host/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'packages/core/engine/**/*.rs', 'packages/core/engine/Cargo.*', 'packages/shell/host/**/*.rs', 'packages/shell/host/Cargo.*') }}
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'packages/core/engine/**/*.rs', 'packages/core/engine/Cargo.*', 'packages/core/painter/**/*.rs', 'packages/core/painter/Cargo.*', 'packages/shell/host/**/*.rs', 'packages/shell/host/Cargo.*') }}
           restore-keys: cargo-${{ runner.os }}-
       # 窓（packages/shell）が Linux で使う WebView
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev
@@ -63,6 +64,7 @@ jobs:
       - run: mise run lint:rust
       # コミットした Wasm が、今の Rust から作ったものか
       - run: mise run lint:engine
+      - run: mise run lint:painter
       - run: mise run lint:files
       - run: mise run lint:conventions
       - run: mise run typecheck
