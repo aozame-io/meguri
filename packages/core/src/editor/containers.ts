@@ -171,11 +171,13 @@ export function containing(editor: Editor) {
           !isOnLine(family, thing) &&
           isHome(family.byId.get(thing.parent ?? '')),
       );
-      const all = [...family.byId.values()].filter(
-        (thing): thing is Shape =>
-          isContainer(thing) && !own.has(thing.id) && !isLocked(family, thing),
-      );
       if (first === undefined) return { all: [], now: undefined };
+      const all = editor
+        .page()
+        .things.filter(
+          (thing): thing is Shape =>
+            isContainer(thing) && !own.has(thing.id) && !isLocked(family, thing),
+        );
       const parent = family.byId.get(first.parent ?? '');
       return { all, now: isContainer(parent) ? parent.id : undefined };
     },

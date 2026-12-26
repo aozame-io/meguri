@@ -30,8 +30,8 @@ const FOUR =
 export function componentMarks({ scene, view, seen, selection }: OverlayOptions): Mark[] {
   if (view.scale < FAR) return [];
   return scene.order.flatMap((thing) => {
-    const placed = scene.placed.get(thing.id);
     if (thing.kind !== 'shape' || thing.component === undefined) return [];
+    const placed = scene.placed.get(thing.id);
     const { set, kind = '', also = [] } = thing.component;
     const around =
       placed === undefined || !seen(thing.id) ? undefined : boxAround(cornersOn(placed));

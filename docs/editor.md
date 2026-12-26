@@ -239,7 +239,7 @@ The docs page of a component whose stories have play functions ends with a diagr
 each new look of the page becomes a screen, with lines that say what was typed and pressed. It can be changed, tried and
 commented on like any flow. “Save” writes it beside the stories, as `Form.plays.json` for `Form.stories.tsx`. The diagram
 is made anew each time the page is opened: places, names, comments and what you added stay, and what you deleted does not
-come back. A built catalog takes the saved diagrams from `src/`; the option `playsGlob` names another place.
+come back. A built catalog has the saved diagrams, from all folders of the project; the option `playsGlob` names a place outside of it.
 
 The screens are 390 wide and as high as the stories need. `parameters` of a component, or of `preview.ts` for all, set
 another size or leave the diagram out:

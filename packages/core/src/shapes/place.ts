@@ -59,6 +59,8 @@ function familyLike(things: Page['things']): Family | undefined {
   const base = familyOf(kin.root);
   const byId = new Overlaid(base.byId);
   const within = new Overlaid(base.within);
+  // Each list is copied once, however many of its things are others
+  const changes = new Map<string | undefined, Map<number, Thing>>();
   // oxlint-disable-next-line no-restricted-syntax -- stops when a thing has another parent now, at each step of a drag
   for (const i of kin.at) {
     const [was, now] = [kin.root[i], things[i]];
@@ -66,9 +68,14 @@ function familyLike(things: Page['things']): Family | undefined {
     if (was === undefined || now === undefined || was.parent !== now.parent) return undefined;
     byId.set(now.id, now);
     const parent = now.parent !== undefined && base.byId.has(now.parent) ? now.parent : undefined;
-    const list = within.get(parent) ?? [];
-    within.set(parent, withChanged(list, new Map([[placesIn(list).get(now.id) ?? 0, now]])));
+    const place = placesIn(base.within.get(parent) ?? []).get(now.id) ?? 0;
+    const own = changes.get(parent);
+    if (own === undefined) changes.set(parent, new Map([[place, now]]));
+    else own.set(place, now);
   }
+  changes.forEach((own, parent) => {
+    within.set(parent, withChanged(base.within.get(parent) ?? [], own));
+  });
   return { byId, within };
 }
 
