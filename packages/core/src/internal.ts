@@ -3,6 +3,18 @@
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
 export { mark, svgText } from './canvas/marks';
+export { catalogAddress, codeOf, partWith } from './catalog/catalog';
+export {
+  catalogsIn,
+  type FromCatalog,
+  fromCatalog,
+  partShape,
+  propsOf,
+  withProps,
+  withStory,
+} from './catalog/placed';
+export { optionOf, takenBy } from './catalog/read';
+export { fitsAddress } from './catalog/values';
 export { measuring } from './draw/text';
 export { isScribed } from './written/scribe';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
@@ -36,12 +48,14 @@ export { type AlignTo, type Axis } from './editor/lineUp';
 export {
   FRAME,
   formNameOf,
+  iconLook,
   iconParams,
   isRounded,
   isScreen,
   LANE_ON_SIDE,
   sizeOf,
 } from './editor/newShapes';
+export { offeredName } from './editor/moreShapes';
 export { PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
@@ -56,7 +70,7 @@ export {
   withTableLook,
   withTableText,
 } from './editor/tableLooks';
-export { LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
+export { ITEM_LIST, LANE_TABLE, stampOf, TITLED_TABLE, UML_CLASS } from './editor/templates';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';

@@ -1,7 +1,8 @@
 /** Room in a diamond for its text: the corners are cut away, so a text as wide as the box stands over the edge. */
 import { middle } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
-import { broken, heightOf, measureOn, type Measure } from '../draw/text';
+import { broken, measureOn, type Measure } from '../draw/text';
+import { heightOf } from '../draw/textLines';
 import type { Page, Shape } from '../model';
 import { canFitText } from '../shapes/fitting';
 import { patched } from './edits';

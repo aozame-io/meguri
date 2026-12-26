@@ -1,6 +1,7 @@
 /** The drawings of the stories, by the names that the stories have for them. */
 import { unfolding } from './sampleActions';
 import { process } from './sampleBpmn';
+import { catalog, orderSent } from './sampleCatalog';
 import { columns } from './sampleColumns';
 import { products, sizes } from './sampleComponents';
 import { wired } from './sampleCrossings';
@@ -32,6 +33,7 @@ import { hills } from './samplePictures';
 import { gateway } from './samplePorts';
 import { poster } from './samplePoster';
 import { relation } from './sampleRelation';
+import { room } from './sampleRoom';
 import { search } from './sampleScreen';
 import { longPage } from './sampleScroll';
 import { running } from './sampleServices';
@@ -41,10 +43,13 @@ import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
 
 export const samples = {
+  catalog,
+  orderSent,
   phone,
   rooms,
   signs,
   steps,
+  room,
   shelf,
   longPage,
   columns,

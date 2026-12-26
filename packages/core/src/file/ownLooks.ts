@@ -14,6 +14,7 @@ import {
   type TextLook,
 } from '../model';
 import { readFade } from './fades';
+import { readTextFlow } from './flows';
 import { readShade } from './shades';
 import { readSpacing } from './spacings';
 import {
@@ -97,6 +98,7 @@ export const textLook: Read<TextLook> = (value, at) => {
     underline: get('underline', flag, TEXT_LOOK.underline),
     strike: get('strike', flag, TEXT_LOOK.strike),
     ...readSpacing(value, at),
+    ...readTextFlow(value, at),
     align: get('align', oneOf('left', 'center', 'right'), TEXT_LOOK.align),
     valign: get('valign', oneOf('top', 'middle', 'bottom'), TEXT_LOOK.valign),
     wraps: get('wraps', flag, TEXT_LOOK.wraps),

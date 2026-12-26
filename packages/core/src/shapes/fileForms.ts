@@ -2,9 +2,10 @@
  * Forms that files of diagrams.net ask for by a name of theirs, and that the list of shapes does not offer. Drawn by us
  * after what the names say, with the numbers that such files have for them.
  */
+import { ARROW_FORMS } from './arrowForms';
 import { BASIC } from './basicForms';
-import { box, corners, ink, inks, lengthOf, type Form, type Params } from './form';
-import { closed, CLOSE, curve, ellipse, jump, line, open } from './path';
+import { box, corners, ink, inks, type Form, type Params, type Part } from './form';
+import { closed, CLOSE, curve, ellipse, jump, line, mapped, open, type Path } from './path';
 import { around, disc, half, whole } from './turns';
 
 const reel: Form = {
@@ -52,45 +53,6 @@ const FLOWCHART = {
   sequential_data: reel,
   transfer: {
     outline: corners([0, 0.25], [0.7, 0.25], [0.7, 0], [1, 0.5], [0.7, 1], [0.7, 0.75], [0, 0.75]),
-  },
-} as const satisfies Record<string, Form>;
-
-/** `dy` is how much of the height the shaft leaves free, and `dx` how long the head is. */
-const shaft = (h: number, params: Params): number =>
-  (Math.min(1, Math.max(0, params['dy'] ?? 0.6)) * h) / 2;
-const ARROWS = {
-  arrow: {
-    outline(w, h, params) {
-      const [side, neck] = [shaft(h, params), w - lengthOf(params, 'dx', 40, w)];
-      const notch = lengthOf(params, 'notch', 0, w);
-      return closed(
-        [0, side],
-        [neck, side],
-        [neck, 0],
-        [w, h / 2],
-        [neck, h],
-        [neck, h - side],
-        [0, h - side],
-        [notch, h / 2],
-      );
-    },
-  },
-  twoWayArrow: {
-    outline(w, h, params) {
-      const [side, head] = [shaft(h, params), lengthOf(params, 'dx', 35, w / 2)];
-      return closed(
-        [0, h / 2],
-        [head, 0],
-        [head, side],
-        [w - head, side],
-        [w - head, 0],
-        [w, h / 2],
-        [w - head, h],
-        [w - head, h - side],
-        [head, h - side],
-        [head, h],
-      );
-    },
   },
 } as const satisfies Record<string, Form>;
 
@@ -162,6 +124,20 @@ export const FILE_FORMS: ReadonlyMap<string, Form> = new Map<string, Form>([
   ['requiredInterface', socket],
   ['requires', socket],
   [
+    'lollipop',
+    {
+      isBare: true,
+      outline: box,
+      on(w, h) {
+        const ball = Math.min(w, h / 2);
+        return [
+          { path: ellipse((w - ball) / 2, 0, ball, ball), as: 'paper' },
+          ink(open([w / 2, ball], [w / 2, h])),
+        ];
+      },
+    },
+  ],
+  [
     'providedRequiredInterface',
     {
       isBare: true,
@@ -211,21 +187,27 @@ export const FILE_FORMS: ReadonlyMap<string, Form> = new Map<string, Form>([
   ['waypoint', { outline: (w, h) => ellipse(w / 2 - 3, h / 2 - 3, 6, 6) }],
   ...named('flowchart', FLOWCHART),
   ...named('basic', BASIC),
-  ...named('arrows2', ARROWS),
+  ...named('arrows2', ARROW_FORMS),
 ]);
 
-/** A rectangle that may have a second edge inside, as a weak entity has. */
-export const rectangle: Form = {
-  outline: box,
-  on: (w, h, params) =>
-    params['double'] === 1 && Math.min(w, h) > 2 * INSIDE
-      ? inks(
-          closed(
-            [INSIDE, INSIDE],
-            [w - INSIDE, INSIDE],
-            [w - INSIDE, h - INSIDE],
-            [INSIDE, h - INSIDE],
-          ),
-        )
-      : [],
+/** The second edge inside, of a weak entity and of what joins it: as far from the first one on every side. */
+const inner =
+  (
+    path: (w: number, h: number) => Path,
+    slant: (w: number, h: number) => readonly [x: number, y: number],
+  ) =>
+  (w: number, h: number, params: Params): Part[] => {
+    const [x, y] = slant(w, h);
+    return params['double'] === 1 && Math.min(w - 2 * x, h - 2 * y) > 0
+      ? inks(mapped(path(w - 2 * x, h - 2 * y), (point) => ({ x: point.x + x, y: point.y + y })))
+      : [];
+  };
+export const rectangle: Form = { outline: box, on: inner(box, () => [INSIDE, INSIDE]) };
+const diamond = corners([0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]);
+export const rhombus: Form = {
+  outline: diamond,
+  on: inner(diamond, (w, h) => {
+    const far = INSIDE * Math.hypot(w, h);
+    return [far / h, far / w];
+  }),
 };

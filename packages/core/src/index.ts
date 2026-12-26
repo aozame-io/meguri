@@ -44,7 +44,22 @@ export type { ColorStyle, LengthStyle, Styled, Styles, TextStyle } from './style
 export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';
-export type { Screens } from './editor/screens';
+export type { ScreenAsk, Screens } from './editor/screens';
+export {
+  type Catalog,
+  CatalogError,
+  type CatalogFrame,
+  type CatalogProblem,
+  openCatalog,
+} from './catalog/catalog';
+export type {
+  CatalogPart,
+  CatalogProp,
+  CatalogStory,
+  PartDetails,
+  StoryFacts,
+} from './catalog/read';
+export type { Props, PropValue } from './catalog/values';
 export type { Move } from './play/moves';
 export { scenariosOf, type Scenario } from './play/scenarios';
 export { createPlayer, type Player, type PlayerOptions } from './play/player';

@@ -4,6 +4,7 @@ import type { Line, Page, Shape, Thing } from '../model';
 import { sameCorners } from '../shapes/corners';
 import { isLocked } from '../shapes/place';
 import { styledBy } from '../style';
+import { PLAIN_FLOW } from '../textFlow';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { lookSeen, withTableLook, withTableText } from './tableLooks';
@@ -27,7 +28,7 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
   const inside = isLine ? {} : { fill, gradient, gradientTo, body, shade };
   let next = withTableLook(page, alike, { ...drawn, ...inside, rounded });
   next = withTableLook(next, others, drawn);
-  next = withTableText(next, ids, letters);
+  next = withTableText(next, ids, { ...PLAIN_FLOW, ...letters });
   next = withTableText(
     next,
     alike,

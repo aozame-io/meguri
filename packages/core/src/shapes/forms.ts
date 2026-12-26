@@ -5,7 +5,7 @@
  */
 import { BPMN_FORMS } from './bpmnForms';
 import { FIGURES } from './figures';
-import { FILE_FORMS, rectangle } from './fileForms';
+import { FILE_FORMS, rectangle, rhombus } from './fileForms';
 import { FLOW_FORMS } from './flowForms';
 import { FLOW_SIGNS } from './flowSigns';
 import { box, cut, fixedRadius, ink, lengthOf, type Form, type Params } from './form';
@@ -69,7 +69,7 @@ export const FORMS = {
       return [ink(ellipse(gap, gap, w - 2 * gap, h - 2 * gap))];
     },
   },
-  rhombus: { outline: (w, h) => closed([w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]) },
+  rhombus,
   triangle: {
     outline: (w, h) => closed([0, 0], [w, h / 2], [0, h]),
     inside: (w, h) => ({ x: 0, y: h / 4, width: w * 0.75, height: h / 2 }),

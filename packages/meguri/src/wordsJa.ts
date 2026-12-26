@@ -1,6 +1,7 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
+import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
@@ -66,6 +67,7 @@ export const ja: DiagramWords = {
   ...PRESENT_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,
+  ...CATALOG_WORDS.ja,
   ...COMBINE_WORDS.ja,
   ...EDGE_WORDS.ja,
   ...EFFECT_WORDS.ja,
@@ -236,6 +238,8 @@ export const ja: DiagramWords = {
     bpmn: 'BPMN',
     network: 'ネットワーク',
     arrows: '矢印',
+    entities: '実体と関連（ER 図）',
+    signs: '図形と記号',
   },
   findShape: '図形を探す',
   noShape: 'その名前の図形はありません。',

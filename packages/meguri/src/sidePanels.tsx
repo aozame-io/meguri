@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Stage } from '@meguri-dev/core';
+import type { Catalog, Stage } from '@meguri-dev/core';
 
 import { CommentsPanel } from './commentsPanel';
 import { cx } from './cx';
@@ -23,13 +23,14 @@ export type SidePanelsProps = {
   words: DiagramWords;
   locale: string;
   panels: Panels;
+  catalogs: readonly Catalog[];
   commenting: Commenting;
   onDownload: (...wanted: Wanted) => Promise<void>;
   onText: () => void;
 };
 /** What stands on the right of the drawing. */
 export function SidePanels(given: SidePanelsProps) {
-  const { props, stage, words, locale, panels, commenting, onDownload, onText } = given;
+  const { props, stage, words, locale, panels, catalogs, commenting, onDownload, onText } = given;
   const { editor, commands } = stage;
   const format = {
     editor,
@@ -37,6 +38,7 @@ export function SidePanels(given: SidePanelsProps) {
     words,
     math: props.formulas !== undefined,
     screens: props.screenList,
+    catalogs,
     onDownload,
     onText,
   };

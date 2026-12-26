@@ -5,7 +5,8 @@ import { shadeReach } from '../shade';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
 import { cutBox } from './cutting';
 import { boundsOfAll, type Laid, type Scene } from './scene';
-import { broken, guessed, heightOf, type Measure } from './text';
+import { broken, guessed, type Measure } from './text';
+import { heightOf } from './textLines';
 import { textAround } from './textMarks';
 
 function lineTextBox(laid: Laid, measure: Measure): Box | undefined {

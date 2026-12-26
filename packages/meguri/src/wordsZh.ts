@@ -1,6 +1,7 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Chinese (words.ts). */
 import { BPMN_WORDS } from './bpmnWords';
+import { CATALOG_WORDS } from './catalogWords';
 import { COMBINE_WORDS } from './combineWords';
 import { COMMENT_WORDS } from './commentWords';
 import { COMPONENT_WORDS } from './componentWords';
@@ -66,6 +67,7 @@ export const zh: DiagramWords = {
   ...PRESENT_WORDS.zh,
   ...ABOUT_WORDS.zh,
   ...BPMN_WORDS.zh,
+  ...CATALOG_WORDS.zh,
   ...COMBINE_WORDS.zh,
   ...EDGE_WORDS.zh,
   ...EFFECT_WORDS.zh,
@@ -236,6 +238,8 @@ export const zh: DiagramWords = {
     bpmn: 'BPMN',
     network: '网络',
     arrows: '箭头',
+    entities: '实体与联系（ER 图）',
+    signs: '图形与符号',
   },
   findShape: '查找图形',
   noShape: '没有这个名称的图形。',

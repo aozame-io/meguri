@@ -1,3 +1,4 @@
+import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
@@ -30,6 +31,7 @@ import { askOnTop } from './diagramPassages';
 import { ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { chooseFirst, findNoUndo, listContents, readCard } from './diagramReading';
+import { giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { cutShelf } from './diagramShelf';
 import { layDialog, layScreens, startButton } from './diagramStart';
@@ -38,6 +40,7 @@ import { ways } from './diagramWays';
 
 export const plays = {
   makeList,
+  giveLines,
   showFormat,
   startButton,
   askInFlow,
@@ -50,6 +53,7 @@ export const plays = {
   changeColumns,
   changeComponent,
   changeOwner,
+  changePart,
   changeRoom,
   changeRules,
   changeStyle,

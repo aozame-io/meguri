@@ -95,8 +95,24 @@ export const OnItsSide: Story = {
   play: inEnglish(plays.showFormat),
 };
 
+/** With `catalogs`, the real components of a design system are listed with the shapes. In the drawing they are what they are in the app, and the panel sets their props and copies their code. */
+export const CatalogComponents: Story = {
+  args: {
+    label: 'Order sent',
+    defaultDiagram: samples.orderSent,
+    catalogs: [samples.catalog],
+  },
+  play: inEnglish(plays.changePart),
+};
+
 /** Dots or numbers before the lines of a text, also further in below a point. “Text” in the format panel makes a list of all lines. */
 export const Lists: Story = {
   args: { label: 'Tea', defaultDiagram: samples.steps },
   play: inEnglish(plays.makeList),
+};
+
+/** Texts that are too long for their cards: in smaller letters, or cut after some lines. Below, one from edge to edge, and one in another case. */
+export const RoomForText: Story = {
+  args: { label: 'Bus', defaultDiagram: samples.room },
+  play: inEnglish(plays.giveLines),
 };

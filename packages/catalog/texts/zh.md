@@ -148,6 +148,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 传入 `kits` 后，可以使用其他图表中的组件和样式。有新版本时，点按“更新”，所有副本都会随之更新。
 
+## diagrams-design--catalog-components
+
+传入 `catalogs` 后，设计系统中的真实组件会与图形一起列出。它们在图表中与应用中完全一致，可以在面板中设置 props，也可以复制代码。
+
 ## diagrams-diagrameditor--drawn-with-the-pen
 
 用工具栏中的“钢笔”绘制的形状。双击形状会显示它的点，可以移动、添加，或变为平滑。
@@ -288,9 +292,21 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 从空白的图开始绘制流程图。写着问题的菱形会随文字变大，点按旁边的箭头可以添加下一个步骤，双击连线可以在线上写下答案。
 
+## diagrams-shapes
+
+`DiagramEditor` 图形列表中的图形。
+
+## diagrams-shapes--entities-and-signs
+
+由实体、属性和联系组成的 ER 图，以及几个符号。通过“查找图形”可以只列出某类图所需的图形。
+
 ## diagrams-design--lists
 
 文字的每一行前可以加圆点或编号，也可以在某一项下面再缩进一级。格式面板“文字”中的按钮会把所有行变成列表。
+
+## diagrams-design--room-for-text
+
+卡片放不下的文字：一种缩小文字，一种在设定的行数处截断。下面两张分别是两端对齐的文字，以及首字母显示为大写的文字。
 
 ## diagrams-workflow
 
