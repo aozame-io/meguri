@@ -9,8 +9,16 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Reading: '見るだけのとき',
     Files: 'ファイル',
     Lines: '線',
+    Shapes: '図形',
   },
-  zh: { Diagrams: '绘图', Design: '界面设计', Reading: '仅供查看', Files: '文件', Lines: '线' },
+  zh: {
+    Diagrams: '绘图',
+    Design: '界面设计',
+    Reading: '仅供查看',
+    Files: '文件',
+    Lines: '线',
+    Shapes: '图形',
+  },
 };
 
 /** Names of stories. */
@@ -50,6 +58,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Screen Flow': '画面遷移図',
     'Style Rules': 'スタイルのルール',
     'Office Network': 'オフィスのネットワーク',
+    'Entities And Signs': '実体と記号',
     'Auto Layout': '自動レイアウト',
     Components: '部品',
     Wrapping: '折り返し',
@@ -118,6 +127,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Screen Flow': '页面流程图',
     'Style Rules': '样式规则',
     'Office Network': '办公室网络',
+    'Entities And Signs': '实体与符号',
     'Auto Layout': '自动布局',
     Components: '组件',
     Wrapping: '换行',

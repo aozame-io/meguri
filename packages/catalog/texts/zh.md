@@ -279,3 +279,11 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-lines--first-flow
 
 从空白的图开始绘制流程图。写着问题的菱形会随文字变大，点按旁边的箭头可以添加下一个步骤，双击连线可以在线上写下答案。
+
+## diagrams-shapes
+
+`DiagramEditor` 图形列表中的图形。
+
+## diagrams-shapes--entities-and-signs
+
+由实体、属性和联系组成的 ER 图，以及几个符号。它们都在左侧的列表中。

@@ -222,7 +222,16 @@ export type DiagramWords = AboutWords &
     /** The titles in the list of shapes. */
     shapeKinds: Readonly<
       Record<
-        'general' | 'screens' | 'containers' | 'flowchart' | 'uml' | 'bpmn' | 'network' | 'arrows',
+        | 'general'
+        | 'screens'
+        | 'containers'
+        | 'flowchart'
+        | 'uml'
+        | 'entities'
+        | 'bpmn'
+        | 'network'
+        | 'arrows'
+        | 'signs',
         string
       >
     >;

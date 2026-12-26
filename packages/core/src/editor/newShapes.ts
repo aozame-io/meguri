@@ -2,12 +2,13 @@
 import type { Box } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
 import { newShape } from '../file/fresh';
-import { richOf, type Shape } from '../model';
+import { richOf, type Look, type Shape } from '../model';
 import type { Params } from '../shapes/form';
 import { ON_SIDE } from '../shapes/lanes';
 import { DEVICES } from '../shapes/networkForms';
 import type { Stack } from '../stack';
 import { BPMN_SHAPES, paramsFor } from './bpmnShapes';
+import { MORE_SHAPES } from './moreShapes';
 
 const SIZES: Readonly<Record<string, Size>> = {
   ellipse: { width: 120, height: 80 },
@@ -37,6 +38,7 @@ const SIZES: Readonly<Record<string, Size>> = {
   titledTable: { width: 180, height: 150 },
   laneTable: { width: 280, height: 240 },
   umlClass: { width: 120, height: 80 },
+  itemList: { width: 120, height: 80 },
   terminator: { width: 120, height: 40 },
   multiDocument: { width: 120, height: 80 },
   display: { width: 120, height: 60 },
@@ -63,7 +65,12 @@ const SIZES: Readonly<Record<string, Size>> = {
 };
 const STANDARD: Size = { width: 120, height: 60 };
 export const sizeOf = (shape: string): Size =>
-  SIZES[shape] ?? SCREENS[shape] ?? BPMN_SHAPES[shape]?.size ?? DEVICES[shape]?.size ?? STANDARD;
+  SIZES[shape] ??
+  MORE_SHAPES[shape]?.size ??
+  SCREENS[shape] ??
+  BPMN_SHAPES[shape]?.size ??
+  DEVICES[shape]?.size ??
+  STANDARD;
 
 /** Offered under a name of their own, though they are another form with its title elsewhere. */
 export const LANE_ON_SIDE = 'swimlaneOnSide';
@@ -94,11 +101,14 @@ const FORM_OF: Readonly<Record<string, string>> = {
   [ROUNDED]: 'rectangle',
   [FRAME]: 'rectangle',
 };
-export const isRounded = (shape: string): boolean => shape === ROUNDED;
+export const isRounded = (shape: string): boolean =>
+  shape === ROUNDED || MORE_SHAPES[shape]?.look?.rounded === true;
+export const iconLook = (shape: string): Partial<Look> => MORE_SHAPES[shape]?.look ?? {};
 export const formNameOf = (shape: string): string =>
   FORM_OF[shape] ??
   (isScreen(shape) ? 'rectangle' : undefined) ??
   BPMN_SHAPES[shape]?.form ??
+  MORE_SHAPES[shape]?.form ??
   shape;
 const ROUND = paramsFor({ rectStyle: 'rounded' });
 /** The numbers to draw the small picture of a shape by, on which details have to be larger. */
@@ -111,7 +121,8 @@ export function iconParams(shape: string): Params {
   if (shape === 'umlLifeline') return { size: 90 };
   if (shape === 'umlFrame') return { width: 140, height: 90 };
   if (shape === 'module') return { jettyWidth: 36, jettyHeight: 14 };
-  return formNameOf(shape) === 'swimlane' ? { startSize: 60 } : {};
+  if (formNameOf(shape) === 'swimlane') return { startSize: 60 };
+  return MORE_SHAPES[shape]?.params ?? {};
 }
 
 /** Lines longer than this are broken when a text is pasted, at a width that reads well. */
@@ -137,6 +148,14 @@ export function freshShape(shape: string, layer: string, box: Box): Shape {
   const thing = newShape(formNameOf(shape), layer, box);
   const bpmn = BPMN_SHAPES[shape];
   if (bpmn !== undefined) return { ...thing, params: { ...thing.params, ...bpmn.params } };
+  const more = MORE_SHAPES[shape];
+  if (more !== undefined)
+    return {
+      ...thing,
+      params: { ...thing.params, ...more.params },
+      look: { ...thing.look, ...more.look },
+      textLook: { ...thing.textLook, ...more.textLook },
+    };
   // As wide as what is written, until it gets a width by hand: then its lines break there
   if (shape === 'text') return { ...thing, sizing: { width: 'content', height: 'content' } };
   if (shape === FRAME)
