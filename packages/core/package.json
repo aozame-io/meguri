@@ -30,7 +30,6 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "dts-bundle-generator": "10.0.0",
     "mathjax-full": "3.2.2"
   }
 }

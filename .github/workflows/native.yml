@@ -37,11 +37,11 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev
       # 検査の道具は Windows で動かないものがあり、ここでは要らない。`mise run` は全部入れようとするので、bun を直接呼ぶ
-      - name: mise（bun と node だけ）
+      - name: mise（bun だけ）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.13
-          install_args: bun node
+          install_args: bun
           cache: false
       - run: bun install --frozen-lockfile
       - name: 本物の窓で試す

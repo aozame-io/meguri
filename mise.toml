@@ -11,8 +11,6 @@ experimental = true
 [tools]
 # 版は必ず明示で書く（`latest` を置かない）。bun は package.json の `packageManager` と同じ版にする
 bun = "1.5.0"
-# lefthook など、npm のパッケージの一部が Node で動く
-node = "26.15.1"
 # コミットに鍵が混ざるのを止める（secrets* タスク）
 gitleaks = "8.30.1"
 # 依存の既知の脆弱性を調べる（audit タスク）
@@ -47,7 +45,7 @@ run = [
   "tombi format",
   "bunx --bun stylelint --fix '**/*.css'",
   "shfmt --write $(git ls-files '*.sh')",
-  "bun scripts/rust.ts fmt",
+  "bunx --bun dev-tools rust fmt",
 ]
 
 [tasks."fmt:check"]
@@ -57,7 +55,7 @@ run = [
   "bun fmt --no-script --check .",
   "tombi format --check",
   "shfmt --diff $(git ls-files '*.sh')",
-  "bun scripts/rust.ts fmt:check",
+  "bunx --bun dev-tools rust fmt:check",
 ]
 
 [tasks.lint]
@@ -76,7 +74,7 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks."lint:rust"]
 description = "Rust の検査（clippy。警告も 1 件で落とす）"
 depends = ["setup"]
-run = "bun scripts/rust.ts lint"
+run = "bunx --bun dev-tools rust lint"
 
 [tasks."lint:engine"]
 description = "コミットした Wasm（packages/core/src/engine/wasm.ts）が、今の Rust から作ったものかを見る"
@@ -125,7 +123,7 @@ run = "bun test --parallel --timeout 20000"
 [tasks."test:rust"]
 description = "Rust の試験（cargo test）"
 depends = ["setup"]
-run = "bun scripts/rust.ts test"
+run = "bunx --bun dev-tools rust test"
 
 [tasks."test:shell"]
 description = "小さなアプリを本物の窓（packages/shell）で開き、渡したファイルだけを読み書きできるか見る（画面が要る。無ければ xvfb-run で）"
@@ -196,6 +194,8 @@ run = [
 [tasks."test:packed"]
 description = "固めた 3 つを空のプロジェクトに入れ、React・Preact・hono のアプリと soroe のカタログが作れるか確かめる（npm に届くこと）"
 depends = ["pack"]
+# 開発に Node は使わない。使う人のアプリは Node でも動くので、ここでだけ入れて確かめる
+tools = { node = "26.15.1" }
 run = "bun scripts/tryPacked.ts"
 
 [tasks."release:version"]
@@ -206,6 +206,8 @@ run = "bun scripts/release.ts version"
 [tasks."release:stage"]
 description = "固めた 3 つを npm の承認待ちに置く。公開されるのは、人が 2 段階認証で承認したあと（RELEASING.md）"
 depends = ["test:packed"]
+# 承認待ちに置く `npm stage publish` は npm にしか無く、npm は Node で動く
+tools = { node = "26.15.1" }
 run = "bun scripts/release.ts stage"
 
 [tasks."build:app"]

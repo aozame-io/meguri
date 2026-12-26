@@ -2,11 +2,10 @@
  * Writes the package for npm: `bun packages/core/pack.ts <folder>` (`mise run pack`). One set of scripts for browsers and
  * servers alike, as there is no framework and the CSS is a file of its own, with the type declarations.
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { generateDtsBundle } from 'dts-bundle-generator';
-
+import { declarations, writeDeclarations } from './declarations';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
@@ -19,44 +18,12 @@ const ENTRIES = {
 } as const;
 /** What an app installs only when it uses it. */
 export const BROUGHT = ['mathjax-full', '@resvg/resvg-js'] as const;
+/** Loaded with the first page that has formulas, and only an app with some installs MathJax. So it is with resvg. */
+const EXTERNAL = ['mathjax-full/*', '@resvg/resvg-js'];
 const TEXTS = ['README.md', 'LICENSE'];
 
-/** The declarations of each entry, and all it uses, in one file. */
-async function declarations(): Promise<string[]> {
-  // Not beside the sources as tsconfig.json: the lint would read it, and the one of the repository is stricter. Its
-  // `target` is also newer than the TypeScript of dts-bundle-generator knows
-  await mkdir(join(HERE, 'node_modules'), { recursive: true });
-  const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
-  const config = join(temp, 'tsconfig.json');
-  const files = Object.values(ENTRIES).map((source) => join(HERE, source));
-  try {
-    await Bun.write(
-      config,
-      JSON.stringify({
-        compilerOptions: {
-          target: 'ESNext',
-          lib: ['ESNext', 'DOM', 'DOM.Iterable'],
-          module: 'ESNext',
-          moduleResolution: 'bundler',
-          strict: true,
-          exactOptionalPropertyTypes: true,
-          skipLibCheck: true,
-          types: [],
-        },
-        files,
-      }),
-    );
-    return generateDtsBundle(
-      files.map((filePath) => ({ filePath, output: { noBanner: true } })),
-      { preferredConfigPath: config },
-    );
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-}
-
 const exported = (name: keyof typeof ENTRIES): Record<string, string> => ({
-  types: `./${name}.d.ts`,
+  types: ENTRIES[name].replace('src/', './types/').replace(/\.ts$/u, '.d.ts'),
   default: `./${name}.js`,
 });
 
@@ -68,13 +35,16 @@ async function folder(path: string): Promise<string> {
 export async function packCore(outdir: string): Promise<void> {
   const { outputs, success } = await Bun.build({
     entrypoints: Object.values(ENTRIES).map((source) => join(HERE, source)),
-    // MathJax is loaded with the first page that has formulas, and only an app with some installs it. So it is with resvg
-    external: ['mathjax-full/*', '@resvg/resvg-js'],
+    external: EXTERNAL,
     splitting: true,
     naming: { entry: '[name].[ext]', chunk: 'part-[hash].[ext]' },
   });
   if (!success) throw new Error('nothing was built');
-  const types = await declarations();
+  const types = await declarations({
+    root: join(HERE, 'src'),
+    entries: Object.values(ENTRIES).map((source) => source.replace('src/', '')),
+    external: EXTERNAL,
+  });
   // Their names change with what is in them, so the ones of the last time would stay beside the new
   // oxlint-disable-next-line no-restricted-syntax -- the files come one by one from an async iterator
   for await (const old of new Bun.Glob('part-*.js').scan({
@@ -84,9 +54,7 @@ export async function packCore(outdir: string): Promise<void> {
     await rm(old);
   await Promise.all([
     ...outputs.map((file) => Bun.write(join(outdir, basename(file.path)), file)),
-    ...Object.keys(ENTRIES).map((name, i) =>
-      Bun.write(join(outdir, `${name}.d.ts`), types[i] ?? ''),
-    ),
+    writeDeclarations(join(outdir, 'types'), types),
     Bun.write(join(outdir, 'stage.css'), Bun.file(join(HERE, 'src/stage.css'))),
     ...TEXTS.map((file) => Bun.write(join(outdir, file), Bun.file(join(HERE, file)))),
   ]);
@@ -101,7 +69,7 @@ export async function packCore(outdir: string): Promise<void> {
     homepage,
     bugs,
     repository,
-    files: ['*.js', '*.d.ts', 'stage.css', ...TEXTS],
+    files: ['*.js', 'types', 'stage.css', ...TEXTS],
     sideEffects: ['*.css'],
     exports: {
       '.': exported('index'),

@@ -13,8 +13,8 @@ export default {
   },
   workspaces: {
     '.': {
-      // oxfmt.config.ts は bun fmt が読む
-      entry: ['scripts/*.ts', 'tests/**/*.test.ts', 'oxfmt.config.ts'],
+      // oxfmt.config.ts は bun fmt が、dev-tools.config.ts は dev-tools が読む
+      entry: ['scripts/*.ts', 'tests/**/*.test.ts', '*.config.ts'],
       project: ['*.ts', 'scripts/**/*.ts', 'tests/**/*.ts'],
       // packages/meguri/tests/sampleApp.ts が、試験のアプリに名前で入れる
       ignoreDependencies: ['react', 'react-dom', '@types/react-dom'],
@@ -23,7 +23,7 @@ export default {
     'packages/core': { project: ['**/*.ts'] },
     // pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/meguri': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
+      entry: ['src/runtime.*.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // soroe が設定とストーリーを場所で読み、react/bunfig.toml が reactPlugin.ts を読む
