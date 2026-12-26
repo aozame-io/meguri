@@ -33,7 +33,8 @@ export function createTurns(editor: Editor, view: Window | null): Turns {
     const hidden = new Set(editor.page().things.flatMap((one) => (one.hidden ? [one.id] : [])));
     coming.forEach(({ turn }, id) => {
       const isHidden = change(turn);
-      if (isHidden !== undefined && !hidden.has(id)) veils.set(id, isHidden);
+      if (isHidden !== undefined && !hidden.has(id))
+        veils.set(id, { ...veils.get(id), hidden: isHidden });
     });
     if (coming.size > 0) editor.set({ veils });
   };

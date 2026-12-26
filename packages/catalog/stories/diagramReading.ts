@@ -1,7 +1,7 @@
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import type { Steps } from './diagramPanels';
+import { openFormat, type Steps } from './diagramPanels';
 /** What the stories of a drawing that is read do. */
 import { pressTool } from './pressTool';
 
@@ -14,6 +14,22 @@ export async function chooseFirst(steps: Steps): Promise<void> {
   await waitFor(() =>
     expect(canvas.getByText('Ellipse “Open the app”, 1 of 12')).toBeInTheDocument(),
   );
+}
+
+/** Chooses the shape that has the link, and gives its first step another opacity. */
+export async function changeSteps(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(7)(steps);
+  canvas.getByRole('application', { name: 'Drawing' }).focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const list = within(await canvas.findByRole('list', { name: 'What the link does' }));
+  const opacity = list.getAllByRole('spinbutton', { name: /^Opacity/u })[0];
+  if (opacity === undefined) throw new Error('no opacity');
+  await expect(opacity).toHaveDisplayValue('30');
+  await userEvent.clear(opacity);
+  await userEvent.type(opacity, '20');
+  await expect(list.getAllByRole('listitem')).toHaveLength(11);
 }
 
 /** Opens the panel with the CSS, and chooses the card. */

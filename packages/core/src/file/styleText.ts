@@ -17,6 +17,10 @@ export const styleTextOf = (thing: Thing): string =>
     .map(([key, value]) => (key === NAME ? `${value};` : `${key}=${value};`))
     .join('\n');
 
+/** What the style of the thing says for one key. */
+export const styleValueOf = (thing: Thing, key: string): string | undefined =>
+  parseStyle(styleOf(thing)).get(key);
+
 /** What has to change in the style of the thing for it to be that text. */
 export function styleChanges(
   thing: Thing,

@@ -20,8 +20,8 @@
     }
   },
   "devDependencies": {
-    "@soroe/addon-a11y": "0.1.0-alpha.8",
-    "@soroe/soroe": "0.1.0-alpha.8",
+    "@soroe/addon-a11y": "0.1.0-alpha.10",
+    "@soroe/soroe": "0.1.0-alpha.10",
     "@najimu/theme": "0.1.4",
     "@najimu/ui": "0.1.4",
     "meguri": "workspace:*",
