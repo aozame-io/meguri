@@ -26,7 +26,7 @@ const lackOf = ({ code }: Migration): string =>
       )
     : say(
         'This is only the change of the tables. What the JavaScript does with the data is not in it: write that in SQL where it says “Here goes what moves the data”, or the data of dropped columns is lost.',
-        'SQL に入るのは、テーブルの形の変更だけです。JavaScript でデータを移す部分は入りません。「Here goes what moves the data」の行に、同じことをする SQL を書き足してください。書かずに流すと、消える列のデータは失われます。',
+        'SQL に入るのは、テーブルの形の変更だけです。JavaScript でデータを移す部分は入りません。「Here goes what moves the data」の行に、同じことをする SQL を書き足してください。書かずに実行すると、消える列のデータは失われます。',
       );
 
 export function MigrationText({ migration, before, after }: Props) {

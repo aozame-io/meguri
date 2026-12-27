@@ -4,7 +4,7 @@ import { flowFrom } from './flow';
 import { boardFor, dashboardFor } from './form';
 import type { Row } from './store';
 import type { Field, Table } from './tables';
-import type { Kept } from './useKept';
+import type { Board, Kept } from './useKept';
 import { firstFields } from './views';
 import { say } from './words';
 
@@ -29,6 +29,12 @@ export function newBoard(
   const id = crypto.randomUUID();
   const name = freeTitle(title, Object.values(boards));
   changeBoard(id, { name, form: boardFor(fields, flow) });
+  return id;
+}
+/** Another board that is the same. Returns its id. */
+export function copyOf({ boards, changeBoard }: Drawings, { name, form }: Board): string {
+  const id = crypto.randomUUID();
+  changeBoard(id, { name: freeTitle(name, Object.values(boards)), form });
   return id;
 }
 /** A new board that shows what is in the table. Returns its id. */

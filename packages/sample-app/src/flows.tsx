@@ -66,7 +66,7 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
   if (route.view === 'begin')
     return (
       <>
-        <Head back={back} title={say(`Begin ${flow.name}`, `「${flow.name}」を流す`)} />
+        <Head back={back} title={say(`Begin ${flow.name}`, `「${flow.name}」を始める`)} />
         <Filling {...known} id="" board={{ name: flow.name, form: alone }} onDone={() => go(own)} />
       </>
     );
@@ -92,7 +92,7 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
         {!isEdited && formOf(alone).fields.length > 0 && (
           <Button tone="primary" onClick={() => go({ ...own, view: 'begin' })}>
             <PlayIcon />
-            {say('Begin it here', 'ここから流す')}
+            {say('Begin it here', 'ここから始める')}
           </Button>
         )}
         <More
@@ -114,7 +114,7 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
         <Muted>
           {say(
             `Boards that begin it: ${boards.map(({ name }) => name).join(', ')}`,
-            `このフローを流すボード：${boards.map(({ name }) => name).join('、')}`,
+            `このフローを使うボード：${boards.map(({ name }) => name).join('、')}`,
           )}
         </Muted>
       )}
@@ -171,7 +171,7 @@ export function Flows(props: PartProps) {
       </Head>
       <Listing
         label={PLACE_NAMES.flow}
-        heads={[say('Boards that begin it', '流すボード'), say('Waiting', '承認待ち')]}
+        heads={[say('Boards that begin it', '使っているボード'), say('Waiting', '承認待ち')]}
         items={Object.entries(kept.flows).map(([id, { name }]) => ({
           id,
           name,

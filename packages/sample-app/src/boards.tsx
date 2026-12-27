@@ -1,15 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The boards: a list, and each to be used or to be put together. */
-import { PencilIcon, PlusIcon } from '@najimu/icons/preact';
+import { CopyIcon, PencilIcon, PlusIcon } from '@najimu/icons/preact';
 import { Button, Empty, InlineEdit } from '@najimu/ui/preact';
 import { formOf } from 'meguri/preact';
 
 import { Filling } from './board';
 import { BoardMaker } from './boardMaker';
-import { begins, fieldsOn } from './form';
+import { fieldsOn } from './form';
 import { Listing } from './listing';
-import { newBoard, newFlow, newTable } from './make';
+import { copyOf, newBoard, newFlow, newTable } from './make';
 import { More } from './more';
 import { Head, type PartProps } from './part';
 import { Record } from './record';
@@ -34,8 +34,8 @@ export function Boards(props: PartProps) {
     return one === undefined ? null : (
       <More
         name={one.name}
-        items={
-          id === open
+        items={[
+          ...(id === open
             ? []
             : [
                 {
@@ -43,12 +43,17 @@ export function Boards(props: PartProps) {
                   icon: <PencilIcon />,
                   href: linkTo({ part: 'board', id, view: 'edit' }),
                 },
-              ]
-        }
+              ]),
+          {
+            title: say('Make a copy', '複製'),
+            icon: <CopyIcon />,
+            onClick: () => go({ part: 'board', id: copyOf(kept, one), view: 'edit' }),
+          },
+        ]}
         removal={{
           says: say(
-            'What was saved from it stays in the DB.',
-            'このボードから DB に保存したデータは残ります。',
+            'What was saved from it stays in the DB, and so does the organization.',
+            'このボードから DB に保存したデータや、組織は残ります。',
           ),
           onRemove() {
             go({ part: 'board' });
@@ -72,17 +77,12 @@ export function Boards(props: PartProps) {
         </Head>
         <Listing
           label={PLACE_NAMES.board}
-          heads={[say('Flows of its buttons', 'ボタンで流すフロー')]}
+          heads={[]}
           items={Object.entries(kept.boards).map(([id, one]) => ({
             id,
             name: one.name,
             href: linkTo({ part: 'board', id }),
-            says: [
-              Object.entries(kept.flows)
-                .filter(([flow]) => begins(one, flow))
-                .map(([, { name }]) => name)
-                .join(say(', ', '、')) || '—',
-            ],
+            says: [],
           }))}
           none={say('There is no board yet.', 'まだボードがありません。')}
           renderMore={renderMore}

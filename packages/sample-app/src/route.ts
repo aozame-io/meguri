@@ -1,7 +1,9 @@
 /** Which page is seen. It stands in the address, so that a page can be linked to, and the way back of the browser works. */
 import { useCallback, useEffect, useState } from 'preact/hooks';
 
-const PLACES = ['board', 'database', 'flow', 'people'] as const;
+const PLACES = ['board', 'database', 'flow'] as const;
+/** The board that the organization is on from the first start. */
+export const PEOPLE_BOARD = 'people';
 type Place = (typeof PLACES)[number];
 export type Route = {
   readonly part: Place;
@@ -29,6 +31,8 @@ function routeOf(hash: string): Route {
         return '';
       }
     });
+  // The organization had a page of its own once
+  if (first === 'people') return { part: 'board', id: PEOPLE_BOARD };
   return {
     part: PLACES.find((one) => one === first) ?? 'board',
     ...(id !== '' && { id }),
@@ -48,7 +52,11 @@ export function useRoute(): readonly [Route, (next: Route) => void] {
   }, []);
   const address = linkTo(route);
   // Another page begins at its top
-  useEffect(() => scrollTo(0, 0), [address]);
+  useEffect(() => {
+    scrollTo(0, 0);
+    // On a phone it is the part between the bars that is scrolled
+    document.querySelector('main')?.scrollTo(0, 0);
+  }, [address]);
   const go = useCallback((next: Route): void => {
     location.hash = linkTo(next);
     setRoute(next);

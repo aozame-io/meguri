@@ -7,7 +7,7 @@ import { useMemo, useState } from 'preact/hooks';
 
 import { Filling } from './board';
 import { drawn, neededIn, progressOf, saysOf, waitsFor } from './flow';
-import { boardFor } from './form';
+import { begins, boardFor } from './form';
 import { More } from './more';
 import { Head, type PartProps } from './part';
 import { moved, stuckAt } from './run';
@@ -34,11 +34,12 @@ export function Opened({ run, user, kept, tables, library, back, onClose }: Prop
     }));
     return drawn({ steps, lines: run.way.lines });
   }, [run.way, tables]);
-  // It may have begun without one, or that may be gone
-  const board = kept.boards[run.board] ?? {
-    name: nameOf(run),
-    form: boardFor(neededIn(run.way, tables), run.flow),
-  };
+  const from = kept.boards[run.board];
+  // It may have begun without one, or that may be gone or begin other flows now
+  const board =
+    from !== undefined && begins(from, run.flow)
+      ? from
+      : { name: nameOf(run), form: boardFor(neededIn(run.way, tables), run.flow) };
   const who = waitsFor(run);
   const isMine = who !== undefined && isFor(kept.organization, user, who);
   const names = peopleOf(kept.organization, who ?? '').map((one) => one.name);

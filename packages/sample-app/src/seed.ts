@@ -1,49 +1,21 @@
 /** What is there at the first start, to try the app on: expenses of a small company. */
-import { diagramFromText, workflowOf, writeDiagram, type Diagram } from 'meguri/preact';
+import { diagramFromText, workflowOf, writeDiagram } from 'meguri/preact';
 
-import { drawn } from './flow';
 import { dashboardFor } from './form';
-import { boardForYou, boardOfExpenses, boardOfMembers } from './seedBoards';
+import { PEOPLE_BOARD } from './route';
+import {
+  boardForYou,
+  boardOfExpenses,
+  boardOfMembers,
+  boardOfPeople,
+  PEOPLE_NAME,
+} from './seedBoards';
+import { flowOfUrgent, longFlow, shortFlow, URGENT_NAME } from './seedFlows';
 import { FIRST_TABLES, noteOf } from './seedTables';
 import type { Said, Store, Values } from './store';
 import { tablesOf, type Table } from './tables';
 import { VERSION } from './upgrade';
-import { NO, say, YES } from './words';
-
-const LIMIT = say('100', '10000');
-const AMOUNT = noteOf('COLUMN expenses.amount');
-
-const longFlow = (table: string): Diagram =>
-  drawn({
-    steps: [
-      { id: 'start', kind: 'request' },
-      { id: 'lead', kind: 'approval', data: { approver: say('Team lead', 'チームリーダー') } },
-      { id: 'large', kind: 'condition', data: { field: AMOUNT, over: LIMIT } },
-      { id: 'director', kind: 'approval', data: { approver: say('Director', '部長') } },
-      { id: 'save', kind: 'save', data: { table } },
-      { id: 'done', kind: 'end' },
-    ],
-    lines: [
-      { id: 'line-1', from: 'start', to: 'lead' },
-      { id: 'line-2', from: 'lead', to: 'large' },
-      { id: 'line-3', from: 'large', to: 'director', text: YES },
-      { id: 'line-4', from: 'large', to: 'save', text: NO },
-      { id: 'line-5', from: 'director', to: 'save' },
-      { id: 'line-6', from: 'save', to: 'done' },
-    ],
-  });
-const shortFlow = (table: string): Diagram =>
-  drawn({
-    steps: [
-      { id: 'start', kind: 'request' },
-      { id: 'save', kind: 'save', data: { table } },
-      { id: 'done', kind: 'end' },
-    ],
-    lines: [
-      { id: 'line-1', from: 'start', to: 'save' },
-      { id: 'line-2', from: 'save', to: 'done' },
-    ],
-  });
+import { say, YES } from './words';
 
 /** What stands on each of the first cards. */
 type Claim = {
@@ -210,9 +182,11 @@ export async function seed(store: Store): Promise<void> {
         form: writeDiagram(dashboardFor(expenses, [], 'claims')),
       },
       members: { name: say('Add a member', '社員の登録'), form: boardOfMembers() },
+      [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople() },
     },
     flows: {
       approvals: { name: say('Approve an expense', '経費の承認'), drawing: writeDiagram(flow) },
+      urgent: { name: URGENT_NAME, drawing: flowOfUrgent(expenses.id) },
       joining: {
         name: say('Keep a member', '社員の保存'),
         drawing: writeDiagram(shortFlow(members.id)),

@@ -22,6 +22,12 @@ export function toneOf(run: Run): 'success' | 'danger' | 'warning' {
   return waitsFor(run) === undefined ? 'danger' : 'warning';
 }
 
+/** Which boards there are to choose from. */
+export const WHICH = [
+  ['', say('Those with a button for a flow', '申請書（フローを始めるボタンがあるボード）')],
+  ['all', say('All', 'すべてのボード')],
+] as const;
+
 /** Which of the runs a board shows. */
 export const WHOSE = [
   ['', say('All', 'すべて')],
