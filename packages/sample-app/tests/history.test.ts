@@ -28,7 +28,10 @@ test('it begins with the tables that are there, and each change comes on top', a
   link?.click();
   await goTo(link?.getAttribute('href') ?? '');
   expect(heading()).toStartWith('0002');
+  await waitFor(() => all('details').length > 0);
   expect(all('.changes li')).toHaveLength(1);
+  expect(one('details').textContent).toContain('CREATE TABLE');
+  expect(one('details').textContent).toContain('DROP TABLE');
   const { migrations, applied } = await again();
   expect(migrations.map(({ id }) => id)).toEqual([...applied]);
   expect(migrations[1]?.from).toBe(migrations[0]?.to ?? '');
@@ -60,6 +63,7 @@ test('the newest is taken back and applied again, and what was filled in stays',
   expect(one('.changes').textContent).toContain('is deleted, with 0 rows');
   await waitFor(() => !button('Take it back').hasAttribute('disabled'));
   await press('Take it back');
+  await waitFor(() => heading() === 'DB');
   const back = await again();
   expect(back.applied).toEqual(['first']);
   expect(back.migrations).toHaveLength(2);
@@ -73,6 +77,7 @@ test('the newest is taken back and applied again, and what was filled in stays',
   await press('Apply it again');
   await waitFor(() => !button('Apply').hasAttribute('disabled'));
   await press('Apply');
+  await waitFor(() => heading() === 'DB');
   const { applied, migrations } = await again();
   expect(applied).toEqual(migrations.map(({ id }) => id));
 });

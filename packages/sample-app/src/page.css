@@ -425,13 +425,14 @@ dd {
   tab-size: 2;
 }
 
-pre.code {
-  margin: 0;
-  font-size: var(--najimu-text-s);
-}
-
 .buttons {
   display: flex;
   flex-wrap: wrap;
   gap: var(--najimu-space-s);
+}
+
+.titled {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }

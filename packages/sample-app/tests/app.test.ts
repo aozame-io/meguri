@@ -88,7 +88,10 @@ describe('with any store', () => {
     expect(one('.page').textContent).toContain('the DB does not have yet');
     await press('Look at the changes');
     expect(one('.changes').textContent).toContain('NewNew table: New field is new (Text).');
+    // It is tried on a copy first
+    await waitFor(() => !button('Apply').hasAttribute('disabled'));
     await press('Apply');
+    await waitFor(() => heading() === 'DB');
     expect(heading()).toBe('DB');
     expect(all('tbody th').map(({ textContent }) => textContent)[0]).toBe(
       '0003 New table: New field is new (Text)',

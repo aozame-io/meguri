@@ -1,13 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The history of the tables: a list, what one of them did, and the way back from it. */
-import { Badge, ButtonLink, Card, Link, Muted, Notice } from '@najimu/ui/preact';
+import { Badge, ButtonLink, Card, CodeBlock, Link, Muted, Notice } from '@najimu/ui/preact';
 import type { Diagram } from 'meguri/preact';
 
 import { Changes } from './changes';
 import { isSameDatabase } from './draft';
 import { Listing } from './listing';
 import { FIRST, isOneWay, numberOf } from './migrations';
+import { MigrationSql } from './migrationSql';
 import { Moving, type Tried } from './moving';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
@@ -112,9 +113,10 @@ export function OneMigration(props: OneProps) {
       </Card>
       {migration.code !== undefined && (
         <Card>
-          <pre className="code">{migration.code}</pre>
+          <CodeBlock label="JavaScript">{migration.code}</CodeBlock>
         </Card>
       )}
+      <MigrationSql before={before} after={after} hasCode={migration.code !== undefined} />
       {why !== undefined && <Muted>{why}</Muted>}
     </>
   );
