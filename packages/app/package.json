@@ -13,8 +13,8 @@
     "@meguri-dev/aws-icons": "workspace:*",
     "@meguri-dev/shell": "workspace:*",
     "@okeru/pwa": "0.1.0-alpha.3",
-    "@najimu/theme": "0.1.4",
-    "@najimu/ui": "0.1.4",
+    "@najimu/theme": "0.2.0-alpha.1",
+    "@najimu/ui": "0.2.0-alpha.1",
     "meguri": "workspace:*",
     "preact": "11.3.0"
   }

@@ -102,7 +102,7 @@ function LeftOut({ text, words }: { text: string; words: DiagramWords }) {
 /** The window that puts the shapes and lines of a text on the page. */
 export function FromText({ id, commands, words }: FromTextProps) {
   const [last, setLast] = useState('');
-  const lossId = `${id}-left`;
+  const [isLeft, setIsLeft] = useState(false);
   return (
     <>
       <TextWindow
@@ -115,15 +115,14 @@ export function FromText({ id, commands, words }: FromTextProps) {
           commands.tell(text);
           commands.fit();
           setLast(text);
-          const window = document.querySelector(`#${CSS.escape(lossId)}`);
-          if (leftOutOf(text).length > 0 && window instanceof HTMLDialogElement) window.showModal();
+          setIsLeft(leftOutOf(text).length > 0);
         }}
         words={words}
       />
-      <Dialog id={lossId} title={words.fromText}>
+      <Dialog open={isLeft} title={words.fromText} onClose={() => setIsLeft(false)}>
         <LeftOut text={last} words={words} />
         <DialogActions>
-          <Button closes={lossId} tone="primary">
+          <Button tone="primary" onClick={() => setIsLeft(false)}>
             {words.close}
           </Button>
         </DialogActions>

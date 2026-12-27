@@ -44,6 +44,9 @@ async function typesFor(framework: Framework, ...entries: string[]): Promise<Map
 /** What an app needs beside the editor: from the major version the editor is tested with. */
 const since = (name: Framework): string => `>=${own.devDependencies[name].split('.')[0] ?? ''}`;
 
+/** Two trial versions may differ in anything, and with both in an app there are two providers. */
+const fitting = (tested: string): string => (tested.includes('-') ? tested : `^${tested}`);
+
 /** Which script runs where: as in `@najimu/ui`, so that both read the same provider. */
 const entry = (framework: Framework): Record<string, string> => {
   const styled = `./${framework}/index.js`;
@@ -112,7 +115,7 @@ export async function packDiagram(outdir: string): Promise<void> {
     dependencies: { '@meguri-dev/core': version },
     // The tokens and the provider are those of Najimu: from the version the editor is tested with
     peerDependencies: {
-      '@najimu/ui': `^${own.devDependencies['@najimu/ui']}`,
+      '@najimu/ui': fitting(own.devDependencies['@najimu/ui']),
       ...Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),
       // Each app with React has it: a step is drawn by the app in a place of its own
       'react-dom': since('react'),

@@ -25,11 +25,11 @@
   },
   "dependencies": {
     "@meguri-dev/core": "workspace:*",
-    "@najimu/ui": "^0.1.4",
     "meguri": "workspace:*",
     "preact": "^11.3.0"
   },
   "devDependencies": {
+    "@najimu/ui": "0.2.0-alpha.1",
     "@soroe/soroe": "0.1.0-alpha.10"
   },
   "peerDependencies": {

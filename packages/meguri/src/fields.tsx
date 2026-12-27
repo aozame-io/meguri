@@ -31,22 +31,18 @@ export type NumberRowProps = {
   unit?: string;
 };
 
-/** The field in its label: the part of Najimu passes no `ref` on in every framework. */
-const fieldIn = (label: HTMLElement | null): HTMLInputElement | null =>
-  label?.querySelector('input') ?? null;
-
 const shown = (value: number | undefined): string =>
   value === undefined ? '' : String(Math.round(value * 100) / 100);
 
 /** A number with its name before it. What is typed counts at once; an empty field changes nothing. */
 export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: NumberRowProps) {
-  const ref = useRef<HTMLLabelElement>(null);
+  const ref = useRef<HTMLInputElement>(null);
   /** What the typing has given since the field was entered: on the way to 0.8 it is 0, and the least there may be. */
   const givenRef = useRef<number[]>([]);
   // Set here and not drawn, so that a draw in between does not take away a half-typed number. Before the field can be typed in:
   // an effect that comes later puts the first value over the first digit
   useLayoutEffect(() => {
-    const field = fieldIn(ref.current);
+    const field = ref.current;
     if (field === null) return;
     const isActive = field === field.ownerDocument.activeElement;
     if (
@@ -59,9 +55,10 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
       field.value = shown(value);
   }, [value]);
   return (
-    <label ref={ref} className={s['row']}>
+    <label className={s['row']}>
       <span className={s['name']}>{label}</span>
       <TextField
+        ref={ref}
         className={s['number']}
         type="number"
         after={unit}
@@ -79,7 +76,7 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
         }}
         onBlur={() => {
           givenRef.current = [];
-          const field = fieldIn(ref.current);
+          const field = ref.current;
           if (field !== null) field.value = shown(value);
         }}
       />
@@ -99,15 +96,16 @@ export type TextRowProps = {
 
 /** A name with what it is called before it. An empty field changes nothing, unless it `mayBeEmpty`. */
 export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: TextRowProps) {
-  const ref = useRef<HTMLLabelElement>(null);
+  const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const field = fieldIn(ref.current);
+    const field = ref.current;
     if (field !== null && field !== field.ownerDocument.activeElement) field.value = value;
   }, [value]);
   return (
-    <label ref={ref} className={s['row']}>
+    <label className={s['row']}>
       <span className={s['name']}>{label}</span>
       <TextField
+        ref={ref}
         className={s['words']}
         list={list}
         defaultValue={value}
@@ -116,7 +114,7 @@ export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: Te
           if (typed !== '' || mayBeEmpty) onChange(typed);
         }}
         onBlur={() => {
-          const field = fieldIn(ref.current);
+          const field = ref.current;
           if (field !== null) field.value = value;
         }}
       />
