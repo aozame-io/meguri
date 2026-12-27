@@ -23,7 +23,7 @@ function Settings({ canvas }: { canvas: Canvas }) {
       <p>
         {say(
           'Drag a field onto the form, or press one there to change it. With a finger, hold it first.',
-          '左の入力欄をフォームへドラッグします。フォームの中の欄を押すと、設定を変えられます。指では、長押ししてからドラッグします。',
+          '入力欄をフォームへドラッグします。フォームの中の欄を押すと、設定を変えられます。指では、長押ししてからドラッグします。',
         )}
       </p>
     );

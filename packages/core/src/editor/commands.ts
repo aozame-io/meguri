@@ -1,7 +1,7 @@
 /** What the buttons and the keys do. */
-import { grow, holdsBox, middle, type Point } from '../canvas/geometry';
+import { holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
-import { fitted, reveal, toSheet, type Size, type View } from '../canvas/view';
+import { reveal, toSheet, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
@@ -58,6 +58,7 @@ import { tellingCommands } from './telling';
 import { themeCommands } from './theming';
 import { unpackCommands } from './unpacking';
 import { variantCommands } from './variants';
+import { wholeView } from './wholeView';
 import { zoomCommands } from './zooming';
 
 export type CommandOptions = {
@@ -112,12 +113,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     )
       fit();
   };
-  /** Shows everything, or all of these, not larger than it is. */
-  const fit = (ids?: readonly string[]): void => {
-    const box = editor.bounds(ids);
-    const size = screen();
-    if (box !== undefined && size.width > 0) setView(fitted(grow(box, 1), size));
-  };
+  const { fit, refit } = wholeView(editor, screen);
   const center = (): Point =>
     toSheet(editor.state().view, { x: screen().width / 2, y: screen().height / 2 });
   /** The things that can be chosen, from the back to the front, as the Tab key goes through them. */
@@ -288,6 +284,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       show();
     },
     fit,
+    refit,
     showComment,
     ...linkCommands(editor, { ...options, fit, bring }),
   };

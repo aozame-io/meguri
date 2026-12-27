@@ -22,7 +22,7 @@ function Settings({ canvas, form }: SettingsProps) {
         <p>
           {say(
             'Drag a step onto the page. Draw a line from the arrow beside a chosen step. With a finger, hold a step first to drag it.',
-            '左の手順を図へドラッグします。線は、選んだ手順の横の矢印から引きます。指では、手順を長押ししてからドラッグします。',
+            '手順を図へドラッグします。線は、選んだ手順の横の矢印から引きます。指では、手順を長押ししてからドラッグします。',
           )}
         </p>
         <ul>

@@ -26,6 +26,13 @@
     height: 100%;
   }
 
+  /* A button of the app for a new step: a finger that holds it is to lift it, and not to choose its words */
+  .meguri-new-step {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   .meguri-canvas[data-tool="line"],
   .meguri-canvas[data-tool="pen"],
   .meguri-canvas[data-tool="freehand"] {
