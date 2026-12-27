@@ -53,5 +53,10 @@ export default {
       files: ['packages/core/src/stage.css'],
       rules: { 'najimu/token-values': null, 'najimu/both-directions': true },
     },
+    {
+      // Najimu を使わないアプリの見本
+      files: ['examples/forms/**/*.css'],
+      rules: { 'najimu/token-values': null },
+    },
   ],
 } satisfies Config;

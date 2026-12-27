@@ -11,7 +11,7 @@ type Locale = {
   lang: string;
   description: string;
   /** 目次とヘッダー。ページの題と同じ */
-  pages: { start: string; editor: string; workflow: string; install: string; examples: string };
+  pages: Record<'start' | 'editor' | 'workflow' | 'forms' | 'install' | 'examples', string>;
   /** 目次の見出し */
   groups: { use: string; look: string };
   nav: { guide: string; catalog: string; app: string };
@@ -31,6 +31,7 @@ export const ENGLISH: Locale = {
     start: 'Getting started',
     editor: 'Diagram editor',
     workflow: 'Workflows in your app',
+    forms: 'Forms and approvals in your app',
     install: 'Diagram app',
     examples: 'Examples to try',
   },
@@ -63,6 +64,7 @@ export const LOCALES: Record<
       start: 'はじめかた',
       editor: '図のエディター',
       workflow: 'アプリのワークフロー',
+      forms: 'フォームと承認をアプリに組み込む',
       install: '図のアプリ',
       examples: '試せる見本',
     },
@@ -114,6 +116,7 @@ export const LOCALES: Record<
       start: '快速开始',
       editor: '绘图编辑器',
       workflow: '应用中的工作流',
+      forms: '应用中的表单与审批',
       install: '绘图应用',
       examples: '在线示例',
     },

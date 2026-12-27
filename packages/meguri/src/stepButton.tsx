@@ -1,0 +1,49 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import { stepStamp } from '@meguri-dev/core/internal';
+
+import { useEffect, useRef, type ReactNode } from '#jsx';
+
+import { dragIn, holdList } from './dragIn';
+import type { ClickEvent, PressEvent } from './events';
+import type { Canvas } from './useCanvas';
+
+export type StepButtonProps = {
+  /** That of the `DiagramCanvas`, from `useCanvas`. */
+  canvas: Canvas;
+  /** The name of the kind of step, as `workflow` of the canvas has it. */
+  kind: string;
+  /** What is on the button. */
+  children?: ReactNode;
+  className?: string | undefined;
+};
+
+/** A button that puts a new step on a `DiagramCanvas`: with a press, or dragged to its place. It has the look that the app gives it. */
+export function StepButton({ canvas, kind, children, className }: StepButtonProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => (ref.current === null ? undefined : holdList(ref.current)), []);
+  const { stage } = canvas;
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={className}
+      onPointerDown={(event: PressEvent) => {
+        const known = stage?.commands.stepKind(kind);
+        if (stage === undefined || known === undefined) return;
+        dragIn(event, {
+          stage: () => stage,
+          what: stepStamp(known, stage.editor.measure),
+          onAdded: () => undefined,
+        });
+      }}
+      onClick={({ detail }: ClickEvent) => {
+        canvas.add(kind);
+        // After a press the next key is for the new step. Who uses the keyboard stays at the button
+        if (detail !== 0) stage?.focus();
+      }}
+    >
+      {children}
+    </button>
+  );
+}

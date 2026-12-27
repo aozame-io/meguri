@@ -18,6 +18,14 @@
     isolation: isolate;
   }
 
+  /* Around it, where an app has only the drawing */
+  .meguri-room {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    height: 100%;
+  }
+
   .meguri-canvas[data-tool="line"],
   .meguri-canvas[data-tool="pen"],
   .meguri-canvas[data-tool="freehand"] {
@@ -119,6 +127,15 @@
     font: 20px/1.5 var(--najimu-font, sans-serif);
     color: light-dark(#5a6472, #a8b1bf);
     text-align: center;
+  }
+
+  /* What the app draws in the place of a step, over how that is drawn; without anything, the step is seen */
+  .meguri-screen:where([data-step]) > * {
+    background: light-dark(#fff, #1a1a1a);
+  }
+
+  .meguri-screen:where([data-step]) > :empty {
+    display: none;
   }
 
   /* Shapes and lines that stand before a screen (editor/front.ts). The order of the screens is their z-index too */

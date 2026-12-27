@@ -52,6 +52,7 @@ const sidebar = ({ pages, groups }: Labels, base = '/'): DefaultTheme.SidebarIte
       { text: pages.start, link: `${base}start` },
       { text: pages.editor, link: `${base}editor` },
       { text: pages.workflow, link: `${base}workflow` },
+      { text: pages.forms, link: `${base}forms` },
     ],
   },
 ];

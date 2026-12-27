@@ -23,6 +23,7 @@ async function typesFor(framework: Framework, ...entries: string[]): Promise<Map
     condition: framework,
     external: [
       ...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
+      'react-dom',
       '@meguri-dev/core',
       '@meguri-dev/core/*',
       '@najimu/ui',
@@ -113,12 +114,14 @@ export async function packDiagram(outdir: string): Promise<void> {
     peerDependencies: {
       '@najimu/ui': `^${own.devDependencies['@najimu/ui']}`,
       ...Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),
+      // Each app with React has it: a step is drawn by the app in a place of its own
+      'react-dom': since('react'),
       // The ones core is tested with. The next one of MathJax has another name and other files
       ...Object.fromEntries(BROUGHT.map((peer) => [peer, `^${core.devDependencies[peer]}`])),
     },
     peerDependenciesMeta: Object.fromEntries(
       // One of the frameworks is there anyway, and the others only in an app that uses them
-      [...FRAMEWORKS, ...BROUGHT].map((peer) => [peer, { optional: true }]),
+      [...FRAMEWORKS, 'react-dom', ...BROUGHT].map((peer) => [peer, { optional: true }]),
     ),
   };
   await Promise.all(TEXTS.map((file) => Bun.write(join(outdir, file), Bun.file(join(HERE, file)))));

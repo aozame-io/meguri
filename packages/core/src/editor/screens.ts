@@ -16,6 +16,7 @@ import type { ScreenPictures } from '../draw/standIns';
 import { filmOn, start, type Film } from '../film';
 import type { Shape, Thing } from '../model';
 import { radiusRule } from '../shapes/corners';
+import { stepOf } from '../workflow/workflow';
 import type { Editor } from './editor';
 import { createFitting } from './fitting';
 import { createFront } from './front';
@@ -38,6 +39,8 @@ export type ScreenAsk = {
 export type Screens = (name: string, ask: ScreenAsk) => HTMLElement | undefined;
 
 const NAME = 'screen';
+/** In the place of a reason: the app draws the step. No reason in a file has this character. */
+const STEP = '\0step';
 /** The name of the screen that a shape shows. */
 export const screenOf = (shape: Shape): string | undefined => datumOf(shape, NAME);
 /** With another screen, or with none; the other data stays in its order. */
@@ -52,7 +55,7 @@ type Shown = {
   /** What it was last shown with. */
   props: string | undefined;
   readonly tell: ((props: Props) => void) | undefined;
-  /** It says why there is no screen, and has nothing to use. */
+  /** What is only seen: why there is no screen, or what the app draws of a step. */
   readonly isReason?: boolean;
 };
 /** Why a shape has no screen yet, as the data `noStoryReason` of a flow says. */
@@ -75,10 +78,14 @@ export type ScreenLayer = {
 export function createScreens(
   host: HTMLElement,
   editor: Editor,
-  { screens: open, films = false }: Pick<StageOptions, 'screens' | 'films'>,
+  {
+    screens: open,
+    films = false,
+    stepContent,
+  }: Pick<StageOptions, 'screens' | 'films' | 'stepContent'>,
   { before, onUse }: { before: Element | undefined; onUse: () => void },
 ): ScreenLayer | undefined {
-  if (open === undefined) return undefined;
+  if (open === undefined && stepContent === undefined) return undefined;
   const page = host.ownerDocument;
   const layer = page.createElement('div');
   layer.className = 'meguri-screens';
@@ -116,8 +123,10 @@ export function createScreens(
       reason === undefined
         ? name === shape.film?.src
           ? playing(shape.film, shape)
-          : open(name, ask)
-        : saying(reason);
+          : open?.(name, ask)
+        : reason === STEP
+          ? stepContent?.(id)
+          : saying(reason);
     let place: HTMLElement | undefined;
     if (made !== undefined) {
       place = page.createElement('div');
@@ -125,6 +134,7 @@ export function createScreens(
       place.dataset['screen'] = id;
       place.tabIndex = -1;
       place.inert = true;
+      place.toggleAttribute('data-step', reason === STEP);
       place.append(made);
       layer.append(place);
     }
@@ -211,17 +221,24 @@ export function createScreens(
     draw(scene, view, screen) {
       const left = new Set(shown.keys());
       let depth = 0;
+      const { typing } = editor.state();
       scene.order.forEach(({ id }) => {
         const placed = scene.placed.get(id);
         if (placed === undefined) return;
         const screenName = screenOf(placed.shape) ?? (films ? placed.shape.film?.src : undefined);
-        const reason = screenName === undefined ? reasonOf(placed.shape) : undefined;
+        const reason =
+          screenName === undefined
+            ? stepContent !== undefined && stepOf(placed.shape) !== undefined
+              ? STEP
+              : reasonOf(placed.shape)
+            : undefined;
         const name = screenName ?? reason ?? '';
         if (name === '') return;
         left.delete(id);
         depth += 1;
         let now = shown.get(id);
-        const near = isNear(placed, view, screen);
+        // While its text is typed, the field for that is in the place of a step
+        const near = isNear(placed, view, screen) && (reason !== STEP || typing !== id);
         const { shape } = placed;
         const isOther =
           now !== undefined &&

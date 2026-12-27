@@ -130,6 +130,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
       entrypoints: ['index.ts', ...files].map((file) => join(SRC, file)),
       external: [
         ...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
+        'react-dom',
         '@najimu/ui',
         '@najimu/ui/*',
       ],
@@ -140,7 +141,10 @@ export async function buildDiagram(outdir: string): Promise<void> {
     });
   // The editor keeps its state and paints in the browser: in a React framework with server components,
   // it is for the browser
-  const components = new Set(parts.map((path) => `${basename(path, '.tsx')}.js`));
+  const components = new Set([
+    ...parts.map((path) => `${basename(path, '.tsx')}.js`),
+    'useCanvas.js',
+  ]);
   const marked = (framework: Framework, name: string, js: string): string =>
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
@@ -152,7 +156,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
       compile(framework, framework === 'hono' ? 'component' : 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),
-      compile(framework, 'import', ...parts, 'save.ts').then((files) =>
+      compile(framework, 'import', ...parts, 'save.ts', 'useCanvas.ts').then((files) =>
         Promise.all(
           Array.from(new Map([...files, ['index.js', indexOf(files, core)]]), ([name, js]) =>
             write(`${framework}/${name}`, marked(framework, name, js)),

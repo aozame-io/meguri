@@ -3,6 +3,7 @@
  * data has a `step`, the name of its kind. All else on the page, such as a note, is only for the eye.
  */
 import type { Box } from '../canvas/geometry';
+import type { Size } from '../canvas/view';
 import { plain, type Diagram, type Look, type Page, type Shape, type Thing } from '../model';
 import { around, familyOf, placeOf, type Family } from '../shapes/place';
 
@@ -19,6 +20,10 @@ export type StepKind = {
   readonly look?: Partial<Pick<Look, 'fill' | 'stroke' | 'strokeWidth' | 'dash'>> | undefined;
   /** The data that a new one has. */
   readonly data?: StepData | undefined;
+  /** How large a new one is. Left out, as large as its form usually is, or as its title needs. */
+  readonly size?: Size | undefined;
+  /** In a form: over how many of its columns a new one goes. Left out, one. */
+  readonly span?: number | undefined;
 };
 export type WorkflowStep = {
   readonly id: string;
@@ -28,6 +33,8 @@ export type WorkflowStep = {
   readonly data: StepData;
   /** Its place on the page. */
   readonly box: Box;
+  /** In a form: over how many of its columns it goes, when that is not one. */
+  readonly span?: number | undefined;
 };
 export type WorkflowLine = {
   readonly id: string;
@@ -100,7 +107,9 @@ export function workflowIn(page: Page): Workflow {
     const kind = stepOf(thing);
     if (kind === undefined || thing.kind !== 'shape') return [];
     const { box } = placeOf(family, thing);
-    return [{ id: thing.id, kind, text: plain(thing.text), data: dataOf(thing), box }];
+    const { id, text, span } = thing;
+    const step = { id, kind, text: plain(text), data: dataOf(thing), box };
+    return [span === undefined ? step : { ...step, span }];
   });
   const lines = page.things.flatMap((thing): WorkflowLine[] => {
     if (thing.kind !== 'line') return [];

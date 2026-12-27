@@ -40,3 +40,15 @@ export async function openStep({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.keyboard('{Enter}');
   await waitFor(() => expect(status.textContent).not.toBe(before));
 }
+
+/** Adds a field with its button, and writes its question. */
+export async function addField({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
+  const inForm = (): number => canvasElement.querySelectorAll('[data-step] label').length;
+  await waitFor(() => expect(inForm()).toBe(4));
+  await userEvent.click(canvas.getByRole('button', { name: 'Number' }));
+  const question = await canvas.findByRole('textbox', { name: 'Question' });
+  await userEvent.clear(question);
+  await userEvent.type(question, 'How many people?');
+  await waitFor(() => expect(inForm()).toBe(5));
+  await waitFor(() => expect(question).toHaveValue('How many people?'));
+}

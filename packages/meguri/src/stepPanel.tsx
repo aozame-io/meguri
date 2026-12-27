@@ -3,6 +3,7 @@
 import type { StepChange, WorkflowLine, WorkflowStep } from '@meguri-dev/core';
 import { stepOf } from '@meguri-dev/core/internal';
 
+import { useState } from '#jsx';
 import { Muted, Tool } from '#najimu-ui';
 
 import { ArrangePart } from './arrangePart';
@@ -90,6 +91,7 @@ export function StepPanel({
   ...props
 }: FormatPanelProps & { workflow: WorkflowOptions }) {
   const { editor, commands, words, math } = props;
+  const [, setVersion] = useState(0);
   const chosen = commands.chosenStep();
   if (chosen !== undefined)
     return (
@@ -100,7 +102,11 @@ export function StepPanel({
           chosen={chosen}
           workflow={workflow}
           words={words}
-          change={(to) => commands.changeStep(chosen.id, to)}
+          change={(to) => {
+            commands.changeStep(chosen.id, to);
+            // Not only with the next frame: by then React has put the text of before back into a field with a `value`
+            setVersion((version: number) => version + 1);
+          }}
         />
       </>
     );

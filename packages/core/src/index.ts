@@ -95,6 +95,14 @@ export type { Entrance } from './entrance';
 export { SLIDE_SIZES, type Slide, type Slot } from './slide';
 export type { StepChange } from './workflow/editing';
 export { type StepState, type StepStates, withStates } from './workflow/states';
+export {
+  diagramFromForm,
+  formOf,
+  type Form,
+  type FormDraft,
+  type FormField,
+  type FromFormOptions,
+} from './form/form';
 export { diagramFromWorkflow, type FromWorkflowOptions, type WorkflowDraft } from './workflow/made';
 export {
   workflowOf,

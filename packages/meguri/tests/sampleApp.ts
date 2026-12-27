@@ -37,7 +37,7 @@ const HOOKS: Record<Framework, string> = {
 /**
  * The page of one framework: an editor on the file, which tells `window` what it is now. With `?held` the app keeps
  * the drawing itself, and `window.away()` takes the editor off the page. With `?again` the app draws itself twice
- * before the first frame. With `?pressed` there is no editor but a `DiagramView`, whose steps say how often they were pressed.
+ * before the first frame. With `?form` there is a `DiagramCanvas` for a form, between buttons of the app and without a `UiProvider`. With `?pressed` there is no editor but a `DiagramView`, whose steps say how often they were pressed.
  */
 async function bundle(app: string, framework: Framework): Promise<void> {
   const entry = join(app, `${framework}.tsx`);
@@ -45,7 +45,7 @@ async function bundle(app: string, framework: Framework): Promise<void> {
     entry,
     `/** @jsxRuntime automatic */
 /** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
-import { DiagramEditor, diagramFromWorkflow, DiagramView, readDrawio, writeDrawio } from 'meguri/${framework}';
+import { DiagramCanvas, DiagramEditor, diagramFromForm, diagramFromWorkflow, DiagramView, formOf, readDrawio, StepButton, useCanvas, writeDrawio } from 'meguri/${framework}';
 import { useState } from '${HOOKS[framework]}';
 import { UiProvider } from '@najimu/ui/${framework}';
 ${MOUNT[framework]}
@@ -76,8 +76,24 @@ function Pressed() {
   const press = ({ id }) => { window.edits += 1; setStates({ ...states, [id]: { says: 'pressed ' + window.edits } }); };
   return <DiagramView label="A flow" diagram={flow} states={states} onPress={press} />;
 }
+const fields = [{ name: 'text', title: 'Text', size: { width: 200, height: 60 }, data: { hint: 'none' } }];
+const rules = { steps: fields, joins: () => false };
+const blank = diagramFromForm([{ id: 'one', kind: 'text', text: 'One' }], { steps: fields });
+function Form() {
+  const canvas = useCanvas();
+  const { chosen } = canvas;
+  window.fields = () => JSON.stringify(formOf(canvas.diagram() ?? blank).fields.map(({ text, data }) => text + ':' + data.hint));
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '150px 600px 200px', height: '500px' }}>
+      <div><StepButton canvas={canvas} kind="text">New text</StepButton><button id="undo" disabled={!canvas.canUndo} onClick={canvas.undo}>Undo</button></div>
+      <DiagramCanvas label="A form" canvas={canvas} defaultDiagram={blank} workflow={rules} onChange={() => { window.edits += 1; }}
+        content={({ text, data }) => <p data-own="" style={{ margin: 0 }}>{text} ({data.hint})</p>} />
+      <div>{chosen === undefined ? 'none' : <button id="hint" onClick={() => canvas.change({ text: 'Two', data: { hint: 'new' } })}>{chosen.text}</button>}</div>
+    </div>
+  );
+}
 mount(
-  <UiProvider>
+  location.search === '?form' ? <Form /> : <UiProvider>
     {location.search === '?pressed' ? <Pressed /> : location.search === '?held' ? <Held /> : location.search === '?again' ? <Again /> : <DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} />}
   </UiProvider>,
   document.getElementById('root'),

@@ -75,6 +75,7 @@ await Promise.all([
   buildDemo(demo('editor')),
   buildExample('react', demo('react')),
   buildExample('workflow', demo('workflow')),
+  buildExample('forms', demo('forms')),
   buildCatalog(demo('catalog')),
 ]);
 await writeLicenses();

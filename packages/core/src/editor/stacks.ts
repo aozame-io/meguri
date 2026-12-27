@@ -12,7 +12,16 @@ import { topmost } from './copies';
 import type { Editor } from './editor';
 import { inserted, patched } from './edits';
 import { FRAME, freshShape, STACK } from './newShapes';
-import { isWrapped, LIMITS, membersOf, sideAlong, stackAround, withSide } from './stackParts';
+import {
+  columnsIn,
+  isWrapped,
+  LIMITS,
+  membersOf,
+  sideAlong,
+  spanOf,
+  stackAround,
+  withSide,
+} from './stackParts';
 import { fittedToText } from './textSizes';
 
 type Way = Stack['way'];
@@ -80,7 +89,12 @@ export function slotAt(
   const [axis] = AXES[shape.stack.way];
   const spot = minus(turned(point, middle(box), -rotation), box);
   const members = membersOf(family, shape).filter((member) => without?.has(member.id) !== true);
-  const isBehind = (member: Shape): boolean => middle(member.box)[axis] > spot[axis];
+  const columns = columnsIn(shape) ?? Infinity;
+  const isBehind = (member: Shape): boolean => {
+    // One that is alone in its line because it is as wide as that has nothing before or behind it but the lines
+    const by = spanOf(member, columns) === columns ? 'y' : axis;
+    return middle(member.box)[by] > spot[by];
+  };
   if (!isWrapped(shape)) return members.find(isBehind)?.id;
   // The first in its line that is behind the point, or else the first of the next line
   const lines: Shape[][] = [];
@@ -117,7 +131,8 @@ export function steppedInStack(page: Page, ids: readonly string[], by: Point): P
   );
   const [home] = homes;
   if (home?.stack === undefined || homes.size > 1) return undefined;
-  const step = Math.sign(by[AXES[home.stack.way][0]]);
+  // From line to line there is no other way than along them
+  const step = Math.sign(by[AXES[home.stack.way][0]] || (isWrapped(home) ? by.y : 0));
   if (step === 0) return page;
   const members = membersOf(family, home).map(({ id }) => id);
   const places = ids.map((id) => members.indexOf(id));

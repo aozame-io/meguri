@@ -523,3 +523,7 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-workflow--pressing
 
 传入 `onPress` 后，每个步骤都会成为按钮，应用会收到被按下的步骤。此示例会在下方写出它的名称。
+
+## diagrams-workflow--form-building
+
+`DiagramCanvas` 只有图，没有工具栏和面板。此示例中，按钮和右侧的设置由应用提供，字段也用应用的组件绘制。可以按下按钮，或把它拖到表单中。

@@ -11,10 +11,11 @@
 
 嵌入了编辑器的小型 React 应用。修改会保留在此浏览器中。
 
-| 示例                                                          | 内容                                                                        | 源代码                                                                                 |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [一张图](https://aozame-io.github.io/meguri/demo/react/)      | [快速开始](start.md)中的应用：打开一张图并保存                              | [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)       |
-| [审批流程](https://aozame-io.github.io/meguri/demo/workflow/) | 按流程推进的申请，以及修改该流程的编辑器。详见[应用中的工作流](workflow.md) | [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) |
+| 示例                                                          | 内容                                                                                                                              | 源代码                                                                                 |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [一张图](https://aozame-io.github.io/meguri/demo/react/)      | [快速开始](start.md)中的应用：打开一张图并保存                                                                                    | [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)       |
+| [审批流程](https://aozame-io.github.io/meguri/demo/workflow/) | 按流程推进的申请，以及修改该流程的编辑器。详见[应用中的工作流](workflow.md)                                                       | [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) |
+| [表单与审批](https://aozame-io.github.io/meguri/demo/forms/)  | 通过拖放组成的表单、填写后提交的申请，以及申请所经过的流程。页面属于应用，只有图来自 `meguri`。详见[应用中的表单与审批](forms.md) | [`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms)       |
 
 ## 编辑器的全部功能
 

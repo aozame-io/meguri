@@ -1,5 +1,6 @@
-/** Puts a page in order after an edit: tables, stacks, and what is held to the sides of its container. */
+/** Puts a page in order after an edit: tables, stacks, forms, and what is held to the sides of its container. */
 import type { Measure } from '../draw/text';
+import { filled } from '../form/paper';
 import type { Page } from '../model';
 import { anchored } from './anchors';
 import { stacked } from './stacking';
@@ -10,7 +11,7 @@ const MOST = 8;
 /** `base` is the page before the first of several edits that are one step. */
 export function settled(before: Page, after: Page, measure: Measure, base = before): Page {
   let last = before;
-  let now = stacked(before, tidied(before, after), measure);
+  let now = stacked(before, filled(tidied(before, after)), measure);
   // oxlint-disable-next-line no-restricted-syntax -- settles again until nothing changes
   for (let i = 0; i < MOST && now !== last; i += 1) {
     const next = anchored(i === 0 ? base : last, last, now);

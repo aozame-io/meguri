@@ -1,0 +1,66 @@
+/** `DiagramCanvas` as an app gets it from npm, in a real Chrome: a form that is made with buttons and fields of the app. */
+import { afterAll, beforeAll, describe, test } from 'bun:test';
+
+import { warmChrome } from '../../../tests/chrome';
+import { handsOn } from '../../../tests/handsOn';
+import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
+
+warmChrome();
+
+let app: SampleApp;
+let view: Bun.WebView;
+
+beforeAll(async () => {
+  app = await sampleApp('');
+  const path = process.env['BUN_CHROME_PATH'];
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  view = new Bun.WebView({
+    backend:
+      path === undefined || path === ''
+        ? { type: 'chrome', url: false, argv }
+        : { type: 'chrome', url: false, path, argv },
+    width: 1100,
+    height: 700,
+  });
+}, 180_000);
+afterAll(async () => {
+  view.close();
+  await app.stop();
+});
+
+const { seen, spotOf, click, drag } = handsOn(() => view);
+
+describe.each(FRAMEWORKS)('%s', (framework) => {
+  test('a field is dragged in, drawn by the app, set, and taken back', async () => {
+    const isNow = (fields: readonly string[]) =>
+      seen(`window.fields?.() === '${JSON.stringify(fields)}'`, '1');
+    // What the app draws in the places of the fields, from the top to the bottom
+    const shows = (texts: readonly string[]) =>
+      seen(
+        `JSON.stringify([...document.querySelectorAll('.meguri-screen')]
+          .toSorted((a, b) => a.getBoundingClientRect().y - b.getBoundingClientRect().y)
+          .map((place) => place.querySelector('[data-own]')?.textContent)) === '${JSON.stringify(texts)}'`,
+        '1',
+      );
+    await view.navigate(`${app.url}${framework}.html?form`);
+    await shows(['One (none)']);
+    const [x, y] = await spotOf('.meguri-screen');
+    // Above the middle of the one that is there
+    await drag(await spotOf('button'), [x, y - 20]);
+    await isNow(['Text:none', 'One:none']);
+    await shows(['Text (none)', 'One (none)']);
+    // What was dropped is chosen, and the app around the drawing knows it
+    await click('#hint');
+    await isNow(['Two:new', 'One:none']);
+    await shows(['Two (new)', 'One (none)']);
+    await click('#undo');
+    await click('#undo');
+    await isNow(['One:none']);
+    await shows(['One (none)']);
+    // With a press it comes last, and a copy after it
+    await click('button');
+    await shows(['One (none)', 'Text (none)']);
+    await view.press('d', { modifiers: ['Control'] });
+    await shows(['One (none)', 'Text (none)', 'Text (none)']);
+  }, 30_000);
+});

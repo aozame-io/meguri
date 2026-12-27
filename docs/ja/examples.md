@@ -11,10 +11,11 @@
 
 エディターを組み込んだ、小さな React のアプリです。変更はこのブラウザーに残ります。
 
-| 見本                                                            | 見られるもの                                                                                  | ソース                                                                                 |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [図を 1 つ](https://aozame-io.github.io/meguri/demo/react/)     | [はじめかた](start.md)で作るアプリ。図を開いて保存する                                        | [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)       |
-| [承認の流れ](https://aozame-io.github.io/meguri/demo/workflow/) | 流れに沿って進む申請と、その流れを直すエディター。詳しくは[アプリのワークフロー](workflow.md) | [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) |
+| 見本                                                             | 見られるもの                                                                                                                                                                    | ソース                                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [図を 1 つ](https://aozame-io.github.io/meguri/demo/react/)      | [はじめかた](start.md)で作るアプリ。図を開いて保存する                                                                                                                          | [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)       |
+| [承認の流れ](https://aozame-io.github.io/meguri/demo/workflow/)  | 流れに沿って進む申請と、その流れを直すエディター。詳しくは[アプリのワークフロー](workflow.md)                                                                                   | [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) |
+| [フォームと承認](https://aozame-io.github.io/meguri/demo/forms/) | ドラッグで組み立てるフォーム、それに入力して出す申請、申請が通る流れ。画面はアプリのもので、`meguri` から借りるのは図だけ。詳しくは[フォームと承認をアプリに組み込む](forms.md) | [`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms)       |
 
 ## エディターの全部の機能
 
