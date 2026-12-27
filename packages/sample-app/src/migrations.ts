@@ -9,7 +9,7 @@ import { say } from './words';
 export const FIRST = 'first';
 
 /** What somebody says of a migration. Without a name, it is called after what it does. */
-export type Told = { readonly name?: string | undefined; readonly by?: string | undefined };
+export type Told = Partial<Pick<Migration, 'name' | 'by' | 'said' | 'up'>>;
 
 /** What it does, short enough for a list. */
 export function nameFor(changes: readonly Change[]): string {
@@ -28,7 +28,7 @@ export const numberOf = ({ number }: Migration): string => String(number).padSta
 
 export function migrationOf(
   { before, after }: { readonly before: Diagram; readonly after: Diagram },
-  { name = '', by }: Told,
+  { name = '', ...told }: Told,
   { rows, all }: { readonly rows: Rows; readonly all: readonly Migration[] },
 ): Migration {
   const changes = changesIn(before, after, rows);
@@ -37,7 +37,7 @@ export function migrationOf(
     number: Math.max(0, ...all.map((one) => one.number)) + 1,
     name: name.trim() === '' ? nameFor(changes) : name.trim(),
     at: new Date().toISOString(),
-    by,
+    ...told,
     from: writeDiagram(before),
     to: writeDiagram(after),
     changes,

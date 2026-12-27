@@ -89,6 +89,12 @@ describe('with any store', () => {
     await press('Look at the changes');
     expect(one('.changes').textContent).toContain('NewNew table: New field is new (Text).');
     await press('Apply');
+    expect(heading()).toBe('DB');
+    expect(all('tbody th').map(({ textContent }) => textContent)[0]).toBe(
+      '0003 New table: New field is new (Text)',
+    );
+    await press('Tables');
+    await press('Open: New table');
     expect(one('.page').textContent).not.toContain('the DB does not have yet');
     await press('Make a board for it');
     // It is there to be edited, with a button that begins a flow of its own

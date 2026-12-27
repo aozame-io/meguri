@@ -37,6 +37,7 @@ export function memoryStore() {
         snapshots.set(before.id, structuredClone(before));
         Object.entries(all).forEach(([table, own]) => {
           rows.set(table, [...own]);
+          counts.set(table, Math.max(counts.get(table) ?? 0, ...own.map(({ id }) => Number(id))));
         });
       }),
     readMigrations: () => Promise.resolve([...migrations.values()]),

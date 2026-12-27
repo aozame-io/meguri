@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { withoutTable } from './design';
 import { carried, isSameDatabase } from './draft';
 import { written, type All, type Board, type Drawings, type Flow, type Loaded } from './loading';
-import { filledIn, planFor } from './migrate';
+import { planFor } from './migrate';
 import { FIRST, migrationOf, type Told } from './migrations';
 import { snapshotOf, spareOf } from './snapshots';
 import type {
@@ -17,11 +17,13 @@ import type {
   Run,
   Snapshot,
   Store,
-  Values,
   View,
 } from './store';
 
 export type { Board, Flow } from './loading';
+
+/** Nothing waits to be applied any more. */
+const DONE = { draft: undefined, code: undefined };
 
 /** With another one under that id, or without it. */
 function changed<T>(all: All<T>, id: string, next: T | undefined): All<T> {
@@ -96,7 +98,7 @@ export function useKept(store: Store, loaded: Loaded) {
       });
     /** Another database with its rows. What it was before can be had again. */
     const replace = (
-      next: Pick<Drawings, 'database' | 'draft' | 'applied'>,
+      next: Pick<Drawings, 'database' | 'draft' | 'code' | 'applied'>,
       all: Rows,
       { made, ...told }: Pick<Snapshot, 'why' | 'by'> & { made?: Migration },
     ): Promise<boolean> =>
@@ -136,15 +138,18 @@ export function useKept(store: Store, loaded: Loaded) {
       /** Waits for `applyDraft`. What only stands in another place is no change of the tables. */
       changeDraft: (next: Diagram): void => {
         const isSame = isSameDatabase(latestRef.current.database, next);
-        change(isSame ? { database: next, draft: undefined } : { draft: next });
+        change(isSame ? { ...DONE, database: next } : { draft: next });
       },
-      /** With what somebody said for the rows that need it, by the ids of the fields. */
-      applyDraft: (said: Values, told: Told): Promise<boolean> => {
+      /** What moves the rows into the draft. Without it, only what goes by itself does. */
+      changeCode: (code?: string): void => change({ code }),
+      /** With the rows that a trial made out of those of `base`. */
+      applyDraft: (all: Rows, base: Rows, told: Told): Promise<boolean> => {
+        // Somebody filled something in since
+        if (base !== rowsRef.current) return Promise.resolve(false);
         const { draft: database = latestRef.current.database, applied } = latestRef.current;
         const made = madeFor(database, told);
-        const next = { database, draft: undefined, applied: [...applied, made.id] };
-        const plan = planFor({ ...latestRef.current, rows: rowsRef.current }, database);
-        return replace(next, filledIn(plan, said), { why: 'apply', by: told.by, made });
+        const next = { ...DONE, database, applied: [...applied, made.id] };
+        return replace(next, all, { why: 'apply', by: told.by, made });
       },
       /** At once, with all that is in it. */
       removeTable: (table: string, by?: string): Promise<boolean> => {
@@ -165,7 +170,7 @@ export function useKept(store: Store, loaded: Loaded) {
         { rows: all, applied }: Snapshot,
         by?: string,
       ): Promise<boolean> =>
-        replace({ database, draft: undefined, applied: applied ?? [FIRST] }, all, {
+        replace({ ...DONE, database, applied: applied ?? [FIRST] }, all, {
           why: 'restore',
           by,
         }),
@@ -181,7 +186,7 @@ export function useKept(store: Store, loaded: Loaded) {
           await store.removeSnapshot(id);
           showSnapshots(snapshotsRef.current.filter((one) => one.id !== id));
         }),
-      dropDraft: (): void => change({ draft: undefined }),
+      dropDraft: (): void => change(DONE),
       changeOrganization: (organization: Organization): void => change({ organization }),
       /** Without a board, it is taken away. What its buttons began goes on. */
       changeBoard: (id: string, board?: Board): void =>

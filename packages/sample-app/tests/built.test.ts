@@ -75,12 +75,19 @@ describe('as it is built', () => {
     await view.navigate(page);
     await click(part(0));
     const named = (text: string) =>
-      `[...document.querySelectorAll('.page button, dialog button')].find((one) => one.textContent === '${text}')`;
+      `[...document.querySelectorAll('.page button, .page a, .head button')].find((one) => one.textContent === '${text}')`;
     await seen(
       `${named('Look at the changes')} !== undefined`,
       `(${named('Look at the changes')}.click(), 1)`,
     );
-    await seen(`${named('Apply')}?.checkVisibility() === true`, `(${named('Apply')}.click(), 1)`);
+    // With code it can be applied only after a trial that worked
+    const code = named('Move the data with JavaScript');
+    await seen(`${code} !== undefined`, `(${code}.click(), 1)`);
+    const isOff = `${named('Apply')}?.disabled`;
+    await seen(`${isOff} === true`, `(${named('Try it on a copy')}.click(), 1)`);
+    await seen(`${isOff} === false`, `(${named('Apply')}.click(), 1)`);
+    await seen(`document.querySelector('#view-tab-list') !== null`, '1');
+    await click('#view-tab-list');
     await seen(`${listed} === 4`, '1');
     await view.navigate(page);
     await click(part(0));

@@ -61,8 +61,8 @@ function carried(rows: readonly Row[], field: Field, { old, now, turn }: Sides) 
       : '',
     twice > 0
       ? say(
-          `${name}: ${String(twice)} rows have the value of another one. They stay so; change them afterwards.`,
-          `${name}に、ほかと同じ値が ${String(twice)} 件あります。そのまま残るので、あとで直してください。`,
+          `${name}: ${String(twice)} rows have the value of another one. Say with JavaScript what they should be, or change them before.`,
+          `${name}に、ほかと同じ値が ${String(twice)} 件あります。JavaScript で直すか、先にデータを直してください。`,
         )
       : '',
   ].filter((note) => note !== '');
@@ -106,7 +106,7 @@ export function planFor(
   };
 }
 
-/** The same with what somebody said for the fields, by their ids. What they left out stays empty. */
+/** The same with what somebody said for the fields, by their ids. What they left out is empty. */
 export function filledIn({ rows, needs }: Plan, said: Values): Rows {
   const fillFor = (table: string) => {
     const own = needs.filter((need) => need.table.id === table);

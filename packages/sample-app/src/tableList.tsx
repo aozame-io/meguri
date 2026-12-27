@@ -12,6 +12,7 @@ import {
 import { Button, InlineEdit, Muted } from '@najimu/ui/preact';
 import { DiagramEditor, workflowOf } from 'meguri/preact';
 
+import { APPLY, Apply } from './applyPage';
 import { withTitle } from './design';
 import { Entry } from './entry';
 import { AddField, Fields } from './fields';
@@ -192,7 +193,7 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
         ) : null}
         {!isEdited && <Data key={table.id} table={table} library={library} kept={kept} />}
       </Views>
-      <Pending kept={kept} by={user?.name} />
+      <Pending kept={kept} />
     </>
   );
 }
@@ -210,6 +211,7 @@ export function Tables(props: PartProps) {
   const seen = kept.views[route.id ?? ''];
   if (seen !== undefined && route.id !== undefined)
     return <OneView key={route.id} {...props} id={route.id} view={seen} />;
+  if (route.view === APPLY && kept.draft) return <Apply {...props} draft={kept.draft} />;
   const isDrawn = route.view === 'design';
   const view = VIEWS.find(({ id }) => id === route.view)?.id ?? LIST;
   return (
@@ -288,7 +290,7 @@ export function Tables(props: PartProps) {
           </>
         )}
       </Views>
-      <Pending kept={kept} by={user?.name} />
+      <Pending kept={kept} />
     </>
   );
 }

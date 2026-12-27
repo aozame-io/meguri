@@ -37,6 +37,9 @@ const opened = (name: string): Promise<IDBDatabase> => {
 
 /** Everything that begins with the table: a list comes after every text. */
 const ofTable = (table: string): IDBKeyRange => IDBKeyRange.bound([table], [table, []]);
+/** The highest number of the rows: the next one comes after it. */
+const highestOf = (rows: readonly Row[]): number =>
+  rows.reduce((most, { id }) => Math.max(most, Number(id)), 0);
 /** One after another, so that each gets the next number of its table. */
 const added = (all: IDBTransaction, fresh: readonly Fresh[]): Promise<Row[]> =>
   fresh.reduce<Promise<Row[]>>(async (before, { table, ...own }) => {
@@ -76,7 +79,7 @@ export function browserStore(name: string): Store {
       await finished(all);
     },
     async replace(design, rows, { before, made }) {
-      const all = await start([DESIGN, ROWS, SNAPSHOTS, MIGRATIONS], 'readwrite');
+      const all = await start([DESIGN, ROWS, COUNTS, SNAPSHOTS, MIGRATIONS], 'readwrite');
       all.objectStore(DESIGN).put(design, DESIGN);
       all.objectStore(SNAPSHOTS).put(before);
       if (made) all.objectStore(MIGRATIONS).put(made);
@@ -86,6 +89,14 @@ export function browserStore(name: string): Store {
           all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
         });
       });
+      const counts = all.objectStore(COUNTS);
+      await Promise.all(
+        Object.entries(rows).map(async ([table, own]) => {
+          const count = (await asked<number | undefined>(counts.get(table))) ?? 0;
+          const highest = highestOf(own);
+          if (highest > count) counts.put(highest, table);
+        }),
+      );
       await finished(all);
     },
     async readMigrations() {

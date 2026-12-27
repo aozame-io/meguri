@@ -16,6 +16,8 @@ export type Drawings = {
   readonly database: Diagram;
   /** Changes that the database does not have yet. */
   readonly draft?: Diagram | undefined;
+  /** What moves the rows into them, if somebody wrote it. */
+  readonly code?: string | undefined;
   readonly boards: All<Board>;
   readonly flows: All<Flow>;
   readonly views: All<View>;
@@ -40,6 +42,7 @@ const eachOf = async <T, U>(all: All<T>, change: (one: T) => U | Promise<U>): Pr
 export const written = ({
   database,
   draft,
+  code,
   boards,
   flows,
   views,
@@ -50,6 +53,7 @@ export const written = ({
   applied,
   organization,
   views,
+  code,
   database: writeDiagram(database),
   draft: draft && writeDiagram(draft),
   boards: Object.fromEntries(
@@ -91,8 +95,8 @@ export async function load(store: Store): Promise<Loaded> {
   const rows = await Promise.all(
     tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
   );
-  const { organization = NOBODY, views = {} } = design;
+  const { organization = NOBODY, views = {}, code } = design;
   const draft = design.draft === undefined ? undefined : await readDiagram(design.draft);
-  const drawings = { database, draft, boards, flows, views, organization, applied };
+  const drawings = { database, draft, code, boards, flows, views, organization, applied };
   return { ...drawings, rows: Object.fromEntries(rows), runs, snapshots, migrations };
 }

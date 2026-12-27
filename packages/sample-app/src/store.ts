@@ -70,6 +70,8 @@ export type Design = {
   readonly database: string;
   /** The tables as they will be, while somebody still changes them. */
   readonly draft?: string | undefined;
+  /** The code that moves the rows into them. */
+  readonly code?: string | undefined;
   /** By their ids. What a button of a board begins is in its form. */
   readonly boards: Readonly<Record<string, { readonly name: string; readonly form: string }>>;
   readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;
@@ -111,6 +113,10 @@ export type Migration = {
   readonly to: string;
   /** What it did, in words. */
   readonly changes: readonly Change[];
+  /** What somebody said for the rows that needed it, by the ids of the fields. */
+  readonly said?: Values | undefined;
+  /** The code that moved the rows. */
+  readonly up?: string | undefined;
 };
 export type Change = {
   readonly kind: 'added' | 'gone' | 'other';

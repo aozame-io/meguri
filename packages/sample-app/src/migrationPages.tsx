@@ -63,6 +63,11 @@ export function OneMigration({ migration, kept }: PartProps & { migration: Migra
           <Changes all={migration.changes} />
         </div>
       </Card>
+      {migration.up !== undefined && (
+        <Card>
+          <pre className="code">{migration.up}</pre>
+        </Card>
+      )}
     </>
   );
 }

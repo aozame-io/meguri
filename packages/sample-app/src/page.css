@@ -407,3 +407,25 @@ dd {
     border-inline-start: 0;
   }
 }
+
+.changes h2 {
+  margin: 0;
+  font-size: var(--najimu-text-l);
+}
+
+.changes form:empty {
+  display: none;
+}
+
+.code {
+  width: 100%;
+  max-width: none;
+  overflow: auto;
+  font-family: var(--najimu-font-mono);
+  tab-size: 2;
+}
+
+pre.code {
+  margin: 0;
+  font-size: var(--najimu-text-s);
+}
