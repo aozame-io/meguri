@@ -6,7 +6,7 @@ import '@najimu/ui/styles.css';
 import '@najimu/organization/styles.css';
 import { App } from './app';
 import { browserStore } from './browserStore';
-import { load } from './useKept';
+import { load } from './loading';
 import { lang, say } from './words';
 
 import './page.css';

@@ -98,7 +98,7 @@ test('a table that is made or deleted meanwhile is so in the draft too, and the 
 
 test('what an older app has kept stays, and gets what is new', async () => {
   const [{ load: loadKept }, { memoryStore }] = await Promise.all([
-    import('../src/useKept'),
+    import('../src/loading'),
     import('./memoryStore'),
   ]);
   const { store } = memoryStore();

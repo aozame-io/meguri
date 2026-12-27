@@ -1,8 +1,8 @@
 /** All of it in this browser (IndexedDB). Nothing is sent. */
-import type { Design, Fresh, Row, Run, Snapshot, Store } from './store';
+import type { Design, Fresh, Migration, Row, Run, Snapshot, Store } from './store';
 
 const [DESIGN, ROWS, COUNTS, RUNS] = ['design', 'rows', 'counts', 'runs'];
-const SNAPSHOTS = 'snapshots';
+const [SNAPSHOTS, MIGRATIONS] = ['snapshots', 'migrations'];
 type Kept = Row & { readonly table: string };
 
 const asked = <T>(request: IDBRequest): Promise<T> => {
@@ -20,11 +20,12 @@ const finished = async (all: IDBTransaction): Promise<void> => {
   await promise;
 };
 const opened = (name: string): Promise<IDBDatabase> => {
-  const request = indexedDB.open(name, 2);
+  const request = indexedDB.open(name, 3);
   request.addEventListener('upgradeneeded', ({ oldVersion }) => {
     const { result } = request;
     // What was kept before stays, and gets what is new
-    result.createObjectStore(SNAPSHOTS, { keyPath: 'id' });
+    if (oldVersion < 2) result.createObjectStore(SNAPSHOTS, { keyPath: 'id' });
+    result.createObjectStore(MIGRATIONS, { keyPath: 'id' });
     if (oldVersion > 0) return;
     result.createObjectStore(DESIGN);
     result.createObjectStore(ROWS, { keyPath: ['table', 'id'] });
@@ -66,15 +67,19 @@ export function browserStore(name: string): Store {
       const all = await start([DESIGN], 'readonly');
       return asked<Design | undefined>(all.objectStore(DESIGN).get(DESIGN));
     },
-    async writeDesign(design) {
-      const all = await start([DESIGN], 'readwrite');
+    async writeDesign(design, made = []) {
+      const all = await start([DESIGN, MIGRATIONS], 'readwrite');
       all.objectStore(DESIGN).put(design, DESIGN);
+      made.forEach((one) => {
+        all.objectStore(MIGRATIONS).put(one);
+      });
       await finished(all);
     },
-    async replace(design, rows, before) {
-      const all = await start([DESIGN, ROWS, SNAPSHOTS], 'readwrite');
+    async replace(design, rows, { before, made }) {
+      const all = await start([DESIGN, ROWS, SNAPSHOTS, MIGRATIONS], 'readwrite');
       all.objectStore(DESIGN).put(design, DESIGN);
       all.objectStore(SNAPSHOTS).put(before);
+      if (made) all.objectStore(MIGRATIONS).put(made);
       Object.entries(rows).forEach(([table, own]) => {
         all.objectStore(ROWS).delete(ofTable(table));
         own.forEach((row) => {
@@ -82,6 +87,11 @@ export function browserStore(name: string): Store {
         });
       });
       await finished(all);
+    },
+    async readMigrations() {
+      const all = await start([MIGRATIONS], 'readonly');
+      const kept = await asked<Migration[]>(all.objectStore(MIGRATIONS).getAll());
+      return kept.toSorted((a, b) => a.number - b.number);
     },
     async readSnapshots() {
       const all = await start([SNAPSHOTS], 'readonly');

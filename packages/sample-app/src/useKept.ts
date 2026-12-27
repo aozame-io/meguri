@@ -1,16 +1,16 @@
 /** What the pages show, and the store behind it. */
-import { readDiagram, writeDiagram, type Diagram } from 'meguri/preact';
+import type { Diagram } from 'meguri/preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
 
 import { withoutTable } from './design';
 import { carried, isSameDatabase } from './draft';
+import { written, type All, type Board, type Drawings, type Flow, type Loaded } from './loading';
 import { filledIn, planFor } from './migrate';
-import { NOBODY } from './organization';
-import { seed } from './seed';
+import { FIRST, migrationOf, type Told } from './migrations';
 import { snapshotOf, spareOf } from './snapshots';
 import type {
-  Design,
   Fresh,
+  Migration,
   Organization,
   Row,
   Rows,
@@ -20,78 +20,8 @@ import type {
   Values,
   View,
 } from './store';
-import { tablesOf } from './tables';
-import { upgraded, VERSION } from './upgrade';
 
-/** Fields and buttons beside each other. */
-export type Board = { readonly name: string; readonly form: Diagram };
-export type Flow = { readonly name: string; readonly drawing: Diagram };
-type All<T> = Readonly<Record<string, T>>;
-type Drawings = {
-  readonly database: Diagram;
-  /** Changes that the database does not have yet. */
-  readonly draft?: Diagram | undefined;
-  readonly boards: All<Board>;
-  readonly flows: All<Flow>;
-  readonly views: All<View>;
-  readonly organization: Organization;
-};
-export type Loaded = Drawings & {
-  readonly rows: Rows;
-  readonly runs: readonly Run[];
-  readonly snapshots: readonly Snapshot[];
-};
-
-const eachOf = async <T, U>(all: All<T>, change: (one: T) => U | Promise<U>): Promise<All<U>> =>
-  Object.fromEntries(
-    await Promise.all(
-      Object.entries(all).map(async ([id, one]) => [id, await change(one)] as const),
-    ),
-  );
-const written = ({ database, draft, boards, flows, views, organization }: Drawings): Design => ({
-  version: VERSION,
-  organization,
-  views,
-  database: writeDiagram(database),
-  draft: draft && writeDiagram(draft),
-  boards: Object.fromEntries(
-    Object.entries(boards).map(([id, { name, form }]) => [id, { name, form: writeDiagram(form) }]),
-  ),
-  flows: Object.fromEntries(
-    Object.entries(flows).map(([id, { name, drawing }]) => [
-      id,
-      { name, drawing: writeDiagram(drawing) },
-    ]),
-  ),
-});
-
-export async function load(store: Store): Promise<Loaded> {
-  if ((await store.readDesign()) === undefined) await seed(store);
-  const kept = await store.readDesign();
-  if (kept === undefined) throw new Error('nothing was kept');
-  const design = kept.version === VERSION ? kept : await upgraded(kept);
-  if (design !== kept) await store.writeDesign(design);
-  const [database, boards, flows, runs, snapshots] = await Promise.all([
-    readDiagram(design.database),
-    eachOf(design.boards, async ({ name, form }): Promise<Board> => ({
-      name,
-      form: await readDiagram(form),
-    })),
-    eachOf(design.flows, async ({ name, drawing }): Promise<Flow> => ({
-      name,
-      drawing: await readDiagram(drawing),
-    })),
-    store.readRuns(),
-    store.readSnapshots(),
-  ]);
-  const rows = await Promise.all(
-    tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
-  );
-  const { organization = NOBODY, views = {} } = design;
-  const draft = design.draft === undefined ? undefined : await readDiagram(design.draft);
-  const drawings = { database, draft, boards, flows, views, organization };
-  return { ...drawings, rows: Object.fromEntries(rows), runs, snapshots };
-}
+export type { Board, Flow } from './loading';
 
 /** With another one under that id, or without it. */
 function changed<T>(all: All<T>, id: string, next: T | undefined): All<T> {
@@ -103,11 +33,15 @@ export function useKept(store: Store, loaded: Loaded) {
   const [drawings, setDrawings] = useState<Drawings>(loaded);
   const [rows, setRows] = useState(loaded.rows);
   const [snapshots, setSnapshots] = useState(loaded.snapshots);
+  const [migrations, setMigrations] = useState(loaded.migrations);
   const [runs, setRuns] = useState(loaded.runs);
   const [hasFailed, setHasFailed] = useState(false);
   const latestRef = useRef<Drawings>(loaded);
   const rowsRef = useRef(loaded.rows);
   const snapshotsRef = useRef(loaded.snapshots);
+  const migrationsRef = useRef(loaded.migrations);
+  /** Those that the store does not have yet. */
+  const unwrittenRef = useRef<readonly Migration[]>([]);
   const writingRef = useRef(Promise.resolve());
 
   const actions = useMemo(() => {
@@ -126,7 +60,11 @@ export function useKept(store: Store, loaded: Loaded) {
     /** One after another, so that the last one stays. */
     const writeAfter = async (before: Promise<void>): Promise<void> => {
       await before;
-      await tried(() => store.writeDesign(written(latestRef.current)));
+      await tried(async () => {
+        const made = unwrittenRef.current;
+        await store.writeDesign(written(latestRef.current), made);
+        unwrittenRef.current = unwrittenRef.current.filter((one) => !made.includes(one));
+      });
     };
     const write = (): void => {
       writingRef.current = writeAfter(writingRef.current);
@@ -146,22 +84,34 @@ export function useKept(store: Store, loaded: Loaded) {
       snapshotsRef.current = next;
       setSnapshots(next);
     };
+    const showMigration = (made: Migration): void => {
+      migrationsRef.current = [...migrationsRef.current, made];
+      setMigrations(migrationsRef.current);
+    };
+    /** What the next database changes, for the history. */
+    const madeFor = (next: Diagram, told: Told): Migration =>
+      migrationOf({ before: latestRef.current.database, after: next }, told, {
+        rows: rowsRef.current,
+        all: migrationsRef.current,
+      });
     /** Another database with its rows. What it was before can be had again. */
     const replace = (
-      next: Pick<Drawings, 'database' | 'draft'>,
+      next: Pick<Drawings, 'database' | 'draft' | 'applied'>,
       all: Rows,
-      told: Pick<Snapshot, 'why' | 'by'>,
+      { made, ...told }: Pick<Snapshot, 'why' | 'by'> & { made?: Migration },
     ): Promise<boolean> =>
       tried(async () => {
         await writingRef.current;
-        const before = snapshotOf(latestRef.current.database, rowsRef.current, told);
+        const before = snapshotOf(latestRef.current, rowsRef.current, told);
         // A table that is not there any more has no rows
         const none = Object.fromEntries(Object.keys(rowsRef.current).map((id) => [id, []]));
         const whole = { ...none, ...all };
-        await store.replace(written({ ...latestRef.current, ...next }), whole, before);
+        const design = written({ ...latestRef.current, ...next });
+        await store.replace(design, whole, { before, ...(made && { made }) });
         latestRef.current = { ...latestRef.current, ...next };
         setDrawings(latestRef.current);
         showRows(whole);
+        if (made) showMigration(made);
         const kept = [...snapshotsRef.current, before];
         const spare = spareOf(kept);
         showSnapshots(kept.filter(({ id }) => !spare.includes(id)));
@@ -172,8 +122,16 @@ export function useKept(store: Store, loaded: Loaded) {
       write,
       /** At once, and in the draft too if there is one. */
       changeDatabase(database: Diagram): void {
-        const { draft, database: before } = latestRef.current;
-        change({ database, draft: draft && carried(draft, before, database) });
+        const { draft, applied, database: before } = latestRef.current;
+        const next = { database, draft: draft && carried(draft, before, database) };
+        if (isSameDatabase(before, database)) {
+          change(next);
+          return;
+        }
+        const made = madeFor(database, {});
+        unwrittenRef.current = [...unwrittenRef.current, made];
+        showMigration(made);
+        change({ ...next, applied: [...applied, made.id] });
       },
       /** Waits for `applyDraft`. What only stands in another place is no change of the tables. */
       changeDraft: (next: Diagram): void => {
@@ -181,26 +139,40 @@ export function useKept(store: Store, loaded: Loaded) {
         change(isSame ? { database: next, draft: undefined } : { draft: next });
       },
       /** With what somebody said for the rows that need it, by the ids of the fields. */
-      applyDraft: (said: Values, by?: string): Promise<boolean> => {
-        const { draft: database = latestRef.current.database } = latestRef.current;
+      applyDraft: (said: Values, told: Told): Promise<boolean> => {
+        const { draft: database = latestRef.current.database, applied } = latestRef.current;
+        const made = madeFor(database, told);
+        const next = { database, draft: undefined, applied: [...applied, made.id] };
         const plan = planFor({ ...latestRef.current, rows: rowsRef.current }, database);
-        return replace({ database, draft: undefined }, filledIn(plan, said), { why: 'apply', by });
+        return replace(next, filledIn(plan, said), { why: 'apply', by: told.by, made });
       },
       /** At once, with all that is in it. */
       removeTable: (table: string, by?: string): Promise<boolean> => {
-        const { draft, database: before } = latestRef.current;
+        const { draft, applied, database: before } = latestRef.current;
         const database = withoutTable(before, table);
-        const next = { database, draft: draft && carried(draft, before, database) };
+        const made = madeFor(database, { by });
+        const next = {
+          database,
+          draft: draft && carried(draft, before, database),
+          applied: [...applied, made.id],
+        };
         const { rows: left } = planFor({ ...latestRef.current, rows: rowsRef.current }, database);
-        return replace(next, left, { why: 'delete', by });
+        return replace(next, left, { why: 'delete', by, made });
       },
       /** The database as it was, and nothing of what waited to be applied. */
-      restore: (database: Diagram, { rows: all }: Snapshot, by?: string): Promise<boolean> =>
-        replace({ database, draft: undefined }, all, { why: 'restore', by }),
+      restore: (
+        database: Diagram,
+        { rows: all, applied }: Snapshot,
+        by?: string,
+      ): Promise<boolean> =>
+        replace({ database, draft: undefined, applied: applied ?? [FIRST] }, all, {
+          why: 'restore',
+          by,
+        }),
       takeSnapshot: (name: string, by?: string): Promise<boolean> =>
         tried(async () => {
           const told = { why: 'hand', name, by } as const;
-          const taken = snapshotOf(latestRef.current.database, rowsRef.current, told);
+          const taken = snapshotOf(latestRef.current, rowsRef.current, told);
           await store.putSnapshot(taken);
           showSnapshots([...snapshotsRef.current, taken]);
         }),
@@ -252,6 +224,6 @@ export function useKept(store: Store, loaded: Loaded) {
         }),
     };
   }, [store]);
-  return { ...drawings, rows, runs, snapshots, hasFailed, ...actions };
+  return { ...drawings, rows, runs, snapshots, migrations, hasFailed, ...actions };
 }
 export type Kept = ReturnType<typeof useKept>;

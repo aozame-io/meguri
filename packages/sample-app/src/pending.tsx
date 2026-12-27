@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import { Button, ConfirmDialog, Muted, Notice } from '@najimu/ui/preact';
+import { Button, ConfirmDialog, FormField, Muted, Notice, TextField } from '@najimu/ui/preact';
 import { useId, useMemo, useRef } from 'preact/hooks';
 
 import { Changes } from './changes';
 import { changesIn } from './draft';
 import { planFor } from './migrate';
+import { nameFor } from './migrations';
 import { Needs } from './needs';
 import { library, tablesOf } from './tables';
 import type { Kept } from './useKept';
@@ -21,6 +22,7 @@ const CHECK = say('Look at the changes', '変更を確認');
 export function Pending({ kept, by }: { kept: Kept; by: string | undefined }) {
   const { database, draft, rows, views, organization, applyDraft, dropDraft } = kept;
   const formRef = useRef<HTMLFormElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [applying, dropping] = [useId(), useId()];
   const told = useMemo(() => {
     if (draft === undefined) return undefined;
@@ -37,7 +39,10 @@ export function Pending({ kept, by }: { kept: Kept; by: string | undefined }) {
   const apply = (): void => {
     const asked = plan.needs.map(({ field }) => field);
     const form = formRef.current;
-    void applyDraft(form === null ? {} : valuesIn(form, asked), by);
+    void applyDraft(form === null ? {} : valuesIn(form, asked), {
+      name: nameRef.current?.value,
+      by,
+    });
   };
   return (
     <>
@@ -64,6 +69,11 @@ export function Pending({ kept, by }: { kept: Kept; by: string | undefined }) {
         title={say('Apply the changes to the DB?', '変更を DB に反映しますか？')}
         description={
           <form ref={formRef} className="changes" onSubmit={(event) => event.preventDefault()}>
+            <FormField label={say('Name of the migration', 'マイグレーションの名前')}>
+              {(control) => (
+                <TextField {...control} ref={nameRef} defaultValue={nameFor(changes)} />
+              )}
+            </FormField>
             <Changes all={changes} />
             <Needs plan={plan} library={after} />
             <Muted>
