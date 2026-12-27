@@ -1,6 +1,6 @@
 /** The tables of a database that are drawn on a page, and what they refer to. */
 import { datumOf } from '../about';
-import { plain, type Line, type Page, type Shape, type Thing } from '../model';
+import { plain, type Diagram, type Line, type Page, type Shape, type Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { columnOf, noteOf, ON_DELETE, ON_UPDATE, type ColumnKey, type ColumnText } from './row';
 
@@ -145,7 +145,7 @@ function joined({ child, parent, ...rest }: Loose, taken: Set<string>): Referenc
   return { ...rest, columns, targets: targets.map(({ id }) => id) };
 }
 
-export function databaseOf(page: Pick<Page, 'things'>): Database {
+export function databaseIn(page: Pick<Page, 'things'>): Database {
   const family = familyOf(page.things);
   const seen = page.things.filter((thing) => !thing.hidden);
   const tables = seen.flatMap((thing) => (thing.kind === 'shape' ? tableOf(family, thing) : []));
@@ -185,4 +185,10 @@ export function databaseOf(page: Pick<Page, 'things'>): Database {
       .map((one) => [one.id, joined(one, taken)]),
   );
   return { tables, references: loose.flatMap(({ id }) => known.get(id) ?? []), crowds };
+}
+/** The tables that are drawn on a page and what they refer to, as data. Which page is counted from 0. */
+export function databaseOf(diagram: Diagram, page = 0): Database {
+  const found = diagram.pages[page];
+  if (found === undefined) throw new RangeError('the drawing has no such page');
+  return databaseIn(found);
 }

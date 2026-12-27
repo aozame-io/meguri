@@ -1088,6 +1088,17 @@ const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail
 await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
 ```
 
+`databaseOf` 以数据形式返回页面上的表，例如供根据表生成表单的应用使用。每个表有 `name`、`note` 和 `columns`，哪些列引用哪些列则在 `references` 中。重命名后，表和列的 id 保持不变。
+
+```ts file=tables.ts
+import { databaseOf, type Diagram } from 'meguri/react';
+
+export const listOf = (diagram: Diagram): string[] =>
+  databaseOf(diagram).tables.map(
+    ({ name, columns }) => `${name}: ${columns.map((column) => column.name).join(', ')}`,
+  );
+```
+
 ## 图片
 
 可以粘贴图片，把图片文件拖放到图上，或在图形列表中点按“文件中的图片或视频”。支持 PNG、JPEG、GIF、WebP、AVIF 和 SVG。大于 400 像素的图片在页面上会缩小显示，但会原样存入文件，所以大图片会让文件变大。图片的文字显示在图片下方。

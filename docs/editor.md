@@ -1544,6 +1544,18 @@ const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail
 await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
 ```
 
+`databaseOf` gives the tables of a page as data, such as for an app that makes its forms from them: each with its `name`, `note` and `columns`, and
+which columns refer to which in `references`. The ids of tables and columns stay the same when they are renamed.
+
+```ts file=tables.ts
+import { databaseOf, type Diagram } from 'meguri/react';
+
+export const listOf = (diagram: Diagram): string[] =>
+  databaseOf(diagram).tables.map(
+    ({ name, columns }) => `${name}: ${columns.map((column) => column.name).join(', ')}`,
+  );
+```
+
 ## Pictures
 
 Paste a picture, let its file go over the drawing, or press “Picture or video from a file” in the list of shapes. PNG, JPEG,

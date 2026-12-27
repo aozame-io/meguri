@@ -19,6 +19,7 @@
 - `packages/core` は Najimu もフレームワークも import しない（`tests/boundaries.test.ts` が見張る）。`@meguri-dev/core/internal` は `packages/meguri` だけが使う。
 - `core/src/stage.css` とエディターの CSS で、同じ要素の同じプロパティーを書かない。どちらが勝つかが、読み込む順番で変わる。
 - `.drawio` の読めない所を捨てない。編集せずに保存したら、同じ要素と属性が戻る。
+- `packages/sample-app` は、あとで別のリポジトリに分けるアプリ。`meguri/preact` だけを使い、`packages/` の中のファイルを import しない（`packages/sample-app/tests/boundaries.test.ts` が見張る）。保存は `src/store.ts` の `Store` を通す。
 - CSS のレイヤー `najimu` は Najimu と同じ順番で効かせるための名前なので、変えない。
 - エディターの見た目や操作を足したら、`packages/catalog/stories` にストーリーを足す。名前と説明の訳は `packages/catalog/texts` に書く（`tests/texts.test.ts` が見張る）。
 - CI は、カタログの見た目を PR の向き先と比べ、違いがあれば落とす。`visual-report` を見て、わざと変えたものなら PR に「見た目の変更」のラベルを付け、落ちたジョブだけ回し直す。
