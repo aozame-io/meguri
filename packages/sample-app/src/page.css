@@ -318,6 +318,38 @@ dd {
   font-size: var(--najimu-text-m);
 }
 
+.picking {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--najimu-space-m) var(--najimu-space-l);
+}
+
+.picking fieldset {
+  display: grid;
+  gap: var(--najimu-space-s);
+  align-content: start;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.picking legend {
+  padding: 0;
+  margin-block-end: var(--najimu-space-s);
+  font-weight: var(--najimu-weight-bold);
+}
+
+.need {
+  display: grid;
+  gap: var(--najimu-space-xs);
+  margin-block: var(--najimu-space-s);
+}
+
+.need p {
+  margin: 0;
+}
+
 .changes ul {
   padding-inline-start: var(--najimu-space-l);
   margin: var(--najimu-space-xs) 0 0;

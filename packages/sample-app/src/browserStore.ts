@@ -1,7 +1,8 @@
 /** All of it in this browser (IndexedDB). Nothing is sent. */
-import type { Design, Fresh, Row, Run, Store } from './store';
+import type { Design, Fresh, Row, Run, Snapshot, Store } from './store';
 
 const [DESIGN, ROWS, COUNTS, RUNS] = ['design', 'rows', 'counts', 'runs'];
+const SNAPSHOTS = 'snapshots';
 type Kept = Row & { readonly table: string };
 
 const asked = <T>(request: IDBRequest): Promise<T> => {
@@ -19,9 +20,12 @@ const finished = async (all: IDBTransaction): Promise<void> => {
   await promise;
 };
 const opened = (name: string): Promise<IDBDatabase> => {
-  const request = indexedDB.open(name, 1);
-  request.addEventListener('upgradeneeded', () => {
+  const request = indexedDB.open(name, 2);
+  request.addEventListener('upgradeneeded', ({ oldVersion }) => {
     const { result } = request;
+    // What was kept before stays, and gets what is new
+    result.createObjectStore(SNAPSHOTS, { keyPath: 'id' });
+    if (oldVersion > 0) return;
     result.createObjectStore(DESIGN);
     result.createObjectStore(ROWS, { keyPath: ['table', 'id'] });
     result.createObjectStore(COUNTS);
@@ -30,6 +34,8 @@ const opened = (name: string): Promise<IDBDatabase> => {
   return asked<IDBDatabase>(request);
 };
 
+/** Everything that begins with the table: a list comes after every text. */
+const ofTable = (table: string): IDBKeyRange => IDBKeyRange.bound([table], [table, []]);
 /** One after another, so that each gets the next number of its table. */
 const added = (all: IDBTransaction, fresh: readonly Fresh[]): Promise<Row[]> =>
   fresh.reduce<Promise<Row[]>>(async (before, { table, ...own }) => {
@@ -65,11 +71,36 @@ export function browserStore(name: string): Store {
       all.objectStore(DESIGN).put(design, DESIGN);
       await finished(all);
     },
+    async replace(design, rows, before) {
+      const all = await start([DESIGN, ROWS, SNAPSHOTS], 'readwrite');
+      all.objectStore(DESIGN).put(design, DESIGN);
+      all.objectStore(SNAPSHOTS).put(before);
+      Object.entries(rows).forEach(([table, own]) => {
+        all.objectStore(ROWS).delete(ofTable(table));
+        own.forEach((row) => {
+          all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
+        });
+      });
+      await finished(all);
+    },
+    async readSnapshots() {
+      const all = await start([SNAPSHOTS], 'readonly');
+      const kept = await asked<Snapshot[]>(all.objectStore(SNAPSHOTS).getAll());
+      return kept.toSorted((a, b) => a.at.localeCompare(b.at));
+    },
+    async putSnapshot(snapshot) {
+      const all = await start([SNAPSHOTS], 'readwrite');
+      all.objectStore(SNAPSHOTS).put(snapshot);
+      await finished(all);
+    },
+    async removeSnapshot(id) {
+      const all = await start([SNAPSHOTS], 'readwrite');
+      all.objectStore(SNAPSHOTS).delete(id);
+      await finished(all);
+    },
     async rowsOf(table) {
       const all = await start([ROWS], 'readonly');
-      // A list comes after every text, so this is all that begins with the table
-      const range = IDBKeyRange.bound([table], [table, []]);
-      const kept = await asked<Kept[]>(all.objectStore(ROWS).getAll(range));
+      const kept = await asked<Kept[]>(all.objectStore(ROWS).getAll(ofTable(table)));
       return kept
         .map(({ table: _table, ...row }): Row => row)
         .toSorted((a, b) => Number(a.id) - Number(b.id));

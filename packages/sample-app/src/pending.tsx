@@ -1,52 +1,44 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import { Button, ConfirmDialog, Notice } from '@najimu/ui/preact';
-import { useId, useMemo } from 'preact/hooks';
+import { Button, ConfirmDialog, Muted, Notice } from '@najimu/ui/preact';
+import { useId, useMemo, useRef } from 'preact/hooks';
 
-import { changesIn, type Change } from './draft';
+import { Changes } from './changes';
+import { changesIn } from './draft';
+import { planFor } from './migrate';
+import { Needs } from './needs';
+import { library, tablesOf } from './tables';
 import type { Kept } from './useKept';
+import { valuesIn } from './values';
+import { lostIn } from './views';
 import { say } from './words';
 
 const APPLY = say('Apply', '反映する');
 const DROP = say('Discard', '取り消す');
 
 const CHECK = say('Look at the changes', '変更を確認');
-const KINDS = [
-  { kind: 'gone', title: say('Deleted', '消えるもの') },
-  { kind: 'other', title: say('Changed', '変わるもの') },
-  { kind: 'added', title: say('New', '増えるもの') },
-] as const;
-
-/** What is lost comes first. */
-function Changes({ all }: { all: readonly Change[] }) {
-  return (
-    <div className="changes">
-      {KINDS.map(({ kind, title }) => {
-        const own = all.filter((one) => one.kind === kind);
-        return own.length === 0 ? null : (
-          <section key={kind}>
-            <h3>{title}</h3>
-            <ul>
-              {own.map(({ text }) => (
-                <li key={text}>{text}</li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
-}
-
 /** While the tables were changed and the database does not have it yet. */
-export function Pending({ kept }: { kept: Kept }) {
-  const { database, draft, rows, applyDraft, dropDraft } = kept;
+export function Pending({ kept, by }: { kept: Kept; by: string | undefined }) {
+  const { database, draft, rows, views, organization, applyDraft, dropDraft } = kept;
+  const formRef = useRef<HTMLFormElement>(null);
   const [applying, dropping] = [useId(), useId()];
-  const changes = useMemo(
-    () => (draft === undefined ? [] : changesIn(database, draft, rows)),
-    [database, draft, rows],
-  );
-  if (draft === undefined) return null;
+  const told = useMemo(() => {
+    if (draft === undefined) return undefined;
+    const plan = planFor({ database, rows, organization }, draft);
+    const next = tablesOf(draft);
+    const after = library(next, rows, organization);
+    const lost = lostIn(views, tablesOf(database), next).map(
+      (text) => ({ kind: 'gone', text }) as const,
+    );
+    return { changes: [...changesIn(database, draft, rows), ...lost], plan, after };
+  }, [database, draft, rows, views, organization]);
+  if (told === undefined) return null;
+  const { changes, plan, after } = told;
+  const apply = (): void => {
+    const asked = plan.needs.map(({ field }) => field);
+    const form = formRef.current;
+    void applyDraft(form === null ? {} : valuesIn(form, asked), by);
+  };
   return (
     <>
       <div className="pending">
@@ -70,10 +62,21 @@ export function Pending({ kept }: { kept: Kept }) {
       <ConfirmDialog
         id={applying}
         title={say('Apply the changes to the DB?', '変更を DB に反映しますか？')}
-        description={<Changes all={changes} />}
+        description={
+          <form ref={formRef} className="changes" onSubmit={(event) => event.preventDefault()}>
+            <Changes all={changes} />
+            <Needs plan={plan} library={after} />
+            <Muted>
+              {say(
+                'What the DB is now stays under “Snapshots”.',
+                '反映する前の状態は「スナップショット」に残ります。',
+              )}
+            </Muted>
+          </form>
+        }
         confirmLabel={APPLY}
         tone={changes.some(({ kind }) => kind === 'gone') ? 'danger' : 'primary'}
-        onConfirm={applyDraft}
+        onConfirm={apply}
       />
       <ConfirmDialog
         id={dropping}

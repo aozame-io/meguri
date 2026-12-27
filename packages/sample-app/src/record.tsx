@@ -24,7 +24,7 @@ type Props = PartProps & {
 };
 export function Record({ seen, user, kept, tables, library, hrefFor, back }: Props) {
   const board = kept.boards[seen.board];
-  const table = tables.find(({ id }) => id === seen.table);
+  const table = library.sources.find(({ id }) => id === seen.table);
   const row = library.rowsOf(seen.table).find(({ id }) => id === seen.row);
   if (board === undefined || table === undefined || row === undefined)
     return (
@@ -33,6 +33,9 @@ export function Record({ seen, user, kept, tables, library, hrefFor, back }: Pro
         <Empty title={say('It is no longer there.', 'もうありません。')} />
       </>
     );
+  // A view is only to look at: its rows are those of the table that it begins at
+  const home = kept.views[seen.table]?.table ?? seen.table;
+  const own = tables.find(({ id }) => id === home) ?? table;
   const parts = formOf(board.form);
   // A button is for what is filled in
   const fields = parts.fields.filter(
@@ -47,14 +50,14 @@ export function Record({ seen, user, kept, tables, library, hrefFor, back }: Pro
             {
               title: EDIT,
               icon: <PencilIcon />,
-              href: linkTo({ part: 'database', id: table.id, view: 'row', more: [row.id] }),
+              href: linkTo({ part: 'database', id: own.id, view: 'row', more: [row.id] }),
             },
           ]}
           removal={{
-            says: library.goneSays(table, [row]),
+            says: library.goneSays(own, [row]),
             onRemove() {
               location.hash = back;
-              void kept.removeRows(table.id, [row.id]);
+              void kept.removeRows(own.id, [row.id]);
             },
           }}
         />
@@ -67,7 +70,6 @@ export function Record({ seen, user, kept, tables, library, hrefFor, back }: Pro
                 <div className="shown">
                   <Shown
                     part={part}
-                    tables={tables}
                     library={library}
                     kept={kept}
                     user={user}

@@ -2,7 +2,8 @@
 import { databaseOf, type Diagram } from 'meguri/preact';
 
 import { kindsFor, kindOf } from './design';
-import { tablesOf, type Field, type Rows, type Table } from './tables';
+import type { Rows } from './store';
+import { tablesOf, type Field, type Table } from './tables';
 import { say } from './words';
 
 /** Whether both mean the same tables. Where they stand in the drawing is no matter of the database. */

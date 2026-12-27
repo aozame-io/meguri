@@ -1,11 +1,12 @@
 /** Another place to keep things: that the app works with it shows that the store can be exchanged. */
-import type { Design, Fresh, Row, Run, Store } from '../src/store';
+import type { Design, Fresh, Row, Run, Snapshot, Store } from '../src/store';
 
 export function memoryStore() {
   let design: Design | undefined;
   const rows = new Map<string, Row[]>();
   const runs = new Map<string, Run>();
   const counts = new Map<string, number>();
+  const snapshots = new Map<string, Snapshot>();
   const state = { isBroken: false };
   const write = async <T>(work: () => T): Promise<T> => {
     await Bun.sleep(0);
@@ -24,6 +25,23 @@ export function memoryStore() {
     writeDesign: (next) =>
       write(() => {
         design = structuredClone(next);
+      }),
+    replace: (next, all, before) =>
+      write(() => {
+        design = structuredClone(next);
+        snapshots.set(before.id, structuredClone(before));
+        Object.entries(all).forEach(([table, own]) => {
+          rows.set(table, [...own]);
+        });
+      }),
+    readSnapshots: () => Promise.resolve([...snapshots.values()]),
+    putSnapshot: (snapshot) =>
+      write(() => {
+        snapshots.set(snapshot.id, structuredClone(snapshot));
+      }),
+    removeSnapshot: (id) =>
+      write(() => {
+        snapshots.delete(id);
       }),
     rowsOf: (table) => Promise.resolve(rows.get(table) ?? []),
     addRow: (fresh) => write(() => add(fresh)),

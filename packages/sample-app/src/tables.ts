@@ -2,7 +2,7 @@
 import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 
 import { namesIn, NOBODY } from './organization';
-import type { Member, Organization, Row, Values } from './store';
+import type { Member, Organization, Row, Rows, Values } from './store';
 import { namesNear } from './user';
 import { lang, NO, say, YES } from './words';
 
@@ -33,7 +33,6 @@ export type Table = {
   readonly title: string;
   readonly fields: readonly Field[];
 };
-export type Rows = Readonly<Record<string, readonly Row[]>>;
 
 const WHOLE = /^(?:tiny|small|medium|big)?(?:int|serial)|^integer/u;
 const NUMBER = /^(?:numeric|decimal|real|double|float|money)/u;
@@ -114,13 +113,18 @@ const EMPTY = '—';
 /** Instead of a value: who uses the app, and those in their unit. No row has these. */
 export const [ME, NEAR] = ['@me', '@near'] as const;
 
+const NO_VIEWS: readonly never[] = [];
 /** The tables and their rows together, for what one says of another. */
 export function library(
   tables: readonly Table[],
   rows: Rows,
   organization: Organization = NOBODY,
   user?: Member,
+  views: readonly { readonly table: Table; readonly rows: readonly Row[] }[] = NO_VIEWS,
 ) {
+  const seen = new Map(views.map((view) => [view.table.id, view.rows]));
+  /** All that a board can show: the tables, and the views of them. */
+  const sources = [...tables, ...views.map(({ table }) => table)];
   const near = namesNear(organization, user);
   const tableOf = (id: string): Table | undefined => tables.find((one) => one.id === id);
   /** The rows that a column can refer to, by the value that it would have. */
@@ -198,6 +202,14 @@ export function library(
           : [];
       }),
     );
-  return { choicesOf, says, isThat, goneSays, wrongIn, rowsOf: (id: string) => rows[id] ?? [] };
+  return {
+    choicesOf,
+    says,
+    isThat,
+    goneSays,
+    wrongIn,
+    rowsOf: (id: string) => rows[id] ?? seen.get(id) ?? [],
+    sources,
+  };
 }
 export type Library = ReturnType<typeof library>;
