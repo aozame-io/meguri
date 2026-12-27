@@ -11,7 +11,7 @@ import { RunsPart } from './runsPart';
 import { AccentContext } from './settings';
 import type { Member } from './store';
 import { askedBy, chartOf, nameOfWay, rowsIn, totalOf } from './summary';
-import type { Library, Table } from './tables';
+import type { Library } from './tables';
 import type { Kept } from './useKept';
 import { lang, say } from './words';
 
@@ -47,7 +47,6 @@ function Plot({ title, chart }: { title: string; chart: Chart }) {
 
 type Props = {
   part: Pick<WorkflowStep, 'kind' | 'text' | 'data'>;
-  tables: readonly Table[];
   library: Library;
   kept: Pick<Kept, 'boards' | 'runs' | 'flows' | 'organization'>;
   user: Member | undefined;
@@ -55,16 +54,8 @@ type Props = {
   board?: string;
   hrefFor?: (seen: Seen) => string;
 };
-export function Shown({
-  part: { kind, text, data },
-  tables,
-  library,
-  kept,
-  user,
-  board,
-  hrefFor,
-}: Props) {
-  const asked = useMemo(() => askedBy(data, tables), [data, tables]);
+export function Shown({ part: { kind, text, data }, library, kept, user, board, hrefFor }: Props) {
+  const asked = useMemo(() => askedBy(data, library.sources), [data, library]);
   const chart = useMemo(
     () => (kind === 'chart' ? chartOf(asked, data['as'], library) : undefined),
     [kind, asked, data, library],

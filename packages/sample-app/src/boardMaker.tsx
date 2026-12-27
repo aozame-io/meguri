@@ -77,7 +77,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
         <ShownSettings
           kind={chosen.kind}
           data={data}
-          tables={tables}
+          tables={library.sources}
           library={library}
           {...rest}
           boards={boards}
@@ -178,7 +178,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
 
 /** A part as it will be. Pale, if who uses the app will not see it. */
 function onBoard(
-  { tables, library, kept, user }: Pick<PartProps, 'tables' | 'library' | 'kept' | 'user'>,
+  { library, kept, user }: Pick<PartProps, 'library' | 'kept' | 'user'>,
   step: WorkflowStep,
 ) {
   const field = fieldOf(step);
@@ -186,9 +186,7 @@ function onBoard(
   const isSeen = isFor(kept.organization, user, step.data['for']);
   return (
     <div className={isSeen ? 'asked' : 'asked unseen'}>
-      {isShown(step) && (
-        <Shown part={step} tables={tables} library={library} kept={kept} user={user} />
-      )}
+      {isShown(step) && <Shown part={step} library={library} kept={kept} user={user} />}
       {field !== undefined && (
         <Field
           field={field}
@@ -208,10 +206,10 @@ type Props = Known & {
   onChange: (diagram: Diagram) => void;
 };
 export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
-  const { tables, user, kept } = known;
+  const { user, kept } = known;
   const { flows } = kept;
   const canvas = useCanvas();
-  const workflow = useMemo(() => rulesOfBoard(tables, flows), [tables, flows]);
+  const workflow = useMemo(() => rulesOfBoard(library.sources, flows), [library, flows]);
   return (
     <div className="maker">
       <Palette canvas={canvas} kinds={PARTS} />
@@ -228,7 +226,7 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
           diagram={diagram}
           onChange={onChange}
           workflow={workflow}
-          content={(step) => onBoard({ tables, library, kept, user }, step)}
+          content={(step) => onBoard({ library, kept, user }, step)}
         />
       </div>
       <div className="settings">

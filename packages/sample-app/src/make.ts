@@ -5,11 +5,19 @@ import { boardFor, dashboardFor } from './form';
 import type { Row } from './store';
 import type { Field, Table } from './tables';
 import type { Kept } from './useKept';
+import { firstFields } from './views';
 import { say } from './words';
 
 type Drawings = Pick<
   Kept,
-  'boards' | 'flows' | 'database' | 'changeBoard' | 'changeFlow' | 'changeDatabase'
+  | 'boards'
+  | 'flows'
+  | 'views'
+  | 'database'
+  | 'changeBoard'
+  | 'changeFlow'
+  | 'changeView'
+  | 'changeDatabase'
 >;
 /** A new board, with a button that begins the flow when there are fields or a flow. With null for it there is none. Returns its id. */
 export function newBoard(
@@ -57,4 +65,15 @@ export function newTable(
   const made = withTableFor(database, freeTitle(title, tables), fields);
   changeDatabase(made.database);
   return made.id;
+}
+/** A new view, which begins as all of the table. Returns its id. */
+export function newView(
+  { views, changeView }: Drawings,
+  tables: readonly Table[],
+  { id: table, title }: Table,
+): string {
+  const id = crypto.randomUUID();
+  const name = freeTitle(say(`View of ${title}`, `${title}のビュー`), Object.values(views));
+  changeView(id, { name, table, fields: firstFields(tables, table) });
+  return id;
 }

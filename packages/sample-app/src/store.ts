@@ -55,6 +55,14 @@ export type Member = {
 };
 export type Organization = { readonly units: readonly Unit[]; readonly members: readonly Member[] };
 
+/** A table that is put together out of others, to look at. */
+export type View = {
+  readonly name: string;
+  /** The table that it begins at: each row of that is one here. */
+  readonly table: string;
+  /** Which fields it has, by the ids on the way to each: the columns that refer to the next table, and at last the field. */
+  readonly fields: readonly string[];
+};
 /** The drawings, as the text of their files. */
 export type Design = {
   /** Of the form that this is kept in: see upgrade.ts. */
@@ -65,7 +73,8 @@ export type Design = {
   /** By their ids. What a button of a board begins is in its form. */
   readonly boards: Readonly<Record<string, { readonly name: string; readonly form: string }>>;
   readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;
-  /** Missing where nobody made one. */
+  /** Both are missing where nobody made one. */
+  readonly views?: Readonly<Record<string, View>>;
   readonly organization?: Organization;
 };
 

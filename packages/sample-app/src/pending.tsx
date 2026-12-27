@@ -10,6 +10,7 @@ import { Needs } from './needs';
 import { library, tablesOf } from './tables';
 import type { Kept } from './useKept';
 import { valuesIn } from './values';
+import { lostIn } from './views';
 import { say } from './words';
 
 const APPLY = say('Apply', '反映する');
@@ -18,15 +19,19 @@ const DROP = say('Discard', '取り消す');
 const CHECK = say('Look at the changes', '変更を確認');
 /** While the tables were changed and the database does not have it yet. */
 export function Pending({ kept, by }: { kept: Kept; by: string | undefined }) {
-  const { database, draft, rows, organization, applyDraft, dropDraft } = kept;
+  const { database, draft, rows, views, organization, applyDraft, dropDraft } = kept;
   const formRef = useRef<HTMLFormElement>(null);
   const [applying, dropping] = [useId(), useId()];
   const told = useMemo(() => {
     if (draft === undefined) return undefined;
     const plan = planFor({ database, rows, organization }, draft);
-    const after = library(tablesOf(draft), rows, organization);
-    return { changes: changesIn(database, draft, rows), plan, after };
-  }, [database, draft, rows, organization]);
+    const next = tablesOf(draft);
+    const after = library(next, rows, organization);
+    const lost = lostIn(views, tablesOf(database), next).map(
+      (text) => ({ kind: 'gone', text }) as const,
+    );
+    return { changes: [...changesIn(database, draft, rows), ...lost], plan, after };
+  }, [database, draft, rows, views, organization]);
   if (told === undefined) return null;
   const { changes, plan, after } = told;
   const apply = (): void => {

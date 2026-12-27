@@ -95,7 +95,6 @@ export function Filling({ id, board, run, user, kept, tables, library, hrefFor, 
               <div className="shown">
                 <Shown
                   part={part}
-                  tables={tables}
                   library={library}
                   kept={kept}
                   user={user}

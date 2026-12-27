@@ -5,6 +5,7 @@ import {
   ChartBarIcon,
   GitBranchIcon,
   LayoutIcon,
+  LinkIcon,
   PencilIcon,
   PlusIcon,
 } from '@najimu/icons/preact';
@@ -16,7 +17,7 @@ import { Entry } from './entry';
 import { AddField, Fields } from './fields';
 import { savesIn } from './flow';
 import { Listing } from './listing';
-import { newBoard, newDashboard, newFlow, newTable } from './make';
+import { newBoard, newDashboard, newFlow, newTable, newView } from './make';
 import { More, type Removal } from './more';
 import { Head, Views, type PartProps } from './part';
 import { Pending } from './pending';
@@ -26,6 +27,8 @@ import { SavedBy } from './savedBy';
 import { OneSnapshot, Snapshots, SNAPSHOTS, TakeSnapshot } from './snapshotPages';
 import { askedOf, nameOf, tablesOf, type Table } from './tables';
 import { usersOf } from './users';
+import { OneView, ViewList } from './viewPages';
+import { viewsOf } from './views';
 import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
 
 const LIST = 'list';
@@ -42,7 +45,7 @@ const ONE = [
 
 /** How a table is taken away. Other tables that refer to it keep it, and who else uses it is told before. */
 function removalOf({ kept, tables, go, user }: PartProps, table: Table): Removal {
-  const users = usersOf(kept, table.id);
+  const users = [...usersOf(kept, table.id), ...viewsOf(kept.views, tables, table.id)];
   const used = say(
     ` It is used in: ${users.join(', ')}.`,
     `「${users.join('」「')}」で使っています。`,
@@ -155,6 +158,12 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
               },
             },
             {
+              title: say('Make a view of it', 'つないで見るビューを作る'),
+              icon: <LinkIcon />,
+              onClick: () =>
+                go({ part: 'database', id: newView(kept, tables, table), view: 'edit' }),
+            },
+            {
               title: say('Make a flow for it', '保存するフローを作る'),
               icon: <GitBranchIcon />,
               onClick: () =>
@@ -194,6 +203,9 @@ export function Tables(props: PartProps) {
   if (opened !== undefined) return <Opened {...props} table={opened} />;
   const taken = kept.snapshots.find(({ id }) => id === route.more?.[0]);
   if (taken !== undefined) return <OneSnapshot key={taken.id} {...props} snapshot={taken} />;
+  const seen = kept.views[route.id ?? ''];
+  if (seen !== undefined && route.id !== undefined)
+    return <OneView key={route.id} {...props} id={route.id} view={seen} />;
   const isDrawn = route.view === 'design';
   const view = VIEWS.find(({ id }) => id === route.view)?.id ?? LIST;
   return (
@@ -266,6 +278,7 @@ export function Tables(props: PartProps) {
                 )}
               </Muted>
             )}
+            <ViewList {...props} />
           </>
         )}
       </Views>

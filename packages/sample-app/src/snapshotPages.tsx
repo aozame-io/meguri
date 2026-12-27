@@ -23,6 +23,7 @@ import { linkTo } from './route';
 import type { Snapshot } from './store';
 import { tablesOf } from './tables';
 import { usersOf } from './users';
+import { lostIn } from './views';
 import { lang, NAME, say } from './words';
 
 export const SNAPSHOTS = 'snapshots';
@@ -37,8 +38,8 @@ const FORM = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'sh
 const timeOf = ({ at }: Snapshot): string => FORM.format(new Date(at));
 const countOf = ({ rows }: Snapshot): string => String(Object.values(rows).flat().length);
 const SCOPE = say(
-  'A snapshot has the tables and their rows. Boards, flows, the organization and cards on their way stay as they are when you go back.',
-  'スナップショットに入るのは、テーブルの形とデータです。戻しても、ボード、フロー、組織、途中のカードはそのままです。',
+  'A snapshot has the tables and their rows. Boards, flows, views, the organization and cards on their way stay as they are when you go back.',
+  'スナップショットに入るのは、テーブルの形とデータです。戻しても、ボード、フロー、ビュー、組織、途中のカードはそのままです。',
 );
 
 export function TakeSnapshot({ kept, user }: Pick<PartProps, 'kept' | 'user'>) {
@@ -132,6 +133,9 @@ function Read({
   const dialog = useId();
   const changes = [
     ...changesIn(kept.database, database, kept.rows),
+    ...lostIn(kept.views, tables, tablesOf(database)).map(
+      (text) => ({ kind: 'gone', text }) as const,
+    ),
     ...rowChanges(props, snapshot).map((text) => ({ kind: 'other', text }) as const),
   ];
   const known = new Set(tablesOf(database).map(({ id }) => id));

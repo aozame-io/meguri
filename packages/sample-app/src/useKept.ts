@@ -8,7 +8,18 @@ import { filledIn, planFor } from './migrate';
 import { NOBODY } from './organization';
 import { seed } from './seed';
 import { snapshotOf, spareOf } from './snapshots';
-import type { Design, Fresh, Organization, Row, Rows, Run, Snapshot, Store, Values } from './store';
+import type {
+  Design,
+  Fresh,
+  Organization,
+  Row,
+  Rows,
+  Run,
+  Snapshot,
+  Store,
+  Values,
+  View,
+} from './store';
 import { tablesOf } from './tables';
 import { upgraded, VERSION } from './upgrade';
 
@@ -22,6 +33,7 @@ type Drawings = {
   readonly draft?: Diagram | undefined;
   readonly boards: All<Board>;
   readonly flows: All<Flow>;
+  readonly views: All<View>;
   readonly organization: Organization;
 };
 export type Loaded = Drawings & {
@@ -36,9 +48,10 @@ const eachOf = async <T, U>(all: All<T>, change: (one: T) => U | Promise<U>): Pr
       Object.entries(all).map(async ([id, one]) => [id, await change(one)] as const),
     ),
   );
-const written = ({ database, draft, boards, flows, organization }: Drawings): Design => ({
+const written = ({ database, draft, boards, flows, views, organization }: Drawings): Design => ({
   version: VERSION,
   organization,
+  views,
   database: writeDiagram(database),
   draft: draft && writeDiagram(draft),
   boards: Object.fromEntries(
@@ -74,9 +87,9 @@ export async function load(store: Store): Promise<Loaded> {
   const rows = await Promise.all(
     tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
   );
-  const { organization = NOBODY } = design;
+  const { organization = NOBODY, views = {} } = design;
   const draft = design.draft === undefined ? undefined : await readDiagram(design.draft);
-  const drawings = { database, draft, boards, flows, organization };
+  const drawings = { database, draft, boards, flows, views, organization };
   return { ...drawings, rows: Object.fromEntries(rows), runs, snapshots };
 }
 
@@ -201,6 +214,8 @@ export function useKept(store: Store, loaded: Loaded) {
       /** Without a board, it is taken away. What its buttons began goes on. */
       changeBoard: (id: string, board?: Board): void =>
         change({ boards: changed(latestRef.current.boards, id, board) }),
+      changeView: (id: string, view?: View): void =>
+        change({ views: changed(latestRef.current.views, id, view) }),
       changeFlow: (id: string, flow?: Flow): void =>
         change({ flows: changed(latestRef.current.flows, id, flow) }),
       addRow: (fresh: Fresh): Promise<boolean> =>
