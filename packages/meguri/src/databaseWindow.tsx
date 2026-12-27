@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { databaseOf, DIALECTS, sheetOf, sqlOf } from '@meguri-dev/core/internal';
+import { databaseIn, DIALECTS, sheetOf, sqlOf } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
 import { useRef, useState } from '#jsx';
@@ -15,7 +15,7 @@ import s from './panel.module.css';
 
 /** The page when the window was opened. */
 export type Databased = {
-  readonly things: Parameters<typeof databaseOf>[0]['things'];
+  readonly things: Parameters<typeof databaseIn>[0]['things'];
   readonly problems: number;
   readonly name: string;
 };
@@ -26,7 +26,7 @@ function DatabaseText({ id, of, words }: DatabaseProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<Kind>('postgres');
   const [copied, setCopied] = useState('');
-  const database = databaseOf(of);
+  const database = databaseIn(of);
   const text = kind === 'sheet' ? sheetOf(database, words.sheetTitles) : sqlOf(database, kind);
   const copy = async (): Promise<void> => {
     try {
