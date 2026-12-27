@@ -1,8 +1,16 @@
 /** Who uses the app, and what they can approve. */
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 
+import { setupDom } from '../../../tests/dom';
 import type { Organization } from '../src/store';
-import { isFor, namesNear, peopleOf, userIn } from '../src/user';
+
+setupDom();
+/** It looks for the language of the page, so it comes after it. */
+const load = () => import('../src/user');
+let user: Awaited<ReturnType<typeof load>>;
+beforeAll(async () => {
+  user = await load();
+});
 
 const all: Organization = {
   units: [
@@ -19,7 +27,7 @@ const all: Organization = {
 };
 
 test('a name can be that of a person, a title or a unit with those in it', () => {
-  const who = (name: string): string[] => peopleOf(all, name).map(({ id }) => id);
+  const who = (name: string): string[] => user.peopleOf(all, name).map(({ id }) => id);
   expect(who('Ben')).toEqual(['b']);
   expect(who('Director')).toEqual(['a']);
   expect(who('Sales')).toEqual(['b', 'c']);
@@ -27,19 +35,19 @@ test('a name can be that of a person, a title or a unit with those in it', () =>
 });
 
 test('somebody is always there, unless there are no people', () => {
-  expect(userIn(all, 'c')?.name).toBe('Cho');
+  expect(user.userIn(all, 'c')?.name).toBe('Cho');
   // Nobody was chosen, or they are gone
-  expect(userIn(all, undefined)?.name).toBe('Ann');
-  expect(userIn(all, 'gone')?.name).toBe('Ann');
-  expect(userIn({ units: [], members: [] }, 'a')).toBeUndefined();
+  expect(user.userIn(all, undefined)?.name).toBe('Ann');
+  expect(user.userIn(all, 'gone')?.name).toBe('Ann');
+  expect(user.userIn({ units: [], members: [] }, 'a')).toBeUndefined();
 });
 
 test('what is for a name is for those that it stands for', () => {
   const [ann, ben] = all.members;
-  expect(isFor(all, ann, 'Director')).toBe(true);
-  expect(isFor(all, ben, 'Director')).toBe(false);
-  expect(isFor(all, ben, '')).toBe(true);
-  expect(isFor(all, ben, 'Nobody')).toBe(true);
-  expect([...namesNear(all, ben)]).toEqual(['Sales', 'East', 'Ben', 'Cho']);
-  expect([...namesNear(all, all.members[3])]).toEqual(['Dan']);
+  expect(user.isFor(all, ann, 'Director')).toBe(true);
+  expect(user.isFor(all, ben, 'Director')).toBe(false);
+  expect(user.isFor(all, ben, '')).toBe(true);
+  expect(user.isFor(all, ben, 'Nobody')).toBe(true);
+  expect([...user.namesNear(all, ben)]).toEqual(['Sales', 'East', 'Ben', 'Cho']);
+  expect([...user.namesNear(all, all.members[3])]).toEqual(['Dan']);
 });
