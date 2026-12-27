@@ -105,6 +105,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     field.draw();
     map?.draw();
     Object.assign(host.dataset, editor.signs());
+    commands.look();
     options.onState?.();
   };
   let typed: string | undefined;

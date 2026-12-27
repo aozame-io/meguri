@@ -1,0 +1,89 @@
+/** The app as it is built, in a real Chrome with the store of the browser. */
+import { afterAll, beforeAll, describe, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { warmChrome } from '../../../tests/chrome';
+import { handsOn } from '../../../tests/handsOn';
+import { buildSample } from '../build';
+
+describe('as it is built', () => {
+  warmChrome();
+  let out: string;
+  let view: Bun.WebView;
+  let server: Bun.Server<undefined>;
+  beforeAll(async () => {
+    out = await mkdtemp(join(tmpdir(), 'meguri-sample-'));
+    await buildSample(out);
+    server = Bun.serve({
+      port: 0,
+      fetch(request) {
+        const { pathname } = new URL(request.url);
+        return new Response(Bun.file(join(out, pathname === '/' ? 'index.html' : pathname)));
+      },
+    });
+    const path = process.env['BUN_CHROME_PATH'];
+    const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+    view = new Bun.WebView({
+      backend:
+        path === undefined || path === ''
+          ? { type: 'chrome', url: false, argv }
+          : { type: 'chrome', url: false, path, argv },
+      width: 1280,
+      height: 900,
+    });
+  }, 60_000);
+  afterAll(async () => {
+    view.close();
+    await server.stop(true);
+    await rm(out, { recursive: true, force: true });
+  });
+  const { seen, click, press } = handsOn(() => view);
+
+  test('keeps in the browser what is filled in and what is drawn', async () => {
+    const page = `${server.url.href}?lang=en`;
+    const count = `document.querySelectorAll('.lane h3').length`;
+    const part = (at: number): string => `a[href="#/${['database', 'board', 'flow'][at] ?? ''}"]`;
+    await view.navigate(page);
+    await press('[aria-label="Open: Claim an expense"]');
+    await seen(`document.querySelector('.form') !== null`, '1');
+    await view.evaluate(`(() => {
+      const [title, amount, day] = ['input[type=text], form input:not([type])', 'input[type=number]', 'input[type=date]'].map((one) => document.querySelector('form ' + one));
+      title.value = 'Desk';
+      amount.value = '20';
+      day.value = '2026-12-01';
+      document.querySelectorAll('form select').forEach((one) => { one.selectedIndex = 1; });
+    })()`);
+    await press('form button');
+    // The next one can be filled in at once
+    await seen(`document.querySelector('form input').value === ''`, '1');
+    await seen(`document.querySelector('.form [role="status"]').textContent !== ''`, '1');
+    await click(part(2));
+    await press('[aria-label="Open: Approve an expense"]');
+    await seen(`${count} === 5`, '1');
+    // A table that is new in the drawing is in the list at once
+    const listed = `document.querySelectorAll('tbody tr').length`;
+    await click(part(0));
+    await click('#view-tab-design');
+    const add = `[...document.querySelectorAll('.editor button')].find((one) => one.textContent === 'Add a table')`;
+    await seen(`${add}?.disabled === false`, `(${add}.click(), 1)`);
+    // It waits for a press, also when the page was left before
+    await click('#view-tab-list');
+    await seen(`${listed} === 3`, '1');
+    await Bun.sleep(300);
+    await view.navigate(page);
+    await click(part(0));
+    const named = (text: string) =>
+      `[...document.querySelectorAll('.page button, dialog button')].find((one) => one.textContent === '${text}')`;
+    await seen(
+      `${named('Look at the changes')} !== undefined`,
+      `(${named('Look at the changes')}.click(), 1)`,
+    );
+    await seen(`${named('Apply')}?.checkVisibility() === true`, `(${named('Apply')}.click(), 1)`);
+    await seen(`${listed} === 4`, '1');
+    await view.navigate(page);
+    await click(part(0));
+    await seen(`${listed} === 4`, '1');
+  }, 60_000);
+});

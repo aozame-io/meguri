@@ -8,6 +8,7 @@ import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 import type { ActionSearch } from './actionSearch';
 import { AppMenu, type MenuItemsOf } from './appMenu';
 import { AroundItems } from './aroundItems';
+import { BackToDrawing } from './backToDrawing';
 import { clipping } from './clipping';
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';
@@ -84,6 +85,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
           aria-label={rest.words.canvas}
           aria-describedby={rest.readOnly ? undefined : helpId}
         />
+        <BackToDrawing stage={stage} title={words.toDrawing} />
         <StartHint stage={stage} words={words} templates={rest.templates} />
       </ContextMenu>
       {rest.actions.actionWindow}

@@ -6,11 +6,14 @@ import { ButtonLink, Heading, TabPanel, Tabs } from '@najimu/ui/preact';
 import type { ComponentChildren } from 'preact';
 
 import type { Route } from './route';
+import type { Member } from './store';
 import type { Library, Table } from './tables';
 import type { Kept } from './useKept';
 import { BACK } from './words';
 
 export type PartProps = {
+  /** Who uses it now. Nobody where there are no people. */
+  user: Member | undefined;
   kept: Kept;
   tables: readonly Table[];
   library: Library;

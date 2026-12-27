@@ -1,61 +1,86 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Editor, Line } from '@meguri-dev/core';
-import { arrowOf, databaseIn, keyOfArrow, withLine } from '@meguri-dev/core/internal';
+import type { Commands, Editor } from '@meguri-dev/core';
 
-import { Muted } from '#najimu-ui';
+import { ArrowLeftIcon } from '#icons';
+import { useLayoutEffect, useRef } from '#jsx';
+import { Button, Muted } from '#najimu-ui';
 
-import { DataProblems, DataTablePart } from './dataTablePart';
-import { ChooseRow } from './fields';
+import { cx } from './cx';
+import { ColumnRows, DataProblems, TableRows } from './dataTablePart';
+import { RelationPart } from './relationPart';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
 
-/** How many of the one side belong to one of the other. */
-const COUNTS = ['ERone', 'ERmandOne', 'ERzeroToOne', 'ERmany', 'ERoneToMany', 'ERzeroToMany'];
-
 type TableFormatProps = { editor: Editor; commands: Commands; words: DiagramWords };
-function Relation({ editor, words, line }: Omit<TableFormatProps, 'commands'> & { line: Line }) {
-  const { tables } = databaseIn(editor.page());
-  const nameAt = (id: string | undefined): string | undefined =>
-    tables.find((table) => table.id === id || table.columns.some((column) => column.id === id))
-      ?.name;
+type Chosen = NonNullable<ReturnType<Commands['dataTable']>>;
+/** Both beside each other. Without room for that, the column stands in place of its table. */
+function TableAndColumn(props: TableFormatProps & { chosen: Chosen }) {
+  const { editor, words, chosen } = props;
+  const { table, column } = chosen;
+  const ref = useRef<HTMLDivElement>(null);
+  /** What led to the column, for the way back. */
+  const fromRef = useRef<HTMLElement | null>(null);
+  const columnId = column?.id;
+  // Where one takes the place of the other, the keyboard goes along: else it would be on what is out of sight
+  useLayoutEffect(() => {
+    const [side, other] = ref.current?.children ?? [];
+    const isIn = side?.contains(document.activeElement) === true;
+    if (columnId === undefined) fromRef.current?.focus();
+    else if (isIn && getComputedStyle(side).display === 'none')
+      other?.querySelector('button')?.focus();
+    fromRef.current = null;
+  }, [columnId]);
   return (
-    <section className={s['part']} aria-label={words.dataRelation}>
-      <h3 className={s['title']}>{words.dataRelation}</h3>
-      {(['start', 'end'] as const).map((end) => {
-        const now = keyOfArrow(line[end]);
-        const names = COUNTS.includes(now) ? COUNTS : [...COUNTS, now];
-        const at = end === 'start' ? line.from : line.to;
-        return (
-          <ChooseRow
-            key={end}
-            label={nameAt(at.thing) ?? (end === 'start' ? words.lineStart : words.lineEnd)}
-            value={now}
-            options={names.map((name) => [name, words.arrowNames[name] ?? name])}
-            onChange={(key) =>
-              editor.edit((page) => withLine(page, [line.id], { [end]: arrowOf(key, line[end]) }))
-            }
-          />
-        );
-      })}
-    </section>
+    <div ref={ref} className={cx(s['beside'], column !== undefined && s['of-column'])}>
+      <div>
+        <TableRows key={table.id} {...props} />
+      </div>
+      <div>
+        {column === undefined ? (
+          <section className={s['part']}>
+            <Muted>{words.chooseColumn}</Muted>
+          </section>
+        ) : (
+          <>
+            <div className={s['back']}>
+              <Button
+                size="s"
+                onClick={() => {
+                  const [side] = ref.current?.children ?? [];
+                  fromRef.current =
+                    side?.querySelector<HTMLElement>('[aria-current="true"]') ?? null;
+                  editor.select([table.id]);
+                }}
+              >
+                <ArrowLeftIcon />
+                {words.toTable}
+              </Button>
+            </div>
+            <ColumnRows key={column.id} {...props} />
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
 /** The panel where only tables are drawn: what the chosen one is made of. It has no look or size of its own. */
 export function TableFormat({ editor, commands, words }: TableFormatProps) {
-  const [chosen, second] = editor.chosen();
-  if (chosen?.kind === 'line' && second === undefined)
-    return <Relation key={chosen.id} editor={editor} words={words} line={chosen} />;
-  if (commands.dataTable() !== undefined)
-    return <DataTablePart editor={editor} commands={commands} words={words} />;
-  return (
-    <>
-      <section className={s['part']}>
-        <Muted>{words.addTableHint}</Muted>
-      </section>
-      <DataProblems editor={editor} commands={commands} words={words} />
-    </>
-  );
+  const props = { editor, commands, words };
+  const [line, second] = editor.chosen();
+  const chosen = commands.dataTable();
+  if (line?.kind === 'line' && second === undefined)
+    return <RelationPart key={line.id} {...props} line={line} />;
+  if (chosen === undefined)
+    return (
+      <>
+        <section className={s['part']}>
+          <Muted>{words.addTableHint}</Muted>
+        </section>
+        <DataProblems {...props} />
+      </>
+    );
+  return <TableAndColumn {...props} chosen={chosen} />;
 }

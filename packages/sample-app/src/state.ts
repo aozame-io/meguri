@@ -17,3 +17,14 @@ export function stateOf(run: Run): string {
   if (who !== undefined) return say(`Waits for ${who}`, `${who}の承認待ち`);
   return progressOf(run).at === undefined ? DONE : STUCK;
 }
+export function toneOf(run: Run): 'success' | 'danger' | 'warning' {
+  if (stateOf(run) === DONE) return 'success';
+  return waitsFor(run) === undefined ? 'danger' : 'warning';
+}
+
+/** Which of the runs a board shows. */
+export const WHOSE = [
+  ['', say('All', 'すべて')],
+  ['waiting', say('Waits for who uses the app', 'いま使っている人の判定待ち')],
+  ['mine', say('Begun by who uses the app', 'いま使っている人が送信したもの')],
+] as const;

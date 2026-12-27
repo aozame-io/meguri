@@ -15,7 +15,9 @@ export async function referToMember({ canvas, userEvent }: Steps): Promise<void>
   await userEvent.click(await canvas.findByRole('button', { name: 'member_id int' }));
   await waitFor(() => expect(canvas.getByDisplayValue('member_id')).toBeVisible());
   const column = within(canvas.getByRole('region', { name: 'Column' }));
-  await userEvent.selectOptions(column.getByRole('combobox', { name: 'Refers to' }), 'members');
+  const tables = column.getByRole('combobox', { name: 'Refers to' });
+  // What is said of the table stands behind its name
+  await userEvent.selectOptions(tables, within(tables).getByRole('option', { name: /^members/u }));
   // It gets the type of the key there
   await waitFor(() => expect(column.getByRole('combobox', { name: 'Type' })).toHaveValue('bigint'));
 }
@@ -31,4 +33,18 @@ export async function addTable({ canvas, userEvent }: Steps): Promise<void> {
   field.dispatchEvent(new InputEvent('input', { bubbles: true }));
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(drawing).toHaveTextContent('authors'));
+}
+
+/** Chooses the line between two tables, and lets each book be lent only once. */
+export async function relateOnce({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const things = () => drawing.querySelectorAll('[data-thing]').length;
+  await waitFor(() => expect(things()).toBeGreaterThan(12));
+  drawing.focus();
+  // The line is the last of all
+  await userEvent.keyboard(`{Enter}${'{Tab}'.repeat(Math.max(0, things() - 1))}`);
+  await openFormat(canvas, userEvent);
+  const relation = within(await canvas.findByRole('region', { name: 'Relation' }));
+  await userEvent.selectOptions(relation.getByRole('combobox', { name: 'How many' }), 'one');
+  await waitFor(() => expect(drawing).toHaveTextContent('FK, UK, NN'));
 }

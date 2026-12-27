@@ -2,64 +2,64 @@
 import type { DatabaseProblem, SheetTitles } from '@meguri-dev/core/internal';
 
 import { COLUMN_WORDS, type ColumnWords } from './columnWords';
+import { RELATION_WORDS, type RelationWords } from './relationWords';
 
 /** The names of the table and of the column that it is about. */
 type Said = (table: string, column: string) => string;
-export type DataTableWords = ColumnWords & {
-  addTable: string;
-  /** What stands in the panel where only tables come to the page, while none is chosen. */
-  addTableHint: string;
-  /** The part of the panel for a line between two tables. */
-  dataRelation: string;
-  /** The window that takes tables as a text there, and the item that opens it. */
-  fromSql: string;
-  fromSqlHint: string;
-  /** The item there for a picture of the page. */
-  asPng: string;
-  /** Said of a text that is no table, there. */
-  onlyTables: string;
-  /** The part of the panel for a table, and its fields. */
-  dataTable: string;
-  tableName: string;
-  tableNote: string;
-  /** The list of the columns, and what is done to it. */
-  dataColumns: string;
-  addDataColumn: string;
-  /** A choice of tables: new columns that hold the key of that one. */
-  addReference: string;
-  /** What stands in a choice where nothing is chosen. */
-  noTable: string;
-  /** The part for one column. */
-  dataColumn: string;
-  dataType: string;
-  dataStandard: string;
-  dataKeys: Readonly<Record<'PK' | 'NN' | 'UK' | 'FK' | 'IX', string>>;
-  refersTo: string;
-  onDelete: string;
-  onDeletes: Readonly<Record<'' | 'CASCADE' | 'SET NULL' | 'RESTRICT', string>>;
-  dataMoves: Readonly<Record<'up' | 'down' | 'remove', string>>;
-  /** What is not yet right in the tables. */
-  dataProblems: string;
-  dataProblem: Readonly<Record<DatabaseProblem['kind'], Said>>;
-  /** The window with the tables as a text, and the item that opens it. */
-  asDatabase: string;
-  databaseAs: string;
-  databaseSheet: string;
-  databaseText: string;
-  databaseHint: string;
-  /** Said there of tables that are not yet right. */
-  databaseCount: (count: number) => string;
-  downloadIt: string;
-  sheetTitles: SheetTitles;
-};
+export type DataTableWords = ColumnWords &
+  RelationWords & {
+    addTable: string;
+    /** What stands in the panel where only tables come to the page, while none is chosen. */
+    addTableHint: string;
+    /** The window that takes tables as a text there, and the item that opens it. */
+    fromSql: string;
+    fromSqlHint: string;
+    /** The item there for a picture of the page. */
+    asPng: string;
+    /** Said of a text that is no table, there. */
+    onlyTables: string;
+    /** The part of the panel for a table, and its fields. */
+    dataTable: string;
+    tableName: string;
+    tableNote: string;
+    /** The list of the columns, and what is done to it. */
+    dataColumns: string;
+    addDataColumn: string;
+    /** A choice of tables: new columns that hold the key of that one. */
+    addReference: string;
+    /** What stands in a choice where nothing is chosen. */
+    noTable: string;
+    /** The part for one column. */
+    dataColumn: string;
+    dataType: string;
+    dataStandard: string;
+    dataKeys: Readonly<Record<'PK' | 'NN' | 'UK' | 'FK' | 'IX', string>>;
+    refersTo: string;
+    onDelete: string;
+    onDeletes: Readonly<Record<'' | 'CASCADE' | 'SET NULL' | 'RESTRICT', string>>;
+    dataMoves: Readonly<Record<'up' | 'down' | 'remove', string>>;
+    /** What is not yet right in the tables. */
+    dataProblems: string;
+    dataProblem: Readonly<Record<DatabaseProblem['kind'], Said>>;
+    /** The window with the tables as a text, and the item that opens it. */
+    asDatabase: string;
+    databaseAs: string;
+    databaseSheet: string;
+    databaseText: string;
+    databaseHint: string;
+    /** Said there of tables that are not yet right. */
+    databaseCount: (count: number) => string;
+    downloadIt: string;
+    sheetTitles: SheetTitles;
+  };
 
 export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWords>> = {
   en: {
     ...COLUMN_WORDS.en,
+    ...RELATION_WORDS.en,
     addTable: 'Add a table',
     addTableHint:
       'Choose a table to change its columns here. To make a relation, drag one of the arrows beside it to the table that refers to it.',
-    dataRelation: 'Relation',
     fromSql: 'Insert from SQL…',
     fromSqlHint: 'Paste CREATE TABLE of SQL. An entity relationship diagram of Mermaid works too.',
     asPng: 'Download as a picture (PNG)',
@@ -134,10 +134,10 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   },
   ja: {
     ...COLUMN_WORDS.ja,
+    ...RELATION_WORDS.ja,
     addTable: 'テーブルを追加',
     addTableHint:
       'テーブルを選ぶと、ここで列を直せます。リレーションは、選んだテーブルの横の矢印を、参照する側のテーブルまでドラッグします。',
-    dataRelation: 'リレーション',
     fromSql: 'SQL から追加…',
     fromSqlHint: 'SQL の CREATE TABLE を貼り付けてください。Mermaid の ER 図も使えます。',
     asPng: '画像でダウンロード（PNG）',
@@ -204,10 +204,10 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   },
   zh: {
     ...COLUMN_WORDS.zh,
+    ...RELATION_WORDS.zh,
     addTable: '添加表',
     addTableHint:
       '选中一张表后，可以在这里修改它的列。要建立关系，请把所选表旁边的箭头拖到引用它的表上。',
-    dataRelation: '关系',
     fromSql: '从 SQL 添加…',
     fromSqlHint: '请粘贴 SQL 的 CREATE TABLE 语句，也可以使用 Mermaid 的 ER 图。',
     asPng: '下载为图片（PNG）',

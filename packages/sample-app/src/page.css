@@ -20,7 +20,8 @@ h2 {
 .form,
 .settings,
 .stage,
-.lane {
+.lane,
+.account {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--najimu-space-l);
@@ -126,13 +127,29 @@ h2 {
   min-height: 240px;
 }
 
-.settings fieldset {
+:is(.settings, .account) fieldset {
   display: grid;
   gap: var(--najimu-space-xs);
   min-width: 0;
   padding: 0;
   margin: 0;
   border: 0;
+}
+
+/* Many people scroll by themselves */
+.account {
+  gap: var(--najimu-space-m);
+  min-width: 220px;
+}
+
+.account fieldset {
+  max-height: 40dvh;
+  overflow: auto;
+}
+
+.account legend {
+  padding: 0;
+  font-weight: var(--najimu-weight-bold);
 }
 
 /* Beside each other, as far as there is room */
@@ -257,6 +274,10 @@ dd {
   margin-inline-start: auto;
 }
 
+.unseen {
+  opacity: 0.4;
+}
+
 .asked,
 .step {
   box-sizing: border-box;
@@ -273,6 +294,33 @@ dd {
   padding: var(--najimu-space-m);
   overflow: auto;
   border-inline-start: 1px solid var(--najimu-border);
+}
+
+/* At the lower end, so that nothing moves when it comes */
+.pending {
+  position: sticky;
+
+  /* On a phone the pages are at the lower end */
+  bottom: calc(var(--najimu-space-m) + var(--tabs-height, 0px) + var(--najimu-safe-bottom, 0px));
+  z-index: var(--najimu-layer-sticky);
+  background: var(--najimu-surface);
+  border-radius: var(--najimu-radius-m);
+  box-shadow: var(--najimu-shadow-m);
+}
+
+.changes {
+  display: grid;
+  gap: var(--najimu-space-m);
+}
+
+.changes h3 {
+  margin: 0;
+  font-size: var(--najimu-text-m);
+}
+
+.changes ul {
+  padding-inline-start: var(--najimu-space-l);
+  margin: var(--najimu-space-xs) 0 0;
 }
 
 .problems {

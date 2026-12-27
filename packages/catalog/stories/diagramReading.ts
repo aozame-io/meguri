@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from '@soroe/soroe/test';
+import { expect, fireEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
@@ -98,4 +98,19 @@ export async function findAction(steps: Steps): Promise<void> {
   await expect(
     await canvas.findByRole('complementary', { name: 'Measures and CSS' }),
   ).toBeVisible();
+}
+
+/** Goes so far that nothing of the drawing is left, and back. */
+export async function loseDrawing(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(12)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  const name = { name: 'Back to the drawing' };
+  await expect(canvas.queryByRole('button', name)).toBeNull();
+  await fireEvent.wheel(drawing, { deltaX: 9000, deltaY: 9000 });
+  await userEvent.click(await canvas.findByRole('button', name));
+  await waitFor(() => expect(canvas.queryByRole('button', name)).toBeNull());
+  await expect(drawing).toHaveFocus();
+  await fireEvent.wheel(drawing, { deltaX: 9000, deltaY: 9000 });
+  await expect(await canvas.findByRole('button', name)).toBeVisible();
 }

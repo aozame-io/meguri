@@ -1,60 +1,17 @@
 /** What is there at the first start, to try the app on: expenses of a small company. */
-import {
-  diagramFromForm,
-  diagramFromText,
-  workflowOf,
-  writeDiagram,
-  type Diagram,
-} from 'meguri/preact';
+import { diagramFromText, workflowOf, writeDiagram, type Diagram } from 'meguri/preact';
 
 import { drawn } from './flow';
-import { BUTTON, dashboardFor, PARTS } from './form';
+import { dashboardFor } from './form';
+import { boardForYou, boardOfExpenses, boardOfMembers } from './seedBoards';
+import { FIRST_TABLES, noteOf } from './seedTables';
 import type { Said, Store, Values } from './store';
 import { tablesOf, type Table } from './tables';
+import { VERSION } from './upgrade';
 import { NO, say, YES } from './words';
 
-const TABLES = `
-CREATE TABLE members (
-  id int PRIMARY KEY,
-  name varchar(80) NOT NULL,
-  section varchar(80)
-);
-CREATE TABLE categories (
-  id int PRIMARY KEY,
-  name varchar(80) NOT NULL UNIQUE
-);
-CREATE TABLE expenses (
-  id int PRIMARY KEY,
-  title varchar(120) NOT NULL,
-  member_id int NOT NULL REFERENCES members (id),
-  category_id int NOT NULL REFERENCES categories (id),
-  amount int NOT NULL,
-  spent_on date NOT NULL DEFAULT CURRENT_DATE,
-  has_receipt boolean NOT NULL DEFAULT true,
-  note text
-);`;
-const NOTES: Readonly<Record<string, string>> = {
-  'TABLE members': say('Members', '社員'),
-  'COLUMN members.id': say('No.', '番号'),
-  'COLUMN members.name': say('Name', '名前'),
-  'COLUMN members.section': say('Section', '部署'),
-  'TABLE categories': say('Categories', '費目'),
-  'COLUMN categories.id': say('No.', '番号'),
-  'COLUMN categories.name': say('Category', '費目名'),
-  'TABLE expenses': say('Expenses', '経費'),
-  'COLUMN expenses.id': say('No.', '番号'),
-  'COLUMN expenses.title': say('What was it for', '件名'),
-  'COLUMN expenses.member_id': say('Who', '申請した人'),
-  'COLUMN expenses.category_id': say('Category', '費目'),
-  'COLUMN expenses.amount': say('Amount', '金額'),
-  'COLUMN expenses.spent_on': say('Day', '使った日'),
-  'COLUMN expenses.has_receipt': say('There is a receipt', '領収書がある'),
-  'COLUMN expenses.note': say('Anything else', '補足'),
-};
-const notes = Object.entries(NOTES).map(([what, note]) => `COMMENT ON ${what} IS '${note}';`);
-const noteOf = (what: string): string => NOTES[what] ?? '';
 const LIMIT = say('100', '10000');
-const [AMOUNT, TITLE] = [noteOf('COLUMN expenses.amount'), noteOf('COLUMN expenses.title')];
+const AMOUNT = noteOf('COLUMN expenses.amount');
 
 const longFlow = (table: string): Diagram =>
   drawn({
@@ -87,44 +44,6 @@ const shortFlow = (table: string): Diagram =>
       { id: 'line-2', from: 'save', to: 'done' },
     ],
   });
-
-type Part = Parameters<typeof diagramFromForm>[0][number];
-const boardWith = (parts: readonly Part[]): string =>
-  writeDiagram(diagramFromForm(parts, { steps: PARTS, columns: 2 }));
-const required = { required: 'true' };
-const button = (text: string, flow: string): Part => ({
-  id: 'go',
-  kind: BUTTON,
-  text,
-  data: { flow },
-});
-const boardOfExpenses = (members: string, categories: string): string =>
-  boardWith([
-    { id: 'title', kind: 'text', text: TITLE, span: 2, data: required },
-    {
-      id: 'member',
-      kind: 'choice',
-      text: noteOf('COLUMN expenses.member_id'),
-      data: { ...required, table: members },
-    },
-    {
-      id: 'category',
-      kind: 'choice',
-      text: noteOf('COLUMN expenses.category_id'),
-      data: { ...required, table: categories },
-    },
-    { id: 'amount', kind: 'number', text: AMOUNT, data: required },
-    { id: 'day', kind: 'date', text: noteOf('COLUMN expenses.spent_on'), data: required },
-    { id: 'receipt', kind: 'yesNo', text: noteOf('COLUMN expenses.has_receipt'), span: 2 },
-    { id: 'note', kind: 'long', text: noteOf('COLUMN expenses.note'), span: 2 },
-    button(say('Claim it', '申請する'), 'approvals'),
-  ]);
-const boardOfMembers = (): string =>
-  boardWith([
-    { id: 'name', kind: 'text', text: noteOf('COLUMN members.name'), data: required },
-    { id: 'section', kind: 'text', text: noteOf('COLUMN members.section') },
-    button(say('Add', '登録する'), 'joining'),
-  ]);
 
 /** What stands on each of the first cards. */
 type Claim = {
@@ -161,10 +80,10 @@ const rowIn = (table: Table, values: readonly string[]): Values =>
 
 /** Fills an empty store. The design comes last: with it the store is no longer empty. */
 export async function seed(store: Store): Promise<void> {
-  const database = diagramFromText([TABLES, ...notes].join('\n'));
+  const database = diagramFromText(FIRST_TABLES);
   const tables = tablesOf(database);
   const [members, categories, expenses] = ['members', 'categories', 'expenses'].map((name) =>
-    tables.find(({ title }) => title === NOTES[`TABLE ${name}`]),
+    tables.find(({ title }) => title === noteOf(`TABLE ${name}`)),
   );
   if (members === undefined || categories === undefined || expenses === undefined)
     throw new Error('the first tables are not there');
@@ -196,7 +115,7 @@ export async function seed(store: Store): Promise<void> {
   // One after another, as each gets the next number
   await rows.reduce(async (before, [table, values]) => {
     await before;
-    await store.addRow(table.id, rowIn(table, values));
+    await store.addRow({ table: table.id, values: rowIn(table, values) });
   }, Promise.resolve());
 
   const flow = longFlow(expenses.id);
@@ -252,6 +171,7 @@ export async function seed(store: Store): Promise<void> {
       {
         id: `claim-${i}`,
         at: new Date(Date.now() - (claims.length - i) * 60_000).toISOString(),
+        by: own[1]?.text,
         board: 'claims',
         flow: 'approvals',
         said: all,
@@ -265,6 +185,7 @@ export async function seed(store: Store): Promise<void> {
   }, Promise.resolve());
   const [sales, design] = [say('Sales', '営業'), say('Design', 'デザイン')];
   await store.writeDesign({
+    version: VERSION,
     database: writeDiagram(database),
     organization: {
       units: [
@@ -279,6 +200,7 @@ export async function seed(store: Store): Promise<void> {
       ],
     },
     boards: {
+      you: { name: say('For you', 'マイページ'), form: boardForYou(expenses) },
       claims: {
         name: say('Claim an expense', '経費の申請'),
         form: boardOfExpenses(members.id, categories.id),

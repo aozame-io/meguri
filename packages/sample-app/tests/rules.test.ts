@@ -202,7 +202,7 @@ describe('a press on a button', () => {
     const filled = Object.fromEntries(fields.map(({ id, title }) => [id, values[title] ?? '']));
     const flows = { way: { name: 'Way', drawing: drawingWith(RIGHT, orders.id) } };
     const next = run.begun(
-      { board: 'b', flow: 'way', fields, values: filled, before },
+      { by: 'Ann', board: 'b', flow: 'way', fields, values: filled, before },
       flows,
       known,
     );

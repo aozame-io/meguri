@@ -16,6 +16,11 @@ export const tableAt = (family: Family, id: string | undefined): Shape | undefin
       );
 };
 
+/** The tables of the columns among these, and the others as they are: a column is nothing without its table. */
+export const withTables = (family: Family, ids: readonly string[]): readonly string[] => [
+  ...new Set(ids.map((id) => tableAt(family, id)?.id ?? id)),
+];
+
 function belongs(family: Family, thing: Thing): boolean {
   if (thing.kind === 'layer') return true;
   if (thing.kind === 'line')
@@ -23,8 +28,9 @@ function belongs(family: Family, thing: Thing): boolean {
   // What is in a group is looked at by itself
   return thing.shape === 'group' || tableAt(family, thing.id) !== undefined;
 }
+/** What is not the same any more has to be looked at again: also a column that has left its table. */
 const formOf = (thing: Thing | undefined): string | undefined =>
-  thing?.kind === 'shape' ? thing.shape : thing?.kind;
+  thing?.kind === 'shape' ? `${thing.shape} ${thing.parent ?? ''}` : thing?.kind;
 
 function isHeldOn(before: Page | undefined, next: Page): boolean {
   if (before?.things === next.things) return true;

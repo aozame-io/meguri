@@ -52,13 +52,16 @@ function Maker({ id, flow, kept, tables, boards, go }: OneProps) {
 }
 
 function One({ removal, ...props }: OneProps & { removal: Removal }) {
-  const { id, flow, boards, kept, tables, library, route, go } = props;
+  const { id, flow, boards, user, kept, tables, library, route, go } = props;
   const own = { part: 'flow', id } as const;
   const back = linkTo(own);
-  const known = { kept, tables, library };
+  const known = { user, kept, tables, library };
   const run = kept.runs.find((one) => one.id === route.more?.[0]);
+  // It can be opened from a board too
+  const board = route.more?.[1];
+  const from = board === undefined ? own : ({ part: 'board', id: board } as const);
   if (route.view === 'run' && run !== undefined)
-    return <Opened {...known} run={run} back={back} onClose={() => go(own)} />;
+    return <Opened {...known} run={run} back={linkTo(from)} onClose={() => go(from)} />;
   const alone = boardFor(neededIn(workflowOf(flow.drawing), tables), id);
   if (route.view === 'begin')
     return (

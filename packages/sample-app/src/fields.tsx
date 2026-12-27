@@ -3,6 +3,7 @@
 /** What a table asks for, as a list to change. The same is drawn in the ER diagram. */
 import { PlusIcon } from '@najimu/icons/preact';
 import { Button, Card, Choice, Select } from '@najimu/ui/preact';
+import type { Diagram } from 'meguri/preact';
 
 import { freeTitle, kindOf, kindsFor, withChange, withField, withoutField } from './design';
 import { Removing } from './more';
@@ -14,15 +15,17 @@ import { NAME, say } from './words';
 type Props = {
   table: Table;
   tables: readonly Table[];
-  kept: Pick<Kept, 'database' | 'changeDatabase'>;
+  /** They are changed in a draft. */
+  kept: Pick<Kept, 'database' | 'draft' | 'changeDraft'>;
 };
+const draftOf = ({ draft, database }: Props['kept']): Diagram => draft ?? database;
 const KIND = say('Kind', '種類');
 const REQUIRED = say('Required', '必須');
 
 function One({ field, table, tables, kept }: Props & { field: Field }) {
   const { id, title, isNumbered, isRequired, isKey } = field;
   const change = (next: Parameters<typeof withChange>[2]): void =>
-    kept.changeDatabase(withChange(kept.database, id, next));
+    kept.changeDraft(withChange(draftOf(kept), id, next));
   const isHeld = tables.some(({ fields }) => fields.some(({ refers }) => refers?.field === id));
   return (
     <li aria-label={title}>
@@ -64,7 +67,7 @@ function One({ field, table, tables, kept }: Props & { field: Field }) {
               'What was filled in there can no longer be seen.',
               'この項目に入力したデータも見られなくなります。',
             )}
-            onRemove={() => kept.changeDatabase(withoutField(kept.database, id))}
+            onRemove={() => kept.changeDraft(withoutField(draftOf(kept), id))}
           />
         </>
       )}
@@ -75,11 +78,12 @@ function One({ field, table, tables, kept }: Props & { field: Field }) {
 export function AddField({ table, kept }: Omit<Props, 'tables'>) {
   return (
     <Button
-      tone="primary"
+      // There is one main thing to do: then it is to apply them
+      tone={kept.draft === undefined ? 'primary' : 'neutral'}
       onClick={() => {
         const title = freeTitle(say('New field', '新しい項目'), table.fields);
-        const { database } = withField(kept.database, { table: table.id, kind: 'text', title });
-        kept.changeDatabase(database);
+        const { database } = withField(draftOf(kept), { table: table.id, kind: 'text', title });
+        kept.changeDraft(database);
       }}
     >
       <PlusIcon />

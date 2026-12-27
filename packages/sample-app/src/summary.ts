@@ -2,7 +2,7 @@
 import type { Chart, ChartKind, StepData } from 'meguri/preact';
 
 import type { Row } from './store';
-import { valueOf, type Field, type Library, type Table } from './tables';
+import { ME, NEAR, valueOf, type Field, type Library, type Table } from './tables';
 import { lang, say } from './words';
 
 export const WAYS = ['count', 'sum', 'average'] as const;
@@ -60,17 +60,26 @@ const nameOfGroup = (field: Field, key: string, library: Library): string =>
   isTimed(field) && key !== '' ? key : library.says(field, key);
 export const rowsIn = ({ table, where, is }: Asked, library: Library): readonly Row[] => {
   const rows = table === undefined ? [] : library.rowsOf(table.id);
-  return where === undefined ? rows : rows.filter((row) => groupIn(row, where) === is);
+  return where === undefined
+    ? rows
+    : rows.filter((row) => library.isThat(where, groupIn(row, where), is));
 };
 /** The values that rows can be picked by, and their names. */
 export const groupsIn = (
   table: Table,
   field: Field,
   library: Library,
-): (readonly [string, string])[] =>
-  [...new Set(library.rowsOf(table.id).map((row) => groupIn(row, field)))]
+): (readonly [string, string])[] => [
+  ...(['row', 'text', 'name'].includes(field.asks)
+    ? ([
+        [ME, say('Who uses the app', 'いま使っている人')],
+        [NEAR, say('The unit of who uses it', 'いま使っている人の部署')],
+      ] as const)
+    : []),
+  ...[...new Set(library.rowsOf(table.id).map((row) => groupIn(row, field)))]
     .toSorted()
-    .map((key) => [key, nameOfGroup(field, key, library)] as const);
+    .map((key) => [key, nameOfGroup(field, key, library)] as const),
+];
 export function sortedBy(asked: Asked, library: Library): readonly Row[] {
   const { sort, isDown } = asked;
   const rows = rowsIn(asked, library);

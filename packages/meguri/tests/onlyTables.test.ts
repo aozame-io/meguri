@@ -88,3 +88,45 @@ test('a text without tables is told to be none', async () => {
   expect(document.body.textContent).toContain('Only the tables of a database can be put here');
   expect(edits()).toBe(0);
 });
+
+test('whoever pulls at a column pulls the table', async () => {
+  const { database, now } = await start();
+  const table = database().tables[1];
+  const things = () => now().pages[0]?.things ?? [];
+  const boxOf = (id = '') => {
+    const found = things().find((thing_) => thing_.id === id);
+    if (found?.kind !== 'shape') throw new Error('no shape');
+    return found;
+  };
+  const row = table?.columns[1]?.id ?? '';
+  const [before, own] = [boxOf(table?.id).box, boxOf(row)];
+  const at = (by: number): [number, number] => [before.x + 20 + by, before.y + before.height - 8];
+  await drag(thing(row), [at(0), at(200), at(400)]);
+  expect(boxOf(table?.id).box.x - before.x).toBeGreaterThan(300);
+  expect(boxOf(row).parent).toBe(own.parent);
+  expect(boxOf(row).box).toEqual(own.box);
+  // A copy of it is one of the table as well
+  await drag(thing(row), [at(400), at(700), at(900)], { altKey: true });
+  expect(database().tables).toHaveLength(3);
+});
+
+test('without room for both, the keyboard goes along to the column and back', async () => {
+  const { database } = await start();
+  const [users] = database().tables;
+  const box = thing(users?.id ?? '');
+  pointer('pointerdown', box, onScreen(20, 10));
+  pointer('pointerup', canvas(), onScreen(20, 10));
+  await flush();
+  const name = () => one('aside [aria-label="Columns of the table"] li:last-child button');
+  // No stylesheet is there to put the table out of sight
+  const side = name().closest('section')?.parentElement;
+  if (!side) throw new Error('no table in the panel');
+  side.style.display = 'none';
+  name().focus();
+  name().click();
+  await flush();
+  expect(document.activeElement?.textContent).toBe('Back to the table');
+  side.style.display = '';
+  await click('Back to the table');
+  expect(document.activeElement).toBe(name());
+});

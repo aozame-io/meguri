@@ -15,25 +15,24 @@ import { Bar, Problems, Taking } from './bar';
 import { Field } from './field';
 import { boardFor, BUTTON, fieldOf, isShown, PARTS, rulesOfBoard } from './form';
 import { OneOf } from './oneOf';
-import { GROUPS } from './organization';
+import { allNames, GROUPS } from './organization';
 import { Palette } from './palette';
 import type { PartProps } from './part';
 import { Shown } from './shown';
 import { ShownSettings, type ShownSettingsProps } from './shownSettings';
-import type { Library, Table } from './tables';
-import type { Flow } from './useKept';
+import type { Library } from './tables';
+import { isFor } from './user';
 import { CANVAS_WORDS, CHOOSE, say } from './words';
 
-type Known = Pick<PartProps, 'tables' | 'go'> & {
-  flows: Readonly<Record<string, Flow>>;
+type Known = Pick<PartProps, 'tables' | 'go' | 'user' | 'kept'> & {
   /** Makes a flow, with a table for the fields of the board where it is to save them. Returns its id. */
   onFlow: (isSaving: boolean) => string;
   onTable: (title: string) => string;
-  boards: ShownSettingsProps['boards'];
   onBoard: ShownSettingsProps['onBoard'];
 };
 type SettingsProps = Known & { canvas: Canvas; library: Library };
-function Settings({ canvas, tables, library, flows, onFlow, onTable, go, ...rest }: SettingsProps) {
+function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest }: SettingsProps) {
+  const { boards, flows, organization } = kept;
   const { chosen, change, remove, columns = 1, problems } = canvas;
   if (chosen === undefined || !('kind' in chosen))
     return (
@@ -81,6 +80,8 @@ function Settings({ canvas, tables, library, flows, onFlow, onTable, go, ...rest
           tables={tables}
           library={library}
           {...rest}
+          boards={boards}
+          flows={flows}
           go={go}
           onChange={(next) => change({ data: next })}
         />
@@ -155,6 +156,17 @@ function Settings({ canvas, tables, library, flows, onFlow, onTable, go, ...rest
           onChoose={(count) => change({ span: Number(count) })}
         />
       )}
+      {organization.members.length > 0 && (
+        <OneOf
+          label={say('Who sees it', '見せる相手')}
+          value={data['for'] ?? ''}
+          options={[
+            ['', say('Everybody', '全員')],
+            ...allNames(organization).map((one) => [one.value, one.title] as const),
+          ]}
+          onChoose={(name) => change({ data: { for: name } })}
+        />
+      )}
       {problems
         .filter(({ on }) => on === chosen.id)
         .map((problem) => (
@@ -164,31 +176,30 @@ function Settings({ canvas, tables, library, flows, onFlow, onTable, go, ...rest
   );
 }
 
-/** A part as it will be. */
-function onBoard(tables: readonly Table[], library: Library, step: WorkflowStep) {
-  if (isShown(step))
-    return (
-      <div className="asked">
-        <Shown part={step} tables={tables} library={library} />
-      </div>
-    );
+/** A part as it will be. Pale, if who uses the app will not see it. */
+function onBoard(
+  { tables, library, kept, user }: Pick<PartProps, 'tables' | 'library' | 'kept' | 'user'>,
+  step: WorkflowStep,
+) {
   const field = fieldOf(step);
-  if (field !== undefined)
-    return (
-      <div className="asked">
+  if (field === undefined && !isShown(step) && step.kind !== BUTTON) return null;
+  const isSeen = isFor(kept.organization, user, step.data['for']);
+  return (
+    <div className={isSeen ? 'asked' : 'asked unseen'}>
+      {isShown(step) && (
+        <Shown part={step} tables={tables} library={library} kept={kept} user={user} />
+      )}
+      {field !== undefined && (
         <Field
           field={field}
           title={step.text}
           value={field.first}
           choices={library.choicesOf(field)}
         />
-      </div>
-    );
-  return step.kind === BUTTON ? (
-    <div className="asked">
-      <Button tone="primary">{step.text}</Button>
+      )}
+      {step.kind === BUTTON && <Button tone="primary">{step.text}</Button>}
     </div>
-  ) : null;
+  );
 }
 
 type Props = Known & {
@@ -197,7 +208,8 @@ type Props = Known & {
   onChange: (diagram: Diagram) => void;
 };
 export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
-  const { tables, flows } = known;
+  const { tables, user, kept } = known;
+  const { flows } = kept;
   const canvas = useCanvas();
   const workflow = useMemo(() => rulesOfBoard(tables, flows), [tables, flows]);
   return (
@@ -216,7 +228,7 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
           diagram={diagram}
           onChange={onChange}
           workflow={workflow}
-          content={(step) => onBoard(tables, library, step)}
+          content={(step) => onBoard({ tables, library, kept, user }, step)}
         />
       </div>
       <div className="settings">

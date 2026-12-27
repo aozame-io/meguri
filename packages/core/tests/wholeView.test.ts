@@ -1,0 +1,50 @@
+/** Somebody who has gone too far is led back to the drawing. */
+import { expect, test } from 'bun:test';
+
+import { guessed } from '../src/draw/text';
+import { createEditor } from '../src/editor/editor';
+import { wholeView } from '../src/editor/wholeView';
+import { readDrawio } from '../src/file/read';
+import { cells, fileOf, vertex } from './samples';
+
+const opened = async (cell: string) => {
+  const editor = createEditor(await readDrawio(fileOf(cells(cell))), {
+    measure: guessed,
+    onChange: () => undefined,
+    onDraw: () => undefined,
+  });
+  const size = { width: 800, height: 600 };
+  const whole = wholeView(editor, () => size);
+  const isLost = (): boolean => {
+    whole.look();
+    return whole.isLost();
+  };
+  return { editor, size, whole, isLost };
+};
+const BOX = vertex('a', 'A', '', 'x="100" y="100" width="200" height="100"');
+
+test('it is lost only when no part of the drawing is in sight', async () => {
+  const { editor, whole, isLost } = await opened(BOX);
+  whole.fit();
+  expect(isLost()).toBe(false);
+  editor.set({ view: { x: 290, y: 190, scale: 1 } });
+  expect(isLost()).toBe(false);
+  editor.set({ view: { x: 310, y: 100, scale: 1 } });
+  // It says so once it was drawn
+  expect(whole.isLost()).toBe(false);
+  expect(isLost()).toBe(true);
+  // Near the drawing it is not, when more is seen
+  editor.set({ view: { x: -1500, y: -1100, scale: 0.4 } });
+  expect(isLost()).toBe(false);
+  whole.fit();
+  expect(isLost()).toBe(false);
+});
+
+test('there is nothing to go back to on an empty page, or before the page is laid out', async () => {
+  const { isLost } = await opened('');
+  expect(isLost()).toBe(false);
+  const { editor, size, isLost: isOther } = await opened(BOX);
+  editor.set({ view: { x: 9000, y: 9000, scale: 1 } });
+  size.width = 0;
+  expect(isOther()).toBe(false);
+});

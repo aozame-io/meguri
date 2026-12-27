@@ -125,6 +125,8 @@ export type DiagramWords = AboutWords &
     zoomIn: string;
     zoomOut: string;
     fit: string;
+    /** Over the drawing, while nothing of it is in sight. */
+    toDrawing: string;
     /** The button with the scale on it, which goes back to 100%. */
     actualSize: string;
     map: string;

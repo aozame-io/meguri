@@ -13,6 +13,7 @@ import {
 
 import { createPortal, Fragment, useEffect, useId, useMemo, useRef, type ReactNode } from '#jsx';
 
+import { BackToDrawing } from './backToDrawing';
 import { cx } from './cx';
 import { createEchoes } from './echoes';
 import { shownOf } from './panels';
@@ -43,7 +44,7 @@ export type DiagramCanvasProps = {
   readOnly?: boolean;
   /** What the drawing is on in the dark theme: `theme` for dark paper, `white` for white paper and the colors of the file. */
   paper?: 'theme' | 'white';
-  /** Words for screen readers in place of ours, in the language of the app. */
+  /** Words in place of ours, in the language of the app: for screen readers, and on the button that leads back to the drawing. */
   words?: Partial<CanvasWords>;
   /** For its place on the page. It fills the element around it. */
   className?: string | undefined;
@@ -53,10 +54,13 @@ type CanvasWords = {
   help: string;
   /** The name of the field in which the text of a step is typed. */
   typing: string;
+  /** The button that is there while nothing of the drawing is in sight. */
+  back: string;
 };
 const WORDS: CanvasWords = {
   help: 'Enter chooses the first item, Tab the next one. The arrow keys move it, letters change its text, and Delete takes it away. Escape lets go of it.',
   typing: 'Text',
+  back: 'Back to the drawing',
 };
 
 /** While something new is dragged in, each move of it has an id of its own. What is still dragged may stay with the one it has. */
@@ -131,7 +135,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       onState() {
         const { stage: ours } = made;
         if (ours === undefined) return;
-        const seen = [...shownOf(ours.editor.state()), placed];
+        const seen = [...shownOf(ours.editor.state()), ours.commands.isLost(), placed];
         if (seen.every((value, i) => value === before[i])) return;
         before = seen;
         forget(ours, places);
@@ -189,6 +193,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
         aria-label={label}
         aria-describedby={readOnly ? undefined : helpId}
       />
+      <BackToDrawing stage={stage} title={words.back} />
       <div id={helpId} hidden>
         {words.help}
       </div>

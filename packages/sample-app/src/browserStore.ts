@@ -32,11 +32,11 @@ const opened = (name: string): Promise<IDBDatabase> => {
 
 /** One after another, so that each gets the next number of its table. */
 const added = (all: IDBTransaction, fresh: readonly Fresh[]): Promise<Row[]> =>
-  fresh.reduce<Promise<Row[]>>(async (before, { table, values }) => {
+  fresh.reduce<Promise<Row[]>>(async (before, { table, ...own }) => {
     const rows = await before;
     const counts = all.objectStore(COUNTS);
     const count = ((await asked<number | undefined>(counts.get(table))) ?? 0) + 1;
-    const row: Row = { id: String(count), values };
+    const row: Row = { ...own, id: String(count) };
     counts.put(count, table);
     all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
     return [...rows, row];
@@ -74,9 +74,9 @@ export function browserStore(name: string): Store {
         .map(({ table: _table, ...row }): Row => row)
         .toSorted((a, b) => Number(a.id) - Number(b.id));
     },
-    async addRow(table, values) {
+    async addRow(fresh) {
       const all = await start([ROWS, COUNTS], 'readwrite');
-      const [row] = await added(all, [{ table, values }]);
+      const [row] = await added(all, [fresh]);
       await finished(all);
       if (row === undefined) throw new Error('not kept');
       return row;

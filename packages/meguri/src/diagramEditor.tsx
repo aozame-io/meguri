@@ -110,7 +110,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         now.props.onChange?.(next);
       },
       onState() {
-        const next = shownOf(made.editor.state());
+        const next = [...shownOf(made.editor.state()), made.commands.isLost()];
         if (next.every((value, i) => value === before[i])) return;
         before = next;
         setVersion((version: number) => version + 1);

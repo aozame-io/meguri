@@ -42,6 +42,8 @@ export function useRoute(): readonly [Route, (next: Route) => void] {
   useEffect(() => {
     const read = (): void => setRoute(routeOf(location.hash));
     addEventListener('hashchange', read);
+    // A link may have been pressed since the first drawing
+    read();
     return () => removeEventListener('hashchange', read);
   }, []);
   const address = linkTo(route);

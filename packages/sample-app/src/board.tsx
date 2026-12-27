@@ -7,17 +7,18 @@ import { useRef, useState } from 'preact/hooks';
 
 import { Field } from './field';
 import { waitsFor } from './flow';
-import { fieldOf, fieldsOn, isShown } from './form';
+import { fieldOf, isShown } from './form';
 import type { PartProps } from './part';
 import type { Seen } from './rowsPart';
 import { begun, stuckAt } from './run';
 import { Shown } from './shown';
 import type { Run, Values } from './store';
 import type { Board } from './useKept';
+import { isFor } from './user';
 import { valuesIn } from './values';
 import { say } from './words';
 
-type Props = Pick<PartProps, 'kept' | 'tables' | 'library'> & {
+type Props = Pick<PartProps, 'user' | 'kept' | 'tables' | 'library'> & {
   id: string;
   board: Board;
   /** The one that was sent back, to be changed here. */
@@ -27,22 +28,31 @@ type Props = Pick<PartProps, 'kept' | 'tables' | 'library'> & {
   /** It went on its way. */
   onDone?: () => void;
 };
-export function Filling({ id, board, run, kept, tables, library, hrefFor, onDone }: Props) {
+export function Filling({ id, board, run, user, kept, tables, library, hrefFor, onDone }: Props) {
   const [wrong, setWrong] = useState<Values>({});
   const [says, setSays] = useState('');
   /** How often it was used: after each time the fields are empty again. */
   const [times, setTimes] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
   const ref = useRef<HTMLFormElement>(null);
-  const parts = formOf(board.form);
-  const fields = fieldsOn(board);
+  // Not only out of sight: what is for others is not asked for either
+  const all = formOf(board.form);
+  const parts = {
+    ...all,
+    fields: all.fields.filter(({ data }) => isFor(kept.organization, user, data['for'])),
+  };
+  const fields = parts.fields.flatMap((part) => fieldOf(part) ?? []);
   const press = async (flow: string): Promise<void> => {
     if (ref.current === null || isBusy) return;
     const values = valuesIn(ref.current, fields);
-    const next = begun({ board: id, flow, fields, values, before: run }, kept.flows, {
-      tables,
-      library,
-    });
+    const next = begun(
+      { by: user?.name, board: id, flow, fields, values, before: run },
+      kept.flows,
+      {
+        tables,
+        library,
+      },
+    );
     if (!('run' in next)) {
       setWrong(next.wrong);
       setSays(next.text ?? say('Some fields are not right yet.', '直すところがあります。'));
@@ -87,7 +97,9 @@ export function Filling({ id, board, run, kept, tables, library, hrefFor, onDone
                   part={part}
                   tables={tables}
                   library={library}
-                  boards={kept.boards}
+                  kept={kept}
+                  user={user}
+                  board={id}
                   {...(hrefFor !== undefined && { hrefFor })}
                 />
               </div>

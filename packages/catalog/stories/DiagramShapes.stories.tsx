@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { addTable, referToMember } from './diagramDatabase';
+import { addTable, referToMember, relateOnce } from './diagramDatabase';
 import {
   drawOnAws,
   findEntities,
@@ -46,6 +46,12 @@ export const DatabaseTables: Story = {
 export const OnlyTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
   play: inEnglish(addTable),
+};
+
+/** A line between two tables is about what it means, not how it looks: which column refers to which table, how many can belong to one, and what follows when that one is deleted. The signs at its ends follow. */
+export const RelationOfTables: Story = {
+  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
+  play: inEnglish(relateOnce),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

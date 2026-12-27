@@ -44,11 +44,12 @@ export function moved(run: Run, known: Known, fresh: readonly Fresh[] = []): Mov
   if (at?.kind !== 'save' || table === undefined || stuckAt(run, known) !== '')
     return { run, fresh };
   const next = { ...run, saved: [...run.saved, at.id] };
-  const row = { table: table.id, values: valuesFor(table, run.said) };
+  const row = { table: table.id, values: valuesFor(table, run.said), by: run.by };
   return moved(next, known, [...fresh, row]);
 }
 
 type Pressed = {
+  readonly by: string | undefined;
   readonly board: string;
   readonly flow: string;
   readonly fields: readonly Field[];
@@ -60,7 +61,7 @@ type Pressed = {
 type Refused = { readonly wrong: Values; readonly text: string | undefined };
 /** What a press on a button leads to. */
 export function begun(
-  { board, flow: id, fields, values, before }: Pressed,
+  { by, board, flow: id, fields, values, before }: Pressed,
   flows: Readonly<Record<string, Flow>>,
   known: Known,
 ): Moved | Refused {
@@ -90,6 +91,7 @@ export function begun(
   const run: Run = {
     id: before?.id ?? crypto.randomUUID(),
     at: before?.at ?? new Date().toISOString(),
+    by: by ?? before?.by,
     board,
     flow: id,
     said,

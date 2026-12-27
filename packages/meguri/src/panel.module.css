@@ -159,6 +159,57 @@
   font-weight: var(--najimu-weight-bold);
 }
 
+/* The names of tables and columns are long */
+.part.relation .row .choose {
+  width: 60%;
+}
+
+/* A table and the chosen one of its columns: beside each other, or one of them where there is no room for both */
+.beside {
+  height: 100%;
+}
+
+.beside > * {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.beside .layer-name[aria-current] {
+  color: var(--najimu-accent-text);
+  background: var(--najimu-accent-soft);
+}
+
+.beside:not(.of-column) > :last-child,
+.beside.of-column > :first-child {
+  display: none;
+}
+
+.back {
+  padding: var(--najimu-space-s) var(--najimu-space-s) 0;
+}
+
+@container tables (width >= 28rem) {
+  .beside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .beside > * + * {
+    border-inline-start: 1px solid var(--najimu-border);
+  }
+
+  .beside:not(.of-column) > :last-child,
+  .beside.of-column > :first-child {
+    display: block;
+  }
+
+  .back {
+    display: none;
+  }
+}
+
 /* One paint over a fill, one color in it, and one kind of guides */
 .guides,
 .paint,

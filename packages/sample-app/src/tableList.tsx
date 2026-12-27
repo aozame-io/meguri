@@ -20,9 +20,11 @@ import { Listing } from './listing';
 import { newBoard, newDashboard, newFlow, newTable } from './make';
 import { More, type Removal } from './more';
 import { Head, Views, type PartProps } from './part';
+import { Pending } from './pending';
 import { linkTo } from './route';
 import { Data } from './rows';
-import { askedOf, nameOf, type Table } from './tables';
+import { SavedBy } from './savedBy';
+import { askedOf, nameOf, tablesOf, type Table } from './tables';
 import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
 
 const LIST = 'list';
@@ -59,7 +61,8 @@ function removalOf({ kept, tables, go }: PartProps, table: Table): Removal {
 }
 
 function Opened({ table, ...props }: PartProps & { table: Table }) {
-  const { kept, tables, library, route, go } = props;
+  const { user, kept, tables, library, route, go } = props;
+  const by = user?.name;
   const { view, more } = route;
   const own = { part: 'database', id: table.id } as const;
   if (view === 'row') {
@@ -90,15 +93,19 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
           row={row}
           onSave={(values) =>
             row === undefined
-              ? kept.addRow(table.id, values)
-              : kept.putRow(table.id, { ...row, values })
+              ? kept.addRow({ table: table.id, values, by })
+              : kept.putRow(table.id, { ...row, values, by })
           }
           onClose={close}
         />
+        <SavedBy row={row} />
       </>
     );
   }
   const isEdited = view === 'edit';
+  const { draft = kept.database } = kept;
+  const drafted = isEdited ? tablesOf(draft) : tables;
+  const now = drafted.find(({ id }) => id === table.id);
   const saving = Object.entries(kept.flows).find(([, { drawing }]) =>
     savesIn(workflowOf(drawing), table.id),
   )?.[0];
@@ -107,13 +114,12 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
       <Head
         back={linkTo({ part: 'database' })}
         title={
-          isEdited ? (
+          isEdited && now !== undefined ? (
             <InlineEdit
               label={NAME}
-              value={table.title}
+              value={now.title}
               onSave={(name) => {
-                if (name.trim() !== '')
-                  kept.changeDatabase(withTitle(kept.database, table.id, name.trim()));
+                if (name.trim() !== '') kept.changeDraft(withTitle(draft, table.id, name.trim()));
               }}
             />
           ) : (
@@ -122,7 +128,7 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
         }
       >
         {isEdited ? (
-          <AddField table={table} kept={kept} />
+          now !== undefined && <AddField table={now} kept={kept} />
         ) : (
           <Button tone="primary" onClick={() => go({ ...own, view: 'row', more: ['new'] })}>
             <PlusIcon />
@@ -165,12 +171,18 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
         view={isEdited ? 'edit' : DATA}
         onView={(next) => go(next === DATA ? own : { ...own, view: next })}
       >
-        {isEdited ? (
-          <Fields table={table} tables={tables} kept={kept} />
-        ) : (
-          <Data key={table.id} table={table} library={library} kept={kept} />
-        )}
+        {isEdited && now !== undefined ? <Fields table={now} tables={drafted} kept={kept} /> : null}
+        {isEdited && now === undefined ? (
+          <Muted>
+            {say(
+              'This table is deleted in the changes that wait.',
+              'このテーブルは、まだ反映していない変更の中で削除されています。',
+            )}
+          </Muted>
+        ) : null}
+        {!isEdited && <Data key={table.id} table={table} library={library} kept={kept} />}
       </Views>
+      <Pending kept={kept} />
     </>
   );
 }
@@ -208,13 +220,13 @@ export function Tables(props: PartProps) {
               label={say('The ER diagram of the database', 'DB の ER 図')}
               name="database"
               only="database"
-              diagram={kept.database}
-              onChange={kept.changeDatabase}
+              diagram={kept.draft ?? kept.database}
+              onChange={kept.changeDraft}
             />
             <Muted>
               {say(
-                'For a relation, choose a table, and drag the arrow beside it to the table that refers to it. Press a column twice to change it.',
-                'リレーションは、テーブルを選んで、横の矢印を参照する側のテーブルまで引くと作れます。列は、2 回押すと直せます。',
+                'For a relation, choose a table, and drag the arrow beside it to the table that refers to it. Press a column or a line twice to change it.',
+                'リレーションは、テーブルを選んで、横の矢印を参照する側のテーブルまで引くと作れます。列や線は、2 回押すと設定が開きます。',
               )}
             </Muted>
           </>
@@ -252,6 +264,7 @@ export function Tables(props: PartProps) {
           </>
         )}
       </Views>
+      <Pending kept={kept} />
     </>
   );
 }

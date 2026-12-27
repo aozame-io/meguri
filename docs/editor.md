@@ -545,6 +545,7 @@ Some of it looks different here than in the program the file comes from:
 | Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines                            |
 | Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays                               |
 | Move the view                   | The wheel, the middle button, or Space and drag                                             |
+| Go back to the drawing          | “Back to the drawing”, which is there while nothing of it is in sight                       |
 | Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there                  |
 | See what can be done with it    | Press the right button, or hold a finger on it                                              |
 
@@ -1560,9 +1561,15 @@ export const listOf = (diagram: Diagram): string[] =>
 
 With `only="database"` an app has nothing but tables drawn, and only what they need: a button that adds a table, the relations, SQL and the check of the
 tables. A double click on an empty place adds a table there, and its name is typed next. A double click on a table or a column goes to its fields in the panel: the type is
-chosen from a list, and so are the usual default values. A table is always as wide as its texts, so there is nothing to pull it larger with. Drag an arrow of a table to the one that is to refer to it: that gets the column and
+chosen from a list, and so are the usual default values. A table is always as wide as its texts, so there is nothing to pull it larger with. Whoever pulls at a column
+moves the whole table; the arrows in the panel change the order of the columns. With room for both, the panel has the table and the chosen column beside each other.
+
+Drag an arrow of a table to the one that is to refer to it: that gets the column and
 the line. A column that is there already under that name is used. Let go on an empty place, or press the arrow, and a new table that refers
-to it comes there. SQL can be pasted, or inserted from the file menu. Whatever else comes in is refused; what is in the drawing already stays.
+to it comes there. Press the line, and the panel says what it means instead of how it looks: which column refers to which table, one to many or one to one,
+whether it is required, and what happens when that row is deleted. The line finds its way itself. When it is deleted, the column stays and is no foreign key any more.
+
+SQL can be pasted, or inserted from the file menu. Whatever else comes in is refused; what is in the drawing already stays.
 
 ```tsx file=database-only.tsx
 import { DiagramEditor, type Diagram } from 'meguri/react';

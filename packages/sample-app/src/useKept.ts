@@ -2,10 +2,12 @@
 import { readDiagram, writeDiagram, type Diagram } from 'meguri/preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
 
+import { carried, isSameDatabase } from './draft';
 import { NOBODY } from './organization';
 import { seed } from './seed';
-import type { Design, Fresh, Organization, Row, Run, Store, Values } from './store';
+import type { Design, Fresh, Organization, Row, Run, Store } from './store';
 import { tablesOf, type Rows } from './tables';
+import { upgraded, VERSION } from './upgrade';
 
 /** Fields and buttons beside each other. */
 export type Board = { readonly name: string; readonly form: Diagram };
@@ -13,6 +15,8 @@ export type Flow = { readonly name: string; readonly drawing: Diagram };
 type All<T> = Readonly<Record<string, T>>;
 type Drawings = {
   readonly database: Diagram;
+  /** Changes that the database does not have yet. */
+  readonly draft?: Diagram | undefined;
   readonly boards: All<Board>;
   readonly flows: All<Flow>;
   readonly organization: Organization;
@@ -25,9 +29,11 @@ const eachOf = async <T, U>(all: All<T>, change: (one: T) => U | Promise<U>): Pr
       Object.entries(all).map(async ([id, one]) => [id, await change(one)] as const),
     ),
   );
-const written = ({ database, boards, flows, organization }: Drawings): Design => ({
+const written = ({ database, draft, boards, flows, organization }: Drawings): Design => ({
+  version: VERSION,
   organization,
   database: writeDiagram(database),
+  draft: draft && writeDiagram(draft),
   boards: Object.fromEntries(
     Object.entries(boards).map(([id, { name, form }]) => [id, { name, form: writeDiagram(form) }]),
   ),
@@ -41,8 +47,10 @@ const written = ({ database, boards, flows, organization }: Drawings): Design =>
 
 export async function load(store: Store): Promise<Loaded> {
   if ((await store.readDesign()) === undefined) await seed(store);
-  const design = await store.readDesign();
-  if (design === undefined) throw new Error('nothing was kept');
+  const kept = await store.readDesign();
+  if (kept === undefined) throw new Error('nothing was kept');
+  const design = kept.version === VERSION ? kept : await upgraded(kept);
+  if (design !== kept) await store.writeDesign(design);
   const [database, boards, flows, runs] = await Promise.all([
     readDiagram(design.database),
     eachOf(design.boards, async ({ name, form }): Promise<Board> => ({
@@ -59,7 +67,8 @@ export async function load(store: Store): Promise<Loaded> {
     tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
   );
   const { organization = NOBODY } = design;
-  return { database, boards, flows, organization, rows: Object.fromEntries(rows), runs };
+  const draft = design.draft === undefined ? undefined : await readDiagram(design.draft);
+  return { database, draft, boards, flows, organization, rows: Object.fromEntries(rows), runs };
 }
 
 /** With another one under that id, or without it. */
@@ -107,17 +116,31 @@ export function useKept(store: Store, loaded: Loaded) {
     return {
       /** Tries again to keep the drawings. */
       write,
-      changeDatabase: (database: Diagram): void => change({ database }),
+      /** At once, and in the draft too if there is one. */
+      changeDatabase(database: Diagram): void {
+        const { draft, database: before } = latestRef.current;
+        change({ database, draft: draft && carried(draft, before, database) });
+      },
+      /** Waits for `applyDraft`. What only stands in another place is no change of the tables. */
+      changeDraft: (next: Diagram): void => {
+        const isSame = isSameDatabase(latestRef.current.database, next);
+        change(isSame ? { database: next, draft: undefined } : { draft: next });
+      },
+      applyDraft: (): void => {
+        const { draft, database } = latestRef.current;
+        change({ database: draft ?? database, draft: undefined });
+      },
+      dropDraft: (): void => change({ draft: undefined }),
       changeOrganization: (organization: Organization): void => change({ organization }),
       /** Without a board, it is taken away. What its buttons began goes on. */
       changeBoard: (id: string, board?: Board): void =>
         change({ boards: changed(latestRef.current.boards, id, board) }),
       changeFlow: (id: string, flow?: Flow): void =>
         change({ flows: changed(latestRef.current.flows, id, flow) }),
-      addRow: (table: string, values: Values): Promise<boolean> =>
+      addRow: (fresh: Fresh): Promise<boolean> =>
         tried(async () => {
-          const row = await store.addRow(table, values);
-          changeRows(table, (all) => [...all, row]);
+          const row = await store.addRow(fresh);
+          changeRows(fresh.table, (all) => [...all, row]);
         }),
       putRow: (table: string, row: Row): Promise<boolean> =>
         tried(async () => {

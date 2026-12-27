@@ -280,21 +280,21 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 
 ## The parts of `DiagramCanvas`
 
-| Prop             | Type                                 | What it does                                                                                                                              |
-| ---------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`          | `string`                             | What is drawn here, in a few words, for screen readers                                                                                    |
-| `canvas`         | `Canvas`                             | From `useCanvas`                                                                                                                          |
-| `diagram`        | `Diagram`                            | The drawing, when the app keeps it                                                                                                        |
-| `defaultDiagram` | `Diagram`                            | The drawing to begin with, when the canvas keeps it                                                                                       |
-| `onChange`       | `(diagram: Diagram) => void`         | An edit was made                                                                                                                          |
-| `onSave`         | `(diagram: Diagram) => void`         | Ctrl+S or ⌘S on the drawing                                                                                                               |
-| `workflow`       | `WorkflowRules`                      | The kinds of steps or fields, with `joins` and `check` as in the [workflow guide](workflow.md#what-may-be-joined-and-what-is-still-wrong) |
-| `content`        | `(step: WorkflowStep) => ReactNode`  | What the app draws in the place of a step. With `null` the step stays as it is drawn                                                      |
-| `screens`        | `Screens`                            | Real screens in the drawing, as in the editor                                                                                             |
-| `readOnly`       | `boolean`                            | To look at, and not to change                                                                                                             |
-| `paper`          | `'theme' \| 'white'`                 | Colors for the theme of the page, or white paper                                                                                          |
-| `words`          | `{ help?: string; typing?: string }` | What screen readers are told, in the language of your app. Left out, it is English                                                        |
-| `className`      | `string`                             | For its place on the page. It is as high as the element around it                                                                         |
+| Prop             | Type                                                | What it does                                                                                                                                                       |
+| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`          | `string`                                            | What is drawn here, in a few words, for screen readers                                                                                                             |
+| `canvas`         | `Canvas`                                            | From `useCanvas`                                                                                                                                                   |
+| `diagram`        | `Diagram`                                           | The drawing, when the app keeps it                                                                                                                                 |
+| `defaultDiagram` | `Diagram`                                           | The drawing to begin with, when the canvas keeps it                                                                                                                |
+| `onChange`       | `(diagram: Diagram) => void`                        | An edit was made                                                                                                                                                   |
+| `onSave`         | `(diagram: Diagram) => void`                        | Ctrl+S or ⌘S on the drawing                                                                                                                                        |
+| `workflow`       | `WorkflowRules`                                     | The kinds of steps or fields, with `joins` and `check` as in the [workflow guide](workflow.md#what-may-be-joined-and-what-is-still-wrong)                          |
+| `content`        | `(step: WorkflowStep) => ReactNode`                 | What the app draws in the place of a step. With `null` the step stays as it is drawn                                                                               |
+| `screens`        | `Screens`                                           | Real screens in the drawing, as in the editor                                                                                                                      |
+| `readOnly`       | `boolean`                                           | To look at, and not to change                                                                                                                                      |
+| `paper`          | `'theme' \| 'white'`                                | Colors for the theme of the page, or white paper                                                                                                                   |
+| `words`          | `{ help?: string; typing?: string; back?: string }` | What screen readers are told, and with `back` what the button says that leads back to a drawing out of sight. In the language of your app; left out, it is English |
+| `className`      | `string`                                            | For its place on the page. It is as high as the element around it                                                                                                  |
 
 What `useCanvas` gives:
 

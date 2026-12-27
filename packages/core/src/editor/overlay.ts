@@ -179,7 +179,8 @@ function handlesOf(options: OverlayOptions): Mark[] {
   if (blended !== undefined) return blendMarks(blended, view, touch);
   const [only] = selection;
   if (only !== undefined && selection.length === 1 && scene.lines.has(only))
-    return lineHandles(options, only);
+    // Between tables a line finds its way itself, and the panel says what it joins
+    return options.ofTables === true ? [] : lineHandles(options, only);
   const hasShape = selection.some((id) => scene.placed.has(id));
   const own = frameOf(scene, view, selection);
   const isBare = selection.every((id) => isBareText(scene.placed.get(id)));

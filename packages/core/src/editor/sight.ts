@@ -22,7 +22,7 @@ export const sightOf = ({ x, y, scale }: View, { width, height }: Size): Box => 
   height: height / scale,
 });
 
-const meets = (a: Box, b: Box): boolean =>
+export const meets = (a: Box, b: Box): boolean =>
   a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height;
 
 /** At most so far a text goes beyond its place, whether it is one long line or a line for each letter. */

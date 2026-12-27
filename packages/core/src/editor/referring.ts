@@ -18,7 +18,16 @@ import { endAt, plain, richOf, type Line, type Page, type Thing } from '../model
 import { familyOf } from '../shapes/place';
 import { BETWEEN_ROWS } from '../written/things';
 import type { AddingOptions } from './adding';
-import { freeName, newRow, signOf, widened, withKey, withRows, written } from './dataRows';
+import {
+  freeName,
+  newRow,
+  signOf,
+  signOfChild,
+  widened,
+  withKey,
+  withRows,
+  written,
+} from './dataRows';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
 import { freeFrom } from './growing';
@@ -58,9 +67,6 @@ export function referring(
     const isWhole = main.length !== 1 || only === undefined;
     const layer = familyOf(page.things).byId.get(child.id)?.parent ?? editor.layer();
     const isNeeded = column === undefined || has(column, 'NN') || has(column, 'PK');
-    const isAlone =
-      column !== undefined &&
-      (has(column, 'UK') || (has(column, 'PK') && mainKeyOf(child).length === 1));
     const line = newLine(
       layer,
       endAt(isWhole ? parent.id : only.id),
@@ -71,7 +77,7 @@ export function referring(
       ...line,
       ...BETWEEN_ROWS,
       start: signOf(isNeeded ? 'ERmandOne' : 'ERzeroToOne'),
-      end: signOf(isAlone ? 'ERzeroToOne' : 'ERzeroToMany'),
+      end: signOf(column === undefined ? 'ERzeroToMany' : signOfChild(column, child)),
     } satisfies Line;
   };
   /** The table that a thing is, or is a column of. */

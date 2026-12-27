@@ -1,14 +1,8 @@
-/** The app with a store of the test, and as it is built, in a real Chrome with the store of the browser. */
-import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+/** The app with a store of the test. */
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
-import { warmChrome } from '../../../tests/chrome';
 import { flush, setupDom, waitFor } from '../../../tests/dom';
-import { handsOn } from '../../../tests/handsOn';
 import { all, clear, draw, named, one } from '../../../tests/stage';
-import { buildSample } from '../build';
 import { memoryStore } from './memoryStore';
 
 describe('with any store', () => {
@@ -18,26 +12,46 @@ describe('with any store', () => {
     const [{ App }, { load }] = await Promise.all([import('../src/app'), import('../src/useKept')]);
     // The one before may have ended on another page
     location.hash = '';
+    localStorage.clear();
+    await Bun.sleep(0);
     const { store, state } = memoryStore();
     draw(App, { store, loaded: await load(store) });
     await flush();
     return { store, state, again: () => load(store) };
   };
   /** A button or a link, also one in a menu. */
+  const buttonWith = (text: string): HTMLElement | undefined =>
+    all('button, a').find(({ textContent }) => textContent === text);
   const button = (text: string): HTMLElement => {
-    const found = all('button, a').find(({ textContent }) => textContent === text);
+    const found = buttonWith(text);
     if (found === undefined) throw new Error(`no button ${text}`);
     return found;
   };
   const press = async (...texts: string[]): Promise<void> => {
     const [text, ...others] = texts;
     if (text === undefined) return;
-    (text.includes(': ') || text === 'Back' ? named(text) : button(text)).click();
+    const isNamed = text.includes(': ') || text === 'Back';
+    // The page before may still be drawn
+    await waitFor(
+      () => (isNamed ? all(`[aria-label="${text}"]`)[0] : buttonWith(text)) !== undefined,
+    );
+    (isNamed ? named(text) : button(text)).click();
     await flush();
     await press(...others);
   };
   const heading = (): string => one('.page > .head h1').textContent;
   const follow = (): Promise<void> => press('Flows', 'Open: Approve an expense');
+  const choice = (text: string): HTMLElement => {
+    const label = all('.account label').find(({ textContent }) => textContent === text);
+    const field = label?.querySelector('input') ?? all(`.account [title="${text}"]`)[0];
+    if (field === undefined) throw new Error(`no choice ${text}`);
+    return field;
+  };
+  /** Another one of the organization uses the app. */
+  const use = async (text: string): Promise<void> => {
+    choice(text).click();
+    await flush();
+  };
   const lanes = (): string[] =>
     all('.lane').map(
       (lane) => `${lane.getAttribute('aria-label')}: ${lane.querySelectorAll('h3').length}`,
@@ -54,10 +68,19 @@ describe('with any store', () => {
     await press('Back');
     expect(lanes().slice(2)).toEqual(['Waits for Director: 0', 'Done: 2']);
     await press('Open: Book on type');
+    // It waits for somebody else than who uses the app now
+    expect(all('button').map(({ textContent }) => textContent)).not.toContain('Send back');
+    expect(one('.page').textContent).toContain('It can be approved by: Mika Sato.');
+    await use('Mika Sato (Team lead)');
     button('Send back').click();
     await waitFor(() => one('[role="status"]').textContent === 'Sent back');
     const { rows, runs } = await again();
     expect(runs.filter(({ isReturned }) => isReturned)).toHaveLength(2);
+    // It says who did it
+    expect(runs.find(({ id }) => id === 'claim-0')).toMatchObject({
+      by: 'Mika Sato',
+      approvedBy: ['Aya Mori'],
+    });
     // The one that is through is kept in the database, beside the one that was there
     expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 10]);
   });
@@ -92,6 +115,12 @@ describe('with any store', () => {
       'Name',
       'New field',
     ]);
+    // The DB has it after a press only
+    expect(one('.page').textContent).toContain('the DB does not have yet');
+    await press('Look at the changes');
+    expect(one('.changes').textContent).toBe('NewNew table: New field is new (Text).');
+    await press('Apply');
+    expect(one('.page').textContent).not.toContain('the DB does not have yet');
     await press('Make a board for it');
     // It is there to be edited, with a button that begins a flow of its own
     await press('Done');
@@ -164,6 +193,36 @@ describe('with any store', () => {
     expect(Object.values(rows).map(({ length }) => length)).toEqual([0, 3, 9]);
   });
 
+  test('a board goes by who uses the app: what waits for them, what they sent, and what is only for some', async () => {
+    await start();
+    await press('Open: For you');
+    const parts = (): string[] =>
+      all('.shown').map((part) =>
+        [part.querySelector('h2'), ...part.querySelectorAll('tbody a')]
+          .map((el) => el?.textContent)
+          .join(' | '),
+      );
+    expect(parts()).toEqual([
+      'Waits for you | Train to Osaka',
+      'Sent by you | Monitor',
+      'Your expenses | Book on tests | Train to Sendai | Keyboard',
+      'Expenses of all, for the director',
+    ]);
+    await use('Mika Sato (Team lead)');
+    expect(parts()).toEqual([
+      'Waits for you | Book on type',
+      'Sent by you | Bus to a client | Train to Osaka',
+      'Your expenses | Bus to a client | Bus to a client | Train to Nagoya',
+    ]);
+    // It is approved from there, and the way back leads to the board
+    await press('Open: Book on type');
+    button('Approve as Team lead').click();
+    await waitFor(() => one('[role="status"]').textContent === 'Done');
+    await press('Back');
+    expect(heading()).toBe('For you');
+    expect(parts()[0]).toBe('Waits for you');
+  });
+
   test('somebody comes into the organization, and the flows go on without it', async () => {
     await start();
     await press('Organization');
@@ -174,6 +233,26 @@ describe('with any store', () => {
     await press('Flows');
     await press('Open: Approve an expense');
     expect(one('main').textContent).not.toContain('New person');
+  });
+
+  test('the colors that were chosen are there the next time', async () => {
+    await start();
+    await use('Dark');
+    await use('Teal');
+    const colors = () => [
+      document.documentElement.dataset['theme'],
+      document.documentElement.style.getPropertyValue('--najimu-accent'),
+    ];
+    await waitFor(() => colors()[1]?.includes('#0f766e') === true);
+    const chosen = colors();
+    expect(chosen[1]).toContain('#0f766e');
+    clear();
+    const { App } = await import('../src/app');
+    const { store } = memoryStore();
+    const { load } = await import('../src/useKept');
+    draw(App, { store, loaded: await load(store) });
+    await flush();
+    expect(colors()).toEqual(chosen);
   });
 
   test('a new board and a new flow open to be edited at once', async () => {
@@ -212,72 +291,4 @@ describe('with any store', () => {
     expect(one('[role="status"]').textContent).toBe('Done');
     told.mockRestore();
   });
-});
-
-describe('as it is built', () => {
-  warmChrome();
-  let out: string;
-  let view: Bun.WebView;
-  let server: Bun.Server<undefined>;
-  beforeAll(async () => {
-    out = await mkdtemp(join(tmpdir(), 'meguri-sample-'));
-    await buildSample(out);
-    server = Bun.serve({
-      port: 0,
-      fetch(request) {
-        const { pathname } = new URL(request.url);
-        return new Response(Bun.file(join(out, pathname === '/' ? 'index.html' : pathname)));
-      },
-    });
-    const path = process.env['BUN_CHROME_PATH'];
-    const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-    view = new Bun.WebView({
-      backend:
-        path === undefined || path === ''
-          ? { type: 'chrome', url: false, argv }
-          : { type: 'chrome', url: false, path, argv },
-      width: 1280,
-      height: 900,
-    });
-  }, 60_000);
-  afterAll(async () => {
-    view.close();
-    await server.stop(true);
-    await rm(out, { recursive: true, force: true });
-  });
-  const { seen, click, press } = handsOn(() => view);
-
-  test('keeps in the browser what is filled in and what is drawn', async () => {
-    const page = `${server.url.href}?lang=en`;
-    const count = `document.querySelectorAll('.lane h3').length`;
-    const part = (at: number): string => `a[href="#/${['database', 'board', 'flow'][at] ?? ''}"]`;
-    await view.navigate(page);
-    await press('[aria-label="Open: Claim an expense"]');
-    await seen(`document.querySelector('.form') !== null`, '1');
-    await view.evaluate(`(() => {
-      const [title, amount, day] = ['input[type=text], form input:not([type])', 'input[type=number]', 'input[type=date]'].map((one) => document.querySelector('form ' + one));
-      title.value = 'Desk';
-      amount.value = '20';
-      day.value = '2026-12-01';
-      document.querySelectorAll('form select').forEach((one) => { one.selectedIndex = 1; });
-    })()`);
-    await press('form button');
-    // The next one can be filled in at once
-    await seen(`document.querySelector('form input').value === ''`, '1');
-    await seen(`document.querySelector('.form [role="status"]').textContent !== ''`, '1');
-    await click(part(2));
-    await press('[aria-label="Open: Approve an expense"]');
-    await seen(`${count} === 5`, '1');
-    // A table that is new in the drawing is in the list at once
-    const listed = `document.querySelectorAll('tbody tr').length`;
-    await click(part(0));
-    await click('#view-tab-design');
-    const add = `[...document.querySelectorAll('.editor button')].find((one) => one.textContent === 'Add a table')`;
-    await seen(`${add}?.disabled === false`, `(${add}.click(), 1)`);
-    await click('#view-tab-list');
-    await seen(`${listed} === 4`, '1');
-    await view.navigate(page);
-    await click(part(0));
-    await seen(`${listed} === 4`, '1');
-  }, 60_000);
 });
