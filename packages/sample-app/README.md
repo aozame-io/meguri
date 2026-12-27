@@ -3,8 +3,8 @@
 An app made with `meguri`, to grow here and to get a repository of its own later. It has three parts that belong together:
 
 - **DB**: the tables are drawn in the editor, and what is in them is listed.
-- **Board**: each table has a form, made of its columns and put together by dragging. What is filled in is shown as cards, by who has to approve it.
-- **Workflow**: each table has a flow that says who approves, also by a number such as the amount.
+- **Board**: a form. Each table has one, made of its columns and put together by dragging, and it is filled in there.
+- **Workflow**: each table has a flow that says who approves, also by a number such as the amount. What was filled in is shown as cards, by who has to approve it.
 
 ```sh
 mise run build:sample

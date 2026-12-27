@@ -21,9 +21,12 @@ type Props = {
   row: Row | undefined;
   /** Says whether it was kept. */
   onSend: (draft: Draft) => Promise<boolean>;
-  onClose: () => void;
+  /** It was kept. */
+  onSent: () => void;
+  /** Leaves it as it was. Left out, there is nothing to go back to. */
+  onClose?: () => void;
 };
-export function Entry({ table, form, flow, library, row, onSend, onClose }: Props) {
+export function Entry({ table, form, flow, library, row, onSend, onSent, onClose }: Props) {
   const [wrong, setWrong] = useState<Values>({});
   const [isBusy, setIsBusy] = useState(false);
   const start = useMemo(() => row?.values ?? firstValues(table), [row, table]);
@@ -33,6 +36,7 @@ export function Entry({ table, form, flow, library, row, onSend, onClose }: Prop
   const [inForm] = rulesOfForm(table).check?.(workflowOf(form)) ?? [];
   const [inFlow] = rulesOfFlow(table).check?.(way) ?? [];
   const problem = inForm ?? inFlow;
+  const back = onClose && <Button onClick={onClose}>{BACK}</Button>;
   if (problem !== undefined)
     return (
       <Notice
@@ -40,9 +44,9 @@ export function Entry({ table, form, flow, library, row, onSend, onClose }: Prop
         title={
           inForm === undefined
             ? say('The workflow is not ready yet', 'ワークフローがまだできていません')
-            : say('The form is not ready yet', 'フォームがまだできていません')
+            : say('The board is not ready yet', 'ボードがまだできていません')
         }
-        actions={<Button onClick={onClose}>{BACK}</Button>}
+        actions={back}
       >
         {problem.text}
       </Notice>
@@ -63,7 +67,7 @@ export function Entry({ table, form, flow, library, row, onSend, onClose }: Prop
     setIsBusy(true);
     const isKept = await onSend({ values, way, approvals: 0, isReturned: false });
     setIsBusy(false);
-    if (isKept) onClose();
+    if (isKept) onSent();
   };
   return (
     <form
@@ -75,9 +79,7 @@ export function Entry({ table, form, flow, library, row, onSend, onClose }: Prop
       }}
     >
       <h2>
-        {row === undefined
-          ? say(`New: ${table.title}`, `${table.title}を入力`)
-          : say(`Change: ${table.title}`, `${table.title}を直す`)}
+        {row === undefined ? table.title : say(`Change: ${table.title}`, `${table.title}を直す`)}
       </h2>
       {Object.keys(wrong).length > 0 && (
         <Notice tone="danger" alert>
@@ -102,7 +104,7 @@ export function Entry({ table, form, flow, library, row, onSend, onClose }: Prop
         <Button type="submit" tone="primary" busy={isBusy}>
           {say('Send', '送る')}
         </Button>
-        <Button onClick={onClose}>{BACK}</Button>
+        {back}
       </div>
     </form>
   );
