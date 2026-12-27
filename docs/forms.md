@@ -118,7 +118,7 @@ export function FormBuilder({ diagram, onChange }: Props) {
 ```
 
 - With `content` the app draws each field, so the form looks there as it will. It is only looked at: a press chooses the field.
-- A field is dragged to its place, or moved with the arrow keys. A press on a button puts it behind the chosen field, or last.
+- A field is dragged to its place, or moved with the arrow keys. A finger holds it for a moment first. A press on a button puts it behind the chosen field, or last.
 - `chosen` is the field to change, and `change` sets its `text`, its `data` and its `span`. Data is text; write a list as lines or with
   `JSON.stringify`.
 - What does not fit into the height of the field is cut off in the builder.
@@ -126,37 +126,83 @@ export function FormBuilder({ diagram, onChange }: Props) {
 
 Save it with `writeDiagram`, as [any other drawing](start.md#5-keep-it-on-your-server).
 
+## The grid and the columns
+
+```tsx file=Bar.tsx
+import type { Canvas } from 'meguri/react';
+
+export function Bar({
+  canvas: { grid, changeGrid, columns = 1, changeColumns },
+}: {
+  canvas: Canvas;
+}) {
+  return (
+    <>
+      <label>
+        <input
+          type="checkbox"
+          checked={grid.shown}
+          onChange={(event) => changeGrid({ shown: event.currentTarget.checked })}
+        />
+        Grid
+      </label>
+      <label>
+        Grid size
+        <input
+          type="number"
+          min={5}
+          defaultValue={grid.size}
+          onChange={(event) => changeGrid({ size: event.currentTarget.valueAsNumber })}
+        />
+      </label>
+      <label>
+        Columns
+        <input
+          type="number"
+          min={1}
+          max={4}
+          defaultValue={columns}
+          onChange={(event) => changeColumns(event.currentTarget.valueAsNumber)}
+        />
+      </label>
+    </>
+  );
+}
+```
+
+- `changeGrid` shows or hides the lines behind the drawing, and sets how far they are from each other. While they are seen, what is moved
+  keeps to them. The fields of a form have their places from its columns.
+- `changeColumns` divides the form into other columns. Both can be undone, and are saved with the drawing.
+
 ## Filling it in
 
 `formOf` gives the `columns` and the `fields` in their order. The page that asks is yours, with your components and your checks: `meguri`
 does not keep answers and does not check them.
 
 ```tsx file=Request.tsx
-import { formOf, type Diagram } from 'meguri/react';
+import { FormFields, formOf, type Diagram } from 'meguri/react';
 
 import { Field } from './fields';
 
 export function Request({ form }: { form: Diagram }) {
-  const { columns, fields } = formOf(form);
+  const asked = formOf(form);
   return (
     <form
       action={async (data) => {
-        const answers = Object.fromEntries(fields.map(({ id }) => [id, data.get(id)]));
+        const answers = Object.fromEntries(asked.fields.map(({ id }) => [id, data.get(id)]));
         await fetch('/api/requests', { method: 'POST', body: JSON.stringify(answers) });
       }}
-      style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 16 }}
     >
-      {fields.map((field) => (
-        <div key={field.id} style={{ gridColumn: `span ${field.span}` }}>
-          <Field field={field} />
-        </div>
-      ))}
+      <FormFields form={asked}>{(field) => <Field field={field} />}</FormFields>
       <button type="submit">Send</button>
     </form>
   );
 }
 ```
 
+- `FormFields` places the fields as they were put together. It goes by its own width: two columns at most below 720 pixels, and one below
+  480, such as on a phone. The gap is the CSS property `--meguri-form-gap`.
+- For other widths, lay out `columns` and the `span` of each field with CSS of your own.
 - The `id` of a field stays the same when its question is changed or it is moved, so keep the answers by it.
 - `formOf` works on a server too, from `@meguri-dev/core`. Check there what was sent, by the saved form.
 - Keep with each request the form and the flow that it was sent with. Then a later change is only for new requests.
@@ -259,6 +305,8 @@ What `useCanvas` gives:
 | `add(kind)`                              | Puts a new step on the page, as a press on its `StepButton`                                                                                                            |
 | `remove()`                               | Takes away what is chosen                                                                                                                                              |
 | `undo()`, `redo()`, `canUndo`, `canRedo` | Steps back and on again                                                                                                                                                |
+| `grid`, `changeGrid(change)`             | The lines behind the drawing: whether they are `shown`, and their `size`                                                                                               |
+| `columns`, `changeColumns(columns)`      | Into how many columns the form is divided                                                                                                                              |
 | `fit()`                                  | Shows the whole drawing                                                                                                                                                |
 | `diagram()`                              | The drawing as it is now                                                                                                                                               |
 | `stage`                                  | All else that the editor can do, as in [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core). `undefined` until the drawing is on the page |
@@ -267,4 +315,4 @@ What `useCanvas` gives:
 
 ## All of it in an app
 
-[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) is a small React app with all of this: a form and a flow to change, and a request that goes through them.
+[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) is a React app with all of this, in the look of Najimu: forms to make, to see at each width and to fill in, and requests that are approved.

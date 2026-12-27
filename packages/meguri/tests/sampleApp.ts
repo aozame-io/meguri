@@ -37,7 +37,7 @@ const HOOKS: Record<Framework, string> = {
 /**
  * The page of one framework: an editor on the file, which tells `window` what it is now. With `?held` the app keeps
  * the drawing itself, and `window.away()` takes the editor off the page. With `?again` the app draws itself twice
- * before the first frame. With `?form` there is a `DiagramCanvas` for a form, between buttons of the app and without a `UiProvider`. With `?pressed` there is no editor but a `DiagramView`, whose steps say how often they were pressed.
+ * before the first frame. With `?form` there is a `DiagramCanvas` for a form, between buttons of the app and without a `UiProvider`. With `?fill` there are the fields of a form to fill in. With `?pressed` there is no editor but a `DiagramView`, whose steps say how often they were pressed.
  */
 async function bundle(app: string, framework: Framework): Promise<void> {
   const entry = join(app, `${framework}.tsx`);
@@ -45,7 +45,7 @@ async function bundle(app: string, framework: Framework): Promise<void> {
     entry,
     `/** @jsxRuntime automatic */
 /** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
-import { DiagramCanvas, DiagramEditor, diagramFromForm, diagramFromWorkflow, DiagramView, formOf, readDrawio, StepButton, useCanvas, writeDrawio } from 'meguri/${framework}';
+import { DiagramCanvas, DiagramEditor, diagramFromForm, diagramFromWorkflow, DiagramView, FormFields, formOf, readDrawio, StepButton, useCanvas, writeDrawio } from 'meguri/${framework}';
 import { useState } from '${HOOKS[framework]}';
 import { UiProvider } from '@najimu/ui/${framework}';
 ${MOUNT[framework]}
@@ -76,6 +76,15 @@ function Pressed() {
   const press = ({ id }) => { window.edits += 1; setStates({ ...states, [id]: { says: 'pressed ' + window.edits } }); };
   return <DiagramView label="A flow" diagram={flow} states={states} onPress={press} />;
 }
+const asked = formOf(diagramFromForm(
+  [{ id: 'one', kind: 'text', span: 3 }, { id: 'two', kind: 'text' }, { id: 'three', kind: 'text' }],
+  { steps: [{ name: 'text', title: 'Text' }], columns: 3 },
+));
+function Fill() {
+  const [width, setWidth] = useState(300);
+  window.wide = setWidth;
+  return <div style={{ width: width + 'px' }}><FormFields form={asked}>{({ id }) => <input name={id} style={{ width: '100%', boxSizing: 'border-box' }} />}</FormFields></div>;
+}
 const fields = [{ name: 'text', title: 'Text', size: { width: 200, height: 60 }, data: { hint: 'none' } }];
 const rules = { steps: fields, joins: () => false };
 const blank = diagramFromForm([{ id: 'one', kind: 'text', text: 'One' }], { steps: fields });
@@ -93,7 +102,7 @@ function Form() {
   );
 }
 mount(
-  location.search === '?form' ? <Form /> : <UiProvider>
+  location.search === '?form' ? <Form /> : location.search === '?fill' ? <Fill /> : <UiProvider>
     {location.search === '?pressed' ? <Pressed /> : location.search === '?held' ? <Held /> : location.search === '?again' ? <Again /> : <DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} />}
   </UiProvider>,
   document.getElementById('root'),

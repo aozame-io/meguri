@@ -115,43 +115,87 @@ export function FormBuilder({ diagram, onChange }: Props) {
 ```
 
 - `content` で、アプリが入力欄を描きます。組み立てている間も、実際のフォームと同じ見た目になります。ここでは見るだけで、押すとその入力欄が選ばれます。
-- 入力欄はドラッグで並べ替えられ、矢印キーでも動かせます。ボタンを押すと、選んでいる入力欄の次に、何も選んでいなければ最後に入ります。
+- 入力欄はドラッグで並べ替えられ、矢印キーでも動かせます。指では、少し長押ししてからドラッグします。ボタンを押すと、選んでいる入力欄の次に、何も選んでいなければ最後に入ります。
 - `chosen` が、いま設定する入力欄です。`change` で `text`、`data`、`span` を変えます。データの値は文字列なので、一覧は行に分けるか `JSON.stringify` で書いてください。
 - 入力欄の高さに収まらない分は、組み立てる画面では切れます。
 - フォームそのものは選べません。入力欄ごと動かしたり消したりする間違いが起きません。
 
 保存には、[ほかの図](start.md#5-サーバーに保存する)と同じく `writeDiagram` を使います。
 
+## グリッドと列
+
+```tsx file=Bar.tsx
+import type { Canvas } from 'meguri/react';
+
+export function Bar({
+  canvas: { grid, changeGrid, columns = 1, changeColumns },
+}: {
+  canvas: Canvas;
+}) {
+  return (
+    <>
+      <label>
+        <input
+          type="checkbox"
+          checked={grid.shown}
+          onChange={(event) => changeGrid({ shown: event.currentTarget.checked })}
+        />
+        Grid
+      </label>
+      <label>
+        Grid size
+        <input
+          type="number"
+          min={5}
+          defaultValue={grid.size}
+          onChange={(event) => changeGrid({ size: event.currentTarget.valueAsNumber })}
+        />
+      </label>
+      <label>
+        Columns
+        <input
+          type="number"
+          min={1}
+          max={4}
+          defaultValue={columns}
+          onChange={(event) => changeColumns(event.currentTarget.valueAsNumber)}
+        />
+      </label>
+    </>
+  );
+}
+```
+
+- `changeGrid` で、図の後ろのグリッドを出したり消したりでき、間隔も変えられます。グリッドが出ている間、動かしたものは線に揃います。フォームの入力欄の位置は、グリッドではなくフォームの列で決まります。
+- `changeColumns` で、フォームの列の数を変えます。どちらも元に戻せて、図と一緒に保存されます。
+
 ## 入力してもらう
 
 `formOf` は、列の数 `columns` と、並び順どおりの `fields` を返します。入力する画面はアプリのもので、部品も入力の確認もアプリで用意します。`meguri` は、答えを持たず、確認もしません。
 
 ```tsx file=Request.tsx
-import { formOf, type Diagram } from 'meguri/react';
+import { FormFields, formOf, type Diagram } from 'meguri/react';
 
 import { Field } from './fields';
 
 export function Request({ form }: { form: Diagram }) {
-  const { columns, fields } = formOf(form);
+  const asked = formOf(form);
   return (
     <form
       action={async (data) => {
-        const answers = Object.fromEntries(fields.map(({ id }) => [id, data.get(id)]));
+        const answers = Object.fromEntries(asked.fields.map(({ id }) => [id, data.get(id)]));
         await fetch('/api/requests', { method: 'POST', body: JSON.stringify(answers) });
       }}
-      style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 16 }}
     >
-      {fields.map((field) => (
-        <div key={field.id} style={{ gridColumn: `span ${field.span}` }}>
-          <Field field={field} />
-        </div>
-      ))}
+      <FormFields form={asked}>{(field) => <Field field={field} />}</FormFields>
       <button type="submit">Send</button>
     </form>
   );
 }
 ```
 
+- `FormFields` は、組み立てたとおりに入力欄を並べます。列の数は、フォーム自身の幅に合わせて変わります。720 px より狭いと 2 列まで、スマホのように 480 px より狭いと 1 列です。間隔は CSS の `--meguri-form-gap` で決めます。
+- 別の幅で切り替えたいときは、`columns` と入力欄ごとの `span` を使って、アプリの CSS で並べてください。
 - 入力欄の `id` は、質問を書き直しても並べ替えても変わりません。答えは `id` で保存してください。
 - `formOf` は、`@meguri-dev/core` から読み込めばサーバーでも動きます。送られてきた答えは、保存してあるフォームをもとに、サーバーで確かめてください。
 - 申請ごとに、送ったときのフォームと流れも一緒に保存してください。あとで変えても、影響するのは新しい申請だけになります。
@@ -254,6 +298,8 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `add(kind)`                              | 新しい手順を置く。`StepButton` を押したときと同じ                                                                                                                  |
 | `remove()`                               | 選んだものを消す                                                                                                                                                   |
 | `undo()`, `redo()`, `canUndo`, `canRedo` | 元に戻す、やり直す                                                                                                                                                 |
+| `grid`, `changeGrid(change)`             | 図の後ろのグリッド。`shown` が表示、`size` が間隔                                                                                                                  |
+| `columns`, `changeColumns(columns)`      | フォームの列の数                                                                                                                                                   |
 | `fit()`                                  | 図の全体を見せる                                                                                                                                                   |
 | `diagram()`                              | いまの図                                                                                                                                                           |
 | `stage`                                  | エディターでできる、ほかのすべて。[`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) と同じもの。図がページに出るまでは `undefined` |
@@ -262,4 +308,4 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 
 ## アプリの見本
 
-[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) は、ここまでの内容をまとめた小さい React アプリです。フォームと流れを変えて、申請を通せます。
+[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) は、ここまでの内容をまとめた React アプリです。見た目には Najimu を使っています。フォームを作り、画面の幅ごとの見え方を確かめ、申請して承認まで進められます。

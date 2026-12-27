@@ -28,3 +28,17 @@ export function filled(page: Page): Page {
   return { ...page, things: page.things.map((thing) => wide.get(thing) ?? thing) };
 }
 export const formIn = ({ things }: Page): Shape | undefined => things.find(isForm);
+
+/** The page with its form divided into so many columns. A field that went over more goes over all of them. */
+export const withFormColumns = (page: Page, columns: number): Page => {
+  const paper = formIn(page);
+  const { stack } = paper ?? {};
+  return stack === undefined || stack.columns === columns
+    ? page
+    : {
+        ...page,
+        things: page.things.map((thing) =>
+          thing === paper ? { ...paper, stack: { ...stack, columns } } : thing,
+        ),
+      };
+};
