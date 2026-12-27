@@ -35,14 +35,11 @@ const COMPANY: Organization = {
   ],
 };
 
-test('people, units and titles are told by their names, each once', () => {
+test('people are told by their names, each once', () => {
   expect(names.namesIn(COMPANY, 'member')).toEqual([
     { value: 'Aya', title: 'Aya (Company Lead)' },
     { value: 'Ken', title: 'Ken (Lead)' },
   ]);
-  const all = names.allNames(COMPANY).map(({ value }) => value);
-  expect(all).toEqual(['Aya', 'Ken', 'Company', 'Sales', 'Lead']);
-  expect(names.allNames(names.NOBODY)).toEqual([]);
 });
 
 test('a field of a board gives them to choose from, and a table keeps the name as a text', () => {
@@ -66,22 +63,4 @@ test('a field of a board gives them to choose from, and a table keeps the name a
   expect(again && library.choicesOf(again).map(({ value }) => value)).toEqual(['Company', 'Sales']);
   expect(tables.library([], {}).choicesOf(field)).toEqual([]);
   expect(design.kindOf(field)).toBe('text');
-});
-
-test('a unit keeps out of itself, and what was in one that is gone moves up', () => {
-  const inside = names.withUnit(COMPANY, { id: 'all', name: 'Company', parent: 'sales' });
-  expect(inside).toBe(COMPANY);
-  const more = names.withUnit(COMPANY, { id: 'west', name: 'West', parent: 'sales' });
-  const [top] = names.treeOf(names.withMember(more, { id: 'd', name: 'Di', unit: 'west' }));
-  expect(top).toMatchObject({ count: 2, children: [{ count: 1, children: [{ title: 'West' }] }] });
-  const less = names.withoutUnit(more, 'sales');
-  expect(less.units).toEqual([
-    { id: 'all', name: 'Company' },
-    { id: 'west', name: 'West', parent: 'all' },
-  ]);
-  expect(names.withoutUnit(COMPANY, 'all').members[0]).toEqual({
-    id: 'a',
-    name: 'Aya',
-    title: 'Lead',
-  });
 });

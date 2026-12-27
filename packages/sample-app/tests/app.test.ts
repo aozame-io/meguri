@@ -180,13 +180,14 @@ describe('with any store', () => {
   test('somebody comes into the organization, and the flows go on without it', async () => {
     await start();
     await press('Organization');
-    await press('Add a person');
-    expect(heading()).toBe('New person');
+    await press('New person');
+    expect(heading()).toBe('Somebody new');
     await press('Back');
-    expect(one('main').textContent).toContain('New person');
+    all('[role="treeitem"]').at(-1)?.click();
+    await waitFor(() => one('main').textContent.includes('Somebody new'));
     await press('Flows');
     await press('Open: Approve an expense');
-    expect(one('main').textContent).not.toContain('New person');
+    expect(one('main').textContent).not.toContain('Somebody new');
   });
 
   test('the colors that were chosen are there the next time', async () => {

@@ -15,13 +15,14 @@ import { Bar, Problems, Taking } from './bar';
 import { Field } from './field';
 import { boardFor, BUTTON, fieldOf, isShown, PARTS, rulesOfBoard } from './form';
 import { OneOf } from './oneOf';
-import { allNames, GROUPS } from './organization';
+import { GROUPS } from './organization';
 import { Palette } from './palette';
 import type { PartProps } from './part';
 import { Shown } from './shown';
 import { ShownSettings, type ShownSettingsProps } from './shownSettings';
 import type { Library } from './tables';
 import { isFor } from './user';
+import { Who } from './who';
 import { CANVAS_WORDS, CHOOSE, say } from './words';
 
 type Known = Pick<PartProps, 'tables' | 'go' | 'user' | 'kept'> & {
@@ -157,14 +158,13 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
         />
       )}
       {organization.members.length > 0 && (
-        <OneOf
+        <Who
+          key={chosen.id}
           label={say('Who sees it', '見せる相手')}
+          organization={organization}
           value={data['for'] ?? ''}
-          options={[
-            ['', say('Everybody', '全員')],
-            ...allNames(organization).map((one) => [one.value, one.title] as const),
-          ]}
-          onChoose={(name) => change({ data: { for: name } })}
+          onChange={(name) => change({ data: { for: name } })}
+          none={say('Everybody', '全員')}
         />
       )}
       {problems

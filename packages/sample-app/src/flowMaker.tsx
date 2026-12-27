@@ -14,11 +14,11 @@ import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems, Taking } from './bar';
 import { neededIn, numbersIn, rulesOfFlow, saysOf, STEPS, type Asked } from './flow';
-import { allNames } from './organization';
 import { Palette } from './palette';
 import type { PartProps } from './part';
 import type { Organization } from './store';
 import { askedOf, type Table } from './tables';
+import { Who } from './who';
 import { CANVAS_WORDS, CHOOSE, NO, say, YES } from './words';
 
 type Known = {
@@ -108,7 +108,6 @@ function Settings({
         </Muted>
       </>
     );
-  const names = `${chosen.id}-names`;
   const kind = 'kind' in chosen ? chosen.kind : 'line';
   const title = STEPS.find(({ name }) => name === kind)?.title ?? say('Line', '線');
   return (
@@ -133,25 +132,14 @@ function Settings({
         </FormField>
       )}
       {kind === 'approval' && (
-        <datalist id={names}>
-          {allNames(organization).map((one) => (
-            <option key={one.value} value={one.value}>
-              {one.title}
-            </option>
-          ))}
-        </datalist>
-      )}
-      {kind === 'approval' && (
-        <FormField label={say('Who approves', '承認する人')}>
-          {(control) => (
-            <TextField
-              {...control}
-              list={names}
-              value={chosen.data['approver'] ?? ''}
-              onInput={(event) => change({ data: { approver: event.currentTarget.value } })}
-            />
-          )}
-        </FormField>
+        <Who
+          key={chosen.id}
+          label={say('Who approves', '承認する人')}
+          organization={organization}
+          value={chosen.data['approver'] ?? ''}
+          onChange={(approver) => change({ data: { approver } })}
+          isOpen
+        />
       )}
       {kind === 'condition' && (
         <>
