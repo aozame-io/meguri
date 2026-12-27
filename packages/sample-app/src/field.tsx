@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import { Choice, FormField, Select, TextArea, TextField } from '@najimu/ui/preact';
+import { Choice, ComboBox, FormField, Select, TextArea, TextField } from '@najimu/ui/preact';
 
 import type { Field as Column, Library } from './tables';
 import { CHOOSE, say } from './words';
@@ -30,7 +30,21 @@ export function Field({ field: { id: name, asks, isRequired, isWhole }, ...rest 
       {(control) => {
         if (asks === 'long')
           return <TextArea {...control} name={name} rows={3} defaultValue={value} />;
-        if (asks === 'row' || asks === 'name')
+        if (asks === 'name') {
+          const items = choices.map((one) => ({ id: one.value, title: one.title }));
+          // Somebody who has left stays where they were chosen
+          const chosen = items.find(({ id }) => id === value) ?? { id: value, title: value };
+          return (
+            <ComboBox
+              {...control}
+              name={name}
+              placeholder={CHOOSE}
+              items={items}
+              {...(value !== '' && { defaultValue: chosen })}
+            />
+          );
+        }
+        if (asks === 'row')
           return (
             <Select {...control} name={name}>
               <option value="">{CHOOSE}</option>
