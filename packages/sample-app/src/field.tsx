@@ -30,7 +30,7 @@ export function Field({ field: { id: name, asks, isRequired, isWhole }, ...rest 
       {(control) => {
         if (asks === 'long')
           return <TextArea {...control} name={name} rows={3} defaultValue={value} />;
-        if (asks === 'row')
+        if (asks === 'row' || asks === 'name')
           return (
             <Select {...control} name={name}>
               <option value="">{CHOOSE}</option>

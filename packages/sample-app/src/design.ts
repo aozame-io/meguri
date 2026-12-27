@@ -24,8 +24,11 @@ export const kindsFor = (tables: readonly Table[]): KindOf[] => [
     title: say(`Choose from “${title}”`, `「${title}」から選ぶ`),
   })),
 ];
-export const kindOf = ({ asks, refers }: Pick<Field, 'asks' | 'refers'>): string =>
-  refers === undefined ? asks : `${REFERS}${refers.table}`;
+export const kindOf = ({ asks, refers }: Pick<Field, 'asks' | 'refers'>): string => {
+  if (refers !== undefined) return `${REFERS}${refers.table}`;
+  // A database knows no organization: it keeps the name
+  return asks === 'name' ? 'text' : asks;
+};
 
 /** A title that none of them has: with a number behind it, if need be. */
 export function freeTitle(

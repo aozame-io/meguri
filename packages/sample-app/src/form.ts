@@ -33,6 +33,10 @@ export const PARTS: readonly StepKind[] = [
   part('time', say('Date and time', '日時')),
   part('yesNo', say('Yes or no', 'はい・いいえ'), 56),
   { ...part(CHOICE, say('Choice from the DB', 'DB から選ぶ')), data: { table: '' } },
+  {
+    ...part('name', say('Choice from the organization', '組織から選ぶ')),
+    data: { group: 'member' },
+  },
   { ...part(BUTTON, say('Button', 'ボタン'), 60), data: { flow: '' } },
   { ...part('stat', say('Number from the DB', '集計の数字'), 110), data: { table: '' } },
   { ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } },
@@ -51,6 +55,7 @@ const ASKS: Readonly<Record<string, Asks>> = {
   time: 'time',
   yesNo: 'yesNo',
   [CHOICE]: 'row',
+  name: 'name',
 };
 /** What a part asks for. A button asks for nothing, nor does what is only shown. */
 export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefined {
@@ -67,6 +72,7 @@ export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefin
         isKey: false,
         isNumbered: false,
         refers: asks === 'row' ? { table: data['table'] ?? '', field: '' } : undefined,
+        ...(asks === 'name' && { group: data['group'] ?? '' }),
         first: asks === 'yesNo' ? 'false' : '',
       };
 }
@@ -74,13 +80,14 @@ export const fieldsOn = ({ form }: Board): Field[] =>
   formOf(form).fields.flatMap((one) => fieldOf(one) ?? []);
 const buttonsOn = ({ form }: Board): FormField[] =>
   formOf(form).fields.filter(({ kind }) => kind === BUTTON);
-const partFor = ({ id, title, asks, isRequired, refers }: Field) => ({
+const partFor = ({ id, title, asks, isRequired, refers, group }: Field) => ({
   id,
   kind: asks === 'row' ? CHOICE : asks,
   text: title,
   data: {
     ...(isRequired && asks !== 'yesNo' && { required: 'true' }),
     ...(refers !== undefined && { table: refers.table }),
+    ...(group !== undefined && { group }),
   },
 });
 /** A board with those fields, and a button that begins the flow. With neither of them it is empty, and with null for the flow it only shows. */

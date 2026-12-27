@@ -16,6 +16,7 @@ import { Bar, Problems } from './bar';
 import { Field } from './field';
 import { boardFor, BUTTON, fieldOf, isShown, PARTS, rulesOfBoard } from './form';
 import { OneOf } from './oneOf';
+import { GROUPS } from './organization';
 import type { PartProps } from './part';
 import { Shown } from './shown';
 import { ShownSettings, type ShownSettingsProps } from './shownSettings';
@@ -107,6 +108,14 @@ function Settings({
         >
           {say('Required', '必須')}
         </Choice>
+      )}
+      {field?.group !== undefined && (
+        <OneOf
+          label={say('What is chosen', '何を選ぶか')}
+          value={field.group}
+          options={GROUPS}
+          onChoose={(group) => change({ data: { group } })}
+        />
       )}
       {field?.refers !== undefined && (
         <>

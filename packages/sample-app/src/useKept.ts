@@ -2,8 +2,9 @@
 import { readDiagram, writeDiagram, type Diagram } from 'meguri/preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
 
+import { NOBODY } from './organization';
 import { seed } from './seed';
-import type { Design, Fresh, Row, Run, Store, Values } from './store';
+import type { Design, Fresh, Organization, Row, Run, Store, Values } from './store';
 import { tablesOf, type Rows } from './tables';
 
 /** Fields and buttons beside each other. */
@@ -14,6 +15,7 @@ type Drawings = {
   readonly database: Diagram;
   readonly boards: All<Board>;
   readonly flows: All<Flow>;
+  readonly organization: Organization;
 };
 export type Loaded = Drawings & { readonly rows: Rows; readonly runs: readonly Run[] };
 
@@ -23,7 +25,8 @@ const eachOf = async <T, U>(all: All<T>, change: (one: T) => U | Promise<U>): Pr
       Object.entries(all).map(async ([id, one]) => [id, await change(one)] as const),
     ),
   );
-const written = ({ database, boards, flows }: Drawings): Design => ({
+const written = ({ database, boards, flows, organization }: Drawings): Design => ({
+  organization,
   database: writeDiagram(database),
   boards: Object.fromEntries(
     Object.entries(boards).map(([id, { name, form }]) => [id, { name, form: writeDiagram(form) }]),
@@ -55,7 +58,8 @@ export async function load(store: Store): Promise<Loaded> {
   const rows = await Promise.all(
     tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
   );
-  return { database, boards, flows, rows: Object.fromEntries(rows), runs };
+  const { organization = NOBODY } = design;
+  return { database, boards, flows, organization, rows: Object.fromEntries(rows), runs };
 }
 
 /** With another one under that id, or without it. */
@@ -104,6 +108,7 @@ export function useKept(store: Store, loaded: Loaded) {
       /** Tries again to keep the drawings. */
       write,
       changeDatabase: (database: Diagram): void => change({ database }),
+      changeOrganization: (organization: Organization): void => change({ organization }),
       /** Without a board, it is taken away. What its buttons began goes on. */
       changeBoard: (id: string, board?: Board): void =>
         change({ boards: changed(latestRef.current.boards, id, board) }),

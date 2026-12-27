@@ -26,7 +26,10 @@ function Pages({ store, loaded }: AppProps) {
   const [open, setOpen] = useState<Readonly<Partial<Record<Part, string>>>>({});
   const [isEdited, setIsEdited] = useState(false);
   const tables = useMemo(() => tablesOf(kept.database), [kept.database]);
-  const library = useMemo(() => libraryOf(tables, kept.rows), [tables, kept.rows]);
+  const library = useMemo(
+    () => libraryOf(tables, kept.rows, kept.organization),
+    [tables, kept.rows, kept.organization],
+  );
   const openIn = (where: Part, id?: string): void => {
     setPart(where);
     setOpen(({ [where]: _before, ...others }) =>

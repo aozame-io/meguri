@@ -36,12 +36,24 @@ export type Run = {
 /** A row to be. */
 export type Fresh = { readonly table: string; readonly values: Values };
 
+export type Unit = { readonly id: string; readonly name: string; readonly parent?: string };
+export type Member = {
+  readonly id: string;
+  readonly name: string;
+  readonly unit?: string;
+  /** What they are there: `Director`. */
+  readonly title?: string;
+};
+export type Organization = { readonly units: readonly Unit[]; readonly members: readonly Member[] };
+
 /** The drawings, as the text of their files. */
 export type Design = {
   readonly database: string;
   /** By their ids. What a button of a board begins is in its form. */
   readonly boards: Readonly<Record<string, { readonly name: string; readonly form: string }>>;
   readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;
+  /** Missing where nobody made one. */
+  readonly organization?: Organization;
 };
 
 export type Store = {
