@@ -2,6 +2,26 @@ body {
   margin: 0;
 }
 
+/* On a phone only what is between the bars is scrolled. The page itself never is, so no bounce or address bar moves the menu at the lower end. */
+@media (width <= 760px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  div:has(> main) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 h2,
 p,
 ul,
@@ -127,6 +147,23 @@ h2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--najimu-space-s);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bound {
+  display: flex;
+  gap: var(--najimu-space-s);
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .plot {
@@ -305,9 +342,7 @@ dd {
 /* At the lower end, so that nothing moves when it comes */
 .pending {
   position: sticky;
-
-  /* On a phone the pages are at the lower end */
-  bottom: calc(var(--najimu-space-m) + var(--tabs-height, 0px) + var(--najimu-safe-bottom, 0px));
+  bottom: calc(var(--najimu-space-m) + var(--najimu-safe-bottom));
   z-index: var(--najimu-layer-sticky);
   background: var(--najimu-surface);
   border-radius: var(--najimu-radius-m);
@@ -375,6 +410,13 @@ dd {
   height: auto;
   text-align: start;
   white-space: normal;
+}
+
+/* On a phone the menu is below it already */
+@media (width <= 760px) {
+  .pending {
+    bottom: var(--najimu-space-m);
+  }
 }
 
 @media (width < 800px) {

@@ -106,7 +106,12 @@ describe('with any store', () => {
     button('Go').click();
     await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
     await press('Flows');
-    expect(titles()).toEqual(['Approve an expense', 'Keep a member', 'New table']);
+    expect(titles()).toEqual([
+      'Approve an expense',
+      'Approve an urgent expense',
+      'Keep a member',
+      'New table',
+    ]);
     await press('Open: New table');
     await press('Begin it here');
     fill(['Second', '']);
@@ -152,11 +157,12 @@ describe('with any store', () => {
     await press('Open: For you');
     const parts = (): string[] =>
       all('.shown').map((part) =>
-        [part.querySelector('h2'), ...part.querySelectorAll('tbody a')]
+        [part.querySelector('h2'), ...part.querySelectorAll('tbody a, .choices a')]
           .map((el) => el?.textContent)
           .join(' | '),
       );
     expect(parts()).toEqual([
+      'Forms | Claim an expense | Add a member',
       'Waits for you | Train to Osaka',
       'Sent by you | Monitor',
       'Your expenses | Book on tests | Train to Sendai | Keyboard',
@@ -164,6 +170,7 @@ describe('with any store', () => {
     ]);
     await use('Mika Sato (Team lead)');
     expect(parts()).toEqual([
+      'Forms | Claim an expense | Add a member',
       'Waits for you | Book on type',
       'Sent by you | Bus to a client | Train to Osaka',
       'Your expenses | Bus to a client | Bus to a client | Train to Nagoya',
@@ -174,7 +181,9 @@ describe('with any store', () => {
     await waitFor(() => one('[role="status"]').textContent === 'Done');
     await press('Back');
     expect(heading()).toBe('For you');
-    expect(parts()[0]).toBe('Waits for you');
+    expect(parts()[1]).toBe('Waits for you');
+    await press('Claim an expense');
+    expect(heading()).toBe('Claim an expense');
   });
 
   test('somebody comes into the organization, and the flows go on without it', async () => {

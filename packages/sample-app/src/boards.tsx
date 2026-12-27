@@ -7,7 +7,7 @@ import { formOf } from 'meguri/preact';
 
 import { Filling } from './board';
 import { BoardMaker } from './boardMaker';
-import { begins, fieldsOn } from './form';
+import { fieldsOn } from './form';
 import { Listing } from './listing';
 import { copyOf, newBoard, newFlow, newTable } from './make';
 import { More } from './more';
@@ -77,17 +77,12 @@ export function Boards(props: PartProps) {
         </Head>
         <Listing
           label={PLACE_NAMES.board}
-          heads={[say('Flows of its buttons', 'ボタンで流すフロー')]}
+          heads={[]}
           items={Object.entries(kept.boards).map(([id, one]) => ({
             id,
             name: one.name,
             href: linkTo({ part: 'board', id }),
-            says: [
-              Object.entries(kept.flows)
-                .filter(([flow]) => begins(one, flow))
-                .map(([, { name }]) => name)
-                .join(say(', ', '、')) || '—',
-            ],
+            says: [],
           }))}
           none={say('There is no board yet.', 'まだボードがありません。')}
           renderMore={renderMore}

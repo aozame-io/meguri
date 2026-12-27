@@ -71,7 +71,7 @@ export function begun(
       wrong: {},
       text: say(
         'No flow is chosen for this button yet. Choose one under “Edit”.',
-        'このボタンで流すフローが、まだ選ばれていません。「編集」で選べます。',
+        'このボタンで始めるフローが、まだ選ばれていません。「編集」で選べます。',
       ),
     };
   const way = workflowOf(flow.drawing);

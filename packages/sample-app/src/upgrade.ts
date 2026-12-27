@@ -1,8 +1,9 @@
 /** What a newer app does to what an older one has kept, so that nobody loses it. */
-import { readDiagram } from 'meguri/preact';
+import { readDiagram, workflowOf } from 'meguri/preact';
 
 import { PEOPLE_BOARD } from './route';
-import { boardForYou, boardOfPeople, PEOPLE_NAME } from './seedBoards';
+import { boardForYou, boardOfPeople, PEOPLE_NAME, withForms, withUrgent } from './seedBoards';
+import { flowOfUrgent, URGENT_NAME } from './seedFlows';
 import type { Design } from './store';
 import { tablesOf } from './tables';
 import { say } from './words';
@@ -21,17 +22,41 @@ async function withPageForYou(design: Design): Promise<Design> {
   return { ...design, boards: { ...design.boards, you } };
 }
 
-/** The organization had a page of its own until version 6. */
-const withPeople = (design: Design): Design =>
-  Object.hasOwn(design.boards, PEOPLE_BOARD)
+/** The first board for expenses has two buttons since version 6, each with a flow of its own. */
+async function withTwoButtons(design: Design): Promise<Design> {
+  const { claims } = design.boards;
+  const { approvals } = design.flows;
+  if (claims === undefined || approvals === undefined) return design;
+  const { steps } = workflowOf(await readDiagram(approvals.drawing));
+  const table = steps.find(({ kind }) => kind === 'save')?.data['table'] ?? '';
+  const form = await withUrgent(claims.form);
+  return form === claims.form
     ? design
     : {
         ...design,
-        boards: { ...design.boards, [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople() } },
+        boards: { ...design.boards, claims: { ...claims, form } },
+        flows: { ...design.flows, urgent: { name: URGENT_NAME, drawing: flowOfUrgent(table) } },
       };
+}
+
+/** With version 6 the organization, which had a page of its own, is a board, and the page for each one begins with the forms. */
+async function withParts(design: Design): Promise<Design> {
+  const { you } = design.boards;
+  return {
+    ...design,
+    boards: {
+      ...design.boards,
+      ...(you && { you: { ...you, form: await withForms(you.form) } }),
+      [PEOPLE_BOARD]: design.boards[PEOPLE_BOARD] ?? { name: PEOPLE_NAME, form: boardOfPeople() },
+    },
+  };
+}
 
 export async function upgraded(design: Design): Promise<Design> {
   const { version = 4 } = design;
   const next = version < 5 ? await withPageForYou(design) : design;
-  return { ...(version < 6 ? withPeople(next) : next), version: VERSION };
+  return {
+    ...(version < 6 ? await withTwoButtons(await withParts(next)) : next),
+    version: VERSION,
+  };
 }

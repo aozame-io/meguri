@@ -52,7 +52,11 @@ export function useRoute(): readonly [Route, (next: Route) => void] {
   }, []);
   const address = linkTo(route);
   // Another page begins at its top
-  useEffect(() => scrollTo(0, 0), [address]);
+  useEffect(() => {
+    scrollTo(0, 0);
+    // On a phone it is the part between the bars that is scrolled
+    document.querySelector('main')?.scrollTo(0, 0);
+  }, [address]);
   const go = useCallback((next: Route): void => {
     location.hash = linkTo(next);
     setRoute(next);

@@ -4,10 +4,10 @@
 import { Button, Choice } from '@najimu/ui/preact';
 import type { StepData } from 'meguri/preact';
 
-import { RUNS } from './form';
+import { BOARDS, RUNS } from './form';
 import { OneOf } from './oneOf';
 import type { PartProps } from './part';
-import { WHOSE } from './state';
+import { WHICH, WHOSE } from './state';
 import { askedBy, groupsIn, groupsOf, hiddenIn, numbersOf } from './summary';
 import type { Field, Table } from './tables';
 import type { Board, Flow } from './useKept';
@@ -141,6 +141,15 @@ export function ShownSettings(props: ShownSettingsProps) {
   const { kind, data, tables, library, onChange } = props;
   const { table, way, of, by, where, is } = askedBy(data, tables);
   if (kind === RUNS) return <RunsSettings {...props} />;
+  if (kind === BOARDS)
+    return (
+      <OneOf
+        label={say('Which are shown', '表示するもの')}
+        value={data['which'] ?? ''}
+        options={WHICH}
+        onChoose={(which) => onChange({ which })}
+      />
+    );
   return (
     <>
       <OneOf

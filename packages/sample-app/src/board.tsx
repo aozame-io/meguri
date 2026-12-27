@@ -7,7 +7,7 @@ import { useRef, useState } from 'preact/hooks';
 
 import { Field } from './field';
 import { waitsFor } from './flow';
-import { fieldOf, isShown } from './form';
+import { BUTTON, fieldOf, isShown } from './form';
 import type { PartProps } from './part';
 import type { Seen } from './rowsPart';
 import { begun, stuckAt } from './run';
@@ -33,17 +33,24 @@ export function Filling({ id, board, run, user, kept, tables, library, hrefFor, 
   const [says, setSays] = useState('');
   /** How often it was used: after each time the fields are empty again. */
   const [times, setTimes] = useState(0);
-  const [isBusy, setIsBusy] = useState(false);
+  /** The button that is at work. There can be several, each with its own flow. */
+  const [busy, setBusy] = useState<string>();
   const ref = useRef<HTMLFormElement>(null);
   // Not only out of sight: what is for others is not asked for either
   const all = formOf(board.form);
   const parts = {
     ...all,
-    fields: all.fields.filter(({ data }) => isFor(kept.organization, user, data['for'])),
+    fields: all.fields.filter(
+      ({ kind, data }) =>
+        isFor(kept.organization, user, data['for']) &&
+        // What was sent back goes on in the flow that it is in
+        (run === undefined || kind !== BUTTON || data['flow'] === run.flow),
+    ),
   };
   const fields = parts.fields.flatMap((part) => fieldOf(part) ?? []);
-  const press = async (flow: string): Promise<void> => {
-    if (ref.current === null || isBusy) return;
+  const first = parts.fields.find(({ kind }) => kind === BUTTON);
+  const press = async (button: string, flow = ''): Promise<void> => {
+    if (ref.current === null || busy !== undefined) return;
     const values = valuesIn(ref.current, fields);
     const next = begun(
       { by: user?.name, board: id, flow, fields, values, before: run },
@@ -59,9 +66,9 @@ export function Filling({ id, board, run, user, kept, tables, library, hrefFor, 
       return;
     }
     setWrong({});
-    setIsBusy(true);
+    setBusy(button);
     const isKept = await kept.putRun(next.run, next.fresh);
-    setIsBusy(false);
+    setBusy(undefined);
     // The page says itself that it failed
     setSays('');
     if (!isKept) return;
@@ -106,9 +113,9 @@ export function Filling({ id, board, run, user, kept, tables, library, hrefFor, 
           const field = fieldOf(part);
           return field === undefined ? (
             <Button
-              tone="primary"
-              busy={isBusy}
-              onClick={() => void press(part.data['flow'] ?? '')}
+              {...(part === first && { tone: 'primary' })}
+              busy={busy === part.id}
+              onClick={() => void press(part.id, part.data['flow'])}
             >
               {part.text}
             </Button>

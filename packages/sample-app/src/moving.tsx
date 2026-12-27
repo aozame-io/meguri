@@ -143,7 +143,7 @@ export function Moving({ kept, by, next, name, lacking, onApply, ...rest }: Prop
             {code !== undefined && (
               <div>
                 <Button busy={isRunning} onClick={() => void runCode(code)}>
-                  {say('Try it on a copy', '試しに流す')}
+                  {say('Try it on a copy', '写しで試す')}
                 </Button>
               </div>
             )}
@@ -151,7 +151,7 @@ export function Moving({ kept, by, next, name, lacking, onApply, ...rest }: Prop
               <Muted>
                 {say(
                   'It can be applied when a trial has worked.',
-                  '試しに流して問題がなければ、反映できます。',
+                  '写しで試して問題がなければ、反映できます。',
                 )}
               </Muted>
             ) : (

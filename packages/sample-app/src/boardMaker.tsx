@@ -4,6 +4,7 @@
 import { Button, Choice, FormField, Muted, TextField } from '@najimu/ui/preact';
 import {
   DiagramCanvas,
+  formOf,
   useCanvas,
   type Canvas,
   type Diagram,
@@ -13,7 +14,7 @@ import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems, Taking } from './bar';
 import { Field } from './field';
-import { boardFor, BUTTON, fieldOf, isFromTable, isShown, PARTS, rulesOfBoard, RUNS } from './form';
+import { boardFor, BUTTON, fieldOf, isShown, PARTS, PEOPLE, rulesOfBoard } from './form';
 import { OneOf } from './oneOf';
 import { GROUPS } from './organization';
 import { Palette } from './palette';
@@ -47,8 +48,8 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
         <Problems canvas={canvas} />
         <Muted>
           {say(
-            'Press a part, and it comes to the board. Drag it to its place, or press it to change it. With a finger, hold it first to drag it.',
-            'パーツを押すと、ボードに入ります。ドラッグで並べ替え、押すと設定を変えられます。指では、長押ししてからドラッグします。',
+            'Press a part, and it comes to the board. Drag it to its place, or press it to change it. With a finger, hold it first to drag it. There can be several buttons, each with a flow of its own.',
+            'パーツを押すと、ボードに入ります。ドラッグで並べ替え、押すと設定を変えられます。指では、長押ししてからドラッグします。ボタンはいくつでも置けて、それぞれに別のフローを選べます。',
           )}
         </Muted>
       </>
@@ -74,7 +75,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
           />
         )}
       </FormField>
-      {(isFromTable(chosen) || chosen.kind === RUNS) && (
+      {isShown(chosen) && chosen.kind !== PEOPLE && (
         <ShownSettings
           kind={chosen.kind}
           data={data}
@@ -90,7 +91,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
       {chosen.kind === BUTTON && (
         <>
           <OneOf
-            label={say('Flow that a press begins', '押したときに流すフロー')}
+            label={say('Flow that a press begins', '押したときに始めるフロー')}
             value={flow}
             options={[
               ['', CHOOSE],
@@ -180,6 +181,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
 function onBoard(
   { library, kept, user }: Pick<PartProps, 'library' | 'kept' | 'user'>,
   step: WorkflowStep,
+  isFirst: boolean,
 ) {
   const field = fieldOf(step);
   if (field === undefined && !isShown(step) && step.kind !== BUTTON) return null;
@@ -195,7 +197,15 @@ function onBoard(
           choices={library.choicesOf(field)}
         />
       )}
-      {step.kind === BUTTON && <Button tone="primary">{step.text}</Button>}
+      {step.kind === BUTTON && (
+        <div className="bound">
+          <Button {...(isFirst && { tone: 'primary' })}>{step.text}</Button>
+          {/* Which flow each of them begins is seen without opening its settings */}
+          <Muted>
+            {`→ ${kept.flows[step.data['flow'] ?? '']?.name ?? say('no flow yet', 'フローは未設定')}`}
+          </Muted>
+        </div>
+      )}
     </div>
   );
 }
@@ -210,6 +220,8 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
   const { flows } = kept;
   const canvas = useCanvas();
   const workflow = useMemo(() => rulesOfBoard(library.sources, flows), [library, flows]);
+  // The one that stands out, as on the board itself
+  const first = formOf(diagram).fields.find(({ kind }) => kind === BUTTON)?.id;
   return (
     <div className="maker">
       <Palette canvas={canvas} kinds={PARTS} />
@@ -226,7 +238,7 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
           diagram={diagram}
           onChange={onChange}
           workflow={workflow}
-          content={(step) => onBoard({ library, kept, user }, step)}
+          content={(step) => onBoard({ library, kept, user }, step, step.id === first)}
         />
       </div>
       <div className="settings">
