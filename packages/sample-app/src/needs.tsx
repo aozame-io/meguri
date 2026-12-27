@@ -56,8 +56,8 @@ export function Needs({ plan: { needs, notes }, library }: { plan: Plan; library
       {needs.length > 0 && (
         <Muted>
           {say(
-            'What you leave out stays empty. The rest of the data stays as it is.',
-            '入れないと、空になります。ほかのデータはそのままです。',
+            'What you leave out is empty then. The rest of the data stays as it is.',
+            '入れないと、空になります。必須の項目には入れてください。ほかのデータはそのままです。',
           )}
         </Muted>
       )}

@@ -1089,6 +1089,17 @@ const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail
 await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
 ```
 
+`writeSqlChanges` は、同じ図の 2 つの時点の違いだけを、PostgreSQL のマイグレーションとして書きます。テーブルと列は id で見分けるので、名前を変えたものは改名になり、行は残ります。全体が 1 つのトランザクションに入ります。データを移す文を自分で足す場所には、コメントが入ります。そこでは新しい列がもうあり、古い列もまだあります（名前は元のままか、うしろに `__gone` が付きます）。キーの名前は、`writeSql` で作ったときのように、PostgreSQL が付けるものにそろえておいてください。
+
+```ts file=sql-changes.ts
+import { writeSqlChanges, type Diagram } from 'meguri/react';
+
+export const migrationOf = (before: Diagram, after: Diagram) => ({
+  up: writeSqlChanges(before, after),
+  down: writeSqlChanges(after, before),
+});
+```
+
 `databaseOf` は、ページのテーブルをデータで返します。テーブルから入力フォームを作るアプリなどに使えます。各テーブルには `name`、`note`、`columns` があり、どの列がどの列を参照するかは `references` に入ります。テーブルと列の id は、名前を変えても同じです。
 
 ```ts file=tables.ts

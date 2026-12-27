@@ -115,6 +115,7 @@ export {
   writeLibrary,
   writeMermaid,
   writeSql,
+  writeSqlChanges,
 } from '@meguri-dev/core';
 export type { WorkflowOptions } from './workflow';
 

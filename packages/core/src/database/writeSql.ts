@@ -27,7 +27,7 @@ const actionOn = (when: string, what = ''): string => {
   return ACTIONS.has(action) ? ` ON ${when} ${action}` : '';
 };
 /** The columns that are unique together or in one index, each with those in their order. */
-function groupsIn(
+export function groupsIn(
   columns: readonly Column[],
   kind: 'UK' | 'IX',
 ): { readonly key: string; readonly ids: readonly string[] }[] {
@@ -48,7 +48,8 @@ function groupsIn(
   });
 }
 
-function writer(dialect: Dialect, { tables, references }: Database) {
+/** What a part of SQL takes from the tables: how each of them is written in the words of one database. */
+export function wordsFor(dialect: Dialect, { tables, references }: Database) {
   const sign = dialect === 'mysql' ? '`' : '"';
   const quoted = (name: string): string =>
     /^[a-z_][a-z0-9_]*$/u.test(name) && !TAKEN.has(name)
@@ -136,8 +137,9 @@ function writer(dialect: Dialect, { tables, references }: Database) {
       /^(?:tiny|medium|long)?(?:text|blob)/iu.test(typeIn(dialect, column).type);
     return `${listed([id])}${isLong === true ? '(255)' : ''}`;
   };
+  const made = tables.filter(({ name, columns: own }) => name !== '' && own.length > 0);
   const named = new Set<string>();
-  const indexes = (table: DataTable): string[] =>
+  const indexes = made.flatMap((table) =>
     groupsIn(
       table.columns.filter(({ name }) => name !== ''),
       'IX',
@@ -149,12 +151,38 @@ function writer(dialect: Dialect, { tables, references }: Database) {
         whole,
         ...Array.from({ length: named.size }, (_, i) => `${whole}_${String(i + 2)}`),
       ];
-      const name = free.find((one) => !named.has(one)) ?? whole;
-      named.add(name);
-      return `CREATE INDEX ${quoted(`${name}_idx`)} ON ${nameOf(table)} (${ids.map(begun).join(', ')});`;
-    });
+      const own = free.find((one) => !named.has(one)) ?? whole;
+      named.add(own);
+      const name = `${own}_idx`;
+      return {
+        table,
+        ids,
+        name,
+        text: `CREATE INDEX ${quoted(name)} ON ${nameOf(table)} (${ids.map(begun).join(', ')});`,
+      };
+    }),
+  );
+  return {
+    made,
+    known,
+    indexes,
+    byId,
+    columns,
+    quoted,
+    nameOf,
+    listed,
+    foreign,
+    columnLine,
+    create,
+    comments,
+  };
+}
 
-  const made = tables.filter(({ name, columns: own }) => name !== '' && own.length > 0);
+function writer(dialect: Dialect, database: Database): string {
+  const { made, known, indexes, byId, nameOf, foreign, create, comments } = wordsFor(
+    dialect,
+    database,
+  );
   const added = known.flatMap((one) => {
     const child = byId.get(one.from);
     return child === undefined || dialect === 'sqlite'
@@ -164,7 +192,7 @@ function writer(dialect: Dialect, { tables, references }: Database) {
   return [
     ...made.map(create),
     ...(added.length === 0 ? [] : [added.join('\n')]),
-    ...[made.flatMap(indexes)].filter((all) => all.length > 0).map((all) => all.join('\n')),
+    ...(indexes.length === 0 ? [] : [indexes.map(({ text }) => text).join('\n')]),
     ...(dialect === 'postgres' ? made.map(comments).filter((all) => all.length > 0) : []).map(
       (all) => all.join('\n'),
     ),

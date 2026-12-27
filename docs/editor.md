@@ -1545,6 +1545,19 @@ const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail
 await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
 ```
 
+`writeSqlChanges` writes only what changed between two states of a drawing, as a migration for PostgreSQL. Tables and columns are known by their ids, so one with another
+name is renamed and keeps its rows. All of it is in one transaction. A comment marks the place for statements of your own that move data: the new columns are there by then, and the old ones
+still too, under their old name or with `__gone` behind it. The keys have to have the names that PostgreSQL gives them, as after `writeSql`.
+
+```ts file=sql-changes.ts
+import { writeSqlChanges, type Diagram } from 'meguri/react';
+
+export const migrationOf = (before: Diagram, after: Diagram) => ({
+  up: writeSqlChanges(before, after),
+  down: writeSqlChanges(after, before),
+});
+```
+
 `databaseOf` gives the tables of a page as data, such as for an app that makes its forms from them: each with its `name`, `note` and `columns`, and
 which columns refer to which in `references`. The ids of tables and columns stay the same when they are renamed.
 

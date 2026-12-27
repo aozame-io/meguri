@@ -1089,6 +1089,17 @@ const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail
 await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
 ```
 
+`writeSqlChanges` 只写出同一张图在两个时间点之间的差别，作为 PostgreSQL 的迁移。表和列按 id 识别，因此改了名称的会被重命名，数据行保留。全部内容在一个事务中。需要自己添加语句来移动数据的位置有一行注释：到那里时新列已经存在，旧列也还在（名称不变，或在后面加上 `__gone`）。键的名称必须是 PostgreSQL 自动给出的名称，就像用 `writeSql` 创建时那样。
+
+```ts file=sql-changes.ts
+import { writeSqlChanges, type Diagram } from 'meguri/react';
+
+export const migrationOf = (before: Diagram, after: Diagram) => ({
+  up: writeSqlChanges(before, after),
+  down: writeSqlChanges(after, before),
+});
+```
+
 `databaseOf` 以数据形式返回页面上的表，例如供根据表生成表单的应用使用。每个表有 `name`、`note` 和 `columns`，哪些列引用哪些列则在 `references` 中。重命名后，表和列的 id 保持不变。
 
 ```ts file=tables.ts

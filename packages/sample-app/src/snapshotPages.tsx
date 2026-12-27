@@ -11,8 +11,8 @@ import {
   Notice,
   TextField,
 } from '@najimu/ui/preact';
-import { readDiagram, type Diagram } from 'meguri/preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import type { Diagram } from 'meguri/preact';
+import { useId, useRef } from 'preact/hooks';
 
 import { Changes } from './changes';
 import { changesIn } from './draft';
@@ -22,6 +22,7 @@ import { Head, type PartProps } from './part';
 import { linkTo } from './route';
 import type { Snapshot } from './store';
 import { tablesOf } from './tables';
+import { useDiagram } from './useDiagram';
 import { usersOf } from './users';
 import { lostIn } from './views';
 import { lang, NAME, say } from './words';
@@ -30,6 +31,7 @@ export const SNAPSHOTS = 'snapshots';
 const LIST = { part: 'database', view: SNAPSHOTS } as const;
 const BEFORE: Readonly<Record<Exclude<Snapshot['why'], 'hand'>, string>> = {
   apply: say('Before changes were applied', '変更を反映する前'),
+  back: say('Before a migration was taken back', 'マイグレーションを戻す前'),
   delete: say('Before a table was deleted', 'テーブルを削除する前'),
   restore: say('Before going back', '前の状態に戻す前'),
 };
@@ -191,17 +193,6 @@ function Read({
 
 export function OneSnapshot(props: PartProps & { snapshot: Snapshot }) {
   const { database: text } = props.snapshot;
-  const [database, setDatabase] = useState<Diagram>();
-  useEffect(() => {
-    let isLeft = false;
-    const read = async (): Promise<void> => {
-      const found = await readDiagram(text);
-      if (!isLeft) setDatabase(found);
-    };
-    void read();
-    return () => {
-      isLeft = true;
-    };
-  }, [text]);
+  const database = useDiagram(text);
   return database === undefined ? null : <Read {...props} database={database} />;
 }

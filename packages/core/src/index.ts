@@ -25,6 +25,7 @@ export {
   type DataTable,
   type Reference,
 } from './database/tables';
+export { writeSqlChanges } from './database/sqlChanges';
 export { type SqlOptions, writeSql } from './database/writeSql';
 export { changeTables, type TableChanges } from './editor/changeTables';
 export { readDrawio } from './file/read';
