@@ -14,9 +14,12 @@ import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems } from './bar';
 import { Field } from './field';
-import { boardFor, BUTTON, fieldOf, PARTS, rulesOfBoard } from './form';
+import { boardFor, BUTTON, fieldOf, isShown, PARTS, rulesOfBoard } from './form';
+import { OneOf } from './oneOf';
 import type { PartProps } from './part';
-import type { Library } from './tables';
+import { Shown } from './shown';
+import { ShownSettings } from './shownSettings';
+import type { Library, Table } from './tables';
 import type { Flow } from './useKept';
 import { CANVAS_WORDS, CHOOSE, DELETE, say } from './words';
 
@@ -26,31 +29,6 @@ type Known = Pick<PartProps, 'tables' | 'onEdit'> & {
   onFlow: (isSaving: boolean) => string;
   onTable: (title: string) => string;
 };
-type OneOfProps = {
-  label: string;
-  value: string;
-  options: readonly (readonly [id: string, title: string])[];
-  onChoose: (id: string) => void;
-};
-function OneOf({ label, value, options, onChoose }: OneOfProps) {
-  return (
-    <FormField label={label}>
-      {(control) => (
-        <Select
-          {...control}
-          value={value}
-          onChange={(event) => onChoose(event.currentTarget.value)}
-        >
-          {options.map(([id, title]) => (
-            <option key={id} value={id}>
-              {title}
-            </option>
-          ))}
-        </Select>
-      )}
-    </FormField>
-  );
-}
 function Settings({ canvas, tables, flows, onFlow, onTable, onEdit }: Known & { canvas: Canvas }) {
   const { chosen, change, remove, columns = 1, problems } = canvas;
   if (chosen === undefined || !('kind' in chosen)) return <Problems canvas={canvas} />;
@@ -61,7 +39,7 @@ function Settings({ canvas, tables, flows, onFlow, onTable, onEdit }: Known & { 
   return (
     <>
       <FormField
-        label={field === undefined ? say('What is on it', 'ボタンの文字') : say('Name', '名前')}
+        label={chosen.kind === BUTTON ? say('What is on it', 'ボタンの文字') : say('Name', '名前')}
       >
         {(control) => (
           <TextField
@@ -71,7 +49,15 @@ function Settings({ canvas, tables, flows, onFlow, onTable, onEdit }: Known & { 
           />
         )}
       </FormField>
-      {field === undefined ? (
+      {isShown(chosen) && (
+        <ShownSettings
+          kind={chosen.kind}
+          data={data}
+          tables={tables}
+          onChange={(next) => change({ data: next })}
+        />
+      )}
+      {chosen.kind === BUTTON && (
         <>
           <OneOf
             label={say('Flow that a press begins', '押したときに流すフロー')}
@@ -97,16 +83,15 @@ function Settings({ canvas, tables, flows, onFlow, onTable, onEdit }: Known & { 
             </>
           )}
         </>
-      ) : (
-        field.asks !== 'yesNo' && (
-          <Choice
-            type="checkbox"
-            checked={isRequired}
-            onChange={() => change({ data: { required: isRequired ? undefined : 'true' } })}
-          >
-            {say('Required', '必須')}
-          </Choice>
-        )
+      )}
+      {field !== undefined && field.asks !== 'yesNo' && (
+        <Choice
+          type="checkbox"
+          checked={isRequired}
+          onChange={() => change({ data: { required: isRequired ? undefined : 'true' } })}
+        >
+          {say('Required', '必須')}
+        </Choice>
       )}
       {field?.refers !== undefined && (
         <>
@@ -145,7 +130,13 @@ function Settings({ canvas, tables, flows, onFlow, onTable, onEdit }: Known & { 
 }
 
 /** A part as it will be. */
-function onBoard(library: Library, step: WorkflowStep) {
+function onBoard(tables: readonly Table[], library: Library, step: WorkflowStep) {
+  if (isShown(step))
+    return (
+      <div className="asked">
+        <Shown part={step} tables={tables} library={library} />
+      </div>
+    );
   const field = fieldOf(step);
   if (field !== undefined)
     return (
@@ -216,7 +207,7 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
           diagram={diagram}
           onChange={onChange}
           workflow={workflow}
-          content={(step) => onBoard(library, step)}
+          content={(step) => onBoard(tables, library, step)}
         />
         <div className="settings">
           <Settings key={canvas.chosen?.id} canvas={canvas} {...known} />

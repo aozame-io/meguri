@@ -81,6 +81,34 @@ label.row select {
   max-width: 760px;
 }
 
+.form.wide {
+  max-width: none;
+}
+
+.shown {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-s);
+  align-content: start;
+  height: 100%;
+  padding: var(--najimu-space-m);
+  background: var(--najimu-surface);
+  border-radius: var(--najimu-radius-m);
+}
+
+.shown th,
+.shown td {
+  max-width: 16em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plot {
+  min-height: 240px;
+}
+
 /* Beside each other, as far as there is room */
 .making,
 .fields {

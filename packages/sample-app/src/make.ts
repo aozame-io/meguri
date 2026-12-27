@@ -1,7 +1,8 @@
 /** What the lists and the other parts make anew. Each of the three can be made from any of them, and does without the others. */
 import { freeTitle, withTableFor } from './design';
 import { flowFrom } from './flow';
-import { boardFor } from './form';
+import { boardFor, dashboardFor } from './form';
+import type { Row } from './store';
 import type { Field, Table } from './tables';
 import type { Kept } from './useKept';
 import { say } from './words';
@@ -20,6 +21,20 @@ export function newBoard(
   const id = crypto.randomUUID();
   const name = freeTitle(title, Object.values(boards));
   changeBoard(id, { name, form: boardFor(fields, flow) });
+  return id;
+}
+/** A new board that shows what is in the table. Returns its id. */
+export function newDashboard(
+  { boards, changeBoard }: Drawings,
+  table: Table,
+  rows: readonly Row[],
+): string {
+  const id = crypto.randomUUID();
+  const title = say(`Dashboard: ${table.title}`, `${table.title}のダッシュボード`);
+  changeBoard(id, {
+    name: freeTitle(title, Object.values(boards)),
+    form: dashboardFor(table, rows),
+  });
   return id;
 }
 /** A new flow, which saves in the table if there is one. Returns its id. */

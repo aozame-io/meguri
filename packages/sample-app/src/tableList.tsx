@@ -10,7 +10,7 @@ import { Fields } from './fields';
 import { savesIn } from './flow';
 import { choosesFrom } from './form';
 import { Listing, Making, Removing } from './listing';
-import { newBoard, newFlow, newTable } from './make';
+import { newBoard, newDashboard, newFlow, newTable } from './make';
 import { Heading, Views, type PartProps } from './part';
 import { Data } from './rows';
 import { askedOf, type Table } from './tables';
@@ -98,6 +98,11 @@ export function Tables(props: PartProps) {
             }}
           >
             {say('Make a board for it', 'このテーブルに入れるボードを作る')}
+          </Button>
+          <Button
+            onClick={() => onEdit('board', newDashboard(kept, opened, library.rowsOf(opened.id)))}
+          >
+            {say('Make a dashboard of it', 'このテーブルのダッシュボードを作る')}
           </Button>
           <Button onClick={() => onEdit('flow', newFlow(kept, opened.title, opened.id))}>
             {say('Make a flow for it', 'このテーブルに保存するフローを作る')}

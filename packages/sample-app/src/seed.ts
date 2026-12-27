@@ -8,7 +8,7 @@ import {
 } from 'meguri/preact';
 
 import { drawn } from './flow';
-import { BUTTON, PARTS } from './form';
+import { BUTTON, dashboardFor, PARTS } from './form';
 import type { Said, Store, Values } from './store';
 import { tablesOf, type Table } from './tables';
 import { NO, say, YES } from './words';
@@ -134,6 +134,27 @@ type Claim = {
   readonly isReturned?: boolean;
 };
 
+/** What was kept in the months before: for what, who, which category, how much, and how many months ago. */
+const PAST: readonly (readonly [string, string, string, number, number])[] = [
+  [say('Train to Nagoya', '名古屋出張の新幹線'), '1', '1', 220, 4],
+  [say('Book on colors', '色の本'), '2', '2', 41, 4],
+  [say('Keyboard', 'キーボード'), '3', '3', 180, 3],
+  [say('Bus to a client', '取引先へのバス代'), '1', '1', 5, 3],
+  [say('Tickets for a fair', '展示会の入場券'), '2', '2', 30, 2],
+  [say('Desk lamp', 'デスクライト'), '2', '3', 65, 2],
+  [say('Train to Sendai', '仙台出張の新幹線'), '3', '1', 230, 1],
+  [say('Book on tests', 'テストの本'), '3', '2', 38, 1],
+];
+/** The amounts are in the money of the language. */
+const UNIT = Number(say('1', '100'));
+const dayBefore = (months: number): string => {
+  const now = new Date();
+  // The same day may not be there in a shorter month
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth() - months, 15))
+    .toISOString()
+    .slice(0, 10);
+};
+
 /** The number of a row is nobody's to fill in, so the columns begin behind it. */
 const rowIn = (table: Table, values: readonly string[]): Values =>
   Object.fromEntries(table.fields.slice(1).map(({ id }, i) => [id, values[i] ?? '']));
@@ -164,6 +185,13 @@ export async function seed(store: Store): Promise<void> {
     [categories, [travel]],
     [categories, [books]],
     [categories, [equipment]],
+    ...PAST.map(
+      ([title, member, category, amount, months]) =>
+        [
+          expenses,
+          [title, member, category, String(amount * UNIT), dayBefore(months), 'true'],
+        ] as const,
+    ),
   ];
   // One after another, as each gets the next number
   await rows.reduce(async (before, [table, values]) => {
@@ -241,6 +269,10 @@ export async function seed(store: Store): Promise<void> {
       claims: {
         name: say('Claim an expense', '経費の申請'),
         form: boardOfExpenses(members.id, categories.id),
+      },
+      summary: {
+        name: say('Expenses at a glance', '経費のまとめ'),
+        form: writeDiagram(dashboardFor(expenses)),
       },
       members: { name: say('Add a member', '社員の登録'), form: boardOfMembers() },
     },

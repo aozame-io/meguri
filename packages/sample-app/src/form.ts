@@ -9,7 +9,9 @@ import {
   type WorkflowStep,
 } from 'meguri/preact';
 
-import type { Asks, Field, Table } from './tables';
+import type { Row } from './store';
+import { askedBy, groupsOf, numbersOf } from './summary';
+import { valueOf, type Asks, type Field, type Table } from './tables';
 import type { Board, Flow } from './useKept';
 import { say } from './words';
 
@@ -32,7 +34,14 @@ export const PARTS: readonly StepKind[] = [
   part('yesNo', say('Yes or no', 'はい・いいえ'), 56),
   { ...part(CHOICE, say('Choice from the DB', 'DB から選ぶ')), data: { table: '' } },
   { ...part(BUTTON, say('Button', 'ボタン'), 60), data: { flow: '' } },
+  { ...part('stat', say('Number from the DB', '集計の数字'), 110), data: { table: '' } },
+  { ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } },
+  { ...part('rows', say('Table', '表'), 300), data: { table: '' }, span: 2 },
 ];
+
+const SHOWN = new Set(['stat', 'chart', 'rows']);
+/** Whether a part shows what is in the database, instead of asking for something. */
+export const isShown = ({ kind }: Pick<WorkflowStep, 'kind'>): boolean => SHOWN.has(kind);
 
 const ASKS: Readonly<Record<string, Asks>> = {
   text: 'text',
@@ -43,7 +52,7 @@ const ASKS: Readonly<Record<string, Asks>> = {
   yesNo: 'yesNo',
   [CHOICE]: 'row',
 };
-/** What a part asks for. A button asks for nothing. */
+/** What a part asks for. A button asks for nothing, nor does what is only shown. */
 export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefined {
   const asks = ASKS[kind];
   return asks === undefined
@@ -88,8 +97,56 @@ export const boardFor = (fields: readonly Field[] = [], flow?: string): Diagram 
 /** Whether a button of the board begins that flow. */
 export const begins = (board: Board, flow: string): boolean =>
   buttonsOn(board).some(({ data }) => data['flow'] === flow);
-export const choosesFrom = (board: Board, table: string): boolean =>
-  fieldsOn(board).some(({ refers }) => refers?.table === table);
+/** Whether something on the board is from that table. */
+export const choosesFrom = ({ form }: Board, table: string): boolean =>
+  formOf(form).fields.some(({ data }) => data['table'] === table);
+
+const per = (title: string): string => say(`By ${title}`, `${title}ごと`);
+/** What there is to see in a table: how many, how much, by whom or what, and by month. */
+export function dashboardFor(table: Table, rows: readonly Row[] = []): Diagram {
+  const [number] = numbersOf(table);
+  const data = {
+    table: table.id,
+    ...(number !== undefined && { way: 'sum', of: number.id }),
+  };
+  const groups = groupsOf(table);
+  const group = ['row', 'yesNo', 'text'].flatMap((asks) =>
+    groups.filter(
+      (field) =>
+        field.asks === asks &&
+        // A name that is only there once puts nothing together
+        (asks !== 'text' || new Set(rows.map((row) => valueOf(row, field))).size < rows.length),
+    ),
+  )[0];
+  const day = groups.find(({ asks }) => asks === 'date' || asks === 'time');
+  return diagramFromForm(
+    [
+      {
+        id: 'count',
+        kind: 'stat',
+        text: say('How many', '件数'),
+        data: { table: table.id },
+        span: number === undefined ? 2 : 1,
+      },
+      ...(number === undefined ? [] : [{ id: 'sum', kind: 'stat', text: number.title, data }]),
+      ...[group, day].flatMap((by, i, all) =>
+        by === undefined
+          ? []
+          : [
+              {
+                id: `by-${i}`,
+                kind: 'chart',
+                text: per(i === 0 ? by.title : say('month', '月')),
+                data: { ...data, by: by.id, as: i === 0 ? 'bar' : 'line' },
+                span: all.includes(undefined) ? 2 : 1,
+              },
+            ],
+      ),
+      { id: 'rows', kind: 'rows', text: table.title, data: { table: table.id }, span: 2 },
+    ],
+    { steps: PARTS, columns: 2 },
+  );
+}
 
 /** The parts can stand anywhere, but have to be complete. */
 export const rulesOfBoard = (
@@ -103,19 +160,34 @@ export const rulesOfBoard = (
     steps.flatMap(({ id, kind, text, data }, i) => {
       const told = (is: boolean, says: string): { on: string; text: string }[] =>
         is ? [{ on: id, text: says }] : [];
-      const isField = kind !== BUTTON;
+      const isField = Object.hasOwn(ASKS, kind);
+      const { table, way, of, by } = askedBy(data, tables);
       return [
         ...told(
           isField &&
-            steps.findIndex((one) => one.kind !== BUTTON && one.text.trim() === text.trim()) < i,
+            steps.findIndex(
+              (one) => Object.hasOwn(ASKS, one.kind) && one.text.trim() === text.trim(),
+            ) < i,
           say(`“${text}” is there twice.`, `「${text}」が 2 つあります。名前を変えてください。`),
         ),
         ...told(
-          kind === CHOICE && !tables.some((table) => table.id === data['table']),
-          say(`Say which table “${text}” is from.`, `「${text}」で選ぶテーブルを決めてください。`),
+          (kind === CHOICE || isShown({ kind })) && table === undefined,
+          say(`Say which table “${text}” is from.`, `「${text}」で使うテーブルを選んでください。`),
         ),
         ...told(
-          !isField && !Object.hasOwn(flows, data['flow'] ?? ''),
+          table !== undefined &&
+            isShown({ kind }) &&
+            kind !== 'rows' &&
+            way !== 'count' &&
+            of === undefined,
+          say(`Say which number “${text}” counts.`, `「${text}」で数える項目を選んでください。`),
+        ),
+        ...told(
+          table !== undefined && kind === 'chart' && by === undefined,
+          say(`Say what “${text}” goes by.`, `「${text}」を何ごとに分けるか選んでください。`),
+        ),
+        ...told(
+          kind === BUTTON && !Object.hasOwn(flows, data['flow'] ?? ''),
           say(
             `Say which flow “${text}” begins.`,
             `「${text}」を押したときに流すフローを選んでください。`,

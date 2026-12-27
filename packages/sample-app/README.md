@@ -3,7 +3,7 @@
 An app made with `meguri`, to grow here and to get a repository of its own later. It has three parts, each with a list of what there is:
 
 - **DB**: the tables. Each has its rows, and its fields to change in a list. The ER diagram shows the same tables, and takes nothing but tables.
-- **Boards**: a board has fields and buttons, put beside each other by dragging. It knows no table: a button only begins a flow.
+- **Boards**: a board has fields and buttons, put beside each other by dragging. It knows no table: a button only begins a flow. Numbers, charts and rows of the DB can stand on it too, which makes it a dashboard. A table gets one in one press.
 - **Flows**: a flow says what happens when a button is pressed: who approves it, also by a number such as the amount, and in which table it is saved. A field goes into the column of the same name. What is on its way is shown as cards.
 
 None of them needs the others. A flow can be begun without a board, and rows can be put into a table by hand. From each of them the other two can be made in one press, with the same fields.

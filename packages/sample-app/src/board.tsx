@@ -7,9 +7,10 @@ import { useRef, useState } from 'preact/hooks';
 
 import { Field } from './field';
 import { waitsFor } from './flow';
-import { fieldOf, fieldsOn } from './form';
+import { fieldOf, fieldsOn, isShown } from './form';
 import type { PartProps } from './part';
 import { begun, stuckAt } from './run';
+import { Shown } from './shown';
 import type { Run, Values } from './store';
 import type { Board } from './useKept';
 import { valuesIn } from './values';
@@ -30,6 +31,7 @@ export function Filling({ id, board, run, kept, tables, library, onDone }: Props
   const [times, setTimes] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
   const ref = useRef<HTMLFormElement>(null);
+  const parts = formOf(board.form);
   const fields = fieldsOn(board);
   const press = async (flow: string): Promise<void> => {
     if (ref.current === null || isBusy) return;
@@ -68,13 +70,19 @@ export function Filling({ id, board, run, kept, tables, library, onDone }: Props
     <form
       key={times}
       ref={ref}
-      className="form"
+      className={parts.fields.some(isShown) ? 'form wide' : 'form'}
       aria-label={board.name}
       noValidate
       onSubmit={(event) => event.preventDefault()}
     >
-      <FormFields form={formOf(board.form)}>
+      <FormFields form={parts}>
         {(part) => {
+          if (isShown(part))
+            return (
+              <div className="shown">
+                <Shown part={part} tables={tables} library={library} />
+              </div>
+            );
           const field = fieldOf(part);
           return field === undefined ? (
             <Button

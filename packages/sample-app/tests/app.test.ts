@@ -56,7 +56,7 @@ describe('with any store', () => {
     const { rows, runs } = await again();
     expect(runs.filter(({ isReturned }) => isReturned)).toHaveLength(2);
     // The one that is through is kept in the database, beside the one that was there
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 2]);
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 10]);
   });
 
   const fill = (texts: readonly string[]): void =>
@@ -81,7 +81,7 @@ describe('with any store', () => {
     button('Add').click();
     await waitFor(() => one('.form [role="status"]').textContent === 'Saved in Members.');
     const { rows } = await again();
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([4, 3, 1]);
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([4, 3, 9]);
   });
 
   test('each part makes the others, and a flow goes without a board', async () => {
@@ -126,12 +126,28 @@ describe('with any store', () => {
     expect(named('Delete: New table').hasAttribute('disabled')).toBe(false);
   });
 
+  test('a table gets a dashboard in one press', async () => {
+    await start();
+    button('DB').click();
+    await flush();
+    named('Open: Members').click();
+    await flush();
+    button('Make a dashboard of it').click();
+    await flush();
+    button('Done').click();
+    await flush();
+    expect(one('h2').textContent).toBe('Dashboard: Members');
+    const [first] = all('.shown');
+    expect(first?.textContent).toContain('How many3');
+    expect(all('.shown tbody tr')).toHaveLength(3);
+  });
+
   test('a new board and a new flow open to be edited at once', async () => {
     await start();
     button('New').click();
     await flush();
     expect(one('h2').textContent).toBe('New board');
-    expect(all('.list button').at(-1)?.textContent).toBe('Button');
+    expect(all('.list button').map(({ textContent }) => textContent)).toContain('Button');
     button('Text').click();
     button('Button').click();
     await flush();

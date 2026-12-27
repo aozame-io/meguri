@@ -243,6 +243,30 @@ export function Pressed({ diagram }: { diagram: Diagram }) {
 - 線はボタンになりません。ボタンの中にリンクは置けないので、手順に付いたリンクは外れます。
 - `onPress` を渡さなければ 1 枚の絵のままで、Tab キーも止まりません。
 
+## 自分のデータのグラフ
+
+`diagramFromChart` は、アプリの数字から、グラフ 1 つの図を作ります。ダッシュボードなどに使えます。`as` は `column`、`bar`、`line`、`pie` のどれかです。渡した大きさに合わせて描くので、ページの上での大きさを渡してください。縮めて表示すると、文字が読みにくくなります。無い数字は `undefined` にします。0 とは別のものです。
+
+```tsx file=chart.tsx
+import { diagramFromChart, DiagramView } from 'meguri/react';
+
+const chart = diagramFromChart(
+  {
+    as: 'bar',
+    series: ['Sum'],
+    rows: [
+      { label: 'Travel', values: [440] },
+      { label: 'Books', values: [120] },
+    ],
+  },
+  { width: 480, height: 240 },
+);
+
+export const Expenses = () => (
+  <DiagramView label="Expenses: travel 440, books 120" diagram={chart} />
+);
+```
+
 ## 全部入りの見本
 
 [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) は、ここまでの内容をまとめた小さい React アプリです。申請を 1 段ずつ承認でき、その流れを変えるエディターは、開いたときにだけ読み込みます。

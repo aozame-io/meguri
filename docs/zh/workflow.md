@@ -243,6 +243,30 @@ export function Pressed({ diagram }: { diagram: Diagram }) {
 - 线不会成为按钮。按钮中不能包含链接，因此步骤上的链接会被去掉。
 - 不传 `onPress` 时，图仍只是一张图片，Tab 键也不会停留。
 
+## 用自己的数据绘制图表
+
+`diagramFromChart` 根据应用的数据生成只含一个图表的图，例如用于仪表板。`as` 可以是 `column`、`bar`、`line` 或 `pie`。图表按指定的尺寸绘制，所以请传入它在页面上的实际尺寸；缩小显示会让文字难以阅读。缺少的数值用 `undefined` 表示，它与 0 不同。
+
+```tsx file=chart.tsx
+import { diagramFromChart, DiagramView } from 'meguri/react';
+
+const chart = diagramFromChart(
+  {
+    as: 'bar',
+    series: ['Sum'],
+    rows: [
+      { label: 'Travel', values: [440] },
+      { label: 'Books', values: [120] },
+    ],
+  },
+  { width: 480, height: 240 },
+);
+
+export const Expenses = () => (
+  <DiagramView label="Expenses: travel 440, books 120" diagram={chart} />
+);
+```
+
 ## 完整示例
 
 [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) 是包含以上全部内容的小型 React 应用：可以逐步审批一份申请，用来修改流程的编辑器只在打开时才加载。
