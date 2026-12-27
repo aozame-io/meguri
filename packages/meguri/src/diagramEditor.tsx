@@ -27,10 +27,12 @@ import { printStage } from './printing';
 import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
+import { TableBar } from './tableBar';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
+import { useDetails } from './useDetails';
 import { useLoaded } from './useLoaded';
 import { roomClasses, useRoom } from './useRoom';
 import { wordsOf } from './words';
@@ -67,6 +69,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     props,
     words,
     comment: commenting.setDraft,
+    details: useDetails(hostRef, setPanels),
     shown: diagram ?? defaultDiagram,
     given: diagram,
     echoes: createEchoes(),
@@ -96,6 +99,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
       workflow: () => now.props.workflow,
       only: () => now.props.only,
+      onDetails: () => now.details((times) => times + 1),
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
       onMenu: setAsked,
@@ -169,15 +173,17 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
   const { onSave, templates: own = [] } = props;
+  const saved = onSave && (() => stage && onSave(stage.editor.diagram()));
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props) || own.length > 0);
+  const Bar = props.only === undefined ? DiagramBar : TableBar;
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
       className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
       aria-label={label}
     >
-      <DiagramBar
+      <Bar
         stage={stage}
         words={words}
         locale={locale}
@@ -203,13 +209,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         text={panels.text}
         onText={() => toggle('text')}
         onOpen={props.onOpen ?? (() => askFile(fileRef.current))}
-        onSave={
-          onSave === undefined
-            ? undefined
-            : () => {
-                if (stage !== undefined) onSave(stage.editor.diagram());
-              }
-        }
+        onSave={saved}
         onDownload={(...wanted) => {
           void save(...wanted);
         }}
@@ -232,7 +232,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         </Notice>
       )}
       <div className={s['body']}>
-        {readOnly ? null : (
+        {readOnly || props.only !== undefined ? null : (
           <ShapesPanel
             className={s['shapes']}
             isShown={panels.shapes}

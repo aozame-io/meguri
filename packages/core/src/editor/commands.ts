@@ -74,6 +74,7 @@ export type CommandOptions = {
   workflow?: (() => WorkflowRules | undefined) | undefined;
   /** What alone can be put on the page. */
   only?: (() => Only | undefined) | undefined;
+  onDetails?: (() => void) | undefined;
 };
 /** What can be put on the page: a new shape by its name, or copies of things. */
 export type Stamp = string | readonly Thing[];
@@ -236,7 +237,8 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       if (thing.kind === 'shape' && thing.shape === 'group') return;
       editor.select([id]);
       show();
-      editor.set({ typing: id });
+      if (options.only?.() !== undefined && thing.kind === 'shape') options.onDetails?.();
+      else editor.set({ typing: id });
     },
     remove(): void {
       editor.edit((page) => cleared(page, editor.selection()), {

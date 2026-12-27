@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** What there is of one kind, to open one of them or to make another. */
-import { Button, ConfirmDialog, FormField, Table as Grid, TextField } from '@najimu/ui/preact';
+import { Button, ConfirmDialog, Table as Grid } from '@najimu/ui/preact';
 import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
 
@@ -16,8 +16,10 @@ type ListingProps = {
   /** Said when there is none. */
   none: string;
   onOpen: (id: string) => void;
+  /** The buttons at the end of each. */
+  renderActions?: (id: string) => ComponentChildren;
 };
-export function Listing({ label, heads, items, none, onOpen }: ListingProps) {
+export function Listing({ label, heads, items, none, onOpen, renderActions }: ListingProps) {
   if (items.length === 0) return <p>{none}</p>;
   return (
     <Grid label={label}>
@@ -28,6 +30,7 @@ export function Listing({ label, heads, items, none, onOpen }: ListingProps) {
               {head}
             </th>
           ))}
+          {renderActions ? <th scope="col">{say('Actions', '操作')}</th> : null}
         </tr>
       </thead>
       <tbody>
@@ -41,6 +44,11 @@ export function Listing({ label, heads, items, none, onOpen }: ListingProps) {
             {says.map((text, i) => (
               <td key={heads[i]}>{text}</td>
             ))}
+            {renderActions ? (
+              <td>
+                <div className="row">{renderActions(id)}</div>
+              </td>
+            ) : null}
           </tr>
         ))}
       </tbody>
@@ -48,49 +56,42 @@ export function Listing({ label, heads, items, none, onOpen }: ListingProps) {
   );
 }
 
-type MakingProps = {
-  /** What the button says. */
-  action: string;
-  /** More to choose. Their values come by their names. */
-  children?: ComponentChildren;
-  onMake: (name: string, data: FormData) => void;
-};
-/** The name of a new one, and what makes it. */
-export function Making({ action, children, onMake }: MakingProps) {
+/** Makes a new one at once, and opens it. */
+export function Making({ onMake }: { onMake: () => void }) {
   return (
-    <form
-      className="making"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const name = data.get('name');
-        if (typeof name === 'string' && name.trim() !== '') onMake(name.trim(), data);
-      }}
-    >
-      <FormField label={say('Name', '名前')}>
-        {(control) => <TextField {...control} name="name" required />}
-      </FormField>
-      {children}
-      <Button type="submit" tone="primary">
-        {action}
+    <div>
+      <Button tone="primary" onClick={onMake}>
+        {say('New', '新規作成')}
       </Button>
-    </form>
+    </div>
   );
 }
 
 type RemovingProps = {
   name: string;
+  /** In a list of several, the button says which one it takes away. */
+  isInList?: boolean;
   /** What becomes of what belongs to it. */
   says: string;
   /** Why it cannot be done now. */
   isHeld?: boolean;
   onRemove: () => void;
 };
-export function Removing({ name, says, isHeld = false, onRemove }: RemovingProps) {
+export function Removing({
+  name,
+  isInList = false,
+  says,
+  isHeld = false,
+  onRemove,
+}: RemovingProps) {
   const dialog = useId();
   return (
     <>
-      <Button disabled={isHeld} opens={dialog}>
+      <Button
+        disabled={isHeld}
+        opens={dialog}
+        {...(isInList && { size: 's', 'aria-label': `${DELETE}: ${name}` })}
+      >
         {DELETE}
       </Button>
       <ConfirmDialog

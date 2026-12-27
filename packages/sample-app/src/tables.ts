@@ -4,7 +4,7 @@ import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 import type { Row, Values } from './store';
 import { lang, NO, say, YES } from './words';
 
-type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row';
+export type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row';
 export type Field = {
   /** That of the column, which stays when it is renamed. */
   readonly id: string;
@@ -15,6 +15,8 @@ export type Field = {
   readonly isRequired: boolean;
   /** No two rows have the same. */
   readonly isUnique: boolean;
+  /** Other tables refer to a row by it. */
+  readonly isKey: boolean;
   /** It has the number of the row, and nobody is asked for it. */
   readonly isNumbered: boolean;
   /** The column of another table that it has the value of. */
@@ -77,6 +79,7 @@ export function tablesOf(diagram: Diagram): Table[] {
         isWhole: WHOLE.test(type.toLowerCase()),
         isRequired: keys.includes('PK') || keys.includes('NN'),
         isUnique: isAlone || keys.includes('UK'),
+        isKey: keys.includes('PK'),
         isNumbered,
         refers,
         first: firstOf(asks, standard),
@@ -108,7 +111,10 @@ export function library(tables: readonly Table[], rows: Rows) {
   /** The rows that a column can refer to, by the value that it would have. */
   const choicesOf = ({ refers }: Field): { value: string; title: string }[] => {
     const table = tableOf(refers?.table ?? '');
-    const target = table?.fields.find(({ id }) => id === refers?.field);
+    // A board names only the table
+    const target =
+      table?.fields.find(({ id }) => id === refers?.field) ??
+      table?.fields.find(({ isKey }) => isKey);
     if (table === undefined || target === undefined) return [];
     return (rows[table.id] ?? [])
       .map((row) => ({ value: valueOf(row, target), title: nameOf(table, row) }))
@@ -120,7 +126,9 @@ export function library(tables: readonly Table[], rows: Rows) {
     if (field.asks === 'row')
       return choicesOf(field).find((one) => one.value === value)?.title ?? value;
     if (field.asks === 'yesNo') return value === 'true' ? YES : NO;
-    if (field.asks === 'number') return Number(value).toLocaleString(lang);
+    // It may have been filled in before the column became a number
+    if (field.asks === 'number' && Number.isFinite(Number(value)))
+      return Number(value).toLocaleString(lang);
     return field.asks === 'time' ? value.replace('T', ' ') : value;
   };
   /** The titles of the tables that have a row which refers to this one. */
@@ -144,6 +152,10 @@ export function library(tables: readonly Table[], rows: Rows) {
         const value = values[field.id] ?? '';
         if (value === '')
           return field.isRequired ? [[field.id, say('Fill this in.', '入力してください。')]] : [];
+        const isKnown =
+          field.asks !== 'row' || choicesOf(field).some((choice) => choice.value === value);
+        if (!isKnown || (field.asks === 'number' && !Number.isFinite(Number(value))))
+          return [[field.id, say('This does not fit here.', 'ここには入れられない値です。')]];
         const isTaken =
           field.isUnique &&
           (rows[table.id] ?? []).some((row) => row.id !== own && valueOf(row, field) === value);

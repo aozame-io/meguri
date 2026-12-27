@@ -24,6 +24,7 @@ function Pages({ store, loaded }: AppProps) {
   const [part, setPart] = useState<Part>('board');
   /** Which one is open in each part. Without one, there is the list. */
   const [open, setOpen] = useState<Readonly<Partial<Record<Part, string>>>>({});
+  const [isEdited, setIsEdited] = useState(false);
   const tables = useMemo(() => tablesOf(kept.database), [kept.database]);
   const library = useMemo(() => libraryOf(tables, kept.rows), [tables, kept.rows]);
   const openIn = (where: Part, id?: string): void => {
@@ -38,6 +39,11 @@ function Pages({ store, loaded }: AppProps) {
     library,
     open: open[part],
     onOpen: (id?: string) => openIn(part, id),
+    onEdit(where: Part, id: string) {
+      setIsEdited(true);
+      openIn(where, id);
+    },
+    isEdited,
   };
 
   return (
@@ -66,12 +72,15 @@ function Pages({ store, loaded }: AppProps) {
         label={say('Pages', 'ページ')}
         items={PARTS}
         selected={part}
-        onSelect={setPart}
+        onSelect={(next) => {
+          setIsEdited(false);
+          setPart(next);
+        }}
       />
       <TabPanel tabs="part" selected={part}>
         <div className="page">
           {part === 'database' && <Tables {...given} />}
-          {part === 'board' && <Boards {...given} onFollow={openIn} />}
+          {part === 'board' && <Boards {...given} />}
           {part === 'flow' && <Flows {...given} />}
         </div>
       </TabPanel>

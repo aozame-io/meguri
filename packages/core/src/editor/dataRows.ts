@@ -5,7 +5,7 @@ import { broken, type Measure } from '../draw/text';
 import { newShape } from '../file/fresh';
 import { arrowOf } from '../looks';
 import { NO_ARROW, richOf, type Page, type Shape } from '../model';
-import { familyOf } from '../shapes/place';
+import { familyOf, type Family } from '../shapes/place';
 import { ROW } from '../written/sizes';
 import { patched, removed } from './edits';
 
@@ -100,16 +100,16 @@ export function freeName(
 export const written = (page: Page, id: string, column: ColumnText): Page =>
   patched(page, [id], (thing) => ({ ...thing, text: richOf(rowOfColumn(cleaned(column))) }));
 
-/** As wide as its widest row has to be, and never less wide than it was. */
-export const widened = (page: Page, id: string, measure: Measure): Page => {
-  const family = familyOf(page.things);
+/** As wide as its widest row has to be, and at least so wide. */
+function wideFor(page: Page, family: Family, id: string, measure: Measure, least: number): Page {
   const table = family.byId.get(id);
   if (table?.kind !== 'shape') return page;
-  const rows = rowsOf(family, table) ?? [];
+  // Rows that fill it may not have its width yet, so they are not told by that
+  const rows = (family.within.get(id) ?? []).filter((one) => one.kind === 'shape');
   const needs = [table, ...rows].flatMap(({ text, textLook }) =>
     broken(text, textLook, measure).map((line) => line.width + BESIDE),
   );
-  const width = Math.max(table.box.width, Math.ceil(Math.max(0, ...needs) / 10) * 10);
+  const width = Math.max(least, Math.ceil(Math.max(0, ...needs) / 10) * 10);
   // Those that fill the table get wider with it
   const others = rows.filter((row) => table.stack === undefined || row.sizing?.width !== 'fill');
   return width === table.box.width
@@ -117,7 +117,31 @@ export const widened = (page: Page, id: string, measure: Measure): Page => {
     : patched(page, [id, ...others.map((row) => row.id)], (thing) =>
         thing.kind === 'shape' ? { ...thing, box: { ...thing.box, width } } : thing,
       );
-};
+}
+/** The same, and never less wide than it was. */
+export function widened(page: Page, id: string, measure: Measure): Page {
+  const family = familyOf(page.things);
+  const table = family.byId.get(id);
+  return table?.kind === 'shape' ? wideFor(page, family, id, measure, table.box.width) : page;
+}
+/** A table with hardly any text in it still has to be hit, and to have room for its signs. */
+const LEAST = 120;
+/** The page with each table as wide as its texts, as far as these are not those of before. */
+export function fittedTables(before: Page, after: Page, measure: Measure): Page {
+  if (before.things === after.things) return after;
+  const old = new Map(before.things.map((thing) => [thing.id, thing]));
+  const others = after.things.filter((thing) => {
+    const was = old.get(thing.id);
+    old.delete(thing.id);
+    return thing.kind === 'shape' && thing.text !== was?.text;
+  });
+  const touched = new Set([...others, ...old.values()].flatMap(({ id, parent }) => [id, parent]));
+  if (touched.size === 0) return after;
+  const family = familyOf(after.things);
+  return after.things
+    .filter((thing) => 'shape' in thing && thing.shape === 'swimlane' && touched.has(thing.id))
+    .reduce((page, { id }) => wideFor(page, family, id, measure, LEAST), after);
+}
 const RANKS = ['PK', 'FK', 'UK', 'NN', 'IX'];
 const byRank = (a: ColumnKey, b: ColumnKey): number =>
   RANKS.indexOf(a.slice(0, 2)) - RANKS.indexOf(b.slice(0, 2));

@@ -266,6 +266,32 @@ export function Pressed({ diagram }: { diagram: Diagram }) {
 - Lines are no buttons. A link on a step is left out, as a button cannot hold one.
 - Without `onPress` the view stays a picture, and the Tab key passes by.
 
+## A chart of your own numbers
+
+`diagramFromChart` makes a drawing of one chart from the numbers of your app, such as for a dashboard. `as` is `column`, `bar`, `line` or
+`pie`. It is drawn for the size that you give, so give the one that there is on the page: made smaller, its letters would be hard to read. A
+number that is missing is `undefined`, which is not 0.
+
+```tsx file=chart.tsx
+import { diagramFromChart, DiagramView } from 'meguri/react';
+
+const chart = diagramFromChart(
+  {
+    as: 'bar',
+    series: ['Sum'],
+    rows: [
+      { label: 'Travel', values: [440] },
+      { label: 'Books', values: [120] },
+    ],
+  },
+  { width: 480, height: 240 },
+);
+
+export const Expenses = () => (
+  <DiagramView label="Expenses: travel 440, books 120" diagram={chart} />
+);
+```
+
 ## All of it in an app
 
 [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow) is a small React app with all of this: a claim that is approved step by step, and

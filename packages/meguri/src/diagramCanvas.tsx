@@ -167,7 +167,11 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
     stage.commands.fit();
   }, [stage, diagram]);
   // Another check may find something else in the same drawing
-  useEffect(() => stage?.editor.set({}), [stage, props.workflow?.check]);
+  useEffect(() => {
+    stage?.editor.set({});
+    // What the app shows of the problems is read again too
+    holder.changed();
+  }, [stage, holder, props.workflow?.check]);
 
   const steps =
     stage === undefined || content === undefined

@@ -6,35 +6,41 @@ import type { Workflow } from 'meguri/preact';
 
 /** What was filled in, by the ids of the columns. */
 export type Values = Readonly<Record<string, string>>;
-export type Draft = {
-  readonly values: Values;
-  /** The flow of the moment that it was sent: a later change is only for what is sent then. */
+/** The store gives the `id`: numbers from 1 for each table, and none of them twice. */
+export type Row = { readonly id: string; readonly values: Values };
+/** What stood in one field of a board when its button was pressed. */
+export type Said = {
+  /** That of the field. */
+  readonly id: string;
+  readonly title: string;
+  readonly value: string;
+  /** The value for the eye, as it was then. */
+  readonly text: string;
+};
+/** One time that a button was pressed, on its way through a flow. */
+export type Run = {
+  readonly id: string;
+  /** When it began, as an ISO text. */
+  readonly at: string;
+  readonly board: string;
+  readonly flow: string;
+  readonly said: readonly Said[];
+  /** The flow of that moment: a later change is only for what begins then. */
   readonly way: Workflow;
   readonly approvals: number;
+  /** The steps that kept it in the database already. */
+  readonly saved: readonly string[];
   /** It was sent back to be changed. */
   readonly isReturned: boolean;
-  /** The board that it was filled in on, and the flow that it goes through. Neither for what was put into the table itself. */
-  readonly board?: string;
-  readonly flow?: string;
 };
-/** The store gives the `id`: numbers from 1 for each table, and none of them twice. */
-export type Row = Draft & { readonly id: string };
+/** A row to be. */
+export type Fresh = { readonly table: string; readonly values: Values };
 
 /** The drawings, as the text of their files. */
 export type Design = {
   readonly database: string;
-  /** By their ids. A board fills a table. Its form is made from the columns when it is left out, and without a flow nobody approves. */
-  readonly boards: Readonly<
-    Record<
-      string,
-      {
-        readonly name: string;
-        readonly table: string;
-        readonly form?: string;
-        readonly flow?: string;
-      }
-    >
-  >;
+  /** By their ids. What a button of a board begins is in its form. */
+  readonly boards: Readonly<Record<string, { readonly name: string; readonly form: string }>>;
   readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;
 };
 
@@ -44,7 +50,12 @@ export type Store = {
   readonly writeDesign: (design: Design) => Promise<void>;
   /** In the order of their ids. */
   readonly rowsOf: (table: string) => Promise<readonly Row[]>;
-  readonly addRow: (table: string, draft: Draft) => Promise<Row>;
+  readonly addRow: (table: string, values: Values) => Promise<Row>;
   readonly putRow: (table: string, row: Row) => Promise<void>;
   readonly removeRow: (table: string, id: string) => Promise<void>;
+  /** In the order in which they began. */
+  readonly readRuns: () => Promise<readonly Run[]>;
+  /** Keeps a run, a new one or one of before, and with it the rows that it brings: all of it or nothing. Gives those rows back in their order. */
+  readonly putRun: (run: Run, fresh: readonly Fresh[]) => Promise<readonly Row[]>;
+  readonly removeRun: (id: string) => Promise<void>;
 };

@@ -16,7 +16,7 @@
 | [図を 1 つ](https://aozame-io.github.io/meguri/demo/react/)            | [はじめかた](start.md)で作るアプリ。図を開いて保存する                                                                                                                          | [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)           |
 | [承認の流れ](https://aozame-io.github.io/meguri/demo/workflow/)        | 流れに沿って進む申請と、その流れを直すエディター。詳しくは[アプリのワークフロー](workflow.md)                                                                                   | [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow)     |
 | [フォームと承認](https://aozame-io.github.io/meguri/demo/forms/)       | ドラッグで組み立てるフォーム、それに入力して出す申請、申請が通る流れ。画面はアプリのもので、`meguri` から借りるのは図だけ。詳しくは[フォームと承認をアプリに組み込む](forms.md) | [`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms)           |
-| [DB とボードとフロー](https://aozame-io.github.io/meguri/demo/sample/) | 図で設計する DB、テーブルに入力するボード（フォーム）、承認のフローと進み具合のカードをつないだ 1 つのアプリ。これは Preact で書いている                                        | [`packages/sample-app`](https://github.com/aozame-io/meguri/tree/main/packages/sample-app) |
+| [DB とボードとフロー](https://aozame-io.github.io/meguri/demo/sample/) | DB、項目とボタンを並べるボード、ボタンから流れて承認や DB への保存をするフローを、それぞれ作れる 1 つのアプリ。これは Preact で書いている                                       | [`packages/sample-app`](https://github.com/aozame-io/meguri/tree/main/packages/sample-app) |
 
 ## エディターの全部の機能
 

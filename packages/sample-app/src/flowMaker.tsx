@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** Where it is drawn who approves what is filled in. */
+/** Where it is drawn what a button of a board leads to. */
 import { Button, FormField, Select, TextField } from '@najimu/ui/preact';
 import {
   DiagramCanvas,
   StepButton,
   useCanvas,
+  workflowOf,
   type Canvas,
   type Diagram,
   type WorkflowStep,
@@ -13,11 +14,76 @@ import {
 import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems } from './bar';
-import { rulesOfFlow, saysOf, STEPS } from './flow';
-import type { Field } from './tables';
+import { neededIn, numbersIn, rulesOfFlow, saysOf, STEPS, type Asked } from './flow';
+import type { PartProps } from './part';
+import { askedOf, type Table } from './tables';
 import { CANVAS_WORDS, CHOOSE, DELETE, NO, say, YES } from './words';
 
-function Settings({ canvas, numbers }: { canvas: Canvas; numbers: readonly Field[] }) {
+type Known = {
+  /** The fields of the boards that begin it. */
+  asked: readonly Asked[];
+  tables: readonly Table[];
+  /** Makes a table for those fields, and returns its id. */
+  onTable: () => string;
+  onEdit: PartProps['onEdit'];
+};
+/** Where it is kept, and what comes there. */
+function Saving({ canvas, asked, tables, onTable, onEdit }: Known & { canvas: Canvas }) {
+  const { chosen, change } = canvas;
+  const table = tables.find(({ id }) => id === chosen?.data['table']);
+  const filled =
+    table === undefined
+      ? []
+      : askedOf(table).filter(({ title }) => asked.some((field) => field.title === title));
+  return (
+    <>
+      <FormField label={say('Table to save in', '保存先のテーブル')}>
+        {(control) => (
+          <Select
+            {...control}
+            value={table?.id ?? ''}
+            onChange={(event) => change({ data: { table: event.currentTarget.value } })}
+          >
+            <option value="">{CHOOSE}</option>
+            {tables.map(({ id, title }) => (
+              <option key={id} value={id}>
+                {title}
+              </option>
+            ))}
+          </Select>
+        )}
+      </FormField>
+      <p>
+        {say(
+          'Each column gets what stands in the field of the same name on the board.',
+          'ボードの項目が、同じ名前の列に入ります。',
+        )}
+        {table !== undefined &&
+          asked.length > 0 &&
+          say(
+            ` Now: ${filled.map(({ title }) => title).join(', ') || 'none'}`,
+            `いま入るもの：${filled.map(({ title }) => title).join('、') || 'なし'}`,
+          )}
+      </p>
+      {table === undefined ? (
+        <Button onClick={() => change({ data: { table: onTable() } })}>
+          {asked.length > 0
+            ? say('Make a table for the board', 'ボードの項目でテーブルを作る')
+            : say('Make a table', 'テーブルを作る')}
+        </Button>
+      ) : (
+        <Button onClick={() => onEdit('database', table.id)}>
+          {say('Open the table', 'このテーブルを開く')}
+        </Button>
+      )}
+    </>
+  );
+}
+function Settings({
+  canvas,
+  numbers,
+  ...known
+}: Known & { canvas: Canvas; numbers: readonly string[] }) {
   const { chosen, change, problems } = canvas;
   if (chosen === undefined) return <Problems canvas={canvas} />;
   const kind = 'kind' in chosen ? chosen.kind : 'line';
@@ -52,20 +118,29 @@ function Settings({ canvas, numbers }: { canvas: Canvas; numbers: readonly Field
       {kind === 'condition' && (
         <>
           <FormField label={say('Which number', 'どの数を見るか')}>
-            {(control) => (
-              <Select
-                {...control}
-                value={chosen.data['field'] ?? ''}
-                onChange={(event) => change({ data: { field: event.currentTarget.value } })}
-              >
-                <option value="">{CHOOSE}</option>
-                {numbers.map(({ id, title }) => (
-                  <option key={id} value={id}>
-                    {title}
-                  </option>
-                ))}
-              </Select>
-            )}
+            {(control) =>
+              numbers.length === 0 ? (
+                <TextField
+                  {...control}
+                  placeholder={say('Name of the field', '項目の名前')}
+                  value={chosen.data['field'] ?? ''}
+                  onInput={(event) => change({ data: { field: event.currentTarget.value } })}
+                />
+              ) : (
+                <Select
+                  {...control}
+                  value={chosen.data['field'] ?? ''}
+                  onChange={(event) => change({ data: { field: event.currentTarget.value } })}
+                >
+                  <option value="">{CHOOSE}</option>
+                  {numbers.map((title) => (
+                    <option key={title} value={title}>
+                      {title}
+                    </option>
+                  ))}
+                </Select>
+              )
+            }
           </FormField>
           <FormField label={say('Yes for more than', 'これより多ければ「はい」')}>
             {(control) => (
@@ -79,6 +154,7 @@ function Settings({ canvas, numbers }: { canvas: Canvas; numbers: readonly Field
           </FormField>
         </>
       )}
+      {kind === 'save' && <Saving canvas={canvas} {...known} />}
       {problems
         .filter(({ on }) => on === chosen.id)
         .map(({ text }) => (
@@ -90,8 +166,8 @@ function Settings({ canvas, numbers }: { canvas: Canvas; numbers: readonly Field
 }
 
 /** What the app draws on a step. The others stay as they are. */
-function onStep(numbers: readonly Field[], { kind, text, data }: WorkflowStep) {
-  const says = saysOf(numbers, kind, data);
+function onStep(tables: readonly Table[], { kind, text, data }: WorkflowStep) {
+  const says = saysOf(kind, data, tables);
   return says === undefined ? null : (
     <div className="step">
       <strong>{text}</strong>
@@ -100,23 +176,25 @@ function onStep(numbers: readonly Field[], { kind, text, data }: WorkflowStep) {
   );
 }
 
-type Props = {
+type Props = Known & {
   /** What it is called. */
   name: string;
-  /** What a condition can ask about. */
-  numbers: readonly Field[];
   diagram: Diagram;
   /** Without a drawing, the flow is the short one of the beginning again. */
   onChange: (diagram?: Diagram) => void;
 };
-export function FlowMaker({ name, numbers, diagram, onChange }: Props) {
+export function FlowMaker({ name, diagram, onChange, ...known }: Props) {
   const canvas = useCanvas();
-  const workflow = useMemo(() => rulesOfFlow(numbers), [numbers]);
+  const { asked, tables } = known;
+  const workflow = useMemo(() => rulesOfFlow(asked, tables), [asked, tables]);
+  // Without a board, those of the tables that it saves in
+  const home = asked.length > 0 ? asked : neededIn(workflowOf(diagram), tables);
+  const numbers = numbersIn(home.filter((one) => !('id' in one) || one.id !== canvas.chosen?.id));
   return (
     <>
       <Bar
         canvas={canvas}
-        reset={say('Begin without approvals', '承認なしから作り直す')}
+        reset={say('Begin anew', '最初から作り直す')}
         onReset={() => onChange()}
       />
       <p>
@@ -140,10 +218,10 @@ export function FlowMaker({ name, numbers, diagram, onChange }: Props) {
           diagram={diagram}
           onChange={onChange}
           workflow={workflow}
-          content={(step) => onStep(numbers, step)}
+          content={(step) => onStep(tables, step)}
         />
         <div className="settings">
-          <Settings key={canvas.chosen?.id} canvas={canvas} numbers={numbers} />
+          <Settings key={canvas.chosen?.id} canvas={canvas} numbers={numbers} {...known} />
         </div>
       </div>
     </>

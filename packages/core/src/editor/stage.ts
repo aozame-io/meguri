@@ -21,7 +21,7 @@ import { visitFrom } from './links';
 import { longPressed } from './longPress';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
-import { createPaper } from './paper';
+import { createPaper, layerIn } from './paper';
 import { createPen, type Pen } from './pen';
 import { thingAt } from './picking';
 import { commenting, createPins, type PinLayer } from './pins';
@@ -38,14 +38,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
   const words = () => ({ ...STAGE_WORDS, ...options.words?.() });
   host.classList.add('meguri-canvas');
-  const layer = (name: string): SVGElement => {
-    const svg = page.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('class', name);
-    host.append(svg);
-    return svg;
-  };
-  const [paper, over] = [layer('meguri-paper'), layer('meguri-over')];
+  const [paper, over] = [layerIn(host, 'meguri-paper'), layerIn(host, 'meguri-over')];
+  const isOfTables = (): boolean => options.only?.() !== undefined;
   /** What takes the pointer and the keys itself: the field for a text, or the screen in use. */
   const isOwn = (target: EventTarget | null): boolean =>
     target instanceof Element &&
@@ -101,6 +95,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
             screens?.used() === undefined,
           ruled: commands.hasRulers() ? screen() : undefined,
           touch,
+          ofTables: isOfTables(),
         }),
         ...commands.notedMarks(seen.has),
       ]),
@@ -149,17 +144,18 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     className: 'meguri-field',
     label: () => words().typing,
     waitsFor: () =>
-      waitingFor(host, editor, isDragging || screens?.used() !== undefined, {
+      waitingFor(host, editor, isDragging || isOfTables() || screens?.used() !== undefined, {
         touch,
         byKeys: byKeys(),
       }),
     done: () => host.focus({ preventScroll: true }),
     next: (id, by) => commands.typeNext(id, by),
+    isPlain: isOfTables,
   });
   const tools: DragTools = {
     editor,
     workflow: options.workflow,
-    tables: () => (options.only?.() === undefined ? undefined : commands),
+    tables: () => (isOfTables() ? commands : undefined),
     guide(next) {
       guides = next;
       onDraw();
@@ -240,6 +236,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     cancel: () => gestures.cancel(),
     save: () => options.save?.(),
     search,
+    isOfTables,
     screens,
     isOwn,
     whole,

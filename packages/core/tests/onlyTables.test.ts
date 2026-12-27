@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { overlaps } from '../src/canvas/geometry';
 import { DATA_TABLE, stampOf } from '../src/editor/templates';
-import { databaseOf, diagramFromText } from '../src/index';
+import { changeTables, databaseOf, diagramFromText } from '../src/index';
 import { open } from './toldEditor';
 
 const SHOP = `CREATE TABLE users (id bigserial PRIMARY KEY, name text);
@@ -135,5 +135,54 @@ describe('a line between two tables', () => {
       false,
     ]);
     expect(commands.canRefer({ from: undefined, to: id('users') })).toBe(false);
+  });
+});
+
+test('a table is as wide as its texts', () => {
+  const { editor, commands, things, id } = shop();
+  const width = (): number => editor.bounds([id('users')])?.width ?? 0;
+  const before = width();
+  editor.select([id('name: text')]);
+  commands.changeColumn({ name: 'a_name_that_is_a_good_deal_longer', note: 'With words about it' });
+  expect(width()).toBeGreaterThan(before);
+  const rows = things().filter(({ parent }) => parent === id('users'));
+  expect(rows.every((row) => row.kind === 'shape' && row.box.width === width())).toBe(true);
+  commands.changeColumn({ name: 'name', note: '' });
+  // There is always room for the signs
+  expect(width()).toBe(120);
+});
+
+describe('without an editor', () => {
+  test('tables are added and changed, and the drawing that was given stays', () => {
+    const before = diagramFromText(SHOP);
+    const [users] = databaseOf(before).tables;
+    let tags = '';
+    const after = changeTables(before, (tables) => {
+      tags = tables.addTable();
+      tables.changeTable(tags, { name: 'tags', note: 'Tags' });
+      const word = tables.addColumn(tags);
+      tables.changeColumn(word, { name: 'word', type: 'text' });
+      tables.setKey(word, 'NN', true);
+      tables.moveColumn(word, -1);
+      const user = tables.addColumn(tags);
+      tables.setReference(user, users?.id);
+      const columns = tables.now().tables.find(({ id }) => id === tags)?.columns;
+      tables.removeColumn(columns?.[2]?.id ?? '');
+    });
+    expect(databaseOf(before).tables).toHaveLength(2);
+    const { tables, references } = databaseOf(after);
+    expect(tables.find(({ id }) => id === tags)).toMatchObject({
+      name: 'tags',
+      note: 'Tags',
+      columns: [{ name: 'id' }, { name: 'word', type: 'text', keys: ['NN'] }, { keys: ['FK'] }],
+    });
+    expect(references).toMatchObject([{ from: tags, to: users?.id }]);
+    const without = changeTables(after, (all) => all.removeTable(tags));
+    expect(databaseOf(without)).toMatchObject({ tables: [{}, {}], references: [] });
+  });
+  test('says when there is no such table', () => {
+    expect(() => changeTables(diagramFromText(SHOP), (all) => all.removeTable('none'))).toThrow(
+      RangeError,
+    );
   });
 });

@@ -3,17 +3,11 @@ import { readDiagram, writeDiagram, type Diagram } from 'meguri/preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
 
 import { seed } from './seed';
-import type { Design, Draft, Row, Store } from './store';
+import type { Design, Fresh, Row, Run, Store, Values } from './store';
 import { tablesOf, type Rows } from './tables';
 
-/** A form that fills a table. Left out, it is made from the columns, and nobody has to approve. */
-export type Board = {
-  readonly name: string;
-  readonly table: string;
-  readonly form?: Diagram;
-  /** The id of the flow. */
-  readonly flow?: string;
-};
+/** Fields and buttons beside each other. */
+export type Board = { readonly name: string; readonly form: Diagram };
 export type Flow = { readonly name: string; readonly drawing: Diagram };
 type All<T> = Readonly<Record<string, T>>;
 type Drawings = {
@@ -21,7 +15,7 @@ type Drawings = {
   readonly boards: All<Board>;
   readonly flows: All<Flow>;
 };
-export type Loaded = Drawings & { readonly rows: Rows };
+export type Loaded = Drawings & { readonly rows: Rows; readonly runs: readonly Run[] };
 
 const eachOf = async <T, U>(all: All<T>, change: (one: T) => U | Promise<U>): Promise<All<U>> =>
   Object.fromEntries(
@@ -32,10 +26,7 @@ const eachOf = async <T, U>(all: All<T>, change: (one: T) => U | Promise<U>): Pr
 const written = ({ database, boards, flows }: Drawings): Design => ({
   database: writeDiagram(database),
   boards: Object.fromEntries(
-    Object.entries(boards).map(([id, { form, ...board }]) => [
-      id,
-      { ...board, ...(form !== undefined && { form: writeDiagram(form) }) },
-    ]),
+    Object.entries(boards).map(([id, { name, form }]) => [id, { name, form: writeDiagram(form) }]),
   ),
   flows: Object.fromEntries(
     Object.entries(flows).map(([id, { name, drawing }]) => [
@@ -49,21 +40,22 @@ export async function load(store: Store): Promise<Loaded> {
   if ((await store.readDesign()) === undefined) await seed(store);
   const design = await store.readDesign();
   if (design === undefined) throw new Error('nothing was kept');
-  const [database, boards, flows] = await Promise.all([
+  const [database, boards, flows, runs] = await Promise.all([
     readDiagram(design.database),
-    eachOf(design.boards, async ({ form, ...board }): Promise<Board> => ({
-      ...board,
-      ...(form !== undefined && { form: await readDiagram(form) }),
+    eachOf(design.boards, async ({ name, form }): Promise<Board> => ({
+      name,
+      form: await readDiagram(form),
     })),
     eachOf(design.flows, async ({ name, drawing }): Promise<Flow> => ({
       name,
       drawing: await readDiagram(drawing),
     })),
+    store.readRuns(),
   ]);
   const rows = await Promise.all(
     tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
   );
-  return { database, boards, flows, rows: Object.fromEntries(rows) };
+  return { database, boards, flows, rows: Object.fromEntries(rows), runs };
 }
 
 /** With another one under that id, or without it. */
@@ -75,6 +67,7 @@ function changed<T>(all: All<T>, id: string, next: T | undefined): All<T> {
 export function useKept(store: Store, loaded: Loaded) {
   const [drawings, setDrawings] = useState<Drawings>(loaded);
   const [rows, setRows] = useState(loaded.rows);
+  const [runs, setRuns] = useState(loaded.runs);
   const [hasFailed, setHasFailed] = useState(false);
   const latestRef = useRef<Drawings>(loaded);
   const writingRef = useRef(Promise.resolve());
@@ -111,14 +104,14 @@ export function useKept(store: Store, loaded: Loaded) {
       /** Tries again to keep the drawings. */
       write,
       changeDatabase: (database: Diagram): void => change({ database }),
-      /** Without a board, it is taken away. What was filled in on it stays in its table. */
+      /** Without a board, it is taken away. What its buttons began goes on. */
       changeBoard: (id: string, board?: Board): void =>
         change({ boards: changed(latestRef.current.boards, id, board) }),
       changeFlow: (id: string, flow?: Flow): void =>
         change({ flows: changed(latestRef.current.flows, id, flow) }),
-      addRow: (table: string, draft: Draft): Promise<boolean> =>
+      addRow: (table: string, values: Values): Promise<boolean> =>
         tried(async () => {
-          const row = await store.addRow(table, draft);
+          const row = await store.addRow(table, values);
           changeRows(table, (all) => [...all, row]);
         }),
       putRow: (table: string, row: Row): Promise<boolean> =>
@@ -131,15 +124,25 @@ export function useKept(store: Store, loaded: Loaded) {
           await store.removeRow(table, id);
           changeRows(table, (all) => all.filter((one) => one.id !== id));
         }),
+      putRun: (run: Run, fresh: readonly Fresh[]): Promise<boolean> =>
+        tried(async () => {
+          const made = await store.putRun(run, fresh);
+          fresh.forEach(({ table }, i) =>
+            changeRows(table, (all) => [...all, ...made.slice(i, i + 1)]),
+          );
+          setRuns((all) =>
+            all.some(({ id }) => id === run.id)
+              ? all.map((one) => (one.id === run.id ? run : one))
+              : [...all, run],
+          );
+        }),
+      removeRun: (id: string): Promise<boolean> =>
+        tried(async () => {
+          await store.removeRun(id);
+          setRuns((all) => all.filter((one) => one.id !== id));
+        }),
     };
   }, [store]);
-  return { ...drawings, rows, hasFailed, ...actions };
+  return { ...drawings, rows, runs, hasFailed, ...actions };
 }
 export type Kept = ReturnType<typeof useKept>;
-/** The flow that a board sends to, if any. */
-export function flowOf({ flows }: Pick<Kept, 'flows'>, board: Board | undefined) {
-  const flow = flows[board?.flow ?? ''];
-  return board?.flow === undefined || flow === undefined
-    ? undefined
-    : { id: board.flow, drawing: flow.drawing };
-}

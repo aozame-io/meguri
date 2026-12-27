@@ -45,6 +45,8 @@ export type TypingOptions = {
   done: () => void;
   /** Tab was pressed: where the typing goes on, when there is such a place. */
   next?: ((id: string, by: 1 | -1) => void) | undefined;
+  /** Whether all letters look the same. */
+  isPlain?: () => boolean;
 };
 
 export function createTyping(host: HTMLElement, editor: Editor, options: TypingOptions): Typing {
@@ -163,8 +165,9 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     const { key } = event;
     const isShortcut = event.ctrlKey || event.metaKey;
     const sign = KEYS[event.shiftKey ? key.toUpperCase() : key.toLowerCase()];
-    if (isShortcut && !event.altKey && sign !== undefined) field.toggle(sign);
-    else if (isShortcut && key.toLowerCase() === 'z') field.step(event.shiftKey ? 1 : -1);
+    if (isShortcut && !event.altKey && sign !== undefined) {
+      if (options.isPlain?.() !== true) field.toggle(sign);
+    } else if (isShortcut && key.toLowerCase() === 'z') field.step(event.shiftKey ? 1 : -1);
     else if (isShortcut && key.toLowerCase() === 'y') field.step(1);
     else if (event.altKey && key === 'F10') bar?.element.querySelector('button')?.focus();
     else if (key === 'Backspace' && !isShortcut && !event.altKey && field.unlist()) {
