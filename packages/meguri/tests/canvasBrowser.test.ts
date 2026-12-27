@@ -44,6 +44,16 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       );
     await view.navigate(`${app.url}${framework}.html?form`);
     await shows(['One (none)']);
+    // Its kind says 60, and what is drawn in it is as high as its lines are
+    const isAsHigh = (lines: number) =>
+      seen(
+        `(() => {
+          const [places, own] = ['.meguri-screen', '[data-own]'].map((name) => [...document.querySelectorAll(name)].map((one) => one.offsetHeight));
+          return String(places) === String(own) && Math.max(...own) === ${String(lines * 20)};
+        })()`,
+        '1',
+      );
+    await isAsHigh(1);
     // With other room, such as on a tablet that is turned, all of it is seen again
     const isSeen = `(() => {
       const [paper, field] = ['.meguri-canvas', '.meguri-screen'].map((name) => document.querySelector(name).getBoundingClientRect());
@@ -67,6 +77,8 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await click('#hint');
     await isNow(['Two:new', 'One:none']);
     await shows(['Two (new)', 'One (none)']);
+    await isAsHigh(2);
+    // Its height belongs to that change, and is no step of its own
     await click('#undo');
     await click('#undo');
     await isNow(['One:none']);

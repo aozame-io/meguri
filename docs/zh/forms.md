@@ -44,7 +44,7 @@ export function Field({ field }: { field: WorkflowStep }) {
 }
 ```
 
-- `size` 是新字段的大小。高度请与应用中的字段一致，宽度由表单决定。
+- `size` 是新字段的大小。高度是刚放上时的大致值，之后随内容而定；宽度由表单决定。
 - `span` 表示新字段占表单 `columns` 中的几列。省略时为一列。
 - `diagramFromForm` 生成图。第一个参数可以传入已有的字段列表：每个字段需要 `id` 和 `kind`，还可以带有 `text`、`data` 和 `span`。
 
@@ -117,8 +117,9 @@ export function FormBuilder({ diagram, onChange }: Props) {
 - 通过 `content` 由应用绘制每个字段，因此制作时看到的就是表单实际的样子。这里只供查看：按下会选中该字段。
 - 字段可以拖动排序，也可以用方向键移动。用手指时，先按住片刻再拖动。按下按钮时，新字段放在所选字段之后；没有选择时放在最后。
 - `chosen` 是正在设置的字段，`change` 可以修改它的 `text`、`data` 和 `span`。数据的值是文本，列表请按行书写或使用 `JSON.stringify`。
-- 超出字段高度的内容，在制作页面中会被截掉。
-- 图所在区域的大小变化时（例如旋转平板），整张图仍然可见。使用者移动或缩放过图之后，则保持其当前的显示。
+- 字段的高度随应用在其中绘制的内容而定，其他字段会相应让出位置。
+- 比屏幕长得多的表单，会按宽度从顶部开始显示。
+- 图所在区域的大小变化时（例如旋转平板），会重新调整显示范围。使用者移动或缩放过图之后，则保持其当前的显示。
 - 表单本身不能被选中，因此不会被误移动，也不会连同所有字段一起被误删。
 
 与[其他图](start.md#5-保存到服务器)一样，用 `writeDiagram` 保存。
@@ -310,3 +311,5 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 ## 完整的应用
 
 [`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) 是包含以上全部内容的 React 应用，外观使用 Najimu：可以制作表单、查看各种宽度下的样子、提交申请并完成审批。
+
+[`examples/form-maker`](https://github.com/aozame-io/meguri/tree/main/examples/form-maker) 是只做表单的示例，可以设置输入检查、按答案显示和多页。[在这里试用](https://aozame-io.github.io/meguri/demo/form-maker/)。

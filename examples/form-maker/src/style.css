@@ -1,0 +1,264 @@
+body {
+  margin: 0;
+  font: var(--najimu-text-m) / 1.45 var(--najimu-font);
+  color: var(--najimu-text);
+  background: var(--najimu-bg);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-m);
+  max-width: 1400px;
+  padding: var(--najimu-space-m);
+  margin: 0 auto;
+}
+
+h1,
+p,
+ul,
+dl,
+dd {
+  padding: 0;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--najimu-text-xl);
+}
+
+a {
+  color: var(--najimu-accent-text);
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  a {
+    padding: var(--najimu-space-s);
+  }
+}
+
+.stack,
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-m);
+  align-content: start;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  align-items: center;
+}
+
+label.row {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.row select {
+  width: auto;
+}
+
+.soft {
+  color: var(--najimu-text-muted);
+}
+
+legend .soft {
+  font-size: var(--najimu-text-s);
+}
+
+.wrong {
+  padding: 0;
+  font: inherit;
+  color: var(--najimu-danger);
+  text-align: start;
+  background: none;
+  border: 0;
+}
+
+button.wrong {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* A field is as wide as its columns */
+:is(.asked, .paper, .side, .board)
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  max-width: none;
+}
+
+/* The parts, the form and the settings beside each other */
+.maker {
+  display: grid;
+  grid-template: clamp(420px, 100dvh - 210px, 1000px) / 160px minmax(0, 1fr) 260px;
+  gap: var(--najimu-space-m);
+}
+
+.parts,
+.group {
+  display: grid;
+  gap: var(--najimu-space-s);
+  align-content: start;
+}
+
+.parts,
+.side {
+  overflow: auto;
+}
+
+.new {
+  min-height: 36px;
+  font: inherit;
+  color: inherit;
+  cursor: grab;
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+.new:hover {
+  background: var(--najimu-surface-hover);
+}
+
+:is(.new, .entry):focus-visible {
+  outline: 2px solid var(--najimu-accent);
+  outline-offset: -2px;
+}
+
+.asked {
+  box-sizing: border-box;
+  padding: var(--najimu-space-s);
+}
+
+.turn {
+  padding-top: var(--najimu-space-s);
+  font-weight: var(--najimu-weight-bold);
+  border-top: 2px dashed var(--najimu-border);
+}
+
+.paper {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-l);
+  max-width: 900px;
+  padding: var(--najimu-space-m);
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+.said dt {
+  color: var(--najimu-text-muted);
+}
+
+.said dd {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* What is set for a board, and the board */
+.board {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--najimu-space-l);
+  align-items: start;
+}
+
+.listing {
+  container-type: inline-size;
+}
+
+.open {
+  padding: 0;
+  font: inherit;
+  color: var(--najimu-accent-text);
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.cards {
+  display: none;
+  gap: var(--najimu-space-s);
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: var(--najimu-space-s);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.line > .soft {
+  flex: none;
+  max-width: 50%;
+}
+
+@container (width < 560px) {
+  .table {
+    display: none;
+  }
+
+  .cards {
+    display: grid;
+  }
+}
+
+.entry {
+  display: grid;
+  gap: var(--najimu-space-s);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--najimu-space-s) var(--najimu-space-m);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+/* A tablet held upright, and a phone: below each other. The parts stand in one line, which is scrolled */
+@media (width < 1000px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .maker {
+    grid-template: auto clamp(360px, 55dvh, 720px) auto / minmax(0, 1fr);
+  }
+
+  .parts,
+  .group {
+    display: flex;
+    align-items: center;
+  }
+
+  .group,
+  .group > * {
+    flex: none;
+  }
+
+  .new {
+    min-height: 40px;
+    padding: 0 var(--najimu-space-m);
+  }
+}
+
+/* Too narrow to look at another width */
+@media (width < 700px) {
+  .widths {
+    display: none;
+  }
+}

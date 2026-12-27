@@ -141,6 +141,11 @@
     background: light-dark(#fff, #1a1a1a);
   }
 
+  /* Its box follows the height of what is in it (editor/fieldHeights.ts) */
+  .meguri-screen:where([data-own-height]) > * {
+    height: auto;
+  }
+
   .meguri-screen:where([data-step]) > :empty {
     display: none;
   }
