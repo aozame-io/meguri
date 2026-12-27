@@ -3,6 +3,7 @@
 import { render } from 'preact';
 
 import '@najimu/ui/styles.css';
+import '@najimu/organization/styles.css';
 import { App } from './app';
 import { browserStore } from './browserStore';
 import { load } from './useKept';
@@ -11,7 +12,7 @@ import { lang, say } from './words';
 import './page.css';
 
 /** Where all of it is kept. For a server, put another `Store` here. What is there is in one language, so each has its own. */
-const store = browserStore(`meguri-sample-3-${lang}`);
+const store = browserStore(`meguri-sample-4-${lang}`);
 
 document.documentElement.lang = lang;
 document.title = say('Sample app', 'サンプルアプリ');

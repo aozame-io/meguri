@@ -142,6 +142,39 @@ describe('with any store', () => {
     expect(all('.shown tbody tr')).toHaveLength(3);
   });
 
+  test('a row of the database opens on a board, and the way back leads to the same place', async () => {
+    await start();
+    named('Open: Expenses at a glance').click();
+    await flush();
+    named('Open: Bus to a client').click();
+    await flush();
+    const heads = all('h2').filter((head) => head.closest('[hidden]') === null);
+    expect(heads.map(({ textContent }) => textContent)).toEqual(['Claim an expense']);
+    const said = all('dl').map(({ textContent }) => textContent);
+    expect(said).toContain('What was it forBus to a client');
+    expect(said).toContain('WhoMika Sato');
+    button('Back').click();
+    await flush();
+    expect(one('h2').textContent).toBe('Expenses at a glance');
+  });
+
+  test('somebody comes into the organization, and the flows go on without it', async () => {
+    await start();
+    button('Organization').click();
+    await flush();
+    button('Add a person').click();
+    await flush();
+    expect(one('h2').textContent).toBe('New person');
+    button('Back').click();
+    await flush();
+    expect(one('main').textContent).toContain('New person');
+    button('Flows').click();
+    await flush();
+    named('Open: Approve an expense').click();
+    await flush();
+    expect(one('main').textContent).not.toContain('New person');
+  });
+
   test('a new board and a new flow open to be edited at once', async () => {
     await start();
     button('New').click();

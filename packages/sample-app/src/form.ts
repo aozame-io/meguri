@@ -33,6 +33,10 @@ export const PARTS: readonly StepKind[] = [
   part('time', say('Date and time', '日時')),
   part('yesNo', say('Yes or no', 'はい・いいえ'), 56),
   { ...part(CHOICE, say('Choice from the DB', 'DB から選ぶ')), data: { table: '' } },
+  {
+    ...part('name', say('Choice from the organization', '組織から選ぶ')),
+    data: { group: 'member' },
+  },
   { ...part(BUTTON, say('Button', 'ボタン'), 60), data: { flow: '' } },
   { ...part('stat', say('Number from the DB', '集計の数字'), 110), data: { table: '' } },
   { ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } },
@@ -51,6 +55,7 @@ const ASKS: Readonly<Record<string, Asks>> = {
   time: 'time',
   yesNo: 'yesNo',
   [CHOICE]: 'row',
+  name: 'name',
 };
 /** What a part asks for. A button asks for nothing, nor does what is only shown. */
 export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefined {
@@ -67,6 +72,7 @@ export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefin
         isKey: false,
         isNumbered: false,
         refers: asks === 'row' ? { table: data['table'] ?? '', field: '' } : undefined,
+        ...(asks === 'name' && { group: data['group'] ?? '' }),
         first: asks === 'yesNo' ? 'false' : '',
       };
 }
@@ -74,21 +80,22 @@ export const fieldsOn = ({ form }: Board): Field[] =>
   formOf(form).fields.flatMap((one) => fieldOf(one) ?? []);
 const buttonsOn = ({ form }: Board): FormField[] =>
   formOf(form).fields.filter(({ kind }) => kind === BUTTON);
-const partFor = ({ id, title, asks, isRequired, refers }: Field) => ({
+const partFor = ({ id, title, asks, isRequired, refers, group }: Field) => ({
   id,
   kind: asks === 'row' ? CHOICE : asks,
   text: title,
   data: {
     ...(isRequired && asks !== 'yesNo' && { required: 'true' }),
     ...(refers !== undefined && { table: refers.table }),
+    ...(group !== undefined && { group }),
   },
 });
-/** A board with those fields, and a button that begins the flow. With neither of them it is empty. */
-export const boardFor = (fields: readonly Field[] = [], flow?: string): Diagram =>
+/** A board with those fields, and a button that begins the flow. With neither of them it is empty, and with null for the flow it only shows. */
+export const boardFor = (fields: readonly Field[] = [], flow?: string | null): Diagram =>
   diagramFromForm(
     [
       ...fields.map(partFor),
-      ...(fields.length === 0 && flow === undefined
+      ...(flow === null || (fields.length === 0 && flow === undefined)
         ? []
         : [{ id: 'go', kind: BUTTON, text: say('Go', '実行'), data: { flow: flow ?? '' } }]),
     ],
@@ -102,8 +109,8 @@ export const choosesFrom = ({ form }: Board, table: string): boolean =>
   formOf(form).fields.some(({ data }) => data['table'] === table);
 
 const per = (title: string): string => say(`By ${title}`, `${title}ごと`);
-/** What there is to see in a table: how many, how much, by whom or what, and by month. */
-export function dashboardFor(table: Table, rows: readonly Row[] = []): Diagram {
+/** What there is to see in a table: how many, how much, by whom or what, and by month. A row opens on that board. */
+export function dashboardFor(table: Table, rows: readonly Row[] = [], opens?: string): Diagram {
   const [number] = numbersOf(table);
   const data = {
     table: table.id,
@@ -142,7 +149,13 @@ export function dashboardFor(table: Table, rows: readonly Row[] = []): Diagram {
               },
             ],
       ),
-      { id: 'rows', kind: 'rows', text: table.title, data: { table: table.id }, span: 2 },
+      {
+        id: 'rows',
+        kind: 'rows',
+        text: table.title,
+        data: { table: table.id, ...(opens !== undefined && { opens }) },
+        span: 2,
+      },
     ],
     { steps: PARTS, columns: 2 },
   );
@@ -161,7 +174,7 @@ export const rulesOfBoard = (
       const told = (is: boolean, says: string): { on: string; text: string }[] =>
         is ? [{ on: id, text: says }] : [];
       const isField = Object.hasOwn(ASKS, kind);
-      const { table, way, of, by } = askedBy(data, tables);
+      const { table, way, of, by, where } = askedBy(data, tables);
       return [
         ...told(
           isField &&
@@ -185,6 +198,13 @@ export const rulesOfBoard = (
         ...told(
           table !== undefined && kind === 'chart' && by === undefined,
           say(`Say what “${text}” goes by.`, `「${text}」を何ごとに分けるか選んでください。`),
+        ),
+        ...told(
+          table !== undefined && (data['where'] ?? '') !== '' && where === undefined,
+          say(
+            `What “${text}” picks its rows by is gone.`,
+            `「${text}」を絞り込む項目がもうありません。選び直してください。`,
+          ),
         ),
         ...told(
           kind === BUTTON && !Object.hasOwn(flows, data['flow'] ?? ''),

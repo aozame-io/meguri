@@ -263,8 +263,21 @@ export async function seed(store: Store): Promise<void> {
       isDone ? [{ table: expenses.id, values }] : [],
     );
   }, Promise.resolve());
+  const [sales, design] = [say('Sales', '営業'), say('Design', 'デザイン')];
   await store.writeDesign({
     database: writeDiagram(database),
+    organization: {
+      units: [
+        { id: 'all', name: say('The company', '全社') },
+        { id: 'sales', name: sales, parent: 'all' },
+        { id: 'design', name: design, parent: 'all' },
+      ],
+      members: [
+        { id: 'aya', name: aya, unit: 'all', title: say('Director', '部長') },
+        { id: 'mika', name: mika, unit: 'sales', title: say('Team lead', 'チームリーダー') },
+        { id: 'ken', name: ken, unit: 'design' },
+      ],
+    },
     boards: {
       claims: {
         name: say('Claim an expense', '経費の申請'),
@@ -272,7 +285,7 @@ export async function seed(store: Store): Promise<void> {
       },
       summary: {
         name: say('Expenses at a glance', '経費のまとめ'),
-        form: writeDiagram(dashboardFor(expenses)),
+        form: writeDiagram(dashboardFor(expenses, [], 'claims')),
       },
       members: { name: say('Add a member', '社員の登録'), form: boardOfMembers() },
     },

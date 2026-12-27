@@ -11,12 +11,12 @@ type Drawings = Pick<
   Kept,
   'boards' | 'flows' | 'database' | 'changeBoard' | 'changeFlow' | 'changeDatabase'
 >;
-/** A new board, with a button that begins the flow when there are fields or a flow. Returns its id. */
+/** A new board, with a button that begins the flow when there are fields or a flow. With null for it there is none. Returns its id. */
 export function newBoard(
   { boards, changeBoard }: Drawings,
   title = say('New board', '新しいボード'),
   fields: readonly Field[] = [],
-  flow?: string,
+  flow?: string | null,
 ): string {
   const id = crypto.randomUUID();
   const name = freeTitle(title, Object.values(boards));

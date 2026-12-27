@@ -1,12 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The parts of a board that show what is in the database: a number, a chart, or the rows themselves. */
-import { Stat, Table as Grid } from '@najimu/ui/preact';
+import { Stat } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView, type Chart, type WorkflowStep } from 'meguri/preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import { askedBy, chartOf, nameOfWay, totalOf } from './summary';
-import { valueOf, type Library, type Table } from './tables';
+import { RowsPart, type Seen } from './rowsPart';
+import { askedBy, chartOf, nameOfWay, rowsIn, totalOf } from './summary';
+import type { Library, Table } from './tables';
+import type { Board } from './useKept';
 import { lang, say } from './words';
 
 const NOTHING = say('There is nothing to show yet.', 'まだ表示するデータがありません。');
@@ -37,53 +39,15 @@ function Plot({ title, chart }: { title: string; chart: Chart }) {
   );
 }
 
-/** The latest ones come first. */
-const MOST_ROWS = 10;
-function Rows({ title, table, library }: { title: string; table: Table; library: Library }) {
-  const rows = library.rowsOf(table.id);
-  return (
-    <>
-      <Grid label={title}>
-        <thead>
-          <tr>
-            {table.fields.map((field) => (
-              <th key={field.id} scope="col">
-                {field.title}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows
-            .toReversed()
-            .slice(0, MOST_ROWS)
-            .map((row) => (
-              <tr key={row.id}>
-                {table.fields.map((field) => (
-                  <td key={field.id}>{library.says(field, valueOf(row, field))}</td>
-                ))}
-              </tr>
-            ))}
-        </tbody>
-      </Grid>
-      {rows.length > MOST_ROWS && (
-        <p>
-          {say(
-            `The latest ${MOST_ROWS} of ${rows.length}`,
-            `${rows.length} 件のうち、新しい ${MOST_ROWS} 件`,
-          )}
-        </p>
-      )}
-    </>
-  );
-}
-
 type Props = {
   part: Pick<WorkflowStep, 'kind' | 'text' | 'data'>;
   tables: readonly Table[];
   library: Library;
+  /** Where a row can be opened: the boards that there are. */
+  boards?: Readonly<Record<string, Board>>;
+  onSee?: (seen: Seen) => void;
 };
-export function Shown({ part: { kind, text, data }, tables, library }: Props) {
+export function Shown({ part: { kind, text, data }, tables, library, boards, onSee }: Props) {
   const asked = useMemo(() => askedBy(data, tables), [data, tables]);
   const chart = useMemo(
     () => (kind === 'chart' ? chartOf(asked, data['as'], library) : undefined),
@@ -100,11 +64,19 @@ export function Shown({ part: { kind, text, data }, tables, library }: Props) {
     );
   }
   const { table } = asked;
-  const isEmpty = table === undefined || library.rowsOf(table.id).length === 0;
+  const isEmpty = table === undefined || rowsIn(asked, library).length === 0;
   return (
     <>
       <h3>{text}</h3>
-      {kind === 'rows' && !isEmpty && <Rows title={text} table={table} library={library} />}
+      {kind === 'rows' && !isEmpty && (
+        <RowsPart
+          title={text}
+          asked={asked}
+          data={data}
+          library={library}
+          onSee={Object.hasOwn(boards ?? {}, data['opens'] ?? '') ? onSee : undefined}
+        />
+      )}
       {chart !== undefined && <Plot title={text} chart={chart} />}
       {isEmpty || (kind === 'chart' && chart === undefined) ? <p>{NOTHING}</p> : null}
     </>

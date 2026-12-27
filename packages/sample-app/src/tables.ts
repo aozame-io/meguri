@@ -1,10 +1,11 @@
 /** The tables of the drawing as the app uses them: what each column asks for, and what its rows say. */
 import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 
-import type { Row, Values } from './store';
+import { namesIn, NOBODY } from './organization';
+import type { Organization, Row, Values } from './store';
 import { lang, NO, say, YES } from './words';
 
-export type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row';
+export type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row' | 'name';
 export type Field = {
   /** That of the column, which stays when it is renamed. */
   readonly id: string;
@@ -21,6 +22,8 @@ export type Field = {
   readonly isNumbered: boolean;
   /** The column of another table that it has the value of. */
   readonly refers: { readonly table: string; readonly field: string } | undefined;
+  /** The group of the organization that it is a name of. */
+  readonly group?: string;
   /** What stands there to begin with. */
   readonly first: string;
 };
@@ -106,10 +109,11 @@ export function nameOf(table: Table, row: Row): string {
 const EMPTY = '—';
 
 /** The tables and their rows together, for what one says of another. */
-export function library(tables: readonly Table[], rows: Rows) {
+export function library(tables: readonly Table[], rows: Rows, organization: Organization = NOBODY) {
   const tableOf = (id: string): Table | undefined => tables.find((one) => one.id === id);
   /** The rows that a column can refer to, by the value that it would have. */
-  const choicesOf = ({ refers }: Field): { value: string; title: string }[] => {
+  const choicesOf = ({ refers, asks, group }: Field): { value: string; title: string }[] => {
+    if (asks === 'name') return namesIn(organization, group);
     const table = tableOf(refers?.table ?? '');
     // A board names only the table
     const target =

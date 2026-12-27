@@ -54,6 +54,7 @@ function Maker({ id, flow, kept, tables, boards, onEdit }: MakerProps) {
         name={flow.name}
         asked={asked}
         tables={tables}
+        organization={kept.organization}
         diagram={flow.drawing}
         onTable={() => newTable(kept, tables, boards[0]?.name ?? flow.name, asked)}
         onEdit={onEdit}

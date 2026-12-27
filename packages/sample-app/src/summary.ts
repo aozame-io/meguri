@@ -3,7 +3,7 @@ import type { Chart, ChartKind, StepData } from 'meguri/preact';
 
 import type { Row } from './store';
 import { valueOf, type Field, type Library, type Table } from './tables';
-import { say } from './words';
+import { lang, say } from './words';
 
 export const WAYS = ['count', 'sum', 'average'] as const;
 type Way = (typeof WAYS)[number];
@@ -18,13 +18,32 @@ export type Asked = {
   readonly of: Field | undefined;
   /** What the rows are put together by. */
   readonly by: Field | undefined;
+  /** Only the rows with that value, told as `groupIn` does. */
+  readonly where: Field | undefined;
+  readonly is: string;
+  /** What is seen of each row, and what they are sorted by. Without it the newest come first. */
+  readonly shows: readonly Field[];
+  readonly sort: Field | undefined;
+  readonly isDown: boolean;
 };
+export const hiddenIn = (data: StepData): string[] => (data['hides'] ?? '').split(' ');
 export function askedBy(data: StepData, tables: readonly Table[]): Asked {
   const table = tables.find(({ id }) => id === data['table']);
   const field = (id: string | undefined): Field | undefined =>
     table?.fields.find((one) => one.id === id);
   const { way } = data;
-  return { table, way: isWay(way) ? way : 'count', of: field(data['of']), by: field(data['by']) };
+  const hidden = hiddenIn(data);
+  return {
+    table,
+    way: isWay(way) ? way : 'count',
+    of: field(data['of']),
+    by: field(data['by']),
+    where: field(data['where']),
+    is: data['is'] ?? '',
+    shows: table?.fields.filter(({ id }) => !hidden.includes(id)) ?? [],
+    sort: field(data['sort']),
+    isDown: data['down'] === 'true',
+  };
 }
 export const numbersOf = ({ fields }: Table): Field[] =>
   fields.filter(({ asks, isNumbered }) => asks === 'number' && !isNumbered);
@@ -33,6 +52,42 @@ export const groupsOf = ({ fields }: Table): Field[] =>
 
 // Adding up cents leaves a rest far behind the point
 const exact = (value: number): number => Math.round(value * 100) / 100;
+const isTimed = ({ asks }: Field): boolean => asks === 'date' || asks === 'time';
+/** What rows are put together by: the value, or the month of a day. */
+const groupIn = (row: Row, field: Field): string =>
+  isTimed(field) ? valueOf(row, field).slice(0, 7) : valueOf(row, field);
+const nameOfGroup = (field: Field, key: string, library: Library): string =>
+  isTimed(field) && key !== '' ? key : library.says(field, key);
+export const rowsIn = ({ table, where, is }: Asked, library: Library): readonly Row[] => {
+  const rows = table === undefined ? [] : library.rowsOf(table.id);
+  return where === undefined ? rows : rows.filter((row) => groupIn(row, where) === is);
+};
+/** The values that rows can be picked by, and their names. */
+export const groupsIn = (
+  table: Table,
+  field: Field,
+  library: Library,
+): (readonly [string, string])[] =>
+  [...new Set(library.rowsOf(table.id).map((row) => groupIn(row, field)))]
+    .toSorted()
+    .map((key) => [key, nameOfGroup(field, key, library)] as const);
+export function sortedBy(asked: Asked, library: Library): readonly Row[] {
+  const { sort, isDown } = asked;
+  const rows = rowsIn(asked, library);
+  if (sort === undefined) return rows.toReversed();
+  const compared = (a: Row, b: Row): number => {
+    const [one, other] = [valueOf(a, sort), valueOf(b, sort)];
+    // What is empty comes last either way
+    if (one === '' || other === '') return Number(one === '') - Number(other === '');
+    const order =
+      sort.asks === 'number'
+        ? Number(one) - Number(other)
+        : library.says(sort, one).localeCompare(library.says(sort, other), lang);
+    return isDown ? -order : order;
+  };
+  return rows.toSorted(compared);
+}
+
 /** Nothing where there is no number at all: that is not 0. */
 function numberFor(rows: readonly Row[], way: Way, of: Field | undefined): number | undefined {
   if (way === 'count') return rows.length;
@@ -45,8 +100,8 @@ function numberFor(rows: readonly Row[], way: Way, of: Field | undefined): numbe
   if (way === 'sum') return exact(sum);
   return numbers.length === 0 ? undefined : exact(sum / numbers.length);
 }
-export const totalOf = ({ table, way, of }: Asked, library: Library): number | undefined =>
-  table === undefined ? undefined : numberFor(library.rowsOf(table.id), way, of);
+export const totalOf = (asked: Asked, library: Library): number | undefined =>
+  asked.table === undefined ? undefined : numberFor(rowsIn(asked, library), asked.way, asked.of);
 
 /** So many months are drawn one by one, also those in which there was nothing. */
 const MOST_MONTHS = 36;
@@ -66,20 +121,14 @@ function monthsBetween(first: string, last: string): string[] {
 const MOST_GROUPS = 8;
 
 /** The chart of what is asked. Nothing while something is missing, or where there are no rows. */
-export function chartOf(
-  { table, way, of, by }: Asked,
-  as: string | undefined,
-  library: Library,
-): Chart | undefined {
-  if (table === undefined || by === undefined) return undefined;
-  const rows = library.rowsOf(table.id);
+export function chartOf(asked: Asked, as: string | undefined, library: Library): Chart | undefined {
+  const { way, of, by } = asked;
+  if (by === undefined) return undefined;
+  const rows = rowsIn(asked, library);
   if (rows.length === 0) return undefined;
-  const isTime = by.asks === 'date' || by.asks === 'time';
-  const groups = Map.groupBy(rows, (row) => {
-    const value = valueOf(row, by);
-    return isTime ? value.slice(0, 7) : value;
-  });
-  const said = (key: string): string => (isTime && key !== '' ? key : library.says(by, key));
+  const isTime = isTimed(by);
+  const groups = Map.groupBy(rows, (row) => groupIn(row, by));
+  const said = (key: string): string => nameOfGroup(by, key, library);
   const rowFor = (label: string, own: readonly Row[]) => ({
     label,
     values: [numberFor(own, way, of)],

@@ -2,8 +2,14 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-const PACKAGES = new Set(['meguri/preact', 'preact', 'preact/hooks', '@najimu/ui/preact']);
-const STYLES = '@najimu/ui/styles.css';
+const PACKAGES = new Set([
+  'meguri/preact',
+  'preact',
+  'preact/hooks',
+  '@najimu/ui/preact',
+  '@najimu/organization/preact',
+]);
+const STYLES = new Set(['@najimu/ui/styles.css', '@najimu/organization/styles.css']);
 
 test('it imports its own files, and the packages by their public names', async () => {
   const src = join(import.meta.dir, '../src');
@@ -15,7 +21,7 @@ test('it imports its own files, and the packages by their public names', async (
       const named = [...text.matchAll(/(?:from|import)\s*\(?\s*'(?<name>[^']+)'/gu)];
       return named
         .map(({ groups }) => groups?.['name'] ?? '')
-        .filter((name) => !PACKAGES.has(name) && name !== STYLES && !name.startsWith('./'));
+        .filter((name) => !PACKAGES.has(name) && !STYLES.has(name) && !name.startsWith('./'));
     }),
   );
   expect(others.flat()).toEqual([]);

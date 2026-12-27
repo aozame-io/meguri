@@ -15,7 +15,9 @@ import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems } from './bar';
 import { neededIn, numbersIn, rulesOfFlow, saysOf, STEPS, type Asked } from './flow';
+import { allNames } from './organization';
 import type { PartProps } from './part';
+import type { Organization } from './store';
 import { askedOf, type Table } from './tables';
 import { CANVAS_WORDS, CHOOSE, DELETE, NO, say, YES } from './words';
 
@@ -26,9 +28,17 @@ type Known = {
   /** Makes a table for those fields, and returns its id. */
   onTable: () => string;
   onEdit: PartProps['onEdit'];
+  /** Its names are offered for who approves. Others can be written too. */
+  organization: Organization;
 };
 /** Where it is kept, and what comes there. */
-function Saving({ canvas, asked, tables, onTable, onEdit }: Known & { canvas: Canvas }) {
+function Saving({
+  canvas,
+  asked,
+  tables,
+  onTable,
+  onEdit,
+}: Omit<Known, 'organization'> & { canvas: Canvas }) {
   const { chosen, change } = canvas;
   const table = tables.find(({ id }) => id === chosen?.data['table']);
   const filled =
@@ -82,10 +92,12 @@ function Saving({ canvas, asked, tables, onTable, onEdit }: Known & { canvas: Ca
 function Settings({
   canvas,
   numbers,
+  organization,
   ...known
 }: Known & { canvas: Canvas; numbers: readonly string[] }) {
   const { chosen, change, problems } = canvas;
   if (chosen === undefined) return <Problems canvas={canvas} />;
+  const names = `${chosen.id}-names`;
   const kind = 'kind' in chosen ? chosen.kind : 'line';
   return (
     <>
@@ -105,10 +117,20 @@ function Settings({
         </FormField>
       )}
       {kind === 'approval' && (
+        <datalist id={names}>
+          {allNames(organization).map(({ value, title }) => (
+            <option key={value} value={value}>
+              {title}
+            </option>
+          ))}
+        </datalist>
+      )}
+      {kind === 'approval' && (
         <FormField label={say('Who approves', '承認する人')}>
           {(control) => (
             <TextField
               {...control}
+              list={names}
               value={chosen.data['approver'] ?? ''}
               onInput={(event) => change({ data: { approver: event.currentTarget.value } })}
             />

@@ -1,10 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
+import { organizationJa } from '@najimu/organization/preact';
 import { Button, ja, Notice, TabPanel, Tabs, UiProvider } from '@najimu/ui/preact';
 import { useMemo, useState } from 'preact/hooks';
 
 import { Boards } from './boards';
 import { Flows } from './flows';
+import { People } from './people';
 import type { Store } from './store';
 import { Tables } from './tableList';
 import { library as libraryOf, tablesOf } from './tables';
@@ -15,6 +17,7 @@ const PARTS = [
   { id: 'database', title: 'DB' },
   { id: 'board', title: say('Boards', 'ボード') },
   { id: 'flow', title: say('Flows', 'フロー') },
+  { id: 'people', title: say('Organization', '組織') },
 ] as const;
 type Part = (typeof PARTS)[number]['id'];
 
@@ -26,7 +29,10 @@ function Pages({ store, loaded }: AppProps) {
   const [open, setOpen] = useState<Readonly<Partial<Record<Part, string>>>>({});
   const [isEdited, setIsEdited] = useState(false);
   const tables = useMemo(() => tablesOf(kept.database), [kept.database]);
-  const library = useMemo(() => libraryOf(tables, kept.rows), [tables, kept.rows]);
+  const library = useMemo(
+    () => libraryOf(tables, kept.rows, kept.organization),
+    [tables, kept.rows, kept.organization],
+  );
   const openIn = (where: Part, id?: string): void => {
     setPart(where);
     setOpen(({ [where]: _before, ...others }) =>
@@ -82,6 +88,9 @@ function Pages({ store, loaded }: AppProps) {
           {part === 'database' && <Tables {...given} />}
           {part === 'board' && <Boards {...given} />}
           {part === 'flow' && <Flows {...given} />}
+          {part === 'people' && (
+            <People organization={kept.organization} onChange={kept.changeOrganization} />
+          )}
         </div>
       </TabPanel>
     </main>
@@ -90,7 +99,11 @@ function Pages({ store, loaded }: AppProps) {
 
 export function App(props: AppProps) {
   return (
-    <UiProvider locale={lang === 'ja' ? 'ja-JP' : 'en-US'} theme="system" words={{ ja }}>
+    <UiProvider
+      locale={lang === 'ja' ? 'ja-JP' : 'en-US'}
+      theme="system"
+      words={{ ja: [ja, organizationJa] }}
+    >
       <Pages {...props} />
     </UiProvider>
   );
