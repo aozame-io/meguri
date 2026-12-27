@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import type { Change } from './draft';
+import type { Change } from './store';
 import { say } from './words';
 
 const KINDS = [

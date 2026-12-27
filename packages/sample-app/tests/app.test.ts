@@ -194,7 +194,7 @@ describe('with any store', () => {
     clear();
     const { App } = await import('../src/app');
     const { store } = memoryStore();
-    const { load } = await import('../src/useKept');
+    const { load } = await import('../src/loading');
     draw(App, { store, loaded: await load(store) });
     await flush();
     expect(colors()).toEqual(chosen);

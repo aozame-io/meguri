@@ -76,6 +76,8 @@ export type Design = {
   /** Both are missing where nobody made one. */
   readonly views?: Readonly<Record<string, View>>;
   readonly organization?: Organization;
+  /** The migrations that the database has, by their ids, from the oldest on. */
+  readonly applied?: readonly string[];
 };
 
 /** The rows of the tables, by the ids of these. */
@@ -92,17 +94,45 @@ export type Snapshot = {
   readonly by?: string | undefined;
   readonly database: string;
   readonly rows: Rows;
+  /** The migrations that it had. */
+  readonly applied?: readonly string[] | undefined;
+};
+/** One change of the tables that the database got. It stays in the history, also when the database goes back to before it. */
+export type Migration = {
+  readonly id: string;
+  /** Counted from 1. */
+  readonly number: number;
+  readonly name: string;
+  /** As an ISO text. */
+  readonly at: string;
+  readonly by?: string | undefined;
+  /** The tables before and after, as the text of their drawings. Before the first one there was nothing. */
+  readonly from: string;
+  readonly to: string;
+  /** What it did, in words. */
+  readonly changes: readonly Change[];
+};
+export type Change = {
+  readonly kind: 'added' | 'gone' | 'other';
+  readonly text: string;
 };
 
 export type Store = {
   /** Nothing before the first `writeDesign`. */
   readonly readDesign: () => Promise<Design | undefined>;
-  readonly writeDesign: (design: Design) => Promise<void>;
+  /** With the migrations that made it what it is: all of it or nothing. */
+  readonly writeDesign: (design: Design, made?: readonly Migration[]) => Promise<void>;
   /**
    * Another database with the rows that it has then, and what it was before: all of it or nothing. The rows are all of those tables,
    * and none for a table that is gone. New rows never get a number that one had before.
    */
-  readonly replace: (design: Design, rows: Rows, before: Snapshot) => Promise<void>;
+  readonly replace: (
+    design: Design,
+    rows: Rows,
+    kept: { readonly before: Snapshot; readonly made?: Migration },
+  ) => Promise<void>;
+  /** In the order of their numbers. */
+  readonly readMigrations: () => Promise<readonly Migration[]>;
   /** From the oldest on. */
   readonly readSnapshots: () => Promise<readonly Snapshot[]>;
   readonly putSnapshot: (snapshot: Snapshot) => Promise<void>;

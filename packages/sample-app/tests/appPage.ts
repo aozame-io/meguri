@@ -4,7 +4,7 @@ import { all, draw, named, one } from '../../../tests/stage';
 import { memoryStore } from './memoryStore';
 
 export const start = async () => {
-  const [{ App }, { load }] = await Promise.all([import('../src/app'), import('../src/useKept')]);
+  const [{ App }, { load }] = await Promise.all([import('../src/app'), import('../src/loading')]);
   // The one before may have ended on another page
   location.hash = '';
   localStorage.clear();

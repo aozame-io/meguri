@@ -2,7 +2,7 @@
 import { databaseOf, type Diagram } from 'meguri/preact';
 
 import { kindsFor, kindOf } from './design';
-import type { Rows } from './store';
+import type { Change, Rows } from './store';
 import { tablesOf, type Field, type Table } from './tables';
 import { say } from './words';
 
@@ -24,10 +24,6 @@ export function carried(draft: Diagram, before: Diagram, after: Diagram): Diagra
   };
 }
 
-export type Change = {
-  readonly kind: 'added' | 'gone' | 'other';
-  readonly text: string;
-};
 /** What a field is, for the comparison: also what only the ER diagram shows of it. */
 function facetsOf(database: Diagram, id: string): string {
   const { tables, references } = databaseOf(database);

@@ -10,7 +10,7 @@ type Item = {
   readonly id: string;
   readonly name: string;
   readonly href: string;
-  readonly says: readonly string[];
+  readonly says: readonly ComponentChildren[];
 };
 type Props = {
   label: string;
@@ -20,7 +20,7 @@ type Props = {
   /** Said when there is none. */
   none: string;
   /** The menu at the end of each. */
-  renderMore: (id: string) => ComponentChildren;
+  renderMore?: (id: string) => ComponentChildren;
 };
 export function Listing({ label, heads, items, none, renderMore }: Props) {
   if (items.length === 0) return <Empty title={none} />;
@@ -34,7 +34,7 @@ export function Listing({ label, heads, items, none, renderMore }: Props) {
                 {head}
               </th>
             ))}
-            <th scope="col" aria-label={say('Actions', '操作')} />
+            {renderMore !== undefined && <th scope="col" aria-label={say('Actions', '操作')} />}
           </tr>
         </thead>
         <tbody>
@@ -48,7 +48,7 @@ export function Listing({ label, heads, items, none, renderMore }: Props) {
               {says.map((text, i) => (
                 <td key={heads[i]}>{text}</td>
               ))}
-              <td className="last">{renderMore(id)}</td>
+              {renderMore !== undefined && <td className="last">{renderMore(id)}</td>}
             </tr>
           ))}
         </tbody>

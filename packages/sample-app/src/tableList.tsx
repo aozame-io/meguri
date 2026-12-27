@@ -18,6 +18,7 @@ import { AddField, Fields } from './fields';
 import { savesIn } from './flow';
 import { Listing } from './listing';
 import { newBoard, newDashboard, newFlow, newTable, newView } from './make';
+import { MIGRATIONS, Migrations, OneMigration } from './migrationPages';
 import { More, type Removal } from './more';
 import { Head, Views, type PartProps } from './part';
 import { Pending } from './pending';
@@ -35,6 +36,7 @@ const LIST = 'list';
 const VIEWS = [
   { id: LIST, title: say('Tables', 'テーブル') },
   { id: 'design', title: say('ER diagram', 'ER 図') },
+  { id: MIGRATIONS, title: say('Migrations', 'マイグレーション') },
   { id: SNAPSHOTS, title: say('Snapshots', 'スナップショット') },
 ] as const;
 const DATA = 'data';
@@ -203,6 +205,8 @@ export function Tables(props: PartProps) {
   if (opened !== undefined) return <Opened {...props} table={opened} />;
   const taken = kept.snapshots.find(({ id }) => id === route.more?.[0]);
   if (taken !== undefined) return <OneSnapshot key={taken.id} {...props} snapshot={taken} />;
+  const change = kept.migrations.find(({ id }) => id === route.more?.[0]);
+  if (change !== undefined) return <OneMigration {...props} migration={change} />;
   const seen = kept.views[route.id ?? ''];
   if (seen !== undefined && route.id !== undefined)
     return <OneView key={route.id} {...props} id={route.id} view={seen} />;
@@ -245,6 +249,8 @@ export function Tables(props: PartProps) {
               )}
             </Muted>
           </>
+        ) : view === MIGRATIONS ? (
+          <Migrations kept={kept} />
         ) : view === SNAPSHOTS ? (
           <Snapshots kept={kept} />
         ) : (

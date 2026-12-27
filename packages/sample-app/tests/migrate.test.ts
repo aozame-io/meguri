@@ -122,7 +122,7 @@ test('a table that is gone has no rows, and a new field begins with its own valu
 test('of the snapshots that take themselves the newest stay, and all that somebody took', () => {
   const { database, rows } = first();
   const taken = Array.from({ length: 12 }, (_, i) => ({
-    ...snapshots.snapshotOf(database, rows, { why: i === 0 ? 'hand' : 'apply' }),
+    ...snapshots.snapshotOf({ database }, rows, { why: i === 0 ? 'hand' : 'apply' }),
     id: String(i),
     at: new Date(i * 1000).toISOString(),
   }));
@@ -132,14 +132,14 @@ test('of the snapshots that take themselves the newest stay, and all that somebo
 test('the store keeps the way back together with the change', async () => {
   const { database, table, rows } = first();
   const { store, state } = memoryStore();
-  const before = snapshots.snapshotOf(database, rows, { why: 'apply' });
+  const before = snapshots.snapshotOf({ database }, rows, { why: 'apply' });
   const text = { boards: {}, flows: {}, database: before.database };
-  await store.replace(text, { [table]: [] }, before);
+  await store.replace(text, { [table]: [] }, { before });
   expect(await store.rowsOf(table)).toEqual([]);
   const [kept] = await store.readSnapshots();
   expect(kept?.rows).toEqual(rows);
   state.isBroken = true;
-  const hasFailed = await store.replace(text, rows, before).then(
+  const hasFailed = await store.replace(text, rows, { before }).then(
     () => false,
     () => true,
   );
