@@ -26,6 +26,10 @@ describe('with any store', () => {
     if (found === undefined) throw new Error(`no button ${text}`);
     return found;
   };
+  const follow = async (): Promise<void> => {
+    button('Workflow').click();
+    await flush();
+  };
   const lanes = (): string[] =>
     all('.lane').map(
       (lane) => `${lane.getAttribute('aria-label')}: ${lane.querySelectorAll('h3').length}`,
@@ -33,6 +37,7 @@ describe('with any store', () => {
 
   test('a card goes on when it is approved, and comes back when it is sent back', async () => {
     const { again } = await start();
+    await follow();
     const first = ['Sent back: 1', 'Waits for Team lead: 1', 'Waits for Director: 1', 'Done: 1'];
     expect(lanes()).toEqual(first);
     named('Open: Train to Osaka').click();
@@ -53,6 +58,7 @@ describe('with any store', () => {
 
   test('says so when the store fails, and shows what it still has', async () => {
     const { state } = await start();
+    await follow();
     const hasFailed = (): boolean => one('main').textContent.includes('could not be kept');
     const told = spyOn(console, 'error').mockImplementation(() => undefined);
     state.isBroken = true;
@@ -107,8 +113,6 @@ describe('as it is built', () => {
     const page = `${server.url.href}?lang=en`;
     const count = `document.querySelectorAll('.lane h3').length`;
     await view.navigate(page);
-    await seen(`${count} === 4`, '1');
-    await press('.page .page > div > button');
     await seen(`document.querySelector('form')`, '1');
     await view.evaluate(`(() => {
       const [title, amount] = ['input[type=text], form input:not([type])', 'input[type=number]'].map((one) => document.querySelector('form ' + one));
@@ -117,14 +121,19 @@ describe('as it is built', () => {
       document.querySelectorAll('form select').forEach((one) => { one.selectedIndex = 1; });
     })()`);
     await press('form [type="submit"]');
+    // The next one can be filled in at once
+    await seen(`document.querySelector('form input').value === ''`, '1');
+    await press('.page .page [role="status"] button');
     await seen(`${count} === 5`, '1');
-    // A table that is new in the drawing has a board at once
+    // A table that is new in the drawing has a form at once
     await click('[role="tab"]:nth-of-type(1)');
     await click('[aria-label="Database table"]');
     const tables = `document.querySelectorAll('main .page label option').length`;
     await click('#part-flow, [role="tab"]:nth-of-type(3)');
     await seen(`${tables} === 4`, '1');
     await view.navigate(page);
-    await seen(`${count} === 5 && ${tables} === 4`, '1');
+    await seen(`${tables} === 4`, '1');
+    await click('[role="tab"]:nth-of-type(3)');
+    await seen(`${count} === 5`, '1');
   }, 60_000);
 });

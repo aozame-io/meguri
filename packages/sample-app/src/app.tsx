@@ -4,6 +4,7 @@ import { Button, ja, Notice, Select, TabPanel, Tabs, UiProvider } from '@najimu/
 import { DiagramEditor } from 'meguri/preact';
 import { useMemo, useState } from 'preact/hooks';
 
+import { Filling } from './filling';
 import { flowFrom } from './flow';
 import { FlowMaker } from './flowMaker';
 import { formFrom } from './form';
@@ -19,24 +20,35 @@ const PARTS = [
   { id: 'board', title: say('Board', 'ボード') },
   { id: 'flow', title: say('Workflow', 'ワークフロー') },
 ] as const;
-const IN_DATABASE = [
-  { id: 'design', title: say('Design', '設計図') },
-  { id: 'data', title: say('Data', 'データ') },
-] as const;
-const IN_BOARD = [
-  { id: 'cards', title: say('Cards', 'カード') },
-  { id: 'form', title: say('Make the form', 'フォームを作る') },
-] as const;
-type IdOf<T extends readonly { id: string }[]> = T[number]['id'];
+/** The first of each is what is seen when it is opened. */
+const VIEWS = {
+  database: [
+    { id: 'design', title: say('Design', '設計図') },
+    { id: 'data', title: say('Data', 'データ') },
+  ],
+  // A board is a form: what the code calls a form is a board on the page
+  board: [
+    { id: 'fill', title: say('Fill in', '入力する') },
+    { id: 'form', title: say('Make the board', 'ボードを作る') },
+  ],
+  flow: [
+    { id: 'cards', title: say('Progress', '進み具合') },
+    { id: 'flow', title: say('Make the flow', '流れを作る') },
+  ],
+} as const;
+type Part = keyof typeof VIEWS;
+type View = (typeof VIEWS)[Part][number]['id'];
 
 type PageProps = {
-  view: 'data' | 'cards' | 'form' | 'flow';
+  view: Exclude<View, 'design'>;
   table: Table;
   library: Library;
   kept: Kept;
+  /** To the cards of what was filled in. */
+  onFollow: () => void;
 };
 /** What there is to see and to do for one table. */
-function Page({ view, table, library, kept }: PageProps) {
+function Page({ view, table, library, kept, onFollow }: PageProps) {
   const board = kept.boards[table.id];
   const form = useMemo(() => board?.form ?? formFrom(table), [board?.form, table]);
   const flow = useMemo(() => board?.flow ?? flowFrom(), [board?.flow]);
@@ -63,6 +75,17 @@ function Page({ view, table, library, kept }: PageProps) {
         }
       />
     );
+  if (view === 'fill')
+    return (
+      <Filling
+        table={table}
+        form={form}
+        flow={flow}
+        library={library}
+        onSend={(draft) => kept.addRow(table.id, draft)}
+        onFollow={onFollow}
+      />
+    );
   return <Rows look={view} table={table} form={form} flow={flow} library={library} kept={kept} />;
 }
 
@@ -70,9 +93,12 @@ export type AppProps = { store: Store; loaded: Loaded };
 function Pages({ store, loaded }: AppProps) {
   const kept = useKept(store, loaded);
   const { database, boards, rows } = kept;
-  const [part, setPart] = useState<IdOf<typeof PARTS>>('board');
-  const [inDatabase, setInDatabase] = useState<IdOf<typeof IN_DATABASE>>('design');
-  const [inBoard, setInBoard] = useState<IdOf<typeof IN_BOARD>>('cards');
+  const [part, setPart] = useState<Part>('board');
+  const [views, setViews] = useState<Record<Part, View>>({
+    database: 'design',
+    board: 'fill',
+    flow: 'cards',
+  });
   const [chosen, setChosen] = useState<string>();
   const tables = useMemo(() => tablesOf(database), [database]);
   const library = useMemo(() => libraryOf(tables, rows), [tables, rows]);
@@ -80,7 +106,8 @@ function Pages({ store, loaded }: AppProps) {
     tables.find(({ id }) => id === chosen) ??
     tables.find(({ id }) => boards[id] !== undefined) ??
     tables[0];
-  const view = { database: inDatabase, board: inBoard, flow: 'flow' as const }[part];
+  const view = views[part];
+  const look = (next: View): void => setViews((all) => ({ ...all, [part]: next }));
 
   const page =
     view === 'design' ? (
@@ -110,7 +137,7 @@ function Pages({ store, loaded }: AppProps) {
     ) : (
       <>
         <label className="row">
-          {say('Table', '表')}
+          {part === 'board' ? say('Board', 'ボード') : say('Table', '表')}
           <Select value={table.id} onChange={(event) => setChosen(event.currentTarget.value)}>
             {tables.map(({ id, title }) => (
               <option key={id} value={id}>
@@ -119,7 +146,17 @@ function Pages({ store, loaded }: AppProps) {
             ))}
           </Select>
         </label>
-        <Page key={`${view} ${table.id}`} view={view} table={table} library={library} kept={kept} />
+        <Page
+          key={`${view} ${table.id}`}
+          view={view}
+          table={table}
+          library={library}
+          kept={kept}
+          onFollow={() => {
+            setPart('flow');
+            setViews((all) => ({ ...all, flow: 'cards' }));
+          }}
+        />
       </>
     );
   return (
@@ -152,31 +189,16 @@ function Pages({ store, loaded }: AppProps) {
       />
       <TabPanel tabs="part" selected={part}>
         <div className="page">
-          {part === 'database' && (
-            <Tabs
-              id="view"
-              label="DB"
-              items={IN_DATABASE}
-              selected={inDatabase}
-              onSelect={setInDatabase}
-            />
-          )}
-          {part === 'board' && (
-            <Tabs
-              id="view"
-              label={say('Board', 'ボード')}
-              items={IN_BOARD}
-              selected={inBoard}
-              onSelect={setInBoard}
-            />
-          )}
-          {part === 'flow' ? (
-            page
-          ) : (
-            <TabPanel tabs="view" selected={view}>
-              <div className="page">{page}</div>
-            </TabPanel>
-          )}
+          <Tabs
+            id="view"
+            label={PARTS.find(({ id }) => id === part)?.title ?? ''}
+            items={VIEWS[part]}
+            selected={view}
+            onSelect={look}
+          />
+          <TabPanel tabs="view" selected={view}>
+            <div className="page">{page}</div>
+          </TabPanel>
         </div>
       </TabPanel>
     </main>
