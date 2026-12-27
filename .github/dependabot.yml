@@ -21,7 +21,6 @@ updates:
     directories:
       - /packages/core/engine
       - /packages/core/painter
-      - /packages/shell/host
     schedule:
       interval: weekly
       day: monday

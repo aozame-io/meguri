@@ -1,13 +1,13 @@
 /**
  * アプリを、自分の窓で開くプログラムにする: `bun packages/app/native.ts <フォルダ>`（`mise run build:native`）。
  *
- * 中身は build.ts が作るものと同じで、1 行も変えない。窓は packages/shell。
+ * 中身は build.ts が作るものと同じで、1 行も変えない。窓は @okeru/webview。
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { pack } from '@meguri-dev/shell';
+import { pack } from '@okeru/webview';
 
 import { buildApp } from './build';
 

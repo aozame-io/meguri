@@ -66,10 +66,5 @@ export default {
       entry: ['src/main.tsx'],
       project: ['**/*.{ts,tsx}'],
     },
-    // pack.ts が page.ts をパスで束ねる
-    'packages/shell': {
-      entry: ['src/page.ts', 'tests/sample/main.ts'],
-      project: ['**/*.ts'],
-    },
   },
 } satisfies KnipConfig;
