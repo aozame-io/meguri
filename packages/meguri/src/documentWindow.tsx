@@ -117,12 +117,8 @@ export type DocumentWindowProps = {
 };
 /** The window with the whole text of a file of Markdown: as it is written, and as it is read. */
 export function DocumentWindow({ id, stage, words, onClose }: DocumentWindowProps) {
-  useEffect(() => {
-    const window = document.querySelector(`#${CSS.escape(id)}`);
-    if (window instanceof HTMLDialogElement && !window.open) window.showModal();
-  }, [id]);
   return (
-    <Dialog id={id} title={words.asDocument} wide onClose={onClose}>
+    <Dialog id={id} open title={words.asDocument} wide onClose={onClose}>
       <Document id={id} stage={stage} words={words} />
     </Dialog>
   );

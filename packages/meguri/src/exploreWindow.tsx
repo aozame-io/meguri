@@ -145,11 +145,6 @@ function Explored({ id, began, words, onShow }: ExploredProps) {
 export function ExploreButton({ stage, words, screens }: ExploreProps) {
   const id = useId();
   const [began, setBegan] = useState<Began | undefined>(undefined);
-  const isOpen = began !== undefined;
-  useEffect(() => {
-    const window = document.querySelector(`#${CSS.escape(id)}`);
-    if (isOpen && window instanceof HTMLDialogElement && !window.open) window.showModal();
-  }, [id, isOpen]);
   const { editor, commands } = stage;
   if (!hasJoins(editor.page())) return null;
   return (
@@ -166,15 +161,20 @@ export function ExploreButton({ stage, words, screens }: ExploreProps) {
           })
         }
       />
-      <Dialog id={id} title={words.explore} wide onClose={() => setBegan(undefined)}>
+      <Dialog
+        id={id}
+        open={began !== undefined}
+        title={words.explore}
+        wide
+        onClose={() => setBegan(undefined)}
+      >
         {began === undefined ? null : (
           <Explored
             id={id}
             began={began}
             words={words}
             onShow={(shown) => {
-              const window = document.querySelector(`#${CSS.escape(id)}`);
-              if (window instanceof HTMLDialogElement) window.close();
+              setBegan(undefined);
               editor.select([shown]);
               commands.show();
             }}
