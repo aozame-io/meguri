@@ -1,0 +1,182 @@
+body {
+  margin: 0;
+  font: var(--najimu-text-m) / 1.45 var(--najimu-font);
+  color: var(--najimu-text);
+  background: var(--najimu-bg);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-m);
+  max-width: 1400px;
+  padding: var(--najimu-space-m);
+  margin: 0 auto;
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  padding: 0;
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--najimu-text-l);
+}
+
+a {
+  color: var(--najimu-accent-text);
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.page,
+.form,
+.list,
+.settings,
+.settings ul,
+.lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-m);
+  align-content: start;
+}
+
+.editor {
+  height: clamp(480px, 75vh, 900px);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  align-items: center;
+}
+
+label.row {
+  white-space: nowrap;
+}
+
+label.row select {
+  width: auto;
+}
+
+/* A field is as wide as its columns */
+:is(.asked, .form, .settings) :is(input:not([type="checkbox"]), select, textarea) {
+  max-width: none;
+}
+
+.form {
+  max-width: 760px;
+}
+
+/* The lanes beside each other. Where there is less room they are moved sideways */
+.lanes {
+  display: grid;
+  grid-auto-columns: minmax(230px, 1fr);
+  grid-auto-flow: column;
+  gap: var(--najimu-space-m);
+  overflow-x: auto;
+}
+
+.lane {
+  gap: var(--najimu-space-s);
+  padding: var(--najimu-space-s);
+  background: var(--najimu-surface);
+  border-radius: var(--najimu-radius-m);
+}
+
+.lane dl {
+  margin-bottom: var(--najimu-space-s);
+}
+
+.lane dl > div {
+  display: flex;
+  gap: var(--najimu-space-s);
+}
+
+dt {
+  color: var(--najimu-text-muted);
+}
+
+dd {
+  white-space: pre-wrap;
+}
+
+.said {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: var(--najimu-space-m);
+}
+
+/* The list, the drawing and the settings beside each other, and below each other on a phone */
+.maker {
+  display: grid;
+  grid-template: clamp(420px, 70vh, 720px) / 150px minmax(0, 1fr) 240px;
+  gap: var(--najimu-space-m);
+}
+
+.list {
+  gap: var(--najimu-space-s);
+}
+
+.new {
+  min-height: 40px;
+  font: inherit;
+  color: inherit;
+  cursor: grab;
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+.new:hover {
+  background: var(--najimu-surface-hover);
+}
+
+.new:focus-visible {
+  outline: 2px solid var(--najimu-accent);
+  outline-offset: 2px;
+}
+
+.asked,
+.step {
+  box-sizing: border-box;
+  padding: var(--najimu-space-s);
+}
+
+.step {
+  display: grid;
+  align-content: center;
+}
+
+.settings {
+  overflow: auto;
+}
+
+.settings ul {
+  list-style: none;
+}
+
+@media (width < 800px) {
+  .maker {
+    grid-template: auto 460px auto / minmax(0, 1fr);
+  }
+
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .new {
+    padding: 0 var(--najimu-space-m);
+  }
+}

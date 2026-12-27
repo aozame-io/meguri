@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { buildApp } from '../packages/app/build';
 import { buildCatalog } from '../packages/catalog/build';
 import { buildDemo } from '../packages/demo/build';
+import { buildSample } from '../packages/sample-app/build';
 import { deadLinks } from '../site/links';
 import { APP_DIR, BASE, DEMO_DIR, LICENSES, PLACES } from '../site/meta';
 
@@ -76,6 +77,7 @@ await Promise.all([
   buildExample('react', demo('react')),
   buildExample('workflow', demo('workflow')),
   buildExample('forms', demo('forms')),
+  buildSample(demo('sample')),
   buildCatalog(demo('catalog')),
 ]);
 await writeLicenses();

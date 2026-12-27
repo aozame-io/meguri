@@ -1,0 +1,157 @@
+/** The tables of the drawing as the app uses them: what each column asks for, and what its rows say. */
+import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
+
+import type { Row, Values } from './store';
+import { lang, NO, say, YES } from './words';
+
+type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row';
+export type Field = {
+  /** That of the column, which stays when it is renamed. */
+  readonly id: string;
+  /** The description in the drawing, or else the name. */
+  readonly title: string;
+  readonly asks: Asks;
+  readonly isWhole: boolean;
+  readonly isRequired: boolean;
+  /** No two rows have the same. */
+  readonly isUnique: boolean;
+  /** It has the number of the row, and nobody is asked for it. */
+  readonly isNumbered: boolean;
+  /** The column of another table that it has the value of. */
+  readonly refers: { readonly table: string; readonly field: string } | undefined;
+  /** What stands there to begin with. */
+  readonly first: string;
+};
+export type Table = {
+  readonly id: string;
+  readonly title: string;
+  readonly fields: readonly Field[];
+};
+export type Rows = Readonly<Record<string, readonly Row[]>>;
+
+const WHOLE = /^(?:tiny|small|medium|big)?(?:int|serial)|^integer/u;
+const NUMBER = /^(?:numeric|decimal|real|double|float|money)/u;
+function asksOf(type: string): Asks {
+  const word = type.trim().toLowerCase();
+  if (word.startsWith('bool') || word === 'tinyint(1)') return 'yesNo';
+  if (WHOLE.test(word) || NUMBER.test(word)) return 'number';
+  if (word === 'date') return 'date';
+  if (/^(?:timestamp|datetime)/u.test(word)) return 'time';
+  return /^(?:medium|long)?text/u.test(word) ? 'long' : 'text';
+}
+
+/** The day and the minute here, as the fields of a browser have them. */
+const nowHere = (): string => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+/** The value that a column has by itself, as far as it can be told without a database. */
+function firstOf(asks: Asks, standard = ''): string {
+  const said = /^'(?<text>(?:[^']|'')*)'/u.exec(standard)?.groups?.['text'];
+  if (said !== undefined) return said.replaceAll("''", "'");
+  if (asks === 'yesNo') return /^(?:true|1)$/iu.test(standard) ? 'true' : 'false';
+  if (asks === 'date' || asks === 'time') {
+    const isNow = /^(?:now\(\)|current_(?:date|timestamp))/iu.test(standard);
+    return isNow ? nowHere().slice(0, asks === 'date' ? 10 : 16) : '';
+  }
+  return /^-?\d+(?:\.\d+)?$/u.test(standard) ? standard : '';
+}
+
+export function tablesOf(diagram: Diagram): Table[] {
+  const { tables, references } = databaseOf(diagram);
+  return tables.map(({ id: table, name, note, columns }): Table => {
+    const main = columns.filter(({ keys }) => keys.includes('PK'));
+    const fieldOf = (column: DataColumn): Field => {
+      const { id, keys, type, standard } = column;
+      const found = references.find((one) => one.columns.length === 1 && one.columns[0] === id);
+      const target = found?.targets[0];
+      const refers = found && target !== undefined ? { table: found.to, field: target } : undefined;
+      const asks = refers === undefined ? asksOf(type) : 'row';
+      const isAlone = main.length === 1 && main[0] === column;
+      const isNumbered =
+        isAlone && refers === undefined && (asks === 'number' || /^uuid/iu.test(type));
+      return {
+        id,
+        title: column.note ?? column.name,
+        asks,
+        isWhole: WHOLE.test(type.toLowerCase()),
+        isRequired: keys.includes('PK') || keys.includes('NN'),
+        isUnique: isAlone || keys.includes('UK'),
+        isNumbered,
+        refers,
+        first: firstOf(asks, standard),
+      };
+    };
+    return { id: table, title: note ?? name, fields: columns.map(fieldOf) };
+  });
+}
+/** What somebody has to fill in. */
+export const askedOf = ({ fields }: Table): Field[] =>
+  fields.filter(({ isNumbered }) => !isNumbered);
+export const firstValues = (table: Table): Values =>
+  Object.fromEntries(askedOf(table).map(({ id, first }) => [id, first]));
+
+export const valueOf = (row: Row, { id, isNumbered }: Pick<Field, 'id' | 'isNumbered'>): string =>
+  isNumbered ? row.id : (row.values[id] ?? '');
+
+/** What a row is called where there is room for one thing: the first text in it, or else its number. */
+export function nameOf(table: Table, row: Row): string {
+  const texts = table.fields.filter(({ asks }) => asks === 'text' || asks === 'long');
+  const said = texts.map((field) => valueOf(row, field)).find((text) => text.trim() !== '');
+  return said ?? `#${row.id}`;
+}
+const EMPTY = '—';
+
+/** The tables and their rows together, for what one says of another. */
+export function library(tables: readonly Table[], rows: Rows) {
+  const tableOf = (id: string): Table | undefined => tables.find((one) => one.id === id);
+  /** The rows that a column can refer to, by the value that it would have. */
+  const choicesOf = ({ refers }: Field): { value: string; title: string }[] => {
+    const table = tableOf(refers?.table ?? '');
+    const target = table?.fields.find(({ id }) => id === refers?.field);
+    if (table === undefined || target === undefined) return [];
+    return (rows[table.id] ?? [])
+      .map((row) => ({ value: valueOf(row, target), title: nameOf(table, row) }))
+      .filter(({ value }) => value !== '');
+  };
+  /** A value for the eye. */
+  const says = (field: Field, value: string): string => {
+    if (value === '') return EMPTY;
+    if (field.asks === 'row')
+      return choicesOf(field).find((one) => one.value === value)?.title ?? value;
+    if (field.asks === 'yesNo') return value === 'true' ? YES : NO;
+    if (field.asks === 'number') return Number(value).toLocaleString(lang);
+    return field.asks === 'time' ? value.replace('T', ' ') : value;
+  };
+  /** The titles of the tables that have a row which refers to this one. */
+  const holdersOf = (table: Table, row: Row): string[] =>
+    tables
+      .filter((other) =>
+        other.fields.some((field) => {
+          const target = table.fields.find(({ id }) => id === field.refers?.field);
+          if (field.refers?.table !== table.id || target === undefined) return false;
+          const value = valueOf(row, target);
+          return (rows[other.id] ?? []).some(
+            (one) => !(other === table && one.id === row.id) && valueOf(one, field) === value,
+          );
+        }),
+      )
+      .map(({ title }) => title);
+  /** What cannot be kept, by the ids of the columns. `own` is the row that is changed. */
+  const wrongIn = (table: Table, values: Values, own?: string): Values =>
+    Object.fromEntries(
+      askedOf(table).flatMap((field) => {
+        const value = values[field.id] ?? '';
+        if (value === '')
+          return field.isRequired ? [[field.id, say('Fill this in.', '入力してください。')]] : [];
+        const isTaken =
+          field.isUnique &&
+          (rows[table.id] ?? []).some((row) => row.id !== own && valueOf(row, field) === value);
+        return isTaken
+          ? [[field.id, say('Another row has the same.', '同じ値のデータがもうあります。')]]
+          : [];
+      }),
+    );
+  return { choicesOf, says, holdersOf, wrongIn, rowsOf: (id: string) => rows[id] ?? [] };
+}
+export type Library = ReturnType<typeof library>;
