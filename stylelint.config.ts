@@ -54,8 +54,8 @@ export default {
       rules: { 'najimu/token-values': null, 'najimu/both-directions': true },
     },
     {
-      // Najimu を使わないアプリの見本
-      files: ['examples/forms/**/*.css'],
+      // Najimu の無いページでも使うので、トークンが無いときの値を書く
+      files: ['packages/meguri/src/formFields.module.css'],
       rules: { 'najimu/token-values': null },
     },
   ],

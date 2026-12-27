@@ -115,43 +115,87 @@ export function FormBuilder({ diagram, onChange }: Props) {
 ```
 
 - 通过 `content` 由应用绘制每个字段，因此制作时看到的就是表单实际的样子。这里只供查看：按下会选中该字段。
-- 字段可以拖动排序，也可以用方向键移动。按下按钮时，新字段放在所选字段之后；没有选择时放在最后。
+- 字段可以拖动排序，也可以用方向键移动。用手指时，先按住片刻再拖动。按下按钮时，新字段放在所选字段之后；没有选择时放在最后。
 - `chosen` 是正在设置的字段，`change` 可以修改它的 `text`、`data` 和 `span`。数据的值是文本，列表请按行书写或使用 `JSON.stringify`。
 - 超出字段高度的内容，在制作页面中会被截掉。
 - 表单本身不能被选中，因此不会被误移动，也不会连同所有字段一起被误删。
 
 与[其他图](start.md#5-保存到服务器)一样，用 `writeDiagram` 保存。
 
+## 网格与列
+
+```tsx file=Bar.tsx
+import type { Canvas } from 'meguri/react';
+
+export function Bar({
+  canvas: { grid, changeGrid, columns = 1, changeColumns },
+}: {
+  canvas: Canvas;
+}) {
+  return (
+    <>
+      <label>
+        <input
+          type="checkbox"
+          checked={grid.shown}
+          onChange={(event) => changeGrid({ shown: event.currentTarget.checked })}
+        />
+        Grid
+      </label>
+      <label>
+        Grid size
+        <input
+          type="number"
+          min={5}
+          defaultValue={grid.size}
+          onChange={(event) => changeGrid({ size: event.currentTarget.valueAsNumber })}
+        />
+      </label>
+      <label>
+        Columns
+        <input
+          type="number"
+          min={1}
+          max={4}
+          defaultValue={columns}
+          onChange={(event) => changeColumns(event.currentTarget.valueAsNumber)}
+        />
+      </label>
+    </>
+  );
+}
+```
+
+- `changeGrid` 显示或隐藏图后面的网格，并设置间距。网格显示时，移动的内容会与它对齐。表单字段的位置由表单的列决定，而不是网格。
+- `changeColumns` 修改表单的列数。两者都可以撤销，并与图一起保存。
+
 ## 填写表单
 
 `formOf` 返回列数 `columns` 和按顺序排列的 `fields`。填写页面属于应用，使用应用自己的组件和校验：`meguri` 不保存答案，也不校验答案。
 
 ```tsx file=Request.tsx
-import { formOf, type Diagram } from 'meguri/react';
+import { FormFields, formOf, type Diagram } from 'meguri/react';
 
 import { Field } from './fields';
 
 export function Request({ form }: { form: Diagram }) {
-  const { columns, fields } = formOf(form);
+  const asked = formOf(form);
   return (
     <form
       action={async (data) => {
-        const answers = Object.fromEntries(fields.map(({ id }) => [id, data.get(id)]));
+        const answers = Object.fromEntries(asked.fields.map(({ id }) => [id, data.get(id)]));
         await fetch('/api/requests', { method: 'POST', body: JSON.stringify(answers) });
       }}
-      style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 16 }}
     >
-      {fields.map((field) => (
-        <div key={field.id} style={{ gridColumn: `span ${field.span}` }}>
-          <Field field={field} />
-        </div>
-      ))}
+      <FormFields form={asked}>{(field) => <Field field={field} />}</FormFields>
       <button type="submit">Send</button>
     </form>
   );
 }
 ```
 
+- `FormFields` 按制作时的布局排列字段，列数随表单自身的宽度变化：小于 720 像素时最多两列，小于 480 像素（例如手机）时为一列。间距由 CSS 属性 `--meguri-form-gap` 设置。
+- 如果需要在其他宽度切换，请用 `columns` 和每个字段的 `span`，在应用的 CSS 中自行布局。
 - 修改问题或移动字段后，字段的 `id` 不变，请用 `id` 保存答案。
 - 从 `@meguri-dev/core` 导入时，`formOf` 也能在服务器上运行。请在服务器上按照保存的表单校验收到的答案。
 - 请把提交时的表单和流程与每份申请一起保存。这样以后的修改只影响新的申请。
@@ -254,6 +298,8 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `add(kind)`                              | 放入一个新步骤，与按下 `StepButton` 相同                                                                                                          |
 | `remove()`                               | 删除所选内容                                                                                                                                      |
 | `undo()`, `redo()`, `canUndo`, `canRedo` | 撤销与重做                                                                                                                                        |
+| `grid`, `changeGrid(change)`             | 图后面的网格：`shown` 表示是否显示，`size` 为间距                                                                                                 |
+| `columns`, `changeColumns(columns)`      | 表单的列数                                                                                                                                        |
 | `fit()`                                  | 显示整张图                                                                                                                                        |
 | `diagram()`                              | 当前的图                                                                                                                                          |
 | `stage`                                  | 编辑器能做的其他一切，与 [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) 相同。图出现在页面上之前为 `undefined` |
@@ -262,4 +308,4 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 
 ## 完整的应用
 
-[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) 是包含以上全部内容的小型 React 应用：可以修改表单和流程，并让一份申请走完流程。
+[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) 是包含以上全部内容的 React 应用，外观使用 Najimu：可以制作表单、查看各种宽度下的样子、提交申请并完成审批。

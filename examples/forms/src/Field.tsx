@@ -1,39 +1,39 @@
+import { FormField, Select, TextArea, TextField, type FormControl } from '@najimu/ui/react';
 import type { WorkflowStep } from 'meguri/react';
+
+import { CHOOSE, say } from './words';
 
 const linesOf = (text = ''): string[] => text.split('\n').filter((line) => line.trim() !== '');
 
-function Input({ field: { id, kind, data } }: { field: WorkflowStep }) {
-  const asked = { name: id, required: data['required'] === 'yes' };
+type AskedProps = { field: WorkflowStep; control: FormControl };
+function Asked({ field: { id: name, kind, data }, control }: AskedProps) {
   switch (kind) {
     case 'long':
-      return <textarea {...asked} />;
+      return <TextArea {...control} name={name} rows={3} />;
     case 'choice':
       return (
-        <select {...asked}>
-          <option value="">Choose</option>
+        <Select {...control} name={name}>
+          <option value="">{CHOOSE}</option>
           {[...new Set(linesOf(data['options']))].map((option) => (
             <option key={option}>{option}</option>
           ))}
-        </select>
+        </Select>
       );
     case 'number':
-      return <input {...asked} type="number" />;
+      return <TextField {...control} name={name} type="number" />;
     case 'date':
-      return <input {...asked} type="date" />;
+      return <TextField {...control} name={name} type="date" />;
     default:
-      return <input {...asked} />;
+      return <TextField {...control} name={name} />;
   }
 }
 
+const isRequired = ({ data }: WorkflowStep): boolean => data['required'] === 'yes';
 /** A field as it is filled in. The builder shows the same one, so a form looks there as it will. */
 export function Field({ field }: { field: WorkflowStep }) {
   return (
-    <label className="field">
-      <span>
-        {field.text}
-        {field.data['required'] === 'yes' ? ' *' : ''}
-      </span>
-      <Input field={field} />
-    </label>
+    <FormField label={field.text} {...(isRequired(field) && { required: say('Required', '必須') })}>
+      {(control) => <Asked field={field} control={control} />}
+    </FormField>
   );
 }

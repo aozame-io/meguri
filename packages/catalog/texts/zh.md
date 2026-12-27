@@ -527,3 +527,7 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-workflow--form-building
 
 `DiagramCanvas` 只有图，没有工具栏和面板。此示例中，按钮和右侧的设置由应用提供，字段也用应用的组件绘制。可以按下按钮，或把它拖到表单中。
+
+## diagrams-workflow--filling-in
+
+`FormFields` 把组成的字段排列在填写页面上。宽度较窄时，列数会减少。

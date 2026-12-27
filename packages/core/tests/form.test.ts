@@ -133,3 +133,34 @@ test('the arrow keys move a field on in the order, down and up too', () => {
   commands.nudge({ x: 0, y: -10 });
   expect(ids()).toEqual(['a', 'b', 'c']);
 });
+
+test('the form gets other columns, and a wider field goes over all of them', () => {
+  const { editor, commands } = open(made);
+  expect(commands.formColumns()).toBe(2);
+  commands.changeFormColumns(1);
+  expect(formOf(editor.diagram())).toMatchObject({
+    columns: 1,
+    fields: [{ box: { width: 552 } }, { box: { width: 552 } }, { span: 1, box: { width: 552 } }],
+  });
+  editor.undo();
+  expect(formOf(editor.diagram()).columns).toBe(2);
+  commands.changeFormColumns(Number.NaN);
+  expect(commands.formColumns()).toBe(2);
+});
+
+test('the grid is hidden and gets another size, both to be undone and in the file', async () => {
+  const { editor, commands } = open(made);
+  commands.changeGrid({ shown: false });
+  commands.changeGrid({ size: 4 });
+  commands.changeGrid({ size: 40 });
+  expect(commands.grid()).toEqual({ shown: false, size: 40 });
+  const again = await readDiagram(writeDiagram(editor.diagram()));
+  expect(again.pages[0]).toMatchObject({ grid: false, gridSize: 40 });
+  editor.undo();
+  expect(commands.grid()).toEqual({ shown: false, size: 10 });
+  editor.undo();
+  expect(commands.grid()).toEqual({ shown: true, size: 10 });
+  commands.changeGrid({ size: Number.NaN });
+  commands.changeGrid({ size: 0 });
+  expect(commands.grid().size).toBe(1);
+});

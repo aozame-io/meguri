@@ -63,4 +63,18 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.press('d', { modifiers: ['Control'] });
     await shows(['One (none)', 'Text (none)', 'Text (none)']);
   }, 30_000);
+
+  test('a form to fill in has fewer columns where there is less room', async () => {
+    const widths = (all: readonly number[]) =>
+      seen(
+        `JSON.stringify([...document.querySelectorAll('input')].map((field) => Math.round(field.getBoundingClientRect().width))) === '${JSON.stringify(all)}'`,
+        '1',
+      );
+    await view.navigate(`${app.url}${framework}.html?fill`);
+    await widths([300, 300, 300]);
+    await view.evaluate('window.wide(616)');
+    await widths([616, 300, 300]);
+    await view.evaluate('window.wide(932)');
+    await widths([932, 300, 300]);
+  }, 30_000);
 });
