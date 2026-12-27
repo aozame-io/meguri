@@ -12,9 +12,9 @@ export function memoryStore() {
     if (state.isBroken) throw new Error('the store does not answer');
     return work();
   };
-  const add = ({ table, values }: Fresh): Row => {
+  const add = ({ table, ...own }: Fresh): Row => {
     const id = (counts.get(table) ?? 0) + 1;
-    const row = { id: String(id), values };
+    const row = { ...own, id: String(id) };
     counts.set(table, id);
     rows.set(table, [...(rows.get(table) ?? []), row]);
     return row;
@@ -26,7 +26,7 @@ export function memoryStore() {
         design = structuredClone(next);
       }),
     rowsOf: (table) => Promise.resolve(rows.get(table) ?? []),
-    addRow: (table, values) => write(() => add({ table, values })),
+    addRow: (fresh) => write(() => add(fresh)),
     putRow: (table, row) =>
       write(() => {
         const all = rows.get(table) ?? [];

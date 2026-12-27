@@ -22,6 +22,7 @@ import { More, type Removal } from './more';
 import { Head, Views, type PartProps } from './part';
 import { linkTo } from './route';
 import { Data } from './rows';
+import { SavedBy } from './savedBy';
 import { askedOf, nameOf, type Table } from './tables';
 import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
 
@@ -59,7 +60,8 @@ function removalOf({ kept, tables, go }: PartProps, table: Table): Removal {
 }
 
 function Opened({ table, ...props }: PartProps & { table: Table }) {
-  const { kept, tables, library, route, go } = props;
+  const { user, kept, tables, library, route, go } = props;
+  const by = user?.name;
   const { view, more } = route;
   const own = { part: 'database', id: table.id } as const;
   if (view === 'row') {
@@ -90,11 +92,12 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
           row={row}
           onSave={(values) =>
             row === undefined
-              ? kept.addRow(table.id, values)
-              : kept.putRow(table.id, { ...row, values })
+              ? kept.addRow({ table: table.id, values, by })
+              : kept.putRow(table.id, { ...row, values, by })
           }
           onClose={close}
         />
+        <SavedBy row={row} />
       </>
     );
   }

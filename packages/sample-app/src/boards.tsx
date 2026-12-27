@@ -25,7 +25,7 @@ const seenIn = (more: readonly string[] = []): Seen[] =>
   });
 
 export function Boards(props: PartProps) {
-  const { kept, tables, library, route, go } = props;
+  const { user, kept, tables, library, route, go } = props;
   const { id: open = '', view, more } = route;
   const board = kept.boards[open];
   const list = linkTo({ part: 'board' });
@@ -113,7 +113,8 @@ export function Boards(props: PartProps) {
         <BoardMaker
           diagram={board.form}
           tables={tables}
-          flows={kept.flows}
+          kept={kept}
+          user={user}
           library={library}
           onFlow={(isSaving) =>
             newFlow(
@@ -122,7 +123,6 @@ export function Boards(props: PartProps) {
               isSaving ? newTable(kept, tables, board.name, fieldsOn(board)) : undefined,
             )
           }
-          boards={kept.boards}
           onBoard={(table) => newBoard(kept, table.title, table.fields, null)}
           onTable={(title) => newTable(kept, tables, title)}
           go={go}
@@ -163,6 +163,7 @@ export function Boards(props: PartProps) {
           <Filling
             id={open}
             board={board}
+            user={user}
             kept={kept}
             tables={tables}
             library={library}

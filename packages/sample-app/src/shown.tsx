@@ -3,12 +3,16 @@
 /** The parts of a board that show what is in the database: a number, a chart, or the rows themselves. */
 import { Muted, Stat } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView, type Chart, type WorkflowStep } from 'meguri/preact';
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
+import { RUNS } from './form';
 import { RowsPart, type Seen } from './rowsPart';
+import { RunsPart } from './runsPart';
+import { AccentContext } from './settings';
+import type { Member } from './store';
 import { askedBy, chartOf, nameOfWay, rowsIn, totalOf } from './summary';
 import type { Library, Table } from './tables';
-import type { Board } from './useKept';
+import type { Kept } from './useKept';
 import { lang, say } from './words';
 
 const NOTHING = say('There is nothing to show yet.', 'まだ表示するデータがありません。');
@@ -27,10 +31,12 @@ function Plot({ title, chart }: { title: string; chart: Chart }) {
     watch.observe(place);
     return () => watch.disconnect();
   }, []);
-  const diagram = useMemo(
-    () => diagramFromChart(chart, { width: Math.max(160, width - 4), height: HEIGHT }),
-    [chart, width],
-  );
+  const accent = useContext(AccentContext);
+  const diagram = useMemo(() => {
+    // The parts of a circle have to differ from each other, so they keep their own colors
+    const own = chart.as === 'pie' ? chart : { ...chart, colors: [accent] };
+    return diagramFromChart(own, { width: Math.max(160, width - 4), height: HEIGHT });
+  }, [chart, width, accent]);
   const says = chart.rows.map(({ label, values }) => `${label} ${written(values[0])}`).join(', ');
   return (
     <div ref={ref} className="plot">
@@ -43,11 +49,21 @@ type Props = {
   part: Pick<WorkflowStep, 'kind' | 'text' | 'data'>;
   tables: readonly Table[];
   library: Library;
-  /** Where a row can be opened: the boards that there are. */
-  boards?: Readonly<Record<string, Board>>;
+  kept: Pick<Kept, 'boards' | 'runs' | 'flows' | 'organization'>;
+  user: Member | undefined;
+  /** The board that it is on. Left out while that is put together: nothing is opened from there. */
+  board?: string;
   hrefFor?: (seen: Seen) => string;
 };
-export function Shown({ part: { kind, text, data }, tables, library, boards, hrefFor }: Props) {
+export function Shown({
+  part: { kind, text, data },
+  tables,
+  library,
+  kept,
+  user,
+  board,
+  hrefFor,
+}: Props) {
   const asked = useMemo(() => askedBy(data, tables), [data, tables]);
   const chart = useMemo(
     () => (kind === 'chart' ? chartOf(asked, data['as'], library) : undefined),
@@ -63,6 +79,13 @@ export function Shown({ part: { kind, text, data }, tables, library, boards, hre
       />
     );
   }
+  if (kind === RUNS)
+    return (
+      <>
+        <h2>{text}</h2>
+        <RunsPart title={text} data={data} kept={kept} user={user} board={board} />
+      </>
+    );
   const { table } = asked;
   const isEmpty = table === undefined || rowsIn(asked, library).length === 0;
   return (
@@ -74,7 +97,7 @@ export function Shown({ part: { kind, text, data }, tables, library, boards, hre
           asked={asked}
           data={data}
           library={library}
-          hrefFor={Object.hasOwn(boards ?? {}, data['opens'] ?? '') ? hrefFor : undefined}
+          hrefFor={Object.hasOwn(kept.boards, data['opens'] ?? '') ? hrefFor : undefined}
         />
       )}
       {chart !== undefined && <Plot title={text} chart={chart} />}

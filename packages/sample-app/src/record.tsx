@@ -10,8 +10,10 @@ import { More } from './more';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
 import type { Seen } from './rowsPart';
+import { SavedBy } from './savedBy';
 import { Shown } from './shown';
 import { nameOf, valueOf } from './tables';
+import { isFor } from './user';
 import { EDIT, say } from './words';
 
 type Props = PartProps & {
@@ -20,7 +22,7 @@ type Props = PartProps & {
   /** Where the way back leads. */
   back: string;
 };
-export function Record({ seen, kept, tables, library, hrefFor, back }: Props) {
+export function Record({ seen, user, kept, tables, library, hrefFor, back }: Props) {
   const board = kept.boards[seen.board];
   const table = tables.find(({ id }) => id === seen.table);
   const row = library.rowsOf(seen.table).find(({ id }) => id === seen.row);
@@ -33,7 +35,9 @@ export function Record({ seen, kept, tables, library, hrefFor, back }: Props) {
     );
   const parts = formOf(board.form);
   // A button is for what is filled in
-  const fields = parts.fields.filter(({ kind }) => kind !== BUTTON);
+  const fields = parts.fields.filter(
+    ({ kind, data }) => kind !== BUTTON && isFor(kept.organization, user, data['for']),
+  );
   return (
     <>
       <Head back={back} title={nameOf(table, row)}>
@@ -65,7 +69,9 @@ export function Record({ seen, kept, tables, library, hrefFor, back }: Props) {
                     part={part}
                     tables={tables}
                     library={library}
-                    boards={kept.boards}
+                    kept={kept}
+                    user={user}
+                    board={seen.board}
                     hrefFor={hrefFor}
                   />
                 </div>
@@ -80,6 +86,7 @@ export function Record({ seen, kept, tables, library, hrefFor, back }: Props) {
           }}
         </FormFields>
       </div>
+      <SavedBy row={row} />
     </>
   );
 }

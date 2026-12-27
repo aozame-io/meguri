@@ -7,7 +7,12 @@ import type { Workflow } from 'meguri/preact';
 /** What was filled in, by the ids of the columns. */
 export type Values = Readonly<Record<string, string>>;
 /** The store gives the `id`: numbers from 1 for each table, and none of them twice. */
-export type Row = { readonly id: string; readonly values: Values };
+export type Row = {
+  readonly id: string;
+  readonly values: Values;
+  /** Who saved it last, by name. */
+  readonly by?: string | undefined;
+};
 /** What stood in one field of a board when its button was pressed. */
 export type Said = {
   /** That of the field. */
@@ -22,19 +27,23 @@ export type Run = {
   readonly id: string;
   /** When it began, as an ISO text. */
   readonly at: string;
+  /** Who pressed the button, by name. */
+  readonly by?: string | undefined;
   readonly board: string;
   readonly flow: string;
   readonly said: readonly Said[];
   /** The flow of that moment: a later change is only for what begins then. */
   readonly way: Workflow;
   readonly approvals: number;
+  /** Who gave them, by name. */
+  readonly approvedBy?: readonly string[];
   /** The steps that kept it in the database already. */
   readonly saved: readonly string[];
   /** It was sent back to be changed. */
   readonly isReturned: boolean;
 };
 /** A row to be. */
-export type Fresh = { readonly table: string; readonly values: Values };
+export type Fresh = Omit<Row, 'id'> & { readonly table: string };
 
 export type Unit = { readonly id: string; readonly name: string; readonly parent?: string };
 export type Member = {
@@ -62,7 +71,7 @@ export type Store = {
   readonly writeDesign: (design: Design) => Promise<void>;
   /** In the order of their ids. */
   readonly rowsOf: (table: string) => Promise<readonly Row[]>;
-  readonly addRow: (table: string, values: Values) => Promise<Row>;
+  readonly addRow: (fresh: Fresh) => Promise<Row>;
   readonly putRow: (table: string, row: Row) => Promise<void>;
   readonly removeRow: (table: string, id: string) => Promise<void>;
   /** In the order in which they began. */

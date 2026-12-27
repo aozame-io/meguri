@@ -2,7 +2,8 @@
 import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 
 import { namesIn, NOBODY } from './organization';
-import type { Organization, Row, Values } from './store';
+import type { Member, Organization, Row, Values } from './store';
+import { namesNear } from './user';
 import { lang, NO, say, YES } from './words';
 
 export type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row' | 'name';
@@ -110,9 +111,17 @@ export function nameOf(table: Table, row: Row): string {
 export const mainOf = (fields: readonly Field[]): Field | undefined =>
   fields.find(({ isNumbered }) => !isNumbered) ?? fields[0];
 const EMPTY = '—';
+/** Instead of a value: who uses the app, and those in their unit. No row has these. */
+export const [ME, NEAR] = ['@me', '@near'] as const;
 
 /** The tables and their rows together, for what one says of another. */
-export function library(tables: readonly Table[], rows: Rows, organization: Organization = NOBODY) {
+export function library(
+  tables: readonly Table[],
+  rows: Rows,
+  organization: Organization = NOBODY,
+  user?: Member,
+) {
+  const near = namesNear(organization, user);
   const tableOf = (id: string): Table | undefined => tables.find((one) => one.id === id);
   /** The rows that a column can refer to, by the value that it would have. */
   const choicesOf = ({ refers, asks, group }: Field): { value: string; title: string }[] => {
@@ -140,6 +149,11 @@ export function library(tables: readonly Table[], rows: Rows, organization: Orga
     if (field.asks === 'number' && Number.isFinite(Number(value)))
       return Number(value).toLocaleString(lang);
     return field.asks === 'time' ? value.replace('T', ' ') : value;
+  };
+  /** Whether a value names what is asked for, which can go by who uses the app. */
+  const isThat = (field: Field, value: string, asked: string): boolean => {
+    if (asked === ME) return says(field, value) === user?.name;
+    return asked === NEAR ? near.has(says(field, value)) : value === asked;
   };
   /** The titles of the tables that have a row which refers to this one. */
   const holdersOf = (table: Table, row: Row): string[] =>
@@ -184,6 +198,6 @@ export function library(tables: readonly Table[], rows: Rows, organization: Orga
           : [];
       }),
     );
-  return { choicesOf, says, goneSays, wrongIn, rowsOf: (id: string) => rows[id] ?? [] };
+  return { choicesOf, says, isThat, goneSays, wrongIn, rowsOf: (id: string) => rows[id] ?? [] };
 }
 export type Library = ReturnType<typeof library>;

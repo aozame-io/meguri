@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** One run with all that was filled in, how far it is, and what can be done with it. */
-import { Badge, Button, Card, DataList, Notice } from '@najimu/ui/preact';
+import { Badge, Button, Card, DataList, Muted, Notice } from '@najimu/ui/preact';
 import { DiagramView } from 'meguri/preact';
 import { useMemo, useState } from 'preact/hooks';
 
@@ -11,24 +11,20 @@ import { boardFor } from './form';
 import { More } from './more';
 import { Head, type PartProps } from './part';
 import { moved, stuckAt } from './run';
-import { DONE, nameOf, stateOf } from './state';
+import { nameOf, stateOf, toneOf } from './state';
 import type { Run } from './store';
+import { isFor, peopleOf } from './user';
 import { say } from './words';
 
 const PROGRESS = say('How far it is', '進み具合');
-function State({ run }: { run: Run }) {
-  const says = stateOf(run);
-  const tone = says === DONE ? 'success' : waitsFor(run) === undefined ? 'danger' : 'warning';
-  return <Badge tone={tone}>{says}</Badge>;
-}
 
-type Props = Pick<PartProps, 'kept' | 'tables' | 'library'> & {
+type Props = Pick<PartProps, 'user' | 'kept' | 'tables' | 'library'> & {
   run: Run;
   /** Where the way back leads, and what goes there. */
   back: string;
   onClose: () => void;
 };
-export function Opened({ run, kept, tables, library, back, onClose }: Props) {
+export function Opened({ run, user, kept, tables, library, back, onClose }: Props) {
   const [isBusy, setIsBusy] = useState(false);
   const [isWriting, setIsWriting] = useState(false);
   const way = useMemo(() => {
@@ -44,6 +40,9 @@ export function Opened({ run, kept, tables, library, back, onClose }: Props) {
     form: boardFor(neededIn(run.way, tables), run.flow),
   };
   const who = waitsFor(run);
+  const isMine = who !== undefined && isFor(kept.organization, user, who);
+  const names = peopleOf(kept.organization, who ?? '').map((one) => one.name);
+  const { by, approvedBy = [] } = run;
   const stuck = stuckAt(run, { tables, library });
   const goOn = async (change: Partial<Run>): Promise<void> => {
     setIsBusy(true);
@@ -62,6 +61,7 @@ export function Opened({ run, kept, tables, library, back, onClose }: Props) {
           id={run.board}
           board={board}
           run={run}
+          user={user}
           kept={kept}
           tables={tables}
           library={library}
@@ -72,20 +72,28 @@ export function Opened({ run, kept, tables, library, back, onClose }: Props) {
   return (
     <>
       <Head back={back} title={name}>
-        {(who !== undefined || stuck !== undefined) && (
-          <Button busy={isBusy} onClick={() => void goOn({ approvals: 0, isReturned: true })}>
+        {isMine || stuck !== undefined ? (
+          <Button
+            busy={isBusy}
+            onClick={() => void goOn({ approvals: 0, approvedBy: [], isReturned: true })}
+          >
             {say('Send back', '差し戻す')}
           </Button>
-        )}
-        {who !== undefined && (
+        ) : null}
+        {isMine ? (
           <Button
             tone="primary"
             busy={isBusy}
-            onClick={() => void goOn({ approvals: run.approvals + 1 })}
+            onClick={() =>
+              void goOn({
+                approvals: run.approvals + 1,
+                approvedBy: [...approvedBy, ...(user === undefined ? [] : [user.name])],
+              })
+            }
           >
             {say(`Approve as ${who}`, `${who}として承認する`)}
           </Button>
-        )}
+        ) : null}
         {run.isReturned ? (
           <Button tone="primary" onClick={() => setIsWriting(true)}>
             {say('Change', '直す')}
@@ -102,6 +110,14 @@ export function Opened({ run, kept, tables, library, back, onClose }: Props) {
           }}
         />
       </Head>
+      {who !== undefined && !isMine && (
+        <Muted>
+          {say(
+            `It can be approved by: ${names.join(', ')}. Change the user on top of the page to do it here.`,
+            `承認できる人：${names.join('、')}。右上でこの人に切り替えると、ここで承認できます。`,
+          )}
+        </Muted>
+      )}
       {stuck !== undefined && (
         <Notice
           tone="warning"
@@ -120,11 +136,24 @@ export function Opened({ run, kept, tables, library, back, onClose }: Props) {
           title={say('What was filled in', '入力した内容')}
           actions={
             <span role="status">
-              <State run={run} />
+              <Badge tone={toneOf(run)}>{stateOf(run)}</Badge>
             </span>
           }
         >
-          <DataList items={run.said.map(({ title, text }) => ({ name: title, value: text }))} />
+          <DataList
+            items={[
+              ...run.said.map(({ title, text }) => ({ name: title, value: text })),
+              ...(by === undefined ? [] : [{ name: say('Begun by', '送信した人'), value: by }]),
+              ...(approvedBy.length === 0
+                ? []
+                : [
+                    {
+                      name: say('Approved by', '承認した人'),
+                      value: approvedBy.join(say(', ', '、')),
+                    },
+                  ]),
+            ]}
+          />
         </Card>
         <Card level={2} title={PROGRESS}>
           <DiagramView label={PROGRESS} diagram={way} states={progressOf(run).states} />

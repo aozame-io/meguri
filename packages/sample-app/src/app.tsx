@@ -1,33 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import {
-  BuildingIcon,
-  DatabaseIcon,
-  GitBranchIcon,
-  LanguageIcon,
-  LayoutIcon,
-} from '@najimu/icons/preact';
+import { BuildingIcon, DatabaseIcon, GitBranchIcon, LayoutIcon } from '@najimu/icons/preact';
 import { organizationJa } from '@najimu/organization/preact';
-import {
-  AppLayout,
-  BottomNav,
-  Button,
-  ButtonLink,
-  ja,
-  NavList,
-  Notice,
-  UiProvider,
-} from '@najimu/ui/preact';
+import { AppLayout, BottomNav, Button, ja, NavList, Notice, UiProvider } from '@najimu/ui/preact';
 import { useMemo } from 'preact/hooks';
 
+import { Account } from './account';
 import { Boards } from './boards';
 import { Flows } from './flows';
 import { People } from './people';
 import { linkTo, useRoute } from './route';
+import { ACCENTS, AccentContext, useSettings, type Change, type Settings } from './settings';
 import type { Store } from './store';
 import { Tables } from './tableList';
 import { library as libraryOf, tablesOf } from './tables';
 import { useKept, type Loaded } from './useKept';
+import { userIn } from './user';
 import { lang, PLACE_NAMES, say } from './words';
 
 const ICONS = {
@@ -44,17 +32,19 @@ const PARTS = (['board', 'database', 'flow', 'people'] as const).map((part) => (
 }));
 
 export type AppProps = { store: Store; loaded: Loaded };
-function Pages({ store, loaded }: AppProps) {
+type PagesProps = AppProps & { settings: Settings; onSettings: Change };
+function Pages({ store, loaded, settings, onSettings }: PagesProps) {
   const kept = useKept(store, loaded);
   const [route, go] = useRoute();
   const { part } = route;
   const { database, rows, organization } = kept;
+  const user = userIn(organization, settings.user);
   const tables = useMemo(() => tablesOf(database), [database]);
   const library = useMemo(
-    () => libraryOf(tables, rows, organization),
-    [tables, rows, organization],
+    () => libraryOf(tables, rows, organization, user),
+    [tables, rows, organization, user],
   );
-  const given = { kept, tables, library, route, go };
+  const given = { user, kept, tables, library, route, go };
   const places = PARTS.map(({ part: place, title, href, icon }) => ({
     title,
     href,
@@ -66,14 +56,12 @@ function Pages({ store, loaded }: AppProps) {
     <AppLayout
       title={say('Sample app', 'サンプルアプリ')}
       actions={
-        <ButtonLink
-          quiet
-          href={lang === 'ja' ? '?lang=en' : '?lang=ja'}
-          lang={lang === 'ja' ? 'en' : 'ja'}
-        >
-          <LanguageIcon />
-          {say('日本語', 'English')}
-        </ButtonLink>
+        <Account
+          members={organization.members}
+          user={user}
+          settings={settings}
+          onChange={onSettings}
+        />
       }
       nav={<NavList label={label} items={places} />}
       tabs={<BottomNav label={label} items={places} />}
@@ -103,13 +91,22 @@ function Pages({ store, loaded }: AppProps) {
 }
 
 export function App(props: AppProps) {
+  const [settings, change] = useSettings();
+  const { theme, accent } = settings;
+  const tokens = useMemo(() => {
+    const dark = ACCENTS.find(({ value }) => value === accent)?.dark ?? accent;
+    return { accent: { light: accent, dark } };
+  }, [accent]);
   return (
     <UiProvider
       locale={lang === 'ja' ? 'ja-JP' : 'en-US'}
-      theme="system"
+      theme={theme}
+      tokens={tokens}
       words={{ ja: [ja, organizationJa] }}
     >
-      <Pages {...props} />
+      <AccentContext.Provider value={accent}>
+        <Pages {...props} settings={settings} onSettings={change} />
+      </AccentContext.Provider>
     </UiProvider>
   );
 }

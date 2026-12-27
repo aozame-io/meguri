@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 
 import { NOBODY } from './organization';
 import { seed } from './seed';
-import type { Design, Fresh, Organization, Row, Run, Store, Values } from './store';
+import type { Design, Fresh, Organization, Row, Run, Store } from './store';
 import { tablesOf, type Rows } from './tables';
 
 /** Fields and buttons beside each other. */
@@ -114,10 +114,10 @@ export function useKept(store: Store, loaded: Loaded) {
         change({ boards: changed(latestRef.current.boards, id, board) }),
       changeFlow: (id: string, flow?: Flow): void =>
         change({ flows: changed(latestRef.current.flows, id, flow) }),
-      addRow: (table: string, values: Values): Promise<boolean> =>
+      addRow: (fresh: Fresh): Promise<boolean> =>
         tried(async () => {
-          const row = await store.addRow(table, values);
-          changeRows(table, (all) => [...all, row]);
+          const row = await store.addRow(fresh);
+          changeRows(fresh.table, (all) => [...all, row]);
         }),
       putRow: (table: string, row: Row): Promise<boolean> =>
         tried(async () => {

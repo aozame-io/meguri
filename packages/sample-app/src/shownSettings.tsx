@@ -4,11 +4,13 @@
 import { Button, Choice } from '@najimu/ui/preact';
 import type { StepData } from 'meguri/preact';
 
+import { RUNS } from './form';
 import { OneOf } from './oneOf';
 import type { PartProps } from './part';
+import { WHOSE } from './state';
 import { askedBy, groupsIn, groupsOf, hiddenIn, numbersOf } from './summary';
 import type { Field, Table } from './tables';
-import type { Board } from './useKept';
+import type { Board, Flow } from './useKept';
 import { CHOOSE, say } from './words';
 
 const named = (fields: readonly Field[]) => fields.map(({ id, title }) => [id, title] as const);
@@ -36,6 +38,7 @@ export type ShownSettingsProps = Pick<PartProps, 'go' | 'library'> & {
   tables: readonly Table[];
   onChange: (data: Readonly<Record<string, string | undefined>>) => void;
   boards: Readonly<Record<string, Board>>;
+  flows: Readonly<Record<string, Flow>>;
   /** Makes a board that shows one row. Returns its id. */
   onBoard: (table: Table) => string;
 };
@@ -112,9 +115,32 @@ function RowsSettings({
     </>
   );
 }
+/** What goes through the flows has no table. */
+function RunsSettings({ data, flows, onChange }: ShownSettingsProps) {
+  return (
+    <>
+      <OneOf
+        label={say('Which are shown', '表示するもの')}
+        value={data['whose'] ?? ''}
+        options={WHOSE}
+        onChoose={(whose) => onChange({ whose })}
+      />
+      <OneOf
+        label={say('Flow', 'フロー')}
+        value={data['flow'] ?? ''}
+        options={[
+          ['', say('All flows', 'すべてのフロー')],
+          ...Object.entries(flows).map(([id, { name }]) => [id, name] as const),
+        ]}
+        onChoose={(flow) => onChange({ flow })}
+      />
+    </>
+  );
+}
 export function ShownSettings(props: ShownSettingsProps) {
   const { kind, data, tables, library, onChange } = props;
   const { table, way, of, by, where, is } = askedBy(data, tables);
+  if (kind === RUNS) return <RunsSettings {...props} />;
   return (
     <>
       <OneOf
@@ -168,8 +194,8 @@ export function ShownSettings(props: ShownSettingsProps) {
           options={[['', ALL], ...named(groupsOf(table))]}
           onChoose={(id) => {
             const field = table.fields.find((one) => one.id === id);
-            const [first] = field === undefined ? [] : groupsIn(table, field, library);
-            onChange({ where: id, is: first?.[0] ?? '' });
+            const [first = ['']] = field === undefined ? [] : groupsIn(table, field, library);
+            onChange({ where: id, is: first[0] });
           }}
         />
       )}

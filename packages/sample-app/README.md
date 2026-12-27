@@ -20,7 +20,15 @@ writes it to `dist/sample`. It needs a server, such as `bunx serve dist/sample`.
 The pages know only the `Store` of [`src/store.ts`](src/store.ts). Now that is [`src/browserStore.ts`](src/browserStore.ts), which keeps all in this browser (IndexedDB).
 To use a server, write another `Store` and name it in [`src/main.tsx`](src/main.tsx). All of its functions are asynchronous and may fail, and what goes through them is plain JSON.
 
-Who may approve is not checked yet: that needs people who sign in, so it comes with the server. A server also has to check itself what it is sent, and runs the flows then.
+## Who uses it, and the colors
+
+On top of the page one of the people of the organization is chosen as the user. What they begin, approve and save says so by name, and only those whom the flow asks can approve: a person, all with a title, or all of a unit. Where nobody has that name, or where there are no people, everybody can.
+
+A board can go by the user too. Its tables, numbers and charts can be picked by “who uses the app” or “the unit of who uses it”, “Progress of flows” shows what waits for them or what they sent, and each part can be for a person, a title or a unit only. The board “For you” does all of it. While a board is put together, what the user will not see is pale: choose another one on top of the page to see it as they do.
+
+This keeps nobody out: anyone can choose anyone, and the browser has all of it. For people who sign in, change `userIn` in [`src/user.ts`](src/user.ts), the one place that says who it is. A server has to check itself who may do what and what it is sent, and runs the flows then.
+
+There the brightness and the accent color are chosen too. They are kept for this browser, and the drawings and charts follow them.
 
 ## What it uses
 
