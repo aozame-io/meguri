@@ -1,28 +1,23 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** What a table asks for, as a list to change. The same is drawn in the ER diagram. */
-import { Button, Choice, FormField, Select } from '@najimu/ui/preact';
+import { PlusIcon } from '@najimu/icons/preact';
+import { Button, Card, Choice, Select } from '@najimu/ui/preact';
 
-import {
-  freeTitle,
-  kindOf,
-  kindsFor,
-  withChange,
-  withField,
-  withoutField,
-  withTitle,
-} from './design';
-import { Removing } from './listing';
+import { freeTitle, kindOf, kindsFor, withChange, withField, withoutField } from './design';
+import { Removing } from './more';
 import { NameField } from './named';
 import type { Field, Table } from './tables';
 import type { Kept } from './useKept';
-import { say } from './words';
+import { NAME, say } from './words';
 
 type Props = {
   table: Table;
   tables: readonly Table[];
   kept: Pick<Kept, 'database' | 'changeDatabase'>;
 };
+const KIND = say('Kind', '種類');
+const REQUIRED = say('Required', '必須');
 
 function One({ field, table, tables, kept }: Props & { field: Field }) {
   const { id, title, isNumbered, isRequired, isKey } = field;
@@ -30,33 +25,29 @@ function One({ field, table, tables, kept }: Props & { field: Field }) {
     kept.changeDatabase(withChange(kept.database, id, next));
   const isHeld = tables.some(({ fields }) => fields.some(({ refers }) => refers?.field === id));
   return (
-    <li className="fields" aria-label={title}>
-      <FormField label={say('Name', '名前')}>
-        {(control) => (
-          <NameField {...control} value={title} onName={(name) => change({ title: name })} />
-        )}
-      </FormField>
-      <FormField label={say('Kind', '種類')}>
-        {(control) =>
-          isNumbered ? (
-            <Select {...control} disabled>
-              <option>{say('Number of the row', '自動の番号')}</option>
-            </Select>
-          ) : (
-            <Select
-              {...control}
-              value={kindOf(field)}
-              onChange={(event) => change({ kind: event.currentTarget.value })}
-            >
-              {kindsFor(tables).map((kind) => (
-                <option key={kind.id} value={kind.id}>
-                  {kind.title}
-                </option>
-              ))}
-            </Select>
-          )
-        }
-      </FormField>
+    <li aria-label={title}>
+      <NameField
+        aria-label={`${NAME}: ${title}`}
+        value={title}
+        onName={(name) => change({ title: name })}
+      />
+      {isNumbered ? (
+        <Select aria-label={`${KIND}: ${title}`} disabled>
+          <option>{say('Number of the row', '自動の番号')}</option>
+        </Select>
+      ) : (
+        <Select
+          aria-label={`${KIND}: ${title}`}
+          value={kindOf(field)}
+          onChange={(event) => change({ kind: event.currentTarget.value })}
+        >
+          {kindsFor(tables).map((kind) => (
+            <option key={kind.id} value={kind.id}>
+              {kind.title}
+            </option>
+          ))}
+        </Select>
+      )}
       {!isKey && (
         <>
           <Choice
@@ -64,7 +55,7 @@ function One({ field, table, tables, kept }: Props & { field: Field }) {
             checked={isRequired}
             onChange={() => change({ isRequired: !isRequired })}
           >
-            {say('Required', '必須')}
+            {REQUIRED}
           </Choice>
           <Removing
             name={title}
@@ -81,37 +72,29 @@ function One({ field, table, tables, kept }: Props & { field: Field }) {
   );
 }
 
-export function Fields(props: Props) {
-  const { table, kept } = props;
+export function AddField({ table, kept }: Omit<Props, 'tables'>) {
   return (
-    <>
-      <div className="fields">
-        <FormField label={say('Name of the table', 'テーブルの名前')}>
-          {(control) => (
-            <NameField
-              {...control}
-              value={table.title}
-              onName={(name) => kept.changeDatabase(withTitle(kept.database, table.id, name))}
-            />
-          )}
-        </FormField>
-      </div>
+    <Button
+      tone="primary"
+      onClick={() => {
+        const title = freeTitle(say('New field', '新しい項目'), table.fields);
+        const { database } = withField(kept.database, { table: table.id, kind: 'text', title });
+        kept.changeDatabase(database);
+      }}
+    >
+      <PlusIcon />
+      {say('Add a field', '項目を追加')}
+    </Button>
+  );
+}
+export function Fields(props: Props) {
+  return (
+    <Card className="listed">
       <ul className="columns" aria-label={say('Fields', '項目')}>
-        {table.fields.map((field) => (
+        {props.table.fields.map((field) => (
           <One key={field.id} {...props} field={field} />
         ))}
       </ul>
-      <div>
-        <Button
-          onClick={() => {
-            const title = freeTitle(say('New field', '新しい項目'), table.fields);
-            const { database } = withField(kept.database, { table: table.id, kind: 'text', title });
-            kept.changeDatabase(database);
-          }}
-        >
-          {say('Add a field', '項目を追加')}
-        </Button>
-      </div>
-    </>
+    </Card>
   );
 }

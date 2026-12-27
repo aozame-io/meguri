@@ -1,12 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The rows of a table on a board. Each can be opened on a board that says how one of them is shown. */
-import { Button, Table as Grid } from '@najimu/ui/preact';
+import { Button, Link, Table as Grid } from '@najimu/ui/preact';
 import type { StepData } from 'meguri/preact';
 import { useState } from 'preact/hooks';
 
 import { sortedBy, type Asked } from './summary';
-import { valueOf, type Library } from './tables';
+import { mainOf, valueOf, type Library } from './tables';
 import { OPEN, say } from './words';
 
 /** One row, on the board that shows it. */
@@ -19,17 +19,16 @@ type Props = {
   asked: Asked;
   data: StepData;
   library: Library;
-  /** Left out where nothing can be opened. */
-  onSee: ((seen: Seen) => void) | undefined;
+  /** Where a row leads. Left out where nothing can be opened. */
+  hrefFor: ((seen: Seen) => string) | undefined;
 };
-export function RowsPart({ title, asked, data, library, onSee }: Props) {
+export function RowsPart({ title, asked, data, library, hrefFor }: Props) {
   const [most, setMost] = useState(STEP);
   const { table, shows } = asked;
   if (table === undefined) return null;
   const rows = sortedBy(asked, library);
   const board = data['opens'] ?? '';
-  // Its number says less about a row than what comes next
-  const main = shows.find(({ isNumbered }) => !isNumbered) ?? shows[0];
+  const main = mainOf(shows);
   return (
     <>
       <Grid label={title}>
@@ -49,14 +48,13 @@ export function RowsPart({ title, asked, data, library, onSee }: Props) {
                 const text = library.says(field, valueOf(row, field));
                 return (
                   <td key={field.id}>
-                    {field === main && onSee !== undefined && board !== '' ? (
-                      <Button
-                        size="s"
+                    {field === main && hrefFor !== undefined && board !== '' ? (
+                      <Link
+                        href={hrefFor({ board, table: table.id, row: row.id })}
                         aria-label={`${OPEN}: ${text}`}
-                        onClick={() => onSee({ board, table: table.id, row: row.id })}
                       >
                         {text}
-                      </Button>
+                      </Link>
                     ) : (
                       text
                     )}
@@ -69,7 +67,7 @@ export function RowsPart({ title, asked, data, library, onSee }: Props) {
       </Grid>
       {rows.length > most && (
         <div>
-          <Button onClick={() => setMost(most + STEP)}>
+          <Button quiet onClick={() => setMost(most + STEP)}>
             {say(
               `Show more (${rows.length - most} left)`,
               `もっと見る（あと ${rows.length - most} 件）`,

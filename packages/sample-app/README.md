@@ -1,8 +1,8 @@
 # Sample app
 
-An app made with `meguri`, to grow here and to get a repository of its own later. It has four parts:
+An app made with `meguri`, to grow here and to get a repository of its own later. Each page has one button that stands out; the rest is behind “…”. The address says which page it is, so the way back of the browser works. It has four parts:
 
-- **DB**: the tables. Each has its rows, and its fields to change in a list. The ER diagram shows the same tables, and takes nothing but tables.
+- **DB**: the tables. Each has its rows, to change and to delete, also several at once, and its fields to change in a list. The ER diagram shows the same tables, and takes nothing but tables.
 - **Boards**: a board has fields and buttons, put beside each other by dragging. It knows no table: a button only begins a flow. Numbers, charts and rows of the DB can stand on it too, which makes it a dashboard. A table gets one in one press. The rows on a board can be sorted, picked and pressed: each opens on a board of its own, where the fields say what is in the DB.
 - **Flows**: a flow says what happens when a button is pressed: who approves it, also by a number such as the amount, and in which table it is saved. A field goes into the column of the same name. What is on its way is shown as cards.
 - **Organization**: the units, and the people in them with their titles. Boards and flows can take names from it. They keep the name itself, so a later change here does not reach them.
@@ -24,4 +24,4 @@ Who may approve is not checked yet: that needs people who sign in, so it comes w
 
 ## What it uses
 
-Only `meguri/preact`, `@najimu/ui/preact`, `@najimu/organization/preact` and `preact`, as an app elsewhere would. `tests/boundaries.test.ts` watches over it.
+Only `meguri/preact`, `@najimu/ui/preact`, `@najimu/organization/preact`, `@najimu/icons/preact` and `preact`, as an app elsewhere would. `tests/boundaries.test.ts` watches over it.

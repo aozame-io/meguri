@@ -124,10 +124,10 @@ export function useKept(store: Store, loaded: Loaded) {
           await store.putRow(table, row);
           changeRows(table, (all) => all.map((one) => (one.id === row.id ? row : one)));
         }),
-      removeRow: (table: string, id: string): Promise<boolean> =>
+      removeRows: (table: string, ids: readonly string[]): Promise<boolean> =>
         tried(async () => {
-          await store.removeRow(table, id);
-          changeRows(table, (all) => all.filter((one) => one.id !== id));
+          await Promise.all(ids.map((id) => store.removeRow(table, id)));
+          changeRows(table, (all) => all.filter(({ id }) => !ids.includes(id)));
         }),
       putRun: (run: Run, fresh: readonly Fresh[]): Promise<boolean> =>
         tried(async () => {

@@ -106,6 +106,9 @@ export function nameOf(table: Table, row: Row): string {
   const said = texts.map((field) => valueOf(row, field)).find((text) => text.trim() !== '');
   return said ?? `#${row.id}`;
 }
+/** What one goes by to open a row: its number says less than what comes next. */
+export const mainOf = (fields: readonly Field[]): Field | undefined =>
+  fields.find(({ isNumbered }) => !isNumbered) ?? fields[0];
 const EMPTY = '—';
 
 /** The tables and their rows together, for what one says of another. */
@@ -128,7 +131,10 @@ export function library(tables: readonly Table[], rows: Rows, organization: Orga
   const says = (field: Field, value: string): string => {
     if (value === '') return EMPTY;
     if (field.asks === 'row')
-      return choicesOf(field).find((one) => one.value === value)?.title ?? value;
+      return (
+        choicesOf(field).find((one) => one.value === value)?.title ??
+        say('(deleted)', '（削除済み）')
+      );
     if (field.asks === 'yesNo') return value === 'true' ? YES : NO;
     // It may have been filled in before the column became a number
     if (field.asks === 'number' && Number.isFinite(Number(value)))
@@ -149,6 +155,16 @@ export function library(tables: readonly Table[], rows: Rows, organization: Orga
         }),
       )
       .map(({ title }) => title);
+  /** What is said before rows are taken away: who still refers to them. */
+  const goneSays = (table: Table, gone: readonly Row[]): string => {
+    const holders = [...new Set(gone.flatMap((row) => holdersOf(table, row)))];
+    const last = say('It cannot be undone.', '元に戻せません。');
+    if (holders.length === 0) return last;
+    return say(
+      `It is used in: ${holders.join(', ')}. There it will say “(deleted)”. ${last}`,
+      `「${holders.join('」「')}」のデータで使われています。削除すると、そこには「（削除済み）」と出ます。${last}`,
+    );
+  };
   /** What cannot be kept, by the ids of the columns. `own` is the row that is changed. */
   const wrongIn = (table: Table, values: Values, own?: string): Values =>
     Object.fromEntries(
@@ -168,6 +184,6 @@ export function library(tables: readonly Table[], rows: Rows, organization: Orga
           : [];
       }),
     );
-  return { choicesOf, says, holdersOf, wrongIn, rowsOf: (id: string) => rows[id] ?? [] };
+  return { choicesOf, says, goneSays, wrongIn, rowsOf: (id: string) => rows[id] ?? [] };
 }
 export type Library = ReturnType<typeof library>;

@@ -30,7 +30,7 @@ const NONE = Object.fromEntries(
   ['of', 'by', 'where', 'is', 'sort', 'down', 'hides', 'opens'].map((key) => [key, undefined]),
 );
 
-export type ShownSettingsProps = Pick<PartProps, 'onEdit' | 'library'> & {
+export type ShownSettingsProps = Pick<PartProps, 'go' | 'library'> & {
   kind: string;
   data: StepData;
   tables: readonly Table[];
@@ -45,7 +45,7 @@ function RowsSettings({
   tables,
   boards,
   onBoard,
-  onEdit,
+  go,
   onChange,
 }: ShownSettingsProps & { table: Table }) {
   const { shows, sort, isDown } = askedBy(data, tables);
@@ -101,7 +101,7 @@ function RowsSettings({
         onChoose={(id) => onChange({ opens: id })}
       />
       {Object.hasOwn(boards, opens) ? (
-        <Button onClick={() => onEdit('board', opens)}>
+        <Button onClick={() => go({ part: 'board', id: opens, view: 'edit' })}>
           {say('Edit that board', 'そのボードを編集')}
         </Button>
       ) : (

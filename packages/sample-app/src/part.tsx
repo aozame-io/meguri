@@ -1,35 +1,41 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** What the three parts have in common: a list, and one of it that is open. */
-import { Button, TabPanel, Tabs } from '@najimu/ui/preact';
+/** What all pages have in common. */
+import { ArrowLeftIcon } from '@najimu/icons/preact';
+import { ButtonLink, Heading, TabPanel, Tabs } from '@najimu/ui/preact';
 import type { ComponentChildren } from 'preact';
 
+import type { Route } from './route';
 import type { Library, Table } from './tables';
 import type { Kept } from './useKept';
-import { say } from './words';
+import { BACK } from './words';
 
 export type PartProps = {
   kept: Kept;
   tables: readonly Table[];
   library: Library;
-  /** The id of the one that is open. */
-  open: string | undefined;
-  /** Opens one, or with nothing the list again. */
-  onOpen: (id?: string) => void;
-  /** Opens one of any part, to be edited. */
-  onEdit: (part: 'database' | 'board' | 'flow', id: string) => void;
-  /** It was opened to be edited. */
-  isEdited: boolean;
+  route: Route;
+  go: (next: Route) => void;
 };
 
-type OpenedProps = { name?: string; onClose: () => void; children?: ComponentChildren };
-/** The name of the one that is open, where it does not say it itself, and the way back to all of them. */
-export function Heading({ name, onClose, children }: OpenedProps) {
+type HeadProps = {
+  /** The name of the page, or a field for it. */
+  title: ComponentChildren;
+  /** Where the way back leads. Left out where there is nothing above. */
+  back?: string;
+  /** At the other end: the one thing to do here, and a menu with the others. */
+  children?: ComponentChildren;
+};
+export function Head({ title, back, children }: HeadProps) {
   return (
-    <div className="row">
-      <Button onClick={onClose}>{say('Back to the list', '一覧へ戻る')}</Button>
-      {name !== undefined && <h2>{name}</h2>}
-      {children}
+    <div className="head">
+      {back !== undefined && (
+        <ButtonLink quiet href={back} aria-label={BACK}>
+          <ArrowLeftIcon />
+        </ButtonLink>
+      )}
+      <Heading level={1}>{title}</Heading>
+      <div className="does">{children}</div>
     </div>
   );
 }

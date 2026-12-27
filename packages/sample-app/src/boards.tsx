@@ -1,63 +1,115 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The boards: a list, and each to be used or to be put together. */
-import { Button, FormField } from '@najimu/ui/preact';
+import { PencilIcon, PlusIcon } from '@najimu/icons/preact';
+import { Button, Empty, InlineEdit } from '@najimu/ui/preact';
 import { formOf } from 'meguri/preact';
-import { useState } from 'preact/hooks';
 
 import { Filling } from './board';
 import { BoardMaker } from './boardMaker';
 import { begins, fieldsOn } from './form';
-import { Listing, Making, Removing } from './listing';
+import { Listing } from './listing';
 import { newBoard, newFlow, newTable } from './make';
-import { NameField } from './named';
-import { Heading, type PartProps } from './part';
+import { More } from './more';
+import { Head, type PartProps } from './part';
 import { Record } from './record';
+import { linkTo } from './route';
 import type { Seen } from './rowsPart';
-import { EDIT, say } from './words';
+import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
 
-export function Boards({ kept, tables, library, open, onOpen, onEdit, isEdited }: PartProps) {
-  /** It is being put together. Else it is just there. */
-  const [isMaking, setIsMaking] = useState(isEdited);
-  /** The rows that were opened, one from the other. */
-  const [seen, setSeen] = useState<readonly Seen[]>([]);
-  const last = seen.at(-1);
-  const see = (next: Seen): void => setSeen((before) => [...before, next]);
-  const board = kept.boards[open ?? ''];
-  const show = (id: string, isNext: boolean): void => {
-    setIsMaking(isNext);
-    onOpen(id);
+/** The rows that were opened, one from the other. */
+const seenIn = (more: readonly string[] = []): Seen[] =>
+  more.flatMap((board, i) => {
+    const [table, row] = more.slice(i + 1);
+    return i % 3 === 0 && table !== undefined && row !== undefined ? [{ board, table, row }] : [];
+  });
+
+export function Boards(props: PartProps) {
+  const { kept, tables, library, route, go } = props;
+  const { id: open = '', view, more } = route;
+  const board = kept.boards[open];
+  const list = linkTo({ part: 'board' });
+  const renderMore = (id: string) => {
+    const one = kept.boards[id];
+    return one === undefined ? null : (
+      <More
+        name={one.name}
+        items={
+          id === open
+            ? []
+            : [
+                {
+                  title: EDIT,
+                  icon: <PencilIcon />,
+                  href: linkTo({ part: 'board', id, view: 'edit' }),
+                },
+              ]
+        }
+        removal={{
+          says: say(
+            'What was saved from it stays in the DB.',
+            'このボードから DB に保存したデータは残ります。',
+          ),
+          onRemove() {
+            go({ part: 'board' });
+            kept.changeBoard(id);
+          },
+        }}
+      />
+    );
   };
-  if (open !== undefined && board !== undefined && isMaking)
+  if (board === undefined)
     return (
       <>
-        <Heading name={board.name} onClose={() => onOpen()}>
-          <Removing
-            name={board.name}
-            says={say(
-              'What was saved from it stays in the DB.',
-              'このボードから DB に保存したデータは残ります。',
-            )}
-            onRemove={() => {
-              onOpen();
-              kept.changeBoard(open);
-            }}
-          />
-          <Button className="end" tone="primary" onClick={() => setIsMaking(false)}>
+        <Head title={PLACE_NAMES.board}>
+          <Button
+            tone="primary"
+            onClick={() => go({ part: 'board', id: newBoard(kept), view: 'edit' })}
+          >
+            <PlusIcon />
+            {NEW}
+          </Button>
+        </Head>
+        <Listing
+          label={PLACE_NAMES.board}
+          heads={[say('Flows of its buttons', 'ボタンで流すフロー')]}
+          items={Object.entries(kept.boards).map(([id, one]) => ({
+            id,
+            name: one.name,
+            href: linkTo({ part: 'board', id }),
+            says: [
+              Object.entries(kept.flows)
+                .filter(([flow]) => begins(one, flow))
+                .map(([, { name }]) => name)
+                .join(say(', ', '、')) || '—',
+            ],
+          }))}
+          none={say('There is no board yet.', 'まだボードがありません。')}
+          renderMore={renderMore}
+        />
+      </>
+    );
+  const own = linkTo({ part: 'board', id: open });
+  if (view === 'edit')
+    return (
+      <>
+        <Head
+          back={list}
+          title={
+            <InlineEdit
+              label={NAME}
+              value={board.name}
+              onSave={(name) => {
+                if (name.trim() !== '') kept.changeBoard(open, { ...board, name: name.trim() });
+              }}
+            />
+          }
+        >
+          <Button tone="primary" onClick={() => go({ part: 'board', id: open })}>
             {say('Done', '編集を終わる')}
           </Button>
-        </Heading>
-        <div className="fields">
-          <FormField label={say('Name', '名前')}>
-            {(control) => (
-              <NameField
-                {...control}
-                value={board.name}
-                onName={(name) => kept.changeBoard(open, { ...board, name })}
-              />
-            )}
-          </FormField>
-        </div>
+          {renderMore(open)}
+        </Head>
         <BoardMaker
           diagram={board.form}
           tables={tables}
@@ -73,71 +125,51 @@ export function Boards({ kept, tables, library, open, onOpen, onEdit, isEdited }
           boards={kept.boards}
           onBoard={(table) => newBoard(kept, table.title, table.fields, null)}
           onTable={(title) => newTable(kept, tables, title)}
-          onEdit={onEdit}
+          go={go}
           onChange={(form) => kept.changeBoard(open, { ...board, form })}
         />
       </>
     );
-  if (open !== undefined && board !== undefined)
-    return (
-      <>
-        {last !== undefined && (
-          <Record
-            key={seen.length}
-            seen={last}
+  const seen = view === 'row' ? seenIn(more) : [];
+  const last = seen.at(-1);
+  const linkOf = (all: readonly Seen[]): string =>
+    all.length === 0
+      ? own
+      : linkTo({
+          part: 'board',
+          id: open,
+          view: 'row',
+          more: all.flatMap((one) => [one.board, one.table, one.row]),
+        });
+  const hrefFor = (next: Seen): string => linkOf([...seen, next]);
+  return (
+    <>
+      {last !== undefined && (
+        <Record {...props} seen={last} hrefFor={hrefFor} back={linkOf(seen.slice(0, -1))} />
+      )}
+      {/* What was filled in stays while a row is open */}
+      <div className="page" hidden={last !== undefined}>
+        <Head back={list} title={board.name}>
+          <Button onClick={() => go({ part: 'board', id: open, view: 'edit' })}>
+            <PencilIcon />
+            {EDIT}
+          </Button>
+        </Head>
+        {formOf(board.form).fields.length === 0 ? (
+          <Empty title={say('There is nothing on it yet', 'まだ何もありません')}>
+            {say('Put something there under “Edit”.', '「編集」で項目やボタンを置いてください。')}
+          </Empty>
+        ) : (
+          <Filling
+            id={open}
+            board={board}
             kept={kept}
             tables={tables}
             library={library}
-            onSee={see}
-            onBack={() => setSeen((before) => before.slice(0, -1))}
+            hrefFor={hrefFor}
           />
         )}
-        {/* What was filled in stays while a row is open */}
-        <div className="page" hidden={last !== undefined}>
-          <Heading name={board.name} onClose={() => onOpen()}>
-            <Button className="end" onClick={() => setIsMaking(true)}>
-              {EDIT}
-            </Button>
-          </Heading>
-          {formOf(board.form).fields.length === 0 ? (
-            <p>
-              {say(
-                'There is nothing on it yet. Put something there under “Edit”.',
-                'まだ何もありません。「編集」で項目やボタンを置いてください。',
-              )}
-            </p>
-          ) : (
-            <Filling
-              id={open}
-              board={board}
-              kept={kept}
-              tables={tables}
-              library={library}
-              onSee={see}
-            />
-          )}
-        </div>
-      </>
-    );
-  return (
-    <>
-      <Making onMake={() => show(newBoard(kept), true)} />
-      <Listing
-        label={say('Boards', 'ボード')}
-        heads={[say('Flows of its buttons', 'ボタンで流すフロー')]}
-        items={Object.entries(kept.boards).map(([id, one]) => ({
-          id,
-          name: one.name,
-          says: [
-            Object.entries(kept.flows)
-              .filter(([flow]) => begins(one, flow))
-              .map(([, { name }]) => name)
-              .join(say(', ', '、')) || say('None', 'なし'),
-          ],
-        }))}
-        none={say('There is no board yet.', 'まだボードがありません。')}
-        onOpen={(id) => show(id, false)}
-      />
+      </div>
     </>
   );
 }

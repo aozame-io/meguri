@@ -1,10 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** Where a board is put together: its parts are dragged to their places. */
-import { Button, Choice, FormField, Select, TextField } from '@najimu/ui/preact';
+import { Button, Choice, FormField, Muted, TextField } from '@najimu/ui/preact';
 import {
   DiagramCanvas,
-  StepButton,
   useCanvas,
   type Canvas,
   type Diagram,
@@ -12,19 +11,20 @@ import {
 } from 'meguri/preact';
 import { useMemo } from 'preact/hooks';
 
-import { Bar, Problems } from './bar';
+import { Bar, Problems, Taking } from './bar';
 import { Field } from './field';
 import { boardFor, BUTTON, fieldOf, isShown, PARTS, rulesOfBoard } from './form';
 import { OneOf } from './oneOf';
 import { GROUPS } from './organization';
+import { Palette } from './palette';
 import type { PartProps } from './part';
 import { Shown } from './shown';
 import { ShownSettings, type ShownSettingsProps } from './shownSettings';
 import type { Library, Table } from './tables';
 import type { Flow } from './useKept';
-import { CANVAS_WORDS, CHOOSE, DELETE, say } from './words';
+import { CANVAS_WORDS, CHOOSE, say } from './words';
 
-type Known = Pick<PartProps, 'tables' | 'onEdit'> & {
+type Known = Pick<PartProps, 'tables' | 'go'> & {
   flows: Readonly<Record<string, Flow>>;
   /** Makes a flow, with a table for the fields of the board where it is to save them. Returns its id. */
   onFlow: (isSaving: boolean) => string;
@@ -33,24 +33,36 @@ type Known = Pick<PartProps, 'tables' | 'onEdit'> & {
   onBoard: ShownSettingsProps['onBoard'];
 };
 type SettingsProps = Known & { canvas: Canvas; library: Library };
-function Settings({
-  canvas,
-  tables,
-  library,
-  flows,
-  onFlow,
-  onTable,
-  onEdit,
-  ...rest
-}: SettingsProps) {
+function Settings({ canvas, tables, library, flows, onFlow, onTable, go, ...rest }: SettingsProps) {
   const { chosen, change, remove, columns = 1, problems } = canvas;
-  if (chosen === undefined || !('kind' in chosen)) return <Problems canvas={canvas} />;
+  if (chosen === undefined || !('kind' in chosen))
+    return (
+      <>
+        <OneOf
+          label={say('Columns', '列の数')}
+          value={String(columns)}
+          options={['1', '2', '3', '4'].map((count) => [count, count])}
+          onChoose={(count) => canvas.changeColumns(Number(count))}
+        />
+        <Problems canvas={canvas} />
+        <Muted>
+          {say(
+            'Press a part, and it comes to the board. Drag it to its place, or press it to change it. With a finger, hold it first to drag it.',
+            'パーツを押すと、ボードに入ります。ドラッグで並べ替え、押すと設定を変えられます。指では、長押ししてからドラッグします。',
+          )}
+        </Muted>
+      </>
+    );
   const { text, data, span = 1 } = chosen;
   const field = fieldOf(chosen);
   const { flow = '' } = data;
   const isRequired = field?.isRequired === true;
   return (
     <>
+      <div className="head">
+        <h2>{PARTS.find(({ name }) => name === chosen.kind)?.title}</h2>
+        <Taking onTake={remove} />
+      </div>
       <FormField
         label={chosen.kind === BUTTON ? say('What is on it', 'ボタンの文字') : say('Name', '名前')}
       >
@@ -69,7 +81,7 @@ function Settings({
           tables={tables}
           library={library}
           {...rest}
-          onEdit={onEdit}
+          go={go}
           onChange={(next) => change({ data: next })}
         />
       )}
@@ -85,7 +97,7 @@ function Settings({
             onChoose={(id) => change({ data: { flow: id } })}
           />
           {Object.hasOwn(flows, flow) ? (
-            <Button onClick={() => onEdit('flow', flow)}>
+            <Button onClick={() => go({ part: 'flow', id: flow, view: 'edit' })}>
               {say('Open the flow', 'このフローを開く')}
             </Button>
           ) : (
@@ -148,7 +160,6 @@ function Settings({
         .map((problem) => (
           <p key={problem.text}>{problem.text}</p>
         ))}
-      <Button onClick={remove}>{DELETE}</Button>
     </>
   );
 }
@@ -190,40 +201,14 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
   const canvas = useCanvas();
   const workflow = useMemo(() => rulesOfBoard(tables, flows), [tables, flows]);
   return (
-    <>
-      <Bar
-        canvas={canvas}
-        reset={say('Clear the board', '全部消す')}
-        onReset={() => onChange(boardFor())}
-      >
-        <label className="row">
-          {say('Columns', '列の数')}
-          <Select
-            value={String(canvas.columns ?? 1)}
-            onChange={(event) => canvas.changeColumns(Number(event.currentTarget.value))}
-          >
-            {['1', '2', '3', '4'].map((count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
-            ))}
-          </Select>
-        </label>
-      </Bar>
-      <p>
-        {say(
-          'Press a part, and it comes to the board. Drag it to its place, or press it to change it. With a finger, hold it first to drag it.',
-          'パーツを押すと、ボードに入ります。ドラッグで並べ替え、押すと設定を変えられます。指では、長押ししてからドラッグします。',
-        )}
-      </p>
-      <div className="maker">
-        <div className="list">
-          {PARTS.map(({ name, title }) => (
-            <StepButton key={name} canvas={canvas} kind={name} className="new">
-              {title}
-            </StepButton>
-          ))}
-        </div>
+    <div className="maker">
+      <Palette canvas={canvas} kinds={PARTS} />
+      <div className="stage">
+        <Bar
+          canvas={canvas}
+          reset={say('Clear the board', '全部消す')}
+          onReset={() => onChange(boardFor())}
+        />
         <DiagramCanvas
           label={say('The board', 'ボード')}
           words={CANVAS_WORDS}
@@ -233,10 +218,10 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
           workflow={workflow}
           content={(step) => onBoard(tables, library, step)}
         />
-        <div className="settings">
-          <Settings key={canvas.chosen?.id} canvas={canvas} library={library} {...known} />
-        </div>
       </div>
-    </>
+      <div className="settings">
+        <Settings key={canvas.chosen?.id} canvas={canvas} library={library} {...known} />
+      </div>
+    </div>
   );
 }

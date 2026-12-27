@@ -8,6 +8,7 @@ const PACKAGES = new Set([
   'preact/hooks',
   '@najimu/ui/preact',
   '@najimu/organization/preact',
+  '@najimu/icons/preact',
 ]);
 const STYLES = new Set(['@najimu/ui/styles.css', '@najimu/organization/styles.css']);
 

@@ -1,34 +1,34 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The flows: a list, and for each what goes through it and the drawing of its way. */
-import { Button, FormField } from '@najimu/ui/preact';
-import { workflowOf } from 'meguri/preact';
-import { useMemo, useState } from 'preact/hooks';
+import { LayoutIcon, PencilIcon, PlayIcon, PlusIcon } from '@najimu/icons/preact';
+import { Button, InlineEdit, Muted } from '@najimu/ui/preact';
+import { formOf, workflowOf } from 'meguri/preact';
+import { useMemo } from 'preact/hooks';
 
+import { Filling } from './board';
+import { Opened } from './card';
 import { Cards } from './cards';
 import { flowFrom, neededIn, waitsFor } from './flow';
 import { FlowMaker } from './flowMaker';
-import { begins, fieldsOn } from './form';
-import { Listing, Making, Removing } from './listing';
+import { begins, boardFor, fieldsOn } from './form';
+import { Listing } from './listing';
 import { newBoard, newFlow, newTable } from './make';
-import { NameField } from './named';
-import { Heading, Views, type PartProps } from './part';
+import { More, type Removal } from './more';
+import { Head, Views, type PartProps } from './part';
+import { linkTo } from './route';
 import type { Run } from './store';
 import type { Board, Flow } from './useKept';
-import { say } from './words';
+import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
 
+const CARDS = 'cards';
 const VIEWS = [
-  { id: 'cards', title: say('Progress', '進み具合') },
-  { id: 'make', title: say('Edit', '編集') },
+  { id: CARDS, title: say('Progress', '進み具合') },
+  { id: 'edit', title: EDIT },
 ] as const;
-type View = (typeof VIEWS)[number]['id'];
 
-type MakerProps = Pick<PartProps, 'kept' | 'tables' | 'onEdit'> & {
-  id: string;
-  flow: Flow;
-  boards: readonly Board[];
-};
-function Maker({ id, flow, kept, tables, boards, onEdit }: MakerProps) {
+type OneProps = PartProps & { id: string; flow: Flow; boards: readonly Board[] };
+function Maker({ id, flow, kept, tables, boards, go }: OneProps) {
   const { boards: all } = kept;
   const asked = useMemo(
     () =>
@@ -38,115 +38,156 @@ function Maker({ id, flow, kept, tables, boards, onEdit }: MakerProps) {
     [all, id],
   );
   return (
+    <FlowMaker
+      name={flow.name}
+      asked={asked}
+      tables={tables}
+      organization={kept.organization}
+      diagram={flow.drawing}
+      onTable={() => newTable(kept, tables, boards[0]?.name ?? flow.name, asked)}
+      go={go}
+      onChange={(drawing = flowFrom()) => kept.changeFlow(id, { ...flow, drawing })}
+    />
+  );
+}
+
+function One({ removal, ...props }: OneProps & { removal: Removal }) {
+  const { id, flow, boards, kept, tables, library, route, go } = props;
+  const own = { part: 'flow', id } as const;
+  const back = linkTo(own);
+  const known = { kept, tables, library };
+  const run = kept.runs.find((one) => one.id === route.more?.[0]);
+  if (route.view === 'run' && run !== undefined)
+    return <Opened {...known} run={run} back={back} onClose={() => go(own)} />;
+  const alone = boardFor(neededIn(workflowOf(flow.drawing), tables), id);
+  if (route.view === 'begin')
+    return (
+      <>
+        <Head back={back} title={say(`Begin ${flow.name}`, `「${flow.name}」を流す`)} />
+        <Filling {...known} id="" board={{ name: flow.name, form: alone }} onDone={() => go(own)} />
+      </>
+    );
+  const isEdited = route.view === 'edit';
+  return (
     <>
-      <div className="fields">
-        <FormField label={say('Name', '名前')}>
-          {(control) => (
-            <NameField
-              {...control}
+      <Head
+        back={linkTo({ part: 'flow' })}
+        title={
+          isEdited ? (
+            <InlineEdit
+              label={NAME}
               value={flow.name}
-              onName={(name) => kept.changeFlow(id, { ...flow, name })}
+              onSave={(name) => {
+                if (name.trim() !== '') kept.changeFlow(id, { ...flow, name: name.trim() });
+              }}
             />
+          ) : (
+            flow.name
+          )
+        }
+      >
+        {!isEdited && formOf(alone).fields.length > 0 && (
+          <Button tone="primary" onClick={() => go({ ...own, view: 'begin' })}>
+            <PlayIcon />
+            {say('Begin it here', 'ここから流す')}
+          </Button>
+        )}
+        <More
+          name={flow.name}
+          items={[
+            {
+              title: say('Make a board for it', 'このフローのボードを作る'),
+              icon: <LayoutIcon />,
+              onClick() {
+                const asked = neededIn(workflowOf(flow.drawing), tables);
+                go({ part: 'board', id: newBoard(kept, flow.name, asked, id), view: 'edit' });
+              },
+            },
+          ]}
+          removal={removal}
+        />
+      </Head>
+      {boards.length > 0 && (
+        <Muted>
+          {say(
+            `Boards that begin it: ${boards.map(({ name }) => name).join(', ')}`,
+            `このフローを流すボード：${boards.map(({ name }) => name).join('、')}`,
           )}
-        </FormField>
-      </div>
-      <FlowMaker
-        name={flow.name}
-        asked={asked}
-        tables={tables}
-        organization={kept.organization}
-        diagram={flow.drawing}
-        onTable={() => newTable(kept, tables, boards[0]?.name ?? flow.name, asked)}
-        onEdit={onEdit}
-        onChange={(drawing = flowFrom()) => kept.changeFlow(id, { ...flow, drawing })}
-      />
+        </Muted>
+      )}
+      <Views
+        label={flow.name}
+        views={VIEWS}
+        view={isEdited ? 'edit' : CARDS}
+        onView={(next) => go(next === CARDS ? own : { ...own, view: next })}
+      >
+        {isEdited ? (
+          <Maker {...props} />
+        ) : (
+          <Cards id={id} drawing={flow.drawing} runs={kept.runs} />
+        )}
+      </Views>
     </>
   );
 }
 
-export function Flows({ kept, tables, library, open, onOpen, onEdit, isEdited }: PartProps) {
-  const [view, setView] = useState<View>(isEdited ? 'make' : 'cards');
-  const flow = kept.flows[open ?? ''];
+const linkOf = (id: string, view?: string): string => linkTo({ part: 'flow', id, view });
+
+export function Flows(props: PartProps) {
+  const { kept, route, go } = props;
+  const { id: open = '' } = route;
+  const flow = kept.flows[open];
   const boardsOf = (id: string): Board[] =>
     Object.values(kept.boards).filter((board) => begins(board, id));
   const runsOf = (id: string): Run[] => kept.runs.filter((run) => run.flow === id);
-  const show = (id: string, next: View): void => {
-    setView(next);
-    onOpen(id);
-  };
-  if (open !== undefined && flow !== undefined) {
-    const boards = boardsOf(open);
+  const removalOf = (id: string): Removal => ({
+    says: say(
+      'Its cards go too. What was saved in the DB stays there.',
+      'このフローのカードも消えます。DB に保存したデータは残ります。',
+    ),
+    onRemove() {
+      go({ part: 'flow' });
+      kept.changeFlow(id);
+      runsOf(id).forEach((run) => void kept.removeRun(run.id));
+    },
+  });
+  if (flow !== undefined)
     return (
-      <>
-        <Heading name={flow.name} onClose={() => onOpen()}>
-          <Removing
-            name={flow.name}
-            says={say(
-              'Its cards go too. What was saved in the DB stays there.',
-              'このフローのカードも消えます。DB に保存したデータは残ります。',
-            )}
-            onRemove={() => {
-              onOpen();
-              kept.changeFlow(open);
-              runsOf(open).forEach(({ id }) => void kept.removeRun(id));
-            }}
-          />
-        </Heading>
-        <div className="row">
-          {boards.length > 0 && (
-            <p>
-              {say(
-                `Boards that begin it: ${boards.map(({ name }) => name).join(', ')}`,
-                `このフローを流すボード：${boards.map(({ name }) => name).join('、')}`,
-              )}
-            </p>
-          )}
-          <Button
-            onClick={() =>
-              onEdit(
-                'board',
-                newBoard(kept, flow.name, neededIn(workflowOf(flow.drawing), tables), open),
-              )
-            }
-          >
-            {say('Make a board for it', 'このフローのボードを作る')}
-          </Button>
-        </div>
-        <Views label={flow.name} views={VIEWS} view={view} onView={setView}>
-          {view === 'cards' ? (
-            <Cards id={open} drawing={flow.drawing} tables={tables} library={library} kept={kept} />
-          ) : (
-            <Maker
-              id={open}
-              flow={flow}
-              kept={kept}
-              tables={tables}
-              boards={boards}
-              onEdit={onEdit}
-            />
-          )}
-        </Views>
-      </>
+      <One {...props} id={open} flow={flow} boards={boardsOf(open)} removal={removalOf(open)} />
     );
-  }
   return (
     <>
-      <Making onMake={() => show(newFlow(kept), 'make')} />
+      <Head title={PLACE_NAMES.flow}>
+        <Button
+          tone="primary"
+          onClick={() => go({ part: 'flow', id: newFlow(kept), view: 'edit' })}
+        >
+          <PlusIcon />
+          {NEW}
+        </Button>
+      </Head>
       <Listing
-        label={say('Flows', 'フロー')}
+        label={PLACE_NAMES.flow}
         heads={[say('Boards that begin it', '流すボード'), say('Waiting', '承認待ち')]}
         items={Object.entries(kept.flows).map(([id, { name }]) => ({
           id,
           name,
+          href: linkOf(id),
           says: [
             boardsOf(id)
               .map((board) => board.name)
-              .join(say(', ', '、')) || say('None', 'なし'),
+              .join(say(', ', '、')) || '—',
             String(runsOf(id).filter((run) => waitsFor(run) !== undefined).length),
           ],
         }))}
         none={say('There is no flow yet.', 'まだフローがありません。')}
-        onOpen={(id) => show(id, 'cards')}
+        renderMore={(id) => (
+          <More
+            name={kept.flows[id]?.name ?? ''}
+            items={[{ title: EDIT, icon: <PencilIcon />, href: linkOf(id, 'edit') }]}
+            removal={removalOf(id)}
+          />
+        )}
       />
     </>
   );

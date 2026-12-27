@@ -22,12 +22,12 @@ type Props = Pick<PartProps, 'kept' | 'tables' | 'library'> & {
   board: Board;
   /** The one that was sent back, to be changed here. */
   run?: Run;
-  /** A row was pressed that a board shows. */
-  onSee?: (seen: Seen) => void;
+  /** Where a row leads that the board shows. */
+  hrefFor?: (seen: Seen) => string;
   /** It went on its way. */
   onDone?: () => void;
 };
-export function Filling({ id, board, run, kept, tables, library, onSee, onDone }: Props) {
+export function Filling({ id, board, run, kept, tables, library, hrefFor, onDone }: Props) {
   const [wrong, setWrong] = useState<Values>({});
   const [says, setSays] = useState('');
   /** How often it was used: after each time the fields are empty again. */
@@ -73,7 +73,7 @@ export function Filling({ id, board, run, kept, tables, library, onSee, onDone }
     <form
       key={times}
       ref={ref}
-      className={parts.fields.some(isShown) ? 'form wide' : 'form'}
+      className={parts.fields.some(isShown) ? 'form' : 'form box'}
       aria-label={board.name}
       noValidate
       onSubmit={(event) => event.preventDefault()}
@@ -88,7 +88,7 @@ export function Filling({ id, board, run, kept, tables, library, onSee, onDone }
                   tables={tables}
                   library={library}
                   boards={kept.boards}
-                  {...(onSee !== undefined && { onSee })}
+                  {...(hrefFor !== undefined && { hrefFor })}
                 />
               </div>
             );

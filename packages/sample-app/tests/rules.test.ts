@@ -78,8 +78,8 @@ test('rows are told by what they refer to, and cannot be the same where they mus
   // A board names only the table
   expect(known.choicesOf({ ...field, refers: { table: users.id, field: '' } })).toHaveLength(1);
   expect(known.says(field, '1')).toBe('ann@a.example');
-  expect(known.holdersOf(users, ann)).toEqual(['orders']);
-  expect(known.holdersOf(orders, order)).toEqual([]);
+  expect(known.goneSays(users, [ann])).toContain('orders');
+  expect(known.goneSays(orders, [order])).toBe('It cannot be undone.');
   expect(Object.keys(known.wrongIn(users, { [mail]: 'ann@a.example' }))).toEqual([mail]);
   expect(known.wrongIn(users, { [mail]: 'ann@a.example' }, '1')).toEqual({});
   expect(Object.keys(known.wrongIn(users, { [mail]: '' }))).toEqual([mail]);
