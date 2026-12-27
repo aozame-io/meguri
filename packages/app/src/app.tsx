@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { aws } from '@meguri-dev/aws-icons';
 import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
-import type { Pwa } from '@okeru/okeru';
+import type { Pwa } from '@okeru/pwa';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, type Diagram } from 'meguri/preact';
 

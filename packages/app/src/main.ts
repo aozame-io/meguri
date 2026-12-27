@@ -1,7 +1,7 @@
 /** Starts the app in its page. */
 import '@najimu/theme/fonts.css';
 import '@najimu/ui/styles.css';
-import { startPwa } from '@okeru/okeru';
+import { startPwa } from '@okeru/pwa';
 
 import { jsx, render } from '#jsx';
 

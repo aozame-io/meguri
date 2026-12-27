@@ -7,7 +7,7 @@
 import { rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { finish } from '@okeru/okeru/finish';
+import { finish } from '@okeru/pwa/finish';
 
 import { manifest } from './manifest';
 import { oneLanguage } from './oneLanguage';
