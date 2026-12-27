@@ -13,6 +13,7 @@
     "@meguri-dev/aws-icons": "workspace:*",
     "@meguri-dev/shell": "workspace:*",
     "@okeru/pwa": "0.1.0-alpha.3",
+    "@okeru/webview": "0.1.0-alpha.4",
     "@najimu/theme": "0.1.4",
     "@najimu/ui": "0.1.4",
     "meguri": "workspace:*",

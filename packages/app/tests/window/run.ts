@@ -6,7 +6,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { pack, programIn } from '@meguri-dev/shell';
+import { pack, programIn } from '@okeru/webview';
 
 import { buildApp } from '../../build';
 import { drawing } from '../fakes';

@@ -54,6 +54,12 @@ jobs:
       - name: アプリ全体で、開く、動かす、保存する
         if: ${{ !cancelled() }}
         run: ${{ matrix.screen }} bun packages/app/tests/window/run.ts
+      - name: ためし（前の窓で保存したものが見えるか）
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.screen }} bun packages/app/tests/trial/keep.ts
+      - name: ためし（終わる前に聞くか）
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: bun packages/app/tests/trial/quit.ts
       - name: そのときの画面を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
