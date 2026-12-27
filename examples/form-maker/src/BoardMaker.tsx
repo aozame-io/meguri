@@ -1,13 +1,24 @@
 /** The page where a board is made: which answers it lists, in what order, and of which entries. */
-import { Button, Choice, FormField, Select, SortableList, TextField } from '@najimu/ui/react';
+import { CloseIcon, PlusIcon, TrashIcon } from '@najimu/icons/react';
+import {
+  Choice,
+  FormField,
+  IconButton,
+  MenuItem,
+  MenuSeparator,
+  Select,
+  SortableList,
+  TextField,
+} from '@najimu/ui/react';
 import type { Diagram } from 'meguri/react';
 import { useState, type ReactNode } from 'react';
 
-import { columnsFor, entriesOn, newBoard, pickable, shownIn, type Board } from './board';
+import { More } from './bars';
+import { columnsFor, newBoard, pickable, shownIn, type Board } from './board';
 import { answersOf } from './form';
 import type { Entry } from './kept';
-import { Listing } from './Listing';
-import { DELETE, say } from './words';
+import { BoardChoice, Listing } from './Listing';
+import { say } from './words';
 
 type Props = {
   form: Diagram;
@@ -29,37 +40,40 @@ export function BoardMaker({ form, boards, entries, onChange, onOpen, children }
   const only = parts.find(({ id }) => id === board.only?.part);
   return (
     <>
-      <div className="row">
+      <div className="bar">
         {children}
-        <Select
-          aria-label={say('Board', '一覧')}
-          value={board.id}
-          onChange={(event) => setChosen(event.currentTarget.value)}
-        >
-          {boards.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </Select>
-        <Button
-          onClick={() => {
-            const next = newBoard(
-              form,
-              say(`Board ${boards.length + 1}`, `一覧 ${boards.length + 1}`),
-            );
-            onChange([...boards, next]);
-            setChosen(next.id);
-          }}
-        >
-          {say('New board', '一覧を足す')}
-        </Button>
-        {boards.length > 1 && (
-          <Button onClick={() => onChange(boards.filter((one) => one !== board))}>{DELETE}</Button>
-        )}
+        <div className="tools">
+          <More label={say('With the boards', '一覧の操作')}>
+            <MenuItem
+              title={say('New board', '一覧を足す')}
+              icon={<PlusIcon />}
+              onClick={() => {
+                const next = newBoard(
+                  form,
+                  say(`Board ${boards.length + 1}`, `一覧 ${boards.length + 1}`),
+                );
+                onChange([...boards, next]);
+                setChosen(next.id);
+              }}
+            />
+            <MenuSeparator />
+            <MenuItem
+              title={say('Delete this board', 'この一覧を削除')}
+              tone="danger"
+              icon={<TrashIcon />}
+              disabled={boards.length < 2}
+              onClick={() => onChange(boards.filter((one) => one !== board))}
+            />
+          </More>
+        </div>
       </div>
       <div className="board">
         <div className="stack">
+          <BoardChoice boards={boards} chosen={board} onChoose={setChosen} />
+          <Listing board={board} form={form} entries={entries} onOpen={onOpen} />
+        </div>
+        <div className="side">
+          <h2>{say('Board', '一覧')}</h2>
           <FormField label={say('Name', '一覧の名前')}>
             {(control) => (
               <TextField
@@ -76,12 +90,11 @@ export function BoardMaker({ form, boards, entries, onChange, onOpen, children }
               items={columns}
               onOrder={(items) => change({ columns: items.map(({ id }) => id) })}
               actions={({ id, title }) => (
-                <Button
-                  aria-label={say(`Leave out ${title}`, `${title}を外す`)}
+                <IconButton
+                  icon={<CloseIcon />}
+                  label={say(`Leave out ${title}`, `${title}を外す`)}
                   onClick={() => change({ columns: board.columns.filter((one) => one !== id) })}
-                >
-                  ×
-                </Button>
+                />
               )}
             />
             {left.length > 0 && (
@@ -178,15 +191,6 @@ export function BoardMaker({ form, boards, entries, onChange, onOpen, children }
           >
             {say('Sums below numbers', '数の合計を出す')}
           </Choice>
-        </div>
-        <div className="stack">
-          <span className="soft">
-            {say(
-              `${entriesOn(board, form, entries).length} of ${entries.length} entries`,
-              `${entries.length} 件のうち ${entriesOn(board, form, entries).length} 件`,
-            )}
-          </span>
-          <Listing board={board} form={form} entries={entries} onOpen={onOpen} />
         </div>
       </div>
     </>

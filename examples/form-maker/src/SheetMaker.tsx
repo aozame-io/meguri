@@ -1,5 +1,18 @@
 /** The page where the sheet for the printer is made: the cells are put where they are to stand on the paper. */
-import { Button, Choice, FormField, Select, TextField } from '@najimu/ui/react';
+import {
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExpandIcon,
+  FilePlusIcon,
+  LayoutIcon,
+  PlusIcon,
+  TrashIcon,
+  TypeIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from '@najimu/icons/react';
+import { FormField, IconButton, MenuItem, MenuSeparator, Select } from '@najimu/ui/react';
 import {
   DiagramCanvas,
   formOf,
@@ -9,116 +22,14 @@ import {
   type Canvas,
   type Diagram,
   type WorkflowRules,
-  type WorkflowStep,
 } from 'meguri/react';
 import { useMemo, type ReactNode } from 'react';
 
+import { ChosenBar, More, Undoing } from './bars';
 import { Cell } from './Cell';
-import { answersOf } from './form';
+import { CellSettings } from './CellSettings';
 import { cellsOf, DAY, partOf, sheetFor, sheetsOf, SIZES, sizeOf, TEXT } from './sheet';
-import { CANVAS_WORDS, DELETE, say } from './words';
-
-type PickProps = {
-  canvas: Canvas;
-  cell: WorkflowStep;
-  name: string;
-  title: string;
-  options: Readonly<Record<string, string>>;
-};
-function Pick({ canvas, cell, name, title, options }: PickProps) {
-  return (
-    <FormField label={title}>
-      {(control) => (
-        <Select
-          {...control}
-          value={cell.data[name] ?? ''}
-          onChange={(event) =>
-            canvas.change({ data: { [name]: event.currentTarget.value || undefined } })
-          }
-        >
-          {Object.entries(options).map(([value, words]) => (
-            <option key={value} value={value}>
-              {words}
-            </option>
-          ))}
-        </Select>
-      )}
-    </FormField>
-  );
-}
-
-const LABELS = {
-  left: say('On the left', '左'),
-  top: say('Above', '上'),
-  none: say('None', 'なし'),
-};
-const FRAMES = {
-  box: say('All around', '四角'),
-  line: say('Below', '下線'),
-  none: say('None', 'なし'),
-};
-const SIDES = { '': say('Left', '左'), center: say('Middle', '中央'), right: say('Right', '右') };
-
-type SettingsProps = { canvas: Canvas; cell: WorkflowStep; part: WorkflowStep | undefined };
-function Settings({ canvas, cell, part }: SettingsProps) {
-  const own = { canvas, cell };
-  const { kind, text, data } = cell;
-  return (
-    <>
-      <FormField label={kind === 'words' ? say('Words', '文字') : say('Label', '見出し')}>
-        {(control) => (
-          <TextField
-            {...control}
-            value={text}
-            onChange={(event) => canvas.change({ text: event.currentTarget.value })}
-          />
-        )}
-      </FormField>
-      {kind !== 'words' && (
-        <Pick
-          {...own}
-          name="head"
-          title={say('Where the label is', '見出しの場所')}
-          options={LABELS}
-        />
-      )}
-      <Pick {...own} name="frame" title={say('Lines', '罫線')} options={FRAMES} />
-      <Pick {...own} name="align" title={say('Words stand', '文字の寄せ')} options={SIDES} />
-      <FormField label={say('Size of the letters', '文字の大きさ')}>
-        {(control) => (
-          <TextField
-            {...control}
-            type="number"
-            min={7}
-            max={72}
-            value={data['size'] ?? '14'}
-            onChange={(event) => canvas.change({ data: { size: event.currentTarget.value } })}
-          />
-        )}
-      </FormField>
-      <Choice
-        type="checkbox"
-        checked={data['bold'] === 'yes'}
-        onChange={(isOn: boolean) => canvas.change({ data: { bold: isOn ? 'yes' : undefined } })}
-      >
-        {say('Bold', '太字')}
-      </Choice>
-      {part !== undefined && answersOf(part).length > 0 && (
-        <Choice
-          type="checkbox"
-          checked={data['list'] === 'yes'}
-          onChange={(isOn: boolean) => canvas.change({ data: { list: isOn ? 'yes' : undefined } })}
-        >
-          {say('All choices, with a mark (☑)', '選択肢を全部出して印を付ける（☑）')}
-        </Choice>
-      )}
-      <div className="row">
-        <Button onClick={() => canvas.stage?.commands.duplicate()}>{say('Copy', '複製')}</Button>
-        <Button onClick={canvas.remove}>{DELETE}</Button>
-      </div>
-    </>
-  );
-}
+import { CANVAS_WORDS, say } from './words';
 
 type Props = {
   form: Diagram;
@@ -127,95 +38,91 @@ type Props = {
   onChange: (diagram: Diagram) => void;
   children: ReactNode;
 };
-function Bar({
-  canvas,
-  form,
-  title,
-  diagram,
-  children,
-}: Omit<Props, 'onChange'> & { canvas: Canvas }) {
-  const { undo, redo, canUndo, canRedo, fit, stage } = canvas;
+type Paper = { canvas: Canvas; diagram: Diagram };
+/** Which sheet is shown, and how large. */
+function Corner({ canvas: { stage, fit }, diagram: { pages } }: Paper) {
   const at = stage?.editor.place() ?? 0;
-  const { pages } = diagram;
   const show = (to: number): void => {
-    const id = stage?.editor.diagram().pages[to]?.id;
-    if (id === undefined) return;
-    stage?.editor.showPage(id);
+    stage?.editor.showPage(pages[to]?.id ?? '');
     fit();
   };
-  const begin = (size = sizeOf(diagram)): void => {
-    stage?.editor.editAll(() => sheetFor(form, title, size));
-    show(0);
-  };
   return (
-    <div className="row">
-      {children}
-      <Button disabled={!canUndo} onClick={undo}>
-        {say('Undo', '元に戻す')}
-      </Button>
-      <Button disabled={!canRedo} onClick={redo}>
-        {say('Redo', 'やり直す')}
-      </Button>
-      <Select
-        aria-label={say('Paper', '用紙')}
-        value={sizeOf(diagram).id}
-        onChange={(event) => begin(SIZES.find(({ id }) => id === event.currentTarget.value))}
-      >
-        {SIZES.map((size) => (
-          <option key={size.id} value={size.id}>
-            {size.title}
-          </option>
-        ))}
-      </Select>
-      <Button onClick={() => begin()}>{say('Lay it out again', '並べ直す')}</Button>
-      <span className="row">
-        <Button
-          aria-label={say('Sheet before', '前の用紙')}
-          disabled={at === 0}
-          onClick={() => show(at - 1)}
-        >
-          ‹
-        </Button>
-        {say(`Sheet ${at + 1} of ${pages.length}`, `${at + 1} / ${pages.length} 枚目`)}
-        <Button
-          aria-label={say('Next sheet', '次の用紙')}
-          disabled={at >= pages.length - 1}
-          onClick={() => show(at + 1)}
-        >
-          ›
-        </Button>
-      </span>
-      <span className="row">
-        <Button
-          aria-label={say('Smaller', '小さく見る')}
-          onClick={() => stage?.commands.zoomBy(-1)}
-        >
-          −
-        </Button>
-        <Button onClick={fit}>{say('See all', '全体')}</Button>
-        <Button aria-label={say('Larger', '大きく見る')} onClick={() => stage?.commands.zoomBy(1)}>
-          ＋
-        </Button>
-      </span>
-      <Button
-        onClick={() => {
-          const more = sheetsOf([[]], sizeOf(diagram), []).pages;
-          stage?.editor.editAll((all) => ({ ...all, pages: [...all.pages, ...more] }));
-          show(pages.length);
-        }}
-      >
-        {say('Add a sheet', '用紙を足す')}
-      </Button>
+    <div className="corner">
       {pages.length > 1 && (
-        <Button
-          onClick={() => {
-            stage?.editor.removePage(pages[at]?.id ?? '');
-            fit();
-          }}
-        >
-          {say('Take this sheet away', 'この用紙を消す')}
-        </Button>
+        <>
+          <IconButton
+            icon={<ChevronLeftIcon />}
+            label={say('Sheet before', '前の用紙')}
+            disabled={at === 0}
+            onClick={() => show(at - 1)}
+          />
+          {say(`${at + 1} of ${pages.length}`, `${at + 1} / ${pages.length} 枚目`)}
+          <IconButton
+            icon={<ChevronRightIcon />}
+            label={say('Next sheet', '次の用紙')}
+            disabled={at >= pages.length - 1}
+            onClick={() => show(at + 1)}
+          />
+        </>
       )}
+      <IconButton
+        icon={<ZoomOutIcon />}
+        label={say('Smaller', '小さく見る')}
+        onClick={() => stage?.commands.zoomBy(-1)}
+      />
+      <IconButton
+        icon={<ZoomInIcon />}
+        label={say('Larger', '大きく見る')}
+        onClick={() => stage?.commands.zoomBy(1)}
+      />
+      <IconButton icon={<ExpandIcon />} label={say('See all', '全体を見る')} onClick={fit} />
+    </div>
+  );
+}
+
+function Bar({
+  canvas,
+  diagram,
+  onBegin,
+  children,
+}: Paper & { onBegin: () => void; children: ReactNode }) {
+  const { stage, fit } = canvas;
+  const { pages } = diagram;
+  return (
+    <div className="bar">
+      {children}
+      <div className="tools">
+        <Undoing canvas={canvas} />
+        <More label={say('With the paper', '用紙の操作')}>
+          <MenuItem
+            title={say('Add a sheet', '用紙を足す')}
+            icon={<FilePlusIcon />}
+            onClick={() => {
+              const [more] = sheetsOf([[]], sizeOf(diagram), []).pages;
+              if (stage === undefined || more === undefined) return;
+              stage.editor.editAll((all) => ({ ...all, pages: [...all.pages, more] }));
+              stage.editor.showPage(more.id);
+              fit();
+            }}
+          />
+          <MenuItem
+            title={say('Lay it out again', '自動で並べ直す')}
+            icon={<LayoutIcon />}
+            onClick={onBegin}
+          />
+          <MenuSeparator />
+          <MenuItem
+            title={say('Take this sheet away', 'この用紙を消す')}
+            tone="danger"
+            icon={<TrashIcon />}
+            disabled={pages.length < 2}
+            onClick={() => {
+              stage?.editor.removePage(pages[stage.editor.place()]?.id ?? '');
+              fit();
+            }}
+          />
+        </More>
+      </div>
     </div>
   );
 }
@@ -232,10 +139,15 @@ export function SheetMaker({ form, title, diagram, onChange, children }: Props) 
     diagram.pages.flatMap((_, i) => workflowOf(diagram, i).steps.map(({ kind }) => kind)),
   );
   const left = kinds.filter(({ name }) => !placed.has(name));
-  const { chosen } = canvas;
+  const { chosen, stage, fit } = canvas;
+  const begin = (size = sizeOf(diagram)): void => {
+    stage?.editor.editAll(() => sheetFor(form, title, size));
+    stage?.editor.showPage(stage.editor.diagram().pages[0]?.id ?? '');
+    fit();
+  };
   return (
     <>
-      <Bar canvas={canvas} form={form} title={title} diagram={diagram}>
+      <Bar canvas={canvas} diagram={diagram} onBegin={() => begin()}>
         {children}
       </Bar>
       <div className="maker">
@@ -243,48 +155,88 @@ export function SheetMaker({ form, title, diagram, onChange, children }: Props) 
           <div className="group">
             {[TEXT, DAY].map((kind) => (
               <StepButton key={kind.name} canvas={canvas} kind={kind.name} className="new">
+                {kind === TEXT ? <TypeIcon /> : <CalendarIcon />}
                 {kind.title}
               </StepButton>
             ))}
           </div>
           <div className="group" role="group" aria-label={say('Not on paper yet', '紙に無い項目')}>
-            <span className="soft">
+            <span className="group-title">
               {left.length === 0
                 ? say('All parts are on paper', '項目は全部、紙にあります')
                 : say('Not on paper yet', '紙に無い項目')}
             </span>
             {left.map(({ name, title: words }) => (
               <StepButton key={name} canvas={canvas} kind={name} className="new">
+                <PlusIcon />
                 {words}
               </StepButton>
             ))}
           </div>
         </div>
-        <DiagramCanvas
-          label={say('The sheet', '用紙')}
-          words={CANVAS_WORDS}
-          canvas={canvas}
-          diagram={diagram}
-          onChange={onChange}
-          workflow={workflow}
-          paper="white"
-          content={(cell) => <Cell cell={cell} parts={parts} />}
-        />
+        <div className="drawing">
+          <DiagramCanvas
+            label={say('The sheet', '用紙')}
+            words={CANVAS_WORDS}
+            canvas={canvas}
+            diagram={diagram}
+            onChange={onChange}
+            workflow={workflow}
+            paper="white"
+            content={(cell) => <Cell cell={cell} parts={parts} />}
+          />
+          <Corner canvas={canvas} diagram={diagram} />
+        </div>
         <div className="side">
           {chosen !== undefined && 'kind' in chosen ? (
-            <Settings
-              key={chosen.id}
-              canvas={canvas}
-              cell={chosen}
-              part={parts.find(({ id }) => id === partOf(chosen))}
-            />
+            <>
+              <ChosenBar
+                canvas={canvas}
+                title={
+                  chosen.kind === 'words'
+                    ? TEXT.title
+                    : chosen.kind === 'day'
+                      ? DAY.title
+                      : say('An answer', '答えの枠')
+                }
+              />
+              <CellSettings
+                key={chosen.id}
+                canvas={canvas}
+                cell={chosen}
+                part={parts.find(({ id }) => id === partOf(chosen))}
+              />
+            </>
           ) : (
-            <p className="soft">
-              {say(
-                'Here the cells keep their place, whatever the screen is. Drag one to move it, and its corners to change its size. Another paper lays them out again, which can be undone. Print it from what was filled in, under “Read”.',
-                'ここでは、画面の幅に関係なく、紙の上の決まった場所に置きます。ドラッグで動かし、角を引いて大きさを変えます。用紙を変えると並べ直しますが、元に戻せます。印刷は「閲覧」から、入力した内容で行います。',
-              )}
-            </p>
+            <>
+              <h2>{say('Paper', '用紙')}</h2>
+              <FormField
+                label={say('Size', '大きさ')}
+                hint={say('Another size lays it out again.', '変えると、自動で並べ直します。')}
+              >
+                {(control) => (
+                  <Select
+                    {...control}
+                    value={sizeOf(diagram).id}
+                    onChange={(event) =>
+                      begin(SIZES.find(({ id }) => id === event.currentTarget.value))
+                    }
+                  >
+                    {SIZES.map((size) => (
+                      <option key={size.id} value={size.id}>
+                        {size.title}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </FormField>
+              <p className="soft">
+                {say(
+                  'Drag a cell to move it, and its corners to change its size. It is printed from “Read”.',
+                  '枠はドラッグで動かし、角を引いて大きさを変えます。印刷は「閲覧」から行います。',
+                )}
+              </p>
+            </>
           )}
         </div>
       </div>

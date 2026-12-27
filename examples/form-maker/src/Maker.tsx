@@ -1,5 +1,6 @@
 /** The page where a form is made: the parts on one side, what is set for the chosen one on the other. */
-import { Button, Select } from '@najimu/ui/react';
+import { FileTextIcon } from '@najimu/icons/react';
+import { FormField, MenuItem, Select } from '@najimu/ui/react';
 import {
   DiagramCanvas,
   StepButton,
@@ -11,7 +12,9 @@ import {
 } from 'meguri/react';
 import type { ReactNode } from 'react';
 
+import { ChosenBar, More, Undoing } from './bars';
 import { problemsOf } from './form';
+import { ICONS } from './icons';
 import { Part } from './Part';
 import { GROUPS, PARTS } from './parts';
 import { Settings } from './Settings';
@@ -32,54 +35,40 @@ type Props = {
   children: ReactNode;
 };
 function Bar({ canvas, children }: Pick<Props, 'children'> & { canvas: Canvas }) {
-  const { undo, redo, canUndo, canRedo, columns = 1, changeColumns, stage } = canvas;
+  const { stage } = canvas;
   return (
-    <div className="row">
+    <div className="bar">
       {children}
-      <Button disabled={!canUndo} onClick={undo}>
-        {say('Undo', '元に戻す')}
-      </Button>
-      <Button disabled={!canRedo} onClick={redo}>
-        {say('Redo', 'やり直す')}
-      </Button>
-      <label className="row">
-        {say('Columns', '列の数')}
-        <Select
-          value={columns}
-          onChange={(event) => changeColumns(Number(event.currentTarget.value))}
-        >
-          {[1, 2, 3, 4].map((count) => (
-            <option key={count}>{count}</option>
+      <div className="tools">
+        <Undoing canvas={canvas} />
+        <More label={say('Begin with…', 'ひな形から作る')}>
+          {TEMPLATES.map(({ id, title, make }) => (
+            <MenuItem
+              key={id}
+              title={say(`Begin with “${title}”`, `ひな形「${title}」から作る`)}
+              icon={<FileTextIcon />}
+              onClick={() => {
+                // An edit as any other, so it can be undone
+                stage?.editor.editAll(make);
+                stage?.commands.fit();
+              }}
+            />
           ))}
-        </Select>
-      </label>
-      <Select
-        aria-label={say('Begin with', 'ひな形')}
-        value=""
-        onChange={(event) => {
-          const found = TEMPLATES.find(({ id }) => id === event.currentTarget.value);
-          if (found === undefined) return;
-          // An edit as any other, so it can be undone
-          stage?.editor.editAll(() => found.make());
-          stage?.commands.fit();
-        }}
-      >
-        <option value="">{say('Begin with…', 'ひな形から作る…')}</option>
-        {TEMPLATES.map(({ id, title }) => (
-          <option key={id} value={id}>
-            {title}
-          </option>
-        ))}
-      </Select>
+        </More>
+      </div>
     </div>
   );
 }
 
 function Side({ canvas }: { canvas: Canvas }) {
-  const { chosen, problems, choose } = canvas;
+  const { chosen, problems, choose, columns = 1, changeColumns } = canvas;
   if (chosen !== undefined && 'kind' in chosen)
     return (
       <>
+        <ChosenBar
+          canvas={canvas}
+          title={PARTS.find(({ name }) => name === chosen.kind)?.title ?? ''}
+        />
         {problems
           .filter(({ on }) => on === chosen.id)
           .map(({ text }) => (
@@ -92,10 +81,24 @@ function Side({ canvas }: { canvas: Canvas }) {
     );
   return (
     <>
+      <h2>{say('The form', 'フォーム')}</h2>
+      <FormField label={say('Columns', '列の数')}>
+        {(control) => (
+          <Select
+            {...control}
+            value={columns}
+            onChange={(event) => changeColumns(Number(event.currentTarget.value))}
+          >
+            {[1, 2, 3, 4].map((count) => (
+              <option key={count}>{count}</option>
+            ))}
+          </Select>
+        )}
+      </FormField>
       <p className="soft">
         {say(
-          'Drag a part onto the form, or press it. Press a part of the form to change it. With a finger, hold it first to drag it.',
-          'パーツをフォームへドラッグするか、押して足します。フォームの中のパーツを押すと、設定を変えられます。指では、長押ししてからドラッグします。',
+          'Press a part to add it, or drag it. With a finger, hold it first.',
+          'パーツを押すかドラッグすると足せます。指では、長押ししてからドラッグします。',
         )}
       </p>
       {problems.map(({ on, text }) => (
@@ -136,9 +139,10 @@ export function Maker({ diagram, onChange, children }: Props) {
         <div className="parts">
           {GROUPS.map(({ title, parts }) => (
             <div key={title} className="group" role="group" aria-label={title}>
-              <span className="soft">{title}</span>
+              <span className="group-title">{title}</span>
               {parts.map((part) => (
                 <StepButton key={part.name} canvas={canvas} kind={part.name} className="new">
+                  {ICONS[part.name]}
                   {part.title}
                 </StepButton>
               ))}

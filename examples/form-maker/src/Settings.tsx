@@ -1,18 +1,10 @@
 /** What is set for the chosen part: what is needed for each at once, the rest behind a press. */
-import {
-  Button,
-  Choice,
-  Disclosure,
-  FormField,
-  Select,
-  TextArea,
-  TextField,
-} from '@najimu/ui/react';
+import { Choice, Disclosure, FormField, Select, TextArea, TextField } from '@najimu/ui/react';
 import { formOf, type Canvas, type WorkflowStep } from 'meguri/react';
 
 import { answersOf, asks } from './form';
 import { EXTRAS } from './parts';
-import { CHOOSE, DELETE, REQUIRED, say } from './words';
+import { CHOOSE, REQUIRED, say } from './words';
 
 type Props = { canvas: Canvas; part: WorkflowStep };
 
@@ -172,10 +164,6 @@ export function Settings({ canvas, part }: Props) {
           <Condition {...own} />
         </div>
       </Disclosure>
-      <div className="row">
-        <Button onClick={() => canvas.stage?.commands.duplicate()}>{say('Copy', '複製')}</Button>
-        <Button onClick={canvas.remove}>{DELETE}</Button>
-      </div>
     </>
   );
 }
