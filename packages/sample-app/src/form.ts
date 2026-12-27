@@ -53,8 +53,8 @@ export const rulesOfForm = (table: Table): WorkflowRules => ({
         })
         .map(({ title }) => ({
           text: say(
-            `“${title}” has to be filled in, and is not in the form.`,
-            `必須の「${title}」がフォームにありません。`,
+            `“${title}” has to be filled in, and is not on the board.`,
+            `必須の「${title}」がボードにありません。`,
           ),
         })),
       ...steps

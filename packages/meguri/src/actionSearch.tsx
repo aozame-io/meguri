@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { WAITING } from '@meguri-dev/core/internal';
 
-import { useEffect, useId, useRef, useState } from '#jsx';
+import { useEffect, useRef, useState } from '#jsx';
 import { CommandPalette, type Command } from '#najimu-ui';
 
 import { FOUND_PARTS } from './findWords';
@@ -91,14 +91,13 @@ export function useActionSearch(
   words: DiagramWords,
   readOnly: boolean,
 ): ActionSearch {
-  const id = useId();
+  const [isOpen, setIsOpen] = useState(false);
   const [commands, setCommands] = useState<readonly Command[]>([]);
   const find = (): void => {
     const editor = hostRef.current?.closest('section');
-    const palette = document.querySelector(`#${CSS.escape(id)}`);
-    if (!editor || !(palette instanceof HTMLDialogElement) || palette.open) return;
+    if (!editor || isOpen) return;
     setCommands([...actionsIn(editor, words), ...partsIn(editor, words)]);
-    palette.showModal();
+    setIsOpen(true);
   };
   const findRef = useRef(find);
   useEffect(() => {
@@ -122,7 +121,8 @@ export function useActionSearch(
   }, [hostRef]);
   const actionWindow = (
     <CommandPalette
-      id={id}
+      open={isOpen}
+      onClose={() => setIsOpen(false)}
       title={words.actions}
       searchLabel={words.findAction}
       commands={commands}

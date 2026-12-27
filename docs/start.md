@@ -16,10 +16,11 @@ cd my-app
 ## 2. The packages
 
 ```sh
-npm install meguri@alpha @najimu/ui   # or bun add, pnpm add, yarn add
+npm install meguri@alpha @najimu/ui@0.2.0-alpha.1   # or bun add, pnpm add, yarn add
 ```
 
-Write `@alpha` on `meguri`, which has no other version yet. The editor works with `@najimu/ui` 0.1.
+Write `@alpha` on `meguri`, which has no other version yet. The editor works with this
+version of `@najimu/ui` only: if the app has other packages of `@najimu`, give them the same one.
 
 ## 3. The editor
 

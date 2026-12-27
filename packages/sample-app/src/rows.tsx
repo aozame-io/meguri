@@ -145,6 +145,7 @@ export function Rows({ look, table, form, flow, library, kept }: Props) {
             ? kept.addRow(table.id, draft)
             : kept.putRow(table.id, { ...draft, id: row.id })
         }
+        onSent={() => setIsWriting(false)}
         onClose={() => setIsWriting(false)}
       />
     );
@@ -160,18 +161,17 @@ export function Rows({ look, table, form, flow, library, kept }: Props) {
         onClose={() => setOpen(undefined)}
       />
     );
-  return (
+  // What goes through a flow is filled in with its form
+  return look === 'cards' ? (
+    <Cards table={table} library={library} onOpen={setOpen} flow={flow} />
+  ) : (
     <>
       <div>
         <Button tone="primary" onClick={() => setIsWriting(true)}>
           {say('Fill in a new one', '新しく入力する')}
         </Button>
       </div>
-      {look === 'cards' ? (
-        <Cards table={table} library={library} onOpen={setOpen} flow={flow} />
-      ) : (
-        <Data table={table} library={library} onOpen={setOpen} />
-      )}
+      <Data table={table} library={library} onOpen={setOpen} />
     </>
   );
 }

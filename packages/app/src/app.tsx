@@ -26,7 +26,6 @@ export type AppProps = {
 
 /** What the parts of Najimu say themselves, such as the name of a button that closes. */
 const WORDS = { ja, 'zh-Hans': zhHans };
-const QUESTION = 'question';
 const ICON_SETS = [aws];
 
 /** The keys of the file buttons, also while the focus is outside the drawing. */
@@ -74,14 +73,6 @@ export function App({ language, words, session, pwa }: AppProps) {
     };
   }, [session]);
   useEffect(() => pwa.subscribe(setBrowser), [pwa]);
-  useEffect(() => {
-    const dialog = document.querySelector<HTMLDialogElement>(`#${QUESTION}`);
-    if (question === undefined || dialog === null) return undefined;
-    const closed = (): void => session.answer(false);
-    dialog.addEventListener('close', closed);
-    if (!dialog.open) dialog.showModal();
-    return () => dialog.removeEventListener('close', closed);
-  }, [session, question]);
 
   const asked = question === undefined ? undefined : words[question.kind];
   return (
@@ -158,12 +149,14 @@ export function App({ language, words, session, pwa }: AppProps) {
         />
         {asked === undefined ? null : (
           <ConfirmDialog
-            id={QUESTION}
+            open
             title={asked.title}
             description={asked.text}
             confirmLabel={asked.yes}
             cancelLabel={words.cancel}
             onConfirm={() => session.answer(true)}
+            // Not `onCancel`: that comes while it is still open, and taken away then it gives the focus back to nothing
+            onClose={() => session.answer(false)}
           />
         )}
       </main>

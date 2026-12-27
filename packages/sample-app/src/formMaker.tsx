@@ -62,7 +62,7 @@ function Settings({ canvas }: { canvas: Canvas }) {
           )}
         </FormField>
       )}
-      <Button onClick={remove}>{say('Take out of the form', 'フォームから外す')}</Button>
+      <Button onClick={remove}>{say('Take off the board', 'ボードから外す')}</Button>
     </>
   );
 }
@@ -114,7 +114,7 @@ export function FormMaker({ table, diagram, library, onChange }: Props) {
         <div className="list">
           {left.length === 0 && (
             <p>
-              {say('All of the table is in the form.', '表の項目は、全部フォームに入っています。')}
+              {say('All of the table is on the board.', '表の項目は、全部ボードに入っています。')}
             </p>
           )}
           {left.map(({ name, title }) => (
@@ -124,7 +124,7 @@ export function FormMaker({ table, diagram, library, onChange }: Props) {
           ))}
         </div>
         <DiagramCanvas
-          label={say('The form', 'フォーム')}
+          label={say('The board', 'ボード')}
           words={CANVAS_WORDS}
           canvas={canvas}
           diagram={diagram}
