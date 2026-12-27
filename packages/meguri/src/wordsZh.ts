@@ -124,6 +124,7 @@ export const zh: DiagramWords = {
   zoomIn: '放大',
   zoomOut: '缩小',
   fit: '显示全部',
+  toDrawing: '回到图形',
   actualSize: '缩放到 100%',
   map: '全图',
   search: '查找文字',

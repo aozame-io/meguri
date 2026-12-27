@@ -273,21 +273,21 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 
 ## `DiagramCanvas` 的项目
 
-| prop             | 类型                                 | 说明                                                                                                        |
-| ---------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `label`          | `string`                             | 用几个词说明这是什么图，供屏幕阅读器使用                                                                    |
-| `canvas`         | `Canvas`                             | `useCanvas` 的返回值                                                                                        |
-| `diagram`        | `Diagram`                            | 图，由应用保存时使用                                                                                        |
-| `defaultDiagram` | `Diagram`                            | 最初的图，由画布自己保存时使用                                                                              |
-| `onChange`       | `(diagram: Diagram) => void`         | 图被编辑时调用                                                                                              |
-| `onSave`         | `(diagram: Diagram) => void`         | 在图上按 Ctrl+S 或 ⌘S 时调用                                                                                |
-| `workflow`       | `WorkflowRules`                      | 步骤或字段的种类，以及 `joins` 和 `check`，与[工作流指南](workflow.md#规定哪些步骤可以连接以及检查错误)相同 |
-| `content`        | `(step: WorkflowStep) => ReactNode`  | 应用在步骤的位置上绘制的内容。返回 `null` 时保持图形原样                                                    |
-| `screens`        | `Screens`                            | 图中的真实界面，与编辑器相同                                                                                |
-| `readOnly`       | `boolean`                            | 只能查看，不能修改                                                                                          |
-| `paper`          | `'theme' \| 'white'`                 | 使用适合页面主题的颜色，或白纸                                                                              |
-| `words`          | `{ help?: string; typing?: string }` | 告诉屏幕阅读器的文字，请使用应用的语言。省略时为英语                                                        |
-| `className`      | `string`                             | 用于页面中的布局。高度与外层元素相同                                                                        |
+| prop             | 类型                                                | 说明                                                                                                        |
+| ---------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `label`          | `string`                                            | 用几个词说明这是什么图，供屏幕阅读器使用                                                                    |
+| `canvas`         | `Canvas`                                            | `useCanvas` 的返回值                                                                                        |
+| `diagram`        | `Diagram`                                           | 图，由应用保存时使用                                                                                        |
+| `defaultDiagram` | `Diagram`                                           | 最初的图，由画布自己保存时使用                                                                              |
+| `onChange`       | `(diagram: Diagram) => void`                        | 图被编辑时调用                                                                                              |
+| `onSave`         | `(diagram: Diagram) => void`                        | 在图上按 Ctrl+S 或 ⌘S 时调用                                                                                |
+| `workflow`       | `WorkflowRules`                                     | 步骤或字段的种类，以及 `joins` 和 `check`，与[工作流指南](workflow.md#规定哪些步骤可以连接以及检查错误)相同 |
+| `content`        | `(step: WorkflowStep) => ReactNode`                 | 应用在步骤的位置上绘制的内容。返回 `null` 时保持图形原样                                                    |
+| `screens`        | `Screens`                                           | 图中的真实界面，与编辑器相同                                                                                |
+| `readOnly`       | `boolean`                                           | 只能查看，不能修改                                                                                          |
+| `paper`          | `'theme' \| 'white'`                                | 使用适合页面主题的颜色，或白纸                                                                              |
+| `words`          | `{ help?: string; typing?: string; back?: string }` | 告诉屏幕阅读器的文字；`back` 是图形移出画面时返回按钮上的文字。请使用应用的语言。省略时为英语               |
+| `className`      | `string`                                            | 用于页面中的布局。高度与外层元素相同                                                                        |
 
 `useCanvas` 返回的内容：
 

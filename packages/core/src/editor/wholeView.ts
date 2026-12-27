@@ -1,8 +1,10 @@
 /** Shows all of the page, and keeps it so while its screen changes. */
-import { grow } from '../canvas/geometry';
+import { boxAround, grow } from '../canvas/geometry';
 import { fitted, fittedLong, type Size, type View } from '../canvas/view';
 import { formIn } from '../form/paper';
+import { cornersOn } from '../shapes/place';
 import type { Editor } from './editor';
+import { meets, sightOf } from './sight';
 
 export function wholeView(editor: Editor, screen: () => Size) {
   /** The view that shows everything, as `fit` last set it. */
@@ -21,5 +23,17 @@ export function wholeView(editor: Editor, screen: () => Size) {
   const refit = (): void => {
     if (editor.state().view === whole) fit();
   };
-  return { fit, refit };
+  /** Whether nothing of the page is in sight, so that somebody has to be led back to it. */
+  const isLost = (): boolean => {
+    const { order, placed, lines } = editor.scene();
+    const size = screen();
+    if (size.width === 0 || size.height === 0) return false;
+    const sight = sightOf(editor.state().view, size);
+    const boxes = order.flatMap(({ id }) => {
+      const shape = placed.get(id);
+      return boxAround(shape ? cornersOn(shape) : (lines.get(id)?.points ?? [])) ?? [];
+    });
+    return boxes.length > 0 && !boxes.some((box) => meets(box, sight));
+  };
+  return { fit, refit, isLost };
 }

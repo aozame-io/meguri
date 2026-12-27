@@ -60,6 +60,11 @@ export const ReadOnly: Story = {
   play: inEnglish(plays.findNoUndo),
 };
 
+/** While nothing of the drawing is in sight, a button leads back to it. */
+export const BackToTheDrawing: Story = {
+  play: inEnglish(plays.loseDrawing),
+};
+
 /** With `scenario`, one way through the screens stands out, and what it does not pass is drawn faintly. */
 export const OneScenario: Story = {
   args: {

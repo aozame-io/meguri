@@ -1,6 +1,13 @@
 /** The rows of a table of a database, one for each column. */
 import { rowOfColumn, type ColumnKey, type ColumnText } from '../database/row';
-import { has, rowsOf, type Column, type Database } from '../database/tables';
+import {
+  has,
+  mainKeyOf,
+  rowsOf,
+  type Column,
+  type Database,
+  type DataTable,
+} from '../database/tables';
 import { broken, type Measure } from '../draw/text';
 import { newShape } from '../file/fresh';
 import { arrowOf } from '../looks';
@@ -60,7 +67,16 @@ export function withRows(page: Page, id: string, order: Order): Page {
   return { ...page, things };
 }
 
-/** One side of the line says whether a row can do without the other: that goes by the column. */
+const ONE = new Set(['ERone', 'ERmandOne', 'ERzeroToOne']);
+const MANY = new Set(['ERmany', 'ERoneToMany', 'ERzeroToMany']);
+/** The sign of the side with the column: many rows can say the same there, or only one. */
+export function signOfChild(column: Column, child: DataTable, now = ''): string {
+  const isPart = mainKeyOf(child).some(({ id }) => id !== column.id);
+  const isAlone = has(column, 'UK') || (has(column, 'PK') && !isPart);
+  if (isAlone) return ONE.has(now) ? now : 'ERzeroToOne';
+  return MANY.has(now) ? now : 'ERzeroToMany';
+}
+/** The signs of the line go by the column: whether a row can do without the other, and how many can say the same. */
 export function withSign(page: Page, database: Database, column: Column): Page {
   const isNeeded = has(column, 'NN') || has(column, 'PK');
   const lines = database.references.filter(({ columns }) => columns.includes(column.id));
@@ -71,11 +87,21 @@ export function withSign(page: Page, database: Database, column: Column): Page {
       const of = lines.find(({ id }) => id === thing.id);
       if (thing.kind !== 'line' || of === undefined) return thing;
       const parents = new Set([of.to, ...of.targets]);
-      const side = parents.has(thing.from.thing ?? '') ? 'start' : 'end';
-      const { head, size } = thing[side];
-      return head === 'ERmandOne' || head === 'ERzeroToOne'
-        ? { ...thing, [side]: { ...signOf(isNeeded ? 'ERmandOne' : 'ERzeroToOne'), size } }
-        : thing;
+      const [side, other] = parents.has(thing.from.thing ?? '')
+        ? (['start', 'end'] as const)
+        : (['end', 'start'] as const);
+      const child = database.tables.find(({ id }) => id === of.from);
+      const [parent, many] = [thing[side], thing[other]];
+      const isKnown = parent.head === 'ERmandOne' || parent.head === 'ERzeroToOne';
+      const sign = child && signOfChild(column, child, many.head);
+      return {
+        ...thing,
+        [side]: isKnown
+          ? { ...signOf(isNeeded ? 'ERmandOne' : 'ERzeroToOne'), size: parent.size }
+          : parent,
+        [other]:
+          sign === undefined || sign === many.head ? many : { ...signOf(sign), size: many.size },
+      };
     },
   );
 }

@@ -7,6 +7,7 @@ import { Button, Choice, Tool, ToolButton } from '#najimu-ui';
 
 import { StandardRow, TypeRows } from './columnRows';
 import { ChooseRow, TextRow } from './fields';
+import { titleOf } from './titleOf';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -17,7 +18,26 @@ type Chosen = NonNullable<ReturnType<Commands['dataTable']>>;
 const KEYS = ['PK', 'NN', 'UK', 'FK', 'IX'] as const;
 const ON_DELETES = ['', 'CASCADE', 'SET NULL', 'RESTRICT'] as const;
 
-function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
+export function OnDeleteRow({
+  commands,
+  words,
+  onDelete,
+}: Omit<DataTableProps, 'editor'> & { onDelete: string }) {
+  return (
+    <ChooseRow
+      label={words.onDelete}
+      value={onDelete}
+      options={[
+        ...ON_DELETES.map((what) => [what, words.onDeletes[what]] as const),
+        // Another one from a file stays until it is changed
+        ...(ON_DELETES.some((what) => what === onDelete) ? [] : [[onDelete, onDelete] as const]),
+      ]}
+      onChange={(what) => commands.setOnDelete(what)}
+    />
+  );
+}
+
+export function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
   const { table, column, refersTo, onDelete, tables } = chosen;
   if (column === undefined) return null;
   const { keys, name, type, standard = '', note = '' } = column;
@@ -80,75 +100,75 @@ function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chos
       <ChooseRow
         label={words.refersTo}
         value={refersTo ?? ''}
-        options={[['', words.noTable], ...tables.map((one) => [one.id, one.name] as const)]}
+        options={[['', words.noTable], ...tables.map((one) => [one.id, titleOf(one)] as const)]}
         onChange={(id) => commands.referTo(id === '' ? undefined : id)}
       />
       {refersTo === undefined ? null : (
-        <ChooseRow
-          label={words.onDelete}
-          value={onDelete}
-          options={[
-            ...ON_DELETES.map((what) => [what, words.onDeletes[what]] as const),
-            // Another one from a file stays until it is changed
-            ...(ON_DELETES.some((what) => what === onDelete)
-              ? []
-              : [[onDelete, onDelete] as const]),
-          ]}
-          onChange={(what) => commands.setOnDelete(what)}
-        />
+        <OnDeleteRow commands={commands} words={words} onDelete={onDelete} />
       )}
     </section>
   );
 }
 
-/** The chosen table of a database with its columns, and what is known of the one that is chosen. */
-export function DataTablePart(props: DataTableProps) {
-  const { editor, commands, words } = props;
-  const chosen = commands.dataTable();
-  if (chosen === undefined) return null;
+/** The chosen table, and its columns to choose from. */
+export function TableRows({
+  editor,
+  commands,
+  words,
+  chosen,
+}: DataTableProps & { chosen: Chosen }) {
   const { table, column, tables } = chosen;
   const parents = tables.filter(({ columns }) => columns.some(({ keys }) => keys.includes('PK')));
   return (
+    <section className={s['part']} aria-label={words.dataTable}>
+      <h3 className={s['title']}>{words.dataTable}</h3>
+      <TextRow
+        label={words.tableName}
+        value={table.name}
+        onChange={(name) => commands.nameTable({ name })}
+      />
+      <TextRow
+        label={words.tableNote}
+        value={table.note ?? ''}
+        mayBeEmpty
+        onChange={(note) => commands.nameTable({ note })}
+      />
+      <ul className={s['layers']} aria-label={words.dataColumns}>
+        {table.columns.map(({ id, name, type, keys }) => (
+          <li key={id} className={s['layer']}>
+            <Tool
+              className={s['layer-name']}
+              aria-current={id === column?.id ? 'true' : undefined}
+              onClick={() => editor.select([id])}
+            >
+              {[keys.join(', '), name, type].filter((part) => part !== '').join(' ')}
+            </Tool>
+          </li>
+        ))}
+      </ul>
+      <Button size="s" onClick={() => commands.addColumn()}>
+        <PlusIcon />
+        {words.addDataColumn}
+      </Button>
+      {parents.length === 0 ? null : (
+        <ChooseRow
+          label={words.addReference}
+          value=""
+          options={[['', words.noTable], ...parents.map((one) => [one.id, titleOf(one)] as const)]}
+          onChange={(id) => commands.addReference(id)}
+        />
+      )}
+    </section>
+  );
+}
+/** The chosen table of a database with its columns, and what is known of the one that is chosen. */
+export function DataTablePart(props: DataTableProps) {
+  const chosen = props.commands.dataTable();
+  if (chosen === undefined) return null;
+  const { table, column } = chosen;
+  return (
     <>
-      <section key={table.id} className={s['part']} aria-label={words.dataTable}>
-        <h3 className={s['title']}>{words.dataTable}</h3>
-        <TextRow
-          label={words.tableName}
-          value={table.name}
-          onChange={(name) => commands.nameTable({ name })}
-        />
-        <TextRow
-          label={words.tableNote}
-          value={table.note ?? ''}
-          mayBeEmpty
-          onChange={(note) => commands.nameTable({ note })}
-        />
-        <ul className={s['layers']} aria-label={words.dataColumns}>
-          {table.columns.map(({ id, name, type, keys }) => (
-            <li key={id} className={s['layer']}>
-              <Tool
-                className={s['layer-name']}
-                aria-current={id === column?.id ? 'true' : undefined}
-                onClick={() => editor.select([id])}
-              >
-                {[keys.join(', '), name, type].filter((part) => part !== '').join(' ')}
-              </Tool>
-            </li>
-          ))}
-        </ul>
-        <Button size="s" onClick={() => commands.addColumn()}>
-          <PlusIcon />
-          {words.addDataColumn}
-        </Button>
-        {parents.length === 0 ? null : (
-          <ChooseRow
-            label={words.addReference}
-            value=""
-            options={[['', words.noTable], ...parents.map((one) => [one.id, one.name] as const)]}
-            onChange={(id) => commands.addReference(id)}
-          />
-        )}
-      </section>
+      <TableRows key={table.id} {...props} chosen={chosen} />
       {column === undefined ? null : <ColumnRows key={column.id} {...props} chosen={chosen} />}
     </>
   );

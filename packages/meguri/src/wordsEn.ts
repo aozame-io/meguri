@@ -124,6 +124,7 @@ export const en: DiagramWords = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   fit: 'Show everything',
+  toDrawing: 'Back to the drawing',
   actualSize: 'Zoom to 100%',
   map: 'Overview',
   search: 'Find a text',

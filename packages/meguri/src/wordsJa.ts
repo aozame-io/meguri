@@ -124,6 +124,7 @@ export const ja: DiagramWords = {
   zoomIn: '拡大',
   zoomOut: '縮小',
   fit: '全体を表示',
+  toDrawing: '図に戻る',
   actualSize: '100% で表示',
   map: '全体図',
   search: '文字を探す',

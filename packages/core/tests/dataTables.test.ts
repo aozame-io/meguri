@@ -191,3 +191,59 @@ test('nothing happens where no table is chosen, or where nothing can be changed'
   );
   expect(commands.dataTable()).toBeUndefined();
 });
+
+describe('a line between two tables', () => {
+  const chosen = () => {
+    const all = shop('user_id: int');
+    all.commands.referTo(all.shape('users').id);
+    all.commands.setOnDelete('CASCADE');
+    const line = (): string => all.lines().at(-1)?.id ?? '';
+    all.editor.select([line()]);
+    return { ...all, line };
+  };
+  test('says what it stands for, and the column behind it is changed by it', () => {
+    const { commands, rows, lines } = chosen();
+    expect(commands.relation()).toMatchObject({
+      child: { name: 'orders' },
+      parent: { name: 'users' },
+      column: { name: 'user_id' },
+      onDelete: 'CASCADE',
+    });
+    commands.keyColumn('UK', true);
+    expect(rows('orders').at(-1)).toBe('FK, UK  user_id: bigint');
+    expect(lines().at(-1)?.end.head).toBe('ERzeroToOne');
+    commands.keyColumn('UK', false);
+    commands.keyColumn('NN', true);
+    expect([lines().at(-1)?.start.head, lines().at(-1)?.end.head]).toEqual([
+      'ERmandOne',
+      'ERzeroToMany',
+    ]);
+  });
+  test('gets another column or table, and stays chosen', () => {
+    const { commands, rows, shape, editor, line } = chosen();
+    commands.referBy(shape('note: text').id);
+    expect(rows('orders').slice(1)).toEqual(['FK  note: bigint', 'user_id: bigint']);
+    expect(editor.selection()).toEqual([line()]);
+    expect(commands.relation()).toMatchObject({ column: { name: 'note' }, onDelete: 'CASCADE' });
+    commands.referTo(shape('orders').id);
+    expect(commands.relation()).toMatchObject({ parent: { name: 'orders' }, onDelete: 'CASCADE' });
+    expect(editor.selection()).toEqual([line()]);
+  });
+  test('is deleted together with the foreign key', () => {
+    const { commands, rows, lines } = chosen();
+    commands.remove();
+    expect(lines()).toHaveLength(1);
+    expect(rows('orders').at(-1)).toBe('user_id: bigint');
+  });
+});
+
+test('a column that is moved by the keys takes its table along, or changes its place in it', () => {
+  const { commands, shape, editor } = shop('name: text');
+  const before = { table: shape('users').box, row: shape('name: text').box };
+  commands.nudge({ x: 10, y: 0 });
+  expect(editor.scene().family.byId.get(shape('name: text').id)?.parent).toBe(shape('users').id);
+  expect(shape('name: text').box.x).toBe(before.row.x);
+  commands.nudge({ x: 500, y: 0 });
+  expect(shape('name: text').box.x).toBe(before.row.x);
+  expect(shape('users').box.x).toBeGreaterThanOrEqual(before.table.x);
+});

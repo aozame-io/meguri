@@ -3,7 +3,7 @@ import { holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
 import { reveal, toSheet, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
-import type { Only } from '../database/only';
+import { withTables, type Only } from '../database/only';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { workflowCommands } from '../workflow/editing';
@@ -115,7 +115,8 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   const bring = (ids: readonly string[]): void => {
     if (editor.bounds(ids) !== undefined && screen().width > 0 && !isInSight(...ids)) fit();
   };
-  const { fit, refit } = wholeView(editor, screen);
+  const whole = wholeView(editor, screen);
+  const { fit } = whole;
   const center = (): Point =>
     toSheet(editor.state().view, { x: screen().width / 2, y: screen().height / 2 });
   /** The things that can be chosen, from the back to the front, as the Tab key goes through them. */
@@ -237,10 +238,11 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       if (thing.kind === 'shape' && thing.shape === 'group') return;
       editor.select([id]);
       show();
-      if (options.only?.() !== undefined && thing.kind === 'shape') options.onDetails?.();
-      else editor.set({ typing: id });
+      if (options.only?.() === undefined) editor.set({ typing: id });
+      else options.onDetails?.();
     },
     remove(): void {
+      if (dataTables.endRelation()) return;
       editor.edit((page) => cleared(page, editor.selection()), {
         select: cellsAmong(editor.scene().family, editor.selection()),
       });
@@ -258,7 +260,8 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     },
     nudge(by: Point): void {
       const ids = topmost(editor.page(), editor.selection());
-      editor.edit((page) => steppedInStack(page, ids, by) ?? moved(page, ids, by), {
+      const going = (page: Page) => moved(page, withTables(editor.scene().family, ids), by);
+      editor.edit((page) => steppedInStack(page, ids, by) ?? going(page), {
         group: `nudge ${ids.join(' ')}`,
       });
       show();
@@ -286,8 +289,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       else add(things, point);
       show();
     },
-    fit,
-    refit,
+    ...whole,
     showComment,
     ...linkCommands(editor, { ...options, fit, bring }),
   };

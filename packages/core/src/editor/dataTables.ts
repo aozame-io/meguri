@@ -1,22 +1,15 @@
 /** The tables of a database: their columns, and the lines between those that refer to each other. */
-import { withDatum } from '../about';
 import { problemsIn, type DatabaseProblem } from '../database/checks';
-import { ON_DELETE, rowOfColumn, withNote, type ColumnKey, type ColumnText } from '../database/row';
-import {
-  databaseIn,
-  mainKeyOf,
-  type Column,
-  type Database,
-  type DataTable,
-} from '../database/tables';
-import { typeToRefer } from '../database/types';
+import { rowOfColumn, withNote, type ColumnKey, type ColumnText } from '../database/row';
+import { databaseIn, type Column, type Database, type DataTable } from '../database/tables';
 import { richOf, type Page } from '../model';
 import type { AddingOptions } from './adding';
 import { freeName, newRow, widened, withKey, withRows, withSign, written } from './dataRows';
 import type { Editor } from './editor';
-import { inserted, patched, removed } from './edits';
+import { patched, removed } from './edits';
 import { isGroup, refitted } from './groups';
 import { referring } from './referring';
+import { relating } from './relating';
 
 export type TableChosen = {
   readonly table: DataTable;
@@ -38,9 +31,8 @@ export function dataTableCommands(
     if (known?.things !== page.things) known = { things: page.things, found: databaseIn(page) };
     return known.found;
   };
-  const chosen = (): TableChosen | undefined => {
-    const [id, ...others] = editor.selection();
-    if (id === undefined || others.length > 0) return undefined;
+  const about = (id: string | undefined): TableChosen | undefined => {
+    if (id === undefined) return undefined;
     const { tables, references } = database();
     const isIn = (one: DataTable): boolean =>
       one.id === id || editor.scene().family.byId.get(id)?.parent === one.id;
@@ -55,6 +47,17 @@ export function dataTableCommands(
       onDelete: reference?.onDelete ?? '',
       tables,
     };
+  };
+  const chosen = (): TableChosen | undefined => {
+    const [id, ...others] = editor.selection();
+    return others.length > 0 ? undefined : about(id);
+  };
+  /** The same, or the column that the chosen line stands for. */
+  const inHand = (): TableChosen | undefined => {
+    const [id, ...others] = editor.selection();
+    if (others.length > 0) return undefined;
+    const line = database().references.find((one) => one.id === id);
+    return line?.columns.length === 1 ? about(line.columns[0]) : about(id);
   };
   /** What a table with another size lies in goes along when it is a group. */
   const edit = (
@@ -75,6 +78,7 @@ export function dataTableCommands(
   const { show } = adding;
   return {
     ...toRefer,
+    ...relating(editor, { database, chosen: inHand, edit, wide, lineTo }),
     /** The table that is chosen, or that the chosen column is in. */
     dataTable: chosen,
     /** Whether there are tables of a database on the page. */
@@ -110,7 +114,7 @@ export function dataTableCommands(
     },
     /** Gives the chosen column a key, or takes it away. Without its foreign key it refers to nothing. */
     keyColumn(key: ColumnKey, on: boolean): void {
-      const now = chosen();
+      const now = inHand();
       if (now?.column === undefined) return;
       const { table, column } = now;
       const next = withKey(column, key, on);
@@ -173,42 +177,6 @@ export function dataTableCommands(
             ? rows
             : rows.toSpliced(at, 1).toSpliced(to, 0, row);
         }),
-      );
-    },
-    /** Lets the chosen column refer to a table, with a line from the key there; or to none. */
-    referTo(id: string | undefined): void {
-      const now = chosen();
-      if (now?.column === undefined || now.refersTo === id) return;
-      const { table, column, tables } = now;
-      const parent = tables.find((one) => one.id === id);
-      const lines = database().references.filter(({ columns }) => columns.includes(column.id));
-      const [target, ...more] = parent === undefined ? [] : mainKeyOf(parent);
-      // Both sides have to be of one type
-      const type = target === undefined || more.length > 0 ? column.type : typeToRefer(target.type);
-      const next = withKey({ ...column, type }, 'FK', parent !== undefined);
-      edit(table.id, (page) => {
-        const bare = removed(
-          page,
-          lines.map((one) => one.id),
-        );
-        const changed = wide(written(bare, column.id, next), table.id);
-        return parent === undefined
-          ? changed
-          : inserted(changed, [lineTo(changed, parent, table, next)]);
-      });
-    },
-    /** What becomes of the rows that refer to one that is deleted: `CASCADE`. Empty for what the database does by itself. */
-    setOnDelete(what: string): void {
-      const now = chosen();
-      if (now?.column === undefined) return;
-      const { table, column } = now;
-      const lines = database().references.filter(({ columns }) => columns.includes(column.id));
-      edit(table.id, (page) =>
-        patched(
-          page,
-          lines.map(({ id }) => id),
-          (thing) => withDatum(thing, ON_DELETE, what === '' ? undefined : what),
-        ),
       );
     },
     /** New columns in the chosen table that hold the key of another one, with the line between the two. */

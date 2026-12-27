@@ -224,6 +224,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。
 
+## diagrams-reading--back-to-the-drawing
+
+图形全部移出画面时，会出现一个回到图形的按钮。
+
 ## diagrams-reading--one-scenario
 
 传入 `scenario` 后，经过各页面的一条路线会突出显示，这条路线不经过的部分画得较淡。
@@ -459,6 +463,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-shapes--only-tables
 
 加上 `only="database"` 后，只能绘制表，并且只显示 ER 图所需的功能。用按钮添加表；双击列会转到面板中的输入栏；把表旁边的箭头拖到另一个表上，那个表就会引用它。
+
+## diagrams-shapes--relation-of-tables
+
+两张表之间的连线，设置的是含义而不是外观：哪一列引用哪张表、一行可以对应多少行，以及删除被引用的行时怎么办。连线两端的符号会随之改变。
 
 ## diagrams-shapes--details-of-the-form
 

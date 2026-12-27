@@ -47,7 +47,10 @@ export function SidePanels(given: SidePanelsProps) {
   return (
     <>
       {props.readOnly === true || !panels.format ? null : (
-        <aside className={s['format']} aria-label={words.format}>
+        <aside
+          className={cx(s['format'], props.only !== undefined && s['tables'])}
+          aria-label={words.format}
+        >
           {props.only === undefined ? (
             props.workflow === undefined ? (
               <FormatPanel {...format} />

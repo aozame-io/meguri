@@ -3,6 +3,7 @@ import { add, minus } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { moveOnGrid } from '../canvas/grid';
 import { snapped } from '../canvas/snapping';
+import { withTables } from '../database/only';
 import type { Page } from '../model';
 import { withInner, type Placed } from '../shapes/place';
 import { containerAt, rehomed } from './containers';
@@ -42,12 +43,12 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
   const page = editor.page();
   const ids = editor.selection();
   const start = sheetAt(editor, from);
-  // Of a chosen cell it is the table that goes
-  const top = topmost(page, ids);
+  // Of a chosen cell or column it is the table that goes
+  const top = topmost(page, withTables(editor.scene().family, ids));
   const box = editor.bounds(top);
   const around = standing(editor.scene(), top);
   const places = guidesSeen(editor);
-  const copy = copyOf(page, ids, { x: 0, y: 0 }, editor.layer());
+  const copy = copyOf(page, top, { x: 0, y: 0 }, editor.layer());
   const still = editor.scene();
   const own = withInner(still.family, top);
   const doesFloat = top.every((one) => still.placed.get(one)?.shape.floats === true);

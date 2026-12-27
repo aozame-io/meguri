@@ -273,21 +273,21 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 
 ## `DiagramCanvas` の項目
 
-| prop             | 型                                   | 説明                                                                                                               |
-| ---------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `label`          | `string`                             | 何の図かを短く書いた、読み上げソフト向けの名前                                                                     |
-| `canvas`         | `Canvas`                             | `useCanvas` の返す値                                                                                               |
-| `diagram`        | `Diagram`                            | 図。アプリが持つとき                                                                                               |
-| `defaultDiagram` | `Diagram`                            | 最初の図。キャンバスに持たせるとき                                                                                 |
-| `onChange`       | `(diagram: Diagram) => void`         | 編集されたときに呼ばれる                                                                                           |
-| `onSave`         | `(diagram: Diagram) => void`         | 図の上で Ctrl+S か ⌘S が押されたときに呼ばれる                                                                     |
-| `workflow`       | `WorkflowRules`                      | 手順や入力欄の種類と、`joins`、`check`。[ワークフローのガイド](workflow.md#つなげる手順と直すところを決める)と同じ |
-| `content`        | `(step: WorkflowStep) => ReactNode`  | 手順の場所にアプリが描くもの。`null` を返すと、図形のまま                                                          |
-| `screens`        | `Screens`                            | 図の中の本物の画面。エディターと同じ                                                                               |
-| `readOnly`       | `boolean`                            | 見るだけで、変更はできない                                                                                         |
-| `paper`          | `'theme' \| 'white'`                 | ページのテーマに合わせた色か、白い紙か                                                                             |
-| `words`          | `{ help?: string; typing?: string }` | 読み上げソフトに伝える文。アプリの言語で渡す。省くと英語                                                           |
-| `className`      | `string`                             | ページの中での配置に使う。高さは、囲んでいる要素と同じになる                                                       |
+| prop             | 型                                                  | 説明                                                                                                               |
+| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `label`          | `string`                                            | 何の図かを短く書いた、読み上げソフト向けの名前                                                                     |
+| `canvas`         | `Canvas`                                            | `useCanvas` の返す値                                                                                               |
+| `diagram`        | `Diagram`                                           | 図。アプリが持つとき                                                                                               |
+| `defaultDiagram` | `Diagram`                                           | 最初の図。キャンバスに持たせるとき                                                                                 |
+| `onChange`       | `(diagram: Diagram) => void`                        | 編集されたときに呼ばれる                                                                                           |
+| `onSave`         | `(diagram: Diagram) => void`                        | 図の上で Ctrl+S か ⌘S が押されたときに呼ばれる                                                                     |
+| `workflow`       | `WorkflowRules`                                     | 手順や入力欄の種類と、`joins`、`check`。[ワークフローのガイド](workflow.md#つなげる手順と直すところを決める)と同じ |
+| `content`        | `(step: WorkflowStep) => ReactNode`                 | 手順の場所にアプリが描くもの。`null` を返すと、図形のまま                                                          |
+| `screens`        | `Screens`                                           | 図の中の本物の画面。エディターと同じ                                                                               |
+| `readOnly`       | `boolean`                                           | 見るだけで、変更はできない                                                                                         |
+| `paper`          | `'theme' \| 'white'`                                | ページのテーマに合わせた色か、白い紙か                                                                             |
+| `words`          | `{ help?: string; typing?: string; back?: string }` | 読み上げソフトに伝える文と、`back` は図が画面の外に出たときに戻るボタンの文字。アプリの言語で渡す。省くと英語      |
+| `className`      | `string`                                            | ページの中での配置に使う。高さは、囲んでいる要素と同じになる                                                       |
 
 `useCanvas` が返すもの:
 

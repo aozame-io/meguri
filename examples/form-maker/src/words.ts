@@ -19,4 +19,5 @@ export const CANVAS_WORDS = {
     'Enter で最初のもの、Tab で次のものを選びます。矢印キーで動かし、文字を打つと文を書き換え、Delete で消します。Escape で選択を外します。',
   ),
   typing: say('Text', '文字'),
+  back: say('Back to the drawing', '図に戻る'),
 };
