@@ -104,9 +104,9 @@
   container: tables / inline-size;
 }
 
-@container with-tables (width >= 60rem) {
+@container with-tables (width >= 54rem) {
   .format.tables {
-    width: 30rem;
+    width: 29rem;
   }
 }
 
