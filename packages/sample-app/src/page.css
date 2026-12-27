@@ -318,6 +318,16 @@ dd {
   font-size: var(--najimu-text-m);
 }
 
+.need {
+  display: grid;
+  gap: var(--najimu-space-xs);
+  margin-block: var(--najimu-space-s);
+}
+
+.need p {
+  margin: 0;
+}
+
 .changes ul {
   padding-inline-start: var(--najimu-space-l);
   margin: var(--najimu-space-xs) 0 0;

@@ -11,11 +11,10 @@ import {
 import { Button, InlineEdit, Muted } from '@najimu/ui/preact';
 import { DiagramEditor, workflowOf } from 'meguri/preact';
 
-import { withoutTable, withTitle } from './design';
+import { withTitle } from './design';
 import { Entry } from './entry';
 import { AddField, Fields } from './fields';
 import { savesIn } from './flow';
-import { choosesFrom } from './form';
 import { Listing } from './listing';
 import { newBoard, newDashboard, newFlow, newTable } from './make';
 import { More, type Removal } from './more';
@@ -24,13 +23,16 @@ import { Pending } from './pending';
 import { linkTo } from './route';
 import { Data } from './rows';
 import { SavedBy } from './savedBy';
+import { OneSnapshot, Snapshots, SNAPSHOTS, TakeSnapshot } from './snapshotPages';
 import { askedOf, nameOf, tablesOf, type Table } from './tables';
+import { usersOf } from './users';
 import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
 
 const LIST = 'list';
 const VIEWS = [
   { id: LIST, title: say('Tables', 'テーブル') },
   { id: 'design', title: say('ER diagram', 'ER 図') },
+  { id: SNAPSHOTS, title: say('Snapshots', 'スナップショット') },
 ] as const;
 const DATA = 'data';
 const ONE = [
@@ -39,11 +41,8 @@ const ONE = [
 ] as const;
 
 /** How a table is taken away. Other tables that refer to it keep it, and who else uses it is told before. */
-function removalOf({ kept, tables, go }: PartProps, table: Table): Removal {
-  const users = [
-    ...Object.values(kept.boards).filter((board) => choosesFrom(board, table.id)),
-    ...Object.values(kept.flows).filter(({ drawing }) => savesIn(workflowOf(drawing), table.id)),
-  ].map(({ name }) => name);
+function removalOf({ kept, tables, go, user }: PartProps, table: Table): Removal {
+  const users = usersOf(kept, table.id);
   const used = say(
     ` It is used in: ${users.join(', ')}.`,
     `「${users.join('」「')}」で使っています。`,
@@ -52,10 +51,10 @@ function removalOf({ kept, tables, go }: PartProps, table: Table): Removal {
     isHeld: tables.some(
       (other) => other !== table && other.fields.some(({ refers }) => refers?.table === table.id),
     ),
-    says: `${say('What is in it can no longer be seen.', '中のデータも見られなくなります。')}${users.length > 0 ? used : ''}`,
+    says: `${say('What is in it goes too. The DB of before stays under “Snapshots”.', '中のデータも消えます。前の状態は「スナップショット」に残ります。')}${users.length > 0 ? used : ''}`,
     onRemove() {
       go({ part: 'database' });
-      kept.changeDatabase(withoutTable(kept.database, table.id));
+      void kept.removeTable(table.id, user?.name);
     },
   };
 }
@@ -182,7 +181,7 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
         ) : null}
         {!isEdited && <Data key={table.id} table={table} library={library} kept={kept} />}
       </Views>
-      <Pending kept={kept} />
+      <Pending kept={kept} by={user?.name} />
     </>
   );
 }
@@ -190,14 +189,18 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
 const linkOf = (id: string, view?: string): string => linkTo({ part: 'database', id, view });
 
 export function Tables(props: PartProps) {
-  const { kept, tables, library, route, go } = props;
+  const { user, kept, tables, library, route, go } = props;
   const opened = tables.find(({ id }) => id === route.id);
   if (opened !== undefined) return <Opened {...props} table={opened} />;
+  const taken = kept.snapshots.find(({ id }) => id === route.more?.[0]);
+  if (taken !== undefined) return <OneSnapshot key={taken.id} {...props} snapshot={taken} />;
   const isDrawn = route.view === 'design';
+  const view = VIEWS.find(({ id }) => id === route.view)?.id ?? LIST;
   return (
     <>
       <Head title={PLACE_NAMES.database}>
-        {!isDrawn && (
+        {view === SNAPSHOTS && <TakeSnapshot kept={kept} user={user} />}
+        {view === LIST && (
           <Button
             tone="primary"
             onClick={() => go({ part: 'database', id: newTable(kept, tables), view: 'edit' })}
@@ -210,7 +213,7 @@ export function Tables(props: PartProps) {
       <Views
         label="DB"
         views={VIEWS}
-        view={isDrawn ? 'design' : LIST}
+        view={view}
         onView={(next) => go({ part: 'database', ...(next !== LIST && { view: next }) })}
       >
         {isDrawn ? (
@@ -230,6 +233,8 @@ export function Tables(props: PartProps) {
               )}
             </Muted>
           </>
+        ) : view === SNAPSHOTS ? (
+          <Snapshots kept={kept} />
         ) : (
           <>
             <Listing
@@ -264,7 +269,7 @@ export function Tables(props: PartProps) {
           </>
         )}
       </Views>
-      <Pending kept={kept} />
+      <Pending kept={kept} by={user?.name} />
     </>
   );
 }

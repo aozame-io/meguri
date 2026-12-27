@@ -69,10 +69,35 @@ export type Design = {
   readonly organization?: Organization;
 };
 
+/** The rows of the tables, by the ids of these. */
+export type Rows = Readonly<Record<string, readonly Row[]>>;
+/** The database as it was at one time: its tables, and all that was in them. */
+export type Snapshot = {
+  readonly id: string;
+  /** As an ISO text. */
+  readonly at: string;
+  /** What it was taken before, or `hand` for one that somebody took. Of the others only the newest are kept. */
+  readonly why: 'apply' | 'delete' | 'restore' | 'hand';
+  readonly name?: string | undefined;
+  /** Who used the app then. */
+  readonly by?: string | undefined;
+  readonly database: string;
+  readonly rows: Rows;
+};
+
 export type Store = {
   /** Nothing before the first `writeDesign`. */
   readonly readDesign: () => Promise<Design | undefined>;
   readonly writeDesign: (design: Design) => Promise<void>;
+  /**
+   * Another database with the rows that it has then, and what it was before: all of it or nothing. The rows are all of those tables,
+   * and none for a table that is gone. New rows never get a number that one had before.
+   */
+  readonly replace: (design: Design, rows: Rows, before: Snapshot) => Promise<void>;
+  /** From the oldest on. */
+  readonly readSnapshots: () => Promise<readonly Snapshot[]>;
+  readonly putSnapshot: (snapshot: Snapshot) => Promise<void>;
+  readonly removeSnapshot: (id: string) => Promise<void>;
   /** In the order of their ids. */
   readonly rowsOf: (table: string) => Promise<readonly Row[]>;
   readonly addRow: (fresh: Fresh) => Promise<Row>;

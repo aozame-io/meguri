@@ -1,0 +1,203 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource preact */
+/** The database as it was at some time: to look at what has changed since, and to come back to it. */
+import { CameraIcon } from '@najimu/icons/preact';
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  FormField,
+  Muted,
+  Notice,
+  TextField,
+} from '@najimu/ui/preact';
+import { readDiagram, type Diagram } from 'meguri/preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+
+import { Changes } from './changes';
+import { changesIn } from './draft';
+import { Listing } from './listing';
+import { More } from './more';
+import { Head, type PartProps } from './part';
+import { linkTo } from './route';
+import type { Snapshot } from './store';
+import { tablesOf } from './tables';
+import { usersOf } from './users';
+import { lang, NAME, say } from './words';
+
+export const SNAPSHOTS = 'snapshots';
+const LIST = { part: 'database', view: SNAPSHOTS } as const;
+const BEFORE: Readonly<Record<Exclude<Snapshot['why'], 'hand'>, string>> = {
+  apply: say('Before changes were applied', '変更を反映する前'),
+  delete: say('Before a table was deleted', 'テーブルを削除する前'),
+  restore: say('Before going back', '前の状態に戻す前'),
+};
+const nameOf = ({ why, name = '' }: Snapshot): string => (why === 'hand' ? name : BEFORE[why]);
+const FORM = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
+const timeOf = ({ at }: Snapshot): string => FORM.format(new Date(at));
+const countOf = ({ rows }: Snapshot): string => String(Object.values(rows).flat().length);
+const SCOPE = say(
+  'A snapshot has the tables and their rows. Boards, flows, the organization and cards on their way stay as they are when you go back.',
+  'スナップショットに入るのは、テーブルの形とデータです。戻しても、ボード、フロー、組織、途中のカードはそのままです。',
+);
+
+export function TakeSnapshot({ kept, user }: Pick<PartProps, 'kept' | 'user'>) {
+  const dialog = useId();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const first = say('By hand', '手動で取得');
+  return (
+    <>
+      <Button tone="primary" opens={dialog}>
+        <CameraIcon />
+        {say('Take a snapshot', 'スナップショットを取る')}
+      </Button>
+      <ConfirmDialog
+        id={dialog}
+        title={say('Take a snapshot of the DB now?', 'いまの DB のスナップショットを取りますか？')}
+        description={
+          <FormField label={NAME}>
+            {(control) => <TextField {...control} ref={nameRef} defaultValue={first} />}
+          </FormField>
+        }
+        confirmLabel={say('Take it', '取る')}
+        tone="primary"
+        onConfirm={() => {
+          const name = nameRef.current?.value.trim() ?? '';
+          void kept.takeSnapshot(name === '' ? first : name, user?.name);
+        }}
+      />
+    </>
+  );
+}
+
+export function Snapshots({ kept }: Pick<PartProps, 'kept'>) {
+  return (
+    <>
+      <Listing
+        label={say('Snapshots', 'スナップショット')}
+        heads={[say('Time', '日時'), say('Rows', 'データ')]}
+        items={kept.snapshots.toReversed().map((one) => ({
+          id: one.id,
+          name: nameOf(one),
+          href: linkTo({ ...LIST, more: [one.id] }),
+          says: [timeOf(one), countOf(one)],
+        }))}
+        none={say('There is no snapshot yet.', 'まだスナップショットがありません。')}
+        renderMore={(id) => {
+          const one = kept.snapshots.find((other) => other.id === id);
+          return one === undefined ? null : (
+            <More
+              name={`${nameOf(one)} ${timeOf(one)}`}
+              removal={{
+                says: say('It cannot be gone back to any more.', 'この状態には戻せなくなります。'),
+                onRemove: () => void kept.removeSnapshot(id),
+              }}
+            />
+          );
+        }}
+      />
+      <Muted>{SCOPE}</Muted>
+      <Muted>
+        {say(
+          'One is taken before each change of the tables. Of those, the newest 10 are kept.',
+          'テーブルの変更を反映する前には、自動で取ります。自動の分は、新しい 10 個まで残ります。',
+        )}
+      </Muted>
+    </>
+  );
+}
+
+/** What is in the rows now and was not then, or the other way round. */
+function rowChanges({ kept, tables }: PartProps, { rows }: Snapshot): string[] {
+  return tables.flatMap(({ id, title }) => {
+    const [now, then] = [kept.rows[id] ?? [], rows[id]];
+    if (then === undefined || JSON.stringify(now) === JSON.stringify(then)) return [];
+    return now.length === then.length
+      ? [say(`${title}: other values`, `「${title}」のデータの内容が変わります。`)]
+      : [
+          say(
+            `${title}: ${String(then.length)} rows instead of ${String(now.length)}`,
+            `「${title}」のデータが ${String(now.length)} 件から ${String(then.length)} 件になります。`,
+          ),
+        ];
+  });
+}
+
+function Read({
+  snapshot,
+  database,
+  ...props
+}: PartProps & { snapshot: Snapshot; database: Diagram }) {
+  const { kept, user, tables, go } = props;
+  const dialog = useId();
+  const changes = [
+    ...changesIn(kept.database, database, kept.rows),
+    ...rowChanges(props, snapshot).map((text) => ({ kind: 'other', text }) as const),
+  ];
+  const known = new Set(tablesOf(database).map(({ id }) => id));
+  const missing = tables
+    .filter(({ id }) => !known.has(id))
+    .flatMap(({ id, title }) => usersOf(kept, id).map((name) => ({ title, name })));
+  const back = say('Go back to this', 'この状態に戻す');
+  return (
+    <>
+      <Head back={linkTo(LIST)} title={nameOf(snapshot)}>
+        <Button tone="primary" opens={dialog} disabled={changes.length === 0}>
+          {back}
+        </Button>
+      </Head>
+      <Muted>
+        {[timeOf(snapshot), snapshot.by].filter((one) => one !== undefined).join(' ・ ')}
+      </Muted>
+      {missing.length > 0 && (
+        <Notice tone="warning">
+          {say(
+            `These use a table that was not there then, and have to be changed: ${missing.map(({ name, title }) => `${name} (${title})`).join(', ')}`,
+            `次のものは、このときに無かったテーブルを使っています。戻したあとで直してください：${missing.map(({ name, title }) => `${name}（${title}）`).join('、')}`,
+          )}
+        </Notice>
+      )}
+      <Card>
+        {changes.length === 0 ? (
+          <Muted>{say('The DB is the same now.', 'いまの DB と同じです。')}</Muted>
+        ) : (
+          <div className="changes">
+            <Changes all={changes} />
+          </div>
+        )}
+      </Card>
+      <Muted>{SCOPE}</Muted>
+      <ConfirmDialog
+        id={dialog}
+        title={say('Go back to this DB?', 'DB をこの状態に戻しますか？')}
+        description={say(
+          `What the DB is now gets a snapshot too, so you can come back.${kept.draft === undefined ? '' : ' Changes that are not applied yet are discarded.'}`,
+          `いまの状態も自動でスナップショットに残るので、取り返せます。${kept.draft === undefined ? '' : 'まだ反映していない変更は取り消されます。'}`,
+        )}
+        confirmLabel={back}
+        tone="primary"
+        onConfirm={() => {
+          go(LIST);
+          void kept.restore(database, snapshot, user?.name);
+        }}
+      />
+    </>
+  );
+}
+
+export function OneSnapshot(props: PartProps & { snapshot: Snapshot }) {
+  const { database: text } = props.snapshot;
+  const [database, setDatabase] = useState<Diagram>();
+  useEffect(() => {
+    let isLeft = false;
+    const read = async (): Promise<void> => {
+      const found = await readDiagram(text);
+      if (!isLeft) setDatabase(found);
+    };
+    void read();
+    return () => {
+      isLeft = true;
+    };
+  }, [text]);
+  return database === undefined ? null : <Read {...props} database={database} />;
+}

@@ -2,7 +2,7 @@
 import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 
 import { namesIn, NOBODY } from './organization';
-import type { Member, Organization, Row, Values } from './store';
+import type { Member, Organization, Row, Rows, Values } from './store';
 import { namesNear } from './user';
 import { lang, NO, say, YES } from './words';
 
@@ -33,7 +33,6 @@ export type Table = {
   readonly title: string;
   readonly fields: readonly Field[];
 };
-export type Rows = Readonly<Record<string, readonly Row[]>>;
 
 const WHOLE = /^(?:tiny|small|medium|big)?(?:int|serial)|^integer/u;
 const NUMBER = /^(?:numeric|decimal|real|double|float|money)/u;
