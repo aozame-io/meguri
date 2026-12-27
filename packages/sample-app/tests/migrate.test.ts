@@ -129,17 +129,37 @@ test('of the snapshots that take themselves the newest stay, and all that somebo
   expect(snapshots.spareOf(taken)).toEqual(['1']);
 });
 
+test('only the rows that change are written, and of those that go only the ids', () => {
+  const { table, rows } = first();
+  const { [table]: all = [] } = rows;
+  const [one, two] = all;
+  if (one === undefined || two === undefined) throw new Error('there are no rows');
+  const changed = { ...two, values: { ...two.values, more: 'x' } };
+  // A new column with nothing in it is no change of a row
+  const same = { ...one, values: { ...one.values, more: '' } };
+  const next = { ...rows, [table]: [same, changed] };
+  expect(snapshots.changesOf(rows, next)).toEqual({
+    [table]: { put: [changed], gone: all.slice(2).map(({ id }) => id) },
+  });
+  expect(snapshots.changesOf(rows, { [table]: all.map((row) => ({ ...row })) })).toEqual({});
+  expect(snapshots.changesOf(rows, {})[table]?.gone).toHaveLength(all.length);
+});
+
 test('the store keeps the way back together with the change', async () => {
   const { database, table, rows } = first();
   const { store, state } = memoryStore();
+  const { [table]: all = [] } = rows;
   const before = snapshots.snapshotOf({ database }, rows, { why: 'apply' });
   const text = { boards: {}, flows: {}, database: before.database };
-  await store.replace(text, { [table]: [] }, { before });
+  const empty = snapshots.snapshotOf({ database }, {}, { why: 'apply' });
+  await store.replace(text, snapshots.changesOf({}, rows), { before: empty });
+  await store.replace(text, snapshots.changesOf(rows, {}), { before });
   expect(await store.rowsOf(table)).toEqual([]);
-  const [kept] = await store.readSnapshots();
-  expect(kept?.rows).toEqual(rows);
+  const [, kept] = await store.readSnapshots();
+  expect(kept?.size).toBe(all.length);
+  expect(await store.rowsOfSnapshot(before.id)).toEqual(rows);
   state.isBroken = true;
-  const hasFailed = await store.replace(text, rows, { before }).then(
+  const hasFailed = await store.replace(text, snapshots.changesOf({}, rows), { before }).then(
     () => false,
     () => true,
   );

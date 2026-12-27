@@ -175,3 +175,6 @@ export function nameOfWay(way: Way, of?: Field): string {
     ? say(`Sum of ${title}`, `${title}の合計`)
     : say(`Average of ${title}`, `${title}の平均`);
 }
+/** The fields, to choose one of them. */
+export const named = (fields: readonly Field[]) =>
+  fields.map(({ id, title }) => [id, title] as const);

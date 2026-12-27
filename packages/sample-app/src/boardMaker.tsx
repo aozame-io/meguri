@@ -14,12 +14,22 @@ import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems, Taking } from './bar';
 import { Field } from './field';
-import { boardFor, BUTTON, fieldOf, isShown, PARTS, PEOPLE, rulesOfBoard } from './form';
+import {
+  boardFor,
+  BUTTON,
+  fieldOf,
+  isFromTable,
+  isShown,
+  PARTS,
+  PEOPLE,
+  rulesOfBoard,
+} from './form';
 import { OneOf } from './oneOf';
 import { GROUPS } from './organization';
 import { Palette } from './palette';
 import type { PartProps } from './part';
 import { Shown } from './shown';
+import { ShownMore } from './shownMore';
 import { ShownSettings, type ShownSettingsProps } from './shownSettings';
 import type { Library } from './tables';
 import { isFor } from './user';
@@ -32,6 +42,8 @@ type Known = Pick<PartProps, 'tables' | 'go' | 'user' | 'kept'> & {
   onTable: (title: string) => string;
   onBoard: ShownSettingsProps['onBoard'];
 };
+/** What is set there and changes what is seen. */
+const DETAILS = ['for', 'where', 'sort', 'hides', 'opens'];
 type SettingsProps = Known & { canvas: Canvas; library: Library };
 function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest }: SettingsProps) {
   const { boards, flows, organization } = kept;
@@ -58,6 +70,17 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
   const field = fieldOf(chosen);
   const { flow = '' } = data;
   const isRequired = field?.isRequired === true;
+  const shown = {
+    ...rest,
+    kind: chosen.kind,
+    data,
+    tables: library.sources,
+    library,
+    boards,
+    flows,
+    go,
+    onChange: (next: Readonly<Record<string, string | undefined>>) => change({ data: next }),
+  };
   return (
     <>
       <div className="head">
@@ -75,19 +98,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
           />
         )}
       </FormField>
-      {isShown(chosen) && chosen.kind !== PEOPLE && (
-        <ShownSettings
-          kind={chosen.kind}
-          data={data}
-          tables={library.sources}
-          library={library}
-          {...rest}
-          boards={boards}
-          flows={flows}
-          go={go}
-          onChange={(next) => change({ data: next })}
-        />
-      )}
+      {isShown(chosen) && chosen.kind !== PEOPLE && <ShownSettings {...shown} />}
       {chosen.kind === BUTTON && (
         <>
           <OneOf
@@ -147,27 +158,32 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
           )}
         </>
       )}
-      {columns > 1 && (
-        <OneOf
-          label={say('Width', '横幅')}
-          value={String(Math.min(span, columns))}
-          options={Array.from({ length: columns }, (_, i) => String(i + 1)).map((count) => [
-            count,
-            say(`${count} of ${columns} columns`, `${columns} 列のうち ${count} 列分`),
-          ])}
-          onChoose={(count) => change({ span: Number(count) })}
-        />
-      )}
-      {organization.members.length > 0 && (
-        <Who
-          key={chosen.id}
-          label={say('Who sees it', '見せる相手')}
-          organization={organization}
-          value={data['for'] ?? ''}
-          onChange={(name) => change({ data: { for: name } })}
-          none={say('Everybody', '全員')}
-        />
-      )}
+      {/* What can be left as it is does not stand in the way. What was set is seen */}
+      <details open={DETAILS.some((key) => (data[key] ?? '') !== '')}>
+        <summary>{say('More settings', '詳しい設定')}</summary>
+        {isFromTable(chosen) && <ShownMore {...shown} />}
+        {columns > 1 && (
+          <OneOf
+            label={say('Width', '横幅')}
+            value={String(Math.min(span, columns))}
+            options={Array.from({ length: columns }, (_, i) => String(i + 1)).map((count) => [
+              count,
+              say(`${count} of ${columns} columns`, `${columns} 列のうち ${count} 列分`),
+            ])}
+            onChoose={(count) => change({ span: Number(count) })}
+          />
+        )}
+        {organization.members.length > 0 && (
+          <Who
+            key={chosen.id}
+            label={say('Who sees it', '見せる相手')}
+            organization={organization}
+            value={data['for'] ?? ''}
+            onChange={(name) => change({ data: { for: name } })}
+            none={say('Everybody', '全員')}
+          />
+        )}
+      </details>
       {problems
         .filter(({ on }) => on === chosen.id)
         .map((problem) => (

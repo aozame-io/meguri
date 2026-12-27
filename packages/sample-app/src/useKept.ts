@@ -7,7 +7,7 @@ import { carried, isSameDatabase } from './draft';
 import { written, type All, type Board, type Drawings, type Flow, type Loaded } from './loading';
 import { planFor } from './migrate';
 import { FIRST, migrationOf, type Told } from './migrations';
-import { snapshotOf, spareOf } from './snapshots';
+import { changesOf, snapshotOf, spareOf } from './snapshots';
 import type {
   Fresh,
   Migration,
@@ -108,14 +108,12 @@ export function useKept(store: Store, loaded: Loaded) {
       tried(async () => {
         await writingRef.current;
         const before = snapshotOf(latestRef.current, rowsRef.current, told);
-        // A table that is not there any more has no rows
-        const none = Object.fromEntries(Object.keys(rowsRef.current).map((id) => [id, []]));
-        const whole = { ...none, ...all };
         const design = written({ ...latestRef.current, ...next });
-        await store.replace(design, whole, { before, ...(made && { made }) });
+        const changes = changesOf(rowsRef.current, all);
+        await store.replace(design, changes, { before, ...(made && { made }) });
         latestRef.current = { ...latestRef.current, ...next };
         setDrawings(latestRef.current);
-        showRows(whole);
+        showRows(all);
         if (made) showMigration(made);
         const kept = [...snapshotsRef.current, before];
         const spare = spareOf(kept);
@@ -190,8 +188,8 @@ export function useKept(store: Store, loaded: Loaded) {
       /** The database as it was, and nothing of what waited to be applied. */
       restore: (
         database: Diagram,
-        { rows: all, applied }: Snapshot,
-        by?: string,
+        all: Rows,
+        { applied, by }: Pick<Snapshot, 'applied' | 'by'>,
       ): Promise<boolean> =>
         replace({ ...DONE, database, applied: applied ?? [FIRST] }, all, {
           why: 'restore',
@@ -201,9 +199,10 @@ export function useKept(store: Store, loaded: Loaded) {
         tried(async () => {
           const told = { why: 'hand', name, by } as const;
           const taken = snapshotOf(latestRef.current, rowsRef.current, told);
-          await store.putSnapshot(taken);
+          await store.takeSnapshot(taken);
           showSnapshots([...snapshotsRef.current, taken]);
         }),
+      rowsOfSnapshot: (id: string): Promise<Rows> => store.rowsOfSnapshot(id),
       removeSnapshot: (id: string): Promise<boolean> =>
         tried(async () => {
           await store.removeSnapshot(id);

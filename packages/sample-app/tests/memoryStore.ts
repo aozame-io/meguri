@@ -1,5 +1,5 @@
 /** Another place to keep things: that the app works with it shows that the store can be exchanged. */
-import type { Design, Fresh, Migration, Row, Run, Snapshot, Store } from '../src/store';
+import type { Design, Fresh, Migration, Row, Rows, Run, Snapshot, Store } from '../src/store';
 
 export function memoryStore() {
   let design: Design | undefined;
@@ -8,6 +8,11 @@ export function memoryStore() {
   const counts = new Map<string, number>();
   const migrations = new Map<string, Migration>();
   const snapshots = new Map<string, Snapshot>();
+  const copies = new Map<string, Rows>();
+  const take = (snapshot: Snapshot): void => {
+    snapshots.set(snapshot.id, structuredClone(snapshot));
+    copies.set(snapshot.id, structuredClone(Object.fromEntries(rows)));
+  };
   const state = { isBroken: false };
   const write = async <T>(work: () => T): Promise<T> => {
     await Bun.sleep(0);
@@ -32,20 +37,21 @@ export function memoryStore() {
       }),
     replace: (next, all, { before, made }) =>
       write(() => {
+        take(before);
         if (made) migrations.set(made.id, made);
         design = structuredClone(next);
-        snapshots.set(before.id, structuredClone(before));
-        Object.entries(all).forEach(([table, own]) => {
-          rows.set(table, [...own]);
-          counts.set(table, Math.max(counts.get(table) ?? 0, ...own.map(({ id }) => Number(id))));
+        Object.entries(all).forEach(([table, { put, gone }]) => {
+          const others = new Set([...gone, ...put.map(({ id }) => id)]);
+          const left = (rows.get(table) ?? []).filter(({ id }) => !others.has(id));
+          const now = [...left, ...put].toSorted((a, b) => Number(a.id) - Number(b.id));
+          rows.set(table, now);
+          counts.set(table, Math.max(counts.get(table) ?? 0, ...put.map(({ id }) => Number(id))));
         });
       }),
     readMigrations: () => Promise.resolve([...migrations.values()]),
     readSnapshots: () => Promise.resolve([...snapshots.values()]),
-    putSnapshot: (snapshot) =>
-      write(() => {
-        snapshots.set(snapshot.id, structuredClone(snapshot));
-      }),
+    rowsOfSnapshot: (id) => Promise.resolve(copies.get(id) ?? {}),
+    takeSnapshot: (snapshot) => write(() => take(snapshot)),
     removeSnapshot: (id) =>
       write(() => {
         snapshots.delete(id);

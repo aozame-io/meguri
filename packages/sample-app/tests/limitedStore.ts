@@ -110,6 +110,12 @@ export function limitedStore() {
     const head = await db.get<Head>(HEAD);
     return { ...(head ?? { rows: 'first' }), same: { key: HEAD, value: head } };
   };
+  /** All rows of now, under another name. */
+  const copied = async (from: string, to: string): Promise<Write[]> => {
+    const all = await db.query(`row/${from}/`);
+    return all.map(({ key, value }) => ({ key: key.replace(from, to), value }));
+  };
+  type Taken = { readonly rows: string; readonly snapshot: string };
   const countOf = (table: string): Promise<number | undefined> => db.get(`count/${table}`);
   /** What is new comes with its numbers. If somebody took one of them since, or the tables changed, nothing is written. */
   const add = async (fresh: readonly Fresh[], more: readonly Write[] = []): Promise<Row[]> => {
@@ -148,24 +154,30 @@ export function limitedStore() {
       await db.transact([{ key: HEAD, value }, ...migrations], [same]);
     },
     async replace(design, all, { before, made }) {
-      const { same } = await headNow();
+      const { rows: now, same } = await headNow();
       const rows = crypto.randomUUID();
       const tables = Object.entries(all);
+      const changes = tables.flatMap(([table, { put, gone }]): Write[] => [
+        ...put.map((row) => ({ key: rowKey(rows, table, row.id), value: row })),
+        ...gone.map((id) => ({ key: rowKey(rows, table, id) })),
+      ]);
+      const changed = new Set(changes.map(({ key }) => key));
+      const left = await copied(now, rows);
       // All that is new is written beside what is there …
-      await writeAll(
-        tables.flatMap(([table, own]) =>
-          own.map((row) => ({ key: rowKey(rows, table, row.id), value: row })),
-        ),
-      );
+      await writeAll([
+        ...left.filter(({ key }) => !changed.has(key)),
+        ...changes.filter(({ value }) => value !== undefined),
+      ]);
       const value: Head = { design: await putLarge(design), rows };
-      const snapshot = await putLarge(before);
+      // The rows of before stay as they are, for the snapshot
+      const snapshot: Taken = { rows: now, snapshot: await putLarge(before) };
       const migration = made && (await putLarge(made));
       const counts = await Promise.all(
-        tables.map(async ([table, own]) => {
+        tables.map(async ([table, { put }]) => {
           const count = (await countOf(table)) ?? 0;
           return {
             key: `count/${table}`,
-            value: Math.max(count, ...own.map(({ id }) => Number(id))),
+            value: Math.max(count, ...put.map(({ id }) => Number(id))),
           };
         }),
       );
@@ -181,9 +193,27 @@ export function limitedStore() {
       );
     },
     readMigrations: () => listed<Migration>('migration', (a, b) => a.number - b.number),
-    readSnapshots: () => listed<Snapshot>('snapshot', (a, b) => a.at.localeCompare(b.at)),
-    async putSnapshot(snapshot) {
-      await db.transact([{ key: `snapshot/${snapshot.id}`, value: await putLarge(snapshot) }]);
+    async readSnapshots() {
+      const all = await db.query('snapshot/');
+      const read = await Promise.all(
+        all.map(({ value }) => getLarge<Snapshot>((value as Taken).snapshot)),
+      );
+      return read.toSorted((a, b) => a.at.localeCompare(b.at));
+    },
+    async rowsOfSnapshot(id) {
+      const { rows } = (await db.get<Taken>(`snapshot/${id}`)) ?? { rows: '' };
+      const all = await db.query(`row/${rows}/`);
+      const tables = Map.groupBy(all, ({ key }) => key.split('/')[2] ?? '');
+      return Object.fromEntries(
+        [...tables].map(([table, own]) => [table, own.map(({ value }) => value as Row)]),
+      );
+    },
+    async takeSnapshot(snapshot) {
+      const { rows: now } = await headNow();
+      const rows = crypto.randomUUID();
+      await writeAll(await copied(now, rows));
+      const value: Taken = { rows, snapshot: await putLarge(snapshot) };
+      await db.transact([{ key: `snapshot/${snapshot.id}`, value }]);
     },
     removeSnapshot: (id) => db.transact([{ key: `snapshot/${id}` }]),
     async rowsOf(table) {
