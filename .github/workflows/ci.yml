@@ -44,11 +44,10 @@ jobs:
           path: |
             packages/core/engine/target
             packages/core/painter/target
-            packages/shell/host/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'packages/core/engine/**/*.rs', 'packages/core/engine/Cargo.*', 'packages/core/painter/**/*.rs', 'packages/core/painter/Cargo.*', 'packages/shell/host/**/*.rs', 'packages/shell/host/Cargo.*') }}
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'packages/core/engine/**/*.rs', 'packages/core/engine/Cargo.*', 'packages/core/painter/**/*.rs', 'packages/core/painter/Cargo.*') }}
           restore-keys: cargo-${{ runner.os }}-
-      # 窓（packages/shell）が Linux で使う WebView
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev
+      # 窓（@okeru/webview）が Linux で使う WebView と、その画面を撮るもの
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 imagemagick
       - name: mise（ツールと依存関係）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -83,8 +82,8 @@ jobs:
       - run: mise run build:app
       # 公開するサイトが作れて、行き先の無いリンクが無いか
       - run: mise run site:build
-      # 本物の窓で、渡したファイルだけに触れるか
-      - run: xvfb-run --auto-servernum mise run test:shell
+      # アプリ全体を本物の窓で開いて、動かして、保存できるか
+      - run: xvfb-run --auto-servernum mise run test:native
 
   catalog:
     name: カタログ（描画・操作・アクセシビリティ・見た目の比較）

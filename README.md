@@ -15,7 +15,6 @@
 | `packages/app`         | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                                              |
 | `packages/aws-icons`   | AWS の公式のアイコン（CC BY-ND 2.0、手を加えない）と、囲みと、よくある構成。アプリが、使うときに読み込む   |
 | `packages/demo`        | 入れる前に試せるページ。1 つの HTML で、サーバーなしで開ける（`mise run build:demo`）                      |
-| `packages/shell`       | 作ってある Web アプリを、OS の WebView を使って自分の窓で開く小さな枠（試作）                              |
 | `packages/soroe-addon` | [Soroe](https://github.com/aozame-io/soroe) のカタログで、本物のストーリーを並べた画面遷移図を開くアドオン |
 | `packages/catalog`     | エディターのストーリーを並べたカタログ。[Soroe](https://github.com/aozame-io/soroe) で動く                 |
 | `site`                 | [ガイドと見本のサイト](https://aozame-io.github.io/meguri/ja/)。`docs/` を VitePress で表示する            |
@@ -41,7 +40,7 @@ mise run check       # CI と同じ検査
 mise run dev:catalog # カタログを開く
 mise run build:app   # アプリを dist/app に書き出す
 mise run site:build  # 公開するサイトを site/.vitepress/dist に書き出す
-mise run build:native # アプリを自分の窓で開くプログラムにして dist/native に書き出す（試作）
+mise run build:native # アプリを自分の窓で開くプログラムにして dist/native に書き出す（試作。窓は @okeru/webview）
 ```
 
 Chrome が見つからないときは、`BUN_CHROME_PATH` に実行ファイルの場所を書きます。

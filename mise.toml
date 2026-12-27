@@ -135,16 +135,6 @@ description = "Rust の試験（cargo test）"
 depends = ["setup"]
 run = "bunx --bun dev-tools rust test"
 
-[tasks."test:shell"]
-description = "小さなアプリを本物の窓（packages/shell）で開き、渡したファイルだけを読み書きできるか見る（画面が要る。無ければ xvfb-run で）"
-depends = ["setup"]
-run = "bun packages/shell/tests/window.ts"
-
-[tasks."test:quit"]
-description = "Mac で、保存していない変更があるときに Command+Q を押すと、終わる前に聞くか見る（キーを押すので、画面と、osascript への許可が要る）"
-depends = ["setup"]
-run = "bun packages/shell/tests/quit.ts"
-
 [tasks."test:native"]
 description = "アプリ全体を本物の窓で開き、ファイルを開く、動かす、保存するを試す（画面が要る）"
 depends = ["setup"]
@@ -259,7 +249,7 @@ depends = ["setup"]
 run = "bun packages/sample-app/build.ts dist/sample"
 
 [tasks."build:native"]
-description = "アプリを、自分の窓で開くプログラムにして dist/native に書き出す（いまの OS 向け。Linux では libwebkit2gtk-4.1-dev が要る）"
+description = "アプリを、自分の窓で開くプログラムにして dist/native に書き出す（いまの OS 向け。Linux で開くには libwebkit2gtk-4.1-0 が要る）"
 depends = ["setup"]
 run = "bun packages/app/native.ts dist/native"
 
@@ -267,7 +257,7 @@ run = "bun packages/app/native.ts dist/native"
 
 [tasks.audit]
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner。api.osv.dev に届くこと）"
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock -L packages/core/painter/Cargo.lock -L packages/shell/host/Cargo.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/core/engine/Cargo.lock -L packages/core/painter/Cargo.lock"
 
 [tasks."secrets:staged"]
 description = "コミットしようとしている差分に鍵が無いか調べる（pre-commit）"

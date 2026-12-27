@@ -53,7 +53,7 @@ export default {
     },
     // build.ts が src/main.ts を、tests/window/run.ts が隣の page.ts をパスで束ねる
     'packages/app': {
-      entry: ['src/main.ts', 'tests/window/page.ts', 'tests/trial/*.ts'],
+      entry: ['src/main.ts', 'tests/window/page.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // build.ts が src/main.ts をパスで束ねる
@@ -65,11 +65,6 @@ export default {
     'packages/sample-app': {
       entry: ['src/main.tsx'],
       project: ['**/*.{ts,tsx}'],
-    },
-    // pack.ts が page.ts をパスで束ねる
-    'packages/shell': {
-      entry: ['src/page.ts', 'tests/sample/main.ts'],
-      project: ['**/*.ts'],
     },
   },
 } satisfies KnipConfig;

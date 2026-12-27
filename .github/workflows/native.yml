@@ -1,4 +1,4 @@
-# 自分の窓で開くアプリ（packages/shell）を、3 つの OS で試す。Actions の画面から手で動かす。
+# 自分の窓（@okeru/webview）で開くアプリを、3 つの OS で試す。窓そのものは okeru の CI が試している。Actions の画面から手で動かす。
 #
 # 時間がかかるので、PR ごとには回さない。作ったアプリは残さない（公開のリポジトリでは誰でも取れて、配るのと同じになるため）。
 name: ネイティブ版
@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       - name: 窓が Linux で使う WebView と、画面を撮るもの
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev imagemagick
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 imagemagick
       # 検査の道具は Windows で動かないものがあり、ここでは要らない。`mise run` は全部入れようとするので、bun を直接呼ぶ
       - name: mise（bun だけ）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
@@ -44,22 +44,8 @@ jobs:
           install_args: bun
           cache: false
       - run: bun install --frozen-lockfile
-      # 1 つ落ちても、残りの結果は見たい
-      - name: 渡したファイルだけに触れるか
-        if: ${{ !cancelled() }}
-        run: ${{ matrix.screen }} bun packages/shell/tests/window.ts
-      - name: 終わる前に、保存していない変更のことを聞くか
-        if: ${{ !cancelled() && runner.os == 'macOS' }}
-        run: bun packages/shell/tests/quit.ts
       - name: アプリ全体で、開く、動かす、保存する
-        if: ${{ !cancelled() }}
         run: ${{ matrix.screen }} bun packages/app/tests/window/run.ts
-      - name: ためし（前の窓で保存したものが見えるか）
-        if: ${{ !cancelled() }}
-        run: ${{ matrix.screen }} bun packages/app/tests/trial/keep.ts
-      - name: ためし（終わる前に聞くか）
-        if: ${{ !cancelled() && runner.os == 'macOS' }}
-        run: bun packages/app/tests/trial/quit.ts
       - name: そのときの画面を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

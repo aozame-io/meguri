@@ -29,7 +29,6 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/aws-icons": "workspace:*",
-        "@meguri-dev/shell": "workspace:*",
         "@najimu/theme": "0.1.4",
         "@najimu/ui": "0.1.4",
         "@okeru/pwa": "0.1.0-alpha.3",
@@ -101,10 +100,6 @@
         "meguri": "workspace:*",
         "preact": "11.3.0",
       },
-    },
-    "packages/shell": {
-      "name": "@meguri-dev/shell",
-      "version": "0.0.0",
     },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
@@ -191,8 +186,6 @@
     "@meguri-dev/demo": ["@meguri-dev/demo@workspace:packages/demo"],
 
     "@meguri-dev/sample-app": ["@meguri-dev/sample-app@workspace:packages/sample-app"],
-
-    "@meguri-dev/shell": ["@meguri-dev/shell@workspace:packages/shell"],
 
     "@meguri-dev/site": ["@meguri-dev/site@workspace:site"],
 
