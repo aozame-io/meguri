@@ -21,18 +21,7 @@ import { CANVAS_WORDS, say } from './words';
 
 function Settings({ canvas }: { canvas: Canvas }) {
   const { chosen, change, remove, columns = 1 } = canvas;
-  if (chosen === undefined || !('kind' in chosen))
-    return (
-      <>
-        <p>
-          {say(
-            'Drag a field to its place, or press one to change it. What a field asks for, and whether it has to be filled in, comes from the database.',
-            '欄をドラッグして並べ替えます。押すと設定を変えられます。欄の種類と、必須かどうかは DB で決まります。',
-          )}
-        </p>
-        <Problems canvas={canvas} />
-      </>
-    );
+  if (chosen === undefined || !('kind' in chosen)) return <Problems canvas={canvas} />;
   const { text, span = 1 } = chosen;
   return (
     <>
@@ -110,6 +99,12 @@ export function FormMaker({ table, diagram, library, onChange }: Props) {
           </Select>
         </label>
       </Bar>
+      <p>
+        {say(
+          'Drag a field to its place, or press one to change it. With a finger, hold it first to drag it. What a field asks for, and whether it has to be filled in, comes from the database.',
+          '欄をドラッグして並べ替えます。押すと設定を変えられます。指では、長押ししてからドラッグします。欄の種類と、必須かどうかは DB で決まります。',
+        )}
+      </p>
       <div className="maker">
         <div className="list">
           {left.length === 0 && (

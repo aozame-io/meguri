@@ -1,6 +1,7 @@
 /** The editor of an app that takes nothing but the tables of a database: what comes in, and how tables come to refer to each other. */
 import { describe, expect, test } from 'bun:test';
 
+import { overlaps } from '../src/canvas/geometry';
 import { DATA_TABLE, stampOf } from '../src/editor/templates';
 import { databaseOf, diagramFromText } from '../src/index';
 import { open } from './toldEditor';
@@ -71,6 +72,19 @@ describe('a new table', () => {
       ['table_name_2', 'id', 'name'],
     ]);
     expect(editor.state().typing).toBe(editor.selection()[0]);
+  });
+  test('stands clear of the others, also with one of them chosen', () => {
+    const { editor, commands, things, id } = shop();
+    editor.select([id('users')]);
+    Array.from({ length: 4 }).forEach(() => commands.addTable());
+    const boxes = things().flatMap((one) =>
+      one.kind === 'shape' && one.container ? [one.box] : [],
+    );
+    expect(boxes).toHaveLength(6);
+    const covered = boxes.filter((one, i) =>
+      boxes.slice(i + 1).some((other) => overlaps(one, other)),
+    );
+    expect(covered).toEqual([]);
   });
   test('beside another one refers to it, in one step', () => {
     const { editor, commands, seen, id } = shop();

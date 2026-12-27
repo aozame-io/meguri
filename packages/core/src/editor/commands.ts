@@ -176,7 +176,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   };
   const telling = tellingCommands(editor, { stamp: stampBelow, isInSight, bring });
   const toAdd = addingCommands(editor, adding);
-  const dataTables = dataTableCommands(editor, { ...adding, ...toAdd });
+  const dataTables = dataTableCommands(editor, adding);
   const pasting = pasteInto(editor, { ...adding, isMain });
 
   return {

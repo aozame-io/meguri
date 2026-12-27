@@ -12,7 +12,6 @@ import {
 import { typeToRefer } from '../database/types';
 import { richOf, type Page } from '../model';
 import type { AddingOptions } from './adding';
-import type { Stamp } from './commands';
 import { freeName, newRow, widened, withKey, withRows, withSign, written } from './dataRows';
 import type { Editor } from './editor';
 import { inserted, patched, removed } from './edits';
@@ -32,7 +31,7 @@ export type TableChosen = {
 
 export function dataTableCommands(
   editor: Editor,
-  adding: Pick<AddingOptions, 'withNew' | 'put' | 'show'> & { addToMiddle: (what: Stamp) => void },
+  adding: Pick<AddingOptions, 'withNew' | 'put' | 'show' | 'sight'>,
 ) {
   let known: { things: Page['things']; found: Database } | undefined;
   const database = (page: Page = editor.page()): Database => {

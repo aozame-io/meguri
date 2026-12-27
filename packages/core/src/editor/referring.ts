@@ -1,5 +1,5 @@
 /** How one table comes to refer to another: the column, its line, and new tables that begin with both. */
-import { middle, type Point } from '../canvas/geometry';
+import { middle, type Box, type Point } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
 import { rowOfColumn } from '../database/row';
 import {
@@ -18,7 +18,6 @@ import { endAt, plain, richOf, type Line, type Page, type Thing } from '../model
 import { familyOf } from '../shapes/place';
 import { BETWEEN_ROWS } from '../written/things';
 import type { AddingOptions } from './adding';
-import type { Stamp } from './commands';
 import { freeName, newRow, signOf, widened, withKey, withRows, written } from './dataRows';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
@@ -28,10 +27,17 @@ import { dataTable } from './templates';
 
 /** How far from a table the next one stands. */
 const BESIDE = 100;
+/** How far a new table stays from the others at least. */
+const ROOM = 20;
+const withRoom = ({ x, y, width, height }: Box): Box => ({
+  x: x - ROOM,
+  y: y - ROOM,
+  width: width + 2 * ROOM,
+  height: height + 2 * ROOM,
+});
 /** What a line is drawn from and to, by their ids. */
 type Ends = { readonly from: string | undefined; readonly to: string | undefined };
-type ReferringOptions = Pick<AddingOptions, 'withNew' | 'put' | 'show'> & {
-  readonly addToMiddle: (what: Stamp) => void;
+type ReferringOptions = Pick<AddingOptions, 'withNew' | 'put' | 'show' | 'sight'> & {
   readonly database: (page?: Page) => Database;
   /** An edit of the table with this id. */
   readonly edit: (
@@ -42,7 +48,7 @@ type ReferringOptions = Pick<AddingOptions, 'withNew' | 'put' | 'show'> & {
 };
 export function referring(
   editor: Editor,
-  { show, withNew, put, addToMiddle, database, edit }: ReferringOptions,
+  { show, withNew, put, sight, database, edit }: ReferringOptions,
 ) {
   const wide = (page: Page, id: string): Page => widened(page, id, editor.measure);
   /** A line for a column that refers to a table: from the key there, or from the table where that has several or none. */
@@ -137,6 +143,8 @@ export function referring(
     const name = freeName(plain(table.text), database().tables);
     return [{ ...table, text: richOf(name) }, ...rows];
   };
+  const tableBoxes = (): Box[] =>
+    [...editor.scene().placed.values()].flatMap(({ shape, box }) => (shape.container ? [box] : []));
   /** Its name is what a new table needs first. */
   const nameNext = (id: string | undefined): void => {
     if (id === undefined) return;
@@ -162,8 +170,14 @@ export function referring(
     addTable(point?: Point): void {
       if (editor.state().fixed) return;
       const things = newTable();
-      if (point === undefined) addToMiddle(things);
-      else put(withNew(things, point, undefined));
+      const [first] = things;
+      if (first?.kind !== 'shape') return;
+      const { width, height } = first.box;
+      const { x, y } = middle(sight());
+      const start = { x: x - width / 2, y: y - height / 2, width, height };
+      // On top of another one it could not be read, even where there is no more room in sight
+      const at = point ?? middle(freeFrom(start, tableBoxes().map(withRoom), false));
+      put(withNew(things, at, undefined));
       nameNext(editor.selection()[0]);
     },
     /** Whether a line drawn from one thing to another can stand for a reference. To nothing, a new table comes there. */
@@ -194,9 +208,6 @@ export function referring(
       const box = table && editor.scene().placed.get(table.id)?.box;
       if (table === undefined || box === undefined || editor.state().fixed) return false;
       const way = WAYS[side];
-      const others = [...editor.scene().placed.values()].flatMap((one) =>
-        one.shape.container ? [one.box] : [],
-      );
       addReferring(table, ({ width, height }) => {
         const start = {
           x: box.x + (box.width - width) / 2 + way.x * ((box.width + width) / 2 + BESIDE),
@@ -204,7 +215,7 @@ export function referring(
           width,
           height,
         };
-        return middle(freeFrom(start, others, way.x === 0));
+        return middle(freeFrom(start, tableBoxes(), way.x === 0));
       });
       return true;
     },

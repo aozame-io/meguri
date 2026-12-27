@@ -1559,7 +1559,7 @@ export const listOf = (diagram: Diagram): string[] =>
 ### Only tables
 
 With `only="database"` an app has nothing but tables drawn. In place of the shapes there is one button that adds a table, and a double click on
-an empty place adds one there. Its name is typed next. Drag an arrow of a table to the one that is to refer to it: that gets the column and
+an empty place adds one there. The name of the new table is typed next. On a phone the button is a plus sign in the bar. Drag an arrow of a table to the one that is to refer to it: that gets the column and
 the line. A column that is there already under that name is used. Let go on an empty place, or press the arrow, and a new table that refers
 to it comes there. SQL can be pasted or inserted from a text. Whatever else comes in is refused; what is in the drawing already stays.
 
