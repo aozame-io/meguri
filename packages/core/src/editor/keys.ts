@@ -29,7 +29,17 @@ export type KeyOptions = {
   save: (() => void) | undefined;
   /** Ctrl+F. */
   search: (() => void) | undefined;
+  /** Whether only the tables of a database are drawn. */
+  isOfTables: () => boolean;
 };
+
+/** What is left there: nothing gives a table another size or look, and no letter begins to type. */
+function isForTables({ ctrlKey, metaKey, altKey, shiftKey, key }: KeyboardEvent): boolean {
+  if (ctrlKey || metaKey)
+    return !altKey && /^[-+=;_0adfsyz]$/iu.test(key) && (!shiftKey || !/[bfuy]/iu.test(key));
+  if (altKey) return shiftKey && key in ARROWS;
+  return key.length > 1 || (shiftKey && !/^\p{L}$/u.test(key));
+}
 
 /** One step of the grid, and with Shift the finest one. */
 function stepOf(editor: Editor, { shiftKey }: KeyboardEvent): number {
@@ -176,7 +186,7 @@ function branch({ editor, commands }: KeyOptions, { key, shiftKey }: KeyboardEve
 /** Does what the key says. `true` when it was one of ours, which the browser then leaves alone. */
 export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   const { editor, commands, pen } = options;
-  if (isComposing(event)) return false;
+  if (isComposing(event) || (options.isOfTables() && !isForTables(event))) return false;
   if (pen.key(event) || shapingKey(editor, commands, event)) return true;
   if (piecingKey(editor, commands, event)) return true;
   if (blendingKey(editor, event)) return true;

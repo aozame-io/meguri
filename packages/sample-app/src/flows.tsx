@@ -1,71 +1,74 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The flows: a list, and for each what goes through it and the drawing of its way. */
-import { FormField, TextField } from '@najimu/ui/preact';
+import { Button, FormField } from '@najimu/ui/preact';
+import { workflowOf } from 'meguri/preact';
 import { useMemo, useState } from 'preact/hooks';
 
-import { flowFrom, numbersIn, progressOf } from './flow';
+import { Cards } from './cards';
+import { flowFrom, neededIn, waitsFor } from './flow';
 import { FlowMaker } from './flowMaker';
+import { begins, fieldsOn } from './form';
 import { Listing, Making, Removing } from './listing';
+import { newBoard, newFlow, newTable } from './make';
+import { NameField } from './named';
 import { Heading, Views, type PartProps } from './part';
-import { Cards } from './rows';
-import type { Field, Table } from './tables';
+import type { Run } from './store';
 import type { Board, Flow } from './useKept';
 import { say } from './words';
 
 const VIEWS = [
   { id: 'cards', title: say('Progress', '進み具合') },
-  { id: 'make', title: say('Make the flow', 'フローを作る') },
+  { id: 'make', title: say('Edit', '編集') },
 ] as const;
 type View = (typeof VIEWS)[number]['id'];
 
-type MakerProps = {
+type MakerProps = Pick<PartProps, 'kept' | 'tables' | 'onEdit'> & {
+  id: string;
   flow: Flow;
-  tables: readonly Table[];
   boards: readonly Board[];
-  onChange: (flow: Flow) => void;
 };
-const withTable = (field: Field, { title }: Table): Field => ({
-  ...field,
-  title: say(`${title}: ${field.title}`, `${title}の${field.title}`),
-});
-function Maker({ flow, tables, boards, onChange }: MakerProps) {
-  /** The numbers of what is filled in for it. Until a board uses it, those of all tables. */
-  const numbers = useMemo(() => {
-    const used = tables.filter(({ id }) => boards.some(({ table }) => table === id));
-    const all = used.length === 0 ? tables : used;
-    return all.flatMap((table) =>
-      numbersIn(table).map((field) => (all.length === 1 ? field : withTable(field, table))),
-    );
-  }, [tables, boards]);
+function Maker({ id, flow, kept, tables, boards, onEdit }: MakerProps) {
+  const { boards: all } = kept;
+  const asked = useMemo(
+    () =>
+      Object.values(all)
+        .filter((board) => begins(board, id))
+        .flatMap(fieldsOn),
+    [all, id],
+  );
   return (
     <>
       <div className="fields">
         <FormField label={say('Name', '名前')}>
           {(control) => (
-            <TextField
+            <NameField
               {...control}
               value={flow.name}
-              onInput={(event) => onChange({ ...flow, name: event.currentTarget.value })}
+              onName={(name) => kept.changeFlow(id, { ...flow, name })}
             />
           )}
         </FormField>
       </div>
       <FlowMaker
         name={flow.name}
-        numbers={numbers}
+        asked={asked}
+        tables={tables}
         diagram={flow.drawing}
-        onChange={(drawing = flowFrom()) => onChange({ ...flow, drawing })}
+        onTable={() => newTable(kept, tables, boards[0]?.name ?? flow.name, asked)}
+        onEdit={onEdit}
+        onChange={(drawing = flowFrom()) => kept.changeFlow(id, { ...flow, drawing })}
       />
     </>
   );
 }
 
-export function Flows({ kept, tables, library, open, onOpen }: PartProps) {
-  const [view, setView] = useState<View>('cards');
+export function Flows({ kept, tables, library, open, onOpen, onEdit, isEdited }: PartProps) {
+  const [view, setView] = useState<View>(isEdited ? 'make' : 'cards');
   const flow = kept.flows[open ?? ''];
   const boardsOf = (id: string): Board[] =>
-    Object.values(kept.boards).filter((board) => board.flow === id);
+    Object.values(kept.boards).filter((board) => begins(board, id));
+  const runsOf = (id: string): Run[] => kept.runs.filter((run) => run.flow === id);
   const show = (id: string, next: View): void => {
     setView(next);
     onOpen(id);
@@ -77,52 +80,60 @@ export function Flows({ kept, tables, library, open, onOpen }: PartProps) {
         <Heading name={flow.name} onClose={() => onOpen()}>
           <Removing
             name={flow.name}
-            isHeld={boards.length > 0}
             says={say(
-              'What went through it stays in the database.',
-              'このフローを通ったデータは DB に残ります。',
+              'Its cards go too. What was saved in the DB stays there.',
+              'このフローのカードも消えます。DB に保存したデータは残ります。',
             )}
             onRemove={() => {
               onOpen();
               kept.changeFlow(open);
+              runsOf(open).forEach(({ id }) => void kept.removeRun(id));
             }}
           />
         </Heading>
-        <p>
-          {boards.length === 0
-            ? say(
-                'No board uses it yet. Open a board, and choose it under “Make the board”.',
-                'まだどのボードも使っていません。ボードを開いて、「ボードを作る」の「使うフロー」で選びます。',
-              )
-            : say(
-                `Boards that use it: ${boards.map(({ name }) => name).join(', ')}`,
-                `使っているボード: ${boards.map(({ name }) => name).join('、')}（使われている間は削除できません）`,
+        <div className="row">
+          {boards.length > 0 && (
+            <p>
+              {say(
+                `Boards that begin it: ${boards.map(({ name }) => name).join(', ')}`,
+                `このフローを流すボード：${boards.map(({ name }) => name).join('、')}`,
               )}
-        </p>
+            </p>
+          )}
+          <Button
+            onClick={() =>
+              onEdit(
+                'board',
+                newBoard(kept, flow.name, neededIn(workflowOf(flow.drawing), tables), open),
+              )
+            }
+          >
+            {say('Make a board for it', 'このフローのボードを作る')}
+          </Button>
+        </div>
         <Views label={flow.name} views={VIEWS} view={view} onView={setView}>
           {view === 'cards' ? (
             <Cards id={open} drawing={flow.drawing} tables={tables} library={library} kept={kept} />
           ) : (
             <Maker
+              id={open}
               flow={flow}
+              kept={kept}
               tables={tables}
               boards={boards}
-              onChange={(next) => kept.changeFlow(open, next)}
+              onEdit={onEdit}
             />
           )}
         </Views>
       </>
     );
   }
-  const waiting = (id: string): number =>
-    tables
-      .flatMap((table) => library.rowsOf(table.id))
-      .filter((row) => row.flow === id && progressOf(row).waitsFor !== undefined).length;
   return (
     <>
+      <Making onMake={() => show(newFlow(kept), 'make')} />
       <Listing
         label={say('Flows', 'フロー')}
-        heads={[say('Boards that use it', '使っているボード'), say('Waiting', '承認待ち')]}
+        heads={[say('Boards that begin it', '流すボード'), say('Waiting', '承認待ち')]}
         items={Object.entries(kept.flows).map(([id, { name }]) => ({
           id,
           name,
@@ -130,20 +141,11 @@ export function Flows({ kept, tables, library, open, onOpen }: PartProps) {
             boardsOf(id)
               .map((board) => board.name)
               .join(say(', ', '、')) || say('None', 'なし'),
-            String(waiting(id)),
+            String(runsOf(id).filter((run) => waitsFor(run) !== undefined).length),
           ],
         }))}
         none={say('There is no flow yet.', 'まだフローがありません。')}
         onOpen={(id) => show(id, 'cards')}
-      />
-      <h2>{say('A new flow', '新しいフロー')}</h2>
-      <Making
-        action={say('Make a flow', 'フローを作る')}
-        onMake={(name) => {
-          const id = crypto.randomUUID();
-          kept.changeFlow(id, { name, drawing: flowFrom() });
-          show(id, 'make');
-        }}
       />
     </>
   );

@@ -1,13 +1,21 @@
 /** The words for the tables of a database, in each language. */
 import type { DatabaseProblem, SheetTitles } from '@meguri-dev/core/internal';
 
+import { COLUMN_WORDS, type ColumnWords } from './columnWords';
+
 /** The names of the table and of the column that it is about. */
 type Said = (table: string, column: string) => string;
-export type DataTableWords = {
-  /** The list on the left where only tables come to the page. */
-  dataTables: string;
+export type DataTableWords = ColumnWords & {
   addTable: string;
+  /** What stands in the panel where only tables come to the page, while none is chosen. */
   addTableHint: string;
+  /** The part of the panel for a line between two tables. */
+  dataRelation: string;
+  /** The window that takes tables as a text there, and the item that opens it. */
+  fromSql: string;
+  fromSqlHint: string;
+  /** The item there for a picture of the page. */
+  asPng: string;
   /** Said of a text that is no table, there. */
   onlyTables: string;
   /** The part of the panel for a table, and its fields. */
@@ -47,10 +55,14 @@ export type DataTableWords = {
 
 export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWords>> = {
   en: {
-    dataTables: 'Tables',
+    ...COLUMN_WORDS.en,
     addTable: 'Add a table',
     addTableHint:
-      'A double click on the drawing adds one there. To make a reference, choose a table, and drag one of the arrows beside it to the table that refers to it.',
+      'Choose a table to change its columns here. To make a relation, drag one of the arrows beside it to the table that refers to it.',
+    dataRelation: 'Relation',
+    fromSql: 'Insert from SQL…',
+    fromSqlHint: 'Paste CREATE TABLE of SQL. An entity relationship diagram of Mermaid works too.',
+    asPng: 'Download as a picture (PNG)',
     onlyTables: 'Only the tables of a database can be put here, such as SQL with CREATE TABLE.',
     dataTable: 'Database table',
     tableName: 'Name',
@@ -121,10 +133,14 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     },
   },
   ja: {
-    dataTables: 'テーブル',
+    ...COLUMN_WORDS.ja,
     addTable: 'テーブルを追加',
     addTableHint:
-      '図の空いている所をダブルクリックしても、そこに置けます。リレーションは、テーブルを選んで、横の矢印を、参照する側のテーブルまでドラッグします。',
+      'テーブルを選ぶと、ここで列を直せます。リレーションは、選んだテーブルの横の矢印を、参照する側のテーブルまでドラッグします。',
+    dataRelation: 'リレーション',
+    fromSql: 'SQL から追加…',
+    fromSqlHint: 'SQL の CREATE TABLE を貼り付けてください。Mermaid の ER 図も使えます。',
+    asPng: '画像でダウンロード（PNG）',
     onlyTables: 'ここに入れられるのは、CREATE TABLE の SQL など、データベースのテーブルだけです。',
     dataTable: 'データベースのテーブル',
     tableName: '名前',
@@ -187,10 +203,14 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     },
   },
   zh: {
-    dataTables: '表',
+    ...COLUMN_WORDS.zh,
     addTable: '添加表',
     addTableHint:
-      '双击图上的空白处，也可以在那里添加。要建立引用，请选中一张表，把旁边的箭头拖到引用它的表上。',
+      '选中一张表后，可以在这里修改它的列。要建立关系，请把所选表旁边的箭头拖到引用它的表上。',
+    dataRelation: '关系',
+    fromSql: '从 SQL 添加…',
+    fromSqlHint: '请粘贴 SQL 的 CREATE TABLE 语句，也可以使用 Mermaid 的 ER 图。',
+    asPng: '下载为图片（PNG）',
     onlyTables: '这里只能放入数据库的表，例如 CREATE TABLE 的 SQL。',
     dataTable: '数据库表',
     tableName: '名称',

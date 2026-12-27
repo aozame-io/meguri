@@ -21,7 +21,10 @@ import s from './diagram.module.css';
 export type PageTabsProps = { stage: Stage; words: DiagramWords; readOnly: boolean };
 
 /** The pages of the drawing, below it. */
-export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
+export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
+  // The tables of a database stand on one page. Others in the file can be seen
+  const isOfTables = words.offers?.only !== undefined;
+  const readOnly = rest.readOnly || isOfTables;
   const { editor, commands } = stage;
   const { pages } = editor.diagram();
   const now = editor.drawn();
@@ -55,6 +58,7 @@ export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
     const next = pages[at + by];
     if (next !== undefined) commands.openPage(next.id);
   };
+  if (isOfTables && pages.length < 2) return null;
   return (
     <nav className={s['pages']} aria-label={words.pages}>
       {hasSlides ? (

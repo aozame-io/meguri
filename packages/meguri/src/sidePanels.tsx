@@ -10,6 +10,7 @@ import { FormatPanel } from './formatPanel';
 import { InspectPanel } from './inspectPanel';
 import type { Panels } from './panels';
 import { StepPanel } from './stepPanel';
+import { TableFormat } from './tableFormat';
 import { TextPanel } from './textPanel';
 import type { Commenting } from './useComments';
 import type { DiagramWords } from './words';
@@ -47,10 +48,14 @@ export function SidePanels(given: SidePanelsProps) {
     <>
       {props.readOnly === true || !panels.format ? null : (
         <aside className={s['format']} aria-label={words.format}>
-          {props.workflow === undefined ? (
-            <FormatPanel {...format} />
+          {props.only === undefined ? (
+            props.workflow === undefined ? (
+              <FormatPanel {...format} />
+            ) : (
+              <StepPanel {...format} workflow={props.workflow} />
+            )
           ) : (
-            <StepPanel {...format} workflow={props.workflow} />
+            <TableFormat editor={editor} commands={commands} words={words} />
           )}
         </aside>
       )}

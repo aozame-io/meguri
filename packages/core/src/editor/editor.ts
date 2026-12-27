@@ -19,6 +19,7 @@ import { slideBox } from '../slide';
 import { createVeiling, NO_VEILS } from './acting';
 import { createTimes } from './atTime';
 import { createBack } from './backing';
+import { fittedTables } from './dataRows';
 import type { EditorOptions } from './editorOptions';
 import { beginning, type EditorState } from './editorState';
 import { withText } from './edits';
@@ -92,7 +93,8 @@ export function createEditor(
     const { past, now: last } = state.history;
     const isStep = group !== undefined && group === last.group;
     const base = isStep ? past.at(-1)?.value.diagram.pages.find(({ id }) => id === was.id) : was;
-    return settled(was, next, drawing.measure, base);
+    const fitted = only?.() === undefined ? next : fittedTables(was, next, measure);
+    return settled(was, fitted, drawing.measure, base);
   };
   /** The drawing after an edit, on all pages: things follow their styles, and copies their components. */
   const inStep = (next: Diagram): Diagram => {

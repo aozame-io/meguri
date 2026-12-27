@@ -26,6 +26,7 @@ export {
   type Reference,
 } from './database/tables';
 export { type SqlOptions, writeSql } from './database/writeSql';
+export { changeTables, type TableChanges } from './editor/changeTables';
 export { readDrawio } from './file/read';
 export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';
@@ -97,6 +98,7 @@ export { type MenuAsked } from './editor/doubleClick';
 export { createStage } from './editor/stage';
 export type { Stage, StageOptions } from './editor/stageOptions';
 export type { Chart, ChartKind, ChartRow } from './chart';
+export { diagramFromChart, type FromChartOptions } from './charted';
 export { hasSlides, type SlideLayout } from './editor/slides';
 export { THEMES, type SlideTheme, type ThemeColor, type ThemeFonts, type ThemeName } from './theme';
 export type { Entrance } from './entrance';

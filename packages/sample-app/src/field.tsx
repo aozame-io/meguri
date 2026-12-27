@@ -6,7 +6,7 @@ import type { Field as Column, Library } from './tables';
 import { CHOOSE, say } from './words';
 
 type Props = {
-  field: Column;
+  field: Pick<Column, 'id' | 'asks' | 'isRequired' | 'isWhole'>;
   title: string;
   value: string;
   error?: string | undefined;

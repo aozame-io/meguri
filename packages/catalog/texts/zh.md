@@ -458,7 +458,7 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-shapes--only-tables
 
-加上 `only="database"` 后，只能绘制表。用按钮添加表；把表旁边的箭头拖到另一个表上，那个表就会引用它。
+加上 `only="database"` 后，只能绘制表，并且只显示 ER 图所需的功能。用按钮添加表；双击列会转到面板中的输入栏；把表旁边的箭头拖到另一个表上，那个表就会引用它。
 
 ## diagrams-shapes--details-of-the-form
 

@@ -42,7 +42,7 @@ export const DatabaseTables: Story = {
   play: inEnglish(referToMember),
 };
 
-/** With `only="database"` nothing but tables can be drawn: a button adds one, and an arrow of a table that is dragged to another one makes that refer to it. */
+/** With `only="database"` nothing but tables can be drawn, and the editor has only what they need: a button adds one, a double click on a column goes to its fields, and an arrow of a table that is dragged to another one makes that refer to it. */
 export const OnlyTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
   play: inEnglish(addTable),

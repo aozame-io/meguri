@@ -8,9 +8,11 @@ import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
 import type { ActionSearch } from './actionSearch';
 import { AppMenu, type MenuItemsOf } from './appMenu';
 import { AroundItems } from './aroundItems';
+import { clipping } from './clipping';
 import { copyPicture, type Failure } from './downloads';
 import { TextWindow } from './fromText';
 import { StartHint } from './startHint';
+import { TableItems } from './tableItems';
 import type { TemplateWindow } from './templateWindow';
 import type { DiagramWords } from './words';
 
@@ -34,7 +36,7 @@ export type DrawingProps = {
   /** The window that finds an action by its name. */
   actions: ActionSearch;
 };
-type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
+export type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   stage: Stage;
   /** The window for the look as a text, and what fills it. */
   styleId: string;
@@ -60,7 +62,8 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
     styleId,
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
   };
-  const Items = rest.readOnly ? LookingItems : EditingItems;
+  const Editing = words.offers?.only === undefined ? EditingItems : TableItems;
+  const Items = rest.readOnly ? LookingItems : Editing;
   const menu =
     stage === undefined ? null : (
       <>
@@ -100,35 +103,6 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
     </>
   );
 }
-
-const clipping = ({ stage: { commands }, asked, onFailed }: ItemsProps) => ({
-  /** Copies what is chosen, and only does `then` once that is safe. */
-  copy: async (then?: () => void): Promise<void> => {
-    const text = commands.copied();
-    if (text === undefined) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      then?.();
-    } catch {
-      // Not on a page with https, or somebody said no
-      onFailed('noClipboard');
-    }
-  },
-  paste: async (): Promise<void> => {
-    let text = '';
-    try {
-      text = await navigator.clipboard.readText();
-    } catch {
-      onFailed('noClipboard');
-      return;
-    }
-    try {
-      await commands.paste(text, asked?.at);
-    } catch {
-      // It began like a drawing and was none: nothing is pasted
-    }
-  },
-});
 
 function PictureItem({ stage, words, onFailed }: ItemsProps) {
   const copy = async (): Promise<void> => onFailed(await copyPicture(stage));

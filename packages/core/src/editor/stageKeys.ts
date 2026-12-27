@@ -14,8 +14,9 @@ type StageKeys = Omit<KeyOptions, 'save'> & {
 
 export function holdKeys(
   host: HTMLElement,
-  { editor, commands, pen, cancel, save, search, screens, isOwn, whole, signal }: StageKeys,
+  { save, screens, isOwn, whole, signal, ...options }: StageKeys,
 ): void {
+  const { editor } = options;
   // Without it no key would ever come here
   if (!host.hasAttribute('tabindex')) host.tabIndex = 0;
   /** Escape ends the use of a screen, and Enter on a shape that shows one begins it. */
@@ -44,8 +45,7 @@ export function holdKeys(
       if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
       // With Alt the pointer goes on measuring
       if (event.key !== 'Alt') delete host.dataset['pointer'];
-      if (pressKey({ editor, commands, pen, cancel, save: save(), search }, event))
-        event.preventDefault();
+      if (pressKey({ ...options, save: save() }, event)) event.preventDefault();
     },
     { signal },
   );

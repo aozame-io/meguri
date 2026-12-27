@@ -104,15 +104,17 @@ export function FromText({ id, stage, words }: FromTextProps) {
   const { editor, commands } = stage;
   const [last, setLast] = useState('');
   const [isLeft, setIsLeft] = useState(false);
+  const isAny = words.offers?.only === undefined;
+  const title = isAny ? words.fromText : words.fromSql;
   return (
     <>
       <TextWindow
         id={id}
-        title={words.fromText}
-        hint={words.fromTextHint}
+        title={title}
+        hint={isAny ? words.fromTextHint : words.fromSqlHint}
         text=""
         action={words.insert}
-        unknown={words.offers?.only === undefined ? words.unknownText : words.onlyTables}
+        unknown={isAny ? words.unknownText : words.onlyTables}
         take={(text) => {
           const before = editor.diagram();
           commands.tell(text);
@@ -123,7 +125,7 @@ export function FromText({ id, stage, words }: FromTextProps) {
         }}
         words={words}
       />
-      <Dialog open={isLeft} title={words.fromText} onClose={() => setIsLeft(false)}>
+      <Dialog open={isLeft} title={title} onClose={() => setIsLeft(false)}>
         <LeftOut text={last} words={words} />
         <DialogActions>
           <Button tone="primary" onClick={() => setIsLeft(false)}>

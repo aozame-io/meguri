@@ -24,8 +24,6 @@ export async function referToMember({ canvas, userEvent }: Steps): Promise<void>
 export async function addTable({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]').length).toBeGreaterThan(12));
-  if (canvas.queryByRole('button', { name: 'Add a table' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
   await userEvent.click(await canvas.findByRole('button', { name: 'Add a table' }));
   // The simulated keyboard does not write into a field that is no `input`
   const field = await canvas.findByRole('textbox', { name: 'Text' });

@@ -24,13 +24,34 @@ test('there is a button for a table, and nothing else to draw with', async () =>
   expect(names.filter((name) => ['Rectangle', 'Freehand', 'Pen', 'Text'].includes(name))).toEqual(
     [],
   );
-  expect(tools).toContain('Insert from text');
+  expect(tools).toContain('Insert from SQL');
   expect(tools).not.toContain('Start from a template');
   await click('Add a table');
   await type('tags');
   one('[role="application"] [role="textbox"]').blur();
   await flush();
   expect(database().tables.map(({ name }) => name)).toEqual(['users', 'orders', 'tags']);
+});
+
+test('a table has no handles, and a column is changed in the panel instead of as a text', async () => {
+  const { database, now } = await start();
+  const [users] = database().tables;
+  const column = users?.columns[1]?.id ?? '';
+  const box = now().pages[0]?.things.find(({ id }) => id === users?.id);
+  if (box?.kind !== 'shape') throw new Error('no table');
+  const at: [number, number] = [box.box.x + 20, box.box.y + 10];
+  await drag(thing(users?.id ?? ''), [at]);
+  expect(all('[data-handle]')).toEqual([]);
+  expect(all('[data-side]').length).toBeGreaterThan(0);
+  const row: [number, number] = [box.box.x + 20, box.box.y + box.box.height - 8];
+  const [clientX, clientY] = onScreen(...row);
+  pointer('pointerdown', thing(column), [clientX, clientY]);
+  pointer('pointerup', canvas(), [clientX, clientY]);
+  thing(column).dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX, clientY }));
+  await flush();
+  expect(all('[role="application"] [role="textbox"]')).toEqual([]);
+  const labels = all('aside label').map(({ textContent }) => textContent);
+  expect(labels.some((text) => text.startsWith('Type'))).toBe(true);
 });
 
 test('a double click beside the tables adds one', async () => {
