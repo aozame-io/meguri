@@ -62,10 +62,7 @@ describe('code that somebody wrote', () => {
   test('says the line of a mistake', async () => {
     expect(await ran('function up(db) {\n  return db.b.length;\n}')).toMatchObject({ line: 2 });
     expect(await ran('function up(db) {\n  const = 1;\n}')).toMatchObject({ line: 2 });
-    expect(await ran('const other = 1;')).toHaveProperty(
-      'text',
-      'ReferenceError: up is not defined',
-    );
+    expect(await ran('const other = 1;')).toHaveProperty('text', 'ReferenceError: no up');
     expect(await ran('async function up(db) {}')).toHaveProperty('text', 'TypeError: async');
     expect(await ran('function up() { return () => 1; }')).toHaveProperty('text');
   });

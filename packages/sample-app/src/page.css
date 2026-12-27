@@ -429,3 +429,9 @@ pre.code {
   margin: 0;
   font-size: var(--najimu-text-s);
 }
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+}

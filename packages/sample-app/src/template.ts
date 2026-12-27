@@ -3,6 +3,7 @@ import type { Diagram } from 'meguri/preact';
 
 import { namedIn, type Named } from './codeRows';
 import { kindOf } from './design';
+import { UP, type Way } from './trial';
 import { say } from './words';
 
 const keyed = (name: string): string =>
@@ -42,7 +43,7 @@ function tableCode({ table, name, fields }: Named, old: Named): string[] {
   ];
 }
 /** For the way from one form of the tables to another. */
-export function templateFor(name: string, before: Diagram, after: Diagram): string {
+export function templateFor(name: Way, before: Diagram, after: Diagram): string {
   const [olds, nows] = [namedIn(before), namedIn(after)];
   const tables = nows.flatMap((now) => {
     const old = olds.find(({ table }) => table.id === now.table.id);
@@ -60,15 +61,24 @@ export function templateFor(name: string, before: Diagram, after: Diagram): stri
         `  // ${say('Gone', '消えるテーブル')}: ${partOf('old', old.name)}（${old.table.title}）`,
     );
   return [
-    say(
-      '// db: the data in its new form, with all that goes by itself',
-      '// db：新しい形のデータ（自動で移せる値は入っています）',
-    ),
-    say('// old: the data as it was before', '// old：変える前のデータ'),
-    say(
-      '// An empty value is null. A new row gets its number by itself',
-      '// 空の値は null。行を足すと、番号は自動で付きます',
-    ),
+    ...(name === UP
+      ? [
+          say(
+            '// db: the data in its new form, with all that goes by itself',
+            '// db：新しい形のデータ（自動で移せる値は入っています）',
+          ),
+          say('// old: the data as it was before', '// old：変える前のデータ'),
+          say(
+            '// An empty value is null. A new row gets its number by itself',
+            '// 空の値は null。行を足すと、番号は自動で付きます',
+          ),
+        ]
+      : [
+          say(
+            '// The way back. db: the data in the form of before. old: as it is now',
+            '// 戻すとき。db：前の形のデータ、old：いまのデータ',
+          ),
+        ]),
     `function ${name}(db, old) {`,
     ...tables,
     ...gone,

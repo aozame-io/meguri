@@ -116,3 +116,23 @@ test('the code to begin with is right as it is, and names what changes', () => {
   const made: unknown = new Bun.Transpiler({ loader: 'js' }).transformSync(text);
   expect(made).toBeString();
 });
+
+test('the way back is tried too, and it is told where there is none', async () => {
+  const { database, table, age, rows } = first();
+  const move = { database, rows, organization: NOBODY, said: {} };
+  const { database: more } = design.withField(database, { table, kind: 'text', title: 'Town' });
+  const added = await trial.triedBoth({ ...move, next: more }, 'up');
+  expect(added.back).toEqual({ wrong: [], others: 0 });
+  const less = design.withoutField(database, age);
+  const gone = await trial.triedBoth({ ...move, next: less }, 'up');
+  expect(gone.wrong).toEqual([]);
+  expect(gone.back).toBe('none');
+  // A number that was a text comes back as one, but not as it was written
+  const text = { [table]: [{ id: '1', values: { [age]: '1,020 yen' } }] };
+  const old = design.withChange(database, age, { kind: 'text' });
+  const turned = await trial.triedBoth(
+    { ...move, database: old, rows: text, next: database, said: { [age]: '7' } },
+    'up',
+  );
+  expect(turned.back).toEqual({ wrong: [], others: 1 });
+});

@@ -87,7 +87,10 @@ export function useKept(store: Store, loaded: Loaded) {
       setSnapshots(next);
     };
     const showMigration = (made: Migration): void => {
-      migrationsRef.current = [...migrationsRef.current, made];
+      const isKnown = migrationsRef.current.some(({ id }) => id === made.id);
+      migrationsRef.current = isKnown
+        ? migrationsRef.current.map((one) => (one.id === made.id ? made : one))
+        : [...migrationsRef.current, made];
       setMigrations(migrationsRef.current);
     };
     /** What the next database changes, for the history. */
@@ -150,6 +153,26 @@ export function useKept(store: Store, loaded: Loaded) {
         const made = madeFor(database, told);
         const next = { ...DONE, database, applied: [...applied, made.id] };
         return replace(next, all, { why: 'apply', by: told.by, made });
+      },
+      /** Takes a migration back that the database has, or applies it again if it was taken back. */
+      moveOver: (
+        all: Rows,
+        base: Rows,
+        {
+          database,
+          migration,
+          by,
+        }: { database: Diagram; migration: Migration; by?: string | undefined },
+      ): Promise<boolean> => {
+        if (base !== rowsRef.current) return Promise.resolve(false);
+        const { applied } = latestRef.current;
+        const isIn = applied.includes(migration.id);
+        const next = {
+          ...DONE,
+          database,
+          applied: isIn ? applied.filter((id) => id !== migration.id) : [...applied, migration.id],
+        };
+        return replace(next, all, { why: isIn ? 'back' : 'apply', by, made: migration });
       },
       /** At once, with all that is in it. */
       removeTable: (table: string, by?: string): Promise<boolean> => {

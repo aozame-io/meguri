@@ -90,7 +90,7 @@ export type Snapshot = {
   /** As an ISO text. */
   readonly at: string;
   /** What it was taken before, or `hand` for one that somebody took. Of the others only the newest are kept. */
-  readonly why: 'apply' | 'delete' | 'restore' | 'hand';
+  readonly why: 'apply' | 'back' | 'delete' | 'restore' | 'hand';
   readonly name?: string | undefined;
   /** Who used the app then. */
   readonly by?: string | undefined;
@@ -115,8 +115,8 @@ export type Migration = {
   readonly changes: readonly Change[];
   /** What somebody said for the rows that needed it, by the ids of the fields. */
   readonly said?: Values | undefined;
-  /** The code that moved the rows. */
-  readonly up?: string | undefined;
+  /** The code that moved the rows, with `up`, and with `down` where somebody wrote the way back. */
+  readonly code?: string | undefined;
 };
 export type Change = {
   readonly kind: 'added' | 'gone' | 'other';

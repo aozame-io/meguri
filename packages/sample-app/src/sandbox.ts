@@ -24,6 +24,7 @@ addEventListener('message', ({ data: { source, input } }) => {
 /** What comes after the code: it calls the function, and gives back what that returns, or else what it changed. */
 const callOf = (name: string): string => `
 ;self.onmessage = ({ data }) => {
+  if (typeof ${name} !== 'function') throw new ReferenceError('no ${name}');
   const result = ${name}(...data);
   if (result instanceof Promise) throw new TypeError('async');
   self.postMessage(result === undefined ? data[0] : result);

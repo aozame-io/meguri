@@ -3,13 +3,14 @@ import { newDiagram, writeDiagram, type Diagram } from 'meguri/preact';
 
 import { changesIn } from './draft';
 import type { Change, Migration, Rows } from './store';
+import { hasDown } from './trial';
 import { say } from './words';
 
 /** The one that the history begins with. Nothing is before it. */
 export const FIRST = 'first';
 
 /** What somebody says of a migration. Without a name, it is called after what it does. */
-export type Told = Partial<Pick<Migration, 'name' | 'by' | 'said' | 'up'>>;
+export type Told = Partial<Pick<Migration, 'name' | 'by' | 'said' | 'code'>>;
 
 /** What it does, short enough for a list. */
 export function nameFor(changes: readonly Change[]): string {
@@ -23,6 +24,9 @@ export function nameFor(changes: readonly Change[]): string {
         `${text}（ほか ${String(others.length)} 件）`,
       );
 }
+/** Whether nothing is known of the way back: data went away, or code moved it, and nobody wrote how it returns. */
+export const isOneWay = ({ changes, code }: Pick<Migration, 'changes' | 'code'>): boolean =>
+  !hasDown(code) && (code !== undefined || changes.some(({ kind }) => kind === 'gone'));
 /** `0007`: in a list they stand in their order. */
 export const numberOf = ({ number }: Migration): string => String(number).padStart(4, '0');
 

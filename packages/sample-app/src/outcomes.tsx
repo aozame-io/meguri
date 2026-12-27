@@ -60,7 +60,47 @@ function One({ outcome }: { outcome: Outcome }) {
   );
 }
 
-export function Outcomes({ trial: { wrong, outcomes } }: { trial: Trial }) {
+/** What becomes of it when somebody takes it back. */
+function Back({ back }: { back: NonNullable<Trial['back']> }) {
+  if (back === 'none')
+    return (
+      <Notice tone="warning">
+        {say(
+          'Once applied, it cannot be taken back alone, but only with a snapshot. With JavaScript, `down` can say how the data returns.',
+          '反映したあと、この変更だけを戻すことはできません（スナップショットからは戻せます）。JavaScript の down に戻し方を書くと、戻せるようになります。',
+        )}
+      </Notice>
+    );
+  const { wrong, others } = back;
+  if (wrong.length > 0)
+    return (
+      <Notice tone="warning">
+        <p>
+          {say('The way back (`down`) does not work yet.', '戻し方（down）は、まだ動きません。')}
+        </p>
+        <ul>
+          {wrong.slice(0, FEW).map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+      </Notice>
+    );
+  return (
+    <Muted>
+      {others === 0
+        ? say(
+            'Taken back, all data is as before.',
+            '戻す処理も試しました。データは元どおりになります。',
+          )
+        : say(
+            `Taken back, ${String(others)} values are not as before.`,
+            `戻す処理も試しました。${String(others)} か所は、元と同じにはなりません。`,
+          )}
+    </Muted>
+  );
+}
+
+export function Outcomes({ trial: { wrong, outcomes, back } }: { trial: Trial }) {
   const more = String(wrong.length - FEW);
   return (
     <>
@@ -87,6 +127,7 @@ export function Outcomes({ trial: { wrong, outcomes } }: { trial: Trial }) {
           )}
         </Notice>
       )}
+      {back !== undefined && <Back back={back} />}
       {outcomes.map((outcome) => (
         <One key={outcome.id} outcome={outcome} />
       ))}
