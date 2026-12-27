@@ -61,6 +61,11 @@ export default {
       entry: ['src/main.ts'],
       project: ['**/*.{ts,tsx}'],
     },
+    // build.ts が src/main.tsx をパスで束ねる
+    'packages/sample-app': {
+      entry: ['src/main.tsx'],
+      project: ['**/*.{ts,tsx}'],
+    },
     // pack.ts が page.ts をパスで束ねる
     'packages/shell': {
       entry: ['src/page.ts', 'tests/sample/main.ts'],

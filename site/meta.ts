@@ -22,5 +22,7 @@ export const LICENSES = 'licenses.txt';
 /** `docs/` のリンクが指してよい、ガイドのページではないもの */
 export const PLACES = [
   APP_DIR,
-  ...['editor', 'workflow', 'forms', 'react', 'catalog'].map((name) => `${DEMO_DIR}/${name}`),
+  ...['editor', 'workflow', 'forms', 'react', 'sample', 'catalog'].map(
+    (name) => `${DEMO_DIR}/${name}`,
+  ),
 ];

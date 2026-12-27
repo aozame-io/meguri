@@ -253,6 +253,11 @@ description = "入れる前に試せるページ（packages/demo）を、1 つ�
 depends = ["setup"]
 run = "bun packages/demo/build.ts dist/demo"
 
+[tasks."build:sample"]
+description = "meguri で作ったサンプルアプリ（packages/sample-app）を dist/sample に書き出す"
+depends = ["setup"]
+run = "bun packages/sample-app/build.ts dist/sample"
+
 [tasks."build:native"]
 description = "アプリを、自分の窓で開くプログラムにして dist/native に書き出す（いまの OS 向け。Linux では libwebkit2gtk-4.1-dev が要る）"
 depends = ["setup"]

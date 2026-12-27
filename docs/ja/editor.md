@@ -1088,6 +1088,17 @@ const diagram = diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY, mail
 await Bun.write('users.sql', writeSql(diagram, { page: 0, dialect: 'mysql' }));
 ```
 
+`databaseOf` は、ページのテーブルをデータで返します。テーブルから入力フォームを作るアプリなどに使えます。各テーブルには `name`、`note`、`columns` があり、どの列がどの列を参照するかは `references` に入ります。テーブルと列の id は、名前を変えても同じです。
+
+```ts file=tables.ts
+import { databaseOf, type Diagram } from 'meguri/react';
+
+export const listOf = (diagram: Diagram): string[] =>
+  databaseOf(diagram).tables.map(
+    ({ name, columns }) => `${name}: ${columns.map((column) => column.name).join(', ')}`,
+  );
+```
+
 ## 画像
 
 画像を入れるには、画像を貼り付けるか、ファイルを図の上にドロップするか、図形の一覧の「ファイルの画像か動画」から選びます。表示できる形式は PNG、JPEG、GIF、WebP、AVIF、SVG です。400 ピクセルより大きい画像はページの上では縮めて表示します。ファイルには元の画像がそのまま入るので、大きい画像を入れるとファイルも大きくなります。画像に書いた文字は画像の下に出ます。

@@ -4,6 +4,7 @@ import { stepStamp } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, type ReactNode } from '#jsx';
 
+import { cx } from './cx';
 import { dragIn, holdList } from './dragIn';
 import type { ClickEvent, PressEvent } from './events';
 import type { Canvas } from './useCanvas';
@@ -27,7 +28,7 @@ export function StepButton({ canvas, kind, children, className }: StepButtonProp
     <button
       ref={ref}
       type="button"
-      className={className}
+      className={cx('meguri-new-step', className)}
       onPointerDown={(event: PressEvent) => {
         const known = stage?.commands.stepKind(kind);
         if (stage === undefined || known === undefined) return;

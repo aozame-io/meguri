@@ -3,7 +3,7 @@ import { withDatum } from '../about';
 import { problemsIn, type DatabaseProblem } from '../database/checks';
 import { ON_DELETE, rowOfColumn, withNote, type ColumnKey, type ColumnText } from '../database/row';
 import {
-  databaseOf,
+  databaseIn,
   has,
   mainKeyOf,
   namesFor,
@@ -45,7 +45,7 @@ export type TableChosen = {
 export function dataTableCommands(editor: Editor, show: () => void) {
   let known: { things: Page['things']; found: Database } | undefined;
   const database = (page: Page = editor.page()): Database => {
-    if (known?.things !== page.things) known = { things: page.things, found: databaseOf(page) };
+    if (known?.things !== page.things) known = { things: page.things, found: databaseIn(page) };
     return known.found;
   };
   const chosen = (): TableChosen | undefined => {

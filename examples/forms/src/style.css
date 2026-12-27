@@ -32,6 +32,10 @@ header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+
+  a {
+    padding: var(--najimu-space-s);
+  }
 }
 
 .page,
@@ -84,7 +88,7 @@ label.row :is(input, select) {
 /* The list, the drawing and the settings beside each other, and below each other on a phone */
 .builder {
   display: grid;
-  grid-template: clamp(420px, 70vh, 640px) / 150px minmax(0, 1fr) 240px;
+  grid-template: clamp(420px, 100dvh - 300px, 800px) / 150px minmax(0, 1fr) 240px;
   gap: var(--najimu-space-m);
 }
 
@@ -156,9 +160,10 @@ dd {
   white-space: pre-wrap;
 }
 
-@media (width < 800px) {
+/* A tablet held upright, and a phone */
+@media (width < 1000px) {
   .builder {
-    grid-template: auto 460px auto / minmax(0, 1fr);
+    grid-template: auto clamp(420px, 55dvh, 720px) auto / minmax(0, 1fr);
   }
 
   .list {

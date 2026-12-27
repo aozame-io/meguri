@@ -4,7 +4,7 @@ import type { Diagram } from '../model';
 import {
   type Column,
   type Database,
-  databaseOf,
+  databaseIn,
   has,
   type DataTable,
   type Reference,
@@ -186,7 +186,7 @@ export type SqlOptions = {
 export function writeSql(diagram: Diagram, options: SqlOptions = {}): string {
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
-  const database = databaseOf(page);
+  const database = databaseIn(page);
   if (database.tables.length === 0)
     throw new DiagramError('there is no table of a database on the page');
   return sqlOf(database, options.dialect ?? 'postgres');

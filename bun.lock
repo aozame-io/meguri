@@ -92,6 +92,15 @@
         "react-dom": "19.3.1",
       },
     },
+    "packages/sample-app": {
+      "name": "@meguri-dev/sample-app",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@najimu/ui": "0.1.4",
+        "meguri": "workspace:*",
+        "preact": "11.3.0",
+      },
+    },
     "packages/shell": {
       "name": "@meguri-dev/shell",
       "version": "0.0.0",
@@ -179,6 +188,8 @@
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
 
     "@meguri-dev/demo": ["@meguri-dev/demo@workspace:packages/demo"],
+
+    "@meguri-dev/sample-app": ["@meguri-dev/sample-app@workspace:packages/sample-app"],
 
     "@meguri-dev/shell": ["@meguri-dev/shell@workspace:packages/shell"],
 

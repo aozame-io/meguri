@@ -143,7 +143,11 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
     holder.hold(next);
     next.commands.fit();
     next.appear();
+    // Its room changes, such as when a tablet is turned
+    const room = new ResizeObserver(() => next.commands.refit());
+    room.observe(host);
     return () => {
+      room.disconnect();
       holder.hold(undefined);
       next.destroy();
       places.clear();
