@@ -63,7 +63,8 @@ const largeChange = async (kept: ReturnType<typeof limitedStore>) => {
     applied: [...before.applied, made.id],
   });
   const snapshot = app.snapshots.snapshotOf(before, before.rows, { why: 'apply' });
-  const replace = () => store.replace(design, rows, { before: snapshot, made });
+  const changes = app.snapshots.changesOf(before.rows, rows);
+  const replace = () => store.replace(design, changes, { before: snapshot, made });
   return { table, before, replace, made, read: () => app.loading.load(store) };
 };
 

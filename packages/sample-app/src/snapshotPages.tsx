@@ -12,7 +12,7 @@ import {
   TextField,
 } from '@najimu/ui/preact';
 import type { Diagram } from 'meguri/preact';
-import { useId, useRef } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 
 import { Changes } from './changes';
 import { changesIn } from './draft';
@@ -20,7 +20,8 @@ import { Listing } from './listing';
 import { More } from './more';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
-import type { Snapshot } from './store';
+import { changesOf } from './snapshots';
+import type { Rows, Snapshot } from './store';
 import { tablesOf } from './tables';
 import { useDiagram } from './useDiagram';
 import { usersOf } from './users';
@@ -38,7 +39,6 @@ const BEFORE: Readonly<Record<Exclude<Snapshot['why'], 'hand'>, string>> = {
 const nameOf = ({ why, name = '' }: Snapshot): string => (why === 'hand' ? name : BEFORE[why]);
 const FORM = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
 const timeOf = ({ at }: Snapshot): string => FORM.format(new Date(at));
-const countOf = ({ rows }: Snapshot): string => String(Object.values(rows).flat().length);
 const SCOPE = say(
   'A snapshot has the tables and their rows. Boards, flows, views, the organization and cards on their way stay as they are when you go back.',
   'スナップショットに入るのは、テーブルの形とデータです。戻しても、ボード、フロー、ビュー、組織、途中のカードはそのままです。',
@@ -83,7 +83,7 @@ export function Snapshots({ kept }: Pick<PartProps, 'kept'>) {
           id: one.id,
           name: nameOf(one),
           href: linkTo({ ...LIST, more: [one.id] }),
-          says: [timeOf(one), countOf(one)],
+          says: [timeOf(one), String(one.size)],
         }))}
         none={say('There is no snapshot yet.', 'まだスナップショットがありません。')}
         renderMore={(id) => {
@@ -111,10 +111,11 @@ export function Snapshots({ kept }: Pick<PartProps, 'kept'>) {
 }
 
 /** What is in the rows now and was not then, or the other way round. */
-function rowChanges({ kept, tables }: PartProps, { rows }: Snapshot): string[] {
+function rowChanges({ kept, tables }: PartProps, rows: Rows): string[] {
+  const others = changesOf(kept.rows, rows);
   return tables.flatMap(({ id, title }) => {
     const [now, then] = [kept.rows[id] ?? [], rows[id]];
-    if (then === undefined || JSON.stringify(now) === JSON.stringify(then)) return [];
+    if (then === undefined || !Object.hasOwn(others, id)) return [];
     return now.length === then.length
       ? [say(`${title}: other values`, `「${title}」のデータの内容が変わります。`)]
       : [
@@ -129,8 +130,9 @@ function rowChanges({ kept, tables }: PartProps, { rows }: Snapshot): string[] {
 function Read({
   snapshot,
   database,
+  rows,
   ...props
-}: PartProps & { snapshot: Snapshot; database: Diagram }) {
+}: PartProps & { snapshot: Snapshot; database: Diagram; rows: Rows }) {
   const { kept, user, tables, go } = props;
   const dialog = useId();
   const changes = [
@@ -138,7 +140,7 @@ function Read({
     ...lostIn(kept.views, tables, tablesOf(database)).map(
       (text) => ({ kind: 'gone', text }) as const,
     ),
-    ...rowChanges(props, snapshot).map((text) => ({ kind: 'other', text }) as const),
+    ...rowChanges(props, rows).map((text) => ({ kind: 'other', text }) as const),
   ];
   const known = new Set(tablesOf(database).map(({ id }) => id));
   const missing = tables
@@ -184,15 +186,53 @@ function Read({
         tone="primary"
         onConfirm={() => {
           go(LIST);
-          void kept.restore(database, snapshot, user?.name);
+          void kept.restore(database, rows, { applied: snapshot.applied, by: user?.name });
         }}
       />
     </>
   );
 }
 
+/** Only the snapshot that is opened brings its rows here. */
+function useRows({ kept, snapshot: { id } }: PartProps & { snapshot: Snapshot }) {
+  const { rowsOfSnapshot } = kept;
+  const [rows, setRows] = useState<Rows>();
+  const [hasFailed, setHasFailed] = useState(false);
+  useEffect(() => {
+    let isLeft = false;
+    const start = async (): Promise<void> => {
+      try {
+        const read = await rowsOfSnapshot(id);
+        if (!isLeft) setRows(read);
+      } catch (error) {
+        console.error(error);
+        if (!isLeft) setHasFailed(true);
+      }
+    };
+    void start();
+    return () => {
+      isLeft = true;
+    };
+  }, [rowsOfSnapshot, id]);
+  return { rows, hasFailed };
+}
 export function OneSnapshot(props: PartProps & { snapshot: Snapshot }) {
   const { database: text } = props.snapshot;
   const database = useDiagram(text);
-  return database === undefined ? null : <Read {...props} database={database} />;
+  const { rows, hasFailed } = useRows(props);
+  if (hasFailed)
+    return (
+      <>
+        <Head back={linkTo(LIST)} title={nameOf(props.snapshot)} />
+        <Notice tone="danger" alert>
+          {say(
+            'It could not be read. Open it again.',
+            '読み込めませんでした。開き直してください。',
+          )}
+        </Notice>
+      </>
+    );
+  return database === undefined || rows === undefined ? null : (
+    <Read {...props} database={database} rows={rows} />
+  );
 }

@@ -1,9 +1,11 @@
 /** All of it in this browser (IndexedDB). Nothing is sent. */
-import type { Design, Fresh, Migration, Row, Run, Snapshot, Store } from './store';
+import type { Design, Fresh, Migration, Row, Rows, Run, Snapshot, Store } from './store';
 
 const [DESIGN, ROWS, COUNTS, RUNS] = ['design', 'rows', 'counts', 'runs'];
 const [SNAPSHOTS, MIGRATIONS] = ['snapshots', 'migrations'];
 type Kept = Row & { readonly table: string };
+type KeptSnapshot = Omit<Snapshot, 'size'> & { readonly rows: Rows };
+const plain = ({ table: _table, ...row }: Kept): Row => row;
 
 const asked = <T>(request: IDBRequest): Promise<T> => {
   const { promise, resolve, reject } = Promise.withResolvers<T>();
@@ -52,6 +54,17 @@ const added = (all: IDBTransaction, fresh: readonly Fresh[]): Promise<Row[]> =>
     return [...rows, row];
   }, Promise.resolve([]));
 
+/** A copy of all rows, in the same transaction as what comes after it. */
+const copied = async (
+  all: IDBTransaction,
+  { size: _size, ...snapshot }: Snapshot,
+): Promise<void> => {
+  const kept = await asked<Kept[]>(all.objectStore(ROWS).getAll());
+  const tables = Map.groupBy(kept, ({ table }) => table);
+  const rows = Object.fromEntries([...tables].map(([table, own]) => [table, own.map(plain)]));
+  all.objectStore(SNAPSHOTS).put({ ...snapshot, rows } satisfies KeptSnapshot);
+};
+
 export function browserStore(name: string): Store {
   let opening: Promise<IDBDatabase> | undefined;
   const start = async (names: string[], mode: IDBTransactionMode): Promise<IDBTransaction> => {
@@ -80,20 +93,22 @@ export function browserStore(name: string): Store {
     },
     async replace(design, rows, { before, made }) {
       const all = await start([DESIGN, ROWS, COUNTS, SNAPSHOTS, MIGRATIONS], 'readwrite');
+      await copied(all, before);
       all.objectStore(DESIGN).put(design, DESIGN);
-      all.objectStore(SNAPSHOTS).put(before);
       if (made) all.objectStore(MIGRATIONS).put(made);
-      Object.entries(rows).forEach(([table, own]) => {
-        all.objectStore(ROWS).delete(ofTable(table));
-        own.forEach((row) => {
+      Object.entries(rows).forEach(([table, { put, gone }]) => {
+        gone.forEach((id) => {
+          all.objectStore(ROWS).delete([table, id]);
+        });
+        put.forEach((row) => {
           all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
         });
       });
       const counts = all.objectStore(COUNTS);
       await Promise.all(
-        Object.entries(rows).map(async ([table, own]) => {
+        Object.entries(rows).map(async ([table, { put }]) => {
           const count = (await asked<number | undefined>(counts.get(table))) ?? 0;
-          const highest = highestOf(own);
+          const highest = highestOf(put);
           if (highest > count) counts.put(highest, table);
         }),
       );
@@ -106,12 +121,20 @@ export function browserStore(name: string): Store {
     },
     async readSnapshots() {
       const all = await start([SNAPSHOTS], 'readonly');
-      const kept = await asked<Snapshot[]>(all.objectStore(SNAPSHOTS).getAll());
-      return kept.toSorted((a, b) => a.at.localeCompare(b.at));
+      const kept = await asked<KeptSnapshot[]>(all.objectStore(SNAPSHOTS).getAll());
+      return kept
+        .map(({ rows, ...one }) => Object.assign(one, { size: Object.values(rows).flat().length }))
+        .toSorted((a, b) => a.at.localeCompare(b.at));
     },
-    async putSnapshot(snapshot) {
-      const all = await start([SNAPSHOTS], 'readwrite');
-      all.objectStore(SNAPSHOTS).put(snapshot);
+    async rowsOfSnapshot(id) {
+      const all = await start([SNAPSHOTS], 'readonly');
+      const kept = await asked<KeptSnapshot | undefined>(all.objectStore(SNAPSHOTS).get(id));
+      if (kept === undefined) throw new Error('there is no such snapshot');
+      return kept.rows;
+    },
+    async takeSnapshot(snapshot) {
+      const all = await start([ROWS, SNAPSHOTS], 'readwrite');
+      await copied(all, snapshot);
       await finished(all);
     },
     async removeSnapshot(id) {
@@ -122,9 +145,7 @@ export function browserStore(name: string): Store {
     async rowsOf(table) {
       const all = await start([ROWS], 'readonly');
       const kept = await asked<Kept[]>(all.objectStore(ROWS).getAll(ofTable(table)));
-      return kept
-        .map(({ table: _table, ...row }): Row => row)
-        .toSorted((a, b) => Number(a.id) - Number(b.id));
+      return kept.map(plain).toSorted((a, b) => Number(a.id) - Number(b.id));
     },
     async addRow(fresh) {
       const all = await start([ROWS, COUNTS], 'readwrite');

@@ -85,7 +85,14 @@ export type Design = {
 
 /** The rows of the tables, by the ids of these. */
 export type Rows = Readonly<Record<string, readonly Row[]>>;
-/** The database as it was at one time: its tables, and all that was in them. */
+/** What becomes other rows in a table. All else stays as it is. */
+export type RowChanges = {
+  /** New rows, and those with other values. */
+  readonly put: readonly Row[];
+  /** The ids of those that go. */
+  readonly gone: readonly string[];
+};
+/** The database as it was at one time: its tables. The store keeps their rows with it, which can be many. */
 export type Snapshot = {
   readonly id: string;
   /** As an ISO text. */
@@ -96,7 +103,8 @@ export type Snapshot = {
   /** Who used the app then. */
   readonly by?: string | undefined;
   readonly database: string;
-  readonly rows: Rows;
+  /** How many rows it has. */
+  readonly size: number;
   /** The migrations that it had. */
   readonly applied?: readonly string[] | undefined;
 };
@@ -130,20 +138,21 @@ export type Store = {
   /** With the migrations that made it what it is: all of it or nothing. */
   readonly writeDesign: (design: Design, made?: readonly Migration[]) => Promise<void>;
   /**
-   * Another database with the rows that it has then, and what it was before: all of it or nothing. The rows are all of those tables,
-   * and none for a table that is gone. New rows never get a number that one had before.
-   * It can be more than one transaction takes: then the new rows go beside the old ones, and one last write makes them those of now.
+   * Another database, with what that changes in the rows, by the ids of the tables: all of it or nothing. First it takes the snapshot
+   * `before`, as `takeSnapshot` does. New rows never get a number that one had before.
    */
   readonly replace: (
     design: Design,
-    rows: Rows,
+    rows: Readonly<Record<string, RowChanges>>,
     kept: { readonly before: Snapshot; readonly made?: Migration },
   ) => Promise<void>;
   /** In the order of their numbers. */
   readonly readMigrations: () => Promise<readonly Migration[]>;
-  /** From the oldest on. */
+  /** From the oldest on, without their rows. */
   readonly readSnapshots: () => Promise<readonly Snapshot[]>;
-  readonly putSnapshot: (snapshot: Snapshot) => Promise<void>;
+  readonly rowsOfSnapshot: (id: string) => Promise<Rows>;
+  /** Keeps it with a copy of all rows that are there now. The store makes the copy, so none of them has to come here. */
+  readonly takeSnapshot: (snapshot: Snapshot) => Promise<void>;
   readonly removeSnapshot: (id: string) => Promise<void>;
   /** In the order of their ids. */
   readonly rowsOf: (table: string) => Promise<readonly Row[]>;

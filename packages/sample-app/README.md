@@ -31,9 +31,9 @@ writes it to `dist/sample`. It needs a server, such as `bunx serve dist/sample`.
 The pages know only the `Store` of [`src/store.ts`](src/store.ts). Now that is [`src/browserStore.ts`](src/browserStore.ts), which keeps all in this browser (IndexedDB).
 To use a server, write another `Store` and name it in [`src/main.tsx`](src/main.tsx). All of its functions are asynchronous and may fail, and what goes through them is plain JSON.
 
-That server may have any DB, with SQL or without. The app itself joins tables, checks what is required, unique or referred to, and moves the rows, so the DB only has to keep items by a key. `replace` changes all rows at once, which is more than one transaction can take in some DBs (100 items in DynamoDB): write the new rows beside the old ones, and then let one small write say which are those of now. [`tests/limitedStore.ts`](tests/limitedStore.ts) does so on a DB with such limits, and the tests stop it half way.
+That server may have any DB, with SQL or without. The app itself joins tables, checks what is required, unique or referred to, and moves the rows, so the DB only has to keep items by a key. `replace` gets only the rows that a change of the tables makes different, and the ids of those that go, so a new field with nothing in it writes none. In a relational DB it is one transaction, and the snapshot before it is a copy that the DB makes itself (`INSERT … SELECT`). It can still be more than one transaction takes in some DBs (100 items in DynamoDB): write the new rows beside the old ones, and then let one small write say which are those of now. [`tests/limitedStore.ts`](tests/limitedStore.ts) does so on a DB with such limits, and the tests stop it half way.
 
-What the app does not have yet: it reads all rows when it starts, and it does not see what others write meanwhile. Both matter with many rows or people, whatever the DB is.
+What the app does not have yet: it reads all rows when it starts (those of the snapshots only when one is opened), and it does not see what others write meanwhile. Both matter with many rows or people, whatever the DB is.
 
 People keep what they made when the app gets newer. After a change of the kept form, raise `VERSION` in [`src/upgrade.ts`](src/upgrade.ts) and add the step that brings what was kept before; do not rename the store.
 
