@@ -13,8 +13,10 @@ type Props = {
   onAnswers: (answers: Answers) => void;
   /** With the answers to what was asked in the end. */
   onSave: (answers: Answers) => void;
+  /** Leaves one that was saved as it was. */
+  onLeave: (() => void) | undefined;
 };
-export function Filling({ form, answers, onAnswers, onSave }: Props) {
+export function Filling({ form, answers, onAnswers, onSave, onLeave }: Props) {
   const [at, setAt] = useState('');
   const [isChecked, setChecked] = useState(false);
   const pageRef = useRef<HTMLFormElement>(null);
@@ -90,8 +92,17 @@ export function Filling({ form, answers, onAnswers, onSave }: Props) {
           />
         )}
       </FormFields>
-      <div className="row">
-        {place > 0 && <Button onClick={() => go(pages[place - 1]?.id ?? '')}>{BACK}</Button>}
+      <div className="ends">
+        {onLeave !== undefined && (
+          <Button quiet onClick={onLeave}>
+            {say('Cancel', 'やめる')}
+          </Button>
+        )}
+        {place > 0 && (
+          <Button quiet onClick={() => go(pages[place - 1]?.id ?? '')}>
+            {BACK}
+          </Button>
+        )}
         <Button type="submit" tone="primary">
           {place === pages.length - 1 ? say('Save', '保存') : say('Next', '次へ')}
         </Button>

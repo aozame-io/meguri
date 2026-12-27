@@ -1,5 +1,5 @@
 /** What was filled in, as a board lists it: a table, and where there is no room for one a card for each. */
-import { DataTable, type Column } from '@najimu/ui/react';
+import { DataTable, SegmentedControl, type Column } from '@najimu/ui/react';
 import type { Diagram } from 'meguri/react';
 
 import { entriesOn, shownIn, valueOf, type Board, type BoardColumn } from './board';
@@ -17,6 +17,25 @@ const FILTERS: Readonly<Record<string, Column<Entry>['filter']>> = {
 };
 const shown = ({ part }: BoardColumn, { answers, at }: Entry): string =>
   part === undefined ? momentOf(at) : saidOf(part, answers[part.id]);
+
+type ChoiceProps = {
+  boards: readonly Board[];
+  chosen: Board;
+  onChoose: (id: string) => void;
+};
+export const BoardChoice = ({ boards, chosen, onChoose }: ChoiceProps) =>
+  boards.length < 2 ? (
+    <h2>{chosen.name}</h2>
+  ) : (
+    <div className="choice">
+      <SegmentedControl
+        label={say('Board', '一覧')}
+        items={boards.map(({ id, name }) => ({ id, title: name }))}
+        value={chosen.id}
+        onChange={onChoose}
+      />
+    </div>
+  );
 
 type Props = {
   board: Board;

@@ -1,14 +1,4 @@
-import {
-  Button,
-  FormField,
-  Heading,
-  ja,
-  SegmentedControl,
-  TabPanel,
-  Tabs,
-  TextField,
-  UiProvider,
-} from '@najimu/ui/react';
+import { ja, SegmentedControl, TabPanel, Tabs, UiProvider } from '@najimu/ui/react';
 import { lazy, Suspense, use, useMemo, useState } from 'react';
 
 import { newBoard } from './board';
@@ -31,8 +21,8 @@ const PARTS = [
 ] as const;
 type Part = (typeof PARTS)[number]['id'];
 const LAYOUTS = [
-  { id: 'screen', title: say('For the screen', '画面の並び') },
-  { id: 'sheet', title: say('On paper', '印刷の並び') },
+  { id: 'screen', title: say('Screen', '画面') },
+  { id: 'sheet', title: say('Paper', '印刷') },
   { id: 'boards', title: say('Boards', '一覧') },
 ] as const;
 const WIDTHS = [
@@ -63,24 +53,23 @@ function FormMaker() {
   const views = {
     make: () => {
       const choice = (
-        <SegmentedControl
-          label={say('What is laid out', '並び')}
-          items={LAYOUTS}
-          value={layout}
-          onChange={setLayout}
-        />
+        <>
+          <input
+            className="name"
+            aria-label={say('Name of the form', 'フォームの名前')}
+            value={title}
+            onChange={(event) => change({ title: event.currentTarget.value })}
+          />
+          <SegmentedControl
+            label={say('What is laid out', '並び')}
+            items={LAYOUTS}
+            value={layout}
+            onChange={setLayout}
+          />
+        </>
       );
       return (
         <>
-          <FormField label={say('Name of the form', 'フォームの名前')}>
-            {(control) => (
-              <TextField
-                {...control}
-                value={title}
-                onChange={(event) => change({ title: event.currentTarget.value })}
-              />
-            )}
-          </FormField>
           {layout === 'screen' && (
             <Maker diagram={form} onChange={(next) => change({ form: next })}>
               {choice}
@@ -114,8 +103,9 @@ function FormMaker() {
       );
     },
     fill: () => (
-      <>
-        <div className="row">
+      <div className="page stack">
+        <div className="bar">
+          <h2>{old === undefined ? title : say(`Change: ${title}`, `${title}を入力し直す`)}</h2>
           <div className="widths">
             <SegmentedControl
               label={say('How wide', '見る幅')}
@@ -124,24 +114,24 @@ function FormMaker() {
               onChange={setWidth}
             />
           </div>
-          {old !== undefined && (
-            <Button
-              onClick={() => {
-                setOld(undefined);
-                setAnswers({});
-              }}
-            >
-              {say('Leave it as it was', '変更をやめる')}
-            </Button>
-          )}
         </div>
-        <div className="stack" style={{ maxWidth: WIDTHS.find(({ id }) => id === width)?.width }}>
-          <Heading level={2}>{title}</Heading>
+        <div
+          className="tried stack"
+          style={{ maxWidth: WIDTHS.find(({ id }) => id === width)?.width }}
+        >
           <Filling
             key={old?.id}
             form={old?.form ?? form}
             answers={answers}
             onAnswers={setAnswers}
+            onLeave={
+              old &&
+              (() => {
+                setOld(undefined);
+                setAnswers({});
+                setPart('read');
+              })
+            }
             onSave={(all) => {
               const { id, at } = old ?? { id: crypto.randomUUID(), at: Date.now() };
               const entry: Entry = { id, at, form: old?.form ?? form, answers: all };
@@ -157,7 +147,7 @@ function FormMaker() {
             }}
           />
         </div>
-      </>
+      </div>
     ),
     read: () => (
       <Reading
@@ -181,28 +171,30 @@ function FormMaker() {
     ),
   };
   return (
-    <main>
+    <>
       <header>
         <h1>{NAME}</h1>
+        <Tabs
+          id="part"
+          label={say('Pages', 'ページ')}
+          items={PARTS}
+          selected={part}
+          onSelect={setPart}
+        />
         <a href={lang === 'ja' ? '?lang=en' : '?lang=ja'} lang={lang === 'ja' ? 'en' : 'ja'}>
           {say('日本語', 'English')}
         </a>
       </header>
-      <Tabs
-        id="part"
-        label={say('Pages', 'ページ')}
-        items={PARTS}
-        selected={part}
-        onSelect={setPart}
-      />
-      <TabPanel tabs="part" selected={part}>
-        <div className="stack">
-          <Suspense fallback={<p>{say('Loading…', '読み込んでいます…')}</p>}>
-            {views[part]()}
-          </Suspense>
-        </div>
-      </TabPanel>
-    </main>
+      <main>
+        <TabPanel tabs="part" selected={part}>
+          <div className="stack">
+            <Suspense fallback={<p>{say('Loading…', '読み込んでいます…')}</p>}>
+              {views[part]()}
+            </Suspense>
+          </div>
+        </TabPanel>
+      </main>
+    </>
   );
 }
 

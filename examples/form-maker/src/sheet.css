@@ -8,6 +8,7 @@
 .scaled {
   display: grid;
   gap: var(--najimu-space-m);
+  justify-content: center;
 }
 
 .sheet {
