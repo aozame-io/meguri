@@ -9,7 +9,7 @@ An app made with `meguri`, to grow here and to get a repository of its own later
   Before it is applied, it runs on a copy of the rows (`src/trial.ts`), and it can be applied only when that worked: the page shows each value before and after, or what a DB would not take.
   What goes by itself is moved by itself (`src/migrate.ts`). For the rest there is JavaScript: `up(db, old)` gets the rows in their new form and as they were, by the names in the DB, and changes or returns them. It runs in a worker in a sandboxed frame (`src/sandbox.ts`), so it reaches neither the network, nor the store, nor the page, and it is stopped after 5 seconds.
   The newest one can be taken back, and applied again: what was filled in since stays. That goes by itself unless data went away or code moved it; then the code needs `down(db, old)` too. The trial says beforehand whether the way back is there, and how many values do not come back as they were.
-  Its page also has it as SQL for PostgreSQL, there and back (`writeSqlChanges` of meguri): the change of the tables, without what the JavaScript does.
+  Nothing of this asks for SQL. Its page has the migration as a file for any DB (`src/plainMigration.ts`): the tables before and after, with what each table and column was called, and the JavaScript. For PostgreSQL it can be had as SQL too (`writeSqlChanges` of meguri), without what the JavaScript does.
   A **snapshot** is the other way back, with all data as it was: it keeps the tables and their rows, to look at and to go back to. One is taken by itself before tables are changed or deleted, and before going back; the newest ten of those stay. Boards, flows, views and the organization are not in it.
 - **Boards**: a board has fields and buttons, put beside each other by dragging. It knows no table: a button only begins a flow. Numbers, charts and rows of the DB can stand on it too, which makes it a dashboard. A table gets one in one press. The rows on a board can be sorted, picked and pressed: each opens on a board of its own, where the fields say what is in the DB.
 - **Flows**: a flow says what happens when a button is pressed: who approves it, also by a number such as the amount, and in which table it is saved. A field goes into the column of the same name. What is on its way is shown as cards.
@@ -27,6 +27,10 @@ writes it to `dist/sample`. It needs a server, such as `bunx serve dist/sample`.
 
 The pages know only the `Store` of [`src/store.ts`](src/store.ts). Now that is [`src/browserStore.ts`](src/browserStore.ts), which keeps all in this browser (IndexedDB).
 To use a server, write another `Store` and name it in [`src/main.tsx`](src/main.tsx). All of its functions are asynchronous and may fail, and what goes through them is plain JSON.
+
+That server may have any DB, with SQL or without. The app itself joins tables, checks what is required, unique or referred to, and moves the rows, so the DB only has to keep items by a key. `replace` changes all rows at once, which is more than one transaction can take in some DBs (100 items in DynamoDB): write the new rows beside the old ones, and then let one small write say which are those of now. [`tests/limitedStore.ts`](tests/limitedStore.ts) does so on a DB with such limits, and the tests stop it half way.
+
+What the app does not have yet: it reads all rows when it starts, and it does not see what others write meanwhile. Both matter with many rows or people, whatever the DB is.
 
 People keep what they made when the app gets newer. After a change of the kept form, raise `VERSION` in [`src/upgrade.ts`](src/upgrade.ts) and add the step that brings what was kept before; do not rename the store.
 

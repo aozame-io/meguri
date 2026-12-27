@@ -230,7 +230,9 @@ describe('with any store', () => {
   });
 
   test('says so when the store fails, and shows what it still has', async () => {
-    const { state } = await start();
+    const kept = memoryStore();
+    await start(kept);
+    const { state } = kept;
     await follow();
     const hasFailed = (): boolean => one('main').textContent.includes('could not be kept');
     const told = spyOn(console, 'error').mockImplementation(() => undefined);
