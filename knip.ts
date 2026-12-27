@@ -13,7 +13,7 @@ export default {
   },
   workspaces: {
     '.': {
-      // oxfmt.config.ts は bun fmt が、dev-tools.config.ts は dev-tools が読む
+      // oxfmt.config.ts は bun fmt が、dev-tools.config.ts は dev-tools が、sodatsu.config.ts は site.yml の Sodatsu が読む
       entry: ['scripts/*.ts', 'tests/**/*.test.ts', '*.config.ts'],
       project: ['*.ts', 'scripts/**/*.ts', 'tests/**/*.ts'],
       // packages/meguri/tests/sampleApp.ts が、試験のアプリに名前で入れる
