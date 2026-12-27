@@ -9,6 +9,7 @@ import { Field } from './field';
 import { waitsFor } from './flow';
 import { fieldOf, fieldsOn, isShown } from './form';
 import type { PartProps } from './part';
+import type { Seen } from './rowsPart';
 import { begun, stuckAt } from './run';
 import { Shown } from './shown';
 import type { Run, Values } from './store';
@@ -21,10 +22,12 @@ type Props = Pick<PartProps, 'kept' | 'tables' | 'library'> & {
   board: Board;
   /** The one that was sent back, to be changed here. */
   run?: Run;
+  /** A row was pressed that a board shows. */
+  onSee?: (seen: Seen) => void;
   /** It went on its way. */
   onDone?: () => void;
 };
-export function Filling({ id, board, run, kept, tables, library, onDone }: Props) {
+export function Filling({ id, board, run, kept, tables, library, onSee, onDone }: Props) {
   const [wrong, setWrong] = useState<Values>({});
   const [says, setSays] = useState('');
   /** How often it was used: after each time the fields are empty again. */
@@ -80,7 +83,13 @@ export function Filling({ id, board, run, kept, tables, library, onDone }: Props
           if (isShown(part))
             return (
               <div className="shown">
-                <Shown part={part} tables={tables} library={library} />
+                <Shown
+                  part={part}
+                  tables={tables}
+                  library={library}
+                  boards={kept.boards}
+                  {...(onSee !== undefined && { onSee })}
+                />
               </div>
             );
           const field = fieldOf(part);

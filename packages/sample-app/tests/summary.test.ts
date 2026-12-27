@@ -78,6 +78,35 @@ describe('what is shown of the database', () => {
     expect(summary.chartOf(ask('nothing'), 'bar', library)).toBeUndefined();
     expect(summary.chartOf(ask('day'), 'bar', known([]))).toBeUndefined();
   });
+  test('is only of the rows with a value, by the month for a day', () => {
+    const library = known(rows);
+    const only = (where: string, is: string) =>
+      summary.askedBy(
+        { table: orders.id, way: 'sum', of: idOf(orders, 'total'), where: idOf(orders, where), is },
+        shop,
+      );
+    expect(summary.totalOf(only('state', 'open'), library)).toBe(0.3);
+    expect(summary.totalOf(only('day', '2026-02'), library)).toBe(5);
+    const day = orders.fields.find(({ title }) => title === 'day');
+    expect(day && summary.groupsIn(orders, day, library).map(([key]) => key)).toEqual([
+      '',
+      '2025-11',
+      '2026-02',
+    ]);
+  });
+  test('is sorted, with what is empty at the end, and hides columns', () => {
+    const library = known(rows);
+    const sorted = (data: Record<string, string>) =>
+      summary
+        .sortedBy(summary.askedBy({ table: orders.id, ...data }, shop), library)
+        .map(({ id }) => id);
+    const sort = idOf(orders, 'total');
+    expect(sorted({})).toEqual(['3', '2', '1', '0']);
+    expect(sorted({ sort })).toEqual(['0', '2', '1', '3']);
+    expect(sorted({ sort, down: 'true' })).toEqual(['1', '2', '0', '3']);
+    const { shows } = summary.askedBy({ table: orders.id, hides: sort }, shop);
+    expect(shows.map(({ title }) => title)).toEqual(['state', 'day']);
+  });
   test('makes a board that is complete', () => {
     const state = idOf(orders, 'state');
     const twice = ['1', '2'].map((id) => rowOf(id, { [state]: 'open' }));

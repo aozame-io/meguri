@@ -272,7 +272,7 @@ export async function seed(store: Store): Promise<void> {
       },
       summary: {
         name: say('Expenses at a glance', '経費のまとめ'),
-        form: writeDiagram(dashboardFor(expenses)),
+        form: writeDiagram(dashboardFor(expenses, [], 'claims')),
       },
       members: { name: say('Add a member', '社員の登録'), form: boardOfMembers() },
     },

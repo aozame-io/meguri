@@ -18,7 +18,7 @@ import { boardFor, BUTTON, fieldOf, isShown, PARTS, rulesOfBoard } from './form'
 import { OneOf } from './oneOf';
 import type { PartProps } from './part';
 import { Shown } from './shown';
-import { ShownSettings } from './shownSettings';
+import { ShownSettings, type ShownSettingsProps } from './shownSettings';
 import type { Library, Table } from './tables';
 import type { Flow } from './useKept';
 import { CANVAS_WORDS, CHOOSE, DELETE, say } from './words';
@@ -28,8 +28,20 @@ type Known = Pick<PartProps, 'tables' | 'onEdit'> & {
   /** Makes a flow, with a table for the fields of the board where it is to save them. Returns its id. */
   onFlow: (isSaving: boolean) => string;
   onTable: (title: string) => string;
+  boards: ShownSettingsProps['boards'];
+  onBoard: ShownSettingsProps['onBoard'];
 };
-function Settings({ canvas, tables, flows, onFlow, onTable, onEdit }: Known & { canvas: Canvas }) {
+type SettingsProps = Known & { canvas: Canvas; library: Library };
+function Settings({
+  canvas,
+  tables,
+  library,
+  flows,
+  onFlow,
+  onTable,
+  onEdit,
+  ...rest
+}: SettingsProps) {
   const { chosen, change, remove, columns = 1, problems } = canvas;
   if (chosen === undefined || !('kind' in chosen)) return <Problems canvas={canvas} />;
   const { text, data, span = 1 } = chosen;
@@ -54,6 +66,9 @@ function Settings({ canvas, tables, flows, onFlow, onTable, onEdit }: Known & { 
           kind={chosen.kind}
           data={data}
           tables={tables}
+          library={library}
+          {...rest}
+          onEdit={onEdit}
           onChange={(next) => change({ data: next })}
         />
       )}
@@ -210,7 +225,7 @@ export function BoardMaker({ diagram, library, onChange, ...known }: Props) {
           content={(step) => onBoard(tables, library, step)}
         />
         <div className="settings">
-          <Settings key={canvas.chosen?.id} canvas={canvas} {...known} />
+          <Settings key={canvas.chosen?.id} canvas={canvas} library={library} {...known} />
         </div>
       </div>
     </>
