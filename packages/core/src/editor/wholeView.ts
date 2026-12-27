@@ -23,17 +23,35 @@ export function wholeView(editor: Editor, screen: () => Size) {
   const refit = (): void => {
     if (editor.state().view === whole) fit();
   };
-  /** Whether nothing of the page is in sight, so that somebody has to be led back to it. */
-  const isLost = (): boolean => {
+  /** Whether nothing of the page is in sight. */
+  const isOut = (): boolean => {
     const { order, placed, lines } = editor.scene();
     const size = screen();
     if (size.width === 0 || size.height === 0) return false;
     const sight = sightOf(editor.state().view, size);
-    const boxes = order.flatMap(({ id }) => {
+    const boxOf = ({ id }: { id: string }) => {
       const shape = placed.get(id);
-      return boxAround(shape ? cornersOn(shape) : (lines.get(id)?.points ?? [])) ?? [];
+      return boxAround(shape ? cornersOn(shape) : (lines.get(id)?.points ?? []));
+    };
+    // Mostly one of the first is there, and the others are not looked at
+    const isSeen = order.some((thing) => {
+      const box = boxOf(thing);
+      return box !== undefined && meets(box, sight);
     });
-    return boxes.length > 0 && !boxes.some((box) => meets(box, sight));
+    return !isSeen && order.some((thing) => boxOf(thing) !== undefined);
   };
-  return { fit, refit, isLost };
+  let isLost = false;
+  return {
+    fit,
+    refit,
+    /** Looks whether the drawing is lost, whenever it was drawn anew. */
+    look(): void {
+      isLost = isOut();
+    },
+    /**
+     * Whether nothing of the page was in sight when it was last drawn, so that somebody has to be led back to it. What the app draws in
+     * between has the same answer, or it would not see that it changes.
+     */
+    isLost: (): boolean => isLost,
+  };
 }
