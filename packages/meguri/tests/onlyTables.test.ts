@@ -109,3 +109,24 @@ test('whoever pulls at a column pulls the table', async () => {
   await drag(thing(row), [at(400), at(700), at(900)], { altKey: true });
   expect(database().tables).toHaveLength(3);
 });
+
+test('without room for both, the keyboard goes along to the column and back', async () => {
+  const { database } = await start();
+  const [users] = database().tables;
+  const box = thing(users?.id ?? '');
+  pointer('pointerdown', box, onScreen(20, 10));
+  pointer('pointerup', canvas(), onScreen(20, 10));
+  await flush();
+  const name = () => one('aside [aria-label="Columns of the table"] li:last-child button');
+  // No stylesheet is there to put the table out of sight
+  const side = name().closest('section')?.parentElement;
+  if (!side) throw new Error('no table in the panel');
+  side.style.display = 'none';
+  name().focus();
+  name().click();
+  await flush();
+  expect(document.activeElement?.textContent).toBe('Back to the table');
+  side.style.display = '';
+  await click('Back to the table');
+  expect(document.activeElement).toBe(name());
+});
