@@ -32,6 +32,10 @@ export type StageOptions = {
   onComment?: (place: CommentPlace) => void;
   /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
   screens?: Screens;
+  /** What the app draws in the place of each step of a workflow, by the id of the step. It is seen and not used: a press is for the step. One without a child leaves the step as it is drawn. */
+  stepContent?: (id: string) => HTMLElement;
+  /** Whether only steps come to the page: then a double click beside them begins no text. */
+  onlySteps?: () => boolean;
   /** Whether videos play in their shapes. It needs `screens`, among which they lie. */
   films?: boolean;
   /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */
@@ -69,6 +73,8 @@ export type Stage = {
   appear: () => void;
   /** The look of the letters that are chosen in the field for a text, and the place of the buttons for it. */
   letters: Pick<Typing, 'barOn' | 'change'>;
+  /** Gives the keyboard to the drawing. */
+  focus: () => void;
   destroy: () => void;
 };
 

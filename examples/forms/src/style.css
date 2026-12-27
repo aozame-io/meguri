@@ -1,0 +1,102 @@
+:root {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button[aria-pressed="true"] {
+  font-weight: bold;
+}
+
+/* The list, the drawing and the settings beside each other, and below each other on a phone */
+.builder {
+  display: grid;
+  grid-template: 560px / 150px minmax(0, 1fr) 240px;
+  gap: 16px;
+}
+
+.list,
+.settings {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.field {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 4px;
+}
+
+.field > :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  font: inherit;
+  resize: none;
+}
+
+/* In the builder */
+.meguri-canvas .field {
+  padding: 8px;
+}
+
+.card {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  padding: 8px 12px;
+}
+
+/* The columns that the form has in the builder. A phone has room for one */
+.form {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 16px;
+  max-width: 600px;
+}
+
+.form > div {
+  grid-column: span var(--span);
+}
+
+.form textarea {
+  min-height: 88px;
+}
+
+@media (width < 700px) {
+  .builder {
+    grid-template: auto 420px auto / minmax(0, 1fr);
+  }
+
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form > div {
+    grid-column: auto;
+  }
+}

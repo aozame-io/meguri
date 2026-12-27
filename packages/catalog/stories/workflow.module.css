@@ -4,3 +4,42 @@
   gap: var(--najimu-space-2xs);
   font-size: var(--najimu-text-s);
 }
+
+/* A page of the app around the drawing of a form */
+.builder {
+  display: grid;
+  grid-template: 640px / 140px minmax(0, 1fr) 220px;
+  gap: var(--najimu-space-s);
+
+  /* Below each other on a phone */
+  @media (width < 48rem) {
+    grid-template: auto 480px / minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: grid;
+  gap: var(--najimu-space-xs);
+  align-content: start;
+  font-size: var(--najimu-text-s);
+}
+
+.add {
+  padding: var(--najimu-space-xs);
+  color: inherit;
+  text-align: start;
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: var(--najimu-radius-s);
+}
+
+.add:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.asked {
+  box-sizing: border-box;
+  align-content: center;
+  padding: var(--najimu-space-xs);
+}

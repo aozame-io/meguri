@@ -182,10 +182,11 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
   };
   const telling = tellingCommands(editor, { stamp: stampBelow, isInSight, bring });
+  const toAdd = addingCommands(editor, adding);
   const pasting = pasteInto(editor, { ...adding, isMain });
 
   return {
-    ...addingCommands(editor, adding),
+    ...toAdd,
     ...arranging(editor),
     ...bendCommands(editor),
     ...combineCommands(editor),
@@ -222,7 +223,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...unpackCommands(editor),
     ...askCommands(editor),
     ...variantCommands(editor, show),
-    ...workflowCommands(editor, options.workflow),
+    ...workflowCommands(editor, options.workflow, { ...adding, ...toAdd }),
     ...zoomCommands(editor, screen),
     show,
     order,

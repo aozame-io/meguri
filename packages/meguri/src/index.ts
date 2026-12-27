@@ -6,6 +6,9 @@ export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
 export type { AppMenuItem, MenuItemsOf, MenuPlace } from './appMenu';
 export type { ColorChoice } from './swatches';
+export { DiagramCanvas, type DiagramCanvasProps } from './diagramCanvas';
+export { StepButton, type StepButtonProps } from './stepButton';
+export { useCanvas, type Canvas } from './useCanvas';
 export { DiagramView, type DiagramViewProps } from './diagramView';
 export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export {
@@ -19,6 +22,7 @@ export {
   DIAGRAM_FILES,
   DiagramError,
   type DiagramFormat,
+  diagramFromForm,
   diagramFromText,
   diagramFromWorkflow,
   drawGif,
@@ -28,10 +32,15 @@ export {
   drawSvg,
   type End,
   type Font,
+  type Form,
   formatOf,
+  type FormDraft,
+  type FormField,
+  formOf,
   type Formula,
   type FormulaKind,
   type Formulas,
+  type FromFormOptions,
   type FromTextOptions,
   type FromWorkflowOptions,
   type GifPictureOptions,
@@ -69,6 +78,7 @@ export {
   type Screens,
   type Shape,
   type SqlOptions,
+  type Stage,
   type StepChange,
   type StepData,
   type StepKind,
@@ -82,6 +92,7 @@ export {
   type WorkflowLine,
   workflowOf,
   type WorkflowProblem,
+  type WorkflowRules,
   type WorkflowStep,
   withStates,
   writeDiagram,

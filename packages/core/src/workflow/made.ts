@@ -1,5 +1,6 @@
 /** A drawing made of the steps and lines that an app has as data. */
 import type { Box, Point } from '../canvas/geometry';
+import { soundSpan } from '../columns';
 import { guessed, type Measure } from '../draw/text';
 import { formNameOf, freshShape, sizeOf } from '../editor/newShapes';
 import { isDataName } from '../file/about';
@@ -50,10 +51,16 @@ export type FromWorkflowOptions = {
 export function newStep(kind: StepKind, layer: string, box: Box): Shape {
   const shape = freshShape(kind.shape ?? 'rectangle', layer, box);
   const made = { ...shape, text: richOf(kind.title), look: { ...shape.look, ...kind.look } };
-  return asStep(made, kind.name, kind.data ?? {});
+  const step = asStep(made, kind.name, kind.data ?? {});
+  return kind.span === undefined ? step : { ...step, span: soundSpan(kind.span) };
 }
-/** As large as one from the list, or as its text needs. */
-export function roomFor({ shape = 'rectangle' }: StepKind, text: string, measure: Measure): Box {
+/** As large as its kind says, or as one from the list, or as its text needs. */
+export function roomFor(
+  { shape = 'rectangle', size }: StepKind,
+  text: string,
+  measure: Measure,
+): Box {
+  if (size !== undefined) return { x: 0, y: 0, ...size };
   const node = { id: '', label: text, shape: formNameOf(shape), group: undefined };
   const [usual, needed] = [sizeOf(shape), sizeFor(node, measure)];
   return {
@@ -73,7 +80,7 @@ const beside = ({ x, y, width, height }: Box, side: 1 | -1): End =>
   endOn({ x: side === 1 ? x + width + APART : x - APART, y: y + height / 2 });
 
 /** What a file could not hold, or what would make another drawing of it. */
-function checked({ steps, lines }: WorkflowDraft): void {
+export function checked({ steps, lines }: WorkflowDraft): void {
   const ids = [...steps, ...lines].flatMap(({ id }) => id ?? []);
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twice !== undefined) throw new DiagramError(`two steps or lines have the id ${twice}`);

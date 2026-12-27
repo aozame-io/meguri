@@ -1,7 +1,6 @@
 /**
- * The drawing on the screen, with everything that a pointer or a key does to it. It keeps its own elements inside
- * the one it is given, and knows no framework; the panels around it talk to `editor` and `commands`. How they lie on each
- * other is in `stage.css`, which the page needs too.
+ * The drawing on the screen, with everything that a pointer or a key does to it. It keeps its elements inside the one it is given,
+ * and knows no framework; the panels talk to `editor` and `commands`. How they lie on each other is in `stage.css`, which the page needs too.
  */
 import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
@@ -223,6 +222,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     pressed: () => pressed,
     pointOf,
     isOwn,
+    onlySteps: options.onlySteps,
     isTouch: () => touch,
     isDrawing: () => isDrawing,
     cancel: gestures.cancel,
@@ -282,6 +282,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       hasAppeared = true;
       onDraw();
     },
+    focus: () => host.focus({ preventScroll: true }),
     destroy() {
       commands.endActions();
       commands.pauseMotions();
@@ -293,8 +294,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       field.destroy();
       page.defaultView?.cancelAnimationFrame(frame);
       drawn.destroy();
-      paper.remove();
-      over.remove();
+      [paper, over].forEach((svg) => svg.remove());
     },
   };
 }

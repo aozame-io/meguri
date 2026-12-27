@@ -2,6 +2,7 @@
 import type { Point } from '../canvas/geometry';
 import { picked, type Selection } from '../canvas/selection';
 import type { Scene } from '../draw/scene';
+import { isForm } from '../form/paper';
 import { around, isHit, isLocked, isOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { cellsIn, partOf } from './tableEdits';
@@ -16,12 +17,13 @@ export function thingAt(target: EventTarget | null): string | undefined {
 
 /**
  * What a press on a thing chooses. In a group that is the group, until something in the group is chosen:
- * then it is the thing itself, and so it is with the cells of a table. What is locked cannot be chosen.
+ * then it is the thing itself, and so it is with the cells of a table. What is locked cannot be chosen, nor the paper
+ * that the fields of a form lie on: it would be moved or deleted with all of them by mistake.
  */
 export function meant(scene: Scene, id: string, selection: Selection): string | undefined {
   const { family } = scene;
   const thing = family.byId.get(id);
-  if (thing === undefined || isLocked(family, thing)) return undefined;
+  if (thing === undefined || isLocked(family, thing) || isForm(thing)) return undefined;
   // A shape that lies in a cell is a thing of its own, but a cell belongs to its table
   const table = spotOf(family, thing)?.grid.table;
   const groups = around(family, thing).filter(

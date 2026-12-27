@@ -50,6 +50,8 @@ export function Plan() {
 - **Real screens.** With the prop `screens`, a shape shows a page of your app or a component, to lay out and try how the
   screens lead to each other. The [README of `@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core#real-screens-in-a-drawing)
   says how. With `screenList`, the reader chooses the screen of a shape from a list.
+- **Only a part of it.** `DiagramCanvas` is the drawing without the bar and the panels, to stand in a page of your own. With it people put forms
+  together by dragging and draw who approves them: [Forms and approvals in your app](https://github.com/aozame-io/meguri/blob/main/docs/forms.md).
 - **Comments.** With the prop `author`, people comment on a place in the drawing, answer and settle, also where the
   drawing itself is only looked at. The comments are in the file.
 - **In the colors of Najimu.** The panels come from the tokens of `@najimu/ui`, in the light and the dark theme, in

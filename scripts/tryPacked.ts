@@ -9,6 +9,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import formsExample from '../examples/forms/package.json' with { type: 'json' };
 import example from '../examples/react/package.json' with { type: 'json' };
 import flowExample from '../examples/workflow/package.json' with { type: 'json' };
 import root from '../package.json' with { type: 'json' };
@@ -127,7 +128,7 @@ async function tryApps(app: string): Promise<void> {
   await Bun.$`bun server.js`.cwd(app);
 }
 
-const EXAMPLES = { react: example, workflow: flowExample } as const;
+const EXAMPLES = { react: example, workflow: flowExample, forms: formsExample } as const;
 /** An app of `examples/`, with its own Vite. `--bun`, as the command of Vite would look for Node. */
 async function tryExample(
   app: string,
@@ -178,7 +179,11 @@ try {
   await install(app, ours);
   await tryApps(app);
   await tryCatalog(app);
-  await Promise.all([tryExample(app, ours, 'react'), tryExample(app, ours, 'workflow')]);
+  await Promise.all([
+    tryExample(app, ours, 'react'),
+    tryExample(app, ours, 'workflow'),
+    tryExample(app, ours, 'forms'),
+  ]);
   console.log('固めた 3 つは、空のプロジェクトで動きました');
 } finally {
   await rm(app, { recursive: true, force: true });

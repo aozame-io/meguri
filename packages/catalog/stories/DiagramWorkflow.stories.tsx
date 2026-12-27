@@ -1,9 +1,12 @@
 /** @jsxImportSource #jsx */
-import { Select } from '@najimu/ui/preact';
+import { Button, Select, TextArea, TextField } from '@najimu/ui/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import {
+  DiagramCanvas,
   DiagramEditor,
   DiagramView,
+  StepButton,
+  useCanvas,
   type DiagramEditorProps,
   type WorkflowOptions,
   type WorkflowStep,
@@ -12,7 +15,8 @@ import {
 import { useState } from '#hooks';
 
 import { inEnglish } from '../texts/language';
-import { chooseApprover, goToMistake, openStep } from './diagramWorkflow';
+import { addField, chooseApprover, goToMistake, openStep } from './diagramWorkflow';
+import { fields, form } from './sampleForm';
 import { approvalSteps, check, expenses, joins, progress, unfinished } from './sampleWorkflow';
 
 import s from './workflow.module.css';
@@ -87,4 +91,59 @@ function Asked() {
 export const Pressing: Story = {
   render: () => <Asked />,
   play: inEnglish(openStep),
+};
+
+const drawField = ({ kind, text }: WorkflowStep) => (
+  <label className={`${s['field']} ${s['asked']}`}>
+    {text}
+    {kind === 'long' && <TextArea rows={3} />}
+    {kind === 'number' && <TextField type="number" />}
+    {kind === 'text' && <TextField />}
+  </label>
+);
+function Building() {
+  const canvas = useCanvas();
+  const { chosen, change, remove } = canvas;
+  return (
+    <div className={s['builder']}>
+      <div className={s['column']}>
+        {fields.map(({ name, title }) => (
+          <StepButton key={name} canvas={canvas} kind={name} className={s['add']}>
+            {title}
+          </StepButton>
+        ))}
+      </div>
+      <DiagramCanvas
+        label="Form for expenses"
+        canvas={canvas}
+        defaultDiagram={form}
+        workflow={{ steps: fields, joins: () => false }}
+        content={drawField}
+      />
+      <div className={s['column']}>
+        {chosen === undefined ? (
+          'Choose a field to change it.'
+        ) : (
+          <>
+            <div className={s['field']}>
+              <span id="question">Question</span>
+              <TextField
+                aria-labelledby="question"
+                value={chosen.text}
+                onInput={(event: { currentTarget: { value: string } }) =>
+                  change({ text: event.currentTarget.value })
+                }
+              />
+            </div>
+            <Button onClick={remove}>Delete</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+/** `DiagramCanvas` is the drawing alone. Here the buttons, the settings and the fields are all the app's own: press a button, or drag it into the form. */
+export const FormBuilding: Story = {
+  render: () => <Building />,
+  play: inEnglish(addField),
 };

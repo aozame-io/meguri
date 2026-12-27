@@ -25,6 +25,7 @@ export const STEPS: readonly StepKind[] = [
 | `name`  | 写进文件的种类名称，以后不要更改                                                                       |
 | `title` | 种类的叫法，也是新步骤上的文字                                                                         |
 | `shape` | 形状：`rectangle`、`roundedRectangle`、`terminator`、`rhombus`、`document`、`ellipse` 等。省略时为矩形 |
+| `size`  | 新步骤的大小（`width` 和 `height`）。省略时按文字决定                                                  |
 | `look`  | `fill`、`stroke`、`strokeWidth`、`dash`                                                                |
 | `data`  | 新步骤带有的数据                                                                                       |
 
@@ -140,6 +141,8 @@ export function Flow() {
 - 不传 `settings` 时，该种类的每项数据都有一个文本输入框，以数据的名称命名。
 - 画笔、从文本插入和自带模板不会显示。通过 `templates` 传入的应用模板仍可使用。
 - 这只是限制了列表，并不会阻止其他图形进入文件。粘贴的内容或在别处绘制的内容会保留，但不算作步骤。
+
+如果想由应用提供工具栏和面板，或让用户自己制作表单，请阅读[应用中的表单与审批](forms.md)。
 
 ## 规定哪些步骤可以连接，以及检查错误
 

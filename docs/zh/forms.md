@@ -1,0 +1,265 @@
+# 应用中的表单与审批
+
+在处理申请的应用中，用户会自己制作表单，并决定由谁审批。本指南用 `meguri` 的部件制作其中的三个部分：通过拖放组成的表单、填写答案的页面，以及申请所经过的流程。
+
+> `meguri` 还没有发布到 npm。[可以在这里试用本指南的应用](https://aozame-io.github.io/meguri/demo/forms/)。
+
+`DiagramEditor` 自带工具栏和面板。这里由应用提供这些部分，只使用其中的图：
+
+- `DiagramCanvas` 是图本身，包含移动、选择、键盘操作和撤销。
+- `StepButton` 是把新内容放到图上的按钮，可以拖动，也可以直接按下。它没有自己的外观。
+- `useCanvas` 把它们与页面的其余部分连接起来。
+
+它们都不要求页面上有 `@najimu/ui` 或 `UiProvider`。
+
+## 表单可以问什么
+
+字段就是放在表单里的[步骤](workflow.md#步骤是带有种类的图形)：有哪些种类由应用决定，也由应用绘制。
+
+```tsx file=fields.tsx
+import { diagramFromForm, type StepKind, type WorkflowStep } from 'meguri/react';
+
+const size = { width: 260, height: 84 };
+export const FIELDS: readonly StepKind[] = [
+  { name: 'text', title: 'Text', size },
+  { name: 'number', title: 'Number', size },
+  { name: 'long', title: 'Long text', size: { width: 260, height: 140 }, span: 2 },
+];
+
+export const blank = diagramFromForm([], { steps: FIELDS, columns: 2 });
+
+/** A field as it is filled in, for the builder too. */
+export function Field({ field }: { field: WorkflowStep }) {
+  const asked = { name: field.id, required: field.data['required'] === 'yes' };
+  return (
+    <label className="field">
+      {field.text}
+      {field.kind === 'long' ? (
+        <textarea {...asked} />
+      ) : (
+        <input {...asked} type={field.kind === 'number' ? 'number' : 'text'} />
+      )}
+    </label>
+  );
+}
+```
+
+- `size` 是新字段的大小。高度请与应用中的字段一致，宽度由表单决定。
+- `span` 表示新字段占表单 `columns` 中的几列。省略时为一列。
+- `diagramFromForm` 生成图。第一个参数可以传入已有的字段列表：每个字段需要 `id` 和 `kind`，还可以带有 `text`、`data` 和 `span`。
+
+## 组成表单
+
+```tsx file=FormBuilder.tsx
+import { DiagramCanvas, StepButton, useCanvas, type Diagram } from 'meguri/react';
+
+import { Field, FIELDS } from './fields';
+
+// Fields are not joined by lines
+const workflow = { steps: FIELDS, joins: () => false };
+
+type Props = { diagram: Diagram; onChange: (diagram: Diagram) => void };
+export function FormBuilder({ diagram, onChange }: Props) {
+  const canvas = useCanvas();
+  const { chosen, change, remove, undo, canUndo } = canvas;
+  return (
+    <div style={{ display: 'grid', grid: '560px / 150px 1fr 240px' }}>
+      <div>
+        {FIELDS.map(({ name, title }) => (
+          <StepButton key={name} canvas={canvas} kind={name}>
+            {title}
+          </StepButton>
+        ))}
+        <button type="button" disabled={!canUndo} onClick={undo}>
+          Undo
+        </button>
+      </div>
+      <DiagramCanvas
+        label="The form"
+        canvas={canvas}
+        diagram={diagram}
+        onChange={onChange}
+        workflow={workflow}
+        content={(field) => <Field field={field} />}
+      />
+      {chosen !== undefined && (
+        <div key={chosen.id}>
+          <label>
+            Question
+            <input
+              value={chosen.text}
+              onChange={(event) => change({ text: event.currentTarget.value })}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={chosen.data['required'] === 'yes'}
+              onChange={(event) =>
+                change({ data: { required: event.currentTarget.checked ? 'yes' : undefined } })
+              }
+            />
+            Has to be filled in
+          </label>
+          <button type="button" onClick={() => change({ span: 2 })}>
+            As wide as the form
+          </button>
+          <button type="button" onClick={remove}>
+            Delete
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+- 通过 `content` 由应用绘制每个字段，因此制作时看到的就是表单实际的样子。这里只供查看：按下会选中该字段。
+- 字段可以拖动排序，也可以用方向键移动。按下按钮时，新字段放在所选字段之后；没有选择时放在最后。
+- `chosen` 是正在设置的字段，`change` 可以修改它的 `text`、`data` 和 `span`。数据的值是文本，列表请按行书写或使用 `JSON.stringify`。
+- 超出字段高度的内容，在制作页面中会被截掉。
+- 表单本身不能被选中，因此不会被误移动，也不会连同所有字段一起被误删。
+
+与[其他图](start.md#5-保存到服务器)一样，用 `writeDiagram` 保存。
+
+## 填写表单
+
+`formOf` 返回列数 `columns` 和按顺序排列的 `fields`。填写页面属于应用，使用应用自己的组件和校验：`meguri` 不保存答案，也不校验答案。
+
+```tsx file=Request.tsx
+import { formOf, type Diagram } from 'meguri/react';
+
+import { Field } from './fields';
+
+export function Request({ form }: { form: Diagram }) {
+  const { columns, fields } = formOf(form);
+  return (
+    <form
+      action={async (data) => {
+        const answers = Object.fromEntries(fields.map(({ id }) => [id, data.get(id)]));
+        await fetch('/api/requests', { method: 'POST', body: JSON.stringify(answers) });
+      }}
+      style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 16 }}
+    >
+      {fields.map((field) => (
+        <div key={field.id} style={{ gridColumn: `span ${field.span}` }}>
+          <Field field={field} />
+        </div>
+      ))}
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+```
+
+- 修改问题或移动字段后，字段的 `id` 不变，请用 `id` 保存答案。
+- 从 `@meguri-dev/core` 导入时，`formOf` 也能在服务器上运行。请在服务器上按照保存的表单校验收到的答案。
+- 请把提交时的表单和流程与每份申请一起保存。这样以后的修改只影响新的申请。
+
+## 由谁审批
+
+流程的制作方法相同，条件步骤可以选择表单中的字段。
+
+```tsx file=FlowBuilder.tsx
+import {
+  DiagramCanvas,
+  formOf,
+  StepButton,
+  useCanvas,
+  type Diagram,
+  type StepKind,
+} from 'meguri/react';
+
+const STEPS: readonly StepKind[] = [
+  { name: 'request', title: 'Request', shape: 'terminator' },
+  { name: 'condition', title: 'Condition', size: { width: 180, height: 64 } },
+  { name: 'approval', title: 'Approval' },
+];
+
+type Props = { form: Diagram; flow: Diagram; onChange: (flow: Diagram) => void };
+export function FlowBuilder({ form, flow, onChange }: Props) {
+  const canvas = useCanvas();
+  const { chosen, change } = canvas;
+  const numbers = formOf(form).fields.filter(({ kind }) => kind === 'number');
+  return (
+    <div style={{ display: 'grid', grid: '560px / 150px 1fr 240px' }}>
+      <div>
+        {STEPS.map(({ name, title }) => (
+          <StepButton key={name} canvas={canvas} kind={name}>
+            {title}
+          </StepButton>
+        ))}
+      </div>
+      <DiagramCanvas
+        label="The flow"
+        canvas={canvas}
+        diagram={flow}
+        onChange={onChange}
+        workflow={{ steps: STEPS }}
+        content={({ kind, data }) =>
+          kind === 'condition' ? (
+            <p>{numbers.find(({ id }) => id === data['field'])?.text ?? 'Nothing chosen'}</p>
+          ) : null
+        }
+      />
+      {chosen !== undefined && 'kind' in chosen && chosen.kind === 'condition' && (
+        <select
+          aria-label="Which number"
+          value={chosen.data['field'] ?? ''}
+          onChange={(event) => change({ data: { field: event.currentTarget.value } })}
+        >
+          <option value="">Choose</option>
+          {numbers.map(({ id, text }) => (
+            <option key={id} value={id}>
+              {text}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+}
+```
+
+- 从步骤旁边的箭头画线。`joins` 和 `check` 决定哪些可以相连、哪里还不对，找到的问题在 `canvas.problems` 中。
+- `workflowOf` 返回步骤和线，供服务器运行流程。
+- `DiagramView` 显示[申请进行到哪一步](workflow.md#显示进行到哪一步)。
+
+## `DiagramCanvas` 的项目
+
+| prop             | 类型                                 | 说明                                                                                                        |
+| ---------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `label`          | `string`                             | 用几个词说明这是什么图，供屏幕阅读器使用                                                                    |
+| `canvas`         | `Canvas`                             | `useCanvas` 的返回值                                                                                        |
+| `diagram`        | `Diagram`                            | 图，由应用保存时使用                                                                                        |
+| `defaultDiagram` | `Diagram`                            | 最初的图，由画布自己保存时使用                                                                              |
+| `onChange`       | `(diagram: Diagram) => void`         | 图被编辑时调用                                                                                              |
+| `onSave`         | `(diagram: Diagram) => void`         | 在图上按 Ctrl+S 或 ⌘S 时调用                                                                                |
+| `workflow`       | `WorkflowRules`                      | 步骤或字段的种类，以及 `joins` 和 `check`，与[工作流指南](workflow.md#规定哪些步骤可以连接以及检查错误)相同 |
+| `content`        | `(step: WorkflowStep) => ReactNode`  | 应用在步骤的位置上绘制的内容。返回 `null` 时保持图形原样                                                    |
+| `screens`        | `Screens`                            | 图中的真实界面，与编辑器相同                                                                                |
+| `readOnly`       | `boolean`                            | 只能查看，不能修改                                                                                          |
+| `paper`          | `'theme' \| 'white'`                 | 使用适合页面主题的颜色，或白纸                                                                              |
+| `words`          | `{ help?: string; typing?: string }` | 告诉屏幕阅读器的文字，请使用应用的语言。省略时为英语                                                        |
+| `className`      | `string`                             | 用于页面中的布局。高度与外层元素相同                                                                        |
+
+`useCanvas` 返回的内容：
+
+| 项目                                     | 说明                                                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chosen`                                 | 选中的步骤或线，仅在只选中一个时才有。线没有 `kind`                                                                                               |
+| `problems`                               | `check` 找到的问题                                                                                                                                |
+| `change(change)`                         | 修改所选内容的 `text`、`data` 或 `span`                                                                                                           |
+| `choose(id)`                             | 选中某个步骤或线，并移动到可见位置；不传参数则取消选择                                                                                            |
+| `add(kind)`                              | 放入一个新步骤，与按下 `StepButton` 相同                                                                                                          |
+| `remove()`                               | 删除所选内容                                                                                                                                      |
+| `undo()`, `redo()`, `canUndo`, `canRedo` | 撤销与重做                                                                                                                                        |
+| `fit()`                                  | 显示整张图                                                                                                                                        |
+| `diagram()`                              | 当前的图                                                                                                                                          |
+| `stage`                                  | 编辑器能做的其他一切，与 [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) 相同。图出现在页面上之前为 `undefined` |
+
+`StepButton` 接受 `canvas`、种类名称 `kind`、`className`，以及按钮上的内容。
+
+## 完整的应用
+
+[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) 是包含以上全部内容的小型 React 应用：可以修改表单和流程，并让一份申请走完流程。

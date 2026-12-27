@@ -27,6 +27,7 @@ export const STEPS: readonly StepKind[] = [
 | `name`  | What the file has for the kind. Keep it the same for good                                                                |
 | `title` | What the kind is called, and what a new step says                                                                        |
 | `shape` | Its form: `rectangle`, `roundedRectangle`, `terminator`, `rhombus`, `document`, `ellipse`, … Left out, it is a rectangle |
+| `size`  | The `width` and `height` of a new one. Left out, it goes by its text                                                     |
 | `look`  | Its `fill`, `stroke`, `strokeWidth` and `dash`                                                                           |
 | `data`  | The data that a new step has                                                                                             |
 
@@ -150,6 +151,8 @@ export function Flow() {
 - Without `settings` each piece of data that the kind has gets a field for text, called by its name.
 - The pen, the texts and our templates are left out. Those of your own, from `templates`, are still there.
 - The list does not keep other shapes out of a file: what is pasted, or was drawn elsewhere, stays, and is no step.
+
+To have your own bar and panel around the drawing, and forms that people make themselves, see [Forms and approvals in your app](forms.md).
 
 ## What may be joined, and what is still wrong
 

@@ -7,6 +7,7 @@ import { toScreen, type Size, type View } from '../canvas/view';
 import { wholePicture } from '../draw/pictureMarks';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { isBareText, seenBox } from '../draw/textBounds';
+import { isInForm } from '../form/paper';
 import type { GuideAxis } from '../pageGuides';
 import { wholeOf } from '../picture';
 import type { Way } from '../shapes/knots';
@@ -165,6 +166,10 @@ function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
   ];
 }
 
+const isFieldIn = (family: Scene['family'], id: string): boolean => {
+  const thing = family.byId.get(id);
+  return thing !== undefined && isInForm(family, thing);
+};
 function handlesOf(options: OverlayOptions): Mark[] {
   const { scene, view, selection, touch, shaped, pieced, blended, cropped } = options;
   if (shaped !== undefined) return knotMarks(shaped.way, { view, touch, ...shaped, divides: true });
@@ -177,6 +182,8 @@ function handlesOf(options: OverlayOptions): Mark[] {
   const own = frameOf(scene, view, selection);
   const isBare = selection.every((id) => isBareText(scene.placed.get(id)));
   if (own === undefined || !hasShape || isBare) return [];
+  // A form gives its fields their size
+  if (selection.every((id) => isFieldIn(scene.family, id))) return [];
   const around = roomy(own, touch);
   const inTable = selection.filter((id) => spotOf(scene.family, scene.family.byId.get(id)));
   // The right and the lower edge of a cell pull its column and its row
