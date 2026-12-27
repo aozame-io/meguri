@@ -1,0 +1,149 @@
+/* stylelint-disable najimu/token-values -- paper is white and its letters have one size, whatever the theme of the screen is */
+
+/* The sheets. The place of a cell counts from the left of the paper, whichever way the page is written */
+.sheets {
+  overflow: hidden;
+}
+
+.scaled {
+  display: grid;
+  gap: var(--najimu-space-m);
+}
+
+.sheet {
+  position: relative;
+  overflow: hidden;
+  color: #000;
+  color-scheme: light;
+  background: #fff;
+}
+
+.place {
+  position: absolute;
+}
+
+.cell {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #000;
+}
+
+/* A canvas makes a field as high as what is in it only in a form. Here the cell keeps its box */
+.meguri-screen > :has(> .cell) {
+  height: 100%;
+}
+
+.cell[data-label="top"] {
+  flex-direction: column;
+}
+
+/* On the edge itself, so that two cells beside each other share one line */
+.cell[data-frame="box"] {
+  outline: 1px solid #333;
+  outline-offset: -0.5px;
+}
+
+.cell[data-frame="line"] {
+  border-bottom: 1px solid #333;
+}
+
+.cell[data-over] {
+  outline: 2px solid #c62828;
+  outline-offset: -2px;
+}
+
+.cell-label {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  align-content: center;
+  padding: 2px 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.cell[data-label="left"] > .cell-label {
+  width: min(130px, 40%);
+}
+
+.cell[data-label="left"][data-frame="box"] > .cell-label {
+  print-color-adjust: exact;
+  background: #eef0f3;
+  border-inline-end: 1px solid #333;
+}
+
+.cell-words {
+  box-sizing: border-box;
+  display: grid;
+  flex: 1;
+  align-content: safe center;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 8px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cell[data-label="top"] > .cell-words {
+  align-content: start;
+}
+
+.cell-words[data-align="center"] {
+  text-align: center;
+}
+
+.cell-words[data-align="right"] {
+  text-align: end;
+}
+
+.cell-words[data-bold] {
+  font-weight: var(--najimu-weight-bold);
+}
+
+.sample {
+  color: #8a93a0;
+}
+
+.printed {
+  position: absolute;
+  inset-block-start: 0;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+
+  body:has(> .printed) > :not(.printed) {
+    display: none;
+  }
+
+  .printed {
+    position: static;
+    visibility: visible;
+    height: auto;
+    overflow: visible;
+  }
+
+  .printed .sheet:not(:last-child) {
+    break-after: page;
+  }
+
+  /* A cell that is too small is marked for who prints it, and not on the paper */
+  .printed .cell[data-over] {
+    outline: none;
+  }
+
+  .printed .cell[data-over][data-frame="box"] {
+    outline: 1px solid #333;
+    outline-offset: -0.5px;
+  }
+}

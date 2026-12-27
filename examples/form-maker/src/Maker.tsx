@@ -9,6 +9,7 @@ import {
   type WorkflowRules,
   type WorkflowStep,
 } from 'meguri/react';
+import type { ReactNode } from 'react';
 
 import { problemsOf } from './form';
 import { Part } from './Part';
@@ -24,10 +25,17 @@ const workflow: WorkflowRules = {
   check: ({ steps }) => problemsOf(steps),
 };
 
-function Bar({ canvas }: { canvas: Canvas }) {
+type Props = {
+  diagram: Diagram;
+  onChange: (diagram: Diagram) => void;
+  /** What stands before the buttons. */
+  children: ReactNode;
+};
+function Bar({ canvas, children }: Pick<Props, 'children'> & { canvas: Canvas }) {
   const { undo, redo, canUndo, canRedo, columns = 1, changeColumns, stage } = canvas;
   return (
     <div className="row">
+      {children}
       <Button disabled={!canUndo} onClick={undo}>
         {say('Undo', '元に戻す')}
       </Button>
@@ -119,12 +127,11 @@ const Drawn = ({ part }: { part: WorkflowStep }) => (
   </div>
 );
 
-type Props = { diagram: Diagram; onChange: (diagram: Diagram) => void };
-export function Maker({ diagram, onChange }: Props) {
+export function Maker({ diagram, onChange, children }: Props) {
   const canvas = useCanvas();
   return (
     <>
-      <Bar canvas={canvas} />
+      <Bar canvas={canvas}>{children}</Bar>
       <div className="maker">
         <div className="parts">
           {GROUPS.map(({ title, parts }) => (

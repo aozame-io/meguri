@@ -88,7 +88,8 @@ button.wrong {
 }
 
 /* A field is as wide as its columns */
-:is(.asked, .paper, .side) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+:is(.asked, .paper, .side, .board)
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   max-width: none;
 }
 
@@ -162,17 +163,60 @@ button.wrong {
   white-space: pre-wrap;
 }
 
-.entries {
+/* What is set for a board, and the board */
+.board {
   display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--najimu-space-l);
+  align-items: start;
+}
+
+.listing {
+  container-type: inline-size;
+}
+
+.open {
+  padding: 0;
+  font: inherit;
+  color: var(--najimu-accent-text);
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.cards {
+  display: none;
   gap: var(--najimu-space-s);
   list-style: none;
 }
 
-.entry {
+.line {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--najimu-space-s);
   justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.line > .soft {
+  flex: none;
+  max-width: 50%;
+}
+
+@container (width < 560px) {
+  .table {
+    display: none;
+  }
+
+  .cards {
+    display: grid;
+  }
+}
+
+.entry {
+  display: grid;
+  gap: var(--najimu-space-s);
   width: 100%;
   min-height: 44px;
   padding: var(--najimu-space-s) var(--najimu-space-m);
@@ -187,6 +231,10 @@ button.wrong {
 
 /* A tablet held upright, and a phone: below each other. The parts stand in one line, which is scrolled */
 @media (width < 1000px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .maker {
     grid-template: auto clamp(360px, 55dvh, 720px) auto / minmax(0, 1fr);
   }
