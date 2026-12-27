@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import { BuildingIcon, DatabaseIcon, GitBranchIcon, LayoutIcon } from '@najimu/icons/preact';
+import { DatabaseIcon, GitBranchIcon, LayoutIcon } from '@najimu/icons/preact';
 import { organizationJa } from '@najimu/organization/preact';
 import { AppLayout, BottomNav, Button, ja, NavList, Notice, UiProvider } from '@najimu/ui/preact';
 import { useMemo } from 'preact/hooks';
@@ -9,7 +9,6 @@ import { Account } from './account';
 import { Boards } from './boards';
 import { Flows } from './flows';
 import type { Loaded } from './loading';
-import { People } from './people';
 import { linkTo, useRoute } from './route';
 import { ACCENTS, AccentContext, useSettings, type Change, type Settings } from './settings';
 import type { Store } from './store';
@@ -24,9 +23,8 @@ const ICONS = {
   board: <LayoutIcon />,
   database: <DatabaseIcon />,
   flow: <GitBranchIcon />,
-  people: <BuildingIcon />,
 } as const;
-const PARTS = (['board', 'database', 'flow', 'people'] as const).map((part) => ({
+const PARTS = (['board', 'database', 'flow'] as const).map((part) => ({
   part,
   title: PLACE_NAMES[part],
   href: linkTo({ part }),
@@ -86,7 +84,6 @@ function Pages({ store, loaded, settings, onSettings }: PagesProps) {
         {part === 'database' && <Tables {...given} />}
         {part === 'board' && <Boards {...given} />}
         {part === 'flow' && <Flows {...given} />}
-        {part === 'people' && <People {...given} />}
       </div>
     </AppLayout>
   );

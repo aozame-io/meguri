@@ -179,10 +179,14 @@ describe('with any store', () => {
 
   test('somebody comes into the organization, and the flows go on without it', async () => {
     await start();
-    await press('Organization');
+    await press('Boards', 'Open: Organization');
     await press('New person');
-    expect(heading()).toBe('Somebody new');
-    await press('Back');
+    const dialog = all('dialog').find(({ textContent }) => textContent.startsWith('New person'));
+    const field = dialog?.querySelector('input');
+    if (!field) throw new Error('nobody asks for the name');
+    field.value = 'Somebody new';
+    [...(dialog?.querySelectorAll('button') ?? [])].at(-1)?.click();
+    await waitFor(() => all('[role="treeitem"]').at(-1)?.textContent === 'No department');
     all('[role="treeitem"]').at(-1)?.click();
     await waitFor(() => one('main').textContent.includes('Somebody new'));
     await press('Flows');

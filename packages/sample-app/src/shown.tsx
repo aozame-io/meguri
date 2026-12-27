@@ -5,7 +5,8 @@ import { Muted, Stat } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView, type Chart, type WorkflowStep } from 'meguri/preact';
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import { RUNS } from './form';
+import { PEOPLE, RUNS } from './form';
+import { PeoplePart } from './peoplePart';
 import { RowsPart, type Seen } from './rowsPart';
 import { RunsPart } from './runsPart';
 import { AccentContext } from './settings';
@@ -48,7 +49,7 @@ function Plot({ title, chart }: { title: string; chart: Chart }) {
 type Props = {
   part: Pick<WorkflowStep, 'kind' | 'text' | 'data'>;
   library: Library;
-  kept: Pick<Kept, 'boards' | 'runs' | 'flows' | 'organization'>;
+  kept: Pick<Kept, 'boards' | 'runs' | 'flows' | 'organization' | 'changeOrganization'>;
   user: Member | undefined;
   /** The board that it is on. Left out while that is put together: nothing is opened from there. */
   board?: string;
@@ -75,6 +76,13 @@ export function Shown({ part: { kind, text, data }, library, kept, user, board, 
       <>
         <h2>{text}</h2>
         <RunsPart title={text} data={data} kept={kept} user={user} board={board} />
+      </>
+    );
+  if (kind === PEOPLE)
+    return (
+      <>
+        <h2>{text}</h2>
+        <PeoplePart title={text} kept={kept} isStill={board === undefined} />
       </>
     );
   const { table } = asked;

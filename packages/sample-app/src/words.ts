@@ -24,7 +24,6 @@ export const PLACE_NAMES = {
   board: say('Boards', 'ボード'),
   database: 'DB',
   flow: say('Flows', 'フロー'),
-  people: say('Organization', '組織'),
 };
 export const NEW = say('New', '新規作成');
 /** For the title of what can be renamed where it stands. */

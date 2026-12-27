@@ -1,6 +1,6 @@
 # Sample app
 
-An app made with `meguri`, to grow here and to get a repository of its own later. Each page has one button that stands out; the rest is behind “…”. The address says which page it is, so the way back of the browser works. It has four parts:
+An app made with `meguri`, to grow here and to get a repository of its own later. Each page has one button that stands out; the rest is behind “…”. The address says which page it is, so the way back of the browser works. It has three parts:
 
 - **DB**: the tables. Each has its rows, to change and to delete, also several at once, and its fields to change in a list. The ER diagram shows the same tables, and takes nothing but tables. What is changed in either of the two waits in a draft: the DB has it only after somebody has looked at the list of all changes and applied them.
   Rows go along when the tables change: a value that does not fit the new kind is asked for before.
@@ -13,9 +13,10 @@ An app made with `meguri`, to grow here and to get a repository of its own later
   A **snapshot** is the other way back, with all data as it was: it keeps the tables and their rows, to look at and to go back to. One is taken by itself before tables are changed or deleted, and before going back; the newest ten of those stay. Boards, flows, views and the organization are not in it.
 - **Boards**: a board has fields and buttons, put beside each other by dragging. It knows no table: a button only begins a flow. Numbers, charts and rows of the DB can stand on it too, which makes it a dashboard. A table gets one in one press. The rows on a board can be sorted, picked and pressed: each opens on a board of its own, where the fields say what is in the DB.
 - **Flows**: a flow says what happens when a button is pressed: who approves it, also by a number such as the amount, and in which table it is saved. A field goes into the column of the same name. What is on its way is shown as cards.
-- **Organization**: the units, and the people in them with their titles. Boards and flows can take names from it. They keep the name itself, so a later change here does not reach them.
 
-None of them needs the others. A flow can be begun without a board, and rows can be put into a table by hand. From each of the first three the other two can be made in one press, with the same fields.
+The organization, which is the units and the people in them with their titles, is a part that can be put on any board, and there is a board with it from the first start. That one is a board like the others: it can be changed, copied and deleted, and the people stay. Boards and flows can take names from it. They keep the name itself, so a later change there does not reach them.
+
+None of the three needs the others. A flow can be begun without a board, and rows can be put into a table by hand. From each of them the other two can be made in one press, with the same fields.
 
 ```sh
 mise run build:sample

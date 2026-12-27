@@ -25,6 +25,7 @@ const part = (name: string, title: string, height = 84): StepKind => ({
 });
 export const BUTTON = 'button';
 export const RUNS = 'runs';
+export const PEOPLE = 'people';
 const CHOICE = 'choice';
 export const PARTS: readonly StepKind[] = [
   part('text', say('Text', '文字')),
@@ -43,9 +44,13 @@ export const PARTS: readonly StepKind[] = [
   { ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } },
   { ...part('rows', say('Table', '表'), 300), data: { table: '' }, span: 2 },
   { ...part(RUNS, say('Progress of flows', 'フローの進み具合'), 240), span: 2 },
+  { ...part(PEOPLE, say('Organization', '組織'), 380), span: 2 },
 ];
 
-const SHOWN = new Set(['stat', 'chart', 'rows', RUNS]);
+const COUNTED = new Set(['stat', 'chart', 'rows']);
+const SHOWN = new Set([...COUNTED, RUNS, PEOPLE]);
+/** Whether it is about a table. */
+export const isFromTable = ({ kind }: Pick<WorkflowStep, 'kind'>): boolean => COUNTED.has(kind);
 /** Whether a part shows what the app has, instead of asking for something. */
 export const isShown = ({ kind }: Pick<WorkflowStep, 'kind'>): boolean => SHOWN.has(kind);
 
@@ -186,12 +191,12 @@ export const rulesOfBoard = (
           say(`“${text}” is there twice.`, `「${text}」が 2 つあります。名前を変えてください。`),
         ),
         ...told(
-          (kind === CHOICE || (isShown({ kind }) && kind !== RUNS)) && table === undefined,
+          (kind === CHOICE || isFromTable({ kind })) && table === undefined,
           say(`Say which table “${text}” is from.`, `「${text}」で使うテーブルを選んでください。`),
         ),
         ...told(
           table !== undefined &&
-            isShown({ kind }) &&
+            isFromTable({ kind }) &&
             kind !== 'rows' &&
             way !== 'count' &&
             of === undefined,

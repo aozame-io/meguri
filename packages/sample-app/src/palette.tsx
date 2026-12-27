@@ -20,6 +20,7 @@ import {
   SquareCheckIcon,
   TableIcon,
   TypeIcon,
+  UsersIcon,
 } from '@najimu/icons/preact';
 import { StepButton, type Canvas, type StepKind } from 'meguri/preact';
 import type { ComponentChildren } from 'preact';
@@ -38,6 +39,7 @@ const ICONS: Readonly<Record<string, ComponentChildren>> = {
   chart: <ChartBarIcon />,
   rows: <TableIcon />,
   runs: <ListChecksIcon />,
+  people: <UsersIcon />,
   request: <PlayIcon />,
   approval: <CircleCheckIcon />,
   condition: <GitBranchIcon />,

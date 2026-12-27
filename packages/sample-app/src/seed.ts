@@ -3,7 +3,14 @@ import { diagramFromText, workflowOf, writeDiagram, type Diagram } from 'meguri/
 
 import { drawn } from './flow';
 import { dashboardFor } from './form';
-import { boardForYou, boardOfExpenses, boardOfMembers } from './seedBoards';
+import { PEOPLE_BOARD } from './route';
+import {
+  boardForYou,
+  boardOfExpenses,
+  boardOfMembers,
+  boardOfPeople,
+  PEOPLE_NAME,
+} from './seedBoards';
 import { FIRST_TABLES, noteOf } from './seedTables';
 import type { Said, Store, Values } from './store';
 import { tablesOf, type Table } from './tables';
@@ -210,6 +217,7 @@ export async function seed(store: Store): Promise<void> {
         form: writeDiagram(dashboardFor(expenses, [], 'claims')),
       },
       members: { name: say('Add a member', '社員の登録'), form: boardOfMembers() },
+      [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople() },
     },
     flows: {
       approvals: { name: say('Approve an expense', '経費の承認'), drawing: writeDiagram(flow) },

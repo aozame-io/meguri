@@ -1,7 +1,7 @@
 /** The boards of the first start. */
 import { diagramFromForm, writeDiagram } from 'meguri/preact';
 
-import { BUTTON, PARTS, RUNS } from './form';
+import { BUTTON, PARTS, PEOPLE, RUNS } from './form';
 import { noteOf } from './seedTables';
 import { ME, type Table } from './tables';
 import { say } from './words';
@@ -43,6 +43,11 @@ export const boardOfMembers = (): string =>
     { id: 'section', kind: 'text', text: noteOf('COLUMN members.section') },
     button(say('Add', '登録する'), 'joining'),
   ]);
+
+/** The organization stands on a board like any other: it can be changed, copied and deleted, and the people stay. */
+export const PEOPLE_NAME = say('Organization', '組織');
+export const boardOfPeople = (): string =>
+  boardWith([{ id: 'people', kind: PEOPLE, text: PEOPLE_NAME, span: 2 }]);
 
 /** What is different for each one who looks at it. The last part is only for one of them. */
 export const boardForYou = ({ id, fields }: Table): string => {

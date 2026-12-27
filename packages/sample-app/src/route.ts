@@ -1,7 +1,9 @@
 /** Which page is seen. It stands in the address, so that a page can be linked to, and the way back of the browser works. */
 import { useCallback, useEffect, useState } from 'preact/hooks';
 
-const PLACES = ['board', 'database', 'flow', 'people'] as const;
+const PLACES = ['board', 'database', 'flow'] as const;
+/** The board that the organization is on from the first start. */
+export const PEOPLE_BOARD = 'people';
 type Place = (typeof PLACES)[number];
 export type Route = {
   readonly part: Place;
@@ -29,6 +31,8 @@ function routeOf(hash: string): Route {
         return '';
       }
     });
+  // The organization had a page of its own once
+  if (first === 'people') return { part: 'board', id: PEOPLE_BOARD };
   return {
     part: PLACES.find((one) => one === first) ?? 'board',
     ...(id !== '' && { id }),

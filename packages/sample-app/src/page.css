@@ -123,6 +123,12 @@ h2 {
   white-space: nowrap;
 }
 
+.people {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-s);
+}
+
 .plot {
   min-height: 240px;
 }

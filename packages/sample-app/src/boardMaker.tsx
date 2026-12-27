@@ -13,7 +13,7 @@ import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems, Taking } from './bar';
 import { Field } from './field';
-import { boardFor, BUTTON, fieldOf, isShown, PARTS, rulesOfBoard } from './form';
+import { boardFor, BUTTON, fieldOf, isFromTable, isShown, PARTS, rulesOfBoard, RUNS } from './form';
 import { OneOf } from './oneOf';
 import { GROUPS } from './organization';
 import { Palette } from './palette';
@@ -74,7 +74,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
           />
         )}
       </FormField>
-      {isShown(chosen) && (
+      {(isFromTable(chosen) || chosen.kind === RUNS) && (
         <ShownSettings
           kind={chosen.kind}
           data={data}
