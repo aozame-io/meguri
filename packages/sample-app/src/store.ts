@@ -1,6 +1,7 @@
 /**
  * Where the app keeps what is made with it. The pages know only this, so a server can take the place of the browser: write another
  * `Store` and name it in main.ts. All of it is plain JSON, takes its time, and can fail.
+ * It needs neither SQL nor joins nor checks of the DB: the app does those.
  */
 import type { Workflow } from 'meguri/preact';
 
@@ -131,6 +132,7 @@ export type Store = {
   /**
    * Another database with the rows that it has then, and what it was before: all of it or nothing. The rows are all of those tables,
    * and none for a table that is gone. New rows never get a number that one had before.
+   * It can be more than one transaction takes: then the new rows go beside the old ones, and one last write makes them those of now.
    */
   readonly replace: (
     design: Design,

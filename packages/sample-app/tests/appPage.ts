@@ -3,16 +3,19 @@ import { flush, waitFor } from '../../../tests/dom';
 import { all, draw, named, one } from '../../../tests/stage';
 import { memoryStore } from './memoryStore';
 
-export const start = async () => {
+/** On a store of its own, or on another one. */
+export const start = async (
+  kept: Pick<ReturnType<typeof memoryStore>, 'store'> = memoryStore(),
+) => {
   const [{ App }, { load }] = await Promise.all([import('../src/app'), import('../src/loading')]);
   // The one before may have ended on another page
   location.hash = '';
   localStorage.clear();
   await Bun.sleep(0);
-  const { store, state } = memoryStore();
+  const { store } = kept;
   draw(App, { store, loaded: await load(store) });
   await flush();
-  return { store, state, again: () => load(store) };
+  return { store, again: () => load(store) };
 };
 /** A button or a link, also one in a menu. */
 const buttonWith = (text: string): HTMLElement | undefined =>

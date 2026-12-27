@@ -8,7 +8,7 @@ import { Changes } from './changes';
 import { isSameDatabase } from './draft';
 import { Listing } from './listing';
 import { FIRST, isOneWay, numberOf } from './migrations';
-import { MigrationSql } from './migrationSql';
+import { MigrationText } from './migrationText';
 import { Moving, type Tried } from './moving';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
@@ -116,7 +116,7 @@ export function OneMigration(props: OneProps) {
           <CodeBlock label="JavaScript">{migration.code}</CodeBlock>
         </Card>
       )}
-      <MigrationSql before={before} after={after} hasCode={migration.code !== undefined} />
+      <MigrationText migration={migration} before={before} after={after} />
       {why !== undefined && <Muted>{why}</Muted>}
     </>
   );

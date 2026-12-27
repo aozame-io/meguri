@@ -30,6 +30,13 @@ test('it begins with the tables that are there, and each change comes on top', a
   expect(heading()).toStartWith('0002');
   await waitFor(() => all('details').length > 0);
   expect(all('.changes li')).toHaveLength(1);
+  // For any DB first, and as SQL for one that has it
+  expect(one('details').textContent).toContain('export default {');
+  const form = one('details select') as HTMLSelectElement;
+  form.value = 'sql';
+  form.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+  expect(one('details').textContent).not.toContain('export default');
   expect(one('details').textContent).toContain('CREATE TABLE');
   expect(one('details').textContent).toContain('DROP TABLE');
   const { migrations, applied } = await again();
