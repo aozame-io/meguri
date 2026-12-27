@@ -77,6 +77,7 @@ await Promise.all([
   buildExample('react', demo('react')),
   buildExample('workflow', demo('workflow')),
   buildExample('forms', demo('forms')),
+  buildExample('form-maker', demo('form-maker')),
   buildSample(demo('sample')),
   buildCatalog(demo('catalog')),
 ]);

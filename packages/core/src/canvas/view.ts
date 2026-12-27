@@ -5,6 +5,8 @@ export type View = Point & { readonly scale: number };
 export type Size = { readonly width: number; readonly height: number };
 
 const MIN_SCALE = 0.1;
+/** So much smaller something long gets, to be seen as a whole. */
+const MOST_SMALLER = 0.75;
 export const MAX_SCALE = 8;
 /** The scales the zoom buttons stop at. */
 const STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8];
@@ -63,6 +65,19 @@ export function fitted(box: Box, screen: Size, gap = 32, most = 1): View {
     x: box.x + box.width / 2 - screen.width / scale / 2,
     y: box.y + box.height / 2 - screen.height / scale / 2,
   };
+}
+
+/** The same for something long: rather than much smaller than the screen is wide, its lower part is out of sight. */
+export function fittedLong(box: Box, screen: Size, gap = 16): View {
+  const whole = fitted(box, screen, gap);
+  const scale = held(Math.min(1, (screen.width - 2 * gap) / Math.max(1, box.width)));
+  return whole.scale >= scale * MOST_SMALLER
+    ? whole
+    : {
+        scale,
+        x: box.x + box.width / 2 - screen.width / scale / 2,
+        y: box.y - gap / scale,
+      };
 }
 
 /** Where the sight begins on one axis, so that `size` from `start` is in it. */

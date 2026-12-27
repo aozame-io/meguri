@@ -46,7 +46,7 @@ export function Field({ field }: { field: WorkflowStep }) {
 }
 ```
 
-- `size` is how large a new one is. Give it the height that your field has. The form gives it its width.
+- `size` is how large a new one is. Give it about the height that your field has, for the first moment. The form gives it its width.
 - `span` says over how many `columns` of the form a new one goes. Left out, it is one.
 - `diagramFromForm` makes the drawing. Its first argument is a list of fields that you have already, each with an `id`, a `kind`, and
   if you like a `text`, `data` and `span`.
@@ -121,8 +121,9 @@ export function FormBuilder({ diagram, onChange }: Props) {
 - A field is dragged to its place, or moved with the arrow keys. A finger holds it for a moment first. A press on a button puts it behind the chosen field, or last.
 - `chosen` is the field to change, and `change` sets its `text`, its `data` and its `span`. Data is text; write a list as lines or with
   `JSON.stringify`.
-- What does not fit into the height of the field is cut off in the builder.
-- All of the drawing stays in view when its room changes, such as when a tablet is turned, until somebody has moved or zoomed it.
+- A field gets as high as what you draw in it, and the others make room.
+- A form that is much higher than the screen is shown from its top, as wide as there is room.
+- The view goes by its room again when that changes, such as when a tablet is turned, until somebody has moved or zoomed it.
 - The form itself cannot be chosen, so nobody moves or deletes it with all its fields.
 
 Save it with `writeDiagram`, as [any other drawing](start.md#5-keep-it-on-your-server).
@@ -317,3 +318,5 @@ What `useCanvas` gives:
 ## All of it in an app
 
 [`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) is a React app with all of this, in the look of Najimu: forms to make, to see at each width and to fill in, and requests that are approved.
+
+[`examples/form-maker`](https://github.com/aozame-io/meguri/tree/main/examples/form-maker) is for forms alone, with more to set: checks, parts that wait for an answer, and several pages. [Try it here](https://aozame-io.github.io/meguri/demo/form-maker/).

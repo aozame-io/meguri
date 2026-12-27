@@ -18,6 +18,7 @@ import type { Shape, Thing } from '../model';
 import { radiusRule } from '../shapes/corners';
 import { stepOf } from '../workflow/workflow';
 import type { Editor } from './editor';
+import { createFieldHeights } from './fieldHeights';
 import { createFitting } from './fitting';
 import { createFront } from './front';
 import { cutOf, isNear, spotOf } from './screenPlaces';
@@ -93,6 +94,7 @@ export function createScreens(
   else before.before(layer);
   const drawFront = createFront(layer);
   const fitting = createFitting(editor, onUse);
+  const heights = stepContent && createFieldHeights(editor, onUse);
   const shown = new Map<string, Shown>();
   let used: string | undefined;
   const stop = new AbortController();
@@ -137,6 +139,7 @@ export function createScreens(
       place.toggleAttribute('data-step', reason === STEP);
       place.append(made);
       layer.append(place);
+      if (reason === STEP) heights?.watch(id, made);
     }
     const isReason = reason !== undefined;
     const now: Shown = { name, catalog, place, isReason, props: propsTextOf(shape), tell };
@@ -144,7 +147,9 @@ export function createScreens(
     return now;
   };
   const drop = (id: string): void => {
-    shown.get(id)?.place?.remove();
+    const place = shown.get(id)?.place;
+    if (place?.firstElementChild) heights?.leave(place.firstElementChild);
+    place?.remove();
     shown.delete(id);
     if (used === id) used = undefined;
   };
@@ -255,6 +260,8 @@ export function createScreens(
         const { style } = now.place;
         style.display = near ? '' : 'none';
         if (!near) return;
+        if (reason === STEP)
+          now.place.toggleAttribute('data-own-height', heights?.isFor(id) === true);
         style.width = `${String(placed.box.width)}px`;
         style.height = `${String(placed.box.height)}px`;
         style.transform = spotOf(placed, view);
@@ -273,9 +280,11 @@ export function createScreens(
         new Set([...shown].flatMap(([id, { place }]) => (place === undefined ? [] : [id]))),
       );
       fitting.follow();
+      heights?.follow();
     },
     destroy() {
       stop.abort();
+      heights?.stop();
       layer.remove();
     },
   };

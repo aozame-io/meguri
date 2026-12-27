@@ -96,7 +96,7 @@ function Form() {
     <div style={{ display: 'grid', gridTemplateColumns: '150px 600px 200px', height: '500px' }}>
       <div><StepButton canvas={canvas} kind="text">New text</StepButton><button id="undo" disabled={!canvas.canUndo} onClick={canvas.undo}>Undo</button></div>
       <DiagramCanvas label="A form" canvas={canvas} defaultDiagram={blank} workflow={rules} onChange={() => { window.edits += 1; }}
-        content={({ text, data }) => <p data-own="" style={{ margin: 0 }}>{text} ({data.hint})</p>} />
+        content={({ text, data }) => <p data-own="" style={{ margin: 0, height: data.hint === 'new' ? '40px' : '20px' }}>{text} ({data.hint})</p>} />
       <div>{chosen === undefined ? 'none' : <button id="hint" onClick={() => canvas.change({ text: 'Two', data: { hint: 'new' } })}>{chosen.text}</button>}</div>
     </div>
   );
