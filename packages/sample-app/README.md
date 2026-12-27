@@ -18,6 +18,8 @@ The organization, which is the units and the people in them with their titles, i
 
 None of the three needs the others. A flow can be begun without a board, and rows can be put into a table by hand. From each of them the other two can be made in one press, with the same fields.
 
+An empty board offers templates, such as one for a leave: [`src/templates.ts`](src/templates.ts) makes the board, its flow and its table at once, ready to be used. They are like any others afterwards. Settings that can be left as they are stand under “More settings”.
+
 ```sh
 mise run build:sample
 ```

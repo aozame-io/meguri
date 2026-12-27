@@ -34,16 +34,22 @@ export const STEPS: readonly StepKind[] = [
 /** A drawing of the way. */
 export const drawn = (way: Workflow | Parameters<typeof diagramFromWorkflow>[0]): Diagram =>
   diagramFromWorkflow(way, { steps: STEPS, direction: 'down' });
-/** The beginning of a new one: nobody has to approve. */
-export const flowFrom = (table = ''): Diagram =>
+/** The beginning of a new one. Without somebody who approves it is saved at once. */
+export const flowFrom = (table = '', approver?: string): Diagram =>
   drawn({
     steps: [
       { id: 'start', kind: 'request' },
+      ...(approver === undefined ? [] : [{ id: 'approve', kind: 'approval', data: { approver } }]),
       { id: 'save', kind: 'save', data: { table } },
       { id: 'done', kind: 'end' },
     ],
     lines: [
-      { id: 'line-1', from: 'start', to: 'save' },
+      ...(approver === undefined
+        ? [{ id: 'line-1', from: 'start', to: 'save' }]
+        : [
+            { id: 'line-1', from: 'start', to: 'approve' },
+            { id: 'line-3', from: 'approve', to: 'save' },
+          ]),
       { id: 'line-2', from: 'save', to: 'done' },
     ],
   });

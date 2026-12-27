@@ -2,7 +2,7 @@
 /** @jsxImportSource preact */
 /** The boards: a list, and each to be used or to be put together. */
 import { CopyIcon, PencilIcon, PlusIcon } from '@najimu/icons/preact';
-import { Button, Empty, InlineEdit } from '@najimu/ui/preact';
+import { Button, Card, Empty, InlineEdit, Muted } from '@najimu/ui/preact';
 import { formOf } from 'meguri/preact';
 
 import { Filling } from './board';
@@ -15,6 +15,7 @@ import { Head, type PartProps } from './part';
 import { Record } from './record';
 import { linkTo } from './route';
 import type { Seen } from './rowsPart';
+import { fromTemplate, TEMPLATES } from './templates';
 import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
 
 /** The rows that were opened, one from the other. */
@@ -90,6 +91,31 @@ export function Boards(props: PartProps) {
       </>
     );
   const own = linkTo({ part: 'board', id: open });
+  const isEmpty = formOf(board.form).fields.length === 0;
+  const templates = (
+    <Card className="templates">
+      <h2>{say('Begin with a template', 'テンプレートから始める')}</h2>
+      <Muted>
+        {say(
+          'The board, its flow and its table are made at once, and can be used and changed.',
+          'ボード、フロー、テーブルがまとめてでき、すぐ使えます。あとから自由に変えられます。',
+        )}
+      </Muted>
+      <div className="buttons">
+        {TEMPLATES.map((template) => (
+          <Button
+            key={template.name}
+            onClick={() => {
+              fromTemplate(kept, tables, { board: open, template });
+              go({ part: 'board', id: open });
+            }}
+          >
+            {template.name}
+          </Button>
+        ))}
+      </div>
+    </Card>
+  );
   if (view === 'edit')
     return (
       <>
@@ -110,6 +136,7 @@ export function Boards(props: PartProps) {
           </Button>
           {renderMore(open)}
         </Head>
+        {isEmpty ? templates : null}
         <BoardMaker
           diagram={board.form}
           tables={tables}
@@ -155,10 +182,13 @@ export function Boards(props: PartProps) {
             {EDIT}
           </Button>
         </Head>
-        {formOf(board.form).fields.length === 0 ? (
-          <Empty title={say('There is nothing on it yet', 'まだ何もありません')}>
-            {say('Put something there under “Edit”.', '「編集」で項目やボタンを置いてください。')}
-          </Empty>
+        {isEmpty ? (
+          <>
+            {templates}
+            <Empty title={say('There is nothing on it yet', 'まだ何もありません')}>
+              {say('Put something there under “Edit”.', '「編集」で項目やボタンを置いてください。')}
+            </Empty>
+          </>
         ) : (
           <Filling
             id={open}
