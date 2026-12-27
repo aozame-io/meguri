@@ -96,6 +96,7 @@
       "name": "@meguri-dev/sample-app",
       "version": "0.0.0",
       "devDependencies": {
+        "@najimu/icons": "0.2.0-alpha.1",
         "@najimu/organization": "0.2.0-alpha.1",
         "@najimu/ui": "0.2.0-alpha.1",
         "meguri": "workspace:*",

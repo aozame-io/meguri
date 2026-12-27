@@ -1,10 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** Where it is drawn what a button of a board leads to. */
-import { Button, FormField, Select, TextField } from '@najimu/ui/preact';
+import { Button, FormField, Muted, Select, TextField } from '@najimu/ui/preact';
 import {
   DiagramCanvas,
-  StepButton,
   useCanvas,
   workflowOf,
   type Canvas,
@@ -13,13 +12,14 @@ import {
 } from 'meguri/preact';
 import { useMemo } from 'preact/hooks';
 
-import { Bar, Problems } from './bar';
+import { Bar, Problems, Taking } from './bar';
 import { neededIn, numbersIn, rulesOfFlow, saysOf, STEPS, type Asked } from './flow';
 import { allNames } from './organization';
+import { Palette } from './palette';
 import type { PartProps } from './part';
 import type { Organization } from './store';
 import { askedOf, type Table } from './tables';
-import { CANVAS_WORDS, CHOOSE, DELETE, NO, say, YES } from './words';
+import { CANVAS_WORDS, CHOOSE, NO, say, YES } from './words';
 
 type Known = {
   /** The fields of the boards that begin it. */
@@ -27,7 +27,7 @@ type Known = {
   tables: readonly Table[];
   /** Makes a table for those fields, and returns its id. */
   onTable: () => string;
-  onEdit: PartProps['onEdit'];
+  go: PartProps['go'];
   /** Its names are offered for who approves. Others can be written too. */
   organization: Organization;
 };
@@ -37,7 +37,7 @@ function Saving({
   asked,
   tables,
   onTable,
-  onEdit,
+  go,
 }: Omit<Known, 'organization'> & { canvas: Canvas }) {
   const { chosen, change } = canvas;
   const table = tables.find(({ id }) => id === chosen?.data['table']);
@@ -82,7 +82,7 @@ function Saving({
             : say('Make a table', 'テーブルを作る')}
         </Button>
       ) : (
-        <Button onClick={() => onEdit('database', table.id)}>
+        <Button onClick={() => go({ part: 'database', id: table.id, view: 'edit' })}>
           {say('Open the table', 'このテーブルを開く')}
         </Button>
       )}
@@ -96,11 +96,27 @@ function Settings({
   ...known
 }: Known & { canvas: Canvas; numbers: readonly string[] }) {
   const { chosen, change, problems } = canvas;
-  if (chosen === undefined) return <Problems canvas={canvas} />;
+  if (chosen === undefined)
+    return (
+      <>
+        <Problems canvas={canvas} />
+        <Muted>
+          {say(
+            'Drag a step onto a line, and it goes in between. Draw a line from the arrow beside a chosen step. With a finger, hold a step first to drag it.',
+            '手順を線の上までドラッグすると、間に入ります。線は、選んだ手順の横の矢印から引きます。指では、手順を長押ししてからドラッグします。',
+          )}
+        </Muted>
+      </>
+    );
   const names = `${chosen.id}-names`;
   const kind = 'kind' in chosen ? chosen.kind : 'line';
+  const title = STEPS.find(({ name }) => name === kind)?.title ?? say('Line', '線');
   return (
     <>
+      <div className="head">
+        <h2>{title}</h2>
+        <Taking onTake={canvas.remove} />
+      </div>
       {kind === 'line' && (
         <FormField label={say('When this way is taken', 'この線へ進むとき')}>
           {(control) => (
@@ -118,9 +134,9 @@ function Settings({
       )}
       {kind === 'approval' && (
         <datalist id={names}>
-          {allNames(organization).map(({ value, title }) => (
-            <option key={value} value={value}>
-              {title}
+          {allNames(organization).map((one) => (
+            <option key={one.value} value={one.value}>
+              {one.title}
             </option>
           ))}
         </datalist>
@@ -155,9 +171,9 @@ function Settings({
                   onChange={(event) => change({ data: { field: event.currentTarget.value } })}
                 >
                   <option value="">{CHOOSE}</option>
-                  {numbers.map((title) => (
-                    <option key={title} value={title}>
-                      {title}
+                  {numbers.map((one) => (
+                    <option key={one} value={one}>
+                      {one}
                     </option>
                   ))}
                 </Select>
@@ -182,7 +198,6 @@ function Settings({
         .map(({ text }) => (
           <p key={text}>{text}</p>
         ))}
-      <Button onClick={canvas.remove}>{DELETE}</Button>
     </>
   );
 }
@@ -213,26 +228,14 @@ export function FlowMaker({ name, diagram, onChange, ...known }: Props) {
   const home = asked.length > 0 ? asked : neededIn(workflowOf(diagram), tables);
   const numbers = numbersIn(home.filter((one) => !('id' in one) || one.id !== canvas.chosen?.id));
   return (
-    <>
-      <Bar
-        canvas={canvas}
-        reset={say('Begin anew', '最初から作り直す')}
-        onReset={() => onChange()}
-      />
-      <p>
-        {say(
-          'Drag a step onto a line, and it goes in between. Draw a line from the arrow beside a chosen step. With a finger, hold a step first to drag it.',
-          '手順を線の上までドラッグすると、間に入ります。線は、選んだ手順の横の矢印から引きます。指では、手順を長押ししてからドラッグします。',
-        )}
-      </p>
-      <div className="maker">
-        <div className="list">
-          {STEPS.map(({ name: kind, title }) => (
-            <StepButton key={kind} canvas={canvas} kind={kind} className="new">
-              {title}
-            </StepButton>
-          ))}
-        </div>
+    <div className="maker">
+      <Palette canvas={canvas} kinds={STEPS} />
+      <div className="stage">
+        <Bar
+          canvas={canvas}
+          reset={say('Begin anew', '最初から作り直す')}
+          onReset={() => onChange()}
+        />
         <DiagramCanvas
           label={name}
           words={CANVAS_WORDS}
@@ -242,10 +245,10 @@ export function FlowMaker({ name, diagram, onChange, ...known }: Props) {
           workflow={workflow}
           content={(step) => onStep(tables, step)}
         />
-        <div className="settings">
-          <Settings key={canvas.chosen?.id} canvas={canvas} numbers={numbers} {...known} />
-        </div>
       </div>
-    </>
+      <div className="settings">
+        <Settings key={canvas.chosen?.id} canvas={canvas} numbers={numbers} {...known} />
+      </div>
+    </div>
   );
 }

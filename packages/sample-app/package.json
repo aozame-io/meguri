@@ -6,6 +6,7 @@
   "//": "npm には出さない。別のリポジトリに分ける前提なので、meguri は公開している入口（meguri/preact）だけを使う（tests/boundaries.test.ts が見張る）。build.ts が静的なファイルにする（mise run build:sample → dist/sample）",
   "type": "module",
   "devDependencies": {
+    "@najimu/icons": "0.2.0-alpha.1",
     "@najimu/organization": "0.2.0-alpha.1",
     "@najimu/ui": "0.2.0-alpha.1",
     "meguri": "workspace:*",

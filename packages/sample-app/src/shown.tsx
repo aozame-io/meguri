@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The parts of a board that show what is in the database: a number, a chart, or the rows themselves. */
-import { Stat } from '@najimu/ui/preact';
+import { Muted, Stat } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView, type Chart, type WorkflowStep } from 'meguri/preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
@@ -45,9 +45,9 @@ type Props = {
   library: Library;
   /** Where a row can be opened: the boards that there are. */
   boards?: Readonly<Record<string, Board>>;
-  onSee?: (seen: Seen) => void;
+  hrefFor?: (seen: Seen) => string;
 };
-export function Shown({ part: { kind, text, data }, tables, library, boards, onSee }: Props) {
+export function Shown({ part: { kind, text, data }, tables, library, boards, hrefFor }: Props) {
   const asked = useMemo(() => askedBy(data, tables), [data, tables]);
   const chart = useMemo(
     () => (kind === 'chart' ? chartOf(asked, data['as'], library) : undefined),
@@ -67,18 +67,18 @@ export function Shown({ part: { kind, text, data }, tables, library, boards, onS
   const isEmpty = table === undefined || rowsIn(asked, library).length === 0;
   return (
     <>
-      <h3>{text}</h3>
+      <h2>{text}</h2>
       {kind === 'rows' && !isEmpty && (
         <RowsPart
           title={text}
           asked={asked}
           data={data}
           library={library}
-          onSee={Object.hasOwn(boards ?? {}, data['opens'] ?? '') ? onSee : undefined}
+          hrefFor={Object.hasOwn(boards ?? {}, data['opens'] ?? '') ? hrefFor : undefined}
         />
       )}
       {chart !== undefined && <Plot title={text} chart={chart} />}
-      {isEmpty || (kind === 'chart' && chart === undefined) ? <p>{NOTHING}</p> : null}
+      {isEmpty || (kind === 'chart' && chart === undefined) ? <Muted>{NOTHING}</Muted> : null}
     </>
   );
 }

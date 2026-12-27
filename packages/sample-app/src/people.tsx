@@ -1,11 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The organization: its units as a chart, and the people in them. It needs none of the other parts. */
+import { PencilIcon, PlusIcon, UserPlusIcon, UsersIcon } from '@najimu/icons/preact';
 import { MemberList, OrgChart } from '@najimu/organization/preact';
-import { Button, FormField, MenuItem, TextField, TreeSelect } from '@najimu/ui/preact';
+import {
+  Badge,
+  Button,
+  Card,
+  Empty,
+  FormField,
+  MenuItem,
+  TextField,
+  TreeSelect,
+} from '@najimu/ui/preact';
 import { useState } from 'preact/hooks';
 
-import { Removing } from './listing';
+import { More, type Removal } from './more';
 import { NameField } from './named';
 import {
   namesIn,
@@ -17,11 +27,14 @@ import {
   withUnit,
   type Branch,
 } from './organization';
+import { Head, type PartProps } from './part';
+import { linkTo, type Route } from './route';
 import type { Member, Organization, Unit } from './store';
-import { BACK, EDIT, say } from './words';
+import { PLACE_NAMES, say } from './words';
 
-/** No unit has this id: they are random. */
+/** No unit has these ids: they are random. */
 const TOP = 'top';
+const ALL = 'all-people';
 type InUnitProps = {
   label: string;
   /** What stands for no unit. */
@@ -51,8 +64,8 @@ const besides = (tree: readonly Branch[], id: string): Branch[] =>
   );
 
 type Props = { organization: Organization; onChange: (next: Organization) => void };
-type UnitProps = Props & { unit: Unit; tree: readonly Branch[]; onRemove: () => void };
-function UnitFields({ organization, onChange, unit, tree, onRemove }: UnitProps) {
+type UnitProps = Props & { unit: Unit; tree: readonly Branch[] };
+function UnitFields({ organization, onChange, unit, tree }: UnitProps) {
   const { parent, ...own } = unit;
   return (
     <div className="fields">
@@ -74,29 +87,17 @@ function UnitFields({ organization, onChange, unit, tree, onRemove }: UnitProps)
           onChange(withUnit(organization, id === undefined ? own : { ...own, parent: id }))
         }
       />
-      <Removing
-        name={unit.name}
-        says={say(
-          'The people and the units in it go to the one above.',
-          '中の人と部署は、1 つ上の部署に移ります。',
-        )}
-        onRemove={onRemove}
-      />
     </div>
   );
 }
 
-type MemberProps = Props & { member: Member; tree: readonly Branch[]; onClose: () => void };
-function MemberFields({ organization, onChange, member, tree, onClose }: MemberProps) {
+type MemberProps = Props & { member: Member; tree: readonly Branch[] };
+function MemberFields({ organization, onChange, member, tree }: MemberProps) {
   const { unit, ...own } = member;
   const change = (next: Member): void => onChange(withMember(organization, next));
   const titles = `titles-${member.id}`;
   return (
-    <div className="form">
-      <div className="row">
-        <Button onClick={onClose}>{BACK}</Button>
-        <h2>{member.name}</h2>
-      </div>
+    <div className="form box">
       <FormField label={say('Name', '名前')}>
         {(control) => (
           <NameField
@@ -130,116 +131,162 @@ function MemberFields({ organization, onChange, member, tree, onClose }: MemberP
           />
         )}
       </FormField>
-      <div>
-        <Removing
-          name={member.name}
-          says={say(
-            'Flows and boards that have the name keep it.',
-            'フローやボードに入っている名前は、そのまま残ります。',
-          )}
-          onRemove={() => {
-            onClose();
-            onChange(withoutMember(organization, member.id));
-          }}
-        />
-      </div>
     </div>
   );
 }
 
-export function People({ organization, onChange }: Props) {
+export function People({ kept, route, go }: PartProps) {
+  const { organization, changeOrganization: onChange } = kept;
   const { units, members } = organization;
-  const [chosen, setChosen] = useState<string>();
-  const [open, setOpen] = useState<string>();
   /** The units whose own ones do not show. A new one is seen at once. */
   const [closed, setClosed] = useState<readonly string[]>([]);
   const tree = treeOf(organization);
-  const unit = units.find(({ id }) => id === chosen);
-  const member = members.find(({ id }) => id === open);
+  const unit = units.find(({ id }) => id === route.id);
+  const member = members.find(({ id }) => id === route.more?.[0]);
   const given = { organization, onChange, tree };
-  const renderActions = ({ id }: { id: string }) => (
-    <MenuItem title={EDIT} onClick={() => setOpen(id)} />
-  );
+  const here = { part: 'people', ...(unit !== undefined && { id: unit.id }) } as const;
+  // The people of all units have no unit in their address
+  const placeOf = (id: string): Route => ({
+    part: 'people',
+    id: unit?.id ?? ALL,
+    view: 'person',
+    more: [id],
+  });
+  const removalOf = (one: Member): Removal => ({
+    says: say(
+      'Flows and boards that have the name keep it.',
+      'フローやボードに入っている名前は、そのまま残ります。',
+    ),
+    onRemove() {
+      go(here);
+      onChange(withoutMember(organization, one.id));
+    },
+  });
   if (member !== undefined)
-    return <MemberFields {...given} member={member} onClose={() => setOpen(undefined)} />;
+    return (
+      <>
+        <Head back={linkTo(here)} title={member.name}>
+          <More name={member.name} removal={removalOf(member)} />
+        </Head>
+        <MemberFields {...given} member={member} />
+      </>
+    );
 
   const seen = unit === undefined ? undefined : new Set(within(units, unit.id));
   const shown = members.filter((one) => seen === undefined || seen.has(one.unit ?? ''));
-  const add = (name: string, isUnit: boolean): void => {
+  const home = unit?.id;
+  const addUnit = (): void => {
     const id = crypto.randomUUID();
-    const home = unit?.id;
-    if (isUnit) {
-      onChange(withUnit(organization, { id, name, ...(home !== undefined && { parent: home }) }));
-      setClosed((before) => before.filter((one) => one !== home));
-      setChosen(id);
-    } else {
-      onChange(withMember(organization, { id, name, ...(home !== undefined && { unit: home }) }));
-      setOpen(id);
-    }
+    const name = say('New unit', '新しい部署');
+    onChange(withUnit(organization, { id, name, ...(home !== undefined && { parent: home }) }));
+    setClosed((before) => before.filter((one) => one !== home));
+    go({ part: 'people', id });
   };
+  const addMember = (): void => {
+    const id = crypto.randomUUID();
+    const name = say('New person', '新しい人');
+    onChange(withMember(organization, { id, name, ...(home !== undefined && { unit: home }) }));
+    go(placeOf(id));
+  };
+  const renderActions = ({ id, name }: { id: string; name: string }) => (
+    <MenuItem
+      title={say(`Edit ${name}`, `${name}を編集`)}
+      icon={<PencilIcon />}
+      href={linkTo(placeOf(id))}
+    />
+  );
   return (
     <>
-      <div className="row">
-        <Button tone="primary" onClick={() => add(say('New unit', '新しい部署'), true)}>
-          {unit === undefined
-            ? say('Add a unit', '部署を追加')
-            : say(`Add a unit in ${unit.name}`, `「${unit.name}」の下に部署を追加`)}
+      <Head title={PLACE_NAMES.people}>
+        <Button onClick={addUnit}>
+          <PlusIcon />
+          {say('Unit', '部署')}
         </Button>
-        {unit !== undefined && (
-          <Button onClick={() => setChosen(undefined)}>{say('Show all', '全体を見る')}</Button>
-        )}
-      </div>
-      {tree.length === 0 ? (
-        <p>{say('There is no unit yet.', 'まだ部署がありません。')}</p>
-      ) : (
-        <OrgChart
-          label={say('Units', '部署')}
-          units={tree}
-          selected={unit?.id}
-          onSelect={setChosen}
-          expanded={units.map(({ id }) => id).filter((id) => !closed.includes(id))}
-          onExpand={(all) => setClosed(units.map(({ id }) => id).filter((id) => !all.includes(id)))}
-        />
-      )}
-      {unit !== undefined && (
-        <UnitFields
-          key={unit.id}
-          {...given}
-          unit={unit}
-          onRemove={() => {
-            setChosen(undefined);
-            onChange(withoutUnit(organization, unit.id));
-          }}
-        />
-      )}
-      <div className="row">
-        <h2>
-          {unit === undefined
-            ? say('All people', '全員')
-            : say(`People in ${unit.name}`, `「${unit.name}」の人`)}
-        </h2>
-        <Button className="end" onClick={() => add(say('New person', '新しい人'), false)}>
+        <Button tone="primary" onClick={addMember}>
+          <UserPlusIcon />
           {say('Add a person', '人を追加')}
         </Button>
-      </div>
-      {shown.length === 0 ? (
-        <p>{say('There is nobody yet.', 'まだだれもいません。')}</p>
+      </Head>
+      {tree.length === 0 ? (
+        <Empty title={say('There is no unit yet.', 'まだ部署がありません。')} />
       ) : (
-        <MemberList
-          label={say('People', '人')}
-          members={shown.map(({ id, name, unit: home, title = '' }) => ({
-            id,
-            name,
-            role: title,
-            detail: units.find((one) => one.id === home)?.name ?? '',
-          }))}
-          roles={[
-            { id: '', title: say('No title', '役職なし') },
-            ...namesIn(organization, 'title').map(({ value }) => ({ id: value, title: value })),
-          ]}
-          actions={renderActions}
-        />
+        <Card>
+          <OrgChart
+            label={say('Units', '部署')}
+            units={tree}
+            selected={unit?.id}
+            onSelect={(id) => go(id === unit?.id ? { part: 'people' } : { part: 'people', id })}
+            expanded={units.map(({ id }) => id).filter((id) => !closed.includes(id))}
+            onExpand={(all) =>
+              setClosed(units.map(({ id }) => id).filter((id) => !all.includes(id)))
+            }
+          />
+        </Card>
       )}
+      {unit !== undefined && (
+        <Card
+          key={unit.id}
+          level={2}
+          title={unit.name}
+          actions={
+            <More
+              name={unit.name}
+              items={[
+                {
+                  title: say('Add a unit in it', 'この下に部署を追加'),
+                  icon: <PlusIcon />,
+                  onClick: addUnit,
+                },
+                {
+                  title: say('Show all', '全体を見る'),
+                  icon: <UsersIcon />,
+                  onClick: () => go({ part: 'people' }),
+                },
+              ]}
+              removal={{
+                says: say(
+                  'The people and the units in it go to the one above.',
+                  '中の人と部署は、1 つ上の部署に移ります。',
+                ),
+                onRemove() {
+                  go({ part: 'people' });
+                  onChange(withoutUnit(organization, unit.id));
+                },
+              }}
+            />
+          }
+        >
+          <UnitFields {...given} unit={unit} />
+        </Card>
+      )}
+      <Card
+        level={2}
+        title={
+          unit === undefined
+            ? say('All people', '全員')
+            : say(`People in ${unit.name}`, `「${unit.name}」の人`)
+        }
+        actions={<Badge>{shown.length}</Badge>}
+      >
+        {shown.length === 0 ? (
+          <Empty title={say('There is nobody yet.', 'まだだれもいません。')} />
+        ) : (
+          <MemberList
+            label={say('People', '人')}
+            members={shown.map(({ id, name, unit: own, title = '' }) => ({
+              id,
+              name,
+              role: title,
+              detail: units.find((one) => one.id === own)?.name ?? '',
+            }))}
+            roles={[
+              { id: '', title: '—' },
+              ...namesIn(organization, 'title').map(({ value }) => ({ id: value, title: value })),
+            ]}
+            actions={renderActions}
+          />
+        )}
+      </Card>
     </>
   );
 }

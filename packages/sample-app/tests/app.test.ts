@@ -16,25 +16,31 @@ describe('with any store', () => {
   afterEach(clear);
   const start = async () => {
     const [{ App }, { load }] = await Promise.all([import('../src/app'), import('../src/useKept')]);
+    // The one before may have ended on another page
+    location.hash = '';
     const { store, state } = memoryStore();
     draw(App, { store, loaded: await load(store) });
     await flush();
     return { store, state, again: () => load(store) };
   };
+  /** A button or a link, also one in a menu. */
   const button = (text: string): HTMLElement => {
-    const found = all('button').find(({ textContent }) => textContent === text);
+    const found = all('button, a').find(({ textContent }) => textContent === text);
     if (found === undefined) throw new Error(`no button ${text}`);
     return found;
   };
-  const follow = async (): Promise<void> => {
-    button('Flows').click();
+  const press = async (...texts: string[]): Promise<void> => {
+    const [text, ...others] = texts;
+    if (text === undefined) return;
+    (text.includes(': ') || text === 'Back' ? named(text) : button(text)).click();
     await flush();
-    named('Open: Approve an expense').click();
-    await flush();
+    await press(...others);
   };
+  const heading = (): string => one('.page > .head h1').textContent;
+  const follow = (): Promise<void> => press('Flows', 'Open: Approve an expense');
   const lanes = (): string[] =>
     all('.lane').map(
-      (lane) => `${lane.getAttribute('aria-label')}: ${lane.querySelectorAll('h4').length}`,
+      (lane) => `${lane.getAttribute('aria-label')}: ${lane.querySelectorAll('h3').length}`,
     );
 
   test('a card goes on when it is approved, and comes back when it is sent back', async () => {
@@ -42,15 +48,12 @@ describe('with any store', () => {
     await follow();
     const first = ['Sent back: 1', 'Waits for Team lead: 1', 'Waits for Director: 1', 'Done: 1'];
     expect(lanes()).toEqual(first);
-    named('Open: Train to Osaka').click();
-    await flush();
+    await press('Open: Train to Osaka');
     button('Approve as Director').click();
     await waitFor(() => one('[role="status"]').textContent === 'Done');
-    button('Back').click();
-    await flush();
+    await press('Back');
     expect(lanes().slice(2)).toEqual(['Waits for Director: 0', 'Done: 2']);
-    named('Open: Book on type').click();
-    await flush();
+    await press('Open: Book on type');
     button('Send back').click();
     await waitFor(() => one('[role="status"]').textContent === 'Sent back');
     const { rows, runs } = await again();
@@ -63,19 +66,13 @@ describe('with any store', () => {
     all('.form input').forEach((field, i) => {
       if (field instanceof HTMLInputElement) field.value = texts[i] ?? '';
     });
-  const titles = (): string[] => all('tbody th button').map(({ textContent }) => textContent);
+  const titles = (): string[] => all('tbody th a').map(({ textContent }) => textContent);
 
   test('a board is just there, and its button keeps what is on it', async () => {
     const { again } = await start();
-    named('Open: Add a member').click();
-    await flush();
-    expect(all('.page button').map(({ textContent }) => textContent)).toEqual([
-      'Back to the list',
-      'Edit',
-      'Add',
-    ]);
-    button('Add').click();
-    await flush();
+    await press('Open: Add a member');
+    expect(all('.page button').map(({ textContent }) => textContent)).toEqual(['Edit', 'Add']);
+    await press('Add');
     expect(one('.form [role="status"]').textContent).toBe('Some fields are not right yet.');
     fill(['Rin Abe', 'Sales']);
     button('Add').click();
@@ -86,57 +83,46 @@ describe('with any store', () => {
 
   test('each part makes the others, and a flow goes without a board', async () => {
     await start();
-    button('DB').click();
-    await flush();
-    button('New').click();
-    await flush();
-    expect(one('h2').textContent).toBe('New table');
-    button('Add a field').click();
-    await flush();
+    await press('DB');
+    await press('New');
+    expect(heading()).toBe('New table');
+    await press('Add a field');
     expect(all('.columns > li').map((row) => row.getAttribute('aria-label'))).toEqual([
       'No.',
       'Name',
       'New field',
     ]);
-    button('Make a board for it').click();
-    await flush();
+    await press('Make a board for it');
     // It is there to be edited, with a button that begins a flow of its own
-    button('Done').click();
-    await flush();
+    await press('Done');
     fill(['First', 'More']);
     button('Go').click();
     await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
-    button('Flows').click();
-    await flush();
+    await press('Flows');
     expect(titles()).toEqual(['Approve an expense', 'Keep a member', 'New table']);
-    named('Open: New table').click();
-    await flush();
-    button('Begin it here').click();
-    await flush();
+    await press('Open: New table');
+    await press('Begin it here');
     fill(['Second', '']);
     button('Go').click();
-    await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
+    await waitFor(() => all('.lane').length > 0);
     expect(lanes()).toEqual(['Done: 2']);
-    button('DB').click();
-    await flush();
-    button('Back to the list').click();
-    await flush();
+    await press('DB');
     expect(all('tbody tr').at(-1)?.textContent).toContain('2');
-    expect(named('Delete: Members').hasAttribute('disabled')).toBe(true);
-    expect(named('Delete: New table').hasAttribute('disabled')).toBe(false);
+    // Only what no other table refers to can go
+    const held = all('tbody tr').map((row) => {
+      const item = [...row.querySelectorAll('button')].find((el) => el.textContent === 'Delete');
+      return item?.hasAttribute('disabled') === true || item?.ariaDisabled === 'true';
+    });
+    expect(held).toEqual([true, true, false, false]);
   });
 
   test('a table gets a dashboard in one press', async () => {
     await start();
-    button('DB').click();
-    await flush();
-    named('Open: Members').click();
-    await flush();
-    button('Make a dashboard of it').click();
-    await flush();
-    button('Done').click();
-    await flush();
-    expect(one('h2').textContent).toBe('Dashboard: Members');
+    await press('DB');
+    await press('Open: Members');
+    await press('Make a dashboard of it');
+    await press('Done');
+    expect(heading()).toBe('Dashboard: Members');
     const [first] = all('.shown');
     expect(first?.textContent).toContain('How many3');
     expect(all('.shown tbody tr')).toHaveLength(3);
@@ -144,58 +130,68 @@ describe('with any store', () => {
 
   test('a row of the database opens on a board, and the way back leads to the same place', async () => {
     await start();
-    named('Open: Expenses at a glance').click();
-    await flush();
-    named('Open: Bus to a client').click();
-    await flush();
-    const heads = all('h2').filter((head) => head.closest('[hidden]') === null);
-    expect(heads.map(({ textContent }) => textContent)).toEqual(['Claim an expense']);
+    await press('Open: Expenses at a glance');
+    await press('Open: Bus to a client');
+    expect(heading()).toBe('Bus to a client');
     const said = all('dl').map(({ textContent }) => textContent);
     expect(said).toContain('What was it forBus to a client');
     expect(said).toContain('WhoMika Sato');
-    button('Back').click();
+    await press('Back');
+    expect(heading()).toBe('Expenses at a glance');
+  });
+
+  test('rows can be taken away: one, or several at once', async () => {
+    const { again } = await start();
+    await press('DB', 'Open: Members');
+    expect(all('tbody tr')).toHaveLength(3);
+    // It says first who refers to it
+    const ask = all('dialog').find(({ textContent }) => textContent.includes('Mika Sato'));
+    expect(ask?.textContent).toContain('Expenses');
+    const confirm = ask?.querySelectorAll('button');
+    [...(confirm ?? [])].find(({ textContent }) => textContent === 'Delete')?.click();
+    await waitFor(() => all('tbody tr').length === 2);
+    one('tbody tr:first-child input[type="checkbox"]').click();
     await flush();
-    expect(one('h2').textContent).toBe('Expenses at a glance');
+    one('tbody tr:last-child input[type="checkbox"]').click();
+    await flush();
+    expect(one('.picked [role="status"]').textContent).toBe('2 chosen');
+    const both = all('dialog').find(({ textContent }) => textContent.startsWith('Delete 2 rows?'));
+    [...(both?.querySelectorAll('button') ?? [])]
+      .find(({ textContent }) => textContent === 'Delete')
+      ?.click();
+    await waitFor(() => all('.picked').length === 0);
+    const { rows } = await again();
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([0, 3, 9]);
   });
 
   test('somebody comes into the organization, and the flows go on without it', async () => {
     await start();
-    button('Organization').click();
-    await flush();
-    button('Add a person').click();
-    await flush();
-    expect(one('h2').textContent).toBe('New person');
-    button('Back').click();
-    await flush();
+    await press('Organization');
+    await press('Add a person');
+    expect(heading()).toBe('New person');
+    await press('Back');
     expect(one('main').textContent).toContain('New person');
-    button('Flows').click();
-    await flush();
-    named('Open: Approve an expense').click();
-    await flush();
+    await press('Flows');
+    await press('Open: Approve an expense');
     expect(one('main').textContent).not.toContain('New person');
   });
 
   test('a new board and a new flow open to be edited at once', async () => {
     await start();
-    button('New').click();
-    await flush();
-    expect(one('h2').textContent).toBe('New board');
+    await press('New');
+    expect(heading()).toBe('New board');
     expect(all('.list button').map(({ textContent }) => textContent)).toContain('Button');
     button('Text').click();
-    button('Button').click();
-    await flush();
+    await press('Button');
     const problem = 'Say which flow “Button” begins.';
     expect(one('.settings').textContent).toContain(problem);
     button('Make a flow that saves in the DB').click();
     await waitFor(() => !one('.settings').textContent.includes(problem));
-    button('Done').click();
-    await flush();
+    await press('Done');
     expect(all('.form label').map(({ textContent }) => textContent)).toEqual(['Text']);
-    button('Flows').click();
-    await flush();
-    button('New').click();
-    await flush();
-    expect(one('h2').textContent).toBe('New flow');
+    await press('Flows');
+    await press('New');
+    expect(heading()).toBe('New flow');
     expect(one('.settings').textContent).toContain('Choose the table to save in.');
   });
 
@@ -205,8 +201,7 @@ describe('with any store', () => {
     const hasFailed = (): boolean => one('main').textContent.includes('could not be kept');
     const told = spyOn(console, 'error').mockImplementation(() => undefined);
     state.isBroken = true;
-    named('Open: Train to Osaka').click();
-    await flush();
+    await press('Open: Train to Osaka');
     button('Approve as Director').click();
     await waitFor(() => hasFailed());
     await flush();
@@ -254,8 +249,8 @@ describe('as it is built', () => {
 
   test('keeps in the browser what is filled in and what is drawn', async () => {
     const page = `${server.url.href}?lang=en`;
-    const count = `document.querySelectorAll('.lane h4').length`;
-    const part = (at: number): string => `#part-tab-${['database', 'board', 'flow'][at] ?? ''}`;
+    const count = `document.querySelectorAll('.lane h3').length`;
+    const part = (at: number): string => `a[href="#/${['database', 'board', 'flow'][at] ?? ''}"]`;
     await view.navigate(page);
     await press('[aria-label="Open: Claim an expense"]');
     await seen(`document.querySelector('.form') !== null`, '1');

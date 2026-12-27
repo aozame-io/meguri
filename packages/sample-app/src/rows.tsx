@@ -1,103 +1,99 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** What is in a table. */
-import { Button, Table as Grid } from '@najimu/ui/preact';
-import { useState } from 'preact/hooks';
+/** What is in a table: to look at, to sort, to change and to take away. */
+import { PencilIcon, TrashIcon } from '@najimu/icons/preact';
+import { Button, Card, ConfirmDialog, DataTable, Empty, Link } from '@najimu/ui/preact';
+import { useId, useState } from 'preact/hooks';
 
-import { Entry } from './entry';
-import { Removing } from './listing';
+import { More } from './more';
+import { linkTo } from './route';
 import type { Row } from './store';
-import { nameOf, valueOf, type Library, type Table } from './tables';
+import { mainOf, nameOf, valueOf, type Library, type Table } from './tables';
 import type { Kept } from './useKept';
-import { EDIT, say } from './words';
+import { DELETE, EDIT, say } from './words';
 
 type Props = { table: Table; library: Library; kept: Kept };
 export function Data({ table, library, kept }: Props) {
-  /** The one that is open, or a new one. */
-  const [open, setOpen] = useState<Row | 'new'>();
+  const [chosen, setChosen] = useState<readonly string[]>([]);
+  const dialog = useId();
   const rows = library.rowsOf(table.id);
-  const close = (): void => setOpen(undefined);
-  if (open === 'new')
-    return (
-      <Entry
-        table={table}
-        library={library}
-        row={undefined}
-        onSave={(values) => kept.addRow(table.id, values)}
-        onClose={close}
-      />
+  const picked = rows.filter(({ id }) => chosen.includes(id));
+  const main = mainOf(table.fields);
+  const hrefOf = ({ id }: Row): string =>
+    linkTo({ part: 'database', id: table.id, view: 'row', more: [id] });
+  const remove = (gone: readonly Row[]): void => {
+    setChosen([]);
+    void kept.removeRows(
+      table.id,
+      gone.map(({ id }) => id),
     );
-  if (open !== undefined) {
-    const holders = library.holdersOf(table, open);
-    return (
-      <>
-        <Entry
-          table={table}
-          library={library}
-          row={open}
-          onSave={(values) => kept.putRow(table.id, { ...open, values })}
-          onClose={close}
-        >
-          <Removing
-            name={nameOf(table, open)}
-            isHeld={holders.length > 0}
-            says={say('It cannot be undone.', '元に戻せません。')}
-            onRemove={() => {
-              close();
-              void kept.removeRow(table.id, open.id);
-            }}
-          />
-        </Entry>
-        {holders.length > 0 && (
-          <p>
-            {say(
-              `It cannot be deleted while it is used in: ${holders.join(', ')}`,
-              `「${holders.join('」「')}」で使われているので、削除できません。`,
-            )}
-          </p>
-        )}
-      </>
-    );
-  }
+  };
+  const columns = table.fields.map((field) => {
+    const isNumber = field.asks === 'number';
+    const says = (row: Row): string => library.says(field, valueOf(row, field));
+    const renderCell = (row: Row) =>
+      field === main ? (
+        <Link href={hrefOf(row)} aria-label={`${EDIT}: ${nameOf(table, row)}`}>
+          {says(row)}
+        </Link>
+      ) : (
+        says(row)
+      );
+    return {
+      id: field.id,
+      title: field.title,
+      sortable: true,
+      nowrap: field.asks !== 'long',
+      end: isNumber && !field.isNumbered,
+      value: (row: Row) => {
+        const value = valueOf(row, field);
+        if (value === '') return undefined;
+        return isNumber ? Number(value) : says(row);
+      },
+      cell: renderCell,
+    };
+  });
+  const renderMore = (row: Row) => (
+    <More
+      name={nameOf(table, row)}
+      items={[{ title: EDIT, icon: <PencilIcon />, href: hrefOf(row) }]}
+      removal={{ says: library.goneSays(table, [row]), onRemove: () => remove([row]) }}
+    />
+  );
+  const more = { id: 'more', title: '', cell: renderMore };
   return (
     <>
-      <div>
-        <Button onClick={() => setOpen('new')}>{say('Add a row', 'データを追加')}</Button>
-      </div>
-      {rows.length === 0 ? (
-        <p>{say('There is nothing in it yet.', 'まだデータがありません。')}</p>
-      ) : (
-        <Grid label={table.title}>
-          <thead>
-            <tr>
-              {table.fields.map(({ id, title }) => (
-                <th key={id} scope="col">
-                  {title}
-                </th>
-              ))}
-              <th scope="col">{EDIT}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                {table.fields.map((field) => (
-                  <td key={field.id}>{library.says(field, valueOf(row, field))}</td>
-                ))}
-                <td>
-                  <Button
-                    size="s"
-                    aria-label={`${EDIT}: ${nameOf(table, row)}`}
-                    onClick={() => setOpen(row)}
-                  >
-                    {EDIT}
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Grid>
+      {picked.length > 0 && (
+        <div className="picked">
+          <span role="status">{say(`${picked.length} chosen`, `${picked.length} 件を選択中`)}</span>
+          <Button quiet onClick={() => setChosen([])}>
+            {say('Choose none', '選択を外す')}
+          </Button>
+          <Button tone="danger" opens={dialog}>
+            <TrashIcon />
+            {DELETE}
+          </Button>
+        </div>
       )}
+      <ConfirmDialog
+        id={dialog}
+        title={say(`Delete ${picked.length} rows?`, `${picked.length} 件を削除しますか？`)}
+        description={library.goneSays(table, picked)}
+        confirmLabel={DELETE}
+        tone="danger"
+        onConfirm={() => remove(picked)}
+      />
+      <Card className="listed">
+        <DataTable
+          label={table.title}
+          columns={[...columns, more]}
+          rows={rows}
+          selected={picked.map(({ id }) => id)}
+          onSelect={setChosen}
+          selectLabel={(row) => say(`Choose ${nameOf(table, row)}`, `${nameOf(table, row)}を選ぶ`)}
+          empty={<Empty title={say('There is nothing in it yet.', 'まだデータがありません。')} />}
+        />
+      </Card>
     </>
   );
 }

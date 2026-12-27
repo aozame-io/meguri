@@ -2,14 +2,13 @@
 /** @jsxImportSource preact */
 /** A row of a table, to fill in or to change. */
 import { Button } from '@najimu/ui/preact';
-import type { ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 
 import { Field } from './field';
 import type { Row, Values } from './store';
 import { askedOf, firstValues, type Library, type Table } from './tables';
 import { valuesIn } from './values';
-import { BACK, say } from './words';
+import { say } from './words';
 
 type Props = {
   table: Table;
@@ -19,9 +18,8 @@ type Props = {
   /** Says whether it was kept. */
   onSave: (values: Values) => Promise<boolean>;
   onClose: () => void;
-  children?: ComponentChildren;
 };
-export function Entry({ table, library, row, onSave, onClose, children }: Props) {
+export function Entry({ table, library, row, onSave, onClose }: Props) {
   const [wrong, setWrong] = useState<Values>({});
   const [isBusy, setIsBusy] = useState(false);
   const start = useMemo(() => row?.values ?? firstValues(table), [row, table]);
@@ -38,7 +36,7 @@ export function Entry({ table, library, row, onSave, onClose, children }: Props)
   };
   return (
     <form
-      className="form"
+      className="form box"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -55,12 +53,11 @@ export function Entry({ table, library, row, onSave, onClose, children }: Props)
           choices={library.choicesOf(field)}
         />
       ))}
-      <div className="row">
+      <div className="does">
+        <Button onClick={onClose}>{say('Cancel', 'キャンセル')}</Button>
         <Button type="submit" tone="primary" busy={isBusy}>
           {say('Save', '保存')}
         </Button>
-        {children}
-        <Button onClick={onClose}>{BACK}</Button>
       </div>
     </form>
   );

@@ -3,7 +3,7 @@
 import { TextField } from '@najimu/ui/preact';
 import type { ComponentProps } from 'preact';
 
-type Props = Pick<ComponentProps<typeof TextField>, 'id' | 'aria-describedby'> & {
+type Props = Pick<ComponentProps<typeof TextField>, 'id' | 'aria-describedby' | 'aria-label'> & {
   value: string;
   onName: (name: string) => void;
 };
