@@ -57,7 +57,11 @@ export type Organization = { readonly units: readonly Unit[]; readonly members: 
 
 /** The drawings, as the text of their files. */
 export type Design = {
+  /** Of the form that this is kept in: see upgrade.ts. */
+  readonly version?: number;
   readonly database: string;
+  /** The tables as they will be, while somebody still changes them. */
+  readonly draft?: string | undefined;
   /** By their ids. What a button of a board begins is in its form. */
   readonly boards: Readonly<Record<string, { readonly name: string; readonly form: string }>>;
   readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;

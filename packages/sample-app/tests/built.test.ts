@@ -68,7 +68,19 @@ describe('as it is built', () => {
     await click('#view-tab-design');
     const add = `[...document.querySelectorAll('.editor button')].find((one) => one.textContent === 'Add a table')`;
     await seen(`${add}?.disabled === false`, `(${add}.click(), 1)`);
+    // It waits for a press, also when the page was left before
     await click('#view-tab-list');
+    await seen(`${listed} === 3`, '1');
+    await Bun.sleep(300);
+    await view.navigate(page);
+    await click(part(0));
+    const named = (text: string) =>
+      `[...document.querySelectorAll('.page button, dialog button')].find((one) => one.textContent === '${text}')`;
+    await seen(
+      `${named('Look at the changes')} !== undefined`,
+      `(${named('Look at the changes')}.click(), 1)`,
+    );
+    await seen(`${named('Apply')}?.checkVisibility() === true`, `(${named('Apply')}.click(), 1)`);
     await seen(`${listed} === 4`, '1');
     await view.navigate(page);
     await click(part(0));

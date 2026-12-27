@@ -149,7 +149,7 @@ h2 {
 
 .account legend {
   padding: 0;
-  font-weight: 600;
+  font-weight: var(--najimu-weight-bold);
 }
 
 /* Beside each other, as far as there is room */
@@ -294,6 +294,33 @@ dd {
   padding: var(--najimu-space-m);
   overflow: auto;
   border-inline-start: 1px solid var(--najimu-border);
+}
+
+/* At the lower end, so that nothing moves when it comes */
+.pending {
+  position: sticky;
+
+  /* On a phone the pages are at the lower end */
+  bottom: calc(var(--najimu-space-m) + var(--tabs-height, 0px) + var(--najimu-safe-bottom, 0px));
+  z-index: var(--najimu-layer-sticky);
+  background: var(--najimu-surface);
+  border-radius: var(--najimu-radius-m);
+  box-shadow: var(--najimu-shadow-m);
+}
+
+.changes {
+  display: grid;
+  gap: var(--najimu-space-m);
+}
+
+.changes h3 {
+  margin: 0;
+  font-size: var(--najimu-text-m);
+}
+
+.changes ul {
+  padding-inline-start: var(--najimu-space-l);
+  margin: var(--najimu-space-xs) 0 0;
 }
 
 .problems {

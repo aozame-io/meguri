@@ -20,15 +20,22 @@ describe('with any store', () => {
     return { store, state, again: () => load(store) };
   };
   /** A button or a link, also one in a menu. */
+  const buttonWith = (text: string): HTMLElement | undefined =>
+    all('button, a').find(({ textContent }) => textContent === text);
   const button = (text: string): HTMLElement => {
-    const found = all('button, a').find(({ textContent }) => textContent === text);
+    const found = buttonWith(text);
     if (found === undefined) throw new Error(`no button ${text}`);
     return found;
   };
   const press = async (...texts: string[]): Promise<void> => {
     const [text, ...others] = texts;
     if (text === undefined) return;
-    (text.includes(': ') || text === 'Back' ? named(text) : button(text)).click();
+    const isNamed = text.includes(': ') || text === 'Back';
+    // The page before may still be drawn
+    await waitFor(
+      () => (isNamed ? all(`[aria-label="${text}"]`)[0] : buttonWith(text)) !== undefined,
+    );
+    (isNamed ? named(text) : button(text)).click();
     await flush();
     await press(...others);
   };
@@ -108,6 +115,12 @@ describe('with any store', () => {
       'Name',
       'New field',
     ]);
+    // The DB has it after a press only
+    expect(one('.page').textContent).toContain('the DB does not have yet');
+    await press('Look at the changes');
+    expect(one('.changes').textContent).toBe('NewNew table: New field is new (Text).');
+    await press('Apply');
+    expect(one('.page').textContent).not.toContain('the DB does not have yet');
     await press('Make a board for it');
     // It is there to be edited, with a button that begins a flow of its own
     await press('Done');
@@ -230,6 +243,7 @@ describe('with any store', () => {
       document.documentElement.dataset['theme'],
       document.documentElement.style.getPropertyValue('--najimu-accent'),
     ];
+    await waitFor(() => colors()[1]?.includes('#0f766e') === true);
     const chosen = colors();
     expect(chosen[1]).toContain('#0f766e');
     clear();

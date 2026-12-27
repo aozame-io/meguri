@@ -11,8 +11,11 @@ import { lang, say } from './words';
 
 import './page.css';
 
-/** Where all of it is kept. For a server, put another `Store` here. What is there is in one language, so each has its own. */
-const store = browserStore(`meguri-sample-5-${lang}`);
+/**
+ * Where all of it is kept. For a server, put another `Store` here. What is there is in one language, so each has its own.
+ * The name stays, or people lose what they made: a change of the form goes into upgrade.ts.
+ */
+const store = browserStore(`meguri-sample-4-${lang}`);
 
 document.documentElement.lang = lang;
 document.title = say('Sample app', 'サンプルアプリ');

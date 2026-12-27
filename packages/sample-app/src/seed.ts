@@ -7,6 +7,7 @@ import { boardForYou, boardOfExpenses, boardOfMembers } from './seedBoards';
 import { FIRST_TABLES, noteOf } from './seedTables';
 import type { Said, Store, Values } from './store';
 import { tablesOf, type Table } from './tables';
+import { VERSION } from './upgrade';
 import { NO, say, YES } from './words';
 
 const LIMIT = say('100', '10000');
@@ -184,6 +185,7 @@ export async function seed(store: Store): Promise<void> {
   }, Promise.resolve());
   const [sales, design] = [say('Sales', '営業'), say('Design', 'デザイン')];
   await store.writeDesign({
+    version: VERSION,
     database: writeDiagram(database),
     organization: {
       units: [
