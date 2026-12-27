@@ -43,3 +43,8 @@
   align-content: center;
   padding: var(--najimu-space-xs);
 }
+
+.fill {
+  max-width: 600px;
+  padding: var(--najimu-space-m);
+}

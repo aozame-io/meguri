@@ -8,7 +8,7 @@ import { patched } from '../editor/edits';
 import { behindInStack } from '../editor/stacks';
 import { isDataName } from '../file/about';
 import { DiagramError } from '../file/error';
-import { formIn } from '../form/paper';
+import { formIn, withFormColumns } from '../form/paper';
 import { richOf, type Page, type Shape } from '../model';
 import { kindsAfter } from './joining';
 import { newStep, roomFor } from './made';
@@ -54,6 +54,14 @@ export function stepAfter(rules: WorkflowRules, page: Page, id: string, measure:
   const next = own !== undefined && isWork(own) ? (same ?? work) : (work ?? same);
   return next ?? kinds[0];
 }
+
+/** The lines behind the drawing, which what is moved keeps to while they are seen. */
+export type GridLook = {
+  readonly shown: boolean;
+  /** From one line to the next. */
+  readonly size: number;
+};
+const MOST_GRID = 200;
 
 type AddingStep = Pick<AddingOptions, 'put' | 'withNew' | 'show'> & {
   readonly addToMiddle: (what: Stamp) => void;
@@ -107,6 +115,31 @@ export function workflowCommands(
       put({ page: behindInStack(made.page, editor.selection(), made.ids), ids: made.ids });
       show();
       return true;
+    },
+    /** Into how many columns the form is divided. `undefined` on a page without a form. */
+    formColumns: (): number | undefined => {
+      const paper = formIn(editor.page());
+      return paper && (paper.stack?.columns ?? 1);
+    },
+    changeFormColumns(count: number): void {
+      if (Number.isFinite(count)) editor.edit((page) => withFormColumns(page, soundSpan(count)));
+    },
+    grid(): GridLook {
+      const { grid, gridSize } = editor.page();
+      return { shown: grid, size: gridSize };
+    },
+    changeGrid({ shown, size }: Partial<GridLook>): void {
+      editor.edit(
+        (page) => ({
+          ...page,
+          grid: shown ?? page.grid,
+          gridSize:
+            size === undefined || !Number.isFinite(size)
+              ? page.gridSize
+              : Math.min(MOST_GRID, Math.max(1, size)),
+        }),
+        size === undefined ? {} : { group: 'grid' },
+      );
     },
     changeStep(id: string, { text, data = {}, span }: StepChange): void {
       const names = Object.keys(data);

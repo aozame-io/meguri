@@ -1,6 +1,7 @@
 /** What an app does with a `DiagramCanvas` from its own buttons and fields. */
 import type {
   Diagram,
+  GridLook,
   Stage,
   StepChange,
   WorkflowLine,
@@ -27,6 +28,13 @@ export type Canvas = {
   readonly remove: () => void;
   readonly undo: () => void;
   readonly redo: () => void;
+  /** The lines behind the drawing, which what is moved keeps to while they are shown. They are in the file. */
+  readonly grid: GridLook;
+  /** Shows or hides them, or sets how far they are from each other. */
+  readonly changeGrid: (change: Partial<GridLook>) => void;
+  /** Into how many columns the form is divided. `undefined` in a drawing without one. */
+  readonly columns: number | undefined;
+  readonly changeColumns: (columns: number) => void;
   /** Shows the whole drawing. */
   readonly fit: () => void;
   /** The drawing as it is now. */
@@ -77,6 +85,16 @@ export function useCanvas(): Canvas {
     remove: () => commands?.remove(),
     undo: () => editor?.undo(),
     redo: () => editor?.redo(),
+    grid: commands?.grid() ?? { shown: true, size: 10 },
+    changeGrid(change) {
+      commands?.changeGrid(change);
+      holder.changed();
+    },
+    columns: commands?.formColumns(),
+    changeColumns(columns) {
+      commands?.changeFormColumns(columns);
+      holder.changed();
+    },
     fit: () => commands?.fit(),
     diagram: () => editor?.diagram(),
     stage,

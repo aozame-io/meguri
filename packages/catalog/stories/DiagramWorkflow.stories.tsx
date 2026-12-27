@@ -5,6 +5,8 @@ import {
   DiagramCanvas,
   DiagramEditor,
   DiagramView,
+  FormFields,
+  formOf,
   StepButton,
   useCanvas,
   type DiagramEditorProps,
@@ -146,4 +148,13 @@ function Building() {
 export const FormBuilding: Story = {
   render: () => <Building />,
   play: inEnglish(addField),
+};
+
+/** `FormFields` places the same fields to be filled in. A narrow page gets fewer columns. */
+export const FillingIn: Story = {
+  render: () => (
+    <div className={s['fill']}>
+      <FormFields form={formOf(form)}>{drawField}</FormFields>
+    </div>
+  ),
 };

@@ -527,3 +527,7 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-workflow--form-building
 
 `DiagramCanvas` は、ツールバーもパネルもない、図だけの部品です。この例では、ボタンと右の欄をアプリが用意し、入力欄もアプリの部品で描いています。ボタンは押すか、フォームの中へドラッグします。
+
+## diagrams-workflow--filling-in
+
+`FormFields` は、組み立てた入力欄を、入力する画面に並べます。幅が狭いと、列の数が減ります。

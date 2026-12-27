@@ -1,0 +1,29 @@
+/* How many columns there is room for goes by the width of the form itself, not by that of the window */
+.room {
+  container-type: inline-size;
+}
+
+.fields {
+  --room: 1;
+
+  display: grid;
+  grid-template-columns: repeat(min(var(--columns), var(--room)), minmax(0, 1fr));
+  gap: var(--meguri-form-gap, 16px);
+}
+
+.field {
+  grid-column: span min(var(--span), var(--columns), var(--room));
+  min-width: 0;
+}
+
+@container (width >= 480px) {
+  .fields {
+    --room: 2;
+  }
+}
+
+@container (width >= 720px) {
+  .fields {
+    --room: 48;
+  }
+}
