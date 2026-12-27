@@ -155,7 +155,6 @@ export function App({ language, words, session, pwa }: AppProps) {
             confirmLabel={asked.yes}
             cancelLabel={words.cancel}
             onConfirm={() => session.answer(true)}
-            // Not `onCancel`: that comes while it is still open, and taken away then it gives the focus back to nothing
             onClose={() => session.answer(false)}
           />
         )}
