@@ -4,32 +4,20 @@ import { problemsIn, type DatabaseProblem } from '../database/checks';
 import { ON_DELETE, rowOfColumn, withNote, type ColumnKey, type ColumnText } from '../database/row';
 import {
   databaseIn,
-  has,
   mainKeyOf,
-  namesFor,
   type Column,
   type Database,
   type DataTable,
 } from '../database/tables';
 import { typeToRefer } from '../database/types';
-import { newLine, routeFor } from '../file/fresh';
-import { newId } from '../id';
-import { endAt, richOf, type Line, type Page } from '../model';
-import { familyOf } from '../shapes/place';
-import { BETWEEN_ROWS } from '../written/things';
-import {
-  freeName,
-  newRow,
-  signOf,
-  widened,
-  withKey,
-  withRows,
-  withSign,
-  written,
-} from './dataRows';
+import { richOf, type Page } from '../model';
+import type { AddingOptions } from './adding';
+import type { Stamp } from './commands';
+import { freeName, newRow, widened, withKey, withRows, withSign, written } from './dataRows';
 import type { Editor } from './editor';
 import { inserted, patched, removed } from './edits';
 import { isGroup, refitted } from './groups';
+import { referring } from './referring';
 
 export type TableChosen = {
   readonly table: DataTable;
@@ -42,7 +30,10 @@ export type TableChosen = {
   readonly tables: readonly DataTable[];
 };
 
-export function dataTableCommands(editor: Editor, show: () => void) {
+export function dataTableCommands(
+  editor: Editor,
+  adding: Pick<AddingOptions, 'withNew' | 'put' | 'show'> & { addToMiddle: (what: Stamp) => void },
+) {
   let known: { things: Page['things']; found: Database } | undefined;
   const database = (page: Page = editor.page()): Database => {
     if (known?.things !== page.things) known = { things: page.things, found: databaseIn(page) };
@@ -81,30 +72,10 @@ export function dataTableCommands(editor: Editor, show: () => void) {
   };
   const wide = (page: Page, id: string): Page => widened(page, id, editor.measure);
 
-  /** A line for a column that refers to a table: from the key there, or from the table where that has several or none. */
-  const lineTo = (page: Page, parent: DataTable, child: DataTable, column: Column | undefined) => {
-    const main = mainKeyOf(parent);
-    const [only] = main;
-    const isWhole = main.length !== 1 || only === undefined;
-    const layer = familyOf(page.things).byId.get(child.id)?.parent ?? editor.layer();
-    const isNeeded = column === undefined || has(column, 'NN') || has(column, 'PK');
-    const isAlone =
-      column !== undefined &&
-      (has(column, 'UK') || (has(column, 'PK') && mainKeyOf(child).length === 1));
-    const line = newLine(
-      layer,
-      endAt(isWhole ? parent.id : only.id),
-      endAt(column?.id ?? child.id),
-      routeFor(editor.diagram()),
-    );
-    return {
-      ...line,
-      ...BETWEEN_ROWS,
-      start: signOf(isNeeded ? 'ERmandOne' : 'ERzeroToOne'),
-      end: signOf(isAlone ? 'ERzeroToOne' : 'ERzeroToMany'),
-    } satisfies Line;
-  };
+  const { lineTo, withReference, ...toRefer } = referring(editor, { ...adding, database, edit });
+  const { show } = adding;
   return {
+    ...toRefer,
     /** The table that is chosen, or that the chosen column is in. */
     dataTable: chosen,
     /** Whether there are tables of a database on the page. */
@@ -246,38 +217,9 @@ export function dataTableCommands(editor: Editor, show: () => void) {
       const now = chosen();
       const parent = now?.tables.find((one) => one.id === id);
       if (now === undefined || parent === undefined || editor.state().fixed) return;
-      const { table } = now;
-      const width = editor.scene().placed.get(table.id)?.shape.box.width ?? 0;
-      const isOwn = table.id === id;
-      const columns: Column[] = [];
-      mainKeyOf(parent).forEach((target) => {
-        // A table that refers to itself does not have its own key twice, and the first row of a tree has no parent
-        const [name = target.name] = isOwn ? [`parent_${target.name}`] : namesFor(parent, target);
-        columns.push({
-          id: newId(),
-          keys: isOwn ? ['FK'] : ['FK', 'NN'],
-          name: freeName(name, [...table.columns, ...columns]),
-          type: typeToRefer(target.type),
-        });
-      });
-      const [first] = columns;
-      if (first === undefined) return;
-      const rows = columns.map((one) => ({
-        ...newRow(table.id, rowOfColumn(one), width),
-        id: one.id,
-      }));
-      edit(
-        table.id,
-        (page) => {
-          const longer = wide(
-            withRows(page, table.id, (old) => [...old, ...rows]),
-            table.id,
-          );
-          const line = lineTo(longer, parent, table, columns.length === 1 ? first : undefined);
-          return inserted(longer, [line]);
-        },
-        { select: [first.id] },
-      );
+      const made = withReference(editor.page(), now.table, parent);
+      if (made === undefined) return;
+      edit(now.table.id, () => made.page, { select: [made.column] });
       show();
     },
   };

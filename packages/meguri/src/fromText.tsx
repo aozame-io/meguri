@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { DiagramError, type Commands } from '@meguri-dev/core';
+import { DiagramError, type Commands, type Stage } from '@meguri-dev/core';
 import { leftOutOf } from '@meguri-dev/core/internal';
 
 import { useRef, useState } from '#jsx';
@@ -86,7 +86,7 @@ export function TextWindow(props: TextWindowProps) {
 export type FromTextProps = {
   /** What the item of the menu names to open it. */
   id: string;
-  commands: Commands;
+  stage: Stage;
   words: DiagramWords;
 };
 /** What SQL says that did not come into the drawing. Nothing where all of it did. */
@@ -100,7 +100,8 @@ function LeftOut({ text, words }: { text: string; words: DiagramWords }) {
 }
 
 /** The window that puts the shapes and lines of a text on the page. */
-export function FromText({ id, commands, words }: FromTextProps) {
+export function FromText({ id, stage, words }: FromTextProps) {
+  const { editor, commands } = stage;
   const [last, setLast] = useState('');
   const [isLeft, setIsLeft] = useState(false);
   return (
@@ -111,8 +112,11 @@ export function FromText({ id, commands, words }: FromTextProps) {
         hint={words.fromTextHint}
         text=""
         action={words.insert}
+        unknown={words.offers?.only === undefined ? words.unknownText : words.onlyTables}
         take={(text) => {
+          const before = editor.diagram();
           commands.tell(text);
+          if (editor.diagram() === before) throw new DiagramError('nothing of it may come here');
           commands.fit();
           setLast(text);
           setIsLeft(leftOutOf(text).length > 0);
@@ -131,7 +135,7 @@ export function FromText({ id, commands, words }: FromTextProps) {
   );
 }
 
-type ToldPartProps = Omit<FromTextProps, 'id'> & { onText: () => void };
+type ToldPartProps = { commands: Commands; words: DiagramWords; onText: () => void };
 /** The way back to the text that the chosen things were made of. */
 export function ToldPart({ commands, words, onText }: ToldPartProps) {
   const text = commands.told()?.told?.text;

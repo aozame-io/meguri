@@ -3,6 +3,7 @@ import { holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
 import { reveal, toSheet, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
+import type { Only } from '../database/only';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { workflowCommands } from '../workflow/editing';
@@ -11,7 +12,7 @@ import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { askCommands } from './asking';
 import { bendCommands } from './bending';
-import { cellTextsOf, tableWith } from './cellTexts';
+import { cellTextsOf, tableWith, withoutEdges } from './cellTexts';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
@@ -71,6 +72,8 @@ export type CommandOptions = {
   isCalm?: (() => boolean) | undefined;
   /** What steps the workflows of the app have, when it has some. */
   workflow?: (() => WorkflowRules | undefined) | undefined;
+  /** What alone can be put on the page. */
+  only?: (() => Only | undefined) | undefined;
 };
 /** What can be put on the page: a new shape by its name, or copies of things. */
 export type Stamp = string | readonly Thing[];
@@ -103,15 +106,13 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const { view } = editor.state();
     setView(reveal(view, { ...spot, width: 0, height: 0 }, screen(), 40));
   };
+  const isInSight = (...ids: readonly string[]): boolean => {
+    const box = editor.bounds(ids);
+    return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
+  };
   /** Shows the whole page when some of these are out of sight. */
   const bring = (ids: readonly string[]): void => {
-    const box = editor.bounds(ids);
-    if (
-      box !== undefined &&
-      screen().width > 0 &&
-      !holdsBox(sightOf(editor.state().view, screen()), box)
-    )
-      fit();
+    if (editor.bounds(ids) !== undefined && screen().width > 0 && !isInSight(...ids)) fit();
   };
   const { fit, refit } = wholeView(editor, screen);
   const center = (): Point =>
@@ -173,12 +174,9 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     bring,
     sight: () => sightOf(editor.state().view, screen()),
   };
-  const isInSight = (id: string): boolean => {
-    const box = editor.bounds([id]);
-    return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
-  };
   const telling = tellingCommands(editor, { stamp: stampBelow, isInSight, bring });
   const toAdd = addingCommands(editor, adding);
+  const dataTables = dataTableCommands(editor, { ...adding, ...toAdd });
   const pasting = pasteInto(editor, { ...adding, isMain });
 
   return {
@@ -189,8 +187,13 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...componentCommands(editor, show),
     ...containing(editor),
     ...cropCommands(editor),
-    ...dataTableCommands(editor, show),
-    ...growing(editor, { show, withNew, workflow: options.workflow }),
+    ...dataTables,
+    ...growing(editor, {
+      show,
+      withNew,
+      workflow: options.workflow,
+      onSide: (side, id) => options.only?.() !== undefined && dataTables.referOnSide(id, side),
+    }),
     ...kindCommands(editor),
     ...kits,
     ...lineTextCommands(editor, show),
@@ -258,11 +261,10 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       });
       show();
     },
-    arrange(to: Place): void {
+    arrange: (to: Place): void =>
       editor.edit((page) =>
         ordered(page, wholeTables(familyOf(page.things), editor.selection()), to),
-      );
-    },
+      ),
     copied: (): string | undefined =>
       editor.selection().length === 0
         ? undefined
@@ -271,12 +273,11 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     async paste(text: string, point?: Point): Promise<void> {
       const things = await fromClipboard(text);
       if (things === undefined) {
-        const lines = text.replaceAll('\r\n', '\n').replaceAll(/^\n+|\n+$/gu, '');
-        const clean = lines.trim();
-        if (clean === '' || tables.fillCells(lines)) return;
-        const told = telling.toldIn(text);
+        const lines = withoutEdges(text);
+        if (lines.trim() === '' || tables.fillCells(lines)) return;
+        const told = telling.toldIn(text, options.only?.());
         const fresh = told ??
-          tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), clean)];
+          tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), lines.trim())];
         if (point === undefined) (told === undefined ? pasting : stampBelow)(fresh);
         else add(fresh, point);
       } else if (point === undefined) pasting(things);

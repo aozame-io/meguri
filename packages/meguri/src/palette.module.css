@@ -234,6 +234,12 @@
   list-style: none;
 }
 
+.tables {
+  display: grid;
+  gap: var(--najimu-space-s);
+  padding: var(--najimu-space-s);
+}
+
 .step-icon {
   display: grid;
   flex: none;

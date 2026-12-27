@@ -17,6 +17,7 @@ import { OwnShapes } from './ownShapes';
 import { Palette } from './palette';
 import { SlideList } from './slideList';
 import { StepList } from './stepList';
+import { TableList } from './tableList';
 import type { Catalogs } from './useCatalogs';
 import type { DiagramWords } from './words';
 
@@ -64,7 +65,9 @@ export function ShapesPanel(props: ShapesPanelProps) {
     // Not every browser keeps that of what is hidden
     if (ref.current !== null && isShown) ref.current.scrollTop = scrolledRef.current;
   }, [isShown]);
-  const title = steps === undefined ? words.shapes : words.steps;
+  const only = words.offers?.only;
+  const shapes = steps === undefined ? words.shapes : words.steps;
+  const title = only === undefined ? shapes : words.dataTables;
   const hasSlides = stage?.commands.hasSlides() === true;
   // Slides are what one begins with, as soon as there are any
   useEffect(() => {
@@ -100,7 +103,10 @@ export function ShapesPanel(props: ShapesPanelProps) {
         {tab === 'shapes' && steps !== undefined && stage !== undefined ? (
           <StepList steps={steps} stage={stage} words={words} onAdded={onAdded} />
         ) : null}
-        {steps === undefined ? (
+        {tab === 'shapes' && only !== undefined && stage !== undefined ? (
+          <TableList stage={stage} words={words} onAdded={onAdded} />
+        ) : null}
+        {steps === undefined && only === undefined ? (
           // As for the whole panel: what is open in it stays so while another tab is shown
           <div hidden={tab !== 'shapes'}>
             <Palette

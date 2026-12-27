@@ -4,6 +4,12 @@ import type { DatabaseProblem, SheetTitles } from '@meguri-dev/core/internal';
 /** The names of the table and of the column that it is about. */
 type Said = (table: string, column: string) => string;
 export type DataTableWords = {
+  /** The list on the left where only tables come to the page. */
+  dataTables: string;
+  addTable: string;
+  addTableHint: string;
+  /** Said of a text that is no table, there. */
+  onlyTables: string;
   /** The part of the panel for a table, and its fields. */
   dataTable: string;
   tableName: string;
@@ -41,6 +47,11 @@ export type DataTableWords = {
 
 export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWords>> = {
   en: {
+    dataTables: 'Tables',
+    addTable: 'Add a table',
+    addTableHint:
+      'A double click on the drawing adds one there. To make a reference, choose a table, and drag one of the arrows beside it to the table that refers to it.',
+    onlyTables: 'Only the tables of a database can be put here, such as SQL with CREATE TABLE.',
     dataTable: 'Database table',
     tableName: 'Name',
     tableNote: 'Description',
@@ -110,6 +121,11 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     },
   },
   ja: {
+    dataTables: 'テーブル',
+    addTable: 'テーブルを追加',
+    addTableHint:
+      '図の空いている所をダブルクリックしても、そこに置けます。リレーションは、テーブルを選んで、横の矢印を、参照する側のテーブルまでドラッグします。',
+    onlyTables: 'ここに入れられるのは、CREATE TABLE の SQL など、データベースのテーブルだけです。',
     dataTable: 'データベースのテーブル',
     tableName: '名前',
     tableNote: '説明',
@@ -171,6 +187,11 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     },
   },
   zh: {
+    dataTables: '表',
+    addTable: '添加表',
+    addTableHint:
+      '双击图上的空白处，也可以在那里添加。要建立引用，请选中一张表，把旁边的箭头拖到引用它的表上。',
+    onlyTables: '这里只能放入数据库的表，例如 CREATE TABLE 的 SQL。',
     dataTable: '数据库表',
     tableName: '名称',
     tableNote: '说明',

@@ -7,10 +7,11 @@ import { begin, record, redo, settle, undo, type History } from '../canvas/histo
 import type { Mark } from '../canvas/marks';
 import type { Selection } from '../canvas/selection';
 import type { Comment } from '../comment';
+import { bringsOnlyTables } from '../database/only';
 import { isOwnPaper } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
-import { withFormulas, type Measure } from '../draw/text';
+import { withFormulas } from '../draw/text';
 import type { DrawOptions } from '../draw/thingParts';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { familyOf, placeOf } from '../shapes/place';
@@ -18,6 +19,7 @@ import { slideBox } from '../slide';
 import { createVeiling, NO_VEILS } from './acting';
 import { createTimes } from './atTime';
 import { createBack } from './backing';
+import type { EditorOptions } from './editorOptions';
 import { beginning, type EditorState } from './editorState';
 import { withText } from './edits';
 import { layerOf } from './layers';
@@ -29,23 +31,13 @@ import { settled } from './settling';
 import { placedAt } from './sizes';
 
 export type { EditorState, ToolName } from './editorState';
-export type EditorOptions = {
-  measure: Measure;
-  /** The drawing changed: once for each edit, not for every move of a drag. */
-  onChange: (diagram: Diagram) => void;
-  /** What is hidden on a page at first, each time that it is shown while `fixed`. */
-  hidesOn?: ((page: Page) => Iterable<string>) | undefined;
-  /** The time of its motions that a page begins with, each time that it is shown while `fixed`. */
-  timeOn?: ((page: Page) => number | undefined) | undefined;
-  onDraw: () => void;
-};
 /** `kits` are those that the drawing has from then on. */
 type EditOptions = { select?: Selection; group?: string; kits?: Diagram['kits'] };
 export type Editor = ReturnType<typeof createEditor>;
 
 export function createEditor(
   diagram: Diagram,
-  { measure, onChange, onDraw, hidesOn, timeOn }: EditorOptions,
+  { measure, onChange, onDraw, hidesOn, timeOn, only }: EditorOptions,
 ) {
   let state: EditorState = beginning(momentOf(diagram));
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
@@ -77,7 +69,10 @@ export function createEditor(
   };
   const commit = (next: Partial<Moment>, group?: string): void => {
     if (state.fixed) return;
-    set({ draft: undefined, history: record(state.history, { ...now(), ...next }, group) });
+    const { diagram: to } = next;
+    const isRefused = to && only?.() !== undefined && !bringsOnlyTables(now().diagram, to);
+    const history = record(state.history, { ...now(), ...next }, group);
+    set({ draft: undefined, ...(isRefused !== true && { history }) });
   };
   const withPage = (next: Page): Diagram => {
     const { diagram: all } = now();

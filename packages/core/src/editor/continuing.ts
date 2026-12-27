@@ -147,12 +147,14 @@ export type ContinuingOptions = {
   show: (gap: number) => void;
   /** What steps the workflows of the app have, when it has some. */
   workflow: (() => WorkflowRules | undefined) | undefined;
+  /** What stands on a side instead of a copy. `true` when it was put there. */
+  onSide?: (side: Side, id: string) => boolean;
 };
-export const continuing = (editor: Editor, { show, workflow }: ContinuingOptions) => ({
+export const continuing = (editor: Editor, { show, workflow, onSide }: ContinuingOptions) => ({
   /** A copy of the chosen shape beside it, with a line to it; after a step of a workflow, the next one. Or the other one that is given. */
   continue(side: Side, id = editor.selection()[0], other?: Shape): void {
     const from = editor.scene().placed.get(id ?? '')?.shape;
-    if (from === undefined) return;
+    if (from === undefined || onSide?.(side, from.id) === true) return;
     const lineOf = (parent: string, start: End, end: End): Line =>
       likeStandardLine(editor, newLine(parent, start, end, routeFor(editor.diagram())));
     const rules = workflow?.();

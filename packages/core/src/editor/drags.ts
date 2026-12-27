@@ -16,22 +16,17 @@ import { framed, without } from '../canvas/selection';
 import { snappedEdges } from '../canvas/snapping';
 import { toSheet } from '../canvas/view';
 import { boundsOf } from '../draw/scene';
-import { newLine, routeFor } from '../file/fresh';
-import type { End, Page, Shape } from '../model';
+import type { Page, Shape } from '../model';
 import { NO_GUIDES } from '../pageGuides';
 import { spotOf } from '../shapes/tables';
-import { joinsIn } from '../workflow/joining';
 import type { WorkflowRules } from '../workflow/workflow';
+import type { Commands } from './commands';
 import { topmost } from './copies';
 import type { Editor } from './editor';
-import { inserted, withLine } from './edits';
 import type { Guides } from './overlay';
-import { withPassage } from './passageFor';
 import { meant } from './picking';
-import { aimAt } from './ports';
 import { scaledWhole } from './scaling';
 import { placedAt, turnedTo } from './sizes';
-import { likeStandardLine } from './standard';
 import { guidesSeen, standing } from './standing';
 
 /** How near an edge has to come to another to line up with it, in pixels. */
@@ -41,6 +36,8 @@ export type DragTools = {
   guide: (guides: Guides) => void;
   /** What the app lets be joined. */
   workflow?: (() => WorkflowRules | undefined) | undefined;
+  /** Where only tables of a database come to the page: a line between two makes the one refer to the other. */
+  tables?: () => Pick<Commands, 'canRefer' | 'refer'> | undefined;
 };
 
 /** Size of the grid that things keep to, in a frame with squares that of those; none while Ctrl or ⌘ is held. */
@@ -174,107 +171,6 @@ export function framing({ editor, guide }: DragTools, from: Pressed): Drag {
       guide({});
       editor.select(before);
     },
-  };
-}
-
-const NEAR = 12;
-/** How near a fixed place of a shape a line has to come to be held there: in pixels, at every zoom. */
-export const nearOf = (editor: Editor, touch: boolean): number =>
-  (touch ? 2 * NEAR : NEAR) / editor.state().view.scale;
-
-export type Ended = {
-  /** The line that is there now, and whether it ends at a shape. */
-  readonly line: string;
-  readonly to: End;
-};
-/** Draws a line from a shape or a free point to where the pointer goes. `click` is a press that went nowhere. */
-export function linking(
-  { editor, guide, workflow }: DragTools,
-  from: End,
-  { click, ended }: { click?: () => void; ended?: (line: Ended) => void } = {},
-): Drag {
-  const page = editor.page();
-  const scene = editor.scene();
-  const fresh = newLine(editor.layer(), from, from, routeFor(editor.diagram()));
-  const line = likeStandardLine(editor, fresh);
-  const mayJoin = joinsIn(page, workflow?.());
-  let last: { page: Page; to: End } | undefined;
-  // A line back to its own shape is meant only after the pointer was outside of it
-  let hasLeft = from.thing === undefined;
-  const stop = (): void => {
-    guide({});
-    editor.draft(undefined);
-  };
-  return {
-    move(at) {
-      const { end, over } = aimAt(scene, sheetAt(editor, at), {
-        near: nearOf(editor, at.touch),
-        scale: editor.state().view.scale,
-        grid: gridOf(page, at),
-        without: hasLeft ? undefined : from.thing,
-      });
-      const self = from.thing === undefined ? undefined : scene.placed.get(from.thing);
-      hasLeft ||= self !== undefined && over !== self && isAway(self.box, sheetAt(editor, at));
-      const next = inserted(page, [withPassage(scene, { ...line, to: end })]);
-      const isRefused = !mayJoin({ from: from.thing, to: end.thing });
-      // The line follows the pointer all the same, and is gone when it is let go there
-      last = isRefused ? undefined : { page: next, to: end };
-      guide(isRefused ? { refused: over } : { target: over });
-      editor.draft(next);
-    },
-    end(_, hasMoved) {
-      stop();
-      if (!hasMoved) click?.();
-      else if (last !== undefined) {
-        const made = last;
-        editor.edit(() => made.page, { select: [line.id] });
-        ended?.({ line: line.id, to: made.to });
-      }
-    },
-    cancel: stop,
-  };
-}
-const isAway = (box: Box, { x, y }: Point): boolean =>
-  x < box.x || y < box.y || x > box.x + box.width || y > box.y + box.height;
-
-/** Takes an end of a line to another place. */
-export function reconnecting(
-  { editor, guide, workflow }: DragTools,
-  which: 'from' | 'to',
-): Drag | undefined {
-  const page = editor.page();
-  const scene = editor.scene();
-  const [id] = editor.selection();
-  const laid = id === undefined ? undefined : scene.lines.get(id);
-  if (id === undefined || laid === undefined) return undefined;
-  const mayJoin = joinsIn(page, workflow?.());
-  let last = page;
-  const stop = (): void => {
-    guide({});
-    editor.draft(undefined);
-  };
-  return {
-    move(at) {
-      const { end, over } = aimAt(scene, sheetAt(editor, at), {
-        near: nearOf(editor, at.touch),
-        scale: editor.state().view.scale,
-        grid: gridOf(page, at),
-      });
-      // The points of a line are counted from the corner of what it lies in
-      const own = end.point === undefined ? end : { ...end, point: minus(end.point, laid.origin) };
-      const next = withLine(page, [id], { [which]: own });
-      const { from, to } = laid.line;
-      const ends = { from: from.thing, to: to.thing };
-      const isRefused = !mayJoin({ ...ends, [which]: own.thing });
-      last = isRefused ? page : next;
-      guide(isRefused ? { refused: over } : { target: over });
-      editor.draft(next);
-    },
-    end(_, hasMoved) {
-      stop();
-      if (hasMoved) editor.edit(() => last);
-    },
-    cancel: stop,
   };
 }
 

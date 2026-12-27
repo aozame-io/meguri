@@ -52,6 +52,8 @@ export type DiagramEditorProps = {
   menuItems?: MenuItemsOf;
   /** Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data. */
   workflow?: WorkflowOptions;
+  /** What alone can be put on the page: `database` for tables and what refers from one to another. The list has only a button for a new table, a double click adds one too, and a line drawn from a table to another makes that one refer to it. What is in the drawing already stays. */
+  only?: 'database';
   /** What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written. */
   formulas?: () => Promise<Formulas>;
   /** Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. */
@@ -83,3 +85,6 @@ export type DiagramEditorProps = {
   /** For its place on the page, such as the height. */
   className?: string | undefined;
 };
+/** Whether not all of our shapes can be put on the page. */
+export const isLimitedBy = ({ workflow, only }: DiagramEditorProps): boolean =>
+  workflow !== undefined || only !== undefined;

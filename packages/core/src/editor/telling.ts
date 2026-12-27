@@ -1,4 +1,5 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
+import type { Only } from '../database/only';
 import type { Measure } from '../draw/text';
 import { DiagramError } from '../file/error';
 import { newShape, routeFor } from '../file/fresh';
@@ -178,10 +179,10 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
       : toldGroup(text, editor.page(), home);
   };
   return {
-    /** What a text of Mermaid or PlantUML tells, or nothing for any other text. */
-    toldIn(text: string): readonly Thing[] | undefined {
+    /** What a text of Mermaid or PlantUML tells, or nothing for any other text; that of tables also from SQL. */
+    toldIn(text: string, only?: Only): readonly Thing[] | undefined {
       try {
-        return isMermaid(text) || isPlant(text) ? thingsIn(text) : undefined;
+        return isMermaid(text) || isPlant(text) || only !== undefined ? thingsIn(text) : undefined;
       } catch {
         return undefined;
       }

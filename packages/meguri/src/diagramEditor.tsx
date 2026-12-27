@@ -15,7 +15,7 @@ import { useActionSearch } from './actionSearch';
 import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
-import type { DiagramEditorProps } from './diagramEditorProps';
+import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
 import { download, OPENED, openedFile, type Failure, type Wanted } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
@@ -95,6 +95,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       search: () => setSearches((times) => times + 1),
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
       workflow: () => now.props.workflow,
+      only: () => now.props.only,
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
       onMenu: setAsked,
@@ -121,8 +122,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   }, []);
   useRoom(stage, hostRef, panels, setPanels);
   useEffect(() => {
-    stage?.editor.set({ fixed: readOnly });
-    stage?.editor.set({ whitePaper: paper === 'white' });
+    stage?.editor.set({ fixed: readOnly, whitePaper: paper === 'white' });
   }, [stage, readOnly, paper]);
   useEffect(() => {
     stage?.editor.set({ scenario: props.scenario });
@@ -170,7 +170,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   };
   const { onSave, templates: own = [] } = props;
   const actions = useActionSearch(hostRef, words, readOnly);
-  const templates = useTemplateWindow(props.workflow === undefined || own.length > 0);
+  const templates = useTemplateWindow(!isLimitedBy(props) || own.length > 0);
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
@@ -185,7 +185,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         templates={own}
         templateWindow={templates}
         screens={catalogs.screens}
-        hasSteps={props.workflow !== undefined}
+        isLimited={isLimitedBy(props)}
         narrow={panels.narrow}
         shapes={panels.shapes}
         format={panels.format}

@@ -32,8 +32,8 @@ export type FileMenuProps = {
   screens: Screens | undefined;
   /** The drawings to begin with that the app brings. */
   templates: readonly OwnShape[];
-  /** Whether only the steps of the app are drawn: our templates and texts have none. */
-  hasSteps: boolean;
+  /** Whether only the steps of the app or only tables are drawn: our templates have none. */
+  isLimited: boolean;
   /** The ids of the windows that two of the items open. */
   fromTextId: string;
   templateWindow: TemplateWindow | undefined;
@@ -83,7 +83,7 @@ const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => 
 
 /** What the drawing comes from, and what is made of it. */
 export function FileMenu(props: FileMenuProps) {
-  const { stage, words, readOnly, hasSteps, fromTextId, templateWindow, onSave, onDownload } =
+  const { stage, words, readOnly, isLimited, fromTextId, templateWindow, onSave, onDownload } =
     props;
   const [pictureId, printId, documentId, xmlId] = [useId(), useId(), useId(), useId()];
   const databaseId = useId();
@@ -117,9 +117,12 @@ export function FileMenu(props: FileMenuProps) {
                 onClick={templateWindow.ask}
               />
             )}
-            {hasSteps ? null : (
+            {/* Tables can be told by a text too */}
+            {isLimited && words.offers?.only === undefined ? null : (
+              <MenuItem title={words.fromText} opens={fromTextId} />
+            )}
+            {isLimited ? null : (
               <>
-                <MenuItem title={words.fromText} opens={fromTextId} />
                 <MenuItem title={words.asText} onClick={props.onText} />
                 {files.includes('md') ? (
                   <MenuItem title={words.asDocument} onClick={() => setWhole(true)} />

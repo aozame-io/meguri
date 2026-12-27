@@ -1,20 +1,23 @@
 /** An editor without a screen, with a diagram of a text in it. */
+import type { Only } from '../src/database/only';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { newDiagram, plain, type Diagram, type Line, type Shape } from '../src/model';
 
 export type Told = ReturnType<typeof open>;
-export function open(diagram: Diagram = newDiagram()) {
+export function open(diagram: Diagram = newDiagram(), only?: Only) {
   const editor = createEditor(diagram, {
     measure: guessed,
     onChange: () => undefined,
     onDraw: () => undefined,
+    only: () => only,
   });
   const commands = createCommands(editor, {
     screen: () => ({ width: 800, height: 600 }),
     newText: () => 'Text',
     visit: () => undefined,
+    only: () => only,
   });
   const things = () => editor.page().things;
   const shape = (text: string): Shape => {

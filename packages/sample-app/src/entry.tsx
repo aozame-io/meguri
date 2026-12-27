@@ -6,16 +6,21 @@ import { FormFields, workflowOf, type Diagram } from 'meguri/preact';
 import { useMemo, useState } from 'preact/hooks';
 
 import { Field } from './field';
-import { rulesOfFlow } from './flow';
+import { flowFrom, numbersIn, rulesOfFlow } from './flow';
 import { askedIn, rulesOfForm } from './form';
 import type { Draft, Row, Values } from './store';
 import { askedOf, firstValues, type Library, type Table } from './tables';
 import { BACK, say } from './words';
 
-type Props = {
+export type EntryProps = {
+  /** What it is called. */
+  title: string;
   table: Table;
   form: Diagram;
-  flow: Diagram;
+  /** The way of what is sent: its id with it, or neither where nobody approves. */
+  flow: { readonly id: string; readonly drawing: Diagram } | undefined;
+  /** The board that this is. */
+  board: string | undefined;
   library: Library;
   /** The one to change. Left out, a new one. */
   row: Row | undefined;
@@ -26,15 +31,26 @@ type Props = {
   /** Leaves it as it was. Left out, there is nothing to go back to. */
   onClose?: () => void;
 };
-export function Entry({ table, form, flow, library, row, onSend, onSent, onClose }: Props) {
+export function Entry({
+  title,
+  table,
+  form,
+  flow,
+  board,
+  library,
+  row,
+  onSend,
+  onSent,
+  onClose,
+}: EntryProps) {
   const [wrong, setWrong] = useState<Values>({});
   const [isBusy, setIsBusy] = useState(false);
   const start = useMemo(() => row?.values ?? firstValues(table), [row, table]);
   const asked = askedIn(form, table);
   const columns = new Map(askedOf(table).map((field) => [field.id, field]));
-  const way = workflowOf(flow);
+  const way = workflowOf(flow?.drawing ?? flowFrom());
   const [inForm] = rulesOfForm(table).check?.(workflowOf(form)) ?? [];
-  const [inFlow] = rulesOfFlow(table).check?.(way) ?? [];
+  const [inFlow] = rulesOfFlow(numbersIn(table)).check?.(way) ?? [];
   const problem = inForm ?? inFlow;
   const back = onClose && <Button onClick={onClose}>{BACK}</Button>;
   if (problem !== undefined)
@@ -43,7 +59,7 @@ export function Entry({ table, form, flow, library, row, onSend, onSent, onClose
         tone="warning"
         title={
           inForm === undefined
-            ? say('The workflow is not ready yet', 'ワークフローがまだできていません')
+            ? say('The flow is not ready yet', 'フローがまだできていません')
             : say('The board is not ready yet', 'ボードがまだできていません')
         }
         actions={back}
@@ -65,7 +81,14 @@ export function Entry({ table, form, flow, library, row, onSend, onSent, onClose
     setWrong(found);
     if (Object.keys(found).length > 0) return;
     setIsBusy(true);
-    const isKept = await onSend({ values, way, approvals: 0, isReturned: false });
+    const isKept = await onSend({
+      values,
+      way,
+      approvals: 0,
+      isReturned: false,
+      ...(board !== undefined && { board }),
+      ...(flow !== undefined && { flow: flow.id }),
+    });
     setIsBusy(false);
     if (isKept) onSent();
   };
@@ -78,9 +101,7 @@ export function Entry({ table, form, flow, library, row, onSend, onSent, onClose
         if (!isBusy) void send(event.currentTarget);
       }}
     >
-      <h2>
-        {row === undefined ? table.title : say(`Change: ${table.title}`, `${table.title}を直す`)}
-      </h2>
+      <h2>{row === undefined ? title : say(`Change: ${title}`, `${title}を直す`)}</h2>
       {Object.keys(wrong).length > 0 && (
         <Notice tone="danger" alert>
           {say('Some fields are not right yet.', '直すところがあります。')}

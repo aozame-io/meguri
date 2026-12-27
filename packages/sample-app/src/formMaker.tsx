@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** Where the form of a table is put together: its columns are dragged to their places. */
+/** Where the form of a board is put together: the columns of its table are dragged to their places. */
 import { Button, FormField, Select, TextField } from '@najimu/ui/preact';
 import {
   DiagramCanvas,
@@ -93,7 +93,7 @@ export function FormMaker({ table, diagram, library, onChange }: Props) {
     <>
       <Bar
         canvas={canvas}
-        reset={say('Make it from the table again', '表の項目から作り直す')}
+        reset={say('Make it from the table again', 'テーブルの項目から作り直す')}
         onReset={() => onChange()}
       >
         <label className="row">
@@ -114,7 +114,10 @@ export function FormMaker({ table, diagram, library, onChange }: Props) {
         <div className="list">
           {left.length === 0 && (
             <p>
-              {say('All of the table is on the board.', '表の項目は、全部ボードに入っています。')}
+              {say(
+                'All of the table is on the board.',
+                'テーブルの項目は、全部ボードに入っています。',
+              )}
             </p>
           )}
           {left.map(({ name, title }) => (

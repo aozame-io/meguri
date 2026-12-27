@@ -1099,6 +1099,18 @@ export const listOf = (diagram: Diagram): string[] =>
   );
 ```
 
+### 只绘制表
+
+加上 `only="database"` 后，编辑器只用于绘制表。图形列表换成一个添加表的按钮，双击空白处也可以在那里添加表。添加后可以直接输入名称。要建立关系，请把表旁边的箭头拖到要引用它的表上，那个表会得到相应的列和连线；如果已有同名的列，就使用那一列。在空白处松开，或点按箭头，会在那里新建一个引用它的表。SQL 可以粘贴，也可以从文本插入。其他内容无法放入，但图中原有的内容会保留。
+
+```tsx file=database-only.tsx
+import { DiagramEditor, type Diagram } from 'meguri/react';
+
+export const DatabaseDesign = ({ onChange }: { onChange: (diagram: Diagram) => void }) => (
+  <DiagramEditor label="Our database" only="database" onChange={onChange} />
+);
+```
+
 ## 图片
 
 可以粘贴图片，把图片文件拖放到图上，或在图形列表中点按“文件中的图片或视频”。支持 PNG、JPEG、GIF、WebP、AVIF 和 SVG。大于 400 像素的图片在页面上会缩小显示，但会原样存入文件，所以大图片会让文件变大。图片的文字显示在图片下方。
@@ -1553,6 +1565,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `fonts`               | `readonly string[]`                     | 可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。                                                                                                                            |
 | `menuItems`           | `MenuItemsOf`                           | 添加到右键菜单中内置项目下方的项目。每次绘制菜单时都会带着所选内容调用。项目包含 `title`，以及 `onClick` 或返回修改后的图的 `edit`。                                                                 |
 | `workflow`            | `WorkflowOptions`                       | 应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。                                                             |
+| `only`                | `"database"`                            | 限定页面上可以放置的内容。`database` 表示只能放置表以及表之间的引用。列表中只有添加表的按钮，双击也可以添加表。从一个表向另一个表画线后，线指向的表会引用起点的表。图中原有的内容会保留。            |
 | `formulas`            | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                          |
 | `screens`             | `Screens`                               | 在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。 |
 | `screenList`          | `readonly ScreenChoice[]`               | 面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。                                                                                             |

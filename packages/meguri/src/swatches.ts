@@ -32,6 +32,8 @@ export type Offers = {
   iconSets?: readonly IconSet[];
   defaultOpenShapes?: readonly string[];
   onOpenShapesChange?: (names: readonly string[]) => void;
+  /** What alone can be put on the page. */
+  only?: 'database' | undefined;
   /** The one that the words are in. */
   locale?: string;
 };

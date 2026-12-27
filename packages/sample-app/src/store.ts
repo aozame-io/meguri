@@ -13,6 +13,9 @@ export type Draft = {
   readonly approvals: number;
   /** It was sent back to be changed. */
   readonly isReturned: boolean;
+  /** The board that it was filled in on, and the flow that it goes through. Neither for what was put into the table itself. */
+  readonly board?: string;
+  readonly flow?: string;
 };
 /** The store gives the `id`: numbers from 1 for each table, and none of them twice. */
 export type Row = Draft & { readonly id: string };
@@ -20,8 +23,19 @@ export type Row = Draft & { readonly id: string };
 /** The drawings, as the text of their files. */
 export type Design = {
   readonly database: string;
-  /** By the ids of the tables. What is left out is made from the columns. */
-  readonly boards: Readonly<Record<string, { readonly form?: string; readonly flow?: string }>>;
+  /** By their ids. A board fills a table. Its form is made from the columns when it is left out, and without a flow nobody approves. */
+  readonly boards: Readonly<
+    Record<
+      string,
+      {
+        readonly name: string;
+        readonly table: string;
+        readonly form?: string;
+        readonly flow?: string;
+      }
+    >
+  >;
+  readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;
 };
 
 export type Store = {

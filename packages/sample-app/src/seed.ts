@@ -52,6 +52,8 @@ const NOTES: Readonly<Record<string, string>> = {
   'COLUMN expenses.note': say('Anything else', '補足'),
 };
 const notes = Object.entries(NOTES).map(([what, note]) => `COMMENT ON ${what} IS '${note}';`);
+/** The ids of the first board and the first flow. */
+const [CLAIMS, APPROVALS] = ['claims', 'approvals'];
 const LIMIT = say('100', '10000');
 
 const longFlow = (amount: string): Diagram =>
@@ -132,20 +134,36 @@ export async function seed(store: Store): Promise<void> {
   await [...people, ...kinds, ...claims].reduce(async (before, sample) => {
     await before;
     const { table, said, approvals = 0, isReturned = false } = sample;
+    const isClaim = table === expenses;
     const own = table.fields.slice(1).flatMap(({ id }, i) => {
       const value = said[i];
       return value === undefined ? [] : [[id, value] as const];
     });
     const values: Values = { ...firstValues(table), ...Object.fromEntries(own) };
-    const way = workflowOf(table === expenses ? flow : flowFrom());
-    await store.addRow(table.id, { values, way, approvals, isReturned });
+    const way = workflowOf(isClaim ? flow : flowFrom());
+    await store.addRow(table.id, {
+      values,
+      way,
+      approvals,
+      isReturned,
+      ...(isClaim && { board: CLAIMS, flow: APPROVALS }),
+    });
   }, Promise.resolve());
   await store.writeDesign({
     database: writeDiagram(database),
     boards: {
-      [expenses.id]: {
+      [CLAIMS]: {
+        name: say('Claim an expense', '経費の申請'),
+        table: expenses.id,
         form: writeDiagram(formOfExpenses(expenses, columns)),
-        flow: writeDiagram(flow),
+        flow: APPROVALS,
+      },
+      members: { name: say('Add a member', '社員の登録'), table: members.id },
+    },
+    flows: {
+      [APPROVALS]: {
+        name: say('Approve an expense', '経費の承認'),
+        drawing: writeDiagram(flow),
       },
     },
   });

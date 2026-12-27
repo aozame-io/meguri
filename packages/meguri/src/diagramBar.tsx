@@ -46,8 +46,8 @@ export type DiagramBarProps = {
   /** The window with those and with ours. */
   templateWindow: TemplateWindow | undefined;
   screens: Screens | undefined;
-  /** Whether only the steps of the app are drawn: then there is nothing to draw freely with. */
-  hasSteps: boolean;
+  /** Whether only the steps of the app or only tables are drawn: then there is nothing to draw freely with. */
+  isLimited: boolean;
   /** Without room for everything on a line or two: no lines between the groups, and no hand, as a finger is one. */
   narrow: boolean;
   shapes: boolean;
@@ -88,7 +88,7 @@ export function DiagramBar(props: DiagramBarProps) {
   const fromTextId = useId();
   // What only looks at a drawing has few tools, and room for all of them
   const isShort = narrow && !readOnly;
-  const mayDraw = !readOnly && !props.hasSteps;
+  const mayDraw = !readOnly && !props.isLimited;
   const between = narrow ? null : <ToolSeparator />;
   const tool = (name: ToolName, label: string, icon: typeof MoveIcon | typeof FreehandIcon) => {
     const Icon = icon;
@@ -241,12 +241,12 @@ export function DiagramBar(props: DiagramBarProps) {
                   words={words}
                   language={languageOf(locale)}
                   own={props.templates}
-                  onlyOwn={props.hasSteps}
+                  onlyOwn={props.isLimited}
                   shown={props.templateWindow.asked}
                 />
               )}
-              {props.hasSteps ? null : (
-                <FromText id={fromTextId} commands={stage.commands} words={words} />
+              {props.isLimited && words.offers?.only === undefined ? null : (
+                <FromText id={fromTextId} stage={stage} words={words} />
               )}
             </>
           )}
