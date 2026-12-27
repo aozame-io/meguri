@@ -13,6 +13,7 @@ import {
   PencilIcon,
   PanelLeftIcon,
   PanelRightIcon,
+  PlusIcon,
   PointerIcon,
   RedoIcon,
   RulerIcon,
@@ -116,6 +117,14 @@ export function DiagramBar(props: DiagramBarProps) {
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
       {readOnly ? null : tool('line', words.line, LineIcon)}
+      {isShort && words.offers?.only !== undefined ? (
+        // The list with the button for it is closed where there is little room
+        <ToolButton
+          icon={<PlusIcon />}
+          label={words.addTable}
+          onClick={() => commands?.addTable()}
+        />
+      ) : null}
       {!mayDraw || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
       {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
       {between}

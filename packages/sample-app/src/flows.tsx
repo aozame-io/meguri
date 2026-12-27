@@ -91,8 +91,8 @@ export function Flows({ kept, tables, library, open, onOpen }: PartProps) {
         <p>
           {boards.length === 0
             ? say(
-                'No board uses it yet. Choose it under “Make the board”.',
-                'まだどのボードも使っていません。「ボードを作る」で選べます。',
+                'No board uses it yet. Open a board, and choose it under “Make the board”.',
+                'まだどのボードも使っていません。ボードを開いて、「ボードを作る」の「使うフロー」で選びます。',
               )
             : say(
                 `Boards that use it: ${boards.map(({ name }) => name).join(', ')}`,

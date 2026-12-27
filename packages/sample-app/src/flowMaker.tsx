@@ -19,18 +19,7 @@ import { CANVAS_WORDS, CHOOSE, DELETE, NO, say, YES } from './words';
 
 function Settings({ canvas, numbers }: { canvas: Canvas; numbers: readonly Field[] }) {
   const { chosen, change, problems } = canvas;
-  if (chosen === undefined)
-    return (
-      <>
-        <p>
-          {say(
-            'Drag a step onto the page. Draw a line from the arrow beside a chosen step. With a finger, hold a step first to drag it.',
-            '左の手順を図へドラッグします。線は、選んだ手順の横の矢印から引きます。指では、手順を長押ししてからドラッグします。',
-          )}
-        </p>
-        <Problems canvas={canvas} />
-      </>
-    );
+  if (chosen === undefined) return <Problems canvas={canvas} />;
   const kind = 'kind' in chosen ? chosen.kind : 'line';
   return (
     <>
@@ -130,6 +119,12 @@ export function FlowMaker({ name, numbers, diagram, onChange }: Props) {
         reset={say('Begin without approvals', '承認なしから作り直す')}
         onReset={() => onChange()}
       />
+      <p>
+        {say(
+          'Drag a step onto a line, and it goes in between. Draw a line from the arrow beside a chosen step. With a finger, hold a step first to drag it.',
+          '手順を線の上までドラッグすると、間に入ります。線は、選んだ手順の横の矢印から引きます。指では、手順を長押ししてからドラッグします。',
+        )}
+      </p>
       <div className="maker">
         <div className="list">
           {STEPS.map(({ name: kind, title }) => (

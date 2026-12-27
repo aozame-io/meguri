@@ -53,14 +53,22 @@ export function Tables({ kept, tables, library, open, onOpen }: PartProps) {
           </div>
         </>
       ) : (
-        <DiagramEditor
-          className="editor"
-          label={say('The design of the database', 'DB の設計図')}
-          name="database"
-          only="database"
-          diagram={kept.database}
-          onChange={kept.changeDatabase}
-        />
+        <>
+          <p>
+            {say(
+              'For a relation, choose a table, and drag the arrow beside it to the table that refers to it. The description of a table or column is its name in the lists and on the boards.',
+              'リレーションは、テーブルを選んで、横の矢印を参照する側のテーブルまで引くと作れます。テーブルや列の「説明」は、一覧やボードに出る名前になります。',
+            )}
+          </p>
+          <DiagramEditor
+            className="editor"
+            label={say('The design of the database', 'DB の設計図')}
+            name="database"
+            only="database"
+            diagram={kept.database}
+            onChange={kept.changeDatabase}
+          />
+        </>
       )}
     </Views>
   );

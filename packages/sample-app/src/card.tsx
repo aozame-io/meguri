@@ -3,7 +3,7 @@
 /** One row with all that it says, how far it is, and what can be done with it. */
 import { Badge, Button, ConfirmDialog, Notice } from '@najimu/ui/preact';
 import { DiagramView } from 'meguri/preact';
-import { useId, useMemo, useState } from 'preact/hooks';
+import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 
 import { drawn, numbersIn, progressOf, saysOf } from './flow';
 import type { Draft, Row } from './store';
@@ -39,6 +39,9 @@ export function Opened({ table, row, library, onChange, onEdit, onRemove, onClos
     }));
     return drawn({ steps, lines: row.way.lines });
   }, [row.way, table]);
+  const ref = useRef<HTMLDivElement>(null);
+  // It was opened from further down a list
+  useEffect(() => ref.current?.scrollIntoView({ block: 'nearest' }), []);
   const holders = library.holdersOf(table, row);
   const name = nameOf(table, row);
   const dialog = useId();
@@ -49,7 +52,7 @@ export function Opened({ table, row, library, onChange, onEdit, onRemove, onClos
   };
   return (
     <>
-      <div className="row">
+      <div ref={ref} className="row">
         <h2>{name}</h2>
         <span role="status">
           <State row={row} />

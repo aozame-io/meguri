@@ -125,7 +125,7 @@ dd {
 
 .said {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: var(--najimu-space-m);
 }
 
@@ -180,7 +180,7 @@ dd {
 
 @media (width < 800px) {
   .maker {
-    grid-template: auto 460px auto / minmax(0, 1fr);
+    grid-template: auto clamp(280px, 50svh, 460px) auto / minmax(0, 1fr);
   }
 
   .list {
