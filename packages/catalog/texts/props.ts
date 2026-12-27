@@ -45,6 +45,8 @@ export const PROPS_JA: Words = {
     '右クリックのメニューで、用意された項目の下に足す項目。メニューを描くたびに、選んでいるものを渡して呼ばれます。項目には `title` と、`onClick` か、変えたあとの図を返す `edit` を書きます。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     'アプリのワークフロー（承認の流れなど）。図形の一覧にはアプリの手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。図は `workflowOf` でデータとして読めます。',
+  'What alone can be put on the page: `database` for tables and what refers from one to another. The list has only a button for a new table, a double click adds one too, and a line drawn from a table to another makes that one refer to it. What is in the drawing already stays.':
+    'ページに置けるものを絞ります。`database` では、テーブルとその参照だけを置けます。一覧はテーブルを追加するボタンだけになり、ダブルクリックでも追加できます。テーブルから別のテーブルへ線を引くと、引いた先のテーブルが元のテーブルを参照します。図にもともとあるものは残ります。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '文字の中の数式を描くもの。`meguri/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。',
   'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':
@@ -111,6 +113,8 @@ export const PROPS_ZH: Words = {
     '添加到右键菜单中内置项目下方的项目。每次绘制菜单时都会带着所选内容调用。项目包含 `title`，以及 `onClick` 或返回修改后的图的 `edit`。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     '应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。',
+  'What alone can be put on the page: `database` for tables and what refers from one to another. The list has only a button for a new table, a double click adds one too, and a line drawn from a table to another makes that one refer to it. What is in the drawing already stays.':
+    '限定页面上可以放置的内容。`database` 表示只能放置表以及表之间的引用。列表中只有添加表的按钮，双击也可以添加表。从一个表向另一个表画线后，线指向的表会引用起点的表。图中原有的内容会保留。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
   'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':

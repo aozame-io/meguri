@@ -16,6 +16,7 @@ main {
 
 h1,
 h2,
+h3,
 p,
 ul,
 dl,
@@ -24,7 +25,8 @@ dd {
   margin: 0;
 }
 
-h2 {
+h2,
+.lane h3 {
   font-size: var(--najimu-text-l);
 }
 
@@ -61,7 +63,8 @@ header {
   align-items: center;
 }
 
-label.row {
+label.row,
+td button {
   white-space: nowrap;
 }
 
@@ -76,6 +79,15 @@ label.row select {
 
 .form {
   max-width: 760px;
+}
+
+/* Beside each other, as far as there is room */
+.making,
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-m);
+  align-items: end;
 }
 
 /* The lanes beside each other. Where there is less room they are moved sideways */

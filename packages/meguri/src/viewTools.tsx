@@ -92,7 +92,7 @@ export function MoreTools(props: DiagramBarProps) {
   const commands = stage?.commands;
   return (
     <Menu label={words.moreTools} icon={<EllipsisIcon />}>
-      {props.hasSteps ? null : (
+      {props.isLimited ? null : (
         <>
           <MenuItem title={words.pen} onClick={() => stage?.editor.set({ tool: 'pen' })} />
           <MenuSeparator />

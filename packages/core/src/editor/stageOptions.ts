@@ -1,5 +1,6 @@
 /** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
+import type { Only } from '../database/only';
 import type { ScreenPictures } from '../draw/standIns';
 import type { Diagram, Page } from '../model';
 import type { WorkflowRules } from '../workflow/workflow';
@@ -36,6 +37,8 @@ export type StageOptions = {
   stepContent?: (id: string) => HTMLElement;
   /** Whether only steps come to the page: then a double click beside them begins no text. */
   onlySteps?: () => boolean;
+  /** What alone can be put on the page. With `database`, a line from one table to another makes it refer to that. */
+  only?: () => Only | undefined;
   /** Whether videos play in their shapes. It needs `screens`, among which they lie. */
   films?: boolean;
   /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */

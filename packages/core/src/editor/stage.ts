@@ -127,21 +127,19 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     frame ||= page.defaultView?.requestAnimationFrame(draw) ?? 0;
   };
   const editor = createEditor(options.diagram, {
+    ...options,
     measure: measuring(page),
     onChange: (diagram) => options.onChange?.(diagram),
     onDraw,
-    hidesOn: options.hidesOn,
-    timeOn: options.timeOn,
   });
   editor.set({ fixed: options.fixed ?? false });
   const screen = (): Size => ({ width: host.clientWidth, height: host.clientHeight });
   const commands = createCommands(editor, {
+    ...options,
     screen,
     visit: visitFrom(page),
     isCalm: () => isStill(page.defaultView),
     newText: () => words().newText,
-    lead: options.lead,
-    workflow: options.workflow,
   });
   const screens = createScreens(host, editor, options, {
     before: over.parentNode === host ? over : undefined,
@@ -161,6 +159,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const tools: DragTools = {
     editor,
     workflow: options.workflow,
+    tables: () => (options.only?.() === undefined ? undefined : commands),
     guide(next) {
       guides = next;
       onDraw();
@@ -223,6 +222,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     pointOf,
     isOwn,
     onlySteps: options.onlySteps,
+    only: options.only,
     isTouch: () => touch,
     isDrawing: () => isDrawing,
     cancel: gestures.cancel,

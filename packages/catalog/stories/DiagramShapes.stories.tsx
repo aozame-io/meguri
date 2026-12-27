@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { referToMember } from './diagramDatabase';
+import { addTable, referToMember } from './diagramDatabase';
 import {
   drawOnAws,
   findEntities,
@@ -40,6 +40,12 @@ export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };
 export const DatabaseTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(referToMember),
+};
+
+/** With `only="database"` nothing but tables can be drawn: a button adds one, and an arrow of a table that is dragged to another one makes that refer to it. */
+export const OnlyTables: Story = {
+  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
+  play: inEnglish(addTable),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

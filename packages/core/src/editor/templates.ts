@@ -69,7 +69,7 @@ function itemList(title: string): Thing[] {
   ];
 }
 
-function dataTable(): Thing[] {
+export function dataTable(): Thing[] {
   const texts = ['PK  id: bigint = AUTO_INCREMENT', 'NN  name: varchar(255)'];
   const table = newShape('swimlane', '', {
     x: 0,

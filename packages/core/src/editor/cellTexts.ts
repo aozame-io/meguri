@@ -82,3 +82,6 @@ export function withCellTexts(
     ids,
   };
 }
+/** A text without the empty lines around it. */
+export const withoutEdges = (text: string): string =>
+  text.replaceAll('\r\n', '\n').replaceAll(/^\n+|\n+$/gu, '');

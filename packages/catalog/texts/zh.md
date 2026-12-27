@@ -456,6 +456,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、文档）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
 
+## diagrams-shapes--only-tables
+
+加上 `only="database"` 后，只能绘制表。用按钮添加表；把表旁边的箭头拖到另一个表上，那个表就会引用它。
+
 ## diagrams-shapes--details-of-the-form
 
 带有尺寸的图形。选中其中一个，会出现小菱形，拖动即可改变形状。在格式面板的“形状调整”中，可以用数字设置同样的尺寸。

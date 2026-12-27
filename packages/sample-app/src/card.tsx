@@ -5,7 +5,7 @@ import { Badge, Button, ConfirmDialog, Notice } from '@najimu/ui/preact';
 import { DiagramView } from 'meguri/preact';
 import { useId, useMemo, useState } from 'preact/hooks';
 
-import { drawn, progressOf, saysOf } from './flow';
+import { drawn, numbersIn, progressOf, saysOf } from './flow';
 import type { Draft, Row } from './store';
 import { nameOf, valueOf, type Library, type Table } from './tables';
 import { BACK, DELETE, say } from './words';
@@ -35,7 +35,7 @@ export function Opened({ table, row, library, onChange, onEdit, onRemove, onClos
   const way = useMemo(() => {
     const steps = row.way.steps.map((step) => ({
       ...step,
-      text: saysOf(table, step.kind, step.data) ?? step.text,
+      text: saysOf(numbersIn(table), step.kind, step.data) ?? step.text,
     }));
     return drawn({ steps, lines: row.way.lines });
   }, [row.way, table]);

@@ -29,7 +29,7 @@ export const STEPS: readonly StepKind[] = [
 /** A drawing of the way. */
 export const drawn = (way: Workflow | Parameters<typeof diagramFromWorkflow>[0]): Diagram =>
   diagramFromWorkflow(way, { steps: STEPS, direction: 'down' });
-/** The flow that a table has by itself: nobody has to approve. */
+/** The flow of what has none, and the beginning of a new one: nobody has to approve. */
 export const flowFrom = (): Diagram =>
   drawn({
     steps: [
@@ -39,7 +39,7 @@ export const flowFrom = (): Diagram =>
     lines: [{ id: 'line-1', from: 'start', to: 'done' }],
   });
 
-/** The columns that a condition can ask about. */
+/** The numbers of a table that somebody fills in. */
 export const numbersIn = ({ fields }: Table): Field[] =>
   fields.filter(({ asks, isNumbered }) => asks === 'number' && !isNumbered);
 
@@ -54,7 +54,8 @@ function loopsIn({ steps, lines }: Workflow): string[] {
   return steps.map(({ id }) => id).filter((id) => reached([id], new Set()).has(id));
 }
 
-export const rulesOfFlow = (table: Table): WorkflowRules => ({
+/** `numbers` are those that a condition can ask about. */
+export const rulesOfFlow = (numbers: readonly Field[]): WorkflowRules => ({
   steps: STEPS,
   joins: (from, to) => from.kind !== 'end' && to.kind !== 'request',
   check(workflow) {
@@ -103,8 +104,11 @@ export const rulesOfFlow = (table: Table): WorkflowRules => ({
             say('Say who approves here.', 'だれが承認するかを書いてください。'),
           ),
           told(
-            isCondition && !numbersIn(table).some((field) => field.id === data['field']),
-            say('Choose a number of the table.', '表の数の項目を選んでください。'),
+            isCondition && !numbers.some((field) => field.id === data['field']),
+            say(
+              'Choose a number of the table that is filled in.',
+              '入力先のテーブルにある、数の項目を選んでください。',
+            ),
           ),
           told(
             isCondition && !(next.length === 2 && answers.has(YES) && answers.has(NO)),
@@ -164,11 +168,15 @@ export function progressOf({ way, values, approvals, isReturned }: Draft): Progr
 }
 
 /** What stands on a step. */
-export function saysOf(table: Table, kind: string, data: StepData): string | undefined {
+export function saysOf(
+  numbers: readonly Field[],
+  kind: string,
+  data: StepData,
+): string | undefined {
   if (kind === 'approval')
     return data['approver'] === '' ? say('Nobody yet', '未定') : data['approver'];
   if (kind !== 'condition') return undefined;
-  const field = numbersIn(table).find(({ id }) => id === data['field']);
+  const field = numbers.find(({ id }) => id === data['field']);
   if (field === undefined) return say('Nothing chosen', '未設定');
   const over = data['over'] ?? '';
   return say(`${field.title} over ${over}?`, `${field.title}が ${over} より多い？`);

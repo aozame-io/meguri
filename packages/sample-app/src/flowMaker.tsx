@@ -13,11 +13,11 @@ import {
 import { useMemo } from 'preact/hooks';
 
 import { Bar, Problems } from './bar';
-import { numbersIn, rulesOfFlow, saysOf, STEPS } from './flow';
-import type { Table } from './tables';
+import { rulesOfFlow, saysOf, STEPS } from './flow';
+import type { Field } from './tables';
 import { CANVAS_WORDS, CHOOSE, DELETE, NO, say, YES } from './words';
 
-function Settings({ canvas, table }: { canvas: Canvas; table: Table }) {
+function Settings({ canvas, numbers }: { canvas: Canvas; numbers: readonly Field[] }) {
   const { chosen, change, problems } = canvas;
   if (chosen === undefined)
     return (
@@ -70,7 +70,7 @@ function Settings({ canvas, table }: { canvas: Canvas; table: Table }) {
                 onChange={(event) => change({ data: { field: event.currentTarget.value } })}
               >
                 <option value="">{CHOOSE}</option>
-                {numbersIn(table).map(({ id, title }) => (
+                {numbers.map(({ id, title }) => (
                   <option key={id} value={id}>
                     {title}
                   </option>
@@ -101,8 +101,8 @@ function Settings({ canvas, table }: { canvas: Canvas; table: Table }) {
 }
 
 /** What the app draws on a step. The others stay as they are. */
-function onStep(table: Table, { kind, text, data }: WorkflowStep) {
-  const says = saysOf(table, kind, data);
+function onStep(numbers: readonly Field[], { kind, text, data }: WorkflowStep) {
+  const says = saysOf(numbers, kind, data);
   return says === undefined ? null : (
     <div className="step">
       <strong>{text}</strong>
@@ -112,14 +112,17 @@ function onStep(table: Table, { kind, text, data }: WorkflowStep) {
 }
 
 type Props = {
-  table: Table;
+  /** What it is called. */
+  name: string;
+  /** What a condition can ask about. */
+  numbers: readonly Field[];
   diagram: Diagram;
   /** Without a drawing, the flow is the short one of the beginning again. */
   onChange: (diagram?: Diagram) => void;
 };
-export function FlowMaker({ table, diagram, onChange }: Props) {
+export function FlowMaker({ name, numbers, diagram, onChange }: Props) {
   const canvas = useCanvas();
-  const workflow = useMemo(() => rulesOfFlow(table), [table]);
+  const workflow = useMemo(() => rulesOfFlow(numbers), [numbers]);
   return (
     <>
       <Bar
@@ -129,23 +132,23 @@ export function FlowMaker({ table, diagram, onChange }: Props) {
       />
       <div className="maker">
         <div className="list">
-          {STEPS.map(({ name, title }) => (
-            <StepButton key={name} canvas={canvas} kind={name} className="new">
+          {STEPS.map(({ name: kind, title }) => (
+            <StepButton key={kind} canvas={canvas} kind={kind} className="new">
               {title}
             </StepButton>
           ))}
         </div>
         <DiagramCanvas
-          label={say(`The flow of ${table.title}`, `${table.title}の流れ`)}
+          label={name}
           words={CANVAS_WORDS}
           canvas={canvas}
           diagram={diagram}
           onChange={onChange}
           workflow={workflow}
-          content={(step) => onStep(table, step)}
+          content={(step) => onStep(numbers, step)}
         />
         <div className="settings">
-          <Settings key={canvas.chosen?.id} canvas={canvas} table={table} />
+          <Settings key={canvas.chosen?.id} canvas={canvas} numbers={numbers} />
         </div>
       </div>
     </>

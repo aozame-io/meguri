@@ -86,8 +86,12 @@ const cleaned = ({ name, type, ...rest }: ColumnText): ColumnText => ({
   name: name.replaceAll(/[:=]/gu, ''),
   type: type.replaceAll('=', ''),
 });
-/** A name that no other column has. */
-export function freeName(name: string, columns: readonly Column[], count = 1): string {
+/** A name that no other column or table has. */
+export function freeName(
+  name: string,
+  columns: readonly { readonly name: string }[],
+  count = 1,
+): string {
   const own = count === 1 ? name : `${name}_${String(count)}`;
   return columns.some((one) => one.name === own) ? freeName(name, columns, count + 1) : own;
 }

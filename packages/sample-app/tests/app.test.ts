@@ -27,12 +27,14 @@ describe('with any store', () => {
     return found;
   };
   const follow = async (): Promise<void> => {
-    button('Workflow').click();
+    button('Flows').click();
+    await flush();
+    named('Open: Approve an expense').click();
     await flush();
   };
   const lanes = (): string[] =>
     all('.lane').map(
-      (lane) => `${lane.getAttribute('aria-label')}: ${lane.querySelectorAll('h3').length}`,
+      (lane) => `${lane.getAttribute('aria-label')}: ${lane.querySelectorAll('h4').length}`,
     );
 
   test('a card goes on when it is approved, and comes back when it is sent back', async () => {
@@ -111,9 +113,11 @@ describe('as it is built', () => {
 
   test('keeps in the browser what is filled in and what is drawn', async () => {
     const page = `${server.url.href}?lang=en`;
-    const count = `document.querySelectorAll('.lane h3').length`;
+    const count = `document.querySelectorAll('.lane h4').length`;
+    const part = (at: number): string => `#part-tab-${['database', 'board', 'flow'][at] ?? ''}`;
     await view.navigate(page);
-    await seen(`document.querySelector('form')`, '1');
+    await press('[aria-label="Open: Claim an expense"]');
+    await seen(`document.querySelector('.form') !== null`, '1');
     await view.evaluate(`(() => {
       const [title, amount] = ['input[type=text], form input:not([type])', 'input[type=number]'].map((one) => document.querySelector('form ' + one));
       title.value = 'Desk';
@@ -123,17 +127,17 @@ describe('as it is built', () => {
     await press('form [type="submit"]');
     // The next one can be filled in at once
     await seen(`document.querySelector('form input').value === ''`, '1');
-    await press('.page .page [role="status"] button');
+    await press('.page [role="status"] button');
     await seen(`${count} === 5`, '1');
-    // A table that is new in the drawing has a form at once
-    await click('[role="tab"]:nth-of-type(1)');
-    await click('[aria-label="Database table"]');
-    const tables = `document.querySelectorAll('main .page label option').length`;
-    await click('#part-flow, [role="tab"]:nth-of-type(3)');
-    await seen(`${tables} === 4`, '1');
+    // A table that is new in the drawing is in the list at once, and one to make a board for
+    const listed = `document.querySelectorAll('tbody tr').length`;
+    await click(part(0));
+    await click('#view-tab-design');
+    const add = `[...document.querySelectorAll('.editor button')].find((one) => one.textContent === 'Add a table')`;
+    await seen(add, `(${add}.click(), 1)`);
+    await click('#view-tab-list');
+    await seen(`${listed} === 4`, '1');
     await view.navigate(page);
-    await seen(`${tables} === 4`, '1');
-    await click('[role="tab"]:nth-of-type(3)');
-    await seen(`${count} === 5`, '1');
+    await seen(`document.querySelectorAll('.making option').length === 4`, '1');
   }, 60_000);
 });

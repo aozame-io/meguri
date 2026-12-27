@@ -1,10 +1,10 @@
 # Sample app
 
-An app made with `meguri`, to grow here and to get a repository of its own later. It has three parts that belong together:
+An app made with `meguri`, to grow here and to get a repository of its own later. It has three parts, each with a list of what there is:
 
-- **DB**: the tables are drawn in the editor, and what is in them is listed.
-- **Board**: a form. Each table has one, made of its columns and put together by dragging, and it is filled in there.
-- **Workflow**: each table has a flow that says who approves, also by a number such as the amount. What was filled in is shown as cards, by who has to approve it.
+- **DB**: the tables. They are drawn in the editor, which takes nothing but tables there, and what is in each of them is shown.
+- **Boards**: a board is a form to fill in. It has a name and a table that it fills, and is put together by dragging. A table can have several, or none.
+- **Flows**: a flow says who approves, also by a number such as the amount. A board can use one, and several boards can use the same. What was sent through it is shown as cards, by who has to approve it.
 
 ```sh
 mise run build:sample

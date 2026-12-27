@@ -1,21 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** The form of a table, always there to be filled in. */
+/** A board: its form, always there to be filled in. */
 import { Button, Notice } from '@najimu/ui/preact';
-import type { Diagram } from 'meguri/preact';
 import { useState } from 'preact/hooks';
 
-import { Entry } from './entry';
-import type { Draft } from './store';
-import type { Library, Table } from './tables';
+import { Entry, type EntryProps } from './entry';
 import { say } from './words';
 
-type Props = {
-  table: Table;
-  form: Diagram;
-  flow: Diagram;
-  library: Library;
-  onSend: (draft: Draft) => Promise<boolean>;
+type Props = Omit<EntryProps, 'row' | 'onSent' | 'onClose'> & {
   /** To where one sees how far it is. */
   onFollow: () => void;
 };
@@ -30,7 +22,11 @@ export function Filling({ onFollow, ...entry }: Props) {
           <Notice
             tone="success"
             actions={
-              <Button onClick={onFollow}>{say('See how far it is', '進み具合を見る')}</Button>
+              <Button onClick={onFollow}>
+                {entry.flow === undefined
+                  ? say('See the data', 'データを見る')
+                  : say('See how far it is', '進み具合を見る')}
+              </Button>
             }
           >
             {say('It was sent.', '送りました。')}

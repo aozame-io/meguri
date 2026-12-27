@@ -141,7 +141,7 @@ describe('a flow', () => {
     expect(flow.approversIn(way)).toEqual(['Lead', 'Boss']);
   });
   test('is not taken while something is wrong in it', () => {
-    const { check } = flow.rulesOfFlow(orders);
+    const { check } = flow.rulesOfFlow(flow.numbersIn(orders));
     expect(check?.(wayWith(RIGHT))).toEqual([]);
     expect(check?.(workflowOf(flow.flowFrom()))).toEqual([]);
     // Back to the lead, instead of on
@@ -149,6 +149,6 @@ describe('a flow', () => {
     expect(check?.(wayWith([...RIGHT, ['boss', 'large']]))).toHaveLength(2);
     expect(check?.(wayWith(RIGHT.filter((line) => line[2] !== 'No')))).toHaveLength(1);
     // The condition asks for a column that another table does not have
-    expect(flow.rulesOfFlow(users).check?.(wayWith(RIGHT))).toHaveLength(1);
+    expect(flow.rulesOfFlow(flow.numbersIn(users)).check?.(wayWith(RIGHT))).toHaveLength(1);
   });
 });

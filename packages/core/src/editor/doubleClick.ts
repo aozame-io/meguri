@@ -4,6 +4,7 @@
  */
 import { holds, middle, type Point } from '../canvas/geometry';
 import { toScreen } from '../canvas/view';
+import type { Only } from '../database/only';
 import type { Commands } from './commands';
 import type { Editor } from './editor';
 import { nameAt, rename } from './naming';
@@ -28,6 +29,8 @@ type Clicks = {
   isOwn: (target: EventTarget | null) => boolean;
   /** Whether a double click beside all things begins no text. */
   onlySteps: (() => boolean) | undefined;
+  /** What alone can come to the page. Then a table comes there, and no text. */
+  only: (() => Only | undefined) | undefined;
   /** Whether the last press was one of a finger. */
   isTouch: () => boolean;
   /** Whether the last press set a point of the pen. */
@@ -40,7 +43,10 @@ type Clicks = {
   signal: AbortSignal;
 };
 
-function doubleClicked({ editor, commands, screens, pressed, onlySteps }: Clicks, at: Point): void {
+function doubleClicked(
+  { editor, commands, screens, pressed, onlySteps, only }: Clicks,
+  at: Point,
+): void {
   const { on, isHeld } = pressed();
   // On what it is taken hold of by, such as the middle of a line, it is for the thing itself
   const [chosen, ...others] = editor.selection();
@@ -62,6 +68,10 @@ function doubleClicked({ editor, commands, screens, pressed, onlySteps }: Clicks
   } else if (found !== undefined) {
     if (!commands.writeOnLineAt(found, at)) commands.type(found);
   } else if (id === undefined && !isHeld && onlySteps?.() !== true) {
+    if (only?.() !== undefined) {
+      commands.addTable(at);
+      return;
+    }
     commands.add('text', at);
     const [added] = editor.selection();
     if (added !== undefined) commands.type(added);
