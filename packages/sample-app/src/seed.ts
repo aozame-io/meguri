@@ -7,10 +7,10 @@ import {
   type Diagram,
 } from 'meguri/preact';
 
-import { drawn, flowFrom } from './flow';
-import { kindsOf } from './form';
-import type { Store, Values } from './store';
-import { firstValues, tablesOf, type Table } from './tables';
+import { drawn } from './flow';
+import { BUTTON, PARTS } from './form';
+import type { Said, Store, Values } from './store';
+import { tablesOf, type Table } from './tables';
 import { NO, say, YES } from './words';
 
 const TABLES = `
@@ -52,42 +52,91 @@ const NOTES: Readonly<Record<string, string>> = {
   'COLUMN expenses.note': say('Anything else', '補足'),
 };
 const notes = Object.entries(NOTES).map(([what, note]) => `COMMENT ON ${what} IS '${note}';`);
-/** The ids of the first board and the first flow. */
-const [CLAIMS, APPROVALS] = ['claims', 'approvals'];
+const noteOf = (what: string): string => NOTES[what] ?? '';
 const LIMIT = say('100', '10000');
+const [AMOUNT, TITLE] = [noteOf('COLUMN expenses.amount'), noteOf('COLUMN expenses.title')];
 
-const longFlow = (amount: string): Diagram =>
+const longFlow = (table: string): Diagram =>
   drawn({
     steps: [
       { id: 'start', kind: 'request' },
       { id: 'lead', kind: 'approval', data: { approver: say('Team lead', 'チームリーダー') } },
-      { id: 'large', kind: 'condition', data: { field: amount, over: LIMIT } },
+      { id: 'large', kind: 'condition', data: { field: AMOUNT, over: LIMIT } },
       { id: 'director', kind: 'approval', data: { approver: say('Director', '部長') } },
+      { id: 'save', kind: 'save', data: { table } },
       { id: 'done', kind: 'end' },
     ],
     lines: [
       { id: 'line-1', from: 'start', to: 'lead' },
       { id: 'line-2', from: 'lead', to: 'large' },
       { id: 'line-3', from: 'large', to: 'director', text: YES },
-      { id: 'line-4', from: 'large', to: 'done', text: NO },
-      { id: 'line-5', from: 'director', to: 'done' },
+      { id: 'line-4', from: 'large', to: 'save', text: NO },
+      { id: 'line-5', from: 'director', to: 'save' },
+      { id: 'line-6', from: 'save', to: 'done' },
     ],
   });
-const formOfExpenses = (table: Table, ids: readonly string[]): Diagram => {
-  const [title = '', member = '', category = '', amount = '', day = '', receipt = '', note = ''] =
-    ids;
-  const wide = new Set([title, receipt, note]);
-  return diagramFromForm(
-    [title, member, category, amount, day, receipt, note].map((id) => ({
-      id,
-      kind: id,
-      span: wide.has(id) ? 2 : 1,
-    })),
-    { steps: kindsOf(table), columns: 2 },
-  );
+const shortFlow = (table: string): Diagram =>
+  drawn({
+    steps: [
+      { id: 'start', kind: 'request' },
+      { id: 'save', kind: 'save', data: { table } },
+      { id: 'done', kind: 'end' },
+    ],
+    lines: [
+      { id: 'line-1', from: 'start', to: 'save' },
+      { id: 'line-2', from: 'save', to: 'done' },
+    ],
+  });
+
+type Part = Parameters<typeof diagramFromForm>[0][number];
+const boardWith = (parts: readonly Part[]): string =>
+  writeDiagram(diagramFromForm(parts, { steps: PARTS, columns: 2 }));
+const required = { required: 'true' };
+const button = (text: string, flow: string): Part => ({
+  id: 'go',
+  kind: BUTTON,
+  text,
+  data: { flow },
+});
+const boardOfExpenses = (members: string, categories: string): string =>
+  boardWith([
+    { id: 'title', kind: 'text', text: TITLE, span: 2, data: required },
+    {
+      id: 'member',
+      kind: 'choice',
+      text: noteOf('COLUMN expenses.member_id'),
+      data: { ...required, table: members },
+    },
+    {
+      id: 'category',
+      kind: 'choice',
+      text: noteOf('COLUMN expenses.category_id'),
+      data: { ...required, table: categories },
+    },
+    { id: 'amount', kind: 'number', text: AMOUNT, data: required },
+    { id: 'day', kind: 'date', text: noteOf('COLUMN expenses.spent_on'), data: required },
+    { id: 'receipt', kind: 'yesNo', text: noteOf('COLUMN expenses.has_receipt'), span: 2 },
+    { id: 'note', kind: 'long', text: noteOf('COLUMN expenses.note'), span: 2 },
+    button(say('Claim it', '申請する'), 'approvals'),
+  ]);
+const boardOfMembers = (): string =>
+  boardWith([
+    { id: 'name', kind: 'text', text: noteOf('COLUMN members.name'), data: required },
+    { id: 'section', kind: 'text', text: noteOf('COLUMN members.section') },
+    button(say('Add', '登録する'), 'joining'),
+  ]);
+
+/** What stands on each of the first cards. */
+type Claim = {
+  /** For the fields `title`, `member`, `category` and `amount`: the value, and what is seen of it. */
+  readonly said: readonly (readonly [value: string, text?: string])[];
+  readonly approvals?: number;
+  readonly isReturned?: boolean;
 };
 
-type Sample = { table: Table; said: readonly string[]; approvals?: number; isReturned?: boolean };
+/** The number of a row is nobody's to fill in, so the columns begin behind it. */
+const rowIn = (table: Table, values: readonly string[]): Values =>
+  Object.fromEntries(table.fields.slice(1).map(({ id }, i) => [id, values[i] ?? '']));
 
 /** Fills an empty store. The design comes last: with it the store is no longer empty. */
 export async function seed(store: Store): Promise<void> {
@@ -98,72 +147,108 @@ export async function seed(store: Store): Promise<void> {
   );
   if (members === undefined || categories === undefined || expenses === undefined)
     throw new Error('the first tables are not there');
-  // The number of a row is nobody's to fill in, so the columns begin behind it
-  const columns = expenses.fields.slice(1).map(({ id }) => id);
-  const flow = longFlow(columns[3] ?? '');
-
-  const people: Sample[] = [
-    [say('Mika Sato', '佐藤 美香'), say('Sales', '営業')],
-    [say('Ken Ito', '伊藤 健'), say('Design', 'デザイン')],
-    [say('Aya Mori', '森 彩'), say('Development', '開発')],
-  ].map((said) => ({ table: members, said }));
-  const kinds: Sample[] = [
+  const [mika, ken, aya] = [
+    say('Mika Sato', '佐藤 美香'),
+    say('Ken Ito', '伊藤 健'),
+    say('Aya Mori', '森 彩'),
+  ];
+  const [travel, books, equipment] = [
     say('Travel', '交通費'),
     say('Books', '書籍'),
     say('Equipment', '備品'),
-  ].map((name) => ({ table: categories, said: [name] }));
-  const claims: Sample[] = [
+  ];
+  const rows: (readonly [Table, readonly string[]])[] = [
+    [members, [mika, say('Sales', '営業')]],
+    [members, [ken, say('Design', 'デザイン')]],
+    [members, [aya, say('Development', '開発')]],
+    [categories, [travel]],
+    [categories, [books]],
+    [categories, [equipment]],
+  ];
+  // One after another, as each gets the next number
+  await rows.reduce(async (before, [table, values]) => {
+    await before;
+    await store.addRow(table.id, rowIn(table, values));
+  }, Promise.resolve());
+
+  const flow = longFlow(expenses.id);
+  const claims: Claim[] = [
     {
-      table: expenses,
-      said: [say('Train to Osaka', '大阪出張の新幹線'), '1', '1', say('280', '28000')],
+      said: [
+        [say('Train to Osaka', '大阪出張の新幹線')],
+        ['1', mika],
+        ['1', travel],
+        [say('280', '28000')],
+      ],
       approvals: 1,
     },
-    { table: expenses, said: [say('Book on type', '書体の本'), '2', '2', say('32', '3200')] },
+    { said: [[say('Book on type', '書体の本')], ['2', ken], ['2', books], [say('32', '3200')]] },
     {
-      table: expenses,
-      said: [say('Monitor', 'モニター'), '3', '3', say('450', '45000')],
+      said: [[say('Monitor', 'モニター')], ['3', aya], ['3', equipment], [say('450', '45000')]],
       isReturned: true,
     },
     {
-      table: expenses,
-      said: [say('Bus to a client', '取引先へのバス代'), '1', '1', say('4', '440')],
+      said: [
+        [say('Bus to a client', '取引先へのバス代')],
+        ['1', mika],
+        ['1', travel],
+        [say('4', '440')],
+      ],
       approvals: 1,
     },
   ];
-  // One after another, as each gets the next number
-  await [...people, ...kinds, ...claims].reduce(async (before, sample) => {
+  const day = new Date().toISOString().slice(0, 10);
+  const names = ['title', 'member', 'category', 'amount'];
+  const [, title, member, category, amount, date, receipt] = expenses.fields;
+  const columns = [title, member, category, amount];
+  await claims.reduce(async (before, { said, approvals = 0, isReturned = false }, i) => {
     await before;
-    const { table, said, approvals = 0, isReturned = false } = sample;
-    const isClaim = table === expenses;
-    const own = table.fields.slice(1).flatMap(({ id }, i) => {
-      const value = said[i];
-      return value === undefined ? [] : [[id, value] as const];
-    });
-    const values: Values = { ...firstValues(table), ...Object.fromEntries(own) };
-    const way = workflowOf(isClaim ? flow : flowFrom());
-    await store.addRow(table.id, {
-      values,
-      way,
-      approvals,
-      isReturned,
-      ...(isClaim && { board: CLAIMS, flow: APPROVALS }),
-    });
+    const own = said.map(([value, text = value], at): Said => ({
+      id: names[at] ?? '',
+      title: columns[at]?.title ?? '',
+      value,
+      text,
+    }));
+    const all: Said[] = [
+      ...own,
+      { id: 'day', title: date?.title ?? '', value: day, text: day },
+      { id: 'receipt', title: receipt?.title ?? '', value: 'true', text: YES },
+    ];
+    // The last one is done: it was not much
+    const isDone = i === claims.length - 1;
+    const values = rowIn(
+      expenses,
+      all.map(({ value }) => value),
+    );
+    await store.putRun(
+      {
+        id: `claim-${i}`,
+        at: new Date(Date.now() - (claims.length - i) * 60_000).toISOString(),
+        board: 'claims',
+        flow: 'approvals',
+        said: all,
+        way: workflowOf(flow),
+        approvals,
+        saved: isDone ? ['save'] : [],
+        isReturned,
+      },
+      isDone ? [{ table: expenses.id, values }] : [],
+    );
   }, Promise.resolve());
   await store.writeDesign({
     database: writeDiagram(database),
     boards: {
-      [CLAIMS]: {
+      claims: {
         name: say('Claim an expense', '経費の申請'),
-        table: expenses.id,
-        form: writeDiagram(formOfExpenses(expenses, columns)),
-        flow: APPROVALS,
+        form: boardOfExpenses(members.id, categories.id),
       },
-      members: { name: say('Add a member', '社員の登録'), table: members.id },
+      members: { name: say('Add a member', '社員の登録'), form: boardOfMembers() },
     },
     flows: {
-      [APPROVALS]: {
-        name: say('Approve an expense', '経費の承認'),
-        drawing: writeDiagram(flow),
+      approvals: { name: say('Approve an expense', '経費の承認'), drawing: writeDiagram(flow) },
+      joining: {
+        name: say('Keep a member', '社員の保存'),
+        drawing: writeDiagram(shortFlow(members.id)),
       },
     },
   });

@@ -3,9 +3,9 @@
 import type { Commands, Editor } from '@meguri-dev/core';
 
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '#icons';
-import { useId } from '#jsx';
 import { Button, Choice, Tool, ToolButton } from '#najimu-ui';
 
+import { StandardRow, TypeRows } from './columnRows';
 import { ChooseRow, TextRow } from './fields';
 import type { DiagramWords } from './words';
 
@@ -14,26 +14,10 @@ import s from './panel.module.css';
 type DataTableProps = { editor: Editor; commands: Commands; words: DiagramWords };
 type Chosen = NonNullable<ReturnType<Commands['dataTable']>>;
 
-/** Offered while a type is typed. Any other one can be typed as well. */
-const TYPES = [
-  'bigint',
-  'int',
-  'smallint',
-  'decimal(10, 2)',
-  'double',
-  'varchar(255)',
-  'text',
-  'boolean',
-  'date',
-  'timestamp',
-  'uuid',
-  'json',
-];
 const KEYS = ['PK', 'NN', 'UK', 'FK', 'IX'] as const;
 const ON_DELETES = ['', 'CASCADE', 'SET NULL', 'RESTRICT'] as const;
 
 function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
-  const types = useId();
   const { table, column, refersTo, onDelete, tables } = chosen;
   if (column === undefined) return null;
   const { keys, name, type, standard = '', note = '' } = column;
@@ -67,18 +51,7 @@ function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chos
         value={name}
         onChange={(to) => commands.changeColumn({ name: to })}
       />
-      <TextRow
-        label={words.dataType}
-        value={type}
-        list={types}
-        mayBeEmpty
-        onChange={(to) => commands.changeColumn({ type: to })}
-      />
-      <datalist id={types}>
-        {TYPES.map((one) => (
-          <option key={one}>{one}</option>
-        ))}
-      </datalist>
+      <TypeRows commands={commands} words={words} type={type} standard={standard} />
       <div className={s['checks']}>
         {KEYS.map((key) => (
           <Choice
@@ -91,11 +64,12 @@ function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chos
           </Choice>
         ))}
       </div>
-      <TextRow
-        label={words.dataStandard}
-        value={standard}
-        mayBeEmpty
-        onChange={(to) => commands.changeColumn({ standard: to })}
+      <StandardRow
+        commands={commands}
+        words={words}
+        type={type}
+        standard={standard}
+        isKey={keys.includes('PK')}
       />
       <TextRow
         label={words.tableNote}

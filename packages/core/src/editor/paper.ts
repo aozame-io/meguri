@@ -24,6 +24,15 @@ export type Paper = {
   destroy: () => void;
 };
 
+/** One of the pictures that lie on each other in the drawing. */
+export function layerIn(host: HTMLElement, name: string): SVGElement {
+  const svg = host.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', name);
+  host.append(svg);
+  return svg;
+}
+
 export function createPaper(
   host: HTMLElement,
   [paper, over]: readonly [paper: SVGElement, over: SVGElement],

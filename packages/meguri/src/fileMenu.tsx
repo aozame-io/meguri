@@ -14,6 +14,7 @@ import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
+import { databasedNow } from './databased';
 import { DatabaseWindow, type Databased } from './databaseWindow';
 import { DocumentWindow } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
@@ -32,7 +33,7 @@ export type FileMenuProps = {
   screens: Screens | undefined;
   /** The drawings to begin with that the app brings. */
   templates: readonly OwnShape[];
-  /** Whether only the steps of the app or only tables are drawn: our templates have none. */
+  /** Whether only the steps of the app are drawn: our templates have none. */
   isLimited: boolean;
   /** The ids of the windows that two of the items open. */
   fromTextId: string;
@@ -70,11 +71,6 @@ const picturedNow = ({ editor }: Stage): Pictured => ({
   formulas: editor.formulas(),
 });
 
-const databasedNow = ({ editor, commands }: Stage): Databased => ({
-  things: editor.page().things,
-  problems: commands.databaseProblems().length,
-  name: editor.page().name,
-});
 /** The drawing as it is written in a `.drawio` file. Another `turn` puts it in the field again, whatever was typed there. */
 const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => ({
   text: writeDiagram(editor.diagram(), 'drawio'),
@@ -117,12 +113,9 @@ export function FileMenu(props: FileMenuProps) {
                 onClick={templateWindow.ask}
               />
             )}
-            {/* Tables can be told by a text too */}
-            {isLimited && words.offers?.only === undefined ? null : (
-              <MenuItem title={words.fromText} opens={fromTextId} />
-            )}
             {isLimited ? null : (
               <>
+                <MenuItem title={words.fromText} opens={fromTextId} />
                 <MenuItem title={words.asText} onClick={props.onText} />
                 {files.includes('md') ? (
                   <MenuItem title={words.asDocument} onClick={() => setWhole(true)} />

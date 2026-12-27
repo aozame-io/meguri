@@ -1,0 +1,45 @@
+/** What the lists and the other parts make anew. Each of the three can be made from any of them, and does without the others. */
+import { freeTitle, withTableFor } from './design';
+import { flowFrom } from './flow';
+import { boardFor } from './form';
+import type { Field, Table } from './tables';
+import type { Kept } from './useKept';
+import { say } from './words';
+
+type Drawings = Pick<
+  Kept,
+  'boards' | 'flows' | 'database' | 'changeBoard' | 'changeFlow' | 'changeDatabase'
+>;
+/** A new board, with a button that begins the flow when there are fields or a flow. Returns its id. */
+export function newBoard(
+  { boards, changeBoard }: Drawings,
+  title = say('New board', '新しいボード'),
+  fields: readonly Field[] = [],
+  flow?: string,
+): string {
+  const id = crypto.randomUUID();
+  const name = freeTitle(title, Object.values(boards));
+  changeBoard(id, { name, form: boardFor(fields, flow) });
+  return id;
+}
+/** A new flow, which saves in the table if there is one. Returns its id. */
+export function newFlow(
+  { flows, changeFlow }: Drawings,
+  title = say('New flow', '新しいフロー'),
+  table = '',
+): string {
+  const id = crypto.randomUUID();
+  changeFlow(id, { name: freeTitle(title, Object.values(flows)), drawing: flowFrom(table) });
+  return id;
+}
+/** A new table, with a column for each of the fields. Returns its id. */
+export function newTable(
+  { database, changeDatabase }: Drawings,
+  tables: readonly Table[],
+  title = say('New table', '新しいテーブル'),
+  fields: readonly Pick<Field, 'title' | 'asks' | 'refers'>[] = [],
+): string {
+  const made = withTableFor(database, freeTitle(title, tables), fields);
+  changeDatabase(made.database);
+  return made.id;
+}

@@ -26,6 +26,7 @@ export {
   type Reference,
 } from './database/tables';
 export { type SqlOptions, writeSql } from './database/writeSql';
+export { changeTables, type TableChanges } from './editor/changeTables';
 export { readDrawio } from './file/read';
 export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';

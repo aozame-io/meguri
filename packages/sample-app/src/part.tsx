@@ -16,15 +16,19 @@ export type PartProps = {
   open: string | undefined;
   /** Opens one, or with nothing the list again. */
   onOpen: (id?: string) => void;
+  /** Opens one of any part, to be edited. */
+  onEdit: (part: 'database' | 'board' | 'flow', id: string) => void;
+  /** It was opened to be edited. */
+  isEdited: boolean;
 };
 
-type OpenedProps = { name: string; onClose: () => void; children?: ComponentChildren };
-/** The name of the one that is open, and the way back to all of them. */
+type OpenedProps = { name?: string; onClose: () => void; children?: ComponentChildren };
+/** The name of the one that is open, where it does not say it itself, and the way back to all of them. */
 export function Heading({ name, onClose, children }: OpenedProps) {
   return (
     <div className="row">
       <Button onClick={onClose}>{say('Back to the list', '一覧へ戻る')}</Button>
-      <h2>{name}</h2>
+      {name !== undefined && <h2>{name}</h2>}
       {children}
     </div>
   );

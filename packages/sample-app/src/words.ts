@@ -6,6 +6,7 @@ export const say = (en: string, ja: string): string => (lang === 'ja' ? ja : en)
 
 export const CHOOSE = say('Choose', '選んでください');
 export const OPEN = say('Open', '開く');
+export const EDIT = say('Edit', '編集');
 export const DELETE = say('Delete', '削除');
 export const BACK = say('Back', '戻る');
 export const YES = say('Yes', 'はい');

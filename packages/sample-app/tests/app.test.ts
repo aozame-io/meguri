@@ -53,9 +53,101 @@ describe('with any store', () => {
     await flush();
     button('Send back').click();
     await waitFor(() => one('[role="status"]').textContent === 'Sent back');
+    const { rows, runs } = await again();
+    expect(runs.filter(({ isReturned }) => isReturned)).toHaveLength(2);
+    // The one that is through is kept in the database, beside the one that was there
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 2]);
+  });
+
+  const fill = (texts: readonly string[]): void =>
+    all('.form input').forEach((field, i) => {
+      if (field instanceof HTMLInputElement) field.value = texts[i] ?? '';
+    });
+  const titles = (): string[] => all('tbody th button').map(({ textContent }) => textContent);
+
+  test('a board is just there, and its button keeps what is on it', async () => {
+    const { again } = await start();
+    named('Open: Add a member').click();
+    await flush();
+    expect(all('.page button').map(({ textContent }) => textContent)).toEqual([
+      'Back to the list',
+      'Edit',
+      'Add',
+    ]);
+    button('Add').click();
+    await flush();
+    expect(one('.form [role="status"]').textContent).toBe('Some fields are not right yet.');
+    fill(['Rin Abe', 'Sales']);
+    button('Add').click();
+    await waitFor(() => one('.form [role="status"]').textContent === 'Saved in Members.');
     const { rows } = await again();
-    const kept = Object.values(rows).flat();
-    expect(kept.filter(({ isReturned }) => isReturned)).toHaveLength(2);
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([4, 3, 1]);
+  });
+
+  test('each part makes the others, and a flow goes without a board', async () => {
+    await start();
+    button('DB').click();
+    await flush();
+    button('New').click();
+    await flush();
+    expect(one('h2').textContent).toBe('New table');
+    button('Add a field').click();
+    await flush();
+    expect(all('.columns > li').map((row) => row.getAttribute('aria-label'))).toEqual([
+      'No.',
+      'Name',
+      'New field',
+    ]);
+    button('Make a board for it').click();
+    await flush();
+    // It is there to be edited, with a button that begins a flow of its own
+    button('Done').click();
+    await flush();
+    fill(['First', 'More']);
+    button('Go').click();
+    await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
+    button('Flows').click();
+    await flush();
+    expect(titles()).toEqual(['Approve an expense', 'Keep a member', 'New table']);
+    named('Open: New table').click();
+    await flush();
+    button('Begin it here').click();
+    await flush();
+    fill(['Second', '']);
+    button('Go').click();
+    await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
+    expect(lanes()).toEqual(['Done: 2']);
+    button('DB').click();
+    await flush();
+    button('Back to the list').click();
+    await flush();
+    expect(all('tbody tr').at(-1)?.textContent).toContain('2');
+    expect(named('Delete: Members').hasAttribute('disabled')).toBe(true);
+    expect(named('Delete: New table').hasAttribute('disabled')).toBe(false);
+  });
+
+  test('a new board and a new flow open to be edited at once', async () => {
+    await start();
+    button('New').click();
+    await flush();
+    expect(one('h2').textContent).toBe('New board');
+    expect(all('.list button').at(-1)?.textContent).toBe('Button');
+    button('Text').click();
+    button('Button').click();
+    await flush();
+    const problem = 'Say which flow “Button” begins.';
+    expect(one('.settings').textContent).toContain(problem);
+    button('Make a flow that saves in the DB').click();
+    await waitFor(() => !one('.settings').textContent.includes(problem));
+    button('Done').click();
+    await flush();
+    expect(all('.form label').map(({ textContent }) => textContent)).toEqual(['Text']);
+    button('Flows').click();
+    await flush();
+    button('New').click();
+    await flush();
+    expect(one('h2').textContent).toBe('New flow');
+    expect(one('.settings').textContent).toContain('Choose the table to save in.');
   });
 
   test('says so when the store fails, and shows what it still has', async () => {
@@ -119,25 +211,29 @@ describe('as it is built', () => {
     await press('[aria-label="Open: Claim an expense"]');
     await seen(`document.querySelector('.form') !== null`, '1');
     await view.evaluate(`(() => {
-      const [title, amount] = ['input[type=text], form input:not([type])', 'input[type=number]'].map((one) => document.querySelector('form ' + one));
+      const [title, amount, day] = ['input[type=text], form input:not([type])', 'input[type=number]', 'input[type=date]'].map((one) => document.querySelector('form ' + one));
       title.value = 'Desk';
       amount.value = '20';
+      day.value = '2026-12-01';
       document.querySelectorAll('form select').forEach((one) => { one.selectedIndex = 1; });
     })()`);
-    await press('form [type="submit"]');
+    await press('form button');
     // The next one can be filled in at once
     await seen(`document.querySelector('form input').value === ''`, '1');
-    await press('.page [role="status"] button');
+    await seen(`document.querySelector('.form [role="status"]').textContent !== ''`, '1');
+    await click(part(2));
+    await press('[aria-label="Open: Approve an expense"]');
     await seen(`${count} === 5`, '1');
-    // A table that is new in the drawing is in the list at once, and one to make a board for
+    // A table that is new in the drawing is in the list at once
     const listed = `document.querySelectorAll('tbody tr').length`;
     await click(part(0));
     await click('#view-tab-design');
     const add = `[...document.querySelectorAll('.editor button')].find((one) => one.textContent === 'Add a table')`;
-    await seen(add, `(${add}.click(), 1)`);
+    await seen(`${add}?.disabled === false`, `(${add}.click(), 1)`);
     await click('#view-tab-list');
     await seen(`${listed} === 4`, '1');
     await view.navigate(page);
-    await seen(`document.querySelectorAll('.making option').length === 4`, '1');
+    await click(part(0));
+    await seen(`${listed} === 4`, '1');
   }, 60_000);
 });

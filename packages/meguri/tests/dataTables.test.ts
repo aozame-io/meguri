@@ -46,7 +46,7 @@ describe('the panel', () => {
       'NN name varchar(255)',
     );
     await tell(field('Column', 'Name'), 'mail');
-    await tell(field('Column', 'Default'), "'none'");
+    await tell(field('Column', 'Default'), 'none');
     field('Column', 'Unique').click();
     await flush();
     expect(textsOf(editor.now())).toContain("UK, NN  mail: varchar(255) = 'none'");

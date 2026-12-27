@@ -13,7 +13,6 @@ import {
   PencilIcon,
   PanelLeftIcon,
   PanelRightIcon,
-  PlusIcon,
   PointerIcon,
   RedoIcon,
   RulerIcon,
@@ -47,7 +46,7 @@ export type DiagramBarProps = {
   /** The window with those and with ours. */
   templateWindow: TemplateWindow | undefined;
   screens: Screens | undefined;
-  /** Whether only the steps of the app or only tables are drawn: then there is nothing to draw freely with. */
+  /** Whether only the steps of the app are drawn: then there is nothing to draw freely with. */
   isLimited: boolean;
   /** Without room for everything on a line or two: no lines between the groups, and no hand, as a finger is one. */
   narrow: boolean;
@@ -117,14 +116,6 @@ export function DiagramBar(props: DiagramBarProps) {
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
       {readOnly ? null : tool('line', words.line, LineIcon)}
-      {isShort && words.offers?.only !== undefined ? (
-        // The list with the button for it is closed where there is little room
-        <ToolButton
-          icon={<PlusIcon />}
-          label={words.addTable}
-          onClick={() => commands?.addTable()}
-        />
-      ) : null}
       {!mayDraw || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
       {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
       {between}
@@ -254,9 +245,7 @@ export function DiagramBar(props: DiagramBarProps) {
                   shown={props.templateWindow.asked}
                 />
               )}
-              {props.isLimited && words.offers?.only === undefined ? null : (
-                <FromText id={fromTextId} stage={stage} words={words} />
-              )}
+              {props.isLimited ? null : <FromText id={fromTextId} stage={stage} words={words} />}
             </>
           )}
         </>

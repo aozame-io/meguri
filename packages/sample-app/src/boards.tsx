@@ -1,195 +1,114 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** The boards: a list, and each to be filled in or to be put together. */
-import { FormField, Notice, Select, TextField } from '@najimu/ui/preact';
-import { useMemo, useState } from 'preact/hooks';
+/** The boards: a list, and each to be used or to be put together. */
+import { Button, FormField } from '@najimu/ui/preact';
+import { formOf } from 'meguri/preact';
+import { useState } from 'preact/hooks';
 
-import { Filling } from './filling';
-import { formFrom } from './form';
-import { FormMaker } from './formMaker';
+import { Filling } from './board';
+import { BoardMaker } from './boardMaker';
+import { begins, fieldsOn } from './form';
 import { Listing, Making, Removing } from './listing';
-import { Heading, Views, type PartProps } from './part';
-import type { Table } from './tables';
-import { flowOf, type Board } from './useKept';
-import { say } from './words';
+import { newBoard, newFlow, newTable } from './make';
+import { NameField } from './named';
+import { Heading, type PartProps } from './part';
+import { EDIT, say } from './words';
 
-const VIEWS = [
-  { id: 'fill', title: say('Fill in', '入力する') },
-  { id: 'make', title: say('Make the board', 'ボードを作る') },
-] as const;
-type View = (typeof VIEWS)[number]['id'];
-const NO_FLOW = say('None', 'なし');
-
-type Props = PartProps & {
-  /** To where one sees what was filled in. */
-  onFollow: (part: 'database' | 'flow', id: string) => void;
-};
-type OneProps = Omit<Props, 'open' | 'tables'> & { id: string; board: Board; table: Table };
-
-function BoardMaker({ id, board, table, kept, library }: OneProps) {
-  const drawing = useMemo(() => board.form ?? formFrom(table), [board.form, table]);
-  const { form: _form, ...withoutForm } = board;
-  const { flow: _flow, ...withoutFlow } = board;
-  return (
-    <>
-      <div className="fields">
-        <FormField label={say('Name', '名前')}>
-          {(control) => (
-            <TextField
-              {...control}
-              value={board.name}
-              onInput={(event) =>
-                kept.changeBoard(id, { ...board, name: event.currentTarget.value })
-              }
-            />
-          )}
-        </FormField>
-        <FormField label={say('Flow that it goes through', '使うフロー')}>
-          {(control) => (
-            <Select
-              {...control}
-              value={board.flow ?? ''}
-              onChange={({ currentTarget: { value } }) =>
-                kept.changeBoard(id, { ...withoutFlow, ...(value !== '' && { flow: value }) })
-              }
-            >
-              <option value="">{NO_FLOW}</option>
-              {Object.entries(kept.flows).map(([flow, { name }]) => (
-                <option key={flow} value={flow}>
-                  {name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </FormField>
-      </div>
-      <FormMaker
-        table={table}
-        diagram={drawing}
-        library={library}
-        onChange={(next) =>
-          kept.changeBoard(id, { ...withoutForm, ...(next !== undefined && { form: next }) })
-        }
-      />
-    </>
-  );
-}
-function BoardFilling({ id, board, table, kept, library, onFollow }: OneProps) {
-  const drawing = useMemo(() => board.form ?? formFrom(table), [board.form, table]);
-  const flow = flowOf(kept, board);
-  return (
-    <Filling
-      title={board.name}
-      table={table}
-      form={drawing}
-      flow={flow}
-      board={id}
-      library={library}
-      onSend={(draft) => kept.addRow(table.id, draft)}
-      onFollow={() =>
-        flow === undefined ? onFollow('database', table.id) : onFollow('flow', flow.id)
-      }
-    />
-  );
-}
-
-export function Boards({ tables, open, onOpen, ...rest }: Props) {
-  const { kept } = rest;
-  const [view, setView] = useState<View>('fill');
+export function Boards({ kept, tables, library, open, onOpen, onEdit, isEdited }: PartProps) {
+  /** It is being put together. Else it is just there. */
+  const [isMaking, setIsMaking] = useState(isEdited);
   const board = kept.boards[open ?? ''];
-  const tableOf = (id: string): Table | undefined => tables.find((table) => table.id === id);
-  const show = (id: string, next: View): void => {
-    setView(next);
+  const show = (id: string, isNext: boolean): void => {
+    setIsMaking(isNext);
     onOpen(id);
   };
-  if (open !== undefined && board !== undefined) {
-    const table = tableOf(board.table);
-    const one = { ...rest, id: open, board, onOpen };
+  if (open !== undefined && board !== undefined && isMaking)
     return (
       <>
         <Heading name={board.name} onClose={() => onOpen()}>
           <Removing
             name={board.name}
             says={say(
-              'What was filled in on it stays in the database.',
-              '入力したデータは DB に残ります。',
+              'What was saved from it stays in the DB.',
+              'このボードから DB に保存したデータは残ります。',
             )}
             onRemove={() => {
               onOpen();
               kept.changeBoard(open);
             }}
           />
+          <Button className="end" tone="primary" onClick={() => setIsMaking(false)}>
+            {say('Done', '編集を終わる')}
+          </Button>
         </Heading>
-        {table === undefined ? (
-          <Notice tone="warning">
-            {say(
-              'The table that this board fills is no longer there.',
-              'このボードの保存先のテーブルは、もうありません。',
+        <div className="fields">
+          <FormField label={say('Name', '名前')}>
+            {(control) => (
+              <NameField
+                {...control}
+                value={board.name}
+                onName={(name) => kept.changeBoard(open, { ...board, name })}
+              />
             )}
-          </Notice>
+          </FormField>
+        </div>
+        <BoardMaker
+          diagram={board.form}
+          tables={tables}
+          flows={kept.flows}
+          library={library}
+          onFlow={(isSaving) =>
+            newFlow(
+              kept,
+              board.name,
+              isSaving ? newTable(kept, tables, board.name, fieldsOn(board)) : undefined,
+            )
+          }
+          onTable={(title) => newTable(kept, tables, title)}
+          onEdit={onEdit}
+          onChange={(form) => kept.changeBoard(open, { ...board, form })}
+        />
+      </>
+    );
+  if (open !== undefined && board !== undefined)
+    return (
+      <>
+        <Heading name={board.name} onClose={() => onOpen()}>
+          <Button className="end" onClick={() => setIsMaking(true)}>
+            {EDIT}
+          </Button>
+        </Heading>
+        {formOf(board.form).fields.length === 0 ? (
+          <p>
+            {say(
+              'There is nothing on it yet. Put something there under “Edit”.',
+              'まだ何もありません。「編集」で項目やボタンを置いてください。',
+            )}
+          </p>
         ) : (
-          <>
-            <p>{say(`It is kept in: ${table.title}`, `保存先のテーブル: ${table.title}`)}</p>
-            <Views label={board.name} views={VIEWS} view={view} onView={setView}>
-              {view === 'fill' ? (
-                <BoardFilling {...one} table={table} />
-              ) : (
-                <BoardMaker {...one} table={table} />
-              )}
-            </Views>
-          </>
+          <Filling id={open} board={board} kept={kept} tables={tables} library={library} />
         )}
       </>
     );
-  }
   return (
     <>
+      <Making onMake={() => show(newBoard(kept), true)} />
       <Listing
         label={say('Boards', 'ボード')}
-        heads={[say('Kept in', '保存先のテーブル'), say('Flow', 'フロー')]}
+        heads={[say('Flows of its buttons', 'ボタンで流すフロー')]}
         items={Object.entries(kept.boards).map(([id, one]) => ({
           id,
           name: one.name,
           says: [
-            tableOf(one.table)?.title ?? say('It is gone', 'なくなりました'),
-            kept.flows[one.flow ?? '']?.name ?? NO_FLOW,
+            Object.entries(kept.flows)
+              .filter(([flow]) => begins(one, flow))
+              .map(([, { name }]) => name)
+              .join(say(', ', '、')) || say('None', 'なし'),
           ],
         }))}
         none={say('There is no board yet.', 'まだボードがありません。')}
-        onOpen={(id) => show(id, 'fill')}
+        onOpen={(id) => show(id, false)}
       />
-      <h2>{say('A new board', '新しいボード')}</h2>
-      {tables.length === 0 ? (
-        <p>
-          {say(
-            'A board needs a table to keep things in. Make one under “DB” first.',
-            '先に「DB」で、保存先のテーブルを追加してください。',
-          )}
-        </p>
-      ) : (
-        <Making
-          action={say('Make a board', 'ボードを作る')}
-          onMake={(name, data) => {
-            const table = data.get('table');
-            if (typeof table !== 'string') return;
-            const id = crypto.randomUUID();
-            kept.changeBoard(id, { name, table });
-            show(id, 'make');
-          }}
-        >
-          <FormField label={say('Keep it in', '保存先のテーブル')}>
-            {(control) => (
-              <Select {...control} name="table">
-                {tables.map(({ id, title }) => (
-                  <option key={id} value={id}>
-                    {title}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </FormField>
-        </Making>
-      )}
     </>
   );
 }

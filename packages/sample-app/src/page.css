@@ -90,6 +90,24 @@ label.row select {
   align-items: end;
 }
 
+/* At the other end of its row */
+.end {
+  margin-inline-start: auto;
+}
+
+/* One below the other, each with its settings beside each other */
+.columns {
+  display: grid;
+  gap: var(--najimu-space-s);
+  list-style: none;
+}
+
+.columns > li {
+  padding: var(--najimu-space-s);
+  background: var(--najimu-surface);
+  border-radius: var(--najimu-radius-m);
+}
+
 /* The lanes beside each other. Where there is less room they are moved sideways */
 .lanes {
   display: grid;

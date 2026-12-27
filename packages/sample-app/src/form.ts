@@ -1,89 +1,126 @@
-/** The form of a table: its fields are the columns. */
+/** What a board is made of: fields, and buttons that begin a flow. */
 import {
   diagramFromForm,
   formOf,
   type Diagram,
-  type Form,
+  type FormField,
   type StepKind,
   type WorkflowRules,
+  type WorkflowStep,
 } from 'meguri/preact';
 
-import { askedOf, type Field, type Table } from './tables';
+import type { Asks, Field, Table } from './tables';
+import type { Board, Flow } from './useKept';
 import { say } from './words';
 
-const HEIGHTS = { long: 140, yesNo: 56 };
-const heightOf = ({ asks }: Field): number =>
-  asks === 'long' || asks === 'yesNo' ? HEIGHTS[asks] : 84;
-const spanOf = ({ asks }: Field): number => (asks === 'long' ? 2 : 1);
+const look = { stroke: '#c5ccd6' };
+const part = (name: string, title: string, height = 84): StepKind => ({
+  name,
+  title,
+  // The board gives it its width
+  size: { width: 260, height },
+  look,
+});
+export const BUTTON = 'button';
+const CHOICE = 'choice';
+export const PARTS: readonly StepKind[] = [
+  part('text', say('Text', '文字')),
+  { ...part('long', say('Long text', '長い文章'), 140), span: 2 },
+  part('number', say('Number', '数')),
+  part('date', say('Date', '日付')),
+  part('time', say('Date and time', '日時')),
+  part('yesNo', say('Yes or no', 'はい・いいえ'), 56),
+  { ...part(CHOICE, say('Choice from the DB', 'DB から選ぶ')), data: { table: '' } },
+  { ...part(BUTTON, say('Button', 'ボタン'), 60), data: { flow: '' } },
+];
 
-/** Each column is a kind of field of its own, called by its id. */
-export const kindsOf = (table: Table): StepKind[] =>
-  askedOf(table).map((field) => ({
-    name: field.id,
-    title: field.title,
-    // The form gives it its width
-    size: { width: 260, height: heightOf(field) },
-    span: spanOf(field),
-    look: { stroke: '#c5ccd6' },
-  }));
-
-/** The form that a table has by itself: all of its columns. */
-export const formFrom = (table: Table): Diagram =>
-  diagramFromForm(
-    askedOf(table).map((field) => ({
-      id: field.id,
-      kind: field.id,
-      text: field.title,
-      span: spanOf(field),
-    })),
-    { steps: kindsOf(table), columns: 2 },
-  );
-
-export const rulesOfForm = (table: Table): WorkflowRules => ({
-  steps: kindsOf(table),
-  // Nothing in a form is joined by lines
-  joins: () => false,
-  check({ steps }) {
-    const known = new Set(askedOf(table).map(({ id }) => id));
-    return [
-      ...askedOf(table)
-        .filter(({ id, isRequired, first }) => {
-          const isThere = steps.some(({ kind }) => kind === id);
-          return isRequired && first === '' && !isThere;
-        })
-        .map(({ title }) => ({
-          text: say(
-            `“${title}” has to be filled in, and is not on the board.`,
-            `必須の「${title}」がボードにありません。`,
-          ),
-        })),
-      ...steps
-        .filter(({ kind }) => !known.has(kind))
-        .map(({ id, text }) => ({
-          on: id,
-          text: say(
-            `“${text}” is no longer in the database.`,
-            `「${text}」は DB にもうありません。`,
-          ),
-        })),
-      ...steps
-        .filter(({ kind }, i) => steps.findIndex((one) => one.kind === kind) < i)
-        .map(({ id, text }) => ({
-          on: id,
-          text: say(`“${text}” is there twice.`, `「${text}」が 2 つあります。`),
-        })),
-    ];
+const ASKS: Readonly<Record<string, Asks>> = {
+  text: 'text',
+  long: 'long',
+  number: 'number',
+  date: 'date',
+  time: 'time',
+  yesNo: 'yesNo',
+  [CHOICE]: 'row',
+};
+/** What a part asks for. A button asks for nothing. */
+export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefined {
+  const asks = ASKS[kind];
+  return asks === undefined
+    ? undefined
+    : {
+        id,
+        title: text,
+        asks,
+        isWhole: false,
+        isRequired: data['required'] === 'true',
+        isUnique: false,
+        isKey: false,
+        isNumbered: false,
+        refers: asks === 'row' ? { table: data['table'] ?? '', field: '' } : undefined,
+        first: asks === 'yesNo' ? 'false' : '',
+      };
+}
+export const fieldsOn = ({ form }: Board): Field[] =>
+  formOf(form).fields.flatMap((one) => fieldOf(one) ?? []);
+const buttonsOn = ({ form }: Board): FormField[] =>
+  formOf(form).fields.filter(({ kind }) => kind === BUTTON);
+const partFor = ({ id, title, asks, isRequired, refers }: Field) => ({
+  id,
+  kind: asks === 'row' ? CHOICE : asks,
+  text: title,
+  data: {
+    ...(isRequired && asks !== 'yesNo' && { required: 'true' }),
+    ...(refers !== undefined && { table: refers.table }),
   },
 });
+/** A board with those fields, and a button that begins the flow. With neither of them it is empty. */
+export const boardFor = (fields: readonly Field[] = [], flow?: string): Diagram =>
+  diagramFromForm(
+    [
+      ...fields.map(partFor),
+      ...(fields.length === 0 && flow === undefined
+        ? []
+        : [{ id: 'go', kind: BUTTON, text: say('Go', '実行'), data: { flow: flow ?? '' } }]),
+    ],
+    { steps: PARTS, columns: 1 },
+  );
+/** Whether a button of the board begins that flow. */
+export const begins = (board: Board, flow: string): boolean =>
+  buttonsOn(board).some(({ data }) => data['flow'] === flow);
+export const choosesFrom = (board: Board, table: string): boolean =>
+  fieldsOn(board).some(({ refers }) => refers?.table === table);
 
-/** What is asked: each column that is still there, once. */
-export function askedIn(diagram: Diagram, table: Table): Form {
-  const { columns, fields } = formOf(diagram);
-  const known = new Set(askedOf(table).map(({ id }) => id));
-  return {
-    columns,
-    fields: fields.filter(
-      ({ kind }, i) => known.has(kind) && fields.findIndex((one) => one.kind === kind) === i,
-    ),
-  };
-}
+/** The parts can stand anywhere, but have to be complete. */
+export const rulesOfBoard = (
+  tables: readonly Table[],
+  flows: Readonly<Record<string, Flow>>,
+): WorkflowRules => ({
+  steps: PARTS,
+  // Nothing on a board is joined by lines
+  joins: () => false,
+  check: ({ steps }) =>
+    steps.flatMap(({ id, kind, text, data }, i) => {
+      const told = (is: boolean, says: string): { on: string; text: string }[] =>
+        is ? [{ on: id, text: says }] : [];
+      const isField = kind !== BUTTON;
+      return [
+        ...told(
+          isField &&
+            steps.findIndex((one) => one.kind !== BUTTON && one.text.trim() === text.trim()) < i,
+          say(`“${text}” is there twice.`, `「${text}」が 2 つあります。名前を変えてください。`),
+        ),
+        ...told(
+          kind === CHOICE && !tables.some((table) => table.id === data['table']),
+          say(`Say which table “${text}” is from.`, `「${text}」で選ぶテーブルを決めてください。`),
+        ),
+        ...told(
+          !isField && !Object.hasOwn(flows, data['flow'] ?? ''),
+          say(
+            `Say which flow “${text}” begins.`,
+            `「${text}」を押したときに流すフローを選んでください。`,
+          ),
+        ),
+      ];
+    }),
+});

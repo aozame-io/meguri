@@ -1,7 +1,7 @@
 /** All of it in this browser (IndexedDB). Nothing is sent. */
-import type { Design, Row, Store } from './store';
+import type { Design, Fresh, Row, Run, Store } from './store';
 
-const [DESIGN, ROWS, COUNTS] = ['design', 'rows', 'counts'];
+const [DESIGN, ROWS, COUNTS, RUNS] = ['design', 'rows', 'counts', 'runs'];
 type Kept = Row & { readonly table: string };
 
 const asked = <T>(request: IDBRequest): Promise<T> => {
@@ -25,9 +25,22 @@ const opened = (name: string): Promise<IDBDatabase> => {
     result.createObjectStore(DESIGN);
     result.createObjectStore(ROWS, { keyPath: ['table', 'id'] });
     result.createObjectStore(COUNTS);
+    result.createObjectStore(RUNS, { keyPath: 'id' });
   });
   return asked<IDBDatabase>(request);
 };
+
+/** One after another, so that each gets the next number of its table. */
+const added = (all: IDBTransaction, fresh: readonly Fresh[]): Promise<Row[]> =>
+  fresh.reduce<Promise<Row[]>>(async (before, { table, values }) => {
+    const rows = await before;
+    const counts = all.objectStore(COUNTS);
+    const count = ((await asked<number | undefined>(counts.get(table))) ?? 0) + 1;
+    const row: Row = { id: String(count), values };
+    counts.put(count, table);
+    all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
+    return [...rows, row];
+  }, Promise.resolve([]));
 
 export function browserStore(name: string): Store {
   let opening: Promise<IDBDatabase> | undefined;
@@ -61,14 +74,11 @@ export function browserStore(name: string): Store {
         .map(({ table: _table, ...row }): Row => row)
         .toSorted((a, b) => Number(a.id) - Number(b.id));
     },
-    async addRow(table, draft) {
+    async addRow(table, values) {
       const all = await start([ROWS, COUNTS], 'readwrite');
-      const counts = all.objectStore(COUNTS);
-      const count = ((await asked<number | undefined>(counts.get(table))) ?? 0) + 1;
-      const row: Row = { ...draft, id: String(count) };
-      counts.put(count, table);
-      all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
+      const [row] = await added(all, [{ table, values }]);
       await finished(all);
+      if (row === undefined) throw new Error('not kept');
       return row;
     },
     async putRow(table, row) {
@@ -79,6 +89,23 @@ export function browserStore(name: string): Store {
     async removeRow(table, id) {
       const all = await start([ROWS], 'readwrite');
       all.objectStore(ROWS).delete([table, id]);
+      await finished(all);
+    },
+    async readRuns() {
+      const all = await start([RUNS], 'readonly');
+      const runs = await asked<Run[]>(all.objectStore(RUNS).getAll());
+      return runs.toSorted((a, b) => a.at.localeCompare(b.at));
+    },
+    async putRun(run, fresh) {
+      const all = await start([RUNS, ROWS, COUNTS], 'readwrite');
+      all.objectStore(RUNS).put(run);
+      const rows = await added(all, fresh);
+      await finished(all);
+      return rows;
+    },
+    async removeRun(id) {
+      const all = await start([RUNS], 'readwrite');
+      all.objectStore(RUNS).delete(id);
       await finished(all);
     },
   };

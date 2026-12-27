@@ -77,6 +77,8 @@ export type OverlayOptions = {
   ruled: Size | undefined;
   /** A finger needs more to hit than a mouse. */
   touch: boolean;
+  /** Only tables are drawn: they are as large as their texts, and stand upright. */
+  ofTables?: boolean;
 };
 
 const text = (points: readonly Point[]): string =>
@@ -185,6 +187,10 @@ function handlesOf(options: OverlayOptions): Mark[] {
   // A form gives its fields their size
   if (selection.every((id) => isFieldIn(scene.family, id))) return [];
   const around = roomy(own, touch);
+  if (options.ofTables === true)
+    return selection.length > 1 || options.goesOn === false
+      ? []
+      : sideArrows(scene, { view, touch }, only, around);
   const inTable = selection.filter((id) => spotOf(scene.family, scene.family.byId.get(id)));
   // The right and the lower edge of a cell pull its column and its row
   if (inTable.length > 0)

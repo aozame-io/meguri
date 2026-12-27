@@ -1,110 +1,128 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** One row with all that it says, how far it is, and what can be done with it. */
-import { Badge, Button, ConfirmDialog, Notice } from '@najimu/ui/preact';
+/** One run with all that was filled in, how far it is, and what can be done with it. */
+import { Badge, Button, Notice } from '@najimu/ui/preact';
 import { DiagramView } from 'meguri/preact';
-import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import { drawn, numbersIn, progressOf, saysOf } from './flow';
-import type { Draft, Row } from './store';
-import { nameOf, valueOf, type Library, type Table } from './tables';
-import { BACK, DELETE, say } from './words';
+import { Filling } from './board';
+import { drawn, neededIn, progressOf, saysOf, waitsFor } from './flow';
+import { boardFor } from './form';
+import { Removing } from './listing';
+import type { PartProps } from './part';
+import { moved, stuckAt } from './run';
+import { DONE, nameOf, stateOf } from './state';
+import type { Run } from './store';
+import { BACK, say } from './words';
 
-export function State({ row }: { row: Draft }) {
-  if (row.isReturned) return <Badge tone="danger">{say('Sent back', '差し戻し')}</Badge>;
-  const { waitsFor } = progressOf(row);
-  return waitsFor === undefined ? (
-    <Badge tone="success">{say('Done', '完了')}</Badge>
-  ) : (
-    <Badge tone="warning">{say(`Waits for ${waitsFor}`, `${waitsFor}の承認待ち`)}</Badge>
-  );
+function State({ run }: { run: Run }) {
+  const says = stateOf(run);
+  const tone = says === DONE ? 'success' : waitsFor(run) === undefined ? 'danger' : 'warning';
+  return <Badge tone={tone}>{says}</Badge>;
 }
 
-type Props = {
-  table: Table;
-  row: Row;
-  library: Library;
-  onChange: (row: Row) => Promise<boolean>;
-  onEdit: () => void;
-  onRemove: () => void;
-  onClose: () => void;
-};
-export function Opened({ table, row, library, onChange, onEdit, onRemove, onClose }: Props) {
+type Props = Pick<PartProps, 'kept' | 'tables' | 'library'> & { run: Run; onClose: () => void };
+export function Opened({ run, kept, tables, library, onClose }: Props) {
   const [isBusy, setIsBusy] = useState(false);
-  const { states, waitsFor } = progressOf(row);
+  const [isWriting, setIsWriting] = useState(false);
   const way = useMemo(() => {
-    const steps = row.way.steps.map((step) => ({
+    const steps = run.way.steps.map((step) => ({
       ...step,
-      text: saysOf(numbersIn(table), step.kind, step.data) ?? step.text,
+      text: saysOf(step.kind, step.data, tables) ?? step.text,
     }));
-    return drawn({ steps, lines: row.way.lines });
-  }, [row.way, table]);
+    return drawn({ steps, lines: run.way.lines });
+  }, [run.way, tables]);
   const ref = useRef<HTMLDivElement>(null);
   // It was opened from further down a list
   useEffect(() => ref.current?.scrollIntoView({ block: 'nearest' }), []);
-  const holders = library.holdersOf(table, row);
-  const name = nameOf(table, row);
-  const dialog = useId();
-  const decide = async (change: Partial<Row>): Promise<void> => {
+  // It may have begun without one, or that may be gone
+  const board = kept.boards[run.board] ?? {
+    name: nameOf(run),
+    form: boardFor(neededIn(run.way, tables), run.flow),
+  };
+  const who = waitsFor(run);
+  const stuck = stuckAt(run, { tables, library });
+  const goOn = async (change: Partial<Run>): Promise<void> => {
     setIsBusy(true);
-    await onChange({ ...row, ...change });
+    const next = moved({ ...run, ...change }, { tables, library });
+    await kept.putRun(next.run, next.fresh);
     setIsBusy(false);
   };
+  if (isWriting)
+    return (
+      <>
+        <div>
+          <Button onClick={() => setIsWriting(false)}>{BACK}</Button>
+        </div>
+        <Filling
+          id={run.board}
+          board={board}
+          run={run}
+          kept={kept}
+          tables={tables}
+          library={library}
+          onDone={() => setIsWriting(false)}
+        />
+      </>
+    );
   return (
     <>
       <div ref={ref} className="row">
-        <h2>{name}</h2>
+        <h2>{nameOf(run)}</h2>
         <span role="status">
-          <State row={row} />
+          <State run={run} />
         </span>
       </div>
       <dl className="said">
-        {table.fields.map((field) => (
-          <div key={field.id}>
-            <dt>{field.title}</dt>
-            <dd>{library.says(field, valueOf(row, field))}</dd>
+        {run.said.map(({ id, title, text }) => (
+          <div key={id}>
+            <dt>{title}</dt>
+            <dd>{text}</dd>
           </div>
         ))}
       </dl>
+      {stuck !== undefined && (
+        <Notice
+          tone="warning"
+          actions={
+            <Button busy={isBusy} onClick={() => void goOn({})}>
+              {say('Try again', 'もう一度保存する')}
+            </Button>
+          }
+        >
+          {stuck}
+        </Notice>
+      )}
       <div className="row">
-        {waitsFor !== undefined && (
-          <>
-            <Button
-              tone="primary"
-              busy={isBusy}
-              onClick={() => void decide({ approvals: row.approvals + 1 })}
-            >
-              {say(`Approve as ${waitsFor}`, `${waitsFor}として承認する`)}
-            </Button>
-            <Button busy={isBusy} onClick={() => void decide({ approvals: 0, isReturned: true })}>
-              {say('Send back', '差し戻す')}
-            </Button>
-          </>
+        {who !== undefined && (
+          <Button
+            tone="primary"
+            busy={isBusy}
+            onClick={() => void goOn({ approvals: run.approvals + 1 })}
+          >
+            {say(`Approve as ${who}`, `${who}として承認する`)}
+          </Button>
         )}
-        {/* What somebody approved stays as it was then */}
-        {row.approvals === 0 && <Button onClick={onEdit}>{say('Change', '直す')}</Button>}
-        <Button disabled={holders.length > 0} opens={dialog}>
-          {DELETE}
-        </Button>
-        <ConfirmDialog
-          id={dialog}
-          title={say(`Delete “${name}”?`, `「${name}」を削除しますか？`)}
-          description={say('It cannot be undone.', '元に戻せません。')}
-          confirmLabel={DELETE}
-          tone="danger"
-          onConfirm={onRemove}
+        {(who !== undefined || stuck !== undefined) && (
+          <Button busy={isBusy} onClick={() => void goOn({ approvals: 0, isReturned: true })}>
+            {say('Send back', '差し戻す')}
+          </Button>
+        )}
+        {run.isReturned ? (
+          <Button onClick={() => setIsWriting(true)}>{say('Change', '直す')}</Button>
+        ) : null}
+        <Removing
+          name={nameOf(run)}
+          says={say('What was saved in the DB stays there.', 'DB に保存したデータは残ります。')}
+          onRemove={() => void kept.removeRun(run.id)}
         />
         <Button onClick={onClose}>{BACK}</Button>
       </div>
-      {holders.length > 0 && (
-        <Notice>
-          {say(
-            `It cannot be deleted while it is used in: ${holders.join(', ')}`,
-            `「${holders.join('」「')}」で使われているので、削除できません。`,
-          )}
-        </Notice>
-      )}
-      <DiagramView label={say('How far it is', '進み具合')} diagram={way} states={states} />
+      <DiagramView
+        label={say('How far it is', '進み具合')}
+        diagram={way}
+        states={progressOf(run).states}
+      />
     </>
   );
 }

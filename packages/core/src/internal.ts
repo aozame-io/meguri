@@ -148,7 +148,7 @@ export type { DatabaseProblem } from './database/checks';
 export { type ColumnKey, COUNTS_UP } from './database/row';
 export { databaseIn } from './database/tables';
 export { type SheetTitles, sheetOf } from './database/tableSheet';
-export { DIALECTS, type Dialect } from './database/types';
+export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
 export { leftOutOf } from './written/written';
 export { pagesInMarkdown, rewrittenMarkdown } from './file/markdown';

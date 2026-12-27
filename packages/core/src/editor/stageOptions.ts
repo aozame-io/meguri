@@ -39,6 +39,8 @@ export type StageOptions = {
   onlySteps?: () => boolean;
   /** What alone can be put on the page. With `database`, a line from one table to another makes it refer to that. */
   only?: () => Only | undefined;
+  /** Where only tables are drawn, their texts are not typed in the drawing: the fields for what is chosen are asked for. */
+  onDetails?: () => void;
   /** Whether videos play in their shapes. It needs `screens`, among which they lie. */
   films?: boolean;
   /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */
