@@ -122,6 +122,7 @@ export function FormBuilder({ diagram, onChange }: Props) {
 - `chosen` is the field to change, and `change` sets its `text`, its `data` and its `span`. Data is text; write a list as lines or with
   `JSON.stringify`.
 - What does not fit into the height of the field is cut off in the builder.
+- All of the drawing stays in view when its room changes, such as when a tablet is turned, until somebody has moved or zoomed it.
 - The form itself cannot be chosen, so nobody moves or deletes it with all its fields.
 
 Save it with `writeDiagram`, as [any other drawing](start.md#5-keep-it-on-your-server).

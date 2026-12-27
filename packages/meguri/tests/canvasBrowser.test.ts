@@ -44,6 +44,20 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       );
     await view.navigate(`${app.url}${framework}.html?form`);
     await shows(['One (none)']);
+    // With other room, such as on a tablet that is turned, all of it is seen again
+    const isSeen = `(() => {
+      const [paper, field] = ['.meguri-canvas', '.meguri-screen'].map((name) => document.querySelector(name).getBoundingClientRect());
+      return field.left > paper.left && field.right < paper.right ? 1 : 0;
+    })()`;
+    const columns = (all: string) =>
+      view.evaluate(
+        `document.querySelector('[style*="grid"]').style.gridTemplateColumns = '${all}'`,
+      );
+    await columns('150px 0px 200px');
+    await columns('150px 200px 200px');
+    await seen(isSeen, '1');
+    await columns('150px 600px 200px');
+    await seen(isSeen, '1');
     const [x, y] = await spotOf('.meguri-screen');
     // Above the middle of the one that is there
     await drag(await spotOf('button'), [x, y - 20]);
