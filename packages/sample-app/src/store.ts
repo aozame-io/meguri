@@ -54,7 +54,19 @@ export type Member = {
   /** What they are there: `Director`. */
   readonly title?: string;
 };
+/** Who there is, as the app goes by it: read out of the rows of two tables, see `People`. */
 export type Organization = { readonly units: readonly Unit[]; readonly members: readonly Member[] };
+
+/** Which tables the units and the people are in, by the ids of these and of their columns. */
+export type People = {
+  readonly units: { readonly table: string; readonly name: string; readonly parent: string };
+  readonly members: {
+    readonly table: string;
+    readonly name: string;
+    readonly unit: string;
+    readonly title: string;
+  };
+};
 
 /** A table that is put together out of others, to look at. */
 export type View = {
@@ -78,6 +90,8 @@ export type Design = {
   readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;
   /** Both are missing where nobody made one. */
   readonly views?: Readonly<Record<string, View>>;
+  readonly people?: People;
+  /** Before version 8, when the organization was in no table. */
   readonly organization?: Organization;
   /** The migrations that the database has, by their ids, from the oldest on. */
   readonly applied?: readonly string[];

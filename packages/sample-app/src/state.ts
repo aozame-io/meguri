@@ -21,16 +21,3 @@ export function toneOf(run: Run): 'success' | 'danger' | 'warning' {
   if (stateOf(run) === DONE) return 'success';
   return waitsFor(run) === undefined ? 'danger' : 'warning';
 }
-
-/** Which boards there are to choose from. */
-export const WHICH = [
-  ['', say('Those with a button for a flow', '申請書（フローを始めるボタンがあるボード）')],
-  ['all', say('All', 'すべてのボード')],
-] as const;
-
-/** Which of the runs a board shows. */
-export const WHOSE = [
-  ['', say('All', 'すべて')],
-  ['waiting', say('Waits for who uses the app', 'いま使っている人の判定待ち')],
-  ['mine', say('Begun by who uses the app', 'いま使っている人が送信したもの')],
-] as const;

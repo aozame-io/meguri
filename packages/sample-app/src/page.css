@@ -251,6 +251,12 @@ dd {
   align-items: start;
 }
 
+/* In a window it needs no frame of its own */
+dialog .box {
+  padding: 0;
+  border: 0;
+}
+
 /* At the lower end, so that nothing moves when it comes */
 .pending {
   position: sticky;

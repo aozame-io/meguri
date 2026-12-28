@@ -3,7 +3,7 @@ import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 
 import { namesIn, NOBODY } from './organization';
 import type { Member, Organization, Row, Rows, Values } from './store';
-import { namesNear } from './user';
+import { ALL, isFor, namesNear } from './user';
 import { lang, NO, say, YES } from './words';
 
 export type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row' | 'name';
@@ -25,6 +25,10 @@ export type Field = {
   readonly refers: { readonly table: string; readonly field: string } | undefined;
   /** The group of the organization that it is a name of. */
   readonly group?: string;
+  /** It has several values, one in each line. The names in it stand for all whom the organization knows by them. */
+  readonly isMany?: boolean;
+  /** Which of the values of its row says how it is colored. */
+  readonly tone?: string;
   /** What stands there to begin with. */
   readonly first: string;
 };
@@ -123,10 +127,11 @@ export function library(
   views: readonly { readonly table: Table; readonly rows: readonly Row[] }[] = NO_VIEWS,
 ) {
   const seen = new Map(views.map((view) => [view.table.id, view.rows]));
+  const rowsOf = (id: string): readonly Row[] => rows[id] ?? seen.get(id) ?? [];
   /** All that a board can show: the tables, and the views of them. */
   const sources = [...tables, ...views.map(({ table }) => table)];
   const near = namesNear(organization, user);
-  const tableOf = (id: string): Table | undefined => tables.find((one) => one.id === id);
+  const tableOf = (id: string): Table | undefined => sources.find((one) => one.id === id);
   /** The rows that a column can refer to, by the value that it would have. */
   const choicesOf = ({ refers, asks, group }: Field): { value: string; title: string }[] => {
     if (asks === 'name') return namesIn(organization, group);
@@ -134,15 +139,23 @@ export function library(
     // A board names only the table
     const target =
       table?.fields.find(({ id }) => id === refers?.field) ??
-      table?.fields.find(({ isKey }) => isKey);
+      table?.fields.find(({ isKey }) => isKey) ??
+      // The rows of the app itself go by their ids, which nobody has to see
+      (seen.has(table?.id ?? '') ? { id: '', isNumbered: true } : undefined);
     if (table === undefined || target === undefined) return [];
-    return (rows[table.id] ?? [])
+    return rowsOf(table.id)
       .map((row) => ({ value: valueOf(row, target), title: nameOf(table, row) }))
       .filter(({ value }) => value !== '');
   };
   /** A value for the eye. */
   const says = (field: Field, value: string): string => {
     if (value === '') return EMPTY;
+    if (field.isMany === true)
+      return value
+        .split('\n')
+        .map((one) => says({ ...field, isMany: false }, one))
+        .join(say(', ', '、'));
+    if (field.asks === 'name' && value === ALL) return say('Everybody', '全員');
     if (field.asks === 'row')
       return (
         choicesOf(field).find((one) => one.value === value)?.title ??
@@ -156,6 +169,11 @@ export function library(
   };
   /** Whether a value names what is asked for, which can go by who uses the app. */
   const isThat = (field: Field, value: string, asked: string): boolean => {
+    if (field.isMany === true) {
+      const all = value.split('\n').filter((one) => one !== '');
+      if (asked === ME) return all.some((one) => one === ALL || isFor(organization, user, one));
+      return all.some((one) => isThat({ ...field, isMany: false }, one, asked));
+    }
     if (asked === ME) return says(field, value) === user?.name;
     return asked === NEAR ? near.has(says(field, value)) : value === asked;
   };
@@ -208,7 +226,9 @@ export function library(
     isThat,
     goneSays,
     wrongIn,
-    rowsOf: (id: string) => rows[id] ?? seen.get(id) ?? [],
+    rowsOf,
+    /** Not what is only put together out of others. */
+    canChange: (id: string): boolean => tables.some((one) => one.id === id),
     sources,
   };
 }

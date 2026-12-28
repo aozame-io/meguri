@@ -49,16 +49,22 @@ const texts = (): string[] => all('.form button').map(({ textContent }) => textC
 
 test('each begins its own flow, and what was sent back goes on in the one it is in', async () => {
   const { kept, design } = await startWith('claims', (fields) => [...fields, other]);
-  await kept.store.writeDesign(design);
+  const [{ shortFlow }, { writeDiagram }] = await Promise.all([
+    import('../src/seedFlows'),
+    import('meguri/preact'),
+  ]);
+  const drawing = writeDiagram(shortFlow(design.people?.members.table ?? ''));
+  const joining = { name: 'Keep a member', drawing };
+  await kept.store.writeDesign({ ...design, flows: { ...design.flows, joining } });
   clear();
   const { again } = await start(kept);
   // The board is one that can be sent, and stands there once
   await press('Open: For you');
-  expect(all('.choices a').map(({ textContent }) => textContent)).toEqual([
+  const [forms] = all('.shown');
+  expect([...(forms?.querySelectorAll('a') ?? [])].map(({ textContent }) => textContent)).toEqual([
     'Claim an expense',
-    'Add a member',
   ]);
-  await press('Claim an expense');
+  await press('Open: Claim an expense');
   expect(texts()).toEqual(['Claim it', 'Claim it urgently', 'Only keep it']);
   const { runs } = await again();
   button('Only keep it').click();

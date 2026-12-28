@@ -70,7 +70,7 @@ describe('as it is built', () => {
     await seen(`${add}?.disabled === false`, `(${add}.click(), 1)`);
     // It waits for a press, also when the page was left before
     await click('#view-tab-list');
-    await seen(`${listed} === 3`, '1');
+    await seen(`${listed} === 7`, '1');
     await Bun.sleep(300);
     await view.navigate(page);
     await click(part(0));
@@ -88,9 +88,9 @@ describe('as it is built', () => {
     await seen(`${isOff} === false`, `(${named('Apply')}.click(), 1)`);
     await seen(`document.querySelector('#view-tab-list') !== null`, '1');
     await click('#view-tab-list');
-    await seen(`${listed} === 4`, '1');
+    await seen(`${listed} === 8`, '1');
     await view.navigate(page);
     await click(part(0));
-    await seen(`${listed} === 4`, '1');
+    await seen(`${listed} === 8`, '1');
   }, 60_000);
 });

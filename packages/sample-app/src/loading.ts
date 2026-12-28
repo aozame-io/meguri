@@ -2,11 +2,10 @@
 import { readDiagram, writeDiagram, type Diagram } from 'meguri/preact';
 
 import { firstMigration } from './migrations';
-import { NOBODY } from './organization';
 import { seed } from './seed';
-import type { Design, Migration, Organization, Rows, Run, Snapshot, Store, View } from './store';
+import type { Design, Migration, People, Rows, Run, Snapshot, Store, View } from './store';
 import { tablesOf } from './tables';
-import { upgraded, VERSION } from './upgrade';
+import { upgrade, VERSION } from './upgrade';
 
 /** Fields and buttons beside each other. */
 export type Board = { readonly name: string; readonly form: Diagram };
@@ -21,7 +20,8 @@ export type Drawings = {
   readonly boards: All<Board>;
   readonly flows: All<Flow>;
   readonly views: All<View>;
-  readonly organization: Organization;
+  /** Which tables the organization is in. */
+  readonly people: People | undefined;
   /** The migrations that the database has, by their ids, from the oldest on. */
   readonly applied: readonly string[];
 };
@@ -46,12 +46,12 @@ export const written = ({
   boards,
   flows,
   views,
-  organization,
+  people,
   applied,
 }: Drawings): Design => ({
   version: VERSION,
   applied,
-  organization,
+  ...(people !== undefined && { people }),
   views,
   code,
   database: writeDiagram(database),
@@ -67,17 +67,19 @@ export const written = ({
   ),
 });
 
+/** The history begins with the tables that are there. */
+async function begun(store: Store, design: Design): Promise<Design> {
+  if (design.applied !== undefined) return design;
+  const first = firstMigration(await readDiagram(design.database));
+  const next = { ...design, applied: [first.id] };
+  await store.writeDesign(next, [first]);
+  return next;
+}
 export async function load(store: Store): Promise<Loaded> {
   if ((await store.readDesign()) === undefined) await seed(store);
   const kept = await store.readDesign();
   if (kept === undefined) throw new Error('nothing was kept');
-  const newer = kept.version === VERSION ? kept : await upgraded(kept);
-  // The history begins with the tables that are there
-  const first =
-    newer.applied === undefined ? [firstMigration(await readDiagram(newer.database))] : [];
-  const { applied = first.map(({ id }) => id) } = newer;
-  const design = first.length > 0 ? { ...newer, applied } : newer;
-  if (design !== kept) await store.writeDesign(design, first);
+  const design = await upgrade(store, await begun(store, kept));
   const [database, boards, flows, runs, snapshots, migrations] = await Promise.all([
     readDiagram(design.database),
     eachOf(design.boards, async ({ name, form }): Promise<Board> => ({
@@ -95,8 +97,8 @@ export async function load(store: Store): Promise<Loaded> {
   const rows = await Promise.all(
     tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
   );
-  const { organization = NOBODY, views = {}, code } = design;
+  const { people, views = {}, code, applied = [] } = design;
   const draft = design.draft === undefined ? undefined : await readDiagram(design.draft);
-  const drawings = { database, draft, code, boards, flows, views, organization, applied };
+  const drawings = { database, draft, code, boards, flows, views, people, applied };
   return { ...drawings, rows: Object.fromEntries(rows), runs, snapshots, migrations };
 }

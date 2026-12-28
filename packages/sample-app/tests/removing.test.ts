@@ -30,7 +30,7 @@ describe('in the DB', () => {
       ?.click();
     await waitFor(() => all('.picked').length === 0);
     const { rows } = await again();
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([0, 3, 9]);
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 0, 3, 9]);
   });
 
   test('a deleted table comes back from a snapshot with its rows', async () => {

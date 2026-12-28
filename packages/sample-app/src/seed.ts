@@ -3,14 +3,8 @@ import { diagramFromText, workflowOf, writeDiagram } from 'meguri/preact';
 
 import { dashboardFor } from './form';
 import { PEOPLE_BOARD } from './route';
-import {
-  boardForYou,
-  boardOfExpenses,
-  boardOfMembers,
-  boardOfPeople,
-  PEOPLE_NAME,
-} from './seedBoards';
-import { flowOfUrgent, longFlow, shortFlow, URGENT_NAME } from './seedFlows';
+import { boardForYou, boardOfExpenses, boardOfPeople, peopleIn, PEOPLE_NAME } from './seedBoards';
+import { flowOfUrgent, longFlow, URGENT_NAME } from './seedFlows';
 import { FIRST_TABLES, noteOf } from './seedTables';
 import type { Said, Store, Values } from './store';
 import { tablesOf, type Table } from './tables';
@@ -27,14 +21,14 @@ type Claim = {
 
 /** What was kept in the months before: for what, who, which category, how much, and how many months ago. */
 const PAST: readonly (readonly [string, string, string, number, number])[] = [
-  [say('Train to Nagoya', '名古屋出張の新幹線'), '1', '1', 220, 4],
-  [say('Book on colors', '色の本'), '2', '2', 41, 4],
-  [say('Keyboard', 'キーボード'), '3', '3', 180, 3],
-  [say('Bus to a client', '取引先へのバス代'), '1', '1', 5, 3],
-  [say('Tickets for a fair', '展示会の入場券'), '2', '2', 30, 2],
-  [say('Desk lamp', 'デスクライト'), '2', '3', 65, 2],
-  [say('Train to Sendai', '仙台出張の新幹線'), '3', '1', 230, 1],
-  [say('Book on tests', 'テストの本'), '3', '2', 38, 1],
+  [say('Train to Nagoya', '名古屋出張の新幹線'), '2', '1', 220, 4],
+  [say('Book on colors', '色の本'), '3', '2', 41, 4],
+  [say('Keyboard', 'キーボード'), '1', '3', 180, 3],
+  [say('Bus to a client', '取引先へのバス代'), '2', '1', 5, 3],
+  [say('Tickets for a fair', '展示会の入場券'), '3', '2', 30, 2],
+  [say('Desk lamp', 'デスクライト'), '3', '3', 65, 2],
+  [say('Train to Sendai', '仙台出張の新幹線'), '1', '1', 230, 1],
+  [say('Book on tests', 'テストの本'), '1', '2', 38, 1],
 ];
 /** The amounts are in the money of the language. */
 const UNIT = Number(say('1', '100'));
@@ -54,10 +48,15 @@ const rowIn = (table: Table, values: readonly string[]): Values =>
 export async function seed(store: Store): Promise<void> {
   const database = diagramFromText(FIRST_TABLES);
   const tables = tablesOf(database);
-  const [members, categories, expenses] = ['members', 'categories', 'expenses'].map((name) =>
-    tables.find(({ title }) => title === noteOf(`TABLE ${name}`)),
+  const [units, members, categories, expenses] = ['units', 'members', 'categories', 'expenses'].map(
+    (name) => tables.find(({ title }) => title === noteOf(`TABLE ${name}`)),
   );
-  if (members === undefined || categories === undefined || expenses === undefined)
+  if (
+    units === undefined ||
+    members === undefined ||
+    categories === undefined ||
+    expenses === undefined
+  )
     throw new Error('the first tables are not there');
   const [mika, ken, aya] = [
     say('Mika Sato', '佐藤 美香'),
@@ -70,9 +69,12 @@ export async function seed(store: Store): Promise<void> {
     say('Equipment', '備品'),
   ];
   const rows: (readonly [Table, readonly string[]])[] = [
-    [members, [mika, say('Sales', '営業')]],
-    [members, [ken, say('Design', 'デザイン')]],
-    [members, [aya, say('Development', '開発')]],
+    [units, [say('The company', '全社')]],
+    [units, [say('Sales', '営業'), '1']],
+    [units, [say('Design', 'デザイン'), '1']],
+    [members, [aya, '1', say('Director', '部長')]],
+    [members, [mika, '2', say('Team lead', 'チームリーダー')]],
+    [members, [ken, '3']],
     [categories, [travel]],
     [categories, [books]],
     [categories, [equipment]],
@@ -95,21 +97,21 @@ export async function seed(store: Store): Promise<void> {
     {
       said: [
         [say('Train to Osaka', '大阪出張の新幹線')],
-        ['1', mika],
+        ['2', mika],
         ['1', travel],
         [say('280', '28000')],
       ],
       approvals: 1,
     },
-    { said: [[say('Book on type', '書体の本')], ['2', ken], ['2', books], [say('32', '3200')]] },
+    { said: [[say('Book on type', '書体の本')], ['3', ken], ['2', books], [say('32', '3200')]] },
     {
-      said: [[say('Monitor', 'モニター')], ['3', aya], ['3', equipment], [say('450', '45000')]],
+      said: [[say('Monitor', 'モニター')], ['1', aya], ['3', equipment], [say('450', '45000')]],
       isReturned: true,
     },
     {
       said: [
         [say('Bus to a client', '取引先へのバス代')],
-        ['1', mika],
+        ['2', mika],
         ['1', travel],
         [say('4', '440')],
       ],
@@ -155,22 +157,11 @@ export async function seed(store: Store): Promise<void> {
       isDone ? [{ table: expenses.id, values }] : [],
     );
   }, Promise.resolve());
-  const [sales, design] = [say('Sales', '営業'), say('Design', 'デザイン')];
+  const people = peopleIn(units, members);
   await store.writeDesign({
     version: VERSION,
     database: writeDiagram(database),
-    organization: {
-      units: [
-        { id: 'all', name: say('The company', '全社') },
-        { id: 'sales', name: sales, parent: 'all' },
-        { id: 'design', name: design, parent: 'all' },
-      ],
-      members: [
-        { id: 'aya', name: aya, unit: 'all', title: say('Director', '部長') },
-        { id: 'mika', name: mika, unit: 'sales', title: say('Team lead', 'チームリーダー') },
-        { id: 'ken', name: ken, unit: 'design' },
-      ],
-    },
+    people,
     boards: {
       you: { name: say('For you', 'マイページ'), form: boardForYou(expenses) },
       claims: {
@@ -181,16 +172,11 @@ export async function seed(store: Store): Promise<void> {
         name: say('Expenses at a glance', '経費のまとめ'),
         form: writeDiagram(dashboardFor(expenses, [], 'claims')),
       },
-      members: { name: say('Add a member', '社員の登録'), form: boardOfMembers() },
-      [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople() },
+      [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople(people) },
     },
     flows: {
       approvals: { name: say('Approve an expense', '経費の承認'), drawing: writeDiagram(flow) },
       urgent: { name: URGENT_NAME, drawing: flowOfUrgent(expenses.id) },
-      joining: {
-        name: say('Keep a member', '社員の保存'),
-        drawing: writeDiagram(shortFlow(members.id)),
-      },
     },
   });
 }

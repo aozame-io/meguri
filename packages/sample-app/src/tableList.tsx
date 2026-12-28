@@ -10,9 +10,11 @@ import {
   PlusIcon,
 } from '@najimu/icons/preact';
 import { Button, InlineEdit, Muted } from '@najimu/ui/preact';
-import { DiagramEditor, workflowOf } from 'meguri/preact';
+import { workflowOf } from 'meguri/preact';
 
 import { APPLY, Apply } from './applyPage';
+import { AppTableList, OneAppTable } from './appTablePages';
+import { isOfApp } from './appTables';
 import { withTitle } from './design';
 import { Entry } from './entry';
 import { AddField, Fields } from './fields';
@@ -27,6 +29,7 @@ import { linkTo } from './route';
 import { Data } from './rows';
 import { SavedBy } from './savedBy';
 import { OneSnapshot, Snapshots, SNAPSHOTS, TakeSnapshot } from './snapshotPages';
+import { TableDrawing } from './tableDrawing';
 import { askedOf, nameOf, tablesOf, type Table } from './tables';
 import { usersOf } from './users';
 import { OneView, ViewList } from './viewPages';
@@ -208,6 +211,8 @@ export function Tables(props: PartProps) {
   if (taken !== undefined) return <OneSnapshot key={taken.id} {...props} snapshot={taken} />;
   const change = kept.migrations.find(({ id }) => id === route.more?.[0]);
   if (change !== undefined) return <OneMigration {...props} migration={change} />;
+  const own = library.sources.find(({ id }) => isOfApp(id) && id === route.id);
+  if (own !== undefined) return <OneAppTable {...props} table={own} />;
   const seen = kept.views[route.id ?? ''];
   if (seen !== undefined && route.id !== undefined)
     return <OneView key={route.id} {...props} id={route.id} view={seen} />;
@@ -235,24 +240,7 @@ export function Tables(props: PartProps) {
         onView={(next) => go({ part: 'database', ...(next !== LIST && { view: next }) })}
       >
         {isDrawn ? (
-          <>
-            <DiagramEditor
-              className="editor"
-              label={say('The ER diagram of the database', 'DB の ER 図')}
-              name="database"
-              only="database"
-              diagram={kept.draft ?? kept.database}
-              onChange={kept.changeDraft}
-            />
-            {!tables.some(({ fields }) => fields.some(({ refers }) => refers !== undefined)) && (
-              <Muted>
-                {say(
-                  'For a relation, choose a table, and drag the arrow beside it to the table that refers to it. Press a column or a line twice to change it.',
-                  'リレーションは、テーブルを選んで、横の矢印を参照する側のテーブルまで引くと作れます。列や線は、2 回押すと設定が開きます。',
-                )}
-              </Muted>
-            )}
-          </>
+          <TableDrawing kept={kept} tables={tables} />
         ) : view === MIGRATIONS ? (
           <Migrations kept={kept} />
         ) : view === SNAPSHOTS ? (
@@ -289,6 +277,7 @@ export function Tables(props: PartProps) {
               </Muted>
             )}
             <ViewList {...props} />
+            <AppTableList library={library} />
           </>
         )}
       </Views>

@@ -2,10 +2,16 @@
 import { say } from './words';
 
 const TABLES = `
+CREATE TABLE units (
+  id int PRIMARY KEY,
+  name varchar(80) NOT NULL,
+  parent_id int REFERENCES units (id)
+);
 CREATE TABLE members (
   id int PRIMARY KEY,
   name varchar(80) NOT NULL,
-  section varchar(80)
+  unit_id int REFERENCES units (id),
+  title varchar(80)
 );
 CREATE TABLE categories (
   id int PRIMARY KEY,
@@ -22,10 +28,15 @@ CREATE TABLE expenses (
   note text
 );`;
 const NOTES: Readonly<Record<string, string>> = {
+  'TABLE units': say('Units', '部署'),
+  'COLUMN units.id': say('No.', '番号'),
+  'COLUMN units.name': say('Name', '部署名'),
+  'COLUMN units.parent_id': say('Part of', '上の部署'),
   'TABLE members': say('Members', '社員'),
   'COLUMN members.id': say('No.', '番号'),
   'COLUMN members.name': say('Name', '名前'),
-  'COLUMN members.section': say('Section', '部署'),
+  'COLUMN members.unit_id': say('Unit', '部署'),
+  'COLUMN members.title': say('Title', '役職'),
   'TABLE categories': say('Categories', '費目'),
   'COLUMN categories.id': say('No.', '番号'),
   'COLUMN categories.name': say('Category', '費目名'),

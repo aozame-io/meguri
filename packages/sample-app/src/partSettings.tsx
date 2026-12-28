@@ -1,10 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** What is set for one part of a board. */
-import { Button, Choice, Disclosure, FormField, TextField } from '@najimu/ui/preact';
+import { Button, Choice, Disclosure, FormField, Stack, TextField } from '@najimu/ui/preact';
 import type { FormField as Part } from 'meguri/preact';
 
-import { BUTTON, COLUMNS, fieldOf, isFromTable, isShown, ORG_CHART, PEOPLE } from './form';
+import { BUTTON, COLUMNS, fieldOf, isFromTable, isShown } from './form';
 import { OneOf } from './oneOf';
 import { GROUPS } from './organization';
 import type { PartProps } from './part';
@@ -25,8 +25,6 @@ export type PartChange = {
   /** What is not named stays. */
   readonly data?: Readonly<Record<string, string | undefined>>;
 };
-/** These show the organization, and there is nothing to set. */
-const STILL = new Set([ORG_CHART, PEOPLE]);
 /** What is set there and changes what is seen. */
 const DETAILS = ['for', 'where', 'sort', 'hides', 'opens'];
 const WIDTHS = [
@@ -54,7 +52,7 @@ export function PartSettings({ part, change, tables, library, kept, go, ...made 
     tables: library.sources,
     library,
     boards,
-    flows,
+    organization,
     go,
     onChange: (next: Readonly<Record<string, string | undefined>>) => change({ data: next }),
   };
@@ -74,7 +72,7 @@ export function PartSettings({ part, change, tables, library, kept, go, ...made 
           />
         )}
       </FormField>
-      {isShown(part) && !STILL.has(kind) && <ShownSettings {...shown} />}
+      {isShown(part) && <ShownSettings {...shown} />}
       {kind === BUTTON && (
         <>
           <OneOf
@@ -145,17 +143,19 @@ export function PartSettings({ part, change, tables, library, kept, go, ...made 
         title={say('More settings', '詳しい設定')}
         open={DETAILS.some((key) => (data[key] ?? '') !== '')}
       >
-        {isFromTable(part) && <ShownMore {...shown} />}
-        {organization.members.length > 0 && (
-          <Who
-            key={part.id}
-            label={say('Who sees it', '見せる相手')}
-            organization={organization}
-            value={data['for'] ?? ''}
-            onChange={(name) => change({ data: { for: name } })}
-            none={say('Everybody', '全員')}
-          />
-        )}
+        <Stack gap="m">
+          {isFromTable(part) && <ShownMore {...shown} />}
+          {organization.members.length > 0 && (
+            <Who
+              key={part.id}
+              label={say('Who sees it', '見せる相手')}
+              organization={organization}
+              value={data['for'] ?? ''}
+              onChange={(name) => change({ data: { for: name } })}
+              none={say('Everybody', '全員')}
+            />
+          )}
+        </Stack>
       </Disclosure>
     </div>
   );

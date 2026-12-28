@@ -1,12 +1,15 @@
 /** The boards of the first start. */
 import { readDiagram, writeDiagram } from 'meguri/preact';
 
-import { boardOf, BOARDS, BUTTON, COLUMNS, ORG_CHART, partsOf, PEOPLE, RUNS } from './form';
+import { BOARDS, BY, SEEN, SENT, WHO } from './appTables';
+import { boardOf, BUTTON, partsOf, TREE } from './form';
 import { noteOf } from './seedTables';
+import type { People } from './store';
 import { ME, type Table } from './tables';
+import { ALL } from './user';
 import { say } from './words';
 
-type Part = Parameters<typeof boardOf>[0][number];
+export type Part = Parameters<typeof boardOf>[0][number];
 const boardWith = (parts: readonly Part[]): string => writeDiagram(boardOf(parts, 2));
 const required = { required: 'true' };
 const button = (text: string, flow: string, id = 'go'): Part => ({
@@ -52,31 +55,54 @@ export async function withUrgent(form: string): Promise<string> {
     JSON.stringify(all.map(({ id, kind, text, data, span }) => [id, kind, text, data, span]));
   return saidIn(fields) === saidIn(before) ? boardOfExpenses(members, categories) : form;
 }
-export const boardOfMembers = (): string =>
-  boardWith([
-    { id: 'name', kind: 'text', text: noteOf('COLUMN members.name'), data: required },
-    { id: 'section', kind: 'text', text: noteOf('COLUMN members.section') },
-    button(say('Add', '登録する'), 'joining'),
-  ]);
 
-/** The organization stands on a board like any other: it can be changed, copied and deleted, and the people stay. */
+const idsOf = ({ fields }: Table): string[] => fields.map(({ id }) => id);
+/** The columns of the two tables, in the order in which they are made. */
+export function peopleIn(units: Table, members: Table): People {
+  const [, unit = '', parent = ''] = idsOf(units);
+  const [, name = '', home = '', title = ''] = idsOf(members);
+  return {
+    units: { table: units.id, name: unit, parent },
+    members: { table: members.id, name, unit: home, title },
+  };
+}
+/** The organization stands on a board like any other, made of parts like any others. */
 export const PEOPLE_NAME = say('Organization', '組織');
-const CHART: Part = { id: 'chart', kind: ORG_CHART, text: say('Chart', '組織図'), span: 2 };
-export const boardOfPeople = (): string =>
-  boardWith([CHART, { id: 'people', kind: PEOPLE, text: PEOPLE_NAME, span: 2 }]);
+export const chartOf = ({ units, members }: People): Part => ({
+  id: 'chart',
+  kind: TREE,
+  text: say('Chart', '組織図'),
+  data: { table: units.table, inside: members.unit },
+  span: 2,
+});
+/** Both tables, to be changed there. Who may do so is a setting of each. */
+export const listsOf = ({ units, members }: People, id = 'people'): Part[] => [
+  {
+    id,
+    kind: 'rows',
+    text: say('People', '社員'),
+    data: { table: members.table, edits: ALL, sort: members.name },
+    span: 2,
+  },
+  {
+    id: `${id}-units`,
+    kind: 'rows',
+    text: say('Units', '部署'),
+    data: { table: units.table, edits: ALL, sort: units.name },
+    span: 2,
+  },
+];
+export const boardOfPeople = (people: People): string =>
+  boardWith([chartOf(people), ...listsOf(people)]);
 
-/** What can be sent from here. */
-const FORMS: Part = { id: 'forms', kind: BOARDS, text: say('Forms', '申請書'), span: 2 };
-/** The board with one more part at its beginning, if it has none of that kind yet. */
-const withFirst = async (form: string, first: Part): Promise<string> => {
-  const fields = partsOf(await readDiagram(form));
-  return fields.some(({ kind }) => kind === first.kind)
-    ? form
-    : writeDiagram(boardOf([{ ...first, span: COLUMNS }, ...fields]));
+/** The boards that who uses the app can send. */
+export const FORMS: Part = {
+  id: 'forms',
+  kind: 'rows',
+  text: say('Forms', '申請書'),
+  data: { table: BOARDS, hides: SEEN[BOARDS], where: WHO, is: ME },
+  span: 2,
 };
-export const withForms = (form: string): Promise<string> => withFirst(form, FORMS);
-export const withChart = (form: string): Promise<string> => withFirst(form, CHART);
-
 /** What is different for each one who looks at it. The last part is only for one of them. */
 export const boardForYou = ({ id, fields }: Table): string => {
   const [member, category, amount] = fields.slice(2);
@@ -84,16 +110,16 @@ export const boardForYou = ({ id, fields }: Table): string => {
     FORMS,
     {
       id: 'waiting',
-      kind: RUNS,
+      kind: 'rows',
       text: say('Waits for you', '自分の判定待ち'),
-      data: { whose: 'waiting' },
+      data: { table: SENT, hides: SEEN[SENT], where: WHO, is: ME },
       span: 2,
     },
     {
       id: 'mine',
-      kind: RUNS,
+      kind: 'rows',
       text: say('Sent by you', '自分が送信したもの'),
-      data: { whose: 'mine' },
+      data: { table: SENT, hides: `${SEEN[SENT]} ${BY}`, where: BY, is: ME },
       span: 2,
     },
     {

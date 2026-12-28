@@ -15,6 +15,7 @@ import {
 import { useMemo, useState } from 'preact/hooks';
 
 import { Account } from './account';
+import { appTables } from './appTables';
 import { BarContext } from './barContext';
 import { Boards } from './boards';
 import { Flows } from './flows';
@@ -48,12 +49,13 @@ function Pages({ store, loaded, settings, onSettings }: PagesProps) {
   const kept = useKept(store, loaded);
   const [route, go] = useRoute();
   const { part } = route;
-  const { database, rows, views, organization } = kept;
+  const { database, rows, views, organization, boards, flows, runs } = kept;
   const user = userIn(organization, settings.user);
   const tables = useMemo(() => tablesOf(database), [database]);
+  const own = useMemo(() => appTables({ boards, flows, runs }), [boards, flows, runs]);
   const library = useMemo(
-    () => libraryOf(tables, rows, organization, user, viewsAs(views, tables, rows)),
-    [tables, rows, organization, user, views],
+    () => libraryOf(tables, rows, organization, user, [...viewsAs(views, tables, rows), ...own]),
+    [tables, rows, organization, user, views, own],
   );
   const given = { user, kept, tables, library, route, go };
   const places = PARTS.map(({ part: place, title, href, icon }) => ({

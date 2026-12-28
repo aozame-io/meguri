@@ -7,18 +7,9 @@ import { carried, isSameDatabase } from './draft';
 import { written, type All, type Board, type Drawings, type Flow, type Loaded } from './loading';
 import { planFor } from './migrate';
 import { FIRST, migrationOf, type Told } from './migrations';
+import { NOBODY, organizationOf } from './organization';
 import { changesOf, snapshotOf, spareOf } from './snapshots';
-import type {
-  Fresh,
-  Migration,
-  Organization,
-  Row,
-  Rows,
-  Run,
-  Snapshot,
-  Store,
-  View,
-} from './store';
+import type { Fresh, Migration, Row, Rows, Run, Snapshot, Store, View } from './store';
 
 export type { Board, Flow } from './loading';
 
@@ -182,7 +173,10 @@ export function useKept(store: Store, loaded: Loaded) {
           draft: draft && carried(draft, before, database),
           applied: [...applied, made.id],
         };
-        const { rows: left } = planFor({ ...latestRef.current, rows: rowsRef.current }, database);
+        const { rows: left } = planFor(
+          { database: before, rows: rowsRef.current, organization: NOBODY },
+          database,
+        );
         return replace(next, left, { why: 'delete', by, made });
       },
       /** The database as it was, and nothing of what waited to be applied. */
@@ -209,7 +203,6 @@ export function useKept(store: Store, loaded: Loaded) {
           showSnapshots(snapshotsRef.current.filter((one) => one.id !== id));
         }),
       dropDraft: (): void => change(DONE),
-      changeOrganization: (organization: Organization): void => change({ organization }),
       /** Without a board, it is taken away. What its buttons began goes on. */
       changeBoard: (id: string, board?: Board): void =>
         change({ boards: changed(latestRef.current.boards, id, board) }),
@@ -251,6 +244,8 @@ export function useKept(store: Store, loaded: Loaded) {
         }),
     };
   }, [store]);
-  return { ...drawings, rows, runs, snapshots, migrations, hasFailed, ...actions };
+  const { people } = drawings;
+  const organization = useMemo(() => organizationOf(people, rows), [people, rows]);
+  return { ...drawings, organization, rows, runs, snapshots, migrations, hasFailed, ...actions };
 }
 export type Kept = ReturnType<typeof useKept>;

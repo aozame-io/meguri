@@ -5,20 +5,16 @@ import { Heading, Muted, Stat } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView, type Chart, type WorkflowStep } from 'meguri/preact';
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import { BoardsPart } from './boardsPart';
-import { BOARDS, ORG_CHART, PEOPLE, RUNS } from './form';
-import { OrgChartPart } from './orgChartPart';
-import { PeoplePart } from './peoplePart';
+import { TREE } from './form';
 import { RowsPart, type Seen } from './rowsPart';
-import { RunsPart } from './runsPart';
 import { AccentContext } from './settings';
 import type { Member } from './store';
 import { askedBy, chartOf, nameOfWay, rowsIn, totalOf } from './summary';
 import type { Library } from './tables';
+import { TreePart } from './treePart';
 import type { Kept } from './useKept';
-import { lang, say } from './words';
+import { lang, NOTHING } from './words';
 
-const NOTHING = say('There is nothing to show yet.', 'まだ表示するデータがありません。');
 const written = (value: number | undefined): string => value?.toLocaleString(lang) ?? '—';
 const HEIGHT = 240;
 
@@ -51,7 +47,7 @@ function Plot({ title, chart }: { title: string; chart: Chart }) {
 type Props = {
   part: Pick<WorkflowStep, 'kind' | 'text' | 'data'>;
   library: Library;
-  kept: Pick<Kept, 'boards' | 'runs' | 'flows' | 'organization' | 'changeOrganization'>;
+  kept: Pick<Kept, 'boards' | 'organization' | 'addRow' | 'putRow' | 'removeRows'>;
   user: Member | undefined;
   /** The board that it is on. Left out while that is put together: nothing is opened from there. */
   board?: string;
@@ -73,50 +69,31 @@ export function Shown({ part: { kind, text, data }, library, kept, user, board, 
       />
     );
   }
-  if (kind === RUNS)
-    return (
-      <>
-        <Heading level={2}>{text}</Heading>
-        <RunsPart title={text} data={data} kept={kept} user={user} board={board} />
-      </>
-    );
-  if (kind === BOARDS)
-    return (
-      <>
-        <Heading level={2}>{text}</Heading>
-        <BoardsPart title={text} which={data['which']} kept={kept} user={user} board={board} />
-      </>
-    );
-  if (kind === ORG_CHART)
-    return (
-      <>
-        <Heading level={2}>{text}</Heading>
-        <OrgChartPart title={text} organization={kept.organization} isStill={board === undefined} />
-      </>
-    );
-  if (kind === PEOPLE)
-    return (
-      <>
-        <Heading level={2}>{text}</Heading>
-        <PeoplePart title={text} kept={kept} isStill={board === undefined} />
-      </>
-    );
   const { table } = asked;
   const isEmpty = table === undefined || rowsIn(asked, library).length === 0;
   return (
     <>
       <Heading level={2}>{text}</Heading>
-      {kind === 'rows' && !isEmpty && (
+      {kind === 'rows' && (
         <RowsPart
           title={text}
           asked={asked}
           data={data}
           library={library}
+          kept={kept}
+          user={user}
+          board={board}
           hrefFor={Object.hasOwn(kept.boards, data['opens'] ?? '') ? hrefFor : undefined}
         />
       )}
+      {kind === TREE && table !== undefined && !isEmpty && (
+        <TreePart title={text} table={table} data={data} library={library} />
+      )}
       {chart !== undefined && <Plot title={text} chart={chart} />}
-      {isEmpty || (kind === 'chart' && chart === undefined) ? <Muted>{NOTHING}</Muted> : null}
+      {(isEmpty && (kind !== 'rows' || table === undefined)) ||
+      (kind === 'chart' && chart === undefined) ? (
+        <Muted>{NOTHING}</Muted>
+      ) : null}
     </>
   );
 }

@@ -1,5 +1,6 @@
 /** Who there is: units within each other, and people with a title in them. Flows and boards take only names from it, so they do without it. */
-import type { Member, Organization, Unit } from './store';
+import type { Member, Organization, People, Row, Rows, Unit } from './store';
+import { parentsIn } from './tree';
 import { say } from './words';
 
 export const NOBODY: Organization = { units: [], members: [] };
@@ -8,6 +9,35 @@ export const GROUPS = [
   ['unit', say('A unit', '部署')],
   ['title', say('A title', '役職')],
 ] as const;
+
+/** A unit and a person can have the same number. */
+const unitWith = (id: string): string => `unit-${id}`;
+/** Read out of the rows of the tables that it is in. */
+export function organizationOf(people: People | undefined, rows: Rows): Organization {
+  if (people === undefined) return NOBODY;
+  const { units, members } = people;
+  const { [units.table]: homes = [], [members.table]: all = [] } = rows;
+  const parents = parentsIn(homes.map(({ id, values }) => [id, values[units.parent]] as const));
+  const unitOf = ({ id, values }: Row): Unit => {
+    const parent = parents.get(id);
+    const name = values[units.name] ?? '';
+    return { id: unitWith(id), name, ...(parent !== undefined && { parent: unitWith(parent) }) };
+  };
+  const memberOf = ({ id, values }: Row): Member => {
+    const { [members.name]: name = '', [members.unit]: unit = '' } = values;
+    const { [members.title]: title = '' } = values;
+    return {
+      id,
+      name,
+      ...(unit !== '' && { unit: unitWith(unit) }),
+      ...(title !== '' && { title }),
+    };
+  };
+  return {
+    units: homes.map(unitOf),
+    members: all.map(memberOf),
+  };
+}
 
 type Name = { readonly value: string; readonly title: string };
 /** Each name once, with what tells the person from others. */
@@ -35,13 +65,3 @@ export function within(units: readonly Unit[], id: string): string[] {
   const own = units.filter(({ parent }) => parent === id);
   return [id, ...own.flatMap((one) => within(units, one.id))];
 }
-export const withMember = (organization: Organization, member: Member): Organization => ({
-  ...organization,
-  members: organization.members.some(({ id }) => id === member.id)
-    ? organization.members.map((one) => (one.id === member.id ? member : one))
-    : [...organization.members, member],
-});
-export const withoutMember = (organization: Organization, id: string): Organization => ({
-  ...organization,
-  members: organization.members.filter((one) => one.id !== id),
-});
