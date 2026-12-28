@@ -28,7 +28,8 @@ describe('in the DB', () => {
     [...(both?.querySelectorAll('button') ?? [])]
       .find(({ textContent }) => textContent === 'Delete')
       ?.click();
-    await waitFor(() => all('.picked').length === 0);
+    // The rows go once the store has let go of them, and the marks before that
+    await waitFor(() => all('tbody tr').length === 0);
     const { rows } = await again();
     expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 0, 3, 9]);
     // Each time they can all be had again
