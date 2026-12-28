@@ -80,7 +80,7 @@ const isAway = (box: Box, { x, y }: Point): boolean =>
 
 /** Takes an end of a line to another place. */
 export function reconnecting(
-  { editor, guide, workflow, tables }: DragTools,
+  { editor, guide, workflow, tables, stays }: DragTools,
   which: 'from' | 'to',
 ): Drag | undefined {
   const page = editor.page();
@@ -109,7 +109,8 @@ export function reconnecting(
       const next = withLine(page, [id], { [which]: own });
       const { from, to } = laid.line;
       const ends = { from: from.thing, to: to.thing };
-      const isRefused = !mayJoin({ ...ends, [which]: own.thing });
+      const isElsewhere = stays?.() === true && own.thing !== ends[which];
+      const isRefused = isElsewhere || !mayJoin({ ...ends, [which]: own.thing });
       last = isRefused ? page : next;
       guide(isRefused ? { refused: over } : { target: over });
       editor.draft(next);

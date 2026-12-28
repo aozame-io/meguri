@@ -95,7 +95,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
             screens?.used() === undefined,
           ruled: commands.hasRulers() ? screen() : undefined,
           touch,
-          ofTables: isOfTables(),
+          only: options.only?.(),
         }),
         ...commands.notedMarks(seen.has),
       ]),
@@ -156,7 +156,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const tools: DragTools = {
     editor,
     workflow: options.workflow,
-    tables: () => (isOfTables() ? commands : undefined),
+    tables: () => (options.only?.() === 'database' ? commands : undefined),
+    stays: () => options.only?.() === 'places',
     guide(next) {
       guides = next;
       onDraw();

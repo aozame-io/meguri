@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The flows: a list, and for each what goes through it and the drawing of its way. */
-import { LayoutIcon, PencilIcon, PlayIcon, PlusIcon } from '@najimu/icons/preact';
+import { LayoutIcon, PencilIcon, PlayIcon } from '@najimu/icons/preact';
 import { Button, InlineEdit, Muted } from '@najimu/ui/preact';
 import { formOf, workflowOf } from 'meguri/preact';
 import { useMemo } from 'preact/hooks';
@@ -13,13 +13,14 @@ import { flowFrom, neededIn } from './flow';
 import { FlowMaker } from './flowMaker';
 import { begins, boardFor, fieldsOn } from './form';
 import { Listing } from './listing';
-import { newBoard, newFlow, newTable } from './make';
+import { newBoard, newTable } from './make';
 import { More, type Removal } from './more';
+import { NewMenu } from './newMenu';
 import { Head, Views, type PartProps } from './part';
 import { linkTo } from './route';
 import type { Run } from './store';
 import type { Board, Flow } from './useKept';
-import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
+import { EDIT, NAME, PLACE_NAMES, say } from './words';
 
 const CARDS = 'cards';
 const VIEWS = [
@@ -161,13 +162,7 @@ export function Flows(props: PartProps) {
   return (
     <>
       <Head title={PLACE_NAMES.flow}>
-        <Button
-          tone="primary"
-          onClick={() => go({ part: 'flow', id: newFlow(kept), view: 'edit' })}
-        >
-          <PlusIcon />
-          {NEW}
-        </Button>
+        <NewMenu {...props} />
       </Head>
       <Listing
         label={PLACE_NAMES.flow}

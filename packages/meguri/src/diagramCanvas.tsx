@@ -42,6 +42,8 @@ export type DiagramCanvasProps = {
   screens?: Screens;
   /** To look at: it can be moved and zoomed, not changed. */
   readOnly?: boolean;
+  /** What is drawn stays as it is, and only its places can be changed: shapes are moved, and lines bent. */
+  movesOnly?: boolean;
   /** What the drawing is on in the dark theme: `theme` for dark paper, `white` for white paper and the colors of the file. */
   paper?: 'theme' | 'white';
   /** Words in place of ours, in the language of the app: for screen readers, and on the button that leads back to the drawing. */
@@ -114,6 +116,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       words: () => ({ newText: '', typing: now.words.typing }),
       workflow: () => now.props.workflow,
       onlySteps: () => now.props.workflow !== undefined,
+      only: () => (now.props.movesOnly === true ? 'places' : undefined),
       staysInSight: true,
       save() {
         const { onSave } = now.props;

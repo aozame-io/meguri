@@ -36,6 +36,8 @@ export type DragTools = {
   guide: (guides: Guides) => void;
   /** What the app lets be joined. */
   workflow?: (() => WorkflowRules | undefined) | undefined;
+  /** Whether a line stays at the things that it joins. */
+  stays?: () => boolean;
   /** Where only tables of a database come to the page: a line between two makes the one refer to the other. */
   tables?: () => Pick<Commands, 'canRefer' | 'refer'> | undefined;
 };

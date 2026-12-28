@@ -5,7 +5,16 @@ import { PlusIcon } from '@najimu/icons/preact';
 import { Button, Card, Choice, Select } from '@najimu/ui/preact';
 import type { Diagram } from 'meguri/preact';
 
-import { freeTitle, kindOf, kindsFor, withChange, withField, withoutField } from './design';
+import {
+  choicesFor,
+  freeTitle,
+  kindOf,
+  KINDS_TO_FILL,
+  type KindOf,
+  withChange,
+  withField,
+  withoutField,
+} from './design';
 import { Removing } from './more';
 import { NameField } from './named';
 import type { Field, Table } from './tables';
@@ -21,6 +30,18 @@ type Props = {
 const draftOf = ({ draft, database }: Props['kept']): Diagram => draft ?? database;
 const KIND = say('Kind', '種類');
 const REQUIRED = say('Required', '必須');
+
+function Kinds({ label, all }: { label: string; all: readonly KindOf[] }) {
+  return (
+    <optgroup label={label}>
+      {all.map(({ id, title }) => (
+        <option key={id} value={id}>
+          {title}
+        </option>
+      ))}
+    </optgroup>
+  );
+}
 
 function One({ field, table, tables, kept }: Props & { field: Field }) {
   const { id, title, isNumbered, isRequired, isKey } = field;
@@ -44,11 +65,8 @@ function One({ field, table, tables, kept }: Props & { field: Field }) {
           value={kindOf(field)}
           onChange={(event) => change({ kind: event.currentTarget.value })}
         >
-          {kindsFor(tables).map((kind) => (
-            <option key={kind.id} value={kind.id}>
-              {kind.title}
-            </option>
-          ))}
+          <Kinds label={say('To fill in', '入力する')} all={KINDS_TO_FILL} />
+          <Kinds label={say('A row of a table', 'テーブルから選ぶ')} all={choicesFor(tables)} />
         </Select>
       )}
       {!isKey && (

@@ -68,10 +68,9 @@ function doubleClicked(
   } else if (found !== undefined) {
     if (!commands.writeOnLineAt(found, at)) commands.type(found);
   } else if (id === undefined && !isHeld && onlySteps?.() !== true) {
-    if (only?.() !== undefined) {
-      commands.addTable(at);
-      return;
-    }
+    const held = only?.();
+    if (held === 'database') commands.addTable(at);
+    if (held !== undefined) return;
     commands.add('text', at);
     const [added] = editor.selection();
     if (added !== undefined) commands.type(added);

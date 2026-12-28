@@ -21,7 +21,7 @@ import { Listing } from './listing';
 import { More } from './more';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
-import { changesOf } from './snapshots';
+import { changesOf, KEPT, KEPT_OF_DATA, TOGETHER } from './snapshots';
 import type { Rows, Snapshot } from './store';
 import { tablesOf } from './tables';
 import { useDiagram } from './useDiagram';
@@ -31,13 +31,16 @@ import { lang, NAME, say } from './words';
 
 export const SNAPSHOTS = 'snapshots';
 const LIST = { part: 'database', view: SNAPSHOTS } as const;
-const BEFORE: Readonly<Record<Exclude<Snapshot['why'], 'hand'>, string>> = {
+const BEFORE: Readonly<Record<Exclude<Snapshot['why'], 'hand' | 'data'>, string>> = {
   apply: say('Before changes were applied', '変更を反映する前'),
   back: say('Before a migration was taken back', 'マイグレーションを戻す前'),
   delete: say('Before a table was deleted', 'テーブルを削除する前'),
   restore: say('Before going back', '前の状態に戻す前'),
 };
-const nameOf = ({ why, name = '' }: Snapshot): string => (why === 'hand' ? name : BEFORE[why]);
+const nameOf = ({ why, name = '' }: Snapshot): string => {
+  if (why === 'data') return say(`Before data of ${name} changed`, `「${name}」のデータを変える前`);
+  return why === 'hand' ? name : BEFORE[why];
+};
 const FORM = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
 const timeOf = ({ at }: Snapshot): string => FORM.format(new Date(at));
 const SCOPE = say(
@@ -103,8 +106,8 @@ export function Snapshots({ kept }: Pick<PartProps, 'kept'>) {
       <Muted>{SCOPE}</Muted>
       <Muted>
         {say(
-          'One is taken before each change of the tables. Of those, the newest 10 are kept.',
-          'テーブルの変更を反映する前には、自動で取ります。自動の分は、新しい 10 個まで残ります。',
+          `One is taken before data changes, and before the tables do. Changes of data within ${String(TOGETHER)} minutes share one, but a deletion always gets its own. The newest ${String(KEPT_OF_DATA)} for data and ${String(KEPT)} for tables are kept.`,
+          `データを変える前と、テーブルの変更を反映する前に、自動で取ります。${String(TOGETHER)} 分以内に続けて変えたデータは 1 個にまとめ、削除の前には必ず取ります。残るのは、データの分が新しい ${String(KEPT_OF_DATA)} 個、テーブルの変更の分が ${String(KEPT)} 個までです。`,
         )}
       </Muted>
     </>

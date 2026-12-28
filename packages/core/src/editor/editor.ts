@@ -7,7 +7,7 @@ import { begin, record, redo, settle, undo, type History } from '../canvas/histo
 import type { Mark } from '../canvas/marks';
 import type { Selection } from '../canvas/selection';
 import type { Comment } from '../comment';
-import { bringsOnlyTables } from '../database/only';
+import { isLet } from '../database/only';
 import { isOwnPaper } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
@@ -71,7 +71,7 @@ export function createEditor(
   const commit = (next: Partial<Moment>, group?: string): void => {
     if (state.fixed) return;
     const { diagram: to } = next;
-    const isRefused = to && only?.() !== undefined && !bringsOnlyTables(now().diagram, to);
+    const isRefused = to && !isLet(only?.(), now().diagram, to);
     const history = record(state.history, { ...now(), ...next }, group);
     set({ draft: undefined, ...(isRefused !== true && { history }) });
   };

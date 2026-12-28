@@ -111,7 +111,7 @@ export function RowsPart({ title, asked, data, library, kept, user, board, hrefF
                       items={[{ title: EDIT, icon: <PencilIcon />, onClick: () => setMeant(row) }]}
                       removal={{
                         says: library.goneSays(table, [row]),
-                        onRemove: () => void kept.removeRows(table.id, [row.id]),
+                        onRemove: () => void kept.removeRows(table.id, [row.id], user?.name),
                       }}
                     />
                   </td>

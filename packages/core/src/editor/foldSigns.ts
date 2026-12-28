@@ -9,11 +9,11 @@ import type { OverlayOptions } from './overlay';
 /** How far the middle of the sign is from the corner of the container, in pixels. */
 const IN = 11;
 
-export function foldSigns({ scene, view, touch, ofTables }: OverlayOptions): Mark[] {
+export function foldSigns({ scene, view, touch, only }: OverlayOptions): Mark[] {
   return scene.order.flatMap((shape) => {
     if (shape.kind !== 'shape' || !shape.container || !shape.foldable) return [];
     // There a table is only opened again that a file has closed
-    if (ofTables === true && !shape.collapsed) return [];
+    if (only === 'places' || (only !== undefined && !shape.collapsed)) return [];
     const { id } = shape;
     const placed = scene.placed.get(id);
     if (placed === undefined || isLocked(scene.family, shape)) return [];

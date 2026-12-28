@@ -86,7 +86,7 @@ function Saving({
       <Muted>
         {say(
           'Each column gets what stands in the field of the same name on the board.',
-          'ボードの項目が、同じ名前の列に入ります。',
+          'ボードの項目が、同じ名前の項目に入ります。',
         )}
         {table !== undefined &&
           asked.length > 0 &&

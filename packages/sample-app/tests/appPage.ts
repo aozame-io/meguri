@@ -19,7 +19,7 @@ export const start = async (
 };
 /** A button or a link, also one in a menu. */
 const buttonWith = (text: string): HTMLElement | undefined =>
-  all('button, a').find(({ textContent }) => textContent === text);
+  all('button, a, summary').find(({ textContent }) => textContent === text);
 export const button = (text: string): HTMLElement => {
   const found = buttonWith(text);
   if (found === undefined) throw new Error(`no button ${text}`);

@@ -57,7 +57,7 @@ export function Record({ seen, user, kept, tables, library, hrefFor, back }: Pro
             says: library.goneSays(own, [row]),
             onRemove() {
               location.hash = back;
-              void kept.removeRows(own.id, [row.id]);
+              void kept.removeRows(own.id, [row.id], user?.name);
             },
           }}
         />
