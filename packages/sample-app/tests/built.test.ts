@@ -43,7 +43,6 @@ describe('as it is built', () => {
 
   test('keeps in the browser what is filled in and what is drawn', async () => {
     const page = `${server.url.href}?lang=en`;
-    const count = `document.querySelectorAll('.lane h3').length`;
     const part = (at: number): string => `a[href="#/${['database', 'board', 'flow'][at] ?? ''}"]`;
     await view.navigate(page);
     await press('[aria-label="Open: Claim an expense"]');
@@ -59,9 +58,11 @@ describe('as it is built', () => {
     // The next one can be filled in at once
     await seen(`document.querySelector('form input').value === ''`, '1');
     await seen(`document.querySelector('.form [role="status"]').textContent !== ''`, '1');
-    await click(part(2));
-    await press('[aria-label="Open: Approve an expense"]');
-    await seen(`${count} === 5`, '1');
+    // It is assigned to the team lead, and who uses the app is somebody else
+    await click(part(1));
+    await press('[aria-label="Open: Progress: Expenses"]');
+    await press('[aria-label="Open: Desk"]');
+    await seen(`document.querySelector('.form').textContent.includes('Team lead')`, '1');
     const fields = `document.querySelector('tbody td')?.textContent`;
     await click(part(0));
     // The drawing is there to look at

@@ -1,5 +1,6 @@
 /** All of it in this browser (IndexedDB). Nothing is sent. */
-import type { Design, Fresh, Migration, Row, Rows, Run, Snapshot, Store } from './store';
+import type { OldRun } from './oldRuns';
+import type { Design, Fresh, Migration, Row, Rows, Snapshot, Store } from './store';
 
 const [DESIGN, ROWS, COUNTS, RUNS] = ['design', 'rows', 'counts', 'runs'];
 const [SNAPSHOTS, MIGRATIONS] = ['snapshots', 'migrations'];
@@ -147,39 +148,24 @@ export function browserStore(name: string): Store {
       const kept = await asked<Kept[]>(all.objectStore(ROWS).getAll(ofTable(table)));
       return kept.map(plain).toSorted((a, b) => Number(a.id) - Number(b.id));
     },
-    async addRow(fresh) {
+    async writeRows(fresh, put) {
       const all = await start([ROWS, COUNTS], 'readwrite');
-      const [row] = await added(all, [fresh]);
+      put.forEach(({ table, row }) => {
+        all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
+      });
+      const rows = await added(all, fresh);
       await finished(all);
-      if (row === undefined) throw new Error('not kept');
-      return row;
-    },
-    async putRow(table, row) {
-      const all = await start([ROWS], 'readwrite');
-      all.objectStore(ROWS).put({ ...row, table } satisfies Kept);
-      await finished(all);
+      return rows;
     },
     async removeRow(table, id) {
       const all = await start([ROWS], 'readwrite');
       all.objectStore(ROWS).delete([table, id]);
       await finished(all);
     },
-    async readRuns() {
+    async oldRuns() {
       const all = await start([RUNS], 'readonly');
-      const runs = await asked<Run[]>(all.objectStore(RUNS).getAll());
+      const runs = await asked<OldRun[]>(all.objectStore(RUNS).getAll());
       return runs.toSorted((a, b) => a.at.localeCompare(b.at));
-    },
-    async putRun(run, fresh) {
-      const all = await start([RUNS, ROWS, COUNTS], 'readwrite');
-      all.objectStore(RUNS).put(run);
-      const rows = await added(all, fresh);
-      await finished(all);
-      return rows;
-    },
-    async removeRun(id) {
-      const all = await start([RUNS], 'readwrite');
-      all.objectStore(RUNS).delete(id);
-      await finished(all);
     },
   };
 }

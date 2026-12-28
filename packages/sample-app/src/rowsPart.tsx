@@ -2,7 +2,7 @@
 /** @jsxImportSource preact */
 /** The rows of a table on a board. Each can be opened on a board that says how one of them is shown, and whom the part lets do so can change them. */
 import { PencilIcon, PlusIcon } from '@najimu/icons/preact';
-import { Badge, Button, Dialog, Link, Muted, Table as Grid } from '@najimu/ui/preact';
+import { Button, Dialog, Link, Muted, Table as Grid } from '@najimu/ui/preact';
 import type { StepData } from 'meguri/preact';
 import { useState } from 'preact/hooks';
 
@@ -11,7 +11,7 @@ import { Entry } from './entry';
 import { More } from './more';
 import type { Member, Row } from './store';
 import { sortedBy, type Asked } from './summary';
-import { mainOf, nameOf, valueOf, type Field, type Library } from './tables';
+import { mainOf, nameOf, valueOf, type Library } from './tables';
 import type { Kept } from './useKept';
 import { mayEdit } from './user';
 import { EDIT, NOTHING, OPEN, say } from './words';
@@ -22,15 +22,6 @@ export type Seen = { readonly board: string; readonly table: string; readonly ro
 const STEP = 10;
 const ADD = say('Add a row', 'データを追加');
 
-function Value({ field, row, library }: { field: Field; row: Row; library: Library }) {
-  const value = valueOf(row, field);
-  const text = library.says(field, value);
-  if (field.tone === undefined) return text;
-  const tones = ['success', 'warning', 'danger'] as const;
-  const tone = tones.find((one) => one === row.values[field.tone ?? '']);
-  return <Badge {...(tone !== undefined && { tone })}>{text}</Badge>;
-}
-
 type Props = {
   title: string;
   asked: Asked;
@@ -38,12 +29,10 @@ type Props = {
   library: Library;
   kept: Pick<Kept, 'organization' | 'addRow' | 'putRow' | 'removeRows'>;
   user: Member | undefined;
-  /** The board that it is on. Left out where nothing can be opened. */
-  board: string | undefined;
   /** Where a row leads. Left out where nothing can be opened. */
   hrefFor: ((seen: Seen) => string) | undefined;
 };
-export function RowsPart({ title, asked, data, library, kept, user, board, hrefFor }: Props) {
+export function RowsPart({ title, asked, data, library, kept, user, hrefFor }: Props) {
   const [most, setMost] = useState(STEP);
   /** The row that is changed, or null for a new one. */
   const [meant, setMeant] = useState<Row | null>();
@@ -55,7 +44,7 @@ export function RowsPart({ title, asked, data, library, kept, user, board, hrefF
   const isApp = isOfApp(table.id);
   const canEdit = library.canChange(table.id) && mayEdit(kept.organization, user, data['edits']);
   const hrefOf = (row: Row): string | undefined => {
-    if (isApp) return board === undefined ? undefined : hrefOfApp(table.id, row, board);
+    if (isApp) return hrefOfApp(table.id, row);
     return opens === '' ? undefined : hrefFor?.({ board: opens, table: table.id, row: row.id });
   };
   const close = (): void => setMeant(undefined);
@@ -88,16 +77,13 @@ export function RowsPart({ title, asked, data, library, kept, user, board, hrefF
               <tr key={row.id}>
                 {shows.map((field) => {
                   const href = field === main ? hrefOf(row) : undefined;
-                  const value = <Value field={field} row={row} library={library} />;
+                  const value = library.says(field, valueOf(row, field));
                   return (
                     <td key={field.id}>
                       {href === undefined ? (
                         value
                       ) : (
-                        <Link
-                          href={href}
-                          aria-label={`${OPEN}: ${library.says(field, valueOf(row, field))}`}
-                        >
+                        <Link href={href} aria-label={`${OPEN}: ${value}`}>
                           {value}
                         </Link>
                       )}

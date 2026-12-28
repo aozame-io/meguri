@@ -32,7 +32,6 @@ ul {
 .page,
 .form,
 .settings,
-.lane,
 .account {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -225,30 +224,9 @@ fieldset {
   border-top: 1px solid var(--najimu-border);
 }
 
-/* The lanes beside each other. Where there is less room they are moved sideways */
-.lanes {
-  display: grid;
-  grid-auto-columns: minmax(240px, 1fr);
-  grid-auto-flow: column;
-  gap: var(--najimu-space-m);
-  overflow-x: auto;
-}
-
-.lane {
-  gap: var(--najimu-space-s);
-}
-
 /* The lines that somebody wrote stay */
 dd {
   white-space: pre-wrap;
-}
-
-/* What was filled in, and beside it how far it is */
-.run {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--najimu-space-l);
-  align-items: start;
 }
 
 /* In a window it needs no frame of its own */
@@ -309,10 +287,6 @@ dialog .box {
 @media (width < 800px) {
   .listed :is(th, td) {
     padding-inline: var(--najimu-space-xs);
-  }
-
-  .run {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .columns > li {

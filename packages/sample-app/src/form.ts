@@ -101,6 +101,9 @@ export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefin
         first: asks === 'yesNo' ? 'false' : '',
       };
 }
+/** Whether it can be filled in too while the board is opened on a row. Without that it shows what is there. */
+export const mayChange = ({ data }: Pick<WorkflowStep, 'data'>): boolean =>
+  data['fills'] === 'true';
 export const fieldsOn = ({ form }: Board): Field[] =>
   formOf(form).fields.flatMap((one) => fieldOf(one) ?? []);
 const buttonsOn = ({ form }: Board): FormField[] =>
@@ -132,6 +135,13 @@ export const begins = (board: Board, flow: string): boolean =>
 /** Whether something on the board is from that table. */
 export const choosesFrom = ({ form }: Board, table: string): boolean =>
   formOf(form).fields.some(({ data }) => data['table'] === table);
+
+/** For a list with little room: what is seen well enough once a row is open. It is the setting `hides` of a part. */
+export const asideIn = ({ fields }: Table): string =>
+  fields
+    .filter(({ asks, isNumbered }) => isNumbered || asks === 'long' || asks === 'yesNo')
+    .map(({ id }) => id)
+    .join(' ');
 
 const per = (title: string): string => say(`By ${title}`, `${title}ごと`);
 /** What there is to see in a table: how many, how much, by whom or what, and by month. A row opens on that board. */

@@ -27,6 +27,10 @@ export function isFor(
   const people = name === undefined || name === '' ? [] : peopleOf(organization, name);
   return people.length === 0 || user === undefined || people.some(({ id }) => id === user.id);
 }
+/** Whether a name in a row is theirs: their own, their title, or that of the unit that they are in. */
+export const isOf = (organization: Organization, user: Member | undefined, name: string): boolean =>
+  user !== undefined &&
+  (name === user.name || peopleOf(organization, name).some(({ id }) => id === user.id));
 /** Whom a part of a board lets change something: nobody, all, or those with a name. A name that nobody has lets nobody do it. */
 export const ALL = '*';
 export const mayEdit = (

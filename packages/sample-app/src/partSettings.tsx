@@ -4,12 +4,13 @@
 import { Button, Choice, Disclosure, FormField, Stack, TextField } from '@najimu/ui/preact';
 import type { FormField as Part } from 'meguri/preact';
 
-import { BUTTON, COLUMNS, fieldOf, isFromTable, isShown } from './form';
+import { BUTTON, COLUMNS, fieldOf, isFromTable, isShown, mayChange } from './form';
 import { OneOf } from './oneOf';
 import { GROUPS } from './organization';
 import type { PartProps } from './part';
 import { ShownMore } from './shownMore';
 import { ShownSettings, type ShownSettingsProps } from './shownSettings';
+import { WhenShown } from './whenShown';
 import { Who } from './who';
 import { CHOOSE, say } from './words';
 
@@ -26,7 +27,7 @@ export type PartChange = {
   readonly data?: Readonly<Record<string, string | undefined>>;
 };
 /** What is set there and changes what is seen. */
-const DETAILS = ['for', 'where', 'sort', 'hides', 'opens'];
+const DETAILS = ['for', 'where', 'sort', 'hides', 'opens', 'when', 'fills'];
 const WIDTHS = [
   [3, say('A quarter', '4 分の 1')],
   [4, say('A third', '3 分の 1')],
@@ -37,8 +38,13 @@ const WIDTHS = [
 ] as const;
 
 type Props = Pick<PartProps, 'tables' | 'library' | 'kept' | 'go'> &
-  Made & { part: Part; change: (change: PartChange) => void };
-export function PartSettings({ part, change, tables, library, kept, go, ...made }: Props) {
+  Made & {
+    part: Part;
+    /** The names of the fields on the board. */
+    titles: readonly string[];
+    change: (change: PartChange) => void;
+  };
+export function PartSettings({ part, titles, change, tables, library, kept, go, ...made }: Props) {
   const { boards, flows, organization } = kept;
   const { onFlow, onTable, onBoard } = made;
   const { kind, text, data, span } = part;
@@ -145,6 +151,19 @@ export function PartSettings({ part, change, tables, library, kept, go, ...made 
       >
         <Stack gap="m">
           {isFromTable(part) && <ShownMore {...shown} />}
+          {kind === BUTTON && <WhenShown titles={titles} data={data} onChange={shown.onChange} />}
+          {field !== undefined && (
+            <Choice
+              type="checkbox"
+              checked={mayChange(part)}
+              onChange={() => change({ data: { fills: mayChange(part) ? undefined : 'true' } })}
+            >
+              {say(
+                'Can be changed too when a row is open here',
+                'データを開いたときも、ここで書き換えられる',
+              )}
+            </Choice>
+          )}
           {organization.members.length > 0 && (
             <Who
               key={part.id}

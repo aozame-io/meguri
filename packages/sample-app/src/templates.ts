@@ -1,13 +1,14 @@
-/** What is wanted often, ready to be used. A template leaves a board, a flow and a table like any others. */
+/** What is wanted often, ready to be used. A template leaves boards, flows and a table like any others. */
 import type { Diagram } from 'meguri/preact';
 
-import { FLOW, SEEN, SENT } from './appTables';
-import { freeTitle } from './design';
+import { approvalFor, newIds } from './approvalBoards';
+import { withColumns } from './approvals';
+import { freeTitle, withTableFor } from './design';
 import { flowFrom } from './flow';
-import { boardOf, BUTTON } from './form';
-import { newTable } from './make';
+import { asideIn, boardOf, BUTTON } from './form';
+import { wayOver } from './seedFlows';
 import type { Organization } from './store';
-import type { Asks, Table } from './tables';
+import { tablesOf, type Asks, type Table } from './tables';
 import type { Kept } from './useKept';
 import { say } from './words';
 
@@ -72,7 +73,20 @@ const approverIn = ({ members }: Organization): string =>
   members.find(({ title }) => title !== undefined && title !== '')?.title ??
   say('Approver', '承認者');
 
-const boardFor = ({ fields, text, name }: Template, flow: string): Diagram =>
+const boardFor = (
+  { fields, text }: Template,
+  {
+    flow,
+    table,
+    hides,
+    check,
+  }: {
+    flow: string;
+    table: string;
+    hides: string;
+    check: string | undefined;
+  },
+): Diagram =>
   boardOf(
     [
       ...fields.map(({ title, asks, isLoose }, i) => ({
@@ -86,9 +100,8 @@ const boardFor = ({ fields, text, name }: Template, flow: string): Diagram =>
       {
         id: 'sent',
         kind: 'rows',
-        text: say(`Sent: ${name}`, 'これまでの分'),
-        // Of which flow they are is the same for all
-        data: { table: SENT, hides: `${SEEN[SENT]} ${FLOW}`, where: FLOW, is: flow },
+        text: say('So far', 'これまでの分'),
+        data: { table, hides, ...(check !== undefined && { opens: check }) },
         span: 2,
       },
     ],
@@ -103,18 +116,42 @@ export function fromTemplate(
 ): void {
   const { name, fields, isApproved } = template;
   const flow = crypto.randomUUID();
-  const table = newTable(
-    kept,
-    tables,
-    name,
+  const { flows, boards } = kept;
+  const made = withTableFor(
+    kept.database,
+    freeTitle(name, tables),
     fields.map(({ title, asks }) => ({ title, asks, refers: undefined })),
   );
-  kept.changeFlow(flow, {
-    name: freeTitle(name, Object.values(kept.flows)),
-    drawing: flowFrom(table, isApproved ? approverIn(kept.organization) : undefined),
+  const { id } = made;
+  const fill = (hides: string, check?: string): void =>
+    kept.changeBoard(board, {
+      name: freeTitle(name, Object.values(boards)),
+      form: boardFor(template, { flow, table: id, hides, check }),
+    });
+  if (!isApproved) {
+    kept.changeDatabase(made.database);
+    kept.changeFlow(flow, { name: freeTitle(name, Object.values(flows)), drawing: flowFrom(id) });
+    fill('');
+    return;
+  }
+  const { database, columns } = withColumns(made.database, id);
+  const table = tablesOf(database).find((one) => one.id === id);
+  if (table === undefined) return;
+  kept.changeDatabase(database);
+  const ids = newIds();
+  const approval = approvalFor(table, {
+    columns,
+    ways: [wayOver(id, approverIn(kept.organization))],
+    ids,
   });
-  kept.changeBoard(board, {
-    name: freeTitle(name, Object.values(kept.boards)),
-    form: boardFor(template, flow),
-  });
+  const [drawing = flowFrom(id)] = approval.asks;
+  // The board comes first in the list, and behind it what belongs to it
+  fill(asideIn(table), ids.check);
+  Object.entries({ [flow]: { name: approval.names.ask, drawing }, ...approval.flows }).forEach(
+    ([one, own]) =>
+      kept.changeFlow(one, { ...own, name: freeTitle(own.name, Object.values(flows)) }),
+  );
+  Object.entries(approval.boards).forEach(([one, own]) =>
+    kept.changeBoard(one, { ...own, name: freeTitle(own.name, Object.values(boards)) }),
+  );
 }

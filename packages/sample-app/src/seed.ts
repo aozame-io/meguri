@@ -1,23 +1,24 @@
 /** What is there at the first start, to try the app on: expenses of a small company. */
-import { diagramFromText, workflowOf, writeDiagram } from 'meguri/preact';
+import { diagramFromText, writeDiagram } from 'meguri/preact';
 
-import { dashboardFor } from './form';
+import { approvalFor } from './approvalBoards';
+import { STATES } from './approvals';
 import { PEOPLE_BOARD } from './route';
-import { boardForYou, boardOfExpenses, boardOfPeople, peopleIn, PEOPLE_NAME } from './seedBoards';
-import { flowOfUrgent, longFlow, URGENT_NAME } from './seedFlows';
+import {
+  boardForYou,
+  boardOfExpenses,
+  boardOfPeople,
+  boardOfSummary,
+  peopleIn,
+  PEOPLE_NAME,
+} from './seedBoards';
+import { longWay, urgentWay } from './seedFlows';
 import { FIRST_TABLES, noteOf } from './seedTables';
-import type { Said, Store, Values } from './store';
-import { tablesOf, type Table } from './tables';
+import type { Store, Values } from './store';
+import { nowHere, tablesOf, type Table } from './tables';
 import { VERSION } from './upgrade';
-import { say, YES } from './words';
-
-/** What stands on each of the first cards. */
-type Claim = {
-  /** For the fields `title`, `member`, `category` and `amount`: the value, and what is seen of it. */
-  readonly said: readonly (readonly [value: string, text?: string])[];
-  readonly approvals?: number;
-  readonly isReturned?: boolean;
-};
+import { say } from './words';
+import { asDrawings, asForms } from './written';
 
 /** What was kept in the months before: for what, who, which category, how much, and how many months ago. */
 const PAST: readonly (readonly [string, string, string, number, number])[] = [
@@ -68,6 +69,44 @@ export async function seed(store: Store): Promise<void> {
     say('Books', '書籍'),
     say('Equipment', '備品'),
   ];
+  const [lead, day] = [say('Team lead', 'チームリーダー'), nowHere().slice(0, 10)];
+  /** What is on its way: for what, who, which category, how much, when, with a receipt, a note, how it stands, who has it now, and what they say. */
+  const claims = [
+    [
+      say('Train to Osaka', '大阪出張の新幹線'),
+      '2',
+      '1',
+      say('280', '28000'),
+      day,
+      'true',
+      '',
+      STATES.waits,
+      say('Director', '部長'),
+    ],
+    [
+      say('Book on type', '書体の本'),
+      '3',
+      '2',
+      say('32', '3200'),
+      day,
+      'true',
+      '',
+      STATES.waits,
+      lead,
+    ],
+    [
+      say('Monitor', 'モニター'),
+      '1',
+      '3',
+      say('450', '45000'),
+      day,
+      'true',
+      '',
+      STATES.back,
+      aya,
+      say('Which one is it?', '型番も書いてください。'),
+    ],
+  ];
   const rows: (readonly [Table, readonly string[]])[] = [
     [units, [say('The company', '全社')]],
     [units, [say('Sales', '営業'), '1']],
@@ -82,101 +121,63 @@ export async function seed(store: Store): Promise<void> {
       ([title, member, category, amount, months]) =>
         [
           expenses,
-          [title, member, category, String(amount * UNIT), dayBefore(months), 'true'],
+          [
+            title,
+            member,
+            category,
+            String(amount * UNIT),
+            dayBefore(months),
+            'true',
+            '',
+            STATES.done,
+          ],
         ] as const,
     ),
+    ...claims.map((claim) => [expenses, claim] as const),
   ];
-  // One after another, as each gets the next number
-  await rows.reduce(async (before, [table, values]) => {
-    await before;
-    await store.addRow({ table: table.id, values: rowIn(table, values) });
-  }, Promise.resolve());
+  await store.writeRows(
+    rows.map(([table, values]) => ({ table: table.id, values: rowIn(table, values) })),
+    [],
+  );
 
-  const flow = longFlow(expenses.id);
-  const claims: Claim[] = [
-    {
-      said: [
-        [say('Train to Osaka', '大阪出張の新幹線')],
-        ['2', mika],
-        ['1', travel],
-        [say('280', '28000')],
-      ],
-      approvals: 1,
-    },
-    { said: [[say('Book on type', '書体の本')], ['3', ken], ['2', books], [say('32', '3200')]] },
-    {
-      said: [[say('Monitor', 'モニター')], ['1', aya], ['3', equipment], [say('450', '45000')]],
-      isReturned: true,
-    },
-    {
-      said: [
-        [say('Bus to a client', '取引先へのバス代')],
-        ['2', mika],
-        ['1', travel],
-        [say('4', '440')],
-      ],
-      approvals: 1,
-    },
-  ];
-  const day = new Date().toISOString().slice(0, 10);
-  const names = ['title', 'member', 'category', 'amount'];
-  const [, title, member, category, amount, date, receipt] = expenses.fields;
-  const columns = [title, member, category, amount];
-  await claims.reduce(async (before, { said, approvals = 0, isReturned = false }, i) => {
-    await before;
-    const own = said.map(([value, text = value], at): Said => ({
-      id: names[at] ?? '',
-      title: columns[at]?.title ?? '',
-      value,
-      text,
-    }));
-    const all: Said[] = [
-      ...own,
-      { id: 'day', title: date?.title ?? '', value: day, text: day },
-      { id: 'receipt', title: receipt?.title ?? '', value: 'true', text: YES },
-    ];
-    // The last one is done: it was not much
-    const isDone = i === claims.length - 1;
-    const values = rowIn(
-      expenses,
-      all.map(({ value }) => value),
-    );
-    await store.putRun(
-      {
-        id: `claim-${i}`,
-        at: new Date(Date.now() - (claims.length - i) * 60_000).toISOString(),
-        by: own[1]?.text,
-        board: 'claims',
-        flow: 'approvals',
-        said: all,
-        way: workflowOf(flow),
-        approvals,
-        saved: isDone ? ['save'] : [],
-        isReturned,
-      },
-      isDone ? [{ table: expenses.id, values }] : [],
-    );
-  }, Promise.resolve());
   const people = peopleIn(units, members);
+  const [state = '', turn = '', comment = ''] = expenses.fields.slice(-3).map(({ id }) => id);
+  const columns = { state, turn, comment, by: expenses.fields[2]?.id ?? '', isAsked: true };
+  const check = 'check';
+  const made = approvalFor(expenses, {
+    columns,
+    ways: [longWay(expenses.id), urgentWay(expenses.id)],
+    ids: { approve: 'approve', back: 'back', again: 'again', check, progress: 'progress' },
+  });
+  const [ask, urgent] = made.asks;
+  if (ask === undefined || urgent === undefined) throw new Error('the first flows are not there');
   await store.writeDesign({
     version: VERSION,
     database: writeDiagram(database),
     people,
     boards: {
-      you: { name: say('For you', 'マイページ'), form: boardForYou(expenses) },
+      you: {
+        name: say('For you', 'マイページ'),
+        form: boardForYou(expenses, { state, turn, check }),
+      },
       claims: {
         name: say('Claim an expense', '経費の申請'),
         form: boardOfExpenses(members.id, categories.id),
       },
+      ...asForms(made.boards),
       summary: {
         name: say('Expenses at a glance', '経費のまとめ'),
-        form: writeDiagram(dashboardFor(expenses, [], 'claims')),
+        form: boardOfSummary(expenses, { state, check }),
       },
       [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople(people) },
     },
-    flows: {
-      approvals: { name: say('Approve an expense', '経費の承認'), drawing: writeDiagram(flow) },
-      urgent: { name: URGENT_NAME, drawing: flowOfUrgent(expenses.id) },
-    },
+    flows: asDrawings({
+      approvals: { name: made.names.ask, drawing: ask },
+      urgent: {
+        name: say('Expenses: ask urgently', '経費：急ぎで申請する'),
+        drawing: urgent,
+      },
+      ...made.flows,
+    }),
   });
 }

@@ -49,11 +49,10 @@ type Props = {
   library: Library;
   kept: Pick<Kept, 'boards' | 'organization' | 'addRow' | 'putRow' | 'removeRows'>;
   user: Member | undefined;
-  /** The board that it is on. Left out while that is put together: nothing is opened from there. */
-  board?: string;
+  /** Where a row leads. Left out while a board is put together: nothing is opened from there. */
   hrefFor?: (seen: Seen) => string;
 };
-export function Shown({ part: { kind, text, data }, library, kept, user, board, hrefFor }: Props) {
+export function Shown({ part: { kind, text, data }, library, kept, user, hrefFor }: Props) {
   const asked = useMemo(() => askedBy(data, library.sources), [data, library]);
   const chart = useMemo(
     () => (kind === 'chart' ? chartOf(asked, data['as'], library) : undefined),
@@ -82,7 +81,6 @@ export function Shown({ part: { kind, text, data }, library, kept, user, board, 
           library={library}
           kept={kept}
           user={user}
-          board={board}
           hrefFor={Object.hasOwn(kept.boards, data['opens'] ?? '') ? hrefFor : undefined}
         />
       )}

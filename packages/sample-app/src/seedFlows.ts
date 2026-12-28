@@ -1,60 +1,47 @@
-/** The flows of the first start. */
-import { writeDiagram, type Diagram } from 'meguri/preact';
-
-import { drawn } from './flow';
+/** Who approves an expense of the first start, one after another. approvals.ts makes the flows out of that. */
+import { APPROVAL, type Way } from './approvals';
 import { noteOf } from './seedTables';
 import { NO, say, YES } from './words';
 
 const LIMIT = say('100', '10000');
-const AMOUNT = noteOf('COLUMN expenses.amount');
 const DIRECTOR = { approver: say('Director', '部長') };
 
-export const longFlow = (table: string): Diagram =>
-  drawn({
-    steps: [
-      { id: 'start', kind: 'request' },
-      { id: 'lead', kind: 'approval', data: { approver: say('Team lead', 'チームリーダー') } },
-      { id: 'large', kind: 'condition', data: { field: AMOUNT, over: LIMIT } },
-      { id: 'director', kind: 'approval', data: DIRECTOR },
-      { id: 'save', kind: 'save', data: { table } },
-      { id: 'done', kind: 'end' },
-    ],
-    lines: [
-      { id: 'line-1', from: 'start', to: 'lead' },
-      { id: 'line-2', from: 'lead', to: 'large' },
-      { id: 'line-3', from: 'large', to: 'director', text: YES },
-      { id: 'line-4', from: 'large', to: 'save', text: NO },
-      { id: 'line-5', from: 'director', to: 'save' },
-      { id: 'line-6', from: 'save', to: 'done' },
-    ],
-  });
-export const shortFlow = (table: string): Diagram =>
-  drawn({
-    steps: [
-      { id: 'start', kind: 'request' },
-      { id: 'save', kind: 'save', data: { table } },
-      { id: 'done', kind: 'end' },
-    ],
-    lines: [
-      { id: 'line-1', from: 'start', to: 'save' },
-      { id: 'line-2', from: 'save', to: 'done' },
-    ],
-  });
+/** The first of the approvers, and from some amount on the director too. */
+export const longWay = (table: string): Way => ({
+  steps: [
+    { id: 'start', kind: 'request' },
+    { id: 'lead', kind: APPROVAL, data: { approver: say('Team lead', 'チームリーダー') } },
+    {
+      id: 'large',
+      kind: 'condition',
+      data: { field: noteOf('COLUMN expenses.amount'), over: LIMIT },
+    },
+    { id: 'director', kind: APPROVAL, data: DIRECTOR },
+    { id: 'save', kind: 'save', data: { table } },
+    { id: 'done', kind: 'end' },
+  ],
+  lines: [
+    { from: 'start', to: 'lead' },
+    { from: 'lead', to: 'large' },
+    { from: 'large', to: 'director', text: YES },
+    { from: 'large', to: 'save', text: NO },
+    { from: 'director', to: 'save' },
+    { from: 'save', to: 'done' },
+  ],
+});
+/** One approver, and it is kept. */
+export const wayOver = (table: string, approver: string): Way => ({
+  steps: [
+    { id: 'start', kind: 'request' },
+    { id: 'approver', kind: APPROVAL, data: { approver } },
+    { id: 'save', kind: 'save', data: { table } },
+    { id: 'done', kind: 'end' },
+  ],
+  lines: [
+    { from: 'start', to: 'approver' },
+    { from: 'approver', to: 'save' },
+    { from: 'save', to: 'done' },
+  ],
+});
 /** The other one for an expense: another button of the same board begins it. */
-export const URGENT_NAME = say('Approve an urgent expense', '急ぎの経費の承認');
-export const flowOfUrgent = (table: string): string =>
-  writeDiagram(
-    drawn({
-      steps: [
-        { id: 'start', kind: 'request' },
-        { id: 'director', kind: 'approval', data: DIRECTOR },
-        { id: 'save', kind: 'save', data: { table } },
-        { id: 'done', kind: 'end' },
-      ],
-      lines: [
-        { id: 'line-1', from: 'start', to: 'director' },
-        { id: 'line-2', from: 'director', to: 'save' },
-        { id: 'line-3', from: 'save', to: 'done' },
-      ],
-    }),
-  );
+export const urgentWay = (table: string): Way => wayOver(table, DIRECTOR.approver);

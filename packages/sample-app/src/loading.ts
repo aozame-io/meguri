@@ -3,7 +3,7 @@ import { readDiagram, writeDiagram, type Diagram } from 'meguri/preact';
 
 import { firstMigration } from './migrations';
 import { seed } from './seed';
-import type { Design, Migration, People, Rows, Run, Snapshot, Store, View } from './store';
+import type { Design, Migration, People, Rows, Snapshot, Store, View } from './store';
 import { tablesOf } from './tables';
 import { upgrade, VERSION } from './upgrade';
 
@@ -27,7 +27,6 @@ export type Drawings = {
 };
 export type Loaded = Drawings & {
   readonly rows: Rows;
-  readonly runs: readonly Run[];
   readonly snapshots: readonly Snapshot[];
   /** All that ever were, from the oldest on. */
   readonly migrations: readonly Migration[];
@@ -80,7 +79,7 @@ export async function load(store: Store): Promise<Loaded> {
   const kept = await store.readDesign();
   if (kept === undefined) throw new Error('nothing was kept');
   const design = await upgrade(store, await begun(store, kept));
-  const [database, boards, flows, runs, snapshots, migrations] = await Promise.all([
+  const [database, boards, flows, snapshots, migrations] = await Promise.all([
     readDiagram(design.database),
     eachOf(design.boards, async ({ name, form }): Promise<Board> => ({
       name,
@@ -90,7 +89,6 @@ export async function load(store: Store): Promise<Loaded> {
       name,
       drawing: await readDiagram(drawing),
     })),
-    store.readRuns(),
     store.readSnapshots(),
     store.readMigrations(),
   ]);
@@ -100,5 +98,5 @@ export async function load(store: Store): Promise<Loaded> {
   const { people, views = {}, code, applied = [] } = design;
   const draft = design.draft === undefined ? undefined : await readDiagram(design.draft);
   const drawings = { database, draft, code, boards, flows, views, people, applied };
-  return { ...drawings, rows: Object.fromEntries(rows), runs, snapshots, migrations };
+  return { ...drawings, rows: Object.fromEntries(rows), snapshots, migrations };
 }

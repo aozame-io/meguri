@@ -1,8 +1,9 @@
 /** The boards of the first start. */
 import { readDiagram, writeDiagram } from 'meguri/preact';
 
-import { BOARDS, BY, SEEN, SENT, WHO } from './appTables';
-import { boardOf, BUTTON, partsOf, TREE } from './form';
+import { STATES } from './approvals';
+import { BOARDS } from './appTables';
+import { asideIn, boardOf, BUTTON, dashboardFor, partsOf, TREE } from './form';
 import { noteOf } from './seedTables';
 import type { People } from './store';
 import { ME, type Table } from './tables';
@@ -95,53 +96,74 @@ export const listsOf = ({ units, members }: People, id = 'people'): Part[] => [
 export const boardOfPeople = (people: People): string =>
   boardWith([chartOf(people), ...listsOf(people)]);
 
-/** The boards that who uses the app can send. */
-export const FORMS: Part = {
+/** All that there is to open. */
+const FORMS: Part = {
   id: 'forms',
   kind: 'rows',
-  text: say('Forms', '申請書'),
-  data: { table: BOARDS, hides: SEEN[BOARDS], where: WHO, is: ME },
+  text: say('Boards', 'ボード'),
+  data: { table: BOARDS },
   span: 2,
 };
+/** The part with only those that are approved: the others are not spent yet. */
+const approved = (part: Part, state: string): Part => ({
+  ...part,
+  data: { ...part.data, where: state, is: STATES.done },
+});
+/** What was spent. A row opens on the board on which it is approved. */
+export const boardOfSummary = (
+  table: Table,
+  { state, check }: { state: string; check: string },
+): string =>
+  writeDiagram(
+    boardOf(partsOf(dashboardFor(table, [], check)).map((part) => approved(part, state))),
+  );
 /** What is different for each one who looks at it. The last part is only for one of them. */
-export const boardForYou = ({ id, fields }: Table): string => {
-  const [member, category, amount] = fields.slice(2);
+export const boardForYou = (
+  table: Table,
+  { state, turn, check }: { state: string; turn: string; check: string },
+): string => {
+  const { id, fields } = table;
+  const [member, category, amount, day] = fields.slice(2);
+  // As few as there is room for on a phone
+  const hides = `${asideIn(table)} ${category?.id ?? ''} ${day?.id ?? ''}`;
   return boardWith([
-    FORMS,
     {
       id: 'waiting',
       kind: 'rows',
-      text: say('Waits for you', '自分の判定待ち'),
-      data: { table: SENT, hides: SEEN[SENT], where: WHO, is: ME },
-      span: 2,
-    },
-    {
-      id: 'mine',
-      kind: 'rows',
-      text: say('Sent by you', '自分が送信したもの'),
-      data: { table: SENT, hides: `${SEEN[SENT]} ${BY}`, where: BY, is: ME },
+      text: say('Assigned to you', '自分の担当'),
+      data: { table: id, where: turn, is: ME, opens: check, hides: `${hides} ${turn}` },
       span: 2,
     },
     {
       id: 'own',
       kind: 'rows',
       text: say('Your expenses', '自分の経費'),
-      data: { table: id, where: member?.id ?? '', is: ME, opens: 'claims' },
-      span: 2,
-    },
-    {
-      id: 'all',
-      kind: 'chart',
-      text: say('Expenses of all, for the director', '全員の経費（部長だけに見える）'),
       data: {
         table: id,
-        way: 'sum',
-        of: amount?.id ?? '',
-        by: category?.id ?? '',
-        as: 'bar',
-        for: say('Director', '部長'),
+        where: member?.id ?? '',
+        is: ME,
+        opens: check,
+        hides: `${hides} ${member?.id ?? ''}`,
       },
       span: 2,
     },
+    FORMS,
+    approved(
+      {
+        id: 'all',
+        kind: 'chart',
+        text: say('Expenses of all, for the director', '全員の経費（部長だけに見える）'),
+        data: {
+          table: id,
+          way: 'sum',
+          of: amount?.id ?? '',
+          by: category?.id ?? '',
+          as: 'bar',
+          for: say('Director', '部長'),
+        },
+        span: 2,
+      },
+      state,
+    ),
   ]);
 };

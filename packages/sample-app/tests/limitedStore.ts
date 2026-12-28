@@ -3,7 +3,7 @@
  * batch, which can stop half way, 100 items and 4 MB in a transaction, 400 KB in an item. That the app works with it shows that
  * `Store` asks for no more. It is no connection to DynamoDB, but one could go the same way.
  */
-import type { Design, Fresh, Migration, Row, Run, Snapshot, Store } from '../src/store';
+import type { Design, Fresh, Migration, Row, Snapshot, Store } from '../src/store';
 
 const [BATCH, TOGETHER, ITEM, REQUEST] = [25, 100, 400_000, 4_000_000];
 const sizeOf = (text: string): number => new TextEncoder().encode(text).length;
@@ -118,7 +118,10 @@ export function limitedStore() {
   type Taken = { readonly rows: string; readonly snapshot: string };
   const countOf = (table: string): Promise<number | undefined> => db.get(`count/${table}`);
   /** What is new comes with its numbers. If somebody took one of them since, or the tables changed, nothing is written. */
-  const add = async (fresh: readonly Fresh[], more: readonly Write[] = []): Promise<Row[]> => {
+  const add = async (
+    fresh: readonly Fresh[],
+    put: readonly { readonly table: string; readonly row: Row }[],
+  ): Promise<Row[]> => {
     const { rows, same } = await headNow();
     const tables = [...new Set(fresh.map(({ table }) => table))];
     const before = await Promise.all(
@@ -132,7 +135,7 @@ export function limitedStore() {
     });
     await db.transact(
       [
-        ...more,
+        ...put.map(({ table, row }) => ({ key: rowKey(rows, table, row.id), value: row })),
         ...made.map(({ table, row }) => ({ key: rowKey(rows, table, row.id), value: row })),
         ...[...counts].map(([table, value]) => ({ key: `count/${table}`, value })),
       ],
@@ -221,23 +224,11 @@ export function limitedStore() {
       const all = await db.query(`row/${rows}/${table}/`);
       return all.map(({ value }) => value as Row);
     },
-    async addRow(fresh) {
-      const [row] = await add([fresh]);
-      if (row === undefined) throw new Error('not kept');
-      return row;
-    },
-    async putRow(table, row) {
-      const { rows, same } = await headNow();
-      await db.transact([{ key: rowKey(rows, table, row.id), value: row }], [same]);
-    },
     async removeRow(table, id) {
       const { rows, same } = await headNow();
       await db.transact([{ key: rowKey(rows, table, id) }], [same]);
     },
-    readRuns: () => listed<Run>('run', (a, b) => a.at.localeCompare(b.at)),
-    putRun: async (run, fresh) =>
-      add(fresh, [{ key: `run/${run.id}`, value: await putLarge(run) }]),
-    removeRun: (id) => db.transact([{ key: `run/${id}` }]),
+    writeRows: add,
   };
   return { store, state };
 }
