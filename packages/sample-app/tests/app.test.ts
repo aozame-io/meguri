@@ -9,7 +9,6 @@ import { memoryStore } from './memoryStore';
 describe('with any store', () => {
   setupDom();
   afterEach(clear);
-  const follow = (): Promise<void> => press('Flows', 'Open: Approve an expense');
   const choice = (text: string): HTMLElement => {
     const label = all('.account label').find(({ textContent }) => textContent === text);
     const field = label?.querySelector('input') ?? all(`.account [title="${text}"]`)[0];
@@ -21,37 +20,43 @@ describe('with any store', () => {
     choice(text).click();
     await flush();
   };
-  const lanes = (): string[] =>
-    all('.lane').map(
-      (lane) => `${lane.getAttribute('aria-label')}: ${lane.querySelectorAll('h3').length}`,
-    );
+  const status = (): string => one('.form [role="status"]').textContent;
+  const buttons = (): string[] =>
+    all('.form button')
+      // The list that it was opened from stays where it is, out of sight
+      .filter((found) => found.closest('[hidden]') === null)
+      .map(({ textContent }) => textContent);
 
-  test('a card goes on when it is approved, and comes back when it is sent back', async () => {
+  test('what waits is approved or sent back on a board, by whom it is assigned to', async () => {
     const { again } = await start();
-    await follow();
-    const first = ['Sent back: 1', 'Waits for Team lead: 1', 'Waits for Director: 1', 'Done: 1'];
-    expect(lanes()).toEqual(first);
+    // Its buttons only change what is there, so it begins with that
+    await press('Open: Approve: Expenses');
     await press('Open: Train to Osaka');
-    button('Approve as Director').click();
-    await waitFor(() => one('[role="status"]').textContent === 'Done');
-    await press('Back');
-    expect(lanes().slice(2)).toEqual(['Waits for Director: 0', 'Done: 2']);
-    await press('Open: Book on type');
-    // It waits for somebody else than who uses the app now
-    expect(all('button').map(({ textContent }) => textContent)).not.toContain('Send back');
-    expect(one('.page').textContent).toContain('It can be approved by: Mika Sato.');
+    expect(buttons()).toEqual(['Approve', 'Send back']);
+    button('Approve').click();
+    await waitFor(() => status() === 'Changed.');
+    expect(buttons()).toEqual([]);
+    expect(one('.form').textContent).toContain('StateApproved');
+    await press('Back', 'Open: Book on type');
+    // It is assigned to somebody else than who uses the app now
+    expect(buttons()).toEqual([]);
     await use('Mika Sato (Team lead)');
+    const comment = one('.form textarea') as HTMLTextAreaElement;
+    comment.value = 'For whom?';
     button('Send back').click();
-    await waitFor(() => one('[role="status"]').textContent === 'Sent back');
-    const { rows, runs } = await again();
-    expect(runs.filter(({ isReturned }) => isReturned)).toHaveLength(2);
-    // It says who did it
-    expect(runs.find(({ id }) => id === 'claim-0')).toMatchObject({
-      by: 'Mika Sato',
-      approvedBy: ['Aya Mori'],
-    });
-    // The one that is through is kept in the database, beside the one that was there
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 3, 10]);
+    await waitFor(() => status() === 'Changed.');
+    const { rows } = await again();
+    const own = Object.values(rows).flatMap((kept) =>
+      kept.filter(({ values }) => Object.values(values).includes('Book on type')),
+    );
+    expect(own.map(({ by }) => by)).toEqual(['Mika Sato']);
+    expect(Object.values(own[0]?.values ?? {}).slice(-3)).toEqual([
+      'Sent back',
+      'Ken Ito',
+      'For whom?',
+    ]);
+    // Nothing was added anywhere
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 3, 11]);
   });
 
   const fill = (texts: readonly string[]): void =>
@@ -75,10 +80,11 @@ describe('with any store', () => {
     });
     (one('.form input[type="date"]') as HTMLInputElement).value = '2026-12-01';
     button('Claim it').click();
-    const told = 'It waits for Team lead to approve it.';
-    await waitFor(() => one('.form [role="status"]').textContent === told);
-    const { runs } = await again();
-    expect(runs).toHaveLength(5);
+    await waitFor(() => status() === 'Saved in Expenses.');
+    const { rows } = await again();
+    const values = Object.values(rows).at(-1)?.at(-1)?.values ?? {};
+    // What nobody was asked for comes from the flow
+    expect(Object.values(values).slice(-3)).toEqual(['Waits for approval', 'Team lead', '']);
   });
 
   test('each part makes the others, and a flow goes without a board', async () => {
@@ -114,13 +120,19 @@ describe('with any store', () => {
     button('Go').click();
     await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
     await press('Flows');
-    expect(titles()).toEqual(['Approve an expense', 'Approve an urgent expense', 'New table']);
+    expect(titles()).toEqual([
+      'Expenses: ask',
+      'Expenses: ask urgently',
+      'Expenses: approve',
+      'Expenses: send back',
+      'Expenses: ask again',
+      'New table',
+    ]);
     await press('Open: New table');
     await press('Begin it here');
     fill(['Second', '']);
     button('Go').click();
-    await waitFor(() => all('.lane').length > 0);
-    expect(lanes()).toEqual(['Done: 2']);
+    await waitFor(() => all('.maker').length > 0);
     await press('DB');
     const made = all('tbody tr').find(({ textContent }) => textContent.startsWith('New table'));
     expect(made?.textContent).toContain('2');
@@ -151,12 +163,18 @@ describe('with any store', () => {
     expect(heading()).toBe('Bus to a client');
     const said = all('dl').map(({ textContent }) => textContent);
     expect(said).toContain('What was it forBus to a client');
-    expect(said).toContain('WhoMika Sato');
+    expect(said).toContain('Requested byMika Sato');
+    // A row can be changed by hand as well
+    await press('Edit');
+    const field = one('.page form input') as HTMLInputElement;
+    field.value = 'Bus and train';
+    await press('Save');
+    await waitFor(() => heading() === 'Bus and train');
     await press('Back');
     expect(heading()).toBe('Expenses at a glance');
   });
 
-  test('a board goes by who uses the app: what waits for them, what they sent, and what is only for some', async () => {
+  test('a board goes by who uses the app: what they have to do, what is theirs, and what is only for some', async () => {
     await start();
     await press('Open: For you');
     const parts = (): string[] =>
@@ -165,27 +183,27 @@ describe('with any store', () => {
           .map((el) => el?.textContent)
           .join(' | '),
       );
+    const boards =
+      'Boards | For you | Claim an expense | Approve: Expenses | Progress: Expenses | Expenses at a glance | Organization';
     expect(parts()).toEqual([
-      'Forms | Claim an expense',
-      'Waits for you | Train to Osaka',
-      'Sent by you | Monitor',
-      'Your expenses | Book on tests | Train to Sendai | Keyboard',
+      'Assigned to you | Monitor | Train to Osaka',
+      'Your expenses | Monitor | Book on tests | Train to Sendai | Keyboard',
+      boards,
       'Expenses of all, for the director',
     ]);
     await use('Mika Sato (Team lead)');
     expect(parts()).toEqual([
-      'Forms | Claim an expense',
-      'Waits for you | Book on type',
-      'Sent by you | Bus to a client | Train to Osaka',
-      'Your expenses | Bus to a client | Bus to a client | Train to Nagoya',
+      'Assigned to you | Book on type',
+      'Your expenses | Train to Osaka | Bus to a client | Train to Nagoya',
+      boards,
     ]);
     // It is approved from there, and the way back leads to the board
     await press('Open: Book on type');
-    button('Approve as Team lead').click();
-    await waitFor(() => one('[role="status"]').textContent === 'Done');
+    button('Approve').click();
+    await waitFor(() => status() === 'Changed.');
     await press('Back');
     expect(heading()).toBe('For you');
-    expect(parts()[1]).toBe('Waits for you');
+    expect(parts()[0]).toBe('Assigned to you');
     await press('Open: Claim an expense');
     expect(heading()).toBe('Claim an expense');
   });
@@ -214,19 +232,19 @@ describe('with any store', () => {
     const kept = memoryStore();
     await start(kept);
     const { state } = kept;
-    await follow();
+    await press('Open: Approve: Expenses');
     const hasFailed = (): boolean => one('main').textContent.includes('could not be kept');
     const told = spyOn(console, 'error').mockImplementation(() => undefined);
     state.isBroken = true;
     await press('Open: Train to Osaka');
-    button('Approve as Director').click();
+    button('Approve').click();
     await waitFor(() => hasFailed());
     await flush();
-    expect(one('[role="status"]').textContent).toBe('Waits for Director');
+    expect(one('.form').textContent).toContain('StateWaits for approval');
     state.isBroken = false;
-    button('Approve as Director').click();
+    button('Approve').click();
     await waitFor(() => !hasFailed());
-    expect(one('[role="status"]').textContent).toBe('Done');
+    await waitFor(() => one('.form').textContent.includes('StateApproved'));
     told.mockRestore();
   });
 });

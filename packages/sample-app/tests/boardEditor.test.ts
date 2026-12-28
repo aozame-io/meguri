@@ -44,7 +44,7 @@ test('a new board and a new flow open to be edited at once', async () => {
   await press('Flows');
   await press('New', 'A flow');
   expect(heading()).toBe('New flow');
-  expect(one('.settings').textContent).toContain('Choose the table to save in.');
+  expect(one('.settings').textContent).toContain('Choose the table to write in.');
 });
 
 test('the same can be made anew on each page, in the same order', async () => {

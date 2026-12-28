@@ -1,4 +1,5 @@
 /** What the app kept with version 7: people beside the database, and parts of boards for one thing each. */
+import type { OldRun } from '../src/oldRuns';
 import type { Design, Organization } from '../src/store';
 import { memoryStore } from './memoryStore';
 
@@ -24,23 +25,31 @@ export const PEOPLE: Organization = {
   ],
 };
 
-export async function keptBefore(more: Partial<Design> = {}) {
-  const [meguri, { tablesOf }, { shortFlow, longFlow }] = await Promise.all([
+export async function keptBefore(more: Partial<Design> = {}, runs: readonly OldRun[] = []) {
+  const [meguri, { tablesOf }, { longWay }, { drawn, flowFrom }] = await Promise.all([
     import('meguri/preact'),
     import('../src/tables'),
     import('../src/seedFlows'),
+    import('../src/flow'),
   ]);
-  const kept = memoryStore();
+  const kept = memoryStore(runs);
   const { store } = kept;
   const database = meguri.diagramFromText(TABLES);
   const [members, categories, expenses] = tablesOf(database);
   if (members === undefined || categories === undefined || expenses === undefined)
     throw new Error('there are no tables');
   const add = (table: typeof members, values: readonly string[]) =>
-    store.addRow({
-      table: table.id,
-      values: Object.fromEntries(table.fields.slice(1).map(({ id }, i) => [id, values[i] ?? ''])),
-    });
+    store.writeRows(
+      [
+        {
+          table: table.id,
+          values: Object.fromEntries(
+            table.fields.slice(1).map(({ id }, i) => [id, values[i] ?? '']),
+          ),
+        },
+      ],
+      [],
+    );
   await add(members, ['Mika Sato', 'Sales']);
   await add(members, ['Ken Ito', 'Design']);
   await add(members, ['Aya Mori', 'Development']);
@@ -97,9 +106,9 @@ export async function keptBefore(more: Partial<Design> = {}) {
     flows: {
       approvals: {
         name: 'Approve',
-        drawing: meguri.writeDiagram(longFlow(expenses.id)),
+        drawing: meguri.writeDiagram(drawn(longWay(expenses.id))),
       },
-      joining: { name: 'Keep a member', drawing: meguri.writeDiagram(shortFlow(members.id)) },
+      joining: { name: 'Keep a member', drawing: meguri.writeDiagram(flowFrom(members.id)) },
     },
     ...more,
   };

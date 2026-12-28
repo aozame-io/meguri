@@ -8,8 +8,9 @@ import { written, type All, type Board, type Drawings, type Flow, type Loaded } 
 import { planFor } from './migrate';
 import { FIRST, migrationOf, type Told } from './migrations';
 import { NOBODY, organizationOf } from './organization';
+import type { Written } from './press';
 import { changesOf, isCovered, snapshotOf, spareOf } from './snapshots';
-import type { Fresh, Migration, Row, Rows, Run, Snapshot, Store, View } from './store';
+import type { Fresh, Migration, Row, Rows, Snapshot, Store, View } from './store';
 import { tablesOf } from './tables';
 
 export type { Board, Flow } from './loading';
@@ -28,7 +29,6 @@ export function useKept(store: Store, loaded: Loaded) {
   const [rows, setRows] = useState(loaded.rows);
   const [snapshots, setSnapshots] = useState(loaded.snapshots);
   const [migrations, setMigrations] = useState(loaded.migrations);
-  const [runs, setRuns] = useState(loaded.runs);
   const [hasFailed, setHasFailed] = useState(false);
   const latestRef = useRef<Drawings>(loaded);
   const rowsRef = useRef(loaded.rows);
@@ -117,18 +117,28 @@ export function useKept(store: Store, loaded: Loaded) {
         await keepSnapshot(before);
       });
     /** Before the rows of a table change. What cannot be brought back otherwise always gets its own. */
-    const guard = async (
-      table: string | undefined,
-      by?: string,
-      isGoing = false,
-    ): Promise<void> => {
-      if (table === undefined || (!isGoing && isCovered(snapshotsRef.current))) return;
+    const guard = async (table: string, by?: string, isGoing = false): Promise<void> => {
+      if (!isGoing && isCovered(snapshotsRef.current)) return;
       const { database } = latestRef.current;
       const name = tablesOf(database).find(({ id }) => id === table)?.title ?? '';
       const before = snapshotOf(latestRef.current, rowsRef.current, { why: 'data', name, by });
       await store.takeSnapshot(before);
       await keepSnapshot(before);
     };
+    const writeRows = ({ fresh, put }: Written): Promise<boolean> =>
+      tried(async () => {
+        const first = fresh[0]?.table ?? put[0]?.table;
+        if (first === undefined) return;
+        await guard(first, fresh[0]?.by ?? put[0]?.row.by);
+        const made = await store.writeRows(fresh, put);
+        const next = new Map(put.map(({ table, row }) => [`${table} ${row.id}`, row]));
+        [...new Set([...fresh, ...put].map(({ table }) => table))].forEach((table) =>
+          changeRows(table, (all) => [
+            ...all.map((row) => next.get(`${table} ${row.id}`) ?? row),
+            ...made.filter((_, i) => fresh[i]?.table === table),
+          ]),
+        );
+      });
     return {
       /** Tries again to keep the drawings. */
       write,
@@ -228,46 +238,20 @@ export function useKept(store: Store, loaded: Loaded) {
         change({ views: changed(latestRef.current.views, id, view) }),
       changeFlow: (id: string, flow?: Flow): void =>
         change({ flows: changed(latestRef.current.flows, id, flow) }),
-      addRow: (fresh: Fresh): Promise<boolean> =>
-        tried(async () => {
-          await guard(fresh.table, fresh.by);
-          const row = await store.addRow(fresh);
-          changeRows(fresh.table, (all) => [...all, row]);
-        }),
+      writeRows,
+      addRow: (fresh: Fresh): Promise<boolean> => writeRows({ fresh: [fresh], put: [] }),
       putRow: (table: string, row: Row): Promise<boolean> =>
-        tried(async () => {
-          await guard(table, row.by);
-          await store.putRow(table, row);
-          changeRows(table, (all) => all.map((one) => (one.id === row.id ? row : one)));
-        }),
+        writeRows({ fresh: [], put: [{ table, row }] }),
       removeRows: (table: string, ids: readonly string[], by?: string): Promise<boolean> =>
         tried(async () => {
           await guard(table, by, true);
           await Promise.all(ids.map((id) => store.removeRow(table, id)));
           changeRows(table, (all) => all.filter(({ id }) => !ids.includes(id)));
         }),
-      putRun: (run: Run, fresh: readonly Fresh[]): Promise<boolean> =>
-        tried(async () => {
-          await guard(fresh[0]?.table, run.by);
-          const made = await store.putRun(run, fresh);
-          fresh.forEach(({ table }, i) =>
-            changeRows(table, (all) => [...all, ...made.slice(i, i + 1)]),
-          );
-          setRuns((all) =>
-            all.some(({ id }) => id === run.id)
-              ? all.map((one) => (one.id === run.id ? run : one))
-              : [...all, run],
-          );
-        }),
-      removeRun: (id: string): Promise<boolean> =>
-        tried(async () => {
-          await store.removeRun(id);
-          setRuns((all) => all.filter((one) => one.id !== id));
-        }),
     };
   }, [store]);
   const { people } = drawings;
   const organization = useMemo(() => organizationOf(people, rows), [people, rows]);
-  return { ...drawings, organization, rows, runs, snapshots, migrations, hasFailed, ...actions };
+  return { ...drawings, organization, rows, snapshots, migrations, hasFailed, ...actions };
 }
 export type Kept = ReturnType<typeof useKept>;

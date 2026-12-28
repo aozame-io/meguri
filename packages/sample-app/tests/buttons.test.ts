@@ -1,7 +1,7 @@
 /** A board can have several buttons, each for a flow of its own. */
 import { afterEach, expect, test } from 'bun:test';
 
-import { flush, setupDom, waitFor } from '../../../tests/dom';
+import { flush, setupDom } from '../../../tests/dom';
 import { all, clear, one } from '../../../tests/stage';
 import { button, press, start } from './appPage';
 import { memoryStore } from './memoryStore';
@@ -45,52 +45,52 @@ type Part = {
   span?: number;
 };
 const other = { id: 'other', kind: 'button', text: 'Only keep it', data: { flow: 'joining' } };
-const texts = (): string[] => all('.form button').map(({ textContent }) => textContent);
+const texts = (): string[] =>
+  all('.form button')
+    // The list that a row was opened from stays where it is, out of sight
+    .filter((found) => found.closest('[hidden]') === null)
+    .map(({ textContent }) => textContent);
 
-test('each begins its own flow, and what was sent back goes on in the one it is in', async () => {
+test('each begins its own flow', async () => {
   const { kept, design } = await startWith('claims', (fields) => [...fields, other]);
-  const [{ shortFlow }, { writeDiagram }] = await Promise.all([
-    import('../src/seedFlows'),
+  const [{ flowFrom }, { writeDiagram }] = await Promise.all([
+    import('../src/flow'),
     import('meguri/preact'),
   ]);
-  const drawing = writeDiagram(shortFlow(design.people?.members.table ?? ''));
+  const drawing = writeDiagram(flowFrom(design.people?.members.table ?? ''));
   const joining = { name: 'Keep a member', drawing };
   await kept.store.writeDesign({ ...design, flows: { ...design.flows, joining } });
   clear();
   const { again } = await start(kept);
-  // The board is one that can be sent, and stands there once
-  await press('Open: For you');
-  const [forms] = all('.shown');
-  expect([...(forms?.querySelectorAll('a') ?? [])].map(({ textContent }) => textContent)).toEqual([
-    'Claim an expense',
-  ]);
   await press('Open: Claim an expense');
   expect(texts()).toEqual(['Claim it', 'Claim it urgently', 'Only keep it']);
-  const { runs } = await again();
+  const { rows } = await again();
   button('Only keep it').click();
   await flush();
   // That flow asks for other fields than the first one
   expect(one('.form [role="status"]').textContent).toContain('Keep a member');
   const after = await again();
-  expect(after.runs).toHaveLength(runs.length);
-  const returned = runs.find(({ isReturned }) => isReturned);
-  location.hash = `#/flow/approvals/run/${returned?.id ?? ''}`;
-  await waitFor(() => all('button').some(({ textContent }) => textContent === 'Change'));
-  await press('Change');
-  expect(texts()).toEqual(['Claim it']);
+  expect(after.rows).toEqual(rows);
 });
 
-test('the page for each one begins with the forms, also where it was there before', async () => {
-  const { kept, design } = await startWith('you', (fields) => fields.slice(1));
-  await kept.store.writeDesign({ ...design, version: 5 });
-  clear();
-  await start(kept);
-  await press('Open: For you');
-  expect(
-    all('.shown h2')
-      .map(({ textContent }) => textContent)
-      .slice(0, 2),
-  ).toEqual(['Forms', 'Waits for you']);
+test('what a button writes, and when it is there, is chosen without any code', async () => {
+  await start();
+  const pick = async (label: string, option: string): Promise<void> => {
+    const found = all('label').find(({ textContent }) => textContent === label);
+    const id = found?.getAttribute('for') ?? '';
+    const select = document.querySelector(`#${CSS.escape(id)}`);
+    if (!(select instanceof HTMLSelectElement)) throw new Error(`no choice ${label}`);
+    const value = [...select.options].find(({ textContent }) => textContent === option)?.value;
+    if (value === undefined) throw new Error(`no option ${option}`);
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+  };
+  await press('Open: Approve: Expenses', 'Edit', 'Settings: Send back');
+  expect(one('.panel').textContent).toContain('Shown only when this field …');
+  await pick('Shown only when this field …', 'Always shown');
+  await press('Done', 'Open: Bus to a client');
+  expect(texts()).toEqual(['Send back']);
 });
 
 test('the first board for expenses gets its other button, unless somebody changed it', async () => {

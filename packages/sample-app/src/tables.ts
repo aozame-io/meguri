@@ -3,7 +3,7 @@ import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 
 import { namesIn, NOBODY } from './organization';
 import type { Member, Organization, Row, Rows, Values } from './store';
-import { ALL, isFor, namesNear } from './user';
+import { isOf, namesNear } from './user';
 import { lang, NO, say, YES } from './words';
 
 export type Asks = 'text' | 'long' | 'number' | 'date' | 'time' | 'yesNo' | 'row' | 'name';
@@ -25,10 +25,6 @@ export type Field = {
   readonly refers: { readonly table: string; readonly field: string } | undefined;
   /** The group of the organization that it is a name of. */
   readonly group?: string;
-  /** It has several values, one in each line. The names in it stand for all whom the organization knows by them. */
-  readonly isMany?: boolean;
-  /** Which of the values of its row says how it is colored. */
-  readonly tone?: string;
   /** What stands there to begin with. */
   readonly first: string;
 };
@@ -50,7 +46,7 @@ function asksOf(type: string): Asks {
 }
 
 /** The day and the minute here, as the fields of a browser have them. */
-const nowHere = (): string => {
+export const nowHere = (): string => {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
@@ -150,12 +146,6 @@ export function library(
   /** A value for the eye. */
   const says = (field: Field, value: string): string => {
     if (value === '') return EMPTY;
-    if (field.isMany === true)
-      return value
-        .split('\n')
-        .map((one) => says({ ...field, isMany: false }, one))
-        .join(say(', ', '、'));
-    if (field.asks === 'name' && value === ALL) return say('Everybody', '全員');
     if (field.asks === 'row')
       return (
         choicesOf(field).find((one) => one.value === value)?.title ??
@@ -169,12 +159,7 @@ export function library(
   };
   /** Whether a value names what is asked for, which can go by who uses the app. */
   const isThat = (field: Field, value: string, asked: string): boolean => {
-    if (field.isMany === true) {
-      const all = value.split('\n').filter((one) => one !== '');
-      if (asked === ME) return all.some((one) => one === ALL || isFor(organization, user, one));
-      return all.some((one) => isThat({ ...field, isMany: false }, one, asked));
-    }
-    if (asked === ME) return says(field, value) === user?.name;
+    if (asked === ME) return isOf(organization, user, says(field, value));
     return asked === NEAR ? near.has(says(field, value)) : value === asked;
   };
   /** The titles of the tables that have a row which refers to this one. */

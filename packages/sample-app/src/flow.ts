@@ -1,16 +1,15 @@
-/** What happens when a button is pressed: who approves it, by what, and where it is kept. */
+/** What happens when a button is pressed: what is kept in the DB, and what that goes by. */
 import {
   diagramFromWorkflow,
   type Diagram,
   type StepData,
   type StepKind,
-  type StepState,
   type Workflow,
   type WorkflowRules,
   type WorkflowStep,
 } from 'meguri/preact';
 
-import type { Run } from './store';
+import { FIELD, saidOf, setsIn, type Said } from './sets';
 import { askedOf, type Field, type Table } from './tables';
 import { NO, say, YES } from './words';
 
@@ -25,43 +24,58 @@ export const STEPS: readonly StepKind[] = [
     shape: 'terminator',
     look: { fill: '#dae8fc' },
   },
-  { name: 'approval', title: say('Approval', '承認'), size, data: { approver: '' } },
   { name: 'condition', title: say('Condition', '条件'), size, data: { field: '', over: '0' } },
-  { name: 'save', title: say('Save in the DB', 'DB に保存'), size, data: { table: '' } },
+  { name: 'save', title: say('Add to the DB', 'DB に追加'), size, data: { table: '' } },
+  { name: 'update', title: say('Change in the DB', 'DB を更新'), size, data: { table: '' } },
   { name: 'end', title: say('Done', '完了'), shape: 'terminator', look: { fill: '#d5e8d4' } },
 ];
 
 /** A drawing of the way. */
 export const drawn = (way: Workflow | Parameters<typeof diagramFromWorkflow>[0]): Diagram =>
   diagramFromWorkflow(way, { steps: STEPS, direction: 'down' });
-/** The beginning of a new one. Without somebody who approves it is saved at once. */
-export const flowFrom = (table = '', approver?: string): Diagram =>
+/** The beginning of a new one. */
+export const flowFrom = (table = ''): Diagram =>
   drawn({
     steps: [
       { id: 'start', kind: 'request' },
-      ...(approver === undefined ? [] : [{ id: 'approve', kind: 'approval', data: { approver } }]),
       { id: 'save', kind: 'save', data: { table } },
       { id: 'done', kind: 'end' },
     ],
     lines: [
-      ...(approver === undefined
-        ? [{ id: 'line-1', from: 'start', to: 'save' }]
-        : [
-            { id: 'line-1', from: 'start', to: 'approve' },
-            { id: 'line-3', from: 'approve', to: 'save' },
-          ]),
+      { id: 'line-1', from: 'start', to: 'save' },
       { id: 'line-2', from: 'save', to: 'done' },
     ],
   });
+const writes = ({ kind }: Pick<WorkflowStep, 'kind'>): boolean =>
+  kind === 'save' || kind === 'update';
+/** The tables that a flow changes a row of, which has to be open on the board where it begins. */
+export const changedBy = ({ steps }: Workflow, tables: readonly Table[]): Table[] =>
+  tables.filter(({ id }) =>
+    steps.some(({ kind, data }) => kind === 'update' && data['table'] === id),
+  );
 
-/** What a condition can ask about. */
+/** All that a flow can go by: what is asked on its boards, and what is in the row that is open there. */
+export const knownIn = (
+  way: Workflow,
+  asked: readonly Asked[],
+  tables: readonly Table[],
+): Asked[] => {
+  const all = [...asked, ...changedBy(way, tables).flatMap(({ fields }) => fields)];
+  return all.filter(({ title }, i) => all.findIndex((one) => one.title === title) === i);
+};
+/** Whether a condition is about a number. The other kind asks whether something has one value. */
+export const isOver = (data: StepData): boolean => data['how'] !== 'is';
+
+/** The numbers, for a condition that asks for more than one. */
 export const numbersIn = (asked: readonly Asked[]): string[] => [
   ...new Set(asked.filter(({ asks }) => asks === 'number').map(({ title }) => title)),
 ];
 /** The columns that have to be filled in, and that no field has the name of. */
-const leftOut = (table: Table, asked: readonly Asked[]): string[] =>
+const leftOut = (table: Table, asked: readonly Asked[], data: StepData): string[] =>
   askedOf(table)
-    .filter(({ isRequired, first }) => isRequired && first === '')
+    .filter(
+      ({ id, isRequired, first }) => isRequired && first === '' && setsIn(data)[id] === undefined,
+    )
     .map(({ title }) => title)
     .filter((title) => !asked.some((field) => field.title.trim() === title.trim()));
 
@@ -83,6 +97,7 @@ export const rulesOfFlow = (asked: readonly Asked[], tables: readonly Table[]): 
   check(workflow) {
     const { steps, lines } = workflow;
     const [loop] = loopsIn(workflow);
+    const known = knownIn(workflow, asked, tables);
     return [
       ...STEPS.filter(({ name }) => name === 'request' || name === 'end')
         .filter(({ name }) => !steps.some(({ kind }) => kind === name))
@@ -101,8 +116,8 @@ export const rulesOfFlow = (asked: readonly Asked[], tables: readonly Table[]): 
             {
               on: loop,
               text: say(
-                'This leads back to itself. What is not right is sent back from its card.',
-                'ここへ戻る線があります。差し戻しはカードからできるので、線は要りません。',
+                'This leads back to itself, and would never end.',
+                'ここへ戻る線があります。このままだと終わらないので、線を消してください。',
               ),
             },
           ]),
@@ -112,7 +127,12 @@ export const rulesOfFlow = (asked: readonly Asked[], tables: readonly Table[]): 
           is ? [{ on: id, text }] : [];
         const isCondition = kind === 'condition';
         const table = tables.find((one) => one.id === data['table']);
-        const missing = table === undefined || asked.length === 0 ? [] : leftOut(table, asked);
+        const missing =
+          table === undefined || known.length === 0 || kind !== 'save'
+            ? []
+            : leftOut(table, known, data);
+        const { field = '' } = data;
+        const choices = isOver(data) ? numbersIn(known) : known.map(({ title }) => title);
         const answers = new Set(next.map(({ text }) => text));
         return [
           told(
@@ -124,21 +144,17 @@ export const rulesOfFlow = (asked: readonly Asked[], tables: readonly Table[]): 
             say('Only one step can come next.', '次の手順は 1 つだけにしてください。'),
           ),
           told(
-            kind === 'approval' && (data['approver'] ?? '').trim() === '',
-            say('Say who approves here.', 'だれが承認するかを書いてください。'),
+            isCondition && (field === '' || (known.length > 0 && !choices.includes(field))),
+            isOver(data)
+              ? say(
+                  'Choose a number that is on the board.',
+                  'ボードにある、数の項目を選んでください。',
+                )
+              : say('Choose what this goes by.', '条件に使う項目を選んでください。'),
           ),
           told(
-            isCondition &&
-              ((data['field'] ?? '') === '' ||
-                (asked.length > 0 && !numbersIn(asked).includes(data['field'] ?? ''))),
-            say(
-              'Choose a number that is on the board.',
-              'ボードにある、数の項目を選んでください。',
-            ),
-          ),
-          told(
-            kind === 'save' && table === undefined,
-            say('Choose the table to save in.', '保存先のテーブルを選んでください。'),
+            writes({ kind }) && table === undefined,
+            say('Choose the table to write in.', '書き込むテーブルを選んでください。'),
           ),
           told(
             missing.length > 0,
@@ -160,85 +176,48 @@ export const rulesOfFlow = (asked: readonly Asked[], tables: readonly Table[]): 
   },
 });
 
-const DONE: StepState = { fill: '#d5e8d4', stroke: '#2d7600', says: say('Done', '済み') };
-const WAITING: StepState = {
-  fill: '#fff2cc',
-  stroke: '#9a6700',
-  strokeWidth: 3,
-  says: say('Waiting', '承認待ち'),
-};
-const RETURNED: StepState = {
-  fill: '#f8cecc',
-  stroke: '#b0201a',
-  strokeWidth: 3,
-  says: say('Sent back', '差し戻し'),
-};
-const STUCK: StepState = { ...RETURNED, says: say('Could not be saved', '保存できていない') };
-
-type Way = Pick<Run, 'way' | 'said'>;
-/** From the beginning along the lines, until `stops` says how it stands at a step. */
-function followed(
-  { way: { steps, lines }, said }: Way,
-  stops: (step: WorkflowStep) => StepState | undefined,
-) {
-  const states: Record<string, StepState> = {};
-  const passed: WorkflowStep[] = [];
-  let now = steps.find(({ kind }) => kind === 'request');
-  // oxlint-disable-next-line no-restricted-syntax -- 線を 1 本ずつたどり、承認待ちなどで止まる
-  while (now !== undefined && !Object.hasOwn(states, now.id)) {
-    const { id, kind, data } = now;
-    const state = stops(now);
-    states[id] = state ?? DONE;
-    if (state !== undefined) return { states, passed, at: now };
-    passed.push(now);
-    const number = said.find(({ title }) => title === data['field'])?.value;
-    const answer = Number(number) > Number(data['over']) ? YES : NO;
-    const line = lines.find(
-      ({ from, text }) => from === id && (kind !== 'condition' || text === answer),
+/** The steps that are taken, from the beginning along the lines. */
+export function pathOf({ steps, lines }: Workflow, said: readonly Said[]): WorkflowStep[] {
+  const answerTo = ({ data }: WorkflowStep): string => {
+    const found = saidOf(said, data['field'] ?? '');
+    const holds = isOver(data)
+      ? Number(found?.value) > Number(data['over'])
+      : found?.text === (data['is'] ?? '');
+    return holds ? YES : NO;
+  };
+  const from = (
+    step: WorkflowStep | undefined,
+    passed: readonly WorkflowStep[],
+  ): readonly WorkflowStep[] => {
+    if (step === undefined || passed.includes(step)) return passed;
+    const answer = step.kind === 'condition' ? answerTo(step) : undefined;
+    const line = lines.find((one) => one.from === step.id && (answer ?? one.text) === one.text);
+    return from(
+      steps.find(({ id }) => id === line?.to),
+      [...passed, step],
     );
-    now = steps.find((step) => step.id === line?.to);
-  }
-  return { states, passed, at: undefined };
+  };
+  return [
+    ...from(
+      steps.find(({ kind }) => kind === 'request'),
+      [],
+    ),
+  ];
 }
-export type Progress = {
-  readonly states: Readonly<Record<string, StepState>>;
-  /** Where it stands: at an approval, or where it could not be kept. Nothing when it was sent back, or is done. */
-  readonly at: WorkflowStep | undefined;
-};
-/** How far it is, by the flow that it began with. */
-export function progressOf(run: Run): Progress {
-  const { way, approvals, saved, isReturned } = run;
-  if (isReturned) {
-    const first = way.steps.find(({ kind }) => kind === 'request');
-    return { states: first === undefined ? {} : { [first.id]: RETURNED }, at: undefined };
-  }
-  let left = approvals;
-  return followed(run, ({ id, kind }) => {
-    if (kind === 'save') return saved.includes(id) ? undefined : STUCK;
-    if (kind !== 'approval') return undefined;
-    left -= 1;
-    return left < 0 ? WAITING : undefined;
-  });
-}
-/** Where it will still be kept, when everybody approves. */
-export const savesOn = (run: Run): WorkflowStep[] =>
-  followed(run, () => undefined).passed.filter(
-    ({ id, kind }) => kind === 'save' && !run.saved.includes(id),
-  );
-/** Who has to approve now. */
-export const waitsFor = (run: Run): string | undefined => {
-  const { at } = progressOf(run);
-  return at?.kind === 'approval' ? (at.data['approver'] ?? '') : undefined;
-};
 export const savesIn = ({ steps }: Workflow, table: string): boolean =>
-  steps.some(({ kind, data }) => kind === 'save' && data['table'] === table);
+  steps.some((step) => writes(step) && step.data['table'] === table);
 
 /** What has to be filled in when it is begun without a board: the columns that it saves in, and the numbers of its conditions. */
 export function neededIn({ steps }: Workflow, tables: readonly Table[]): Field[] {
   const columns = steps
     .filter(({ kind }) => kind === 'save')
-    .flatMap(({ data }) => tables.filter(({ id }) => id === data['table']))
-    .flatMap(askedOf);
+    .flatMap(({ data }) => {
+      const sets = setsIn(data);
+      return tables
+        .filter(({ id }) => id === data['table'])
+        .flatMap(askedOf)
+        .filter(({ id }) => sets[id] === undefined || sets[id].startsWith(FIELD));
+    });
   const numbers = steps.flatMap(({ id, kind, data }): Field[] =>
     kind !== 'condition' || (data['field'] ?? '') === ''
       ? []
@@ -246,7 +225,7 @@ export function neededIn({ steps }: Workflow, tables: readonly Table[]): Field[]
           {
             id,
             title: data['field'] ?? '',
-            asks: 'number',
+            asks: isOver(data) ? 'number' : 'text',
             isWhole: false,
             isRequired: true,
             isUnique: false,
@@ -263,20 +242,20 @@ export function neededIn({ steps }: Workflow, tables: readonly Table[]): Field[]
 
 /** What stands on a step. */
 export function saysOf(kind: string, data: StepData, tables: readonly Table[]): string | undefined {
-  if (kind === 'approval')
-    return data['approver'] === '' ? say('Nobody yet', '未定') : data['approver'];
   const none = say('Nothing chosen', '未設定');
-  if (kind === 'save') return tables.find(({ id }) => id === data['table'])?.title ?? none;
+  if (writes({ kind })) {
+    const table = tables.find(({ id }) => id === data['table']);
+    if (table === undefined) return none;
+    const sets = setsIn(data);
+    const first = table.fields.find(
+      ({ id }) => sets[id] !== undefined && !sets[id].startsWith('@'),
+    );
+    return first === undefined
+      ? table.title
+      : `${table.title}：${first.title}→${sets[first.id] ?? ''}`;
+  }
   if (kind !== 'condition') return undefined;
-  const { field = '', over = '' } = data;
+  const { field = '', over = '', is = '' } = data;
+  if (field !== '' && !isOver(data)) return say(`${field}: ${is}?`, `${field}が「${is}」？`);
   return field === '' ? none : say(`${field} over ${over}?`, `${field}が ${over} より多い？`);
 }
-/** Who approves, in the order of the drawing from the top. */
-export const approversIn = ({ steps }: Workflow): string[] => [
-  ...new Set(
-    steps
-      .filter(({ kind }) => kind === 'approval')
-      .toSorted((a, b) => a.box.y - b.box.y)
-      .map(({ data }) => data['approver'] ?? ''),
-  ),
-];

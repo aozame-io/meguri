@@ -99,14 +99,7 @@ export const groupsIn = (
         [NEAR, say('The unit of who uses it', 'いま使っている人の部署')],
       ] as const)
     : []),
-  ...[
-    ...new Set(
-      library.rowsOf(table.id).flatMap((row) => {
-        const value = groupIn(row, field);
-        return field.isMany === true ? value.split('\n') : [value];
-      }),
-    ),
-  ]
+  ...[...new Set(library.rowsOf(table.id).map((row) => groupIn(row, field)))]
     .toSorted()
     .map((key) => [key, nameOfGroup(field, key, library)] as const),
 ];

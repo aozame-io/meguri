@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { diagramFromText, formOf, workflowOf, type Workflow } from 'meguri/preact';
 
 import { setupDom } from '../../../tests/dom';
-import type { Row, Run, Values } from '../src/store';
+import type { Row, Values } from '../src/store';
 import type { Table } from '../src/tables';
 
 setupDom();
@@ -14,15 +14,17 @@ const load = () =>
     import('../src/tables'),
     import('../src/form'),
     import('../src/flow'),
-    import('../src/run'),
+    import('../src/press'),
     import('../src/design'),
+    import('../src/sets'),
   ]);
 type Loaded = Awaited<ReturnType<typeof load>>;
 let tables: Loaded[0];
 let form: Loaded[1];
 let flow: Loaded[2];
-let run: Loaded[3];
+let press: Loaded[3];
 let design: Loaded[4];
+let sets: Loaded[5];
 const SHOP = `CREATE TABLE users (id int PRIMARY KEY, mail varchar(80) NOT NULL UNIQUE);
   CREATE TABLE orders (id uuid PRIMARY KEY, user_id int NOT NULL REFERENCES users (id), total decimal(8, 2),
     paid boolean DEFAULT true, state varchar(9) NOT NULL DEFAULT 'it''s new', note text, day date, sent timestamp);
@@ -32,7 +34,7 @@ let shop: Table[];
 let users: Table;
 let orders: Table;
 beforeAll(async () => {
-  [tables, form, flow, run, design] = await load();
+  [tables, form, flow, press, design, sets] = await load();
   shop = tables.tablesOf(diagramFromText(SHOP));
   const [first, second] = shop;
   if (first === undefined || second === undefined) throw new Error('no tables');
@@ -148,20 +150,25 @@ const drawingWith = (lines: readonly [string, string, string?][], table = '') =>
   flow.drawn({
     steps: [
       { id: 'start', kind: 'request' },
-      { id: 'lead', kind: 'approval', data: { approver: 'Lead' } },
       { id: 'large', kind: 'condition', data: { field: 'total', over: '100' } },
-      { id: 'boss', kind: 'approval', data: { approver: 'Boss' } },
       { id: 'save', kind: 'save', data: { table } },
+      {
+        id: 'much',
+        kind: 'save',
+        data: {
+          table,
+          ...sets.withSets({ [idOf(orders, 'state')]: 'much', [idOf(orders, 'note')]: '@me' }),
+        },
+      },
       { id: 'done', kind: 'end' },
     ],
     lines: lines.map(([from, to, text], i) => ({ id: `line-${i}`, from, to, text })),
   });
 const RIGHT: [string, string, string?][] = [
-  ['start', 'lead'],
-  ['lead', 'large'],
-  ['large', 'boss', 'Yes'],
+  ['start', 'large'],
+  ['large', 'much', 'Yes'],
   ['large', 'save', 'No'],
-  ['boss', 'save'],
+  ['much', 'done'],
   ['save', 'done'],
 ];
 
@@ -175,15 +182,15 @@ describe('a flow', () => {
     expect(check?.(workflowOf(flow.flowFrom(orders.id)))).toEqual([]);
     // It has to be said where it is kept
     expect(check?.(workflowOf(flow.flowFrom()))).toHaveLength(1);
-    // Back to the lead, instead of on
+    // Back to the beginning, instead of on
     expect(
-      check?.(wayWith([...RIGHT.slice(0, 4), ['save', 'done'], ['boss', 'lead']])),
+      check?.(wayWith([...RIGHT.filter(([from]) => from !== 'save'), ['save', 'large']])),
     ).toHaveLength(1);
-    expect(check?.(wayWith([...RIGHT, ['boss', 'large']]))).toHaveLength(2);
+    expect(check?.(wayWith([...RIGHT, ['save', 'much']]))).toHaveLength(1);
     expect(check?.(wayWith(RIGHT.filter((line) => line[2] !== 'No')))).toHaveLength(1);
     // Without a board nobody knows what is asked. One that lacks the number and what has to be filled in is told
     expect(flow.rulesOfFlow([], shop).check?.(wayWith(RIGHT))).toEqual([]);
-    expect(flow.rulesOfFlow(tables.askedOf(users), shop).check?.(wayWith(RIGHT))).toHaveLength(2);
+    expect(flow.rulesOfFlow(tables.askedOf(users), shop).check?.(wayWith(RIGHT))).toHaveLength(3);
   });
   test('knows what it needs when it is begun by itself', () => {
     const titles = flow.neededIn(wayWith(RIGHT), shop).map(({ title }) => title);
@@ -194,59 +201,85 @@ describe('a flow', () => {
 });
 
 describe('a press on a button', () => {
-  const press = (values: Values, before?: Run) => {
+  const pressWith = (
+    drawing: ReturnType<typeof drawingWith>,
+    values: Values,
+    { open, isBlank = false }: { open?: Row; isBlank?: boolean } = {},
+  ) => {
     const ann = rowOf('1', { [idOf(users, 'mail')]: 'ann@a.example' });
     const known = { tables: shop, library: tables.library(shop, { [users.id]: [ann] }) };
     const board = { name: '', form: form.boardFor(tables.askedOf(orders), 'way') };
-    const fields = form.fieldsOn(board);
+    const fields = isBlank ? [] : form.fieldsOn(board);
     const filled = Object.fromEntries(fields.map(({ id, title }) => [id, values[title] ?? '']));
-    const flows = { way: { name: 'Way', drawing: drawingWith(RIGHT, orders.id) } };
-    const next = run.begun(
-      { by: 'Ann', board: 'b', flow: 'way', fields, values: filled, before },
-      flows,
+    return press.pressed(
+      {
+        by: 'Ann',
+        flow: 'way',
+        fields,
+        values: filled,
+        open: open && { table: orders, row: open },
+      },
+      { way: { name: 'Way', drawing } },
       known,
     );
-    return { next, known };
-  };
-  const begin = (values: Values) => {
-    const { next, known } = press(values);
-    if (!('run' in next)) throw new Error('refused');
-    return { ...next, known };
   };
   const good = { user_id: '1', state: 'new' };
-  test('waits for one after another, and is kept once all approved', () => {
-    const { run: first, fresh, known } = begin({ ...good, total: '200' });
-    expect([flow.waitsFor(first), fresh]).toEqual(['Lead', []]);
-    const second = run.moved({ ...first, approvals: 1 }, known);
-    expect([flow.waitsFor(second.run), second.fresh]).toEqual(['Boss', []]);
-    const third = run.moved({ ...second.run, approvals: 2 }, known);
-    expect(flow.progressOf(third.run).at).toBeUndefined();
-    expect(third.fresh).toHaveLength(1);
-    expect(third.fresh[0]).toMatchObject({
-      table: orders.id,
-      values: { [idOf(orders, 'total')]: '200', [idOf(orders, 'user_id')]: '1' },
+  test('goes by what was filled in, and writes what the flow says', () => {
+    const drawing = drawingWith(RIGHT, orders.id);
+    const [state, note] = [idOf(orders, 'state'), idOf(orders, 'note')];
+    expect(pressWith(drawing, { ...good, total: '100', note: 'so' })).toMatchObject({
+      fresh: [{ table: orders.id, by: 'Ann', values: { [state]: 'new', [note]: 'so' } }],
+      put: [],
     });
-    // Never twice
-    expect(run.moved(third.run, known).fresh).toEqual([]);
+    expect(pressWith(drawing, { ...good, total: '101', note: 'so' })).toMatchObject({
+      fresh: [{ values: { [state]: 'much', [note]: 'Ann', [idOf(orders, 'user_id')]: '1' } }],
+    });
   });
-  test('goes by what was filled in, and stops when it was sent back', () => {
-    const { run: first, known } = begin({ ...good, total: '100' });
-    expect(run.moved({ ...first, approvals: 1 }, known).fresh).toHaveLength(1);
-    const back = { ...first, isReturned: true };
-    expect(flow.waitsFor(back)).toBeUndefined();
-    expect(run.moved(back, known).fresh).toEqual([]);
-    const { next } = press(good, back);
-    expect(next).toMatchObject({ run: { id: first.id, isReturned: false } });
-  });
-  test('is refused at once for what could not be kept later', () => {
-    const { next } = press({ user_id: '9', total: 'much' });
+  test('is refused for what cannot be kept', () => {
+    const next = pressWith(drawingWith(RIGHT, orders.id), { user_id: '9', total: 'much' });
     expect('wrong' in next && Object.keys(next.wrong)).toHaveLength(3);
   });
-  test('stands still where it cannot be kept any more', () => {
-    const { run: first } = begin({ ...good, total: '1' });
-    const known = { tables: [users], library: tables.library([users], {}) };
-    const next = run.moved({ ...first, approvals: 1 }, known);
-    expect(next.fresh).toEqual([]);
-    expect(run.stuckAt(next.run, known)).toContain('gone');
+  test('changes the row that is open, and nothing else in it', () => {
+    const [state, note, day] = ['state', 'note', 'day'].map((title) => idOf(orders, title));
+    const { steps, lines } = workflowOf(flow.flowFrom(orders.id));
+    const said = { [state ?? '']: 'seen', [note ?? '']: '@field:user_id', [day ?? '']: '@empty' };
+    const drawing = flow.drawn({
+      steps: steps.map(({ id, kind }) =>
+        kind === 'save'
+          ? { id, kind: 'update', data: { table: orders.id, ...sets.withSets(said) } }
+          : { id, kind },
+      ),
+      lines,
+    });
+    const open = rowOf('a', {
+      [idOf(orders, 'user_id')]: '1',
+      [idOf(orders, 'total')]: '5',
+      [day ?? '']: '2026-01-01',
+      [state ?? '']: 'new',
+    });
+    expect(pressWith(drawing, {}, { open, isBlank: true })).toEqual({
+      fresh: [],
+      put: [
+        {
+          table: orders.id,
+          row: {
+            id: 'a',
+            by: 'Ann',
+            values: {
+              ...open.values,
+              [idOf(orders, 'paid')]: '',
+              [idOf(orders, 'sent')]: '',
+              [state ?? '']: 'seen',
+              // The name of the row that it refers to, and not its number
+              [note ?? '']: 'ann@a.example',
+              [day ?? '']: '',
+            },
+          },
+        },
+      ],
+    });
+    // Without a row there is nothing to change
+    const refused = pressWith(drawing, good);
+    expect('text' in refused && refused.text).toContain('Open one of them');
   });
 });

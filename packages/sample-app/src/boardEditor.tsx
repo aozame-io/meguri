@@ -27,7 +27,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { changed } from './changed';
-import { boardOf, BUTTON, COLUMNS, partsOf, rulesOfBoard, titleOf } from './form';
+import { boardOf, BUTTON, COLUMNS, fieldOf, partsOf, rulesOfBoard, titleOf } from './form';
 import type { MoreProps } from './more';
 import { useNarrow } from './narrow';
 import type { PartProps } from './part';
@@ -75,6 +75,7 @@ export function BoardEditor({ diagram, onChange, renderHead, ...known }: Props) 
   const problemsIn = (all: readonly FormField[]): readonly WorkflowProblem[] =>
     rulesOfBoard(library.sources, kept.flows).check?.({ steps: all, lines: [] }) ?? [];
   const problems = problemsIn(parts);
+  const titles = parts.flatMap((part) => fieldOf(part)?.title ?? []);
   const open = parts.find(({ id }) => id === chosen);
   // The one that stands out, as on the board itself
   const first = parts.find(({ kind }) => kind === BUTTON)?.id;
@@ -177,6 +178,7 @@ export function BoardEditor({ diagram, onChange, renderHead, ...known }: Props) 
           <Editing
             key={open.id}
             {...known}
+            titles={titles}
             part={open}
             isNarrow={isNarrow}
             change={(next) => change(open.id, next)}
@@ -188,6 +190,7 @@ export function BoardEditor({ diagram, onChange, renderHead, ...known }: Props) 
       {isAdding ? (
         <Adding
           {...known}
+          titles={titles}
           parts={parts}
           isNarrow={isNarrow}
           problemsIn={(part) =>

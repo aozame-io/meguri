@@ -78,8 +78,8 @@ test('a change of 1,000 rows goes through where only 100 items fit into one tran
   expect(after.migrations.at(-1)).toEqual(made);
   expect(after.snapshots).toHaveLength(1);
   // The next number comes after all of them
-  const row = await kept.store.addRow({ table, values: {} });
-  expect(row.id).toBe('1001');
+  const [row] = await kept.store.writeRows([{ table, values: {} }], []);
+  expect(row?.id).toBe('1001');
 });
 
 test('wherever it stops half way, all is as before, and it can be done again', async () => {

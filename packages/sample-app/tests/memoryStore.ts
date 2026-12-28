@@ -1,10 +1,11 @@
 /** Another place to keep things: that the app works with it shows that the store can be exchanged. */
-import type { Design, Fresh, Migration, Row, Rows, Run, Snapshot, Store } from '../src/store';
+import type { OldRun } from '../src/oldRuns';
+import type { Design, Fresh, Migration, Row, Rows, Snapshot, Store } from '../src/store';
 
-export function memoryStore() {
+/** `runs` are what was on its way before version 9. */
+export function memoryStore(runs: readonly OldRun[] = []) {
   let design: Design | undefined;
   const rows = new Map<string, Row[]>();
-  const runs = new Map<string, Run>();
   const counts = new Map<string, number>();
   const migrations = new Map<string, Migration>();
   const snapshots = new Map<string, Snapshot>();
@@ -57,14 +58,16 @@ export function memoryStore() {
         snapshots.delete(id);
       }),
     rowsOf: (table) => Promise.resolve(rows.get(table) ?? []),
-    addRow: (fresh) => write(() => add(fresh)),
-    putRow: (table, row) =>
+    writeRows: (fresh, put) =>
       write(() => {
-        const all = rows.get(table) ?? [];
-        rows.set(
-          table,
-          all.map((one) => (one.id === row.id ? row : one)),
-        );
+        put.forEach(({ table, row }) => {
+          const all = rows.get(table) ?? [];
+          rows.set(
+            table,
+            all.map((one) => (one.id === row.id ? row : one)),
+          );
+        });
+        return fresh.map(add);
       }),
     removeRow: (table, id) =>
       write(() => {
@@ -73,16 +76,7 @@ export function memoryStore() {
           (rows.get(table) ?? []).filter((one) => one.id !== id),
         );
       }),
-    readRuns: () => Promise.resolve([...runs.values()]),
-    putRun: (run, fresh) =>
-      write(() => {
-        runs.set(run.id, run);
-        return fresh.map(add);
-      }),
-    removeRun: (id) =>
-      write(() => {
-        runs.delete(id);
-      }),
+    oldRuns: () => Promise.resolve(runs),
   };
   return { store, state };
 }

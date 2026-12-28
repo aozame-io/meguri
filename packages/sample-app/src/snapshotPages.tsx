@@ -44,8 +44,8 @@ const nameOf = ({ why, name = '' }: Snapshot): string => {
 const FORM = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
 const timeOf = ({ at }: Snapshot): string => FORM.format(new Date(at));
 const SCOPE = say(
-  'A snapshot has the tables and their rows. Boards, flows, views and cards on their way stay as they are when you go back.',
-  'スナップショットに入るのは、テーブルの形とデータです。戻しても、ボード、フロー、ビュー、途中のカードはそのままです。',
+  'A snapshot has the tables and their rows. Boards, flows and views stay as they are when you go back.',
+  'スナップショットに入るのは、テーブルの形とデータです。戻しても、ボード、フロー、ビューはそのままです。',
 );
 
 export function TakeSnapshot({ kept, user }: Pick<PartProps, 'kept' | 'user'>) {

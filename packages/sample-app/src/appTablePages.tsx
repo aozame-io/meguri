@@ -18,8 +18,8 @@ export function AppTableList({ library }: Pick<PartProps, 'library'>) {
       <Heading level={2}>{say('What this app keeps', 'アプリのデータ')}</Heading>
       <Muted>
         {say(
-          'These always say what there is now. Boards can show them like any other table.',
-          'ボードや申請の内容が、いつも自動で入ります。ほかのテーブルと同じように、ボードの表やグラフで使えます。',
+          'The names of the boards and flows, as they are now. A board can list them.',
+          'ボードとフローの名前の一覧です。ボードの表に出して、目次のように使えます。',
         )}
       </Muted>
       <Listing
@@ -46,7 +46,7 @@ export function OneAppTable({ table, library, kept, user }: PartProps & { table:
       <Muted>
         {say(
           'It is only looked at here: it follows what is made in the app.',
-          'ここでは見るだけです。ボードやフローを変えたり申請したりすると、自動で変わります。',
+          'ここでは見るだけです。ボードやフローを変えると、自動で変わります。',
         )}
       </Muted>
       <div className="shown">
@@ -57,7 +57,6 @@ export function OneAppTable({ table, library, kept, user }: PartProps & { table:
           library={library}
           kept={kept}
           user={user}
-          board=""
           hrefFor={undefined}
         />
       </div>

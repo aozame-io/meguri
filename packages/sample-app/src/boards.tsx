@@ -5,13 +5,13 @@ import { CopyIcon, PencilIcon } from '@najimu/icons/preact';
 import { Button, Card, Empty, Heading, InlineEdit, Muted, Stack } from '@najimu/ui/preact';
 import { formOf } from 'meguri/preact';
 
-import { Filling } from './board';
 import { BoardEditor } from './boardEditor';
 import { fieldsOn } from './form';
 import { Listing } from './listing';
 import { copyOf, newBoard, newFlow, newTable } from './make';
 import { More, type MoreProps } from './more';
 import { NewMenu } from './newMenu';
+import { Opened } from './opened';
 import { Head, type PartProps } from './part';
 import { Record } from './record';
 import { linkTo } from './route';
@@ -193,7 +193,7 @@ export function Boards(props: PartProps) {
             </Empty>
           </>
         ) : (
-          <Filling
+          <Opened
             id={open}
             board={board}
             user={user}

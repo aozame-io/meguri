@@ -49,10 +49,10 @@ function Pages({ store, loaded, settings, onSettings }: PagesProps) {
   const kept = useKept(store, loaded);
   const [route, go] = useRoute();
   const { part } = route;
-  const { database, rows, views, organization, boards, flows, runs } = kept;
+  const { database, rows, views, organization, boards, flows } = kept;
   const user = userIn(organization, settings.user);
   const tables = useMemo(() => tablesOf(database), [database]);
-  const own = useMemo(() => appTables({ boards, flows, runs }), [boards, flows, runs]);
+  const own = useMemo(() => appTables({ boards, flows }), [boards, flows]);
   const library = useMemo(
     () => libraryOf(tables, rows, organization, user, [...viewsAs(views, tables, rows), ...own]),
     [tables, rows, organization, user, views, own],

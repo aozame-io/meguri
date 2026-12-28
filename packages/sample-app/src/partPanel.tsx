@@ -28,7 +28,8 @@ import { DELETE, say } from './words';
 
 const CLOSE = say('Close', '閉じる');
 
-type Known = Pick<PartProps, 'tables' | 'library' | 'go' | 'user' | 'kept'> & Made;
+type Known = Pick<PartProps, 'tables' | 'library' | 'go' | 'user' | 'kept'> &
+  Made & { titles: readonly string[] };
 type AddingProps = Known & {
   /** Those that are there. */
   parts: readonly FormField[];

@@ -3,7 +3,7 @@
 /** What a part shows of the database: from which table, and how it is counted. */
 import type { StepData } from 'meguri/preact';
 
-import { isOfApp, SEEN } from './appTables';
+import { isOfApp } from './appTables';
 import { TREE } from './form';
 import { OneOf } from './oneOf';
 import type { PartProps } from './part';
@@ -109,10 +109,7 @@ export function ShownSettings(props: ShownSettingsProps) {
           ),
         ]}
         // The fields of another table are others
-        onChoose={(id) => {
-          const hides = Object.entries(SEEN).find(([app]) => app === id)?.[1];
-          onChange({ ...NONE, table: id, ...(hides !== undefined && { hides }) });
-        }}
+        onChoose={(id) => onChange({ ...NONE, table: id })}
       />
       {table !== undefined && kind === 'rows' && library.canChange(table.id) && (
         <Editing {...props} />

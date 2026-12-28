@@ -31,12 +31,12 @@ describe('in the DB', () => {
     // The rows go once the store has let go of them, and the marks before that
     await waitFor(() => !all('table').some(({ textContent }) => textContent.includes('Ito')));
     const { rows } = await again();
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 0, 3, 9]);
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 0, 3, 11]);
     // Each time they can all be had again
     const { snapshots } = await again();
     expect(snapshots.map(({ why, name, size }) => ({ why, name, size }))).toEqual([
-      { why: 'data', name: 'Members', size: 18 },
-      { why: 'data', name: 'Members', size: 17 },
+      { why: 'data', name: 'Members', size: 20 },
+      { why: 'data', name: 'Members', size: 19 },
     ]);
   });
 
@@ -58,7 +58,7 @@ describe('in the DB', () => {
         .flat()
         .filter(({ values }) => Object.values(values).includes('Someone')),
     ).toHaveLength(2);
-    expect(snapshots.map(({ size }) => size)).toEqual([18]);
+    expect(snapshots.map(({ size }) => size)).toEqual([20]);
     const [taken] = snapshots;
     if (taken === undefined) throw new Error('none was taken');
     const time = Date.parse(taken.at);
@@ -82,7 +82,7 @@ describe('in the DB', () => {
     await press('DB');
     const names = () => all('tbody th').map(({ textContent }) => textContent);
     const [before, counts] = [names(), all('tbody tr').map(({ textContent }) => textContent)];
-    const row = all('tbody tr').find(({ textContent }) => textContent.includes('Expenses'));
+    const row = all('tbody tr').find(({ textContent }) => textContent.startsWith('Expenses'));
     [...(row?.querySelectorAll('dialog button') ?? [])]
       .find(({ textContent }) => textContent === 'Delete')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -91,6 +91,8 @@ describe('in the DB', () => {
     all('[role="tab"]').at(-1)?.click();
     await flush();
     await press('Open: Before a table was deleted');
+    // Its rows are read only now
+    await waitFor(() => all('.changes').length > 0);
     expect(one('.changes').textContent).toContain('The table “Expenses” is new');
     all('dialog button')
       .findLast(({ textContent }) => textContent === 'Go back to this')

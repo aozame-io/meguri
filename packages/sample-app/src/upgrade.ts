@@ -1,85 +1,24 @@
 /** What a newer app does to what an older one has kept, so that nobody loses it. */
-import { formOf, readDiagram, workflowOf, writeDiagram, type FormField } from 'meguri/preact';
+import { formOf, readDiagram, workflowOf, writeDiagram, type Diagram } from 'meguri/preact';
 
-import { BY, FLOW, SEEN, SENT, WHO } from './appTables';
 import { carried } from './draft';
-import { boardOf, COLUMNS, partsOf, TREE } from './form';
+import { drawn, flowFrom } from './flow';
+import { boardOf, COLUMNS, partsOf } from './form';
 import { migrationOf } from './migrations';
 import { PEOPLE_BOARD } from './route';
-import {
-  boardForYou,
-  boardOfPeople,
-  chartOf,
-  FORMS,
-  listsOf,
-  PEOPLE_NAME,
-  withUrgent,
-  type Part,
-} from './seedBoards';
-import { flowOfUrgent, shortFlow, URGENT_NAME } from './seedFlows';
+import { boardOfPeople, chartOf, PEOPLE_NAME, withUrgent, type Part } from './seedBoards';
+import { urgentWay } from './seedFlows';
 import { changesOf, snapshotOf } from './snapshots';
-import type { Design, People, Store } from './store';
-import { ME, tablesOf } from './tables';
+import type { Design, People, Rows, Store } from './store';
+import { tablesOf } from './tables';
+import { withApprovalsInTables } from './upgradeApprovals';
+import { FORMS_THEN, pageForYou, withTablesOnly } from './upgradeParts';
 import { withPeople, withTables } from './upgradePeople';
 import { say } from './words';
 
 /** Goes up with each change after which the kept form is another one. Then a step below brings what was kept there. */
-export const VERSION = 8;
+export const VERSION = 9;
 
-/** Until version 7 there were parts for one thing each. All of them are tables and charts of tables now. */
-function partsFrom(part: FormField, people: People): readonly Part[] {
-  const { id, kind, text, data, span } = part;
-  const { for: whom, flow = '', whose = '', which } = data;
-  const seen = { id, text, span };
-  const own = whom === undefined ? {} : { for: whom };
-  if (kind === 'orgChart')
-    return [
-      {
-        ...seen,
-        kind: TREE,
-        data: {
-          ...chartOf(people).data,
-          ...own,
-        },
-      },
-    ];
-  if (kind === 'people')
-    return listsOf(people, id).map((one): Part => {
-      const { data: shown } = one;
-      return { id: one.id, kind: one.kind, text: one.text ?? '', span, data: { ...shown, ...own } };
-    });
-  if (kind === 'boards') {
-    const { where, is, ...all } = FORMS.data ?? {};
-    const picked = which === 'all' ? {} : { where: where ?? '', is: is ?? '' };
-    return [{ ...seen, kind: 'rows', data: { ...all, ...picked, ...own } }];
-  }
-  if (kind !== 'runs') return [part];
-  const picks = [
-    ...(whose === '' ? [] : [[whose === 'mine' ? BY : WHO, ME] as const]),
-    ...(flow === '' ? [] : [[FLOW, flow] as const]),
-  ];
-  const [first, second] = picks;
-  const hides = whose === 'mine' ? `${SEEN[SENT]} ${BY}` : SEEN[SENT];
-  return [
-    {
-      ...seen,
-      kind: 'rows',
-      data: {
-        table: SENT,
-        hides,
-        ...(first && { where: first[0], is: first[1] }),
-        ...(second && { also: second[0], alsoIs: second[1] }),
-        ...own,
-      },
-    },
-  ];
-}
-async function withTablesOnly(form: string, people: People): Promise<string> {
-  const { columns, fields } = formOf(await readDiagram(form));
-  const parts = fields.map((part) => partsFrom(part, people));
-  const isSame = parts.every((own, i) => own.length === 1 && own[0] === fields[i]);
-  return isSame ? form : writeDiagram(boardOf(parts.flat(), columns));
-}
 /** With one more part at its beginning, if it has none like that yet. */
 async function withFirst(form: string, first: Part): Promise<string> {
   const fields = partsOf(await readDiagram(form));
@@ -99,7 +38,7 @@ async function withPageForYou(design: Design): Promise<Design> {
     return kinds.join(' ') === 'row row number';
   });
   if (expenses === undefined || Object.hasOwn(design.boards, 'you')) return design;
-  const you = { name: say('For you', 'マイページ'), form: boardForYou(expenses) };
+  const you = { name: say('For you', 'マイページ'), form: pageForYou(expenses) };
   return { ...design, boards: { ...design.boards, you } };
 }
 
@@ -116,7 +55,10 @@ async function withTwoButtons(design: Design): Promise<Design> {
     : {
         ...design,
         boards: { ...design.boards, claims: { ...claims, form } },
-        flows: { ...design.flows, urgent: { name: URGENT_NAME, drawing: flowOfUrgent(table) } },
+        flows: {
+          ...design.flows,
+          urgent: { name: URGENT_NAME, drawing: writeDiagram(drawn(urgentWay(table))) },
+        },
       };
 }
 
@@ -127,7 +69,7 @@ async function withParts(design: Design, people: People): Promise<Design> {
     ...design,
     boards: {
       ...design.boards,
-      ...(you && { you: { ...you, form: await withFirst(you.form, FORMS) } }),
+      ...(you && { you: { ...you, form: await withFirst(you.form, FORMS_THEN) } }),
       [PEOPLE_BOARD]: design.boards[PEOPLE_BOARD] ?? {
         name: PEOPLE_NAME,
         form: boardOfPeople(people),
@@ -160,28 +102,18 @@ async function withoutJoining(design: Design, people: People, used: ReadonlySet<
   const isFirst =
     joining !== undefined &&
     JSON.stringify(workflowOf(await readDiagram(joining.drawing)).steps) ===
-      JSON.stringify(workflowOf(shortFlow(people.members.table)).steps);
+      JSON.stringify(workflowOf(flowFrom(people.members.table)).steps);
   return isFirst && !used.has('joining') ? { ...design, boards, flows } : { ...design, boards };
 }
 
-/** Brings it to the form of now, all of it or nothing. The database of before stays as a snapshot. */
-export async function upgrade(store: Store, kept: Design): Promise<Design> {
-  const { version = 4, applied: known = [] } = kept;
-  if (version >= VERSION) return kept;
-  const database = await readDiagram(kept.database);
+const URGENT_NAME = say('Approve an urgent expense', '急ぎの経費の承認');
+/** Until version 7 the units and the people stood beside the database, and what the first boards had came with one version after the other. */
+async function withEighth(
+  kept: Design,
+  { database, rows, used }: { database: Diagram; rows: Rows; used: ReadonlySet<string> },
+) {
+  const { version = 4, organization, ...design } = kept;
   const { database: after, people } = withTables(database);
-  const [all, runs, before] = await Promise.all([
-    store.readMigrations(),
-    store.readRuns(),
-    Promise.all(
-      tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
-    ).then((entries) => Object.fromEntries(entries)),
-  ]);
-  const rows = withPeople(people, before, { organization: kept.organization, database });
-  const name = say('The organization is in the DB', '組織を DB のテーブルにした');
-  const made = migrationOf({ before: database, after }, { name }, { rows: before, all });
-  const draft = kept.draft === undefined ? undefined : await readDiagram(kept.draft);
-  const { organization: _organization, ...design } = kept;
   const boards = await Promise.all(
     Object.entries(kept.boards).map(async ([id, board]) => {
       const form = await withTablesOnly(board.form, people);
@@ -190,17 +122,55 @@ export async function upgrade(store: Store, kept: Design): Promise<Design> {
   );
   const eighth: Design = {
     ...design,
-    version: VERSION,
     people,
     database: writeDiagram(after),
-    draft: draft && writeDiagram(carried(draft, database, after)),
-    applied: [...known, made.id],
     boards: Object.fromEntries(boards),
   };
   const fifth = version < 5 ? await withPageForYou(eighth) : eighth;
   const sixth = version < 6 ? await withTwoButtons(await withParts(fifth, people)) : fifth;
   const seventh = version < 7 ? await withOrgChart(sixth, people) : sixth;
-  const next = await withoutJoining(seventh, people, new Set(runs.map(({ flow }) => flow)));
+  return {
+    design: await withoutJoining(seventh, people, used),
+    database: after,
+    rows: withPeople(people, rows, { organization, database }),
+  };
+}
+
+/** Brings it to the form of now, all of it or nothing. The database of before stays as a snapshot. */
+export async function upgrade(store: Store, kept: Design): Promise<Design> {
+  const { version = 4, applied: known = [] } = kept;
+  if (version >= VERSION) return kept;
+  const database = await readDiagram(kept.database);
+  const [all, runs = [], before] = await Promise.all([
+    store.readMigrations(),
+    store.oldRuns?.(),
+    Promise.all(
+      tablesOf(database).map(async ({ id }) => [id, await store.rowsOf(id)] as const),
+    ).then((entries) => Object.fromEntries(entries)),
+  ]);
+  const old = { database, rows: before };
+  const eighth =
+    version < 8
+      ? await withEighth(kept, { ...old, used: new Set(runs.map(({ flow }) => flow)) })
+      : { ...old, design: kept };
+  const {
+    database: after,
+    rows,
+    design,
+  } = await withApprovalsInTables(eighth.design, eighth, runs);
+  const name =
+    version < 8
+      ? say('People and approvals are in the DB', '組織と承認の状態を DB のテーブルに入れた')
+      : say('How approvals stand is in the DB', '承認の状態を DB のテーブルに入れた');
+  const made = migrationOf({ before: database, after }, { name }, { rows: before, all });
+  const draft = kept.draft === undefined ? undefined : await readDiagram(kept.draft);
+  const next: Design = {
+    ...design,
+    version: VERSION,
+    database: writeDiagram(after),
+    draft: draft && writeDiagram(carried(draft, database, after)),
+    applied: [...known, made.id],
+  };
   await store.replace(next, changesOf(before, rows), {
     before: snapshotOf({ database, applied: known }, before, { why: 'apply' }),
     made,
