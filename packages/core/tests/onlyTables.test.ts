@@ -27,6 +27,42 @@ function shop(sql = SHOP) {
   return { ...all, seen, id };
 }
 
+test('where only places change, a table is moved and a line bent, and all else stays', async () => {
+  const all = open(
+    diagramFromText(
+      'CREATE TABLE a (id int PRIMARY KEY); CREATE TABLE b (id int, a_id int REFERENCES a (id));',
+    ),
+    'places',
+  );
+  const { editor, commands, shape, lines } = all;
+  const { id, box } = shape('a');
+  const [line] = lines();
+  editor.select([id]);
+  commands.nudge({ x: 40, y: 0 });
+  expect(shape('a').box.x).toBe(box.x + 40);
+  const bent = (via: { x: number; y: number }[]) => (page: ReturnType<typeof editor.page>) => ({
+    ...page,
+    things: page.things.map((one) => (one.id === line?.id ? { ...one, via } : one)),
+  });
+  editor.edit(bent([{ x: 5, y: 500 }]));
+  expect(lines()[0]?.via).toEqual([{ x: 5, y: 500 }]);
+  const before = editor.diagram();
+  editor.select([id]);
+  commands.remove();
+  commands.duplicate();
+  commands.addTable({ x: 900, y: 900 });
+  await commands.paste('CREATE TABLE tags (id int PRIMARY KEY);');
+  editor.edit((page) => ({
+    ...page,
+    things: page.things.map((one) => (one.id === id ? { ...one, text: [] } : one)),
+  }));
+  editor.addPage('Another');
+  expect(editor.diagram()).toBe(before);
+  editor.undo();
+  editor.undo();
+  expect(shape('a').box).toEqual(box);
+});
+
 describe('what may come to the page', () => {
   test('is a table, also from SQL, and nothing else', async () => {
     const { editor, commands, seen } = shop();

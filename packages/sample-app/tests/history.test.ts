@@ -20,7 +20,7 @@ test('it begins with the tables that are there, and each change comes on top', a
   await goTo('#/database//migrations');
   expect(names()).toEqual(['0001 How it began']);
   await goTo('#/database');
-  await press('New');
+  await press('New', 'A table');
   await goTo('#/database//migrations');
   expect(names()).toHaveLength(2);
   expect(names()[0]).toStartWith('0002 The table “');
@@ -58,7 +58,7 @@ test('the newest is taken back and applied again, and what was filled in stays',
   const { store, again } = await start();
   const before = await store.readDesign();
   await goTo('#/database');
-  await press('New');
+  await press('New', 'A table');
   await goTo('#/database//migrations');
   await press('Open: 0001 How it began');
   expect(one('.page, main').textContent).toContain('The history begins with it.');

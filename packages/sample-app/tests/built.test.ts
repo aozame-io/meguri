@@ -62,20 +62,23 @@ describe('as it is built', () => {
     await click(part(2));
     await press('[aria-label="Open: Approve an expense"]');
     await seen(`${count} === 5`, '1');
-    // A table that is new in the drawing is in the list at once
-    const listed = `document.querySelectorAll('tbody tr').length`;
+    const fields = `document.querySelector('tbody td')?.textContent`;
     await click(part(0));
+    // The drawing is there to look at
     await click('#view-tab-design');
-    const add = `[...document.querySelectorAll('.editor button')].find((one) => one.textContent === 'Add a table')`;
-    await seen(`${add}?.disabled === false`, `(${add}.click(), 1)`);
-    // It waits for a press, also when the page was left before
+    await seen(`document.querySelector('.room svg, .room canvas') !== null`, '1');
     await click('#view-tab-list');
-    await seen(`${listed} === 7`, '1');
+    await seen(`${fields} === '3'`, `(document.querySelector('tbody th a').click(), 1)`);
+    await click('#view-tab-edit');
+    const named = (text: string) =>
+      `[...document.querySelectorAll('button, a')].find((one) => one.textContent === '${text}')`;
+    await seen(`${named('Add a field')} !== undefined`, `(${named('Add a field')}.click(), 1)`);
+    // It waits for a press, also when the page was left before
+    await seen(`${named('Look at the changes')} !== undefined`, '1');
     await Bun.sleep(300);
     await view.navigate(page);
     await click(part(0));
-    const named = (text: string) =>
-      `[...document.querySelectorAll('.page button, .page a, .does button')].find((one) => one.textContent === '${text}')`;
+    await seen(`${fields} === '3'`, '1');
     await seen(
       `${named('Look at the changes')} !== undefined`,
       `(${named('Look at the changes')}.click(), 1)`,
@@ -88,9 +91,9 @@ describe('as it is built', () => {
     await seen(`${isOff} === false`, `(${named('Apply')}.click(), 1)`);
     await seen(`document.querySelector('#view-tab-list') !== null`, '1');
     await click('#view-tab-list');
-    await seen(`${listed} === 8`, '1');
+    await seen(`${fields} === '4'`, '1');
     await view.navigate(page);
     await click(part(0));
-    await seen(`${listed} === 8`, '1');
+    await seen(`${fields} === '4'`, '1');
   }, 60_000);
 });

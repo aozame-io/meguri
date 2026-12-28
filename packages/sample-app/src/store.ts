@@ -112,7 +112,8 @@ export type Snapshot = {
   /** As an ISO text. */
   readonly at: string;
   /** What it was taken before, or `hand` for one that somebody took. Of the others only the newest are kept. */
-  readonly why: 'apply' | 'back' | 'delete' | 'restore' | 'hand';
+  readonly why: 'apply' | 'back' | 'delete' | 'restore' | 'data' | 'hand';
+  /** What somebody called it, or with `data` the table that was to change. */
   readonly name?: string | undefined;
   /** Who used the app then. */
   readonly by?: string | undefined;

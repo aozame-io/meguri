@@ -110,7 +110,7 @@ test('wherever it stops half way, all is as before, and it can be done again', a
 test('the app itself runs on it: a change is applied and taken back', async () => {
   const kept = limitedStore();
   const { again } = await start(kept);
-  await press('DB', 'New');
+  await press('DB', 'New', 'A table');
   const { applied, migrations } = await again();
   expect(applied).toHaveLength(2);
   location.hash = `#/database//migrations/${migrations[1]?.id ?? ''}/move`;

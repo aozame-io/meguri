@@ -84,7 +84,7 @@ describe('with any store', () => {
   test('each part makes the others, and a flow goes without a board', async () => {
     await start();
     await press('DB');
-    await press('New');
+    await press('New', 'A table');
     expect(heading()).toBe('New table');
     await press('Add a field');
     expect(all('.columns > li').map((row) => row.getAttribute('aria-label'))).toEqual([

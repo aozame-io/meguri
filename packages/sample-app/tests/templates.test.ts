@@ -18,7 +18,7 @@ const fill = (texts: readonly string[]): void =>
 test('an empty board becomes one that can be used at once, with somebody who approves', async () => {
   const { again } = await start();
   const before = await again();
-  await press('New', 'Leave');
+  await press('New', 'A board', 'Leave');
   expect(heading()).toBe('Leave');
   fill(['Holiday', '2027-01-04', '2027-01-05', '']);
   button('Send').click();
@@ -35,7 +35,7 @@ test('an empty board becomes one that can be used at once, with somebody who app
     [['Holiday', '2027-01-04', '2027-01-05', '']],
   ]);
   // A second one gets names of its own
-  await press('Boards', 'New', 'Leave');
+  await press('Boards', 'New', 'A board', 'Leave');
   expect(heading()).toBe('Leave 2');
 });
 
@@ -44,7 +44,7 @@ test('each of them can be used without a change, and only an empty board offers 
   const { TEMPLATES } = await import('../src/templates');
   await TEMPLATES.reduce(async (last, { name, text, fields }) => {
     await last;
-    await press('Boards', 'New', name);
+    await press('Boards', 'New', 'A board', name);
     fill(fields.map(({ asks }) => ({ number: '5', date: '2027-01-04' })[asks as string] ?? 'x'));
     await press(text);
     await waitFor(() => /^(It waits for|Saved in)/v.test(status()));

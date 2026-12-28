@@ -12,8 +12,8 @@ import { mainOf, nameOf, valueOf, type Library, type Table } from './tables';
 import type { Kept } from './useKept';
 import { DELETE, EDIT, say } from './words';
 
-type Props = { table: Table; library: Library; kept: Kept };
-export function Data({ table, library, kept }: Props) {
+type Props = { table: Table; library: Library; kept: Kept; by: string | undefined };
+export function Data({ table, library, kept, by }: Props) {
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const dialog = useId();
   const rows = library.rowsOf(table.id);
@@ -26,6 +26,7 @@ export function Data({ table, library, kept }: Props) {
     void kept.removeRows(
       table.id,
       gone.map(({ id }) => id),
+      by,
     );
   };
   const columns = table.fields.map((field) => {

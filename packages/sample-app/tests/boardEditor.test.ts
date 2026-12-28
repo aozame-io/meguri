@@ -27,7 +27,7 @@ const add = async (kind: string): Promise<void> => {
 
 test('a new board and a new flow open to be edited at once', async () => {
   await start();
-  await press('New');
+  await press('New', 'A board');
   expect(heading()).toBe('New board');
   await add('Short text');
   await press('Add a part', 'Choose: Button', 'Add it');
@@ -42,14 +42,26 @@ test('a new board and a new flow open to be edited at once', async () => {
   await press('Done');
   expect(all('.form label').map(({ textContent }) => textContent)).toEqual(['Short text']);
   await press('Flows');
-  await press('New');
+  await press('New', 'A flow');
   expect(heading()).toBe('New flow');
   expect(one('.settings').textContent).toContain('Choose the table to save in.');
 });
 
+test('the same can be made anew on each page, in the same order', async () => {
+  await start();
+  await ['Boards', 'DB', 'Flows'].reduce(async (last, page) => {
+    await last;
+    await press(page, 'New');
+    const titles = all('[aria-label="New"] [role="menuitem"]').map(
+      ({ textContent }) => textContent,
+    );
+    expect(titles).toEqual(['A board', 'A table', 'A flow']);
+  }, Promise.resolve());
+});
+
 test('a press on a part shows a sample and what it is for, and adds nothing', async () => {
   await start();
-  await press('New', 'Add a part');
+  await press('New', 'A board', 'Add a part');
   expect(one('dialog[open]').textContent).toContain('Several lines, such as a reason or a note.');
   await press('Choose: Checkbox');
   expect(parts()).toEqual([]);
@@ -87,7 +99,7 @@ test('a part that is deleted comes back with “Undo”', async () => {
 
 test('its width and its name are changed where it stands, and typing is one step back', async () => {
   await start();
-  await press('New');
+  await press('New', 'A board');
   await add('Short text');
   const width = (): string | null => one('.edge').getAttribute('aria-valuenow');
   expect(width()).toBe('6');

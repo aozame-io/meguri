@@ -6,9 +6,9 @@ import { say } from './words';
 
 /** What a field can ask for, and the column that keeps it. That of another table is by its id. */
 const KINDS = [
-  { asks: 'text', title: say('Short text', '1 行テキスト'), type: 'varchar(255)' },
-  { asks: 'long', title: say('Long text', '複数行テキスト'), type: 'text' },
-  { asks: 'number', title: say('Number', '数値'), type: 'decimal(10, 2)' },
+  { asks: 'text', title: say('Short text', '1 行の文字'), type: 'varchar(255)' },
+  { asks: 'long', title: say('Long text', '複数行の文字'), type: 'text' },
+  { asks: 'number', title: say('Number', '数字'), type: 'decimal(10, 2)' },
   { asks: 'date', title: say('Date', '日付'), type: 'date' },
   { asks: 'time', title: say('Date and time', '日時'), type: 'timestamp' },
   { asks: 'yesNo', title: say('Checkbox', 'チェックボックス'), type: 'boolean' },
@@ -16,13 +16,21 @@ const KINDS = [
 const REFERS = 'table:';
 
 export type KindOf = { readonly id: string; readonly title: string };
-/** All that can be asked for: a value, or a row of one of the tables. */
-export const kindsFor = (tables: readonly Table[]): KindOf[] => [
-  ...KINDS.map(({ asks, title }) => ({ id: asks, title })),
-  ...tables.map(({ id, title }) => ({
+/** A value that is filled in, … */
+export const KINDS_TO_FILL: readonly KindOf[] = KINDS.map(({ asks, title }) => ({
+  id: asks,
+  title,
+}));
+/** … or a row of one of the tables. */
+export const choicesFor = (tables: readonly Table[]): KindOf[] =>
+  tables.map(({ id, title }) => ({
     id: `${REFERS}${id}`,
     title: say(`Choose from “${title}”`, `「${title}」から選ぶ`),
-  })),
+  }));
+/** All that can be asked for. */
+export const kindsFor = (tables: readonly Table[]): KindOf[] => [
+  ...KINDS_TO_FILL,
+  ...choicesFor(tables),
 ];
 export const kindOf = ({ asks, refers }: Pick<Field, 'asks' | 'refers'>): string => {
   if (refers !== undefined) return `${REFERS}${refers.table}`;

@@ -8,8 +8,9 @@ import { written, type All, type Board, type Drawings, type Flow, type Loaded } 
 import { planFor } from './migrate';
 import { FIRST, migrationOf, type Told } from './migrations';
 import { NOBODY, organizationOf } from './organization';
-import { changesOf, snapshotOf, spareOf } from './snapshots';
+import { changesOf, isCovered, snapshotOf, spareOf } from './snapshots';
 import type { Fresh, Migration, Row, Rows, Run, Snapshot, Store, View } from './store';
+import { tablesOf } from './tables';
 
 export type { Board, Flow } from './loading';
 
@@ -90,6 +91,13 @@ export function useKept(store: Store, loaded: Loaded) {
         rows: rowsRef.current,
         all: migrationsRef.current,
       });
+    /** The store has it: now those go that are too many. */
+    const keepSnapshot = async (taken: Snapshot): Promise<void> => {
+      const kept = [...snapshotsRef.current, taken];
+      const spare = spareOf(kept);
+      showSnapshots(kept.filter(({ id }) => !spare.includes(id)));
+      await Promise.all(spare.map((id) => store.removeSnapshot(id)));
+    };
     /** Another database with its rows. What it was before can be had again. */
     const replace = (
       next: Pick<Drawings, 'database' | 'draft' | 'code' | 'applied'>,
@@ -106,11 +114,21 @@ export function useKept(store: Store, loaded: Loaded) {
         setDrawings(latestRef.current);
         showRows(all);
         if (made) showMigration(made);
-        const kept = [...snapshotsRef.current, before];
-        const spare = spareOf(kept);
-        showSnapshots(kept.filter(({ id }) => !spare.includes(id)));
-        await Promise.all(spare.map((id) => store.removeSnapshot(id)));
+        await keepSnapshot(before);
       });
+    /** Before the rows of a table change. What cannot be brought back otherwise always gets its own. */
+    const guard = async (
+      table: string | undefined,
+      by?: string,
+      isGoing = false,
+    ): Promise<void> => {
+      if (table === undefined || (!isGoing && isCovered(snapshotsRef.current))) return;
+      const { database } = latestRef.current;
+      const name = tablesOf(database).find(({ id }) => id === table)?.title ?? '';
+      const before = snapshotOf(latestRef.current, rowsRef.current, { why: 'data', name, by });
+      await store.takeSnapshot(before);
+      await keepSnapshot(before);
+    };
     return {
       /** Tries again to keep the drawings. */
       write,
@@ -212,21 +230,25 @@ export function useKept(store: Store, loaded: Loaded) {
         change({ flows: changed(latestRef.current.flows, id, flow) }),
       addRow: (fresh: Fresh): Promise<boolean> =>
         tried(async () => {
+          await guard(fresh.table, fresh.by);
           const row = await store.addRow(fresh);
           changeRows(fresh.table, (all) => [...all, row]);
         }),
       putRow: (table: string, row: Row): Promise<boolean> =>
         tried(async () => {
+          await guard(table, row.by);
           await store.putRow(table, row);
           changeRows(table, (all) => all.map((one) => (one.id === row.id ? row : one)));
         }),
-      removeRows: (table: string, ids: readonly string[]): Promise<boolean> =>
+      removeRows: (table: string, ids: readonly string[], by?: string): Promise<boolean> =>
         tried(async () => {
+          await guard(table, by, true);
           await Promise.all(ids.map((id) => store.removeRow(table, id)));
           changeRows(table, (all) => all.filter(({ id }) => !ids.includes(id)));
         }),
       putRun: (run: Run, fresh: readonly Fresh[]): Promise<boolean> =>
         tried(async () => {
+          await guard(fresh[0]?.table, run.by);
           const made = await store.putRun(run, fresh);
           fresh.forEach(({ table }, i) =>
             changeRows(table, (all) => [...all, ...made.slice(i, i + 1)]),

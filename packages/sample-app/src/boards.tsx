@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The boards: a list, and each to be used or to be put together. */
-import { CopyIcon, PencilIcon, PlusIcon } from '@najimu/icons/preact';
+import { CopyIcon, PencilIcon } from '@najimu/icons/preact';
 import { Button, Card, Empty, Heading, InlineEdit, Muted, Stack } from '@najimu/ui/preact';
 import { formOf } from 'meguri/preact';
 
@@ -11,12 +11,13 @@ import { fieldsOn } from './form';
 import { Listing } from './listing';
 import { copyOf, newBoard, newFlow, newTable } from './make';
 import { More, type MoreProps } from './more';
+import { NewMenu } from './newMenu';
 import { Head, type PartProps } from './part';
 import { Record } from './record';
 import { linkTo } from './route';
 import type { Seen } from './rowsPart';
 import { fromTemplate, TEMPLATES } from './templates';
-import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
+import { EDIT, NAME, PLACE_NAMES, say } from './words';
 
 /** The rows that were opened, one from the other. */
 const seenIn = (more: readonly string[] = []): Seen[] =>
@@ -69,13 +70,7 @@ export function Boards(props: PartProps) {
     return (
       <>
         <Head title={PLACE_NAMES.board}>
-          <Button
-            tone="primary"
-            onClick={() => go({ part: 'board', id: newBoard(kept), view: 'edit' })}
-          >
-            <PlusIcon />
-            {NEW}
-          </Button>
+          <NewMenu {...props} />
         </Head>
         <Listing
           label={PLACE_NAMES.board}

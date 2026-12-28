@@ -3,8 +3,15 @@ import { writeDiagram, type Diagram } from 'meguri/preact';
 
 import type { Row, RowChanges, Rows, Snapshot } from './store';
 
-/** So many that were taken by themselves stay. A browser has little room. */
-const KEPT = 10;
+/** So many that were taken by themselves stay. A browser has little room. Those of the data do not push out the others. */
+export const [KEPT, KEPT_OF_DATA] = [10, 20] as const;
+/** What is changed within so many minutes goes back together, or typing in a few rows would push out all of yesterday. */
+export const TOGETHER = 5;
+/** Whether the last one still stands for the data before a change. */
+export function isCovered(all: readonly Snapshot[], now = Date.now()): boolean {
+  const last = all.at(-1);
+  return last?.why === 'data' && now - Date.parse(last.at) < TOGETHER * 60_000;
+}
 
 export const snapshotOf = (
   { database, applied }: { readonly database: Diagram; readonly applied?: readonly string[] },
@@ -19,12 +26,13 @@ export const snapshotOf = (
   applied,
 });
 /** The ids of those that are too many. What somebody took by hand stays until they delete it. */
-export const spareOf = (all: readonly Snapshot[]): string[] =>
-  all
-    .filter(({ why }) => why !== 'hand')
-    .toSorted((a, b) => b.at.localeCompare(a.at))
-    .slice(KEPT)
-    .map(({ id }) => id);
+export function spareOf(all: readonly Snapshot[]): string[] {
+  const newest = all.toSorted((a, b) => b.at.localeCompare(a.at));
+  return [
+    ...newest.filter(({ why }) => why === 'data').slice(KEPT_OF_DATA),
+    ...newest.filter(({ why }) => why !== 'data' && why !== 'hand').slice(KEPT),
+  ].map(({ id }) => id);
+}
 
 /** What is empty is the same as what is not there. */
 const saidIn = ({ values }: Row): string =>

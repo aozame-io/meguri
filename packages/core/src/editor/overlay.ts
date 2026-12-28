@@ -4,6 +4,7 @@ import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/ha
 import { mark, type Mark } from '../canvas/marks';
 import type { GuideLine } from '../canvas/snapping';
 import { toScreen, type Size, type View } from '../canvas/view';
+import type { Only } from '../database/only';
 import { wholePicture } from '../draw/pictureMarks';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { isBareText, seenBox } from '../draw/textBounds';
@@ -77,8 +78,8 @@ export type OverlayOptions = {
   ruled: Size | undefined;
   /** A finger needs more to hit than a mouse. */
   touch: boolean;
-  /** Only tables are drawn: they are as large as their texts, and stand upright. */
-  ofTables?: boolean;
+  /** Tables are as large as their texts, and stand upright. Where only places change, there is nothing to pull at but the bends of a line. */
+  only?: Only | undefined;
 };
 
 const text = (points: readonly Point[]): string =>
@@ -180,7 +181,7 @@ function handlesOf(options: OverlayOptions): Mark[] {
   const [only] = selection;
   if (only !== undefined && selection.length === 1 && scene.lines.has(only))
     // Between tables a line finds its way itself, and the panel says what it joins
-    return options.ofTables === true ? [] : lineHandles(options, only);
+    return options.only === 'database' ? [] : lineHandles(options, only);
   const hasShape = selection.some((id) => scene.placed.has(id));
   const own = frameOf(scene, view, selection);
   const isBare = selection.every((id) => isBareText(scene.placed.get(id)));
@@ -188,7 +189,8 @@ function handlesOf(options: OverlayOptions): Mark[] {
   // A form gives its fields their size
   if (selection.every((id) => isFieldIn(scene.family, id))) return [];
   const around = roomy(own, touch);
-  if (options.ofTables === true)
+  if (options.only === 'places') return [];
+  if (options.only === 'database')
     return selection.length > 1 || options.goesOn === false
       ? []
       : sideArrows(scene, { view, touch }, only, around);

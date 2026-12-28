@@ -286,6 +286,7 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `content`        | `(step: WorkflowStep) => ReactNode`                 | 应用在步骤的位置上绘制的内容。返回 `null` 时保持图形原样                                                    |
 | `screens`        | `Screens`                                           | 图中的真实界面，与编辑器相同                                                                                |
 | `readOnly`       | `boolean`                                           | 只能查看，不能修改                                                                                          |
+| `movesOnly`      | `boolean`                                           | 只能改变位置：移动图形、弯曲线条、把线条接到同一图形的另一条边。不能添加、改写文字或删除                    |
 | `paper`          | `'theme' \| 'white'`                                | 使用适合页面主题的颜色，或白纸                                                                              |
 | `words`          | `{ help?: string; typing?: string; back?: string }` | 告诉屏幕阅读器的文字；`back` 是图形移出画面时返回按钮上的文字。请使用应用的语言。省略时为英语               |
 | `className`      | `string`                                            | 用于页面中的布局。高度与外层元素相同                                                                        |

@@ -3,8 +3,8 @@ import type { Diagram, Page, Shape, Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { rowsOf } from './tables';
 
-/** What an app can hold the editor to. */
-export type Only = 'database';
+/** What an app can hold the editor to: the tables of a database, or where the things of the drawing stand. */
+export type Only = 'database' | 'places';
 
 /** The table that something is, or is a row of. */
 export const tableAt = (family: Family, id: string | undefined): Shape | undefined => {
@@ -40,11 +40,49 @@ function isHeldOn(before: Page | undefined, next: Page): boolean {
   const family = familyOf(next.things);
   return fresh.every((thing) => belongs(family, thing));
 }
+type Stays = readonly [Thing['kind'], unknown];
+/** A thing without its place. A line still says what it joins, and not at which side. */
+function apartFromPlace(thing: Thing): Stays {
+  if (thing.kind === 'layer') return ['layer', thing];
+  if (thing.kind === 'shape') {
+    const { box: _box, ...own } = thing;
+    return ['shape', own];
+  }
+  const { from, to, via: _via, passage: _passage, textAt: _at, textBy: _by, ...own } = thing;
+  return ['line', { ...own, from: from.thing, to: to.thing }];
+}
+const areSame = (one: object, other: object): boolean =>
+  JSON.stringify(one) === JSON.stringify(other);
+const thingsIn = ({ pages }: Diagram): readonly Thing[] => pages.flatMap(({ things }) => things);
+/** All but what stands on the pages. */
+const bareOf = ({ pages, ...all }: Diagram) => [
+  all,
+  pages.map(({ things: _things, guides: _guides, ...page }) => page),
+];
+/** Whether an edit only puts things elsewhere on their pages. */
+function movesOnly(before: Diagram, next: Diagram): boolean {
+  const [old, now] = [thingsIn(before), thingsIn(next)];
+  return (
+    old.length === now.length &&
+    old.every((thing, i) => {
+      const own = now[i];
+      return (
+        own !== undefined && (own === thing || areSame(apartFromPlace(thing), apartFromPlace(own)))
+      );
+    }) &&
+    areSame(bareOf(before), bareOf(next))
+  );
+}
 /** Whether all that an edit brings is a table, a row of one, or a line between two. What was there before may stay. */
-export const bringsOnlyTables = (before: Diagram, next: Diagram): boolean =>
+const bringsOnlyTables = (before: Diagram, next: Diagram): boolean =>
   next.pages.every((page) =>
     isHeldOn(
       before.pages.find(({ id }) => id === page.id),
       page,
     ),
   );
+/** Whether the app lets that edit be. */
+export const isLet = (only: Only | undefined, before: Diagram, next: Diagram): boolean => {
+  if (only === 'places') return movesOnly(before, next);
+  return only === undefined || bringsOnlyTables(before, next);
+};

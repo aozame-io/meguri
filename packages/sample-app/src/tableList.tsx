@@ -20,9 +20,10 @@ import { Entry } from './entry';
 import { AddField, Fields } from './fields';
 import { savesIn } from './flow';
 import { Listing } from './listing';
-import { newBoard, newDashboard, newFlow, newTable, newView } from './make';
+import { newBoard, newDashboard, newFlow, newView } from './make';
 import { MIGRATIONS, Migrations, OneMigration } from './migrationPages';
 import { More, type Removal } from './more';
+import { NewMenu } from './newMenu';
 import { Head, Views, type PartProps } from './part';
 import { Pending } from './pending';
 import { linkTo } from './route';
@@ -34,7 +35,7 @@ import { askedOf, nameOf, tablesOf, type Table } from './tables';
 import { usersOf } from './users';
 import { OneView, ViewList } from './viewPages';
 import { viewsOf } from './views';
-import { EDIT, NAME, NEW, PLACE_NAMES, say } from './words';
+import { EDIT, NAME, PLACE_NAMES, say } from './words';
 
 const LIST = 'list';
 const VIEWS = [
@@ -89,7 +90,7 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
                 says: library.goneSays(table, [row]),
                 onRemove() {
                   close();
-                  void kept.removeRows(table.id, [row.id]);
+                  void kept.removeRows(table.id, [row.id], by);
                 },
               }}
             />
@@ -194,7 +195,7 @@ function Opened({ table, ...props }: PartProps & { table: Table }) {
             )}
           </Muted>
         ) : null}
-        {!isEdited && <Data key={table.id} table={table} library={library} kept={kept} />}
+        {!isEdited && <Data key={table.id} table={table} library={library} kept={kept} by={by} />}
       </Views>
       <Pending kept={kept} />
     </>
@@ -223,15 +224,7 @@ export function Tables(props: PartProps) {
     <>
       <Head title={PLACE_NAMES.database}>
         {view === SNAPSHOTS && <TakeSnapshot kept={kept} user={user} />}
-        {view === LIST && (
-          <Button
-            tone="primary"
-            onClick={() => go({ part: 'database', id: newTable(kept, tables), view: 'edit' })}
-          >
-            <PlusIcon />
-            {NEW}
-          </Button>
-        )}
+        {view === LIST && <NewMenu {...props} />}
       </Head>
       <Views
         label="DB"
@@ -240,7 +233,7 @@ export function Tables(props: PartProps) {
         onView={(next) => go({ part: 'database', ...(next !== LIST && { view: next }) })}
       >
         {isDrawn ? (
-          <TableDrawing kept={kept} tables={tables} />
+          <TableDrawing kept={kept} />
         ) : view === MIGRATIONS ? (
           <Migrations kept={kept} />
         ) : view === SNAPSHOTS ? (

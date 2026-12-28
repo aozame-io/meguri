@@ -30,9 +30,9 @@ const CHOICE = 'choice';
 export const COLUMNS = 12;
 const wide = (kind: StepKind, span = COLUMNS): StepKind => ({ ...kind, span });
 export const PARTS: readonly StepKind[] = [
-  wide(part('text', say('Short text', '1 行テキスト')), 6),
-  wide(part('long', say('Long text', '複数行テキスト'), 140)),
-  wide(part('number', say('Number', '数値')), 6),
+  wide(part('text', say('Short text', '1 行の文字')), 6),
+  wide(part('long', say('Long text', '複数行の文字'), 140)),
+  wide(part('number', say('Number', '数字')), 6),
   wide(part('date', say('Date', '日付')), 6),
   wide(part('time', say('Date and time', '日時')), 6),
   wide(part('yesNo', say('Checkbox', 'チェックボックス'), 56), 6),

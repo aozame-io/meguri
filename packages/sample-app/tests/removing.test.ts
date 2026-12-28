@@ -28,9 +28,53 @@ describe('in the DB', () => {
     [...(both?.querySelectorAll('button') ?? [])]
       .find(({ textContent }) => textContent === 'Delete')
       ?.click();
-    await waitFor(() => all('.picked').length === 0);
+    // The rows go once the store has let go of them, and the marks before that
+    await waitFor(() => !all('table').some(({ textContent }) => textContent.includes('Ito')));
     const { rows } = await again();
     expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 0, 3, 9]);
+    // Each time they can all be had again
+    const { snapshots } = await again();
+    expect(snapshots.map(({ why, name, size }) => ({ why, name, size }))).toEqual([
+      { why: 'data', name: 'Members', size: 18 },
+      { why: 'data', name: 'Members', size: 17 },
+    ]);
+  });
+
+  test('what is typed in one after another shares a snapshot, and only the newest stay', async () => {
+    const { again } = await start();
+    const { isCovered, spareOf, KEPT_OF_DATA } = await import('../src/snapshots');
+    const add = async (): Promise<void> => {
+      await press('DB', 'Open: Members', 'Add a row');
+      const [name] = all('form input') as HTMLInputElement[];
+      if (name !== undefined) name.value = 'Someone';
+      await press('Save');
+      await flush();
+    };
+    await add();
+    await add();
+    const { snapshots, rows } = await again();
+    expect(
+      Object.values(rows)
+        .flat()
+        .filter(({ values }) => Object.values(values).includes('Someone')),
+    ).toHaveLength(2);
+    expect(snapshots.map(({ size }) => size)).toEqual([18]);
+    const [taken] = snapshots;
+    if (taken === undefined) throw new Error('none was taken');
+    const time = Date.parse(taken.at);
+    expect(isCovered(snapshots, time + 4 * 60_000)).toBe(true);
+    expect(isCovered(snapshots, time + 6 * 60_000)).toBe(false);
+    // Another reason since then, and the data may be other data
+    expect(isCovered([...snapshots, { ...taken, why: 'apply' }], time)).toBe(false);
+    const many = Array.from({ length: KEPT_OF_DATA + 2 }, (_, i) => ({
+      ...taken,
+      id: String(i),
+      at: new Date(time + i).toISOString(),
+    }));
+    expect(spareOf([...many, { ...taken, id: 'tables', why: 'apply', at: '2020' }])).toEqual([
+      '1',
+      '0',
+    ]);
   });
 
   test('a deleted table comes back from a snapshot with its rows', async () => {

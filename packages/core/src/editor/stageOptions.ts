@@ -37,7 +37,7 @@ export type StageOptions = {
   stepContent?: (id: string) => HTMLElement;
   /** Whether only steps come to the page: then a double click beside them begins no text. */
   onlySteps?: () => boolean;
-  /** What alone can be put on the page. With `database`, a line from one table to another makes it refer to that. */
+  /** What alone can be put on the page. With `database`, a line from one table to another makes it refer to that. With `places` things are only moved, and lines bent. */
   only?: () => Only | undefined;
   /** Where only tables are drawn, their texts are not typed in the drawing: the fields for what is chosen are asked for. */
   onDetails?: () => void;

@@ -1,19 +1,19 @@
 /* Where something is drawn: it has the whole page below the bar */
-main:has(.maker, .editor) {
+main:has(.maker) {
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
 }
 
-div:has(> main .maker, > main .editor) {
+div:has(> main .maker) {
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   min-height: 0;
 }
 
 /* All that is around it hands the room on */
-main:has(.maker, .editor) :is(.page, [role="tabpanel"]):not([hidden]):has(.maker, .editor) {
+main:has(.maker) :is(.page, [role="tabpanel"]):not([hidden]):has(.maker) {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -39,11 +39,6 @@ main:has(.maker, .editor) :is(.page, [role="tabpanel"]):not([hidden]):has(.maker
 
 .maker.parted.sided {
   grid-template-columns: 168px minmax(0, 1fr) 280px;
-}
-
-.editor {
-  flex: 1;
-  min-height: 0;
 }
 
 .list {
@@ -138,7 +133,7 @@ main:has(.maker, .editor) :is(.page, [role="tabpanel"]):not([hidden]):has(.maker
 }
 
 @media (width <= 760px) {
-  div:has(> main .maker, > main .editor) {
+  div:has(> main .maker) {
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
 
