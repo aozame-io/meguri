@@ -29,7 +29,7 @@ describe('in the DB', () => {
       .find(({ textContent }) => textContent === 'Delete')
       ?.click();
     // The rows go once the store has let go of them, and the marks before that
-    await waitFor(() => all('tbody tr').length === 0);
+    await waitFor(() => !all('table').some(({ textContent }) => textContent.includes('Ito')));
     const { rows } = await again();
     expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 0, 3, 9]);
     // Each time they can all be had again
