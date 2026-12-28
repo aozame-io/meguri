@@ -48,3 +48,15 @@ test('there is nothing to go back to on an empty page, or before the page is lai
   size.width = 0;
   expect(isOther()).toBe(false);
 });
+
+test('a hand cannot move the drawing out of sight', async () => {
+  const { editor, whole, size } = await opened(BOX);
+  whole.fit();
+  // Where there is room, all of it stays, a little away from the edge
+  expect(whole.hold({ x: 5000, y: 5000, scale: 1 })).toEqual({ x: 76, y: 76, scale: 1 });
+  expect(whole.hold({ x: -5000, y: 0, scale: 1 })).toEqual({ x: -476, y: 0, scale: 1 });
+  // Where there is less, nothing but the drawing is seen
+  const near = whole.hold({ x: 5000, y: 120, scale: 8 });
+  expect(near).toEqual({ x: 303 - size.width / 8, y: 120, scale: 8 });
+  expect(editor.state().view).not.toEqual(near);
+});

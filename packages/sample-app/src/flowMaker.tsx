@@ -12,9 +12,9 @@ import {
 } from 'meguri/preact';
 import { useMemo } from 'preact/hooks';
 
-import { Bar, Problems, Taking } from './bar';
+import { Problems, Taking } from './bar';
 import { neededIn, numbersIn, rulesOfFlow, saysOf, STEPS, type Asked } from './flow';
-import { Palette } from './palette';
+import { Maker } from './maker';
 import type { PartProps } from './part';
 import type { Organization } from './store';
 import { askedOf, type Table } from './tables';
@@ -30,6 +30,26 @@ type Known = {
   go: PartProps['go'];
   /** Its names are offered for who approves. Others can be written too. */
   organization: Organization;
+};
+/** What each step is for. */
+const LOOKS: Readonly<Record<string, string>> = {
+  request: say(
+    'The flow begins here, when a button of a board is pressed.',
+    'ボードのボタンが押されると、ここから始まります。',
+  ),
+  approval: say(
+    'It waits until somebody approves it or sends it back: a person, all with a title, or a unit.',
+    '承認か差し戻しがあるまで待ちます。承認する人には、人、役職、部署を選べます。',
+  ),
+  condition: say(
+    'Goes one way or the other by a number, such as an amount over 100.',
+    '「金額が 1 万より多い」のように、数で進む先を分けます。',
+  ),
+  save: say(
+    'Keeps what was filled in as a new row of a table.',
+    '入力した内容を、DB のテーブルに 1 件のデータとして保存します。',
+  ),
+  end: say('The flow is done.', 'フローはここで終わります。'),
 };
 /** Where it is kept, and what comes there. */
 function Saving({
@@ -218,27 +238,23 @@ export function FlowMaker({ name, diagram, onChange, ...known }: Props) {
   const home = asked.length > 0 ? asked : neededIn(workflowOf(diagram), tables);
   const numbers = numbersIn(home.filter((one) => !('id' in one) || one.id !== canvas.chosen?.id));
   return (
-    <div className="maker">
-      <Palette canvas={canvas} kinds={STEPS} />
-      <div className="stage">
-        <Bar
-          canvas={canvas}
-          reset={say('Begin anew', '最初から作り直す')}
-          onReset={() => onChange()}
-        />
-        <DiagramCanvas
-          label={name}
-          words={CANVAS_WORDS}
-          canvas={canvas}
-          diagram={diagram}
-          onChange={onChange}
-          workflow={workflow}
-          content={(step) => onStep(tables, step)}
-        />
-      </div>
-      <div className="settings">
-        <Settings key={canvas.chosen?.id} canvas={canvas} numbers={numbers} {...known} />
-      </div>
-    </div>
+    <Maker
+      canvas={canvas}
+      kinds={STEPS}
+      lookOf={(kind) => LOOKS[kind]}
+      reset={say('Begin anew', '最初から作り直す')}
+      onReset={() => onChange()}
+      settings={<Settings key={canvas.chosen?.id} canvas={canvas} numbers={numbers} {...known} />}
+    >
+      <DiagramCanvas
+        label={name}
+        words={CANVAS_WORDS}
+        canvas={canvas}
+        diagram={diagram}
+        onChange={onChange}
+        workflow={workflow}
+        content={(step) => onStep(tables, step)}
+      />
+    </Maker>
   );
 }

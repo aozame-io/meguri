@@ -32,7 +32,6 @@ ul {
 .page,
 .form,
 .settings,
-.stage,
 .lane,
 .account {
   display: grid;
@@ -57,6 +56,22 @@ ul {
 .head > :is(h1, h2) {
   flex: 1;
   min-width: min(5em, 100%);
+}
+
+/* The name of the page in the bar on top: as long as there is room */
+.title {
+  display: flex;
+  flex: 1;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+  min-width: 0;
+}
+
+.title h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .does {
@@ -92,10 +107,6 @@ ul {
 
 .picked > :first-child {
   flex: 1;
-}
-
-.editor {
-  height: clamp(420px, calc(100dvh - 240px), 900px);
 }
 
 /* A field is as wide as its columns */
@@ -240,92 +251,6 @@ dd {
   align-items: start;
 }
 
-/* The list, the drawing and the settings beside each other, and below each other on a phone */
-.maker {
-  display: grid;
-  grid-template: clamp(420px, calc(100dvh - 180px), 860px) / 168px minmax(0, 1fr) 260px;
-  overflow: hidden;
-  background: var(--najimu-surface);
-  border: 1px solid var(--najimu-border);
-  border-radius: var(--najimu-radius-m);
-}
-
-.list {
-  padding: var(--najimu-space-s);
-  overflow: auto;
-  border-inline-end: 1px solid var(--najimu-border);
-}
-
-.new {
-  display: flex;
-  gap: var(--najimu-space-s);
-  align-items: center;
-  width: 100%;
-  min-height: 36px;
-  padding: 0 var(--najimu-space-s);
-  font: inherit;
-  color: inherit;
-  text-align: start;
-  white-space: nowrap;
-  cursor: grab;
-  background: none;
-  border: 0;
-  border-radius: var(--najimu-radius-m);
-}
-
-.new svg {
-  flex: none;
-  color: var(--najimu-text-muted);
-}
-
-.new:hover {
-  background: var(--najimu-surface-hover);
-}
-
-.new:focus-visible {
-  outline: 2px solid var(--najimu-accent);
-  outline-offset: -2px;
-}
-
-.stage {
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 0;
-  align-content: stretch;
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  padding: var(--najimu-space-xs) var(--najimu-space-s);
-  border-bottom: 1px solid var(--najimu-border);
-}
-
-.bar .end {
-  margin-inline-start: auto;
-}
-
-.unseen {
-  opacity: 0.4;
-}
-
-.asked,
-.step {
-  box-sizing: border-box;
-  padding: var(--najimu-space-s);
-}
-
-.step {
-  display: grid;
-  align-content: center;
-}
-
-.settings {
-  gap: var(--najimu-space-m);
-  padding: var(--najimu-space-m);
-  overflow: auto;
-  border-inline-start: 1px solid var(--najimu-border);
-}
-
 /* At the lower end, so that nothing moves when it comes */
 .pending {
   position: sticky;
@@ -390,26 +315,6 @@ dd {
 
   .columns > li > :first-child {
     grid-column: 1 / -1;
-  }
-
-  .maker {
-    grid-template: auto clamp(320px, 55svh, 480px) auto / minmax(0, 1fr);
-  }
-
-  /* One row that is moved sideways */
-  .list {
-    display: flex;
-    border-block-end: 1px solid var(--najimu-border);
-    border-inline-end: 0;
-  }
-
-  .new {
-    width: auto;
-  }
-
-  .settings {
-    border-block-start: 1px solid var(--najimu-border);
-    border-inline-start: 0;
   }
 }
 

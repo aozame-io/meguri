@@ -196,7 +196,8 @@ export function Request({ form }: { form: Diagram }) {
 }
 ```
 
-- `FormFields` は、組み立てたとおりに入力欄を並べます。列の数は、フォーム自身の幅に合わせて変わります。720 px より狭いと 2 列まで、スマホのように 480 px より狭いと 1 列です。間隔は CSS の `--meguri-form-gap` で決めます。
+- `FormFields` は、組み立てたとおりに入力欄を並べます。列の数は、フォーム自身の幅に合わせて変わります。720 px より狭いと 2 列まで、スマホのように 480 px より狭いと 1 列です。間隔は CSS の `--meguri-form-gap` で決めます。列が減っても、入力欄の幅の割合は変わりません。
+- フォームをそのままの見た目で編集する画面を作るときは、`marks` で、全体を囲む要素と入力欄ごとの要素に属性を付けられます。ドラッグのライブラリが目印にする属性などに使います。
 - 別の幅で切り替えたいときは、`columns` と入力欄ごとの `span` を使って、アプリの CSS で並べてください。
 - 入力欄の `id` は、質問を書き直しても並べ替えても変わりません。答えは `id` で保存してください。
 - `formOf` は、`@meguri-dev/core` から読み込めばサーバーでも動きます。送られてきた答えは、保存してあるフォームをもとに、サーバーで確かめてください。
@@ -306,7 +307,7 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `diagram()`                              | いまの図                                                                                                                                                           |
 | `stage`                                  | エディターでできる、ほかのすべて。[`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) と同じもの。図がページに出るまでは `undefined` |
 
-`StepButton` には、`canvas`、種類の名前 `kind`、`className` と、ボタンの中身を渡します。
+`StepButton` には、`canvas`、種類の名前 `kind`、`className` と、ボタンの中身を渡します。押すと手順が入ります。`onPress` を渡すと、代わりにその動きになります（先にどんな手順かを見せるなど）。そのときは `add(kind)` で入れます。ドラッグで置くのは変わりません。
 
 ## アプリの見本
 

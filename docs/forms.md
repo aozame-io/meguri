@@ -203,7 +203,10 @@ export function Request({ form }: { form: Diagram }) {
 ```
 
 - `FormFields` places the fields as they were put together. It goes by its own width: two columns at most below 720 pixels, and one below
-  480, such as on a phone. The gap is the CSS property `--meguri-form-gap`.
+  480, such as on a phone. The gap is the CSS property `--meguri-form-gap`. With fewer columns each field
+  keeps its share of the width.
+- For an editor of your own on the form itself, `marks` gives attributes to the element around all fields and to each one, such as those that
+  a library for dragging looks for.
 - For other widths, lay out `columns` and the `span` of each field with CSS of your own.
 - The `id` of a field stays the same when its question is changed or it is moved, so keep the answers by it.
 - `formOf` works on a server too, from `@meguri-dev/core`. Check there what was sent, by the saved form.
@@ -313,7 +316,7 @@ What `useCanvas` gives:
 | `diagram()`                              | The drawing as it is now                                                                                                                                               |
 | `stage`                                  | All else that the editor can do, as in [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core). `undefined` until the drawing is on the page |
 
-`StepButton` takes the `canvas`, the name of the `kind`, a `className`, and what is on the button.
+`StepButton` takes the `canvas`, the name of the `kind`, a `className`, and what is on the button. A press puts the step on the page. With `onPress` it does what you say instead, such as showing first what the step is, and `add(kind)` puts it there; dragging works as before.
 
 ## All of it in an app
 

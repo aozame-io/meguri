@@ -114,6 +114,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       words: () => ({ newText: '', typing: now.words.typing }),
       workflow: () => now.props.workflow,
       onlySteps: () => now.props.workflow !== undefined,
+      staysInSight: true,
       save() {
         const { onSave } = now.props;
         return onSave && (() => onSave(next.editor.diagram()));

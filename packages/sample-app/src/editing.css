@@ -1,0 +1,156 @@
+/* The board while it is put together: as wide as it is used, and beside it what is set for one part */
+.editing,
+.sheet {
+  min-width: 0;
+}
+
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-l);
+  align-items: start;
+}
+
+.desk:has(> .panel) {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.tools {
+  position: sticky;
+  top: 0;
+  z-index: var(--najimu-layer-sticky);
+  display: flex;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+  padding-block: var(--najimu-space-xs);
+  margin-block-end: var(--najimu-space-s);
+  background: var(--najimu-bg);
+}
+
+.tools > :last-child {
+  margin-inline-start: auto;
+}
+
+.piece {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+.piece.chosen {
+  outline: 1px solid var(--najimu-accent);
+  border-color: var(--najimu-accent);
+}
+
+.grip {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--najimu-border);
+}
+
+.called {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
+  white-space: nowrap;
+}
+
+.asked {
+  box-sizing: border-box;
+  padding: var(--najimu-space-s);
+}
+
+.piece .asked {
+  flex: 1;
+}
+
+.piece .shown {
+  border: 0;
+}
+
+.unseen {
+  opacity: 0.4;
+}
+
+/* It lies on the right edge, and is wide enough for a finger on a tablet */
+.edge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -8px;
+  width: 16px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.edge::after {
+  position: absolute;
+  inset-block: calc(50% - 14px);
+  inset-inline: 6px;
+  content: "";
+  background: var(--najimu-text-muted);
+  border-radius: var(--najimu-radius-s);
+}
+
+.edge:is(:hover, :focus-visible, :active)::after {
+  inset-block: 0;
+  background: var(--najimu-accent);
+}
+
+.edge:focus-visible {
+  outline: none;
+}
+
+.panel {
+  position: sticky;
+  top: var(--najimu-space-l);
+  display: grid;
+  gap: var(--najimu-space-m);
+  align-content: start;
+  max-height: calc(100dvh - 110px);
+  padding: var(--najimu-space-m);
+  overflow: auto;
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+/* The parts that there are, each with a sample */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: var(--najimu-space-m);
+  margin-block-start: var(--najimu-space-s);
+}
+
+.sample {
+  display: grid;
+  align-content: center;
+  min-height: 72px;
+  overflow: hidden;
+}
+
+/* A new part and what is set for it */
+.making {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--najimu-space-l);
+  align-items: start;
+}
+
+@media (width <= 760px) {
+  .making {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

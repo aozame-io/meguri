@@ -34,7 +34,7 @@ type Items = readonly Pick<
   'title' | 'icon' | 'onClick' | 'href'
 >[];
 const NONE: Items = [];
-type MoreProps = {
+export type MoreProps = {
   /** What it is about. */
   name: string;
   items?: Items;

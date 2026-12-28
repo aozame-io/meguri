@@ -2,13 +2,24 @@
 /** @jsxImportSource preact */
 import { DatabaseIcon, GitBranchIcon, LayoutIcon } from '@najimu/icons/preact';
 import { organizationJa } from '@najimu/organization/preact';
-import { AppLayout, BottomNav, Button, ja, NavList, Notice, UiProvider } from '@najimu/ui/preact';
-import { useMemo } from 'preact/hooks';
+import {
+  AppLayout,
+  BottomNav,
+  Button,
+  ja,
+  NavList,
+  Notice,
+  Toasts,
+  UiProvider,
+} from '@najimu/ui/preact';
+import { useMemo, useState } from 'preact/hooks';
 
 import { Account } from './account';
+import { BarContext } from './barContext';
 import { Boards } from './boards';
 import { Flows } from './flows';
 import type { Loaded } from './loading';
+import { useNarrow } from './narrow';
 import { linkTo, useRoute } from './route';
 import { ACCENTS, AccentContext, useSettings, type Change, type Settings } from './settings';
 import type { Store } from './store';
@@ -52,42 +63,54 @@ function Pages({ store, loaded, settings, onSettings }: PagesProps) {
     current: place === part,
   }));
   const label = say('Pages', 'ページ');
+  const isNarrow = useNarrow();
+  const [start, setStart] = useState<HTMLElement | null>(null);
+  const [end, setEnd] = useState<HTMLElement | null>(null);
+  const bar = useMemo(() => ({ start, end }), [start, end]);
   return (
     <AppLayout
-      title={say('Sample app', 'サンプルアプリ')}
+      title={<div ref={setStart} className="title" />}
       actions={
-        <Account
-          members={organization.members}
-          user={user}
-          settings={settings}
-          onChange={onSettings}
-        />
+        <>
+          <div ref={setEnd} className="does" />
+          <Account
+            members={organization.members}
+            user={user}
+            settings={settings}
+            onChange={onSettings}
+            isShort={isNarrow}
+          />
+        </>
       }
-      nav={<NavList label={label} items={places} />}
+      // On a phone the menu at the lower end has the same pages
+      {...(!isNarrow && { nav: <NavList label={label} items={places} /> })}
+      navCollapsible="rail"
       navResizable
       navWidth={settings.side}
       onNavWidthChange={(side) => onSettings({ side })}
       tabs={<BottomNav label={label} items={places} />}
       width="full"
     >
-      <div className="page">
-        {kept.hasFailed ? (
-          <Notice
-            tone="danger"
-            alert
-            actions={
-              <Button onClick={kept.write}>
-                {say('Keep the drawings again', '図をもう一度保存')}
-              </Button>
-            }
-          >
-            {say('The last change could not be kept.', '最後の変更を保存できませんでした。')}
-          </Notice>
-        ) : null}
-        {part === 'database' && <Tables {...given} />}
-        {part === 'board' && <Boards {...given} />}
-        {part === 'flow' && <Flows {...given} />}
-      </div>
+      <BarContext.Provider value={bar}>
+        <div className="page">
+          {kept.hasFailed ? (
+            <Notice
+              tone="danger"
+              alert
+              actions={
+                <Button onClick={kept.write}>
+                  {say('Keep the drawings again', '図をもう一度保存')}
+                </Button>
+              }
+            >
+              {say('The last change could not be kept.', '最後の変更を保存できませんでした。')}
+            </Notice>
+          ) : null}
+          {part === 'database' && <Tables {...given} />}
+          {part === 'board' && <Boards {...given} />}
+          {part === 'flow' && <Flows {...given} />}
+        </div>
+      </BarContext.Provider>
     </AppLayout>
   );
 }
@@ -106,9 +129,11 @@ export function App(props: AppProps) {
       tokens={tokens}
       words={{ ja: [ja, organizationJa] }}
     >
-      <AccentContext.Provider value={accent}>
-        <Pages {...props} settings={settings} onSettings={change} />
-      </AccentContext.Provider>
+      <Toasts>
+        <AccentContext.Provider value={accent}>
+          <Pages {...props} settings={settings} onSettings={change} />
+        </AccentContext.Provider>
+      </Toasts>
     </UiProvider>
   );
 }

@@ -6,12 +6,12 @@ import { say } from './words';
 
 /** What a field can ask for, and the column that keeps it. That of another table is by its id. */
 const KINDS = [
-  { asks: 'text', title: say('Text', '文字'), type: 'varchar(255)' },
-  { asks: 'long', title: say('Long text', '長い文章'), type: 'text' },
-  { asks: 'number', title: say('Number', '数'), type: 'decimal(10, 2)' },
+  { asks: 'text', title: say('Short text', '1 行テキスト'), type: 'varchar(255)' },
+  { asks: 'long', title: say('Long text', '複数行テキスト'), type: 'text' },
+  { asks: 'number', title: say('Number', '数値'), type: 'decimal(10, 2)' },
   { asks: 'date', title: say('Date', '日付'), type: 'date' },
   { asks: 'time', title: say('Date and time', '日時'), type: 'timestamp' },
-  { asks: 'yesNo', title: say('Yes or no', 'はい・いいえ'), type: 'boolean' },
+  { asks: 'yesNo', title: say('Checkbox', 'チェックボックス'), type: 'boolean' },
 ] as const satisfies readonly { asks: Asks; title: string; type: string }[];
 const REFERS = 'table:';
 

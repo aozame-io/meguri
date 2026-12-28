@@ -196,7 +196,8 @@ export function Request({ form }: { form: Diagram }) {
 }
 ```
 
-- `FormFields` 按制作时的布局排列字段，列数随表单自身的宽度变化：小于 720 像素时最多两列，小于 480 像素（例如手机）时为一列。间距由 CSS 属性 `--meguri-form-gap` 设置。
+- `FormFields` 按制作时的布局排列字段，列数随表单自身的宽度变化：小于 720 像素时最多两列，小于 480 像素（例如手机）时为一列。间距由 CSS 属性 `--meguri-form-gap` 设置。列数减少时，每个字段仍保持原来的宽度比例。
+- 如果想在表单本身上制作自己的编辑界面，可以用 `marks` 给外层元素和每个字段的元素加上属性，例如拖放库用来识别的属性。
 - 如果需要在其他宽度切换，请用 `columns` 和每个字段的 `span`，在应用的 CSS 中自行布局。
 - 修改问题或移动字段后，字段的 `id` 不变，请用 `id` 保存答案。
 - 从 `@meguri-dev/core` 导入时，`formOf` 也能在服务器上运行。请在服务器上按照保存的表单校验收到的答案。
@@ -306,7 +307,7 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `diagram()`                              | 当前的图                                                                                                                                          |
 | `stage`                                  | 编辑器能做的其他一切，与 [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) 相同。图出现在页面上之前为 `undefined` |
 
-`StepButton` 接受 `canvas`、种类名称 `kind`、`className`，以及按钮上的内容。
+`StepButton` 接受 `canvas`、种类名称 `kind`、`className`，以及按钮上的内容。 按下按钮就会放入该步骤。传入 `onPress` 时改为执行你的操作（例如先展示这个步骤是什么），再用 `add(kind)` 放入；拖动仍照常可用。
 
 ## 完整的应用
 

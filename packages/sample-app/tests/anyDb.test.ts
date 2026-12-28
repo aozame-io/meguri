@@ -117,7 +117,7 @@ test('the app itself runs on it: a change is applied and taken back', async () =
   await Bun.sleep(0);
   await flush();
   await waitFor(() => heading().startsWith('Take back'));
-  const button = () => one('.head button') as HTMLButtonElement;
+  const button = () => one('.does button') as HTMLButtonElement;
   await waitFor(() => !button().hasAttribute('disabled'));
   button().click();
   await waitFor(() => all('tbody th').length === 2);

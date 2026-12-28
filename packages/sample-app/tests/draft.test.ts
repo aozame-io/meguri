@@ -53,7 +53,7 @@ test('all that changes is told before, with how much is lost', () => {
   expect(told(design.withTableFor(more.database, 'Orders', []).database)).toEqual([
     'gone: People: Name is deleted, filled in 1 times.',
     'other: People: Age is now called “Years”.',
-    'other: People: Age becomes Number instead of Text.',
+    'other: People: Age becomes Number instead of Short text.',
     'other: People: Age has to be filled in.',
     'added: People: Since is new (Date).',
     'added: The table “Orders” is new, with: No., Name.',

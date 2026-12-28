@@ -1,7 +1,7 @@
 /** Ctrl+K: all that can be done now, found by its name. */
 import { afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
@@ -213,7 +213,8 @@ describe('the key', () => {
     await open({ diagram: pair });
     one('[aria-label="Overview"]').focus();
     expect(await key('k', { metaKey: true })).toBe(true);
-    expect(isOpen()).toBe(true);
+    // On a slow machine it is drawn after the wait of `key`
+    await waitFor(isOpen);
   });
   test('is left to a field, to other keys with it, and to a letter alone', async () => {
     await open({ diagram: pair });

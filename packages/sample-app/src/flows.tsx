@@ -110,7 +110,7 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
           removal={removal}
         />
       </Head>
-      {boards.length > 0 && (
+      {boards.length > 0 && !isEdited && (
         <Muted>
           {say(
             `Boards that begin it: ${boards.map(({ name }) => name).join(', ')}`,

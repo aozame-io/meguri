@@ -12,7 +12,8 @@
 }
 
 .field {
-  grid-column: span min(var(--span), var(--columns), var(--room));
+  /* With fewer columns, each keeps its share of the width */
+  grid-column: span max(1, calc(var(--span) * min(var(--columns), var(--room)) / var(--columns)));
   min-width: 0;
 }
 

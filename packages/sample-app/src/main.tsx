@@ -9,6 +9,8 @@ import { browserStore } from './browserStore';
 import { load } from './loading';
 import { lang, say } from './words';
 
+import './editing.css';
+import './maker.css';
 import './page.css';
 
 /**

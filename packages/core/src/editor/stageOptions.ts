@@ -45,6 +45,8 @@ export type StageOptions = {
   films?: boolean;
   /** Whether the view stays as `editor.set` has it: the pointer and the wheel do not move it. */
   rests?: () => boolean;
+  /** Whether the pointer and the wheel move the view only as far as the drawing stays in sight. */
+  staysInSight?: boolean;
   /** What is hidden on a page at first, each time that it is shown while `fixed`. */
   hidesOn?: (page: Page) => Iterable<string>;
   /** The time of its motions that a page begins with, while `fixed`. */
