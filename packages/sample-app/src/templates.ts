@@ -1,9 +1,10 @@
 /** What is wanted often, ready to be used. A template leaves a board, a flow and a table like any others. */
 import type { Diagram } from 'meguri/preact';
 
+import { FLOW, SEEN, SENT } from './appTables';
 import { freeTitle } from './design';
 import { flowFrom } from './flow';
-import { boardOf, BUTTON, RUNS } from './form';
+import { boardOf, BUTTON } from './form';
 import { newTable } from './make';
 import type { Organization } from './store';
 import type { Asks, Table } from './tables';
@@ -84,9 +85,10 @@ const boardFor = ({ fields, text, name }: Template, flow: string): Diagram =>
       { id: 'go', kind: BUTTON, text, data: { flow }, span: 2 },
       {
         id: 'sent',
-        kind: RUNS,
+        kind: 'rows',
         text: say(`Sent: ${name}`, 'これまでの分'),
-        data: { flow },
+        // Of which flow they are is the same for all
+        data: { table: SENT, hides: `${SEEN[SENT]} ${FLOW}`, where: FLOW, is: flow },
         span: 2,
       },
     ],

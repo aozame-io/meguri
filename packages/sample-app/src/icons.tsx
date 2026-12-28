@@ -13,8 +13,6 @@ import {
   GaugeIcon,
   GitBranchIcon,
   HashIcon,
-  LayoutIcon,
-  ListChecksIcon,
   PlayIcon,
   PointerIcon,
   SaveIcon,
@@ -22,7 +20,6 @@ import {
   TableIcon,
   TypeIcon,
   UserIcon,
-  UsersIcon,
 } from '@najimu/icons/preact';
 import type { ComponentChildren } from 'preact';
 
@@ -39,10 +36,7 @@ export const ICONS: Readonly<Record<string, ComponentChildren>> = {
   stat: <GaugeIcon />,
   chart: <ChartBarIcon />,
   rows: <TableIcon />,
-  runs: <ListChecksIcon />,
-  boards: <LayoutIcon />,
-  orgChart: <BuildingIcon />,
-  people: <UsersIcon />,
+  tree: <BuildingIcon />,
   request: <PlayIcon />,
   approval: <CircleCheckIcon />,
   condition: <GitBranchIcon />,

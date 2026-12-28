@@ -21,6 +21,9 @@ export type Asked = {
   /** Only the rows with that value, told as `groupIn` does. */
   readonly where: Field | undefined;
   readonly is: string;
+  /** The same once more: both have to hold. */
+  readonly also: Field | undefined;
+  readonly alsoIs: string;
   /** What is seen of each row, and what they are sorted by. Without it the newest come first. */
   readonly shows: readonly Field[];
   readonly sort: Field | undefined;
@@ -40,11 +43,26 @@ export function askedBy(data: StepData, tables: readonly Table[]): Asked {
     by: field(data['by']),
     where: field(data['where']),
     is: data['is'] ?? '',
+    also: field(data['also']),
+    alsoIs: data['alsoIs'] ?? '',
     shows: table?.fields.filter(({ id }) => !hidden.includes(id)) ?? [],
     sort: field(data['sort']),
     isDown: data['down'] === 'true',
   };
 }
+/** The column by which a table refers to itself, so that its rows make a tree. */
+export const upIn = ({ id, fields }: Table): Field | undefined =>
+  fields.find(({ refers }) => refers?.table === id);
+/** The other tables that refer to this one, each with the column that does. */
+export const insidesOf = (
+  { id }: Table,
+  tables: readonly Table[],
+): { readonly table: Table; readonly field: Field }[] =>
+  tables
+    .filter((table) => table.id !== id)
+    .flatMap((table) =>
+      table.fields.filter(({ refers }) => refers?.table === id).map((field) => ({ table, field })),
+    );
 export const numbersOf = ({ fields }: Table): Field[] =>
   fields.filter(({ asks, isNumbered }) => asks === 'number' && !isNumbered);
 export const groupsOf = ({ fields }: Table): Field[] =>
@@ -58,11 +76,16 @@ const groupIn = (row: Row, field: Field): string =>
   isTimed(field) ? valueOf(row, field).slice(0, 7) : valueOf(row, field);
 const nameOfGroup = (field: Field, key: string, library: Library): string =>
   isTimed(field) && key !== '' ? key : library.says(field, key);
-export const rowsIn = ({ table, where, is }: Asked, library: Library): readonly Row[] => {
+export const rowsIn = (
+  { table, where, is, also, alsoIs }: Asked,
+  library: Library,
+): readonly Row[] => {
+  const picked = (rows: readonly Row[], field: Field | undefined, asked: string): readonly Row[] =>
+    field === undefined
+      ? rows
+      : rows.filter((row) => library.isThat(field, groupIn(row, field), asked));
   const rows = table === undefined ? [] : library.rowsOf(table.id);
-  return where === undefined
-    ? rows
-    : rows.filter((row) => library.isThat(where, groupIn(row, where), is));
+  return picked(picked(rows, where, is), also, alsoIs);
 };
 /** The values that rows can be picked by, and their names. */
 export const groupsIn = (
@@ -76,7 +99,14 @@ export const groupsIn = (
         [NEAR, say('The unit of who uses it', 'いま使っている人の部署')],
       ] as const)
     : []),
-  ...[...new Set(library.rowsOf(table.id).map((row) => groupIn(row, field)))]
+  ...[
+    ...new Set(
+      library.rowsOf(table.id).flatMap((row) => {
+        const value = groupIn(row, field);
+        return field.isMany === true ? value.split('\n') : [value];
+      }),
+    ),
+  ]
     .toSorted()
     .map((key) => [key, nameOfGroup(field, key, library)] as const),
 ];

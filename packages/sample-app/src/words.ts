@@ -25,6 +25,7 @@ export const PLACE_NAMES = {
   database: 'DB',
   flow: say('Flows', 'フロー'),
 };
+export const NOTHING = say('There is nothing to show yet.', 'まだ表示するデータがありません。');
 export const NEW = say('New', '新規作成');
 /** For the title of what can be renamed where it stands. */
 export const NAME = say('Name', '名前');

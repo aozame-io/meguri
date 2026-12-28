@@ -1,7 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The parts that there are, each as it looks and with what it is for: nobody has to try one to know it. */
-import { Badge, Button, Stat, Table as Grid } from '@najimu/ui/preact';
+import { OrgChart } from '@najimu/organization/preact';
+import { Button, Stat, Table as Grid } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView } from 'meguri/preact';
 import type { ComponentChildren } from 'preact';
 
@@ -133,27 +134,27 @@ export const KINDS: Readonly<Record<string, Kind>> = {
       </Grid>
     ),
   },
-  runs: {
+  tree: {
     says: say(
-      'What goes through the flows, and how far it is.',
-      '申請が、いまどこまで進んでいるかを一覧で見せます。',
+      'Which row is in which, such as the units of a company, with the people in each. For any table that refers to itself.',
+      '「上の部署」のように、自分のテーブルを参照する項目があるデータを、階層の図で見せます。組織図などに使います。',
     ),
-    sample: <Badge tone="warning">{say('Waits for Director', '部長の承認待ち')}</Badge>,
-  },
-  boards: {
-    says: say('Leads to the boards that can be sent.', '出せる申請書へのボタンを並べます。'),
-    sample: <Button>{say('Claim an expense', '経費の申請')}</Button>,
-  },
-  orgChart: {
-    says: say('The units, and who is in them.', '部署のつながりと、そこにいる人を見せます。'),
-    sample: null,
-  },
-  people: {
-    says: say(
-      'To add people and to put them into units.',
-      '人や部署を追加したり、直したりします。',
+    sample: (
+      <OrgChart
+        label={say('An example', 'ツリー図の例')}
+        units={[
+          {
+            id: 'top',
+            title: say('Company', '全社'),
+            children: [
+              { id: 'sales', title: say('Sales', '営業') },
+              { id: 'design', title: say('Design', 'デザイン') },
+            ],
+          },
+        ]}
+        defaultExpanded={['top']}
+      />
     ),
-    sample: null,
   },
 };
 /** Put together by what they do. */
@@ -165,6 +166,6 @@ export const KIND_GROUPS = [
   { title: say('To press', '操作する'), kinds: ['button'] },
   {
     title: say('To look at', '見せる'),
-    kinds: ['rows', 'chart', 'stat', 'runs', 'boards', 'orgChart', 'people'],
+    kinds: ['rows', 'chart', 'stat', 'tree'],
   },
 ] as const;

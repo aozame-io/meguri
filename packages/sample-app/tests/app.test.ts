@@ -51,7 +51,7 @@ describe('with any store', () => {
       approvedBy: ['Aya Mori'],
     });
     // The one that is through is kept in the database, beside the one that was there
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 10]);
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 3, 10]);
   });
 
   const fill = (texts: readonly string[]): void =>
@@ -62,15 +62,23 @@ describe('with any store', () => {
 
   test('a board is just there, and its button keeps what is on it', async () => {
     const { again } = await start();
-    await press('Open: Add a member');
-    expect(all('.page button').map(({ textContent }) => textContent)).toEqual(['Add']);
-    await press('Add');
+    await press('Open: Claim an expense');
+    expect(all('.page button').map(({ textContent }) => textContent)).toEqual([
+      'Claim it',
+      'Claim it urgently',
+    ]);
+    await press('Claim it');
     expect(one('.form [role="status"]').textContent).toBe('Some fields are not right yet.');
-    fill(['Rin Abe', 'Sales']);
-    button('Add').click();
-    await waitFor(() => one('.form [role="status"]').textContent === 'Saved in Members.');
-    const { rows } = await again();
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([4, 3, 9]);
+    fill(['Desk', '20']);
+    (all('.form select') as HTMLSelectElement[]).forEach((field) => {
+      field.selectedIndex = 1;
+    });
+    (one('.form input[type="date"]') as HTMLInputElement).value = '2026-12-01';
+    button('Claim it').click();
+    const told = 'It waits for Team lead to approve it.';
+    await waitFor(() => one('.form [role="status"]').textContent === told);
+    const { runs } = await again();
+    expect(runs).toHaveLength(5);
   });
 
   test('each part makes the others, and a flow goes without a board', async () => {
@@ -106,12 +114,7 @@ describe('with any store', () => {
     button('Go').click();
     await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
     await press('Flows');
-    expect(titles()).toEqual([
-      'Approve an expense',
-      'Approve an urgent expense',
-      'Keep a member',
-      'New table',
-    ]);
+    expect(titles()).toEqual(['Approve an expense', 'Approve an urgent expense', 'New table']);
     await press('Open: New table');
     await press('Begin it here');
     fill(['Second', '']);
@@ -119,13 +122,14 @@ describe('with any store', () => {
     await waitFor(() => all('.lane').length > 0);
     expect(lanes()).toEqual(['Done: 2']);
     await press('DB');
-    expect(all('tbody tr').at(-1)?.textContent).toContain('2');
+    const made = all('tbody tr').find(({ textContent }) => textContent.startsWith('New table'));
+    expect(made?.textContent).toContain('2');
     // Only what no other table refers to can go
     const held = all('tbody tr').map((row) => {
       const item = [...row.querySelectorAll('button')].find((el) => el.textContent === 'Delete');
       return item?.hasAttribute('disabled') === true || item?.ariaDisabled === 'true';
     });
-    expect(held).toEqual([true, true, false, false]);
+    expect(held.slice(0, 5)).toEqual([true, true, true, false, false]);
   });
 
   test('a table gets a dashboard in one press', async () => {
@@ -157,12 +161,12 @@ describe('with any store', () => {
     await press('Open: For you');
     const parts = (): string[] =>
       all('.shown').map((part) =>
-        [part.querySelector('h2'), ...part.querySelectorAll('tbody a, .choices a')]
+        [part.querySelector('h2'), ...part.querySelectorAll('tbody a')]
           .map((el) => el?.textContent)
           .join(' | '),
       );
     expect(parts()).toEqual([
-      'Forms | Claim an expense | Add a member',
+      'Forms | Claim an expense',
       'Waits for you | Train to Osaka',
       'Sent by you | Monitor',
       'Your expenses | Book on tests | Train to Sendai | Keyboard',
@@ -170,7 +174,7 @@ describe('with any store', () => {
     ]);
     await use('Mika Sato (Team lead)');
     expect(parts()).toEqual([
-      'Forms | Claim an expense | Add a member',
+      'Forms | Claim an expense',
       'Waits for you | Book on type',
       'Sent by you | Bus to a client | Train to Osaka',
       'Your expenses | Bus to a client | Bus to a client | Train to Nagoya',
@@ -182,25 +186,8 @@ describe('with any store', () => {
     await press('Back');
     expect(heading()).toBe('For you');
     expect(parts()[1]).toBe('Waits for you');
-    await press('Claim an expense');
+    await press('Open: Claim an expense');
     expect(heading()).toBe('Claim an expense');
-  });
-
-  test('somebody comes into the organization, and the flows go on without it', async () => {
-    await start();
-    await press('Boards', 'Open: Organization');
-    await press('New person');
-    const dialog = all('dialog').find(({ textContent }) => textContent.startsWith('New person'));
-    const field = dialog?.querySelector('input');
-    if (!field) throw new Error('nobody asks for the name');
-    field.value = 'Somebody new';
-    [...(dialog?.querySelectorAll('button') ?? [])].at(-1)?.click();
-    await waitFor(() => all('[role="treeitem"]').at(-1)?.textContent === 'No department');
-    all('[role="treeitem"]').at(-1)?.click();
-    await waitFor(() => one('main').textContent.includes('Somebody new'));
-    await press('Flows');
-    await press('Open: Approve an expense');
-    expect(one('main').textContent).not.toContain('Somebody new');
   });
 
   test('the colors that were chosen are there the next time', async () => {

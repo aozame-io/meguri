@@ -75,7 +75,7 @@ test('the newest is taken back and applied again, and what was filled in stays',
   expect(back.applied).toEqual(['first']);
   expect(back.migrations).toHaveLength(2);
   expect(back.snapshots.at(-1)?.why).toBe('back');
-  expect(Object.values(back.rows).map(({ length }) => length)).toEqual([3, 3, 9]);
+  expect(Object.values(back.rows).map(({ length }) => length)).toEqual([3, 3, 3, 9]);
   const design = await store.readDesign();
   expect(design?.database).toBe(before?.database ?? '');
   expect(all('tbody tr')[0]?.textContent).toContain('Taken back');

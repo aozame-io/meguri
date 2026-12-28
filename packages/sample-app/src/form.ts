@@ -10,7 +10,7 @@ import {
 } from 'meguri/preact';
 
 import type { Row } from './store';
-import { askedBy, groupsOf, numbersOf } from './summary';
+import { askedBy, groupsOf, numbersOf, upIn } from './summary';
 import { valueOf, type Asks, type Field, type Table } from './tables';
 import type { Board, Flow } from './useKept';
 import { say } from './words';
@@ -24,10 +24,7 @@ const part = (name: string, title: string, height = 84): StepKind => ({
   look,
 });
 export const BUTTON = 'button';
-export const RUNS = 'runs';
-export const PEOPLE = 'people';
-export const BOARDS = 'boards';
-export const ORG_CHART = 'orgChart';
+export const TREE = 'tree';
 const CHOICE = 'choice';
 /** Into so many columns a board is divided. Each part goes over some of them. */
 export const COLUMNS = 12;
@@ -45,10 +42,7 @@ export const PARTS: readonly StepKind[] = [
   wide({ ...part('stat', say('Metric', '集計値'), 110), data: { table: '' } }, 3),
   wide({ ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } }, 6),
   wide({ ...part('rows', say('Table', '表'), 300), data: { table: '' } }),
-  wide(part(RUNS, say('Progress of flows', 'フローの進み具合'), 240)),
-  wide(part(BOARDS, say('List of boards', 'ボードの一覧'), 130)),
-  wide(part(ORG_CHART, say('Organization chart', '組織図'), 300)),
-  wide(part(PEOPLE, say('Organization', '組織'), 380)),
+  wide({ ...part(TREE, say('Tree chart', 'ツリー図'), 300), data: { table: '' } }),
 ];
 export const titleOf = (kind: string): string =>
   PARTS.find(({ name }) => name === kind)?.title ?? kind;
@@ -72,7 +66,7 @@ export function partsOf(board: Diagram): FormField[] {
 }
 
 const COUNTED = new Set(['stat', 'chart', 'rows']);
-const SHOWN = new Set([...COUNTED, RUNS, BOARDS, ORG_CHART, PEOPLE]);
+const SHOWN = new Set([...COUNTED, TREE]);
 /** Whether it is about a table. */
 export const isFromTable = ({ kind }: Pick<WorkflowStep, 'kind'>): boolean => COUNTED.has(kind);
 /** Whether a part shows what the app has, instead of asking for something. */
@@ -215,7 +209,7 @@ export const rulesOfBoard = (
           say(`“${text}” is there twice.`, `「${text}」が 2 つあります。名前を変えてください。`),
         ),
         ...told(
-          (kind === CHOICE || isFromTable({ kind })) && table === undefined,
+          (kind === CHOICE || isShown({ kind })) && table === undefined,
           say(`Say which table “${text}” is from.`, `「${text}」で使うテーブルを選んでください。`),
         ),
         ...told(
@@ -238,10 +232,10 @@ export const rulesOfBoard = (
           ),
         ),
         ...told(
-          kind === RUNS && (data['flow'] ?? '') !== '' && !Object.hasOwn(flows, data['flow'] ?? ''),
+          table !== undefined && kind === TREE && upIn(table) === undefined,
           say(
-            `The flow that “${text}” shows is gone.`,
-            `「${text}」で見せるフローがもうありません。選び直してください。`,
+            `No row of the table of “${text}” is in another one. Choose one that refers to itself.`,
+            `「${text}」には、自分のテーブルを参照する項目（「上の部署」など）があるテーブルを選んでください。`,
           ),
         ),
         ...told(

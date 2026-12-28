@@ -65,6 +65,10 @@
 
 .asked {
   box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--najimu-space-s);
+  align-content: start;
   padding: var(--najimu-space-s);
 }
 

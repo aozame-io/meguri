@@ -27,6 +27,15 @@ export function isFor(
   const people = name === undefined || name === '' ? [] : peopleOf(organization, name);
   return people.length === 0 || user === undefined || people.some(({ id }) => id === user.id);
 }
+/** Whom a part of a board lets change something: nobody, all, or those with a name. A name that nobody has lets nobody do it. */
+export const ALL = '*';
+export const mayEdit = (
+  organization: Organization,
+  user: Member | undefined,
+  edits: string | undefined,
+): boolean =>
+  edits === ALL ||
+  (edits !== undefined && peopleOf(organization, edits).some(({ id }) => id === user?.id));
 /** The names of their unit, of those in it, and of all the people there. */
 export function namesNear(
   { units, members }: Organization,

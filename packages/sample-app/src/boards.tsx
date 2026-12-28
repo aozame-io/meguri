@@ -54,8 +54,8 @@ export function Boards(props: PartProps) {
         ]}
         removal={{
           says: say(
-            'What was saved from it stays in the DB, and so does the organization.',
-            'このボードから DB に保存したデータや、組織は残ります。',
+            'What was saved from it stays in the DB.',
+            'このボードから DB に保存したデータは残ります。',
           ),
           onRemove() {
             go({ part: 'board' });
