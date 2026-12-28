@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** What came out of a trial: what stops it, or each value that would be another one. */
-import { Button, Muted, Notice, Table as Grid } from '@najimu/ui/preact';
+import { Button, Heading, Muted, Notice, Table as Grid } from '@najimu/ui/preact';
 import { useState } from 'preact/hooks';
 
 import type { Outcome, Trial } from './trial';
@@ -23,7 +23,7 @@ function One({ outcome }: { outcome: Outcome }) {
   const { title, cells } = outcome;
   return (
     <section>
-      <h3>{title}</h3>
+      <Heading level={3}>{title}</Heading>
       <Muted>{sumOf(outcome)}</Muted>
       {cells.length > 0 && (
         <Grid label={title}>

@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The way from the tables that are there to others: what it does, a trial on a copy of the rows, and only then the press for it. */
-import { Button, Card, Muted } from '@najimu/ui/preact';
+import { Button, Card, Heading, Muted, Stack } from '@najimu/ui/preact';
 import type { Diagram } from 'meguri/preact';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -108,13 +108,13 @@ export function Moving({ kept, by, next, name, lacking, onApply, ...rest }: Prop
         </Button>
       </Head>
       <Card>
-        <div className="changes">
+        <Stack className="changes" gap="m">
           {renderFirst?.(changes)}
           <Changes all={changes} />
-        </div>
+        </Stack>
       </Card>
       <Card>
-        <div className="changes">
+        <Stack className="changes" gap="m">
           <form
             onSubmit={(event) => event.preventDefault()}
             onInput={({ currentTarget }) => {
@@ -134,12 +134,12 @@ export function Moving({ kept, by, next, name, lacking, onApply, ...rest }: Prop
             onCode={setCode}
             onDone={onCode}
           />
-        </div>
+        </Stack>
       </Card>
       {!isLacking && (
         <Card>
-          <div className="changes" aria-live="polite">
-            <h2>{say('Trial', '試した結果')}</h2>
+          <Stack className="changes" gap="m" aria-live="polite">
+            <Heading level={2}>{say('Trial', '試した結果')}</Heading>
             {code !== undefined && (
               <div>
                 <Button busy={isRunning} onClick={() => void runCode(code)}>
@@ -157,7 +157,7 @@ export function Moving({ kept, by, next, name, lacking, onApply, ...rest }: Prop
             ) : (
               <Outcomes trial={trial} />
             )}
-          </div>
+          </Stack>
         </Card>
       )}
       <Muted>

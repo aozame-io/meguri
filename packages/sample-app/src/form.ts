@@ -27,6 +27,7 @@ export const BUTTON = 'button';
 export const RUNS = 'runs';
 export const PEOPLE = 'people';
 export const BOARDS = 'boards';
+export const ORG_CHART = 'orgChart';
 const CHOICE = 'choice';
 export const PARTS: readonly StepKind[] = [
   part('text', say('Text', '文字')),
@@ -46,11 +47,12 @@ export const PARTS: readonly StepKind[] = [
   { ...part('rows', say('Table', '表'), 300), data: { table: '' }, span: 2 },
   { ...part(RUNS, say('Progress of flows', 'フローの進み具合'), 240), span: 2 },
   { ...part(BOARDS, say('List of boards', 'ボードの一覧'), 130), span: 2 },
+  { ...part(ORG_CHART, say('Organization chart', '組織図'), 300), span: 2 },
   { ...part(PEOPLE, say('Organization', '組織'), 380), span: 2 },
 ];
 
 const COUNTED = new Set(['stat', 'chart', 'rows']);
-const SHOWN = new Set([...COUNTED, RUNS, BOARDS, PEOPLE]);
+const SHOWN = new Set([...COUNTED, RUNS, BOARDS, ORG_CHART, PEOPLE]);
 /** Whether it is about a table. */
 export const isFromTable = ({ kind }: Pick<WorkflowStep, 'kind'>): boolean => COUNTED.has(kind);
 /** Whether a part shows what the app has, instead of asking for something. */

@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** A migration as text, for a DB outside of this app: a file for any kind of DB, or SQL. */
-import { Card, CodeBlock, CopyButton, Disclosure, Muted } from '@najimu/ui/preact';
+import { Card, CodeBlock, CopyButton, Disclosure, Heading, Muted, Stack } from '@najimu/ui/preact';
 import { writeSqlChanges, type Diagram } from 'meguri/preact';
 import { useMemo, useState } from 'preact/hooks';
 
@@ -45,7 +45,7 @@ export function MigrationText({ migration, before, after }: Props) {
   return (
     <Card>
       <Disclosure title={say('Take it to another DB', 'ほかの DB へ書き出す')}>
-        <div className="changes">
+        <Stack className="changes" gap="m">
           <OneOf label={say('Form', '形式')} value={form} options={FORMS} onChoose={setForm} />
           <Muted>
             {isPlain
@@ -60,14 +60,14 @@ export function MigrationText({ migration, before, after }: Props) {
           )}
           {texts.map(({ title, text }) => (
             <section key={title}>
-              <div className="titled">
-                <h3>{title}</h3>
+              <Stack row align="between">
+                <Heading level={3}>{title}</Heading>
                 <CopyButton text={text} />
-              </div>
+              </Stack>
               <CodeBlock label={title}>{text}</CodeBlock>
             </section>
           ))}
-        </div>
+        </Stack>
       </Disclosure>
     </Card>
   );

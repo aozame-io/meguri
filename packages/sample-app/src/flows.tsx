@@ -9,7 +9,7 @@ import { useMemo } from 'preact/hooks';
 import { Filling } from './board';
 import { Opened } from './card';
 import { Cards } from './cards';
-import { flowFrom, neededIn, waitsFor } from './flow';
+import { flowFrom, neededIn } from './flow';
 import { FlowMaker } from './flowMaker';
 import { begins, boardFor, fieldsOn } from './form';
 import { Listing } from './listing';
@@ -171,17 +171,12 @@ export function Flows(props: PartProps) {
       </Head>
       <Listing
         label={PLACE_NAMES.flow}
-        heads={[say('Boards that begin it', '使っているボード'), say('Waiting', '承認待ち')]}
+        heads={[]}
         items={Object.entries(kept.flows).map(([id, { name }]) => ({
           id,
           name,
           href: linkOf(id),
-          says: [
-            boardsOf(id)
-              .map((board) => board.name)
-              .join(say(', ', '、')) || '—',
-            String(runsOf(id).filter((run) => waitsFor(run) !== undefined).length),
-          ],
+          says: [],
         }))}
         none={say('There is no flow yet.', 'まだフローがありません。')}
         renderMore={(id) => (

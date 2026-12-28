@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** Where it is drawn what a button of a board leads to. */
-import { Button, FormField, Muted, Select, TextField } from '@najimu/ui/preact';
+import { Button, FormField, Heading, Muted, Notice, Select, TextField } from '@najimu/ui/preact';
 import {
   DiagramCanvas,
   useCanvas,
@@ -63,7 +63,7 @@ function Saving({
           </Select>
         )}
       </FormField>
-      <p>
+      <Muted>
         {say(
           'Each column gets what stands in the field of the same name on the board.',
           'ボードの項目が、同じ名前の列に入ります。',
@@ -74,7 +74,7 @@ function Saving({
             ` Now: ${filled.map(({ title }) => title).join(', ') || 'none'}`,
             `いま入るもの：${filled.map(({ title }) => title).join('、') || 'なし'}`,
           )}
-      </p>
+      </Muted>
       {table === undefined ? (
         <Button onClick={() => change({ data: { table: onTable() } })}>
           {asked.length > 0
@@ -113,7 +113,7 @@ function Settings({
   return (
     <>
       <div className="head">
-        <h2>{title}</h2>
+        <Heading level={2}>{title}</Heading>
         <Taking onTake={canvas.remove} />
       </div>
       {kind === 'line' && (
@@ -184,7 +184,9 @@ function Settings({
       {problems
         .filter(({ on }) => on === chosen.id)
         .map(({ text }) => (
-          <p key={text}>{text}</p>
+          <Notice key={text} tone="warning">
+            {text}
+          </Notice>
         ))}
     </>
   );

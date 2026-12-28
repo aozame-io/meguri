@@ -2,7 +2,7 @@
 /** @jsxImportSource preact */
 /** The JavaScript of a migration: `up` goes there, `down` comes back. */
 import { CodeIcon } from '@najimu/icons/preact';
-import { Button, ConfirmDialog, FormField, TextArea } from '@najimu/ui/preact';
+import { Button, ConfirmDialog, FormField, Stack, TextArea } from '@najimu/ui/preact';
 import type { Diagram } from 'meguri/preact';
 import { useId } from 'preact/hooks';
 
@@ -71,7 +71,7 @@ export function Code({ name, now, next, code, begun = '', onCode, onDone }: Prop
           />
         )}
       </FormField>
-      <div key="leave" className="buttons">
+      <Stack key="leave" row gap="s">
         {name === UP && !hasDown(code) && (
           <Button onClick={() => change(joined(code, templateFor(DOWN, next, now)))}>
             {say('Write the way back too', '戻し方も書く')}
@@ -80,7 +80,7 @@ export function Code({ name, now, next, code, begun = '', onCode, onDone }: Prop
         <Button quiet opens={leaving}>
           {say('Go without JavaScript', 'JavaScript を使わない')}
         </Button>
-      </div>
+      </Stack>
       <ConfirmDialog
         id={leaving}
         title={say('Take the code away?', '書いたコードを消しますか？')}

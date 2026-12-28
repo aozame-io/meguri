@@ -6,6 +6,7 @@ import {
   ButtonLink,
   Choice,
   ColorSwatches,
+  Fieldset,
   FormField,
   Popover,
   SegmentedControl,
@@ -35,8 +36,7 @@ export function Account({ members, user, settings: { theme, accent }, onChange }
     >
       <div className="account">
         {members.length > 0 && (
-          <fieldset>
-            <legend>{USER}</legend>
+          <Fieldset legend={USER}>
             {members.map(({ id, name, title }) => (
               <Choice
                 key={id}
@@ -48,7 +48,7 @@ export function Account({ members, user, settings: { theme, accent }, onChange }
                 {title === undefined ? name : say(`${name} (${title})`, `${name}（${title}）`)}
               </Choice>
             ))}
-          </fieldset>
+          </Fieldset>
         )}
         <FormField label={say('Brightness', '明るさ')}>
           {() => (

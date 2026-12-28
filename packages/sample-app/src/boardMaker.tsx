@@ -1,7 +1,16 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** Where a board is put together: its parts are dragged to their places. */
-import { Button, Choice, FormField, Muted, TextField } from '@najimu/ui/preact';
+import {
+  Button,
+  Choice,
+  Disclosure,
+  FormField,
+  Heading,
+  Muted,
+  Notice,
+  TextField,
+} from '@najimu/ui/preact';
 import {
   DiagramCanvas,
   formOf,
@@ -21,6 +30,7 @@ import {
   isFromTable,
   isShown,
   PARTS,
+  ORG_CHART,
   PEOPLE,
   rulesOfBoard,
 } from './form';
@@ -42,6 +52,8 @@ type Known = Pick<PartProps, 'tables' | 'go' | 'user' | 'kept'> & {
   onTable: (title: string) => string;
   onBoard: ShownSettingsProps['onBoard'];
 };
+/** These show the organization, and there is nothing to set. */
+const STILL = new Set([ORG_CHART, PEOPLE]);
 /** What is set there and changes what is seen. */
 const DETAILS = ['for', 'where', 'sort', 'hides', 'opens'];
 type SettingsProps = Known & { canvas: Canvas; library: Library };
@@ -84,7 +96,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
   return (
     <>
       <div className="head">
-        <h2>{PARTS.find(({ name }) => name === chosen.kind)?.title}</h2>
+        <Heading level={2}>{PARTS.find(({ name }) => name === chosen.kind)?.title}</Heading>
         <Taking onTake={remove} />
       </div>
       <FormField
@@ -98,7 +110,7 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
           />
         )}
       </FormField>
-      {isShown(chosen) && chosen.kind !== PEOPLE && <ShownSettings {...shown} />}
+      {isShown(chosen) && !STILL.has(chosen.kind) && <ShownSettings {...shown} />}
       {chosen.kind === BUTTON && (
         <>
           <OneOf
@@ -159,8 +171,10 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
         </>
       )}
       {/* What can be left as it is does not stand in the way. What was set is seen */}
-      <details open={DETAILS.some((key) => (data[key] ?? '') !== '')}>
-        <summary>{say('More settings', '詳しい設定')}</summary>
+      <Disclosure
+        title={say('More settings', '詳しい設定')}
+        open={DETAILS.some((key) => (data[key] ?? '') !== '')}
+      >
         {isFromTable(chosen) && <ShownMore {...shown} />}
         {columns > 1 && (
           <OneOf
@@ -183,11 +197,13 @@ function Settings({ canvas, tables, library, kept, onFlow, onTable, go, ...rest 
             none={say('Everybody', '全員')}
           />
         )}
-      </details>
+      </Disclosure>
       {problems
         .filter(({ on }) => on === chosen.id)
         .map((problem) => (
-          <p key={problem.text}>{problem.text}</p>
+          <Notice key={problem.text} tone="warning">
+            {problem.text}
+          </Notice>
         ))}
     </>
   );

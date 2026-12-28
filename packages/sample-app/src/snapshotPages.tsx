@@ -9,6 +9,7 @@ import {
   FormField,
   Muted,
   Notice,
+  Stack,
   TextField,
 } from '@najimu/ui/preact';
 import type { Diagram } from 'meguri/preact';
@@ -169,9 +170,9 @@ function Read({
         {changes.length === 0 ? (
           <Muted>{say('The DB is the same now.', 'いまの DB と同じです。')}</Muted>
         ) : (
-          <div className="changes">
+          <Stack className="changes" gap="m">
             <Changes all={changes} />
-          </div>
+          </Stack>
         )}
       </Card>
       <Muted>{SCOPE}</Muted>

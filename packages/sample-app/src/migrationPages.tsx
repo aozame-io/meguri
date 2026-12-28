@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The history of the tables: a list, what one of them did, and the way back from it. */
-import { Badge, ButtonLink, Card, CodeBlock, Link, Muted, Notice } from '@najimu/ui/preact';
+import { Badge, ButtonLink, Card, CodeBlock, Link, Muted, Notice, Stack } from '@najimu/ui/preact';
 import type { Diagram } from 'meguri/preact';
 
 import { Changes } from './changes';
@@ -107,9 +107,9 @@ export function OneMigration(props: OneProps) {
         <State isIn={isIn} />
       </Muted>
       <Card>
-        <div className="changes">
+        <Stack className="changes" gap="m">
           <Changes all={migration.changes} />
-        </div>
+        </Stack>
       </Card>
       {migration.code !== undefined && (
         <Card>

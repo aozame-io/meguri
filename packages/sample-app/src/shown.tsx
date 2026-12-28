@@ -1,12 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The parts of a board that show what is in the database: a number, a chart, or the rows themselves. */
-import { Muted, Stat } from '@najimu/ui/preact';
+import { Heading, Muted, Stat } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView, type Chart, type WorkflowStep } from 'meguri/preact';
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import { BoardsPart } from './boardsPart';
-import { BOARDS, PEOPLE, RUNS } from './form';
+import { BOARDS, ORG_CHART, PEOPLE, RUNS } from './form';
+import { OrgChartPart } from './orgChartPart';
 import { PeoplePart } from './peoplePart';
 import { RowsPart, type Seen } from './rowsPart';
 import { RunsPart } from './runsPart';
@@ -75,21 +76,28 @@ export function Shown({ part: { kind, text, data }, library, kept, user, board, 
   if (kind === RUNS)
     return (
       <>
-        <h2>{text}</h2>
+        <Heading level={2}>{text}</Heading>
         <RunsPart title={text} data={data} kept={kept} user={user} board={board} />
       </>
     );
   if (kind === BOARDS)
     return (
       <>
-        <h2>{text}</h2>
+        <Heading level={2}>{text}</Heading>
         <BoardsPart title={text} which={data['which']} kept={kept} user={user} board={board} />
+      </>
+    );
+  if (kind === ORG_CHART)
+    return (
+      <>
+        <Heading level={2}>{text}</Heading>
+        <OrgChartPart title={text} organization={kept.organization} isStill={board === undefined} />
       </>
     );
   if (kind === PEOPLE)
     return (
       <>
-        <h2>{text}</h2>
+        <Heading level={2}>{text}</Heading>
         <PeoplePart title={text} kept={kept} isStill={board === undefined} />
       </>
     );
@@ -97,7 +105,7 @@ export function Shown({ part: { kind, text, data }, library, kept, user, board, 
   const isEmpty = table === undefined || rowsIn(asked, library).length === 0;
   return (
     <>
-      <h2>{text}</h2>
+      <Heading level={2}>{text}</Heading>
       {kind === 'rows' && !isEmpty && (
         <RowsPart
           title={text}

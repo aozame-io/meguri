@@ -1,7 +1,7 @@
 /** The boards of the first start. */
 import { diagramFromForm, formOf, readDiagram, writeDiagram } from 'meguri/preact';
 
-import { BOARDS, BUTTON, PARTS, PEOPLE, RUNS } from './form';
+import { BOARDS, BUTTON, ORG_CHART, PARTS, PEOPLE, RUNS } from './form';
 import { noteOf } from './seedTables';
 import { ME, type Table } from './tables';
 import { say } from './words';
@@ -62,15 +62,19 @@ export const boardOfMembers = (): string =>
 
 /** The organization stands on a board like any other: it can be changed, copied and deleted, and the people stay. */
 export const PEOPLE_NAME = say('Organization', '組織');
+const CHART: Part = { id: 'chart', kind: ORG_CHART, text: say('Chart', '組織図'), span: 2 };
 export const boardOfPeople = (): string =>
-  boardWith([{ id: 'people', kind: PEOPLE, text: PEOPLE_NAME, span: 2 }]);
+  boardWith([CHART, { id: 'people', kind: PEOPLE, text: PEOPLE_NAME, span: 2 }]);
 
 /** What can be sent from here. */
 const FORMS: Part = { id: 'forms', kind: BOARDS, text: say('Forms', '申請書'), span: 2 };
-export const withForms = async (form: string): Promise<string> => {
+/** The board with one more part at its beginning, if it has none of that kind yet. */
+const withFirst = async (form: string, first: Part): Promise<string> => {
   const { fields } = formOf(await readDiagram(form));
-  return fields.some(({ kind }) => kind === BOARDS) ? form : boardWith([FORMS, ...fields]);
+  return fields.some(({ kind }) => kind === first.kind) ? form : boardWith([first, ...fields]);
 };
+export const withForms = (form: string): Promise<string> => withFirst(form, FORMS);
+export const withChart = (form: string): Promise<string> => withFirst(form, CHART);
 
 /** What is different for each one who looks at it. The last part is only for one of them. */
 export const boardForYou = ({ id, fields }: Table): string => {

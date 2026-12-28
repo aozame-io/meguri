@@ -1,5 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
+import { Heading } from '@najimu/ui/preact';
+
 import type { Change } from './store';
 import { say } from './words';
 
@@ -17,7 +19,7 @@ export function Changes({ all }: { all: readonly Change[] }) {
         const own = all.filter((one) => one.kind === kind);
         return own.length === 0 ? null : (
           <section key={kind}>
-            <h3>{title}</h3>
+            <Heading level={3}>{title}</Heading>
             <ul>
               {own.map(({ text }) => (
                 <li key={text}>{text}</li>

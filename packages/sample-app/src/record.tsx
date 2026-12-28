@@ -2,7 +2,7 @@
 /** @jsxImportSource preact */
 /** A row of the database on a board: each field has what the column of the same name says. */
 import { PencilIcon } from '@najimu/icons/preact';
-import { Empty } from '@najimu/ui/preact';
+import { DataList, Empty } from '@najimu/ui/preact';
 import { FormFields, formOf } from 'meguri/preact';
 
 import { BUTTON, fieldOf, isShown } from './form';
@@ -80,10 +80,14 @@ export function Record({ seen, user, kept, tables, library, hrefFor, back }: Pro
               );
             const column = table.fields.find(({ title }) => title.trim() === part.text.trim());
             return (
-              <dl>
-                <dt>{part.text}</dt>
-                <dd>{column === undefined ? '—' : library.says(column, valueOf(row, column))}</dd>
-              </dl>
+              <DataList
+                items={[
+                  {
+                    name: part.text,
+                    value: column === undefined ? '—' : library.says(column, valueOf(row, column)),
+                  },
+                ]}
+              />
             );
           }}
         </FormFields>
