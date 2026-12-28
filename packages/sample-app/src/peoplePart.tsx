@@ -3,7 +3,7 @@
 /** The organization on a board: its units, and the people in them. What is changed there is for all boards. */
 import { PencilIcon, TrashIcon, UserPlusIcon } from '@najimu/icons/preact';
 import { OrgEditor } from '@najimu/organization/preact';
-import { Button, ConfirmDialog, FormField, MenuItem, TextField } from '@najimu/ui/preact';
+import { Button, ConfirmDialog, FormField, MenuItem, Stack, TextField } from '@najimu/ui/preact';
 import { useId, useRef, useState } from 'preact/hooks';
 
 import { withMember, withoutMember } from './organization';
@@ -53,7 +53,7 @@ export function PeoplePart({ title, kept, isStill }: Props) {
     <MenuItem title={ADD} icon={<UserPlusIcon />} opens={naming} onClick={() => begin(unit?.id)} />
   );
   return (
-    <div className="people" inert={isStill}>
+    <Stack gap="m" inert={isStill}>
       <div>
         <Button opens={naming} onClick={() => begin()}>
           <UserPlusIcon />
@@ -101,6 +101,6 @@ export function PeoplePart({ title, kept, isStill }: Props) {
           setMeant(undefined);
         }}
       />
-    </div>
+    </Stack>
   );
 }

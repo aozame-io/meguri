@@ -64,6 +64,9 @@ function Pages({ store, loaded, settings, onSettings }: PagesProps) {
         />
       }
       nav={<NavList label={label} items={places} />}
+      navResizable
+      navWidth={settings.side}
+      onNavWidthChange={(side) => onSettings({ side })}
       tabs={<BottomNav label={label} items={places} />}
       width="full"
     >

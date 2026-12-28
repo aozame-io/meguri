@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** All that goes through a flow, as cards by how it stands. */
-import { Badge, Card, Link } from '@najimu/ui/preact';
+import { Badge, Card, DataList, Heading, Link } from '@najimu/ui/preact';
 import { workflowOf, type Diagram } from 'meguri/preact';
 
 import { approversIn } from './flow';
@@ -44,7 +44,7 @@ export function Cards({ id, drawing, runs }: CardsProps) {
       {lanes.map(({ title, runs: own }) => (
         <section key={title} className="lane" aria-label={title}>
           <div className="head">
-            <h2>{title}</h2>
+            <Heading level={2}>{title}</Heading>
             <Badge>{own.length}</Badge>
           </div>
           {own.map((run) => {
@@ -63,14 +63,9 @@ export function Cards({ id, drawing, runs }: CardsProps) {
                   </Link>
                 }
               >
-                <dl>
-                  {more.slice(0, SHOWN).map((one) => (
-                    <div key={one.id}>
-                      <dt>{one.title}</dt>
-                      <dd>{one.text}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <DataList
+                  items={more.slice(0, SHOWN).map((one) => ({ name: one.title, value: one.text }))}
+                />
               </Card>
             );
           })}

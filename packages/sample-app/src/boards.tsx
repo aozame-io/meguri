@@ -2,7 +2,7 @@
 /** @jsxImportSource preact */
 /** The boards: a list, and each to be used or to be put together. */
 import { CopyIcon, PencilIcon, PlusIcon } from '@najimu/icons/preact';
-import { Button, Card, Empty, InlineEdit, Muted } from '@najimu/ui/preact';
+import { Button, Card, Empty, Heading, InlineEdit, Muted, Stack } from '@najimu/ui/preact';
 import { formOf } from 'meguri/preact';
 
 import { Filling } from './board';
@@ -93,27 +93,29 @@ export function Boards(props: PartProps) {
   const own = linkTo({ part: 'board', id: open });
   const isEmpty = formOf(board.form).fields.length === 0;
   const templates = (
-    <Card className="templates">
-      <h2>{say('Begin with a template', 'テンプレートから始める')}</h2>
-      <Muted>
-        {say(
-          'The board, its flow and its table are made at once, and can be used and changed.',
-          'ボード、フロー、テーブルがまとめてでき、すぐ使えます。あとから自由に変えられます。',
-        )}
-      </Muted>
-      <div className="buttons">
-        {TEMPLATES.map((template) => (
-          <Button
-            key={template.name}
-            onClick={() => {
-              fromTemplate(kept, tables, { board: open, template });
-              go({ part: 'board', id: open });
-            }}
-          >
-            {template.name}
-          </Button>
-        ))}
-      </div>
+    <Card>
+      <Stack gap="m">
+        <Heading level={2}>{say('Begin with a template', 'テンプレートから始める')}</Heading>
+        <Muted>
+          {say(
+            'The board, its flow and its table are made at once, and can be used and changed.',
+            'ボード、フロー、テーブルがまとめてでき、すぐ使えます。あとから自由に変えられます。',
+          )}
+        </Muted>
+        <Stack row gap="s">
+          {TEMPLATES.map((template) => (
+            <Button
+              key={template.name}
+              onClick={() => {
+                fromTemplate(kept, tables, { board: open, template });
+                go({ part: 'board', id: open });
+              }}
+            >
+              {template.name}
+            </Button>
+          ))}
+        </Stack>
+      </Stack>
     </Card>
   );
   if (view === 'edit')

@@ -14,7 +14,7 @@ An app made with `meguri`, to grow here and to get a repository of its own later
 - **Boards**: a board has fields and buttons, put beside each other by dragging. It knows no table: a button only begins a flow. There can be several buttons, each with a flow of its own, as on the first board for expenses. Numbers, charts and rows of the DB can stand on it too, which makes it a dashboard. A table gets one in one press. The rows on a board can be sorted, picked and pressed: each opens on a board of its own, where the fields say what is in the DB.
 - **Flows**: a flow says what happens when a button is pressed: who approves it, also by a number such as the amount, and in which table it is saved. A field goes into the column of the same name. What is on its way is shown as cards.
 
-The organization, which is the units and the people in them with their titles, is a part that can be put on any board, and there is a board with it from the first start. That one is a board like the others: it can be changed, copied and deleted, and the people stay. Boards and flows can take names from it. They keep the name itself, so a later change there does not reach them.
+The organization, which is the units and the people in them with their titles, is a part that can be put on any board, and so is a chart of it. There is a board with both from the first start. That one is a board like the others: it can be changed, copied and deleted, and the people stay. Boards and flows can take names from it. They keep the name itself, so a later change there does not reach them.
 
 None of the three needs the others. A flow can be begun without a board, and rows can be put into a table by hand. From each of them the other two can be made in one press, with the same fields.
 
@@ -45,7 +45,7 @@ A board can go by the user too. Its tables, numbers and charts can be picked by 
 
 This keeps nobody out: anyone can choose anyone, and the browser has all of it. For people who sign in, change `userIn` in [`src/user.ts`](src/user.ts), the one place that says who it is. A server has to check itself who may do what and what it is sent, and runs the flows then.
 
-There the brightness and the accent color are chosen too. They are kept for this browser, and the drawings and charts follow them.
+There the brightness and the accent color are chosen too. They are kept for this browser, and the drawings and charts follow them. So is the width of the menu at the side, which is changed by dragging its edge.
 
 ## What it uses
 

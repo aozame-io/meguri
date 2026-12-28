@@ -1,4 +1,4 @@
-/** What each one sets for this browser: who they are, and the colors. */
+/** What each one sets for this browser: who they are, the colors, and how wide the menu at the side is. */
 import { createContext } from 'preact';
 import { useState } from 'preact/hooks';
 
@@ -25,8 +25,10 @@ type Settings = {
   readonly accent: string;
   /** The id of a member. */
   readonly user?: string;
+  /** How wide the pages at the side are, in px. */
+  readonly side: number;
 };
-const FIRST: Settings = { theme: 'system', accent: ACCENTS[0].value };
+const FIRST: Settings = { theme: 'system', accent: ACCENTS[0].value, side: 220 };
 /** The drawings of the charts take it as a color, not as a style. */
 export const AccentContext = createContext<string>(FIRST.accent);
 
@@ -36,11 +38,12 @@ function read(): Settings {
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     if (typeof kept !== 'object' || kept === null) return FIRST;
-    const { theme, accent, user }: { theme?: unknown; accent?: unknown; user?: unknown } = kept;
+    const { theme, accent, user, side }: { [name in keyof Settings]?: unknown } = kept;
     return {
       theme: THEMES.find(({ id }) => id === theme)?.id ?? FIRST.theme,
       accent: ACCENTS.find(({ value }) => value === accent)?.value ?? FIRST.accent,
       ...(typeof user === 'string' && { user }),
+      side: typeof side === 'number' && Number.isFinite(side) ? side : FIRST.side,
     };
   } catch {
     return FIRST;

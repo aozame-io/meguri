@@ -8,6 +8,7 @@ import {
   Choice,
   DataTable,
   Empty,
+  Fieldset,
   Heading,
   InlineEdit,
   Muted,
@@ -84,8 +85,7 @@ function Picking({
     <Card>
       <div className="picking">
         {groupsAt(tables, view.table).map(({ key, title, prefix, fields }) => (
-          <fieldset key={key}>
-            <legend>{title}</legend>
+          <Fieldset key={key} legend={title}>
             {fields.map((field) => {
               const isIn = chosen.includes(field.id);
               const isOnly = isIn && chosen.length === 1;
@@ -103,7 +103,7 @@ function Picking({
                 </Choice>
               );
             })}
-          </fieldset>
+          </Fieldset>
         ))}
       </div>
     </Card>

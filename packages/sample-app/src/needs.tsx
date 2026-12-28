@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-import { Muted } from '@najimu/ui/preact';
+import { Heading, Muted, Stack } from '@najimu/ui/preact';
 
 import { Field } from './field';
 import type { Need, Plan } from './migrate';
@@ -27,7 +27,7 @@ export function Needs({ plan: { needs, notes }, library }: { plan: Plan; library
   if (needs.length + notes.length === 0) return null;
   return (
     <section>
-      <h3>{say('The data that is there', '今あるデータ')}</h3>
+      <Heading level={3}>{say('The data that is there', '今あるデータ')}</Heading>
       {notes.length > 0 && (
         <ul>
           {notes.map((note) => (
@@ -42,7 +42,7 @@ export function Needs({ plan: { needs, notes }, library }: { plan: Plan; library
           `「${table.title}」の「${field.title}」に代わりに入れる値`,
         );
         return (
-          <div key={field.id} className="need">
+          <Stack key={field.id} gap="s">
             <p>{saysOf(need)}</p>
             <Field
               field={{ ...field, isRequired: false }}
@@ -50,7 +50,7 @@ export function Needs({ plan: { needs, notes }, library }: { plan: Plan; library
               value={field.first}
               choices={library.choicesOf(field)}
             />
-          </div>
+          </Stack>
         );
       })}
       {needs.length > 0 && (

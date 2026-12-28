@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** What a part that shows the database can do besides. It works without any of it. */
-import { Button, Choice } from '@najimu/ui/preact';
+import { Button, Choice, Fieldset } from '@najimu/ui/preact';
 
 import { OneOf } from './oneOf';
 import type { ShownSettingsProps } from './shownSettings';
@@ -25,8 +25,7 @@ function RowsSettings({
   const hidden = hiddenIn(data);
   return (
     <>
-      <fieldset>
-        <legend>{say('What is seen', '表示する項目')}</legend>
+      <Fieldset legend={say('What is seen', '表示する項目')}>
         {table.fields.map(({ id, title }) => {
           const isSeen = !hidden.includes(id);
           const isOnly = isSeen && shows.length === 1;
@@ -47,7 +46,7 @@ function RowsSettings({
             </Choice>
           );
         })}
-      </fieldset>
+      </Fieldset>
       <OneOf
         label={say('Sorted by', '並べ替える項目')}
         value={sort?.id ?? ''}

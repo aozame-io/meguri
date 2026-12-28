@@ -22,17 +22,10 @@ body {
   }
 }
 
-h2,
 p,
-ul,
-dl,
-dd {
+ul {
   padding: 0;
   margin: 0;
-}
-
-h2 {
-  font-size: var(--najimu-text-m);
 }
 
 /* One thing below the other */
@@ -143,10 +136,19 @@ h2 {
   white-space: nowrap;
 }
 
-.people {
+.staff {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--najimu-space-s);
+  gap: var(--najimu-space-xs);
+  max-width: 100%;
+  list-style: none;
+}
+
+.staff > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--najimu-space-s);
+  align-items: baseline;
+  overflow-wrap: anywhere;
 }
 
 .choices {
@@ -170,13 +172,11 @@ h2 {
   min-height: 240px;
 }
 
-:is(.settings, .account) fieldset {
+/* Choices below each other */
+fieldset {
   display: grid;
   gap: var(--najimu-space-xs);
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
+  align-content: start;
 }
 
 /* Many people scroll by themselves */
@@ -188,11 +188,6 @@ h2 {
 .account fieldset {
   max-height: 40dvh;
   overflow: auto;
-}
-
-.account legend {
-  padding: 0;
-  font-weight: var(--najimu-weight-bold);
 }
 
 /* Beside each other, as far as there is room */
@@ -232,15 +227,7 @@ h2 {
   gap: var(--najimu-space-s);
 }
 
-.lane dl > div {
-  display: flex;
-  gap: var(--najimu-space-s);
-}
-
-dt {
-  color: var(--najimu-text-muted);
-}
-
+/* The lines that somebody wrote stay */
 dd {
   white-space: pre-wrap;
 }
@@ -355,41 +342,10 @@ dd {
   gap: var(--najimu-space-m);
 }
 
-.changes h3 {
-  margin: 0;
-  font-size: var(--najimu-text-m);
-}
-
 .picking {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   gap: var(--najimu-space-m) var(--najimu-space-l);
-}
-
-.picking fieldset {
-  display: grid;
-  gap: var(--najimu-space-s);
-  align-content: start;
-  min-inline-size: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-
-.picking legend {
-  padding: 0;
-  margin-block-end: var(--najimu-space-s);
-  font-weight: var(--najimu-weight-bold);
-}
-
-.need {
-  display: grid;
-  gap: var(--najimu-space-xs);
-  margin-block: var(--najimu-space-s);
-}
-
-.need p {
-  margin: 0;
 }
 
 .changes ul {
@@ -457,11 +413,6 @@ dd {
   }
 }
 
-.changes h2 {
-  margin: 0;
-  font-size: var(--najimu-text-l);
-}
-
 .changes form:empty {
   display: none;
 }
@@ -472,30 +423,4 @@ dd {
   overflow: auto;
   font-family: var(--najimu-font-mono);
   tab-size: 2;
-}
-
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--najimu-space-s);
-}
-
-.titled {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.settings summary {
-  font-weight: var(--najimu-weight-bold);
-  cursor: pointer;
-}
-
-.settings details > * + * {
-  margin-block-start: var(--najimu-space-l);
-}
-
-.templates {
-  display: grid;
-  gap: var(--najimu-space-m);
 }

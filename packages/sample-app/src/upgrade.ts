@@ -2,14 +2,21 @@
 import { readDiagram, workflowOf } from 'meguri/preact';
 
 import { PEOPLE_BOARD } from './route';
-import { boardForYou, boardOfPeople, PEOPLE_NAME, withForms, withUrgent } from './seedBoards';
+import {
+  boardForYou,
+  boardOfPeople,
+  PEOPLE_NAME,
+  withChart,
+  withForms,
+  withUrgent,
+} from './seedBoards';
 import { flowOfUrgent, URGENT_NAME } from './seedFlows';
 import type { Design } from './store';
 import { tablesOf } from './tables';
 import { say } from './words';
 
 /** Goes up with each change after which the kept form is another one. Then a step below brings what was kept there. */
-export const VERSION = 6;
+export const VERSION = 7;
 
 /** The page for each one who uses the app came with version 5. */
 async function withPageForYou(design: Design): Promise<Design> {
@@ -52,11 +59,17 @@ async function withParts(design: Design): Promise<Design> {
   };
 }
 
+/** The board of the organization begins with a chart since version 7. */
+async function withOrgChart(design: Design): Promise<Design> {
+  const { [PEOPLE_BOARD]: board } = design.boards;
+  if (board === undefined) return design;
+  const form = await withChart(board.form);
+  return { ...design, boards: { ...design.boards, [PEOPLE_BOARD]: { ...board, form } } };
+}
+
 export async function upgraded(design: Design): Promise<Design> {
   const { version = 4 } = design;
-  const next = version < 5 ? await withPageForYou(design) : design;
-  return {
-    ...(version < 6 ? await withTwoButtons(await withParts(next)) : next),
-    version: VERSION,
-  };
+  const fifth = version < 5 ? await withPageForYou(design) : design;
+  const sixth = version < 6 ? await withTwoButtons(await withParts(fifth)) : fifth;
+  return { ...(version < 7 ? await withOrgChart(sixth) : sixth), version: VERSION };
 }
