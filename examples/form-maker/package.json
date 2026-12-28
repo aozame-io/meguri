@@ -9,8 +9,8 @@
     "build": "bun check --no-script && vite build"
   },
   "dependencies": {
-    "@najimu/icons": "0.2.0-alpha.2",
-    "@najimu/ui": "0.2.0-alpha.2",
+    "@najimu/icons": "0.2.0-alpha.3",
+    "@najimu/ui": "0.2.0-alpha.3",
     "meguri": "alpha",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
