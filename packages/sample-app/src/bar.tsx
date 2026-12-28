@@ -3,8 +3,10 @@
 import {
   EllipsisIcon,
   ExpandIcon,
+  PanelLeftIcon,
   RedoIcon,
   ResetIcon,
+  SlidersIcon,
   TrashIcon,
   UndoIcon,
 } from '@najimu/icons/preact';
@@ -26,12 +28,26 @@ type Props = {
   /** What `onReset` does, for its button. */
   reset: string;
   onReset: () => void;
+  /** Which of the panes beside the drawing are open. */
+  hasParts: boolean;
+  hasSettings: boolean;
+  onParts: () => void;
+  onSettings: () => void;
 };
-/** What goes for the whole drawing. */
-export function Bar({ canvas: { undo, redo, canUndo, canRedo, fit }, reset, onReset }: Props) {
+/** What goes for the whole drawing. What is wrong with it is said here when the settings, which say it too, are closed. */
+export function Bar(props: Props) {
+  const { canvas, reset, onReset, hasParts, hasSettings, onParts, onSettings } = props;
+  const { undo, redo, canUndo, canRedo, fit, problems, chosen, remove } = canvas;
   const dialog = useId();
   return (
     <div className="bar">
+      <ToolButton
+        icon={<PanelLeftIcon />}
+        label={say('Parts', 'パーツの一覧')}
+        pressed={hasParts}
+        onClick={onParts}
+      />
+      <ToolSeparator />
       <ToolButton
         icon={<UndoIcon />}
         label={say('Undo', '元に戻す')}
@@ -46,6 +62,12 @@ export function Bar({ canvas: { undo, redo, canUndo, canRedo, fit }, reset, onRe
       />
       <ToolSeparator />
       <ToolButton icon={<ExpandIcon />} label={say('See all', '全体を見る')} onClick={fit} />
+      {chosen !== undefined && !hasSettings && <Taking onTake={remove} />}
+      {problems.length > 0 && !hasSettings && (
+        <Button quiet onClick={onSettings}>
+          {say(`To do: ${problems.length}`, `直すところ ${problems.length}`)}
+        </Button>
+      )}
       <div className="end">
         <Menu
           label={say('More for the drawing', '図のその他の操作')}
@@ -54,6 +76,12 @@ export function Bar({ canvas: { undo, redo, canUndo, canRedo, fit }, reset, onRe
         >
           <MenuItem title={reset} icon={<ResetIcon />} tone="danger" opens={dialog} />
         </Menu>
+        <ToolButton
+          icon={<SlidersIcon />}
+          label={say('Settings', '設定')}
+          pressed={hasSettings}
+          onClick={onSettings}
+        />
       </div>
       <ConfirmDialog
         id={dialog}
@@ -89,17 +117,12 @@ export function Problems({ canvas: { problems, choose } }: { canvas: Canvas }) {
   );
 }
 
-/** Takes away what is chosen. It can be undone, so nobody is asked. */
+/** Takes away what is chosen. It stands where it is seen, and as it can be undone, nobody is asked. */
 export function Taking({ onTake }: { onTake: () => void }) {
   return (
-    <div className="does">
-      <Menu
-        label={say('More for what is chosen', '選んだもののその他の操作')}
-        icon={<EllipsisIcon />}
-        align="end"
-      >
-        <MenuItem title={DELETE} icon={<TrashIcon />} tone="danger" onClick={onTake} />
-      </Menu>
-    </div>
+    <Button tone="danger" onClick={onTake}>
+      <TrashIcon />
+      {DELETE}
+    </Button>
   );
 }

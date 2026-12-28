@@ -17,10 +17,12 @@ export type StepButtonProps = {
   /** What is on the button. */
   children?: ReactNode;
   className?: string | undefined;
+  /** What a press does in place of putting the step there, such as showing first what it is. Dragging still puts it there. */
+  onPress?: (() => void) | undefined;
 };
 
 /** A button that puts a new step on a `DiagramCanvas`: with a press, or dragged to its place. It has the look that the app gives it. */
-export function StepButton({ canvas, kind, children, className }: StepButtonProps) {
+export function StepButton({ canvas, kind, children, className, onPress }: StepButtonProps) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => (ref.current === null ? undefined : holdList(ref.current)), []);
   const { stage } = canvas;
@@ -39,6 +41,10 @@ export function StepButton({ canvas, kind, children, className }: StepButtonProp
         });
       }}
       onClick={({ detail }: ClickEvent) => {
+        if (onPress !== undefined) {
+          onPress();
+          return;
+        }
         canvas.add(kind);
         // After a press the next key is for the new step. Who uses the keyboard stays at the button
         if (detail !== 0) stage?.focus();

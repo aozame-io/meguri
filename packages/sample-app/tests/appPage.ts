@@ -37,4 +37,4 @@ export const press = async (...texts: string[]): Promise<void> => {
   await flush();
   await press(...others);
 };
-export const heading = (): string => one('.page > .head h1').textContent;
+export const heading = (): string => one('.title h1').textContent;

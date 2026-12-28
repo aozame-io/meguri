@@ -1,10 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
-/** What all pages have in common. */
+/** What all pages have in common. The name of each and what can be done there stand in the bar on top, so that the page has all the room. */
 import { ArrowLeftIcon } from '@najimu/icons/preact';
 import { ButtonLink, Heading, TabPanel, Tabs } from '@najimu/ui/preact';
-import type { ComponentChildren } from 'preact';
+import { createPortal, type ComponentChildren } from 'preact';
+import { useContext } from 'preact/hooks';
 
+import { BarContext } from './barContext';
 import type { Route } from './route';
 import type { Member } from './store';
 import type { Library, Table } from './tables';
@@ -30,16 +32,23 @@ type HeadProps = {
   children?: ComponentChildren;
 };
 export function Head({ title, back, children }: HeadProps) {
-  return (
-    <div className="head">
+  const { start, end } = useContext(BarContext);
+  if (start === null || end === null) return null;
+  const name = (
+    <>
       {back !== undefined && (
         <ButtonLink quiet href={back} aria-label={BACK}>
           <ArrowLeftIcon />
         </ButtonLink>
       )}
       <Heading level={1}>{title}</Heading>
-      <div className="does">{children}</div>
-    </div>
+    </>
+  );
+  return (
+    <>
+      {createPortal(name, start)}
+      {createPortal(children, end)}
+    </>
   );
 }
 

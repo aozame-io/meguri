@@ -29,27 +29,47 @@ export const PEOPLE = 'people';
 export const BOARDS = 'boards';
 export const ORG_CHART = 'orgChart';
 const CHOICE = 'choice';
+/** Into so many columns a board is divided. Each part goes over some of them. */
+export const COLUMNS = 12;
+const wide = (kind: StepKind, span = COLUMNS): StepKind => ({ ...kind, span });
 export const PARTS: readonly StepKind[] = [
-  part('text', say('Text', '文字')),
-  { ...part('long', say('Long text', '長い文章'), 140), span: 2 },
-  part('number', say('Number', '数')),
-  part('date', say('Date', '日付')),
-  part('time', say('Date and time', '日時')),
-  part('yesNo', say('Yes or no', 'はい・いいえ'), 56),
-  { ...part(CHOICE, say('Choice from the DB', 'DB から選ぶ')), data: { table: '' } },
-  {
-    ...part('name', say('Choice from the organization', '組織から選ぶ')),
-    data: { group: 'member' },
-  },
-  { ...part(BUTTON, say('Button', 'ボタン'), 60), data: { flow: '' } },
-  { ...part('stat', say('Number from the DB', '集計の数字'), 110), data: { table: '' } },
-  { ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } },
-  { ...part('rows', say('Table', '表'), 300), data: { table: '' }, span: 2 },
-  { ...part(RUNS, say('Progress of flows', 'フローの進み具合'), 240), span: 2 },
-  { ...part(BOARDS, say('List of boards', 'ボードの一覧'), 130), span: 2 },
-  { ...part(ORG_CHART, say('Organization chart', '組織図'), 300), span: 2 },
-  { ...part(PEOPLE, say('Organization', '組織'), 380), span: 2 },
+  wide(part('text', say('Short text', '1 行テキスト')), 6),
+  wide(part('long', say('Long text', '複数行テキスト'), 140)),
+  wide(part('number', say('Number', '数値')), 6),
+  wide(part('date', say('Date', '日付')), 6),
+  wide(part('time', say('Date and time', '日時')), 6),
+  wide(part('yesNo', say('Checkbox', 'チェックボックス'), 56), 6),
+  wide({ ...part(CHOICE, say('Dropdown', 'ドロップダウン')), data: { table: '' } }, 6),
+  wide({ ...part('name', say('User picker', 'ユーザー選択')), data: { group: 'member' } }, 6),
+  wide({ ...part(BUTTON, say('Button', 'ボタン'), 60), data: { flow: '' } }, 6),
+  wide({ ...part('stat', say('Metric', '集計値'), 110), data: { table: '' } }, 3),
+  wide({ ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } }, 6),
+  wide({ ...part('rows', say('Table', '表'), 300), data: { table: '' } }),
+  wide(part(RUNS, say('Progress of flows', 'フローの進み具合'), 240)),
+  wide(part(BOARDS, say('List of boards', 'ボードの一覧'), 130)),
+  wide(part(ORG_CHART, say('Organization chart', '組織図'), 300)),
+  wide(part(PEOPLE, say('Organization', '組織'), 380)),
 ];
+export const titleOf = (kind: string): string =>
+  PARTS.find(({ name }) => name === kind)?.title ?? kind;
+type Placed = Parameters<typeof diagramFromForm>[0];
+/** The board with these parts, which were placed in so many columns. */
+export const boardOf = (parts: Placed, columns = COLUMNS): Diagram =>
+  diagramFromForm(
+    parts.map(({ id, kind, text, data, span = 1 }) => ({
+      id,
+      kind,
+      ...(text !== undefined && { text }),
+      ...(data !== undefined && { data }),
+      span: Math.round((span * COLUMNS) / columns),
+    })),
+    { steps: PARTS, columns: COLUMNS },
+  );
+/** The parts of a board in our columns, also of one that was made with others. */
+export function partsOf(board: Diagram): FormField[] {
+  const { columns, fields } = formOf(board);
+  return columns === COLUMNS ? [...fields] : [...formOf(boardOf(fields, columns)).fields];
+}
 
 const COUNTED = new Set(['stat', 'chart', 'rows']);
 const SHOWN = new Set([...COUNTED, RUNS, BOARDS, ORG_CHART, PEOPLE]);
@@ -103,14 +123,14 @@ const partFor = ({ id, title, asks, isRequired, refers, group }: Field) => ({
 });
 /** A board with those fields, and a button that begins the flow. With neither of them it is empty, and with null for the flow it only shows. */
 export const boardFor = (fields: readonly Field[] = [], flow?: string | null): Diagram =>
-  diagramFromForm(
+  boardOf(
     [
       ...fields.map(partFor),
       ...(flow === null || (fields.length === 0 && flow === undefined)
         ? []
         : [{ id: 'go', kind: BUTTON, text: say('Go', '実行'), data: { flow: flow ?? '' } }]),
     ],
-    { steps: PARTS, columns: 1 },
+    1,
   );
 /** Whether a button of the board begins that flow. */
 export const begins = (board: Board, flow: string): boolean =>
@@ -137,7 +157,7 @@ export function dashboardFor(table: Table, rows: readonly Row[] = [], opens?: st
     ),
   )[0];
   const day = groups.find(({ asks }) => asks === 'date' || asks === 'time');
-  return diagramFromForm(
+  return boardOf(
     [
       {
         id: 'count',
@@ -168,7 +188,7 @@ export function dashboardFor(table: Table, rows: readonly Row[] = [], opens?: st
         span: 2,
       },
     ],
-    { steps: PARTS, columns: 2 },
+    2,
   );
 }
 

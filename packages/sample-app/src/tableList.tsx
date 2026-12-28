@@ -244,12 +244,14 @@ export function Tables(props: PartProps) {
               diagram={kept.draft ?? kept.database}
               onChange={kept.changeDraft}
             />
-            <Muted>
-              {say(
-                'For a relation, choose a table, and drag the arrow beside it to the table that refers to it. Press a column or a line twice to change it.',
-                'リレーションは、テーブルを選んで、横の矢印を参照する側のテーブルまで引くと作れます。列や線は、2 回押すと設定が開きます。',
-              )}
-            </Muted>
+            {!tables.some(({ fields }) => fields.some(({ refers }) => refers !== undefined)) && (
+              <Muted>
+                {say(
+                  'For a relation, choose a table, and drag the arrow beside it to the table that refers to it. Press a column or a line twice to change it.',
+                  'リレーションは、テーブルを選んで、横の矢印を参照する側のテーブルまで引くと作れます。列や線は、2 回押すと設定が開きます。',
+                )}
+              </Muted>
+            )}
           </>
         ) : view === MIGRATIONS ? (
           <Migrations kept={kept} />

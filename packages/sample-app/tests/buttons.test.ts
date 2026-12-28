@@ -21,11 +21,29 @@ async function startWith(id: string, change: (fields: readonly Part[]) => readon
   const board = design?.boards[id];
   if (design === undefined || board === undefined) throw new Error('nothing was kept');
   const { fields } = formOf(await readDiagram(board.form));
-  const form = writeDiagram(diagramFromForm(change(fields), { steps: PARTS, columns: 2 }));
+  // Boards from before have two columns
+  const form = writeDiagram(
+    diagramFromForm(
+      change(fields).map(({ id: part, kind, text = '', data = {}, span = 6 }) => ({
+        id: part,
+        kind,
+        text,
+        data,
+        span: span / 6,
+      })),
+      { steps: PARTS, columns: 2 },
+    ),
+  );
   const boards = { ...design.boards, [id]: { ...board, form } };
   return { kept, design: { ...design, boards } };
 }
-type Part = { id: string; kind: string; text?: string; data?: Record<string, string> };
+type Part = {
+  id: string;
+  kind: string;
+  text?: string;
+  data?: Record<string, string>;
+  span?: number;
+};
 const other = { id: 'other', kind: 'button', text: 'Only keep it', data: { flow: 'joining' } };
 const texts = (): string[] => all('.form button').map(({ textContent }) => textContent);
 

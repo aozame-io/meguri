@@ -1,6 +1,6 @@
 /** Shows all of the page, and keeps it so while its screen changes. */
 import { boxAround, grow } from '../canvas/geometry';
-import { fitted, fittedLong, type Size, type View } from '../canvas/view';
+import { fitted, fittedLong, holding, type Size, type View } from '../canvas/view';
 import { formIn } from '../form/paper';
 import { cornersOn } from '../shapes/place';
 import type { Editor } from './editor';
@@ -44,6 +44,14 @@ export function wholeView(editor: Editor, screen: () => Size) {
   return {
     fit,
     refit,
+    /** The view, moved back to where the drawing cannot get lost. A form is held as a page is. */
+    hold(view: View): View {
+      const box = editor.bounds();
+      const size = screen();
+      return box === undefined || size.width === 0
+        ? view
+        : holding(view, box, size, formIn(editor.page()) !== undefined);
+    },
     /** Looks whether the drawing is lost, whenever it was drawn anew. */
     look(): void {
       isLost = isOut();

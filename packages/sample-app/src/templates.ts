@@ -1,9 +1,9 @@
 /** What is wanted often, ready to be used. A template leaves a board, a flow and a table like any others. */
-import { diagramFromForm, type Diagram } from 'meguri/preact';
+import type { Diagram } from 'meguri/preact';
 
 import { freeTitle } from './design';
 import { flowFrom } from './flow';
-import { BUTTON, PARTS, RUNS } from './form';
+import { boardOf, BUTTON, RUNS } from './form';
 import { newTable } from './make';
 import type { Organization } from './store';
 import type { Asks, Table } from './tables';
@@ -71,8 +71,8 @@ const approverIn = ({ members }: Organization): string =>
   members.find(({ title }) => title !== undefined && title !== '')?.title ??
   say('Approver', '承認者');
 
-const boardOf = ({ fields, text, name }: Template, flow: string): Diagram =>
-  diagramFromForm(
+const boardFor = ({ fields, text, name }: Template, flow: string): Diagram =>
+  boardOf(
     [
       ...fields.map(({ title, asks, isLoose }, i) => ({
         id: `field-${i}`,
@@ -90,7 +90,7 @@ const boardOf = ({ fields, text, name }: Template, flow: string): Diagram =>
         span: 2,
       },
     ],
-    { steps: PARTS, columns: 2 },
+    2,
   );
 
 /** Fills the empty board, and makes the flow and the table that belong to it. */
@@ -113,6 +113,6 @@ export function fromTemplate(
   });
   kept.changeBoard(board, {
     name: freeTitle(name, Object.values(kept.boards)),
-    form: boardOf(template, flow),
+    form: boardFor(template, flow),
   });
 }

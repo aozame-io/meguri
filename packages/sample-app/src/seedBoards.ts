@@ -1,14 +1,13 @@
 /** The boards of the first start. */
-import { diagramFromForm, formOf, readDiagram, writeDiagram } from 'meguri/preact';
+import { readDiagram, writeDiagram } from 'meguri/preact';
 
-import { BOARDS, BUTTON, ORG_CHART, PARTS, PEOPLE, RUNS } from './form';
+import { boardOf, BOARDS, BUTTON, COLUMNS, ORG_CHART, partsOf, PEOPLE, RUNS } from './form';
 import { noteOf } from './seedTables';
 import { ME, type Table } from './tables';
 import { say } from './words';
 
-type Part = Parameters<typeof diagramFromForm>[0][number];
-const boardWith = (parts: readonly Part[]): string =>
-  writeDiagram(diagramFromForm(parts, { steps: PARTS, columns: 2 }));
+type Part = Parameters<typeof boardOf>[0][number];
+const boardWith = (parts: readonly Part[]): string => writeDiagram(boardOf(parts, 2));
 const required = { required: 'true' };
 const button = (text: string, flow: string, id = 'go'): Part => ({
   id,
@@ -44,14 +43,14 @@ export const boardOfExpenses = (members: string, categories: string): string =>
   ]);
 /** The one with only the first button, as long as nobody has changed it, gets the other one. */
 export async function withUrgent(form: string): Promise<string> {
-  const { fields } = formOf(await readDiagram(form));
+  const fields = partsOf(await readDiagram(form));
   const [members = '', categories = ''] = ['member', 'category'].map(
     (part) => fields.find(({ id }) => id === part)?.data['table'],
   );
-  const before = formOf(await readDiagram(boardWith(partsOfExpenses(members, categories))));
-  return JSON.stringify(fields) === JSON.stringify(before.fields)
-    ? boardOfExpenses(members, categories)
-    : form;
+  const before = partsOf(await readDiagram(boardWith(partsOfExpenses(members, categories))));
+  const saidIn = (all: typeof fields): string =>
+    JSON.stringify(all.map(({ id, kind, text, data, span }) => [id, kind, text, data, span]));
+  return saidIn(fields) === saidIn(before) ? boardOfExpenses(members, categories) : form;
 }
 export const boardOfMembers = (): string =>
   boardWith([
@@ -70,8 +69,10 @@ export const boardOfPeople = (): string =>
 const FORMS: Part = { id: 'forms', kind: BOARDS, text: say('Forms', '申請書'), span: 2 };
 /** The board with one more part at its beginning, if it has none of that kind yet. */
 const withFirst = async (form: string, first: Part): Promise<string> => {
-  const { fields } = formOf(await readDiagram(form));
-  return fields.some(({ kind }) => kind === first.kind) ? form : boardWith([first, ...fields]);
+  const fields = partsOf(await readDiagram(form));
+  return fields.some(({ kind }) => kind === first.kind)
+    ? form
+    : writeDiagram(boardOf([{ ...first, span: COLUMNS }, ...fields]));
 };
 export const withForms = (form: string): Promise<string> => withFirst(form, FORMS);
 export const withChart = (form: string): Promise<string> => withFirst(form, CHART);

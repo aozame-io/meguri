@@ -64,4 +64,16 @@ export function useSettings(): [Settings, Change] {
   };
   return [settings, change];
 }
+/** Which panes are open beside a drawing. */
+type Panes = { readonly parts: boolean; readonly side: boolean };
+const PANES = 'meguri-sample-panes';
+export function usePanes(): [Panes, (next: Panes) => void] {
+  const [closed, setClosed] = useState(() => localStorage.getItem(PANES) ?? '');
+  const change = (next: Panes): void => {
+    const now = [...(next.parts ? [] : ['parts']), ...(next.side ? [] : ['side'])].join(' ');
+    localStorage.setItem(PANES, now);
+    setClosed(now);
+  };
+  return [{ parts: !closed.includes('parts'), side: !closed.includes('side') }, change];
+}
 export type { Settings };

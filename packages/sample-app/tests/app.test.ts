@@ -63,7 +63,7 @@ describe('with any store', () => {
   test('a board is just there, and its button keeps what is on it', async () => {
     const { again } = await start();
     await press('Open: Add a member');
-    expect(all('.page button').map(({ textContent }) => textContent)).toEqual(['Edit', 'Add']);
+    expect(all('.page button').map(({ textContent }) => textContent)).toEqual(['Add']);
     await press('Add');
     expect(one('.form [role="status"]').textContent).toBe('Some fields are not right yet.');
     fill(['Rin Abe', 'Sales']);
@@ -87,14 +87,14 @@ describe('with any store', () => {
     // The DB has it after a press only
     expect(one('.page').textContent).toContain('the DB does not have yet');
     await press('Look at the changes');
-    expect(one('.changes').textContent).toContain('NewNew table: New field is new (Text).');
+    expect(one('.changes').textContent).toContain('NewNew table: New field is new (Short text).');
     // It is tried on a copy first
     await waitFor(() => !button('Apply').hasAttribute('disabled'));
     await press('Apply');
     await waitFor(() => heading() === 'DB');
     expect(heading()).toBe('DB');
     expect(all('tbody th').map(({ textContent }) => textContent)[0]).toBe(
-      '0003 New table: New field is new (Text)',
+      '0003 New table: New field is new (Short text)',
     );
     await press('Tables');
     await press('Open: New table');
@@ -221,25 +221,6 @@ describe('with any store', () => {
     draw(App, { store, loaded: await load(store) });
     await flush();
     expect(colors()).toEqual(chosen);
-  });
-
-  test('a new board and a new flow open to be edited at once', async () => {
-    await start();
-    await press('New');
-    expect(heading()).toBe('New board');
-    expect(all('.list button').map(({ textContent }) => textContent)).toContain('Button');
-    button('Text').click();
-    await press('Button');
-    const problem = 'Say which flow “Button” begins.';
-    expect(one('.settings').textContent).toContain(problem);
-    button('Make a flow that saves in the DB').click();
-    await waitFor(() => !one('.settings').textContent.includes(problem));
-    await press('Done');
-    expect(all('.form label').map(({ textContent }) => textContent)).toEqual(['Text']);
-    await press('Flows');
-    await press('New');
-    expect(heading()).toBe('New flow');
-    expect(one('.settings').textContent).toContain('Choose the table to save in.');
   });
 
   test('says so when the store fails, and shows what it still has', async () => {

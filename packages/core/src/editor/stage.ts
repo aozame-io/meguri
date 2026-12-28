@@ -179,7 +179,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const gestures = holdGestures(host, {
     view: () => editor.state().view,
     setView(view) {
-      if (options.rests?.() !== true) editor.set({ view });
+      if (options.rests?.() === true) return;
+      editor.set({ view: options.staysInSight === true ? commands.hold(view) : view });
     },
     leaves: (target) => screens?.holds(target) === true,
     press(at) {

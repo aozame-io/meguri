@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** On top of every page: who uses the app, and how it looks to them. */
-import { LanguageIcon, SettingsIcon } from '@najimu/icons/preact';
+import { LanguageIcon, SettingsIcon, UserIcon } from '@najimu/icons/preact';
 import {
   ButtonLink,
   Choice,
@@ -25,12 +25,16 @@ type Props = {
   user: Member | undefined;
   settings: Settings;
   onChange: Change;
+  /** Where there is little room, a picture does. */
+  isShort: boolean;
 };
-export function Account({ members, user, settings: { theme, accent }, onChange }: Props) {
+export function Account({ members, user, settings, onChange, isShort }: Props) {
+  const { theme, accent } = settings;
   return (
     <Popover
       label={user?.name ?? SETTINGS}
       {...(user === undefined && { icon: <SettingsIcon /> })}
+      {...(user !== undefined && isShort && { icon: <UserIcon /> })}
       title={SETTINGS}
       align="end"
     >

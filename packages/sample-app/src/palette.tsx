@@ -1,62 +1,28 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** What can be put on a drawing, each with a picture: beside it, and above it on a phone. */
-import {
-  AlignLeftIcon,
-  BuildingIcon,
-  CalendarIcon,
-  ChartBarIcon,
-  CircleCheckIcon,
-  ClockIcon,
-  DatabaseIcon,
-  FlagIcon,
-  GaugeIcon,
-  GitBranchIcon,
-  HashIcon,
-  LayoutIcon,
-  ListChecksIcon,
-  PlayIcon,
-  PointerIcon,
-  SaveIcon,
-  SquareCheckIcon,
-  TableIcon,
-  TypeIcon,
-  UserIcon,
-  UsersIcon,
-} from '@najimu/icons/preact';
 import { StepButton, type Canvas, type StepKind } from 'meguri/preact';
-import type { ComponentChildren } from 'preact';
 
-const ICONS: Readonly<Record<string, ComponentChildren>> = {
-  text: <TypeIcon />,
-  long: <AlignLeftIcon />,
-  number: <HashIcon />,
-  date: <CalendarIcon />,
-  time: <ClockIcon />,
-  yesNo: <SquareCheckIcon />,
-  choice: <DatabaseIcon />,
-  name: <UserIcon />,
-  button: <PointerIcon />,
-  stat: <GaugeIcon />,
-  chart: <ChartBarIcon />,
-  rows: <TableIcon />,
-  runs: <ListChecksIcon />,
-  boards: <LayoutIcon />,
-  orgChart: <BuildingIcon />,
-  people: <UsersIcon />,
-  request: <PlayIcon />,
-  approval: <CircleCheckIcon />,
-  condition: <GitBranchIcon />,
-  save: <SaveIcon />,
-  end: <FlagIcon />,
+import { ICONS } from './icons';
+
+type Props = {
+  canvas: Canvas;
+  kinds: readonly StepKind[];
+  /** The one that is looked at. */
+  looked: string | undefined;
+  onLook: (kind: string) => void;
 };
-
-type Props = { canvas: Canvas; kinds: readonly StepKind[] };
-export function Palette({ canvas, kinds }: Props) {
+export function Palette({ canvas, kinds, looked, onLook }: Props) {
   return (
     <div className="list">
       {kinds.map(({ name, title }) => (
-        <StepButton key={name} canvas={canvas} kind={name} className="new">
+        <StepButton
+          key={name}
+          canvas={canvas}
+          kind={name}
+          className={looked === name ? 'new looked' : 'new'}
+          onPress={() => onLook(name)}
+        >
           {ICONS[name]}
           {title}
         </StepButton>

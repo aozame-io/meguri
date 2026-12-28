@@ -92,3 +92,25 @@ export function reveal(view: View, box: Box, screen: Size, gap = 24): View {
   const [wide, high] = [screen.width / view.scale, screen.height / view.scale];
   return { ...view, x: along(view.x, width, x, wide), y: along(view.y, height, y, high) };
 }
+
+/** Where the sight begins on one axis, so that `size` from `from` stays in it. */
+const heldAlong = (from: number, size: number, start: number, sight: number): number => {
+  const ends = [from, from + size - sight];
+  return Math.min(Math.max(start, Math.min(...ends)), Math.max(...ends));
+};
+
+/**
+ * Moved back as far as is needed for the box not to get lost: where there is room, all of it stays in sight, and where there is less,
+ * nothing but the box is seen. A page stays in the middle where there is room.
+ */
+export function holding(view: View, box: Box, screen: Size, isPage = false, gap = 24): View {
+  const { x, y, width, height } = grow(box, gap / view.scale);
+  const [wide, high] = [screen.width / view.scale, screen.height / view.scale];
+  const heldOn = (from: number, size: number, start: number, sight: number): number =>
+    isPage && size <= sight ? from + (size - sight) / 2 : heldAlong(from, size, start, sight);
+  return {
+    ...view,
+    x: heldOn(x, width, view.x, wide),
+    y: heldOn(y, height, view.y, high),
+  };
+}

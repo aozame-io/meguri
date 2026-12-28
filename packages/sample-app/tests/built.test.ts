@@ -75,7 +75,7 @@ describe('as it is built', () => {
     await view.navigate(page);
     await click(part(0));
     const named = (text: string) =>
-      `[...document.querySelectorAll('.page button, .page a, .head button')].find((one) => one.textContent === '${text}')`;
+      `[...document.querySelectorAll('.page button, .page a, .does button')].find((one) => one.textContent === '${text}')`;
     await seen(
       `${named('Look at the changes')} !== undefined`,
       `(${named('Look at the changes')}.click(), 1)`,

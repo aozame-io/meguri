@@ -64,7 +64,7 @@ test('the newest is taken back and applied again, and what was filled in stays',
   expect(one('.page, main').textContent).toContain('The history begins with it.');
   await goTo('#/database//migrations');
   all('tbody th a')[0]?.click();
-  await waitFor(() => all('.head .does a').length > 0);
+  await waitFor(() => all('.does a').length > 0);
   await press('Take it back');
   expect(heading()).toBe('Take back 0002');
   expect(one('.changes').textContent).toContain('is deleted, with 0 rows');
@@ -80,7 +80,7 @@ test('the newest is taken back and applied again, and what was filled in stays',
   expect(design?.database).toBe(before?.database ?? '');
   expect(all('tbody tr')[0]?.textContent).toContain('Taken back');
   all('tbody th a')[0]?.click();
-  await waitFor(() => all('.head .does a').length > 0);
+  await waitFor(() => all('.does a').length > 0);
   await press('Apply it again');
   await waitFor(() => !button('Apply').hasAttribute('disabled'));
   await press('Apply');

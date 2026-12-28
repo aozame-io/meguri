@@ -6,11 +6,11 @@ import { Button, Card, Empty, Heading, InlineEdit, Muted, Stack } from '@najimu/
 import { formOf } from 'meguri/preact';
 
 import { Filling } from './board';
-import { BoardMaker } from './boardMaker';
+import { BoardEditor } from './boardEditor';
 import { fieldsOn } from './form';
 import { Listing } from './listing';
 import { copyOf, newBoard, newFlow, newTable } from './make';
-import { More } from './more';
+import { More, type MoreProps } from './more';
 import { Head, type PartProps } from './part';
 import { Record } from './record';
 import { linkTo } from './route';
@@ -30,7 +30,7 @@ export function Boards(props: PartProps) {
   const { id: open = '', view, more } = route;
   const board = kept.boards[open];
   const list = linkTo({ part: 'board' });
-  const renderMore = (id: string) => {
+  const renderMore = (id: string, items: MoreProps['items'] = []) => {
     const one = kept.boards[id];
     return one === undefined ? null : (
       <More
@@ -50,6 +50,7 @@ export function Boards(props: PartProps) {
             icon: <CopyIcon />,
             onClick: () => go({ part: 'board', id: copyOf(kept, one), view: 'edit' }),
           },
+          ...items,
         ]}
         removal={{
           says: say(
@@ -121,25 +122,28 @@ export function Boards(props: PartProps) {
   if (view === 'edit')
     return (
       <>
-        <Head
-          back={list}
-          title={
-            <InlineEdit
-              label={NAME}
-              value={board.name}
-              onSave={(name) => {
-                if (name.trim() !== '') kept.changeBoard(open, { ...board, name: name.trim() });
-              }}
-            />
-          }
-        >
-          <Button tone="primary" onClick={() => go({ part: 'board', id: open })}>
-            {say('Done', '編集を終わる')}
-          </Button>
-          {renderMore(open)}
-        </Head>
         {isEmpty ? templates : null}
-        <BoardMaker
+        <BoardEditor
+          renderHead={(tools, items) => (
+            <Head
+              back={list}
+              title={
+                <InlineEdit
+                  label={NAME}
+                  value={board.name}
+                  onSave={(name) => {
+                    if (name.trim() !== '') kept.changeBoard(open, { ...board, name: name.trim() });
+                  }}
+                />
+              }
+            >
+              {tools}
+              <Button tone="primary" onClick={() => go({ part: 'board', id: open })}>
+                {say('Done', '編集を終わる')}
+              </Button>
+              {renderMore(open, items)}
+            </Head>
+          )}
           diagram={board.form}
           tables={tables}
           kept={kept}
@@ -178,12 +182,14 @@ export function Boards(props: PartProps) {
       )}
       {/* What was filled in stays while a row is open */}
       <div className="page" hidden={last !== undefined}>
-        <Head back={list} title={board.name}>
-          <Button onClick={() => go({ part: 'board', id: open, view: 'edit' })}>
-            <PencilIcon />
-            {EDIT}
-          </Button>
-        </Head>
+        {last === undefined && (
+          <Head back={list} title={board.name}>
+            <Button onClick={() => go({ part: 'board', id: open, view: 'edit' })}>
+              <PencilIcon />
+              {EDIT}
+            </Button>
+          </Head>
+        )}
         {isEmpty ? (
           <>
             {templates}
