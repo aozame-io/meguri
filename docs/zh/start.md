@@ -16,7 +16,7 @@ cd my-app
 ## 2. 安装包
 
 ```sh
-npm install meguri@alpha @najimu/ui@0.2.0-alpha.2   # or bun add, pnpm add, yarn add
+npm install meguri@alpha @najimu/ui@0.2.0-alpha.3   # or bun add, pnpm add, yarn add
 ```
 
 `meguri` 要写 `@alpha`，因为目前只有试用版。编辑器只能与这个版本的 `@najimu/ui` 配合使用。如果应用还用了其他 `@najimu` 包，请使用相同的版本。
