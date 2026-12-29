@@ -16,6 +16,7 @@ import { isPlainList, readPlainList } from './plainList';
 import { readSequence } from './sequence';
 import type { Sketch } from './sketch';
 import { isSql, leftOutOfSql, readSql } from './sql';
+import { unfinishedLine } from './sqlUnfinished';
 import { playedThings } from './staged';
 import { readStates } from './states';
 import { thingsOf, type Home } from './things';
@@ -59,15 +60,28 @@ export function toldBy(text: string, home: Home): Thing[] {
   );
 }
 
+/** Whether a text is read as the tables of a database. */
+export const tellsTables = (text: string): boolean =>
+  !isPlant(text) && readerOf(unfenced(text)) === undefined && isSql(unfenced(text));
+/**
+ * The line at which SQL breaks off in the middle of something, for a text that is typed where `old` was. Nothing for any
+ * other kind, and where `old` had something in it already that cannot be told from that.
+ */
+export function halfTypedLine(text: string, old: string): number | undefined {
+  if (!tellsTables(old) || isPlant(text) || readerOf(unfenced(text)) !== undefined)
+    return undefined;
+  const line = unfinishedLine(unfenced(text));
+  return line === undefined || unfinishedLine(unfenced(old)) !== undefined ? undefined : line;
+}
+
 /**
  * What SQL says that has no place in the drawing which is made of it, and how often: `['CHECK', 2]`. Nothing for any
  * other text, and for one that cannot be read.
  */
 export function leftOutOf(text: string): readonly (readonly [string, number])[] {
-  const clean = unfenced(text);
-  if (isPlant(text) || readerOf(clean) !== undefined || !isSql(clean)) return [];
+  if (!tellsTables(text)) return [];
   try {
-    return [...leftOutOfSql(clean)];
+    return [...leftOutOfSql(unfenced(text))];
   } catch {
     return [];
   }

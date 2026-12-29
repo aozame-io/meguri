@@ -2,9 +2,47 @@
 
 const TOKENS =
   /--[^\n]*|\/\*[\s\S]*?\*\/|(?<token>\$(?<tag>\w*)\$[\s\S]*?\$\k<tag>\$|'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]\s][^\]]*\]|[\p{L}_#@$][\p{L}\p{N}_#@$]*|\d+(?:\.\d+)?|[^\s])/gu;
-export const tokensOf = (text: string): string[] =>
-  [...text.matchAll(TOKENS)].flatMap(({ groups }) => groups?.['token'] ?? []);
+/** A token, and where it stands in the text. */
+export type Placed = { readonly token: string; readonly start: number; readonly end: number };
+export const placedTokens = (text: string): Placed[] =>
+  [...text.matchAll(TOKENS)].flatMap(({ groups, index }) => {
+    const token = groups?.['token'];
+    return token === undefined ? [] : [{ token, start: index, end: index + token.length }];
+  });
+export const tokensOf = (text: string): string[] => placedTokens(text).map(({ token }) => token);
 export const upper = (token: string | undefined): string => token?.toUpperCase() ?? '';
+/** What can stand before the word for a table: `CREATE UNLOGGED TABLE`. */
+const KINDS_OF_TABLE = new Set(
+  'OR REPLACE GLOBAL LOCAL TEMP TEMPORARY UNLOGGED EXTERNAL FOREIGN COLUMN'.split(' '),
+);
+/**
+ * The statements, without what stands between them. The next table begins a new one also where the sign before it is
+ * missing: not all databases ask for it.
+ */
+export function statementsIn<T>(all: readonly T[], tokenOf: (one: T) => string): T[][] {
+  const statements: T[][] = [[]];
+  const words = all.map((one) => upper(tokenOf(one)));
+  const makesTable = (at: number): boolean =>
+    words[at] === 'CREATE' &&
+    words.slice(at + 1, at + 5).find((word) => !KINDS_OF_TABLE.has(word)) === 'TABLE';
+  let depth = 0;
+  /** Whether it makes something else, which can have more statements in it. */
+  let isOther = false;
+  all.forEach((one, i) => {
+    const word = words[i] ?? '';
+    if (word === ';' || word === 'GO') {
+      [depth, isOther] = [0, false];
+      statements.push([]);
+      return;
+    }
+    if (word === '(') depth += 1;
+    if (word === ')') depth -= 1;
+    if (depth === 0 && !isOther && makesTable(i)) statements.push([]);
+    if (statements.at(-1)?.length === 0) isOther = word === 'CREATE' && !makesTable(i);
+    statements.at(-1)?.push(one);
+  });
+  return statements.filter((statement) => statement.length > 0);
+}
 /** Without its quotation marks, of which one inside the name is written twice. */
 export const bareName = (token: string): string => {
   const [sign = ''] = token;

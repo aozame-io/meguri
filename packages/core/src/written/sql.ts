@@ -28,6 +28,7 @@ import {
   outside,
   sameName,
   split,
+  statementsIn,
   tokensOf,
   unquoted,
   upper,
@@ -174,11 +175,7 @@ type SqlRead = Reading & {
   readonly find: (name: string) => Table | undefined;
 };
 function readAll(text: string): SqlRead {
-  const statements: string[][] = [[]];
-  tokensOf(text).forEach((token) => {
-    if (token === ';' || upper(token) === 'GO') statements.push([]);
-    else statements.at(-1)?.push(token);
-  });
+  const statements = statementsIn(tokensOf(text), (token) => token);
   const reading: Reading = { references: [], left: new Map() };
   const { left } = reading;
   const tables = statements.flatMap((statement) => readTable(statement, reading) ?? []);
@@ -239,6 +236,7 @@ export function readSql(text: string): Sketch {
       shape: 'swimlane',
       areColumns: true,
       rows: rows.length === 0 ? [] : [rows],
+      rowNames: columns.map((one) => `${name}/${one.name}`),
     });
   });
   references.forEach(({ from, to, columns, targets, onDelete, onUpdate }) => {

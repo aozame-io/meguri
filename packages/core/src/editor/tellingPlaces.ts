@@ -27,10 +27,11 @@ export function isMoved(things: readonly Thing[], before: Keyed): boolean {
   });
 }
 
-/** The box on the page, only larger or smaller where its text is another one now. */
-function sized(own: Box, was: Box | undefined, is: Box): Box {
+/** The box on the page, only larger or smaller where its text is another one now. A table grows down, as its columns do. */
+function sized(own: Box, was: Box | undefined, is: Box, isTable: boolean): Box {
   if (was === undefined || (was.width === is.width && was.height === is.height)) return own;
   if (own.width !== was.width || own.height !== was.height) return own;
+  if (isTable) return { ...own, width: is.width, height: is.height };
   return {
     x: own.x + (own.width - is.width) / 2,
     y: own.y + (own.height - is.height) / 2,
@@ -38,6 +39,14 @@ function sized(own: Box, was: Box | undefined, is: Box): Box {
     height: is.height,
   };
 }
+
+/** The columns of a table from above, by their ids. */
+const rowsIn = (all: Iterable<Thing>, table: string): string =>
+  [...all]
+    .filter((thing): thing is Shape => thing.kind === 'shape' && thing.parent === table)
+    .toSorted((a, b) => a.box.y - b.box.y)
+    .map(({ id }) => id)
+    .join(' ');
 
 /** Where the text would have a line end is for the places that it would give the shapes. */
 const endFor = (is: End, was: End | undefined, own: End | undefined): End =>
@@ -56,11 +65,24 @@ export function inPlace(now: readonly Thing[], before: Keyed, known: Keyed): Thi
     return own !== undefined && (own.parent === thing.parent || was?.parent === thing.parent);
   };
   const shapes = now.filter((thing): thing is Shape => thing.kind === 'shape');
+  const stacks = new Set(shapes.flatMap(({ id, stack }) => (stack === undefined ? [] : [id])));
+  /** Tables with other columns than before, or with the same ones in another order. */
+  const turned = new Set(
+    [...stacks].filter((id) => rowsIn(now, id) !== rowsIn(before.values(), id)),
+  );
   const fresh = shapes.filter((thing) => {
     if (thing.placed !== undefined) return false;
+    if (turned.has(thing.parent ?? '')) {
+      // The columns stand as the text has them, one below the other
+      boxes.set(thing.id, thing.box);
+      return false;
+    }
     const own = shapeIn(known, thing);
     if (own === undefined || !isFixed(thing)) return true;
-    boxes.set(thing.id, sized(own.box, shapeIn(before, thing)?.box, thing.box));
+    boxes.set(
+      thing.id,
+      sized(own.box, shapeIn(before, thing)?.box, thing.box, stacks.has(thing.id)),
+    );
     return false;
   });
   const freshIds = new Set(fresh.map(({ id }) => id));
