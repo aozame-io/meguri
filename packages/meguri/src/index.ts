@@ -14,6 +14,7 @@ export { DiagramView, type DiagramViewProps } from './diagramView';
 export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export {
   type About,
+  archiveOf,
   type Arrow,
   type Catalog,
   CatalogError,
@@ -42,6 +43,7 @@ export {
   drawPng,
   drawSvg,
   type End,
+  type ExportedFile,
   type Font,
   type Form,
   formatOf,

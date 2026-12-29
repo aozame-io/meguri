@@ -6,10 +6,11 @@ import { startPwa } from '@okeru/pwa';
 import { jsx, render } from '#jsx';
 
 import { App } from './app';
-import { keptDrafts } from './drafts';
+import { wasOpen } from './kept';
 import { watchKeyboard } from './keyboard';
-import { keptRecent } from './recent';
+import { isAppleTouch } from './platform';
 import { createSession } from './session';
+import { keptShelf } from './shelf';
 import { languageOf, wordsIn } from './words';
 
 import './page.css';
@@ -20,10 +21,12 @@ document.documentElement.lang = language;
 const words = wordsIn(language);
 // It opens without a network from the second time on
 const pwa = startPwa();
-const session = createSession(words, { drafts: keptDrafts(), recent: keptRecent() });
-await session.restore();
+const shelf = keptShelf();
+const session = createSession(words, shelf);
+// An iPhone or an iPad ends the app while another one is in front: there it goes on where it was
+await session.start(wasOpen(), isAppleTouch() ? 'last' : undefined);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') session.keep();
+  if (document.visibilityState === 'hidden') void session.keep();
 });
 watchKeyboard(document.documentElement);
-if (root !== null) render(jsx(App, { language, words, session, pwa }), root);
+if (root !== null) render(jsx(App, { language, words, session, shelf, pwa }), root);

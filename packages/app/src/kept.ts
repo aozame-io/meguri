@@ -15,6 +15,24 @@ export function keep(key: string, texts: readonly string[]): void {
   }
 }
 
+const OPEN = 'meguri.open';
+/** The drawing that is open in this window, to go on with it when the page is loaded anew. */
+export function keepOpen(id: string | undefined): void {
+  try {
+    if (id === undefined) sessionStorage.removeItem(OPEN);
+    else sessionStorage.setItem(OPEN, id);
+  } catch {
+    // Then the list is shown
+  }
+}
+export function wasOpen(): string | undefined {
+  try {
+    return sessionStorage.getItem(OPEN) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The addresses of the catalogs that the reader has opened. */
 export const CATALOGS = 'meguri.catalogs';
 /** The kinds that are open in the list of shapes. */

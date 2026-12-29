@@ -1,5 +1,7 @@
 /** The words around the editor, which has its own. In the languages it has: English, Japanese, Simplified Chinese. */
-export type Words = {
+import { folderWords, type FolderWords } from './folderWords';
+
+export type Words = FolderWords & {
   readonly app: string;
   readonly untitled: string;
   /** The name of the first page of a new drawing. */
@@ -9,8 +11,6 @@ export type Words = {
   readonly edited: string;
   readonly create: string;
   readonly open: string;
-  /** The menu with the files that were open last. */
-  readonly recent: string;
   readonly save: string;
   readonly saveAs: string;
   readonly install: string;
@@ -28,6 +28,42 @@ export type Words = {
   readonly markdown: string;
   /** The same for one without a diagram that can be shown. */
   readonly bareMarkdown: string;
+  /** The button that shows all drawings. */
+  readonly list: string;
+  /** The list itself. */
+  readonly drawings: string;
+  /** The drawing of the app was kept. */
+  readonly kept: string;
+  /** The name of a drawing. */
+  readonly name: string;
+  readonly rename: string;
+  readonly copy: string;
+  readonly remove: string;
+  /** For a file, which stays where it is. */
+  readonly forget: string;
+  /** Beside a drawing that belongs to a file. */
+  readonly inFile: string;
+  readonly unsavedFile: string;
+  /** For a drawing that is in no file yet. */
+  readonly saveFile: string;
+  /** Below the list. */
+  readonly whereKept: string;
+  readonly saveAll: string;
+  readonly nothingYet: string;
+  readonly nothingYetText: string;
+  readonly removeText: string;
+  readonly forgetText: string;
+  readonly forgetUnsaved: string;
+  /** A message. */
+  readonly elsewhere: string;
+  /** The way on that loses nothing. */
+  readonly goOn: string;
+  readonly more: (name: string) => string;
+  readonly copyOf: (name: string | undefined) => string;
+  readonly askRemove: (name: string) => string;
+  readonly askForget: (name: string) => string;
+  /** A file with changes that were never saved is opened again. */
+  readonly leftover: Asked;
   readonly discard: Asked;
   readonly overwrite: Asked;
   readonly cancel: string;
@@ -35,6 +71,7 @@ export type Words = {
 type Asked = { readonly title: string; readonly text: string; readonly yes: string };
 
 const en: Words = {
+  ...folderWords.en,
   app: 'meguri',
   untitled: 'Untitled',
   page: 'Page 1',
@@ -42,7 +79,6 @@ const en: Words = {
   edited: 'Edited',
   create: 'New',
   open: 'Open',
-  recent: 'Recent',
   save: 'Save',
   saveAs: 'Save as',
   install: 'Install the app',
@@ -58,6 +94,36 @@ const en: Words = {
     'Each Mermaid diagram of this Markdown file is a page here. Saving changes only their text: places, sizes and shadows are not kept. “Save as” with .megu keeps them. “Edit the whole document” in the File menu is for the words.',
   bareMarkdown:
     'There is no Mermaid diagram in this Markdown file that can be shown here. What you draw is added at its end as one.',
+  list: 'All drawings',
+  drawings: 'Drawings',
+  kept: 'Kept automatically',
+  name: 'Name',
+  rename: 'Rename',
+  copy: 'Duplicate',
+  remove: 'Delete',
+  forget: 'Remove from the list',
+  inFile: 'File',
+  unsavedFile: 'File with unsaved changes',
+  saveFile: 'Save as a file',
+  whereKept:
+    'These drawings are only in this browser, and go when you clear its data. Save them as files now and then.',
+  saveAll: 'Save all as files (.zip)',
+  nothingYet: 'No drawings yet',
+  nothingYetText: 'What you draw is kept here by itself.',
+  removeText: 'This cannot be undone.',
+  forgetText: 'The file stays where it is.',
+  forgetUnsaved: 'The file stays where it is. The changes that are not saved in it are lost.',
+  elsewhere: 'This drawing is open in another window.',
+  goOn: 'Go on with changes',
+  more: (name) => `More for “${name}”`,
+  copyOf: (name = 'Untitled') => `Copy of ${name}`,
+  askRemove: (name) => `Delete “${name}”?`,
+  askForget: (name) => `Remove “${name}” from the list?`,
+  leftover: {
+    title: 'There are changes that were not saved',
+    text: 'You changed this file the last time and did not save it. Go on with those changes, or open the file as it is and lose them?',
+    yes: 'Open the file',
+  },
   discard: {
     title: 'Save your changes?',
     text: 'Without saving, the changes since the last time you saved will be lost.',
@@ -71,6 +137,7 @@ const en: Words = {
   cancel: 'Cancel',
 };
 const ja: Words = {
+  ...folderWords.ja,
   app: 'meguri',
   untitled: '無題',
   page: 'ページ 1',
@@ -78,7 +145,6 @@ const ja: Words = {
   edited: '未保存の変更あり',
   create: '新規',
   open: '開く',
-  recent: '最近のファイル',
   save: '保存',
   saveAs: '名前を付けて保存',
   install: 'アプリをインストール',
@@ -94,6 +160,36 @@ const ja: Words = {
     'この Markdown ファイルの Mermaid の図を、1 つずつページにしています。保存すると図のテキストだけが変わり、場所、大きさ、影は残りません。残したいときは「名前を付けて保存」で .megu にしてください。文章は「ファイル」メニューの「文章全体を直す」で直せます。',
   bareMarkdown:
     'この Markdown ファイルには、ここで表示できる Mermaid の図がありません。図を描いて保存すると、ファイルの最後に入ります。',
+  list: '図の一覧',
+  drawings: '図の一覧',
+  kept: '自動で保存しました',
+  name: '名前',
+  rename: '名前を変える',
+  copy: '複製',
+  remove: '削除',
+  forget: '一覧から外す',
+  inFile: 'ファイル',
+  unsavedFile: 'ファイル（未保存の変更あり）',
+  saveFile: 'ファイルに保存',
+  whereKept:
+    'アプリの中の図は、このブラウザーにだけあります。ブラウザーのデータを消すと無くなるので、ときどきファイルに書き出してください。',
+  saveAll: 'まとめて書き出す（.zip）',
+  nothingYet: 'まだ図がありません',
+  nothingYetText: '描いた図は、自動でここに残ります。',
+  removeText: '元に戻せません。',
+  forgetText: 'ファイルはそのまま残ります。',
+  forgetUnsaved: 'ファイルはそのまま残りますが、保存していない変更は失われます。',
+  elsewhere: 'この図は、ほかのウィンドウで開いています。',
+  goOn: '続きから',
+  more: (name) => `「${name}」のメニュー`,
+  copyOf: (name = '無題') => `${name} のコピー`,
+  askRemove: (name) => `「${name}」を削除しますか？`,
+  askForget: (name) => `「${name}」を一覧から外しますか？`,
+  leftover: {
+    title: '保存していない変更が残っています',
+    text: '前にこのファイルを開いたときの変更が、保存されずに残っています。ファイルを開き直すと、その変更は失われます。',
+    yes: 'ファイルを開く',
+  },
   discard: {
     title: '変更を保存しますか？',
     text: '保存しないと、最後に保存したあとの変更が失われます。',
@@ -107,6 +203,7 @@ const ja: Words = {
   cancel: 'キャンセル',
 };
 const zh: Words = {
+  ...folderWords.zh,
   app: 'meguri',
   untitled: '未命名',
   page: '第 1 页',
@@ -114,7 +211,6 @@ const zh: Words = {
   edited: '有未保存的更改',
   create: '新建',
   open: '打开',
-  recent: '最近的文件',
   save: '保存',
   saveAs: '另存为',
   install: '安装应用',
@@ -129,6 +225,35 @@ const zh: Words = {
     '此 Markdown 文件中的每个 Mermaid 图在这里是一个页面。保存时只更改图的文本，不保留位置、大小和阴影。要保留它们，请用“另存为”保存为 .megu。文字可以用“文件”菜单中的“编辑整个文档”修改。',
   bareMarkdown:
     '此 Markdown 文件中没有可以在这里显示的 Mermaid 图。绘制后保存，图会添加到文件末尾。',
+  list: '全部图表',
+  drawings: '全部图表',
+  kept: '已自动保存',
+  name: '名称',
+  rename: '重命名',
+  copy: '创建副本',
+  remove: '删除',
+  forget: '从列表中移除',
+  inFile: '文件',
+  unsavedFile: '文件（有未保存的更改）',
+  saveFile: '保存为文件',
+  whereKept: '应用中的图表只保存在此浏览器里，清除浏览器数据后就会消失。请不时导出为文件。',
+  saveAll: '全部导出（.zip）',
+  nothingYet: '还没有图表',
+  nothingYetText: '绘制的图表会自动保留在这里。',
+  removeText: '此操作无法撤销。',
+  forgetText: '文件会保留在原处。',
+  forgetUnsaved: '文件会保留在原处，但未保存的更改会丢失。',
+  elsewhere: '此图表已在另一个窗口中打开。',
+  goOn: '继续编辑',
+  more: (name) => `“${name}”的更多操作`,
+  copyOf: (name = '未命名') => `${name} 的副本`,
+  askRemove: (name) => `删除“${name}”？`,
+  askForget: (name) => `从列表中移除“${name}”？`,
+  leftover: {
+    title: '还有未保存的更改',
+    text: '上次打开此文件时所做的更改尚未保存。按文件原样打开会丢失这些更改。',
+    yes: '打开文件',
+  },
   discard: {
     title: '保存更改？',
     text: '如果不保存，上次保存之后的更改将会丢失。',

@@ -5,7 +5,8 @@ import { newDiagram, readDrawio, writeDiagram } from 'meguri/preact';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { platform } from '../src/platform';
-import { createSession, type Session } from '../src/session';
+import { createSession } from '../src/session';
+import type { Session } from '../src/sessionState';
 import { wordsIn } from '../src/words';
 import { drawing, fakeFile, type FakeFile } from './fakes';
 

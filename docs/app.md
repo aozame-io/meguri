@@ -16,7 +16,30 @@ Open the address of the app in Chrome or Edge and press “Install the app”. T
 | Edge    | … → More tools → Apps → Install this site as an app |
 
 The app opens without a network from the second time on. A new version is fetched while the app is open, and is there
-the next time you start it. While no file is open, “Update the app” brings it at once.
+the next time you start it. While no drawing is open, “Update the app” brings it at once.
+
+## Your drawings
+
+What you draw is kept in the app by itself, without “Save”. “All drawings” shows it: each with a small picture, the last one
+first. The app starts there, and on an iPhone or an iPad with the drawing that was open last.
+
+- Press the name of a drawing at the top to change it. The menu ⋯ in the list renames, duplicates and deletes a drawing.
+- Files are in the list too, once you have opened them (in Chrome and Edge). After a new start of the app, the browser may ask once
+  more whether it may open the file. “Remove from the list” leaves the file where it is.
+- “Save as a file” puts a drawing in a file. From then on “Save” writes there, and the app leaves the file alone until then.
+- A drawing is open in one window at a time.
+- The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
+  all that are in no file into one archive. Do that now and then, and before you move to another computer.
+
+## A folder of drawings
+
+In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
+computer, those in the folders within it, and the [files of Markdown](./editor.md#files-of-markdown) that have a Mermaid
+diagram. Each has a small picture. Press one to open it: “Save” writes to that file, as always.
+
+- The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.
+- The app only reads the folder. Before it changes a file, the browser asks.
+- Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
 
 ## Open a file
 
@@ -33,14 +56,11 @@ the next time you start it. While no file is open, “Update the app” brings i
 - In the app, with “Open” or Ctrl+O (⌘O on a Mac). It also takes `.xml` files, and an SVG or a PNG that carries
   its drawing.
 
-- “Recent” lists the files you had open last, in Chrome and Edge. After a new start of the app, the browser may ask once more whether it
-  may open the file.
-
 Several files open in several windows.
 
 ## Save
 
-Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each file whether the app may change it.
+A drawing of the app is kept by itself. This is about files: only “Save” writes to them. Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each file whether the app may change it.
 “Save as”, or Ctrl+Shift+S, puts the drawing in another file.
 
 - A new drawing is saved as a `.megu` file. A `.drawio` file stays a `.drawio` file, so draw.io can still open it. To
@@ -51,10 +71,9 @@ Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
-- A window with changes that are not saved asks before it closes. Before another drawing takes the place of such changes, the app asks
-  too, and can save them first.
-- What was not saved when the app ended, as when the computer stopped, is there again at the next start, still marked as edited, and
-  “Save” writes it to the same file. Each window keeps its own. It is only in this browser, and goes when you clear its data.
+- A window with changes that are not saved in their file asks before it closes. The app keeps those changes too, also when you open
+  another drawing or the computer stops: in the list the file is marked with “unsaved changes”, and “Save” still writes them to it.
+  When you open that file again, the app asks whether to go on with them.
 - A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.
 - A file from a newer version of the app is not opened, so nothing in it is lost. Open the app again to update it.
 
@@ -64,20 +83,20 @@ Open the address of the app in Safari, press the share button, and choose “Add
 window of its own, also without a network. [What the fingers do](./editor.md#phones-tablets-and-apple-pencil) is in the
 guide of the editor.
 
-- “Save” opens the share sheet: choose “Save to Files” and a folder. Safari cannot write to the file that was opened, so with the
+- Your drawings are kept in the app, and the last one is there again at the next start. In a tab of Safari they go when you do not open
+  the page for a week, so put the app on the Home Screen, or save what matters.
+- “Save as a file” opens the share sheet: choose “Save to Files” and a folder. Safari cannot write to the file that was opened, so with the
   same name and folder, Files asks whether to replace it.
 - “Open” reads a copy from Files. A tap on a file in Files cannot open the app.
-- iOS may end the app while another one is in front. What was not saved is there again at the next start, still
-  marked as edited. In a tab of Safari it goes
-  when you do not open the page for a week, so save what matters.
 
 ## In other browsers
 
 The app also runs as a page in Safari and Firefox, with less: they cannot open files with a double-click or write to
-a file. “Open” reads a copy, and “Save” downloads a new file. On a Mac, Safari can still put the app in the Dock with
+a file. The list of drawings is there too. “Open” reads a copy, and “Save as a file” downloads a new one. On a Mac, Safari can still put the app in the Dock with
 File → Add to Dock.
 
 ## Remove it
 
 In Chrome, open the app and choose “Uninstall” in the menu ⋮ of its window. In Edge, go to `edge://apps` and choose
-“Details”, then “Uninstall”. Your files stay.
+“Details”, then “Uninstall”. Your files stay. The drawings that are only in the app go when you also clear its data, so save them as files
+first.
