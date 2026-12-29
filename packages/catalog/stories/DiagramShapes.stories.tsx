@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { addTable, readInSql, referToMember, relateOnce } from './diagramDatabase';
+import { addTable, giveSql, readInSql, referToMember, relateOnce } from './diagramDatabase';
 import {
   drawOnAws,
   findEntities,
@@ -58,6 +58,12 @@ export const RelationOfTables: Story = {
 export const TablesAndSql: Story = {
   args: { label: 'Made of SQL', defaultDiagram: newDiagram() },
   play: inEnglish(readInSql),
+};
+
+/** Tables that were drawn by hand get their SQL too: “Edit as SQL” above them, then “Make SQL of the tables”. Without `only`, that is “Edit as text” in the File menu. A table that is added later comes into the SQL, wherever it stands. */
+export const SqlOfDrawnTables: Story = {
+  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
+  play: inEnglish(giveSql),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

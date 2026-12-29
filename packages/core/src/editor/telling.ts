@@ -3,8 +3,7 @@ import type { Only } from '../database/only';
 import { mixedRow, mixedTitle } from '../database/row';
 import type { Measure } from '../draw/text';
 import { DiagramError } from '../file/error';
-import { newShape, routeFor } from '../file/fresh';
-import { drawnOn } from '../file/mermaid';
+import { routeFor } from '../file/fresh';
 import { newId } from '../id';
 import { plain, richOf, type Line, type Page, type Shape, type Thing } from '../model';
 import { isPlant } from '../plant/text';
@@ -19,6 +18,7 @@ import { rekeyed, renamedKeys } from './tellingNames';
 import { inPlace, isMoved } from './tellingPlaces';
 import { gathered, scopeOf } from './tellingScope';
 import { toldGroup } from './toldGroup';
+import { toldPage, type Telling } from './toldPage';
 
 type Way = { readonly route: Line['route']; readonly measure: Measure };
 
@@ -212,7 +212,9 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
     /** What a text of Mermaid or PlantUML tells, or nothing for any other text; that of tables also from SQL. */
     toldIn(text: string, only?: Only): readonly Thing[] | undefined {
       try {
-        return isMermaid(text) || isPlant(text) || only !== undefined ? thingsIn(text) : undefined;
+        return isMermaid(text) || isPlant(text) || only !== undefined || tellsTables(text)
+          ? thingsIn(text)
+          : undefined;
       } catch {
         return undefined;
       }
@@ -269,19 +271,13 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
     endWriting(): void {
       writing = undefined;
     },
-    /** Puts all that is seen on the page into a group with a text of Mermaid, so that both can be changed. */
-    makeTold(): void {
-      const page = editor.page();
-      const { scope, header } = drawnOn(page);
-      const empty = newShape('group', editor.layer(), { x: 0, y: 0, width: 0, height: 0 });
-      const found = scribed(header, scope, { ...way(), layer: empty.id });
-      if (found === undefined || found.keys.size === 0)
-        throw new DiagramError('nothing on the page can be told in Mermaid');
-      const group: Shape = { ...empty, told: { text: found.text } };
-      const things = [...page.things, group];
-      const whole = { family: familyOf(things), things: scope.things };
-      const next = refitted(gathered({ ...page, things }, group, whole, found.keys), group.id);
-      editor.edit(() => next, { select: [group.id] });
+    /**
+     * Puts what is seen on the page into a group with a text, so that both can be changed: all of it with Mermaid, and
+     * the tables of a database with SQL. Throws a `DiagramError`.
+     */
+    makeTold(telling: Telling = 'mermaid'): void {
+      const { page, group } = toldPage(editor.page(), editor.layer(), way(), telling);
+      editor.edit(() => page, { select: [group] });
     },
   };
 }

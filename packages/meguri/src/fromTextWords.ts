@@ -24,6 +24,12 @@ export type FromTextWords = {
   /** For a page that no text made. */
   makeText: string;
   makeTextHint: string;
+  /** The same for the tables of a database, and what is said where there are none. */
+  makeSql: string;
+  makeSqlHint: string;
+  notInSql: string;
+  /** The button above a drawing of nothing but tables. */
+  asSql: string;
   /** Several diagrams on the page were made of a text, and none is chosen. */
   chooseTold: string;
   /** The window with the drawing as XML, and the item that opens it. */
@@ -63,6 +69,11 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeText: 'Make a text of this page',
     makeTextHint:
       'This page has no text yet. It can become a flowchart of Mermaid: all on the page goes into one group, and you can change the text or the drawing.',
+    makeSql: 'Make SQL of the tables',
+    makeSqlHint:
+      'The tables on this page can have their SQL here, as PostgreSQL has it. The tables go into one group, and you can change the SQL or the drawing.',
+    notInSql: 'There is no table on this page yet, or none with a name.',
+    asSql: 'Edit as SQL',
     chooseTold: 'Choose one of the diagrams that were made from a text.',
     asXml: 'Edit as XML…',
     xmlField: 'The drawing in the form of .drawio files',
@@ -96,6 +107,12 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeText: 'このページをテキストにする',
     makeTextHint:
       'このページにはまだテキストがありません。Mermaid のフローチャートにすると、ページの中身が 1 つのグループに入り、テキストからも図からも直せます。',
+    makeSql: 'テーブルを SQL にする',
+    makeSqlHint:
+      'このページのテーブルを SQL にして、ここに表示できます（PostgreSQL の書き方）。テーブルは 1 つのグループに入り、SQL からも図からも直せます。',
+    notInSql:
+      'このページには、SQL にできるテーブルがまだありません。名前のないテーブルは SQL にできません。',
+    asSql: 'SQL で直す',
     chooseTold: 'テキストから作った図のどれかを選んでください。',
     asXml: 'XML で編集…',
     xmlField: '.drawio 形式の図',
@@ -127,6 +144,11 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeText: '把此页面转为文本',
     makeTextHint:
       '此页面还没有文本。转为 Mermaid 流程图后，页面内容会放入一个组，之后既可以修改文本，也可以修改图。',
+    makeSql: '把表转为 SQL',
+    makeSqlHint:
+      '此页面的表可以转为 SQL 显示在这里（PostgreSQL 写法）。这些表会放入一个组，之后既可以修改 SQL，也可以修改图。',
+    notInSql: '此页面还没有可以转为 SQL 的表。没有名称的表无法转为 SQL。',
+    asSql: '用 SQL 编辑',
     chooseTold: '请选择一个由文本生成的图。',
     asXml: '以 XML 编辑…',
     xmlField: '.drawio 格式的图表',

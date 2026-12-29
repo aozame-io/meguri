@@ -52,6 +52,18 @@ export async function readInSql({ canvas, userEvent }: Steps): Promise<void> {
   );
 }
 
+/** Gives tables that were drawn by hand their SQL, and adds one by that. */
+export async function giveSql({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]').length).toBeGreaterThan(12));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Edit as SQL' }));
+  const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
+  await userEvent.click(beside.getByRole('button', { name: 'Make SQL of the tables' }));
+  const sql = await beside.findByRole('textbox', { name: 'Text' });
+  await userEvent.type(sql, '\nCREATE TABLE authors (id bigint PRIMARY KEY);');
+  await waitFor(() => expect(drawing).toHaveTextContent('authors'));
+}
+
 /** Adds a table with the only button of the list, and types its name. */
 export async function addTable({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });

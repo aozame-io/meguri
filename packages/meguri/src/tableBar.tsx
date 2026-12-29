@@ -4,6 +4,7 @@ import {
   CopyIcon,
   ExpandIcon,
   FileIcon,
+  FileTextIcon,
   MessageIcon,
   PanelRightIcon,
   PlusIcon,
@@ -30,6 +31,8 @@ type TableBarProps = Pick<
   | 'readOnly'
   | 'narrow'
   | 'format'
+  | 'text'
+  | 'onText'
   | 'onFormat'
   | 'commented'
   | 'comments'
@@ -138,6 +141,14 @@ export function TableBar(props: TableBarProps) {
           onClick={props.onComments}
         />
       ) : null}
+      {readOnly ? null : (
+        <ToolButton
+          icon={<FileTextIcon />}
+          label={words.asSql}
+          pressed={props.text}
+          onClick={props.onText}
+        />
+      )}
       {readOnly ? null : (
         <ToolButton
           icon={<PanelRightIcon />}

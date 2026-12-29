@@ -1,15 +1,24 @@
 /** What on a page belongs to a text: the group that was made of it, and what somebody put there or joined to it later. */
 import { minus, overlaps, type Box, type Point } from '../canvas/geometry';
+import { databaseIn } from '../database/tables';
 import type { Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf, withInner, type Family } from '../shapes/place';
 import type { Scope } from '../written/scribe';
+import { tellsTables } from '../written/written';
 import { shiftedLine } from './groups';
 
 /** The outermost thing that one lies in, on its layer. */
 const topOf = (family: Family, thing: Thing): Thing =>
   around(family, thing).findLast(({ kind }) => kind !== 'layer') ?? thing;
 
-/** Shapes that stand on a layer by themselves and belong to the group: on it, or joined to what does. */
+const isSql = ({ told }: Thing): boolean => told?.text !== undefined && tellsTables(told.text);
+/** The tables on a page, where only one group tells SQL: there is no other text that they could belong to. */
+function tablesFor(page: Page, group: Shape): ReadonlySet<string> {
+  return isSql(group) && page.things.every((thing) => thing.id === group.id || !isSql(thing))
+    ? new Set(databaseIn(page).tables.map(({ id }) => id))
+    : new Set();
+}
+/** Shapes that stand on a layer by themselves and belong to the group: on it, or joined to what does, or tables for its SQL. */
 function guestsOf(
   page: Page,
   family: Family,
@@ -28,8 +37,11 @@ function guestsOf(
     !thing.hidden &&
     family.byId.get(thing.parent ?? '')?.kind === 'layer' &&
     !others.has(thing.id);
+  const tables = tablesFor(page, group);
   const guests = new Set(
-    page.things.flatMap((thing) => (isGuest(thing) && overlaps(box, thing.box) ? [thing.id] : [])),
+    page.things.flatMap((thing) =>
+      isGuest(thing) && (tables.has(thing.id) || overlaps(box, thing.box)) ? [thing.id] : [],
+    ),
   );
   const joined = new Map<string, string[]>();
   const topIn = (id: string | undefined): string | undefined => {
