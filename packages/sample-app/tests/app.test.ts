@@ -179,23 +179,22 @@ describe('with any store', () => {
     await press('Open: For you');
     const parts = (): string[] =>
       all('.shown').map((part) =>
-        [part.querySelector('h2'), ...part.querySelectorAll('tbody a')]
+        [part.querySelector('h2'), ...part.querySelectorAll(':is(tbody, .cards) a')]
           .map((el) => el?.textContent)
           .join(' | '),
       );
-    const boards =
-      'Boards | For you | Claim an expense | Approve: Expenses | Progress: Expenses | Expenses at a glance | Organization';
+    const forms = 'Forms | Claim an expense';
     expect(parts()).toEqual([
       'Assigned to you | Monitor | Train to Osaka',
       'Your expenses | Monitor | Book on tests | Train to Sendai | Keyboard',
-      boards,
+      forms,
       'Expenses of all, for the director',
     ]);
     await use('Mika Sato (Team lead)');
     expect(parts()).toEqual([
       'Assigned to you | Book on type',
       'Your expenses | Train to Osaka | Bus to a client | Train to Nagoya',
-      boards,
+      forms,
     ]);
     // It is approved from there, and the way back leads to the board
     await press('Open: Book on type');

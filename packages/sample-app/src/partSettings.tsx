@@ -22,6 +22,7 @@ export type Made = {
 };
 export type PartChange = {
   readonly text?: string;
+  readonly kind?: string;
   readonly span?: number;
   /** What is not named stays. */
   readonly data?: Readonly<Record<string, string | undefined>>;
@@ -61,6 +62,7 @@ export function PartSettings({ part, titles, change, tables, library, kept, go, 
     organization,
     go,
     onChange: (next: Readonly<Record<string, string | undefined>>) => change({ data: next }),
+    onKind: (next: string) => change({ kind: next }),
   };
   const widths = WIDTHS.some(([width]) => width === span)
     ? WIDTHS

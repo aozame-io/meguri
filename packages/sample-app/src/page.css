@@ -146,6 +146,32 @@ ul {
   white-space: nowrap;
 }
 
+/* Rows of the DB, each on a card that is pressed as a whole */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--najimu-space-s);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cards > li {
+  position: relative;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.cards a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.cards [data-card] > :only-child {
+  margin: 0;
+}
+
 .staff {
   display: grid;
   gap: var(--najimu-space-xs);
@@ -275,6 +301,15 @@ dialog .box {
   height: auto;
   text-align: start;
   white-space: normal;
+}
+
+/* Beside each other also in a narrow card, which would be twice as high otherwise */
+.cards dt {
+  flex-basis: 35%;
+}
+
+.cards dd {
+  flex-basis: 45%;
 }
 
 /* On a phone the menu is below it already */

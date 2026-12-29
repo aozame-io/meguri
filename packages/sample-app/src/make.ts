@@ -32,9 +32,9 @@ export function newBoard(
   return id;
 }
 /** Another board that is the same. Returns its id. */
-export function copyOf({ boards, changeBoard }: Drawings, { name, form }: Board): string {
+export function copyOf({ boards, changeBoard }: Drawings, board: Board): string {
   const id = crypto.randomUUID();
-  changeBoard(id, { name: freeTitle(name, Object.values(boards)), form });
+  changeBoard(id, { ...board, name: freeTitle(board.name, Object.values(boards)) });
   return id;
 }
 /** A new board that shows what is in the table. Returns its id. */

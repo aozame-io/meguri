@@ -12,12 +12,13 @@ import { changesOf, snapshotOf } from './snapshots';
 import type { Design, People, Rows, Store } from './store';
 import { tablesOf } from './tables';
 import { withApprovalsInTables } from './upgradeApprovals';
+import { withKinds } from './upgradeKinds';
 import { FORMS_THEN, pageForYou, withTablesOnly } from './upgradeParts';
 import { withPeople, withTables } from './upgradePeople';
 import { say } from './words';
 
 /** Goes up with each change after which the kept form is another one. Then a step below brings what was kept there. */
-export const VERSION = 9;
+export const VERSION = 10;
 
 /** With one more part at its beginning, if it has none like that yet. */
 async function withFirst(form: string, first: Part): Promise<string> {
@@ -140,6 +141,12 @@ async function withEighth(
 export async function upgrade(store: Store, kept: Design): Promise<Design> {
   const { version = 4, applied: known = [] } = kept;
   if (version >= VERSION) return kept;
+  // Nothing but the boards is different since version 9
+  if (version === 9) {
+    const now = { ...(await withKinds(kept)), version: VERSION };
+    await store.writeDesign(now);
+    return now;
+  }
   const database = await readDiagram(kept.database);
   const [all, runs = [], before] = await Promise.all([
     store.readMigrations(),
@@ -165,7 +172,7 @@ export async function upgrade(store: Store, kept: Design): Promise<Design> {
   const made = migrationOf({ before: database, after }, { name }, { rows: before, all });
   const draft = kept.draft === undefined ? undefined : await readDiagram(kept.draft);
   const next: Design = {
-    ...design,
+    ...(await withKinds(design)),
     version: VERSION,
     database: writeDiagram(after),
     draft: draft && writeDiagram(carried(draft, database, after)),

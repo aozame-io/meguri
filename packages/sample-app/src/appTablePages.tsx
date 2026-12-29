@@ -18,8 +18,8 @@ export function AppTableList({ library }: Pick<PartProps, 'library'>) {
       <Heading level={2}>{say('What this app keeps', 'アプリのデータ')}</Heading>
       <Muted>
         {say(
-          'The names of the boards and flows, as they are now. A board can list them.',
-          'ボードとフローの名前の一覧です。ボードの表に出して、目次のように使えます。',
+          'The boards and flows, as they are now. A board can list them.',
+          'ボードとフローの一覧です。ボードに表やカードで出して、目次のように使えます。',
         )}
       </Muted>
       <Listing

@@ -2,7 +2,7 @@
 import { readDiagram, writeDiagram } from 'meguri/preact';
 
 import { STATES } from './approvals';
-import { BOARDS } from './appTables';
+import { BOARDS, FORM, KIND } from './appTables';
 import { asideIn, boardOf, BUTTON, dashboardFor, partsOf, TREE } from './form';
 import { noteOf } from './seedTables';
 import type { People } from './store';
@@ -96,12 +96,12 @@ export const listsOf = ({ units, members }: People, id = 'people'): Part[] => [
 export const boardOfPeople = (people: People): string =>
   boardWith([chartOf(people), ...listsOf(people)]);
 
-/** All that there is to open. */
-const FORMS: Part = {
+/** What can be asked for: the boards of that kind. */
+export const FORMS: Part = {
   id: 'forms',
-  kind: 'rows',
-  text: say('Boards', 'ボード'),
-  data: { table: BOARDS },
+  kind: 'cards',
+  text: say('Forms', '申請書一覧'),
+  data: { table: BOARDS, where: KIND, is: FORM, hides: KIND },
   span: 2,
 };
 /** The part with only those that are approved: the others are not spent yet. */

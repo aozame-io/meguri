@@ -3,6 +3,7 @@ import type { Diagram } from 'meguri/preact';
 
 import { approvalFor, newIds } from './approvalBoards';
 import { withColumns } from './approvals';
+import { FORM } from './appTables';
 import { freeTitle, withTableFor } from './design';
 import { flowFrom } from './flow';
 import { asideIn, boardOf, BUTTON } from './form';
@@ -126,6 +127,7 @@ export function fromTemplate(
   const fill = (hides: string, check?: string): void =>
     kept.changeBoard(board, {
       name: freeTitle(name, Object.values(boards)),
+      kind: FORM,
       form: boardFor(template, { flow, table: id, hides, check }),
     });
   if (!isApproved) {
