@@ -199,7 +199,7 @@ export async function insertTemplate({ canvas, userEvent }: Steps): Promise<void
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert a template' }));
   const own = await canvas.findByRole('button', { name: 'Sign-in' });
   await waitFor(() => expect(own).toBeEnabled());
-  await userEvent.click(canvas.getByRole('button', { name: 'Mind map' }));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Mind map' }));
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(25));
 }
 

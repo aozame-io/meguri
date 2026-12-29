@@ -7,9 +7,9 @@ import {
   measuring,
   nameOf,
   routeFor,
+  readTemplates,
   type Template,
   TEMPLATE_KINDS,
-  TEMPLATES,
 } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
@@ -64,6 +64,24 @@ function OurCard({ template, language, stage, insert }: OurCardProps) {
   );
 }
 
+/** Ours. They are read when the window is opened. */
+function useOurs(isAsked: boolean): readonly Template[] {
+  const [ours, setOurs] = useState<readonly Template[]>([]);
+  useEffect(() => {
+    if (!isAsked) return undefined;
+    let isNow = true;
+    const load = async (): Promise<void> => {
+      const read = await readTemplates();
+      if (isNow) setOurs(read);
+    };
+    void load();
+    return () => {
+      isNow = false;
+    };
+  }, [isAsked]);
+  return ours;
+}
+
 export type FromTemplateProps = {
   /** What the item of the menu names to open it. */
   id: string;
@@ -89,6 +107,7 @@ export function FromTemplate({
   shown,
 }: FromTemplateProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const ours = useOurs(shown && !onlyOwn);
   const insert: Insert = (things) => {
     stage.commands.stampBelow(things);
     stage.commands.fit();
@@ -114,15 +133,17 @@ export function FromTemplate({
               <section key={kind} aria-label={words.templateKinds[kind]}>
                 <h3 className={s['title']}>{words.templateKinds[kind]}</h3>
                 <ul className={s['cards']}>
-                  {TEMPLATES.filter((template) => template.kind === kind).map((template) => (
-                    <OurCard
-                      key={template.words[language][0]}
-                      template={template}
-                      language={language}
-                      stage={stage}
-                      insert={insert}
-                    />
-                  ))}
+                  {ours
+                    .filter((template) => template.kind === kind)
+                    .map((template) => (
+                      <OurCard
+                        key={template.words[language][0]}
+                        template={template}
+                        language={language}
+                        stage={stage}
+                        insert={insert}
+                      />
+                    ))}
                 </ul>
                 {kind === 'software' ? (
                   <SetPlans words={words} stage={stage} insert={insert} />

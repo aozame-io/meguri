@@ -12,12 +12,12 @@ import {
 import { type Dialect, typeIn, valueIn } from './types';
 
 /** Names that at least one of the databases would read as a word of its own. */
-const TAKEN = new Set(
+export const TAKEN = new Set(
   'add all alter and any as asc between by case check column condition constraint create cross current_date current_time current_timestamp current_user database default delete desc distinct drop else end except exists false fetch for foreign from full grant group groups having if in index inner insert intersect interval into is join key keys left like limit localtime lock match natural not null offset on or order outer partition primary range rank read references release rename repeat replace returning right row rows schema select session_user set some system table then to trigger true union unique update usage user using values view when where window with write'.split(
     ' ',
   ),
 );
-const said = (text: string): string => `'${text.replaceAll("'", "''")}'`;
+export const said = (text: string): string => `'${text.replaceAll("'", "''")}'`;
 /** On one line, as it could go on with SQL in the next. */
 const flat = (text: string): string => text.replaceAll(/\s+/gu, ' ').trim();
 const ACTIONS = new Set(['CASCADE', 'SET NULL', 'SET DEFAULT', 'RESTRICT', 'NO ACTION']);
@@ -48,13 +48,19 @@ export function groupsIn(
   });
 }
 
-/** What a part of SQL takes from the tables: how each of them is written in the words of one database. */
-export function wordsFor(dialect: Dialect, { tables, references }: Database) {
-  const sign = dialect === 'mysql' ? '`' : '"';
-  const quoted = (name: string): string =>
-    /^[a-z_][a-z0-9_]*$/u.test(name) && !TAKEN.has(name)
+/** Names as one of the databases wants them: with signs around those that it would read as something else. */
+export const quotedIn =
+  (dialect: Dialect) =>
+  (name: string): string => {
+    const sign = dialect === 'mysql' ? '`' : '"';
+    return /^[a-z_][a-z0-9_]*$/u.test(name) && !TAKEN.has(name)
       ? name
       : `${sign}${name.replaceAll(sign, sign + sign)}${sign}`;
+  };
+
+/** What a part of SQL takes from the tables: how each of them is written in the words of one database. */
+export function wordsFor(dialect: Dialect, { tables, references }: Database) {
+  const quoted = quotedIn(dialect);
   /** `shop.orders` is a table in a schema. */
   const nameOf = ({ name }: DataTable): string => name.split('.').map(quoted).join('.');
   const byId = new Map(tables.map((table) => [table.id, table]));

@@ -8,7 +8,8 @@ import { guessed } from '../../core/src/draw/text';
 import { readDrawio } from '../../core/src/file/read';
 import type { Line } from '../../core/src/model';
 import { prototypeOf } from '../../core/src/play/moves';
-import { drawnAlone, TEMPLATES } from '../../core/src/templates/templates';
+import { drawnAlone } from '../../core/src/templates/drawnAlone';
+import { TEMPLATES } from '../../core/src/templates/templates';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, press, thing, thingsOf, type Opened } from './editorStage';
 
@@ -97,7 +98,8 @@ describe('the prototype to begin with', () => {
     all('button:not([role="menuitem"])')
       .find(({ textContent }) => textContent === 'Insert a template')
       ?.click();
-    await flush();
+    // The drawings are read when the window is opened
+    await waitFor(() => all('dialog li img').length > 0);
     await click('Prototype of an app');
     // Shapes and lines are chosen: what happens while they are tried stands there once, for the lines
     const parts = all('section').map((part) => part.getAttribute('aria-label'));

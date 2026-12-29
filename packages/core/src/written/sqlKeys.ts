@@ -81,8 +81,11 @@ function markTogether(table: Table, names: readonly string[], kind: 'UK' | 'IX')
 
 /** The words behind the columns that change what an index is for. */
 const SPECIAL = ['WHERE', 'INCLUDE', 'FULLTEXT', 'SPATIAL', 'PARSER'];
-/** `UNIQUE INDEX by_mail USING btree (mail, at)`. One that is more than its columns is left out. */
-export function readIndex(table: Table, tokens: readonly string[], left: LeftOut): void {
+/** The columns of an index that is no more than those: `UNIQUE INDEX by_mail USING btree (mail, at)`. */
+export function plainIndex(
+  columns: readonly { readonly name: string }[],
+  tokens: readonly string[],
+): string[] | undefined {
   const open = tokens.indexOf('(');
   const { inner } = inBrackets(tokens, open);
   const words = new Set(outside(tokens).map(upper));
@@ -93,11 +96,17 @@ export function readIndex(table: Table, tokens: readonly string[], left: LeftOut
   const isPlain =
     open !== -1 &&
     parts.every((part, i) => bareName(part) === names[i]) &&
-    names.every((name) => table.columns.some((one) => sameName(one.name, name))) &&
+    names.every((name) => columns.some((one) => sameName(one.name, name))) &&
     (way < 0 || upper(tokens[way]) === 'BTREE') &&
     !SPECIAL.some((word) => words.has(word));
-  if (isPlain) markTogether(table, names, words.has('UNIQUE') ? 'UK' : 'IX');
-  else leave(left, words.has('UNIQUE') ? 'UNIQUE INDEX' : 'INDEX');
+  return isPlain ? names : undefined;
+}
+/** One that is more than its columns is left out. */
+export function readIndex(table: Table, tokens: readonly string[], left: LeftOut): void {
+  const isUnique = outside(tokens).some((token) => upper(token) === 'UNIQUE');
+  const names = plainIndex(table.columns, tokens);
+  if (names === undefined) leave(left, isUnique ? 'UNIQUE INDEX' : 'INDEX');
+  else markTogether(table, names, isUnique ? 'UK' : 'IX');
 }
 
 /** What an entry of a table is that is no column. */

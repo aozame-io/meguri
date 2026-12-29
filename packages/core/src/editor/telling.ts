@@ -138,7 +138,7 @@ function retold(page: Page, group: Shape, text: string, way: Way): Page {
   const before = rekeyed(then, names);
   // What somebody put in its place stays there, as long as the text does not turn everything around
   const isHeld =
-    (isScribed(text) || areTables) &&
+    isScribed(text) &&
     !isInOrder(text) &&
     waysIn(text) === waysIn(old) &&
     isMoved([...onPage.values()], then);

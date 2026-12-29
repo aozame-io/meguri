@@ -73,6 +73,8 @@ test('shows what the app keeps, and opens the one that is chosen', async () => {
 
 test('gives a drawing another name, copies it, and deletes it after a yes', async () => {
   await pick('First', 'Rename');
+  // On a slow machine the window opens later than one wait
+  await waitFor(() => all('dialog[open] input').length > 0);
   const field = one('dialog[open] input');
   if (!(field instanceof HTMLInputElement)) throw new Error('no field');
   field.value = 'Plan';
@@ -83,6 +85,7 @@ test('gives a drawing another name, copies it, and deletes it after a yes', asyn
   await pick('Plan', 'Duplicate');
   await waitFor(() => names().includes('Copy of Plan'));
   await pick('Copy of Plan', 'Delete');
+  await waitFor(() => all('dialog[open] button').length > 0);
   expect(disk.entries.size).toBe(3);
   await press('Delete', 'dialog[open]');
   await waitFor(() => all('main li').length === 2);

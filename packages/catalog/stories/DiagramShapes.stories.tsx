@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { addTable, referToMember, relateOnce } from './diagramDatabase';
+import { addTable, readInSql, referToMember, relateOnce } from './diagramDatabase';
 import {
   drawOnAws,
   findEntities,
@@ -52,6 +52,12 @@ export const OnlyTables: Story = {
 export const RelationOfTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
   play: inEnglish(relateOnce),
+};
+
+/** The SQL that tables were made of follows what is changed in them: “Edit the text” in the format panel shows it beside the drawing. What is typed there changes the tables, which stay where they are. */
+export const TablesAndSql: Story = {
+  args: { label: 'Made of SQL', defaultDiagram: newDiagram() },
+  play: inEnglish(readInSql),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

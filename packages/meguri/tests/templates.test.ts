@@ -1,15 +1,16 @@
 /** The drawings to begin with, and the window that puts one on the page. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { drawSvg } from '../../core/src/draw/svg';
 import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { plain, type Thing } from '../../core/src/model';
 import { familyOf, placeOf } from '../../core/src/shapes/place';
+import { drawnAlone, nameOf } from '../../core/src/templates/drawnAlone';
 import type { Language } from '../../core/src/templates/template';
-import { drawnAlone, nameOf, TEMPLATES } from '../../core/src/templates/templates';
+import { TEMPLATES } from '../../core/src/templates/templates';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, thingsOf } from './editorStage';
 
@@ -84,7 +85,8 @@ describe('the window', () => {
     if (!(item instanceof HTMLElement)) throw new TypeError('no item');
     item.click();
     dialog.showModal();
-    await flush();
+    // The drawings are read when the window is opened
+    await waitFor(() => dialog.querySelectorAll('img').length >= TEMPLATES.length);
     return dialog;
   };
   test('draws the pictures when it is opened, and puts one on the page as one step', async () => {

@@ -1,0 +1,35 @@
+/** What the window of the drawings to begin with needs before it has read them. */
+import { newPage, type Diagram, type Thing } from '../model';
+import type { Home } from '../written/things';
+import type { Language, Template, TemplateKind } from './template';
+
+export const TEMPLATE_KINDS: readonly TemplateKind[] = ['screens', 'flows', 'software', 'plans'];
+
+/** They take room that an editor does not need at its start. */
+export const readTemplates = async (): Promise<readonly Template[]> => {
+  const { TEMPLATES } = await import('./templates');
+  return TEMPLATES;
+};
+
+export const nameOf = ({ words }: Template, language: Language): string => words[language][0] ?? '';
+
+/** A drawing with nothing but that on its page. */
+export function drawnBy(
+  name: string,
+  draw: (home: Home) => readonly Thing[],
+  measure?: Home['measure'],
+): Diagram {
+  const page = newPage(name);
+  const home = { layer: page.things[0]?.id ?? '', route: 'around', measure } as const;
+  return { pages: [{ ...page, things: [...page.things, ...draw(home)] }], kept: undefined };
+}
+export const drawnAlone = (
+  template: Template,
+  language: Language,
+  measure?: Home['measure'],
+): Diagram =>
+  drawnBy(
+    nameOf(template, language),
+    (home) => template.draw(template.words[language], home),
+    measure,
+  );

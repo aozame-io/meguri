@@ -13,8 +13,10 @@ import { scribedIdeas } from './mindScribe';
 import { nameAfter, renamed, renamesOf, type Renames } from './renames';
 import type { Rewritten, Saying } from './saying';
 import { scribedScore } from './sequenceScribe';
+import { scribedTables } from './sqlScribe';
 import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
+import { tellsTables } from './written';
 
 type Scribe = {
   readonly header: RegExp;
@@ -60,7 +62,10 @@ const OWN: readonly (readonly [RegExp, typeof scribedScore])[] = [
 ];
 const ownScribe = (text: string): typeof scribedScore | undefined => {
   const start = bare(text).trimStart();
-  return OWN.find(([header]) => header.test(start))?.[1];
+  return (
+    OWN.find(([header]) => header.test(start))?.[1] ??
+    (tellsTables(text) ? scribedTables : undefined)
+  );
 };
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };
 
