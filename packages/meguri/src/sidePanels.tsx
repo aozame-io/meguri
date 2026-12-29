@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Catalog, Stage } from '@meguri-dev/core';
 
-import { useEffect, useRef } from '#jsx';
+import { useLayoutEffect, useRef } from '#jsx';
 
 import { CommentsPanel } from './commentsPanel';
 import { cx } from './cx';
@@ -40,8 +40,9 @@ export function SidePanels(given: SidePanelsProps) {
   const formatRef = useRef<HTMLElement>(null);
   const [first] = editor.chosen();
   const kind = first?.kind;
-  // Another list of settings begins at its top; among shapes it stays where the reader was
-  useEffect(() => {
+  // Another list of settings begins at its top; among shapes it stays where the reader was. Before it is seen: later
+  // it would take away what the reader has scrolled to by then
+  useLayoutEffect(() => {
     if (formatRef.current !== null) formatRef.current.scrollTop = 0;
   }, [kind]);
   const format = {
