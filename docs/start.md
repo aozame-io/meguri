@@ -9,14 +9,14 @@ An editor for diagrams in your own React app, in about five minutes: it opens a 
 Take your own app. For a new one:
 
 ```sh
-npm create vite@latest my-app -- --template react-ts
+bun create vite my-app --template react-ts
 cd my-app
 ```
 
 ## 2. The packages
 
 ```sh
-npm install meguri@alpha @najimu/ui@0.2.0-alpha.8   # or bun add, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui@0.2.0-alpha.8   # or npm i, pnpm add, yarn add
 ```
 
 Write `@alpha` on `meguri`, which has no other version yet. The editor works with this
@@ -76,7 +76,7 @@ export default function App() {
 
 ## 4. Try it
 
-`npm run dev` shows the editor. Move a shape, press Ctrl+S (⌘S on a Mac), and load the page again: the shape is where you left it.
+`bun run dev` shows the editor. Move a shape, press Ctrl+S (⌘S on a Mac), and load the page again: the shape is where you left it.
 
 ## 5. Keep it on your server
 

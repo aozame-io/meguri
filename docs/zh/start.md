@@ -9,14 +9,14 @@
 使用自己的应用。要新建一个时：
 
 ```sh
-npm create vite@latest my-app -- --template react-ts
+bun create vite my-app --template react-ts
 cd my-app
 ```
 
 ## 2. 安装包
 
 ```sh
-npm install meguri@alpha @najimu/ui@0.2.0-alpha.8   # or bun add, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui@0.2.0-alpha.8   # or npm i, pnpm add, yarn add
 ```
 
 `meguri` 要写 `@alpha`，因为目前只有试用版。编辑器只能与这个版本的 `@najimu/ui` 配合使用。如果应用还用了其他 `@najimu` 包，请使用相同的版本。
@@ -74,7 +74,7 @@ export default function App() {
 
 ## 4. 试一试
 
-运行 `npm run dev` 就能看到编辑器。移动一个图形，按 Ctrl+S（Mac 上是 ⌘S），再重新加载页面：图形仍在移动后的位置。
+运行 `bun run dev` 就能看到编辑器。移动一个图形，按 Ctrl+S（Mac 上是 ⌘S），再重新加载页面：图形仍在移动后的位置。
 
 ## 5. 保存到服务器
 
