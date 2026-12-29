@@ -15,7 +15,7 @@ export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from '.
 export type { Exported } from './exported';
 export { diagramFromText, type FromTextOptions } from './written/written';
 export { DiagramError } from './file/error';
-export { DIAGRAM_FILES, formatOf, readDiagram, writeDiagram } from './file/open';
+export { DIAGRAM_FILES, formatOf, OPENED_FILES, readDiagram, writeDiagram } from './file/open';
 export { writeMermaid, type MermaidOptions } from './file/mermaid';
 export type { ColumnKey } from './database/row';
 export {

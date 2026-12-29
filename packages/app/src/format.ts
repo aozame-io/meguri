@@ -15,31 +15,6 @@ export const HANDLED = {
   [drawio.type]: [drawio.extension],
 } as const;
 
-/** What can be chosen in the app. A picture is opened when it carries its drawing, and a file of Visio, PowerPoint, Mermaid or PlantUML is only read. */
-export const OPENS = {
-  ...HANDLED,
-  [flow.type]: ['.json'],
-  'application/xml': ['.xml'],
-  'text/html': ['.html'],
-  'image/svg+xml': ['.svg'],
-  'image/png': ['.png'],
-  'application/vnd.ms-visio.drawing': ['.vsdx'],
-  'application/vnd.ms-visio.drawing.macroenabled.12': ['.vsdm'],
-  'application/vnd.ms-visio.template': ['.vstx'],
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
-  'application/vnd.ms-powerpoint.presentation.macroenabled.12': ['.pptm'],
-  'application/vnd.openxmlformats-officedocument.presentationml.slideshow': ['.ppsx'],
-  'application/vnd.openxmlformats-officedocument.presentationml.template': ['.potx'],
-  // The old ones are opened to say what can be done with them
-  'application/vnd.visio': ['.vsd'],
-  'application/vnd.ms-powerpoint': ['.ppt'],
-  'application/gliffy+json': ['.gliffy'],
-  'text/csv': ['.csv'],
-  'text/vnd.mermaid': ['.mmd', '.mermaid'],
-  [md.type]: [md.extension, '.markdown'],
-  'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
-} as const;
-
 /** The form of a file of this name. Missing for one that a drawing must not be written into, such as a picture. */
 export function formOf(name: string): DiagramFormat | undefined {
   const lower = name.toLowerCase();

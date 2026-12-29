@@ -72,7 +72,7 @@ export default function OpenPlan() {
 | 保存できるもの   | このエディターでできることすべて。`.drawio` では表せないものも含む | diagrams.net でできること         |
 | 開けるもの       | 今はこのエディターだけ                                             | 多くのソフト                      |
 
-図がどちらの形式かは `formatOf` で分かります（`'json'`、`'drawio'`、`'flow'` のどれか）。`writeDiagram(diagram, 'drawio')` のように、`writeDiagram` の 2 つ目の引数で形式を選べます。`DIAGRAM_FILES` には、形式ごとの拡張子とファイルの種類が入っています。「ファイル」メニューからはどちらの形式でもダウンロードできます。
+図がどちらの形式かは `formatOf` で分かります（`'json'`、`'drawio'`、`'flow'` のどれか）。`writeDiagram(diagram, 'drawio')` のように、`writeDiagram` の 2 つ目の引数で形式を選べます。`DIAGRAM_FILES` には、形式ごとの拡張子とファイルの種類が入っています。`OPENED_FILES` は `readDiagram` で開けるファイルの種類の一覧で、`showOpenFilePicker` にそのまま渡せます。「ファイル」メニューからはどちらの形式でもダウンロードできます。
 
 もう一方の形式で保存して元の形式に戻しても、図形、線、レイヤー、ページ、見た目は同じです。`.drawio` ファイルにあってこのエディターが知らないものは `.megu` ファイルにも入り、`.drawio` で保存すると元に戻ります。引き継がれないのは、ページにも図形にも属さない要素だけです。
 
@@ -1495,6 +1495,19 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 エディターの高さは 640 ピクセルで、`className` で変えられます。幅が 720 ピクセルより狭いと、図形の一覧と書式のパネルは図の上に重なり、最初は閉じています。
 
 言葉は `UiProvider` に合わせて、英語、日本語、中国語になります。エディター 1 つだけの言語は `locale` で決め、言葉を 1 つずつ変えるときは `words={{ save: 'Publish' }}` のように書きます。
+
+何もしなければ、アプリには 3 つの言語の言葉が全部入ります。バンドラーの条件（conditions）に `meguri-one-language` を足すと、ブラウザーの言語のうち、言葉がある最初の 1 つだけを読みます。どれも無ければ英語です。圧縮後で約 40 KB 減ります。
+
+```ts nocheck
+// vite.config.ts
+import { defaultClientConditions, defineConfig } from 'vite';
+
+export default defineConfig({
+  resolve: { conditions: ['meguri-one-language', ...defaultClientConditions] },
+});
+```
+
+`Bun.build` では `conditions: ['meguri-one-language']` と書きます。ブラウザーだけで動き、ブラウザーの言語に合わせるアプリ向けです。この条件を付けると、`locale` や `UiProvider` でエディターの言葉は変わりません。スクリプトのいちばん外側で `await` を使うので、2021 年より後のブラウザーが要ります。
 
 ダークテーマでは紙も暗くなります。図の色は、白い紙の上とほぼ同じくらい見分けられる色に変わります。白い塗りは暗く、黒い線は明るくなり、青は青のままです。ファイルの色は変わらず、書式のパネルの色の欄にもファイルの色が出ます。[色のスタイル](#スタイル)や `.drawio` ファイルにダークテーマ用の色があれば、その色を使います。背景がもともと暗いページはどちらのテーマでも同じに見え、画像の色は変わりません。
 

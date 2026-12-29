@@ -72,7 +72,7 @@ export default function OpenPlan() {
 | 能保存什么   | 这个编辑器的全部功能，包括 `.drawio` 无法表示的 | diagrams.net 的功能        |
 | 还有谁能打开 | 目前只有这个编辑器                              | 许多软件                   |
 
-`formatOf` 返回图的格式（`'json'`、`'drawio'` 或 `'flow'`）。`writeDiagram` 的第二个参数可以指定格式：`writeDiagram(diagram, 'drawio')`。`DIAGRAM_FILES` 中有每种格式的扩展名和文件类型。“文件”菜单可以下载这两种格式。
+`formatOf` 返回图的格式（`'json'`、`'drawio'` 或 `'flow'`）。`writeDiagram` 的第二个参数可以指定格式：`writeDiagram(diagram, 'drawio')`。`DIAGRAM_FILES` 中有每种格式的扩展名和文件类型。`OPENED_FILES` 列出 `readDiagram` 能打开的所有文件类型，可以直接传给 `showOpenFilePicker`。“文件”菜单可以下载这两种格式。
 
 把图换成另一种格式再换回来，图形、线、图层、页面和样式都不变。`.drawio` 文件中编辑器不认识的内容会一起写入 `.megu` 文件，保存为 `.drawio` 时会恢复。只有不属于任何页面或图形的元素不会保留。
 
@@ -1492,6 +1492,19 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 编辑器高 640 像素，可以用 `className` 改变。宽度小于 720 像素时，图形列表和格式面板会盖在图上，并且一开始是关闭的。
 
 界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。
+
+默认情况下，应用会包含全部三种语言的文字。在打包工具的条件（conditions）中加上 `meguri-one-language` 后，页面只加载浏览器语言中第一种有文字的语言，都没有时用英文。压缩后约减少 40 KB：
+
+```ts nocheck
+// vite.config.ts
+import { defaultClientConditions, defineConfig } from 'vite';
+
+export default defineConfig({
+  resolve: { conditions: ['meguri-one-language', ...defaultClientConditions] },
+});
+```
+
+`Bun.build` 中写 `conditions: ['meguri-one-language']`。它适合只在浏览器中运行、并跟随浏览器语言的应用：加上之后，`locale` 和 `UiProvider` 不再改变编辑器的文字。脚本的最外层会用到 `await`，需要 2021 年之后的浏览器。
 
 深色主题下纸张也会变暗，图中的每种颜色都会换成与纸张对比度和原来相近的颜色：白色填充变暗，黑色线条变亮，蓝色仍是蓝色。文件中的颜色不变，格式面板的颜色栏也显示文件中的颜色。如果[颜色样式](#样式)或 `.drawio` 文件自带深色主题的颜色，就使用该颜色。背景本来就是深色的页面在两种主题下看起来相同，图片的颜色也不会改变。
 

@@ -1,7 +1,7 @@
 /** Files on the reader's computer: chosen, read, and written back to where they came from. */
-import { saveFile } from 'meguri/preact';
+import { OPENED_FILES, saveFile } from 'meguri/preact';
 
-import { kindsFor, OPENS } from './format';
+import { kindsFor } from './format';
 import { isAppleTouch, platform, type FileHandle } from './platform';
 
 /** A file that can be written back, and when it was last changed as far as we know. */
@@ -41,7 +41,7 @@ function pickCopy(): Promise<OpenedFile | undefined> {
   const field = document.createElement('input');
   field.type = 'file';
   // An iPhone does not know our kinds of files, and lets nobody choose one of those
-  if (!isAppleTouch()) field.accept = Object.values(OPENS).flat().join(',');
+  if (!isAppleTouch()) field.accept = Object.values(OPENED_FILES).flat().join(',');
   field.addEventListener('cancel', () => resolve(undefined));
   field.addEventListener('change', () => {
     const [file] = field.files ?? [];
@@ -55,7 +55,7 @@ export async function pickFile(description: string): Promise<OpenedFile | undefi
   const { showOpenFilePicker } = platform();
   if (showOpenFilePicker === undefined) return pickCopy();
   const handle = await chosen(async () => {
-    const [first] = await showOpenFilePicker({ types: [{ description, accept: OPENS }] });
+    const [first] = await showOpenFilePicker({ types: [{ description, accept: OPENED_FILES }] });
     return first;
   });
   return handle === undefined ? undefined : readHandle(handle);

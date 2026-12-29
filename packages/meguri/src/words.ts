@@ -1,5 +1,7 @@
 import type { Language } from '@meguri-dev/core/internal';
 
+import { wordsIn } from '#languages';
+
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { AskWords } from './askWords';
@@ -25,7 +27,6 @@ import type { GuideWords } from './guideWords';
 import type { InspectWords } from './inspectWords';
 import type { KindWords } from './kindWords';
 import type { KitWords } from './kitWords';
-import { LANGUAGES } from './languages';
 import type { LayoutWords } from './layoutWords';
 import type { LineWords } from './lineWords';
 import type { MenuWords } from './menuWords';
@@ -286,7 +287,7 @@ export function languageOf(locale: string): Language {
 
 /** The words for a locale such as `ja-JP`, with the app's own in place of ours. English for what we do not know. */
 export function wordsOf(locale: string, own: DiagramOwnWords | undefined): DiagramWords {
-  const words = LANGUAGES[languageOf(locale)];
+  const words = wordsIn(languageOf(locale));
   if (own === undefined) return words;
   // A group of words, such as the names of the shapes, may have some of its own too
   const merged = Object.entries({ ...words, ...own }).map(([name, value]) => {

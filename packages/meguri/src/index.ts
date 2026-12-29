@@ -68,6 +68,7 @@ export {
   type MermaidOptions,
   newDiagram,
   openCatalog,
+  OPENED_FILES,
   type OwnShape,
   type Page,
   type PartDetails,

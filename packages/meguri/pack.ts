@@ -29,6 +29,7 @@ async function typesFor(framework: Framework, ...entries: string[]): Promise<Map
       '@najimu/ui',
       '@najimu/ui/*',
       '#jsx/*',
+      '#languages',
       '*.css',
     ],
     files: [join(HERE, '../../types/assets.d.ts')],
@@ -133,7 +134,18 @@ export async function packDiagram(outdir: string): Promise<void> {
   await Promise.all([
     write('package.json', manifest),
     // As in @najimu/ui: Bun 1.5 keeps every stylesheet when `sideEffects` is a list, so each folder says it
-    ...FRAMEWORKS.map((f) => write(`${f}/package.json`, { type: 'module', sideEffects: false })),
+    ...FRAMEWORKS.map((f) =>
+      write(`${f}/package.json`, {
+        type: 'module',
+        sideEffects: false,
+        imports: {
+          '#languages': {
+            'meguri-one-language': './readersLanguage.js',
+            default: './languages.js',
+          },
+        },
+      }),
+    ),
     write('styles/package.json', { sideEffects: true }),
   ]);
 }

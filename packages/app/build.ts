@@ -9,8 +9,8 @@ import { dirname, join } from 'node:path';
 
 import { finish } from '@okeru/pwa/finish';
 
+import { wordFiles } from '../meguri/wordFiles';
 import { manifest } from './manifest';
-import { oneLanguage } from './oneLanguage';
 
 const SRC = join(import.meta.dir, 'src');
 
@@ -54,7 +54,10 @@ export async function buildApp(outdir: string): Promise<void> {
     entrypoints: [join(SRC, 'main.ts')],
     outdir,
     publicPath: './',
-    plugins: [oneLanguage],
+    // エディターの言葉は、使う人の言語の分だけを読む
+    conditions: ['meguri-one-language'],
+    // npm の meguri では、言葉はもう言語ごとのファイルに分かれている。別のリポジトリに分けるときは、この行を消す
+    plugins: [wordFiles],
     // 数式を描く MathJax は大きいので、開いた図に数式があるときに読む別のファイルにする
     splitting: true,
     naming: {
