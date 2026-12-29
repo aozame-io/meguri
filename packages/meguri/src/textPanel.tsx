@@ -108,6 +108,8 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
     );
     area.addEventListener('input', later, { signal });
     area.addEventListener('blur', leave, { signal });
+    // On a slow machine somebody has typed before anything listened. A field has only `\n` at the ends of lines
+    if (area.value !== nowRef.current.text.replaceAll(/\r\n?/gu, '\n')) later();
     return () => {
       if (timer !== undefined) write();
       commands.endWriting();

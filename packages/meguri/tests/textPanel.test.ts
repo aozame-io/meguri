@@ -111,6 +111,18 @@ test('a page with nothing on it is begun with a text', async () => {
     ?.click();
   await waitFor(() => field().value === SQL);
 });
+test('what is typed as soon as the field is there is not lost', async () => {
+  const editor = await open({ defaultDiagram: await readDiagram(SQL) });
+  const seen = new MutationObserver(() => {
+    if (document.querySelector('aside textarea') === null) return;
+    seen.disconnect();
+    type('CREATE TABLE people (id bigint PRIMARY KEY);');
+  });
+  seen.observe(document.body, { childList: true, subtree: true });
+  await click('Edit as text');
+  await waitFor(() => textsOf(editor.now()).includes('people'));
+  expect(field().value).toBe('CREATE TABLE people (id bigint PRIMARY KEY);');
+});
 test('SQL that is only half typed is no mistake', async () => {
   const editor = await open({ defaultDiagram: await readDiagram(SQL) });
   await click('Edit as text');
