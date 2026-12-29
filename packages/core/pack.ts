@@ -71,7 +71,7 @@ export async function packCore(outdir: string): Promise<void> {
     ...outputs.map((file) => Bun.write(join(outdir, basename(file.path)), file)),
     writeDeclarations(join(outdir, 'types'), types),
     Bun.write(join(outdir, 'stage.css'), Bun.file(join(HERE, 'src/stage.css'))),
-    Bun.write(join(outdir, LICENSES), Bun.file(join(HERE, 'src/painter', LICENSES))),
+    Bun.write(join(outdir, LICENSES), Bun.file(join(HERE, LICENSES))),
     ...TEXTS.map((file) => Bun.write(join(outdir, file), Bun.file(join(HERE, file)))),
   ]);
   const { name, version, description, keywords, license, homepage, bugs, repository } = own;
