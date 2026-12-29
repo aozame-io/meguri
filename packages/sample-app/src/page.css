@@ -162,10 +162,24 @@ ul {
   overflow-wrap: anywhere;
 }
 
-.cards a::after {
+/* Not what is in its menu */
+.cards a[aria-label]::after {
   position: absolute;
   inset: 0;
   content: "";
+}
+
+.cards .small {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cards .small svg {
+  max-width: 100%;
+  max-height: 120px;
 }
 
 .cards [data-card] > :only-child {
@@ -346,6 +360,11 @@ main:has(> .slim) {
 .rail > * {
   position: sticky;
   top: var(--najimu-space-m);
+}
+
+/* So small, its lines would be too thin to be seen */
+.cards .small svg * {
+  vector-effect: non-scaling-stroke;
 }
 
 /* On a phone the menu is below it already */

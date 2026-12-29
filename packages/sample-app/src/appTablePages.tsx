@@ -8,11 +8,12 @@ import { Listing } from './listing';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
 import { RowsPart } from './rowsPart';
+import type { Look } from './settings';
 import { askedBy } from './summary';
 import type { Table } from './tables';
 import { say } from './words';
 
-export function AppTableList({ library }: Pick<PartProps, 'library'>) {
+export function AppTableList({ library, look }: Pick<PartProps, 'library'> & { look: Look }) {
   return (
     <>
       <Heading level={2}>{say('What this app keeps', 'アプリのデータ')}</Heading>
@@ -23,6 +24,7 @@ export function AppTableList({ library }: Pick<PartProps, 'library'>) {
         )}
       </Muted>
       <Listing
+        look={look}
         label={say('What this app keeps', 'アプリのデータ')}
         heads={[say('Fields', '項目'), say('Rows', 'データ')]}
         items={library.sources

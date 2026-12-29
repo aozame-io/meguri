@@ -189,7 +189,7 @@ test('what somebody kept before comes into the tables, and nobody is lost', asyn
   // The number of a row and what somebody says are only seen in the row itself
   const shut = [fields[0], fields.at(-1)].map((field) => field?.id).join(' ');
   expect(partsOn('you')).toEqual([
-    ['cards', { table: '@boards', where: '@kind', is: 'Form', hides: '@kind' }],
+    ['cards', { table: '@boards', only: 'claims' }],
     ['rows', { table, hides: shut, where: turn, is: '@me', opens: check }],
     ['rows', { table, hides: shut, where: by, is: '@me', opens: check }],
   ]);

@@ -10,12 +10,13 @@ import { Filling } from './board';
 import { flowFrom, neededIn } from './flow';
 import { FlowMaker } from './flowMaker';
 import { answersOn, begins, boardFor, fieldsOn, mayFillOn } from './form';
-import { Listing } from './listing';
+import { Listing, LookSwitch } from './listing';
 import { newBoard, newBoardForWaits, newTable } from './make';
 import { More, type Removal } from './more';
 import { NewMenu } from './newMenu';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
+import { useLook } from './settings';
 import type { Board, Flow } from './useKept';
 import { awaitedIn, openedFor, startsIn, WAIT } from './waits';
 import { NAME, PLACE_NAMES, say } from './words';
@@ -149,6 +150,7 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
 }
 
 export function Flows(props: PartProps) {
+  const [look, setLook] = useLook();
   const { kept, route, go } = props;
   const { id: open = '' } = route;
   const flow = kept.flows[open];
@@ -173,14 +175,17 @@ export function Flows(props: PartProps) {
       <Head title={PLACE_NAMES.flow}>
         <NewMenu {...props} />
       </Head>
+      <LookSwitch look={look} onLook={setLook} />
       <Listing
         label={PLACE_NAMES.flow}
         heads={[]}
-        items={Object.entries(kept.flows).map(([id, { name }]) => ({
+        look={look}
+        items={Object.entries(kept.flows).map(([id, { name, drawing }]) => ({
           id,
           name,
           href: linkTo({ part: 'flow', id }),
           says: [],
+          picture: drawing,
         }))}
         none={say('There is no flow yet.', 'まだフローがありません。')}
         renderMore={(id) => <More name={kept.flows[id]?.name ?? ''} removal={removalOf(id)} />}

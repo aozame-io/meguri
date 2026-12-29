@@ -2,7 +2,6 @@
 import { diagramFromText, writeDiagram } from 'meguri/preact';
 
 import { approvalFor } from './approvalBoards';
-import { FORM } from './appTables';
 import { STATE_NAMES, recordsIn } from './normal';
 import { PEOPLE_BOARD } from './route';
 import {
@@ -175,7 +174,6 @@ export async function seed(store: Store): Promise<void> {
       },
       claims: {
         name: say('Claim an expense', '経費の申請'),
-        kind: FORM,
         form: boardOfClaims(members.id, tableOf('categories').id),
       },
       ...asForms(made.boards),

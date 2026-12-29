@@ -57,9 +57,7 @@ export type Design = {
   /** The code that moves the rows into them. */
   readonly code?: string | undefined;
   /** By their ids. What a button of a board begins is in its form. */
-  readonly boards: Readonly<
-    Record<string, { readonly name: string; readonly kind?: string; readonly form: string }>
-  >;
+  readonly boards: Readonly<Record<string, { readonly name: string; readonly form: string }>>;
   readonly flows: Readonly<Record<string, { readonly name: string; readonly drawing: string }>>;
   /** Both are missing where nobody made one. */
   readonly views?: Readonly<Record<string, View>>;

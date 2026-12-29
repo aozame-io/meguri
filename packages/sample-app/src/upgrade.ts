@@ -13,14 +13,14 @@ import type { Design, People, Rows, Store } from './store';
 import { tablesOf } from './tables';
 import { withApprovalsInTables } from './upgradeApprovals';
 import { withOneFlow } from './upgradeFlows';
-import { withKinds } from './upgradeKinds';
+import { withForms, withoutKinds } from './upgradeLists';
 import { withNormal } from './upgradeNormal';
 import { FORMS_THEN, pageForYou, withTablesOnly } from './upgradeParts';
 import { withPeople, withTables } from './upgradePeople';
 import { say } from './words';
 
 /** Goes up with each change after which the kept form is another one. Then a step below brings what was kept there. */
-export const VERSION = 12;
+export const VERSION = 13;
 
 /** With one more part at its beginning, if it has none like that yet. */
 async function withFirst(form: string, first: Part): Promise<string> {
@@ -157,7 +157,7 @@ export async function upgrade(store: Store, kept: Design): Promise<Design> {
       ? await withEighth(kept, { ...old, used: new Set(runs.map(({ flow }) => flow)) })
       : { ...old, design: kept };
   const ninth = version < 9 ? await withApprovalsInTables(eighth.design, eighth, runs) : eighth;
-  const tenth = version < 10 ? await withKinds(ninth.design) : ninth.design;
+  const tenth = await (version < 10 ? withForms(ninth.design) : withoutKinds(ninth.design));
   const {
     database: after,
     rows,

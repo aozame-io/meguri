@@ -90,6 +90,59 @@ function RowsSettings({
     </>
   );
 }
+/** With more rows than that, nobody finds one among them. Then a column to go by is better. */
+const MOST = 30;
+/** Rows one by one, whatever is in them. */
+function Choosing({
+  table,
+  only,
+  library,
+  onChange,
+}: Pick<ShownSettingsProps, 'library' | 'onChange'> & {
+  table: Table;
+  only: readonly string[] | undefined;
+}) {
+  const rows = library.rowsOf(table.id).toReversed();
+  if (only === undefined && rows.length > MOST) return null;
+  // Those that are gone since are left out with the next choice
+  const ids = rows.map(({ id }) => id).filter((id) => only?.includes(id) !== false);
+  return (
+    <>
+      <OneOf
+        label={say('Which rows', '並べるデータ')}
+        value={only === undefined ? '' : 'only'}
+        options={[
+          ['', say('All, also those to come', 'すべて（あとから増えたものも）')],
+          ['only', say('Only those chosen here', 'ここで選んだものだけ')],
+        ]}
+        onChoose={(next) => onChange({ only: next === '' ? undefined : ids.join(' ') })}
+      />
+      {only !== undefined && (
+        <Fieldset legend={say('Shown', '並べるもの')}>
+          {rows.map((row) => {
+            const isChosen = only.includes(row.id);
+            return (
+              <Choice
+                key={row.id}
+                type="checkbox"
+                checked={isChosen}
+                onChange={() =>
+                  onChange({
+                    only: (isChosen ? ids.filter((id) => id !== row.id) : [...ids, row.id]).join(
+                      ' ',
+                    ),
+                  })
+                }
+              >
+                {library.calledOf(table, row)}
+              </Choice>
+            );
+          })}
+        </Fieldset>
+      )}
+    </>
+  );
+}
 /** Only the rows with one value in one of the columns. */
 function Picking({
   table,
@@ -130,11 +183,16 @@ function Picking({
 }
 export function ShownMore(props: ShownSettingsProps) {
   const { kind, data, tables, library, onChange } = props;
-  const { table, where, is, also, alsoIs } = askedBy(data, tables);
+  const { table, only, where, is, also, alsoIs } = askedBy(data, tables);
   if (table === undefined) return null;
   return (
     <>
-      {isList(kind) && <RowsSettings {...props} table={table} />}
+      {isList(kind) && (
+        <>
+          <Choosing table={table} only={only} library={library} onChange={onChange} />
+          <RowsSettings {...props} table={table} />
+        </>
+      )}
       <Picking
         table={table}
         library={library}

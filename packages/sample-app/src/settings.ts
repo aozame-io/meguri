@@ -76,4 +76,17 @@ export function usePanes(): [Panes, (next: Panes) => void] {
   };
   return [{ parts: !closed.includes('parts'), side: !closed.includes('side') }, change];
 }
+/** How the pages show what there is: below each other, or each on a card. It is one for all of them. */
+export type Look = 'list' | 'cards';
+const LOOK = 'meguri-sample-look';
+export function useLook(): [Look, (next: Look) => void] {
+  const [look, setLook] = useState<Look>(() =>
+    localStorage.getItem(LOOK) === 'cards' ? 'cards' : 'list',
+  );
+  const change = (next: Look): void => {
+    localStorage.setItem(LOOK, next);
+    setLook(next);
+  };
+  return [look, change];
+}
 export type { Settings };

@@ -2,7 +2,7 @@
 import { readDiagram, writeDiagram } from 'meguri/preact';
 
 import { STATES, type Columns } from './approvals';
-import { BOARDS, FORM, KIND } from './appTables';
+import { BOARDS } from './appTables';
 import { asideIn, boardOf, BUTTON, dashboardFor, partsOf, TREE } from './form';
 import { noteOf } from './seedTables';
 import type { People } from './store';
@@ -117,14 +117,14 @@ export const boardOfPeople = (people: People, titles?: string): string =>
     ...(titles === undefined ? [] : [listOfTitles(titles)]),
   ]);
 
-/** What can be asked for: the boards of that kind. */
-export const FORMS: Part = {
+/** What can be asked for: the boards that somebody has chosen for it. */
+export const listOfBoards = (ids: readonly string[]): Part => ({
   id: 'forms',
   kind: 'cards',
   text: say('Forms', '申請書一覧'),
-  data: { table: BOARDS, where: KIND, is: FORM, hides: KIND },
+  data: { table: BOARDS, only: ids.join(' ') },
   span: 2,
-};
+});
 /** The part with only those that are approved: the others are not spent yet. */
 const approved = (part: Part, { state, own }: Columns): Part => ({
   ...part,
@@ -184,7 +184,7 @@ export const boardForYou = (table: Table, columns: Columns, check: string): stri
       },
       span: 2,
     },
-    FORMS,
+    listOfBoards(['claims']),
     approved(
       {
         id: 'all',

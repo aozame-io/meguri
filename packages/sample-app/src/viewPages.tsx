@@ -19,6 +19,7 @@ import { newDashboard } from './make';
 import { More, type Removal } from './more';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
+import type { Look } from './settings';
 import type { Row, View } from './store';
 import { valueOf, type Library, type Table } from './tables';
 import { usersOf } from './users';
@@ -181,7 +182,7 @@ export function OneView({ id, view, ...props }: PartProps & { id: string; view: 
   );
 }
 
-export function ViewList(props: PartProps) {
+export function ViewList({ look, ...props }: PartProps & { look: Look }) {
   const { kept, tables, library } = props;
   const views = Object.entries(kept.views);
   return (
@@ -189,6 +190,7 @@ export function ViewList(props: PartProps) {
       <Heading level={2}>{say('Views', 'ビュー')}</Heading>
       {views.length > 0 && (
         <Listing
+          look={look}
           label={say('Views', 'ビュー')}
           heads={[say('Begins at', '元のテーブル'), say('Rows', 'データ')]}
           items={views.map(([id, { name, table }]) => ({
