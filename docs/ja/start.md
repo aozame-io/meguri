@@ -16,7 +16,7 @@ cd my-app
 ## 2. パッケージ
 
 ```sh
-bun add meguri@alpha @najimu/ui@0.2.0-alpha.8   # or npm i, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui@0.2.0-alpha.9   # or npm i, pnpm add, yarn add
 ```
 
 `meguri` には `@alpha` を付けます。まだ試しの版しかありません。エディターは、この版の `@najimu/ui` だけで動きます。アプリでほかの `@najimu` のパッケージも使うときは、同じ版にそろえてください。
