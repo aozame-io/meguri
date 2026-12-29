@@ -14,10 +14,21 @@ const LEFT_OUT = '[role="application"], dialog, [role="dialog"], :disabled';
 /** Fields keep Ctrl+K: it is a key for writing on a Mac. The one that only waits beside a chosen shape does not. */
 const WRITES = `input:not([type="checkbox"], [type="radio"]), textarea, [contenteditable]:not(.${WAITING})`;
 
+/** What stands on it, without the shortcut beside it. */
+const spoken = (el: Element | null): string =>
+  Array.from(el?.childNodes ?? [], (one) => (one.nodeName === 'KBD' ? '' : one.textContent)).join(
+    '',
+  );
+
 const nameOf = (el: Element): string => {
   const label = el instanceof HTMLInputElement ? el.closest('label') : el;
-  const name = el.getAttribute('aria-label') ?? label?.textContent ?? '';
+  const name = el.getAttribute('aria-label') ?? spoken(label);
   return (name === '' ? el.getAttribute('title') : name)?.trim() ?? '';
+};
+
+const shortcutOf = (el: Element): { keys?: string } => {
+  const keys = el.querySelector('kbd')?.textContent;
+  return keys === undefined ? {} : { keys };
 };
 
 /** All that can be pressed in the editor now, also in the menus that are closed. The buttons say it themselves, so that no list has to be kept beside them. */
@@ -26,6 +37,7 @@ function actionsIn(editor: Element, words: DiagramWords): Command[] {
   const finds = new Map([
     [words.play, words.playFinds],
     [words.fromTemplate, words.templateFinds],
+    [words.present, words.presentFinds],
     [words.makeComponent, words.partFinds.component],
   ]);
   const named = Array.from(editor.querySelectorAll<HTMLElement>(PRESSED), (el) => {
@@ -40,13 +52,16 @@ function actionsIn(editor: Element, words: DiagramWords): Command[] {
   const found = new Map<string, HTMLElement>();
   named.forEach(({ el, label }) => {
     // Some are in the bar and in a menu too
-    if (label === '' || label === own || found.has(label) || el.closest(LEFT_OUT) !== null) return;
+    if (label === '' || label === own || el.closest(LEFT_OUT) !== null) return;
+    // The one in the menu says its shortcut too
+    if (found.has(label) && el.querySelector('kbd') === null) return;
     found.set(label, el);
   });
   return Array.from(found, ([label, el]) => ({
     id: label,
     title: label,
     keywords: finds.get(label) ?? '',
+    ...shortcutOf(el),
     onRun: () => el.click(),
   }));
 }

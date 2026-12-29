@@ -21,6 +21,7 @@ import {
   textsOf,
   thing,
   thingsOf,
+  titleOf,
 } from './editorStage';
 
 setupDom();
@@ -52,7 +53,7 @@ const check = async (label: string): Promise<void> => {
 };
 const menu = async (name: string, item: string): Promise<void> => {
   await click(name);
-  const found = all('button, [role="menuitem"]').find((el) => el.textContent.trim() === item);
+  const found = all('button, [role="menuitem"]').find((el) => titleOf(el) === item);
   if (found === undefined) throw new Error(`no item ${item}`);
   found.click();
   await flush();

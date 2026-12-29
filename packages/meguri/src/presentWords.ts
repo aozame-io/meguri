@@ -2,6 +2,10 @@
 export type PresentWords = {
   /** The item of the File menu, and the name of the window. */
   present: string;
+  /** On the button in the bar. */
+  presentShort: string;
+  /** Other words that find it. */
+  presentFinds: string;
   previousPage: string;
   nextPage: string;
   pageOf: (at: number, count: number, name: string) => string;
@@ -27,6 +31,8 @@ export type PresentWords = {
 export const PRESENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PresentWords>> = {
   en: {
     present: 'Present the pages',
+    presentShort: 'Present',
+    presentFinds: 'slideshow slides show play',
     previousPage: 'Previous page',
     nextPage: 'Next page',
     pageOf: (at, count, name) => `${String(at)} of ${String(count)}: ${name}`,
@@ -45,6 +51,8 @@ export const PRESENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PresentWords>> =
   },
   ja: {
     present: 'ページを発表する',
+    presentShort: '発表',
+    presentFinds: 'スライドショー プレゼン 再生 上映',
     previousPage: '前のページ',
     nextPage: '次のページ',
     pageOf: (at, count, name) => `${String(count)} 枚中 ${String(at)} 枚目「${name}」`,
@@ -64,6 +72,8 @@ export const PRESENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PresentWords>> =
   },
   zh: {
     present: '演示页面',
+    presentShort: '演示',
+    presentFinds: '幻灯片 放映 播放',
     previousPage: '上一页',
     nextPage: '下一页',
     pageOf: (at, count, name) => `第 ${String(at)} 页，共 ${String(count)} 页：${name}`,

@@ -1,0 +1,55 @@
+/** The shortcuts of the drawing (core/src/editor/keys.ts), as the menus show them. */
+/** On a server there is neither a keyboard nor a pointer. */
+const view = 'window' in globalThis ? globalThis : undefined;
+const isMac = (): boolean => /Mac|iPhone|iPad/u.test(view?.navigator.platform ?? '');
+/** Where a finger is the pointer there is hardly a keyboard, and little room. */
+const isByFinger = (): boolean => view?.matchMedia('(pointer: coarse)').matches === true;
+
+/** A Mac writes them as signs, always in this order. */
+const SIGNS = [
+  ['Alt', '⌥'],
+  ['Shift', '⇧'],
+  ['Ctrl', '⌘'],
+] as const;
+const ON_MAC: Readonly<Record<string, string>> = { Enter: '↩', Delete: '⌫' };
+
+const KEYS = {
+  save: 'Ctrl+S',
+  editText: 'F2',
+  cut: 'Ctrl+X',
+  copy: 'Ctrl+C',
+  paste: 'Ctrl+V',
+  duplicate: 'Ctrl+D',
+  remove: 'Delete',
+  copyLook: 'Ctrl+Alt+C',
+  pasteLook: 'Ctrl+Alt+V',
+  selectAll: 'Ctrl+A',
+  rulers: 'Shift+R',
+  fit: 'Shift+1',
+  findAction: 'Ctrl+K',
+  search: 'Ctrl+F',
+  fitText: 'Ctrl+Shift+Y',
+  toFront: 'Ctrl+Shift+F',
+  toBack: 'Ctrl+Shift+B',
+  group: 'Ctrl+G',
+  ungroup: 'Ctrl+Shift+U',
+  selectHome: 'Shift+Enter',
+  addChild: 'Alt+Enter',
+  addSibling: 'Alt+Shift+Enter',
+  makeStack: 'Shift+A',
+  makeComponent: 'Ctrl+Alt+K',
+  lock: 'Ctrl+L',
+} as const;
+
+/** `Ctrl+Shift+F`, or `⇧⌘F` on a Mac. */
+export function written(keys: string, onMac: boolean): string {
+  if (!onMac) return keys;
+  const parts = keys.split('+');
+  const key = parts.at(-1) ?? '';
+  const signs = SIGNS.flatMap(([name, sign]) => (parts.includes(name) ? [sign] : []));
+  return `${signs.join('')}${ON_MAC[key] ?? key}`;
+}
+
+/** The shortcut of an item of a menu. */
+export const keysOf = (action: keyof typeof KEYS): { keys?: string } =>
+  isByFinger() ? {} : { keys: written(KEYS[action], isMac()) };

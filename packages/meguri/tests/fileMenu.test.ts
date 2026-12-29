@@ -8,7 +8,7 @@ import { readDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
-import { clear, click, open, press, textsOf, thing, thingsOf } from './editorStage';
+import { clear, click, open, press, textsOf, thing, thingsOf, titleOf } from './editorStage';
 
 setupDom();
 let pair: Diagram;
@@ -36,7 +36,7 @@ const catchFiles = (): void => {
 };
 const menu = async (name: string, item: string): Promise<void> => {
   await click(name);
-  const found = all('button, [role="menuitem"]').find((el) => el.textContent.trim() === item);
+  const found = all('button, [role="menuitem"]').find((el) => titleOf(el) === item);
   if (found === undefined) throw new Error(`no item ${item}`);
   found.click();
   await flush();
@@ -112,9 +112,7 @@ test('downloads a file of Markdown only for a drawing that came in one', async (
   clear();
   await open({ diagram: pair, name: 'plan' });
   await click('File');
-  expect(all('[role="menuitem"]').map((item) => item.textContent)).not.toContain(
-    'Download Markdown (.md)',
-  );
+  expect(all('[role="menuitem"]').map(titleOf)).not.toContain('Download Markdown (.md)');
 });
 test('downloads a picture of what is chosen only', async () => {
   catchFiles();
@@ -228,7 +226,7 @@ test('the drawing is changed as XML in one step, and stays as it is when that ca
 test('the form that a drawing came in is the first in the menu', async () => {
   const items = (): string[] =>
     all('[role="menuitem"]')
-      .map((el) => el.textContent.trim())
+      .map(titleOf)
       .filter((title) => title.startsWith('Download .'));
   await open({ diagram: pair });
   await click('File');

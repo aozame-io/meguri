@@ -23,6 +23,16 @@ const titles = (): string[] =>
   all('aside button[title]').flatMap((el) => (el.closest('[hidden]') === null ? [el.title] : []));
 
 describe('the list', () => {
+  test('the button for a picture is found by what it is for', async () => {
+    await open({ diagram: newDiagram() });
+    const field = one('aside input[aria-label="Find a shape"]');
+    if (!(field instanceof HTMLInputElement)) throw new Error('no field');
+    field.value = 'photo';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(titles()).toContain('Picture or video from a file');
+    expect(one('aside [role="status"]').textContent).toBe('');
+  });
   test('every shape stands there once, with a name in each language', () => {
     expect(new Set(SHAPES).size).toBe(SHAPES.length);
     ['en', 'ja', 'zh'].forEach((locale) => {

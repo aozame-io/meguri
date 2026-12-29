@@ -19,6 +19,7 @@ import type { DiagramBarProps } from './diagramBar';
 import { ExploreButton } from './exploreWindow';
 import { percentOf } from './percent';
 import { PlayButton } from './playWindow';
+import { PresentButton } from './presentWindow';
 
 import s from './diagram.module.css';
 
@@ -80,6 +81,7 @@ export function ViewTools(props: DiagramBarProps & { short: boolean }) {
         <>
           <ExploreButton stage={stage} words={words} screens={props.screens} />
           <PlayButton stage={stage} words={words} screens={props.screens} />
+          <PresentButton stage={stage} words={words} screens={props.screens} />
         </>
       )}
     </span>

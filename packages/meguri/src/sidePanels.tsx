@@ -2,6 +2,8 @@
 /** @jsxImportSource #jsx */
 import type { Catalog, Stage } from '@meguri-dev/core';
 
+import { useEffect, useRef } from '#jsx';
+
 import { CommentsPanel } from './commentsPanel';
 import { cx } from './cx';
 import type { DiagramEditorProps } from './diagramEditorProps';
@@ -13,6 +15,7 @@ import { StepPanel } from './stepPanel';
 import { TableFormat } from './tableFormat';
 import { TextPanel } from './textPanel';
 import type { Commenting } from './useComments';
+import type { useForms } from './useForms';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -28,11 +31,19 @@ export type SidePanelsProps = {
   commenting: Commenting;
   onDownload: (...wanted: Wanted) => Promise<void>;
   onText: () => void;
+  forms: ReturnType<typeof useForms>;
 };
 /** What stands on the right of the drawing. */
 export function SidePanels(given: SidePanelsProps) {
   const { props, stage, words, locale, panels, catalogs, commenting, onDownload, onText } = given;
   const { editor, commands } = stage;
+  const formatRef = useRef<HTMLElement>(null);
+  const [first] = editor.chosen();
+  const kind = first?.kind;
+  // Another list of settings begins at its top; among shapes it stays where the reader was
+  useEffect(() => {
+    if (formatRef.current !== null) formatRef.current.scrollTop = 0;
+  }, [kind]);
   const format = {
     editor,
     commands,
@@ -43,11 +54,13 @@ export function SidePanels(given: SidePanelsProps) {
     onDownload,
     onText,
     narrow: panels.narrow,
+    forms: given.forms,
   };
   return (
     <>
       {props.readOnly === true || !panels.format ? null : (
         <aside
+          ref={formatRef}
           className={cx(s['format'], props.only !== undefined && s['tables'])}
           aria-label={words.format}
         >

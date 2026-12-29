@@ -17,7 +17,7 @@ import {
   type PressEvent,
 } from './events';
 import { IconSetList, PartList } from './iconSetList';
-import { areSetsFirst, OFFERED, partsFor, shapesFor } from './offered';
+import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
 import { useIconSets } from './useIconSets';
 import { useOpenKinds } from './useOpenKinds';
@@ -109,18 +109,21 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
     shown: isFinding && typeof parts !== 'string' ? partsFor(wanted, parts) : [],
   }));
   const isReading = inSets.some(({ parts }) => parts === 'reading');
-  const hasNone = found?.length === 0 && inSets.every(({ shown }) => shown.length === 0);
+  const hasPicture = isFinding && goesBy(wanted, `${words.picture} ${words.pictureFinds}`);
+  const hasNone =
+    found?.length === 0 && !hasPicture && inSets.every(({ shown }) => shown.length === 0);
   const setsFirst = areSetsFirst(
     wanted,
     { found: found ?? [], parts: inSets.flatMap(({ shown }) => shown) },
     words,
   );
   const own =
-    found === undefined || found.length === 0 ? null : (
+    found === undefined || (found.length === 0 && !hasPicture) ? null : (
       <div key="own" className={s['palette']}>
         {found.map((shape) => (
           <OfferedShape key={shape} shape={shape} {...offer} />
         ))}
+        {hasPicture ? <PictureButton words={words} onPictures={onPictures} /> : null}
       </div>
     );
   const logos = inSets.map(({ set, parts, shown }) =>

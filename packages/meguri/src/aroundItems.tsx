@@ -5,6 +5,7 @@ import { SECTION } from '@meguri-dev/core/internal';
 
 import { MenuItem } from '#najimu-ui';
 
+import { keysOf } from './keyNames';
 import type { DiagramWords } from './words';
 
 type AroundProps = { commands: Stage['commands'] | undefined; words: DiagramWords };
@@ -13,7 +14,11 @@ export function AroundItems({ commands, words }: AroundProps) {
   return (
     <>
       {commands?.canStack() === true ? (
-        <MenuItem title={words.makeStack} onClick={() => commands.stack()} />
+        <MenuItem
+          title={words.makeStack}
+          {...keysOf('makeStack')}
+          onClick={() => commands.stack()}
+        />
       ) : null}
       {commands?.canSection() === true ? (
         <MenuItem
