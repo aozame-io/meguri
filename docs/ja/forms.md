@@ -2,7 +2,7 @@
 
 申請のアプリでは、使う人が自分でフォームを作り、だれが承認するかも決めます。このガイドでは、そのための 3 つの画面を `meguri` の部品で作ります。ドラッグで組み立てるフォーム、答えを入力する画面、そして申請が通る流れです。
 
-> `meguri` はまだ npm にありません。[このガイドのアプリは、ここで試せます](https://aozame-io.github.io/meguri/demo/forms/)。
+> `meguri` はまだ npm にありません。部品はここで試せます。[フォームを作る](https://aozame-io.github.io/meguri/demo/catalog/?path=/story/diagrams-workflow--form-building)、[入力する](https://aozame-io.github.io/meguri/demo/catalog/?path=/story/diagrams-workflow--filling-in)、[承認の流れに通す](https://aozame-io.github.io/meguri/demo/workflow/)。
 
 `DiagramEditor` には、専用のツールバーとパネルが付いています。ここでは、それらをアプリの側で作り、図の部分だけを借ります。
 
@@ -309,9 +309,3 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `stage`                                  | エディターでできる、ほかのすべて。[`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) と同じもの。図がページに出るまでは `undefined` |
 
 `StepButton` には、`canvas`、種類の名前 `kind`、`className` と、ボタンの中身を渡します。押すと手順が入ります。`onPress` を渡すと、代わりにその動きになります（先にどんな手順かを見せるなど）。そのときは `add(kind)` で入れます。ドラッグで置くのは変わりません。
-
-## アプリの見本
-
-[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) は、ここまでの内容をまとめた React アプリです。見た目には Najimu を使っています。フォームを作り、画面の幅ごとの見え方を確かめ、申請して承認まで進められます。
-
-[`examples/form-maker`](https://github.com/aozame-io/meguri/tree/main/examples/form-maker) は、フォームだけの見本です。入力チェック、答えによる出し分け、複数ページまで設定できます。[ここで試せます](https://aozame-io.github.io/meguri/demo/form-maker/)。
