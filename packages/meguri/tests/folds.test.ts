@@ -184,3 +184,21 @@ test.each([
   expect(titles('details')[0]).toBe('Position and size');
   expect(unfolded()).toEqual(shown);
 });
+
+test('another list of settings begins at its top as it comes, not after the reader has scrolled it', async () => {
+  await start();
+  await press(canvas(), 700, 500);
+  const panel = one('aside[aria-label="Format"]');
+  panel.scrollTop = 30;
+  const seen: number[] = [];
+  const observer = new MutationObserver(() => {
+    observer.disconnect();
+    seen.push(panel.scrollTop);
+    panel.scrollTop = 50;
+  });
+  observer.observe(panel, { childList: true });
+  await press(thing('a'), 60, 30);
+  await flush();
+  expect(seen).toEqual([0]);
+  expect(panel.scrollTop).toBe(50);
+});
