@@ -36,7 +36,7 @@ export default {
         {
           name: '見本',
           counted: true,
-          patterns: [/^(?:examples|packages\/(?:catalog|demo|sample-app))\//u],
+          patterns: [/^(?:examples|packages\/(?:catalog|demo))\//u],
         },
         { name: '製品コード', counted: true, patterns: [/^packages\//u] },
       ],

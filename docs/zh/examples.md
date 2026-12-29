@@ -11,13 +11,12 @@
 
 嵌入了编辑器的小型 React 应用。修改会保留在此浏览器中。
 
-| 示例                                                                  | 内容                                                                                                                                          | 源代码                                                                                     |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [一张图](https://aozame-io.github.io/meguri/demo/react/)              | [快速开始](start.md)中的应用：打开一张图并保存                                                                                                | [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)           |
-| [审批流程](https://aozame-io.github.io/meguri/demo/workflow/)         | 按流程推进的申请，以及修改该流程的编辑器。详见[应用中的工作流](workflow.md)                                                                   | [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow)     |
-| [表单制作](https://aozame-io.github.io/meguri/demo/form-maker/)       | 只做表单，但可以细致设置：14 种部件、输入检查、按答案显示、多页。分为编辑、填写、查看三个页面，还可以自己制作用于打印的单据和已填写内容的列表 | [`examples/form-maker`](https://github.com/aozame-io/meguri/tree/main/examples/form-maker) |
-| [表单与审批](https://aozame-io.github.io/meguri/demo/forms/)          | 通过拖放组成的表单、填写后提交的申请，以及申请所经过的流程。页面属于应用，只有图来自 `meguri`。详见[应用中的表单与审批](forms.md)             | [`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms)           |
-| [数据库、看板与流程](https://aozame-io.github.io/meguri/demo/sample/) | 一个完整的应用：数据库、放置字段和按钮的看板，以及由按钮启动、可审批并保存到数据库的流程，三者可分别制作。它使用 Preact                       | [`packages/sample-app`](https://github.com/aozame-io/meguri/tree/main/packages/sample-app) |
+| 示例                                                            | 内容                                                                                                                                          | 源代码                                                                                     |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [一张图](https://aozame-io.github.io/meguri/demo/react/)        | [快速开始](start.md)中的应用：打开一张图并保存                                                                                                | [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)           |
+| [审批流程](https://aozame-io.github.io/meguri/demo/workflow/)   | 按流程推进的申请，以及修改该流程的编辑器。详见[应用中的工作流](workflow.md)                                                                   | [`examples/workflow`](https://github.com/aozame-io/meguri/tree/main/examples/workflow)     |
+| [表单制作](https://aozame-io.github.io/meguri/demo/form-maker/) | 只做表单，但可以细致设置：14 种部件、输入检查、按答案显示、多页。分为编辑、填写、查看三个页面，还可以自己制作用于打印的单据和已填写内容的列表 | [`examples/form-maker`](https://github.com/aozame-io/meguri/tree/main/examples/form-maker) |
+| [表单与审批](https://aozame-io.github.io/meguri/demo/forms/)    | 通过拖放组成的表单、填写后提交的申请，以及申请所经过的流程。页面属于应用，只有图来自 `meguri`。详见[应用中的表单与审批](forms.md)             | [`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms)           |
 
 ## 编辑器的全部功能
 
