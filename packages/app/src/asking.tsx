@@ -16,13 +16,13 @@ export function Asking({ kind, words, session }: AskingProps) {
       <DialogActions>
         <Button onClick={() => session.answer(false)}>{words.cancel}</Button>
         <Button
-          {...(instead === undefined && { tone: 'danger' })}
+          {...(instead === undefined && { tone: 'danger', emphasis: 'strong' })}
           onClick={() => session.answer(true)}
         >
           {yes}
         </Button>
         {instead === undefined ? null : (
-          <Button tone="primary" onClick={() => session.instead()}>
+          <Button emphasis="strong" onClick={() => session.instead()}>
             {instead}
           </Button>
         )}

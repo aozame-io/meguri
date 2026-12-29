@@ -76,7 +76,7 @@ export function TableBar(props: TableBarProps) {
         <>
           <Button
             size="s"
-            tone="primary"
+            emphasis="strong"
             disabled={stage === undefined}
             onClick={() => commands?.addTable()}
           >

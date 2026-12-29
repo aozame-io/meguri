@@ -89,7 +89,7 @@ function Rename({ name, words, onDone }: RenameProps) {
       </form>
       <DialogActions>
         <Button onClick={() => onDone(undefined)}>{words.cancel}</Button>
-        <Button type="submit" form={form} tone="primary">
+        <Button type="submit" form={form} emphasis="strong">
           {words.rename}
         </Button>
       </DialogActions>
@@ -151,7 +151,7 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
         <Empty
           title={words.nothingYet}
           actions={
-            <Button tone="primary" onClick={() => session.create()}>
+            <Button emphasis="strong" onClick={() => session.create()}>
               {words.create}
             </Button>
           }

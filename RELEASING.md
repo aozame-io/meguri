@@ -44,7 +44,7 @@
 ## 気を付けること
 
 - 公開した版は、同じ番号で出し直せない。間違えたら次の番号で出す
-- `@najimu/ui` は、試しの版（いまは `0.2.0-alpha.5`）のあいだ、`^` を付けずにぴったり指定する。版が混ざると `@najimu/core` が 2 つ入る。Najimu の版が進んだら、試してから版を上げ、文書の入れ方（`docs/start.md`、`docs/editor.md`、`packages/meguri/README.md`）も直して出し直す。試しの版でなくなれば、`pack.ts` が `^` を付ける
+- `@najimu/ui` は、試しの版（いまは `0.2.0-alpha.7`）のあいだ、`^` を付けずにぴったり指定する。版が混ざると `@najimu/core` が 2 つ入る。Najimu の版が進んだら、試してから版を上げ、文書の入れ方（`docs/start.md`、`docs/editor.md`、`packages/meguri/README.md`）も直して出し直す。試しの版でなくなれば、`pack.ts` が `^` を付ける
 
 ## 元にした資料
 

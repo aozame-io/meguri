@@ -87,7 +87,7 @@ function DatabaseText({ id, of, words }: DatabaseProps) {
           <CopyIcon />
           {words.copyText}
         </Button>
-        <Button tone="primary" onClick={save}>
+        <Button emphasis="strong" onClick={save}>
           {words.downloadIt}
         </Button>
       </DialogActions>

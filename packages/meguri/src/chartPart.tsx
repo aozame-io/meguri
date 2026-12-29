@@ -191,7 +191,7 @@ export function ChartPart({ commands, words }: { commands: Commands; words: Diag
           }}
         />
         <DialogActions>
-          <Button tone="primary" closes={id}>
+          <Button emphasis="strong" closes={id}>
             {words.close}
           </Button>
         </DialogActions>

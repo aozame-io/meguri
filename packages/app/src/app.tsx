@@ -32,6 +32,8 @@ export type AppProps = {
 
 /** What the parts of Najimu say themselves, such as the name of a button that closes. */
 const WORDS = { ja, 'zh-Hans': zhHans };
+/** The color of meguri. */
+const TOKENS = { accent: { light: '#5b5bd6', dark: '#8f8ff0' } };
 const ICON_SETS = [aws];
 
 /** The keys of the file buttons, also while the focus is outside the drawing. */
@@ -92,7 +94,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   useEffect(() => pwa.subscribe(setBrowser), [pwa]);
 
   return (
-    <UiProvider locale={language} theme="system" words={WORDS}>
+    <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <main className={s['app']}>
         <header className={s['head']}>
           <h1 className={s['name']}>
@@ -112,40 +114,45 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
             {isWaiting ? words.edited : !inFile && state.kept === true ? words.kept : ''}
           </span>
           {atList || shelf === undefined ? null : (
-            <Button quiet onClick={() => session.list()}>
+            <Button size="s" emphasis="quiet" onClick={() => session.list()}>
               {words.list}
             </Button>
           )}
-          <Button quiet onClick={() => session.create()}>
+          <Button size="s" emphasis="quiet" onClick={() => session.create()}>
             {words.create}
           </Button>
-          <Button quiet onClick={() => session.open()}>
+          <Button size="s" emphasis="quiet" onClick={() => session.open()}>
             {words.open}
           </Button>
           {atList ? null : (
-            <Button quiet onClick={() => void session.save()}>
+            <Button size="s" emphasis="quiet" onClick={() => void session.save()}>
               {inFile ? words.save : words.saveFile}
             </Button>
           )}
           {inFile ? (
-            <Button quiet onClick={() => void session.saveAs()}>
+            <Button size="s" emphasis="quiet" onClick={() => void session.saveAs()}>
               {words.saveAs}
             </Button>
           ) : null}
           {way === 'prompt' ? (
-            <Button tone="primary" onClick={() => void pwa.install()}>
+            <Button size="s" emphasis="strong" onClick={() => void pwa.install()}>
               {words.install}
             </Button>
           ) : null}
           {/* Safari on an iPhone or an iPad has no window that a button could open */}
           {way === 'ios' ? (
-            <Button quiet aria-expanded={explained} onClick={() => setExplained(!explained)}>
+            <Button
+              size="s"
+              emphasis="quiet"
+              aria-expanded={explained}
+              onClick={() => setExplained(!explained)}
+            >
               {words.install}
             </Button>
           ) : null}
           {/* It loads the page anew, without the file. With one open, the next start brings the new version */}
           {ready && (atList || (name === undefined && current === undefined && !edited)) ? (
-            <Button tone="primary" onClick={() => pwa.update()}>
+            <Button size="s" emphasis="strong" onClick={() => pwa.update()}>
               {words.update}
             </Button>
           ) : null}

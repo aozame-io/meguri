@@ -37,7 +37,7 @@ function Delete({ words, onDelete }: { words: DiagramWords; onDelete: () => void
   return (
     <Button
       size="s"
-      quiet
+      emphasis="quiet"
       tone={asks ? 'danger' : 'neutral'}
       onClick={() => {
         if (asks) onDelete();
@@ -76,7 +76,7 @@ function Own({ remark, words, onEdit, onDelete }: OwnProps) {
     );
   return (
     <div className={s['actions']}>
-      <Button size="s" quiet onClick={() => setEdits(true)}>
+      <Button size="s" emphasis="quiet" onClick={() => setEdits(true)}>
         {words.editComment}
       </Button>
       <Delete words={words} onDelete={onDelete} />

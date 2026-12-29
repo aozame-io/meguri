@@ -5,7 +5,7 @@
 > `meguri` 还没有发布到 npm。第一个版本发布之前，它在本仓库的 `packages/meguri` 中。
 
 ```sh
-bun add meguri@alpha @najimu/ui@0.2.0-alpha.5
+bun add meguri@alpha @najimu/ui@0.2.0-alpha.7
 ```
 
 ```tsx file=src/Plan.tsx
@@ -1494,6 +1494,8 @@ await Bun.write('plan.png', await drawPng(drawing, { painter }));
 ## 大小、文字与主题
 
 编辑器高 640 像素，可以用 `className` 改变。宽度小于 720 像素时，图形列表和格式面板会盖在图上，并且一开始是关闭的。
+
+颜色也跟随 `UiProvider`，例如 `tokens={{ accent: '#5b5bd6' }}`。编辑器内的文字和按钮比周围的 Najimu 组件小，好让图有更多空间；`fontSize` 和 `controlHeight` 不会改变它们。
 
 界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。
 
