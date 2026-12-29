@@ -5,9 +5,9 @@
 import type { Diagram, StepData } from 'meguri/preact';
 
 import { withField } from './design';
-import { EMPTY, FIELD, PRESSER, withSets, type Sets } from './sets';
+import { EMPTY, FIELD, PRESSER, TODAY, withSets, type Sets } from './sets';
 import { END, sheet, START } from './sheet';
-import { tablesOf, type Table } from './tables';
+import { OPEN_ROW, tablesOf, type Table } from './tables';
 import { WAIT } from './waits';
 import { NO, say, YES } from './words';
 
@@ -27,15 +27,32 @@ export const STATES = {
   done: say('Approved', '承認済み'),
 } as const;
 
+type Standing = Readonly<Record<keyof typeof STATES, string>>;
+/** Where each press is noted down: the table, and its columns for the row that it is about, who pressed, what came of it, and when. */
+export type Records = Readonly<
+  Record<'table' | 'number' | 'of' | 'by' | 'result' | 'comment' | 'at', string>
+>;
+/** How it is said where the names are in tables of their own. */
+type Own = {
+  /** The numbers of the states, … */
+  readonly states: Standing;
+  /** … and those of the titles by their names. Without them the names stand there. */
+  readonly titles: ReadonlyMap<string, string>;
+  readonly records: Records;
+};
+export const statesOf = ({ own }: Columns): Standing => own?.states ?? STATES;
+
 /** The columns, by their ids. */
 export type Columns = {
   readonly state: string;
   readonly turn: string;
-  /** What somebody says who sends it back. */
+  /** What somebody says who sends it back. Empty where that is in the records. */
   readonly comment: string;
   readonly by: string;
   /** Somebody fills in who asks for it. Without that it is who presses the button. */
   readonly isAsked: boolean;
+  /** Without it all is written in the row itself, as it was before version 12. */
+  readonly own?: Own;
 };
 /** The database with these columns in the table. One that says already who asks for it is used on. */
 export function withColumns(
@@ -87,7 +104,7 @@ export type Way = {
 type StepOf = Way['steps'][number];
 const NO_DATA: StepData = {};
 /** The buttons for which such a flow waits. */
-const PRESSES = {
+export const PRESSES = {
   approve: say('Approve', '承認する'),
   back: say('Send back', '差し戻す'),
   again: say('Ask again', 'もう一度申請する'),
@@ -118,17 +135,42 @@ export function flowForApproval(
     return id;
   };
   const step = (kind: string, sets: Sets) => () => on.add(kind, { table, ...withSets(sets) });
-  const { state, turn, by, isAsked } = columns;
+  const { state, turn, by, isAsked, own } = columns;
+  const { waits, back, done } = statesOf(columns);
+  /** The press is noted down before it goes on. */
+  const noted = (key: string, result: string, next: () => string): string =>
+    own === undefined
+      ? next()
+      : once(
+          `noted ${key}`,
+          () =>
+            on.add('save', {
+              table: own.records.table,
+              ...withSets({
+                [own.records.of]: OPEN_ROW,
+                [own.records.by]: PRESSER,
+                [own.records.result]: result,
+                [own.records.at]: TODAY,
+              }),
+            }),
+          (made) => {
+            on.join(made, next());
+          },
+        );
   const isThrough = (): string =>
-    once('done', step('update', { [state]: STATES.done, [turn]: EMPTY }), (id) => {
+    once('done', step('update', { [state]: done, [turn]: EMPTY }), (id) => {
       on.join(id, END);
     });
   const isBack = (): string =>
     once(
       'back',
       step(WAIT, {
-        [state]: STATES.back,
-        [turn]: `${FIELD}${fields.find((field) => field.id === by)?.title ?? ''}`,
+        [state]: back,
+        // Who asked for it is in the row already
+        [turn]:
+          own === undefined
+            ? `${FIELD}${fields.find((field) => field.id === by)?.title ?? ''}`
+            : EMPTY,
       }),
       (id) => {
         const [first] = starts;
@@ -148,10 +190,14 @@ export function flowForApproval(
     if (kind === APPROVAL)
       return once(
         `wait ${approver}`,
-        step(WAIT, { [state]: STATES.waits, [turn]: approver }),
+        step(WAIT, {
+          [state]: waits,
+          [turn]: own?.titles.get(approver) ?? approver,
+        }),
         (made) => {
-          on.join(made, go(way, nextIn(way, id), approver), PRESSES.approve);
-          on.join(made, isBack(), PRESSES.back);
+          const goOn = (): string => go(way, nextIn(way, id), approver);
+          on.join(made, noted(approver, done, goOn), PRESSES.approve);
+          on.join(made, noted('', back, isBack), PRESSES.back);
         },
       );
     const key = `${String(starts.findIndex((one) => one.way === way))} ${id} ${after}`;

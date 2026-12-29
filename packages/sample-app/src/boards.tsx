@@ -101,6 +101,10 @@ export function Boards(props: PartProps) {
     );
   const own = linkTo({ part: 'board', id: open });
   const isEmpty = formOf(board.form).fields.length === 0;
+  const begin = async (template: (typeof TEMPLATES)[number]): Promise<void> => {
+    await fromTemplate(kept, tables, { board: open, template });
+    go({ part: 'board', id: open });
+  };
   const templates = (
     <Card>
       <Stack gap="m">
@@ -113,13 +117,7 @@ export function Boards(props: PartProps) {
         </Muted>
         <Stack row gap="s">
           {TEMPLATES.map((template) => (
-            <Button
-              key={template.name}
-              onClick={() => {
-                fromTemplate(kept, tables, { board: open, template });
-                go({ part: 'board', id: open });
-              }}
-            >
+            <Button key={template.name} onClick={() => void begin(template)}>
               {template.name}
             </Button>
           ))}

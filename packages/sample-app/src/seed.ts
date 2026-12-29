@@ -2,8 +2,8 @@
 import { diagramFromText, writeDiagram } from 'meguri/preact';
 
 import { approvalFor } from './approvalBoards';
-import { STATES } from './approvals';
 import { FORM } from './appTables';
+import { STATE_NAMES, recordsIn } from './normal';
 import { PEOPLE_BOARD } from './route';
 import {
   CLAIM,
@@ -16,8 +16,9 @@ import {
   peopleIn,
   PEOPLE_NAME,
 } from './seedBoards';
-import { longWay, urgentWay } from './seedFlows';
+import { DIRECTOR, LEAD, LIMIT, longWay, urgentWay } from './seedFlows';
 import { FIRST_TABLES, noteOf } from './seedTables';
+import { firstViews } from './seedViews';
 import type { Store, Values } from './store';
 import { nowHere, tablesOf, type Table } from './tables';
 import { VERSION } from './upgrade';
@@ -53,16 +54,17 @@ const rowIn = (table: Table, values: readonly string[]): Values =>
 export async function seed(store: Store): Promise<void> {
   const database = diagramFromText(FIRST_TABLES);
   const tables = tablesOf(database);
-  const [units, members, categories, expenses] = ['units', 'members', 'categories', 'expenses'].map(
-    (name) => tables.find(({ title }) => title === noteOf(`TABLE ${name}`)),
-  );
-  if (
-    units === undefined ||
-    members === undefined ||
-    categories === undefined ||
-    expenses === undefined
-  )
-    throw new Error('the first tables are not there');
+  const tableOf = (name: string): Table => {
+    const found = tables.find(({ title }) => title === noteOf(`TABLE ${name}`));
+    if (found === undefined) throw new Error('the first tables are not there');
+    return found;
+  };
+  const [units, members, expenses, approvals] = [
+    tableOf('units'),
+    tableOf('members'),
+    tableOf('expenses'),
+    tableOf('approvals'),
+  ];
   const [mika, ken, aya] = [
     say('Mika Sato', '佐藤 美香'),
     say('Ken Ito', '伊藤 健'),
@@ -73,71 +75,62 @@ export async function seed(store: Store): Promise<void> {
     say('Books', '書籍'),
     say('Equipment', '備品'),
   ];
-  const [lead, day] = [say('Team lead', 'チームリーダー'), nowHere().slice(0, 10)];
-  /** What is on its way: for what, who, which category, how much, when, with a receipt, a note, how it stands, who has it now, and what they say. */
+  const day = nowHere().slice(0, 10);
+  // The store counts the rows from 1
+  const [director, lead] = ['1', '2'];
+  const [waits, back, done] = ['1', '2', '3'];
+  /** What is on its way: for what, who, which category, how much, when, with a receipt, a note, how it stands, and who has it now. */
   const claims = [
+    [say('Train to Osaka', '大阪出張の新幹線'), '2', '1', 280, waits, director],
+    [say('Book on type', '書体の本'), '3', '2', 32, waits, lead],
+    [say('Monitor', 'モニター'), '1', '3', 450, back, ''],
+  ] as const;
+  /** What was decided so far: about which expense, by whom, with what result, what they said, and when. */
+  const past = PAST.flatMap((expense, i): string[][] => {
+    const [amount, months] = [expense[3], expense[4]];
+    const at = `${dayBefore(months)}T10:00`;
+    const first = [String(i + 1), '2', done, '', at];
+    return amount * UNIT > Number(LIMIT)
+      ? [first, [String(i + 1), '1', done, '', at.replace('10:00', '15:00')]]
+      : [first];
+  });
+  const decided = [
+    ...past,
+    [String(PAST.length + 1), '2', done, '', nowHere()],
     [
-      say('Train to Osaka', '大阪出張の新幹線'),
+      String(PAST.length + 3),
       '2',
-      '1',
-      say('280', '28000'),
-      day,
-      'true',
-      '',
-      STATES.waits,
-      say('Director', '部長'),
-    ],
-    [
-      say('Book on type', '書体の本'),
-      '3',
-      '2',
-      say('32', '3200'),
-      day,
-      'true',
-      '',
-      STATES.waits,
-      lead,
-    ],
-    [
-      say('Monitor', 'モニター'),
-      '1',
-      '3',
-      say('450', '45000'),
-      day,
-      'true',
-      '',
-      STATES.back,
-      aya,
+      back,
       say('Which one is it?', '型番も書いてください。'),
+      nowHere(),
     ],
   ];
   const rows: (readonly [Table, readonly string[]])[] = [
     [units, [say('The company', '全社')]],
     [units, [say('Sales', '営業'), '1']],
     [units, [say('Design', 'デザイン'), '1']],
-    [members, [aya, '1', say('Director', '部長')]],
-    [members, [mika, '2', say('Team lead', 'チームリーダー')]],
+    [tableOf('titles'), [DIRECTOR]],
+    [tableOf('titles'), [LEAD]],
+    ...STATE_NAMES.names.map((name) => [tableOf('states'), [name]] as const),
+    [members, [aya, '1', director]],
+    [members, [mika, '2', lead]],
     [members, [ken, '3']],
-    [categories, [travel]],
-    [categories, [books]],
-    [categories, [equipment]],
+    ...[travel, books, equipment].map((name) => [tableOf('categories'), [name]] as const),
     ...PAST.map(
       ([title, member, category, amount, months]) =>
         [
           expenses,
-          [
-            title,
-            member,
-            category,
-            String(amount * UNIT),
-            dayBefore(months),
-            'true',
-            '',
-            STATES.done,
-          ],
+          [title, member, category, String(amount * UNIT), dayBefore(months), 'true', '', done],
         ] as const,
     ),
-    ...claims.map((claim) => [expenses, claim] as const),
+    ...claims.map(
+      ([title, member, category, amount, state, turn]) =>
+        [
+          expenses,
+          [title, member, category, String(amount * UNIT), day, 'true', '', state, turn],
+        ] as const,
+    ),
+    ...decided.map((values) => [approvals, values] as const),
   ];
   await store.writeRows(
     rows.map(([table, values]) => ({ table: table.id, values: rowIn(table, values) })),
@@ -145,8 +138,22 @@ export async function seed(store: Store): Promise<void> {
   );
 
   const people = peopleIn(units, members);
-  const [state = '', turn = '', comment = ''] = expenses.fields.slice(-3).map(({ id }) => id);
-  const columns = { state, turn, comment, by: expenses.fields[2]?.id ?? '', isAsked: true };
+  const [state = '', turn = ''] = expenses.fields.slice(-2).map(({ id }) => id);
+  const columns = {
+    state,
+    turn,
+    comment: '',
+    by: expenses.fields[2]?.id ?? '',
+    isAsked: true,
+    own: {
+      states: { waits, back, done },
+      titles: new Map([
+        [DIRECTOR, director],
+        [LEAD, lead],
+      ]),
+      records: recordsIn(approvals),
+    },
+  };
   const check = 'check';
   const made = approvalFor(expenses, {
     columns,
@@ -160,22 +167,23 @@ export async function seed(store: Store): Promise<void> {
     version: VERSION,
     database: writeDiagram(database),
     people,
+    views: firstViews({ people, expenses, records: approvals }),
     boards: {
       you: {
         name: say('For you', 'マイページ'),
-        form: boardForYou(expenses, { state, turn, check }),
+        form: boardForYou(expenses, columns, check),
       },
       claims: {
         name: say('Claim an expense', '経費の申請'),
         kind: FORM,
-        form: boardOfClaims(members.id, categories.id),
+        form: boardOfClaims(members.id, tableOf('categories').id),
       },
       ...asForms(made.boards),
       summary: {
         name: say('Expenses at a glance', '経費のまとめ'),
-        form: boardOfSummary(expenses, { state, check }),
+        form: boardOfSummary(expenses, columns, check),
       },
-      [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople(people) },
+      [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople(people, tableOf('titles').id) },
     },
     flows: asDrawings(made.flows),
   });

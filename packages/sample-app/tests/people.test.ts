@@ -44,6 +44,7 @@ test('its board has only parts like any others, and can be copied and deleted', 
     'tree',
     'rows',
     'rows',
+    'rows',
   ]);
   await press('Boards');
   inRow('Organization', 'Make a copy')?.click();
@@ -71,13 +72,26 @@ test('its board has only parts like any others, and can be copied and deleted', 
 test('people are added, changed and deleted there, and are who the app goes by at once', async () => {
   const { again } = await start();
   await goTo('#/people');
-  await press('Add a row');
-  const [name, title] = inputs().filter(({ type }) => type === 'text');
-  if (name === undefined || title === undefined) throw new Error('there are no fields');
+  const add = (list: number): void =>
+    all('.shown button')
+      .filter(({ textContent }) => textContent === 'Add a row')
+      .at(list)
+      ?.click();
+  // Titles are chosen, so it has to be there first
+  add(2);
+  await flush();
+  const [clerk] = inputs();
+  if (clerk !== undefined) clerk.value = 'Clerk';
+  await saved();
+  add(0);
+  await flush();
+  const [name] = inputs();
+  if (name === undefined) throw new Error('there are no fields');
   name.value = 'Rin Abe';
-  title.value = 'Clerk';
-  const unit = one('dialog[open] select') as HTMLSelectElement;
+  const [unit, title] = all('dialog[open] select') as HTMLSelectElement[];
+  if (unit === undefined || title === undefined) throw new Error('there is nothing to choose');
   unit.value = '2';
+  title.value = '3';
   await saved();
   expect(chart()).toMatch(/Sales.*Mika Sato.*Rin Abe.*Clerk/u);
   // They can use the app
@@ -129,7 +143,7 @@ test('what somebody kept before comes into the tables, and nobody is lost', asyn
   const { load } = await import('../src/loading');
   const { formOf } = await import('meguri/preact');
   const { organizationOf } = await import('../src/organization');
-  const { tablesOf } = await import('../src/tables');
+  const { tablesOf, titlesIn } = await import('../src/tables');
   const {
     database: after,
     rows,
@@ -140,7 +154,7 @@ test('what somebody kept before comes into the tables, and nobody is lost', asyn
     migrations,
     applied,
   } = await load(store);
-  const { units, members } = organizationOf(people, rows);
+  const { units, members } = organizationOf(people, rows, titlesIn(people, tablesOf(after), rows));
   const unitOf = (id?: string): string | undefined => units.find((unit) => unit.id === id)?.name;
   expect(members.map(({ id, name, unit, title }) => [id, name, unitOf(unit), title])).toEqual([
     ['1', 'Mika Sato', 'Sales', 'Team lead'],
@@ -180,7 +194,7 @@ test('what somebody kept before comes into the tables, and nobody is lost', asyn
     ['rows', { table, hides: shut, where: by, is: '@me', opens: check }],
   ]);
   expect(rows[table]?.map(({ values }) => values[state])).toEqual(['Approved']);
-  expect(partsOn('people').map(([kind]) => kind)).toEqual(['tree', 'rows', 'rows']);
+  expect(partsOn('people').map(([kind]) => kind)).toEqual(['tree', 'rows', 'rows', 'rows']);
   expect(partsOn('people')[1]?.[1]).toMatchObject({ for: 'Director', edits: '*' });
   // The board that was only to add people is not needed any more
   expect(Object.values(boards).map(({ name }) => name)).toEqual([

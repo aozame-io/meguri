@@ -144,8 +144,8 @@ function Settings({ canvas, known, kindOf, ...others }: SettingsProps) {
 }
 
 /** What the app draws on a step. The others stay as they are. */
-function onStep(tables: readonly Table[], { kind, text, data }: WorkflowStep, waiting: number) {
-  const says = saysOf(kind, data, tables);
+function onStep(library: Library, { kind, text, data }: WorkflowStep, waiting: number) {
+  const says = saysOf(kind, data, library);
   return says === undefined ? null : (
     <div className="step">
       <strong>
@@ -211,7 +211,7 @@ export function FlowMaker({ name, diagram, onChange, ...known }: Props) {
         diagram={diagram}
         onChange={onChange}
         workflow={workflow}
-        content={(step) => onStep(tables, step, waiting.get(step.id) ?? 0)}
+        content={(step) => onStep(library, step, waiting.get(step.id) ?? 0)}
       />
     </Maker>
   );

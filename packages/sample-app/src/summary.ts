@@ -2,7 +2,7 @@
 import type { Chart, ChartKind, StepData } from 'meguri/preact';
 
 import type { Row } from './store';
-import { ME, NEAR, valueOf, type Field, type Library, type Table } from './tables';
+import { ME, NEAR, OPEN_ROW, valueOf, type Field, type Library, type Table } from './tables';
 import { lang, say } from './words';
 
 export const WAYS = ['count', 'sum', 'average'] as const;
@@ -98,6 +98,9 @@ export const groupsIn = (
         [ME, say('Who uses the app', 'いま使っている人')],
         [NEAR, say('The unit of who uses it', 'いま使っている人の部署')],
       ] as const)
+    : []),
+  ...(field.asks === 'row'
+    ? ([[OPEN_ROW, say('The row that is open on the board', 'ボードで開いているデータ')]] as const)
     : []),
   ...[...new Set(library.rowsOf(table.id).map((row) => groupIn(row, field)))]
     .toSorted()

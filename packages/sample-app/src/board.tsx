@@ -11,14 +11,25 @@ import { isAwaited, isMeant } from './meant';
 import type { PartProps } from './part';
 import { pressed, saidWith, type OpenRow } from './press';
 import type { Seen } from './rowsPart';
-import { saidOf } from './sets';
+import { keyIn, saidOf } from './sets';
 import { Shown } from './shown';
 import type { Values } from './store';
+import { askedBy } from './summary';
+import { OPEN_ROW, type Library } from './tables';
 import type { Board } from './useKept';
 import { isFor } from './user';
 import { valuesIn } from './values';
 import { say } from './words';
 
+/** What such a part goes by, with the row in it that is open. */
+function openedIn(data: StepData, open: OpenRow | undefined, { sources }: Library): StepData {
+  if (![data['is'], data['alsoIs']].includes(OPEN_ROW)) return data;
+  const { where, also } = askedBy(data, sources);
+  const own = (field: typeof where, asked = ''): string =>
+    // Without one there is nothing to see
+    asked === OPEN_ROW && field !== undefined ? keyIn(field, open) || OPEN_ROW : asked;
+  return { ...data, is: own(where, data['is']), alsoIs: own(also, data['alsoIs']) };
+}
 type Props = Pick<PartProps, 'user' | 'kept' | 'tables' | 'library'> & {
   board: Board;
   /** The row that it is opened on. */
@@ -73,9 +84,9 @@ export function Filling({ board, open, user, kept, tables, library, hrefFor, onD
     if (!isKept) return;
     const nameOf = (id: string): string => tables.find((one) => one.id === id)?.title ?? '';
     const names = [...new Set(next.fresh.map(({ table }) => nameOf(table)))];
-    if (names.length > 0)
+    if (next.put.length > 0) setSays(say('Changed.', '更新しました。'));
+    else if (names.length > 0)
       setSays(say(`Saved in ${names.join(', ')}.`, `「${names.join('」「')}」に保存しました。`));
-    else if (next.put.length > 0) setSays(say('Changed.', '更新しました。'));
     else setSays(say('The flow is done.', 'フローが終わりました。'));
     setTimes(times + 1);
     onDone?.();
@@ -95,7 +106,7 @@ export function Filling({ board, open, user, kept, tables, library, hrefFor, onD
             return (
               <div className="shown">
                 <Shown
-                  part={part}
+                  part={{ ...part, data: openedIn(part.data, open, library) }}
                   library={library}
                   kept={kept}
                   user={user}

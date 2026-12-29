@@ -2,7 +2,7 @@
 import { databaseOf, type DataColumn, type Diagram } from 'meguri/preact';
 
 import { namesIn, NOBODY } from './organization';
-import type { Member, Organization, Row, Rows, Values } from './store';
+import type { Member, Organization, People, Row, Rows, Values } from './store';
 import { isOf, namesNear } from './user';
 import { lang, NO, say, YES } from './words';
 
@@ -110,8 +110,25 @@ export function nameOf(table: Table, row: Row): string {
 export const mainOf = (fields: readonly Field[]): Field | undefined =>
   fields.find(({ isNumbered }) => !isNumbered) ?? fields[0];
 const EMPTY = '—';
-/** Instead of a value: who uses the app, and those in their unit. No row has these. */
-export const [ME, NEAR] = ['@me', '@near'] as const;
+/** Instead of a value: who uses the app, those in their unit, and the row that the board is opened on. No row has these. */
+export const [ME, NEAR, OPEN_ROW] = ['@me', '@near', '@open'] as const;
+
+/** What the titles of the people are called, also if they are in a table of their own. */
+export function titlesIn(
+  people: People | undefined,
+  tables: readonly Table[],
+  rows: Rows,
+): ((value: string) => string) | undefined {
+  const members = tables.find(({ id }) => id === people?.members.table);
+  const refers = members?.fields.find(({ id }) => id === people?.members.title)?.refers;
+  const titles = tables.find(({ id }) => id === refers?.table);
+  const key = titles?.fields.find(({ id }) => id === refers?.field);
+  if (titles === undefined || key === undefined) return undefined;
+  const names = new Map(
+    (rows[titles.id] ?? []).map((row) => [valueOf(row, key), nameOf(titles, row)]),
+  );
+  return (value) => names.get(value) ?? '';
+}
 
 const NO_VIEWS: readonly never[] = [];
 /** The tables and their rows together, for what one says of another. */
@@ -162,6 +179,12 @@ export function library(
     if (asked === ME) return isOf(organization, user, says(field, value));
     return asked === NEAR ? near.has(says(field, value)) : value === asked;
   };
+  /** What a row is called on its own page: also by what it refers to, if that comes first. */
+  const calledOf = (table: Table, row: Row): string => {
+    const main = mainOf(table.fields);
+    const value = main === undefined ? '' : valueOf(row, main);
+    return main?.asks === 'row' && value !== '' ? says(main, value) : nameOf(table, row);
+  };
   /** The titles of the tables that have a row which refers to this one. */
   const holdersOf = (table: Table, row: Row): string[] =>
     tables
@@ -208,6 +231,7 @@ export function library(
   return {
     choicesOf,
     says,
+    calledOf,
     isThat,
     goneSays,
     wrongIn,

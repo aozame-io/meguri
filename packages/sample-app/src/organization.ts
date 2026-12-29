@@ -12,8 +12,13 @@ export const GROUPS = [
 
 /** A unit and a person can have the same number. */
 const unitWith = (id: string): string => `unit-${id}`;
-/** Read out of the rows of the tables that it is in. */
-export function organizationOf(people: People | undefined, rows: Rows): Organization {
+const asIs = (value: string): string => value;
+/** Read out of the rows of the tables that it is in. `titled` says what a title is called that is in a table of its own. */
+export function organizationOf(
+  people: People | undefined,
+  rows: Rows,
+  titled: (value: string) => string = asIs,
+): Organization {
   if (people === undefined) return NOBODY;
   const { units, members } = people;
   const { [units.table]: homes = [], [members.table]: all = [] } = rows;
@@ -25,7 +30,7 @@ export function organizationOf(people: People | undefined, rows: Rows): Organiza
   };
   const memberOf = ({ id, values }: Row): Member => {
     const { [members.name]: name = '', [members.unit]: unit = '' } = values;
-    const { [members.title]: title = '' } = values;
+    const title = titled(values[members.title] ?? '');
     return {
       id,
       name,

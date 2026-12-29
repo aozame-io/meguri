@@ -69,13 +69,13 @@ function valuesFor(
     isMade: boolean;
   },
   said: readonly Said[],
-  { by, library }: { by: string | undefined; library: Library },
+  { by, library, open }: { by: string | undefined; library: Library; open: OpenRow | undefined },
 ): Values {
   const sets = setsIn(data);
   const own = askedOf(table).map((column): [string, string] => {
     const { id, title, first } = column;
     const set = sets[id];
-    if (set !== undefined) return [id, writtenFor(column, set, { said, user: by, library })];
+    if (set !== undefined) return [id, writtenFor(column, set, { said, user: by, library, open })];
     const typed = before === undefined ? said : said.filter(({ isAsked }) => isAsked);
     const found = isMade ? undefined : saidOf(typed, title);
     const old = before === undefined ? first : (before.values[id] ?? '');
@@ -147,6 +147,7 @@ export function pressed(
       const own = valuesFor({ table, data, before, isMade: made !== undefined }, said, {
         by,
         library,
+        open,
       });
       const { fresh: rows, row: old } = all;
       if (isNew) return { fresh: [...rows, { table: table.id, values: own, by }], row: old };

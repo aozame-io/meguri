@@ -9,6 +9,7 @@ import type { Flow } from '../src/loading';
 import type { OldRun } from '../src/oldRuns';
 import type { Row } from '../src/store';
 import { keptBefore } from './before';
+import { keptWith11 } from './before11';
 import { memoryStore } from './memoryStore';
 
 setupDom();
@@ -28,7 +29,8 @@ const seeded = async () => {
   const tables = tablesOf(kept.database);
   const table = tables.find(({ title }) => title === 'Expenses');
   if (table === undefined) throw new Error('no table');
-  const [state = '', turn = ''] = table.fields.slice(-3).map(({ id }) => id);
+  const [state, turn] = table.fields.slice(-2);
+  if (state === undefined || turn === undefined) throw new Error('no columns');
   const known = { tables, library: library(tables, kept.rows) };
   /** The row after that button, and how it stands then. */
   const after = (answer: string, row: Row): { row: Row; says: string[] } => {
@@ -40,38 +42,39 @@ const seeded = async () => {
     const [put] = 'put' in next ? next.put : [];
     if (put === undefined) throw new Error('refused');
     const { values } = put.row;
-    return { row: put.row, says: [values[state] ?? '', values[turn] ?? ''] };
+    const says = [state, turn].map((field) => known.library.says(field, values[field.id] ?? ''));
+    return { row: put.row, says };
   };
   const rowWith = (title: string): Row => {
     const found = kept.rows[table.id]?.find(({ values }) => Object.values(values).includes(title));
     if (found === undefined) throw new Error(`no row ${title}`);
     return found;
   };
-  return { kept, table, after, rowWith, amount: table.fields[4]?.id ?? '' };
+  return { kept, table, tables, after, rowWith, amount: table.fields[4]?.id ?? '' };
 };
 
 test('it goes from one to the next, by what stands in the row', async () => {
   const { after, rowWith, amount } = await seeded();
   const book = rowWith('Book on type');
-  expect(after('Approve', book).says).toEqual(['Approved', '']);
+  expect(after('Approve', book).says).toEqual(['Approved', '—']);
   const first = after('Approve', { ...book, values: { ...book.values, [amount]: '500' } });
   expect(first.says).toEqual(['Waits for approval', 'Director']);
-  expect(after('Approve', first.row).says).toEqual(['Approved', '']);
-  // Who asked for it gets it back, and it begins anew
+  expect(after('Approve', first.row).says).toEqual(['Approved', '—']);
+  // Who asked for it has it now, and it begins anew
   const back = after('Send back', first.row);
-  expect(back.says).toEqual(['Sent back', 'Ken Ito']);
+  expect(back.says).toEqual(['Sent back', '—']);
   expect(after('Ask again', back.row).says).toEqual(['Waits for approval', 'Team lead']);
 });
 
 test('all of its flows are right, and nothing in them is of a kind of its own', async () => {
-  const { kept, table } = await seeded();
+  const { kept, table, tables } = await seeded();
   const [{ STEPS }, { rulesOfFlow }] = await Promise.all([
     import('../src/flow'),
     import('../src/flowRules'),
   ]);
   Object.values(kept.flows).forEach(({ drawing }) => {
     const way = workflowOf(drawing);
-    expect(rulesOfFlow(table.fields, [table]).check?.(way)).toEqual([]);
+    expect(rulesOfFlow(table.fields, tables).check?.(way)).toEqual([]);
     expect(way.steps.filter(({ kind }) => !STEPS.some(({ name }) => name === kind))).toEqual([]);
   });
 });
@@ -92,7 +95,7 @@ test('it is one flow, and the row says where it waits', async () => {
 });
 
 test('flows of version 10, one for each button, become one that does the same', async () => {
-  const { store } = memoryStore();
+  const { store, design, columns, tables } = await keptWith11();
   const [{ load }, { splitFor }, { longWay, urgentWay }, { asDrawings, asForms }, meguri, form] =
     await Promise.all([
       import('../src/loading'),
@@ -102,14 +105,9 @@ test('flows of version 10, one for each button, become one that does the same', 
       import('meguri/preact'),
       import('../src/form'),
     ]);
-  const { database } = await load(store);
-  const { tablesOf } = await import('../src/tables');
-  const table = tablesOf(database).find(({ title }) => title === 'Expenses');
-  const design = await store.readDesign();
-  if (design === undefined || table === undefined) throw new Error('nothing was kept');
-  const [state = '', turn = '', comment = ''] = table.fields.slice(-3).map(({ id }) => id);
+  const table = tables.expenses;
   const split = splitFor(table, {
-    columns: { state, turn, comment, by: table.fields[2]?.id ?? '', isAsked: true },
+    columns,
     ways: [longWay(table.id), urgentWay(table.id)],
     ids: { approve: 'yes', back: 'back', again: 'again', check: 'check', progress: 'progress' },
   });
@@ -156,10 +154,11 @@ test('flows of version 10, one for each button, become one that does the same', 
     { flow: 'ask', answer: 'Now' },
   ]);
   expect(buttonsOn('check')).toEqual(
-    ['Approve', 'Send back', 'Ask again'].map((answer) => ({
+    ['Approve', 'Send back', 'Ask again'].map((answer, i) => ({
       flow: 'ask',
       answer,
-      when: 'Assigned to',
+      // What is sent back is with whom has asked for it
+      when: i === 2 ? 'Requested by' : 'Assigned to',
       whenIs: '@me',
     })),
   );

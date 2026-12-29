@@ -11,7 +11,6 @@ import { More } from './more';
 import { Head, type PartProps } from './part';
 import type { Seen } from './rowsPart';
 import { SavedBy } from './savedBy';
-import { nameOf } from './tables';
 import { EDIT, say } from './words';
 
 type Props = PartProps & {
@@ -42,7 +41,7 @@ export function Record({ seen, user, kept, tables, library, hrefFor, back }: Pro
         <Empty title={say('It is no longer there.', 'もうありません。')} />
       </>
     );
-  const name = nameOf(table, row);
+  const name = library.calledOf(table, row);
   const known = { user, kept, tables, library };
   if (isEdited)
     return (
