@@ -12,8 +12,8 @@
   "devDependencies": {
     "@meguri-dev/aws-icons": "workspace:*",
     "@okeru/pwa": "0.1.0-alpha.6",
-    "@najimu/theme": "0.2.0-alpha.3",
-    "@najimu/ui": "0.2.0-alpha.3",
+    "@najimu/theme": "0.2.0-alpha.5",
+    "@najimu/ui": "0.2.0-alpha.5",
     "@okeru/webview": "0.1.0-alpha.6",
     "mathjax-full": "3.2.2",
     "meguri": "workspace:*",
