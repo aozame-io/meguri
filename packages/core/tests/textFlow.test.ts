@@ -136,9 +136,12 @@ test('both kinds of files keep it, and say nothing of a usual text', async () =>
   );
   read.forEach(({ textLook }) => expect(textLook).toMatchObject(change));
   formats.forEach((format) => {
-    expect(writeDiagram(holding({}), format)).not.toMatch(
-      /justif|case|underlineAs|meguriUnderline|gap|long|maxLines/iu,
+    // Without the ids, which are made of any letters
+    const written = writeDiagram(holding({}), format).replaceAll(
+      /\b(?:id|parent)="[^"]*"|"(?:id|parent)":\s*"[^"]*"/gu,
+      '',
     );
+    expect(written).not.toMatch(/justif|case|underlineAs|meguriUnderline|gap|long|maxLines/iu);
   });
 });
 
