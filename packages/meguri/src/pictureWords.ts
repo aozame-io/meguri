@@ -2,6 +2,8 @@ import type { FilmWay, Fit, Sides, ToneWay } from '@meguri-dev/core/internal';
 
 /** What the editor says about how a picture lies in its shape, in each language. */
 export type PictureWords = {
+  /** Other words that find the button for pictures in the list of shapes. */
+  pictureFinds: string;
   inShape: string;
   pictureFit: string;
   /** `whole` shows all of the picture. */
@@ -27,6 +29,7 @@ export type PictureWords = {
 
 export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> = {
   en: {
+    pictureFinds: 'image photo movie film icon logo',
     inShape: 'Picture',
     pictureFit: 'Fit',
     fits: { whole: 'Show all of it', cover: 'Fill the frame', stretch: 'Stretch' },
@@ -52,6 +55,7 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     filmTooLarge: 'The video is too large. It can have up to 20 MB.',
   },
   ja: {
+    pictureFinds: '写真 イメージ ビデオ ムービー ロゴ アイコン',
     inShape: '画像',
     pictureFit: '収め方',
     fits: { whole: '全体を入れる', cover: '枠いっぱい', stretch: '引き伸ばす' },
@@ -72,6 +76,7 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     filmTooLarge: '動画が大きすぎます。20 MB まで入れられます。',
   },
   zh: {
+    pictureFinds: '图像 照片 影片 徽标 图标',
     inShape: '图片',
     pictureFit: '适应方式',
     fits: { whole: '显示全部', cover: '填满边框', stretch: '拉伸' },

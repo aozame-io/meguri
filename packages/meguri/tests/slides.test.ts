@@ -70,6 +70,21 @@ test('in the show, a press on the slide goes on, and nothing beside the slide is
   expect(at()).toBe('2 of 3: Two');
 });
 
+test('a button in the bar starts the show at the open slide, and is only there with slides', async () => {
+  await open();
+  const button = 'button[title="Present the pages"]';
+  expect(all(button)).toHaveLength(0);
+  clear();
+  await open({ defaultDiagram: deck });
+  await click('Slide 2: Two');
+  one(button).click();
+  await flush();
+  const at = 'dialog[aria-label="Present the pages"] [role="group"] [role="status"]';
+  await waitFor(() => one(at).textContent === '2 of 3: Two');
+  await click('End');
+  await waitFor(() => all(at).length === 0);
+});
+
 /** The names in the File menu. */
 const offered = (): string[] =>
   all('button, [role="menuitem"]').map(({ textContent }) => textContent.trim());

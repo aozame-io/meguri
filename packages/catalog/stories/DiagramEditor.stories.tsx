@@ -112,7 +112,7 @@ export const LargeAsText: Story = {
   play: inEnglish(plays.fitTexts),
 };
 
-/** A shape gets another form in the format panel, and keeps its place, its text, its lines and its colors. */
+/** A shape gets another form from the menu of a right click or in the format panel, and keeps its place, its text, its lines and its colors. */
 export const ChangeOfShape: Story = {
   args: { label: 'Another shape', defaultDiagram: samples.fromText },
   play: inEnglish(plays.changeForm),

@@ -22,6 +22,8 @@ export async function askFirst(
   const coords = { clientX: left + width * across, clientY: top + height * down };
   await userEvent.pointer({ keys: '[MouseRight]', target: thing, coords });
   const menu = within(await canvas.findByRole('menu', { name: 'What to do here' }));
-  await userEvent.click(await menu.findByRole('menuitem', { name: item }));
+  // Some have a shortcut after their name
+  const name = (said: string): boolean => said.startsWith(item);
+  await userEvent.click(await menu.findByRole('menuitem', { name }));
   return drawing;
 }

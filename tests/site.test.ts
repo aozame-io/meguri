@@ -22,13 +22,20 @@ test('ある行き先は通す', () => {
     '/meguri/editor',
     '../editor#開くと保存',
     '/meguri/app/',
+    '/meguri/app/?path=/story/a--b',
     'https://a.example/b',
   ];
   expect(dead(there.map(link).join(''))).toEqual([]);
 });
 
 test('無いページ、無い見出し、無いフォルダを見つける', () => {
-  const missing = ['/meguri/gone', '/meguri/editor#gone', '#gone', '/meguri/demo/gone/'];
+  const missing = [
+    '/meguri/gone',
+    '/meguri/editor#gone',
+    '#gone',
+    '/meguri/demo/gone/',
+    '/meguri/gone/?a',
+  ];
   expect(dead(missing.map(link).join(''))).toHaveLength(missing.length);
 });
 

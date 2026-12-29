@@ -1,5 +1,6 @@
 /** Where the field for a text stands on the screen, and the buttons beside it. */
 import { add, type Box, type Point } from '../canvas/geometry';
+import { toScreen } from '../canvas/view';
 import { besideLine } from '../lines/route';
 import type { TextLook, Thing } from '../model';
 import { textBox } from '../shapes/place';
@@ -34,16 +35,31 @@ export function placeOf(editor: Editor, thing: Thing): Place | undefined {
   };
 }
 
+/** Where a shape begins on the screen, from the top of the drawing. */
+export function topOf(editor: Editor, id: string): number | undefined {
+  const box = editor.scene().placed.get(id)?.box;
+  return box === undefined ? undefined : toScreen(editor.state().view, box).y;
+}
+
 const GAP = 8;
-/** Puts the buttons over the field, or under it where there is no room, and never out of the drawing. */
-export function putBeside(bar: HTMLElement, field: HTMLElement, host: HTMLElement): void {
+/** From a text so far below the top of its shape, the buttons would be too far away there. */
+const FAR = 160;
+/** Puts the buttons over the shape, over the field in a high one, or under it where there is no room, and never out of the drawing. */
+export function putBeside(
+  bar: HTMLElement,
+  field: HTMLElement,
+  host: HTMLElement,
+  shapeTop: number | undefined,
+): void {
   const [whole, own, from] = [host, field, bar.offsetParent ?? host].map((one) =>
     one.getBoundingClientRect(),
   );
   if (whole === undefined || own === undefined || from === undefined) return;
   bar.style.maxWidth = `${String(whole.width - 2 * GAP)}px`;
   const { offsetWidth: wide, offsetHeight: high } = bar;
-  const over = own.top - high - GAP;
+  const top = whole.top + (shapeTop ?? Infinity);
+  const isNear = top < own.top && own.top - top < FAR && top - high - GAP >= whole.top + GAP;
+  const over = (isNear ? top : own.top) - high - GAP;
   const under = Math.min(own.bottom + GAP, whole.bottom - high - GAP);
   const x = Math.max(whole.left + GAP, Math.min(own.left, whole.right - wide - GAP));
   const y = over >= whole.top + GAP ? over : under;

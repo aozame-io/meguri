@@ -54,8 +54,7 @@ export async function dressSlides({ canvas, userEvent }: Steps): Promise<void> {
 export async function showSlides({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(2));
-  await userEvent.click(await canvas.findByTitle('File'));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Present the pages' }));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Present the pages' }));
   const window = within(await canvas.findByRole('dialog', { name: 'Present the pages' }));
   await waitFor(() => expect(window.getByText('1 of 3: Slide 1')).toBeInTheDocument());
   await userEvent.click(window.getByRole('application', { name: 'Drawing' }));

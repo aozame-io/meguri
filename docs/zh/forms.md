@@ -2,7 +2,7 @@
 
 在处理申请的应用中，用户会自己制作表单，并决定由谁审批。本指南用 `meguri` 的部件制作其中的三个部分：通过拖放组成的表单、填写答案的页面，以及申请所经过的流程。
 
-> `meguri` 还没有发布到 npm。[可以在这里试用本指南的应用](https://aozame-io.github.io/meguri/demo/forms/)。
+> `meguri` 还没有发布到 npm。可以在这里试用各个部件：[制作表单](https://aozame-io.github.io/meguri/demo/catalog/?path=/story/diagrams-workflow--form-building)、[填写表单](https://aozame-io.github.io/meguri/demo/catalog/?path=/story/diagrams-workflow--filling-in)、[走审批流程](https://aozame-io.github.io/meguri/demo/workflow/)。
 
 `DiagramEditor` 自带工具栏和面板。这里由应用提供这些部分，只使用其中的图：
 
@@ -309,9 +309,3 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `stage`                                  | 编辑器能做的其他一切，与 [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) 相同。图出现在页面上之前为 `undefined` |
 
 `StepButton` 接受 `canvas`、种类名称 `kind`、`className`，以及按钮上的内容。 按下按钮就会放入该步骤。传入 `onPress` 时改为执行你的操作（例如先展示这个步骤是什么），再用 `add(kind)` 放入；拖动仍照常可用。
-
-## 完整的应用
-
-[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) 是包含以上全部内容的 React 应用，外观使用 Najimu：可以制作表单、查看各种宽度下的样子、提交申请并完成审批。
-
-[`examples/form-maker`](https://github.com/aozame-io/meguri/tree/main/examples/form-maker) 是只做表单的示例，可以设置输入检查、按答案显示和多页。[在这里试用](https://aozame-io.github.io/meguri/demo/form-maker/)。

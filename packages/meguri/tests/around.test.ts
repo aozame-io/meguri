@@ -23,6 +23,7 @@ import {
   said,
   shape,
   thing,
+  titleOf,
 } from './editorStage';
 
 setupDom();
@@ -37,7 +38,7 @@ const asides = (): (string | null)[] =>
 const item = async (name: string, title: string): Promise<void> => {
   await click(name);
   all('button')
-    .find((el) => el.textContent.trim() === title)
+    .find((el) => titleOf(el) === title)
     ?.click();
   await flush();
 };

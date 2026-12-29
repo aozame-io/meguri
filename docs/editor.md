@@ -659,7 +659,7 @@ those outside of one. When a screen in it is copied, or another one is added, th
 A line that leads to a section goes back to the screen that was seen last in it, and before any was seen to its “screen to begin with”, or
 else to the first one. That is how tabs work in many apps.
 
-To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel. It keeps its
+To make another shape of one that is on the page, choose it and press “Change the shape” in the format panel or in the menu of a right click. It keeps its
 place, its size, its text, its lines, and the look that was given to it. Several can be changed at once. Containers,
 tables, texts and pictures stay what they are.
 
@@ -1874,7 +1874,7 @@ An app gets the same file from [`drawPptx`](#a-picture-without-the-editor).
 ## Presenting the pages
 
 “Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
-as there is room. The button there fills the screen too, where the browser can do that.
+as there is room. With slides, the button “Present” in the bar does the same. The button there fills the screen too, where the browser can do that.
 
 - The right arrow, Page Down and Space go on to the next page, the left arrow, Page Up and Shift+Space back. Home and End
   go to the first and the last. Esc ends it.
@@ -1894,7 +1894,7 @@ of `@meguri-dev/core` does the same.
 
 ## The keyboard
 
-Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing.
+Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing. The menus and the list of Ctrl+K show the keys beside what they do.
 
 | Key                        | What it does                                                                                   |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |

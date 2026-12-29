@@ -33,6 +33,7 @@ import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useDetails } from './useDetails';
+import { useForms } from './useForms';
 import { useLoaded } from './useLoaded';
 import { roomClasses, useRoom } from './useRoom';
 import { wordsOf } from './words';
@@ -46,7 +47,7 @@ import s from './diagram.module.css';
  */
 export function DiagramEditor(props: DiagramEditorProps) {
   const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false } = props;
-  const { className, paper = 'theme' } = props;
+  const { className, paper = 'theme', scenario } = props;
   const locale = useLocale(props.locale);
   const words = { ...wordsOf(locale, props.words), offers: { ...props, locale } };
   const helpId = useId();
@@ -58,6 +59,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   // How often it was asked for since it was opened: again puts the focus back into its field
   const [searches, setSearches] = useState(0);
   const [mapped, setMapped] = useState(false);
+  const forms = useForms(setPanels, props.workflow === undefined);
   const [asked, setAsked] = useState<MenuAsked | undefined>(undefined);
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
@@ -120,17 +122,13 @@ export function DiagramEditor(props: DiagramEditorProps) {
     setStage(made);
     const room = roomAround(host);
     if (room.narrow) setPanels({ ...NARROW_PANELS, ...room });
-    return () => {
-      made.destroy();
-    };
+    return () => made.destroy();
   }, []);
   useRoom(stage, hostRef, panels, setPanels);
+  const whitePaper = paper === 'white';
   useEffect(() => {
-    stage?.editor.set({ fixed: readOnly, whitePaper: paper === 'white' });
-  }, [stage, readOnly, paper]);
-  useEffect(() => {
-    stage?.editor.set({ scenario: props.scenario });
-  }, [stage, props.scenario]);
+    stage?.editor.set({ fixed: readOnly, whitePaper, scenario });
+  }, [stage, readOnly, whitePaper, scenario]);
   useEffect(() => {
     const now = latestRef.current;
     // hono/jsx runs an effect again though nothing it names has changed
@@ -163,9 +161,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const save = async (...wanted: Wanted): Promise<void> => {
     if (stage !== undefined) setFailed(await download(stage, { name, words }, ...wanted));
   };
-  const toggle = (which: 'shapes' | 'format' | 'comments' | 'inspect' | 'text'): void => {
+  const toggle = (which: Parameters<typeof toggled>[1]): void =>
     setPanels((before: Panels) => toggled(before, which));
-  };
   /** Where the list lies over the drawing, it makes way for what was just put there. */
   const added = (by?: ClickEvent): void => {
     // After a press the next key is for the new shape. Who uses the keyboard stays in the list
@@ -261,6 +258,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           items={props.menuItems}
           templates={readOnly ? undefined : templates}
           actions={actions}
+          onForms={forms.show}
           onFailed={setFailed}
         />
         <OverCanvas
@@ -284,6 +282,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             commenting={commenting}
             onDownload={save}
             onText={() => toggle('text')}
+            forms={forms}
           />
         )}
       </div>

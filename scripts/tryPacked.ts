@@ -9,8 +9,6 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import makerExample from '../examples/form-maker/package.json' with { type: 'json' };
-import formsExample from '../examples/forms/package.json' with { type: 'json' };
 import example from '../examples/react/package.json' with { type: 'json' };
 import flowExample from '../examples/workflow/package.json' with { type: 'json' };
 import root from '../package.json' with { type: 'json' };
@@ -24,7 +22,7 @@ type Framework = keyof typeof JSX;
 const FRAMEWORKS = ['react', 'preact', 'hono'] as const satisfies Framework[];
 
 const plan = (framework: Framework): string => `/** @jsxImportSource ${JSX[framework]} */
-import { DiagramEditor, diagramFromText, DiagramView } from 'meguri/${framework}';
+import { DiagramCanvas, DiagramEditor, diagramFromForm, diagramFromText, DiagramView, FormFields, formOf, StepButton, useCanvas } from 'meguri/${framework}';
 
 const drawing = diagramFromText('flowchart LR\\n  a[Cart] --> b[Pay]');
 const steps = [{ name: 'approval', title: 'Approval' }];
@@ -36,6 +34,19 @@ export const Plan = () => (
   />
 );
 export const Seen = () => <DiagramView label="Order" diagram={drawing} states={{ a: { fill: '#d5e8d4', says: 'Done' } }} onPress={({ id }) => { location.hash = id; }} />;
+
+const form = diagramFromForm([{ id: 'who', kind: 'approval', text: 'Who' }], { steps });
+export const Maker = () => {
+  const canvas = useCanvas();
+  return (
+    <>
+      <StepButton canvas={canvas} kind="approval">Add</StepButton>
+      <DiagramCanvas label="Form" canvas={canvas} defaultDiagram={form} workflow={{ steps }} content={({ text }) => <b>{text}</b>} />
+      <FormFields form={formOf(form)}>{({ text }) => <label>{text}</label>}</FormFields>
+      <button onClick={canvas.remove}>{canvas.chosen?.text}</button>
+    </>
+  );
+};
 `;
 
 /** Run without a bundler, which takes another way through `exports`. By Bun: what breaks only in Node does not show here. */
@@ -132,8 +143,6 @@ async function tryApps(app: string): Promise<void> {
 const EXAMPLES = {
   react: example,
   workflow: flowExample,
-  forms: formsExample,
-  'form-maker': makerExample,
 } as const;
 /** An app of `examples/`, with its own Vite. `--bun`, as the command of Vite would look for Node. */
 async function tryExample(
@@ -185,12 +194,7 @@ try {
   await install(app, ours);
   await tryApps(app);
   await tryCatalog(app);
-  await Promise.all([
-    tryExample(app, ours, 'react'),
-    tryExample(app, ours, 'workflow'),
-    tryExample(app, ours, 'forms'),
-    tryExample(app, ours, 'form-maker'),
-  ]);
+  await Promise.all([tryExample(app, ours, 'react'), tryExample(app, ours, 'workflow')]);
   console.log('固めた 3 つは、空のプロジェクトで動きました');
 } finally {
   await rm(app, { recursive: true, force: true });

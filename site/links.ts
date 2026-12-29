@@ -29,13 +29,16 @@ export function joinCjkLines(tokens: { type: string; content: string }[]): void 
   });
 }
 
+/** `?` のあと（カタログで開くストーリーなど）は見ない */
+const LINK = /<a [^>]*?href="([^"#?]*)(?:\?[^"#]*)?(?:#([^"]+))?"/gu;
+
 /** ガイドのページ（パス → HTML）にある、行き先の無いリンク。`places` は、ガイドのほかに指してよいフォルダ */
 export function deadLinks(
   pages: ReadonlyMap<string, string>,
   { base, places }: { base: string; places: readonly string[] },
 ): string[] {
   const dead = Array.from(pages, ([page, html]) =>
-    [...html.matchAll(/<a [^>]*?href="([^"#]*)(?:#([^"]+))?"/gu)].flatMap(([, path = '', hash]) => {
+    [...html.matchAll(LINK)].flatMap(([, path = '', hash]) => {
       if (/^[a-z]+:/iu.test(path)) return [];
       const from = path === '' ? page : posix.join(posix.dirname(page), path);
       const site = path.startsWith(base) ? path.slice(base.length) : from;

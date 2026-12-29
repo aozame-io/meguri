@@ -233,6 +233,12 @@ const isKnown = (known: string, words: readonly string[], asked: readonly string
   );
 const wordsIn = (known: string): string[] => known.split(/[\s/（(:]+/u);
 
+/** Whether something with these words goes by what was typed. */
+export function goesBy(wanted: string, names: string): boolean {
+  const known = folded(names);
+  return isKnown(known, wordsIn(known), askedIn(wanted));
+}
+
 /** The shapes that go by what was typed: by their name, by what they are used for, or by their English name. */
 export function shapesFor(wanted: string, words: DiagramWords): string[] {
   const asked = askedIn(wanted);

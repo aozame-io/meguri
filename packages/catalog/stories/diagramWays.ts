@@ -2,6 +2,7 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { openFormat, unfold, type Steps } from './diagramPanels';
 /** What the stories of following lines and of looking for shapes do. */
+import { changeForm } from './diagramReform';
 import { pressTool } from './pressTool';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
@@ -100,7 +101,8 @@ async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
   // “Order and groups” in the bar has some of the same
   const item = async (name: string): Promise<HTMLElement> => {
     const menu = await canvas.findByRole('menu', { name: 'What to do here' });
-    return within(menu).findByRole('menuitem', { name });
+    // Some have a shortcut after their name
+    return within(menu).findByRole('menuitem', { name: (said) => said.startsWith(name) });
   };
   await ask(first);
   await userEvent.click(await item('Copy the look'));
@@ -170,19 +172,6 @@ async function chooseTable({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.clear(room);
   await userEvent.type(room, '12{Enter}');
   await expect(room).toHaveValue(12);
-}
-
-/** Makes a hexagon of “Pack it”, which comes after the container and what is in front of it there. */
-async function changeForm({ canvas, userEvent }: Steps): Promise<void> {
-  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
-  drawing.focus();
-  await userEvent.keyboard('{Enter}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
-  const part = within(await canvas.findByRole('region', { name: 'Shape' }));
-  await userEvent.click(part.getByRole('button', { name: 'Change the shape' }));
-  await userEvent.click(await part.findByRole('button', { name: 'Hexagon' }));
-  await waitFor(() => expect(canvas.getByText(/^Hexagon “Pack it”/u)).toBeInTheDocument());
 }
 
 /** Shows the pages to others, and goes on to the second and back. There it chooses the first shape. */
