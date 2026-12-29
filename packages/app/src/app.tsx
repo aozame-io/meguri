@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { aws } from '@meguri-dev/aws-icons';
-import { Button, Menu, MenuItem, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
+import { Button, InlineEdit, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import type { Pwa } from '@okeru/pwa';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, type Diagram } from 'meguri/preact';
@@ -9,10 +9,12 @@ import { DiagramEditor, type Diagram } from 'meguri/preact';
 import { useEffect, useState } from '#jsx';
 
 import { Asking } from './asking';
+import { DrawingList } from './drawingList';
 import { formOf } from './format';
-import { CATALOGS, keep, kept, OPEN_SHAPES } from './kept';
+import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { platform } from './platform';
-import type { Session } from './session';
+import type { Session } from './sessionState';
+import type { Shelf } from './shelf';
 import type { Language, Words } from './words';
 
 import s from './app.module.css';
@@ -21,6 +23,8 @@ export type AppProps = {
   language: Language;
   words: Words;
   session: Session;
+  /** Where the app keeps the drawings. Missing where it keeps none. */
+  shelf?: Shelf;
   /** Whether it can be installed, or has a newer version. */
   pwa: Pick<Pwa, 'get' | 'subscribe' | 'install' | 'update'>;
 };
@@ -34,14 +38,15 @@ function onKey(session: Session, event: KeyboardEvent): void {
   // On the drawing the editor has saved already
   if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
   const key = event.key.toLowerCase();
-  if (key === 's') void (event.shiftKey ? session.saveAs() : session.save());
+  if (key === 's' && !session.state().atList)
+    void (event.shiftKey ? session.saveAs() : session.save());
   else if (key === 'o' && !event.shiftKey) session.open();
   else return;
   event.preventDefault();
 }
 
 /** The app: the name of the file and what is done with it, above the editor. */
-export function App({ language, words, session, pwa }: AppProps) {
+export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
   const [explained, setExplained] = useState(false);
   const [catalogUrls, setCatalogUrls] = useState(() => kept(CATALOGS) ?? []);
@@ -49,18 +54,27 @@ export function App({ language, words, session, pwa }: AppProps) {
   /** The file whose note was closed. */
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
-  const { name, opened, edited, question, failed, recent } = state;
+  const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
+  /** Nobody else keeps it. */
+  const isOwn = inFile || state.kept === false;
+  const isWaiting = edited && isOwn;
   const { way, ready } = browser;
-  const title = name ?? words.untitled;
+  const title = atList ? words.drawings : (name ?? words.untitled);
 
   useEffect(() => {
-    document.title = `${edited ? '• ' : ''}${title} – ${words.app}`;
-  }, [edited, title, words]);
+    document.title = `${isWaiting ? '• ' : ''}${title} – ${words.app}`;
+  }, [isWaiting, title, words]);
+  useEffect(() => keepOpen(current), [current]);
   useEffect(() => {
     session.watch(setState);
+    // It may have gone on since this was drawn first
+    setState(session.state());
     const keys = (event: KeyboardEvent): void => onKey(session, event);
     const leave = (event: BeforeUnloadEvent): void => {
-      if (session.state().edited) event.preventDefault();
+      if (!session.state().edited) return;
+      event.preventDefault();
+      // While the reader answers, what the app keeps itself is kept
+      void session.keep();
     };
     addEventListener('keydown', keys);
     addEventListener('beforeunload', leave);
@@ -79,31 +93,43 @@ export function App({ language, words, session, pwa }: AppProps) {
     <UiProvider locale={language} theme="system" words={WORDS}>
       <main className={s['app']}>
         <header className={s['head']}>
-          <h1 className={s['name']}>{title}</h1>
+          <h1 className={s['name']}>
+            {atList || inFile ? (
+              title
+            ) : (
+              <InlineEdit
+                label={words.name}
+                value={name ?? ''}
+                placeholder={words.untitled}
+                editLabel={() => words.rename}
+                onSave={(next) => session.rename(next)}
+              />
+            )}
+          </h1>
           <span className={s['edited']} role="status">
-            {edited ? words.edited : ''}
+            {isWaiting ? words.edited : !inFile && state.kept === true ? words.kept : ''}
           </span>
+          {atList || shelf === undefined ? null : (
+            <Button quiet onClick={() => session.list()}>
+              {words.list}
+            </Button>
+          )}
           <Button quiet onClick={() => session.create()}>
             {words.create}
           </Button>
           <Button quiet onClick={() => session.open()}>
             {words.open}
           </Button>
-          {recent.length === 0 ? null : (
-            <Menu label={words.recent} align="end">
-              {recent.map((file, at) => (
-                // Two in different folders may have the same name
-                // eslint-disable-next-line react/no-array-index-key
-                <MenuItem key={at} title={file.name} onClick={() => session.reopen(file)} />
-              ))}
-            </Menu>
+          {atList ? null : (
+            <Button quiet onClick={() => void session.save()}>
+              {inFile ? words.save : words.saveFile}
+            </Button>
           )}
-          <Button quiet onClick={() => void session.save()}>
-            {words.save}
-          </Button>
-          <Button quiet onClick={() => void session.saveAs()}>
-            {words.saveAs}
-          </Button>
+          {inFile ? (
+            <Button quiet onClick={() => void session.saveAs()}>
+              {words.saveAs}
+            </Button>
+          ) : null}
           {way === 'prompt' ? (
             <Button tone="primary" onClick={() => void pwa.install()}>
               {words.install}
@@ -116,7 +142,7 @@ export function App({ language, words, session, pwa }: AppProps) {
             </Button>
           ) : null}
           {/* It loads the page anew, without the file. With one open, the next start brings the new version */}
-          {ready && name === undefined && !edited ? (
+          {ready && (atList || (name === undefined && current === undefined && !edited)) ? (
             <Button tone="primary" onClick={() => pwa.update()}>
               {words.update}
             </Button>
@@ -135,27 +161,31 @@ export function App({ language, words, session, pwa }: AppProps) {
             {opened.markdown.blocks.length === 0 ? words.bareMarkdown : words.markdown}
           </Notice>
         )}
-        <DiagramEditor
-          className={s['editor']}
-          label={title}
-          name={title.replace(/\.[a-z]+$/iu, '')}
-          diagram={opened}
-          onChange={(diagram) => session.edit(diagram)}
-          onOpen={() => session.open()}
-          onSave={() => void session.save()}
-          formulas={mathjax}
-          iconSets={ICON_SETS}
-          {...(openShapes && { defaultOpenShapes: openShapes })}
-          onOpenShapesChange={(names) => {
-            setOpenShapes(names);
-            keep(OPEN_SHAPES, names);
-          }}
-          catalogUrls={catalogUrls}
-          onCatalogUrlsChange={(urls) => {
-            setCatalogUrls(urls);
-            keep(CATALOGS, urls);
-          }}
-        />
+        {atList && shelf !== undefined ? (
+          <DrawingList entries={entries} words={words} session={session} shelf={shelf} />
+        ) : (
+          <DiagramEditor
+            className={s['editor']}
+            label={title}
+            name={title.replace(/\.[a-z]+$/iu, '')}
+            diagram={opened}
+            onChange={(diagram) => session.edit(diagram)}
+            onOpen={() => session.open()}
+            onSave={() => void session.save()}
+            formulas={mathjax}
+            iconSets={ICON_SETS}
+            {...(openShapes && { defaultOpenShapes: openShapes })}
+            onOpenShapesChange={(names) => {
+              setOpenShapes(names);
+              keep(OPEN_SHAPES, names);
+            }}
+            catalogUrls={catalogUrls}
+            onCatalogUrlsChange={(urls) => {
+              setCatalogUrls(urls);
+              keep(CATALOGS, urls);
+            }}
+          />
+        )}
         {question === undefined ? null : (
           <Asking kind={question.kind} words={words} session={session} />
         )}

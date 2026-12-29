@@ -29,10 +29,11 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/aws-icons": "workspace:*",
+        "@najimu/icons": "0.2.0-alpha.3",
         "@najimu/theme": "0.2.0-alpha.3",
         "@najimu/ui": "0.2.0-alpha.3",
-        "@okeru/pwa": "0.1.0-alpha.6",
-        "@okeru/webview": "0.1.0-alpha.6",
+        "@okeru/pwa": "0.1.0-alpha.7",
+        "@okeru/webview": "0.1.0-alpha.7",
         "mathjax-full": "3.2.2",
         "meguri": "workspace:*",
         "preact": "11.3.0",
@@ -197,9 +198,9 @@
 
     "@nodelib/fs.walk": ["@nodelib/fs.walk@1.2.8", "", { "dependencies": { "@nodelib/fs.scandir": "2.1.5", "fastq": "^1.6.0" } }, "sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg=="],
 
-    "@okeru/pwa": ["@okeru/pwa@0.1.0-alpha.6", "", { "bin": { "okeru": "dist/cli.js" } }, "sha512-Uo030tHksxt+ZhflxX9iNndmUczkfhFntpjL7LUgalFsQx1VxCxsdJqMgpesCY8r5HmVCgVrOkwy/+HNUaIdzA=="],
+    "@okeru/pwa": ["@okeru/pwa@0.1.0-alpha.7", "", { "bin": { "okeru": "dist/cli.js" } }, "sha512-FaI4NopMTXju21ek8HpCb0E6D1ZSZgZHZLuPbl8GSbsmTslW372zx96vxdPqmoPcZld1jvBiQQTNYoB99lrHEg=="],
 
-    "@okeru/webview": ["@okeru/webview@0.1.0-alpha.6", "", { "bin": { "okeru-webview": "dist/cli.js" } }, "sha512-k4GK6Vaaia2B6oGf9pC5Q44apVXXtOTQ4bBGgrxkLJh4KuepgnCm8mf+9ZAfPxxF1dKCn+y7qYXoqCNzc60ZNw=="],
+    "@okeru/webview": ["@okeru/webview@0.1.0-alpha.7", "", { "bin": { "okeru-webview": "dist/cli.js" } }, "sha512-XBHeCQgSRtAR6egLUlb4FzbatT120WBYr1TCWHkyfVp00cqCIULNZCCTU6zaqpY4F9ohMrRb4Bh9hriw/GEdBw=="],
 
     "@oxc-parser/binding-android-arm-eabi": ["@oxc-parser/binding-android-arm-eabi@0.162.0", "", { "os": "android", "cpu": "arm" }, "sha512-zQPzW27l3cG4C35bgQRErvfJnpeeO3A0Aj8raXQMH7619SS+Wjlg+m3hB2QQXGPrGP+ea3ZyAI9YLwXcwP3aBA=="],
 

@@ -1,4 +1,7 @@
-/** The drawing that is open, and the file it belongs to. The window around the editor (app.tsx) shows its state. */
+/**
+ * The drawing that is open. The app keeps it by itself (shelf.ts), and a file it belongs to is only written by “Save”. The
+ * window around the editor (app.tsx) shows its state.
+ */
 import { DiagramError, newDiagram, readDiagram, type Diagram } from 'meguri/preact';
 
 import {
@@ -12,133 +15,169 @@ import {
   type OpenedFile,
   type Place,
 } from './disk';
-import type { Drafts } from './drafts';
-import { formOf, savedName, textFor } from './format';
+import { formOf, sameForm, savedName, textFor } from './format';
 import type { FileHandle } from './platform';
-import type { Recent } from './recent';
+import type { Session, State } from './sessionState';
+import { entryOf, type Entry, type Shelf } from './shelf';
+import { createSlot } from './slot';
 import type { Words } from './words';
-
-/** What the reader is asked before something is lost. */
-type Question = { kind: 'discard' | 'overwrite'; yes: () => void };
-type Failure = 'notOpened' | 'gone' | 'newer' | 'notSaved';
-
-type State = {
-  /** The name of the file; missing for a new drawing. */
-  readonly name: string | undefined;
-  /** The drawing as it was opened. The editor keeps the edits. */
-  readonly opened: Diagram;
-  readonly edited: boolean;
-  readonly question: Question | undefined;
-  readonly failed: Failure | undefined;
-  /** The files that were open last, the last one first. */
-  readonly recent: readonly FileHandle[];
-};
-
-export type Session = {
-  state: () => State;
-  /** Calls this with every new state from now on. */
-  watch: (listener: (state: State) => void) => void;
-  /** The editor has another drawing now. */
-  edit: (diagram: Diagram) => void;
-  create: () => void;
-  open: () => void;
-  /** Opens one of the files that were open last. */
-  reopen: (handle: FileHandle) => void;
-  /** Opens the file the app was started with. */
-  launch: (handle: FileHandle) => void;
-  save: () => Promise<void>;
-  saveAs: () => Promise<void>;
-  answer: (yes: boolean) => void;
-  /** Saves what would be lost, and then goes on with what the question was about. */
-  saveFirst: () => Promise<void>;
-  /** Keeps what is not saved at once: the app may be ended any moment. */
-  keep: () => void;
-  /** Brings back what was not saved when the app ended. */
-  restore: () => Promise<void>;
-  /** Takes the message about a file away. */
-  dismiss: () => void;
-};
-
-/** So many milliseconds after an edit it is kept, when no other comes before. */
-const SOON = 800;
 
 const isNamed = (error: unknown, ...names: readonly string[]): boolean =>
   error instanceof DOMException && names.includes(error.name);
 /** A window that chooses a file only opens right after a press. Saving may have taken too long, or a window of its own. */
 const mayAsk = (): boolean => !('userActivation' in navigator) || navigator.userActivation.isActive;
+/** The name as the reader needs it to know the form: other names say nothing of it. */
+const readAs = (name: string | undefined) => ({
+  name: formOf(name ?? '') === undefined ? undefined : name,
+});
 
-export type Kept = { readonly drafts?: Drafts; readonly recent?: Recent };
-
-export function createSession(words: Words, { drafts, recent }: Kept = {}): Session {
+export function createSession(words: Words, shelf?: Shelf): Session {
   let onState: ((next: State) => void) | undefined;
   let now = newDiagram(words.page);
-  /** The drawing as it is in the file. An undo that comes back to it brings the same one. */
+  /** The drawing as it is where it belongs: in its file or in the app. An undo that comes back to it brings the same one. */
   let saved = now;
   let place: Place | undefined;
   let saving = false;
+  const slot = shelf && createSlot(shelf, words.untitled);
   let state: State = {
     name: undefined,
     opened: now,
     edited: false,
+    inFile: false,
+    kept: shelf === undefined ? false : undefined,
+    current: undefined,
+    atList: false,
+    entries: [],
     question: undefined,
     failed: undefined,
-    recent: [],
+  };
+
+  const set = (next: Partial<State>): void => {
+    state = { ...state, ...next, edited: now !== saved, inFile: place !== undefined };
+    state = { ...state, current: slot?.isUsed() === true && !state.atList ? slot.id() : undefined };
+    onState?.(state);
+  };
+  const refresh = async (): Promise<void> => {
+    if (shelf !== undefined) set({ entries: await shelf.list() });
   };
 
   let later: ReturnType<typeof setTimeout> | undefined;
-  const keep = (): void => {
+  /** `true` when nothing would be lost now. */
+  const keep = async (isLeft = true): Promise<boolean> => {
     clearTimeout(later);
-    const name = state.name ?? words.untitled;
-    void drafts?.write(
-      state.edited ? { name: state.name, text: textFor(name, now), place } : undefined,
-    );
+    if (slot?.isUsed() !== true) return now === saved;
+    const [own, diagram, at] = [slot.id(), now, place];
+    const unsaved = at !== undefined && diagram !== saved;
+    const isKept = await slot.write({ diagram, name: state.name, place: at, unsaved }, isLeft);
+    // Another drawing may be open by now, or this one may have got a file
+    if (own !== slot.id() || at !== place) return isKept;
+    if (isKept && at === undefined) saved = diagram;
+    set({ kept: isKept });
+    return isKept;
   };
-  const set = (next: Partial<State>): void => {
-    const wasEdited = state.edited;
-    state = { ...state, ...next, edited: now !== saved };
-    onState?.(state);
-    if (wasEdited && !state.edited) keep();
-  };
-  const listed = async (change: Promise<readonly FileHandle[]> | undefined): Promise<void> => {
-    const list = await change;
-    if (list !== undefined) set({ recent: list });
-  };
-  const show = (diagram: Diagram, name: string | undefined, from: Place | undefined): void => {
+  const show = (diagram: Diagram, next: Partial<State>, from?: Place): void => {
+    clearTimeout(later);
     now = diagram;
     saved = diagram;
     place = from;
-    set({ opened: diagram, name, question: undefined, failed: undefined });
-    if (from !== undefined) void listed(recent?.add(from.handle));
+    const kept = shelf === undefined ? false : undefined;
+    const plain = { name: undefined, kept, atList: false, question: undefined };
+    set({ opened: diagram, failed: undefined, ...plain, ...next });
   };
-  /** Does it at once, or after a yes when there is something to lose. */
-  const unlessEdited = (go: () => void): void => {
-    if (state.edited) set({ question: { kind: 'discard', yes: go } });
-    else go();
+  /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
+  const leaving = async (go: () => void): Promise<void> => {
+    if (slot?.isUsed() === true && !state.atList && (await keep())) go();
+    else if (state.edited) {
+      const instead = async (): Promise<void> => {
+        await save();
+        if (!state.edited && state.question === undefined) go();
+      };
+      set({ question: { kind: 'discard', yes: go, instead: () => void instead() } });
+    } else go();
+  };
+  const failing = (error: unknown): void => {
+    const isNewer = error instanceof DiagramError && error.isNewer;
+    set({ failed: isNewer ? 'newer' : 'notOpened' });
+  };
+
+  const showFile = async (file: OpenedFile, known: Entry | undefined): Promise<void> => {
+    const diagram = await readDiagram(file.file, { name: file.name });
+    const at = formOf(file.name) === undefined ? undefined : file.place;
+    const own = { id: known?.id ?? crypto.randomUUID(), picture: known?.picture };
+    const letGo = await slot?.hold(own.id);
+    if (slot !== undefined && letGo === undefined) {
+      set({ failed: 'elsewhere' });
+      return;
+    }
+    slot?.take({ ...own, letGo });
+    show(diagram, { name: file.name }, at);
+    // One that is only a copy, or a picture, comes into the list with its first change
+    if (at !== undefined) await keep();
+  };
+  /** What the app has of it: a drawing of its own, or the changes to a file that were not saved. */
+  const showKept = async (entry: Entry): Promise<void> => {
+    const held = await slot?.hold(entry.id);
+    if (held === undefined) {
+      set({ failed: 'elsewhere' });
+      return;
+    }
+    try {
+      const text = await shelf?.read(entry.id);
+      const diagram = await readDiagram(text ?? '', readAs(entry.name));
+      slot?.take({ id: entry.id, letGo: held, picture: entry.picture });
+      show(diagram, { name: entry.name, kept: true }, entry.place);
+      if (entry.unsaved) saved = newDiagram(words.page);
+      set({});
+    } catch (error) {
+      held();
+      failing(error);
+    }
   };
   const openFrom = async (choose: () => Promise<OpenedFile | undefined>): Promise<void> => {
     try {
       const file = await choose();
       if (file === undefined) return;
-      const diagram = await readDiagram(file.file, { name: file.name });
-      show(diagram, file.name, formOf(file.name) === undefined ? undefined : file.place);
+      const entries = (await shelf?.list()) ?? [];
+      const known = file.place && (await entryOf(entries, file.place.handle));
+      const go = async (): Promise<void> => {
+        try {
+          await showFile(file, known);
+        } catch (error) {
+          failing(error);
+        }
+      };
+      if (known?.unsaved === true) {
+        const instead = (): void => void showKept(known);
+        set({ question: { kind: 'leftover', yes: () => void go(), instead } });
+      } else await go();
     } catch (error) {
-      const isNewer = error instanceof DiagramError && error.isNewer;
-      set({ failed: isNewer ? 'newer' : 'notOpened' });
+      failing(error);
     }
   };
-
-  const reopen = (handle: FileHandle): Promise<void> =>
-    openFrom(async () => {
+  /** From the list. The file itself is read when the app has nothing more than that. */
+  const openEntry = async (entry: Entry): Promise<void> => {
+    const { place: at, unsaved } = entry;
+    if (at === undefined || unsaved) {
+      await showKept(entry);
+      return;
+    }
+    await openFrom(async () => {
       try {
         // After a new start the browser asks the reader again
-        return (await allowed(handle)) ? await readHandle(handle) : undefined;
+        return (await allowed(at.handle)) ? await readHandle(at.handle) : undefined;
       } catch (error) {
         if (!isNamed(error, 'NotFoundError')) throw error;
+        await shelf?.drop(entry.id);
+        await refresh();
         set({ failed: 'gone' });
-        await listed(recent?.drop(handle));
         return undefined;
       }
     });
+  };
+  const blank = (): void => {
+    slot?.take();
+    show(newDiagram(words.page), {});
+  };
 
   /** One at a time: a second Ctrl+S waits for nothing, and the drawing stays marked as edited. */
   const writing = async (work: () => Promise<void>): Promise<void> => {
@@ -156,8 +195,13 @@ export function createSession(words: Words, { drafts, recent }: Kept = {}): Sess
     const diagram = now;
     place = await writeHandle(handle, textFor(handle.name, diagram));
     saved = diagram;
+    slot?.use();
     set({ name: handle.name, failed: undefined });
-    void listed(recent?.add(handle));
+    await keep();
+    // It takes the place of what was in that file
+    const others = ((await shelf?.list()) ?? []).filter((one) => one.id !== slot?.id());
+    const other = await entryOf(others, handle);
+    if (other !== undefined) await shelf?.drop(other.id);
   };
   const saveAs = (): Promise<void> =>
     writing(async () => {
@@ -172,9 +216,10 @@ export function createSession(words: Words, { drafts, recent }: Kept = {}): Sess
       if (!(await download(name, textFor(name, diagram)))) return;
       saved = diagram;
       set({ name, failed: undefined });
+      await keep();
     });
 
-  const save = (): Promise<void> => {
+  function save(): Promise<void> {
     const at = place;
     if (at === undefined) return saveAs();
     return writing(async () => {
@@ -185,7 +230,7 @@ export function createSession(words: Words, { drafts, recent }: Kept = {}): Sess
         set({ question: { kind: 'overwrite', yes } });
       } else await writeTo(at.handle);
     });
-  };
+  }
 
   return {
     state: () => state,
@@ -194,48 +239,58 @@ export function createSession(words: Words, { drafts, recent }: Kept = {}): Sess
     },
     edit(diagram) {
       now = diagram;
+      if (now !== saved) slot?.use();
       if (state.edited !== (now !== saved)) set({});
-      if (drafts === undefined || !state.edited) return;
+      if (slot?.isUsed() !== true) return;
       clearTimeout(later);
-      later = setTimeout(keep, SOON);
+      later = setTimeout(() => void keep(false), slot.pause());
     },
-    create: () => unlessEdited(() => show(newDiagram(words.page), undefined, undefined)),
+    create: () => void leaving(blank),
     open: () =>
-      unlessEdited(() => {
+      void leaving(() => {
         if (mayAsk()) void openFrom(() => pickFile(words.files));
       }),
-    reopen: (handle) => unlessEdited(() => void reopen(handle)),
-    launch: (handle) => unlessEdited(() => void openFrom(() => readHandle(handle))),
+    resume(wanted) {
+      const entry = state.entries.find((one) => one.id === wanted);
+      if (entry !== undefined) void leaving(() => void openEntry(entry));
+    },
+    launch: (handle) => void leaving(() => void openFrom(() => readHandle(handle))),
     saveAs,
     save,
+    rename(name) {
+      if (place !== undefined) return;
+      slot?.use();
+      set({ name: name.trim() === '' ? undefined : sameForm(state.name, name.trim()) });
+      void keep();
+    },
+    list: () =>
+      void leaving(() => {
+        blank();
+        set({ atList: true });
+        void refresh();
+      }),
+    refresh,
     answer(yes) {
       const { question } = state;
       if (question === undefined) return;
       set({ question: undefined });
       if (yes) question.yes();
     },
-    async saveFirst() {
+    instead() {
       const { question } = state;
       set({ question: undefined });
-      await save();
-      if (!state.edited && state.question === undefined) question?.yes();
+      question?.instead?.();
     },
-    keep() {
-      if (drafts !== undefined && state.edited) keep();
+    keep: () => keep(),
+    async start(wanted, asked) {
+      await refresh();
+      const last = asked === 'last' ? state.entries[0] : undefined;
+      const entry = state.entries.find((one) => one.id === wanted) ?? last;
+      if (entry !== undefined) await openEntry(entry);
+      if (slot?.isUsed() === true || state.entries.length === 0) return;
+      set({ atList: true, failed: undefined });
     },
-    async restore() {
-      await listed(recent?.read());
-      const draft = await drafts?.read();
-      if (draft === undefined || state.edited || state.name !== undefined) return;
-      try {
-        const diagram = await readDiagram(draft.text, { name: draft.name });
-        now = diagram;
-        ({ place } = draft);
-        set({ opened: diagram, name: draft.name });
-      } catch {
-        // A newer version of the app wrote it, and has it again when it is back
-      }
-    },
+    say: (failed) => set({ failed }),
     dismiss: () => set({ failed: undefined }),
   };
 }
