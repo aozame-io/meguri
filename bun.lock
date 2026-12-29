@@ -5,7 +5,7 @@
     "": {
       "name": "meguri-repo",
       "devDependencies": {
-        "@aozame/dev-tools": "0.1.9",
+        "@aozame/dev-tools": "0.1.11",
         "@happy-dom/global-registrator": "21.0.4",
         "@types/bun": "1.5.0",
         "@types/react": "19.3.4",
@@ -32,8 +32,8 @@
         "@najimu/icons": "0.2.0-alpha.8",
         "@najimu/theme": "0.2.0-alpha.8",
         "@najimu/ui": "0.2.0-alpha.8",
-        "@okeru/pwa": "0.1.0-alpha.9",
-        "@okeru/webview": "0.1.0-alpha.9",
+        "@okeru/pwa": "0.1.0",
+        "@okeru/webview": "0.1.0",
         "mathjax-full": "3.2.2",
         "meguri": "workspace:*",
         "preact": "11.3.0",
@@ -124,7 +124,7 @@
     "katex": "0.18.2",
   },
   "packages": {
-    "@aozame/dev-tools": ["@aozame/dev-tools@0.1.9", "", { "peerDependencies": { "@types/bun": ">=1.5", "knip": ">=6", "lefthook": ">=2", "markdownlint": ">=0.41", "markdownlint-cli2": ">=0.25", "postcss": ">=8", "stylelint": ">=18", "stylelint-config-recess-order": ">=7", "stylelint-config-standard": ">=41", "syncpack": ">=15" }, "optionalPeers": ["@types/bun", "knip", "lefthook", "markdownlint", "markdownlint-cli2", "postcss", "stylelint", "stylelint-config-recess-order", "stylelint-config-standard", "syncpack"], "bin": { "dev-tools": "dist/cli.js" } }, "sha512-gcGWrN48cE9IBwCcupdnvET3gLk3bVaFFWdRvvXeV0Kne2X0xKOoI78a+bb/+noLf166Ifq1U3qAZzO5kN/lCA=="],
+    "@aozame/dev-tools": ["@aozame/dev-tools@0.1.11", "", { "peerDependencies": { "@playwright/test": ">=1.59", "@types/bun": ">=1.5", "chibi-runtime": ">=0.6", "knip": ">=6", "lefthook": ">=2", "markdownlint": ">=0.41", "markdownlint-cli2": ">=0.25", "postcss": ">=8", "stylelint": ">=18", "stylelint-config-recess-order": ">=7", "stylelint-config-standard": ">=41", "subset-font": ">=2", "syncpack": ">=15" }, "optionalPeers": ["@playwright/test", "@types/bun", "chibi-runtime", "knip", "lefthook", "markdownlint", "markdownlint-cli2", "postcss", "stylelint", "stylelint-config-recess-order", "stylelint-config-standard", "subset-font", "syncpack"], "bin": { "dev-tools": "dist/cli.js" } }, "sha512-8seI5mYN1p6UrXqfPLgWICmXhwy5+bwXOHM+vPuTSY7qTCMy22ndJscDYkiXwQSIxTIX80Olc9JSrVOjM4tS2g=="],
 
     "@babel/helper-string-parser": ["@babel/helper-string-parser@7.29.20", "", {}, "sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew=="],
 
@@ -198,9 +198,9 @@
 
     "@nodelib/fs.walk": ["@nodelib/fs.walk@1.2.8", "", { "dependencies": { "@nodelib/fs.scandir": "2.1.5", "fastq": "^1.6.0" } }, "sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg=="],
 
-    "@okeru/pwa": ["@okeru/pwa@0.1.0-alpha.9", "", { "bin": { "okeru": "dist/cli.js" } }, "sha512-Gd6BDEvldP/dueubTacQpkg6iQYGVThcInUJ2LOvTZ1wF9pRSTWCqpareoVgQEeea6dB0217ObynAE4I6hDbdQ=="],
+    "@okeru/pwa": ["@okeru/pwa@0.1.0", "", { "bin": { "okeru": "dist/cli.js" } }, "sha512-Cc8nS09jV5baJhV+R2wWO1TaKHz7u7z2UvhvIn/bh5KpXdU1wX/NLZOG3Hyb9BgCAlI0bP+iDBDy5b5xQwYSmQ=="],
 
-    "@okeru/webview": ["@okeru/webview@0.1.0-alpha.9", "", { "bin": { "okeru-webview": "dist/cli.js" } }, "sha512-A6qQnk7dhnQR6Jrcv3wnFxGCtDn/1BERVLFnLU5c+q0CPpAz2M0BN7tsM5z36hxox5Zvlhr9RQCZtdxwfqiY2Q=="],
+    "@okeru/webview": ["@okeru/webview@0.1.0", "", { "bin": { "okeru-webview": "dist/cli.js" } }, "sha512-aZApAgR4OMu3i6wnHUbu+T3BzTmp+mV/YvcWMShQQfchNez6CCHUphSuahRLDK70Cb0cNlGX/F9fh1K+AzhsGA=="],
 
     "@oxc-parser/binding-android-arm-eabi": ["@oxc-parser/binding-android-arm-eabi@0.162.0", "", { "os": "android", "cpu": "arm" }, "sha512-zQPzW27l3cG4C35bgQRErvfJnpeeO3A0Aj8raXQMH7619SS+Wjlg+m3hB2QQXGPrGP+ea3ZyAI9YLwXcwP3aBA=="],
 
