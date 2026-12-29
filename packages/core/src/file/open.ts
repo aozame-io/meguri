@@ -3,7 +3,7 @@ import { isGliffy, isLucid } from '../foreign/known';
 import type { Diagram, DiagramFormat } from '../model';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
-import { isMermaid } from '../written/written';
+import { isMermaid, tellsTables } from '../written/written';
 import { DiagramError } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
@@ -50,6 +50,7 @@ export const OPENED_FILES = {
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
   [DIAGRAM_FILES.md.type]: [DIAGRAM_FILES.md.extension, '.markdown'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
+  'application/sql': ['.sql'],
 } as const;
 
 /** The name of the text in a PNG file that holds the drawing, in the way of `encodeURIComponent`. */
@@ -79,7 +80,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`) or PlantUML (`.puml`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
  * A text of Markdown is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
@@ -111,7 +112,13 @@ export async function readDiagram(
   }
   if (isPlant(text)) return readPlant(text);
   if (isMermaid(text)) return readMermaid(text);
-  if (!isOwn(text)) return isMarkdown(text) ? readMarkdown(text) : readDrawio(text);
+  if (!isOwn(text)) {
+    if (isMarkdown(text)) return readMarkdown(text);
+    // A shape of a `.drawio` file can have SQL as its text
+    return !text.trimStart().startsWith('<') && tellsTables(text)
+      ? readMermaid(text)
+      : readDrawio(text);
+  }
   const file = parseJson(text);
   if (isGliffy(file)) {
     const { readGliffy } = await import('../foreign/gliffy');

@@ -49,8 +49,12 @@
 
 .edited {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--najimu-text-s);
   color: var(--najimu-text-muted);
+  white-space: nowrap;
 }
 
 .app .editor {

@@ -1,4 +1,4 @@
-/** Files of Mermaid (`.mmd`): opened as a drawing that keeps their text, and written of any drawing. */
+/** Files of Mermaid (`.mmd`), and those of SQL: opened as a drawing that keeps their text, and written of any drawing. */
 import { lettersHere, type Measure } from '../draw/text';
 import { scopeOf } from '../editor/tellingScope';
 import { toldGroup } from '../editor/toldGroup';
@@ -9,6 +9,7 @@ import type { Home } from '../written/things';
 import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
 
+/** The page that a text of Mermaid or SQL tells, which keeps the text. */
 export function readMermaid(text: string, name = 'Page-1'): Diagram {
   const page = newPage(name);
   const layer = page.things[0]?.id ?? '';

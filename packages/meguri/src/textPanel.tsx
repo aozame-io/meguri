@@ -1,12 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@meguri-dev/core';
-import { databaseIn, isScribed } from '@meguri-dev/core/internal';
+import { databaseIn, isScribed, tellsTables } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
-import { useEffect, useMemo, useRef, useState } from '#jsx';
+import { useEffect, useId, useMemo, useRef, useState } from '#jsx';
 import { Button, FormField, Muted, TextArea } from '#najimu-ui';
 
+import { FromText } from './fromText';
 import { hasText } from './hasText';
 import type { DiagramWords } from './words';
 
@@ -30,6 +31,7 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
   const ref = useRef<HTMLDivElement>(null);
   const text = group.told?.text ?? '';
   const [wrong, setWrong] = useState('');
+  const [unfinished, setUnfinished] = useState('');
   const [copied, setCopied] = useState('');
   const nowRef = useRef({ words, text });
   const field = (): HTMLTextAreaElement | null => ref.current?.querySelector('textarea') ?? null;
@@ -44,6 +46,7 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
     if (area === null || area === area.ownerDocument.activeElement || before === text) return;
     area.value = text;
     setWrong('');
+    setUnfinished('');
   }, [text]);
 
   useEffect(() => {
@@ -62,13 +65,19 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
         commands.write(group.id, area.value);
       } catch (error) {
         if (!(error instanceof DiagramError)) throw error;
-        const { unreadLine, unknownText } = nowRef.current.words;
+        const now = nowRef.current;
+        const { unreadLine, unfinishedLine, unknownText } = now.words;
         isRead = false;
-        setWrong(error.line === undefined ? unknownText : unreadLine(error.line));
+        // Nothing is wrong with SQL that is only not written to its end
+        const isTyped = error.line !== undefined && tellsTables(now.text);
+        setUnfinished(isTyped ? unfinishedLine(error.line) : '');
+        if (isTyped) setWrong('');
+        else setWrong(error.line === undefined ? unknownText : unreadLine(error.line));
         return;
       }
       isRead = true;
       setWrong('');
+      setUnfinished('');
     };
     const later = (): void => {
       clearTimeout(timer);
@@ -143,7 +152,11 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
           <CopyIcon />
           {words.copyText}
         </Button>
-        <span role="status">{copied === text ? <Muted>{words.copied}</Muted> : null}</span>
+        <span role="status">
+          {unfinished === '' && copied !== text ? null : (
+            <Muted>{unfinished === '' ? words.copied : unfinished}</Muted>
+          )}
+        </span>
       </div>
     </div>
   );
@@ -154,7 +167,7 @@ const aborting = (): { signal: AbortSignal; abort: () => void } => {
 };
 
 /** The way to a text for a page that was drawn by hand. */
-function NoText({ stage, words, onlyTables }: TextPanelProps) {
+function NoText({ stage, words, onlyTables, textId }: TextPanelProps & { textId: string }) {
   const [wrong, setWrong] = useState('');
   const { editor, commands } = stage;
   const { things } = editor.page();
@@ -170,6 +183,13 @@ function NoText({ stage, words, onlyTables }: TextPanelProps) {
   };
   // The screens of a flow are told by their own file
   if (editor.diagram().format === 'flow') return <Muted>{words.notInMermaid}</Muted>;
+  if (things.every(({ kind }) => kind === 'layer'))
+    return (
+      <>
+        <Muted>{words.startText}</Muted>
+        <Button opens={textId}>{onlyTables ? words.fromSql : words.fromText}</Button>
+      </>
+    );
   return (
     <>
       {hasTables || onlyTables ? (
@@ -200,10 +220,11 @@ export type TextPanelProps = {
 export function TextPanel(props: TextPanelProps) {
   const { stage, words, narrow } = props;
   const group = stage.commands.toldHere();
+  const textId = useId();
   return (
     <div className={s['panel']}>
       {group === undefined ? (
-        <NoText {...props} />
+        <NoText {...props} textId={textId} />
       ) : (
         <Beside
           key={group.id}
@@ -214,6 +235,8 @@ export function TextPanel(props: TextPanelProps) {
           inMarkdown={formatOf(stage.editor.diagram()) === 'md'}
         />
       )}
+      {/* It stays when its text is in: then it says what found no place in the drawing */}
+      <FromText id={textId} stage={stage} words={words} />
     </div>
   );
 }

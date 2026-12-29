@@ -64,6 +64,24 @@ export async function giveSql({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(drawing).toHaveTextContent('authors'));
 }
 
+/** Begins a page with a text, and types half of another table. */
+export async function beginWithSql({ canvas, userEvent }: Steps): Promise<void> {
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
+  await userEvent.click(beside.getByRole('button', { name: 'Insert from text' }));
+  const typing = within(await canvas.findByRole('dialog', { name: 'Insert from text' }));
+  await userEvent.type(typing.getByRole('textbox'), 'CREATE TABLE books (id bigint);');
+  await userEvent.click(typing.getByRole('button', { name: 'Insert' }));
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing).toHaveTextContent('books'));
+  // Nothing else can be typed in while the window goes
+  await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
+  const sql = await beside.findByRole('textbox', { name: 'Text' });
+  await userEvent.type(sql, '\nCREATE TABLE loans (\n  id bigint');
+  await beside.findByText(/^Line 2 is not finished yet/u);
+}
+
 /** Adds a table with the only button of the list, and types its name. */
 export async function addTable({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });

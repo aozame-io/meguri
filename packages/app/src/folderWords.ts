@@ -17,7 +17,7 @@ export type FolderWords = {
 const en: FolderWords = {
   openFolder: 'Open a folder',
   aboutFolder:
-    'Shows the drawings in a folder on your computer here, and the Markdown files with a Mermaid diagram.',
+    'Shows the drawings in a folder on your computer here, and files of Markdown, Mermaid and SQL that a drawing can be made of.',
   otherFolder: 'Open another',
   closeFolder: 'Close the folder',
   unlockFolder: 'Show the drawings',
@@ -29,7 +29,7 @@ const en: FolderWords = {
 const ja: FolderWords = {
   openFolder: 'フォルダーを開く',
   aboutFolder:
-    'パソコンのフォルダーにある図と、Mermaid の図が入った Markdown のファイルを、ここに並べます。',
+    'パソコンのフォルダーにある図と、図にできる Markdown、Mermaid、SQL のファイルを、ここに並べます。',
   otherFolder: 'ほかのフォルダー',
   closeFolder: 'フォルダーを閉じる',
   unlockFolder: '図を表示',
@@ -40,7 +40,7 @@ const ja: FolderWords = {
 };
 const zh: FolderWords = {
   openFolder: '打开文件夹',
-  aboutFolder: '在这里列出电脑文件夹中的图表，以及含有 Mermaid 图的 Markdown 文件。',
+  aboutFolder: '在这里列出电脑文件夹中的图表，以及可以生成图的 Markdown、Mermaid 和 SQL 文件。',
   otherFolder: '其他文件夹',
   closeFolder: '关闭文件夹',
   unlockFolder: '显示图表',

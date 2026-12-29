@@ -13,7 +13,7 @@ export type FolderFile = {
   readonly handle: FileHandle;
 };
 type Look = {
-  /** Whether there is a drawing in it: most files of Markdown have none. */
+  /** Whether there is a drawing in it: most files of Markdown and SQL have none. */
   readonly isDrawing: boolean;
   readonly picture: string | undefined;
 };
@@ -26,8 +26,15 @@ const LEVELS = 8;
 const LARGE = 3_000_000;
 
 const isPassed = (name: string): boolean => name.startsWith('.') || name === 'node_modules';
+/** Texts that a drawing is made of. It is saved in a file of its own. */
+const TOLD = /\.(?:sql|mmd|mermaid|puml|plantuml|pu)$/iu;
 const isOurs = (name: string): boolean =>
-  formOf(name) !== undefined && !name.toLowerCase().endsWith('.xml');
+  TOLD.test(name) || (formOf(name) !== undefined && !name.toLowerCase().endsWith('.xml'));
+/** What has to be in a file that is no drawing by its name alone. */
+const signOf = (name: string): RegExp | undefined => {
+  if (formOf(name) === 'md') return /^\s*(?:```|~~~)\s*mermaid/mu;
+  return /\.sql$/iu.test(name) ? /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu : undefined;
+};
 
 type Level = readonly { readonly way: string; readonly folder: FolderHandle }[];
 async function filesOn(level: Level, depth: number): Promise<readonly FolderFile[]> {
@@ -84,7 +91,7 @@ async function look({ path, handle }: FolderFile): Promise<Look> {
     return seen;
   } catch {
     // It is still in the list: opening it says what is wrong
-    return { isDrawing: formOf(path) !== 'md', picture: undefined };
+    return { isDrawing: signOf(path) === undefined, picture: undefined };
   }
 }
 export async function lookAt(file: FolderFile): Promise<SeenFile> {
@@ -92,11 +99,11 @@ export async function lookAt(file: FolderFile): Promise<SeenFile> {
   return { path: file.path, handle: file.handle, isDrawing, picture };
 }
 async function lookInto(file: File): Promise<Look> {
-  const isText = formOf(file.name) === 'md';
-  if (isText && !/^\s*(?:```|~~~)\s*mermaid/mu.test(await file.text())) {
+  // The copy of a whole database can be larger than the memory
+  if (file.size > LARGE) return { isDrawing: true, picture: undefined };
+  if (signOf(file.name)?.test(await file.text()) === false) {
     return { isDrawing: false, picture: undefined };
   }
-  if (file.size > LARGE) return { isDrawing: true, picture: undefined };
   return {
     isDrawing: true,
     picture: pictureOf(await readDiagram(file, { name: file.name })),

@@ -150,7 +150,7 @@ export { databaseIn } from './database/tables';
 export { type SheetTitles, sheetOf } from './database/tableSheet';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
-export { leftOutOf } from './written/written';
+export { leftOutOf, tellsTables } from './written/written';
 export { pagesInMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
