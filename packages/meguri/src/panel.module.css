@@ -92,6 +92,13 @@
   padding-inline: var(--najimu-space-xs);
 }
 
+/* Letters in a field are larger there, so that Safari does not zoom in, and the second one would be cut off at the edge */
+@media (pointer: coarse) {
+  .pairs .row .number {
+    width: 4.25em;
+  }
+}
+
 .corner {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
