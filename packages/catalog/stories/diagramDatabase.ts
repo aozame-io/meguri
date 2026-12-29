@@ -22,6 +22,36 @@ export async function referToMember({ canvas, userEvent }: Steps): Promise<void>
   await waitFor(() => expect(column.getByRole('combobox', { name: 'Type' })).toHaveValue('bigint'));
 }
 
+/** Makes tables of SQL, writes another type into a column, and reads that in the SQL beside the drawing. */
+export async function readInSql({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert from text' }));
+  const first = within(await canvas.findByRole('dialog', { name: 'Insert from text' }));
+  const typed =
+    'CREATE TABLE books (id bigint PRIMARY KEY);\n-- who has it\nCREATE TABLE loans (book_id int REFERENCES books (id));';
+  await userEvent.type(first.getByRole('textbox', { name: 'Text' }), typed);
+  await userEvent.click(first.getByRole('button', { name: 'Insert' }));
+  await waitFor(() => expect(drawing).toHaveTextContent('book_id'));
+  const things = [...drawing.querySelectorAll('[data-thing]')];
+  const column = things.findLast((thing) => thing.textContent.includes('book_id'));
+  if (column === undefined) throw new Error('no column is drawn');
+  const { left, top, width, height } = column.getBoundingClientRect();
+  const coords = { clientX: left + width / 2, clientY: top + height / 2 };
+  await userEvent.pointer({ keys: '[MouseLeft][MouseLeft]', target: column, coords });
+  const field = await canvas.findByRole('textbox', { name: 'Text' });
+  field.textContent = 'FK, NN  book_id: bigint';
+  field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  await userEvent.keyboard('{Escape}');
+  await openFormat(canvas, userEvent);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Edit the text' }));
+  const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
+  const sql = beside.getByRole('textbox', { name: 'Text' });
+  await waitFor(() =>
+    expect(sql).toHaveValue(typed.replace('book_id int', 'book_id bigint NOT NULL')),
+  );
+}
+
 /** Adds a table with the only button of the list, and types its name. */
 export async function addTable({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });

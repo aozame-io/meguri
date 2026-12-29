@@ -437,6 +437,12 @@ sizes and shadows, stays in the drawing.
 - In a mind map, a shape that you join to another one comes from it in the text. Colors, a second line to the same shape and texts
   on lines stay in the drawing.
 
+SQL goes both ways too. Tables, columns, types, keys, defaults, indexes, references and descriptions that you change in the
+drawing are changed in the SQL, and a new name also changes in the statements that use it. The rest of the SQL stays as
+you wrote it, with its comments and with statements that a drawing does not hold, such as a view. Colors, places and
+sizes stay in the drawing, and so do descriptions in SQL for SQLite, which has no words for them. Where two tables get
+the same name, the second one is left out of the SQL. Until the SQL can say what is on the page, its text stays as it was.
+
 All that is typed until you leave the field is one step to go back. When a line cannot be read, its number is shown, and the
 drawing stays as it was.
 

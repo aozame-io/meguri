@@ -206,7 +206,7 @@ export { valuedIn, worthOf } from './play/values';
 export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';
-export { drawnAlone, drawnBy, nameOf, TEMPLATE_KINDS, TEMPLATES } from './templates/templates';
+export { drawnAlone, drawnBy, nameOf, readTemplates, TEMPLATE_KINDS } from './templates/drawnAlone';
 export {
   CHART_KINDS,
   chartCells,

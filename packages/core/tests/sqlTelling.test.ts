@@ -109,15 +109,16 @@ describe('places and colors stay', () => {
     expect(all.shape('NN  mail: text').box).toEqual({ ...box, y: box.y + box.height });
     expect(all.shape('users').box.height).toBe(box.y + 2 * box.height);
   });
-  test('what a table was named in the drawing, and a note that SQL does not say', () => {
+  test('what a table was named in the drawing, and a note beside a column', () => {
     const all = shop();
     const note = (id: string, text: string): void =>
       all.editor.edit((page) => patched(page, [id], (one) => ({ ...one, text: richOf(text) })));
     note(all.ids.mail, 'NN, IX  mail: text  (where we write to)');
     note(all.ids.users, 'users  (all of them)');
-    all.type(/mail text NOT NULL/u, 'mail citext UNIQUE');
+    const typed = all.text().replace('mail text NOT NULL', 'mail citext UNIQUE');
+    all.commands.write(all.group, typed);
     expect(all.shape('UK, IX  mail: citext  (where we write to)').id).toBe(all.ids.mail);
-    all.type(/users/gu, 'people');
+    all.commands.write(all.group, typed.replaceAll('users', 'people'));
     expect(all.shape('people  (all of them)').id).toBe(all.ids.users);
   });
   test('all of a session is one step, and what was gone for a while is there again', () => {

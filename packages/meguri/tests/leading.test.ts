@@ -8,7 +8,8 @@ import { guessed } from '../../core/src/draw/text';
 import { readDrawio } from '../../core/src/file/read';
 import type { Line } from '../../core/src/model';
 import { prototypeOf } from '../../core/src/play/moves';
-import { drawnAlone, TEMPLATES } from '../../core/src/templates/templates';
+import { drawnAlone } from '../../core/src/templates/drawnAlone';
+import { TEMPLATES } from '../../core/src/templates/templates';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, press, thing, thingsOf, type Opened } from './editorStage';
 

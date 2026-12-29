@@ -36,8 +36,15 @@ const labelOf = (thing: Thing): string =>
     .trim();
 /** How far a row may be off the sides of its table. */
 const NEAR = 1;
-/** The rows below the title of a table, or nothing where the shape is no table of a database. */
-export function rowsOf(family: Family, shape: Shape): readonly Shape[] | undefined {
+/** From above to below. */
+const inOrder = (all: readonly Shape[]): Shape[] => all.toSorted((a, b) => a.box.y - b.box.y);
+/** The rows below the title of a table, or nothing where the shape is no table of a database. `isTable` says
+ * that it is one, whatever its rows look like. */
+export function rowsOf(
+  family: Family,
+  shape: Shape,
+  isTable = false,
+): readonly Shape[] | undefined {
   if (shape.shape !== 'swimlane') return undefined;
   const inner = (family.within.get(shape.id) ?? []).filter((one) => one.kind === 'shape');
   const isRow = ({ shape: form, box, placed }: Shape): boolean =>
@@ -45,6 +52,7 @@ export function rowsOf(family: Family, shape: Shape): readonly Shape[] | undefin
     placed === undefined &&
     Math.abs(box.x) < NEAR &&
     Math.abs(box.width - shape.box.width) < NEAR;
+  if (isTable) return inOrder(inner.filter(isRow));
   const says = inner.map(labelOf);
   // The members of a class have signs before them or are called, and a list has neither types nor keys
   const isColumns =
@@ -54,10 +62,10 @@ export function rowsOf(family: Family, shape: Shape): readonly Shape[] | undefin
       const { keys, type } = columnOf(text);
       return keys.length > 0 || type !== '';
     });
-  return isColumns ? inner.toSorted((a, b) => a.box.y - b.box.y) : undefined;
+  return isColumns ? inOrder(inner) : undefined;
 }
-function tableOf(family: Family, shape: Shape): DataTable[] {
-  const rows = rowsOf(family, shape);
+function tableOf(family: Family, shape: Shape, isTable: boolean): DataTable[] {
+  const rows = rowsOf(family, shape, isTable);
   if (rows === undefined) return [];
   const { rest, note } = noteOf(labelOf(shape));
   const columns = rows
@@ -145,10 +153,16 @@ function joined({ child, parent, ...rest }: Loose, taken: Set<string>): Referenc
   return { ...rest, columns, targets: targets.map(({ id }) => id) };
 }
 
-export function databaseIn(page: Pick<Page, 'things'>): Database {
+/** `known` are the ids of shapes that are tables for sure. */
+export function databaseIn(
+  page: Pick<Page, 'things'>,
+  known: ReadonlySet<string> = new Set(),
+): Database {
   const family = familyOf(page.things);
   const seen = page.things.filter((thing) => !thing.hidden);
-  const tables = seen.flatMap((thing) => (thing.kind === 'shape' ? tableOf(family, thing) : []));
+  const tables = seen.flatMap((thing) =>
+    thing.kind === 'shape' ? tableOf(family, thing, known.has(thing.id)) : [],
+  );
   const byId = new Map(tables.map((table) => [table.id, table]));
   const sideOf = (id: string | undefined): Side | undefined => {
     const thing = family.byId.get(id ?? '');
@@ -177,14 +191,14 @@ export function databaseIn(page: Pick<Page, 'things'>): Database {
   });
   // Those that say their column come first, so that the others do not take it
   const taken = new Set<string>();
-  const known = new Map(
+  const found = new Map(
     loose
       .toSorted(
         (a, b) => Number(b.child.column !== undefined) - Number(a.child.column !== undefined),
       )
       .map((one) => [one.id, joined(one, taken)]),
   );
-  return { tables, references: loose.flatMap(({ id }) => known.get(id) ?? []), crowds };
+  return { tables, references: loose.flatMap(({ id }) => found.get(id) ?? []), crowds };
 }
 /** The tables that are drawn on a page and what they refer to, as data. Which page is counted from 0. */
 export function databaseOf(diagram: Diagram, page = 0): Database {

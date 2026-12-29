@@ -8,8 +8,9 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { plain, type Thing } from '../../core/src/model';
 import { familyOf, placeOf } from '../../core/src/shapes/place';
+import { drawnAlone, nameOf } from '../../core/src/templates/drawnAlone';
 import type { Language } from '../../core/src/templates/template';
-import { drawnAlone, nameOf, TEMPLATES } from '../../core/src/templates/templates';
+import { TEMPLATES } from '../../core/src/templates/templates';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, thingsOf } from './editorStage';
 

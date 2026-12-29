@@ -13,7 +13,7 @@ import {
 } from '@meguri-dev/core';
 
 import { partThings } from '../../core/src/iconSet';
-import { drawnBy } from '../../core/src/templates/templates';
+import { drawnBy } from '../../core/src/templates/drawnAlone';
 import { areSetsFirst, partsFor, shapesFor } from '../../meguri/src/offered';
 import { wordsOf } from '../../meguri/src/words';
 import source from '../icons/aws-icons-mermaid.json' with { type: 'json' };
