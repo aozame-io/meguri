@@ -3,6 +3,7 @@ import type { DevToolsConfig } from '@aozame/dev-tools';
 
 export default {
   conventions: {
+    license: 'MIT',
     except: [
       {
         rule: 'license',
