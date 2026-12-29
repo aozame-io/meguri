@@ -1,5 +1,7 @@
 /** The words around the editor, which has its own. In the languages it has: English, Japanese, Simplified Chinese. */
-export type Words = {
+import { folderWords, type FolderWords } from './folderWords';
+
+export type Words = FolderWords & {
   readonly app: string;
   readonly untitled: string;
   /** The name of the first page of a new drawing. */
@@ -69,6 +71,7 @@ export type Words = {
 type Asked = { readonly title: string; readonly text: string; readonly yes: string };
 
 const en: Words = {
+  ...folderWords.en,
   app: 'meguri',
   untitled: 'Untitled',
   page: 'Page 1',
@@ -134,6 +137,7 @@ const en: Words = {
   cancel: 'Cancel',
 };
 const ja: Words = {
+  ...folderWords.ja,
   app: 'meguri',
   untitled: '無題',
   page: 'ページ 1',
@@ -199,6 +203,7 @@ const ja: Words = {
   cancel: 'キャンセル',
 };
 const zh: Words = {
+  ...folderWords.zh,
   app: 'meguri',
   untitled: '未命名',
   page: '第 1 页',

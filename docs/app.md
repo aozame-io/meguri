@@ -31,6 +31,16 @@ first. The app starts there, and on an iPhone or an iPad with the drawing that w
 - The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
   all that are in no file into one archive. Do that now and then, and before you move to another computer.
 
+## A folder of drawings
+
+In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
+computer, those in the folders within it, and the [files of Markdown](./editor.md#files-of-markdown) that have a Mermaid
+diagram. Each has a small picture. Press one to open it: “Save” writes to that file, as always.
+
+- The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.
+- The app only reads the folder. Before it changes a file, the browser asks.
+- Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
+
 ## Open a file
 
 - Double-click a `.megu` or `.drawio` file. The first time, choose the app: on a Mac with “Open With” in the menu of the file,

@@ -15,6 +15,7 @@ import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { platform } from './platform';
 import type { Session } from './sessionState';
 import type { Shelf } from './shelf';
+import { useFolder } from './useFolder';
 import type { Language, Words } from './words';
 
 import s from './app.module.css';
@@ -59,6 +60,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const isOwn = inFile || state.kept === false;
   const isWaiting = edited && isOwn;
   const { way, ready } = browser;
+  const ofFolder = useFolder(entries, atList);
   const title = atList ? words.drawings : (name ?? words.untitled);
 
   useEffect(() => {
@@ -162,7 +164,13 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           </Notice>
         )}
         {atList && shelf !== undefined ? (
-          <DrawingList entries={entries} words={words} session={session} shelf={shelf} />
+          <DrawingList
+            entries={entries}
+            words={words}
+            session={session}
+            shelf={shelf}
+            ofFolder={ofFolder}
+          />
         ) : (
           <DiagramEditor
             className={s['editor']}

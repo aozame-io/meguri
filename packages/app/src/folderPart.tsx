@@ -1,0 +1,80 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import { Button } from '@najimu/ui/preact';
+
+import { Card } from './card';
+import type { Session } from './sessionState';
+import type { Folders } from './useFolder';
+import type { Words } from './words';
+
+import s from './drawingList.module.css';
+
+type FolderPartProps = { of: Folders; words: Words; session: Session };
+/** The drawings of a folder on the computer, below those of the app. */
+export function FolderPart({ of, words, session }: FolderPartProps) {
+  const { folder } = of;
+  /** The browser refuses a folder of the system, or one that is gone. */
+  const trying = async (work: () => Promise<void>): Promise<void> => {
+    try {
+      await work();
+    } catch {
+      session.say('noFolder');
+    }
+  };
+  if (folder === undefined) {
+    return (
+      <div className={s['note']}>
+        <p>{words.aboutFolder}</p>
+        <Button onClick={() => void trying(of.open)}>{words.openFolder}</Button>
+      </div>
+    );
+  }
+  const { name, isLocked, files, known } = folder;
+  return (
+    <section className={s['folder']} aria-label={name}>
+      <div className={s['head']}>
+        <h2>{name}</h2>
+        {isLocked ? (
+          <Button tone="primary" onClick={() => void trying(of.unlock)}>
+            {words.unlockFolder}
+          </Button>
+        ) : null}
+        <Button quiet onClick={() => void trying(of.open)}>
+          {words.otherFolder}
+        </Button>
+        <Button quiet onClick={() => of.close()}>
+          {words.closeFolder}
+        </Button>
+      </div>
+      {files === undefined || isLocked ? null : (
+        <ul className={s['cards']} aria-label={name}>
+          {files.map(({ path, handle, picture }) => {
+            const entry = known.get(path);
+            const way = path.slice(0, -handle.name.length - 1);
+            const about = [way, ...(entry?.unsaved === true ? [words.edited] : [])];
+            return (
+              <Card
+                key={path}
+                name={handle.name}
+                picture={entry?.unsaved === true ? (entry.picture ?? picture) : picture}
+                onOpen={() => {
+                  if (entry === undefined) session.launch(handle);
+                  else session.resume(entry.id);
+                }}
+              >
+                {about.filter((one) => one !== '').join(' · ')}
+              </Card>
+            );
+          })}
+        </ul>
+      )}
+      {isLocked || files === undefined ? (
+        <p className={s['hint']} role="status">
+          {isLocked ? words.lockedFolder : words.lookingFolder}
+        </p>
+      ) : files.length === 0 ? (
+        <p className={s['hint']}>{words.emptyFolder}</p>
+      ) : null}
+    </section>
+  );
+}

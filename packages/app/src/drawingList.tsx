@@ -18,8 +18,12 @@ import {
 import { useEffect, useId, useState } from '#jsx';
 
 import { saveAll } from './archive';
+import { Card } from './card';
+import { canPickFolder } from './disk';
+import { FolderPart } from './folderPart';
 import type { Session } from './sessionState';
 import { copied, renamed, type Entry, type Shelf } from './shelf';
+import type { Folders } from './useFolder';
 import type { Words } from './words';
 
 import s from './drawingList.module.css';
@@ -35,36 +39,26 @@ type EntryCardProps = {
 function EntryCard({ entry, words, onOpen, onCopy, onAsk }: EntryCardProps) {
   const { name = words.untitled, used, picture, place, unsaved } = entry;
   return (
-    <li className={s['card']}>
-      <button type="button" className={s['open']} onClick={onOpen}>
-        <span className={s['picture']}>
-          {picture === undefined ? null : (
-            <img src={`data:image/svg+xml,${encodeURIComponent(picture)}`} alt="" />
-          )}
-        </span>
-        <span className={s['name']}>{name}</span>
-      </button>
-      <span className={s['about']}>
-        <span>
-          <RelativeTime date={used} />
-          {place === undefined ? null : ` · ${unsaved ? words.unsavedFile : words.inFile}`}
-        </span>
-        <Menu label={words.more(name)} icon={<EllipsisIcon />} align="end">
-          {place === undefined ? (
-            <>
-              <MenuItem title={words.rename} onClick={() => onAsk('rename')} />
-              <MenuItem title={words.copy} onClick={onCopy} />
-              <MenuSeparator />
-            </>
-          ) : null}
-          <MenuItem
-            title={place === undefined ? words.remove : words.forget}
-            tone="danger"
-            onClick={() => onAsk('drop')}
-          />
-        </Menu>
+    <Card name={name} picture={picture} onOpen={onOpen}>
+      <span>
+        <RelativeTime date={used} />
+        {place === undefined ? null : ` · ${unsaved ? words.unsavedFile : words.inFile}`}
       </span>
-    </li>
+      <Menu label={words.more(name)} icon={<EllipsisIcon />} align="end">
+        {place === undefined ? (
+          <>
+            <MenuItem title={words.rename} onClick={() => onAsk('rename')} />
+            <MenuItem title={words.copy} onClick={onCopy} />
+            <MenuSeparator />
+          </>
+        ) : null}
+        <MenuItem
+          title={place === undefined ? words.remove : words.forget}
+          tone="danger"
+          onClick={() => onAsk('drop')}
+        />
+      </Menu>
+    </Card>
   );
 }
 
@@ -108,9 +102,10 @@ export type DrawingListProps = {
   words: Words;
   session: Session;
   shelf: Shelf;
+  ofFolder: Folders;
 };
 /** All drawings that the app knows, each with a small picture: those that it keeps itself, and the files that were open. */
-export function DrawingList({ entries, words, session, shelf }: DrawingListProps) {
+export function DrawingList({ entries, words, session, shelf, ofFolder }: DrawingListProps) {
   const [asked, setAsked] = useState<Asked | undefined>(undefined);
   const [isBusy, setIsBusy] = useState(false);
   useEffect(() => {
@@ -144,9 +139,15 @@ export function DrawingList({ entries, words, session, shelf }: DrawingListProps
       setIsBusy(false);
     }
   };
-  if (entries.length === 0) {
-    return (
-      <div className={s['list']}>
+  // A file of the folder is shown there
+  const inFolder = new Set(ofFolder.folder?.known.values());
+  const shown = entries.filter((one) => !inFolder.has(one));
+  const done = (): void => setAsked(undefined);
+  const entry = asked?.entry;
+  const isFile = entry?.place !== undefined;
+  return (
+    <div className={s['list']}>
+      {entries.length === 0 && ofFolder.folder === undefined ? (
         <Empty
           title={words.nothingYet}
           actions={
@@ -157,26 +158,21 @@ export function DrawingList({ entries, words, session, shelf }: DrawingListProps
         >
           {words.nothingYetText}
         </Empty>
-      </div>
-    );
-  }
-  const done = (): void => setAsked(undefined);
-  const entry = asked?.entry;
-  const isFile = entry?.place !== undefined;
-  return (
-    <div className={s['list']}>
-      <ul className={s['cards']} aria-label={words.drawings}>
-        {entries.map((one) => (
-          <EntryCard
-            key={one.id}
-            entry={one}
-            words={words}
-            onOpen={() => session.resume(one.id)}
-            onCopy={() => void change(one, () => copied(shelf, one, words.copyOf))}
-            onAsk={(to) => setAsked({ entry: one, to })}
-          />
-        ))}
-      </ul>
+      ) : null}
+      {shown.length === 0 ? null : (
+        <ul className={s['cards']} aria-label={words.drawings}>
+          {shown.map((one) => (
+            <EntryCard
+              key={one.id}
+              entry={one}
+              words={words}
+              onOpen={() => session.resume(one.id)}
+              onCopy={() => void change(one, () => copied(shelf, one, words.copyOf))}
+              onAsk={(to) => setAsked({ entry: one, to })}
+            />
+          ))}
+        </ul>
+      )}
       {entries.some(({ place }) => place === undefined) ? (
         <div className={s['note']}>
           <p>{words.whereKept}</p>
@@ -185,6 +181,7 @@ export function DrawingList({ entries, words, session, shelf }: DrawingListProps
           </Button>
         </div>
       ) : null}
+      {canPickFolder() ? <FolderPart of={ofFolder} words={words} session={session} /> : null}
       {asked?.to === 'rename' && entry !== undefined ? (
         <Rename
           name={entry.name ?? ''}

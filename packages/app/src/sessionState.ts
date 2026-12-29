@@ -12,7 +12,7 @@ type Question = {
   /** The way on that loses nothing. */
   instead?: () => void;
 };
-type Failure = 'notOpened' | 'gone' | 'newer' | 'notSaved' | 'elsewhere';
+type Failure = 'notOpened' | 'gone' | 'newer' | 'notSaved' | 'elsewhere' | 'noFolder';
 
 export type State = {
   /** The name of the file, or the one that a drawing of the app was given. Missing for a new one. */
