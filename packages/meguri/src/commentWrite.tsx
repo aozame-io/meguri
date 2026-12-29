@@ -67,7 +67,7 @@ export function Write({
           {send}
         </Button>
         {onCancel === undefined ? null : (
-          <Button size="s" quiet onClick={onCancel}>
+          <Button size="s" emphasis="quiet" onClick={onCancel}>
             {cancel}
           </Button>
         )}

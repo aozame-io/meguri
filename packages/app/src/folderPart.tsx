@@ -35,14 +35,14 @@ export function FolderPart({ of, words, session }: FolderPartProps) {
       <div className={s['head']}>
         <h2>{name}</h2>
         {isLocked ? (
-          <Button tone="primary" onClick={() => void trying(of.unlock)}>
+          <Button emphasis="strong" onClick={() => void trying(of.unlock)}>
             {words.unlockFolder}
           </Button>
         ) : null}
-        <Button quiet onClick={() => void trying(of.open)}>
+        <Button emphasis="quiet" onClick={() => void trying(of.open)}>
           {words.otherFolder}
         </Button>
-        <Button quiet onClick={() => of.close()}>
+        <Button emphasis="quiet" onClick={() => of.close()}>
           {words.closeFolder}
         </Button>
       </div>

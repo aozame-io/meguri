@@ -71,7 +71,7 @@ export function TextWindow(props: TextWindowProps) {
       <DialogActions>
         <Button closes={id}>{words.cancel}</Button>
         <Button
-          tone="primary"
+          emphasis="strong"
           onClick={() => {
             void apply();
           }}
@@ -128,7 +128,7 @@ export function FromText({ id, stage, words }: FromTextProps) {
       <Dialog open={isLeft} title={title} onClose={() => setIsLeft(false)}>
         <LeftOut text={last} words={words} />
         <DialogActions>
-          <Button tone="primary" onClick={() => setIsLeft(false)}>
+          <Button emphasis="strong" onClick={() => setIsLeft(false)}>
             {words.close}
           </Button>
         </DialogActions>

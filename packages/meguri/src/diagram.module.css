@@ -1,5 +1,23 @@
 /* The editor: a bar, the drawing with a panel on each side, and the pages below */
 .editor {
+  /*
+   * Smaller than what is around it, so that the drawing keeps the room: the panels are full of fields. `tokens` of a
+   * `UiProvider` would put an element around the editor, and give one height for a mouse and a finger.
+   */
+  /* stylelint-disable najimu/known-tokens -- see above */
+  --najimu-text-s: 12px;
+  --najimu-text-m: 14px;
+  --najimu-text-l: 16px;
+  --najimu-text-xl: 20px;
+  --najimu-control-s: 24px;
+  --najimu-control-m: 28px;
+  --najimu-control-l: 32px;
+  --najimu-control-xl: 40px;
+  --najimu-icon-s: 14px;
+  --najimu-icon-m: 16px;
+  --najimu-icon-l: 18px;
+  /* stylelint-enable najimu/known-tokens */
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -19,6 +37,17 @@
   border: 1px solid var(--najimu-border);
   border-radius: var(--najimu-radius-m);
 }
+
+/* stylelint-disable najimu/known-tokens -- for a finger, see above */
+@media (pointer: coarse) {
+  .editor {
+    --najimu-control-s: 32px;
+    --najimu-control-m: 40px;
+    --najimu-control-l: 44px;
+    --najimu-control-xl: 48px;
+  }
+}
+/* stylelint-enable najimu/known-tokens */
 
 .bar {
   display: flex;

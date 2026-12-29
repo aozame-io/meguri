@@ -84,7 +84,7 @@ export function RulesPart({ editor, commands, words }: PanelProps & { commands: 
           <Button disabled={rules.length === 0} onClick={addLegend}>
             {words.addLegend}
           </Button>
-          <Button tone="primary" closes={id}>
+          <Button emphasis="strong" closes={id}>
             {words.close}
           </Button>
         </DialogActions>

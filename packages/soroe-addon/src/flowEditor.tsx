@@ -177,7 +177,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
         {server === undefined || !isChanged ? null : (
           <>
             <Muted>{words.unsaved}</Muted>
-            <Button tone="primary" onClick={() => save(diagram)}>
+            <Button emphasis="strong" onClick={() => save(diagram)}>
               {words.save}
             </Button>
           </>

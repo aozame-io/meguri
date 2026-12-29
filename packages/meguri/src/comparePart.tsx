@@ -48,7 +48,7 @@ export function ComparePart({ editor, commands, words }: CompareProps) {
           {words.compareWith}
         </Button>
         {changes === undefined ? null : (
-          <Button size="s" quiet onClick={() => commands.compareWith(undefined)}>
+          <Button size="s" emphasis="quiet" onClick={() => commands.compareWith(undefined)}>
             {words.endCompare}
           </Button>
         )}
