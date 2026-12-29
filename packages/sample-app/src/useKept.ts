@@ -11,7 +11,7 @@ import { NOBODY, organizationOf } from './organization';
 import type { Written } from './press';
 import { changesOf, isCovered, snapshotOf, spareOf } from './snapshots';
 import type { Fresh, Migration, Row, Rows, Snapshot, Store, View } from './store';
-import { tablesOf } from './tables';
+import { tablesOf, titlesIn } from './tables';
 
 export type { Board, Flow } from './loading';
 
@@ -125,7 +125,11 @@ export function useKept(store: Store, loaded: Loaded) {
       await store.takeSnapshot(before);
       await keepSnapshot(before);
     };
-    const writeRows = ({ fresh, put }: Written): Promise<boolean> =>
+    /** `onMade` gets the new rows, with their numbers. */
+    const writeRows = (
+      { fresh, put }: Written,
+      onMade?: (rows: readonly Row[]) => void,
+    ): Promise<boolean> =>
       tried(async () => {
         const first = fresh[0]?.table ?? put[0]?.table;
         if (first === undefined) return;
@@ -138,6 +142,7 @@ export function useKept(store: Store, loaded: Loaded) {
             ...made.filter((_, i) => fresh[i]?.table === table),
           ]),
         );
+        onMade?.(made);
       });
     return {
       /** Tries again to keep the drawings. */
@@ -250,8 +255,11 @@ export function useKept(store: Store, loaded: Loaded) {
         }),
     };
   }, [store]);
-  const { people } = drawings;
-  const organization = useMemo(() => organizationOf(people, rows), [people, rows]);
+  const { people, database } = drawings;
+  const organization = useMemo(
+    () => organizationOf(people, rows, titlesIn(people, tablesOf(database), rows)),
+    [people, rows, database],
+  );
   return { ...drawings, organization, rows, snapshots, migrations, hasFailed, ...actions };
 }
 export type Kept = ReturnType<typeof useKept>;

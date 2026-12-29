@@ -2,18 +2,33 @@
 import type { Diagram } from 'meguri/preact';
 
 import { approvalFor } from './approvalBoards';
-import { withColumns } from './approvals';
+import { STATES, type Columns } from './approvals';
 import { FORM } from './appTables';
 import { freeTitle, withTableFor } from './design';
 import { flowFrom } from './flow';
-import { asideIn, boardOf, BUTTON } from './form';
+import { asideIn, boardOf, BUTTON, CHOICE } from './form';
+import {
+  isOfNames,
+  RECORDS,
+  STATE_NAMES,
+  withNames,
+  withRecords,
+  withStanding,
+  type Names,
+} from './normal';
 import { wayOver } from './seedFlows';
 import type { Organization } from './store';
 import { tablesOf, type Asks, type Table } from './tables';
 import type { Kept } from './useKept';
 import { say } from './words';
 
-type Asked = { readonly title: string; readonly asks: Asks; readonly isLoose?: boolean };
+type Asked = {
+  readonly title: string;
+  readonly asks: Asks;
+  readonly isLoose?: boolean;
+  /** What can be chosen, which is in a table of its own. */
+  readonly names?: readonly string[];
+};
 type Template = {
   readonly name: string;
   readonly fields: readonly Asked[];
@@ -37,7 +52,15 @@ export const TEMPLATES: readonly Template[] = [
   {
     name: say('Leave', '休暇の申請'),
     fields: [
-      { title: say('Kind of leave', '休暇の種類'), asks: 'text' },
+      {
+        title: say('Kind of leave', '休暇の種類'),
+        asks: 'row',
+        names: [
+          say('Paid leave', '年次有給休暇'),
+          say('Sick leave', '病気休暇'),
+          say('Family event', '慶弔休暇'),
+        ],
+      },
       { title: say('First day', '開始日'), asks: 'date' },
       { title: say('Last day', '終了日'), asks: 'date' },
       { title: say('Reason', '理由'), asks: 'long', isLoose: true },
@@ -81,20 +104,26 @@ const boardFor = (
     table,
     hides,
     check,
+    tableOf,
   }: {
     flow: string;
     table: string;
     hides: string;
     check: string | undefined;
+    /** Where the names are that a field lets choose. */
+    tableOf: (title: string) => string | undefined;
   },
 ): Diagram =>
   boardOf(
     [
       ...fields.map(({ title, asks, isLoose }, i) => ({
         id: `field-${i}`,
-        kind: asks,
+        kind: asks === 'row' ? CHOICE : asks,
         text: title,
-        data: isLoose === true ? {} : { required: 'true' },
+        data: {
+          ...(isLoose !== true && { required: 'true' }),
+          ...(asks === 'row' && { table: tableOf(title) ?? '' }),
+        },
         span: asks === 'number' || asks === 'date' ? 1 : 2,
       })),
       { id: 'go', kind: BUTTON, text, data: { flow }, span: 2 },
@@ -109,49 +138,116 @@ const boardFor = (
     2,
   );
 
-/** Fills the empty board, and makes the flow and the table that belong to it. */
-export function fromTemplate(
+/** The tables with names that it needs: those that are there are used on. */
+function namesFor(kept: Kept, { fields, isApproved }: Template, approver: string) {
+  const { people, rows } = kept;
+  const all = tablesOf(kept.database);
+  const refers = all
+    .find(({ id }) => id === people?.members.table)
+    ?.fields.find(({ id }) => id === people?.members.title)?.refers?.table;
+  const titles = all.find((table) => table.id === refers && isOfNames(table))?.id;
+  const wanted = [
+    ...fields.flatMap(({ title, names }) =>
+      names === undefined ? [] : [{ title, column: title, names }],
+    ),
+    ...(isApproved ? [STATE_NAMES] : []),
+    ...(isApproved && titles !== undefined
+      ? [{ id: titles, title: '', column: '', names: [approver] }]
+      : []),
+  ];
+  return wanted.reduce<{ database: Diagram; all: ReadonlyMap<string, Names> }>(
+    ({ database, all: before }, one) => {
+      const made = withNames(database, rows, one);
+      return { database: made.database, all: new Map([...before, [one.title, made] as const]) };
+    },
+    { database: kept.database, all: new Map() },
+  );
+}
+/** Fills the empty board, and makes the flow and the tables that belong to it. */
+export async function fromTemplate(
   kept: Kept,
   tables: readonly Table[],
   { board, template }: { board: string; template: Template },
-): void {
+): Promise<void> {
   const { name, fields, isApproved } = template;
   const flow = crypto.randomUUID();
-  const { flows, boards } = kept;
+  const { flows, boards, people } = kept;
+  const approver = approverIn(kept.organization);
+  const { database: before, all: names } = namesFor(kept, template, approver);
+  const tableOf = (title: string): string | undefined => names.get(title)?.table;
   const made = withTableFor(
-    kept.database,
+    before,
     freeTitle(name, tables),
-    fields.map(({ title, asks }) => ({ title, asks, refers: undefined })),
+    fields.map(({ title, asks }) => {
+      const from = tableOf(title);
+      return { title, asks, refers: from === undefined ? undefined : { table: from, field: '' } };
+    }),
   );
   const { id } = made;
   const fill = (hides: string, check?: string): void =>
     kept.changeBoard(board, {
       name: freeTitle(name, Object.values(boards)),
       kind: FORM,
-      form: boardFor(template, { flow, table: id, hides, check }),
+      form: boardFor(template, { flow, table: id, hides, check, tableOf }),
     });
-  if (!isApproved) {
+  const states = tableOf(STATE_NAMES.title);
+  if (!isApproved || states === undefined) {
     kept.changeDatabase(made.database);
     kept.changeFlow(flow, { name: freeTitle(name, Object.values(flows)), drawing: flowFrom(id) });
     fill('');
     return;
   }
-  const { database, columns } = withColumns(made.database, id);
-  const table = tablesOf(database).find((one) => one.id === id);
+  const [titles, members] = [tableOf(''), people?.members.table];
+  const { database: standing, ...own } = withStanding(made.database, id, {
+    states,
+    ...(titles !== undefined && { titles }),
+    ...(members !== undefined && { members }),
+  });
+  const table = tablesOf(standing).find((one) => one.id === id);
   if (table === undefined) return;
+  const { database, records } = withRecords(standing, table, {
+    title: freeTitle(say(`${RECORDS}: ${table.title}`, `${table.title}の${RECORDS}`), tables),
+    states,
+    members,
+  });
   kept.changeDatabase(database);
+  // How the names are called in the DB is only known once they are there
+  const numbers = new Map([...names].map(([title, one]) => [title, new Map(one.ids)] as const));
+  const fresh = [...names].flatMap(([title, one]) => one.fresh.map((row) => ({ title, row })));
+  const isKept = await kept.writeRows({ fresh: fresh.map(({ row }) => row), put: [] }, (rows) => {
+    rows.forEach((row, i) => {
+      const [text = ''] = Object.values(row.values);
+      numbers.get(fresh[i]?.title ?? '')?.set(text, row.id);
+    });
+  });
+  if (!isKept) return;
+  const numberOf = (state: string): string => numbers.get(STATE_NAMES.title)?.get(state) ?? '';
+  const columns: Columns = {
+    ...own,
+    comment: '',
+    isAsked: false,
+    own: {
+      states: {
+        waits: numberOf(STATES.waits),
+        back: numberOf(STATES.back),
+        done: numberOf(STATES.done),
+      },
+      titles: numbers.get('') ?? new Map<string, string>(),
+      records,
+    },
+  };
   const ids = { flow, check: crypto.randomUUID(), progress: crypto.randomUUID() };
   const approval = approvalFor(table, {
     columns,
-    starts: [{ way: wayOver(id, approverIn(kept.organization)) }],
+    starts: [{ way: wayOver(id, approver) }],
     ids,
   });
   // The board comes first in the list, and behind it what belongs to it
   fill(asideIn(table), ids.check);
-  Object.entries(approval.flows).forEach(([one, own]) =>
-    kept.changeFlow(one, { ...own, name: freeTitle(own.name, Object.values(flows)) }),
+  Object.entries(approval.flows).forEach(([one, now]) =>
+    kept.changeFlow(one, { ...now, name: freeTitle(now.name, Object.values(flows)) }),
   );
-  Object.entries(approval.boards).forEach(([one, own]) =>
-    kept.changeBoard(one, { ...own, name: freeTitle(own.name, Object.values(boards)) }),
+  Object.entries(approval.boards).forEach(([one, now]) =>
+    kept.changeBoard(one, { ...now, name: freeTitle(now.name, Object.values(boards)) }),
   );
 }

@@ -1,7 +1,8 @@
 /** What a step of a flow writes besides what stands on the board: by the ids of the columns, a text or one of the words below. */
 import type { StepData } from 'meguri/preact';
 
-import { nowHere, type Field, type Library } from './tables';
+import type { Row } from './store';
+import { nowHere, OPEN_ROW, valueOf, type Field, type Library, type Table } from './tables';
 
 /** Who presses the button, the day of it, nothing at all, and what stands in another field. */
 export const [PRESSER, TODAY, EMPTY, FIELD] = ['@me', '@today', '@empty', '@field:'] as const;
@@ -52,13 +53,32 @@ export const fitted = (column: Field, said: Said, library: Library): string => {
     ? said.value
     : named(column, said.text, library);
 };
+type InTable = { readonly table: Table; readonly row: Row };
+/** What a column has that refers to the open row. Nothing if it refers to another table. */
+export function keyIn({ refers }: Field, open: InTable | undefined): string {
+  const key = open?.table.fields.find(({ id }) => id === refers?.field);
+  return open === undefined || key === undefined || refers?.table !== open.table.id
+    ? ''
+    : valueOf(open.row, key);
+}
 export function writtenFor(
   column: Field,
   set: string,
-  { said, user, library }: { said: readonly Said[]; user: string | undefined; library: Library },
+  {
+    said,
+    user,
+    library,
+    open,
+  }: {
+    said: readonly Said[];
+    user: string | undefined;
+    library: Library;
+    open: InTable | undefined;
+  },
 ): string {
   if (set === EMPTY) return '';
   if (set === PRESSER) return named(column, user ?? '', library);
+  if (set === OPEN_ROW) return keyIn(column, open);
   if (set === TODAY) return nowHere().slice(0, column.asks === 'time' ? 16 : 10);
   if (!set.startsWith(FIELD)) return set;
   const found = saidOf(said, set.slice(FIELD.length));

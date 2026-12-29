@@ -12,7 +12,7 @@ import { Entry } from './entry';
 import { More } from './more';
 import type { Member, Row } from './store';
 import { sortedBy, type Asked } from './summary';
-import { mainOf, nameOf, valueOf, type Field, type Library } from './tables';
+import { mainOf, valueOf, type Field, type Library } from './tables';
 import type { Kept } from './useKept';
 import { mayEdit } from './user';
 import { EDIT, NOTHING, OPEN, say } from './words';
@@ -56,7 +56,7 @@ export function RowsPart(props: Props) {
   const says = (row: Row, field: Field): string => library.says(field, valueOf(row, field));
   const renderMore = (row: Row) => (
     <More
-      name={nameOf(table, row)}
+      name={library.calledOf(table, row)}
       items={[{ title: EDIT, icon: <PencilIcon />, onClick: () => setMeant(row) }]}
       removal={{
         says: library.goneSays(table, [row]),
@@ -137,7 +137,7 @@ export function RowsPart(props: Props) {
         </div>
       )}
       {meant !== undefined && canEdit ? (
-        <Dialog open title={meant === null ? ADD : nameOf(table, meant)} onClose={close}>
+        <Dialog open title={meant === null ? ADD : library.calledOf(table, meant)} onClose={close}>
           <Entry
             table={table}
             library={library}

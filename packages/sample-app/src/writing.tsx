@@ -11,7 +11,7 @@ import { OneOf } from './oneOf';
 import type { PartProps } from './part';
 import { EMPTY, FIELD, PRESSER, setsIn, TODAY, withSets, type Sets } from './sets';
 import type { Organization } from './store';
-import { askedOf, type Field, type Library } from './tables';
+import { askedOf, OPEN_ROW, type Field, type Library } from './tables';
 import { peopleOf } from './user';
 import { WAIT } from './waits';
 import { Who } from './who';
@@ -71,7 +71,8 @@ function Setting({ onRemove, ...props }: SettingProps & { onRemove: () => void }
   const [isNamed, setIsNamed] = useState(
     isText && value !== '' && peopleOf(organization, value).length > 0,
   );
-  const isTaken = [EMPTY, PRESSER, TODAY].some((one) => one === value) || value.startsWith(FIELD);
+  const isTaken =
+    [EMPTY, PRESSER, TODAY, OPEN_ROW].some((one) => one === value) || value.startsWith(FIELD);
   const source = isTaken ? value : isNamed ? NAMED : FIXED;
   const fields = known.map((one) => `${FIELD}${one.title}`);
   return (
@@ -86,6 +87,11 @@ function Setting({ onRemove, ...props }: SettingProps & { onRemove: () => void }
             : []),
           ...(isText || asks === 'row'
             ? ([[PRESSER, say('Who presses the button', 'ボタンを押した人')]] as const)
+            : []),
+          ...(asks === 'row'
+            ? ([
+                [OPEN_ROW, say('The row that is open on the board', 'ボードで開いているデータ')],
+              ] as const)
             : []),
           ...(asks === 'date' || asks === 'time'
             ? ([[TODAY, say('The day of it', '押した日')]] as const)

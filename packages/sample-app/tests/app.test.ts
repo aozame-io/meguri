@@ -50,13 +50,15 @@ describe('with any store', () => {
       kept.filter(({ values }) => Object.values(values).includes('Book on type')),
     );
     expect(own.map(({ by }) => by)).toEqual(['Mika Sato']);
-    expect(Object.values(own[0]?.values ?? {}).slice(-3)).toEqual([
-      'Sent back',
-      'Ken Ito',
-      'For whom?',
+    // Sent back, and nobody else has it now
+    expect(Object.values(own[0]?.values ?? {}).slice(-2)).toEqual(['2', '']);
+    // Each of the two presses is noted down, and nothing else is added
+    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 2, 3, 3, 3, 11, 15]);
+    const records = Object.values(rows).at(-1)?.slice(-2) ?? [];
+    expect(records.map(({ values }) => Object.values(values).slice(0, 4))).toEqual([
+      ['9', '1', '3', ''],
+      ['10', '2', '2', 'For whom?'],
     ]);
-    // Nothing was added anywhere
-    expect(Object.values(rows).map(({ length }) => length)).toEqual([3, 3, 3, 11]);
   });
 
   const fill = (texts: readonly string[]): void =>
@@ -82,9 +84,9 @@ describe('with any store', () => {
     button('Claim it').click();
     await waitFor(() => status() === 'Saved in Expenses.');
     const { rows } = await again();
-    const values = Object.values(rows).at(-1)?.at(-1)?.values ?? {};
+    const values = Object.values(rows).at(-2)?.at(-1)?.values ?? {};
     // What nobody was asked for comes from the flow
-    expect(Object.values(values).slice(-3)).toEqual(['Waits for approval', 'Team lead', '']);
+    expect(Object.values(values).slice(-2)).toEqual(['1', '2']);
   });
 
   test('each part makes the others, and a flow goes without a board', async () => {
@@ -134,7 +136,7 @@ describe('with any store', () => {
       const item = [...row.querySelectorAll('button')].find((el) => el.textContent === 'Delete');
       return item?.hasAttribute('disabled') === true || item?.ariaDisabled === 'true';
     });
-    expect(held.slice(0, 5)).toEqual([true, true, true, false, false]);
+    expect(held.slice(0, 8)).toEqual([true, true, true, true, true, true, false, false]);
   });
 
   test('a table gets a dashboard in one press', async () => {
@@ -178,7 +180,8 @@ describe('with any store', () => {
       );
     const forms = 'Forms | Claim an expense';
     expect(parts()).toEqual([
-      'Assigned to you | Monitor | Train to Osaka',
+      'Assigned to you | Train to Osaka',
+      'Sent back to you | Monitor',
       'Your expenses | Monitor | Book on tests | Train to Sendai | Keyboard',
       forms,
       'Expenses of all, for the director',
@@ -186,6 +189,7 @@ describe('with any store', () => {
     await use('Mika Sato (Team lead)');
     expect(parts()).toEqual([
       'Assigned to you | Book on type',
+      'Sent back to you',
       'Your expenses | Train to Osaka | Bus to a client | Train to Nagoya',
       forms,
     ]);

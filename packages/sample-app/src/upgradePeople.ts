@@ -50,7 +50,7 @@ export function withTables(database: Diagram): { database: Diagram; people: Peop
   const last = withField(unit.database, {
     table: members,
     kind: 'text',
-    title: noteOf('COLUMN members.title'),
+    title: noteOf('COLUMN members.title_id'),
   });
   const nameIn = (table: string): string =>
     tablesOf(last.database).find(({ id }) => id === table)?.fields[1]?.id ?? '';

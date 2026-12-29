@@ -9,14 +9,15 @@ import {
 } from 'meguri/preact';
 
 import { FIELD, saidOf, setsIn, type Said } from './sets';
-import { askedOf, type Field, type Table } from './tables';
+import { askedOf, type Field, type Library, type Table } from './tables';
 import { marksOf, reachedFrom, WAIT } from './waits';
 import { NO, say, YES } from './words';
 
 /** A field of a board, as far as a flow has to know it. */
 export type Asked = Pick<Field, 'title' | 'asks' | 'refers'>;
 
-const size = { width: 180, height: 64 };
+/** What is written there can take two lines. */
+const size = { width: 180, height: 80 };
 export const STEPS: readonly StepKind[] = [
   {
     name: 'request',
@@ -30,8 +31,7 @@ export const STEPS: readonly StepKind[] = [
   {
     name: WAIT,
     title: say('Wait for a button', 'ボタンを待つ'),
-    // What is written there can take two lines
-    size: { width: 180, height: 80 },
+    size,
     look: { fill: '#fff2cc' },
     data: { table: '' },
   },
@@ -158,15 +158,23 @@ export function neededIn(way: Workflow, tables: readonly Table[]): Field[] {
 }
 
 /** What stands on a step. */
-export function saysOf(kind: string, data: StepData, tables: readonly Table[]): string | undefined {
+export function saysOf(
+  kind: string,
+  data: StepData,
+  { sources: tables, says }: Pick<Library, 'sources' | 'says'>,
+): string | undefined {
   const none = say('Nothing chosen', '未設定');
   if (writes({ kind })) {
     const table = tables.find(({ id }) => id === data['table']);
     if (table === undefined) return none;
+    const told = (column: string, value: string): string => {
+      const field = table.fields.find(({ id }) => id === column);
+      return field === undefined || value === '' ? value : says(field, value);
+    };
     if (kind === WAIT)
       return (
         marksOf(data)
-          .map(([, value]) => value)
+          .map(([column, value]) => told(column, value))
           .filter((value) => value !== '')
           .join(say(', ', '・')) || none
       );
@@ -176,7 +184,7 @@ export function saysOf(kind: string, data: StepData, tables: readonly Table[]): 
     );
     return first === undefined
       ? table.title
-      : `${table.title}：${first.title}→${sets[first.id] ?? ''}`;
+      : `${table.title}：${first.title}→${told(first.id, sets[first.id] ?? '')}`;
   }
   if (kind !== 'condition') return undefined;
   const { field = '', over = '', is = '' } = data;

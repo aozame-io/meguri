@@ -14,12 +14,13 @@ import { tablesOf } from './tables';
 import { withApprovalsInTables } from './upgradeApprovals';
 import { withOneFlow } from './upgradeFlows';
 import { withKinds } from './upgradeKinds';
+import { withNormal } from './upgradeNormal';
 import { FORMS_THEN, pageForYou, withTablesOnly } from './upgradeParts';
 import { withPeople, withTables } from './upgradePeople';
 import { say } from './words';
 
 /** Goes up with each change after which the kept form is another one. Then a step below brings what was kept there. */
-export const VERSION = 11;
+export const VERSION = 12;
 
 /** With one more part at its beginning, if it has none like that yet. */
 async function withFirst(form: string, first: Part): Promise<string> {
@@ -143,13 +144,6 @@ export async function upgrade(store: Store, kept: Design): Promise<Design> {
   const { version = 4, applied = [] } = kept;
   if (version >= VERSION) return kept;
   const database = await readDiagram(kept.database);
-  // Nothing but boards and flows is different since version 9
-  if (version >= 9) {
-    const known = version === 9 ? await withKinds(kept) : kept;
-    const now = { ...(await withOneFlow(known, tablesOf(database))), version: VERSION };
-    await store.writeDesign(now);
-    return now;
-  }
   const [all, runs = [], before] = await Promise.all([
     store.readMigrations(),
     store.oldRuns?.(),
@@ -162,19 +156,30 @@ export async function upgrade(store: Store, kept: Design): Promise<Design> {
     version < 8
       ? await withEighth(kept, { ...old, used: new Set(runs.map(({ flow }) => flow)) })
       : { ...old, design: kept };
+  const ninth = version < 9 ? await withApprovalsInTables(eighth.design, eighth, runs) : eighth;
+  const tenth = version < 10 ? await withKinds(ninth.design) : ninth.design;
   const {
     database: after,
     rows,
     design,
-  } = await withApprovalsInTables(eighth.design, eighth, runs);
+  } = await withNormal({
+    ...ninth,
+    design: version < 11 ? await withOneFlow(tenth, tablesOf(ninth.database)) : tenth,
+  });
+  // Where the tables are somebody's own, nothing but boards, flows and views is different
+  if (after === database) {
+    const now = { ...design, version: VERSION };
+    await store.writeDesign(now);
+    return now;
+  }
   const name =
     version < 8
       ? say('People and approvals are in the DB', '組織と承認の状態を DB のテーブルに入れた')
-      : say('How approvals stand is in the DB', '承認の状態を DB のテーブルに入れた');
+      : say('Each thing is kept in one place', 'くり返しの値を別のテーブルに分けた');
   const made = migrationOf({ before: database, after }, { name }, { rows: before, all });
   const draft = kept.draft === undefined ? undefined : await readDiagram(kept.draft);
   const next: Design = {
-    ...(await withOneFlow(await withKinds(design), tablesOf(after))),
+    ...design,
     version: VERSION,
     database: writeDiagram(after),
     draft: draft && writeDiagram(carried(draft, database, after)),

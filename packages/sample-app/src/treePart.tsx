@@ -7,7 +7,7 @@ import type { StepData } from 'meguri/preact';
 
 import type { Row } from './store';
 import { insidesOf, upIn } from './summary';
-import { nameOf, valueOf, type Library, type Table } from './tables';
+import { nameOf, valueOf, type Field, type Library, type Table } from './tables';
 import { parentsIn } from './tree';
 import { say } from './words';
 
@@ -16,15 +16,27 @@ const MOST = 8;
 /** For those that are in none of the boxes. */
 const ALONE = '';
 
-/** The rows in a box, each with its name and the next text that it has. */
-function Inside({ table, rows }: { table: Table; rows: readonly Row[] }) {
+type InsideProps = {
+  table: Table;
+  rows: readonly Row[];
+  /** The column that says in which box each of them is. */
+  by: Field;
+  library: Library;
+};
+/** The rows in a box, each with its name and the next thing that is said of it. */
+function Inside({ table, rows, by, library }: InsideProps) {
   if (rows.length === 0) return null;
-  const [, more] = table.fields.filter(({ asks }) => asks === 'text');
+  const [, more] = table.fields.filter(
+    (field) => (field.asks === 'text' || field.asks === 'row') && field !== by,
+  );
   const left = rows.length - MOST;
   return (
     <ul className="staff">
       {rows.slice(0, MOST).map((row) => {
-        const says = more === undefined ? '' : valueOf(row, more);
+        const says =
+          more === undefined || valueOf(row, more) === ''
+            ? ''
+            : library.says(more, valueOf(row, more));
         return (
           <li key={row.id}>
             {nameOf(table, row)}
@@ -65,7 +77,14 @@ export function TreePart({ title, table, data, library }: Props) {
   return (
     <OrgChart label={title} units={units} defaultExpanded={[...known]}>
       {({ id }) =>
-        inside === undefined ? null : <Inside table={inside.table} rows={groups.get(id) ?? []} />
+        inside === undefined ? null : (
+          <Inside
+            table={inside.table}
+            rows={groups.get(id) ?? []}
+            by={inside.field}
+            library={library}
+          />
+        )
       }
     </OrgChart>
   );

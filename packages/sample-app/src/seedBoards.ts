@@ -1,7 +1,7 @@
 /** The boards of the first start. */
 import { readDiagram, writeDiagram } from 'meguri/preact';
 
-import { STATES } from './approvals';
+import { STATES, type Columns } from './approvals';
 import { BOARDS, FORM, KIND } from './appTables';
 import { asideIn, boardOf, BUTTON, dashboardFor, partsOf, TREE } from './form';
 import { noteOf } from './seedTables';
@@ -102,8 +102,20 @@ export const listsOf = ({ units, members }: People, id = 'people'): Part[] => [
     span: 2,
   },
 ];
-export const boardOfPeople = (people: People): string =>
-  boardWith([chartOf(people), ...listsOf(people)]);
+/** A title has to be there before somebody can have it. */
+export const listOfTitles = (table: string): Part => ({
+  id: 'titles',
+  kind: 'rows',
+  text: noteOf('TABLE titles'),
+  data: { table, edits: ALL },
+  span: 2,
+});
+export const boardOfPeople = (people: People, titles?: string): string =>
+  boardWith([
+    chartOf(people),
+    ...listsOf(people),
+    ...(titles === undefined ? [] : [listOfTitles(titles)]),
+  ]);
 
 /** What can be asked for: the boards of that kind. */
 export const FORMS: Part = {
@@ -114,25 +126,40 @@ export const FORMS: Part = {
   span: 2,
 };
 /** The part with only those that are approved: the others are not spent yet. */
-const approved = (part: Part, state: string): Part => ({
+const approved = (part: Part, { state, own }: Columns): Part => ({
   ...part,
-  data: { ...part.data, where: state, is: STATES.done },
+  data: { ...part.data, where: state, is: own?.states.done ?? STATES.done },
 });
 /** What was spent. A row opens on the board on which it is approved. */
-export const boardOfSummary = (
-  table: Table,
-  { state, check }: { state: string; check: string },
-): string =>
+export const boardOfSummary = (table: Table, columns: Columns, check: string): string =>
   writeDiagram(
-    boardOf(partsOf(dashboardFor(table, [], check)).map((part) => approved(part, state))),
+    boardOf(partsOf(dashboardFor(table, [], check)).map((part) => approved(part, columns))),
   );
+/** What came back to who asked for it. */
+export const partForBack = (
+  { id }: Table,
+  { state, by, own }: Columns,
+  { check, hides }: { check: string; hides: string },
+): Part => ({
+  id: 'back',
+  kind: 'rows',
+  text: say('Sent back to you', '差し戻された経費'),
+  data: {
+    table: id,
+    where: by,
+    is: ME,
+    also: state,
+    alsoIs: own?.states.back ?? STATES.back,
+    opens: check,
+    hides,
+  },
+  span: 2,
+});
 /** What is different for each one who looks at it. The last part is only for one of them. */
-export const boardForYou = (
-  table: Table,
-  { state, turn, check }: { state: string; turn: string; check: string },
-): string => {
+export const boardForYou = (table: Table, columns: Columns, check: string): string => {
   const { id, fields } = table;
   const [member, category, amount, day] = fields.slice(2);
+  const { turn } = columns;
   // As few as there is room for on a phone
   const hides = `${asideIn(table)} ${category?.id ?? ''} ${day?.id ?? ''}`;
   return boardWith([
@@ -143,6 +170,7 @@ export const boardForYou = (
       data: { table: id, where: turn, is: ME, opens: check, hides: `${hides} ${turn}` },
       span: 2,
     },
+    partForBack(table, columns, { check, hides: `${hides} ${member?.id ?? ''} ${turn}` }),
     {
       id: 'own',
       kind: 'rows',
@@ -172,7 +200,7 @@ export const boardForYou = (
         },
         span: 2,
       },
-      state,
+      columns,
     ),
   ]);
 };
