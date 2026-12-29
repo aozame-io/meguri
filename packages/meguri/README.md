@@ -6,7 +6,7 @@ React, Preact and hono/jsx: shapes that are joined by lines, on one page or seve
 This is an early version: names and props can still change.
 
 ```sh
-bun add meguri@alpha @najimu/ui@0.2.0-alpha.5   # or npm i, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui@0.2.0-alpha.8   # or npm i, pnpm add, yarn add
 ```
 
 Write `@alpha` on `meguri`, which has no other version yet. The editor works with this

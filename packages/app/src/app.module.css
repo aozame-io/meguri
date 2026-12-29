@@ -20,6 +20,18 @@
   padding: var(--najimu-space-xs) var(--najimu-space-m);
 }
 
+/* All in one row on a phone */
+@media (width <= 480px) {
+  .head {
+    gap: 0;
+    padding-inline: var(--najimu-space-xs);
+  }
+
+  .head .name {
+    font-size: var(--najimu-text-s);
+  }
+}
+
 /* The keyboard on the glass leaves room for the drawing only */
 :root[data-keyboard] .head {
   display: none;

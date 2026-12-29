@@ -173,7 +173,7 @@ function PrintForm({ id, of, words, onPrint }: FormProps) {
       <DialogActions>
         <Button closes={id}>{words.cancel}</Button>
         <Button
-          tone="primary"
+          emphasis="strong"
           closes={id}
           disabled={isTooMany}
           onClick={() => onPrint({ page: alone ? page : undefined, ...asked })}

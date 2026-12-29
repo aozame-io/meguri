@@ -15,6 +15,8 @@ test('follows the theme of the docs page, and the colors that a catalog sets its
   followTheme(flow);
   expect(flow.dataset['najimuTheme']).toBe('light');
   expect(flow.style.getPropertyValue('--najimu-font')).toBe('var(--soroe-font)');
+  expect(flow.style.getPropertyValue('--najimu-accent')).toBe('var(--soroe-accent)');
+  expect(flow.style.getPropertyValue('--najimu-control-m')).toBe('var(--soroe-control-m)');
 
   page.dataset['soroeTheme'] = 'dark';
   page.style.setProperty('--soroe-accent', '#ff8800');
@@ -24,5 +26,5 @@ test('follows the theme of the docs page, and the colors that a catalog sets its
 
   page.removeAttribute('style');
   await Bun.sleep(0);
-  expect(flow.style.getPropertyValue('--najimu-accent')).toBe('');
+  expect(flow.style.getPropertyValue('--najimu-accent')).toBe('var(--soroe-accent)');
 });

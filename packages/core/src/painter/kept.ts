@@ -152,6 +152,9 @@ export class Kept {
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to);
+    // WebKit empties the canvas for the next picture once something is drawn or cleared on it, but not before a copy to it. Then the copy
+    // would be emptied with the rest
+    if (to === null) gl.clear(gl.COLOR_BUFFER_BIT);
     gl.blitFramebuffer(
       left,
       low,

@@ -18,6 +18,8 @@ export type DemoProps = Required<Pick<DiagramEditorProps, 'screens' | 'screenLis
 
 /** What the parts of Najimu say themselves. */
 const WORDS = { ja, 'zh-Hans': zhHans };
+/** The color of meguri. */
+const TOKENS = { accent: { light: '#5b5bd6', dark: '#8f8ff0' } };
 const HINTS = { flow: 'tryFlow', screens: 'tryScreens', empty: 'tryEmpty' } as const;
 const TABS = 'drawings';
 
@@ -28,7 +30,7 @@ export function Demo({ language, words, drawings, screens, screenList }: DemoPro
   const [now, setNow] = useState(drawings);
   const items = (['flow', 'screens', 'empty'] as const).map((id) => ({ id, title: words[id] }));
   return (
-    <UiProvider locale={language} theme="system" words={WORDS}>
+    <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <main className={s['demo']}>
         <header className={s['head']}>
           <h1 className={s['name']}>meguri</h1>

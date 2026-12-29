@@ -7,7 +7,7 @@ own, so an app without diagrams carries none of it.
 > `meguri` is not on npm yet. Until its first version it is in this repository, in `packages/meguri`.
 
 ```sh
-bun add meguri@alpha @najimu/ui@0.2.0-alpha.5
+bun add meguri@alpha @najimu/ui@0.2.0-alpha.8
 ```
 
 ```tsx file=src/Plan.tsx
@@ -2095,6 +2095,9 @@ in `drawSvg`, so a line can break at another word than in the editor.
 
 The editor is 640 pixels high unless `className` gives it another height. Below a width of 720 pixels the list of
 shapes and the format panel lie over the drawing, and are closed at first.
+
+The colors follow `UiProvider` too, such as its `tokens={{ accent: '#5b5bd6' }}`. Text and buttons in the editor are smaller than
+those of Najimu around it, so that the drawing keeps the room, and `fontSize` and `controlHeight` do not change them.
 
 The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the language for one editor, and
 `words` replaces single words: `words={{ save: 'Publish' }}`.

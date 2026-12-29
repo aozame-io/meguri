@@ -49,7 +49,7 @@
 }
 
 /* A part of a set. Its name takes as many lines as it needs, and its picture stays as it was drawn */
-.own .part {
+.own .own-shape.part {
   height: auto;
   min-height: 2.5rem;
   padding-block: var(--najimu-space-2xs);
@@ -183,6 +183,7 @@
   align-items: center;
   width: auto;
   min-width: 0;
+  height: var(--najimu-control-l);
   padding: 0 var(--najimu-space-2xs);
   font: inherit;
   font-size: var(--najimu-text-s);

@@ -178,7 +178,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
       <DialogActions>
         <Button closes={id}>{words.cancel}</Button>
         <Button
-          tone="primary"
+          emphasis="strong"
           closes={id}
           onClick={() =>
             onDownload(
