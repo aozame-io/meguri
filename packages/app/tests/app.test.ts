@@ -141,9 +141,9 @@ test('“Open” in the menu of the editor, the button and the key all choose a 
   await waitFor(() => times === 3);
   // The last refusal is told too, before the message is closed
   await flush();
-  await waitFor(() => all('[role="alert"]').length === 1);
-  all('[role="alert"] button')[0]?.click();
-  await waitFor(() => all('[role="alert"]').length === 0);
+  await waitFor(() => all('[data-notice][role="alert"]').length === 1);
+  all('[data-notice][role="alert"] button')[0]?.click();
+  await waitFor(() => all('[data-notice][role="alert"]').length === 0);
   delete platform().showOpenFilePicker;
 });
 
@@ -153,7 +153,7 @@ test('saves under another name', async () => {
     names.push(suggestedName);
     return fakeFile('b.drawio', '');
   };
-  button('Save as').click();
+  button('Save as a file').click();
   await waitFor(() => document.title.startsWith('b.drawio'));
   await key('s', { shiftKey: true });
   button('Save').click();

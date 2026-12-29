@@ -1,0 +1,52 @@
+/** The words of the folder in the list of drawings. */
+export type FolderWords = {
+  /** Shows the drawings of a folder. */
+  readonly openFolder: string;
+  readonly aboutFolder: string;
+  readonly otherFolder: string;
+  readonly closeFolder: string;
+  /** The browser asks for it again after a new start. */
+  readonly unlockFolder: string;
+  readonly lockedFolder: string;
+  readonly lookingFolder: string;
+  readonly emptyFolder: string;
+  /** A message. */
+  readonly noFolder: string;
+};
+
+const en: FolderWords = {
+  openFolder: 'Open a folder',
+  aboutFolder:
+    'Shows the drawings in a folder on your computer here, and the Markdown files with a Mermaid diagram.',
+  otherFolder: 'Open another',
+  closeFolder: 'Close the folder',
+  unlockFolder: 'Show the drawings',
+  lockedFolder: 'The browser asks once more whether the app may look into this folder.',
+  lookingFolder: 'Looking for drawings…',
+  emptyFolder: 'There is no drawing in this folder.',
+  noFolder: 'The folder could not be opened.',
+};
+const ja: FolderWords = {
+  openFolder: 'フォルダーを開く',
+  aboutFolder:
+    'パソコンのフォルダーにある図と、Mermaid の図が入った Markdown のファイルを、ここに並べます。',
+  otherFolder: 'ほかのフォルダー',
+  closeFolder: 'フォルダーを閉じる',
+  unlockFolder: '図を表示',
+  lockedFolder: 'このフォルダーを見てよいか、ブラウザーがもう一度確認します。',
+  lookingFolder: '図を探しています…',
+  emptyFolder: 'このフォルダーに図はありません。',
+  noFolder: 'フォルダーを開けませんでした。',
+};
+const zh: FolderWords = {
+  openFolder: '打开文件夹',
+  aboutFolder: '在这里列出电脑文件夹中的图表，以及含有 Mermaid 图的 Markdown 文件。',
+  otherFolder: '其他文件夹',
+  closeFolder: '关闭文件夹',
+  unlockFolder: '显示图表',
+  lockedFolder: '浏览器会再次询问是否允许此应用查看该文件夹。',
+  lookingFolder: '正在查找图表…',
+  emptyFolder: '此文件夹中没有图表。',
+  noFolder: '无法打开该文件夹。',
+};
+export const folderWords = { en, ja, zh };

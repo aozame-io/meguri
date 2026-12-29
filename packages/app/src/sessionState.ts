@@ -1,0 +1,69 @@
+/** What the window around the editor is told of the drawing that is open, and what it can ask for. */
+import type { Diagram } from 'meguri/preact';
+
+import type { FileHandle } from './platform';
+import type { Entry } from './shelf';
+
+/** What the reader is asked before something is lost. */
+type Question = {
+  /** `leftover`: a file is opened again that has changes which were never saved. */
+  kind: 'discard' | 'overwrite' | 'leftover';
+  yes: () => void;
+  /** The way on that loses nothing. */
+  instead?: () => void;
+};
+type Failure = 'notOpened' | 'gone' | 'newer' | 'notSaved' | 'elsewhere' | 'noFolder';
+
+export type State = {
+  /** The name of the file, or the one that a drawing of the app was given. Missing for a new one. */
+  readonly name: string | undefined;
+  /** The drawing as it was opened. The editor keeps the edits. */
+  readonly opened: Diagram;
+  /** Whether something would be lost: it is not in its file, or not kept in the app. */
+  readonly edited: boolean;
+  /** Whether it belongs to a file. */
+  readonly inFile: boolean;
+  /** Whether the app has it, so that nobody has to save it. Missing until it was tried. */
+  readonly kept: boolean | undefined;
+  /** Its id in the list. Missing for a new one with nothing in it, and while the list is shown. */
+  readonly current: string | undefined;
+  /** Whether the list is shown in place of the drawing. */
+  readonly atList: boolean;
+  /** What is in the list, the last one first. */
+  readonly entries: readonly Entry[];
+  readonly question: Question | undefined;
+  readonly failed: Failure | undefined;
+};
+
+export type Session = {
+  state: () => State;
+  /** Calls this with every new state from now on. */
+  watch: (listener: (state: State) => void) => void;
+  /** The editor has another drawing now. */
+  edit: (diagram: Diagram) => void;
+  create: () => void;
+  open: () => void;
+  /** Goes on with a drawing of the list. */
+  resume: (id: string) => void;
+  /** Opens the file the app was started with. */
+  launch: (handle: FileHandle) => void;
+  save: () => Promise<void>;
+  saveAs: () => Promise<void>;
+  /** Gives a drawing of the app a name. That of a file is its own. */
+  rename: (name: string) => void;
+  /** Leaves the drawing for the list. */
+  list: () => void;
+  /** Reads the list again: another window may have changed it. */
+  refresh: () => Promise<void>;
+  answer: (yes: boolean) => void;
+  /** Takes the way on that loses nothing. */
+  instead: () => void;
+  /** Keeps the drawing at once: the app may be ended any moment. */
+  keep: () => Promise<boolean>;
+  /** Goes on with this drawing or, if so `asked`, with the last one. Else it shows the list if there is something in it. */
+  start: (id?: string, asked?: 'last') => Promise<void>;
+  /** Shows a message about what did not work. */
+  say: (failed: Failure) => void;
+  /** Takes the message about a file away. */
+  dismiss: () => void;
+};

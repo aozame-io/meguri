@@ -2,7 +2,7 @@
 import { OPENED_FILES, saveFile } from 'meguri/preact';
 
 import { kindsFor } from './format';
-import { isAppleTouch, platform, type FileHandle } from './platform';
+import { isAppleTouch, platform, type FileHandle, type FolderHandle } from './platform';
 
 /** A file that can be written back, and when it was last changed as far as we know. */
 export type Place = { readonly handle: FileHandle; readonly changed: number };
@@ -17,7 +17,7 @@ export type OpenedFile = {
 const gaveUp = (error: unknown): boolean =>
   error instanceof DOMException && error.name === 'AbortError';
 
-async function chosen(ask: () => Promise<FileHandle | undefined>): Promise<FileHandle | undefined> {
+async function chosen<T>(ask: () => Promise<T>): Promise<T | undefined> {
   try {
     return await ask();
   } catch (error) {
@@ -60,6 +60,14 @@ export async function pickFile(description: string): Promise<OpenedFile | undefi
   });
   return handle === undefined ? undefined : readHandle(handle);
 }
+
+/** Only reads it: whether a file in it may be changed is asked when it is saved. */
+export const canPickFolder = (): boolean => platform().showDirectoryPicker !== undefined;
+export const pickFolder = (): Promise<FolderHandle | undefined> =>
+  chosen(async () => {
+    const folder = await platform().showDirectoryPicker?.({ mode: 'read' });
+    return folder;
+  });
 
 /** Asks where to save. `none` when the browser cannot: the file is then a download. */
 export async function pickPlace(

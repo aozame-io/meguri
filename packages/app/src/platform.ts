@@ -13,6 +13,17 @@ export type FileHandle = {
   requestPermission?: (options: { mode: 'readwrite' }) => Promise<PermissionState>;
 };
 
+export type FolderHandle = {
+  readonly name: string;
+  values: () => AsyncIterable<
+    (FileHandle & { readonly kind: 'file' }) | (FolderHandle & { readonly kind: 'directory' })
+  >;
+  /** The names on the way to the file, or `null` for one that is somewhere else. */
+  resolve: (handle: FileHandle) => Promise<readonly string[] | null>;
+  queryPermission?: (options: { mode: 'read' }) => Promise<PermissionState>;
+  requestPermission?: (options: { mode: 'read' }) => Promise<PermissionState>;
+};
+
 type FileTypes = { types: { description: string; accept: Record<string, readonly string[]> }[] };
 
 type LaunchQueue = {
@@ -22,6 +33,7 @@ type LaunchQueue = {
 export type Platform = {
   showOpenFilePicker?: (options: FileTypes) => Promise<FileHandle[]>;
   showSaveFilePicker?: (options: FileTypes & { suggestedName: string }) => Promise<FileHandle>;
+  showDirectoryPicker?: (options: { mode: 'read' }) => Promise<FolderHandle>;
   launchQueue?: LaunchQueue;
 };
 
