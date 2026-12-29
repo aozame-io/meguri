@@ -93,17 +93,6 @@
         "react-dom": "19.3.1",
       },
     },
-    "packages/sample-app": {
-      "name": "@meguri-dev/sample-app",
-      "version": "0.0.0",
-      "devDependencies": {
-        "@najimu/icons": "0.2.0-alpha.3",
-        "@najimu/organization": "0.2.0-alpha.3",
-        "@najimu/ui": "0.2.0-alpha.3",
-        "meguri": "workspace:*",
-        "preact": "11.3.0",
-      },
-    },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
       "version": "0.0.0",
@@ -188,8 +177,6 @@
 
     "@meguri-dev/demo": ["@meguri-dev/demo@workspace:packages/demo"],
 
-    "@meguri-dev/sample-app": ["@meguri-dev/sample-app@workspace:packages/sample-app"],
-
     "@meguri-dev/site": ["@meguri-dev/site@workspace:site"],
 
     "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
@@ -197,8 +184,6 @@
     "@najimu/core": ["@najimu/core@0.2.0-alpha.3", "", { "dependencies": { "@najimu/theme": "0.2.0-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-zAkSmpEFd/zLoiDUU4zh7I2y8ucTSsobTIUwOFZvTY7SJMtuusmUb7Y+iOGzMkKcuO3fbszQ8P6ijA1f+30U8g=="],
 
     "@najimu/icons": ["@najimu/icons@0.2.0-alpha.3", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-8AkVc5pij8yNLflvZPVtRhT6up+drKBEH8HEZ7ZrDtWn7Vz2Rg64yPU92vNlcPf5PnU8DCg8caRmyD1uEu54Qw=="],
-
-    "@najimu/organization": ["@najimu/organization@0.2.0-alpha.3", "", { "dependencies": { "@najimu/core": "0.2.0-alpha.3", "@najimu/theme": "0.2.0-alpha.3", "@najimu/ui": "0.2.0-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-65rU4Cp7FEosVOPCyP0f6/+fOEO39vrRbpQI5CWBbNgcePYJtJRDIapaj14dK7MZ2wlQz+H2/Pvm72HQF897WA=="],
 
     "@najimu/theme": ["@najimu/theme@0.2.0-alpha.3", "", {}, "sha512-YbWSfKPdCaz5mzsQxasUSlAcCId7h4rTDnyEoNpdbF6vq02AMpqBmbkQHRmxYP8idf6TUzjagkisg8r3/i6vBg=="],
 
