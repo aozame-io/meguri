@@ -28,7 +28,8 @@
     "./math": "./src/math.ts",
     "./preact": "./src/index.ts",
     "./react": "./src/index.ts",
-    "./resvg": "./src/resvg.ts"
+    "./resvg": "./src/resvg.ts",
+    "./package.json": "./package.json"
   },
   "imports": {
     "#icons": {

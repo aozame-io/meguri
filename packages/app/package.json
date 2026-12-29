@@ -15,6 +15,7 @@
     "@najimu/theme": "0.2.0-alpha.3",
     "@najimu/ui": "0.2.0-alpha.3",
     "@okeru/webview": "0.1.0-alpha.6",
+    "mathjax-full": "3.2.2",
     "meguri": "workspace:*",
     "preact": "11.3.0"
   }

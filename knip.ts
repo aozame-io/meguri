@@ -55,6 +55,8 @@ export default {
     'packages/app': {
       entry: ['src/main.ts', 'tests/window/page.ts'],
       project: ['**/*.{ts,tsx}'],
+      // meguri/math が、使うアプリに入れてもらって読む
+      ignoreDependencies: ['mathjax-full'],
     },
     // build.ts が src/main.ts をパスで束ねる
     'packages/demo': {

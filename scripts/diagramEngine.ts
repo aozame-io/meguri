@@ -65,7 +65,8 @@ async function bound(program: string): Promise<Map<string, string>> {
     ['glue.js', `// @ts-nocheck\n${script}`],
     ['glue.d.ts', types],
     ['wasm.ts', programModule(bytes)],
-    ['licenses.txt', await crateLicenses(crate, TARGET, cargoHome)],
+    // Beside package.json, where it is in the package too
+    ['../../licenses.txt', await crateLicenses(crate, TARGET, cargoHome)],
   ]);
 }
 

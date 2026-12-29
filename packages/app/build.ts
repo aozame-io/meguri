@@ -20,16 +20,20 @@ async function bundle(config: Bun.BuildConfig): Promise<Bun.BuildArtifact[]> {
   return built.outputs;
 }
 
+/** `from` から名前で読むパッケージの置き場所。リポジトリの中の位置には頼らない。 */
+const folderOf = async (name: string, from: string): Promise<string> =>
+  dirname(await Bun.resolve(`${name}/package.json`, from));
+
 /** 束ねて配る、他の人のコードのライセンス。Preact（MIT）、MathJax と、その化学式の読み取り（どちらも Apache-2.0）、
  * GPU で描くプログラムに入っている Rust の部品（MIT など）、AWS のアイコン（CC BY-ND 2.0）。 */
 async function licenses(): Promise<string> {
-  const mathjax = await Bun.resolve('mathjax-full/LICENSE', join(import.meta.dir, '../core'));
+  const mathjax = await Bun.resolve('mathjax-full/LICENSE', import.meta.dir);
   const parser = await Bun.resolve('mhchemparser/LICENSE.txt', dirname(mathjax));
-  // LICENSE は preact の `exports` に無いので、package.json の隣から取る
-  const manifestAt = await Bun.resolve('preact/package.json', import.meta.dir);
-  const preact = join(dirname(manifestAt), 'LICENSE');
-  const crates = join(import.meta.dir, '../core/src/painter/licenses.txt');
-  const aws = join(import.meta.dir, '../aws-icons/icons');
+  // ライセンスは `exports` に無いので、package.json の隣から取る
+  const preact = join(await folderOf('preact', import.meta.dir), 'LICENSE');
+  const editor = await folderOf('meguri', import.meta.dir);
+  const crates = join(await folderOf('@meguri-dev/core', editor), 'licenses.txt');
+  const aws = join(await folderOf('@meguri-dev/aws-icons', import.meta.dir), 'icons');
   const [framework, first, second, painter, credit, icons] = await Promise.all(
     [preact, mathjax, parser, crates, join(aws, 'README.md'), join(aws, 'LICENSE')].map((file) =>
       Bun.file(file).text(),
