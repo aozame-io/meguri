@@ -17,6 +17,8 @@ const load = () =>
     import('../src/press'),
     import('../src/design'),
     import('../src/sets'),
+    import('../src/boardRules'),
+    import('../src/flowRules'),
   ]);
 type Loaded = Awaited<ReturnType<typeof load>>;
 let tables: Loaded[0];
@@ -25,6 +27,8 @@ let flow: Loaded[2];
 let press: Loaded[3];
 let design: Loaded[4];
 let sets: Loaded[5];
+let boardRules: Loaded[6];
+let flowRules: Loaded[7];
 const SHOP = `CREATE TABLE users (id int PRIMARY KEY, mail varchar(80) NOT NULL UNIQUE);
   CREATE TABLE orders (id uuid PRIMARY KEY, user_id int NOT NULL REFERENCES users (id), total decimal(8, 2),
     paid boolean DEFAULT true, state varchar(9) NOT NULL DEFAULT 'it''s new', note text, day date, sent timestamp);
@@ -34,7 +38,7 @@ let shop: Table[];
 let users: Table;
 let orders: Table;
 beforeAll(async () => {
-  [tables, form, flow, press, design, sets] = await load();
+  [tables, form, flow, press, design, sets, boardRules, flowRules] = await load();
   shop = tables.tablesOf(diagramFromText(SHOP));
   const [first, second] = shop;
   if (first === undefined || second === undefined) throw new Error('no tables');
@@ -137,9 +141,9 @@ describe('a board', () => {
   test('says what is not chosen yet, or is there twice', () => {
     const drawing = flow.flowFrom();
     const parts = workflowOf(form.boardFor(tables.askedOf(orders), 'way'));
-    const { check } = form.rulesOfBoard(shop, { way: { name: 'Way', drawing } });
+    const { check } = boardRules.rulesOfBoard(shop, { way: { name: 'Way', drawing } });
     expect(check?.(parts)).toEqual([]);
-    expect(form.rulesOfBoard([], {}).check?.(parts)).toHaveLength(2);
+    expect(boardRules.rulesOfBoard([], {}).check?.(parts)).toHaveLength(2);
     const [first] = parts.steps;
     if (first === undefined) throw new Error('no parts');
     expect(check?.({ steps: [first, { ...first, id: 'again' }], lines: [] })).toHaveLength(1);
@@ -177,7 +181,7 @@ describe('a flow', () => {
     workflowOf(drawingWith(lines, orders.id));
   test('is not taken while something is wrong in it', () => {
     const asked = tables.askedOf(orders);
-    const { check } = flow.rulesOfFlow(asked, shop);
+    const { check } = flowRules.rulesOfFlow(asked, shop);
     expect(check?.(wayWith(RIGHT))).toEqual([]);
     expect(check?.(workflowOf(flow.flowFrom(orders.id)))).toEqual([]);
     // It has to be said where it is kept
@@ -189,8 +193,10 @@ describe('a flow', () => {
     expect(check?.(wayWith([...RIGHT, ['save', 'much']]))).toHaveLength(1);
     expect(check?.(wayWith(RIGHT.filter((line) => line[2] !== 'No')))).toHaveLength(1);
     // Without a board nobody knows what is asked. One that lacks the number and what has to be filled in is told
-    expect(flow.rulesOfFlow([], shop).check?.(wayWith(RIGHT))).toEqual([]);
-    expect(flow.rulesOfFlow(tables.askedOf(users), shop).check?.(wayWith(RIGHT))).toHaveLength(3);
+    expect(flowRules.rulesOfFlow([], shop).check?.(wayWith(RIGHT))).toEqual([]);
+    expect(flowRules.rulesOfFlow(tables.askedOf(users), shop).check?.(wayWith(RIGHT))).toHaveLength(
+      3,
+    );
   });
   test('knows what it needs when it is begun by itself', () => {
     const titles = flow.neededIn(wayWith(RIGHT), shop).map(({ title }) => title);

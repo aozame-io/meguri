@@ -8,6 +8,7 @@ import { BUTTON, COLUMNS, fieldOf, isFromTable, isShown, mayChange } from './for
 import { OneOf } from './oneOf';
 import { GROUPS } from './organization';
 import type { PartProps } from './part';
+import { PressSettings } from './pressSettings';
 import { ShownMore } from './shownMore';
 import { ShownSettings, type ShownSettingsProps } from './shownSettings';
 import { WhenShown } from './whenShown';
@@ -50,7 +51,6 @@ export function PartSettings({ part, titles, change, tables, library, kept, go, 
   const { onFlow, onTable, onBoard } = made;
   const { kind, text, data, span } = part;
   const field = fieldOf(part);
-  const { flow = '' } = data;
   const isRequired = field?.isRequired === true;
   const shown = {
     onBoard,
@@ -82,31 +82,13 @@ export function PartSettings({ part, titles, change, tables, library, kept, go, 
       </FormField>
       {isShown(part) && <ShownSettings {...shown} />}
       {kind === BUTTON && (
-        <>
-          <OneOf
-            label={say('Flow that a press begins', '押したときに始めるフロー')}
-            value={flow}
-            options={[
-              ['', CHOOSE],
-              ...Object.entries(flows).map(([id, { name }]) => [id, name] as const),
-            ]}
-            onChoose={(id) => change({ data: { flow: id } })}
-          />
-          {Object.hasOwn(flows, flow) ? (
-            <Button onClick={() => go({ part: 'flow', id: flow, view: 'edit' })}>
-              {say('Open the flow', 'このフローを開く')}
-            </Button>
-          ) : (
-            <>
-              <Button onClick={() => change({ data: { flow: onFlow(true) } })}>
-                {say('Make a flow that saves in the DB', 'DB に保存するフローを作る')}
-              </Button>
-              <Button onClick={() => change({ data: { flow: onFlow(false) } })}>
-                {say('Make a flow', 'フローだけを作る')}
-              </Button>
-            </>
-          )}
-        </>
+        <PressSettings
+          data={data}
+          flows={flows}
+          onFlow={onFlow}
+          go={go}
+          onChange={shown.onChange}
+        />
       )}
       {field !== undefined && field.asks !== 'yesNo' && (
         <Choice

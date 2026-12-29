@@ -1,10 +1,13 @@
 /** What the lists and the other parts make anew. Each of the three can be made from any of them, and does without the others. */
+import type { Workflow } from 'meguri/preact';
+
+import { boardForWaits } from './approvalBoards';
 import { freeTitle, withTableFor } from './design';
 import { flowFrom } from './flow';
 import { boardFor, dashboardFor } from './form';
 import type { Row } from './store';
 import type { Field, Table } from './tables';
-import type { Board, Kept } from './useKept';
+import type { Board, Flow, Kept } from './useKept';
 import { firstFields } from './views';
 import { say } from './words';
 
@@ -25,10 +28,24 @@ export function newBoard(
   title = say('New board', '新しいボード'),
   fields: readonly Field[] = [],
   flow?: string | null,
+  answers?: readonly string[],
 ): string {
   const id = crypto.randomUUID();
   const name = freeTitle(title, Object.values(boards));
-  changeBoard(id, { name, form: boardFor(fields, flow) });
+  changeBoard(id, { name, form: boardFor(fields, flow, answers) });
+  return id;
+}
+/** A new board on which the rows go on that wait in a flow. Returns its id. */
+export function newBoardForWaits(
+  { boards, changeBoard }: Drawings,
+  { name }: Flow,
+  { table, way, flow }: { table: Table; way: Workflow; flow: string },
+): string {
+  const id = crypto.randomUUID();
+  changeBoard(id, {
+    name: freeTitle(say(`Go on: ${name}`, `${name}：続きのボタン`), Object.values(boards)),
+    form: boardForWaits(table, { way, flow }),
+  });
   return id;
 }
 /** Another board that is the same. Returns its id. */

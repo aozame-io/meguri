@@ -312,6 +312,42 @@ dialog .box {
   flex-basis: 45%;
 }
 
+/* The pages at the side of a small window that is used with a mouse */
+.beside {
+  display: contents;
+}
+
+.beside.slim {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / auto minmax(0, 1fr);
+  min-height: 100%;
+}
+
+main:has(> .slim) {
+  padding: 0;
+}
+
+.slim > .page {
+  align-content: start;
+  padding: var(--najimu-space-l);
+}
+
+.slim > .page:has(.maker) {
+  padding: 0;
+}
+
+.rail {
+  padding: var(--najimu-space-m) var(--najimu-space-s);
+  background: var(--najimu-surface);
+  border-inline-end: 1px solid var(--najimu-border);
+}
+
+.rail > * {
+  position: sticky;
+  top: var(--najimu-space-m);
+}
+
 /* On a phone the menu is below it already */
 @media (width <= 760px) {
   .pending {

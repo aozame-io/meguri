@@ -121,13 +121,15 @@ test('a board gets a kind, by which the page for each one lists it', async () =>
 test('what was kept with version 9 has the forms on that page, and somebody’s own list stays', async () => {
   const kept = memoryStore();
   await start(kept);
-  const [{ readDiagram, writeDiagram }, { boardOf, partsOf }, { load }] = await Promise.all([
-    import('meguri/preact'),
-    import('../src/form'),
-    import('../src/loading'),
-  ]);
+  const [{ readDiagram, writeDiagram }, { boardOf, partsOf }, { load }, { VERSION }] =
+    await Promise.all([
+      import('meguri/preact'),
+      import('../src/form'),
+      import('../src/loading'),
+      import('../src/upgrade'),
+    ]);
   const design = await kept.store.readDesign();
-  const { you, claims } = design?.boards ?? {};
+  const { you, claims, check: _check, ...others } = design?.boards ?? {};
   if (design === undefined || you === undefined || claims === undefined)
     throw new Error('nothing was kept');
   const list = (text: string) => ({ id: text, kind: 'rows', text, data: { table: '@boards' } });
@@ -136,7 +138,7 @@ test('what was kept with version 9 has the forms on that page, and somebody’s 
   await kept.store.writeDesign({
     ...design,
     version: 9,
-    boards: { ...design.boards, claims: before, you: { ...you, form } },
+    boards: { ...others, claims: before, you: { ...you, form } },
   });
   const { boards } = await load(kept.store);
   expect(
@@ -149,6 +151,6 @@ test('what was kept with version 9 has the forms on that page, and somebody’s 
     ['rows', 'My own'],
   ]);
   const { version } = (await kept.store.readDesign()) ?? {};
-  expect(version).toBe(10);
+  expect(version).toBe(VERSION);
   expect(await readDiagram(writeDiagram(after))).toEqual(after);
 });

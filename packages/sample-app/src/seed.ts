@@ -6,8 +6,11 @@ import { STATES } from './approvals';
 import { FORM } from './appTables';
 import { PEOPLE_BOARD } from './route';
 import {
+  CLAIM,
+  CLAIMS,
+  URGENT,
   boardForYou,
-  boardOfExpenses,
+  boardOfClaims,
   boardOfPeople,
   boardOfSummary,
   peopleIn,
@@ -147,11 +150,12 @@ export async function seed(store: Store): Promise<void> {
   const check = 'check';
   const made = approvalFor(expenses, {
     columns,
-    ways: [longWay(expenses.id), urgentWay(expenses.id)],
-    ids: { approve: 'approve', back: 'back', again: 'again', check, progress: 'progress' },
+    starts: [
+      { text: CLAIM, way: longWay(expenses.id) },
+      { text: URGENT, way: urgentWay(expenses.id) },
+    ],
+    ids: { flow: CLAIMS, check, progress: 'progress' },
   });
-  const [ask, urgent] = made.asks;
-  if (ask === undefined || urgent === undefined) throw new Error('the first flows are not there');
   await store.writeDesign({
     version: VERSION,
     database: writeDiagram(database),
@@ -164,7 +168,7 @@ export async function seed(store: Store): Promise<void> {
       claims: {
         name: say('Claim an expense', '経費の申請'),
         kind: FORM,
-        form: boardOfExpenses(members.id, categories.id),
+        form: boardOfClaims(members.id, categories.id),
       },
       ...asForms(made.boards),
       summary: {
@@ -173,13 +177,6 @@ export async function seed(store: Store): Promise<void> {
       },
       [PEOPLE_BOARD]: { name: PEOPLE_NAME, form: boardOfPeople(people) },
     },
-    flows: asDrawings({
-      approvals: { name: made.names.ask, drawing: ask },
-      urgent: {
-        name: say('Expenses: ask urgently', '経費：急ぎで申請する'),
-        drawing: urgent,
-      },
-      ...made.flows,
-    }),
+    flows: asDrawings(made.flows),
   });
 }

@@ -1,18 +1,19 @@
 /**
- * An approval is nothing of its own here: it is a table with two columns, a board on which its rows are opened, and buttons that change
- * these columns. This makes all of that out of a drawing that says who approves one after another.
+ * An approval is nothing of its own here: it is a table with two columns, and one flow that writes in them and waits for a button. This
+ * makes that flow out of who approves one after another.
  */
 import type { Diagram, StepData } from 'meguri/preact';
 
 import { withField } from './design';
-import { drawn } from './flow';
 import { EMPTY, FIELD, PRESSER, withSets, type Sets } from './sets';
+import { END, sheet, START } from './sheet';
 import { tablesOf, type Table } from './tables';
+import { WAIT } from './waits';
 import { NO, say, YES } from './words';
 
 /** What the first table for expenses called it before version 9. */
 const BY_BEFORE = say('Who', '申請した人');
-/** The step of such a drawing at which somebody approves. No flow of the app has it. */
+/** Where somebody approves, in what the flow is made out of. No flow of the app has such a step. */
 export const APPROVAL = 'approval';
 export const TITLES = {
   state: say('State', '状態'),
@@ -85,157 +86,93 @@ export type Way = {
 };
 type StepOf = Way['steps'][number];
 const NO_DATA: StepData = {};
-type Step = { readonly id: string; readonly kind: string; readonly data?: StepData };
-type Line = {
-  readonly id: string;
-  readonly from: string;
-  readonly to: string;
-  readonly text?: string;
+/** The buttons for which such a flow waits. */
+const PRESSES = {
+  approve: say('Approve', '承認する'),
+  back: say('Send back', '差し戻す'),
+  again: say('Ask again', 'もう一度申請する'),
+} as const;
+const nextIn = (way: Way, from: string, text?: string): StepOf | undefined => {
+  const line = way.lines.find((one) => one.from === from && (text ?? one.text) === one.text);
+  return way.steps.find((one) => one.id === line?.to);
 };
-const END = 'done';
-/** A drawing that grows, step by step. */
-function sheet() {
-  const steps: Step[] = [{ id: 'start', kind: 'request' }];
-  const lines: Line[] = [];
-  return {
-    add(kind: string, data: StepData): string {
-      const id = `${kind}-${String(steps.length)}`;
-      steps.push({ id, kind, data });
-      return id;
-    },
-    join(from: string, to: string, text?: string): string {
-      lines.push({
-        id: `line-${String(lines.length)}`,
-        from,
-        to,
-        ...(text !== undefined && { text }),
-      });
-      return from;
-    },
-    drawn: (): Diagram => drawn({ steps: [...steps, { id: END, kind: 'end' }], lines }),
-  };
-}
-type Sheet = ReturnType<typeof sheet>;
-type Home = {
-  readonly table: string;
-  readonly titles: ReadonlyMap<string, string>;
-  readonly columns: Columns;
-};
-type Going = {
-  readonly way: Way;
-  /** Whether the row is a new one, or that which is open. */
-  readonly isNew: boolean;
-  /** It is written already, and what comes now is only what else there is. */
-  readonly isKept?: boolean;
-  /** Who has just approved it. */
-  readonly after?: string;
-};
+const begun = (way: Way): StepOf | undefined => way.steps.find(({ kind }) => kind === 'request');
+type Start = { readonly text?: string; readonly way: Way };
 
-/** The way on from a step, until somebody has to approve or the row is through. Returns the id of its first step. */
-function goingOn(to: { sheet: Sheet; home: Home }, going: Going, step: StepOf | undefined): string {
-  const { sheet: on, home } = to;
-  const { way, isNew, isKept = false, after } = going;
-  const { table, columns } = home;
-  const nextOf = (id: string, text?: string): StepOf | undefined => {
-    const line = way.lines.find((one) => one.from === id && (text ?? one.text) === one.text);
-    return way.steps.find((one) => one.id === line?.to);
+/** One flow for a table, from the button that asks for something until the last one has approved it. It can begin with several buttons. */
+export function flowForApproval(
+  { id: table, fields }: Table,
+  columns: Columns,
+  starts: readonly Start[],
+): Diagram {
+  const on = sheet();
+  /** What is drawn already: several ways lead there. */
+  const known = new Map<string, string>();
+  const once = (key: string, make: () => string, go: (id: string) => void): string => {
+    const there = known.get(key);
+    if (there !== undefined) return there;
+    const id = make();
+    // The way on may lead back to here
+    known.set(key, id);
+    go(id);
+    return id;
   };
-  const go = (next: StepOf | undefined, now = going): string => goingOn(to, now, next);
-  const write = (state: string, turn: string): string => {
-    const sets: Sets = {
-      [columns.state]: state,
-      [columns.turn]: turn,
-      ...(isNew && !columns.isAsked && { [columns.by]: PRESSER }),
-    };
-    return on.add(isNew ? 'save' : 'update', { table, ...withSets(sets) });
-  };
-  if (step === undefined || step.kind === 'end')
-    // What was approved all the way is through, also where the drawing keeps it nowhere
-    return isKept ? END : on.join(write(STATES.done, EMPTY), END);
-  const { id, kind, data = NO_DATA } = step;
-  if (kind === APPROVAL) {
+  const step = (kind: string, sets: Sets) => () => on.add(kind, { table, ...withSets(sets) });
+  const { state, turn, by, isAsked } = columns;
+  const isThrough = (): string =>
+    once('done', step('update', { [state]: STATES.done, [turn]: EMPTY }), (id) => {
+      on.join(id, END);
+    });
+  const isBack = (): string =>
+    once(
+      'back',
+      step(WAIT, {
+        [state]: STATES.back,
+        [turn]: `${FIELD}${fields.find((field) => field.id === by)?.title ?? ''}`,
+      }),
+      (id) => {
+        const [first] = starts;
+        if (first !== undefined) on.join(id, go(first.way, begun(first.way)), PRESSES.again);
+      },
+    );
+  /** `after` is who has just approved it: nobody does so twice. */
+  const go = (way: Way, next: StepOf | undefined, after = ''): string => {
+    if (next === undefined || next.kind === 'end') return isThrough();
+    const { id, kind, data = NO_DATA } = next;
     const { approver = '' } = data;
-    return isKept || approver === after
-      ? go(nextOf(id))
-      : on.join(write(STATES.waits, approver), END);
-  }
-  if (kind === 'condition') {
-    const made = on.add(kind, data);
-    on.join(made, go(nextOf(id, YES)), YES);
-    on.join(made, go(nextOf(id, NO)), NO);
-    return made;
-  }
-  const isHome = kind === 'save' && data['table'] === table;
-  const next = nextOf(id);
-  if (isHome)
-    return isKept
-      ? go(next)
-      : on.join(write(STATES.done, EMPTY), go(next, { ...going, isKept: true }));
-  if (kind === 'request') return go(next);
-  const made = on.add(kind, data);
-  return on.join(made, go(next));
-}
-
-/** The flows for one table. `ways` are the drawings that lead into it. */
-export function flowsFor(home: Home, ways: readonly Way[]) {
-  const drawnFrom = (begin: (to: { sheet: Sheet; home: Home }) => string): Diagram => {
-    const on = sheet();
-    on.join('start', begin({ sheet: on, home }));
-    return on.drawn();
-  };
-  const { table, columns, titles } = home;
-  const startOf = (way: Way): StepOf | undefined =>
-    way.steps.find(({ kind }) => kind === 'request');
-  const approvals = ways.flatMap((way) =>
-    way.steps
-      .filter(({ kind }) => kind === APPROVAL)
-      .map((step) => ({ way, step, who: step.data?.['approver'] ?? '' })),
-  );
-  const each = approvals.filter(
-    ({ who }, i) => approvals.findIndex((one) => one.who === who) === i,
-  );
-  const nextTo = ({ way, step }: (typeof each)[number]): StepOf | undefined =>
-    way.steps.find(({ id }) => id === way.lines.find(({ from }) => from === step.id)?.to);
-  const [first] = ways;
-  return {
-    /** What each of the buttons begins that ask for it. */
-    asks: ways.map((way) => drawnFrom((to) => goingOn(to, { way, isNew: true }, startOf(way)))),
-    /** It goes on by whom it is assigned to. */
-    approve: drawnFrom(
-      (to) =>
-        each.reduceRight<string | undefined>((others, one) => {
-          const own = goingOn(to, { way: one.way, isNew: false, after: one.who }, nextTo(one));
-          if (others === undefined) return own;
-          const made = to.sheet.add('condition', {
-            field: titles.get(columns.turn) ?? '',
-            how: 'is',
-            is: one.who,
+    const isDrawn =
+      kind === 'request' ||
+      (kind === APPROVAL && approver === after) ||
+      (kind === 'save' && data['table'] === table);
+    if (isDrawn) return go(way, nextIn(way, id), after);
+    if (kind === APPROVAL)
+      return once(
+        `wait ${approver}`,
+        step(WAIT, { [state]: STATES.waits, [turn]: approver }),
+        (made) => {
+          on.join(made, go(way, nextIn(way, id), approver), PRESSES.approve);
+          on.join(made, isBack(), PRESSES.back);
+        },
+      );
+    const key = `${String(starts.findIndex((one) => one.way === way))} ${id} ${after}`;
+    return once(
+      key,
+      () => on.add(kind, data),
+      (made) => {
+        if (kind === 'condition') {
+          [YES, NO].forEach((answer) => {
+            on.join(made, go(way, nextIn(way, id, answer), after), answer);
           });
-          to.sheet.join(made, own, YES);
-          to.sheet.join(made, others, NO);
-          return made;
-        }, undefined) ?? END,
-    ),
-    back: drawnFrom((to) =>
-      to.sheet.join(
-        to.sheet.add('update', {
-          table,
-          ...withSets({
-            [columns.state]: STATES.back,
-            [columns.turn]: `${FIELD}${titles.get(columns.by) ?? ''}`,
-          }),
-        }),
-        END,
-      ),
-    ),
-    again: drawnFrom((to) =>
-      first === undefined ? END : goingOn(to, { way: first, isNew: false }, startOf(first)),
-    ),
+        } else {
+          on.join(made, go(way, nextIn(way, id), after));
+        }
+      },
+    );
   };
+  starts.forEach(({ text, way }) => {
+    const saved = step('save', isAsked ? {} : { [by]: PRESSER })();
+    on.join(START, saved, text);
+    on.join(saved, go(way, begun(way)));
+  });
+  return on.drawn();
 }
-
-export const homeOf = ({ id, fields }: Table, columns: Columns): Home => ({
-  table: id,
-  titles: new Map(fields.map((field) => [field.id, field.title])),
-  columns,
-});

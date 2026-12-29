@@ -120,14 +120,7 @@ describe('with any store', () => {
     button('Go').click();
     await waitFor(() => one('.form [role="status"]').textContent === 'Saved in New table.');
     await press('Flows');
-    expect(titles()).toEqual([
-      'Expenses: ask',
-      'Expenses: ask urgently',
-      'Expenses: approve',
-      'Expenses: send back',
-      'Expenses: ask again',
-      'New table',
-    ]);
+    expect(titles()).toEqual(['Expenses: from asking to approval', 'New table']);
     await press('Open: New table');
     await press('Begin it here');
     fill(['Second', '']);

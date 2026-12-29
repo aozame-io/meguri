@@ -7,16 +7,17 @@ import { formOf, workflowOf } from 'meguri/preact';
 import { useMemo } from 'preact/hooks';
 
 import { Filling } from './board';
-import { changedBy, flowFrom, neededIn } from './flow';
+import { flowFrom, neededIn } from './flow';
 import { FlowMaker } from './flowMaker';
-import { begins, boardFor, fieldsOn } from './form';
+import { answersOn, begins, boardFor, fieldsOn, mayFillOn } from './form';
 import { Listing } from './listing';
-import { newBoard, newTable } from './make';
+import { newBoard, newBoardForWaits, newTable } from './make';
 import { More, type Removal } from './more';
 import { NewMenu } from './newMenu';
 import { Head, type PartProps } from './part';
 import { linkTo } from './route';
 import type { Board, Flow } from './useKept';
+import { awaitedIn, openedFor, startsIn, WAIT } from './waits';
 import { NAME, PLACE_NAMES, say } from './words';
 
 type OneProps = PartProps & {
@@ -26,12 +27,18 @@ type OneProps = PartProps & {
 };
 function Maker({ id, flow, kept, tables, library, boards, go }: OneProps) {
   const { boards: all } = kept;
+  const way = useMemo(() => workflowOf(flow.drawing), [flow.drawing]);
   const asked = useMemo(
     () =>
       Object.values(all)
         .filter((board) => begins(board, id))
-        .flatMap(fieldsOn),
-    [all, id],
+        // On a row that is open, only some of them can be filled in
+        .flatMap((board) =>
+          answersOn(board, id).some((answer) => openedFor(way, answer, tables).length > 0)
+            ? mayFillOn(board)
+            : fieldsOn(board),
+        ),
+    [all, id, way, tables],
   );
   return (
     <FlowMaker
@@ -53,7 +60,9 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
   const own = { part: 'flow', id } as const;
   const back = linkTo(own);
   const known = { user, kept, tables, library };
-  const alone = boardFor(neededIn(workflowOf(flow.drawing), tables), id);
+  const way = workflowOf(flow.drawing);
+  const starts = startsIn(way);
+  const alone = boardFor(neededIn(way, tables), id, starts);
   if (route.view === 'begin')
     return (
       <>
@@ -61,9 +70,15 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
         <Filling {...known} board={{ name: flow.name, form: alone }} onDone={() => go(own)} />
       </>
     );
-  const way = workflowOf(flow.drawing);
   // Without a board, there is no row that it could change
-  const isAlone = formOf(alone).fields.length > 0 && changedBy(way, tables).length === 0;
+  const isAlone =
+    formOf(alone).fields.length > 0 &&
+    (starts.length === 0 ? [''] : starts).every(
+      (answer) => openedFor(way, answer, tables).length === 0,
+    );
+  const waiting = tables.find((table) =>
+    way.steps.some(({ kind, data }) => kind === WAIT && data['table'] === table.id),
+  );
   return (
     <>
       <Head
@@ -100,9 +115,30 @@ function One({ removal, ...props }: OneProps & { removal: Removal }) {
               icon: <PlusIcon />,
               onClick() {
                 const asked = neededIn(way, tables);
-                go({ part: 'board', id: newBoard(kept, flow.name, asked, id), view: 'edit' });
+                go({
+                  part: 'board',
+                  id: newBoard(kept, flow.name, asked, id, starts),
+                  view: 'edit',
+                });
               },
             },
+            ...(waiting === undefined || awaitedIn(way).length === 0
+              ? []
+              : [
+                  {
+                    title: say(
+                      'Make a board with the buttons it waits for',
+                      '待っているボタンのボードを作る',
+                    ),
+                    icon: <PlusIcon />,
+                    onClick: () =>
+                      go({
+                        part: 'board',
+                        id: newBoardForWaits(kept, flow, { table: waiting, way, flow: id }),
+                        view: 'edit',
+                      }),
+                  },
+                ]),
           ]}
           removal={removal}
         />

@@ -191,10 +191,7 @@ test('what somebody kept before comes into the tables, and nobody is lost', asyn
     'Progress: expenses',
   ]);
   expect(Object.values(flows).map(({ name }) => name)).toEqual([
-    'Approve: ask',
-    'expenses: approve',
-    'expenses: send back',
-    'expenses: ask again',
+    'expenses: from asking to approval',
   ]);
   expect(snapshots.map(({ database }) => database)).toEqual([design.database]);
   expect(applied).toEqual(migrations.map(({ id }) => id));

@@ -6,9 +6,9 @@ import type { ComponentProps } from 'preact';
 import { useMemo } from 'preact/hooks';
 
 import { Filling } from './board';
-import { changedBy } from './flow';
 import { asideIn, BUTTON } from './form';
 import { Shown } from './shown';
+import { openedFor } from './waits';
 
 type Props = Omit<ComponentProps<typeof Filling>, 'open' | 'onDone'> & { id: string };
 export function Opened({ id, ...props }: Props) {
@@ -17,8 +17,12 @@ export function Opened({ id, ...props }: Props) {
   const table = useMemo(() => {
     const begun = formOf(board.form)
       .fields.filter(({ kind }) => kind === BUTTON)
-      .flatMap(({ data }) => flows[data['flow'] ?? ''] ?? [])
-      .map(({ drawing }) => changedBy(workflowOf(drawing), tables)[0]);
+      .flatMap(({ data }) => {
+        const flow = flows[data['flow'] ?? ''];
+        return flow === undefined
+          ? []
+          : [openedFor(workflowOf(flow.drawing), data['answer'] ?? '', tables)[0]];
+      });
     return begun.includes(undefined) ? undefined : begun[0];
   }, [board, flows, tables]);
   if (table === undefined) return <Filling {...props} />;

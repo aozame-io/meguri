@@ -26,8 +26,9 @@ import { FormFields, type Diagram, type FormField, type WorkflowProblem } from '
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
+import { rulesOfBoard } from './boardRules';
 import { changed } from './changed';
-import { boardOf, BUTTON, COLUMNS, fieldOf, partsOf, rulesOfBoard, titleOf } from './form';
+import { boardOf, BUTTON, COLUMNS, fieldOf, partsOf, titleOf } from './form';
 import type { MoreProps } from './more';
 import { useNarrow } from './narrow';
 import type { PartProps } from './part';

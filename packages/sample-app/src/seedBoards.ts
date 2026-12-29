@@ -13,12 +13,18 @@ import { say } from './words';
 export type Part = Parameters<typeof boardOf>[0][number];
 const boardWith = (parts: readonly Part[]): string => writeDiagram(boardOf(parts, 2));
 const required = { required: 'true' };
-const button = (text: string, flow: string, id = 'go'): Part => ({
+const button = (text: string, flow: string, id = 'go', answer?: string): Part => ({
   id,
   kind: BUTTON,
   text,
-  data: { flow },
+  data: { flow, ...(answer !== undefined && { answer }) },
 });
+/** The flow for expenses, and the two buttons with which it begins. */
+export const CLAIMS = 'approvals';
+export const [CLAIM, URGENT] = [
+  say('Claim it', '申請する'),
+  say('Claim it urgently', '急ぎで申請する'),
+];
 const partsOfExpenses = (members: string, categories: string): Part[] => [
   { id: 'title', kind: 'text', text: noteOf('COLUMN expenses.title'), span: 2, data: required },
   {
@@ -37,13 +43,16 @@ const partsOfExpenses = (members: string, categories: string): Part[] => [
   { id: 'day', kind: 'date', text: noteOf('COLUMN expenses.spent_on'), data: required },
   { id: 'receipt', kind: 'yesNo', text: noteOf('COLUMN expenses.has_receipt'), span: 2 },
   { id: 'note', kind: 'long', text: noteOf('COLUMN expenses.note'), span: 2 },
-  button(say('Claim it', '申請する'), 'approvals'),
+  button(CLAIM, CLAIMS),
 ];
-/** Two buttons, each with a flow of its own. */
-export const boardOfExpenses = (members: string, categories: string): string =>
+/** Two buttons, each with a flow of its own, as it was before version 11. */
+const boardOfExpenses = (members: string, categories: string): string =>
+  boardWith([...partsOfExpenses(members, categories), button(URGENT, 'urgent', 'urgent')]);
+/** Both begin the same flow, each in its own way. */
+export const boardOfClaims = (members: string, categories: string): string =>
   boardWith([
-    ...partsOfExpenses(members, categories),
-    button(say('Claim it urgently', '急ぎで申請する'), 'urgent', 'urgent'),
+    ...partsOfExpenses(members, categories).slice(0, -1),
+    ...[CLAIM, URGENT].map((text, i) => button(text, CLAIMS, i === 0 ? 'go' : 'urgent', text)),
   ]);
 /** The one with only the first button, as long as nobody has changed it, gets the other one. */
 export async function withUrgent(form: string): Promise<string> {
