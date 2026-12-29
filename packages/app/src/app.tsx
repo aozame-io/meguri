@@ -1,13 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { aws } from '@meguri-dev/aws-icons';
-import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
+import { Button, Menu, MenuItem, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import type { Pwa } from '@okeru/pwa';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, type Diagram } from 'meguri/preact';
 
 import { useEffect, useState } from '#jsx';
 
+import { Asking } from './asking';
 import { formOf } from './format';
 import { CATALOGS, keep, kept, OPEN_SHAPES } from './kept';
 import { platform } from './platform';
@@ -48,7 +49,7 @@ export function App({ language, words, session, pwa }: AppProps) {
   /** The file whose note was closed. */
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
-  const { name, opened, edited, question, failed } = state;
+  const { name, opened, edited, question, failed, recent } = state;
   const { way, ready } = browser;
   const title = name ?? words.untitled;
 
@@ -74,7 +75,6 @@ export function App({ language, words, session, pwa }: AppProps) {
   }, [session]);
   useEffect(() => pwa.subscribe(setBrowser), [pwa]);
 
-  const asked = question === undefined ? undefined : words[question.kind];
   return (
     <UiProvider locale={language} theme="system" words={WORDS}>
       <main className={s['app']}>
@@ -89,6 +89,15 @@ export function App({ language, words, session, pwa }: AppProps) {
           <Button quiet onClick={() => session.open()}>
             {words.open}
           </Button>
+          {recent.length === 0 ? null : (
+            <Menu label={words.recent} align="end">
+              {recent.map((file, at) => (
+                // Two in different folders may have the same name
+                // eslint-disable-next-line react/no-array-index-key
+                <MenuItem key={at} title={file.name} onClick={() => session.reopen(file)} />
+              ))}
+            </Menu>
+          )}
           <Button quiet onClick={() => void session.save()}>
             {words.save}
           </Button>
@@ -147,16 +156,8 @@ export function App({ language, words, session, pwa }: AppProps) {
             keep(CATALOGS, urls);
           }}
         />
-        {asked === undefined ? null : (
-          <ConfirmDialog
-            open
-            title={asked.title}
-            description={asked.text}
-            confirmLabel={asked.yes}
-            cancelLabel={words.cancel}
-            onConfirm={() => session.answer(true)}
-            onClose={() => session.answer(false)}
-          />
+        {question === undefined ? null : (
+          <Asking kind={question.kind} words={words} session={session} />
         )}
       </main>
     </UiProvider>

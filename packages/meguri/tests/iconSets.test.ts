@@ -210,7 +210,6 @@ const inFile = (name: string): string =>
       ),
     ),
   );
-// oxlint-disable-next-line oxc/no-map-spread -- the others stay as they are
 const NAMED: readonly SetPart[] = PARTS.map((part) =>
   part.id === 'pay'
     ? { ...part, inFiles: { names: ['mxgraph.team.pay'], colors: ['#1f5fbf'] } }
@@ -255,4 +254,20 @@ test('when the set cannot be read, the drawing stays as it was', async () => {
   await flush();
   expect(all('[data-thing="a"]')).toHaveLength(1);
   expect(pictures()).toBe(0);
+});
+test('its drawings are in the window with the templates too', async () => {
+  const read = mock(async () => PARTS);
+  const editor = await openWith(made(read));
+  const dialog = (): Element | undefined =>
+    all('dialog').find((el) => el.textContent.includes('Insert a template'));
+  expect(read).not.toHaveBeenCalled();
+  one(`[commandfor="${dialog()?.id ?? ''}"]`).dispatchEvent(
+    new MouseEvent('click', { bubbles: true }),
+  );
+  const card = (): Element | null | undefined =>
+    dialog()?.querySelector('section[aria-label="Team"] button');
+  await waitFor(() => card()?.textContent === 'Everything');
+  card()?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await flush();
+  expect(thingsOf(editor.now()).map(({ kind }) => kind)).toEqual(['shape', 'shape', 'line']);
 });

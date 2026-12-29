@@ -47,6 +47,12 @@ describe('what it lists', () => {
     await write('prototype');
     expect(names()).toEqual(['Insert a template']);
   });
+  test('what makes a diagram of a text is found by the kinds of text', async () => {
+    await open();
+    await ask();
+    await write('sql');
+    expect(names()).toContain('Insert from text');
+  });
   test('each name once, and neither itself nor what cannot be pressed', async () => {
     await open({ diagram: pair });
     await ask();

@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
-import { FILMS, isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
+import { FILMS, isComposing, isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
 
 import { ImageIcon, TypeIcon } from '#icons';
 import { useRef, useState } from '#jsx';
@@ -15,6 +15,7 @@ import {
   type FieldEvent,
   type OnAdded,
   type PressEvent,
+  type SearchKeyEvent,
 } from './events';
 import { IconSetList, PartList } from './iconSetList';
 import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
@@ -90,12 +91,24 @@ function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPi
   );
 }
 
+/** Enter adds the first of what was found, as a press on it does, and with Alt joined to the chosen shape. */
+function addFirst(event: SearchKeyEvent, found: HTMLElement | null): void {
+  if (event.key !== 'Enter' || isComposing(event)) return;
+  const first = found?.querySelector('button');
+  if (!first) return;
+  event.preventDefault();
+  first.dispatchEvent(new MouseEvent('click', { bubbles: true, altKey: event.altKey }));
+  // The next name takes the place of this one
+  if (event.currentTarget instanceof HTMLInputElement) event.currentTarget.select();
+}
+
 /** The shapes to put on the page: a press puts one in the middle, a drag puts one in its place. */
 export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
   const [wanted, setWanted] = useState('');
   const offer = { stage, words, onAdded };
   const sets = useIconSets(words.offers?.iconSets, words.offers?.locale);
   const ref = useRef<HTMLDivElement>(null);
+  const foundRef = useRef<HTMLDivElement>(null);
   const opensAtFirst = useOpenKinds(
     ref,
     [...OFFERED.map(([kind]) => kind), ...sets.all.map(({ set }) => set.name)],
@@ -144,12 +157,13 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
             setWanted(valueOf(event));
             sets.all.forEach(({ set }) => sets.read(set));
           }}
+          onKeyDown={(event: SearchKeyEvent) => addFirst(event, foundRef.current)}
         />
       </div>
       <p className={s['nothing']} role="status">
         {hasNone ? (isReading ? words.readingSet : words.noShape) : ''}
       </p>
-      {setsFirst ? [logos, own] : [own, logos]}
+      <div ref={foundRef}>{setsFirst ? [logos, own] : [own, logos]}</div>
       {/* It stays, so that what was open in it still is after a search */}
       <div ref={ref} className={s['kinds']} hidden={found !== undefined}>
         <Accordion>

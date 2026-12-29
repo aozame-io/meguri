@@ -84,9 +84,12 @@ export async function changedElsewhere({ handle, changed }: Place): Promise<bool
   }
 }
 
+/** Asks the reader once for each file, and again after a new start. */
+export const allowed = async (handle: FileHandle): Promise<boolean> =>
+  ((await handle.requestPermission?.({ mode: 'readwrite' })) ?? 'granted') === 'granted';
+
 export async function writeHandle(handle: FileHandle, text: string): Promise<Place> {
-  const allowed = (await handle.requestPermission?.({ mode: 'readwrite' })) ?? 'granted';
-  if (allowed !== 'granted') throw new DOMException('not allowed to write', 'NotAllowedError');
+  if (!(await allowed(handle))) throw new DOMException('not allowed to write', 'NotAllowedError');
   // The browser writes beside the file and takes its place on `close`: a half-written file is never left
   const file = await handle.createWritable();
   await file.write(text);

@@ -2,6 +2,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import { overlaps, type Box } from '../src/canvas/geometry';
+import { guessed } from '../src/draw/text';
+import { textAround } from '../src/draw/textMarks';
 import { readDrawio } from '../src/file/read';
 import type { Shape } from '../src/model';
 import { cells } from './samples';
@@ -33,6 +35,22 @@ describe('a press in the list', () => {
     const [first, second] = boxes();
     expect(second?.y).toBe(first?.y ?? Number.NaN);
     expect(second?.x).toBeGreaterThan((first?.x ?? Number.NaN) + (first?.width ?? Number.NaN));
+  });
+  test('the names below icons do not run into each other', async () => {
+    const { editor, commands } = await opened();
+    const icon = await readDrawio(
+      cells(
+        '<mxCell id="i" value="Amazon API Gateway" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="1"><mxGeometry width="60" height="60" as="geometry"/></mxCell>',
+      ),
+    );
+    const things = (icon.pages[0]?.things ?? []).filter(({ kind }) => kind === 'shape');
+    commands.addToMiddle(things);
+    commands.addToMiddle(things);
+    const names = [...editor.scene().placed.values()].map(({ shape, box }) =>
+      textAround(shape.text, shape.textLook, box, guessed),
+    );
+    expect(names).toHaveLength(2);
+    expect(apart(names)).toBe(true);
   });
   test('where all is full, none lies on just the same place as another', async () => {
     const { commands, boxes } = await opened();

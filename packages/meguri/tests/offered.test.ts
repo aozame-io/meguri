@@ -110,6 +110,17 @@ describe('looking for a shape', () => {
     expect(titles()).not.toContain('Rectangle');
     await click('Envelope');
     expect(thingsOf(editor.now())).toMatchObject([{ shape: 'message' }]);
+    // Enter takes the first, and the next name can be typed at once
+    const enter = async (init: KeyboardEventInit = {}): Promise<void> => {
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...init }));
+      await flush();
+    };
+    await enter();
+    expect(thingsOf(editor.now())).toHaveLength(2);
+    await enter({ isComposing: true });
+    expect(thingsOf(editor.now())).toHaveLength(2);
+    await enter({ altKey: true });
+    expect(thingsOf(editor.now()).filter(({ kind }) => kind === 'line')).toHaveLength(1);
     await type('nothing like it');
     await waitFor(() => all('aside [role="status"]')[0]?.textContent !== '');
     await type('');

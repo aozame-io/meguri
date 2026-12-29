@@ -33,6 +33,9 @@ the next time you start it. While no file is open, “Update the app” brings i
 - In the app, with “Open” or Ctrl+O (⌘O on a Mac). It also takes `.xml` files, and an SVG or a PNG that carries
   its drawing.
 
+- “Recent” lists the files you had open last, in Chrome and Edge. After a new start of the app, the browser may ask once more whether it
+  may open the file.
+
 Several files open in several windows.
 
 ## Save
@@ -48,7 +51,10 @@ Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
-- A window with changes that are not saved asks before it closes.
+- A window with changes that are not saved asks before it closes. Before another drawing takes the place of such changes, the app asks
+  too, and can save them first.
+- What was not saved when the app ended, as when the computer stopped, is there again at the next start, still marked as edited, and
+  “Save” writes it to the same file. Each window keeps its own. It is only in this browser, and goes when you clear its data.
 - A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.
 - A file from a newer version of the app is not opened, so nothing in it is lost. Open the app again to update it.
 
@@ -62,7 +68,7 @@ guide of the editor.
   same name and folder, Files asks whether to replace it.
 - “Open” reads a copy from Files. A tap on a file in Files cannot open the app.
 - iOS may end the app while another one is in front. What was not saved is there again at the next start, still
-  marked as edited. It is kept in one place, so with two windows on an iPad the last edit counts. In a tab of Safari it goes
+  marked as edited. In a tab of Safari it goes
   when you do not open the page for a week, so save what matters.
 
 ## In other browsers
