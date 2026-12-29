@@ -48,6 +48,7 @@ import { StyledPart, StylesPart } from './stylesPart';
 import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
+import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 
 export type FormatPanelProps = PanelProps & {
@@ -60,6 +61,7 @@ export type FormatPanelProps = PanelProps & {
   onText: () => void;
   /** Little room, below the drawing. */
   narrow: boolean;
+  forms: ReturnType<typeof useForms>;
 };
 /** How the chosen things look and where they are; with nothing chosen, the page. */
 export function FormatPanel({
@@ -72,6 +74,7 @@ export function FormatPanel({
   onDownload,
   onText,
   narrow,
+  forms,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
@@ -140,6 +143,7 @@ export function FormatPanel({
       ) : (
         <PlacePart {...some} narrow={narrow} shape={single} />
       )}
+      <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <CombinePart key={ids.join(' ')} editor={editor} commands={commands} words={words} />
       <LayoutPart editor={editor} commands={commands} words={words} />
@@ -161,7 +165,6 @@ export function FormatPanel({
           <PaintsPart {...some} commands={commands} look={look} />
         </>
       )}
-      <KindPart commands={commands} words={words} />
       {shape === undefined || isCell || isText ? null : <FormPart {...some} shape={shape} />}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       <WayPart key={`way ${ids.join(' ')}`} editor={editor} commands={commands} words={words} />

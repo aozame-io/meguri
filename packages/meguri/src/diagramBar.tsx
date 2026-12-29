@@ -29,6 +29,7 @@ import { FreehandIcon } from './freehandIcon';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { hasText } from './hasText';
+import { keysOf } from './keyNames';
 import type { PrintLook } from './printing';
 import type { TemplateWindow } from './templateWindow';
 import { MoreTools, ViewTools } from './viewTools';
@@ -147,12 +148,36 @@ export function DiagramBar(props: DiagramBarProps) {
             onClick={() => commands?.remove()}
           />
           <Menu label={words.arrange} icon={<LayersIcon />}>
-            <MenuItem title={words.toFront} onClick={() => commands?.arrange('front')} />
-            <MenuItem title={words.forward} onClick={() => commands?.arrange('forward')} />
-            <MenuItem title={words.backward} onClick={() => commands?.arrange('backward')} />
-            <MenuItem title={words.toBack} onClick={() => commands?.arrange('back')} />
-            <MenuSeparator />
-            {count < 2 ? null : <MenuItem title={words.group} onClick={() => commands?.group()} />}
+            <MenuItem
+              title={words.toFront}
+              {...keysOf('toFront')}
+              disabled={nothing}
+              onClick={() => commands?.arrange('front')}
+            />
+            <MenuItem
+              title={words.forward}
+              disabled={nothing}
+              onClick={() => commands?.arrange('forward')}
+            />
+            <MenuItem
+              title={words.backward}
+              disabled={nothing}
+              onClick={() => commands?.arrange('backward')}
+            />
+            <MenuItem
+              title={words.toBack}
+              {...keysOf('toBack')}
+              disabled={nothing}
+              onClick={() => commands?.arrange('back')}
+            />
+            {nothing && commands?.hasLocked() !== true ? null : <MenuSeparator />}
+            {count < 2 ? null : (
+              <MenuItem
+                title={words.group}
+                {...keysOf('group')}
+                onClick={() => commands?.group()}
+              />
+            )}
             {commands?.canMask() === true ? (
               <MenuItem title={words.mask} onClick={() => commands.mask()} />
             ) : null}
@@ -161,23 +186,41 @@ export function DiagramBar(props: DiagramBarProps) {
             ) : null}
             <AroundItems commands={commands} words={words} />
             {commands?.canMakeComponent() === true ? (
-              <MenuItem title={words.makeComponent} onClick={() => commands.makeComponent()} />
+              <MenuItem
+                title={words.makeComponent}
+                {...keysOf('makeComponent')}
+                onClick={() => commands.makeComponent()}
+              />
             ) : null}
             {commands?.hasGroup() === true ? (
-              <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
+              <MenuItem
+                title={words.ungroup}
+                {...keysOf('ungroup')}
+                onClick={() => commands.ungroup()}
+              />
             ) : null}
             {nothing ? null : (
               <>
                 <MenuItem title={words.flipAcross} onClick={() => commands?.flip('x')} />
                 <MenuItem title={words.flipDown} onClick={() => commands?.flip('y')} />
                 <MenuItem title={words.scaleWith} onClick={() => commands?.scaleWith(true)} />
-                <MenuItem title={words.copyLook} onClick={() => commands?.copyLook()} />
+                <MenuItem
+                  title={words.copyLook}
+                  {...keysOf('copyLook')}
+                  onClick={() => commands?.copyLook()}
+                />
               </>
             )}
             {!nothing && commands?.hasLook() === true ? (
-              <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
+              <MenuItem
+                title={words.pasteLook}
+                {...keysOf('pasteLook')}
+                onClick={() => commands.pasteLook()}
+              />
             ) : null}
-            {nothing ? null : <MenuItem title={words.lock} onClick={() => commands?.lock()} />}
+            {nothing ? null : (
+              <MenuItem title={words.lock} {...keysOf('lock')} onClick={() => commands?.lock()} />
+            )}
             {commands?.hasLocked() === true ? (
               <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />
             ) : null}

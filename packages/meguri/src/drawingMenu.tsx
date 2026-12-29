@@ -1,17 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, MenuAsked, Stage } from '@meguri-dev/core';
+import type { MenuAsked, Stage } from '@meguri-dev/core';
 
 import { useEffect, useId, useState } from '#jsx';
-import { ContextMenu, MenuItem, MenuSeparator } from '#najimu-ui';
+import { ContextMenu, MenuItem } from '#najimu-ui';
 
 import type { ActionSearch } from './actionSearch';
 import { AppMenu, type MenuItemsOf } from './appMenu';
-import { AroundItems } from './aroundItems';
 import { BackToDrawing } from './backToDrawing';
 import { clipping } from './clipping';
-import { copyPicture, type Failure } from './downloads';
+import type { Failure } from './downloads';
+import { EditingItems, LinkItem, PictureItem } from './editingItems';
 import { TextWindow } from './fromText';
+import { keysOf } from './keyNames';
 import { StartHint } from './startHint';
 import { TableItems } from './tableItems';
 import type { TemplateWindow } from './templateWindow';
@@ -36,6 +37,8 @@ export type DrawingProps = {
   templates: TemplateWindow | undefined;
   /** The window that finds an action by its name. */
   actions: ActionSearch;
+  /** Shows the forms that the chosen shapes can have; nothing where they stay as the app gives them. */
+  onForms: (() => void) | undefined;
 };
 export type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   stage: Stage;
@@ -106,25 +109,6 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
   );
 }
 
-function PictureItem({ stage, words, onFailed }: ItemsProps) {
-  const copy = async (): Promise<void> => onFailed(await copyPicture(stage));
-  return (
-    <MenuItem
-      title={words.copyPicture}
-      onClick={() => {
-        void copy();
-      }}
-    />
-  );
-}
-
-function LinkItem({ commands, only, words }: OnlyProps) {
-  return only !== undefined && commands.hasLink(only) ? (
-    <MenuItem title={words.openLink} onClick={() => void commands.follow(only)} />
-  ) : null;
-}
-type OnlyProps = { commands: Commands; only: string | undefined; words: DiagramWords };
-
 function LookingItems(props: ItemsProps) {
   const { stage, words } = props;
   const { editor, commands } = stage;
@@ -136,6 +120,7 @@ function LookingItems(props: ItemsProps) {
         <>
           <MenuItem
             title={words.copy}
+            {...keysOf('copy')}
             onClick={() => {
               void clipping(props).copy();
             }}
@@ -143,129 +128,8 @@ function LookingItems(props: ItemsProps) {
           <PictureItem {...props} />
         </>
       )}
-      <MenuItem title={words.fit} onClick={() => commands.fit()} />
-      <MenuItem title={words.findAction} onClick={props.actions.find} />
-    </>
-  );
-}
-
-/** The places of the shape that lines are fixed to, where it was pressed. */
-function PortItems({ stage: { commands }, words, asked }: ItemsProps) {
-  const at = asked?.at;
-  const isThere = at && commands.hasPort(at);
-  return (
-    <>
-      {at === undefined || isThere === undefined ? null : isThere ? (
-        <MenuItem title={words.removePort} onClick={() => commands.removePort(at)} />
-      ) : (
-        <MenuItem title={words.addPort} onClick={() => commands.addPort(at)} />
-      )}
-      {commands.hasOwnPorts() ? (
-        <MenuItem title={words.resetPorts} onClick={() => commands.resetPorts()} />
-      ) : null}
-    </>
-  );
-}
-
-function EditingItems(props: ItemsProps) {
-  const { stage, words } = props;
-  const { editor, commands } = stage;
-  const [only, second] = editor.selection();
-  const { copy, paste } = clipping(props);
-  const pasteItem = (
-    <MenuItem
-      title={words.paste}
-      onClick={() => {
-        void paste();
-      }}
-    />
-  );
-  if (only === undefined)
-    return (
-      <>
-        {pasteItem}
-        <MenuSeparator />
-        <MenuItem title={words.selectAll} onClick={() => commands.selectAll()} />
-        <MenuItem title={words.selectShapes} onClick={() => commands.selectKind('shape')} />
-        <MenuItem title={words.selectLines} onClick={() => commands.selectKind('line')} />
-        {commands.hasLocked() ? (
-          <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />
-        ) : null}
-        <MenuSeparator />
-        {commands.hasStandard() ? (
-          <MenuItem title={words.clearStandard} onClick={() => commands.clearStandard()} />
-        ) : null}
-        <MenuItem
-          title={commands.hasRulers() ? words.hideRulers : words.showRulers}
-          onClick={() => commands.showRulers(!commands.hasRulers())}
-        />
-        <MenuItem title={words.fit} onClick={() => commands.fit()} />
-        <MenuItem title={words.findAction} onClick={props.actions.find} />
-      </>
-    );
-  const chosen = editor.chosen();
-  const isGroup = chosen.some((thing) => thing.kind === 'shape' && thing.shape === 'group');
-  return (
-    <>
-      {second === undefined && !isGroup ? (
-        <MenuItem title={words.editTextOf} onClick={() => commands.type(only)} />
-      ) : null}
-      {second === undefined ? <LinkItem commands={commands} only={only} words={words} /> : null}
-      {second === undefined && chosen[0]?.kind === 'line' ? (
-        <MenuItem title={words.turnAround} onClick={() => commands.turnAround()} />
-      ) : null}
-      <MenuItem
-        title={words.cut}
-        onClick={() => {
-          void copy(() => commands.remove());
-        }}
-      />
-      <MenuItem title={words.copy} onClick={() => void copy()} />
-      <PictureItem {...props} />
-      {pasteItem}
-      <MenuItem title={words.duplicate} onClick={() => commands.duplicate()} />
-      <MenuItem title={words.remove} onClick={() => commands.remove()} />
-      <MenuSeparator />
-      <MenuItem title={words.copyLook} onClick={() => commands.copyLook()} />
-      {commands.hasLook() ? (
-        <MenuItem title={words.pasteLook} onClick={() => commands.pasteLook()} />
-      ) : null}
-      <MenuItem title={words.selectAlike.look} onClick={() => commands.selectAlike('look')} />
-      <MenuItem title={words.styleAsText} opens={props.styleId} onClick={props.onStyle} />
-      {commands.canSetStandard() ? (
-        <MenuItem title={words.setStandard} onClick={() => commands.setStandard()} />
-      ) : null}
-      {commands.canFitText() ? (
-        <MenuItem title={words.fitText} onClick={() => commands.fitText()} />
-      ) : null}
-      <PortItems {...props} />
-      <MenuSeparator />
-      {commands.hasHome() ? (
-        <MenuItem title={words.selectHome} onClick={() => commands.chooseHome()} />
-      ) : null}
-      {commands.hasTrunk() ? (
-        <>
-          <MenuItem title={words.addChild} onClick={() => commands.addChild()} />
-          <MenuItem title={words.addSibling} onClick={() => commands.addSibling()} />
-        </>
-      ) : null}
-      <MenuItem title={words.toFront} onClick={() => commands.arrange('front')} />
-      <MenuItem title={words.toBack} onClick={() => commands.arrange('back')} />
-      {second === undefined ? null : (
-        <MenuItem title={words.group} onClick={() => commands.group()} />
-      )}
-      {commands.hasGroup() ? (
-        <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
-      ) : null}
-      {commands.canMask() ? <MenuItem title={words.mask} onClick={() => commands.mask()} /> : null}
-      {commands.hasMask() ? (
-        <MenuItem title={words.unmask} onClick={() => commands.unmask()} />
-      ) : null}
-      <AroundItems commands={commands} words={words} />
-      {commands.canMakeComponent() ? (
-        <MenuItem title={words.makeComponent} onClick={() => commands.makeComponent()} />
-      ) : null}
-      <MenuItem title={words.lock} onClick={() => commands.lock()} />
+      <MenuItem title={words.fit} {...keysOf('fit')} onClick={() => commands.fit()} />
+      <MenuItem title={words.findAction} {...keysOf('findAction')} onClick={props.actions.find} />
     </>
   );
 }

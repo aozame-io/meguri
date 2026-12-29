@@ -122,9 +122,15 @@ export async function type(text: string): Promise<void> {
   field.dispatchEvent(new Event('input', { bubbles: true }));
   await flush();
 }
+/** What an item of a menu is called, without the shortcut beside it. */
+export const titleOf = (el: Element): string =>
+  Array.from(el.childNodes, (one_) => (one_.nodeName === 'KBD' ? '' : one_.textContent))
+    .join('')
+    .trim();
+
 export async function click(name: string): Promise<void> {
   const button = all('button, summary').find(
-    (one_) => one_.getAttribute('aria-label') === name || one_.textContent.trim() === name,
+    (one_) => one_.getAttribute('aria-label') === name || titleOf(one_) === name,
   );
   if (button === undefined) throw new Error(`no button ${name}`);
   button.click();

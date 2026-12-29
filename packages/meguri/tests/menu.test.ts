@@ -6,7 +6,18 @@ import { all, one } from '../../../tests/stage';
 import { withLook } from '../../core/src/editor/edits';
 import type { Diagram } from '../../core/src/model';
 import { diagramFromText } from '../../core/src/written/written';
-import { canvas, clear, click, key, onScreen, open, shape, textsOf, thing } from './editorStage';
+import {
+  canvas,
+  clear,
+  click,
+  key,
+  onScreen,
+  open,
+  shape,
+  textsOf,
+  thing,
+  titleOf,
+} from './editorStage';
 
 setupDom();
 beforeAll(() => {
@@ -21,9 +32,9 @@ beforeAll(() => {
 afterEach(clear);
 
 const MENU = '[role="menu"][aria-label="What to do here"]';
-const items = (): string[] => all(`${MENU} [role="menuitem"]`).map((item) => item.textContent);
+const items = (): string[] => all(`${MENU} [role="menuitem"]`).map(titleOf);
 async function choose(name: string): Promise<void> {
-  const item = all(`${MENU} [role="menuitem"]`).find(({ textContent }) => textContent === name);
+  const item = all(`${MENU} [role="menuitem"]`).find((el) => titleOf(el) === name);
   if (item === undefined) throw new Error(`no ${name} among ${items().join(', ')}`);
   item.click();
   await flush();

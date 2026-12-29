@@ -12,7 +12,7 @@ import { alignRule, caseRule } from './flowRules';
 import { createLetterField } from './letterField';
 import type { LetterField } from './letterFieldTypes';
 import { firstWriting } from './lineTexts';
-import { placeOf, putBeside } from './typingPlace';
+import { placeOf, putBeside, topOf } from './typingPlace';
 import { hasKeys, isByHand, WAITING } from './waiting';
 
 export type Typing = {
@@ -108,7 +108,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       left: `${String(corner.x)}px`,
       top: `${String(corner.y + down)}px`,
     });
-    if (bar !== undefined) putBeside(bar.element, element, host);
+    if (bar !== undefined) putBeside(bar.element, element, host, topOf(editor, open.id));
   };
   /** Takes a field away that was only waiting. The focus is somewhere else by then, so that the drawing does not lose it. */
   const leave = (last: typeof open): void => {

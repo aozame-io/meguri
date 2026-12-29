@@ -18,8 +18,10 @@ import { databasedNow } from './databased';
 import { DatabaseWindow, type Databased } from './databaseWindow';
 import { DocumentWindow } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
+import { keysOf } from './keyNames';
 import { PictureWindow, type Pictured } from './pictureWindow';
-import { PresentWindow, type Presented } from './presentWindow';
+import { presented, type Presented } from './presented';
+import { PresentWindow } from './presentWindow';
 import type { PrintLook } from './printing';
 import { PrintWindow } from './printWindow';
 import type { TemplateWindow } from './templateWindow';
@@ -54,15 +56,6 @@ const FILES: Readonly<Record<DiagramFormat, readonly FileKind[]>> = {
   flow: ['flow', 'json', 'drawio'],
   md: ['md', 'json', 'drawio', 'mmd'],
 };
-
-const presented = ({ editor }: Stage, screens: Screens | undefined): Presented => ({
-  since: Date.now(),
-  diagram: editor.diagram(),
-  page: editor.page().id,
-  screens,
-  formulas: editor.formulas(),
-  whitePaper: editor.state().whitePaper,
-});
 
 const picturedNow = ({ editor }: Stage): Pictured => ({
   diagram: editor.diagram(),
@@ -103,7 +96,9 @@ export function FileMenu(props: FileMenuProps) {
     <>
       <Menu label={words.file} icon={<FileIcon />}>
         {readOnly ? null : <MenuItem title={words.open} onClick={props.onOpen} />}
-        {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
+        {onSave === undefined || readOnly ? null : (
+          <MenuItem title={words.save} {...keysOf('save')} onClick={onSave} />
+        )}
         {readOnly ? null : (
           <>
             {templateWindow === undefined ? null : (

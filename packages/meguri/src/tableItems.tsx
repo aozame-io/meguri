@@ -4,6 +4,7 @@ import { MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { clipping } from './clipping';
 import type { ItemsProps } from './drawingMenu';
+import { keysOf } from './keyNames';
 
 /** The menu of the drawing where only tables are drawn. */
 export function TableItems(props: ItemsProps) {
@@ -17,16 +18,20 @@ export function TableItems(props: ItemsProps) {
         <MenuItem title={words.addTable} onClick={() => commands.addTable(asked?.at)} />
       ) : (
         <>
-          <MenuItem title={words.duplicate} onClick={() => commands.duplicate()} />
-          <MenuItem title={words.copy} onClick={() => void copy()} />
+          <MenuItem
+            title={words.duplicate}
+            {...keysOf('duplicate')}
+            onClick={() => commands.duplicate()}
+          />
+          <MenuItem title={words.copy} {...keysOf('copy')} onClick={() => void copy()} />
         </>
       )}
-      <MenuItem title={words.paste} onClick={() => void paste()} />
+      <MenuItem title={words.paste} {...keysOf('paste')} onClick={() => void paste()} />
       <MenuSeparator />
       {isNone ? (
-        <MenuItem title={words.fit} onClick={() => commands.fit()} />
+        <MenuItem title={words.fit} {...keysOf('fit')} onClick={() => commands.fit()} />
       ) : (
-        <MenuItem title={words.remove} onClick={() => commands.remove()} />
+        <MenuItem title={words.remove} {...keysOf('remove')} onClick={() => commands.remove()} />
       )}
     </>
   );

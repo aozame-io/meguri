@@ -50,7 +50,7 @@
 
 ## diagrams-slides--slide-show
 
-演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
+用工具栏上的“演示”开始。演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
 
 ## diagrams-slides--themes
 
@@ -118,7 +118,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--change-of-shape
 
-在格式面板中点按“更改形状”，可以把图形换成其他形状。位置、文字、连线和颜色都会保留。
+在右键菜单或格式面板中点按“更改形状”，可以把图形换成其他形状。位置、文字、连线和颜色都会保留。
 
 ## diagrams-diagrameditor--letters-of-text
 

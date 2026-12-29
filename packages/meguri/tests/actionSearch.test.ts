@@ -6,7 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
-import { canvas, clear, key, open, press, thing, thingsOf } from './editorStage';
+import { canvas, clear, key, open, press, thing, thingsOf, titleOf } from './editorStage';
 
 setupDom();
 let pair: Diagram;
@@ -17,7 +17,7 @@ afterEach(clear);
 
 const palette = (): HTMLElement => one('dialog:has([role="combobox"])');
 const isOpen = (): boolean => all('dialog[open] [role="combobox"]').length === 1;
-const names = (): string[] => all('dialog [role="option"]').map((el) => el.textContent);
+const names = (): string[] => all('dialog [role="option"]').map(titleOf);
 const ask = async (from: HTMLElement = canvas()): Promise<void> => {
   from.focus();
   await key('k', { ctrlKey: true });
@@ -238,7 +238,7 @@ describe('the key', () => {
   });
   test('the menu of the right button opens it too', async () => {
     await open({ diagram: pair });
-    const item = all('[role="menuitem"]').find((el) => el.textContent === 'Find an action…');
+    const item = all('[role="menuitem"]').find((el) => titleOf(el) === 'Find an action…');
     item?.click();
     await flush();
     expect(isOpen()).toBe(true);

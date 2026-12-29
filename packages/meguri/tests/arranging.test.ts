@@ -6,7 +6,18 @@ import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import { canvas, clear, click, key, open, press, shape, thing, thingsOf } from './editorStage';
+import {
+  canvas,
+  clear,
+  click,
+  key,
+  open,
+  press,
+  shape,
+  thing,
+  thingsOf,
+  titleOf,
+} from './editorStage';
 
 setupDom();
 let row: Diagram;
@@ -30,7 +41,7 @@ const item = async (title: string): Promise<void> => {
   await click('Order and groups');
   await click(title);
 };
-const items = (): string[] => all('[role="menuitem"]').map((el) => el.textContent.trim());
+const items = (): string[] => all('[role="menuitem"]').map(titleOf);
 const chooseAll = async (): Promise<void> => {
   canvas().focus();
   await key('a', { ctrlKey: true });

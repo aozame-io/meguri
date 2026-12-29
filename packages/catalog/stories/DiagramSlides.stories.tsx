@@ -29,7 +29,7 @@ export const Themes: Story = {
   play: inEnglish(plays.dressSlides),
 };
 
-/** Shown to others, a slide has the whole screen. A click or an arrow key goes on to the next, and the buttons go when the pointer rests. */
+/** “Present” in the bar begins. Shown to others, a slide has the whole screen. A click or an arrow key goes on to the next, and the buttons go when the pointer rests. */
 export const SlideShow: Story = {
   play: inEnglish(plays.showSlides),
 };
