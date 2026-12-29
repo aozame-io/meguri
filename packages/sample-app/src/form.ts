@@ -25,6 +25,14 @@ const part = (name: string, title: string, height = 84): StepKind => ({
 });
 export const BUTTON = 'button';
 export const TREE = 'tree';
+/** The rows of a table, below each other or each on a card. One can become the other. */
+const [ROWS, CARDS] = ['rows', 'cards'];
+export const LISTS: readonly (readonly [kind: string, title: string])[] = [
+  [ROWS, say('A table', '表（1 件を 1 行に）')],
+  [CARDS, say('Cards', 'カード（1 件を 1 枚に）')],
+];
+export const isCards = (kind: string): boolean => kind === CARDS;
+export const isList = (kind: string): boolean => LISTS.some(([one]) => one === kind);
 const CHOICE = 'choice';
 /** Into so many columns a board is divided. Each part goes over some of them. */
 export const COLUMNS = 12;
@@ -41,7 +49,8 @@ export const PARTS: readonly StepKind[] = [
   wide({ ...part(BUTTON, say('Button', 'ボタン'), 60), data: { flow: '' } }, 6),
   wide({ ...part('stat', say('Metric', '集計値'), 110), data: { table: '' } }, 3),
   wide({ ...part('chart', say('Chart', 'グラフ'), 310), data: { table: '', as: 'column' } }, 6),
-  wide({ ...part('rows', say('Table', '表'), 300), data: { table: '' } }),
+  wide({ ...part(ROWS, say('Table', '表'), 300), data: { table: '' } }),
+  wide({ ...part(CARDS, say('Cards', 'カード'), 300), data: { table: '' } }),
   wide({ ...part(TREE, say('Tree chart', 'ツリー図'), 300), data: { table: '' } }),
 ];
 export const titleOf = (kind: string): string =>
@@ -65,7 +74,7 @@ export function partsOf(board: Diagram): FormField[] {
   return columns === COLUMNS ? [...fields] : [...formOf(boardOf(fields, columns)).fields];
 }
 
-const COUNTED = new Set(['stat', 'chart', 'rows']);
+const COUNTED = new Set(['stat', 'chart', ROWS, CARDS]);
 const SHOWN = new Set([...COUNTED, TREE]);
 /** Whether it is about a table. */
 export const isFromTable = ({ kind }: Pick<WorkflowStep, 'kind'>): boolean => COUNTED.has(kind);
@@ -225,7 +234,7 @@ export const rulesOfBoard = (
         ...told(
           table !== undefined &&
             isFromTable({ kind }) &&
-            kind !== 'rows' &&
+            !isList(kind) &&
             way !== 'count' &&
             of === undefined,
           say(`Say which number “${text}” counts.`, `「${text}」で数える項目を選んでください。`),

@@ -4,7 +4,7 @@
 import type { StepData } from 'meguri/preact';
 
 import { isOfApp } from './appTables';
-import { TREE } from './form';
+import { asideIn, isCards, isList, LISTS, TREE } from './form';
 import { OneOf } from './oneOf';
 import type { PartProps } from './part';
 import type { Organization } from './store';
@@ -50,6 +50,8 @@ export type ShownSettingsProps = Pick<PartProps, 'go' | 'library'> & {
   data: StepData;
   tables: readonly Table[];
   onChange: (data: Readonly<Record<string, string | undefined>>) => void;
+  /** The same as a part of another kind. */
+  onKind: (kind: string) => void;
   boards: Readonly<Record<string, Board>>;
   organization: Organization;
   /** Makes a board that shows one row. Returns its id. */
@@ -89,12 +91,15 @@ function Editing({ data, organization, onChange }: ShownSettingsProps) {
   );
 }
 export function ShownSettings(props: ShownSettingsProps) {
-  const { kind, data, tables, library, onChange } = props;
+  const { kind, data, tables, library, onChange, onKind } = props;
   const { table, way, of, by } = askedBy(data, tables);
   // Only a table that refers to itself makes a tree
   const known = kind === TREE ? tables.filter((one) => upIn(one) !== undefined) : tables;
   return (
     <>
+      {isList(kind) && (
+        <OneOf label={say('Shown as', '見せ方')} value={kind} options={LISTS} onChoose={onKind} />
+      )}
       <OneOf
         label={say('Table', 'テーブル')}
         value={table?.id ?? ''}
@@ -109,11 +114,15 @@ export function ShownSettings(props: ShownSettingsProps) {
           ),
         ]}
         // The fields of another table are others
-        onChoose={(id) => onChange({ ...NONE, table: id })}
+        onChoose={(id) => {
+          const next = tables.find((one) => one.id === id);
+          // A card is there to be read at a glance: the rest is chosen under “What is seen”
+          const hides = isCards(kind) && next !== undefined ? asideIn(next) : undefined;
+          const { shows } = askedBy({ table: id, hides: hides ?? '' }, tables);
+          onChange({ ...NONE, table: id, hides: shows.length === 0 ? undefined : hides });
+        }}
       />
-      {table !== undefined && kind === 'rows' && library.canChange(table.id) && (
-        <Editing {...props} />
-      )}
+      {table !== undefined && isList(kind) && library.canChange(table.id) && <Editing {...props} />}
       {table !== undefined && kind === TREE && (
         <OneOf
           label={say('What is in each box', '中に並べるデータ')}
@@ -131,7 +140,7 @@ export function ShownSettings(props: ShownSettingsProps) {
           onChoose={(inside) => onChange({ inside })}
         />
       )}
-      {table !== undefined && kind !== 'rows' && kind !== TREE && (
+      {table !== undefined && !isList(kind) && kind !== TREE && (
         <>
           <OneOf
             label={say('What is counted', '何を数えるか')}

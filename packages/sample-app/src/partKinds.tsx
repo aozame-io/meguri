@@ -6,6 +6,7 @@ import { Button, Stat, Table as Grid } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView } from 'meguri/preact';
 import type { ComponentChildren } from 'preact';
 
+import { Cards } from './cards';
 import { Field } from './field';
 import type { Asks } from './tables';
 import { say } from './words';
@@ -134,6 +135,29 @@ export const KINDS: Readonly<Record<string, Kind>> = {
       </Grid>
     ),
   },
+  cards: {
+    says: say(
+      'The rows of a table, each on a card of its own. Good for rows with many fields, and on a phone.',
+      'テーブルのデータを、1 件ずつカードにして並べます。項目が多いデータや、スマホで見るボードに向いています。',
+    ),
+    sample: (
+      <Cards
+        label={say('An example', 'カードの例')}
+        items={[
+          {
+            id: 'train',
+            title: say('Train', '新幹線'),
+            facts: [{ name: say('Amount', '金額'), value: '28,000' }],
+          },
+          {
+            id: 'book',
+            title: say('Book', '書籍'),
+            facts: [{ name: say('Amount', '金額'), value: '3,200' }],
+          },
+        ]}
+      />
+    ),
+  },
   tree: {
     says: say(
       'Which row is in which, such as the units of a company, with the people in each. For any table that refers to itself.',
@@ -166,6 +190,6 @@ export const KIND_GROUPS = [
   { title: say('To press', '操作する'), kinds: ['button'] },
   {
     title: say('To look at', '見せる'),
-    kinds: ['rows', 'chart', 'stat', 'tree'],
+    kinds: ['rows', 'cards', 'chart', 'stat', 'tree'],
   },
 ] as const;

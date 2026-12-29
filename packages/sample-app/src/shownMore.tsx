@@ -4,6 +4,7 @@
 import { Button, Choice, Fieldset } from '@najimu/ui/preact';
 
 import { isOfApp } from './appTables';
+import { isList } from './form';
 import { OneOf } from './oneOf';
 import type { ShownSettingsProps } from './shownSettings';
 import { askedBy, groupsIn, groupsOf, hiddenIn, named } from './summary';
@@ -133,7 +134,7 @@ export function ShownMore(props: ShownSettingsProps) {
   if (table === undefined) return null;
   return (
     <>
-      {kind === 'rows' && <RowsSettings {...props} table={table} />}
+      {isList(kind) && <RowsSettings {...props} table={table} />}
       <Picking
         table={table}
         library={library}

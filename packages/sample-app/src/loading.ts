@@ -8,7 +8,12 @@ import { tablesOf } from './tables';
 import { upgrade, VERSION } from './upgrade';
 
 /** Fields and buttons beside each other. */
-export type Board = { readonly name: string; readonly form: Diagram };
+export type Board = {
+  readonly name: string;
+  /** What it is for, in the words of who made it: boards can be listed by it. */
+  readonly kind?: string;
+  readonly form: Diagram;
+};
 export type Flow = { readonly name: string; readonly drawing: Diagram };
 export type All<T> = Readonly<Record<string, T>>;
 export type Drawings = {
@@ -56,7 +61,7 @@ export const written = ({
   database: writeDiagram(database),
   draft: draft && writeDiagram(draft),
   boards: Object.fromEntries(
-    Object.entries(boards).map(([id, { name, form }]) => [id, { name, form: writeDiagram(form) }]),
+    Object.entries(boards).map(([id, board]) => [id, { ...board, form: writeDiagram(board.form) }]),
   ),
   flows: Object.fromEntries(
     Object.entries(flows).map(([id, { name, drawing }]) => [
@@ -81,9 +86,9 @@ export async function load(store: Store): Promise<Loaded> {
   const design = await upgrade(store, await begun(store, kept));
   const [database, boards, flows, snapshots, migrations] = await Promise.all([
     readDiagram(design.database),
-    eachOf(design.boards, async ({ name, form }): Promise<Board> => ({
-      name,
-      form: await readDiagram(form),
+    eachOf(design.boards, async (board): Promise<Board> => ({
+      ...board,
+      form: await readDiagram(board.form),
     })),
     eachOf(design.flows, async ({ name, drawing }): Promise<Flow> => ({
       name,

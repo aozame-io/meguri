@@ -5,7 +5,7 @@ import { Heading, Muted, Stat } from '@najimu/ui/preact';
 import { diagramFromChart, DiagramView, type Chart, type WorkflowStep } from 'meguri/preact';
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import { TREE } from './form';
+import { isCards, isList, TREE } from './form';
 import { RowsPart, type Seen } from './rowsPart';
 import { AccentContext } from './settings';
 import type { Member } from './store';
@@ -73,8 +73,9 @@ export function Shown({ part: { kind, text, data }, library, kept, user, hrefFor
   return (
     <>
       <Heading level={2}>{text}</Heading>
-      {kind === 'rows' && (
+      {isList(kind) && (
         <RowsPart
+          isCards={isCards(kind)}
           title={text}
           asked={asked}
           data={data}
@@ -88,7 +89,7 @@ export function Shown({ part: { kind, text, data }, library, kept, user, hrefFor
         <TreePart title={text} table={table} data={data} library={library} />
       )}
       {chart !== undefined && <Plot title={text} chart={chart} />}
-      {(isEmpty && (kind !== 'rows' || table === undefined)) ||
+      {(isEmpty && (!isList(kind) || table === undefined)) ||
       (kind === 'chart' && chart === undefined) ? (
         <Muted>{NOTHING}</Muted>
       ) : null}
