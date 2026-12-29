@@ -10,7 +10,7 @@ import { keysSaid } from './sql';
 import { saysAll } from './sqlCheck';
 import { linesOn, linksIn, mainOf, rowName, type Link, type Matched } from './sqlLinks';
 import { mended } from './sqlMend';
-import { readAll } from './sqlRead';
+import { readAll, type SqlRead } from './sqlRead';
 import type { Renamed } from './sqlRenamed';
 import { scriptOf, textOf } from './sqlScript';
 import { sameName } from './sqlTokens';
@@ -46,13 +46,20 @@ function namesByKey({ things, names }: Keyed): {
   return found;
 }
 
+const NOTHING_READ: SqlRead = {
+  tables: [],
+  references: [],
+  left: new Map(),
+  find: () => undefined,
+};
+/** The text, which can be an empty one, for the tables in the scope. */
 export function scribedTables(
   text: string,
   { things }: Scope,
   old: Keyed,
   read: (text: string) => Keyed | undefined,
 ): Scribed | undefined {
-  const reading = readAll(text);
+  const reading = text === '' ? NOTHING_READ : readAll(text);
   const known = namesByKey(old);
   const tableByName = new Map(reading.tables.map((table) => [table.name, table]));
   const taken = new Set<string>();

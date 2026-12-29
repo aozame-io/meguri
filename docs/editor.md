@@ -144,7 +144,7 @@ form of Visio.
 
 “Open” and `readDiagram` take the files of [Mermaid](https://mermaid.js.org) (`.mmd`, `.mermaid`) with one of the diagrams that can be
 [made from a text](#from-a-text). The drawing keeps the text, so either can be changed. It is saved as `.megu`; the file of
-Mermaid stays as it is. A Mermaid text that is pasted on the page becomes a diagram in the same way.
+Mermaid stays as it is. A Mermaid text that is pasted on the page becomes a diagram in the same way, and SQL with `CREATE TABLE` becomes tables.
 
 Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml`, `@startmindmap` and `@startwbs` in one becomes a page.
 
@@ -447,7 +447,9 @@ All that is typed until you leave the field is one step to go back. When a line 
 drawing stays as it was.
 
 A page that was drawn by hand can have such a text too: “Edit as text” in the File menu, then “Make a text of this page”.
-All on the page goes into one group, as a flowchart of Mermaid.
+All on the page goes into one group, as a flowchart of Mermaid. A page with tables of a database also has “Make SQL of the
+tables”: the tables go into one group, with SQL as PostgreSQL has it. A table that you add later comes into that SQL,
+wherever it stands on the page.
 
 With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
 changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,
@@ -1583,7 +1585,7 @@ export const listOf = (diagram: Diagram): string[] =>
 
 ### Only tables
 
-With `only="database"` an app has nothing but tables drawn, and only what they need: a button that adds a table, the relations, SQL and the check of the
+With `only="database"` an app has nothing but tables drawn, and only what they need: a button that adds a table, the relations, SQL beside the drawing (“Edit as SQL”), and the check of the
 tables. A double click on an empty place adds a table there, and its name is typed next. A double click on a table or a column goes to its fields in the panel: the type is
 chosen from a list, and so are the usual default values. A table is always as wide as its texts, so there is nothing to pull it larger with. Whoever pulls at a column
 moves the whole table; the arrows in the panel change the order of the columns. With room for both, the panel has the table and the chosen column beside each other.

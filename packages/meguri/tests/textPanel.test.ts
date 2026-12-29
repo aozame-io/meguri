@@ -101,6 +101,13 @@ test('a page that no text made gets one', async () => {
   await click('Make a text of this page');
   expect(panel()).toContain('nothing on this page that Mermaid has words for');
 });
+test('tables that no text made get SQL', async () => {
+  await open({ defaultDiagram: diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY);') });
+  await click('File');
+  await click('Edit as text');
+  await click('Make SQL of the tables');
+  expect(field().value).toBe('CREATE TABLE users (\n  id bigint PRIMARY KEY\n);');
+});
 test('the format panel leads to the text', async () => {
   await open({ defaultDiagram: await readDiagram(FLOW) });
   canvas().focus();

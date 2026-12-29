@@ -83,7 +83,12 @@ export function SidePanels(given: SidePanelsProps) {
       ) : null}
       {props.readOnly === true || !panels.text ? null : (
         <aside className={cx(s['format'], s['wide'])} aria-label={words.asText}>
-          <TextPanel stage={stage} words={words} narrow={panels.narrow} />
+          <TextPanel
+            stage={stage}
+            words={words}
+            narrow={panels.narrow}
+            onlyTables={props.only !== undefined}
+          />
         </aside>
       )}
       {panels.comments ? (

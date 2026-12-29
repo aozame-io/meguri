@@ -222,6 +222,17 @@ export function scribed(whole: string, scope: Scope, home: Home): Scribed | unde
   return found === undefined ? undefined : { ...found, text: `${open}${found.text}${close}` };
 }
 
+const NO_TEXT: Keyed = {
+  things: [],
+  names: { things: new Map(), lines: new Map() },
+  marks: new Map(),
+};
+/** SQL for tables that have no text yet. */
+export function scribedSql(scope: Scope, home: Home): Scribed | undefined {
+  const found = scribedTables('', scope, NO_TEXT, (text) => tellingOf(text, home));
+  return found && { ...found, text: found.text.trim() };
+}
+
 /** What a text says of the way that all goes: with another one, everything finds a new place. */
 export const waysIn = (text: string): string =>
   [...bare(text).matchAll(/^\s*(?:flowchart(?:-elk)?|graph|direction)\s+(?<to>[A-Z]{2})\b/gmu)]

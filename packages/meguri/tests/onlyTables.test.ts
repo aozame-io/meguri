@@ -130,3 +130,26 @@ test('without room for both, the keyboard goes along to the column and back', as
   await click('Back to the table');
   expect(document.activeElement).toBe(name());
 });
+
+test('SQL stands beside the tables, and what is added comes into it', async () => {
+  await start();
+  await click('Edit as SQL');
+  expect(all('button').map((el) => el.textContent)).not.toContain('Make a text of this page');
+  await click('Make SQL of the tables');
+  const sql = (): string => {
+    const field = one('aside textarea');
+    return field instanceof HTMLTextAreaElement ? field.value : '';
+  };
+  expect(sql()).toContain('CREATE TABLE orders (');
+  await click('Add a table');
+  await type('tags');
+  one('[role="application"] [role="textbox"]').blur();
+  await flush();
+  expect(sql()).toContain('CREATE TABLE tags (');
+});
+test('SQL has to wait for the first table', async () => {
+  await open({ only: 'database' });
+  await click('Edit as SQL');
+  await click('Make SQL of the tables');
+  expect(one('aside [role="alert"]').textContent).toContain('no table on this page');
+});

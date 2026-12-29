@@ -1,10 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@meguri-dev/core';
-import { isScribed } from '@meguri-dev/core/internal';
+import { databaseIn, isScribed } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
-import { useEffect, useRef, useState } from '#jsx';
+import { useEffect, useMemo, useRef, useState } from '#jsx';
 import { Button, FormField, Muted, TextArea } from '#najimu-ui';
 
 import { hasText } from './hasText';
@@ -154,30 +154,48 @@ const aborting = (): { signal: AbortSignal; abort: () => void } => {
 };
 
 /** The way to a text for a page that was drawn by hand. */
-function NoText({ stage, words }: TextPanelProps) {
+function NoText({ stage, words, onlyTables }: TextPanelProps) {
   const [wrong, setWrong] = useState('');
   const { editor, commands } = stage;
+  const { things } = editor.page();
+  const hasTables = useMemo(() => databaseIn({ things }).tables.length > 0, [things]);
   if (hasText(stage)) return <Muted>{words.chooseTold}</Muted>;
-  const make = (): void => {
+  const make = (telling: 'mermaid' | 'sql') => (): void => {
     try {
-      commands.makeTold();
+      commands.makeTold(telling);
     } catch (error) {
       if (!(error instanceof DiagramError)) throw error;
-      setWrong(words.notInMermaid);
+      setWrong(telling === 'sql' ? words.notInSql : words.notInMermaid);
     }
   };
   // The screens of a flow are told by their own file
   if (editor.diagram().format === 'flow') return <Muted>{words.notInMermaid}</Muted>;
   return (
     <>
-      <Muted>{words.makeTextHint}</Muted>
-      <Button onClick={make}>{words.makeText}</Button>
+      {hasTables || onlyTables ? (
+        <>
+          <Muted>{words.makeSqlHint}</Muted>
+          <Button onClick={make('sql')}>{words.makeSql}</Button>
+        </>
+      ) : null}
+      {onlyTables ? null : (
+        <>
+          <Muted>{words.makeTextHint}</Muted>
+          <Button onClick={make('mermaid')}>{words.makeText}</Button>
+        </>
+      )}
       <span role="alert">{wrong}</span>
     </>
   );
 }
 
-export type TextPanelProps = { stage: Stage; words: DiagramWords; narrow: boolean };
+export type TextPanelProps = {
+  stage: Stage;
+  words: DiagramWords;
+  narrow: boolean;
+  /** Whether nothing but the tables of a database can be drawn. */
+  onlyTables: boolean;
+};
 /** The text that a diagram was made of, beside the drawing. Both can be changed. */
 export function TextPanel(props: TextPanelProps) {
   const { stage, words, narrow } = props;
