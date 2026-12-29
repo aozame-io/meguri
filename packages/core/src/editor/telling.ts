@@ -1,19 +1,21 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
 import type { Only } from '../database/only';
+import { mixedRow, mixedTitle } from '../database/row';
 import type { Measure } from '../draw/text';
 import { DiagramError } from '../file/error';
 import { newShape, routeFor } from '../file/fresh';
 import { drawnOn } from '../file/mermaid';
 import { newId } from '../id';
-import type { Line, Page, Shape, Thing } from '../model';
+import { plain, richOf, type Line, type Page, type Shape, type Thing } from '../model';
 import { isPlant } from '../plant/text';
 import { around, familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
 import { isInOrder, isScribed, scribed, waysIn } from '../written/scribe';
-import { isMermaid, writtenThings } from '../written/written';
+import { halfTypedLine, isMermaid, tellsTables, writtenThings } from '../written/written';
 import type { Editor } from './editor';
 import { removed } from './edits';
 import { refitted } from './groups';
+import { rekeyed, renamedKeys } from './tellingNames';
 import { inPlace, isMoved } from './tellingPlaces';
 import { gathered, scopeOf } from './tellingScope';
 import { toldGroup } from './toldGroup';
@@ -40,10 +42,27 @@ function mixed<T extends object>(own: T, was: object, is: object, isLaidOut: boo
   );
   return changes.length === 0 ? own : { ...own, ...Object.fromEntries<unknown>(changes) };
 }
-function merged(own: Thing, was: Thing | undefined, is: Thing, isLaidOut: boolean): Thing {
+/** Of a table and its columns also the parts of what is said: what SQL has no words for stays there. */
+function mixedText(own: Thing, was: Thing, is: Thing): Thing['text'] {
+  const mix = is.kind === 'shape' && is.shape === 'swimlane' ? mixedTitle : mixedRow;
+  const [mine, before, now] = [plain(own.text), plain(was.text), plain(is.text)];
+  const text = before === now ? mine : mix(mine, before, now);
+  return text === mine ? own.text : richOf(text);
+}
+type Mixing = { readonly isLaidOut: boolean; readonly areTables: boolean };
+function merged(
+  own: Thing,
+  was: Thing | undefined,
+  is: Thing,
+  { isLaidOut, areTables }: Mixing,
+): Thing {
   // What is of another kind now has nothing in common with it but its name
   if (own.kind !== is.kind || (was !== undefined && was.kind !== is.kind)) return is;
-  const next = mixed(own, was ?? {}, is, isLaidOut);
+  const told = mixed(own, was ?? {}, is, isLaidOut);
+  const next =
+    areTables && was !== undefined && own.kind === 'shape'
+      ? { ...told, text: mixedText(own, was, is) }
+      : told;
   if (next.kind === 'layer' || is.kind === 'layer') return next;
   const before = was === undefined || was.kind === 'layer' ? undefined : was;
   return {
@@ -105,25 +124,36 @@ const isLaidOut = (now: readonly Thing[], before: Keyed): boolean =>
 function retold(page: Page, group: Shape, text: string, way: Way): Page {
   const family = familyOf(page.things);
   const inside = withInner(family, [group.id]);
-  const known = byKey(page.things.filter(({ id }) => id !== group.id && inside.has(id)));
-  const now = underIds(keyedThings(text, { ...way, layer: group.id }), known);
-  const before = byKey(underIds(toldBefore(group, way), known));
+  const onPage = byKey(page.things.filter(({ id }) => id !== group.id && inside.has(id)));
   const old = group.told?.text ?? '';
+  const areTables = tellsTables(old) && tellsTables(text);
+  const [toldThen, toldNow] = [
+    toldBefore(group, way),
+    keyedThings(text, { ...way, layer: group.id }),
+  ];
+  const names = areTables ? renamedKeys(toldThen, toldNow) : new Map<string, string>();
+  const known = rekeyed(onPage, names);
+  const now = underIds(toldNow, known);
+  const then = byKey(underIds(toldThen, onPage));
+  const before = rekeyed(then, names);
   // What somebody put in its place stays there, as long as the text does not turn everything around
   const isHeld =
-    isScribed(text) &&
+    (isScribed(text) || areTables) &&
     !isInOrder(text) &&
     waysIn(text) === waysIn(old) &&
-    isMoved([...known.values()], before);
+    isMoved([...onPage.values()], then);
   const next = (isHeld ? inPlace(now, before, known) : now).map((thing) => {
     const key = thing.told?.key ?? '';
     const own = known.get(key);
     return own === undefined
       ? thing
-      : merged(own, before.get(key), thing, isHeld || isLaidOut(now, before));
+      : merged(own, before.get(key), thing, {
+          isLaidOut: isHeld || isLaidOut(now, before),
+          areTables,
+        });
   });
   const stays = new Set(next.map(({ id }) => id));
-  const gone = [...known.values()].flatMap(({ id }) => (stays.has(id) ? [] : [id]));
+  const gone = [...onPage.values()].flatMap(({ id }) => (stays.has(id) ? [] : [id]));
   const things = page.things.flatMap((thing) => {
     if (thing.id === group.id) return [{ ...thing, told: { ...group.told, text } }, ...next];
     return stays.has(thing.id) ? [] : [thing];
@@ -225,6 +255,8 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
       const { before, step } = writing;
       const group = before.things.find((thing) => thing.id === id);
       if (group === undefined || !isTeller(group) || editor.state().fixed) return;
+      const line = halfTypedLine(text, group.told?.text ?? '');
+      if (line !== undefined) throw new DiagramError('the SQL breaks off there', { line });
       const now = nowOf(before, group);
       const next =
         now.group.told?.text === text ? before : retold(now.page, now.group, text, way());

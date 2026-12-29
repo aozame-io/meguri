@@ -416,6 +416,9 @@ drawing, for the group that is chosen or the only one on the page. The drawing f
 - Shapes stay where they were moved to, and new ones come beside those that they are joined to. As long as nothing was
   moved, and where the text turns the way that all goes, everything is laid out again.
 - What the text no longer names is taken away, with the lines that end there.
+- A table or a column of SQL that gets another name stays the same one, with its place, its colors and its lines.
+- SQL that breaks off, such as a bracket or a quotation mark that nothing closes, changes nothing in the drawing. The
+  panel says at which line, and the drawing follows once the statement is whole.
 
 The diagrams of Mermaid go both ways: the text also follows what is changed on the page. Texts,
 forms, colors, lines, shapes that are added or deleted and the boxes around them are told, and so is a shape that was put on

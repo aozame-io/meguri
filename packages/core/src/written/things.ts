@@ -264,10 +264,11 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
     ids.set(node.id, shapes[0]?.id ?? '');
     home.name?.(shapes[0]?.id ?? '', node.id);
     things.push(...shapes);
-    rows.set(
-      node.id,
-      shapes.slice(1).flatMap(({ id, shape }) => (shape === 'text' ? [id] : [])),
-    );
+    const own = shapes.slice(1).flatMap(({ id, shape }) => (shape === 'text' ? [id] : []));
+    rows.set(node.id, own);
+    node.rowNames?.forEach((name, i) => {
+      home.name?.(own[i] ?? '', name);
+    });
   });
   const ports = portsOf(
     sketch,

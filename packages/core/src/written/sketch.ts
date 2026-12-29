@@ -22,6 +22,8 @@ export type SketchNode = {
   readonly rows?: readonly (readonly string[])[] | undefined;
   /** They are the columns of a table in a database, which can be put in another order by dragging them. */
   readonly areColumns?: boolean | undefined;
+  /** What the text calls each of the rows, whatever else it says of them. */
+  readonly rowNames?: readonly string[] | undefined;
   /** The size where the text does not say how large it is: the dot where a machine starts. */
   readonly size?: { readonly width: number; readonly height: number } | undefined;
   readonly flipped?: boolean | undefined;

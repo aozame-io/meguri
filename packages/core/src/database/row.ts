@@ -71,3 +71,30 @@ export function rowOfColumn({ keys, name, type, standard = '', note }: ColumnTex
   const said = [name, type === '' ? '' : `: ${type}`, value === '' ? '' : ` = ${value}`];
   return withNote(`${keys.length === 0 ? '' : `${keys.join(', ')}  `}${said.join('')}`, note);
 }
+
+const ORDER = ['PK', 'FK', 'UK', 'NN', 'IX'];
+const placeOfKey = (key: ColumnKey): number => ORDER.findIndex((one) => key.startsWith(one));
+/** `own`, with what differs between the other two: what somebody wrote in a row by hand stays there. */
+export function mixedRow(own: string, was: string, is: string): string {
+  const [mine, before, now] = [columnOf(own), columnOf(was), columnOf(is)];
+  const turned = <K extends 'name' | 'type' | 'standard' | 'note'>(name: K): ColumnText[K] =>
+    before[name] === now[name] ? mine[name] : now[name];
+  const isGone = (key: ColumnKey): boolean => before.keys.includes(key) && !now.keys.includes(key);
+  const fresh = now.keys.filter((key) => !before.keys.includes(key) && !mine.keys.includes(key));
+  const keys = [...mine.keys.filter((key) => !isGone(key)), ...fresh];
+  return rowOfColumn({
+    keys: keys.toSorted((a, b) => placeOfKey(a) - placeOfKey(b)),
+    name: turned('name'),
+    type: turned('type'),
+    standard: turned('standard'),
+    note: turned('note'),
+  });
+}
+/** The same for the name of a table, which can have a note as well. */
+export function mixedTitle(own: string, was: string, is: string): string {
+  const [mine, before, now] = [noteOf(own), noteOf(was), noteOf(is)];
+  return withNote(
+    before.rest === now.rest ? mine.rest : now.rest,
+    before.note === now.note ? mine.note : now.note,
+  );
+}
