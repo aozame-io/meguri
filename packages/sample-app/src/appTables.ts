@@ -7,16 +7,11 @@ import { PLACE_NAMES, say } from './words';
 
 export const BOARDS = '@boards';
 const [FLOWS, NAME] = ['@flows', '@name'];
-/** What a board is for, in the words of who made it. */
-export const KIND = '@kind';
-export const KIND_NAME = say('Kind', '種類');
-/** The kind of the boards with which somebody asks for something. */
-export const FORM = say('Form', '申請書');
 export const isOfApp = (table: string): boolean => table === BOARDS || table === FLOWS;
 
-const fieldFor = (id: string, title: string): Field => ({
-  id,
-  title,
+const NAMED: Field = {
+  id: NAME,
+  title: say('Name', '名前'),
   asks: 'text',
   isWhole: false,
   isRequired: false,
@@ -25,13 +20,11 @@ const fieldFor = (id: string, title: string): Field => ({
   isNumbered: false,
   refers: undefined,
   first: '',
-});
-const NAMED = fieldFor(NAME, say('Name', '名前'));
-type One = { readonly name: string; readonly kind?: string };
-const rowsOf = (all: Readonly<Record<string, One>>): Row[] =>
+};
+const rowsOf = (all: Readonly<Record<string, { readonly name: string }>>): Row[] =>
   // A list begins with the newest, and these are to stand as on their own page
   Object.entries(all)
-    .map(([id, { name, kind = '' }]) => ({ id, values: { [NAME]: name, [KIND]: kind } }))
+    .map(([id, { name }]) => ({ id, values: { [NAME]: name } }))
     .toReversed();
 
 export const appTables = ({
@@ -39,7 +32,7 @@ export const appTables = ({
   flows,
 }: Pick<Kept, 'boards' | 'flows'>): { table: Table; rows: readonly Row[] }[] => [
   {
-    table: { id: BOARDS, title: PLACE_NAMES.board, fields: [NAMED, fieldFor(KIND, KIND_NAME)] },
+    table: { id: BOARDS, title: PLACE_NAMES.board, fields: [NAMED] },
     rows: rowsOf(boards),
   },
   { table: { id: FLOWS, title: PLACE_NAMES.flow, fields: [NAMED] }, rows: rowsOf(flows) },

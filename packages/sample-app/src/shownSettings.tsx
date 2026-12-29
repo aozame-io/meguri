@@ -30,6 +30,7 @@ const WAY_NAMES = [
 /** What belongs to a table is gone with it. */
 const NONE = Object.fromEntries(
   [
+    'only',
     'of',
     'by',
     'where',

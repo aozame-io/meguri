@@ -13,6 +13,8 @@ export const LOOKS = ['column', 'bar', 'line', 'pie'] as const satisfies readonl
 /** What a part asks of a table. What is not chosen yet, or gone, is missing. */
 export type Asked = {
   readonly table: Table | undefined;
+  /** The ids of the rows that somebody has chosen. Left out, all of them. */
+  readonly only: readonly string[] | undefined;
   readonly way: Way;
   /** The number that is added up. */
   readonly of: Field | undefined;
@@ -38,6 +40,7 @@ export function askedBy(data: StepData, tables: readonly Table[]): Asked {
   const hidden = hiddenIn(data);
   return {
     table,
+    only: data['only']?.split(' '),
     way: isWay(way) ? way : 'count',
     of: field(data['of']),
     by: field(data['by']),
@@ -77,14 +80,15 @@ const groupIn = (row: Row, field: Field): string =>
 const nameOfGroup = (field: Field, key: string, library: Library): string =>
   isTimed(field) && key !== '' ? key : library.says(field, key);
 export const rowsIn = (
-  { table, where, is, also, alsoIs }: Asked,
+  { table, only, where, is, also, alsoIs }: Asked,
   library: Library,
 ): readonly Row[] => {
   const picked = (rows: readonly Row[], field: Field | undefined, asked: string): readonly Row[] =>
     field === undefined
       ? rows
       : rows.filter((row) => library.isThat(field, groupIn(row, field), asked));
-  const rows = table === undefined ? [] : library.rowsOf(table.id);
+  const all = table === undefined ? [] : library.rowsOf(table.id);
+  const rows = only === undefined ? all : all.filter(({ id }) => only.includes(id));
   return picked(picked(rows, where, is), also, alsoIs);
 };
 /** The values that rows can be picked by, and their names. */

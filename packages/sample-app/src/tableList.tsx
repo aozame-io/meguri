@@ -19,7 +19,7 @@ import { withTitle } from './design';
 import { Entry } from './entry';
 import { AddField, Fields } from './fields';
 import { savesIn } from './flow';
-import { Listing } from './listing';
+import { Listing, LookSwitch } from './listing';
 import { newBoard, newDashboard, newFlow, newView } from './make';
 import { MIGRATIONS, Migrations, OneMigration } from './migrationPages';
 import { More, type Removal } from './more';
@@ -29,6 +29,7 @@ import { Pending } from './pending';
 import { linkTo } from './route';
 import { Data } from './rows';
 import { SavedBy } from './savedBy';
+import { useLook } from './settings';
 import { OneSnapshot, Snapshots, SNAPSHOTS, TakeSnapshot } from './snapshotPages';
 import { TableDrawing } from './tableDrawing';
 import { askedOf, nameOf, tablesOf, type Table } from './tables';
@@ -206,6 +207,7 @@ const linkOf = (id: string, view?: string): string => linkTo({ part: 'database',
 
 export function Tables(props: PartProps) {
   const { user, kept, tables, library, route, go } = props;
+  const [look, setLook] = useLook();
   const opened = tables.find(({ id }) => id === route.id);
   if (opened !== undefined) return <Opened {...props} table={opened} />;
   const taken = kept.snapshots.find(({ id }) => id === route.more?.[0]);
@@ -240,7 +242,9 @@ export function Tables(props: PartProps) {
           <Snapshots kept={kept} />
         ) : (
           <>
+            <LookSwitch look={look} onLook={setLook} />
             <Listing
+              look={look}
               label={say('Tables', 'テーブル')}
               heads={[say('Fields', '項目'), say('Rows', 'データ')]}
               items={tables.map(({ id, title, fields }) => ({
@@ -269,8 +273,8 @@ export function Tables(props: PartProps) {
                 )}
               </Muted>
             )}
-            <ViewList {...props} />
-            <AppTableList library={library} />
+            <ViewList {...props} look={look} />
+            <AppTableList library={library} look={look} />
           </>
         )}
       </Views>

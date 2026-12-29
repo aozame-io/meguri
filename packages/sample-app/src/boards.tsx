@@ -1,16 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /** The boards: a list, and each to be used or to be put together. */
-import { CopyIcon, PencilIcon, TagIcon } from '@najimu/icons/preact';
+import { CopyIcon, PencilIcon } from '@najimu/icons/preact';
 import { Button, Card, Empty, Heading, InlineEdit, Muted, Stack } from '@najimu/ui/preact';
 import { formOf } from 'meguri/preact';
-import { useState } from 'preact/hooks';
 
-import { KIND_NAME } from './appTables';
 import { BoardEditor } from './boardEditor';
-import { BoardKind } from './boardKind';
 import { fieldsOn } from './form';
-import { Listing } from './listing';
+import { Listing, LookSwitch } from './listing';
 import { copyOf, newBoard, newFlow, newTable } from './make';
 import { More, type MoreProps } from './more';
 import { NewMenu } from './newMenu';
@@ -19,6 +16,7 @@ import { Head, type PartProps } from './part';
 import { Record } from './record';
 import { linkTo } from './route';
 import type { Seen } from './rowsPart';
+import { useLook } from './settings';
 import { fromTemplate, TEMPLATES } from './templates';
 import { EDIT, NAME, PLACE_NAMES, say } from './words';
 
@@ -29,19 +27,12 @@ const seenIn = (more: readonly string[] = []): Seen[] =>
     return i % 3 === 0 && table !== undefined && row !== undefined ? [{ board, table, row }] : [];
   });
 
-const SORT = say('Say its kind', '種類を決める');
-
 export function Boards(props: PartProps) {
   const { user, kept, tables, library, route, go } = props;
   const { id: open = '', view, more } = route;
+  const [look, setLook] = useLook();
   const board = kept.boards[open];
   const list = linkTo({ part: 'board' });
-  /** The board whose kind is asked for. */
-  const [sorted, setSorted] = useState<string>();
-  const asking =
-    sorted === undefined ? null : (
-      <BoardKind kept={kept} id={sorted} onClose={() => setSorted(undefined)} />
-    );
   const renderMore = (id: string, items: MoreProps['items'] = []) => {
     const one = kept.boards[id];
     return one === undefined ? null : (
@@ -62,7 +53,6 @@ export function Boards(props: PartProps) {
             icon: <CopyIcon />,
             onClick: () => go({ part: 'board', id: copyOf(kept, one), view: 'edit' }),
           },
-          { title: SORT, icon: <TagIcon />, onClick: () => setSorted(id) },
           ...items,
         ]}
         removal={{
@@ -84,19 +74,21 @@ export function Boards(props: PartProps) {
         <Head title={PLACE_NAMES.board}>
           <NewMenu {...props} />
         </Head>
+        <LookSwitch look={look} onLook={setLook} />
         <Listing
           label={PLACE_NAMES.board}
-          heads={[KIND_NAME]}
+          heads={[]}
+          look={look}
           items={Object.entries(kept.boards).map(([id, one]) => ({
             id,
             name: one.name,
             href: linkTo({ part: 'board', id }),
-            says: [one.kind ?? ''],
+            says: [],
+            picture: one.form,
           }))}
           none={say('There is no board yet.', 'まだボードがありません。')}
           renderMore={renderMore}
         />
-        {asking}
       </>
     );
   const own = linkTo({ part: 'board', id: open });
@@ -129,7 +121,6 @@ export function Boards(props: PartProps) {
     return (
       <>
         {isEmpty ? templates : null}
-        {asking}
         <BoardEditor
           renderHead={(tools, items) => (
             <Head

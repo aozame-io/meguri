@@ -1,9 +1,10 @@
-/** The rows of a table on cards, and boards that are listed by their kind. */
+/** The rows of a table on cards, and lists of boards that somebody has chosen. */
 import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, clear, named, one } from '../../../tests/stage';
-import { button, press, start } from './appPage';
+import type { Design } from '../src/store';
+import { press, start } from './appPage';
 import { memoryStore } from './memoryStore';
 
 setupDom();
@@ -89,68 +90,126 @@ test('a table becomes cards and back in the settings, and keeps what is set', as
   ]);
 });
 
-test('a board gets a kind, by which the page for each one lists it', async () => {
-  const { again } = await start();
-  await press('New', 'A board', 'Inquiry');
-  const { boards } = await again();
-  expect(Object.values(boards).filter(({ kind }) => kind === 'Form')).toHaveLength(2);
+/** The first box or choice of the settings with that name. */
+const choiceOf = (name: string): HTMLInputElement => {
+  const found = all('.settings label').find(({ textContent }) => textContent === name);
+  const box = found?.querySelector('input');
+  if (!box) throw new Error(`no choice ${name}`);
+  return box;
+};
+const choose = async (option: string): Promise<void> => {
+  const field = all('.settings select').find((el) =>
+    [...el.children].some(({ textContent }) => textContent === option),
+  ) as HTMLSelectElement;
+  const to = [...field.options].find(({ text }) => text === option);
+  field.value = to?.value ?? '';
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+};
+
+test('a list has only the rows that somebody chooses, of any table', async () => {
+  await startWith((table, [number = '']) => [
+    { id: 'all', kind: 'cards', text: 'All of them', data: { table, hides: number } },
+  ]);
+  await press('Open: Mine', 'Edit', 'Settings: All of them');
+  await choose('Only those chosen here');
+  expect(cards()).toBe(3);
+  choiceOf('Books').click();
+  await flush();
+  expect(names()).toEqual(['Equipment', 'Travel']);
+  choiceOf('Books').click();
+  await flush();
+  choiceOf('Travel').click();
+  await flush();
+  expect(names()).toEqual(['Equipment', 'Books']);
+  await choose('All, also those to come');
+  expect(cards()).toBe(3);
+});
+
+test('boards, flows and tables are in a list or on cards, whichever was chosen last', async () => {
+  await start();
+  const look = async (name: string): Promise<void> => {
+    named('Shown as').querySelectorAll<HTMLInputElement>('input')[name === 'List' ? 0 : 1]?.click();
+    await flush();
+  };
+  const listed = () => all('tbody th a').map(({ textContent }) => textContent);
   await press('Boards');
-  const index = all('tbody tr').findIndex(({ textContent }) =>
-    textContent.includes('Expenses at a glance'),
-  );
-  const row = all('tbody tr')[index];
-  [...(row?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
-    .find(({ textContent }) => textContent === 'Say its kind')
-    ?.click();
-  await flush();
-  const field = one('dialog form input') as HTMLInputElement;
-  field.value = 'Form';
-  field.dispatchEvent(new Event('input', { bubbles: true }));
-  await flush();
-  button('Save').click();
-  await flush();
-  expect(all('tbody tr')[index]?.textContent).toContain('Form');
-  await press('Open: For you');
-  expect(all('.cards a').map(({ textContent }) => textContent)).toEqual([
-    'Claim an expense',
-    'Expenses at a glance',
-    'Inquiry',
+  const boards = listed();
+  expect([boards.length > 3, cards()]).toEqual([true, 0]);
+  await look('Cards');
+  const linked = all('.cards a[aria-label]').map(({ textContent }) => textContent);
+  expect([linked, listed()]).toEqual([boards, []]);
+  // Each has its menu there too
+  expect(all('.cards [role="menu"]')).toHaveLength(boards.length);
+  await press('Flows');
+  expect([cards() > 0, listed()]).toEqual([true, []]);
+  await press('DB');
+  expect(listed()).toEqual([]);
+  expect(one('.cards > li').textContent).toContain('Rows');
+  await look('List');
+  expect([listed().length > 3, cards()]).toEqual([true, 0]);
+  await press('Open: Expenses', 'Back', 'Boards');
+  expect(listed()).toEqual(boards);
+});
+
+/** Opens what was kept with that version. */
+const opened = async (
+  version: number,
+  change: (boards: Design['boards'], write: (parts: readonly Part[]) => string) => Design['boards'],
+) => {
+  const kept = memoryStore();
+  await start(kept);
+  const [{ writeDiagram }, { boardOf, partsOf }, { load }] = await Promise.all([
+    import('meguri/preact'),
+    import('../src/form'),
+    import('../src/loading'),
+  ]);
+  const design = await kept.store.readDesign();
+  if (design === undefined) throw new Error('nothing was kept');
+  const boards = change(design.boards, (parts) => writeDiagram(boardOf(parts)));
+  await kept.store.writeDesign({ ...design, version, boards });
+  const { boards: after } = await load(kept.store);
+  const { you } = after;
+  if (you === undefined) throw new Error('the page is gone');
+  return { after, parts: partsOf(you.form).map(({ kind, text, data }) => [kind, text, data]) };
+};
+
+test('what was kept with version 9 has the forms on that page, and somebody’s own list stays', async () => {
+  const list = (text: string) => ({ id: text, kind: 'rows', text, data: { table: '@boards' } });
+  const { parts } = await opened(9, ({ you, claims, summary }, write) => ({
+    ...(claims && { claims }),
+    ...(summary && { summary }),
+    ...(you && { you: { ...you, form: write([list('Boards'), list('My own')]) } }),
+  }));
+  expect(parts).toEqual([
+    ['cards', 'Forms', { table: '@boards', only: 'claims' }],
+    ['rows', 'My own', { table: '@boards' }],
   ]);
 });
 
-test('what was kept with version 9 has the forms on that page, and somebody’s own list stays', async () => {
-  const kept = memoryStore();
-  await start(kept);
-  const [{ readDiagram, writeDiagram }, { boardOf, partsOf }, { load }, { VERSION }] =
-    await Promise.all([
-      import('meguri/preact'),
-      import('../src/form'),
-      import('../src/loading'),
-      import('../src/upgrade'),
-    ]);
-  const design = await kept.store.readDesign();
-  const { you, claims, check: _check, ...others } = design?.boards ?? {};
-  if (design === undefined || you === undefined || claims === undefined)
-    throw new Error('nothing was kept');
-  const list = (text: string) => ({ id: text, kind: 'rows', text, data: { table: '@boards' } });
-  const form = writeDiagram(boardOf([list('Boards'), list('My own')]));
-  const { kind: _kind, ...before } = claims;
-  await kept.store.writeDesign({
-    ...design,
-    version: 9,
-    boards: { ...others, claims: before, you: { ...you, form } },
-  });
-  const { boards } = await load(kept.store);
-  expect(
-    Object.entries(boards).flatMap(([id, { kind }]) => (kind === undefined ? [] : [[id, kind]])),
-  ).toEqual([['claims', 'Form']]);
-  const after = boards['you']?.form;
-  if (after === undefined) throw new Error('the page is gone');
-  expect(partsOf(after).map(({ kind, text }) => [kind, text])).toEqual([
-    ['cards', 'Forms'],
-    ['rows', 'My own'],
+test('lists that went by the kind of the boards show the same ones after version 12', async () => {
+  const data = { table: '@boards' };
+  const by = { ...data, where: '@kind', is: 'Form', hides: '@kind' };
+  const { after, parts } = await opened(12, ({ you, claims, summary }, write) => ({
+    ...(claims && { claims: { ...claims, kind: 'Form' } }),
+    ...(summary && { summary, mine: { ...summary, name: 'Mine', kind: 'Form' } }),
+    ...(you && {
+      you: {
+        ...you,
+        form: write([
+          { id: 'a', kind: 'cards', text: 'Forms', data: by },
+          { id: 'b', kind: 'rows', text: 'Mine', data: { ...by, also: '@name', alsoIs: 'Mine' } },
+          { id: 'c', kind: 'rows', text: 'Others', data: { ...by, is: '', sort: '@kind' } },
+          { id: 'd', kind: 'rows', text: 'All', data: { ...data, sort: '@name', down: 'true' } },
+        ]),
+      },
+    }),
+  }));
+  expect(parts).toEqual([
+    ['cards', 'Forms', { ...data, only: 'claims mine' }],
+    ['rows', 'Mine', { ...data, only: 'claims mine', where: '@name', is: 'Mine' }],
+    ['rows', 'Others', { ...data, only: 'summary you' }],
+    ['rows', 'All', { ...data, sort: '@name', down: 'true' }],
   ]);
-  const { version } = (await kept.store.readDesign()) ?? {};
-  expect(version).toBe(VERSION);
-  expect(await readDiagram(writeDiagram(after))).toEqual(after);
+  expect(Object.values(after).some((board) => 'kind' in board)).toBe(false);
 });

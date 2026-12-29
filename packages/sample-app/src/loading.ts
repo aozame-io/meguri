@@ -10,8 +10,6 @@ import { upgrade, VERSION } from './upgrade';
 /** Fields and buttons beside each other. */
 export type Board = {
   readonly name: string;
-  /** What it is for, in the words of who made it: boards can be listed by it. */
-  readonly kind?: string;
   readonly form: Diagram;
 };
 export type Flow = { readonly name: string; readonly drawing: Diagram };
