@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { OwnShape, Stage, Thing } from '@meguri-dev/core';
+import type { OwnShape, Stage } from '@meguri-dev/core';
 import {
   drawnAlone,
   type Language,
@@ -13,28 +13,15 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Tool } from '#najimu-ui';
+import { Button, Dialog, DialogActions } from '#najimu-ui';
 
 import { NOTHING, opened, pictured, type Read } from './keptDrawing';
+import { SetPlans } from './setPlans';
+import { Card, type Insert } from './templateCard';
 import type { DiagramWords } from './words';
 
 import s from './templates.module.css';
 
-type CardProps = { name: string; read: Read; onPick: () => void };
-function Card({ name, read, onPick }: CardProps) {
-  return (
-    <li>
-      <Tool className={s['card']} title={name} disabled={read.things.length === 0} onClick={onPick}>
-        <span className={s['picture']}>
-          {read.picture === '' ? null : <img src={read.picture} alt="" draggable={false} />}
-        </span>
-        <span className={s['name']}>{name}</span>
-      </Tool>
-    </li>
-  );
-}
-
-type Insert = (things: readonly Thing[]) => void;
 function OwnCard({ template, insert }: { template: OwnShape; insert: Insert }) {
   const [read, setRead] = useState<Read>(NOTHING);
   useEffect(() => {
@@ -137,6 +124,9 @@ export function FromTemplate({
                     />
                   ))}
                 </ul>
+                {kind === 'software' ? (
+                  <SetPlans words={words} stage={stage} insert={insert} />
+                ) : null}
               </section>
             ))
           : null}

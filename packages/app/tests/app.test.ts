@@ -110,7 +110,8 @@ test('asks before changes are thrown away, also when the window closes', async (
   await addShape();
   expect(leaving()).toBe(true);
   button('New').click();
-  const asks = (): boolean => all('dialog[open]').some((el) => el.textContent.includes('Discard'));
+  const asks = (): boolean =>
+    all('dialog[open]').some((el) => el.textContent.includes('Save your changes?'));
   await waitFor(asks);
   // As the browser does when “Cancel” or Escape closes it
   one('dialog[open]').dispatchEvent(new Event('close'));
@@ -118,7 +119,7 @@ test('asks before changes are thrown away, also when the window closes', async (
   expect(document.title.startsWith('•')).toBe(true);
   button('New').click();
   await waitFor(asks);
-  button('Discard').click();
+  button('Don’t save').click();
   await waitFor(() => !document.title.startsWith('•'));
 });
 

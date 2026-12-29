@@ -88,7 +88,9 @@ export async function drawOnAws({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(plan);
   await waitFor(() => expect(count()).toBe(14));
   await find('s3');
-  await userEvent.click(await canvas.findByRole('button', { name: 'Amazon S3' }));
+  await canvas.findByRole('button', { name: 'Amazon S3' });
+  // The first that was found, without the mouse
+  await userEvent.keyboard('{Enter}');
   await waitFor(() => expect(count()).toBe(15));
   await find('data center');
   await userEvent.click(await canvas.findByRole('button', { name: 'Corporate data center' }));

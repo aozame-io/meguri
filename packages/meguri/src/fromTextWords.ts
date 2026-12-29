@@ -2,6 +2,8 @@
 export type FromTextWords = {
   /** The item of the File menu, and the title of the window. */
   fromText: string;
+  /** Other words the window for actions finds it by. */
+  textFinds: string;
   fromTextHint: string;
   /** The name of the field for the text. */
   fromTextField: string;
@@ -43,6 +45,7 @@ export type FromTextWords = {
 export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>> = {
   en: {
     fromText: 'Insert from text',
+    textFinds: 'Mermaid PlantUML SQL CREATE TABLE CSV import database ER code',
     fromTextHint:
       'A flowchart, state, class, entity relationship or sequence diagram or a mind map of Mermaid, a diagram of PlantUML, CREATE TABLE of SQL, or a CSV table.',
     fromTextField: 'Text',
@@ -76,6 +79,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   },
   ja: {
     fromText: 'テキストから図を作る',
+    textFinds: 'Mermaid マーメイド PlantUML SQL CSV 読み込み 取り込み データベース ER 図 コード',
     fromTextHint:
       'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図、マインドマップ、PlantUML の図、SQL の CREATE TABLE、CSV の表のどれかを貼り付けてください。',
     fromTextField: 'テキスト',
@@ -107,6 +111,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   },
   zh: {
     fromText: '从文本生成图',
+    textFinds: 'Mermaid PlantUML SQL CSV 导入 数据库 ER 图 代码',
     fromTextHint:
       '请粘贴 Mermaid 的流程图、状态图、类图、ER 图、时序图或思维导图，PlantUML 的图，SQL 的 CREATE TABLE 语句，或 CSV 表格。',
     fromTextField: '文本',

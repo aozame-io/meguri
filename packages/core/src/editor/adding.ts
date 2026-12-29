@@ -1,6 +1,8 @@
 /** Where something new goes: into what is chosen, beside what is there, or to the middle of what is seen. */
 import { add, middle, minus, type Box, type Point } from '../canvas/geometry';
-import type { Page, Thing } from '../model';
+import { guessed } from '../draw/text';
+import { textAround } from '../draw/textMarks';
+import type { Page, Shape, Thing } from '../model';
 import { around, isLocked, type Placed } from '../shapes/place';
 import type { Stamp } from './commands';
 import { containing, rehomed, takesIn } from './containers';
@@ -68,6 +70,17 @@ function freeIn(sight: Box, box: Box, others: readonly Box[]): Box | undefined {
   ).find(({ x, width }) => x + width <= sight.x + sight.width);
 }
 
+/** With the name that stands beside it, as below an icon: that is wider than the icon, and would lie on the next one. */
+function withName(box: Box, { text, textLook }: Pick<Shape, 'text' | 'textLook'>): Box {
+  const { beside, unseen } = textLook;
+  if (text.length === 0 || unseen === true || (beside.x === 0 && beside.y === 0)) return box;
+  const name = textAround(text, textLook, box, guessed);
+  const [x, y] = [Math.min(box.x, name.x), Math.min(box.y, name.y)];
+  const right = Math.max(box.x + box.width, name.x + name.width);
+  const bottom = Math.max(box.y + box.height, name.y + name.height);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
 const isSection = ([first]: readonly Thing[]): boolean =>
   first?.kind === 'shape' && first.section === true;
 /** How far the first screen of a section goes to its corner. On the sheet it stays in the middle. */
@@ -94,9 +107,12 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
     const seen = sight();
     const start = home === undefined ? middle(seen) : middleSeen(home.box, seen);
     const made = withNew(what, start, home);
-    const box = editor.boundsIn(made.page, made.ids);
+    const [id, second] = made.ids;
+    const only = second === undefined ? made.page.things.find((one) => one.id === id) : undefined;
+    const bare = editor.boundsIn(made.page, made.ids);
+    const box = bare && (only?.kind === 'shape' ? withName(bare, only) : bare);
     const others = [...editor.scene().placed.values()].flatMap((one) =>
-      one.shape.container || one.shape.shape === 'group' ? [] : [one.box],
+      one.shape.container || one.shape.shape === 'group' ? [] : [withName(one.box, one.shape)],
     );
     const free = box && (freeIn(seen, box, others) ?? asideFrom(box, others));
     const point = box && free ? add(start, minus(free, box)) : start;
