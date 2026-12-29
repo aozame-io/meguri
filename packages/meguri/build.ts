@@ -5,6 +5,8 @@
  * - `preact/`, `react/`, `hono/`: a script for each source file, which imports its own CSS from `styles/`
  * - `preact.server.js`, `react.server.js`, `hono.server.js`: everything in one file, for what runs it
  *   without a bundler. In hono's, `DiagramStyles` draws the CSS
+ * - `languages.js` and `readersLanguage.js` in each of the three folders: the words in all languages, or in that of the
+ *   reader. `#languages` in the package.json of the folder (pack.ts) chooses between them
  * - `styles.css`: all the CSS in one file, to link by hand
  * - `math.js`: passes on the formulas of `@meguri-dev/core`
  *
@@ -18,6 +20,7 @@ import { basename, join } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { fixNames, FRAMEWORKS, SOURCES, type Framework } from './shared';
+import { wordFiles } from './wordFiles';
 
 /** How the CSS gets to the page: the editor imports its own, `DiagramStyles` draws it all, or neither. */
 type Styles = 'import' | 'component' | 'none';
@@ -45,6 +48,9 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
       external: true,
     }));
     build.onResolve({ filter: /^\.\.\/styles\//u }, ({ path }) => ({ path, external: true }));
+    // What runs without a bundler has the words in all languages
+    if (styles === 'import')
+      build.onResolve({ filter: /^#languages$/u }, ({ path }) => ({ path, external: true }));
     build.onLoad({ filter: /\.module\.css$/u }, async ({ path }) => {
       const file = basename(path, '.module.css');
       const { names } = fixNames(file, await Bun.file(path).text());
@@ -62,6 +68,20 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
     }));
   },
 });
+
+/**
+ * The words of each language stay a file that is imported. With `splitting` Bun would write a list of its own chunks into the
+ * script that loads one, and an app that is bundled from it would ask for files that it does not have.
+ */
+const apart: BunPlugin = {
+  name: 'words-apart',
+  setup(build) {
+    build.onResolve({ filter: /^\.\/words(?:En|Ja|Zh)$/u }, ({ path }) => ({
+      path: `${path}.js`,
+      external: true,
+    }));
+  },
+};
 
 /** The files of a build: name → text. */
 async function outputs(config: Bun.BuildConfig): Promise<Map<string, string>> {
@@ -139,6 +159,13 @@ export async function buildDiagram(outdir: string): Promise<void> {
       splitting: files.length > 0,
       naming: '[name].[ext]',
     });
+  const words = outputs({
+    entrypoints: ['languages', 'readersLanguage', 'wordsEn', 'wordsJa', 'wordsZh'].map((name) =>
+      join(SRC, `${name}.ts`),
+    ),
+    plugins: [wordFiles, apart],
+    naming: '[name].[ext]',
+  });
   // The editor keeps its state and paints in the browser: in a React framework with server components,
   // it is for the browser
   const components = new Set([
@@ -153,6 +180,9 @@ export async function buildDiagram(outdir: string): Promise<void> {
     write('styles.css', allCss),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...FRAMEWORKS.flatMap((framework) => [
+      words.then((files) =>
+        Promise.all(Array.from(files, ([name, js]) => write(`${framework}/${name}`, js))),
+      ),
       compile(framework, framework === 'hono' ? 'component' : 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),

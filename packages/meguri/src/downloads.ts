@@ -12,6 +12,7 @@ import {
   drawPng,
   drawPptx,
   drawSvg,
+  OPENED_FILES,
   type PictureOptions,
   readDiagram,
   type Stage,
@@ -50,8 +51,7 @@ export type Failure =
   | 'noFormulas';
 
 /** What the field for a file takes. */
-export const OPENED =
-  '.megu,.drawio,.json,.xml,.html,.svg,.png,.vsdx,.vsdm,.vstx,.vsd,.pptx,.pptm,.ppsx,.potx,.ppt,.gliffy,.csv,.mmd,.mermaid,.md,.markdown,.puml,.plantuml,.pu';
+export const OPENED = Object.values(OPENED_FILES).flat().join(',');
 
 export async function openedFile(file: Blob): Promise<Diagram | Failure> {
   try {

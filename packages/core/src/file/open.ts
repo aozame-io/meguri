@@ -24,6 +24,34 @@ export const DIAGRAM_FILES = {
   md: { extension: '.md', type: 'text/markdown' },
 } as const satisfies Record<DiagramFormat, { extension: string; type: string }>;
 
+/**
+ * What `readDiagram` can open: the type → the ends of the names, as `showOpenFilePicker` takes them. A picture has to carry its
+ * drawing. The old files of Visio and PowerPoint (`.vsd`, `.ppt`) are among them, as the error says what can be done with them.
+ */
+export const OPENED_FILES = {
+  [DIAGRAM_FILES.json.type]: [DIAGRAM_FILES.json.extension],
+  [DIAGRAM_FILES.drawio.type]: [DIAGRAM_FILES.drawio.extension],
+  [DIAGRAM_FILES.flow.type]: ['.json'],
+  'application/xml': ['.xml'],
+  'text/html': ['.html'],
+  'image/svg+xml': ['.svg'],
+  'image/png': ['.png'],
+  'application/vnd.ms-visio.drawing': ['.vsdx'],
+  'application/vnd.ms-visio.drawing.macroenabled.12': ['.vsdm'],
+  'application/vnd.ms-visio.template': ['.vstx'],
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+  'application/vnd.ms-powerpoint.presentation.macroenabled.12': ['.pptm'],
+  'application/vnd.openxmlformats-officedocument.presentationml.slideshow': ['.ppsx'],
+  'application/vnd.openxmlformats-officedocument.presentationml.template': ['.potx'],
+  'application/vnd.visio': ['.vsd'],
+  'application/vnd.ms-powerpoint': ['.ppt'],
+  'application/gliffy+json': ['.gliffy'],
+  'text/csv': ['.csv'],
+  'text/vnd.mermaid': ['.mmd', '.mermaid'],
+  [DIAGRAM_FILES.md.type]: [DIAGRAM_FILES.md.extension, '.markdown'],
+  'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
+} as const;
+
 /** The name of the text in a PNG file that holds the drawing, in the way of `encodeURIComponent`. */
 export const PNG_NAME = 'mxfile';
 

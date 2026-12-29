@@ -47,6 +47,10 @@
       "hono": "hono/jsx/*",
       "default": "./src/runtime.preact.ts"
     },
+    "#languages": {
+      "meguri-one-language": "./src/readersLanguage.ts",
+      "default": "./src/languages.ts"
+    },
     "#najimu-ui": {
       "react": "@najimu/ui/react",
       "hono": "@najimu/ui/hono",

@@ -83,7 +83,7 @@ that was opened from a `.drawio` file stays one, so that the others who have the
 
 `formatOf` says which form a drawing is in (`'json'`, `'drawio'` or `'flow'`), and `writeDiagram` takes one as its second
 argument: `writeDiagram(diagram, 'drawio')`. `DIAGRAM_FILES` has the end of the name and the type of the files in each
-form. The File menu downloads both.
+form, and `OPENED_FILES` all that `readDiagram` can open, as `showOpenFilePicker` takes it. The File menu downloads both.
 
 A drawing that goes from one form to the other and back is the same drawing, with the same shapes, lines, layers,
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
@@ -2085,6 +2085,21 @@ shapes and the format panel lie over the drawing, and are closed at first.
 
 The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the language for one editor, and
 `words` replaces single words: `words={{ save: 'Publish' }}`.
+
+An app gets the words in all three languages. With the condition `meguri-one-language` in your bundler, a page loads only
+those in the first language of the browser that there are words for, else in English. That is about 40 KB less, compressed:
+
+```ts nocheck
+// vite.config.ts
+import { defaultClientConditions, defineConfig } from 'vite';
+
+export default defineConfig({
+  resolve: { conditions: ['meguri-one-language', ...defaultClientConditions] },
+});
+```
+
+With `Bun.build` it is `conditions: ['meguri-one-language']`. It is for an app that runs only in the browser and follows its
+language: `locale` and `UiProvider` then change the words of the editor no more. The bundle needs a browser with `await` at the top of a script, as all have since 2021.
 
 In the dark theme the paper is dark too, and each color of the drawing gets one that stands out from it about as much as
 before: white fills become dark, black lines light, and a blue stays a blue. The file keeps its colors, and so do the color

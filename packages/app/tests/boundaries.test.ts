@@ -5,8 +5,8 @@ import { join } from 'node:path';
 const APP = join(import.meta.dir, '..');
 const IMPORTED = /\b(?:from|import)\s*\(?\s*'(?<path>[^'\n]+)'/gu;
 const PUBLIC = new Set(['meguri/preact', 'meguri/math', '@meguri-dev/aws-icons']);
-/** The words of one language alone cannot be had from the editor yet. */
-const NOT_YET = ['oneLanguage.ts: ../meguri/src/languages'];
+/** What the package has done already. It goes when the app takes the editor from npm. */
+const HERE_ONLY = ['build.ts: ../meguri/wordFiles'];
 
 test('it imports its own files, and the editor only by its public names', async () => {
   const all = await Array.fromAsync(new Bun.Glob('**/*.{ts,tsx}').scan({ cwd: APP }));
@@ -27,5 +27,5 @@ test('it imports its own files, and the editor only by its public names', async 
     if (path.startsWith('.')) return !join(APP, file, '..', path).startsWith(`${APP}/`);
     return /^(?:@meguri-dev|meguri)(?:\/|$)/u.test(path) && !PUBLIC.has(path);
   });
-  expect(outside.map(({ file, path }) => `${file}: ${path}`)).toEqual(NOT_YET);
+  expect(outside.map(({ file, path }) => `${file}: ${path}`)).toEqual(HERE_ONLY);
 });
