@@ -98,7 +98,8 @@ describe('the prototype to begin with', () => {
     all('button:not([role="menuitem"])')
       .find(({ textContent }) => textContent === 'Insert a template')
       ?.click();
-    await flush();
+    // The drawings are read when the window is opened
+    await waitFor(() => all('dialog li img').length > 0);
     await click('Prototype of an app');
     // Shapes and lines are chosen: what happens while they are tried stands there once, for the lines
     const parts = all('section').map((part) => part.getAttribute('aria-label'));
