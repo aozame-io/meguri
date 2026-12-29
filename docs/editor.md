@@ -340,7 +340,8 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 “Insert a template” in the File menu has sixteen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
 ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
-there already, in the language of the editor, and is made of ordinary shapes and lines.
+there already, in the language of the editor, and is made of ordinary shapes and lines. With the [logos of AWS](#the-logos-of-aws), the
+common architectures are there too.
 
 A page with nothing on it shows a button for this too, until the first shape is there.
 
@@ -636,7 +637,8 @@ The list has the shapes in ten kinds: general ones, screens, containers, the sig
 UML, entities and their relations, those of BPMN, the devices of a network, arrows, and figures and signs.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen. Where a shape stands there, it comes beside that one. Then the next letters you type are
-its text.
+its text. Enter in the search adds the first shape that was found, and Alt+Enter joins it to the chosen one, so that many can be
+added without the mouse.
 
 A shape that you drag from the list onto a line comes between the two that it joins: the line becomes two, and what is
 written on it stays with the first. Where the two stand too near, what comes after them makes room. With Alt, a press in the list joins the new shape with the chosen one, on the side
@@ -728,7 +730,7 @@ open “AWS” or look for something.
 - **Groups**: AWS Cloud, account, Region, Availability Zone, VPC, subnets, security group, Auto Scaling group and more, in the
   colors of AWS. What you put into one moves along with it. A group goes around the shapes that are chosen, so choose the
   servers and press “Private subnet”. With nothing chosen it is empty, and goes behind what is there.
-- **Common architectures**: a web application in two zones, containers on Fargate, an API without servers, a static website, work
+- **Common architectures**, also under “Insert a template”: a web application in two zones, containers on Fargate, an API without servers, a static website, work
   through a queue, and a data lake. They are normal shapes and lines to change as you like.
 
 “People, devices and things” has dark icons and white ones. Each has the paper behind it that it can be seen on, also in the

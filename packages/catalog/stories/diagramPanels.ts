@@ -13,7 +13,7 @@ export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent
   if (!isShown()) await user.click(button);
 }
 
-const bottom = (el: Element | null | undefined): number => el?.getBoundingClientRect().bottom ?? 0;
+const end = (of: Element | null | undefined): number => of?.getBoundingClientRect().bottom ?? 0;
 
 /** Opens the format panel, and in it a part that is closed until it is asked for. */
 export async function unfold(
@@ -28,11 +28,8 @@ export async function unfold(
   // It opens in a slow motion, and nothing in it has the focus before
   const field = part?.querySelector('input, select');
   await waitFor(() => expect(field?.checkVisibility()).toBe(true));
-  // Until it is as tall as what is in it, a button in it is cut off, and axe says that it is too small.
-  // The browser does not list this motion in `getAnimations`
-  await waitFor(() =>
-    expect(bottom(part)).toBeGreaterThanOrEqual(bottom(part?.lastElementChild) - 0.5),
-  );
+  // Until it is open all the way, what follows lies over what is in it, and the check of touch targets sees that
+  await waitFor(() => expect(end(part?.lastElementChild)).toBeLessThanOrEqual(end(part) + 1));
 }
 
 /** Opens the format panel: beside the drawing, or below it where that is narrow too. */

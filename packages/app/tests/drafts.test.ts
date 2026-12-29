@@ -1,4 +1,4 @@
-/** What was not saved when a phone or a tablet ended the app. */
+/** What was not saved when the app ended. */
 import { beforeEach, describe, expect, test } from 'bun:test';
 
 import { readDrawio, writeDiagram } from 'meguri/preact';
@@ -30,17 +30,32 @@ describe('where the browser may end the app at any time', () => {
   };
   beforeEach(() => {
     kept.draft = undefined;
-    session = createSession(wordsIn('en'), drafts);
+    session = createSession(wordsIn('en'), { drafts });
   });
 
   test('what was not saved is there again, and still not saved', async () => {
     await launched(fakeFile('plan.drawio', drawing('One')));
     await editTo('Two');
     session.keep();
-    const next = createSession(wordsIn('en'), drafts);
+    const next = createSession(wordsIn('en'), { drafts });
     await next.restore();
     expect(next.state()).toMatchObject({ name: 'plan.drawio', edited: true });
     expect(writeDiagram(next.state().opened, 'drawio')).toContain('value="Two"');
+  });
+  test('and is saved to the file that it comes from, unless that was changed since', async () => {
+    const file = fakeFile('plan.drawio', drawing('One'));
+    await launched(file);
+    await editTo('Two');
+    session.keep();
+    const next = createSession(wordsIn('en'), { drafts });
+    await next.restore();
+    file.changed = 9;
+    await next.save();
+    expect(next.state().question?.kind).toBe('overwrite');
+    next.answer(true);
+    await flush();
+    expect(file.text).toContain('value="Two"');
+    expect(next.state().edited).toBe(false);
   });
   test('nothing is kept once it is saved, or thrown away', async () => {
     const file = fakeFile('plan.drawio', drawing('One'));
