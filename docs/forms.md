@@ -4,7 +4,8 @@ In an app for requests, the people who use it make the forms themselves, and say
 the three parts of that with pieces of `meguri`: a form that is put together by dragging, the page that asks for the answers, and
 the flow that a request goes through.
 
-> `meguri` is not on npm yet. You can [try the app of this guide here](https://aozame-io.github.io/meguri/demo/forms/).
+> `meguri` is not on npm yet. You can try the pieces here: [make a form](https://aozame-io.github.io/meguri/demo/catalog/?path=/story/diagrams-workflow--form-building), [fill it in](https://aozame-io.github.io/meguri/demo/catalog/?path=/story/diagrams-workflow--filling-in), and
+> [send it through a flow](https://aozame-io.github.io/meguri/demo/workflow/).
 
 `DiagramEditor` comes with its own bar and panels. Here the app has its own, and takes only the drawing:
 
@@ -318,9 +319,3 @@ What `useCanvas` gives:
 | `stage`                                  | All else that the editor can do, as in [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core). `undefined` until the drawing is on the page |
 
 `StepButton` takes the `canvas`, the name of the `kind`, a `className`, and what is on the button. A press puts the step on the page. With `onPress` it does what you say instead, such as showing first what the step is, and `add(kind)` puts it there; dragging works as before.
-
-## All of it in an app
-
-[`examples/forms`](https://github.com/aozame-io/meguri/tree/main/examples/forms) is a React app with all of this, in the look of Najimu: forms to make, to see at each width and to fill in, and requests that are approved.
-
-[`examples/form-maker`](https://github.com/aozame-io/meguri/tree/main/examples/form-maker) is for forms alone, with more to set: checks, parts that wait for an answer, and several pages. [Try it here](https://aozame-io.github.io/meguri/demo/form-maker/).
