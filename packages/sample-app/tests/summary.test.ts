@@ -10,16 +10,22 @@ import type { Table } from '../src/tables';
 setupDom();
 /** They look for the language of the page, so they come after it. */
 const load = () =>
-  Promise.all([import('../src/tables'), import('../src/form'), import('../src/summary')]);
+  Promise.all([
+    import('../src/tables'),
+    import('../src/form'),
+    import('../src/summary'),
+    import('../src/boardRules'),
+  ]);
 type Loaded = Awaited<ReturnType<typeof load>>;
 let tables: Loaded[0];
 let form: Loaded[1];
 let summary: Loaded[2];
+let boardRules: Loaded[3];
 const SHOP = 'CREATE TABLE orders (total decimal(8, 2), state varchar(9), day date);';
 let shop: Table[];
 let orders: Table;
 beforeAll(async () => {
-  [tables, form, summary] = await load();
+  [tables, form, summary, boardRules] = await load();
   shop = tables.tablesOf(diagramFromText(SHOP));
   const [first] = shop;
   if (first === undefined) throw new Error('no table');
@@ -112,10 +118,10 @@ describe('what is shown of the database', () => {
     const twice = ['1', '2'].map((id) => rowOf(id, { [state]: 'open' }));
     const board = workflowOf(form.dashboardFor(orders, twice));
     expect(board.steps.map(({ kind }) => kind)).toEqual(['stat', 'stat', 'chart', 'chart', 'rows']);
-    expect(form.rulesOfBoard(shop, {}).check?.(board)).toEqual([]);
+    expect(boardRules.rulesOfBoard(shop, {}).check?.(board)).toEqual([]);
     // Nothing to put together by
     expect(workflowOf(form.dashboardFor(orders, twice.slice(0, 1))).steps).toHaveLength(4);
     const empty = board.steps.map(({ id, kind, text, box }) => ({ id, kind, text, box, data: {} }));
-    expect(form.rulesOfBoard(shop, {}).check?.({ steps: empty, lines: [] })).toHaveLength(5);
+    expect(boardRules.rulesOfBoard(shop, {}).check?.({ steps: empty, lines: [] })).toHaveLength(5);
   });
 });

@@ -13,6 +13,7 @@ import { EMPTY, FIELD, PRESSER, setsIn, TODAY, withSets, type Sets } from './set
 import type { Organization } from './store';
 import { askedOf, type Field, type Library } from './tables';
 import { peopleOf } from './user';
+import { WAIT } from './waits';
 import { Who } from './who';
 import { CHOOSE, NO, say, YES } from './words';
 
@@ -126,15 +127,15 @@ function Setting({ onRemove, ...props }: SettingProps & { onRemove: () => void }
 }
 
 type WritingProps = Known & {
-  /** Whether it changes the row that is open, instead of adding one. */
-  isUpdate: boolean;
+  /** The kind of the step: it adds a row, changes one, or waits with it. */
+  kind: string;
   data: StepData;
   change: (data: Readonly<Record<string, string>>) => void;
   /** Makes a table for what the boards ask for, and returns its id. */
   onTable: () => string;
   go: PartProps['go'];
 };
-export function Writing({ isUpdate, data, change, onTable, go, ...known }: WritingProps) {
+export function Writing({ kind, data, change, onTable, go, ...known }: WritingProps) {
   const { sources, canChange } = known.library;
   const tables = sources.filter(({ id }) => canChange(id));
   const table = tables.find(({ id }) => id === data['table']);
@@ -142,14 +143,30 @@ export function Writing({ isUpdate, data, change, onTable, go, ...known }: Writi
   const columns = table === undefined ? [] : askedOf(table);
   const free = columns.filter(({ id }) => sets[id] === undefined);
   const filled = free.filter(({ title }) => known.known.some((field) => field.title === title));
+  const names = filled.map(({ title }) => title);
+  const told =
+    kind === 'save'
+      ? say(
+          `The others get what stands in the field of the same name on the board: ${names.join(', ') || 'none'}`,
+          `下に無い項目には、ボードの同じ名前の項目が入ります（いま入るもの：${names.join('、') || 'なし'}）。`,
+        )
+      : kind === WAIT
+        ? say(
+            'While it waits, the row says this. By these values it is known what waits here.',
+            '待っているあいだ、データにこう書いておきます。この値で、どこで待っているかを見分けます。',
+          )
+        : say(
+            'It changes the row that is open on the board, or that the flow has just added. What is not named below stays, unless it can be filled in there.',
+            'ボードで開いているデータか、このフローで追加したデータを書き換えます。下に無い項目は、ボードで入力した場合だけ変わります。',
+          );
   const put = (next: Sets): void => change(withSets(next));
   return (
     <>
       <OneOf
         label={
-          isUpdate
-            ? say('Table whose row is changed', '更新するテーブル')
-            : say('Table to save in', '保存先のテーブル')
+          kind === 'save'
+            ? say('Table to save in', '保存先のテーブル')
+            : say('Table whose row is changed', '更新するテーブル')
         }
         value={table?.id ?? ''}
         options={[['', CHOOSE], ...tables.map(({ id, title }) => [id, title] as const)]}
@@ -164,17 +181,7 @@ export function Writing({ isUpdate, data, change, onTable, go, ...known }: Writi
         </Button>
       ) : (
         <>
-          <Muted>
-            {isUpdate
-              ? say(
-                  'It changes the row that is open on the board. What is not named below stays, unless it can be filled in there.',
-                  'ボードで開いているデータを書き換えます。下に無い項目は、ボードで入力した場合だけ変わります。',
-                )
-              : say(
-                  `The others get what stands in the field of the same name on the board: ${filled.map(({ title }) => title).join(', ') || 'none'}`,
-                  `下に無い項目には、ボードの同じ名前の項目が入ります（いま入るもの：${filled.map(({ title }) => title).join('、') || 'なし'}）。`,
-                )}
-          </Muted>
+          <Muted>{told}</Muted>
           {columns
             .filter(({ id }) => sets[id] !== undefined)
             .map((column) => (

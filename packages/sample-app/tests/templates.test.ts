@@ -29,7 +29,7 @@ test('an empty board becomes one that can be used at once, with somebody who app
   await waitFor(() => status() === 'Changed.');
   const { rows, boards, flows } = await again();
   expect(Object.keys(boards)).toHaveLength(Object.keys(before.boards).length + 3);
-  expect(Object.keys(flows)).toHaveLength(Object.keys(before.flows).length + 4);
+  expect(Object.keys(flows)).toHaveLength(Object.keys(before.flows).length + 1);
   const made = Object.entries(rows).filter(([table]) => !Object.hasOwn(before.rows, table));
   expect(made.map(([, kept]) => kept.map(({ values }) => Object.values(values)))).toEqual([
     [['Holiday', '2027-01-04', '2027-01-05', '', 'Aya Mori', 'Approved', '', '']],

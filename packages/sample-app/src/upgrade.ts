@@ -12,13 +12,14 @@ import { changesOf, snapshotOf } from './snapshots';
 import type { Design, People, Rows, Store } from './store';
 import { tablesOf } from './tables';
 import { withApprovalsInTables } from './upgradeApprovals';
+import { withOneFlow } from './upgradeFlows';
 import { withKinds } from './upgradeKinds';
 import { FORMS_THEN, pageForYou, withTablesOnly } from './upgradeParts';
 import { withPeople, withTables } from './upgradePeople';
 import { say } from './words';
 
 /** Goes up with each change after which the kept form is another one. Then a step below brings what was kept there. */
-export const VERSION = 10;
+export const VERSION = 11;
 
 /** With one more part at its beginning, if it has none like that yet. */
 async function withFirst(form: string, first: Part): Promise<string> {
@@ -139,15 +140,16 @@ async function withEighth(
 
 /** Brings it to the form of now, all of it or nothing. The database of before stays as a snapshot. */
 export async function upgrade(store: Store, kept: Design): Promise<Design> {
-  const { version = 4, applied: known = [] } = kept;
+  const { version = 4, applied = [] } = kept;
   if (version >= VERSION) return kept;
-  // Nothing but the boards is different since version 9
-  if (version === 9) {
-    const now = { ...(await withKinds(kept)), version: VERSION };
+  const database = await readDiagram(kept.database);
+  // Nothing but boards and flows is different since version 9
+  if (version >= 9) {
+    const known = version === 9 ? await withKinds(kept) : kept;
+    const now = { ...(await withOneFlow(known, tablesOf(database))), version: VERSION };
     await store.writeDesign(now);
     return now;
   }
-  const database = await readDiagram(kept.database);
   const [all, runs = [], before] = await Promise.all([
     store.readMigrations(),
     store.oldRuns?.(),
@@ -172,14 +174,14 @@ export async function upgrade(store: Store, kept: Design): Promise<Design> {
   const made = migrationOf({ before: database, after }, { name }, { rows: before, all });
   const draft = kept.draft === undefined ? undefined : await readDiagram(kept.draft);
   const next: Design = {
-    ...(await withKinds(design)),
+    ...(await withOneFlow(await withKinds(design), tablesOf(after))),
     version: VERSION,
     database: writeDiagram(after),
     draft: draft && writeDiagram(carried(draft, database, after)),
-    applied: [...known, made.id],
+    applied: [...applied, made.id],
   };
   await store.replace(next, changesOf(before, rows), {
-    before: snapshotOf({ database, applied: known }, before, { why: 'apply' }),
+    before: snapshotOf({ database, applied }, before, { why: 'apply' }),
     made,
   });
   return next;

@@ -1,7 +1,7 @@
 /** What is wanted often, ready to be used. A template leaves boards, flows and a table like any others. */
 import type { Diagram } from 'meguri/preact';
 
-import { approvalFor, newIds } from './approvalBoards';
+import { approvalFor } from './approvalBoards';
 import { withColumns } from './approvals';
 import { FORM } from './appTables';
 import { freeTitle, withTableFor } from './design';
@@ -140,18 +140,16 @@ export function fromTemplate(
   const table = tablesOf(database).find((one) => one.id === id);
   if (table === undefined) return;
   kept.changeDatabase(database);
-  const ids = newIds();
+  const ids = { flow, check: crypto.randomUUID(), progress: crypto.randomUUID() };
   const approval = approvalFor(table, {
     columns,
-    ways: [wayOver(id, approverIn(kept.organization))],
+    starts: [{ way: wayOver(id, approverIn(kept.organization)) }],
     ids,
   });
-  const [drawing = flowFrom(id)] = approval.asks;
   // The board comes first in the list, and behind it what belongs to it
   fill(asideIn(table), ids.check);
-  Object.entries({ [flow]: { name: approval.names.ask, drawing }, ...approval.flows }).forEach(
-    ([one, own]) =>
-      kept.changeFlow(one, { ...own, name: freeTitle(own.name, Object.values(flows)) }),
+  Object.entries(approval.flows).forEach(([one, own]) =>
+    kept.changeFlow(one, { ...own, name: freeTitle(own.name, Object.values(flows)) }),
   );
   Object.entries(approval.boards).forEach(([one, own]) =>
     kept.changeBoard(one, { ...own, name: freeTitle(own.name, Object.values(boards)) }),

@@ -43,5 +43,6 @@ export const ICONS: Readonly<Record<string, ComponentChildren>> = {
   condition: <GitBranchIcon />,
   save: <SaveIcon />,
   update: <PencilIcon />,
+  wait: <PointerIcon />,
   end: <FlagIcon />,
 };

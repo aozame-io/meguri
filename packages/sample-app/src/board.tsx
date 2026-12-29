@@ -2,12 +2,12 @@
 /** @jsxImportSource preact */
 /** A board as it is used: its fields, and the buttons that begin a flow with what stands in them. It can be opened on a row of the DB, which it shows then. */
 import { Button, DataList } from '@najimu/ui/preact';
-import { FormFields, formOf } from 'meguri/preact';
+import { FormFields, formOf, type StepData } from 'meguri/preact';
 import { useRef, useState } from 'preact/hooks';
 
 import { Field } from './field';
 import { BUTTON, fieldOf, isShown, mayChange } from './form';
-import { isMeant } from './meant';
+import { isAwaited, isMeant } from './meant';
 import type { PartProps } from './part';
 import { pressed, saidWith, type OpenRow } from './press';
 import type { Seen } from './rowsPart';
@@ -45,13 +45,17 @@ export function Filling({ board, open, user, kept, tables, library, hrefFor, onD
   const inRow = saidWith({ fields: [], values: {}, open }, library);
   const parts = {
     ...all,
-    fields: seen.filter((part) => part.kind !== BUTTON || isMeant(part, inRow, { user, kept })),
+    fields: seen.filter(
+      (part) =>
+        part.kind !== BUTTON ||
+        (isMeant(part, inRow, { user, kept }) && isAwaited(part.data, kept.flows, open)),
+    ),
   };
   const first = parts.fields.find(({ kind }) => kind === BUTTON);
-  const press = async (button: string, flow = ''): Promise<void> => {
+  const press = async (button: string, { flow = '', answer }: StepData): Promise<void> => {
     if (ref.current === null || busy !== undefined) return;
     const values = valuesIn(ref.current, fields);
-    const next = pressed({ by: user?.name, flow, fields, values, open }, kept.flows, {
+    const next = pressed({ by: user?.name, flow, answer, fields, values, open }, kept.flows, {
       tables,
       library,
     });
@@ -105,7 +109,7 @@ export function Filling({ board, open, user, kept, tables, library, hrefFor, onD
               <Button
                 {...(part === first && { tone: 'primary' })}
                 busy={busy === part.id}
-                onClick={() => void press(part.id, part.data['flow'])}
+                onClick={() => void press(part.id, part.data)}
               >
                 {part.text}
               </Button>

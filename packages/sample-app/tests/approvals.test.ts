@@ -5,6 +5,7 @@ import { formOf, readDiagram, workflowOf } from 'meguri/preact';
 
 import { setupDom } from '../../../tests/dom';
 import { clear } from '../../../tests/stage';
+import type { Flow } from '../src/loading';
 import type { OldRun } from '../src/oldRuns';
 import type { Row } from '../src/store';
 import { keptBefore } from './before';
@@ -13,6 +14,10 @@ import { memoryStore } from './memoryStore';
 setupDom();
 afterEach(clear);
 
+const wayOf = (flow: Flow | undefined) => {
+  if (flow === undefined) throw new Error('no flow');
+  return workflowOf(flow.drawing);
+};
 const seeded = async () => {
   const [{ load }, { tablesOf, library }, { pressed }] = await Promise.all([
     import('../src/loading'),
@@ -26,9 +31,9 @@ const seeded = async () => {
   const [state = '', turn = ''] = table.fields.slice(-3).map(({ id }) => id);
   const known = { tables, library: library(tables, kept.rows) };
   /** The row after that button, and how it stands then. */
-  const after = (flow: string, row: Row): { row: Row; says: string[] } => {
+  const after = (answer: string, row: Row): { row: Row; says: string[] } => {
     const next = pressed(
-      { by: 'Ann', flow, fields: [], values: {}, open: { table, row } },
+      { by: 'Ann', flow: 'approvals', answer, fields: [], values: {}, open: { table, row } },
       kept.flows,
       known,
     );
@@ -48,24 +53,124 @@ const seeded = async () => {
 test('it goes from one to the next, by what stands in the row', async () => {
   const { after, rowWith, amount } = await seeded();
   const book = rowWith('Book on type');
-  expect(after('approve', book).says).toEqual(['Approved', '']);
-  const first = after('approve', { ...book, values: { ...book.values, [amount]: '500' } });
+  expect(after('Approve', book).says).toEqual(['Approved', '']);
+  const first = after('Approve', { ...book, values: { ...book.values, [amount]: '500' } });
   expect(first.says).toEqual(['Waits for approval', 'Director']);
-  expect(after('approve', first.row).says).toEqual(['Approved', '']);
+  expect(after('Approve', first.row).says).toEqual(['Approved', '']);
   // Who asked for it gets it back, and it begins anew
-  const back = after('back', first.row);
+  const back = after('Send back', first.row);
   expect(back.says).toEqual(['Sent back', 'Ken Ito']);
-  expect(after('again', back.row).says).toEqual(['Waits for approval', 'Team lead']);
+  expect(after('Ask again', back.row).says).toEqual(['Waits for approval', 'Team lead']);
 });
 
 test('all of its flows are right, and nothing in them is of a kind of its own', async () => {
   const { kept, table } = await seeded();
-  const { rulesOfFlow, STEPS } = await import('../src/flow');
+  const [{ STEPS }, { rulesOfFlow }] = await Promise.all([
+    import('../src/flow'),
+    import('../src/flowRules'),
+  ]);
   Object.values(kept.flows).forEach(({ drawing }) => {
     const way = workflowOf(drawing);
     expect(rulesOfFlow(table.fields, [table]).check?.(way)).toEqual([]);
     expect(way.steps.filter(({ kind }) => !STEPS.some(({ name }) => name === kind))).toEqual([]);
   });
+});
+
+test('it is one flow, and the row says where it waits', async () => {
+  const { kept, table, rowWith } = await seeded();
+  const { waitOf, awaitedIn, startsIn } = await import('../src/waits');
+  expect(Object.keys(kept.flows)).toEqual(['approvals']);
+  const way = wayOf(kept.flows['approvals']);
+  expect(startsIn(way)).toEqual(['Claim it', 'Claim it urgently']);
+  expect(awaitedIn(way)).toEqual(['Approve', 'Send back', 'Ask again']);
+  const at = (title: string) => waitOf(way, { table, row: rowWith(title) })?.id;
+  const ids = ['Book on type', 'Train to Osaka', 'Monitor'].map(at);
+  expect(ids).not.toContain(undefined);
+  expect(new Set(ids).size).toBe(3);
+  // What is through waits nowhere
+  expect(at('Desk lamp')).toBeUndefined();
+});
+
+test('flows of version 10, one for each button, become one that does the same', async () => {
+  const { store } = memoryStore();
+  const [{ load }, { splitFor }, { longWay, urgentWay }, { asDrawings, asForms }, meguri, form] =
+    await Promise.all([
+      import('../src/loading'),
+      import('../src/splitFlows'),
+      import('../src/seedFlows'),
+      import('../src/written'),
+      import('meguri/preact'),
+      import('../src/form'),
+    ]);
+  const { database } = await load(store);
+  const { tablesOf } = await import('../src/tables');
+  const table = tablesOf(database).find(({ title }) => title === 'Expenses');
+  const design = await store.readDesign();
+  if (design === undefined || table === undefined) throw new Error('nothing was kept');
+  const [state = '', turn = '', comment = ''] = table.fields.slice(-3).map(({ id }) => id);
+  const split = splitFor(table, {
+    columns: { state, turn, comment, by: table.fields[2]?.id ?? '', isAsked: true },
+    ways: [longWay(table.id), urgentWay(table.id)],
+    ids: { approve: 'yes', back: 'back', again: 'again', check: 'check', progress: 'progress' },
+  });
+  const [ask, urgent] = split.asks;
+  if (ask === undefined || urgent === undefined) throw new Error('no flows');
+  const parts = [
+    { id: 'go', kind: 'button', text: 'Claim it', data: { flow: 'ask' } },
+    { id: 'now', kind: 'button', text: 'Now', data: { flow: 'urgent' } },
+  ];
+  const { flowFrom } = await import('../src/flow');
+  const note = meguri.writeDiagram(flowFrom(table.id));
+  await store.writeDesign({
+    ...design,
+    version: 10,
+    boards: {
+      claims: { name: 'Claim', form: meguri.writeDiagram(form.boardOf(parts)) },
+      ...asForms(split.boards),
+    },
+    flows: {
+      ...asDrawings({
+        ask: { name: 'Expenses: ask', drawing: ask },
+        urgent: { name: 'Mine', drawing: urgent },
+        ...split.flows,
+      }),
+      // No button begins that one
+      other: { name: 'Other', drawing: note },
+    },
+  });
+  const { flows, boards } = await load(store);
+  expect(Object.values(flows).map(({ name }) => name)).toEqual([
+    'Expenses: from asking to approval',
+    'Other',
+  ]);
+  const buttonsOn = (id: string) => {
+    const board = boards[id];
+    return board === undefined
+      ? []
+      : formOf(board.form)
+          .fields.filter(({ kind }) => kind === 'button')
+          .map(({ data }) => data);
+  };
+  expect(buttonsOn('claims')).toEqual([
+    { flow: 'ask', answer: 'Claim it' },
+    { flow: 'ask', answer: 'Now' },
+  ]);
+  expect(buttonsOn('check')).toEqual(
+    ['Approve', 'Send back', 'Ask again'].map((answer) => ({
+      flow: 'ask',
+      answer,
+      when: 'Assigned to',
+      whenIs: '@me',
+    })),
+  );
+  // It has the same steps as one that is made anew
+  const kept = await load(memoryStore().store);
+  const shapeOf = (drawing: Parameters<typeof workflowOf>[0] | undefined) => {
+    if (drawing === undefined) return [];
+    const { steps, lines } = workflowOf(drawing);
+    return [...steps.map(({ kind }) => kind), String(lines.length)].toSorted();
+  };
+  expect(shapeOf(flows['ask']?.drawing)).toEqual(shapeOf(kept.flows['approvals']?.drawing));
 });
 
 test('what was on its way with an older version is a row, and stands as it did', async () => {

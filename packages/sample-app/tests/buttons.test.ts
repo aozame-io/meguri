@@ -89,25 +89,40 @@ test('what a button writes, and when it is there, is chosen without any code', a
   await press('Open: Approve: Expenses', 'Edit', 'Settings: Send back');
   expect(one('.panel').textContent).toContain('Shown only when this field …');
   await pick('Shown only when this field …', 'Always shown');
-  await press('Done', 'Open: Bus to a client');
+  await press('Done', 'Open: Book on type');
   expect(texts()).toEqual(['Send back']);
 });
 
 test('the first board for expenses gets its other button, unless somebody changed it', async () => {
-  const { kept, design } = await startWith('claims', (fields) => fields.slice(0, -1));
-  const { urgent: _urgent, ...flows } = design.flows;
-  const [{ load }, { readDiagram, formOf }] = await Promise.all([
-    import('../src/loading'),
-    import('meguri/preact'),
-  ]);
+  // Then a button had only a flow
+  const alone = (fields: readonly Part[]) =>
+    fields.map((part) =>
+      part.kind === 'button' ? { ...part, data: { flow: 'approvals' } } : part,
+    );
+  const { kept, design } = await startWith('claims', (fields) => alone(fields.slice(0, -1)));
+  const [{ load }, { readDiagram, formOf, writeDiagram }, { longWay }, { drawn }, { tablesOf }] =
+    await Promise.all([
+      import('../src/loading'),
+      import('meguri/preact'),
+      import('../src/seedFlows'),
+      import('../src/flow'),
+      import('../src/tables'),
+    ]);
+  const table = tablesOf(await readDiagram(design.database)).find(
+    ({ title }) => title === 'Expenses',
+  );
+  const drawing = writeDiagram(drawn(longWay(table?.id ?? '')));
+  const flows = { approvals: { name: 'Approve', drawing } };
   const buttonsAfter = async (old: typeof design): Promise<string[]> => {
     await kept.store.writeDesign({ ...old, flows, version: 5 });
     await load(kept.store);
     const now = await kept.store.readDesign();
     const { fields } = formOf(await readDiagram(now?.boards['claims']?.form ?? ''));
-    return fields.filter(({ kind }) => kind === 'button').map(({ data }) => data['flow'] ?? '');
+    return fields
+      .filter(({ kind }) => kind === 'button')
+      .map(({ data }) => `${data['flow'] ?? ''} ${data['answer'] ?? ''}`.trim());
   };
-  expect(await buttonsAfter(design)).toEqual(['approvals', 'urgent']);
-  const changed = await startWith('claims', (fields) => fields.slice(1, -1));
+  expect(await buttonsAfter(design)).toEqual(['approvals Claim it', 'approvals Claim it urgently']);
+  const changed = await startWith('claims', (fields) => alone(fields.slice(1, -1)));
   expect(await buttonsAfter(changed.design)).toEqual(['approvals']);
 });

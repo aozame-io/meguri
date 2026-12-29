@@ -20,7 +20,7 @@ import { BarContext } from './barContext';
 import { Boards } from './boards';
 import { Flows } from './flows';
 import type { Loaded } from './loading';
-import { useNarrow } from './narrow';
+import { useMouse, useNarrow } from './narrow';
 import { linkTo, useRoute } from './route';
 import { ACCENTS, AccentContext, useSettings, type Change, type Settings } from './settings';
 import type { Store } from './store';
@@ -66,6 +66,8 @@ function Pages({ store, loaded, settings, onSettings }: PagesProps) {
   }));
   const label = say('Pages', 'ページ');
   const isNarrow = useNarrow();
+  // A small window of a computer has the pages at the side too, as icons. On a phone they are at the lower end
+  const isSlim = useMouse() && isNarrow;
   const [start, setStart] = useState<HTMLElement | null>(null);
   const [end, setEnd] = useState<HTMLElement | null>(null);
   const bar = useMemo(() => ({ start, end }), [start, end]);
@@ -84,33 +86,39 @@ function Pages({ store, loaded, settings, onSettings }: PagesProps) {
           />
         </>
       }
-      // On a phone the menu at the lower end has the same pages
       {...(!isNarrow && { nav: <NavList label={label} items={places} /> })}
       navCollapsible="rail"
       navResizable
       navWidth={settings.side}
       onNavWidthChange={(side) => onSettings({ side })}
-      tabs={<BottomNav label={label} items={places} />}
+      {...(!isSlim && { tabs: <BottomNav label={label} items={places} /> })}
       width="full"
     >
       <BarContext.Provider value={bar}>
-        <div className="page">
-          {kept.hasFailed ? (
-            <Notice
-              tone="danger"
-              alert
-              actions={
-                <Button onClick={kept.write}>
-                  {say('Keep the drawings again', '図をもう一度保存')}
-                </Button>
-              }
-            >
-              {say('The last change could not be kept.', '最後の変更を保存できませんでした。')}
-            </Notice>
+        <div className={isSlim ? 'beside slim' : 'beside'}>
+          {isSlim ? (
+            <div className="rail">
+              <NavList compact label={label} items={places} />
+            </div>
           ) : null}
-          {part === 'database' && <Tables {...given} />}
-          {part === 'board' && <Boards {...given} />}
-          {part === 'flow' && <Flows {...given} />}
+          <div className="page">
+            {kept.hasFailed ? (
+              <Notice
+                tone="danger"
+                alert
+                actions={
+                  <Button onClick={kept.write}>
+                    {say('Keep the drawings again', '図をもう一度保存')}
+                  </Button>
+                }
+              >
+                {say('The last change could not be kept.', '最後の変更を保存できませんでした。')}
+              </Notice>
+            ) : null}
+            {part === 'database' && <Tables {...given} />}
+            {part === 'board' && <Boards {...given} />}
+            {part === 'flow' && <Flows {...given} />}
+          </div>
         </div>
       </BarContext.Provider>
     </AppLayout>

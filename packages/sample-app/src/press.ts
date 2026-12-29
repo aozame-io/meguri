@@ -1,11 +1,13 @@
 /** What a press on a button does: it goes through its flow, which adds rows to the DB, or changes the one that is open on the board. */
 import { workflowOf, type StepData } from 'meguri/preact';
 
-import { pathOf, rulesOfFlow } from './flow';
+import { pathOf } from './flow';
+import { rulesOfFlow } from './flowRules';
 import { fitted, saidOf, setsIn, writtenFor, type Said } from './sets';
 import type { Fresh, Row, Values } from './store';
 import { askedOf, valueOf, type Field, type Library, type Table } from './tables';
 import type { Flow } from './useKept';
+import { goingFrom, WAIT } from './waits';
 import { say } from './words';
 
 /** The row that a board is opened on. */
@@ -26,6 +28,8 @@ type Pressed = {
   /** Who presses it, by name. */
   readonly by: string | undefined;
   readonly flow: string;
+  /** What the flow calls the button. Without that it begins. */
+  readonly answer?: string | undefined;
   /** What can be filled in there, and what is. */
   readonly fields: readonly Field[];
   readonly values: Values;
@@ -52,7 +56,18 @@ export const saidWith = (
 };
 /** Each column has what the flow sets, or what stands in the field of the same name, or else what it had. */
 function valuesFor(
-  { table, data, before }: { table: Table; data: StepData; before: Row | undefined },
+  {
+    table,
+    data,
+    before,
+    isMade,
+  }: {
+    table: Table;
+    data: StepData;
+    before: Row | undefined;
+    /** The flow has just made it, and what was filled in is in it already. */
+    isMade: boolean;
+  },
   said: readonly Said[],
   { by, library }: { by: string | undefined; library: Library },
 ): Values {
@@ -61,10 +76,8 @@ function valuesFor(
     const { id, title, first } = column;
     const set = sets[id];
     if (set !== undefined) return [id, writtenFor(column, set, { said, user: by, library })];
-    const found = saidOf(
-      before === undefined ? said : said.filter(({ isAsked }) => isAsked),
-      title,
-    );
+    const typed = before === undefined ? said : said.filter(({ isAsked }) => isAsked);
+    const found = isMade ? undefined : saidOf(typed, title);
     const old = before === undefined ? first : (before.values[id] ?? '');
     return [id, found === undefined ? old : fitted(column, found, library)];
   });
@@ -74,7 +87,7 @@ function valuesFor(
 const refused = (text: string): Refused => ({ wrong: {}, text });
 /** Nothing is written unless all of it can be. */
 export function pressed(
-  { by, flow: id, fields, values, open }: Pressed,
+  { by, flow: id, answer = '', fields, values, open }: Pressed,
   flows: Readonly<Record<string, Flow>>,
   { tables, library }: Known,
 ): Written | Refused {
@@ -96,14 +109,27 @@ export function pressed(
         `フロー「${flow.name}」がまだできていません：${problem.text}`,
       ),
     );
+  const from = goingFrom(way, answer, open);
+  if (from === undefined)
+    return refused(
+      say(
+        `“${flow.name}” does not wait for “${answer}” here.`,
+        `フロー「${flow.name}」は、ここでは「${answer}」を待っていません。`,
+      ),
+    );
   const said = saidWith({ fields, values, open }, library);
-  const steps = pathOf(way, said).flatMap(({ kind, data }) => {
+  const steps = pathOf(way, said, { from, answer }).flatMap(({ kind, data }) => {
     const table = tables.find((one) => one.id === data['table']);
-    return table === undefined || (kind !== 'save' && kind !== 'update')
+    return table === undefined || !(kind === 'save' || kind === 'update' || kind === WAIT)
       ? []
       : [{ table, data, isNew: kind === 'save' }];
   });
-  const lost = steps.find(({ table, isNew }) => !isNew && table.id !== open?.table.id);
+  const lost = steps.find(
+    ({ table, isNew }, i) =>
+      !isNew &&
+      table.id !== open?.table.id &&
+      !steps.slice(0, i).some((one) => one.isNew && one.table === table),
+  );
   if (lost !== undefined)
     return refused(
       say(
@@ -111,22 +137,31 @@ export function pressed(
         `「${lost.table.title}」のデータを変えるボタンです。先に、一覧からデータを開いてください。`,
       ),
     );
-  // One change comes on top of the other
-  const { fresh, row, wrongs } = steps.reduce<{
-    fresh: readonly Fresh[];
-    row: Row | undefined;
-    wrongs: readonly { readonly table: Table; readonly wrong: Values }[];
-  }>(
+  // One change comes on top of the other, also on a row that the flow has just made
+  const { fresh, row } = steps.reduce<{ fresh: readonly Fresh[]; row: Row | undefined }>(
     (all, { table, data, isNew }) => {
-      const before = isNew ? undefined : (all.row ?? open?.row);
-      const own = valuesFor({ table, data, before }, said, { by, library });
-      return {
-        fresh: isNew ? [...all.fresh, { table: table.id, values: own, by }] : all.fresh,
-        row: before === undefined ? all.row : { ...before, values: own, by },
-        wrongs: [...all.wrongs, { table, wrong: library.wrongIn(table, own, before?.id) }],
-      };
+      const at = isNew ? -1 : all.fresh.findLastIndex((one) => one.table === table.id);
+      const made = all.fresh[at];
+      const there = made === undefined ? (all.row ?? open?.row) : { id: '', values: made.values };
+      const before = isNew ? undefined : there;
+      const own = valuesFor({ table, data, before, isMade: made !== undefined }, said, {
+        by,
+        library,
+      });
+      const { fresh: rows, row: old } = all;
+      if (isNew) return { fresh: [...rows, { table: table.id, values: own, by }], row: old };
+      if (made !== undefined) return { fresh: rows.with(at, { ...made, values: own }), row: old };
+      return before === undefined ? all : { fresh: rows, row: { ...before, values: own, by } };
     },
-    { fresh: [], row: undefined, wrongs: [] },
+    { fresh: [], row: undefined },
+  );
+  const wrongs = [
+    ...fresh.map((one) => ({ of: one.table, values: one.values, id: undefined })),
+    ...(row === undefined ? [] : [{ of: open?.table.id, values: row.values, id: row.id }]),
+  ].flatMap(({ of, values: own, id: known }) =>
+    tables
+      .filter((table) => table.id === of)
+      .map((table) => ({ table, wrong: library.wrongIn(table, own, known) })),
   );
   const empty = fields
     .filter((field) => field.isRequired && values[field.id] === '')

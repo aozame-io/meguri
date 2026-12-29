@@ -5,14 +5,13 @@ import {
   type Diagram,
   type FormField,
   type StepKind,
-  type WorkflowRules,
   type WorkflowStep,
 } from 'meguri/preact';
 
 import type { Row } from './store';
-import { askedBy, groupsOf, numbersOf, upIn } from './summary';
+import { groupsOf, numbersOf } from './summary';
 import { valueOf, type Asks, type Field, type Table } from './tables';
-import type { Board, Flow } from './useKept';
+import type { Board } from './useKept';
 import { say } from './words';
 
 const look = { stroke: '#c5ccd6' };
@@ -33,7 +32,7 @@ export const LISTS: readonly (readonly [kind: string, title: string])[] = [
 ];
 export const isCards = (kind: string): boolean => kind === CARDS;
 export const isList = (kind: string): boolean => LISTS.some(([one]) => one === kind);
-const CHOICE = 'choice';
+export const CHOICE = 'choice';
 /** Into so many columns a board is divided. Each part goes over some of them. */
 export const COLUMNS = 12;
 const wide = (kind: StepKind, span = COLUMNS): StepKind => ({ ...kind, span });
@@ -91,6 +90,8 @@ const ASKS: Readonly<Record<string, Asks>> = {
   [CHOICE]: 'row',
   name: 'name',
 };
+/** Whether such a part asks for something. */
+export const asksIn = (kind: string): boolean => Object.hasOwn(ASKS, kind);
 /** What a part asks for. A button asks for nothing, nor does what is only shown. */
 export function fieldOf({ id, kind, text, data }: WorkflowStep): Field | undefined {
   const asks = ASKS[kind];
@@ -117,6 +118,16 @@ export const fieldsOn = ({ form }: Board): Field[] =>
   formOf(form).fields.flatMap((one) => fieldOf(one) ?? []);
 const buttonsOn = ({ form }: Board): FormField[] =>
   formOf(form).fields.filter(({ kind }) => kind === BUTTON);
+/** Those that can be filled in while a row is open there. */
+export const mayFillOn = ({ form }: Board): Field[] =>
+  formOf(form)
+    .fields.filter(mayChange)
+    .flatMap((one) => fieldOf(one) ?? []);
+/** What its buttons for that flow are called in it. */
+export const answersOn = (board: Board, flow: string): string[] =>
+  buttonsOn(board)
+    .filter(({ data }) => data['flow'] === flow)
+    .map(({ data }) => data['answer'] ?? '');
 const partFor = ({ id, title, asks, isRequired, refers, group }: Field) => ({
   id,
   kind: asks === 'row' ? CHOICE : asks,
@@ -128,13 +139,25 @@ const partFor = ({ id, title, asks, isRequired, refers, group }: Field) => ({
   },
 });
 /** A board with those fields, and a button that begins the flow. With neither of them it is empty, and with null for the flow it only shows. */
-export const boardFor = (fields: readonly Field[] = [], flow?: string | null): Diagram =>
+export const boardFor = (
+  fields: readonly Field[] = [],
+  flow?: string | null,
+  /** The buttons with which that flow can begin, if there are several. */
+  answers: readonly string[] = [],
+): Diagram =>
   boardOf(
     [
       ...fields.map(partFor),
       ...(flow === null || (fields.length === 0 && flow === undefined)
         ? []
-        : [{ id: 'go', kind: BUTTON, text: say('Go', '実行'), data: { flow: flow ?? '' } }]),
+        : answers.length === 0
+          ? [{ id: 'go', kind: BUTTON, text: say('Go', '実行'), data: { flow: flow ?? '' } }]
+          : answers.map((answer, i) => ({
+              id: `go-${String(i)}`,
+              kind: BUTTON,
+              text: answer,
+              data: { flow: flow ?? '', answer },
+            }))),
     ],
     1,
   );
@@ -204,66 +227,3 @@ export function dashboardFor(table: Table, rows: readonly Row[] = [], opens?: st
     2,
   );
 }
-
-/** The parts can stand anywhere, but have to be complete. */
-export const rulesOfBoard = (
-  tables: readonly Table[],
-  flows: Readonly<Record<string, Flow>>,
-): WorkflowRules => ({
-  steps: PARTS,
-  // Nothing on a board is joined by lines
-  joins: () => false,
-  check: ({ steps }) =>
-    steps.flatMap(({ id, kind, text, data }, i) => {
-      const told = (is: boolean, says: string): { on: string; text: string }[] =>
-        is ? [{ on: id, text: says }] : [];
-      const isField = Object.hasOwn(ASKS, kind);
-      const { table, way, of, by, where } = askedBy(data, tables);
-      return [
-        ...told(
-          isField &&
-            steps.findIndex(
-              (one) => Object.hasOwn(ASKS, one.kind) && one.text.trim() === text.trim(),
-            ) < i,
-          say(`“${text}” is there twice.`, `「${text}」が 2 つあります。名前を変えてください。`),
-        ),
-        ...told(
-          (kind === CHOICE || isShown({ kind })) && table === undefined,
-          say(`Say which table “${text}” is from.`, `「${text}」で使うテーブルを選んでください。`),
-        ),
-        ...told(
-          table !== undefined &&
-            isFromTable({ kind }) &&
-            !isList(kind) &&
-            way !== 'count' &&
-            of === undefined,
-          say(`Say which number “${text}” counts.`, `「${text}」で数える項目を選んでください。`),
-        ),
-        ...told(
-          table !== undefined && kind === 'chart' && by === undefined,
-          say(`Say what “${text}” goes by.`, `「${text}」を何ごとに分けるか選んでください。`),
-        ),
-        ...told(
-          table !== undefined && (data['where'] ?? '') !== '' && where === undefined,
-          say(
-            `What “${text}” picks its rows by is gone.`,
-            `「${text}」を絞り込む項目がもうありません。選び直してください。`,
-          ),
-        ),
-        ...told(
-          table !== undefined && kind === TREE && upIn(table) === undefined,
-          say(
-            `No row of the table of “${text}” is in another one. Choose one that refers to itself.`,
-            `「${text}」には、自分のテーブルを参照する項目（「上の部署」など）があるテーブルを選んでください。`,
-          ),
-        ),
-        ...told(
-          kind === BUTTON && !Object.hasOwn(flows, data['flow'] ?? ''),
-          say(
-            `Say which flow “${text}” begins.`,
-            `「${text}」を押したときに始めるフローを選んでください。`,
-          ),
-        ),
-      ];
-    }),
-});

@@ -1,10 +1,10 @@
 /** With version 9 an approval is no step of a flow any more: how something stands, and who has it, are columns of its table. */
 import { readDiagram, workflowOf, writeDiagram, type Diagram } from 'meguri/preact';
 
-import { approvalFor, newIds } from './approvalBoards';
 import { APPROVAL, STATES, withColumns, type Columns, type Way } from './approvals';
 import { drawn, pathOf } from './flow';
 import type { OldRun } from './oldRuns';
+import { newIds, splitFor } from './splitFlows';
 import type { Design, Row, Rows } from './store';
 import { askedOf, tablesOf, type Table } from './tables';
 import { withoutSent, type Kept } from './upgradeParts';
@@ -62,7 +62,7 @@ function withState(
   const own = tablesOf(database).find(({ id }) => id === table);
   if (own === undefined) throw new Error('the table is gone');
   const ids = newIds();
-  const made = approvalFor(own, { columns, ways: flows.map(({ way }) => way), ids });
+  const made = splitFor(own, { columns, ways: flows.map(({ way }) => way), ids });
   const { [table]: old = [] } = before.rows;
   const highest = Math.max(0, ...old.map(({ id }) => Number(id)));
   const isSaved = ({ way, saved }: OldRun): boolean =>
