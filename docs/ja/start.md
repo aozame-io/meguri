@@ -9,14 +9,14 @@
 自分のアプリがあれば、それを使います。新しく作るときは、次のとおりです。
 
 ```sh
-npm create vite@latest my-app -- --template react-ts
+bun create vite my-app --template react-ts
 cd my-app
 ```
 
 ## 2. パッケージ
 
 ```sh
-npm install meguri@alpha @najimu/ui@0.2.0-alpha.8   # or bun add, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui@0.2.0-alpha.8   # or npm i, pnpm add, yarn add
 ```
 
 `meguri` には `@alpha` を付けます。まだ試しの版しかありません。エディターは、この版の `@najimu/ui` だけで動きます。アプリでほかの `@najimu` のパッケージも使うときは、同じ版にそろえてください。
@@ -74,7 +74,7 @@ export default function App() {
 
 ## 4. 試す
 
-`npm run dev` でエディターが出ます。図形を動かして Ctrl+S（Mac は ⌘S）を押し、ページを読み直します。図形は動かした場所に残っています。
+`bun run dev` でエディターが出ます。図形を動かして Ctrl+S（Mac は ⌘S）を押し、ページを読み直します。図形は動かした場所に残っています。
 
 ## 5. サーバーに保存する
 

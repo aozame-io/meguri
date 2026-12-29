@@ -10,8 +10,8 @@ A small app in which somebody draws how expenses are approved, and everybody see
 The [guide](../../docs/workflow.md) says more about each part.
 
 ```sh
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
-`meguri` is not on npm yet, so `npm install` works from its first version on.
+`meguri` is not on npm yet, so `bun install` works from its first version on.
