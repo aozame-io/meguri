@@ -123,6 +123,21 @@ test('what is typed as soon as the field is there is not lost', async () => {
   await waitFor(() => textsOf(editor.now()).includes('people'));
   expect(field().value).toBe('CREATE TABLE people (id bigint PRIMARY KEY);');
 });
+test('half a word is not read either when it is begun as soon as the field is there', async () => {
+  const editor = await open({ defaultDiagram: await readDiagram(FLOW) });
+  const seen = new MutationObserver(() => {
+    if (document.querySelector('aside textarea') === null) return;
+    seen.disconnect();
+    send('compositionstart');
+    type(`${FLOW}\n  b --> と`);
+  });
+  seen.observe(document.body, { childList: true, subtree: true });
+  await click('Edit as text');
+  await Bun.sleep(500);
+  expect(editor.edits()).toBe(0);
+  send('compositionend');
+  await waitFor(() => editor.edits() === 1);
+});
 test('SQL that is only half typed is no mistake', async () => {
   const editor = await open({ defaultDiagram: await readDiagram(SQL) });
   await click('Edit as text');

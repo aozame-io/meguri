@@ -4,7 +4,7 @@ import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@
 import { databaseIn, isScribed, tellsTables } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
-import { useEffect, useId, useMemo, useRef, useState } from '#jsx';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from '#jsx';
 import { Button, FormField, Muted, TextArea } from '#najimu-ui';
 
 import { FromText } from './fromText';
@@ -49,7 +49,8 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
     setUnfinished('');
   }, [text]);
 
-  useEffect(() => {
+  // Before the field is seen: on a slow machine somebody would type before anything listens
+  useLayoutEffect(() => {
     const area = field();
     if (area === null) return undefined;
     area.spellcheck = false;
@@ -108,8 +109,6 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
     );
     area.addEventListener('input', later, { signal });
     area.addEventListener('blur', leave, { signal });
-    // On a slow machine somebody has typed before anything listened. A field has only `\n` at the ends of lines
-    if (area.value !== nowRef.current.text.replaceAll(/\r\n?/gu, '\n')) later();
     return () => {
       if (timer !== undefined) write();
       commands.endWriting();
