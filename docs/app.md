@@ -37,6 +37,9 @@ In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu
 computer, those in the folders within it, and the [files of Markdown](./editor.md#files-of-markdown) that have a Mermaid
 diagram. Each has a small picture. Press one to open it: “Save” writes to that file, as always.
 
+Files of Mermaid and PlantUML and those of SQL with a `CREATE TABLE` are shown too. They are only read: what you make of them is a
+drawing of its own, saved as `.megu`.
+
 - The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.
 - The app only reads the folder. Before it changes a file, the browser asks.
 - Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
@@ -67,7 +70,7 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
   change from one to the other, choose the other kind in “Save as”.
 - “Open” also takes a [screen flow](./editor.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
 - “Open” also takes a [file of Visio](./editor.md#files-of-visio) (`.vsdx`), [of PowerPoint](./editor.md#files-of-powerpoint) (`.pptx`), and [of Gliffy or Lucidchart](./editor.md#files-of-gliffy-and-lucidchart). It is saved as a new
-  `.megu` or `.drawio` file, and the first file stays as it is. So it is with a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`) or PlantUML (`.puml`).
+  `.megu` or `.drawio` file, and the first file stays as it is. So it is with a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), PlantUML (`.puml`) or SQL (`.sql`).
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.

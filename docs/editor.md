@@ -148,6 +148,8 @@ Mermaid stays as it is. A Mermaid text that is pasted on the page becomes a diag
 
 Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml`, `@startmindmap` and `@startwbs` in one becomes a page.
 
+Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
+
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
 - A page that was made of a text of Mermaid gives
@@ -447,7 +449,7 @@ All that is typed until you leave the field is one step to go back. When a line 
 drawing stays as it was.
 
 A page that was drawn by hand can have such a text too: “Edit as text” in the File menu, then “Make a text of this page”.
-All on the page goes into one group, as a flowchart of Mermaid. A page with tables of a database also has “Make SQL of the
+All on the page goes into one group, as a flowchart of Mermaid. An empty page has a button to begin with a text instead. A page with tables of a database also has “Make SQL of the
 tables”: the tables go into one group, with SQL as PostgreSQL has it. A table that you add later comes into that SQL,
 wherever it stands on the page.
 

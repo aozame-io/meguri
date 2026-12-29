@@ -38,6 +38,7 @@ function actionsIn(editor: Element, words: DiagramWords): Command[] {
     [words.play, words.playFinds],
     [words.fromTemplate, words.templateFinds],
     [words.fromText, words.textFinds],
+    [words.asText, words.asTextFinds],
     [words.present, words.presentFinds],
     [words.makeComponent, words.partFinds.component],
   ]);

@@ -16,8 +16,25 @@
   gap: var(--najimu-space-s);
 }
 
+/* A long text has all the height that the panel has left */
+.beside > :first-child,
+.beside > :first-child :has(> textarea) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.beside textarea {
+  flex: 1;
+}
+
 .row {
   display: flex;
   gap: var(--najimu-space-s);
   align-items: center;
+}
+
+/* What is said beside it turns to a new line, not its own words */
+.row > button {
+  flex: none;
 }

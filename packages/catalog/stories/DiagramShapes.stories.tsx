@@ -4,7 +4,14 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { addTable, giveSql, readInSql, referToMember, relateOnce } from './diagramDatabase';
+import {
+  addTable,
+  beginWithSql,
+  giveSql,
+  readInSql,
+  referToMember,
+  relateOnce,
+} from './diagramDatabase';
 import {
   drawOnAws,
   findEntities,
@@ -64,6 +71,12 @@ export const TablesAndSql: Story = {
 export const SqlOfDrawnTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
   play: inEnglish(giveSql),
+};
+
+/** “Edit as text” in the File menu on a page with nothing on it: the button there takes a text to begin with, and the drawing has it beside it from then on. SQL that is only half typed is no mistake. The panel says at which line it breaks off, and the drawing waits. */
+export const BeginWithAText: Story = {
+  args: { label: 'New drawing', defaultDiagram: newDiagram() },
+  play: inEnglish(beginWithSql),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

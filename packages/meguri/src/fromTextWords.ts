@@ -14,6 +14,7 @@ export type FromTextWords = {
   editItsText: string;
   /** The panel with the text beside the drawing, and the ways to it. */
   asText: string;
+  asTextFinds: string;
   /** What is said of a text that also follows the drawing. */
   bothWays: string;
   /** The same for a text in a file of Markdown, which is all that is saved there. */
@@ -21,6 +22,8 @@ export type FromTextWords = {
   /** What is said of one that does not. */
   oneWay: string;
   copyText: string;
+  /** For a page with nothing on it. */
+  startText: string;
   /** For a page that no text made. */
   makeText: string;
   makeTextHint: string;
@@ -46,6 +49,8 @@ export type FromTextWords = {
   unknownText: string;
   /** One line of it could not be read. */
   unreadLine: (line: number) => string;
+  /** SQL that is still being typed breaks off there. */
+  unfinishedLine: (line: number) => string;
 };
 
 export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>> = {
@@ -59,6 +64,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     madeOfText: 'Made from a text',
     editItsText: 'Edit the text',
     asText: 'Edit as text',
+    asTextFinds: 'SQL CREATE TABLE Mermaid code source',
     bothWays:
       'The drawing follows what you type, and the text what you draw. Places, sizes and shadows are only in the drawing.',
     bothWaysInMarkdown:
@@ -66,6 +72,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     oneWay:
       'The drawing follows what you type. What you change in the drawing does not come into this text.',
     copyText: 'Copy the text',
+    startText:
+      'There is nothing on this page yet. Begin with a text such as SQL or Mermaid, or draw first: what you draw can become a text too.',
     makeText: 'Make a text of this page',
     makeTextHint:
       'This page has no text yet. It can become a flowchart of Mermaid: all on the page goes into one group, and you can change the text or the drawing.',
@@ -87,6 +95,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     unknownText:
       'This is none of these diagrams of Mermaid or PlantUML, no CREATE TABLE of SQL and no CSV table with rows.',
     unreadLine: (line) => `Line ${String(line)} could not be read.`,
+    unfinishedLine: (line) =>
+      `Line ${String(line)} is not finished yet. The drawing follows once it is.`,
   },
   ja: {
     fromText: 'テキストから図を作る',
@@ -98,12 +108,15 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     madeOfText: 'テキストから作った図',
     editItsText: 'テキストを直す',
     asText: 'テキストで直す',
+    asTextFinds: 'SQL Mermaid マーメイド コード ソース 編集',
     bothWays:
       'テキストを直すと図が変わり、図を直すとテキストも変わります。場所、大きさ、影は図にだけ残ります。',
     bothWaysInMarkdown:
       'テキストを直すと図が変わり、図を直すとテキストも変わります。Markdown のファイルに保存されるのは、このテキストだけです。場所、大きさ、影は保存されません。',
     oneWay: 'テキストを直すと図が変わります。図で変えたことは、このテキストには入りません。',
     copyText: 'テキストをコピー',
+    startText:
+      'このページにはまだ何もありません。SQL や Mermaid などのテキストを入れて始めてください。先に図を描いて、あとからテキストにすることもできます。',
     makeText: 'このページをテキストにする',
     makeTextHint:
       'このページにはまだテキストがありません。Mermaid のフローチャートにすると、ページの中身が 1 つのグループに入り、テキストからも図からも直せます。',
@@ -125,6 +138,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     unknownText:
       '対応している Mermaid と PlantUML の図、SQL の CREATE TABLE、行のある CSV の表のどれでもありません。',
     unreadLine: (line) => `${String(line)} 行目を読み取れませんでした。`,
+    unfinishedLine: (line) => `${String(line)} 行目がまだ途中です。書き終わると図が変わります。`,
   },
   zh: {
     fromText: '从文本生成图',
@@ -136,11 +150,13 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     madeOfText: '由文本生成的图',
     editItsText: '编辑文本',
     asText: '用文本编辑',
+    asTextFinds: 'SQL Mermaid 代码 源码 修改',
     bothWays: '修改文本，图会随之变化；修改图，文本也会随之变化。位置、大小和阴影只保留在图中。',
     bothWaysInMarkdown:
       '修改文本，图会随之变化；修改图，文本也会随之变化。Markdown 文件中只保存这段文本，不保存位置、大小和阴影。',
     oneWay: '修改文本，图会随之变化。在图上所做的修改不会写入这段文本。',
     copyText: '复制文本',
+    startText: '此页面还没有内容。可以先输入 SQL 或 Mermaid 等文本，也可以先画图，之后再转为文本。',
     makeText: '把此页面转为文本',
     makeTextHint:
       '此页面还没有文本。转为 Mermaid 流程图后，页面内容会放入一个组，之后既可以修改文本，也可以修改图。',
@@ -160,5 +176,6 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     unknownText:
       '这既不是受支持的 Mermaid 或 PlantUML 图，也不是 SQL 的 CREATE TABLE 语句或有数据行的 CSV 表格。',
     unreadLine: (line) => `无法读取第 ${String(line)} 行。`,
+    unfinishedLine: (line) => `第 ${String(line)} 行还没有写完。写完后图会随之变化。`,
   },
 };

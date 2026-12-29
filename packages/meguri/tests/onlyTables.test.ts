@@ -150,6 +150,12 @@ test('SQL stands beside the tables, and what is added comes into it', async () =
 test('SQL has to wait for the first table', async () => {
   await open({ only: 'database' });
   await click('Edit as SQL');
+  expect(one('aside').textContent).toContain('There is nothing on this page yet.');
+  await click('Add a table');
+  await type('tags');
+  one('[role="application"] [role="textbox"]').blur();
+  await flush();
   await click('Make SQL of the tables');
-  expect(one('aside [role="alert"]').textContent).toContain('no table on this page');
+  const field = one('aside textarea');
+  expect(field instanceof HTMLTextAreaElement && field.value).toContain('CREATE TABLE tags (');
 });

@@ -62,6 +62,20 @@ describe('looking for drawings', () => {
     expect(of('docs/10.megu')).toMatchObject({ isDrawing: true, picture: undefined });
   });
 
+  test('finds texts that a drawing is made of', async () => {
+    const files = await filesIn(
+      fakeFolder('Work', [
+        fakeFile('schema.sql', 'CREATE TABLE users (id bigint);'),
+        fakeFile('fill.sql', 'INSERT INTO users VALUES (1);'),
+        fakeFile('flow.mmd', 'graph TD\n  a --> b'),
+      ]),
+    );
+    const seen = await Promise.all(files.map(lookAt));
+    const names = seen.filter(({ isDrawing }) => isDrawing).map(({ path }) => path);
+    expect(names).toEqual(['flow.mmd', 'schema.sql']);
+    expect(seen.find(({ path }) => path === 'schema.sql')?.picture).toContain('users');
+  });
+
   test('sees a file again only when it has changed', async () => {
     const file = plan();
     const at = { path: 'seen/plan.drawio', handle: file };

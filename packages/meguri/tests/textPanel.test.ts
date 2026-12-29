@@ -12,6 +12,7 @@ setupDom();
 afterEach(clear);
 
 const FLOW = 'graph TD\n  a --> b';
+const SQL = 'CREATE TABLE users (id bigint PRIMARY KEY);';
 const field = (): HTMLTextAreaElement => {
   const found = one('aside textarea');
   if (!(found instanceof HTMLTextAreaElement)) throw new TypeError('no field');
@@ -94,15 +95,35 @@ test('a page that no text made gets one', async () => {
   await click('Edit as text');
   await click('Make a text of this page');
   expect(field().value).toBe('flowchart TD\n  a --> b');
-  clear();
+});
+test('a page with nothing on it is begun with a text', async () => {
   await open({ defaultDiagram: newDiagram('One') });
   await click('File');
   await click('Edit as text');
-  await click('Make a text of this page');
-  expect(panel()).toContain('nothing on this page that Mermaid has words for');
+  expect(panel()).toContain('There is nothing on this page yet.');
+  const starts = all('aside button').find((el) => el.textContent === 'Insert from text');
+  const dialog = document.querySelector(`#${CSS.escape(starts?.getAttribute('commandfor') ?? '')}`);
+  const area = dialog?.querySelector('textarea');
+  if (!area) throw new Error('no window for the text');
+  area.value = SQL;
+  [...(dialog?.querySelectorAll('button') ?? [])]
+    .find((el) => el.textContent === 'Insert')
+    ?.click();
+  await waitFor(() => field().value === SQL);
+});
+test('SQL that is only half typed is no mistake', async () => {
+  const editor = await open({ defaultDiagram: await readDiagram(SQL) });
+  await click('Edit as text');
+  type(`${SQL}\nCREATE TABLE orders (\n  id bigint`);
+  await waitFor(() => panel().includes('Line 2 is not finished yet.'));
+  expect(panel()).not.toContain('could not be read');
+  expect(field().getAttribute('aria-invalid')).not.toBe('true');
+  type(`${SQL}\nCREATE TABLE orders (\n  id bigint\n);`);
+  await waitFor(() => textsOf(editor.now()).includes('orders'));
+  expect(panel()).not.toContain('not finished yet');
 });
 test('tables that no text made get SQL', async () => {
-  await open({ defaultDiagram: diagramFromText('CREATE TABLE users (id bigint PRIMARY KEY);') });
+  await open({ defaultDiagram: diagramFromText(SQL) });
   await click('File');
   await click('Edit as text');
   await click('Make SQL of the tables');
