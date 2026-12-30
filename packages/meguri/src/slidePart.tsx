@@ -5,7 +5,7 @@ import { SLIDE_LAYOUTS, slideSizeOf } from '@meguri-dev/core/internal';
 
 import { LayoutIcon } from '#icons';
 import { useEffect, useRef } from '#jsx';
-import { Menu, MenuItem, Muted, TextArea } from '#najimu-ui';
+import { Heading, Menu, MenuItem, Muted, TextArea } from '#najimu-ui';
 
 import { TurnsPart } from './enterPart';
 import { valueOf, type FieldEvent } from './events';
@@ -23,7 +23,9 @@ export function SlidePart({ editor, commands, words }: PanelProps & { commands: 
   return (
     <>
       <section className={s['part']} aria-label={words.slide}>
-        <h3 className={s['title']}>{words.slide}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.slide}
+        </Heading>
         <ChooseRow
           label={words.slideSize}
           value={size ?? 'other'}
@@ -68,7 +70,9 @@ function NotesPart({ editor, commands, words }: PanelProps & { commands: Command
   }, [notes]);
   return (
     <section ref={ref} className={s['part']} aria-label={words.notes}>
-      <h3 className={s['title']}>{words.notes}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.notes}
+      </Heading>
       <TextArea
         aria-label={words.notes}
         rows={4}

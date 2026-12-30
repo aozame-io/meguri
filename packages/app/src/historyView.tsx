@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { Button, Empty, Notice, SegmentedControl } from '@najimu/ui/preact';
+import { Button, Empty, Heading, Notice, SegmentedControl } from '@najimu/ui/preact';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, type Diagram } from 'meguri/preact';
 
@@ -40,7 +40,9 @@ function Times({ versions, chosen, language, words, onChoose }: TimesProps) {
     <>
       {daysOf(versions, language).map(([day, those]) => (
         <section key={day} aria-label={day}>
-          <h2 className={s['day']}>{day}</h2>
+          <Heading level={2} className={s['day']}>
+            {day}
+          </Heading>
           <ul className={s['times']}>
             {those.map(({ key, time, reason }) => (
               <li key={key}>
@@ -125,7 +127,7 @@ export function HistoryView({ language, name, session, title }: HistoryViewProps
         <Button ref={backRef} size="s" onClick={() => session.lay(undefined)}>
           {words.backToDrawing}
         </Button>
-        <h1 className={s['title']}>{`${name}: ${title}`}</h1>
+        <Heading level={1} className={s['title']}>{`${name}: ${title}`}</Heading>
         {versions.length === 0 ? null : (
           <>
             <SegmentedControl<Way>

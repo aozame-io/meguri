@@ -14,7 +14,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { PlusIcon } from '#icons';
-import { ToolButton } from '#najimu-ui';
+import { Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
@@ -116,7 +116,9 @@ export function EffectsPart({
   return (
     <section className={s['part']} aria-label={words.effects}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.effects}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.effects}
+        </Heading>
         {effects.length >= MOST_EFFECTS ? null : (
           <ToolButton
             icon={<PlusIcon />}

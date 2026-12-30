@@ -4,7 +4,7 @@ import type { Commands, Editor } from '@meguri-dev/core';
 import type { Change } from '@meguri-dev/core/internal';
 
 import { useRef, useState } from '#jsx';
-import { Button, Muted, Notice, Tool } from '#najimu-ui';
+import { Button, Heading, Muted, Notice, Tool } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { OPENED, openedFile, type Failure } from './downloads';
@@ -37,7 +37,9 @@ export function ComparePart({
   };
   return (
     <section className={s['part']} aria-label={words.compare}>
-      <h3 className={s['title']}>{words.compare}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.compare}
+      </Heading>
       {changes === undefined ? (
         <Muted>{words.compareHint}</Muted>
       ) : (
