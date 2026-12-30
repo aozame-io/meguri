@@ -1,4 +1,5 @@
 /** Makes a table that was drawn freely what it was before, with all that it says by now. */
+import { NO_THING } from '../brands';
 import { add } from '../canvas/geometry';
 import { rowsOf } from '../database/tables';
 import { broken, type Measure } from '../draw/text';
@@ -39,7 +40,7 @@ export function freedRow(row: Shape, home: Shape | undefined): Shape {
   const before = shapeBefore(row);
   if (before === undefined) return { ...row, means: undefined };
   const { thing: was, said } = before;
-  const made = newRow('', '', 0).textLook;
+  const made = newRow(NO_THING, '', 0).textLook;
   const isInside = home === undefined || was.parent !== undefined;
   return {
     ...row,
@@ -49,7 +50,7 @@ export function freedRow(row: Shape, home: Shape | undefined): Shape {
       home === undefined ? row.box : isInside ? was.box : { ...was.box, ...add(was.box, home.box) },
     rotation: was.rotation,
     text: isSaid(plain(row.text), said) ? was.text : row.text,
-    look: followed(row.look, newRow('', '', 0).look, was.look),
+    look: followed(row.look, newRow(NO_THING, '', 0).look, was.look),
     textLook: followed(row.textLook, made, was.textLook),
     means: undefined,
   };
@@ -58,7 +59,7 @@ export function freedRow(row: Shape, home: Shape | undefined): Shape {
 /** For a table whose shape is not known any more: a box with its texts. */
 function boxOf(table: Shape): Freed {
   const thing: Shape = {
-    ...newShape('rectangle', '', table.box),
+    ...newShape('rectangle', NO_THING, table.box),
     look: table.look,
   };
   return { thing, said: '', others: [], rows: [] };

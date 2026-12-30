@@ -1,4 +1,5 @@
 /** How a copy goes from one variant of its component to another: the things that stand for the same become each other. */
+import type { ThingId } from '../brands';
 import type { Page, Thing } from '../model';
 import { familyOf, withInner } from '../shapes/place';
 import { patched } from './edits';
@@ -26,7 +27,7 @@ export function originIn(diagram: Pages): (thing: Thing) => Main | undefined {
 }
 
 /** The copy as a direct one of its component, with what lies in it. */
-function direct(page: Page, copy: string, main: Main, diagram: Pages): Page {
+function direct(page: Page, copy: ThingId, main: Main, diagram: Pages): Page {
   const parts = new Map(
     mainsOf(diagram).flatMap((one) => one.things.map((part) => [part.id, part])),
   );
@@ -41,9 +42,9 @@ function direct(page: Page, copy: string, main: Main, diagram: Pages): Page {
   return next;
 }
 
-export const roleOf = ({ id, role }: Thing): string => role ?? id;
+export const roleOf = ({ id, role }: Thing): ThingId => role ?? id;
 /** One variant as if its things were those of the other that stand for the same. */
-function seenAs(from: Main, to: Main): { main: Main; idOf: (id: string) => string } {
+function seenAs(from: Main, to: Main): { main: Main; idOf: (id: ThingId) => ThingId } {
   const known = new Map(
     to.things
       .slice(1)
@@ -58,8 +59,8 @@ function seenAs(from: Main, to: Main): { main: Main; idOf: (id: string) => strin
     // Each stands for one, though something in a variant may have been copied there
     known.delete(roleOf(thing));
   });
-  const idOf = (id: string): string => ids.get(id) ?? id;
-  const maybe = (id: string | undefined): string | undefined =>
+  const idOf = (id: ThingId): ThingId => ids.get(id) ?? id;
+  const maybe = (id: ThingId | undefined): ThingId | undefined =>
     id === undefined ? undefined : idOf(id);
   const seen = (thing: Thing): Thing => {
     const common = { id: idOf(thing.id), parent: maybe(thing.parent) };
@@ -80,7 +81,7 @@ function seenAs(from: Main, to: Main): { main: Main; idOf: (id: string) => strin
 /** The page with a copy of one variant made one of another. What was changed in the copy stays as it is. */
 export function switched(
   before: Page,
-  copy: string,
+  copy: ThingId,
   { diagram, from, to }: { diagram: Pages; from: Main; to: Main },
 ): Page {
   const page = direct(before, copy, from, diagram);

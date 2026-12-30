@@ -1,4 +1,3 @@
-/** What a page does by itself while it is presented. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
@@ -12,6 +11,8 @@ import type { Opening } from '../src/opening';
 import { createPresenter } from '../src/play/presenter';
 import { endAll, linkOf, open, until } from './actingLink';
 import { hostOf, withPlaces } from './handSamples';
+/** What a page does by itself while it is presented. */
+import { thingId } from './ids';
 import { pageOf, shape } from './playSamples';
 
 setupDom();
@@ -58,7 +59,10 @@ describe('the steps of a page', () => {
   });
   test('go on in the presentation, and end with it', () => {
     const restore = withPlaces();
-    const page = { ...pageOf(shape('a', 0), shape('b', 300)), opening: { link: linkOf(HIDE) } };
+    const page = {
+      ...pageOf(shape(thingId('a'), 0), shape(thingId('b'), 300)),
+      opening: { link: linkOf(HIDE) },
+    };
     const presenter = createPresenter(hostOf(), { diagram: { pages: [page], kept: undefined } });
     const { editor } = presenter.stage;
     expect(editor.seen().things.find(({ id }) => id === 'a')?.hidden).toBe(true);
@@ -100,7 +104,7 @@ describe('in a file', () => {
   });
   test('of our own', () => {
     const opening: Opening = { link: linkOf(...steps), off: true };
-    const diagram = { pages: [{ ...pageOf(shape('a', 0)), opening }], kept: undefined };
+    const diagram = { pages: [{ ...pageOf(shape(thingId('a'), 0)), opening }], kept: undefined };
     expect(readOwn(JSON.parse(writeOwn(diagram))).pages[0]?.opening).toEqual(opening);
   });
 });

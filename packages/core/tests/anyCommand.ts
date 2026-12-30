@@ -7,6 +7,7 @@ import { TONE_WAYS } from '../src/tone';
 import { DATA_DOINGS } from './anyDataTable';
 import { ORDER_DOINGS } from './anyOrder';
 import { by, idIn, isYes, point, roomy, type Doing } from './chances';
+import { thingId } from './ids';
 
 export type { Chance } from './chances';
 
@@ -34,7 +35,9 @@ const TEXTS = [
 const choose: Doing = ({ editor, things }, { pick, number }) => {
   const ids = things().flatMap(({ kind, id }) => (kind === 'layer' ? [] : [id]));
   editor.select(
-    [...new Set(Array.from({ length: number(1, 3) }, () => pick(ids) ?? ''))].filter(Boolean),
+    [...new Set(Array.from({ length: number(1, 3) }, () => thingId(pick(ids) ?? '')))].filter(
+      Boolean,
+    ),
   );
 };
 
@@ -117,7 +120,7 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   reform: ({ commands }, { pick }) => commands.reform(pick(FORMS) ?? ''),
   writeOnLine: ({ commands, lines }, { pick }) =>
     commands.writeOnLine(
-      pick(lines())?.id ?? '',
+      thingId(pick(lines())?.id ?? ''),
       pick(['start', 'middle', 'end'] as const) ?? 'middle',
     ),
   divideForms: (told) => (roomy(told) ? told.commands.divideForms() : undefined),
@@ -157,7 +160,8 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   selectKind: ({ commands }, { pick }) =>
     commands.selectKind(pick(['shape', 'line'] as const) ?? 'shape'),
   flip: ({ commands }, { pick }) => commands.flip(pick(['x', 'y'] as const) ?? 'x'),
-  chooseEntry: (told, chance) => told.commands.chooseEntry(idIn(told, chance), isYes(chance)),
+  chooseEntry: (told, chance) =>
+    told.commands.chooseEntry(thingId(idIn(told, chance)), isYes(chance)),
   putEntry: (told, chance) =>
     told.commands.putEntry(
       idIn(told, chance),
@@ -166,11 +170,11 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   nameEntry: (told, chance) =>
     told.commands.nameEntry(idIn(told, chance), chance.pick(['', 'A', 'B <b>']) ?? ''),
   moveEntry: (told, chance) =>
-    told.commands.moveEntry(idIn(told, chance), {
-      id: idIn(told, chance),
+    told.commands.moveEntry(thingId(idIn(told, chance)), {
+      id: thingId(idIn(told, chance)),
       where: chance.pick(['before', 'after', 'inside'] as const) ?? 'inside',
     }),
-  stepEntry: (told, chance) => told.commands.stepEntry(idIn(told, chance), by(chance)),
+  stepEntry: (told, chance) => told.commands.stepEntry(thingId(idIn(told, chance)), by(chance)),
   duplicatePage: ({ editor, commands }) =>
     editor.diagram().pages.length < 4 && commands.duplicatePage('Again'),
   movePage: ({ commands }, chance) => commands.movePage(by(chance)),

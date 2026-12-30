@@ -1,6 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, DataTable, Editor, Line } from '@meguri-dev/core';
+import {
+  type Commands,
+  type DataTable,
+  type Editor,
+  type Line,
+  ThingId,
+  sure,
+} from '@meguri-dev/core';
 import { arrowOf, databaseIn, keyOfArrow, withLine } from '@meguri-dev/core/internal';
 
 import { TrashIcon } from '#icons';
@@ -72,7 +79,7 @@ export function RelationPart({ editor, commands, words, line }: RelationProps) {
               ...(column === undefined ? [['', words.noTable] as const] : []),
               ...child.columns.map((one) => [one.id, titleOf(one)] as const),
             ]}
-            onChange={(id) => commands.referBy(id)}
+            onChange={(id) => commands.referBy(sure(ThingId, id))}
           />
           {column === undefined ? null : (
             <>

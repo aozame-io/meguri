@@ -2,6 +2,7 @@
  * Pictures that somebody else drew, such as the logos of a cloud, with the groups that go around them and drawings to
  * begin with. An app gives the editor such a set. It is read when the reader first looks into it.
  */
+import type { ThingId } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import { newLine, newShape } from './file/fresh';
 import { endAt, richOf, type Line, type Shape, type Thing } from './model';
@@ -100,7 +101,7 @@ const DASHES = { dashed: [6, 4], dotted: [2, 3] } as const;
 
 /** It stays that color on dark paper, where others get another lightness. */
 const staying = (color: string) => ({ darks: { [color]: color } });
-function iconShape({ image, label, name, back }: SetIcon, parent: string, at: Point): Shape {
+function iconShape({ image, label, name, back }: SetIcon, parent: ThingId, at: Point): Shape {
   const box = { x: at.x, y: at.y, width: ICON, height: ICON };
   const shape = { ...newShape('image', parent, box), text: richOf(label ?? name), image };
   return back === undefined
@@ -108,7 +109,7 @@ function iconShape({ image, label, name, back }: SetIcon, parent: string, at: Po
     : { ...shape, ...staying(back), look: { ...shape.look, fill: back } };
 }
 
-function frameShape(frame: SetFrame, parent: string, box: Box): Shape {
+function frameShape(frame: SetFrame, parent: ThingId, box: Box): Shape {
   const { name, color, edge, fill, image, stays } = frame;
   const shape = newShape('rectangle', parent, box);
   const left = image === undefined ? 10 : CORNER + 14;
@@ -132,9 +133,9 @@ function frameShape(frame: SetFrame, parent: string, box: Box): Shape {
   };
 }
 
-type Place = { readonly layer: string; readonly route: Line['route'] };
+type Place = { readonly layer: ThingId; readonly route: Line['route'] };
 function planThings(plan: SetPlan, parts: readonly SetPart[], { layer, route }: Place): Thing[] {
-  const ids = new Map<string, string>();
+  const ids = new Map<string, ThingId>();
   const shapes = plan.things.flatMap((planned): Shape[] => {
     const { of, id = of, x, y, label } = planned;
     const part = parts.find((one) => one.id === of);

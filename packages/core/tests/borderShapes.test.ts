@@ -16,18 +16,19 @@ import { withRadii } from '../src/shapes/corners';
 import { CORNER_SMOOTH } from '../src/shapes/form';
 import { closed, flattened, rounded } from '../src/shapes/path';
 import { NO_STYLES } from '../src/style';
+import { thingId } from './ids';
 
 const BOX = { x: 0, y: 0, width: 200, height: 100 };
 const page = newPage('One');
 const shaped = (look: Partial<Look>, kind = 'rectangle'): Shape => {
-  const made = newShape(kind, page.things[0]?.id ?? '', BOX);
-  return { ...made, id: 'a', look: { ...made.look, stroke: '#3a5a98', ...look } };
+  const made = newShape(kind, thingId(page.things[0]?.id ?? ''), BOX);
+  return { ...made, id: thingId('a'), look: { ...made.look, stroke: '#3a5a98', ...look } };
 };
 const pageOf = (shape: Shape): Page => ({ ...page, things: [...page.things, shape] });
 const diagramOf = (shape: Shape): Diagram => ({ ...newDiagram(), pages: [pageOf(shape)] });
 const cssOf = (shape: Shape): string => {
   const scene = sceneOf(pageOf(shape), { measure: guessed, live: false });
-  const placed = scene.placed.get('a');
+  const placed = scene.placed.get(thingId('a'));
   if (placed === undefined) throw new Error('not placed');
   return cssOfShape(placed, { family: scene.family, styles: NO_STYLES });
 };

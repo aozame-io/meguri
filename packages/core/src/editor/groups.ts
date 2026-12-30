@@ -1,4 +1,5 @@
 /** Several things made one that moves as a whole, and taken apart again. Nothing moves on the sheet by either. */
+import type { ThingId } from '../brands';
 import {
   add,
   boxAround,
@@ -62,10 +63,10 @@ export function refitted(page: Page, id: string): Page {
   return { ...page, things };
 }
 
-type Outcome = { page: Page; ids: string[] };
+type Outcome = { page: Page; ids: ThingId[] };
 
 /** Puts things in a group, in `layer` when they come from several places, in front of the one of them that was in front. Fewer than two make none. */
-export function grouped(page: Page, ids: readonly string[], layer: string): Outcome | undefined {
+export function grouped(page: Page, ids: readonly ThingId[], layer: ThingId): Outcome | undefined {
   const family = familyOf(page.things);
   const top = new Set(topmost(page, ids));
   const mine = page.things.filter(
@@ -88,7 +89,7 @@ export function grouped(page: Page, ids: readonly string[], layer: string): Outc
   const group = newShape('group', stays ? parent : layer, box);
   const by = minus(ZERO, box);
   const inside = new Map(
-    loose.map((thing): [string, Thing] => {
+    loose.map((thing): [ThingId, Thing] => {
       const put = { parent: group.id };
       if (thing.kind === 'line') return [thing.id, { ...shiftedLine(thing, by), ...put }];
       if (thing.kind === 'layer') return [thing.id, thing];
@@ -159,9 +160,9 @@ export const isGroup = (thing: Thing | undefined): thing is Shape =>
   thing?.kind === 'shape' && thing.shape === 'group' && thing.placed === undefined;
 
 /** Takes the groups among the things apart, one level of each. */
-export function ungrouped(page: Page, ids: readonly string[]): Outcome | undefined {
+export function ungrouped(page: Page, ids: readonly ThingId[]): Outcome | undefined {
   let next = page;
-  const chosen: string[] = [];
+  const chosen: ThingId[] = [];
   ids.forEach((id) => {
     const thing = familyOf(next.things).byId.get(id);
     if (isGroup(thing)) {

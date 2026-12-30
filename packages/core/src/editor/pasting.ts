@@ -1,4 +1,5 @@
 /** Where things go that are pasted without a point: into what is chosen, at the place that they had in their own frame. */
+import { NO_THING, type ThingId } from '../brands';
 import { middle, minus, overlaps, type Point } from '../canvas/geometry';
 import { onGrid } from '../canvas/grid';
 import type { Thing } from '../model';
@@ -13,7 +14,7 @@ import { behindInStack, slotted } from './stacks';
 
 type PastingOptions = Pick<AddingOptions, 'put' | 'bring' | 'sight'> & {
   /** Whether a component with that id is in the drawing. */
-  isMain: (id: string) => boolean;
+  isMain: (id: ThingId) => boolean;
 };
 
 const isScreen = (thing: Thing): boolean =>
@@ -26,7 +27,7 @@ export const pasteInto =
     const scene = editor.scene();
     const { family, placed } = scene;
     const inside = new Set(things.map(({ id }) => id));
-    const tops = things.filter(({ parent }) => !inside.has(parent ?? ''));
+    const tops = things.filter(({ parent }) => !inside.has(parent ?? NO_THING));
     /** Those that they were copied from, where they are on this page. */
     const known = tops.flatMap(({ id }) => family.byId.get(id) ?? []);
     const copy = copiedInto(page, things, { x: 0, y: 0 }, editor.layer(), isMain);
@@ -42,7 +43,8 @@ export const pasteInto =
     if (isAside) {
       const last = scene.order.findLast((thing) => isFrame(family, thing));
       const beside =
-        editor.bounds(known.length === 0 ? [last?.id ?? ''] : known.map(({ id }) => id)) ?? box;
+        editor.bounds(known.length === 0 ? [last?.id ?? NO_THING] : known.map(({ id }) => id)) ??
+        box;
       const by = asideOf(scene, beside, box, page.grid ? page.gridSize : 0);
       put({ page: namedApart(moved(copy.page, copy.ids, by), copy.ids), ids: copy.ids });
       bring(copy.ids);
@@ -50,7 +52,7 @@ export const pasteInto =
     }
 
     const home = chosenHome(editor, inside);
-    const from = placed.get(known[0]?.parent ?? '');
+    const from = placed.get(known[0]?.parent ?? NO_THING);
     /** The corner that they get, before others that stand just there. */
     const corner = (): Point => {
       const was = known.length > 0 && home?.shape.id === from?.shape.id;

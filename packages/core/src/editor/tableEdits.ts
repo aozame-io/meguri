@@ -1,4 +1,5 @@
 /** Edits of tables: more and fewer rows and columns, others in their place, and cells made one. */
+import { NO_THING, type ThingId } from '../brands';
 import { newId } from '../id';
 import type { Page, Shape, Thing } from '../model';
 import { familyOf, type Family } from '../shapes/place';
@@ -69,14 +70,14 @@ export function partOf(page: Page, ids: readonly string[]): Part | undefined {
 }
 
 /** The visible cells of a part, by their ids. */
-export const cellsIn = ({ grid, row, column }: Part): string[] =>
+export const cellsIn = ({ grid, row, column }: Part): ThingId[] =>
   grid.rows
     .slice(row[0], row[1] + 1)
     .flatMap((_, i) => (grid.cells[row[0] + i] ?? []).slice(column[0], column[1] + 1))
     .flatMap((cell) => (cell.hidden ? [] : [cell.id]));
 
 /** An empty one that looks like another. */
-const emptyLike = (cell: Shape, parent: string): Shape => ({
+const emptyLike = (cell: Shape, parent: ThingId): Shape => ({
   ...withSpan(cell, 1, 1),
   id: newId(),
   parent,
@@ -136,7 +137,7 @@ export function withLine(
     const fresh = new Map(
       grid.cells.flatMap((cells): [string, Shape[]][] => {
         const cell = cells[like] ?? cells.at(-1);
-        return cell === undefined ? [] : [[cell.id, [emptyLike(cell, cell.parent ?? '')]]];
+        return cell === undefined ? [] : [[cell.id, [emptyLike(cell, cell.parent ?? NO_THING)]]];
       }),
     );
     return besides(next, fresh, !isLast);
@@ -228,13 +229,13 @@ export function movedLines(page: Page, part: Part, axis: TableAxis, by: 1 | -1):
 }
 
 /** The ids with the table in place of its rows and cells: what moves, is copied or put in order goes as a whole. */
-export function wholeTables(family: Family, ids: readonly string[]): string[] {
+export function wholeTables(family: Family, ids: readonly ThingId[]): ThingId[] {
   const all = ids.map((id) => spotOf(family, family.byId.get(id))?.grid.table.id ?? id);
   return [...new Set(all)];
 }
 
 /** Takes things away; of cells and rows only their texts. */
-export function cleared(page: Page, ids: readonly string[]): Page {
+export function cleared(page: Page, ids: readonly ThingId[]): Page {
   const family = familyOf(page.things);
   const parts = ids.filter((id) => spotOf(family, family.byId.get(id)) !== undefined);
   const others = ids.filter((id) => !parts.includes(id));
@@ -244,5 +245,5 @@ export function cleared(page: Page, ids: readonly string[]): Page {
   return removed(empty, others);
 }
 /** The cells among them, which stay when their texts are taken away. */
-export const cellsAmong = (family: Family, ids: readonly string[]): string[] =>
+export const cellsAmong = (family: Family, ids: readonly ThingId[]): ThingId[] =>
   ids.filter((id) => spotOf(family, family.byId.get(id)) !== undefined);

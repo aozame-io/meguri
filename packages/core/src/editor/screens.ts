@@ -6,6 +6,7 @@
  * chosen, moved and resized as any shape. Only the one that is in use takes the pointer and the keys itself.
  */
 import { datumOf, withDatum } from '../about';
+import type { ThingId } from '../brands';
 import type { Size, View } from '../canvas/view';
 import { catalogOf, propsOf, propsTextOf } from '../catalog/placed';
 import { storySize } from '../catalog/storySize';
@@ -65,7 +66,7 @@ const reasonOf = ({ data }: Shape): string =>
 export type ScreenLayer = {
   draw: (scene: Scene, view: View, screen: Size) => void;
   /** Lets the pointer and the keys into the screen of that shape; with `undefined` into none. `false` when it shows none. */
-  enter: (id: string | undefined) => boolean;
+  enter: (id: ThingId | undefined) => boolean;
   used: () => string | undefined;
   /** Asks again for those that the app had nothing for, and for all that are from this catalog. */
   renew: (catalog?: string) => void;
@@ -95,8 +96,8 @@ export function createScreens(
   const drawFront = createFront(layer);
   const fitting = createFitting(editor, onUse);
   const heights = stepContent && createFieldHeights(editor, onUse);
-  const shown = new Map<string, Shown>();
-  let used: string | undefined;
+  const shown = new Map<ThingId, Shown>();
+  let used: ThingId | undefined;
   const stop = new AbortController();
 
   const saying = (reason: string): HTMLElement => {
@@ -111,7 +112,7 @@ export function createScreens(
     void start(video);
     return video;
   };
-  const add = (id: string, name: string, shape: Shape, reason?: string): Shown => {
+  const add = (id: ThingId, name: string, shape: Shape, reason?: string): Shown => {
     const [catalog, props] = [catalogOf(shape), propsOf(shape)];
     let tell: Shown['tell'];
     const ask: ScreenAsk = {
@@ -146,14 +147,14 @@ export function createScreens(
     shown.set(id, now);
     return now;
   };
-  const drop = (id: string): void => {
+  const drop = (id: ThingId): void => {
     const place = shown.get(id)?.place;
     if (place?.firstElementChild) heights?.leave(place.firstElementChild);
     place?.remove();
     shown.delete(id);
     if (used === id) used = undefined;
   };
-  const enter = (id: string | undefined): boolean => {
+  const enter = (id: ThingId | undefined): boolean => {
     const wanted = id === undefined ? undefined : shown.get(id);
     const next = wanted?.isReason === true ? undefined : wanted?.place;
     if (id !== undefined && next === undefined) return false;

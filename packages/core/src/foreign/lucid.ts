@@ -1,4 +1,5 @@
 /** Opens the table that Lucidchart saves of a document (“Export”, “CSV of shape data”). It has no places: all is laid out here. */
+import { NO_THING } from '../brands';
 import { newPage, type Diagram, type Page } from '../model';
 import { readCsv, type Row } from '../written/csvText';
 import type { SketchEdge, SketchGroup, SketchNode } from '../written/sketch';
@@ -87,7 +88,7 @@ function pageOf(rows: readonly Row[], name: string): Page {
       ? [{ from, to, label: textOf(row), start: head('source'), end: head('destination') }]
       : [];
   });
-  const home = { layer: page.things[0]?.id ?? '', route: 'around' } as const;
+  const home = { layer: page.things[0]?.id ?? NO_THING, route: 'around' } as const;
   const drawn = thingsOf({ nodes, groups, edges, direction: 'down' }, home);
   return { ...page, things: [...page.things, ...drawn] };
 }

@@ -1,6 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Deed, Shape, Styles, Worth } from '@meguri-dev/core';
+import {
+  type Commands,
+  type Deed,
+  type Shape,
+  type Styles,
+  type Worth,
+  ThingId,
+  sure,
+} from '@meguri-dev/core';
 import {
   DEEDS,
   filmsFrom,
@@ -210,7 +218,7 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
             ['', words.leadsNowhere],
             ...screens.map(({ id, name }) => [id, name] as const),
           ]}
-          onChange={(to) => leadTo(editor, shape.id, to === '' ? undefined : to)}
+          onChange={(to) => leadTo(editor, shape.id, to === '' ? undefined : sure(ThingId, to))}
         />
       )}
       {deeds.length === 0 ? <Muted>{words.noDeeds}</Muted> : null}

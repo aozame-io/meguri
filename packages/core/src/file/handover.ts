@@ -2,7 +2,7 @@
 import { soundNote, TELLS, type Handed, type Measured, type Note } from '../handover';
 import { extraIn, withExtraIn } from './extras';
 import { heard, said, type Find } from './find';
-import { flag, list, oneOf, partsOf, string, type Read } from './values';
+import { flag, list, oneOf, partsOf, string, thingId, type Read } from './values';
 import type { XmlElement } from './xml';
 
 const READY = 'meguriReady';
@@ -42,7 +42,7 @@ export const handedIn = ({ ready, note }: Handed): Record<string, string | undef
 
 const readMeasured: Read<Measured> = (value, at) => {
   const { need } = partsOf(value, at);
-  return { from: need('from', string), to: need('to', string) };
+  return { from: need('from', thingId), to: need('to', thingId) };
 };
 export const readMeasures: Read<readonly Measured[]> = list(readMeasured);
 export const measuresIn = (around: XmlElement | undefined): readonly Measured[] | undefined =>

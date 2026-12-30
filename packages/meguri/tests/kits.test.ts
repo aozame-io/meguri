@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { PageId, sure } from '../../core/src/brands';
 import { writeDiagram } from '../../core/src/file/open';
 import { newDiagram, newPage, richOf, type Diagram } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, click, open, press, said, thing, thingsOf } from './editorStage';
 
@@ -15,10 +16,10 @@ afterEach(clear);
 const LIST = '[aria-label="Kits"]';
 /** A drawing with one component, and a color that it goes by. */
 const parts = (color: string, words = 'Buy'): Diagram => {
-  const { look } = made('look', [80, 40]);
+  const { look } = made(thingId('look'), [80, 40]);
   const diagram = drawing([
-    made('buy', [80, 40], {
-      parent: 'layer',
+    made(thingId('buy'), [80, 40], {
+      parent: thingId('layer'),
       text: richOf(words),
       component: { name: 'Button' },
       look: { ...look, fill: color },
@@ -66,7 +67,7 @@ test('a component of the app comes with its kit, and follows the next version wh
 });
 test('styles of a kit can be taken without its components, and chosen for a shape', async () => {
   const editor = await open({
-    defaultDiagram: drawing([made('a', [80, 40], { parent: 'layer' })]),
+    defaultDiagram: drawing([made(thingId('a'), [80, 40], { parent: thingId('layer') })]),
     kits: [{ id: 'team', name: 'Team', diagram: parts('#ff0000') }],
   });
   await click('Use the styles of “Team”');

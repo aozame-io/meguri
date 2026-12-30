@@ -1,7 +1,9 @@
 /** One screen becomes another: what lies in frames, and the lines between things. */
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import type { Line, Shape } from '../src/model';
+import { thingId } from './ids';
 import { says, way } from './morphSamples';
 import { line } from './playSamples';
 
@@ -11,14 +13,14 @@ describe('what lies in something', () => {
     name: 'card',
     container: true,
   });
-  const within = (id: string, parent: string, [x, y]: readonly [number, number]): Shape =>
+  const within = (id: string, parent: ThingId, [x, y]: readonly [number, number]): Shape =>
     says(id, [0, 0], 'Tea', { parent, box: { x, y, width: 20, height: 10 } });
   test('goes along with that', () => {
     const { boxAt } = way([
       frame('a', 20, 20),
-      within('b', 'a', [5, 5]),
+      within('b', thingId('a'), [5, 5]),
       frame('A', 420, 220),
-      within('B', 'A', [25, 5]),
+      within('B', thingId('A'), [25, 5]),
     ]);
     expect(boxAt('B', 0)).toMatchObject({ x: 25, y: 25 });
     expect(boxAt('B', 0.5)).toMatchObject({ x: 35, y: 125 });
@@ -29,7 +31,7 @@ describe('what lies in something', () => {
       frame('a', 20, 20),
       says('b', [100, 300], 'Tea', { box: { x: 100, y: 300, width: 20, height: 10 } }),
       frame('A', 420, 220),
-      within('B', 'A', [30, 10]),
+      within('B', thingId('A'), [30, 10]),
     ]);
     expect(boxAt('B', 0)).toMatchObject({ x: 100, y: 300 });
     expect(boxAt('B', 0.5)).toMatchObject({ x: 75, y: 265 });
@@ -38,7 +40,7 @@ describe('what lies in something', () => {
   test('and is only on the first screen, goes with it and fades', () => {
     const { boxAt, shapeAt } = way([
       frame('a', 20, 20),
-      within('b', 'a', [5, 5]),
+      within('b', thingId('a'), [5, 5]),
       frame('A', 420, 220),
     ]);
     expect(shapeAt('was b', 0.5)).toMatchObject({ parent: 'A', look: { opacity: 0.5 } });
@@ -51,7 +53,12 @@ describe('what lies in something', () => {
       scrolls: 'down',
     });
     const { boxAt } = way(
-      [list('a', 20), within('b', 'a', [5, 45]), list('A', 420), within('B', 'A', [5, 5])],
+      [
+        list('a', 20),
+        within('b', thingId('a'), [5, 45]),
+        list('A', 420),
+        within('B', thingId('A'), [5, 5]),
+      ],
       { scrolled: { a: { x: 0, y: 30 } } },
     );
     expect(boxAt('B', 0)).toMatchObject({ x: 25, y: 35 });

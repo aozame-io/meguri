@@ -10,6 +10,7 @@ import type { Line } from '../../core/src/model';
 import { prototypeOf } from '../../core/src/play/moves';
 import { drawnAlone } from '../../core/src/templates/drawnAlone';
 import { TEMPLATES } from '../../core/src/templates/templates';
+import { thingId, thingIds } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, press, thing, thingsOf, type Opened } from './editorStage';
 
@@ -59,10 +60,16 @@ describe('a press leads to', () => {
     expect(options).toEqual(['None', 'Second', 'Question']);
     await choose('two');
     const [line] = linesOf(editor);
-    expect([line?.from.thing, line?.to.thing, line?.passage]).toEqual(['go', 'two', undefined]);
+    expect([line?.from.thing, line?.to.thing, line?.passage]).toEqual([
+      thingId('go'),
+      thingId('two'),
+      undefined,
+    ]);
     expect(field().value).toBe('two');
     await choose('ask');
-    expect(linesOf(editor).map(({ id, to }) => [id, to.thing])).toEqual([[line?.id ?? '', 'ask']]);
+    expect(linesOf(editor).map(({ id, to }) => [id, to.thing])).toEqual([
+      thingIds(line?.id ?? '', 'ask'),
+    ]);
     await choose('');
     expect(linesOf(editor)).toEqual([]);
     expect(editor.edits()).toBe(3);
@@ -86,7 +93,7 @@ describe('the prototype to begin with', () => {
     if (page === undefined) throw new Error('no template');
     const { from, start: first } = prototypeOf(sceneOf(page, { measure: guessed, live: false }));
     const home = first() ?? '';
-    const ways = (id: string): string[] => from(id).map(({ to }) => to);
+    const ways = (id: string): string[] => from(thingId(id)).map(({ to }) => to);
     const [item = ''] = ways(home);
     const [back, ask = ''] = ways(item);
     expect(back).toBe(home);

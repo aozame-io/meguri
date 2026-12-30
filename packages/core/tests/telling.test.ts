@@ -7,6 +7,7 @@ import { newLine, newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { writeDrawio } from '../src/file/write';
 import { endAt, richOf } from '../src/model';
+import { thingId } from './ids';
 import { open, told } from './toldEditor';
 
 const FLOW = 'flowchart TD\n  a[Order] --> b[Pay]\n  b --> c[Ship]';
@@ -76,7 +77,7 @@ describe('what was made by hand', () => {
     const { editor, commands, shape, joins, texts, text } = told(FLOW);
     const group = commands.told()?.id ?? '';
     const box = { x: 300, y: 0, width: 80, height: 40 };
-    const note = { ...newShape('note', group, box), text: richOf('Mine') };
+    const note = { ...newShape('note', thingId(group), box), text: richOf('Mine') };
     const other = { ...newShape('rectangle', editor.layer(), box), text: richOf('Other') };
     const line = newLine(editor.layer(), endAt(other.id), endAt(shape('Pay').id), 'straight');
     editor.edit((page) => inserted(page, [note, other, line]));
@@ -92,7 +93,7 @@ describe('what was made by hand', () => {
     expect(commands.told()?.box).toMatchObject({ x: group?.x, y: group?.y });
     const { width, height } = shape('Order').box;
     expect(commands.told()?.box).toMatchObject({ width, height });
-    expect(editor.selection()).toEqual([commands.told()?.id ?? '']);
+    expect(editor.selection()).toEqual([thingId(commands.told()?.id ?? '')]);
   });
 });
 

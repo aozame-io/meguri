@@ -1,6 +1,7 @@
 /** Another form for a shape, what new things look like, and pictures of a part of the page. */
 import { expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
@@ -12,6 +13,7 @@ import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { plain, type Diagram, type Line, type Shape, type Thing } from '../src/model';
 import { diagramFromText } from '../src/written/written';
+import { thingId, thingIds } from './ids';
 import { cells, PAIR } from './samples';
 
 function open(diagram: Diagram) {
@@ -45,7 +47,7 @@ test('a shape takes another form and keeps its place, its text, its lines and it
   editor.edit((page) => withLook(page, ['a'], { fill: '#ff0000' }));
   const before = shape('a');
   const count = things().length;
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.reform('cylinder');
   expect(shape('a')).toMatchObject({ shape: 'cylinder', box: before.box, text: before.text });
   expect(shape('a').look.fill).toBe('#ff0000');
@@ -74,7 +76,7 @@ test('where the text stands goes with the form, unless it was put elsewhere', ()
 
 test('a rectangle becomes one with round corners and back, and a task of BPMN has its sign', async () => {
   const { editor, commands, shape } = open(await readDrawio(cells(PAIR)));
-  editor.select(['a', 'b']);
+  editor.select(thingIds('a', 'b'));
   commands.reform('roundedRectangle');
   expect(shape('b')).toMatchObject({ shape: 'rectangle', look: { rounded: true } });
   commands.reform('bpmnUserTask');
@@ -95,7 +97,7 @@ test('what holds others, texts and lines have no other form', async () => {
   expect(commands.canReform()).toBe(false);
   commands.reform('ellipse');
   expect(shape(chosen()).shape).toBe('swimlane');
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   expect(commands.canReform()).toBe(true);
   editor.set({ fixed: true });
   expect(commands.canReform()).toBe(false);
@@ -105,7 +107,7 @@ test('new shapes and lines look like the ones that were chosen for it, until tha
   const { editor, commands, shape, line, chosen, things } = open(await readDrawio(cells(PAIR)));
   editor.edit((page) => withLook(page, ['a', 'l'], { fill: '#ff0000', stroke: '#00ff00' }));
   editor.edit((page) => withTextLook(page, ['a'], { bold: true, align: 'right' }));
-  editor.select(['a', 'l']);
+  editor.select(thingIds('a', 'l'));
   expect(commands.hasStandard()).toBe(false);
   commands.setStandard();
   commands.addToMiddle('ellipse');
@@ -122,7 +124,7 @@ test('new shapes and lines look like the ones that were chosen for it, until tha
   expect(commands.canSetStandard()).toBe(false);
   editor.open(editor.diagram());
   expect(commands.hasStandard()).toBe(false);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.setStandard();
   commands.clearStandard();
   commands.addToMiddle('ellipse');
@@ -134,21 +136,21 @@ test('a picture has only what was asked for, with what lies in it, and is as lar
   const diagram = diagramFromText('flowchart LR\n  subgraph s\n    a --> b\n  end\n  b --> c');
   const things = diagram.pages[0]?.things ?? [];
   const idOf = (text: string): string => things.find((one) => plain(one.text) === text)?.id ?? '';
-  const drawn = (only?: readonly string[]): string => drawSvg(diagram, { only, measure: guessed });
+  const drawn = (only?: readonly ThingId[]): string => drawSvg(diagram, { only, measure: guessed });
   const widthOf = (svg: string): number => Number(/width="([\d.]+)"/u.exec(svg)?.[1]);
   const textsIn = (svg: string): string[] =>
     ['s', 'a', 'b', 'c'].filter((text) => svg.includes(`>${text}<`));
   expect(textsIn(drawn())).toEqual(['s', 'a', 'b', 'c']);
-  expect(textsIn(drawn([idOf('s')]))).toEqual(['s', 'a', 'b']);
-  expect(textsIn(drawn([idOf('c')]))).toEqual(['c']);
-  expect(widthOf(drawn([idOf('c')]))).toBeLessThan(widthOf(drawn([idOf('s')])));
+  expect(textsIn(drawn([thingId(idOf('s'))]))).toEqual(['s', 'a', 'b']);
+  expect(textsIn(drawn([thingId(idOf('c'))]))).toEqual(['c']);
+  expect(widthOf(drawn([thingId(idOf('c'))]))).toBeLessThan(widthOf(drawn([thingId(idOf('s'))])));
   expect(textsIn(drawn([]))).toEqual([]);
 });
 
 test('a text that does not wrap still does not in another form, after the file is opened again', async () => {
   const source = await readDrawio(cells(PAIR.replaceAll('whiteSpace=wrap;', '')));
   const { editor, commands, shape } = open(source);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.reform('cylinder');
   const again = await readDrawio(writeDrawio(editor.diagram()));
   const back = again.pages[0]?.things.find(({ id }) => id === 'a');

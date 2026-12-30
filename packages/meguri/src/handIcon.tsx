@@ -1,0 +1,33 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+/** What the icons of Najimu do not have. */
+const FORMS = {
+  freehand:
+    'M1.8 10.5C3 6 5.6 2.8 7 3.7c1.7 1.1-3 7.2-1.2 8.3 1.6 1 3.4-5 5-4.3 1.3.6-1 3.7.2 4.5.9.6 2-.4 3.2-1.7',
+  eraser:
+    'M6 13.5 2.6 10.1a1.2 1.2 0 0 1 0-1.7l5.8-5.8a1.2 1.2 0 0 1 1.7 0l3.3 3.3a1.2 1.2 0 0 1 0 1.7L7.5 13.5zM5.6 5.4l5 5M6 13.5h8',
+  lasso:
+    'M4.6 10.2C2.9 9.4 1.8 8.2 1.8 6.8c0-2.4 2.8-4.3 6.2-4.3s6.2 1.9 6.2 4.3-2.8 4.3-6.2 4.3c-.5 0-1 0-1.5-.1M6.5 11a1.4 1.4 0 1 1-2.6-.9 1.4 1.4 0 0 1 2.6.9zm-1 1.3c.2 1-.2 1.7-1.2 2.2',
+} as const;
+
+/** The tools that a hand draws with. */
+export function HandIcon({ of }: { of: keyof typeof FORMS }) {
+  return (
+    <svg
+      width="1em"
+      height="1em"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={FORMS[of]} />
+    </svg>
+  );
+}
+export function FreehandIcon() {
+  return <HandIcon of="freehand" />;
+}

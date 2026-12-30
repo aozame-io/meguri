@@ -2,6 +2,7 @@
  * What of a large drawing the browser has to know while the graphics card paints it: the things around the pointer. They lie unseen where
  * they are painted, so that the browser finds the one that is hit, with its cursor and its tooltip, as it does in a small drawing.
  */
+import type { ThingId } from '../brands';
 import type { Point } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import { reachOf, type Seen } from './sight';
@@ -11,7 +12,7 @@ const AROUND = 24;
 const KINDS = ['pointerdown', 'pointermove', 'dblclick', 'contextmenu'];
 
 /** Those of the things seen that are around the pointer, from the back to the front. */
-export function around(scene: Scene, { ids }: Seen, at: Point, scale: number): readonly string[] {
+export function around(scene: Scene, { ids }: Seen, at: Point, scale: number): readonly ThingId[] {
   const room = AROUND / scale;
   return [...ids].filter((id) => {
     const box = reachOf(scene, id);

@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { clear, key, open, press, thing } from './editorStage';
 
@@ -47,7 +48,7 @@ test('the open comments are copied together', async () => {
   const place = { x: 1, y: 0 };
   const said = { by: 'Mika', at: '2026-12-24T09:30:00.000Z', text: 'Larger', place, replies: [] };
   const comments = [
-    { ...said, id: 'one', on: 'a' },
+    { ...said, id: 'one', on: thingId('a') },
     { ...said, id: 'two', done: true },
   ];
   const pages = pair.pages.map((page) => ({ ...page, comments }));

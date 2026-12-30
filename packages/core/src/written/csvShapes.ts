@@ -1,4 +1,5 @@
 /** The shapes of the rows of a table with commas. They have no places yet. */
+import type { ThingId } from '../brands';
 import { broken, type Measure } from '../draw/text';
 import { heightOf } from '../draw/textLines';
 import { nameOfData } from '../file/about';
@@ -105,7 +106,7 @@ type RowShapes = {
   /** The rows that others lie in. */
   readonly holders: ReadonlySet<number>;
 };
-export function shapesOf(csv: Csv, layer: string): RowShapes {
+export function shapesOf(csv: Csv, layer: ThingId): RowShapes {
   const { rows, said, named } = csv;
   const find = finder(csv, [said('identity')]);
   const parentColumn = said('parent');

@@ -25,6 +25,7 @@ import {
   turnedAround,
 } from '../../packages/core/src/lines/bends';
 import { endAt, newDiagram, type Line, type Page } from '../../packages/core/src/model';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 const place = integer({ min: -300, max: 300 });
@@ -78,7 +79,7 @@ function drawn({ a, b, via, route }: Input): { page: Page; id: string } {
   return { page: { ...page, things: [...page.things, one, two, line] }, id: line.id };
 }
 function laidIn(page: Page, id: string) {
-  const laid = sceneOf(page, { measure: guessed, live: false }).lines.get(id);
+  const laid = sceneOf(page, { measure: guessed, live: false }).lines.get(thingId(id));
   if (laid === undefined) throw new Error('the line is gone');
   return laid;
 }
@@ -137,7 +138,7 @@ oracle<Input>({
     const texts = textPlace(points, input.to, 0);
     // A text that is a thing of its own on the line, as other programs write them
     const label = {
-      ...newShape('text', id, { ...texts.textBy, width: 40, height: 20 }),
+      ...newShape('text', thingId(id), { ...texts.textBy, width: 40, height: 20 }),
       placed: texts.textAt,
     };
     const own = withLine(page, [id], texts);

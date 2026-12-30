@@ -205,4 +205,5 @@ export const FORM_NAMES: readonly string[] = [
   'mxgraph.arrows2.quadArrow',
   'mxgraph.arrows2.triadArrow',
   ...MORE_FORM_NAMES,
+  'tie',
 ];

@@ -1,4 +1,5 @@
 /** What is on the drawing for whoever builds it: the sign of what is ready, notes, distances, and what has changed. */
+import type { ThingId } from '../brands';
 import { gapsBetween } from '../canvas/gaps';
 import { boxAround, type Box } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
@@ -13,12 +14,12 @@ import { wayMarks } from './gapMarks';
 import { glowMarks } from './glowMarks';
 
 /** Around a shape, on the screen. */
-function boxOn(scene: Scene, view: View, id: string): Box | undefined {
+function boxOn(scene: Scene, view: View, id: ThingId): Box | undefined {
   const placed = scene.placed.get(id);
   return placed && boxAround(cornersOn(placed).map((corner) => toScreen(view, corner)));
 }
 
-export function readyMarks(scene: Scene, view: View, seen: (id: string) => boolean): Mark[] {
+export function readyMarks(scene: Scene, view: View, seen: (id: ThingId) => boolean): Mark[] {
   if (view.scale < FAR / 2) return [];
   return scene.order.flatMap((thing) => {
     if (thing.kind !== 'shape' || thing.ready !== true || !seen(thing.id)) return [];
@@ -80,7 +81,7 @@ function noteRows({ text, tells }: Note, css: string, most: number): string[] {
 }
 
 /** The sign on a shape with a note, while the notes are not all on the drawing. A press on it opens the note. */
-export function noteSigns(scene: Scene, view: View, seen: (id: string) => boolean): Mark[] {
+export function noteSigns(scene: Scene, view: View, seen: (id: ThingId) => boolean): Mark[] {
   if (view.scale < FAR / 2) return [];
   return scene.order.flatMap((thing) => {
     if (thing.kind !== 'shape' || !seen(thing.id)) return [];
@@ -99,8 +100,8 @@ export function noteSigns(scene: Scene, view: View, seen: (id: string) => boolea
 }
 
 type Written = {
-  seen: (id: string) => boolean;
-  cssOf: (id: string) => string;
+  seen: (id: ThingId) => boolean;
+  cssOf: (id: ThingId) => string;
   most?: number;
   right?: number;
 };

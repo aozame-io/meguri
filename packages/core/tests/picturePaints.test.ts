@@ -11,6 +11,7 @@ import { soundPaints, type Paint } from '../src/paint';
 import { writeThing } from '../src/painter/flat';
 import type { Stamped } from '../src/painter/stamped';
 import { shapeBy } from '../src/shapes/larger';
+import { thingId } from './ids';
 
 const IMAGE = 'data:image/png;base64,iVBORw0K+/8=';
 const STOP = { at: 0, color: '#123456' };
@@ -18,13 +19,13 @@ const PICTURE: Paint = { as: 'picture', stops: [STOP], image: IMAGE, wide: 40, h
 const TILE: Paint = { ...PICTURE, fit: 'tile' };
 const page = newPage('One');
 const shape = (paints: readonly Paint[]) => {
-  const made = newShape('rectangle', page.things[0]?.id ?? '', {
+  const made = newShape('rectangle', thingId(page.things[0]?.id ?? ''), {
     x: 0,
     y: 0,
     width: 100,
     height: 50,
   });
-  return { ...made, id: 'a', look: { ...made.look, paints } };
+  return { ...made, id: thingId('a'), look: { ...made.look, paints } };
 };
 const holding = (...paints: Paint[]): Diagram => ({
   ...newDiagram(),

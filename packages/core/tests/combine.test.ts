@@ -10,6 +10,7 @@ import { combined, piecesIn } from '../src/shapes/combine';
 import { isInside, outlineOf } from '../src/shapes/inside';
 import { boundsOfWay, type Combine, COMBINES, pathOfWay, type Way } from '../src/shapes/knots';
 import { CLOSE, closed, curve, ellipse, jump, type Path } from '../src/shapes/path';
+import { thingIds } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const box = (x: number, y: number, width: number, height: number): Path =>
@@ -111,19 +112,19 @@ test('lines of the other shapes go to the one that is left', async () => {
     { measure: guessed, onChange: () => undefined, onDraw: () => undefined },
   );
   const commands = combineCommands(editor);
-  editor.select(['back', 'front', 'out']);
+  editor.select(thingIds('back', 'front', 'out'));
   expect(commands.canCombine()).toBe(false);
-  editor.select(['front', 'back']);
+  editor.select(thingIds('front', 'back'));
   expect(commands.combine('unite')).toBe(true);
   const things = editor.page().things.filter(({ kind }) => kind !== 'layer');
-  expect(things.map(({ id }) => id).toSorted()).toEqual(['back', 'far', 'out']);
+  expect(things.map(({ id }) => id).toSorted()).toEqual(thingIds('back', 'far', 'out'));
   expect(things.find(({ id }) => id === 'out')).toMatchObject({
     from: { thing: 'back' },
     to: { thing: 'far' },
   });
-  expect(editor.selection()).toEqual(['back']);
+  expect(editor.selection()).toEqual(thingIds('back'));
   // It stays turned, and reaches from the turned box to the right end of the ellipse
-  const { width = 0, x = 0 } = editor.bounds(['back']) ?? {};
+  const { width = 0, x = 0 } = editor.bounds(thingIds('back')) ?? {};
   expect(things.find(({ id }) => id === 'back')).toMatchObject({ rotation: 30 });
   expect(x + width).toBeGreaterThan(159.9);
 });

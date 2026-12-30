@@ -1,4 +1,5 @@
 /** The tables of a database among what is drawn. */
+import { NO_THING, type ThingId } from '../brands';
 import { databaseIn } from '../database/tables';
 import { around, withInner } from '../shapes/place';
 import type { Scope } from '../written/scribe';
@@ -12,7 +13,7 @@ export function tablesOn({ family, things }: Scope): Scope {
     return above?.id ?? id;
   });
   const all = withInner(family, tops);
-  const isIn = (id: string | undefined): boolean => all.has(id ?? '');
+  const isIn = (id: ThingId | undefined): boolean => all.has(id ?? NO_THING);
   return {
     family,
     things: things.filter(

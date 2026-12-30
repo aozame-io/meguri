@@ -36,6 +36,8 @@
   .meguri-canvas[data-tool="line"],
   .meguri-canvas[data-tool="pen"],
   .meguri-canvas[data-tool="freehand"],
+  .meguri-canvas[data-tool="eraser"],
+  .meguri-canvas[data-tool="lasso"],
   .meguri-canvas[data-tool="rectangle"],
   .meguri-canvas[data-tool="ellipse"],
   .meguri-canvas[data-tool="text"] {
@@ -219,6 +221,8 @@
   .meguri-canvas[data-tool="line"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="pen"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="freehand"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="eraser"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="lasso"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="rectangle"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="ellipse"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="text"] .meguri-paper [data-thing],
@@ -267,6 +271,7 @@
   .meguri-over [data-part="way"],
   .meguri-over [data-part="around"],
   .meguri-over [data-part="marquee"],
+  .meguri-over [data-part="lasso"],
   .meguri-over [data-part="guide"],
   .meguri-over [data-part="target"],
   .meguri-over [data-part="turn"] {
@@ -327,6 +332,15 @@
     stroke-dasharray: 4 3;
   }
 
+  .meguri-over [data-part="eraser"] {
+    opacity: 0.25;
+    fill: none;
+    stroke: var(--ink);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .meguri-over [data-part="lasso"],
   .meguri-over [data-part="marquee"] {
     fill: var(--ink);
     fill-opacity: 0.08;

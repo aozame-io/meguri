@@ -1,4 +1,5 @@
 /** What begins something while the screens are tried, what shapes do then, and when, in a file. diagrams.net keeps the words, which are our own. */
+import type { ThingId } from '../brands';
 import {
   CHECKS,
   CUES,
@@ -16,7 +17,7 @@ import {
   type Worth,
 } from '../trigger';
 import { heard, numberOf, said, type Find } from './find';
-import { number, oneOf, partsOf, string, type Read } from './values';
+import { idIn, number, oneOf, partsOf, string, thingId, type Read } from './values';
 
 const DEED = 'meguriDeeds';
 
@@ -79,7 +80,7 @@ type Does = Deed extends infer One
 const soundBy = (time: number): number =>
   Math.min(LONGEST_FILM, Math.max(-LONGEST_FILM, Math.round(time)));
 /** What is done, how far, and the video if it is a certain one. */
-function filmAct(how: FilmAct['how'], time: number, film: string | undefined): FilmAct {
+function filmAct(how: FilmAct['how'], time: number, film: ThingId | undefined): FilmAct {
   return {
     does: 'film',
     how,
@@ -92,7 +93,7 @@ function doesOf(text: string): Does | undefined {
   const [does, name, value, more] = text.trim().split(/\s+/u);
   if (does === 'film') {
     const how = FILM_ACTS.find((one) => one === name);
-    return how && filmAct(how, numberOf(value, 0), heard(more));
+    return how && filmAct(how, numberOf(value, 0), idIn(heard(more)));
   }
   const style = heard(name) ?? '';
   if (does === 'back') return { does };
@@ -181,7 +182,7 @@ export const readDeed: Read<Deed> = (value, at) => {
   if (does === 'mode') return { ...own, does, mode: get('mode', string, undefined) };
   if (does === 'film') {
     const how = need('how', oneOf(...FILM_ACTS));
-    return { ...own, ...filmAct(how, get('time', number, 0), get('film', string, undefined)) };
+    return { ...own, ...filmAct(how, get('time', number, 0), get('film', thingId, undefined)) };
   }
   const style = need('style', string);
   if (does === 'turn') return { ...own, does, style };

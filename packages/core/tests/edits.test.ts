@@ -19,6 +19,7 @@ import { placedAt, turnedTo } from '../src/editor/sizes';
 import { readDrawio } from '../src/file/read';
 import type { Diagram, Line, Page, Shape, Thing } from '../src/model';
 import { keptLook } from '../src/runs';
+import { thingId, thingIds } from './ids';
 import { cells, fileOf, PAIR, vertex } from './samples';
 
 const pageOf = (diagram: Diagram): Page => {
@@ -48,18 +49,20 @@ describe('moving', () => {
   test('in a turned group a thing still goes where the hand goes', async () => {
     const page = await read(TURNED);
     const options = { measure: guessed, live: false };
-    const before = sceneOf(page, options).placed.get('i')?.box;
-    const after = sceneOf(moved(page, ['i'], { x: 30, y: 0 }), options).placed.get('i')?.box;
+    const before = sceneOf(page, options).placed.get(thingId('i'))?.box;
+    const after = sceneOf(moved(page, thingIds('i'), { x: 30, y: 0 }), options).placed.get(
+      thingId('i'),
+    )?.box;
     expect((after?.x ?? 0) - (before?.x ?? 0)).toBeCloseTo(30);
     expect((after?.y ?? 0) - (before?.y ?? 0)).toBeCloseTo(0);
   });
   test('the points of a line go along only when both of its ends do', async () => {
     const page = withLine(await read(PAIR), ['l'], { via: [{ x: 200, y: 200 }] });
-    expect(get(moved(page, ['a'], { x: 10, y: 0 }), 'l')).toBe(get(page, 'l'));
-    expect(get(moved(page, ['a', 'b'], { x: 10, y: 0 }), 'l')).toMatchObject({
+    expect(get(moved(page, thingIds('a'), { x: 10, y: 0 }), 'l')).toBe(get(page, 'l'));
+    expect(get(moved(page, thingIds('a', 'b'), { x: 10, y: 0 }), 'l')).toMatchObject({
       via: [{ x: 210, y: 200 }],
     });
-    expect(moved(page, ['a'], { x: 0, y: 0 })).toBe(page);
+    expect(moved(page, thingIds('a'), { x: 0, y: 0 })).toBe(page);
   });
   test('to a place and a turn on the sheet, also from within a group', async () => {
     const page = await read(TURNED);
@@ -68,7 +71,7 @@ describe('moving', () => {
       ['i'],
       0,
     );
-    const placed = sceneOf(next, { measure: guessed, live: false }).placed.get('i');
+    const placed = sceneOf(next, { measure: guessed, live: false }).placed.get(thingId('i'));
     expect(placed?.box.x).toBeCloseTo(10);
     expect(placed?.box.y).toBeCloseTo(20);
     expect(placed?.rotation).toBe(0);
@@ -78,9 +81,9 @@ describe('moving', () => {
 describe('taking away and order', () => {
   test('a shape goes with what is in it and its lines, a line alone goes alone', async () => {
     const page = await read(PAIR + within('a', vertex('i', '', '', 'width="5" height="5"')));
-    expect(ids(removed(page, ['a']))).toEqual(['0', '1', 'b']);
-    expect(ids(removed(page, ['l']))).toEqual(['0', '1', 'a', 'b', 'i']);
-    expect(removed(page, ['nobody'])).toBe(page);
+    expect(ids(removed(page, thingIds('a')))).toEqual(['0', '1', 'b']);
+    expect(ids(removed(page, thingIds('l')))).toEqual(['0', '1', 'a', 'b', 'i']);
+    expect(removed(page, thingIds('nobody'))).toBe(page);
   });
   test('front, back, and one step', async () => {
     const page = await read(['a', 'b', 'c', 'd'].map((id) => vertex(id, '', '', '')).join(''));
@@ -95,14 +98,19 @@ describe('taking away and order', () => {
     const page = await read(
       '<mxCell id="top" parent="0"/><mxCell id="shut" parent="0" visible="0"/>',
     );
-    expect(layerOf(page)).toBe('top');
+    expect(layerOf(page)).toBe(thingId('top'));
   });
 });
 
 describe('copies', () => {
   test('two shapes come with the line between them, under new ids', async () => {
     const page = await read(PAIR);
-    const { page: next, ids: made } = copyOf(page, ['a', 'b'], { x: 10, y: 10 }, layerOf(page));
+    const { page: next, ids: made } = copyOf(
+      page,
+      thingIds('a', 'b'),
+      { x: 10, y: 10 },
+      layerOf(page),
+    );
     expect(next.things).toHaveLength(8);
     expect(new Set(ids(next)).size).toBe(8);
     const line = next.things.at(-1);
@@ -111,7 +119,7 @@ describe('copies', () => {
   });
   test('a line copied without its shapes stays where it was', async () => {
     const page = await read(PAIR);
-    const { page: next, ids: made } = copyOf(page, ['l'], { x: 0, y: 50 }, layerOf(page));
+    const { page: next, ids: made } = copyOf(page, thingIds('l'), { x: 0, y: 50 }, layerOf(page));
     const line = get(next, made[0] ?? '');
     expect(line).toMatchObject({
       from: { point: { x: 160, y: 120 } },
@@ -123,7 +131,12 @@ describe('copies', () => {
     const things = page.things.map((thing) =>
       thing.id === 'l' ? { ...thing, hidden: true } : thing,
     );
-    const { page: next, ids: made } = copyOf({ ...page, things }, ['l'], { x: 0, y: 50 }, '1');
+    const { page: next, ids: made } = copyOf(
+      { ...page, things },
+      thingIds('l'),
+      { x: 0, y: 50 },
+      thingId('1'),
+    );
     expect(get(next, made[0] ?? '')).toMatchObject({
       from: { thing: undefined, point: { y: 120 } },
       to: { thing: undefined, point: { y: 120 } },
@@ -131,13 +144,13 @@ describe('copies', () => {
   });
   test('a copy out of a group stands where the original does', async () => {
     const page = await read(TURNED);
-    const { page: next, ids: made } = copyOf(page, ['i'], { x: 0, y: 0 }, layerOf(page));
+    const { page: next, ids: made } = copyOf(page, thingIds('i'), { x: 0, y: 0 }, layerOf(page));
     expect(shapeIn(next, made[0] ?? '')).toMatchObject({ parent: '1', rotation: 90 });
     expect(shapeIn(next, made[0] ?? '').box.x).toBeCloseTo(80);
     expect(shapeIn(next, made[0] ?? '').box.y).toBeCloseTo(0);
   });
   test('through the clipboard, also percent-encoded, and other texts are left alone', async () => {
-    const text = toClipboard(await read(PAIR), ['a', 'b'], '1');
+    const text = toClipboard(await read(PAIR), thingIds('a', 'b'), thingId('1'));
     const things = await fromClipboard(text);
     expect(things?.map((thing) => thing.kind)).toEqual(['shape', 'shape', 'line']);
     expect(await fromClipboard(encodeURIComponent(text))).toHaveLength(3);
@@ -175,32 +188,32 @@ describe('the state', () => {
   };
   test('choosing is no step to go back to, and what was undone is chosen again', async () => {
     const { editor, seen } = await start();
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     editor.edit((page) => withText(page, 'a', [{ text: 'x' }]));
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     expect(seen).toHaveLength(1);
     editor.undo();
-    expect(editor.selection()).toEqual(['a']);
+    expect(editor.selection()).toEqual(thingIds('a'));
     expect(editor.canUndo()).toBe(false);
     expect(editor.canRedo()).toBe(true);
   });
   test('an edit that changes nothing is none', async () => {
     const { editor, seen } = await start();
-    editor.draft(moved(editor.page(), ['a'], { x: 5, y: 5 }));
-    editor.edit((page) => page, { select: ['a'] });
+    editor.draft(moved(editor.page(), thingIds('a'), { x: 5, y: 5 }));
+    editor.edit((page) => page, { select: thingIds('a') });
     expect(seen).toEqual([]);
     expect(editor.state().draft).toBeUndefined();
-    expect(editor.selection()).toEqual(['a']);
+    expect(editor.selection()).toEqual(thingIds('a'));
   });
   test('read only, it takes no edit, and no way back', async () => {
     const { editor, seen } = await start();
-    editor.edit((page) => removed(page, ['a']));
+    editor.edit((page) => removed(page, thingIds('a')));
     editor.set({ fixed: true });
-    editor.edit((page) => removed(page, ['b']));
+    editor.edit((page) => removed(page, thingIds('b')));
     editor.undo();
-    editor.draft(removed(editor.page(), ['b']));
+    editor.draft(removed(editor.page(), thingIds('b')));
     expect(seen).toHaveLength(1);
-    expect(editor.scene().placed.has('b')).toBe(true);
+    expect(editor.scene().placed.has(thingId('b'))).toBe(true);
   });
   test('pages: a new one, another name, and one less, down to the last', async () => {
     const { editor } = await start();
@@ -219,7 +232,7 @@ describe('the state', () => {
   test('a line knows where it ends, whatever is drawn', async () => {
     const { editor } = await start();
     const line = editor.page().things.find((thing): thing is Line => thing.kind === 'line');
-    expect(editor.scene().lines.get(line?.id ?? '')?.points).toHaveLength(2);
-    expect(editor.bounds(['a'])).toMatchObject({ x: 40, y: 40 });
+    expect(editor.scene().lines.get(thingId(line?.id ?? ''))?.points).toHaveLength(2);
+    expect(editor.bounds(thingIds('a'))).toMatchObject({ x: 40, y: 40 });
   });
 });

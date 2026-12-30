@@ -1,4 +1,5 @@
 /** What is let go on a line from the list of shapes: a shape comes between its two ends, a text is written on it. */
+import { NO_THING, type ThingId } from '../brands';
 import { add, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { Laid } from '../draw/scene';
 import { newId } from '../id';
@@ -29,7 +30,7 @@ function withThingsOf(page: Page, other: Page): Page {
 const partAt = ({ points }: Laid, at: Point): number => textPlace(points, at, 0).textAt.x;
 
 /** The page with the line in two at that point, and what stands at its far end on the second. What is written on it stays with the first. */
-function parted(page: Page, laid: Laid, id: string, at: Point): Page {
+function parted(page: Page, laid: Laid, id: ThingId, at: Point): Page {
   const part = partAt(laid, at);
   const isBefore = laid.line.via.map((point) => partAt(laid, add(point, laid.origin)) < part);
   const second = newId();
@@ -98,14 +99,14 @@ export function ontoLineCommands(editor: Editor, { withNew }: Pick<AddingOptions
   };
   return {
     /** The line at that point, for a text that is let go there. */
-    lineAt: (point: Point): string | undefined => lineAt(point)?.line.id,
+    lineAt: (point: Point): ThingId | undefined => lineAt(point)?.line.id,
     /** The page with a new shape between the two ends of the line there. Nothing for what is no single shape, or is there to hold others. */
     withNewOnLine(what: Stamp, point: Point): ReturnType<AddingOptions['withNew']> | undefined {
       const laid = what === 'text' ? undefined : lineAt(point);
       const home = containerAt(editor.scene(), point);
       if (laid === undefined || home?.shape.stack !== undefined) return undefined;
       const { page, ids } = withNew(what, point, home);
-      const [id = '', second] = ids;
+      const [id = NO_THING, second] = ids;
       const shape = page.things.find((thing) => thing.id === id);
       const box = editor.boundsIn(page, ids);
       if (second !== undefined || shape?.kind !== 'shape' || shape.container) return undefined;

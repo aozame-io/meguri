@@ -6,17 +6,18 @@ import { orderingIn, orderingOf } from '../src/file/orderings';
 import { neat } from '../src/layout/neat';
 import { endAt, type Line, type Shape } from '../src/model';
 import { ORDERS } from '../src/ordering';
+import { thingId, thingIds } from './ids';
 import { at, editing, frame, get, made } from './stackSamples';
 
 const joined = (from: string, to: string): Line => ({
-  ...newLine('frame', endAt(from), endAt(to), 'orthogonal'),
-  id: `${from}${to}`,
+  ...newLine(thingId('frame'), endAt(thingId(from)), endAt(thingId(to)), 'orthogonal'),
+  id: thingId(`${from}${to}`),
 });
 const home = (change: Partial<Shape> = {}): Shape =>
   frame({ stack: undefined, ordering: { by: 'down', gap: 40, isTurned: false }, ...change });
 
 test('a container lays out what is put into it, and is as large as that', () => {
-  const editor = editing([home(), made('a', [80, 40]), made('b', [80, 40])]);
+  const editor = editing([home(), made(thingId('a'), [80, 40]), made(thingId('b'), [80, 40])]);
   editor.edit((page) => ({ ...page, things: [...page.things, joined('a', 'b')] }));
   const [a, b] = at(editor.page(), 'a', 'b');
   expect(a).toEqual([20, 20, 80, 40]);
@@ -24,11 +25,15 @@ test('a container lays out what is put into it, and is as large as that', () => 
   expect(b?.[1]).toBeGreaterThan(80);
   const { width, height } = get(editor.page(), 'frame').box;
   expect([width, height]).toEqual([120, (b?.[1] ?? 0) + 60]);
-  editor.edit((page) => removed(page, ['b']));
+  editor.edit((page) => removed(page, thingIds('b')));
   expect(get(editor.page(), 'frame').box).toMatchObject({ width: 120, height: 80 });
 });
 test('an edit elsewhere leaves it as it came', () => {
-  const editor = editing([home(), made('a', [80, 40]), made('other', [9, 9], { parent: 'layer' })]);
+  const editor = editing([
+    home(),
+    made(thingId('a'), [80, 40]),
+    made(thingId('other'), [9, 9], { parent: thingId('layer') }),
+  ]);
   editor.edit((page) => patched(page, ['other'], (thing) => ({ ...thing, tooltip: 'x' })));
   expect(at(editor.page(), 'a')).toEqual([[0, 0, 80, 40]]);
 });

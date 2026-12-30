@@ -6,6 +6,7 @@ import type { Thing } from '../src/model';
 import type { Passage } from '../src/passage';
 import { createPlayer, type Player, type PlayerOptions } from '../src/play/player';
 import { click, hostOf, withPlaces } from './handSamples';
+import { thingId } from './ids';
 import { all, line, one, pageOf, part, screen, shape } from './playSamples';
 
 setupDom();
@@ -53,14 +54,14 @@ const MORPH: Passage = { as: 'morph', time: 200 };
 const open = (more: readonly Thing[] = [], options: Partial<PlayerOptions> = {}): Player => {
   player = createPlayer(hostOf(), {
     page: pageOf(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
-      shape('last', 400),
+      shape(thingId('last'), 400),
       { ...part('new', 500, 100), name: 'button' },
       line('button', 'last', { passage: MORPH }),
       ...more,
     ),
-    start: 'first',
+    start: thingId('first'),
     ...options,
   });
   return player;
@@ -104,7 +105,7 @@ test('another press on the way ends it', () => {
 });
 test('a dialog on the last screen fades away beside it', () => {
   open([
-    shape('dialog', 800, { box: { x: 800, y: 0, width: 100, height: 100 } }),
+    shape(thingId('dialog'), 800, { box: { x: 800, y: 0, width: 100, height: 100 } }),
     { ...part('ask', 20, 200) },
     line('ask', 'dialog', { passage: { as: 'over', time: 0 } }),
     { ...part('yes', 810, 50) },
@@ -117,7 +118,7 @@ test('a dialog on the last screen fades away beside it', () => {
   expect([shades(), player?.now()?.id]).toEqual([[''], 'last']);
 });
 test('a real screen has no things that move: it fades', () => {
-  open([shape('real', 1200, screen('Real')), line('first', 'real', { passage: MORPH })], {
+  open([shape(thingId('real'), 1200, screen('Real')), line('first', 'real', { passage: MORPH })], {
     screens: () => document.createElement('p'),
   });
   const move = player?.moves().find(({ to }) => to === 'real');

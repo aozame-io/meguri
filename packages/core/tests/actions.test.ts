@@ -7,6 +7,7 @@ import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { actionsOf, toToggle } from '../src/file/actions';
 import { readDiagram, writeDiagram } from '../src/file/open';
+import { thingIds } from './ids';
 import { cells, fileOf } from './samples';
 
 const quoted = (text: string): string => text.replaceAll('"', '&quot;');
@@ -49,7 +50,7 @@ test('who only looks shows and hides things, and the drawing stays as it is', as
   const before = editor.diagram();
   expect(seen()).toEqual(['press', 'b']);
   expect(commands.hasLink('press')).toBe(true);
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   expect(commands.follow('press')).toBe(true);
   expect(seen()).toEqual(['press', 'a']);
   expect(editor.selection()).toEqual([]);
@@ -94,7 +95,7 @@ test('the actions come one after the other, and what is not known is passed over
   const { editor, commands, visited, seen } = await open(link, true);
   commands.follow('press');
   expect(seen()).toEqual(['press', 'a']);
-  expect(editor.selection()).toEqual(['a']);
+  expect(editor.selection()).toEqual(thingIds('a'));
   expect(visited).toEqual(['https://example.com/']);
   expect(writeDiagram(editor.diagram(), 'drawio')).toContain(quoted('{"highlight":'));
 });

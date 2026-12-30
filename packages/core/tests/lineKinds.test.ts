@@ -11,6 +11,7 @@ import { writeDrawio } from '../src/file/write';
 import { bendsOf } from '../src/lines/bends';
 import { ARROW_KEYS, arrowOf, keyOfArrow } from '../src/looks';
 import { NO_ARROW, type Diagram, type Line, type Page } from '../src/model';
+import { thingId } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const size = (x: number, y: number): string =>
@@ -37,9 +38,10 @@ const lineOf = (diagram: Diagram): Line => {
   return line;
 };
 const wayOf = (diagram: Diagram): [number, number][] =>
-  (sceneOf(pageOf(diagram), { measure: guessed, live: false }).lines.get('l')?.points ?? []).map(
-    ({ x, y }) => [Math.round(x), Math.round(y)],
-  );
+  (
+    sceneOf(pageOf(diagram), { measure: guessed, live: false }).lines.get(thingId('l'))?.points ??
+    []
+  ).map(({ x, y }) => [Math.round(x), Math.round(y)]);
 
 describe('ways', () => {
   test('between tables it goes out to the sides first', async () => {

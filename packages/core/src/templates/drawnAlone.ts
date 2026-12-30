@@ -1,4 +1,5 @@
 /** What the window of the drawings to begin with needs before it has read them. */
+import { NO_THING } from '../brands';
 import { newPage, type Diagram, type Thing } from '../model';
 import type { Home } from '../written/things';
 import type { Language, Template, TemplateKind } from './template';
@@ -20,7 +21,7 @@ export function drawnBy(
   measure?: Home['measure'],
 ): Diagram {
   const page = newPage(name);
-  const home = { layer: page.things[0]?.id ?? '', route: 'around', measure } as const;
+  const home = { layer: page.things[0]?.id ?? NO_THING, route: 'around', measure } as const;
   return { pages: [{ ...page, things: [...page.things, ...draw(home)] }], kept: undefined };
 }
 export const drawnAlone = (

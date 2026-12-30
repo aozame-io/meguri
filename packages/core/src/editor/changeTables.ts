@@ -1,4 +1,5 @@
 /** Changes the tables of a drawing without an editor on the page, such as from a list that an app has of them. */
+import { NO_THING, type ThingId } from '../brands';
 import type { ColumnKey, ColumnText } from '../database/row';
 import { databaseOf, type Database } from '../database/tables';
 import { lettersHere } from '../draw/text';
@@ -11,24 +12,24 @@ export type TableChanges = {
   /** The tables as they are by now. */
   readonly now: () => Database;
   /** A new table on a free place, with a key and a name as its columns. Returns its id. */
-  readonly addTable: () => string;
+  readonly addTable: () => ThingId;
   readonly changeTable: (
-    id: string,
+    id: ThingId,
     change: { readonly name?: string; readonly note?: string },
   ) => void;
   /** Takes a table away, and the lines at it. */
-  readonly removeTable: (id: string) => void;
+  readonly removeTable: (id: ThingId) => void;
   /** A new column at the end of a table. Returns its id. */
-  readonly addColumn: (table: string) => string;
-  readonly changeColumn: (id: string, change: Partial<Omit<ColumnText, 'keys'>>) => void;
+  readonly addColumn: (table: ThingId) => ThingId;
+  readonly changeColumn: (id: ThingId, change: Partial<Omit<ColumnText, 'keys'>>) => void;
   /** Gives a column a key or takes it away: `NN` for one that has to be filled in. */
-  readonly setKey: (id: string, key: ColumnKey, on: boolean) => void;
+  readonly setKey: (id: ThingId, key: ColumnKey, on: boolean) => void;
   /** Lets a column refer to a table, or to none. It gets the type of the key there. */
-  readonly setReference: (id: string, table: string | undefined) => void;
+  readonly setReference: (id: ThingId, table: ThingId | undefined) => void;
   /** One further up, or down. */
-  readonly moveColumn: (id: string, by: 1 | -1) => void;
+  readonly moveColumn: (id: ThingId, by: 1 | -1) => void;
   /** Takes a column away. The last one of a table stays. */
-  readonly removeColumn: (id: string) => void;
+  readonly removeColumn: (id: ThingId) => void;
 };
 
 /** The drawing with other tables on its first page. The one that is given stays as it is. */
@@ -49,8 +50,8 @@ export function changeTables(diagram: Diagram, change: (tables: TableChanges) =>
   if (first !== undefined) editor.showPage(first.id);
   commands.fit();
   const now = (): Database => databaseOf(editor.diagram());
-  const chosen = (): string => editor.selection()[0] ?? '';
-  const choose = (id: string): void => {
+  const chosen = (): ThingId => editor.selection()[0] ?? NO_THING;
+  const choose = (id: ThingId): void => {
     const { tables } = now();
     const isThere = tables.some(
       (table) => table.id === id || table.columns.some((column) => column.id === id),

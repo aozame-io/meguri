@@ -11,6 +11,7 @@ import { withStack, withWay } from '../src/editor/stacks';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { plain, type Diagram } from '../src/model';
 import { withRadius } from '../src/shapes/corners';
+import { thingId, thingIds } from './ids';
 import { A, B, drawing, frame, get, HUG } from './stackSamples';
 
 const open = (diagram: Diagram) => {
@@ -32,10 +33,10 @@ function spaced() {
   const { commands, editor } = all;
   commands.addLengthStyle('Space', 16);
   const id = commands.styles().lengths?.[0]?.id ?? '';
-  editor.select(['frame']);
+  editor.select(thingIds('frame'));
   commands.applyStyle('gap', id);
   commands.applyStyle('across', id);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.applyStyle('radius', id);
   return { ...all, id };
 }
@@ -64,14 +65,14 @@ test('what gets another length by hand, or has none any more, goes by the style 
 });
 test('nothing without a stack goes by a gap', () => {
   const { commands, editor, shape, id } = spaced();
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   commands.applyStyle('gap', id);
   expect(shape('b').styled).toBeUndefined();
 });
 test('a style is made of what is seen, also of corners in percent', () => {
   const { commands, editor, shape } = open(drawing([frame(), A, B]));
   editor.edit((page) => withLook(page, ['a'], { rounded: true }));
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.makeStyle('gap', 'None');
   expect(commands.styles().lengths).toBeUndefined();
   commands.makeStyle('radius', 'Corner');
@@ -86,9 +87,9 @@ test('a pasted look brings the corners and leaves the room in a stack', () => {
   const { commands, editor, shape, id } = spaced();
   editor.edit((page) => withLook(page, ['frame'], { rounded: true }));
   editor.edit((page) => withRadius(page, ['frame'], 4));
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.copyLook();
-  editor.select(['frame']);
+  editor.select(thingIds('frame'));
   commands.pasteLook();
   expect(shape('frame').styled).toMatchObject({ gap: id, across: id, radius: id });
   expect(shape('frame').params).toMatchObject({ arcSize: 32 });
@@ -112,7 +113,7 @@ test('files of both kinds keep them, and so does a kit', async () => {
 test('the CSS names them', () => {
   const { commands, editor } = spaced();
   const { family, placed: all } = editor.scene();
-  const placed = all.get('frame');
+  const placed = all.get(thingId('frame'));
   if (placed === undefined) throw new Error('no frame');
   const css = cssOfShape(placed, { family, styles: commands.styles() });
   expect(css).toContain('gap: 16px; /* Space */');
@@ -121,7 +122,7 @@ test('the CSS names them', () => {
 test('a shape can say one as its number', async () => {
   const { commands, editor, shape, id } = spaced();
   const said = (one: string): string => plain(shape(one).text);
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   const before = said('a');
   commands.applyStyle('words', id);
   expect(said('b')).toBe('16');

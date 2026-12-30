@@ -12,6 +12,7 @@ import type { Page, Shape } from '../src/model';
 import { familyOf } from '../src/shapes/place';
 import type { Stack } from '../src/stack';
 import { NO_STYLES } from '../src/style';
+import { thingId, thingIds } from './ids';
 import { at, drawing, editing, frame, get, HUG, laid, made } from './stackSamples';
 
 const NONE = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -33,7 +34,7 @@ const grid = (change: Partial<Stack> = {}, more: Partial<Shape> = {}): Shape =>
   });
 const FILL = { width: 'fill' } as const;
 const five = (change: Partial<Shape> = {}): Shape[] =>
-  ['a', 'b', 'c', 'd', 'e'].map((id) => made(id, [40, 20], change));
+  ['a', 'b', 'c', 'd', 'e'].map((id) => made(thingId(id), [40, 20], change));
 
 describe('a grid', () => {
   test('puts so many in each line, in columns that are equally wide', () => {
@@ -77,7 +78,11 @@ describe('a grid', () => {
     expect(at(laid([grid(), ...wide]), 'a')).toEqual([[0, 0, 320, 20]]);
   });
   test('as large as its content, all columns are as wide as the widest needs', () => {
-    const things = [made('a', [40, 20]), made('b', [90, 30]), made('c', [130, 10], { span: 2 })];
+    const things = [
+      made(thingId('a'), [40, 20]),
+      made(thingId('b'), [90, 30]),
+      made(thingId('c'), [130, 10], { span: 2 }),
+    ];
     const page = laid([grid({}, { sizing: HUG }), ...things]);
     // 90 for each column, and the third one is below
     expect(at(page, 'frame', 'b', 'c')).toEqual([
@@ -109,12 +114,12 @@ describe('one that floats', () => {
     ]);
   });
   test('does not make its frame larger, and holds to its sides', () => {
-    const badge = made('b', [20, 20], {
+    const badge = made(thingId('b'), [20, 20], {
       floats: true,
       box: { x: 300, y: 0, width: 20, height: 20 },
       anchors: { x: 'end' },
     });
-    const editor = editing([grid({}, { sizing: HUG }), made('a', [100, 20]), badge]);
+    const editor = editing([grid({}, { sizing: HUG }), made(thingId('a'), [100, 20]), badge]);
     editor.edit((page) => patched(page, ['a'], (thing) => ({ ...thing, tooltip: 'x' })));
     expect(at(editor.page(), 'frame')).toEqual([[0, 0, 320, 20]]);
     // Each of the three columns gets 50 more
@@ -134,7 +139,7 @@ describe('one that floats', () => {
     const floating = get(editor.page(), 'b');
     expect(floating).toMatchObject({ floats: true, sizing: undefined });
     expect(sizingsFor(familyOf(editor.page().things), floating).fill).toBe(false);
-    editor.edit((page) => moved(page, ['b'], { x: 7, y: 9 }));
+    editor.edit((page) => moved(page, thingIds('b'), { x: 7, y: 9 }));
     const { x, y } = get(editor.page(), 'b').box;
     expect([x, y]).toEqual([floating.box.x + 7, floating.box.y + 9]);
     editor.edit((page) => withFloats(page, ['b'], false));
@@ -146,14 +151,18 @@ describe('one that floats', () => {
     const editor = editing([grid(), ...five()]);
     editor.edit((page) => withSizing(page, ['a'], 'height', 'fill'));
     expect(at(editor.page(), 'a')).toEqual([[0, 0, 40, 20]]);
-    const tall = [grid(), made('a', [40, 5], { sizing: { height: 'fill' } }), made('b', [40, 70])];
+    const tall = [
+      grid(),
+      made(thingId('a'), [40, 5], { sizing: { height: 'fill' } }),
+      made(thingId('b'), [40, 70]),
+    ];
     expect(at(laid(tall), 'a')[0]?.[3]).toBe(200);
   });
 });
 
 describe('texts on one line', () => {
   const texted = (id: string, size: number, height: number): Shape => {
-    const shape = made(id, [90, height], { text: [{ text: 'Word' }] });
+    const shape = made(thingId(id), [90, height], { text: [{ text: 'Word' }] });
     return { ...shape, textLook: { ...shape.textLook, size } };
   };
   const baseIn = (page: Page, id: string): number => {
@@ -180,7 +189,7 @@ describe('texts on one line', () => {
     const page = laid([
       grid({ align: 'baseline', columns: undefined }),
       texted('a', 30, 80),
-      made('b', [10, 10]),
+      made(thingId('b'), [10, 10]),
     ]);
     const { y, height } = get(page, 'b').box;
     expect(y + height).toBeCloseTo(baseIn(page, 'a'));
@@ -197,8 +206,8 @@ describe('texts on one line', () => {
 test('files keep all of it, and the CSS says it', async () => {
   const page = laid([
     grid({ align: 'baseline', lineGap: 4 }),
-    made('a', [40, 20], { sizing: FILL, span: 2 }),
-    made('b', [40, 20], { floats: true }),
+    made(thingId('a'), [40, 20], { sizing: FILL, span: 2 }),
+    made(thingId('b'), [40, 20], { floats: true }),
   ]);
   const diagram = { ...drawing([]), pages: [page] };
   const files = [writeDiagram(diagram, 'drawio'), writeDiagram(diagram, 'json')];

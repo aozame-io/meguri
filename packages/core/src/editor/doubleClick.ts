@@ -2,6 +2,7 @@
  * A double click: into the real screen of a shape, into its text or its points, or a new text where nothing is. And the right button,
  * which chooses what the menu is then about.
  */
+import type { ThingId } from '../brands';
 import { holds, middle, type Point } from '../canvas/geometry';
 import { toScreen } from '../canvas/view';
 import type { Only } from '../database/only';
@@ -23,7 +24,7 @@ type Clicks = {
   commands: Commands;
   screens: ScreenLayer | undefined;
   /** What the last press was on, and whether that was a handle over the drawing. */
-  pressed: () => { on: string | undefined; isHeld: boolean };
+  pressed: () => { on: ThingId | undefined; isHeld: boolean };
   pointOf: (at: { clientX: number; clientY: number }) => Point;
   /** What takes the pointer itself, and has the menu of the browser. */
   isOwn: (target: EventTarget | null) => boolean;

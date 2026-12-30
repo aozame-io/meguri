@@ -1,4 +1,5 @@
 /** Everything on a slide of a PowerPoint file, or on what lies behind it. */
+import { ThingId, sure } from '../brands';
 import { newShape } from '../file/fresh';
 import type { XmlElement } from '../file/xml';
 import type { Shape, Thing } from '../model';
@@ -20,7 +21,7 @@ import { tableFrom } from './deckTables';
 import { allIn, deepIn, into, saying } from './deckXml';
 
 type Around = {
-  readonly parent: string;
+  readonly parent: ThingId;
   readonly space: Space;
   readonly outer: Filling | undefined;
 };
@@ -40,7 +41,7 @@ const isWritten = (element: XmlElement): boolean =>
 /** `isBehind`: of what lies behind a slide the places are left out, which only say where something goes. */
 export function thingsFrom(
   work: DeckWork,
-  layer: string,
+  layer: ThingId,
   slide: Space,
   isBehind: boolean,
 ): DeckThings {
@@ -48,13 +49,13 @@ export function thingsFrom(
   const used = new Set<string>();
   const loose = new Map<string, LooseLine>();
   /** Files from other programs give the same number twice at times. */
-  const idFor = (element: XmlElement): string => {
+  const idFor = (element: XmlElement): ThingId => {
     const number =
       allIn(element)
         .map((one) => into(one, 'cNvPr')?.attrs['id'])
         .find((one) => one !== undefined) ?? '0';
-    const own = `${work.prefix}${number}`;
-    const id = used.has(own) ? `${own}-${String(used.size)}` : own;
+    const own = sure(ThingId, `${work.prefix}${number}`);
+    const id = used.has(own) ? sure(ThingId, `${own}-${String(used.size)}`) : own;
     used.add(id);
     if (!ids.has(number)) ids.set(number, id);
     return id;

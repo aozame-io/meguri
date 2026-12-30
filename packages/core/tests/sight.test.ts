@@ -4,14 +4,18 @@ import { expect, test } from 'bun:test';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
+import { thingId } from './ids';
 import { drawing, made } from './stackSamples';
 
 const opened = () => {
-  const editor = createEditor(drawing([made('a', [80, 40], { parent: 'layer' })]), {
-    measure: guessed,
-    onChange: () => undefined,
-    onDraw: () => undefined,
-  });
+  const editor = createEditor(
+    drawing([made(thingId('a'), [80, 40], { parent: thingId('layer') })]),
+    {
+      measure: guessed,
+      onChange: () => undefined,
+      onDraw: () => undefined,
+    },
+  );
   const room = { width: 400, height: 600 };
   const commands = createCommands(editor, {
     screen: () => room,
@@ -42,6 +46,6 @@ test('the place of a comment comes into sight, and what is in sight does not mov
   commands.showComment({ place: { x: 900, y: 300 } });
   expect(editor.state().view).toEqual({ x: 540, y: 0, scale: 1 });
   // The shape that it went with is gone
-  commands.showComment({ on: 'none', place: { x: 0, y: 0 } });
+  commands.showComment({ on: thingId('none'), place: { x: 0, y: 0 } });
   expect(editor.state().view.x).toBe(540);
 });

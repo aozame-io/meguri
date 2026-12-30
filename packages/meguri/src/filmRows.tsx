@@ -1,13 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { FilmAct } from '@meguri-dev/core';
+import type { FilmAct, ThingId } from '@meguri-dev/core';
 import { FILM_ACTS, LONGEST_FILM } from '@meguri-dev/core/internal';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { DiagramWords } from './words';
 
 /** The videos on a screen. */
-export type Films = readonly { readonly id: string; readonly name: string }[];
+export type Films = readonly { readonly id: ThingId; readonly name: string }[];
 /** As far as other players go on with one press, in milliseconds. */
 const SKIPPED = 10_000;
 
@@ -51,7 +51,7 @@ export function FilmRows({ deed, films, words, set }: FilmProps) {
           label={words.film}
           value={films.find(({ id }) => id === film)?.id ?? ''}
           options={[['', words.filmAll], ...films.map(({ id, name }) => [id, name] as const)]}
-          onChange={(next) => set({ ...deed, film: next === '' ? undefined : next })}
+          onChange={(next) => set({ ...deed, film: films.find(({ id }) => id === next)?.id })}
         />
       )}
     </>

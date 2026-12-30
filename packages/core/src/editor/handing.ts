@@ -1,4 +1,5 @@
 /** What the editor does for whoever builds what was drawn: marks what is ready, keeps notes and distances, and compares. */
+import type { ThingId } from '../brands';
 import type { Mark } from '../canvas/marks';
 import { changesFrom, linesApart, pageBefore, type Change } from '../comparing';
 import { sceneOf, type Scene } from '../draw/scene';
@@ -17,7 +18,7 @@ const LONGEST = 60;
 export function handCommands(editor: Editor) {
   let known: { was: Diagram; now: Diagram; changes: readonly Change[] } | undefined;
   let past: { of: Diagram; page: string; scene: Scene } | undefined;
-  const pair = (): [string, string] | undefined => {
+  const pair = (): [ThingId, ThingId] | undefined => {
     const [one, other, third] = editor.chosen();
     return one?.kind === 'shape' && other?.kind === 'shape' && third === undefined
       ? [one.id, other.id]
@@ -67,7 +68,7 @@ export function handCommands(editor: Editor) {
       editor.edit((page) => takenBack(earlier, page, change), { select: [change.id] });
     },
     /** The lines of the CSS of a thing that are not as they were. */
-    cssChanges(id: string): { gone: string[]; come: string[] } | undefined {
+    cssChanges(id: ThingId): { gone: string[]; come: string[] } | undefined {
       const { earlier, colorWay: way } = editor.state();
       const before = sceneBefore();
       const was = before && cssIn(before, id, { styles: earlier?.styles, way });
@@ -131,12 +132,12 @@ export function handCommands(editor: Editor) {
       });
     },
     /** What of all that is seen on the drawing. `right` is the end of the screen. */
-    notedMarks(seen: (id: string) => boolean, right = Infinity): Mark[] {
+    notedMarks(seen: (id: ThingId) => boolean, right = Infinity): Mark[] {
       const { view, noted, reading, colorWay: way } = editor.state();
       const scene = editor.scene();
       const ready = readyMarks(scene, view, seen);
       if (!noted) {
-        const isRead = (id: string): boolean => id === reading && seen(id);
+        const isRead = (id: ThingId): boolean => id === reading && seen(id);
         const read = noteMarks(scene, view, {
           seen: isRead,
           cssOf: () => '',
@@ -145,7 +146,7 @@ export function handCommands(editor: Editor) {
         });
         return [...ready, ...noteSigns(scene, view, seen), ...read];
       }
-      const cssOf = (id: string): string =>
+      const cssOf = (id: ThingId): string =>
         cssIn(scene, id, { styles: editor.diagram().styles, way }) ?? '';
       // The same id can be on another page too
       const here = (changes() ?? []).filter(({ page }) => page === editor.page().id);

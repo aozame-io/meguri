@@ -1,4 +1,5 @@
 /** What lies between two looks and two places, and which things have something in between at all. */
+import type { ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
 import { LOOK, type End, type Look, type Shape, type TextLook } from '../model';
 import { mixed } from '../visio/colors';
@@ -94,7 +95,7 @@ export const faint = <T extends Drawn>(thing: T, opacity: number): T => ({
   look: { ...thing.look, opacity: share(thing.look.opacity * opacity) },
 });
 /** Only what it says, without what lies in it. */
-export const letters = (thing: Shape, id: string): Shape => ({
+export const letters = (thing: Shape, id: ThingId): Shape => ({
   ...thing,
   id,
   look: { ...LOOK, fill: undefined, stroke: undefined, opacity: thing.look.opacity },

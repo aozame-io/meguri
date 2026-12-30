@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Catalog, Commands } from '@meguri-dev/core';
+import { type Catalog, type Commands, NO_THING } from '@meguri-dev/core';
 import { canPaint, CELL, fromCatalog, isByRule, lookSeen } from '@meguri-dev/core/internal';
 
 import { AboutPart } from './aboutPart';
@@ -119,9 +119,11 @@ export function FormatPanel({
   const isScreen = given === undefined || given.catalog === '';
   const isChosenAbove = isScreen && screens !== undefined;
   const hasPart = !isScreen || catalogs.some(({ address }) => address === '');
-  const isText = shape?.placed !== undefined && scene.lines.has(shape.parent ?? '');
+  const isText = shape?.placed !== undefined && scene.lines.has(shape.parent ?? NO_THING);
   return (
     <>
+      {/* The eraser takes away from what is chosen, so its width is wanted here too */}
+      {editor.state().tool === 'eraser' ? <SketchPart editor={editor} words={words} /> : null}
       {single === undefined || screens === undefined || !isScreen ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}

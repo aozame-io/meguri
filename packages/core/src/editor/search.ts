@@ -1,8 +1,9 @@
 /** Looks for words in the texts of a drawing, on all of its pages. */
+import type { ThingId } from '../brands';
 import { plain, type Diagram } from '../model';
 import { familyOf, isLocked, isShown } from '../shapes/place';
 
-export type Found = { readonly page: string; readonly id: string };
+export type Found = { readonly page: string; readonly id: ThingId };
 
 /** The text as it is compared: without case, width, and how much space there is. */
 export const folded = (text: string): string =>

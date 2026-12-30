@@ -1,4 +1,5 @@
 /** Frames that cut off what reaches beyond them, as a screen does with a picture that is larger than itself. */
+import { NO_THING, type ThingId } from '../brands';
 import { add, boxAround, type Box, type Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Shape } from '../model';
@@ -15,9 +16,9 @@ const ZERO: Point = { x: 0, y: 0 };
 /** Left out, all of the frames count, and what lies in them stands where it is drawn. */
 export type Cutting = {
   /** Whether that frame counts. */
-  readonly counts?: (id: string) => boolean;
+  readonly counts?: (id: ThingId) => boolean;
   /** How far a thing that lies in that frame is moved. */
-  readonly shiftOf?: (frame: string, id: string) => Point;
+  readonly shiftOf?: (frame: ThingId, id: ThingId) => Point;
 };
 const clipsIn = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
 /** Whether something else is seen only in part because of it. */
@@ -32,7 +33,7 @@ export function framesOf(
   const thing = family.byId.get(id);
   if (thing === undefined) return [];
   return [thing, ...around(family, thing)].flatMap((one) => {
-    const [frame, mask] = [placed.get(one.id), placed.get(maskOf(family, one) ?? '')];
+    const [frame, mask] = [placed.get(one.id), placed.get(maskOf(family, one) ?? NO_THING)];
     const isFrame = one !== thing && frame !== undefined && clipsIn(frame.shape);
     return [isFrame ? frame : undefined, mask].flatMap((by) =>
       by !== undefined && counts?.(by.shape.id) !== false ? [by] : [],
@@ -43,7 +44,7 @@ export function framesOf(
 /** What is left of a box on the sheet; nothing when all of it is cut off. */
 export function cutBox(
   scene: Standing,
-  id: string,
+  id: ThingId,
   box: Box | undefined,
   how: Cutting = {},
 ): Box | undefined {
@@ -81,9 +82,9 @@ const cutBefore = new WeakMap<Mark, { readonly frames: readonly Placed[]; readon
 /** The marks of a scene without what the frames cut off. */
 export function cutting(
   scene: Standing,
-  wholeOf: (id: string) => Mark | undefined,
+  wholeOf: (id: ThingId) => Mark | undefined,
   how: Cutting = {},
-): (id: string) => Mark | undefined {
+): (id: ThingId) => Mark | undefined {
   return (id) => {
     const thing = scene.family.byId.get(id);
     if (thing !== undefined && doesMask(scene.family, thing)) return undefined;

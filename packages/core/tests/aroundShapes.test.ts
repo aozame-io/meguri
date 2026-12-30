@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import type { Box } from '../src/canvas/geometry';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
@@ -8,17 +9,18 @@ import { WASM } from '../src/engine/wasm';
 import { newLine, newShape, routeFor } from '../src/file/fresh';
 import { formatOf, readDiagram, writeDiagram } from '../src/file/open';
 import { endAt, newDiagram, type Diagram, type Line, type Page, type Shape } from '../src/model';
+import { thingId } from './ids';
 
 const LOOK = { measure: guessed, live: false };
-const shape = (id: string, box: Box, change: Partial<Shape> = {}): Shape => ({
-  ...newShape('rectangle', '1', box),
+const shape = (id: ThingId, box: Box, change: Partial<Shape> = {}): Shape => ({
+  ...newShape('rectangle', thingId('1'), box),
   id,
   ...change,
 });
 const at = (x: number, y: number): Box => ({ x, y, width: 80, height: 60 });
 const line = (change: Partial<Line> = {}): Line => ({
-  ...newLine('1', endAt('a'), endAt('b'), 'around'),
-  id: 'l',
+  ...newLine(thingId('1'), endAt(thingId('a')), endAt(thingId('b')), 'around'),
+  id: thingId('l'),
   ...change,
 });
 function drawing(...things: readonly (Shape | Line)[]): Diagram & { page: Page } {
@@ -28,8 +30,8 @@ function drawing(...things: readonly (Shape | Line)[]): Diagram & { page: Page }
   const page = { ...first, things: [...first.things, ...things] };
   return { ...diagram, pages: [page], page };
 }
-const wayIn = ({ page }: { page: Page }) => sceneOf(page, LOOK).lines.get('l')?.points;
-const ENDS = [shape('a', at(0, 0)), shape('b', at(400, 0))];
+const wayIn = ({ page }: { page: Page }) => sceneOf(page, LOOK).lines.get(thingId('l'))?.points;
+const ENDS = [shape(thingId('a'), at(0, 0)), shape(thingId('b'), at(400, 0))];
 const STRAIGHT = [
   { x: 80, y: 30 },
   { x: 400, y: 30 },
@@ -37,7 +39,7 @@ const STRAIGHT = [
 
 describe('lines around shapes', () => {
   test('keep away from a shape in between, and go across it when told to', () => {
-    const between = shape('c', at(200, 0));
+    const between = shape(thingId('c'), at(200, 0));
     expect(wayIn(drawing(...ENDS, between, line()))).toEqual([
       { x: 40, y: 0 },
       { x: 40, y: -20 },
@@ -47,10 +49,10 @@ describe('lines around shapes', () => {
     expect(wayIn(drawing(...ENDS, between, line({ route: 'orthogonal' })))).toEqual(STRAIGHT);
   });
   test('a line from the slope of a wide diamond comes straight out of it', () => {
-    const wide = shape('a', { x: 0, y: 0, width: 170, height: 70 }, { shape: 'rhombus' });
-    const next = shape('b', { x: 400, y: 60, width: 110, height: 40 });
-    const from = { ...endAt('a'), at: { x: 1, y: 2 / 3 } };
-    const to = { ...endAt('b'), at: { x: 0, y: 0.5 } };
+    const wide = shape(thingId('a'), { x: 0, y: 0, width: 170, height: 70 }, { shape: 'rhombus' });
+    const next = shape(thingId('b'), { x: 400, y: 60, width: 110, height: 40 });
+    const from = { ...endAt(thingId('a')), at: { x: 1, y: 2 / 3 } };
+    const to = { ...endAt(thingId('b')), at: { x: 0, y: 0.5 } };
     const there = wayIn(drawing(wide, next, line({ from, to }))) ?? [];
     expect(there).toHaveLength(4);
     expect(there[0]?.x).toBeLessThan(150);
@@ -62,52 +64,64 @@ describe('lines around shapes', () => {
     expect(back.at(-2)?.y).toBe(there[0]?.y ?? 0);
   });
   test('the side where the name of an icon stands is left alone, but for something right there', () => {
-    const icon = shape('a', at(0, 0), { text: [{ text: 'LB' }] });
+    const icon = shape(thingId('a'), at(0, 0), { text: [{ text: 'LB' }] });
     const named = { ...icon, textLook: { ...icon.textLook, beside: { x: 0, y: 1 } } };
-    const aside = wayIn(drawing(named, shape('b', at(200, 200)), line()));
+    const aside = wayIn(drawing(named, shape(thingId('b'), at(200, 200)), line()));
     expect(aside?.[0]).toEqual({ x: 80, y: 30 });
-    const under = wayIn(drawing(named, shape('b', at(0, 200)), line()));
+    const under = wayIn(drawing(named, shape(thingId('b'), at(0, 200)), line()));
     expect(under).toEqual([
       { x: 40, y: 60 },
       { x: 40, y: 200 },
     ]);
   });
   test('what an end lies in, what lies in an end and what is only a group is not in the way', () => {
-    const sheet = shape('sheet', { x: -50, y: -50, width: 600, height: 200 });
+    const sheet = shape(thingId('sheet'), { x: -50, y: -50, width: 600, height: 200 });
     expect(wayIn(drawing(sheet, ...ENDS, line()))).toEqual(STRAIGHT);
-    const pool = shape('pool', { x: -50, y: -50, width: 600, height: 200 }, { container: true });
+    const pool = shape(
+      thingId('pool'),
+      { x: -50, y: -50, width: 600, height: 200 },
+      { container: true },
+    );
     const inside = ENDS.map(({ id, box }) =>
-      shape(id, { ...box, x: box.x + 50, y: box.y + 50 }, { parent: 'pool' }),
+      shape(id, { ...box, x: box.x + 50, y: box.y + 50 }, { parent: thingId('pool') }),
     );
     expect(wayIn(drawing(pool, ...inside, line()))).toEqual(STRAIGHT);
-    const part = shape('part', { x: 40, y: 10, width: 60, height: 40 }, { parent: 'a' });
+    const part = shape(
+      thingId('part'),
+      { x: 40, y: 10, width: 60, height: 40 },
+      { parent: thingId('a') },
+    );
     expect(wayIn(drawing(...ENDS, part, line()))).toEqual(STRAIGHT);
-    const group = shape('group', at(200, 0), { shape: 'group' });
+    const group = shape(thingId('group'), at(200, 0), { shape: 'group' });
     expect(wayIn(drawing(...ENDS, group, line()))).toEqual(STRAIGHT);
   });
   test('go across where shapes leave no way out', () => {
     const ring = [
-      shape('n', { x: -50, y: -50, width: 180, height: 20 }),
-      shape('s', { x: -50, y: 90, width: 180, height: 20 }),
-      shape('w', { x: -50, y: -50, width: 20, height: 160 }),
-      shape('e', { x: 110, y: -50, width: 20, height: 160 }),
+      shape(thingId('n'), { x: -50, y: -50, width: 180, height: 20 }),
+      shape(thingId('s'), { x: -50, y: 90, width: 180, height: 20 }),
+      shape(thingId('w'), { x: -50, y: -50, width: 20, height: 160 }),
+      shape(thingId('e'), { x: 110, y: -50, width: 20, height: 160 }),
     ];
     expect(wayIn(drawing(...ENDS, ...ring, line()))).toEqual(STRAIGHT);
   });
   test('a shape as large as a country, or far beyond all others, holds nothing up', () => {
     // One down to just below the line, one very wide behind both ends, and one where numbers have no small steps left
-    const wall = shape('wall', { x: 220, y: -1e9, width: 40, height: 1e9 + 100 });
-    const sheet = shape('sheet', { x: -1e8, y: -1e8, width: 2e8, height: 2e8 });
-    const far = shape('far', at(1e20, 1e20));
-    const small = shape('wall', { x: 220, y: -200, width: 40, height: 300 });
+    const wall = shape(thingId('wall'), { x: 220, y: -1e9, width: 40, height: 1e9 + 100 });
+    const sheet = shape(thingId('sheet'), { x: -1e8, y: -1e8, width: 2e8, height: 2e8 });
+    const far = shape(thingId('far'), at(1e20, 1e20));
+    const small = shape(thingId('wall'), { x: 220, y: -200, width: 40, height: 300 });
     const way = wayIn(drawing(...ENDS, small, line()));
     expect(way).toHaveLength(4);
     expect(wayIn(drawing(sheet, ...ENDS, wall, far, line()))).toEqual(way);
-    const apart = [shape('a', at(0, 0)), shape('b', at(1e8, 1e8))];
+    const apart = [shape(thingId('a'), at(0, 0)), shape(thingId('b'), at(1e8, 1e8))];
     expect(wayIn(drawing(...apart, wall, line()))?.length).toBeGreaterThan(2);
   });
   test('are kept in both kinds of files', async () => {
-    const { page, ...diagram } = drawing(...ENDS, line(), line({ id: 'm', route: 'orthogonal' }));
+    const { page, ...diagram } = drawing(
+      ...ENDS,
+      line(),
+      line({ id: thingId('m'), route: 'orthogonal' }),
+    );
     await Promise.all(
       (['json', 'drawio'] as const).map(async (format) => {
         const text = writeDiagram({ ...diagram, format });

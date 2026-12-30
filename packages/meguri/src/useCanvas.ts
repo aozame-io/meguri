@@ -1,12 +1,14 @@
 /** What an app does with a `DiagramCanvas` from its own buttons and fields. */
-import type {
-  Diagram,
-  GridLook,
-  Stage,
-  StepChange,
-  WorkflowLine,
-  WorkflowProblem,
-  WorkflowStep,
+import {
+  type Diagram,
+  type GridLook,
+  type Stage,
+  type StepChange,
+  type WorkflowLine,
+  type WorkflowProblem,
+  type WorkflowStep,
+  ThingId,
+  sure,
 } from '@meguri-dev/core';
 
 import { useMemo, useState } from '#jsx';
@@ -76,7 +78,7 @@ export function useCanvas(): Canvas {
       holder.changed();
     },
     choose(id) {
-      editor?.select(id === undefined ? [] : [id]);
+      editor?.select(id === undefined ? [] : [sure(ThingId, id)]);
       if (id !== undefined) commands?.show();
     },
     add(kind) {

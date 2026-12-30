@@ -1,4 +1,5 @@
 /** What the editor knows beside the drawing: how far it is in its steps, what is seen, and what the pointer does. */
+import type { ThingId } from '../brands';
 import { begin, type History } from '../canvas/history';
 import type { View } from '../canvas/view';
 import type { Diagram, Page } from '../model';
@@ -23,6 +24,8 @@ export type ToolName =
   | 'line'
   | 'pen'
   | 'freehand'
+  | 'eraser'
+  | 'lasso'
   | 'comment'
   | DrawnShape;
 export type SeenAs = 'outlines' | 'dots';
@@ -48,7 +51,7 @@ export type EditorState = {
   /** What a link makes stand out for a moment. */
   readonly glows: readonly Glow[];
   /** Where a layout would put things, as long as only its button is pointed at. */
-  readonly foreseen: { readonly ids: readonly string[]; readonly page: Page } | undefined;
+  readonly foreseen: { readonly ids: readonly ThingId[]; readonly page: Page } | undefined;
   /** What comes up on a slide right now. */
   readonly arriving: Arriving | undefined;
   /** How long the motions of the page have gone on, in milliseconds. Left out, everything is as it is drawn. */

@@ -10,6 +10,7 @@ import { moved } from '../src/editor/edits';
 import { newDiagram, type Shape, type Thing } from '../src/model';
 import { motionLike, type Motion } from '../src/motion';
 import { framesByHand, type Frames } from './frames';
+import { thingId, thingIds } from './ids';
 import { pageOf, part } from './playSamples';
 
 setupDom();
@@ -47,7 +48,7 @@ const opened = (...things: Thing[]) => {
     if (found?.kind !== 'shape') throw new Error(`no shape ${id}`);
     return found;
   };
-  const seenAt = (id = 'a'): number | undefined => editor.scene().placed.get(id)?.box.x;
+  const seenAt = (id = 'a'): number | undefined => editor.scene().placed.get(thingId(id))?.box.x;
   return { editor, commands, drawn, seenAt, keys: (id = 'a') => drawn(id).motion?.keys };
 };
 const a = { ...part('a', 10, 0), motion: slide };
@@ -114,9 +115,9 @@ describe('an edit in the middle of it', () => {
   test('a move counts for all of the time, and is one step', () => {
     const { editor, commands, drawn, keys, seenAt } = opened(a);
     commands.showTime(500);
-    editor.draft(moved(editor.page(), ['a'], { x: 5, y: 0 }));
+    editor.draft(moved(editor.page(), thingIds('a'), { x: 5, y: 0 }));
     expect(seenAt()).toBe(65);
-    editor.edit((page) => moved(page, ['a'], { x: 5, y: 0 }));
+    editor.edit((page) => moved(page, thingIds('a'), { x: 5, y: 0 }));
     expect([drawn().box.x, seenAt()]).toEqual([15, 65]);
     expect(keys()).toEqual(slide.keys);
     editor.undo();
@@ -126,9 +127,9 @@ describe('an edit in the middle of it', () => {
     const { editor, commands, drawn, keys, seenAt } = opened(a, part('b', 300, 0));
     commands.showTime(500);
     commands.recordMotions(true);
-    editor.draft(moved(editor.page(), ['a', 'b'], { x: 5, y: 2 }));
+    editor.draft(moved(editor.page(), thingIds('a', 'b'), { x: 5, y: 2 }));
     expect([seenAt(), seenAt('b')]).toEqual([65, 305]);
-    editor.edit((page) => moved(page, ['a', 'b'], { x: 5, y: 2 }));
+    editor.edit((page) => moved(page, thingIds('a', 'b'), { x: 5, y: 2 }));
     expect([drawn().box.x, drawn('b').box.x]).toEqual([10, 300]);
     expect(keys()?.x).toEqual([
       { at: 0, to: 0 },
@@ -169,7 +170,7 @@ describe('an edit in the middle of it', () => {
 describe('the keys', () => {
   test('a value is set at the time that is shown, for all that is chosen', () => {
     const { editor, commands, keys } = opened(a, part('b', 300, 0));
-    editor.select(['a', 'b']);
+    editor.select(thingIds('a', 'b'));
     commands.showTime(250);
     commands.setMotion('scale', 2);
     commands.setMotion('scale', 3);
@@ -202,7 +203,7 @@ describe('the keys', () => {
       { ...a, motion: { ...slide, length: 700 } },
       part('b', 0, 0),
     );
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.moveLike('rise');
     expect(drawn('b').motion).toEqual(motionLike('rise', 700));
     commands.moveLike(undefined);
@@ -210,7 +211,7 @@ describe('the keys', () => {
   });
   test('all of them go with the length, and it is told whether it begins again', () => {
     const { editor, commands, drawn } = opened(a);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.lengthenMotion(3000);
     commands.repeatMotion('loop');
     expect(drawn().motion).toMatchObject({ length: 3000, again: 'loop' });
@@ -220,7 +221,7 @@ describe('the keys', () => {
   });
   test('the CSS says how it moves, whatever time is shown', () => {
     const { editor, commands } = opened(a);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     const css = commands.read()?.css;
     expect(css).toContain('@keyframes motion-translate');
     commands.showTime(500);

@@ -1,4 +1,5 @@
 /** Which reference of SQL each line of a drawing is, and what it leads from and to now. */
+import type { ThingId } from '../brands';
 import { databaseIn, type Database, type Reference } from '../database/tables';
 import type { Thing } from '../model';
 import type { Keyed } from './keys';
@@ -38,7 +39,7 @@ type LinesOptions = {
   readonly wantedNames: ReadonlyMap<string, string>;
 };
 /** What a reference joins, by the names that `called` gives. */
-const joins = (one: Reference, called: (id: string) => string | undefined): string =>
+const joins = (one: Reference, called: (id: ThingId) => string | undefined): string =>
   JSON.stringify(
     [one.from, one.to, ...one.columns, ...one.targets].map((id) => called(id) ?? `? ${id}`),
   );
@@ -66,7 +67,7 @@ export function linesOn(
       [...columns].map(([id, name]) => [id, rowName(table?.name ?? '', name)] as const),
     ),
   );
-  const nowCalled = (id: string): string | undefined =>
+  const nowCalled = (id: ThingId): string | undefined =>
     matched.get(id)?.table?.name ?? rowNames.get(id);
   const namesOf = (ids: readonly string[]): string[] =>
     ids.flatMap((id) => wantedNames.get(id) ?? []);

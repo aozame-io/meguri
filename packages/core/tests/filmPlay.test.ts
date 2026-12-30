@@ -1,4 +1,3 @@
-/** Videos in shapes while the screens are tried: how they play, what begins with one, and what controls one. */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
@@ -7,6 +6,8 @@ import type { Shape, Thing } from '../src/model';
 import { createPlayer, type Player, type PlayerOptions } from '../src/play/player';
 import type { Deed, FilmAct, Trigger } from '../src/trigger';
 import { hostOf, withPlaces } from './handSamples';
+/** Videos in shapes while the screens are tried: how they play, what begins with one, and what controls one. */
+import { thingId } from './ids';
 import { all, line, one, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -75,8 +76,8 @@ describe('while the screens are tried', () => {
   });
   const open = (things: readonly Thing[], options: Partial<PlayerOptions> = {}): Player => {
     player = createPlayer(hostOf(), {
-      page: pageOf(shape('home', 0, { container: true, clips: true }), ...things),
-      start: 'home',
+      page: pageOf(shape(thingId('home'), 0, { container: true, clips: true }), ...things),
+      start: thingId('home'),
       ...options,
     });
     return player;
@@ -133,27 +134,35 @@ describe('while the screens are tried', () => {
     expect(video().paused).toBe(false);
   });
   test('what the frame cuts off of it is not seen', () => {
-    open([film('film', {}, { parent: 'home', box: { x: 150, y: -10, width: 80, height: 30 } })]);
+    open([
+      film('film', {}, { parent: thingId('home'), box: { x: 150, y: -10, width: 80, height: 30 } }),
+    ]);
     expect(video().style.clipPath).toBe('inset(10px 30px 0px 0px)');
   });
   test('it is as round as the frame in whose corner it lies, and else not cut', () => {
-    const round = { ...shape('card', 0).look, rounded: true };
-    const card = shape('card', 0, {
-      parent: 'home',
+    const round = { ...shape(thingId('card'), 0).look, rounded: true };
+    const card = shape(thingId('card'), 0, {
+      parent: thingId('home'),
       container: true,
       clips: true,
       look: round,
       params: { absoluteArcSize: 1, arcSize: 40 },
       box: { x: 50, y: 50, width: 80, height: 90 },
     });
-    open([card, film('film', {}, { parent: 'card', box: { x: 0, y: 0, width: 80, height: 30 } })]);
+    open([
+      card,
+      film('film', {}, { parent: thingId('card'), box: { x: 0, y: 0, width: 80, height: 30 } }),
+    ]);
     expect(video().style.clipPath).toBe('inset(0px 0px 0px 0px round 20px 20px 0px 0px)');
     player?.destroy();
-    open([card, film('film', {}, { parent: 'card', box: { x: 5, y: 5, width: 20, height: 30 } })]);
+    open([
+      card,
+      film('film', {}, { parent: thingId('card'), box: { x: 5, y: 5, width: 20, height: 30 } }),
+    ]);
     expect(video().style.clipPath).toBe('');
   });
   test('a screen with nothing but a video on it is one to begin with', () => {
-    open([film('film', {}, { parent: 'home' })], { start: undefined });
+    open([film('film', {}, { parent: thingId('home') })], { start: undefined });
     expect(player?.now()?.id).toBe('home');
   });
   test('a hidden one is not there', () => {
@@ -170,7 +179,7 @@ describe('while the screens are tried', () => {
     video().dispatchEvent(new Event(name));
   };
   const leading = (trigger: Trigger): Thing[] => [
-    shape('next', 400, { container: true, clips: true }),
+    shape(thingId('next'), 400, { container: true, clips: true }),
     line('film', 'next', { trigger }),
   ];
   test('at a time of it the next screen comes, but not when somebody skips that', () => {
@@ -241,7 +250,7 @@ describe('while the screens are tried', () => {
     open([
       film('film'),
       film('other', {}, { box: { x: 120, y: 30, width: 40, height: 30 } }),
-      ...buttons({ how: 'pause', film: 'other' }, { how: 'pause', film: 'gone' }),
+      ...buttons({ how: 'pause', film: thingId('other') }, { how: 'pause', film: thingId('gone') }),
     ]);
     const paused = (): boolean[] => [...document.querySelectorAll('video')].map((v) => v.paused);
     press(0);

@@ -14,6 +14,7 @@ import { newDiagram, type Diagram, type Page } from '../src/model';
 import { familyOf } from '../src/shapes/place';
 import { edgesOf } from '../src/shapes/tableEdges';
 import { gridOf, isTable, type Grid } from '../src/shapes/tables';
+import { thingId } from './ids';
 
 const nothing = (): void => undefined;
 const gridIn = ({ things }: Page): Grid => {
@@ -46,7 +47,7 @@ function start(isOld = false) {
     }));
   const grid = (): Grid => gridIn(editor.page());
   const choose = (...cells: readonly (readonly [number, number])[]): void =>
-    editor.select(cells.map(([row, column]) => grid().cells[row]?.[column]?.id ?? ''));
+    editor.select(cells.map(([row, column]) => thingId(grid().cells[row]?.[column]?.id ?? '')));
   return { editor, commands, grid, choose, diagram: () => diagram };
 }
 /** Where lines are drawn between cells and around them, each place once: `h` lies above a cell, `v` on its left. */

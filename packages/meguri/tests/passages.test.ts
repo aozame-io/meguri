@@ -5,6 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { newLine } from '../../core/src/file/fresh';
 import { endAt, type Line } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, open, press, thing, thingsOf, type Opened } from './editorStage';
 
@@ -13,13 +14,16 @@ afterEach(clear);
 
 const page = (container: boolean) =>
   drawing([
-    made('first', [100, 100], { parent: 'layer', container }),
-    made('last', [100, 100], {
-      parent: 'layer',
+    made(thingId('first'), [100, 100], { parent: thingId('layer'), container }),
+    made(thingId('last'), [100, 100], {
+      parent: thingId('layer'),
       container,
       box: { x: 300, y: 0, width: 100, height: 100 },
     }),
-    { ...newLine('layer', endAt('first'), endAt('last'), 'straight'), id: 'way' },
+    {
+      ...newLine(thingId('layer'), endAt(thingId('first')), endAt(thingId('last')), 'straight'),
+      id: thingId('way'),
+    },
   ]);
 const wayIn = ({ now }: Opened): Line => {
   const line = thingsOf(now()).find(({ id }) => id === 'way');
@@ -154,10 +158,23 @@ describe('what begins a move, and how it goes', () => {
   });
   test('a line that stays on its screen scrolls to its end, or does nothing', async () => {
     const inner = drawing([
-      made('first', [300, 300], { parent: 'layer', container: true, clips: true }),
-      made('a', [40, 40], { parent: 'first', box: { x: 10, y: 80, width: 40, height: 40 } }),
-      made('b', [40, 40], { parent: 'first', box: { x: 200, y: 80, width: 40, height: 40 } }),
-      { ...newLine('layer', endAt('a'), endAt('b'), 'straight'), id: 'way' },
+      made(thingId('first'), [300, 300], {
+        parent: thingId('layer'),
+        container: true,
+        clips: true,
+      }),
+      made(thingId('a'), [40, 40], {
+        parent: thingId('first'),
+        box: { x: 10, y: 80, width: 40, height: 40 },
+      }),
+      made(thingId('b'), [40, 40], {
+        parent: thingId('first'),
+        box: { x: 200, y: 80, width: 40, height: 40 },
+      }),
+      {
+        ...newLine(thingId('layer'), endAt(thingId('a')), endAt(thingId('b')), 'straight'),
+        id: thingId('way'),
+      },
     ]);
     const editor = await open({ defaultDiagram: inner });
     await press(thing('way'), 120, 100);

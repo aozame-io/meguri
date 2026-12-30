@@ -1,4 +1,5 @@
 /** Where things of a text go when others were moved by hand: those stay, and new ones come beside what they are joined to. */
+import { NO_THING, type ThingId } from '../brands';
 import { add, grow, minus, overlaps, type Box, type Point } from '../canvas/geometry';
 import type { End, Shape, Thing } from '../model';
 
@@ -57,9 +58,9 @@ const endFor = (is: End, was: End | undefined, own: End | undefined): End =>
  * text told until now, all by their keys.
  */
 export function inPlace(now: readonly Thing[], before: Keyed, known: Keyed): Thing[] {
-  const boxes = new Map<string, Box>();
+  const boxes = new Map<ThingId, Box>();
   const laid = new Map(now.map((thing) => [thing.id, thing]));
-  const parentOf = (id: string): string | undefined => laid.get(id)?.parent;
+  const parentOf = (id: ThingId): string | undefined => laid.get(id)?.parent;
   const isFixed = (thing: Shape): boolean => {
     const [own, was] = [shapeIn(known, thing), shapeIn(before, thing)];
     return own !== undefined && (own.parent === thing.parent || was?.parent === thing.parent);
@@ -72,7 +73,7 @@ export function inPlace(now: readonly Thing[], before: Keyed, known: Keyed): Thi
   );
   const fresh = shapes.filter((thing) => {
     if (thing.placed !== undefined) return false;
-    if (turned.has(thing.parent ?? '')) {
+    if (turned.has(thing.parent ?? NO_THING)) {
       // The columns stand as the text has them, one below the other
       boxes.set(thing.id, thing.box);
       return false;
@@ -88,7 +89,7 @@ export function inPlace(now: readonly Thing[], before: Keyed, known: Keyed): Thi
   const freshIds = new Set(fresh.map(({ id }) => id));
   const besideIn = (parent: string | undefined): Box[] =>
     [...boxes].flatMap(([id, box]) => (parentOf(id) === parent ? [box] : []));
-  const neighbors = (id: string): string[] =>
+  const neighbors = (id: string): ThingId[] =>
     now.flatMap((thing) => {
       if (thing.kind !== 'line') return [];
       const [from, to] = [thing.from.thing, thing.to.thing];
@@ -99,7 +100,7 @@ export function inPlace(now: readonly Thing[], before: Keyed, known: Keyed): Thi
   const place = (shape: Shape): void => {
     const beside = neighbors(shape.id).find((id) => boxes.has(id) && parentOf(id) === shape.parent);
     const others = besideIn(shape.parent);
-    const near = laid.get(beside ?? '');
+    const near = laid.get(beside ?? NO_THING);
     let spot: Point = shape.box;
     if (near?.kind === 'shape')
       spot = add(boxes.get(near.id) ?? near.box, minus(shape.box, near.box));
@@ -120,8 +121,8 @@ export function inPlace(now: readonly Thing[], before: Keyed, known: Keyed): Thi
   while (freshIds.size > 0) {
     const [first] = freshIds;
     const next = [...freshIds].find((id) => neighbors(id).some((one) => boxes.has(one))) ?? first;
-    const shape = laid.get(next ?? '');
-    freshIds.delete(next ?? '');
+    const shape = laid.get(next ?? NO_THING);
+    freshIds.delete(next ?? NO_THING);
     // What is in a new group is laid out in it already
     if (shape?.kind === 'shape' && fresh.some(({ id }) => id === shape.parent))
       boxes.set(shape.id, shape.box);

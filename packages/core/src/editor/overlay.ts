@@ -1,4 +1,5 @@
 /** What lies over the drawing while it is edited: frames, handles and guides. In pixels of the screen, at every zoom. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Gap } from '../canvas/gaps';
 import { add, boxAround, grow, middle, turned, type Box, type Point } from '../canvas/geometry';
 import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/handles';
@@ -45,6 +46,8 @@ export type Guides = {
   readonly pen?: Way | undefined;
   /** The frame that is being drawn around things, on the sheet. */
   readonly marquee?: Box | undefined;
+  /** Where the hand goes around something, or with a width where it rubs something out. On the sheet. */
+  readonly trail?: { readonly points: readonly Point[]; readonly width?: number } | undefined;
   /** The shape that a line would end at. */
   readonly target?: Placed | undefined;
   /** The shape that the app does not let the line end at. */
@@ -57,10 +60,10 @@ export type Guides = {
 export type OverlayOptions = {
   scene: Scene;
   view: View;
-  selection: readonly string[];
+  selection: readonly ThingId[];
   glows?: readonly Glow[];
   /** Whether a thing is near enough to what is in sight to be drawn. */
-  seen: (id: string) => boolean;
+  seen: (id: ThingId) => boolean;
   guides: Guides;
   /** The shape whose points are shown in place of its handles. */
   shaped: Shaped | undefined;
@@ -74,7 +77,7 @@ export type OverlayOptions = {
   /** Whether something may come after what is chosen: else it has no arrows. */
   goesOn?: boolean;
   /** What the app says is wrong. */
-  problems?: readonly string[];
+  problems?: readonly ThingId[];
   /** Whether components have their names over them, and frames their columns. */
   names: boolean;
   /** What an empty place on a slide says. */
@@ -90,8 +93,8 @@ export type OverlayOptions = {
 const text = (points: readonly Point[]): string =>
   points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
-function frameOf(scene: Scene, view: View, selection: readonly string[]): Frame | undefined {
-  const only = selection.length === 1 ? scene.placed.get(selection[0] ?? '') : undefined;
+function frameOf(scene: Scene, view: View, selection: readonly ThingId[]): Frame | undefined {
+  const only = selection.length === 1 ? scene.placed.get(selection[0] ?? NO_THING) : undefined;
   const box = only?.box ?? boundsOfAll(scene, selection);
   if (box === undefined) return undefined;
   const corner = toScreen(view, box);
@@ -159,7 +162,7 @@ function turnHandle({ box, rotation }: Frame, touch: boolean): Mark {
   );
 }
 
-function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
+function outline({ scene, view }: OverlayOptions, id: ThingId): Mark[] {
   const placed = scene.placed.get(id);
   if (placed !== undefined) {
     const points = text(cornersOn(seenBox(placed)).map((corner) => toScreen(view, corner)));
@@ -212,7 +215,7 @@ function handlesOf(options: OverlayOptions): Mark[] {
     ...(options.goesOn === false ? [] : sideArrows(scene, { view, touch }, only, around)),
     turnHandle(around, touch),
     ...sizeHandles(around, touch),
-    ...leverMarks(scene.placed.get(only ?? ''), view, touch),
+    ...leverMarks(scene.placed.get(only ?? NO_THING), view, touch),
   ];
 }
 
@@ -237,9 +240,16 @@ function cutPicture(view: View, { shape, box, rotation }: Placed): Mark {
 
 const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-part': part });
 
+const trailMark = ({ points, width }: NonNullable<Guides['trail']>, view: View): Mark =>
+  mark('polyline', {
+    points: text(points.map((point) => toScreen(view, point))),
+    'data-part': width === undefined ? 'lasso' : 'eraser',
+    'stroke-width': width === undefined ? undefined : width * view.scale,
+  });
+
 export function overlayOf(options: OverlayOptions): Mark {
   const { scene, view, selection, guides, handles, touch } = options;
-  const { gaps, pen, marquee, target, refused, home, lines = [] } = guides;
+  const { gaps, pen, marquee, trail, target, refused, home, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
   const placeOn = (box: Box): Box =>
     boxAround([
@@ -259,7 +269,7 @@ export function overlayOf(options: OverlayOptions): Mark {
     ...(handles ? foldSigns(options) : []),
     ...selection.filter(options.seen).flatMap((id) => outline(options, id)),
     ...(handles && selection.length === 1
-      ? ownPorts(scene.placed.get(selection[0] ?? ''), view)
+      ? ownPorts(scene.placed.get(selection[0] ?? NO_THING), view)
       : []),
     ...(around === undefined ? [] : [frame(grow(around, 4), 'around')]),
     // A frame with auto layout may have grown under the pointer
@@ -281,6 +291,7 @@ export function overlayOf(options: OverlayOptions): Mark {
       ? []
       : knotMarks(pen, { view, touch, knot: pen.knots.length - 1, divides: false })),
     ...(marquee === undefined ? [] : [frame(placeOn(marquee), 'marquee')]),
+    ...(trail === undefined ? [] : [trailMark(trail, view)]),
     ...rulerMarks(options),
   ]);
 }

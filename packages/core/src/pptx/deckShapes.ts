@@ -1,4 +1,5 @@
 /** Shapes, texts and pictures of a PowerPoint file as ours. */
+import { NO_THING, type ThingId } from '../brands';
 import { fontOf, guessed } from '../draw/text';
 import { toPage, targetOf } from '../file/address';
 import { newShape } from '../file/fresh';
@@ -131,7 +132,7 @@ function saidIn(element: XmlElement, places: readonly XmlElement[], work: DeckWo
 function roomFor({ room, shape }: DeckForm, { look, text }: Told, { width, height }: Stand['box']) {
   const { inset } = look;
   const isRound = shape === 'ellipse' || shape === 'rhombus';
-  const whole = { ...newShape('text', '', { x: 0, y: 0, width, height }).textLook, ...look };
+  const whole = { ...newShape('text', NO_THING, { x: 0, y: 0, width, height }).textLook, ...look };
   const lines = plain(text).split('\n');
   const widest = Math.max(...lines.map((line) => guessed(line, fontOf({ text: line }, whole))));
   const isSmall =
@@ -160,8 +161,8 @@ function cropOf(blip: XmlElement): Shape['crop'] {
 export const MISSING = { stroke: '#999999', strokeWidth: 1, dash: [3, 3] } as const;
 
 export type Placing = {
-  readonly id: string;
-  readonly parent: string;
+  readonly id: ThingId;
+  readonly parent: ThingId;
   readonly stand: Stand;
   /** What fills the group that it lies in. */
   readonly outer: Filling | undefined;

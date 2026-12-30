@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import type { Diagram, Shape } from '../../core/src/model';
 import type { Motion } from '../../core/src/motion';
 import { framesByHand, type Frames } from '../../core/tests/frames';
+import { LAYER, thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import {
   clear,
@@ -40,8 +41,8 @@ const slide: Motion = {
 };
 const page = (motion?: Motion): Diagram =>
   drawing([
-    made('a', [100, 60], { parent: 'layer', motion }),
-    made('b', [100, 60], { parent: 'layer', box: { x: 300, y: 0, width: 100, height: 60 } }),
+    made(thingId('a'), [100, 60], { parent: LAYER, motion }),
+    made(thingId('b'), [100, 60], { parent: LAYER, box: { x: 300, y: 0, width: 100, height: 60 } }),
   ]);
 const motionPart = 'section[aria-label="Motion"]';
 const timeline = 'section[aria-label="Timeline"]';
@@ -62,8 +63,8 @@ const xKeys = (): (readonly [number, number])[] =>
 const keysShown = (): HTMLElement[] => all(`${timeline} li button[aria-pressed]`);
 const keyAt = (at: number): HTMLElement => {
   const found = keysShown()[at];
-  if (found === undefined) throw new Error(`no key ${String(at)}`);
-  return found;
+  if (found !== undefined) return found;
+  throw new Error(`no key ${String(at)}`);
 };
 const fieldOf = (label: string, within: string): HTMLInputElement | HTMLSelectElement => {
   const row = all(`${within} label`).find(({ textContent }) => textContent.startsWith(label));
@@ -131,9 +132,8 @@ test('without a motion on the page it says how to make one, and cannot play', as
   await begun();
   await click('Edit the times…');
   expect(one(timeline).textContent).toContain('Nothing moves on this page yet');
-  expect(one(`${timeline} button[aria-label="Play the motions"]`).hasAttribute('disabled')).toBe(
-    true,
-  );
+  const play = one(`${timeline} button[aria-label="Play the motions"]`);
+  expect(play.hasAttribute('disabled')).toBe(true);
 });
 
 test('each key has a button that says what it is, and shows its time', async () => {
