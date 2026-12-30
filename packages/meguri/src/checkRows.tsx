@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Check, Styles, Worth } from '@meguri-dev/core';
-import { CHECKS, valuedIn, worthOf } from '@meguri-dev/core/internal';
+import type { Check, Compared, Styles, Worth } from '@meguri-dev/core';
+import { CHECKS, termOfCheck, valuedIn, worthOf } from '@meguri-dev/core/internal';
 
 import { Muted } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow, TextRow } from './fields';
+import { TermRow } from './termRow';
 import type { DiagramWords } from './words';
 
 type WorthProps = {
@@ -47,6 +48,8 @@ export function WorthRow({ styles, words, label, style, value, onChange }: Worth
   return <TextRow label={label} value={value} mayBeEmpty onChange={onChange} />;
 }
 
+/** In the place of the id of a style: a whole condition. */
+const TERM = '= ';
 type CheckProps = {
   styles: Styles;
   words: DiagramWords;
@@ -57,37 +60,56 @@ type CheckProps = {
 /** What a style has to be for something to happen. A drawing without styles says how to get one. */
 export function CheckRows({ styles, words, check, onChange }: CheckProps) {
   const all = valuedIn(styles);
-  const now = all.find(({ id }) => id === check?.style);
+  const compared = check === undefined || 'term' in check ? undefined : check;
+  const now = all.find(({ id }) => id === compared?.style);
   if (all.length === 0) return <Muted>{words.checkNeeds}</Muted>;
-  const worth = check && worthOf(styles, check.style);
+  const worth = compared && worthOf(styles, compared.style);
+  const begin = (id: string): Compared | undefined => {
+    const than = worthOf(styles, id);
+    return than === undefined ? undefined : { style: id, how: 'is', than };
+  };
   return (
     <>
       <ChooseRow
         label={words.check}
-        value={now?.id ?? ''}
-        options={[['', words.noCheck], ...all.map(({ id, name }) => [id, name] as const)]}
+        value={check !== undefined && 'term' in check ? TERM : (now?.id ?? '')}
+        options={[
+          ['', words.noCheck],
+          ...all.map(({ id, name }) => [id, name] as const),
+          [TERM, words.termCheck],
+        ]}
         onChange={(style) => {
-          const than = worthOf(styles, style);
-          onChange(than === undefined ? undefined : { style, how: 'is', than });
+          const first = compared ?? begin(all[0]?.id ?? '');
+          if (style !== TERM) onChange(begin(style));
+          else if (first !== undefined) onChange({ term: termOfCheck(first) });
         }}
       />
-      {check === undefined || now === undefined ? null : (
+      {check !== undefined && 'term' in check ? (
+        <TermRow
+          styles={styles}
+          words={words}
+          term={check.term}
+          kind="boolean"
+          onChange={(term) => onChange({ term }, 'check')}
+        />
+      ) : null}
+      {compared === undefined || now === undefined ? null : (
         <>
           <ChooseRow
             label={words.checkHow}
-            value={check.how}
+            value={compared.how}
             options={CHECKS.filter(
               (how) => how === 'is' || how === 'isNot' || typeof worth === 'number',
             ).map((how) => [how, words.checks[how]] as const)}
-            onChange={(how) => onChange({ ...check, how })}
+            onChange={(how) => onChange({ ...compared, how })}
           />
           <WorthRow
             styles={styles}
             words={words}
             label={words.checkThan}
-            style={check.style}
-            value={check.than}
-            onChange={(than) => onChange({ ...check, than }, 'check')}
+            style={compared.style}
+            value={compared.than}
+            onChange={(than) => onChange({ ...compared, than }, 'check')}
           />
         </>
       )}

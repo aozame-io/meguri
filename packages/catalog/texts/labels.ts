@@ -145,6 +145,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Asking Copies': 'コピーで変えられる項目',
     Modes: 'モードの切り替え',
     'Speed Of Motion': '動きの速さとばね',
+    'Worked Out': '式で決める値と条件',
     'Screen Motion': '画面の切り替えの動き',
     'Moving Along': '次の画面へ動く図形',
     'Lines As Shapes': '線から作る図形',

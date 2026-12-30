@@ -70,6 +70,7 @@ export {
   NAMED_EASES,
   type NamedEase,
 } from './ease';
+export { termOfCheck, termShown, termTyped, workedOut } from './term';
 export { watchPads } from './play/pads';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';

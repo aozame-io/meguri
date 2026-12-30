@@ -52,16 +52,24 @@ function worthOf(text = ''): Worth | undefined {
   const value = numberOf(rest, Number.NaN);
   return text.startsWith('n') && !Number.isNaN(value) ? value : undefined;
 }
-/** The style, how, and what it is compared with: `count more n3`. */
+/** The style, how, and what it is compared with: `count more n3`. A whole condition goes after `if`. */
 export function checkOf(text: string | undefined): Check | undefined {
   const [name, word, value] = text?.trim().split(/\s+/u) ?? [];
+  // Two words, where a comparison has three
+  if (name === 'if' && value === undefined) {
+    const term = heard(word) ?? '';
+    return term === '' ? undefined : { term };
+  }
   const [style, how, than] = [heard(name), CHECKS.find((one) => one === word), worthOf(value)];
   return style === undefined || style === '' || how === undefined || than === undefined
     ? undefined
     : { style, how, than };
 }
 export const checkIn = (check: Check | undefined): string | undefined =>
-  check && [said(check.style), check.how, worthIn(check.than)].join(' ');
+  check &&
+  ('term' in check
+    ? `if ${said(check.term) ?? ''}`
+    : [said(check.style), check.how, worthIn(check.than)].join(' '));
 
 type Does = Deed extends infer One
   ? One extends Deed
@@ -91,6 +99,10 @@ function doesOf(text: string): Does | undefined {
   if (does === 'mode') return { does, mode: style === '' ? undefined : style };
   if (style === '') return undefined;
   if (does === 'turn') return { does, style };
+  if (does === 'work') {
+    const term = heard(value) ?? '';
+    return term === '' ? undefined : { does, style, term };
+  }
   const worth = worthOf(value);
   if (does === 'add') return typeof worth === 'number' ? { does, style, by: worth } : undefined;
   return does === 'set' && worth !== undefined ? { does, style, to: worth } : undefined;
@@ -102,6 +114,7 @@ function doesIn(deed: Deed): string {
   if (deed.does === 'mode') return `mode ${said(deed.mode) ?? ''}`.trim();
   const words = [deed.does, said(deed.style)];
   if (deed.does === 'set') words.push(worthIn(deed.to));
+  if (deed.does === 'work') words.push(said(deed.term));
   if (deed.does === 'add') words.push(worthIn(deed.by));
   return words.join(' ');
 }
@@ -144,7 +157,9 @@ export const readTrigger: Read<Trigger> = (value, at) => {
 const readWorth: Read<Worth> = (value, at) =>
   typeof value === 'number' || typeof value === 'boolean' ? value : string(value, at);
 export const readCheck: Read<Check> = (value, at) => {
-  const { need } = partsOf(value, at);
+  const { need, get } = partsOf(value, at);
+  const term = get('term', string, undefined);
+  if (term !== undefined) return { term };
   return {
     style: need('style', string),
     how: need('how', oneOf(...CHECKS)),
@@ -170,6 +185,7 @@ export const readDeed: Read<Deed> = (value, at) => {
   }
   const style = need('style', string);
   if (does === 'turn') return { ...own, does, style };
+  if (does === 'work') return { ...own, does, style, term: need('term', string) };
   return does === 'add'
     ? { ...own, does, style, by: need('by', number) }
     : { ...own, does, style, to: need('to', readWorth) };

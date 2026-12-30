@@ -328,6 +328,10 @@ A shape can do several things, one after the other, and then go on where its lin
 condition holds is taken, before those without a condition. A place where nothing would happen is no button.
 In a drawing without styles the panel says how to add a value, in the place of “Only if”.
 
+“Works out a value” gives a style the worth of a sum that you write with the names of the styles: `(price + 5) * count`, or `"Hello, " + name` for a text.
+“A condition you write”, at the end of the list of “Only if”, takes a whole condition: `count > 3 and not agreed`. The signs are `+ - * / ( )`, `= != < <= > >=`, and
+`and`, `or`, `not`. A name with a space or a sign in it can stand in braces: `{count of all}`. Below the field you see what it is worth now.
+
 “Start again” gives all styles their first values again. The drawing itself does not change while you try it.
 
 Where the file has `scenarios`, a list in that window keeps to one of them: only its screens and moves are there. In the
