@@ -1,6 +1,6 @@
 /** What stands among the cells of a page and is none: it is kept, behind the cell it stood behind. */
 import type { Page } from '../model';
-import { keptOf } from './readCell';
+import { keptOf } from './kept';
 import { elementsOf, type XmlElement } from './xml';
 
 /** Gives what follows the cell of each thing that is still there, and under `undefined` what comes before all. */
