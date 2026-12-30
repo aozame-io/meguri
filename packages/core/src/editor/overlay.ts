@@ -33,6 +33,7 @@ import { glowMarks, type Glow } from './glowMarks';
 import { grip, reachOf } from './grips';
 import { handMarks, type HandGuides } from './handMarks';
 import { knotMarks } from './knotMarks';
+import { leanHandle, seenOn } from './leaning';
 import { lineHandles } from './lineHandles';
 import { pieceMarks, type Pieced } from './pieces';
 import { ownPorts, portMarks } from './ports';
@@ -132,11 +133,12 @@ function roomy({ box, rotation }: Frame, touch: boolean): Frame {
   };
 }
 
-function sizeHandles({ box, rotation }: Frame, touch: boolean): Mark[] {
+type Seen = (at: ScreenPoint) => ScreenPoint;
+function sizeHandles({ box, rotation }: Frame, touch: boolean, seen: Seen = (at) => at): Mark[] {
   const center = middle(box);
   return Object.keys(HANDLES).flatMap((name) => {
     if (!isHandle(name) || !visible(name, box)) return [];
-    const at = turned(handleAt(box, name), center, rotation);
+    const at = seen(turned(handleAt(box, name), center, rotation));
     const square = mark('rect', {
       x: at.x - 4,
       y: at.y - 4,
@@ -173,7 +175,8 @@ function turnHandle({ box, rotation }: Frame, touch: boolean): Mark {
 function outline({ scene, view }: OverlayOptions, id: ThingId): Mark[] {
   const placed = scene.placed.get(id);
   if (placed !== undefined) {
-    const points = text(cornersOn(seenBox(placed)).map((corner) => toScreen(view, corner)));
+    const seen = seenOn(scene, view, id);
+    const points = text(cornersOn(seenBox(placed)).map((corner) => seen(toScreen(view, corner))));
     return [mark('polygon', { points, 'data-part': 'frame' })];
   }
   const points = scene.lines.get(id)?.points ?? [];
@@ -222,7 +225,8 @@ function handlesOf(options: OverlayOptions): Mark[] {
   return [
     ...(options.goesOn === false ? [] : sideArrows(scene, { view, touch }, only, around)),
     turnHandle(around, touch),
-    ...sizeHandles(around, touch),
+    ...(only === undefined ? [] : leanHandle(scene, only, around, touch)),
+    ...sizeHandles(around, touch, only && seenOn(scene, view, only)),
     ...leverMarks(scene.placed.get(only ?? NO_THING), view, touch),
   ];
 }

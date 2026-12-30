@@ -50,6 +50,15 @@ function aroundOf({ family, placed }: Standing, id: string, { counts }: Cutting 
 export const framesOf = (scene: Standing, id: string, how: Cutting = {}): Placed[] =>
   aroundOf(scene, id, how).flatMap(({ placed, does }) => (does === 'cut' ? [placed] : []));
 
+/** How a thing is seen that is turned in space, by itself or with what it lies in. Nothing where it lies flat. */
+export const lensFor = (scene: Standing, id: string): Lens | undefined =>
+  aroundOf(scene, id).reduce<Lens | undefined>((sum, { placed, does }) => {
+    const { tilt } = placed.shape;
+    if (does !== 'tilt' || tilt === undefined) return sum;
+    const lens = lensOf(placed, tilt);
+    return sum === undefined ? lens : after(sum, lens);
+  }, undefined);
+
 /** A box with all places where it is drawn again, whether it is cut there or not. */
 export const boxWithRepeats = (scene: Standing, id: ThingId, box: Box): Box =>
   aroundOf(scene, id).reduce((sum, { placed, does }) => {

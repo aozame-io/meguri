@@ -998,8 +998,10 @@ behind it. A `.drawio` file keeps the repeat, but diagrams.net shows only the fi
 - “Nearer” brings it closer, or farther away with less than 0. It is only seen with perspective.
 - “Seen from” is how far away the eye is: the nearer, the more its sides run together. With 0 there is no perspective.
 
+Once it is turned, a small ball appears beside the shape. Dragging it rolls the shape under the pointer, and with Shift in steps of 15°.
+
 Under “Motion” the same three can change over time, and “Turns to the front” is there for a card that turns up. “Copy as CSS” writes `perspective`, `rotateX`
-and `rotateY`. The frame around a chosen shape and the ends of lines stay where the shape lies flat, and what is in front goes by the order of the
+and `rotateY`. The ends of lines stay where the shape lies flat, and what is in front goes by the order of the
 shapes, not by how near they are. A `.drawio` file keeps it, but diagrams.net shows the shape flat.
 
 ## Lines that go around shapes

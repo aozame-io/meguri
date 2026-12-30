@@ -21,6 +21,7 @@ import { fillAt } from './filling';
 import { strokeAt } from './freehand';
 import { HELD } from './grips';
 import { lassoAt } from './lassoing';
+import { leaning } from './leaning';
 import { linking, nearOf, reconnecting } from './lineDrags';
 import { makingRoom } from './makingRoom';
 import { moving } from './moving';
@@ -39,7 +40,7 @@ const isSide = (name: string | undefined): name is Side =>
 function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | undefined {
   const grip = at.target instanceof Element ? at.target.closest<SVGElement>(HELD) : null;
   if (grip === null) return undefined;
-  const { handle, side, turn, end, bend, text, fold } = grip.dataset;
+  const { handle, side, turn, lean, end, bend, text, fold } = grip.dataset;
   if (fold !== undefined) {
     const isOpen = grip.dataset['open'] !== undefined;
     return onClick(() => commands.fold(isOpen, [sure(ThingId, fold)]));
@@ -48,6 +49,7 @@ function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | und
   if (bend !== undefined) return bending(tools, at, bend);
   if (text !== undefined) return movingText(tools, at);
   if (turn !== undefined) return turning(tools, at);
+  if (lean !== undefined) return leaning(tools, at);
   if (end === 'from' || end === 'to') return reconnecting(tools, end);
   const [id] = tools.editor.selection();
   if (!isSide(side) || id === undefined) return undefined;
