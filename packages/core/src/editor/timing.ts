@@ -1,6 +1,6 @@
 /** The motions of the shapes while a drawing is edited: the time that is shown, and the keys at it. */
 import { ticking } from '../canvas/ticks';
-import type { Page, Shape } from '../model';
+import type { Page } from '../model';
 import {
   clockOf,
   isOver,
@@ -18,7 +18,7 @@ import {
   type MotionKind,
   type MotionWay,
 } from '../motion';
-import { movingOn } from '../shapes/motions';
+import { movingOn, type Mover } from '../shapes/motions';
 import type { Editor } from './editor';
 import { patched } from './edits';
 
@@ -37,7 +37,7 @@ export function motionCommands(editor: Editor) {
     editor.edit(
       (page) =>
         patched(page, ids, (thing) => {
-          if (thing.kind !== 'shape') return thing;
+          if (thing.kind === 'layer') return thing;
           const next = to(thing.motion ?? beginning(page));
           return { ...thing, motion: next && soundMotion(next) };
         }),
@@ -55,7 +55,7 @@ export function motionCommands(editor: Editor) {
   };
   return {
     /** The shapes of the page that move, from the back to the front. */
-    moving: (): readonly Shape[] => movingOn(editor.drawn()),
+    moving: (): readonly Mover[] => movingOn(editor.drawn()),
     /** How long the longest motion of the page takes. */
     motionLength: length,
     /** Shows the page at a time after its motions began, or as it is drawn. */
@@ -87,7 +87,7 @@ export function motionCommands(editor: Editor) {
       editor.set({ records: on, time: time() });
     },
     /** What a shape has at the time that is shown. */
-    motionValue({ motion }: Shape, way: MotionWay): number {
+    motionValue({ motion }: Mover, way: MotionWay): number {
       return valueAt(way, motion?.keys[way], motion === undefined ? 0 : clockOf(motion, time()));
     },
     /** Sets what the chosen shapes have at the time that is shown. */

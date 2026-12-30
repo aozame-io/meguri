@@ -1,10 +1,8 @@
-/** What the buttons and the keys do. */
 import type { Address, ThingId } from '../brands';
 import { holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
 import { reveal, toSheet, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
-import { withTables } from '../database/only';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { workflowCommands } from '../workflow/editing';
@@ -42,6 +40,8 @@ import { pasteText } from './pasteText';
 import { pasteInto } from './pasting';
 import { meant } from './picking';
 import { spotOfComment } from './pins';
+/** What the buttons and the keys do. */
+import { nudged } from './planning';
 import { portCommands } from './portEdits';
 import { replaceCommands } from './replacing';
 import { rulerCommands } from './ruling';
@@ -268,8 +268,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     },
     nudge(by: Point): void {
       const ids = topmost(editor.page(), editor.selection());
-      const going = (page: Page) => moved(page, withTables(editor.scene().family, ids), by);
-      editor.edit((page) => steppedInStack(page, ids, by) ?? going(page), {
+      editor.edit((page) => steppedInStack(page, ids, by) ?? nudged(page, ids, by), {
         group: `nudge ${ids.join(' ')}`,
       });
       show();

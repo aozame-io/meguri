@@ -10,7 +10,7 @@ import { CORNER_SMOOTH, type Part, type Pen } from '../shapes/form';
 import { canRound, formOf, isBare } from '../shapes/forms';
 import { pathOfWay, sizedWay } from '../shapes/knots';
 import { isLane, paramsOf } from '../shapes/lanes';
-import { pathText, rounded, type Path } from '../shapes/path';
+import { partOfPath, pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/place';
 import { TABLE } from '../shapes/tables';
 import { guideAround } from './along';
@@ -114,9 +114,14 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
         ? radiiOf({ ...shape, box })
         : undefined,
   };
-  const border = canPaint(shape) ? borderMarks({ d: form, ...around }, lined) : undefined;
+  const { drawn = 1 } = look;
+  const partly = (): Mark[] => [
+    mark('path', { d: pathText(partOfPath(around.form, drawn)), fill: 'none', ...nib }),
+  ];
+  const border =
+    drawn < 1 ? partly() : canPaint(shape) ? borderMarks({ d: form, ...around }, lined) : undefined;
   const linePaints =
-    canPaint(shape) && look.sketch === undefined ? borderPaints(around, lined) : [];
+    canPaint(shape) && look.sketch === undefined && drawn === 1 ? borderPaints(around, lined) : [];
   /** Whether the line is drawn by itself, after what lies on the fill. */
   const isApart = paints !== undefined || border !== undefined || linePaints.length > 0;
   const parts = on.flatMap((part) =>

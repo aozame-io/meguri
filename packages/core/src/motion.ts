@@ -3,9 +3,11 @@ import { eased, type Ease } from './ease';
 
 /**
  * What can change on the way: how far it is from where it is drawn, how many times as large it is, how many degrees it is
- * turned beside its own turn, and how much of its own opacity it has. All of them are as drawn where nothing is said.
+ * turned beside its own turn, how much of its own opacity it has, and how much of its line is drawn. All of them are as drawn where nothing is said.
  */
-export const MOTION_WAYS = ['x', 'y', 'scale', 'turn', 'opacity'] as const;
+export const MOTION_WAYS = ['x', 'y', 'scale', 'turn', 'opacity', 'drawn'] as const;
+/** Those that a line has: its place is that of what it joins. */
+export const LINE_WAYS: readonly MotionWay[] = ['opacity', 'drawn'];
 export type MotionWay = (typeof MOTION_WAYS)[number];
 export const REST: Readonly<Record<MotionWay, number>> = {
   x: 0,
@@ -13,6 +15,7 @@ export const REST: Readonly<Record<MotionWay, number>> = {
   scale: 1,
   turn: 0,
   opacity: 1,
+  drawn: 1,
 };
 export type MotionKey = {
   readonly at: number;
@@ -46,6 +49,7 @@ const LIMITS: Readonly<Record<MotionWay, readonly [number, number]>> = {
   scale: [0.01, 100],
   turn: [-36_000, 36_000],
   opacity: [0, 1],
+  drawn: [0, 1],
 };
 /** The value as it can be set. */
 export const soundValue = (way: MotionWay, value: number): number =>
@@ -92,7 +96,14 @@ export function movedAt(motion: Motion, time: number): Moved {
   if (time === Infinity && motion.again !== undefined) return REST;
   const clock = clockOf(motion, time);
   const at = (way: MotionWay): number => valueAt(way, motion.keys[way], clock);
-  return { x: at('x'), y: at('y'), scale: at('scale'), turn: at('turn'), opacity: at('opacity') };
+  return {
+    x: at('x'),
+    y: at('y'),
+    scale: at('scale'),
+    turn: at('turn'),
+    opacity: at('opacity'),
+    drawn: at('drawn'),
+  };
 }
 export const isRest = (moved: Moved): boolean =>
   MOTION_WAYS.every((way) => moved[way] === REST[way]);
@@ -123,7 +134,20 @@ export function withKey(motion: Motion, way: MotionWay, key: MotionKey): Motion 
 }
 
 /** Some that are often wanted. Each lasts for a moment, and ends as it is drawn, or goes on. */
-export const MOTION_KINDS = ['appear', 'rise', 'grow', 'turn', 'pulse', 'sway'] as const;
+export const MOTION_KINDS = [
+  'appear',
+  'rise',
+  'slide',
+  'drop',
+  'grow',
+  'draw',
+  'vanish',
+  'turn',
+  'pulse',
+  'sway',
+  'shake',
+  'blink',
+] as const;
 export type MotionKind = (typeof MOTION_KINDS)[number];
 const MOMENT = 600;
 export function motionLike(kind: MotionKind, length = MOTION_TIME): Motion {
@@ -141,6 +165,61 @@ export function motionLike(kind: MotionKind, length = MOTION_TIME): Motion {
           { at: moment, to: 0 },
         ],
         opacity: shown,
+      },
+    },
+    slide: {
+      keys: {
+        x: [
+          { at: 0, to: -80 },
+          { at: moment, to: 0 },
+        ],
+        opacity: shown,
+      },
+    },
+    drop: {
+      keys: {
+        // Down, up again a little, and down
+        y: [
+          { at: 0, to: -80 },
+          { at: Math.round(moment * 0.5), to: 0, ease: 'in' },
+          { at: Math.round(moment * 0.75), to: -20, ease: 'out' },
+          { at: moment, to: 0, ease: 'in' },
+        ],
+        opacity: [
+          { at: 0, to: 0 },
+          { at: Math.round(moment * 0.3), to: 1 },
+        ],
+      },
+    },
+    draw: {
+      keys: {
+        drawn: [
+          { at: 0, to: 0 },
+          { at: length, to: 1, ease: 'both' },
+        ],
+      },
+    },
+    vanish: {
+      keys: {
+        opacity: [
+          { at: length - moment, to: 1 },
+          { at: length, to: 0 },
+        ],
+      },
+    },
+    shake: {
+      again: 'loop',
+      keys: {
+        turn: [0, 6, -6, 4, -4, 0].map((to, i) => ({ at: (moment * i) / 5, to, ease: 'both' })),
+      },
+    },
+    blink: {
+      again: 'back',
+      keys: {
+        opacity: [
+          { at: 0, to: 1 },
+          { at: length, to: 0.2, ease: 'both' },
+        ],
       },
     },
     grow: {
@@ -182,3 +261,7 @@ export function motionLike(kind: MotionKind, length = MOTION_TIME): Motion {
   };
   return { length, ...kinds[kind] };
 }
+/** Those that a line can have, too. */
+export const LINE_KINDS: readonly MotionKind[] = MOTION_KINDS.filter((kind) =>
+  Object.keys(motionLike(kind).keys).every((way) => LINE_WAYS.some((one) => one === way)),
+);

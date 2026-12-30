@@ -352,6 +352,10 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 
 在格式面板的“重复”中，可以把一个图形沿直线或环形重复绘制。实际只有第一个图形，修改它，全部都会改变。
 
+## diagrams-shapes--line-draws-itself
+
+线可以从起点到终点逐渐画出来，箭头跟着前端移动。图形的轮廓也可以这样画出。
+
 ## diagrams-shapes--letters-as-shape
 
 点按格式面板中的“将文字转为图形”，文字就会变成图形，可以拖动点来改变形状。在没有该字体的地方，看起来也一样。
@@ -507,6 +511,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-files--from-plant-uml
 
 打开 PlantUML 的 `.puml` 文件，或把文本粘贴到页面上，就会变成图形和线。活动图的泳道会并排排列。
+
+## diagrams-files--from-gantt
+
+Mermaid 的甘特图。把条形拖到另一天，等待它的任务会一起移动，文本中的日期也会改变。灰色是休息日。
 
 ## diagrams-files--from-markdown
 

@@ -27,6 +27,10 @@ export type MotionWords = {
   motionKey: (what: string, seconds: string) => string;
   keyEase: string;
   removeKey: string;
+  /** For an SVG file. */
+  svgMoves: string;
+  /** While a video is made of them. */
+  makingVideo: (percent: number) => string;
 };
 
 export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
@@ -42,11 +46,24 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
       turn: 'Turns around',
       pulse: 'Grows and shrinks',
       sway: 'Goes to and fro',
+      slide: 'Slides in from the left',
+      drop: 'Drops into place',
+      draw: 'Draws its line',
+      vanish: 'Fades out',
+      shake: 'Shakes',
+      blink: 'Fades and comes back',
     },
     motionLength: 'Lasts',
     motionAgain: 'Repeats',
     motionAgains: { once: 'Once', loop: 'Again and again', back: 'There and back' },
-    motionWays: { x: 'Across', y: 'Down', scale: 'Size', turn: 'Turn', opacity: 'Opacity' },
+    motionWays: {
+      x: 'Across',
+      y: 'Down',
+      scale: 'Size',
+      turn: 'Turn',
+      opacity: 'Opacity',
+      drawn: 'Line drawn',
+    },
     showTimes: 'Edit the times…',
     timeline: 'Timeline',
     time: 'Time',
@@ -59,6 +76,8 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
     motionKey: (what, seconds) => `${what} at ${seconds}`,
     keyEase: 'Speed',
     removeKey: 'Remove this key',
+    svgMoves: 'Shapes move',
+    makingVideo: (percent) => `Making the video… ${String(percent)}%`,
   },
   ja: {
     motion: '動き',
@@ -72,11 +91,24 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
       turn: '回り続ける',
       pulse: '大きくなったり小さくなったり',
       sway: '行ったり来たり',
+      slide: '左からすべり込む',
+      drop: '上から落ちてはずむ',
+      draw: '線を描いていく',
+      vanish: 'だんだん消える',
+      shake: '小さく震える',
+      blink: '薄くなって戻る',
     },
     motionLength: '長さ',
     motionAgain: '繰り返し',
     motionAgains: { once: '1 回だけ', loop: '最初から何度も', back: '行って戻る' },
-    motionWays: { x: '横', y: '縦', scale: '大きさ', turn: '回転', opacity: '不透明度' },
+    motionWays: {
+      x: '横',
+      y: '縦',
+      scale: '大きさ',
+      turn: '回転',
+      opacity: '不透明度',
+      drawn: '線の描き具合',
+    },
     showTimes: '時間を編集…',
     timeline: 'タイムライン',
     time: '時刻',
@@ -89,6 +121,8 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
     motionKey: (what, seconds) => `${seconds}に ${what}`,
     keyEase: '速さ',
     removeKey: 'この時刻の値を削除',
+    svgMoves: '図形を動かす',
+    makingVideo: (percent) => `動画を作っています… ${String(percent)}%`,
   },
   zh: {
     motion: '动画',
@@ -102,11 +136,24 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
       turn: '不停旋转',
       pulse: '时大时小',
       sway: '来回移动',
+      slide: '从左侧滑入',
+      drop: '落下并弹起',
+      draw: '逐渐画出线条',
+      vanish: '淡出',
+      shake: '抖动',
+      blink: '变淡再恢复',
     },
     motionLength: '时长',
     motionAgain: '重复',
     motionAgains: { once: '一次', loop: '反复', back: '往返' },
-    motionWays: { x: '横向', y: '纵向', scale: '大小', turn: '旋转', opacity: '不透明度' },
+    motionWays: {
+      x: '横向',
+      y: '纵向',
+      scale: '大小',
+      turn: '旋转',
+      opacity: '不透明度',
+      drawn: '线条画出的部分',
+    },
     showTimes: '编辑时间…',
     timeline: '时间轴',
     time: '时刻',
@@ -119,5 +166,7 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
     motionKey: (what, seconds) => `${seconds}时 ${what}`,
     keyEase: '速度',
     removeKey: '删除这个时刻的值',
+    svgMoves: '图形会动',
+    makingVideo: (percent) => `正在生成视频… ${String(percent)}%`,
   },
 };

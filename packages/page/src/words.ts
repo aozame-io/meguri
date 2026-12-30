@@ -19,6 +19,8 @@ export type Words = {
   readonly next: string;
   /** The button that takes the marks away. */
   readonly seen: string;
+  /** Over the list of the comments that nobody has settled. */
+  readonly open: (count: number) => string;
   /** Over the list of what was decided and why. */
   readonly decisions: (count: number) => string;
   /** Before what was said against a decision. */
@@ -41,6 +43,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
     things: { shape: 'Shape', line: 'Line', layer: 'Layer' },
     next: 'Show next',
     seen: 'Got it',
+    open: (count) => `Open comments (${String(count)})`,
     decisions: (count) => `Decisions and reasons (${String(count)})`,
     objection: 'Objection',
     notRead: 'This drawing could not be read.',
@@ -58,6 +61,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
     things: { shape: '図形', line: '線', layer: 'レイヤー' },
     next: '次の変更へ',
     seen: '確認した',
+    open: (count) => `解決していないコメント（${String(count)}）`,
     decisions: (count) => `決めたことと理由（${String(count)}）`,
     objection: '反対意見',
     notRead: 'この図を読み込めませんでした。',
@@ -75,6 +79,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
     things: { shape: '图形', line: '线条', layer: '图层' },
     next: '下一处更改',
     seen: '知道了',
+    open: (count) => `未解决的评论（${String(count)}）`,
     decisions: (count) => `决定与理由（${String(count)}）`,
     objection: '反对意见',
     notRead: '无法读取此图。',

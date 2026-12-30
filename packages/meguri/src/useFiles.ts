@@ -13,9 +13,11 @@ type Given = Pick<DiagramEditorProps, 'onOpen' | 'onSave' | 'fileItems'> & {
   name: string;
   words: DiagramWords;
 };
+/** What is said of a file: what went wrong, or how much of it is made, from 0 to 1. */
+export type Said = Failure | number;
 type Around = {
   input: { current: HTMLInputElement | null };
-  setFailed: (what: Failure | undefined) => void;
+  setFailed: (what: Said | undefined) => void;
   /** The reader opened another drawing. */
   opened: (diagram: Diagram) => void;
 };
@@ -42,7 +44,9 @@ export function useFiles(
     opened(stage.editor.diagram());
   };
   const save = async (...wanted: Wanted): Promise<void> => {
-    if (stage !== undefined) setFailed(await download(stage, { name, words }, ...wanted));
+    if (stage === undefined) return;
+    const onStep = (done: number): void => setFailed(Math.round(done * 100) / 100);
+    setFailed(await download(stage, { name, words, onStep }, ...wanted));
   };
   return {
     files: {

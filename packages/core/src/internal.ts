@@ -138,6 +138,8 @@ export {
   clockOf,
   LONGEST_MOTION,
   MOTION_AGAIN,
+  LINE_KINDS,
+  LINE_WAYS,
   MOTION_KINDS,
   MOTION_WAYS,
   motionLike,

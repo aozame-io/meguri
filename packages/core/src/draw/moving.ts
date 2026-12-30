@@ -58,9 +58,18 @@ export type Reel = {
   readonly time: number;
   readonly count: number;
   readonly at: (i: number) => string;
+  /** Whether it goes on from the last one to the first without a jump. */
+  readonly loops: boolean;
 };
+/** How long each picture lasts at least, and how many there are at most. */
+type Pace = { readonly step: number; readonly most: number };
+const GIF_PACE: Pace = { step: STEP, most: MOST_PICTURES };
 /** What moves on a page: the lines that flow, and the shapes that have a motion. A single picture where nothing does. */
-export function reelOf(diagram: Diagram, options: GifPictureOptions = {}): Reel {
+export function reelOf(
+  diagram: Diagram,
+  options: GifPictureOptions = {},
+  { step: least, most }: Pace = GIF_PACE,
+): Reel {
   const page = diagram.pages[options.page ?? 0];
   const only = options.only && page && withInner(familyOf(page.things), options.only);
   const motions = (page === undefined ? [] : movingOn(page)).flatMap(({ id, motion }) =>
@@ -69,19 +78,20 @@ export function reelOf(diagram: Diagram, options: GifPictureOptions = {}): Reel 
   if (motions.length === 0) {
     const svg = onPaper(diagram, options);
     const time = loopOf(svg);
-    const count = time === 0 ? 1 : Math.max(2, Math.round(time / STEP));
-    return { time, count, at: (i) => stillAt(svg, i / count) };
+    const count = time === 0 ? 1 : Math.max(2, Math.round(time / least));
+    return { time, count, at: (i) => stillAt(svg, i / count), loops: true };
   }
   const round = Math.min(LONGEST_ROUND, roundOf(motions));
   // What does not go on by itself is looked at for a while before it begins again
-  const time = round + (motions.every(({ again }) => again === undefined) ? REST_TIME : 0);
-  const step = Math.max(STEP, time / MOST_PICTURES);
+  const isOnce = motions.every(({ again }) => again === undefined);
+  const time = round + (isOnce ? REST_TIME : 0);
+  const step = Math.max(least, time / most);
   const count = Math.max(2, Math.round(time / step));
   const drawnAt = (i: number, area?: Box): string =>
     onPaper(diagram, { ...options, area, time: Math.min(round, (time * i) / count) });
   // All are as large as what is seen on any of them
   const area = boxAround(Array.from({ length: count }, (_, i) => drawnAt(i)).flatMap(cornersIn));
-  return { time, count, at: (i) => stillAt(drawnAt(i, area), i / count, time) };
+  return { time, count, at: (i) => stillAt(drawnAt(i, area), i / count, time), loops: !isOnce };
 }
 const cornersIn = (svg: string): readonly Point[] => {
   const [x = 0, y = 0, width = 0, height = 0] =

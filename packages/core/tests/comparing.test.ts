@@ -89,3 +89,20 @@ describe('what has changed', () => {
     expect(parts(hand.notedMarks(all), 'glow')).toHaveLength(2);
   });
 });
+
+test('the marks leave the name below a picture free, and a frame that only grew is not marked', () => {
+  const below = { beside: { x: 0, y: 1 }, wraps: false, valign: 'top' as const };
+  const frame = { ...at('frame', 0), container: true };
+  const logo = at('a', 200);
+  const { editor, hand, change } = opened([frame, logo]);
+  hand.compareWith(editor.diagram());
+  hand.showNotes(true);
+  change('frame', { box: { ...frame.box, height: 400 } });
+  change('a', { text: richOf('Queue'), textLook: { ...logo.textLook, ...below } });
+  const glows = hand.notedMarks(() => true).filter(({ attrs }) => attrs['data-part'] === 'glow');
+  expect(glows).toHaveLength(1);
+  const ys = String(glows[0]?.attrs['points'])
+    .split(' ')
+    .map((point) => Number(point.split(',')[1]));
+  expect(Math.max(...ys)).toBeGreaterThan(logo.box.y + logo.box.height + 10);
+});

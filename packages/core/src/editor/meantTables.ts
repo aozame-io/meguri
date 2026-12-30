@@ -7,8 +7,9 @@ import { familyOf, withInner } from '../shapes/place';
 import { freeName } from './dataRows';
 import { sidesOf, withRelation } from './drawnRelations';
 import { planFor, withTable, type Plan } from './drawnTables';
-import { isGroup, refitted } from './groups';
+import { isGroup } from './groups';
 import type { Joining } from './joining';
+import { refitted } from './refitting';
 
 export type Drawn = {
   readonly shapes: ReadonlyMap<string, Plan>;

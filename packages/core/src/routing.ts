@@ -1,5 +1,6 @@
 /** Which way a line takes from one end to the other. */
 import type { ThingId } from './brands';
+import type { Motion } from './motion';
 
 /** `around` has right angles too, and goes around the shapes in between. */
 type Route = 'straight' | 'orthogonal' | 'around';
@@ -29,4 +30,6 @@ export type Routed = {
   readonly ties?: readonly ThingId[] | undefined;
   /** Which lane it has in each of them: the smaller number is further left, or higher. */
   readonly lanes?: readonly number[] | undefined;
+  /** How it comes up or draws itself. Its place and its size are those of what it joins. */
+  readonly motion?: Motion | undefined;
 };

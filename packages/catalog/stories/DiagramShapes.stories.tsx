@@ -15,6 +15,7 @@ import {
   relateOnce,
 } from './diagramDatabase';
 import { formLetters } from './diagramLetters';
+import { drawLine } from './diagramLineMotion';
 import { swapNumbered } from './diagramNumbers';
 import { orderParts } from './diagramOrdering';
 import { drawHtmlCard } from './diagramPictures';
@@ -37,6 +38,7 @@ import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { poster } from './sampleLetters';
+import { journey } from './sampleLineMotion';
 import { counted } from './sampleNumbers';
 import { unordered } from './sampleOrdered';
 import { repeats } from './sampleRepeats';
@@ -60,6 +62,12 @@ type Story = StoryObj<DiagramEditorProps>;
 export const WordsAlongALine: Story = {
   args: { label: 'Badge', defaultDiagram: badge },
   play: inEnglish(writeAround),
+};
+
+/** A line can draw itself from its start to its end, with its arrow at the tip. The outline of a shape can do the same. */
+export const LineDrawsItself: Story = {
+  args: { label: 'Journey', defaultDiagram: journey },
+  play: inEnglish(drawLine),
 };
 
 /** “Make the letters a shape” in the format panel gives letters points that can be pulled. They look the same then where the font is missing. */

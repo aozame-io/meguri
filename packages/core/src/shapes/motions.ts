@@ -2,7 +2,7 @@ import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 /** The page as it is a while after its motions began, and back from there to how it is drawn. */
 import { tidy } from '../canvas/marks';
-import type { Look, Page, Shape, TextLook, Thing } from '../model';
+import type { Line, Look, Page, Shape, TextLook, Thing } from '../model';
 import {
   clockOf,
   isRest,
@@ -20,14 +20,15 @@ import { lineBy, lineThrough, shapeBy } from './larger';
 import { around, familyOf, withInner } from './place';
 import { changedAt, placesOf } from './things';
 
-const NONE: readonly Shape[] = [];
-const known = new WeakMap<Page['things'], readonly Shape[]>();
-/** The shapes of a page that move by themselves. */
-export function movingOn({ things }: Page): readonly Shape[] {
+export type Mover = Shape | Line;
+const NONE: readonly Mover[] = [];
+const known = new WeakMap<Page['things'], readonly Mover[]>();
+/** The shapes and lines of a page that move by themselves. */
+export function movingOn({ things }: Page): readonly Mover[] {
   const before = known.get(things);
   if (before !== undefined) return before;
   const found = things.filter(
-    (thing): thing is Shape => thing.kind === 'shape' && thing.motion !== undefined,
+    (thing): thing is Mover => thing.kind !== 'layer' && thing.motion !== undefined,
   );
   const moving = found.length === 0 ? NONE : found;
   known.set(things, moving);
@@ -44,14 +45,16 @@ type Change = {
   readonly faint: number;
 };
 /** Nothing for a shape that is as it is drawn. */
-type TimeOf = (shape: Shape) => number | undefined;
+type TimeOf = (thing: Mover) => number | undefined;
 
 function changesOf(page: Page, timeOf: TimeOf): ReadonlyMap<string, Change> {
   const moves = new Map(
     movingOn(page).flatMap((shape): [ThingId, Moved][] => {
       const time = timeOf(shape);
       if (time === undefined || shape.motion === undefined) return [];
-      const moved = movedAt(shape.motion, time);
+      const all = movedAt(shape.motion, time);
+      const { opacity, drawn } = all;
+      const moved = shape.kind === 'line' ? { ...REST, opacity, drawn } : all;
       return isRest(moved) ? [] : [[shape.id, moved]];
     }),
   );
@@ -100,7 +103,16 @@ function changed(thing: Thing, change: Change): Thing {
   const { own, scale } = change;
   const opacity = change.faint * own.opacity;
   const fainter = <T extends Thing & { look: Look }>(one: T): T =>
-    opacity === 1 ? one : { ...one, look: { ...one.look, opacity: one.look.opacity * opacity } };
+    opacity === 1 && own.drawn === 1
+      ? one
+      : {
+          ...one,
+          look: {
+            ...one.look,
+            opacity: one.look.opacity * opacity,
+            ...(own.drawn < 1 && { drawn: own.drawn }),
+          },
+        };
   if (thing.kind === 'line') {
     const large =
       scale === 1

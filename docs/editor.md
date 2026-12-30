@@ -94,8 +94,8 @@ Looks of a `.drawio` file that the panel has no field for are drawn all the same
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
 beside each other, with the lines around them, their sides and their line breaks. While you type, a rule is a line with nothing but `⸻` in it.
 
-A cell of a table in a text can have a color behind it and be as wide as several (`colspan`). One that is as high as several
-(`rowspan`) has empty cells below it here, which it gets in the file when you write the text anew. Pictures from other servers are not loaded.
+A cell of a table in a text can have a color behind it and be as wide or as high as several (`colspan`,
+`rowspan`). Pictures from other servers are not loaded.
 
 ## Files of Visio
 
@@ -184,7 +184,7 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
   changes: words, spaces, line ends and other code blocks.
 - Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from a sequence, state, class or entity relationship diagram, or from a mind map, is not saved either.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram, from a mind map or from a Gantt chart, is not saved either.
 - A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
@@ -392,7 +392,7 @@ A page with nothing on it shows a button for this too, until the first shape is 
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
-  relationship diagram, a sequence diagram or a mind map
+  relationship diagram, a sequence diagram, a mind map or a Gantt chart
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
   The C4 model (`Person`, `Container`, `Rel` …) and the first kind of activity diagram (`(*) --> "Step"`) are read as well.
@@ -464,6 +464,10 @@ sizes and shadows, stays in the drawing.
   messages stay in the drawing.
 - In a mind map, a shape that you join to another one comes from it in the text. Colors, a second line to the same shape and texts
   on lines stay in the drawing.
+- In a Gantt chart, drag a bar or its ends to change its dates. It comes to a whole day, or to a whole minute or hour where the text
+  is written in those. Tasks that wait for it (`after`) go with it. Drag it up or down to put it in another row or section.
+  The arrow keys move it by a day or a row. A copy of a bar, or a new rectangle in the group of the chart, is a new task.
+  Days without work (`excludes`) are gray, and are not counted. Colors stay in the drawing.
 
 SQL goes both ways too. Tables, columns, types, keys, defaults, indexes, references and descriptions that you change in the
 drawing are changed in the SQL, and a new name also changes in the statements that use it. The rest of the SQL stays as
@@ -508,6 +512,9 @@ it is chosen too.
 
 Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the file may get; Safari cannot make WebP. Where
 [lines flow](#lines-on-which-something-moves) or [shapes move](#shapes-that-move-by-themselves), a GIF shows that where no SVG can be shown, such as in a chat.
+In an SVG the shapes move by themselves wherever it is shown, also in a README, unless you take the check mark at “Shapes move” away.
+There is a video too, as MP4 or WebM: it is smoother than a GIF, has all colors, and goes on a slide or into a post. The list has the kinds
+that your browser can make. A video lasts up to 20 seconds, and what goes round and round is shown for four seconds at least.
 
 The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
 shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
@@ -1026,12 +1033,12 @@ stand still on the line.
 
 ## Shapes that move by themselves
 
-“Motion” in the format panel lets the chosen shape fade in, rise or grow into place, turn around, grow and shrink, or go to
-and fro. Below it you say how long that lasts, and whether it happens once, again and again, or there and back. While you
+“Motion” in the format panel lets the chosen shape come up in several ways (fade in, rise, slide, drop or grow into place), fade out,
+turn around, grow and shrink, go to and fro, shake or blink. With “Draws its line”, its outline is drawn little by little. Below it you say how long that lasts, and whether it happens once, again and again, or there and back. While you
 edit, everything stays where it is drawn.
 
 “Edit the times…” opens the timeline below the drawing. It has a row for each shape that moves, and those of the chosen
-shape show its keys: what its place, size, turn or opacity is at which time. In between, the shape goes from one to the next.
+shape show its keys: what its place, size, turn or opacity is, and how much of its line is drawn, at which time. In between, the shape goes from one to the next.
 
 - Move the slider to see the drawing at a time, or press “Play the motions”.
 - Type a value in “Motion” while a time is shown, and it becomes a key at that time.
@@ -1042,9 +1049,12 @@ shape show its keys: what its place, size, turn or opacity is at which time. In 
 
 In “Try the screens” and when you [present the pages](#presenting-the-pages), the motions begin when their screen or page
 comes. For a person whose system asks for less motion, everything stands where its motion ends. A
-[GIF](#pictures-printing-and-pdf) shows the motions too, up to 20 seconds of them. Other pictures and paper show the shapes
-where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. Lines do not move by themselves, but
-the ends that are on a shape go along with it.
+[GIF, a video or an SVG](#pictures-printing-and-pdf) shows the motions too, the first two up to 20 seconds of them. Other pictures and paper show the shapes
+where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. The ends of a line that are on a shape go
+along with it.
+
+A line has a “Motion” as well: it fades in or out, blinks, or draws itself from its start to its end, with its arrow at the tip. “Copy CSS” and
+the kind “HTML/CSS/JS” have no word for a line that draws itself, and leave that out.
 
 ## Changing the form of a shape
 
@@ -2325,7 +2335,7 @@ With `time`, `drawSvg` and `drawPng` draw the page as it is that many millisecon
 that several such pictures have the same frame.
 
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
-to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
+to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. `drawVideo(diagram, 'mp4')` makes a video of the same, as does `'webm'`, where `await videoKinds()` has that kind. These take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
 `await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or

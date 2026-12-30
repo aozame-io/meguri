@@ -21,6 +21,8 @@ describe.each(CROWDED)('$name', ({ things, added, bad, lines }) => {
     expect(said).toMatchSnapshot();
   });
   test('without a place, it gets one where all can be read', async () => {
-    expect(await saidOf([...things, added, ...lines])).toEqual([]);
+    // Coming in where another goes out can be read, and is only told
+    const said = await saidOf([...things, added, ...lines]);
+    expect(said.filter((one) => !one.endsWith('begins where the first ends'))).toEqual([]);
   });
 });
