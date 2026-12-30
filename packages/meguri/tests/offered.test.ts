@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { sceneOf } from '../../core/src/draw/scene';
 import { guessed } from '../../core/src/draw/text';
 import { aimAt } from '../../core/src/editor/ports';
+import { stampOf } from '../../core/src/editor/templates';
 import { newLine } from '../../core/src/file/fresh';
 import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
@@ -13,6 +14,7 @@ import { routeOf } from '../../core/src/lines/route';
 import { endAt, newDiagram, plain, type Shape, type Thing } from '../../core/src/model';
 import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
+import { open as withoutScreen } from '../../core/tests/toldEditor';
 import { OFFERED, shapesFor } from '../src/offered';
 import { wordsOf } from '../src/words';
 import { clear, click, open, shape, thingsOf } from './editorStage';
@@ -44,13 +46,13 @@ describe('the list', () => {
     });
   });
   test.each(SHAPES)('%s is the same shape again when it was written and read', async (name) => {
-    const words = wordsOf('en', undefined);
-    const editor = await open({ diagram: newDiagram() });
-    await click(words.shapeNames[name] ?? '');
-    const made = thingsOf(editor.now());
+    // Without a screen: with the whole editor drawn for each of them, this takes more than a minute
+    const { editor, commands } = withoutScreen(newDiagram());
+    commands.addToMiddle(stampOf(name, wordsOf('en', undefined).shapeNames[name] ?? ''));
+    const made = thingsOf(editor.diagram());
     const [first] = made;
     expect(first?.kind).toBe('shape');
-    const again = thingsOf(await readDrawio(writeDrawio(editor.now())));
+    const again = thingsOf(await readDrawio(writeDrawio(editor.diagram())));
     // A second space in a row is written as one that HTML keeps
     const spaced = ({ text }: Thing) =>
       text.map((run) => ({ ...run, text: run.text.replaceAll('\u00A0', ' ') }));
