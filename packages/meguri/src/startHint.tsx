@@ -33,20 +33,22 @@ export function StartHint({ stage, words, templates, onWrite, onTable }: StartHi
     <>
       <div className={s['start-hint']}>
         <p>{words.startHint}</p>
-        <Button opens={templates.id} onClick={templates.ask}>
+        <Button emphasis="strong" opens={templates.id} onClick={templates.ask}>
           {words.fromTemplate}
         </Button>
-        {/* Those files have no words for it */}
-        {format === 'md' || format === 'flow' ? null : (
-          <Button onClick={onTable}>{words.newTable}</Button>
-        )}
-        {/* One that belongs to a file stays what it is */}
-        {pages.length > 1 || format !== undefined ? null : (
-          <>
-            <Button onClick={onWrite}>{words.documentNew}</Button>
-            <Button onClick={() => setTalks(true)}>{words.slidesFrom}</Button>
-          </>
-        )}
+        <div className={s['start-others']}>
+          {/* Those files have no words for it */}
+          {format === 'md' || format === 'flow' ? null : (
+            <Button onClick={onTable}>{words.newTable}</Button>
+          )}
+          {/* One that belongs to a file stays what it is */}
+          {pages.length > 1 || format !== undefined ? null : (
+            <>
+              <Button onClick={onWrite}>{words.documentNew}</Button>
+              <Button onClick={() => setTalks(true)}>{words.slidesFrom}</Button>
+            </>
+          )}
+        </div>
       </div>
       {talks ? <TalkWindow stage={stage} words={words} onClose={() => setTalks(false)} /> : null}
     </>

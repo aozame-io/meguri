@@ -84,7 +84,7 @@ that was opened from a `.drawio` file stays one, so that the others who have the
 
 `formatOf` says which form a drawing is in (`'json'`, `'drawio'` or `'flow'`), and `writeDiagram` takes one as its second
 argument: `writeDiagram(diagram, 'drawio')`. `DIAGRAM_FILES` has the end of the name and the type of the files in each
-form, and `OPENED_FILES` all that `readDiagram` can open, as `showOpenFilePicker` takes it. The File menu downloads both.
+form, and `OPENED_FILES` all that `readDiagram` can open, as `showOpenFilePicker` takes it. “Download as a file” in the File menu has both.
 
 A drawing that goes from one form to the other and back is the same drawing, with the same shapes, lines, layers,
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
@@ -228,29 +228,34 @@ table takes the place of the drawing, and is written in as in a spreadsheet:
 - Type, and Enter goes down, Tab to the right. The arrows go from cell to cell, with Ctrl (⌘) to the end of what is filled, and with
   Shift they choose several. F2 or a double click changes what is there, Escape leaves it as it was.
 - Ctrl+C and Ctrl+V take cells to and from Excel and Google Sheets. Ctrl+D copies the first of the chosen rows down.
+- Pull the small square at the corner of what is chosen, down or to the right, to go on with it. Numbers, days, weekdays and names
+  such as `WBS-009` count on, sums move along, and all else is repeated. One number alone stays the same: choose two for a step. A
+  double click on the square goes as far down as the column beside it.
 - A text that begins with `=` is a sum: `=B2*C2`, `=SUM(B2:B9)`. While you write one, press a cell to put its name in. A copy moves
   the names along, and `$` before a letter or a number holds it. There are `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`,
   `MEDIAN`, `PRODUCT`, `SUMIF`, `COUNTIF`, `AVERAGEIF`, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `ABS`, `MOD`, `IF`, `IFERROR`, `AND`,
-  `OR`, `NOT`, `CONCATENATE` and `LEN`. “Add a sum” in the bar writes the most common ones.
+  `OR`, `NOT`, `CONCATENATE` and `LEN`. In a condition, `*` stands for any letters and `?` for one: `=COUNTIF(A2:A9, "tea*")`. “Add a sum” in the bar writes the most common ones.
 - The bar also adds and deletes rows and columns, puts the rows in order by the column that you are in, and filters them. The row of
   names at the top and the sums at the bottom stay where they are. In a filter, `>10` and `=done` work too.
+- “Number format” shows numbers as money, as percents or in groups of three digits, with as many decimals as you like. Sums too. The
+  number itself stays as it is. “Color and borders of cells” is beside it.
 - “Make a chart” puts a [chart](#charts) of what is chosen, or of the whole table, on a page beside it. It follows the table.
 
 The table is a page like others, so a `.megu` or `.drawio` file can have tables and drawings. A `.csv` file stays one when it is saved:
 
 - Rows that you did not change stay as they were, to the letter: their quotation marks, spaces and line ends.
-- It holds the texts of one table only. Charts, other pages and the widths of columns are not in it. Save as `.megu` to keep them.
+- It holds the texts of one table only. Number formats, colors, borders, charts, other pages and the widths of columns are not in it. Save as `.megu` to keep them.
 - UTF-8 and Shift_JIS are read. A file in Shift_JIS is saved in UTF-8.
 - A text that Excel would run as a command when it opens the file, such as `=HYPERLINK(…)`, gets a `'` before it if you typed or
   pasted it. The sums above stay as they are.
 - A table has at most 500,000 rows and 2,000,000 cells.
 
-“Open” and `readDiagram` also take a workbook of Excel (`.xlsx`, `.xlsm`). Each sheet becomes a table, with its texts, numbers and dates as they are shown, its sums
+“Open” and `readDiagram` also take a workbook of Excel (`.xlsx`, `.xlsm`). Each sheet becomes a table, with its texts, numbers and dates, its number formats, colors and borders, its sums
 and the widths of its columns. It is only read: the file stays as it is, and the drawing is saved as a file of its own. A sum that is not known here keeps its last
-result as a plain value. Results of sums are shown as bare numbers, without marks such as `¥` or `%`. Colors, merged cells, pictures, charts and hidden sheets are left out, and the app says so (`unread` of the diagram). Files with a password and
+result as a plain value. Colored and bold letters, conditional formatting, merged cells, pictures, charts and hidden sheets are left out, and the app says so (`unread` of the diagram). Files with a password and
 old ones (`.xls`) cannot be opened.
 
-Colors and borders of cells, merged cells, and saving as `.xlsx` are not there.
+Merged cells and saving as `.xlsx` are not there.
 
 ## Documents of a drawing
 
@@ -489,11 +494,11 @@ ideas and plans, such as a mind map, a board of tasks and a timeline. The one yo
 there already, in the language of the editor, and is made of ordinary shapes and lines. With the [logos of AWS](#the-logos-of-aws), the
 common architectures are there too.
 
-A page with nothing on it shows a button for this too, until the first shape is there.
+A page with nothing on it shows a button for this too, until the first shape is there. “Find a shape” finds them by their name as well: “organization” or “mind map”.
 
 ## From a text
 
-“Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
+“Insert from text”, under “Text and XML” in the File menu, makes shapes and lines of a text, and puts them below what is on the page. They are
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
@@ -682,7 +687,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
 You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. Where several lines without a condition begin at one place, a press lists the ways to choose from. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead. A video that leads on when it is pressed plays there too, as does one with a text on it. The buttons of a game controller work as well.
 
-“Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
+“Edit as XML…”, under “Text and XML” in the File menu, shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
 
 To hand over the same pictures again and again, such as the icons and banners of an app, say it at the shapes themselves.
@@ -1839,7 +1844,7 @@ not pictures of them. There are two ways to one:
   keeps a copy, so it works without a network. After another build, choose the folder again: the new one takes the place
   of the old one, also in the drawings.
 
-“Try a sample” opens a small published catalog, to see what this is. Then:
+“Try a sample” opens a published catalog, to see what this is. Then:
 
 - Press a component, or drag it onto the page. The search finds single stories too, such as “Button: Danger”.
 - Choose it, and the panel has its stories and its props: texts, numbers, choices and check marks. Props that take
@@ -1853,7 +1858,7 @@ reader can open more of them:
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
@@ -1942,7 +1947,8 @@ that Drizzle has no function for gets a `customType`, and a type for SQLite beco
 
 A drawing does not hold all that a database can have. When you insert SQL or a schema of Drizzle with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
 expression, another order), a window says what did not come into the drawing and how often, and so does the format panel
-with the whole diagram chosen. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
+with the whole diagram chosen. Where a key `REFERENCES` a table that the text does not make, its name is told, below the field
+with the text as well. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
 
 In code, `writeSql` does the same. It works on a server too, and throws a `DiagramError` when there is no such table on the page.
 

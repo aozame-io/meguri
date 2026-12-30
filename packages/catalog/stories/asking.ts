@@ -38,3 +38,12 @@ export async function askFirst(
   await userEvent.click(await itemOf(steps, item));
   return drawing;
 }
+
+/** An item of the File menu, which is open, that makes or changes a drawing by its text. */
+export async function byText(
+  { canvas, userEvent }: Pick<Steps, 'canvas' | 'userEvent'>,
+  name: string,
+): Promise<void> {
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Text and XML' }));
+  await userEvent.click(await canvas.findByRole('menuitem', { name }));
+}

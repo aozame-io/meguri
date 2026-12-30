@@ -169,3 +169,9 @@ describe('after any edits the text can be read, and says all that it can', () =>
     moreEdits(text, undefined, false);
   });
 });
+
+test('a sankey diagram that goes round over several is told at the line that closes it', () => {
+  const open = 'sankey\na,b,1\nb,c,1\na,c,1\nc,d,1';
+  expect(() => diagramFromText(open)).not.toThrow();
+  expect(() => diagramFromText(`${open}\nd,b,1`)).toThrow('line 6');
+});

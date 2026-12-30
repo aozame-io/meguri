@@ -161,12 +161,19 @@ export const swapped = (text: string, swaps: readonly Swap[]): string =>
     .reduce((all, { start, end, text: own }) => all.slice(0, start) + own + all.slice(end), text);
 
 const last = (path: string): string => path.split('.').at(-1) ?? path;
+/** The first one for each key. */
+export const firstBy = <T>(all: readonly T[], keyOf: (one: T) => string): ReadonlyMap<string, T> =>
+  new Map(all.toReversed().map((one) => [keyOf(one), one]));
+type Named = Readonly<Record<'whole' | 'short', ReadonlyMap<string, string>>>;
+const named = new WeakMap<readonly string[], Named>();
 /** The table that a name means: the schema can be left out on one of the sides. */
 export function tableNamed(tables: readonly string[], name: string): string | undefined {
-  return (
-    tables.find((one) => sameName(one, name)) ??
-    tables.find((one) => sameName(last(one), last(name)))
-  );
+  const known = named.get(tables) ?? {
+    whole: firstBy(tables, (one) => one.toLowerCase()),
+    short: firstBy(tables, (one) => last(one).toLowerCase()),
+  };
+  named.set(tables, known);
+  return known.whole.get(name.toLowerCase()) ?? known.short.get(last(name).toLowerCase());
 }
 export const tablesIn = ({ parts }: Script): string[] =>
   parts.flatMap(({ kind, table }) => (kind === 'table' ? [table] : []));

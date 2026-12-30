@@ -31,11 +31,14 @@ export type Offers = {
   /** The one that the words are in. */
   locale?: string;
 };
+/** How many there is room for beside the text. */
+const FEW = 8;
 type Swatch = { value: string; title: string };
 export const swatchesOf = ({ colorNames }: Pick<DiagramWords, 'colorNames'>): Swatch[] =>
   COLORS.map(({ value, name }) => ({ value, title: colorNames[name] }));
 
-/** How many there is room for beside the text. */
-const FEW = 8;
+/** The soft ones, for cells: a text can be read on each of them. */
+export const softSwatchesOf = (words: DiagramWords): Swatch[] => swatchesOf(words).slice(1, FEW);
+
 /** The colors for letters: the strong ones. */
 export const letterSwatchesOf = (words: DiagramWords): Swatch[] => swatchesOf(words).slice(-FEW);

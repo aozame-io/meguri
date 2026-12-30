@@ -82,7 +82,7 @@ describe('what has no place in the drawing', () => {
     ['CREATE TABLE a (b int GENERATED ALWAYS AS (1 + 1) STORED)', [['GENERATED', 1]]],
     ['CREATE TABLE a (b timestamp DEFAULT now() ON UPDATE CURRENT_TIMESTAMP)', [['ON UPDATE', 1]]],
     ['CREATE TABLE a (b int, EXCLUDE USING gist (b WITH =))', [['EXCLUDE', 1]]],
-    ['CREATE TABLE a (b int REFERENCES gone (id))', [['FOREIGN KEY', 1]]],
+    ['CREATE TABLE a (b int REFERENCES gone (id))', [['REFERENCES gone', 1]]],
     [`${USERS} CREATE INDEX i ON users (lower(mail))`, [['INDEX', 1]]],
     [`${USERS} CREATE INDEX i ON users (a DESC)`, [['INDEX', 1]]],
     [`${USERS} CREATE INDEX i ON users (a) INCLUDE (b)`, [['INDEX', 1]]],

@@ -109,6 +109,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
         words={words}
         used={used === '' ? [] : used.split('\n')}
         onAdded={onAdded}
+        hasTemplates={steps === undefined}
         onPictures={(files) => {
           onFailed(undefined);
           stage?.addPictures(files);
@@ -116,7 +117,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
         }}
       />
     ),
-    [stage, words, used, onAdded, onFailed],
+    [stage, words, used, steps, onAdded, onFailed],
   );
   return (
     <aside ref={ref} hidden={!isShown} className={cx(className, s['panel'])} aria-label={title}>

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { drawTable, orderRows } from './diagramCells';
+import { drawTable, orderRows, paintCells } from './diagramCells';
 import { drawBlock, readDocument, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { openSlowly, turnSheets } from './diagramSheets';
@@ -107,6 +107,12 @@ export const FromCsv: Story = {
   play: inEnglish(orderRows),
 };
 
+/** Numbers are seen as money or percents, and cells have colors and borders. A pull at the corner of the chosen cells goes on with them. */
+export const LooksOfCells: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(paintCells),
+};
+
 /** “Make a chart” over a table puts one on a page beside it. It follows the numbers, and leads back to them. */
 export const ChartOfTable: Story = {
   args: { label: 'Sales of a week', defaultDiagram: sales },
@@ -192,4 +198,14 @@ export const OneBar: Story = {
     fileItems: [{ title: 'New', onClick: () => undefined }],
   },
   play: inEnglish(plays.openFileMenu),
+};
+
+/** The sample catalog of Soroe, opened by its address. Its components stand under “Assets”: a press puts the real one onto the page, and the panel sets its props. It needs a network, so the tests leave it out. */
+export const ComponentsOfSoroe: Story = {
+  tags: ['!test'],
+  args: {
+    label: 'New app',
+    defaultDiagram: samples.empty,
+    defaultCatalogUrls: ['https://aozame-io.github.io/soroe/demo/showcase/'],
+  },
 };

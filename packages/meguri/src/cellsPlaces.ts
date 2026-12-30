@@ -1,6 +1,6 @@
 /** Where the cells of a table are on the screen, and which of them are near what is seen. */
 import { MOST, type Cells } from '@meguri-dev/core';
-import { textAt, widthOf, type Span } from '@meguri-dev/core/later';
+import { seenIn, widthOf, worthsOf, type Span } from '@meguri-dev/core/later';
 
 /** The heights of a row, of the letters over the columns and of the fields of the filter, and the room of the numbers of the rows. */
 export const [ROW, LETTERS, FIELDS, NUMBERS] = [26, 24, 32, 52];
@@ -43,9 +43,11 @@ export function roomOf(text: string): number {
 /** As wide as what is in the first rows; nothing for an empty column. */
 export function widthsFor(cells: Cells): readonly (number | undefined)[] {
   const rows = cells.rows.slice(0, 200);
+  const worths = worthsOf(cells);
   return listed(0, widthOf(cells) - 1).map((column) => {
     const most = rows.reduce(
-      (wide, row) => Math.max(wide, roomOf((row[column] ?? '').split('\n')[0] ?? '')),
+      (wide, _, row) =>
+        Math.max(wide, roomOf(seenIn(cells, worths, row, column).split('\n')[0] ?? '')),
       0,
     );
     return most <= 18 ? undefined : Math.round(Math.min(WIDE, Math.max(NARROW, most)));
@@ -58,7 +60,10 @@ export const widthFor = (cells: Cells, column: number): number =>
       WIDE * 2,
       cells.rows
         .slice(0, 5000)
-        .reduce((wide, _, row) => Math.max(wide, roomOf(textAt(cells, row, column))), NARROW),
+        .reduce(
+          (wide, _, row) => Math.max(wide, roomOf(seenIn(cells, worthsOf(cells), row, column))),
+          NARROW,
+        ),
     ),
   );
 

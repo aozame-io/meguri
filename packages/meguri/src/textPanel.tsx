@@ -18,6 +18,7 @@ import { Button, FormField, Muted, TextArea } from '#najimu-ui';
 
 import { FromText } from './fromText';
 import { hasText } from './hasText';
+import { absentIn } from './leftOut';
 import type { DiagramWords } from './words';
 
 import d from './diagram.module.css';
@@ -126,6 +127,7 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
     };
   }, [commands, group.id]);
 
+  const absent = useMemo(() => absentIn(text).join(', '), [text]);
   const copy = async (): Promise<void> => {
     const now = field()?.value ?? text;
     try {
@@ -153,6 +155,11 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
           />
         )}
       </FormField>
+      {absent === '' ? null : (
+        <p role="status">
+          <Muted>{words.noTables(absent)}</Muted>
+        </p>
+      )}
       <div className={s['row']}>
         <Button
           size="s"

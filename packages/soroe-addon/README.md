@@ -19,6 +19,7 @@ export default defineConfig({ addons: ['@meguri-dev/soroe-addon'] });
   their props for this one place, in any language. “Save” writes the `*.flow.json` file, and its form stays the one that
   [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) reads.
 - **In a built catalog** there is no server to save with. The map is only looked at there, with the comments in the file.
+  With the option `tryOut` readers can change it as well, until they close the page.
 - **“Try the screens”** goes from one story to the next as the lines say, along one scenario if the file has some.
 - **Pictures and prints** of the map show the stories as they are on it, once they have been in sight.
 - **One scenario** can be chosen above the map: what it does not pass is drawn faintly. **The list below the map** has
@@ -45,6 +46,7 @@ and each new look of the page becomes a screen. The lines say what was typed and
 | ----------- | -------------------- | ------------------------------------------------------------------- |
 | `flowGlob`  | `src/**/*.flow.json` | Where the files are, from the root of the project                   |
 | `playsGlob` | all folders          | Where the saved diagrams of play functions are, for a built catalog |
+| `tryOut`    | `false`              | In a built catalog, the maps can be changed too. Nothing is saved   |
 | `author`    | `user.name` of git   | The name on the comments that are written here                      |
 
 The editor brings Preact and Najimu with it, so the catalog can use any framework. It takes the place of

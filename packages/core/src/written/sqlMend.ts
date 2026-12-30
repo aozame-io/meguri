@@ -22,7 +22,15 @@ import {
 import { mendedKeys } from './sqlMendKeys';
 import { withNotes } from './sqlNotes';
 import { columnAt, renamedScript, spelled } from './sqlRenamed';
-import { isCalled, tableNamed, tablesIn, type Part, type Script, type Unit } from './sqlScript';
+import {
+  firstBy,
+  isCalled,
+  tableNamed,
+  tablesIn,
+  type Part,
+  type Script,
+  type Unit,
+} from './sqlScript';
 import { nameAt, placedTokens, sameName, upper } from './sqlTokens';
 import { withStatement, type Wanted, type WantedColumn, type WantedTable } from './sqlWanted';
 
@@ -160,8 +168,10 @@ export function mended(script: Script, wanted: Wanted): Script {
         tail: ')',
       });
     }, named);
+  const there = tablesIn(whole);
+  const wantedByName = firstBy(tables, ({ name }) => name);
   const wantedOf = (name: string): WantedTable | undefined =>
-    tables.find((one) => one.name === tableNamed(tablesIn(whole), name));
+    wantedByName.get(tableNamed(there, name) ?? '');
   const filled = {
     ...whole,
     parts: whole.parts.map((part) => {

@@ -45,6 +45,7 @@ export function ViewTools(props: DiagramBarProps & { short: boolean; explored?: 
   const editor = stage?.editor;
   const commands = stage?.commands;
   const state = editor?.state();
+  const isNarrow = props.panels.narrow && !props.readOnly;
   return (
     <span className={s['zoom']}>
       {short ? null : (
@@ -99,8 +100,8 @@ export function ViewTools(props: DiagramBarProps & { short: boolean; explored?: 
             screens={props.screens}
             asked={props.explored}
           />
-          <PlayButton stage={stage} words={words} screens={props.screens} />
-          <PresentButton stage={stage} words={words} screens={props.screens} />
+          <PlayButton stage={stage} words={words} screens={props.screens} isBrief={isNarrow} />
+          <PresentButton stage={stage} words={words} screens={props.screens} isBrief={isNarrow} />
         </>
       )}
     </span>

@@ -16,6 +16,10 @@ const HEADS: Readonly<Record<string, string>> = {
   '@': 'oval',
   '0': 'oval',
   '()': 'oval',
+  '(0': 'oval',
+  '0)': 'oval',
+  '(': 'oval',
+  ')': 'oval',
   x: 'cross',
   '}o': 'ERzeroToMany',
   '}|': 'ERoneToMany',
@@ -43,7 +47,7 @@ const ENDS = new Map(Object.entries(HEADS).map(([sign, head]) => [mirrored(sign)
 
 const WAY = '(?:left|right|up|down|le|ri|do|l|r|u|d)';
 /** A line with its heads, as a part of a pattern. */
-export const LINK = String.raw`(?<start>${LEFT})?(?<line>[-.=~]+)(?:\[(?<style>[^\]]*)\])?(?:(?<way>${WAY})(?=[-.=~[]))?(?:\[(?<more>[^\]]*)\])?(?<rest>[-.=~]*)(?<end>${RIGHT})?`;
+export const LINK = String.raw`(?<start>${LEFT})?(?<line>[-.=~]+)(?:(?:\(0\)?|0\)?)(?=[-.=~]))?(?:\[(?<style>[^\]]*)\])?(?:(?<way>${WAY})(?=[-.=~[]))?(?:\[(?<more>[^\]]*)\])?(?<rest>[-.=~]*)(?<end>${RIGHT})?`;
 
 type Found = Readonly<Record<string, string | undefined>>;
 const lookOf = (line: string) => {

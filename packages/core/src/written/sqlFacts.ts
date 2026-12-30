@@ -2,7 +2,7 @@
 import { columnWords, referenceEnd } from './sqlClauses';
 import { plainIndex, referenceAt, type Reference } from './sqlKeys';
 import { columnAt } from './sqlRenamed';
-import { isCalled, type Part, type Script } from './sqlScript';
+import { isCalled, type Part, type Script, type Unit } from './sqlScript';
 import { after, bareName, inBrackets, namesIn, outside, placedTokens, upper } from './sqlTokens';
 
 /** One piece: an entry of a table, a change of one, or a statement of its own about an index or a comment. */
@@ -13,11 +13,20 @@ export type Piece = {
   readonly at: number;
   readonly column: string | undefined;
 };
-const pieceOf = (part: Part, raw: string): Piece => {
-  const at = part.units.length === 0 ? -1 : columnAt(part, raw);
-  const token = at === -1 ? undefined : placedTokens(raw)[at]?.token;
-  return { part, raw, at, column: token === undefined ? undefined : bareName(token) };
-};
+/** Entries are looked through again and again while the keys are mended, and most of them stay as they are. */
+const known = new WeakMap<Unit, Pick<Piece, 'at' | 'column'>>();
+function columnOf(part: Part, unit: Unit): Pick<Piece, 'at' | 'column'> {
+  const at = columnAt(part, unit.raw);
+  const token = at === -1 ? undefined : placedTokens(unit.raw)[at]?.token;
+  const found = { at, column: token === undefined ? undefined : bareName(token) };
+  known.set(unit, found);
+  return found;
+}
+const pieceOf = (part: Part, unit: Unit): Piece => ({
+  part,
+  raw: unit.raw,
+  ...(known.get(unit) ?? columnOf(part, unit)),
+});
 
 /** Comments that stand apart from a statement by an empty line stay when it goes. */
 const apart = (gap: string): string => {
@@ -25,6 +34,7 @@ const apart = (gap: string): string => {
   return gap.slice(0, at).trim() === '' ? '' : gap.slice(0, at);
 };
 export function withoutParts(script: Script, isGone: (part: Part) => boolean): Script {
+  if (!script.parts.some(isGone)) return script;
   let left = '';
   const parts = script.parts.flatMap((part): Part[] => {
     const gap = left + part.gap;
@@ -40,11 +50,15 @@ export function withoutParts(script: Script, isGone: (part: Part) => boolean): S
     rest: left + script.rest,
   };
 }
-/** Changes the pieces one by one. Without a text for it, one is taken out. */
-export function mappedPieces(script: Script, change: (piece: Piece) => string | undefined): Script {
+/** Changes the pieces one by one. Without a text for it, one is taken out. `isMeant`: only those of some tables. */
+export function mappedPieces(
+  script: Script,
+  change: (piece: Piece) => string | undefined,
+  isMeant: (table: string) => boolean = () => true,
+): Script {
   const gone = new Set<Part>();
   const parts = script.parts.map((part): Part => {
-    if (part.kind === 'other') return part;
+    if (part.kind === 'other' || !isMeant(part.table)) return part;
     if (part.kind === 'index' || part.kind === 'remark') {
       const head = change({ part, raw: part.head, at: -1, column: undefined });
       const next = head === undefined || head === part.head ? part : { ...part, head };
@@ -52,7 +66,7 @@ export function mappedPieces(script: Script, change: (piece: Piece) => string | 
       return next;
     }
     const units = part.units.flatMap((unit) => {
-      const raw = change(pieceOf(part, unit.raw));
+      const raw = change(pieceOf(part, unit));
       return raw === undefined ? [] : [raw === unit.raw ? unit : { ...unit, raw }];
     });
     const next = { ...part, units };
@@ -97,12 +111,12 @@ export function factOf({ part, raw, column }: Piece, names: readonly string[]): 
 /** The columns of a table in the order in which the text tells them. */
 export function columnsIn(script: Script, table: string): string[] {
   const all: string[] = [];
-  mappedPieces(script, (piece) => {
-    const { part, raw, column } = piece;
+  const note = ({ part, raw, column }: Piece): string => {
     const isNew = part.kind === 'table' || upper(placedTokens(raw)[0]?.token) === 'ADD';
-    if (part.table === table && column !== undefined && isNew) all.push(column);
+    if (column !== undefined && isNew) all.push(column);
     return raw;
-  });
+  };
+  mappedPieces(script, note, (one) => one === table);
   return all;
 }
 

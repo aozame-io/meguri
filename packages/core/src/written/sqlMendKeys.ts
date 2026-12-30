@@ -13,13 +13,20 @@ export const setKey = (names: readonly string[]): string => listKey(names.toSort
 
 /** How tables and columns are written where the text makes them. */
 function writing(script: Script, dialect: Dialect) {
-  const columns = new Map<string, string>();
-  mappedPieces(script, ({ part, raw, at, column }) => {
-    const id = listKey([part.table, column ?? '']);
-    const token = placedTokens(raw)[at]?.token;
-    if (column !== undefined && token !== undefined && !columns.has(id)) columns.set(id, token);
-    return raw;
-  });
+  const known = new Map<string, ReadonlyMap<string, string>>();
+  /** By their names in small letters. Asked for when there is something to write, which is seldom. */
+  const columnsOf = (of: string): ReadonlyMap<string, string> => {
+    const columns = new Map<string, string>();
+    const note = ({ raw, at, column }: Piece): string => {
+      const token = column === undefined ? undefined : placedTokens(raw)[at]?.token;
+      const name = column?.toLowerCase() ?? '';
+      if (token !== undefined && !columns.has(name)) columns.set(name, token);
+      return raw;
+    };
+    mappedPieces(script, note, (one) => sameName(one, of));
+    known.set(of, columns);
+    return columns;
+  };
   const table = (name: string): string => {
     const head = script.parts.find((one) => one.kind === 'table' && one.table === name)?.head ?? '';
     const tokens = placedTokens(head);
@@ -30,8 +37,12 @@ function writing(script: Script, dialect: Dialect) {
     const end = tokens[nameAt(words, at).end - 1]?.end;
     return at === -1 ? spelled(name, dialect) : head.slice(tokens[at]?.start, end);
   };
-  const list = (of: string, names: readonly string[]): string =>
-    names.map((name) => columns.get(listKey([of, name])) ?? spelled(name, dialect)).join(', ');
+  const list = (of: string, names: readonly string[]): string => {
+    const columns = known.get(of) ?? columnsOf(of);
+    return names
+      .map((name) => columns.get(name.toLowerCase()) ?? spelled(name, dialect))
+      .join(', ');
+  };
   return { table, list };
 }
 
@@ -47,15 +58,23 @@ function withEntry(script: Script, table: string, raw: string): Script {
     }),
   };
 }
+const isOf =
+  (table: string) =>
+  (one: string): boolean =>
+    one === table;
 /** With a word more at a column, where the text makes it. */
 const withWord = (script: Script, table: string, name: string, word: string): Script =>
-  mappedPieces(script, ({ part, raw, at, column }) => {
-    const isIt = part.table === table && column !== undefined && sameName(column, name);
-    const isMade = part.kind === 'table' || upper(placedTokens(raw)[0]?.token) === 'ADD';
-    if (!isIt || !isMade) return raw;
-    const words = columnWords(raw, at);
-    return withClause(words, word, word === 'PRIMARY KEY').raw;
-  });
+  mappedPieces(
+    script,
+    ({ part, raw, at, column }) => {
+      const isIt = part.table === table && column !== undefined && sameName(column, name);
+      const isMade = part.kind === 'table' || upper(placedTokens(raw)[0]?.token) === 'ADD';
+      if (!isIt || !isMade) return raw;
+      const words = columnWords(raw, at);
+      return withClause(words, word, word === 'PRIMARY KEY').raw;
+    },
+    isOf(table),
+  );
 
 function withMain(
   script: Script,
@@ -73,24 +92,32 @@ function withMain(
     part.table === table.name &&
     column !== undefined &&
     hasClause(columnWords(raw, at), 'PRIMARY KEY');
-  mappedPieces(script, (piece) => {
-    if (isOwn(piece)) inline.push(piece.column ?? '');
-    entries.push(...(isKey(piece)?.columns ?? []));
-    return piece.raw;
-  });
+  mappedPieces(
+    script,
+    (piece) => {
+      if (isOwn(piece)) inline.push(piece.column ?? '');
+      entries.push(...(isKey(piece)?.columns ?? []));
+      return piece.raw;
+    },
+    isOf(table.name),
+  );
   if (setKey([...inline, ...entries]) === setKey(table.main)) return script;
   let isDone = table.main.length === 0;
-  const cleared = mappedPieces(script, (piece) => {
-    if (isOwn(piece)) return withoutClause(columnWords(piece.raw, piece.at), 'PRIMARY KEY').raw;
-    if (isKey(piece) === undefined) return piece.raw;
-    if (isDone) return undefined;
-    isDone = true;
-    const tokens = placedTokens(piece.raw);
-    const words = tokens.map(({ token }) => token);
-    const open = words.indexOf('(', after(words, 'PRIMARY', 'KEY'));
-    const { end } = inBrackets(words, open);
-    return `${piece.raw.slice(0, tokens[open]?.end)}${list(table.main)}${piece.raw.slice(tokens[end - 1]?.start)}`;
-  });
+  const cleared = mappedPieces(
+    script,
+    (piece) => {
+      if (isOwn(piece)) return withoutClause(columnWords(piece.raw, piece.at), 'PRIMARY KEY').raw;
+      if (isKey(piece) === undefined) return piece.raw;
+      if (isDone) return undefined;
+      isDone = true;
+      const tokens = placedTokens(piece.raw);
+      const words = tokens.map(({ token }) => token);
+      const open = words.indexOf('(', after(words, 'PRIMARY', 'KEY'));
+      const { end } = inBrackets(words, open);
+      return `${piece.raw.slice(0, tokens[open]?.end)}${list(table.main)}${piece.raw.slice(tokens[end - 1]?.start)}`;
+    },
+    isOf(table.name),
+  );
   const [only, ...more] = table.main;
   if (isDone || only === undefined) return cleared;
   return more.length === 0
@@ -129,20 +156,23 @@ function withIndexes(
 ): Script {
   const names = columnsIn(script, table.name);
   const [unique, indexes] = [counted(table.unique), counted(table.indexes)];
-  const kept = mappedPieces(script, (piece) => {
-    const { part, raw, at, column } = piece;
-    if (part.table !== table.name) return raw;
-    if (column !== undefined) {
-      const words = columnWords(raw, at);
-      return hasClause(words, 'UNIQUE') && !unique.take([column])
-        ? withoutClause(words, 'UNIQUE').raw
-        : raw;
-    }
-    const fact = factOf(piece, names);
-    if (fact?.kind === 'UK') return unique.take(fact.columns) ? raw : undefined;
-    if (fact?.kind === 'IX') return indexes.take(fact.columns) ? raw : undefined;
-    return raw;
-  });
+  const kept = mappedPieces(
+    script,
+    (piece) => {
+      const { raw, at, column } = piece;
+      if (column !== undefined) {
+        const words = columnWords(raw, at);
+        return hasClause(words, 'UNIQUE') && !unique.take([column])
+          ? withoutClause(words, 'UNIQUE').raw
+          : raw;
+      }
+      const fact = factOf(piece, names);
+      if (fact?.kind === 'UK') return unique.take(fact.columns) ? raw : undefined;
+      if (fact?.kind === 'IX') return indexes.take(fact.columns) ? raw : undefined;
+      return raw;
+    },
+    isOf(table.name),
+  );
   const keyed = unique.left().reduce((all, own) => {
     const [only = '', ...more] = own;
     return more.length === 0

@@ -24,6 +24,7 @@ import {
 } from '#najimu-ui';
 
 import { CellsGrid } from './cellsGrid';
+import { LookMenus } from './cellsMenus';
 import { isOne, listed } from './cellsPlaces';
 import { CELLS_WORDS, type CellsWords } from './cellsWords';
 import type { DocumentScreenProps } from './documentScreen';
@@ -143,6 +144,7 @@ export function CellsScreen({ page, ...files }: CellsScreenProps) {
         {readOnly ? null : (
           <>
             <ToolSeparator />
+            <LookMenus done={done} own={own} words={words} then={then} />
             <Menu label={own.total}>
               {TOTALS.map((total) => (
                 <MenuItem

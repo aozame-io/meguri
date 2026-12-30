@@ -15,8 +15,8 @@ import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
 
-/** Parts to try it with, for somebody who has no catalog yet. */
-const SAMPLE = 'https://aozame-io.github.io/soroe/alpha/demo/showcase/';
+/** Parts to try it with, for somebody who has no catalog yet: the sample of Soroe. */
+const SAMPLE = 'https://aozame-io.github.io/soroe/demo/showcase/';
 
 /** The field for the address of another catalog. */
 function AddressField({ words, open }: { words: DiagramWords } & Pick<Catalogs, 'open'>) {

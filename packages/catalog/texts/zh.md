@@ -540,6 +540,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 图形菜单中的“以文本编辑外观…”按 `.drawio` 文件中的写法显示外观，可以更改面板中没有的设置。
 
+## diagrams-files--components-of-soroe
+
+通过网址打开 Soroe 已发布的示例目录。它的组件列在“资源”中：点按即可把真实组件放到页面上，并在面板中设置 props。它需要网络，因此测试会跳过它。
+
 ## diagrams-files--from-drawio
 
 `.drawio` 文件会按原来的样子显示，包括面板中没有对应设置的外观：类图中的分隔线、宽箭头、双线，以及文字旁的小图片。
@@ -595,6 +599,10 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 ## diagrams-files--from-csv
 
 CSV 文件会成为可以编辑的表格，按键与电子表格软件相同，也能计算、排序和筛选。没有改动的行在文件中一字不变。
+
+## diagrams-files--looks-of-cells
+
+数字可以显示为金额或百分比，单元格可以设置颜色和边框。拖动所选区域的角可以继续填充。
 
 ## diagrams-files--chart-of-table
 

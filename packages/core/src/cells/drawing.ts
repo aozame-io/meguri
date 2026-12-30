@@ -3,6 +3,7 @@ import { sure, ThingId } from '../brands';
 import { tableOf } from '../editor/templates';
 import { richOf, type Diagram, type Page, type Shape, type Thing } from '../model';
 import { widthOf } from './cells';
+import { inkOn, lookAt, seenIn } from './looks';
 import { worthsOf } from './worth';
 
 /** A picture of more would take long to appear. The whole table is in the drawing. */
@@ -22,7 +23,7 @@ function drawnOn(cells: NonNullable<Page['cells']>): readonly Thing[] {
   const columns = Math.min(widthOf(cells), MOST.columns);
   if (rows === 0 || columns === 0) return [];
   const wide = upTo(columns).map((column) => {
-    const needed = upTo(rows).map((row) => roomOf(worths.shown(row, column)));
+    const needed = upTo(rows).map((row) => roomOf(seenIn(cells, worths, row, column)));
     return cells.widths?.[String(column)] ?? Math.min(320, Math.max(60, ...needed));
   });
   const starts = wide.map((_, at) => wide.slice(0, at).reduce((sum, one) => sum + one, 0));
@@ -32,7 +33,7 @@ function drawnOn(cells: NonNullable<Page['cells']>): readonly Thing[] {
     columns,
     cell: { width: 60, height: HEIGHT },
     head: 0,
-    says: (row, column) => worths.shown(row, column),
+    says: (row, column) => seenIn(cells, worths, row, column),
   });
   // First the table, and then each row before its cells
   const placeOf = (at: number) => ({
@@ -54,11 +55,19 @@ function drawnOn(cells: NonNullable<Page['cells']>): readonly Thing[] {
     if (at === 0 || column < 0) return { ...named, box: { ...thing.box, width } };
     const isHead = row === 0 && cells.headless !== true;
     const isNumber = !isHead && typeof worths.at(row, column) === 'number';
+    const own = lookAt(cells, row, column)?.fill;
+    const fill = own ?? (isHead ? HEAD : undefined);
+    const ink = own === undefined ? undefined : inkOn(own);
     return {
       ...named,
       box: { ...thing.box, x: starts[column] ?? 0, width: wide[column] ?? 60 },
-      look: isHead ? { ...thing.look, fill: HEAD } : thing.look,
-      textLook: { ...thing.textLook, bold: isHead, align: isNumber ? 'right' : 'left' },
+      look: fill === undefined ? thing.look : { ...thing.look, fill },
+      textLook: {
+        ...thing.textLook,
+        bold: isHead,
+        align: isNumber ? 'right' : 'left',
+        ...(ink !== undefined && { color: ink }),
+      },
     };
   };
   return things.map(placed);

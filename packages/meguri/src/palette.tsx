@@ -27,10 +27,12 @@ import {
 import { HtmlButton } from './htmlPart';
 import { IconSetList, Later, PartList } from './iconSetList';
 import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
+import { templatesFor, useOurs } from './ours';
+import { FoundTemplates } from './ourTemplates';
 import { ShapeIcon } from './shapeIcon';
 import { useIconSets } from './useIconSets';
 import { useOpenKinds } from './useOpenKinds';
-import type { DiagramWords } from './words';
+import { languageOf, type DiagramWords } from './words';
 
 import s from './palette.module.css';
 
@@ -45,6 +47,8 @@ export type PaletteProps = OfferProps & {
   used: readonly string[];
   /** Files were chosen to be put on the page as pictures. */
   onPictures: (files: readonly File[]) => void;
+  /** Whether whole drawings to begin with are found as well. */
+  hasTemplates: boolean;
 };
 
 function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: string }) {
@@ -104,7 +108,7 @@ function addFirst(event: SearchKeyEvent, found: HTMLElement | null): void {
 }
 
 /** The shapes to put on the page: a press puts one in the middle, a drag puts one in its place. */
-export function Palette({ stage, words, used, onAdded, onPictures }: PaletteProps) {
+export function Palette({ stage, words, used, onAdded, onPictures, hasTemplates }: PaletteProps) {
   const [wanted, setWanted] = useState('');
   const offer = { stage, words, onAdded };
   const sets = useIconSets(words.offers?.iconSets, words.offers?.locale);
@@ -116,6 +120,7 @@ export function Palette({ stage, words, used, onAdded, onPictures }: PaletteProp
     words.offers,
   );
   const isFinding = wanted.trim() !== '';
+  const ours = useOurs(isFinding && hasTemplates);
   const found = isFinding ? shapesFor(wanted, words) : undefined;
   const inSets = sets.all.map(({ set, parts }) => ({
     set,
@@ -133,8 +138,12 @@ export function Palette({ stage, words, used, onAdded, onPictures }: PaletteProp
   );
   const hasHtml = isFinding && goesBy(wanted, `${words.fromHtml} ${words.htmlFinds}`);
   const hasPicture = isFinding && goesBy(wanted, `${words.picture} ${words.pictureFinds}`);
+  const locale = words.offers?.locale ?? 'en';
+  const templates = isFinding ? templatesFor(wanted, ours, languageOf(locale)) : [];
+  const now = stage();
   const hasNone =
     found?.length === 0 &&
+    templates.length === 0 &&
     !hasPicture &&
     !hasHtml &&
     inSets.every(({ shown }) => shown.length === 0);
@@ -180,6 +189,9 @@ export function Palette({ stage, words, used, onAdded, onPictures }: PaletteProp
         {hasNone ? (isReading ? words.readingSet : words.noShape) : ''}
       </p>
       <div ref={foundRef}>{setsFirst ? [logos, own] : [own, logos]}</div>
+      {now === undefined ? null : (
+        <FoundTemplates found={templates} stage={now} words={words} locale={locale} />
+      )}
       {used.length === 0 ? null : (
         <div className={s['kinds']} hidden={isFinding}>
           <Accordion>

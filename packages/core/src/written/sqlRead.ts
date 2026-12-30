@@ -211,8 +211,9 @@ export function readAll(text: string): SqlRead {
   });
   reading.references
     .filter(({ from, to }) => find(from) === undefined || find(to) === undefined)
-    .forEach(() => {
-      leave(left, 'FOREIGN KEY');
+    .forEach(({ to }) => {
+      // With the name, as the table is likely in another file, or misspelled
+      leave(left, `REFERENCES ${to}`);
     });
   return { ...reading, tables, find };
 }

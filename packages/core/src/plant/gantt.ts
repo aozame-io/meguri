@@ -3,11 +3,11 @@ import { cannotRead, readLines } from '../written/lines';
 import { saidIn } from './text';
 
 const DAY = 86_400_000;
-const DATE = String.raw`(?:the )?(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|D ?\+ ?\d+)`;
-const SPAN = String.raw`(?:\d+ (?:working )?(?:days?|weeks?)(?: and \d+ days?)?)`;
+const DATE = String.raw`(?:the )?(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|D ?\+ ?\d+|\d{1,2}(?:st|nd|rd|th)?(?: of)? [a-z]{3,9},? \d{4}|[a-z]{3,9},? \d{1,2}(?:st|nd|rd|th)?,? \d{4})`;
+const SPAN = String.raw`(?:\d+ (?:working )?(?:days?|weeks?|months?|years?)(?: and \d+ days?)?)`;
 const TASK = String.raw`\[[^\]]+\]`;
 const TASK_LINE = new RegExp(
-  String.raw`^(?<then>then )?(?<task>${TASK})(?: as (?<alias>${TASK}))?(?: on \{[^}]*\})?(?: (?<rest>.+))?$`,
+  String.raw`^(?<then>then )?(?<task>${TASK})(?: as (?<alias>${TASK}))?(?: on(?: \{[^}]*\})+)?(?: (?<rest>.+))?$`,
   'iu',
 );
 const LASTS = new RegExp(String.raw`^(?:lasts|requires|takes) (?<span>${SPAN})$`, 'iu');
@@ -15,13 +15,15 @@ const PLACED = new RegExp(
   String.raw`^(?<what>starts|ends|happens)(?: (?<by>${SPAN}) (?<way>after|before))?(?: at| on)? (?:(?<date>${DATE})|(?<other>${TASK})(?:'s|’s)? (?<side>start|end))$`,
   'iu',
 );
+/** More days in a row are not taken for closed. */
+const MOST_CLOSED = 366;
 const DONE = /^is (?<part>\d+)% complet(?:ed|e|ion)$/iu;
 const COLORED = /^is colou?red in (?<fill>#?\w+)(?:\/(?<stroke>#?\w+))?$/iu;
 const WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const CLOSED = new RegExp(`^(?<day>${WEEK.join('|')})s? (?:are|is) closed$`, 'iu');
 /** They say how the days are shown, or name some of them. */
 const ASIDE =
-  /^(?:(?:print|project)?scale\b.*|language\b.*|today\b.*|hide\b.*|label\b.*|weeks? starts?\b.*|\S+(?: to \S+)? (?:is|are) (?:colou?red|named|open|closed)\b.*)$/iu;
+  /^(?:(?:print|project)?scale\b.*|language\b.*|today\b.*|hide\b.*|label\b.*|weeks? starts?\b.*|note\b.*|separator\b.*|\S+(?: to \S+)? (?:is|are) (?:colou?red|named|open|closed)\b.*)$/iu;
 
 export type Bar = {
   readonly name: string;
@@ -54,13 +56,23 @@ type Task = {
   stroke?: string;
 };
 
+const DAYS: Readonly<Record<string, number>> = { week: 7, month: 30, year: 365 };
 const daysIn = (span: string): number =>
-  [...span.matchAll(/(?<count>\d+) (?:working )?(?<unit>day|week)/giu)].reduce(
+  [...span.matchAll(/(?<count>\d+) (?:working )?(?<unit>day|week|month|year)/giu)].reduce(
     (sum, { groups }) =>
-      sum + Number(groups?.['count']) * (groups?.['unit']?.toLowerCase() === 'week' ? 7 : 1),
+      sum + Number(groups?.['count']) * (DAYS[groups?.['unit']?.toLowerCase() ?? ''] ?? 1),
     0,
   );
+const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 const timeOf = (date: string): number => {
+  const word = /(?!st\b|nd\b|rd\b|th\b|of\b|the\b)\b[a-z]{3,9}/iu
+    .exec(date)?.[0]
+    .slice(0, 3)
+    .toLowerCase();
+  if (word !== undefined) {
+    const [day = 1, year = 0] = Array.from(date.matchAll(/\d+/gu), ([count]) => Number(count));
+    return Date.UTC(year, MONTHS.indexOf(word), day);
+  }
   const [year = 0, month = 1, day = 1] = date.replace(/^the /iu, '').split(/[-/]/u).map(Number);
   return Date.UTC(year, month - 1, day);
 };
@@ -69,6 +81,8 @@ export function readGantt(text: string): Plan {
   const tasks = new Map<string, Task>();
   const aliases = new Map<string, string>();
   const closed = new Set<number>();
+  /** Days of the calendar that are closed or open whatever day of the week they are, in milliseconds. */
+  const single = new Map<number, boolean>();
   const joins: [string, string][] = [];
   let project: number | undefined;
   let section: string | undefined;
@@ -86,11 +100,12 @@ export function readGantt(text: string): Plan {
     tasks.set(name, made);
     return made;
   };
-  const isOpen = (day: number): boolean =>
-    project === undefined ||
-    closed.size === 0 ||
-    closed.size >= WEEK.length ||
-    !closed.has(new Date(project + day * DAY).getUTCDay());
+  const isOpen = (day: number): boolean => {
+    if (project === undefined) return true;
+    const time = project + day * DAY;
+    const isWorked = closed.size >= WEEK.length || !closed.has(new Date(time).getUTCDay());
+    return single.get(time) ?? isWorked;
+  };
   /** So many open days on from a day, or back from it. */
   const onFrom = (day: number, days: number): number => {
     const step = days < 0 ? -1 : 1;
@@ -180,6 +195,19 @@ export function readGantt(text: string): Plan {
       },
     ],
     [
+      new RegExp(
+        String.raw`^(?<from>${DATE})(?: to (?<to>${DATE}))? (?:is|are) (?<what>closed|open)$`,
+        'iu',
+      ),
+      ({ from = '', to = from, what = '' }) => {
+        const first = timeOf(from);
+        const count = Math.min(MOST_CLOSED, Math.round((timeOf(to) - first) / DAY) + 1);
+        Array.from({ length: Math.max(0, count) }, (_, i) =>
+          single.set(first + i * DAY, what.toLowerCase() === 'open'),
+        );
+      },
+    ],
+    [
       /^--+ ?(?<title>.+?) ?--+$/u,
       ({ title = '' }) => {
         section = saidIn(title);
@@ -188,8 +216,9 @@ export function readGantt(text: string): Plan {
     [
       new RegExp(String.raw`^(?<from>${TASK}) ?-+(?:\[[^\]]*\]-*)?> ?(?<to>${TASK})$`, 'u'),
       ({ from = '', to = '' }) => {
-        const [before, after] = [tasks.get(nameOf(from)), tasks.get(nameOf(to))];
-        if (before === undefined || after === undefined) return null;
+        const before = tasks.get(nameOf(from));
+        if (before === undefined) return null;
+        const after = taskFor(to);
         [, after.start] = spanOf(before);
         after.start = firstOpen(after.start);
         joins.push([nameOf(from), nameOf(to)]);

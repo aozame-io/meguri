@@ -1,10 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { columnName, isWrong, spotName, worthsOf } from '@meguri-dev/core/later';
+import { columnName, seenIn, spotName, worthsOf } from '@meguri-dev/core/later';
 
 import { useLayoutEffect, useMemo, useRef, useState } from '#jsx';
 import { ContextMenu, TextField } from '#najimu-ui';
 
+import { CellSeen, Corner } from './cellSeen';
 import {
   FIELDS,
   isSameNear,
@@ -22,7 +23,7 @@ import { valueOf, type FieldEvent } from './events';
 import { CellItems } from './lineItems';
 import type { CellsDone } from './useCells';
 import { useEdges } from './useEdges';
-import { useHands, type Pulled } from './useHands';
+import { useHands, type Pulled, type Reach } from './useHands';
 import type { Writer } from './useWriter';
 
 import s from './cells.module.css';
@@ -41,6 +42,8 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
   const { cells, chosen, span, filters, left } = done;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [pulled, setPulled] = useState<Pulled | undefined>(undefined);
+  /** How far the chosen cells are being pulled on. */
+  const [reach, setReach] = useState<Reach | undefined>(undefined);
   const { edges, columns, lines } = useEdges(done, pulled);
   const frozen = cells.headless === true ? 0 : 1;
   const topRoom = LETTERS + frozen * ROW + (filters === undefined ? 0 : FIELDS);
@@ -63,7 +66,17 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
   const xOf = (column: number): number => edges[column] ?? wide;
   const widthAt = (column: number): number => xOf(column + 1) - xOf(column);
 
-  useHands({ ...given, scrollRef, edges, lines, frozen, topRoom, look, onPull: setPulled });
+  useHands({
+    ...given,
+    scrollRef,
+    edges,
+    lines,
+    frozen,
+    topRoom,
+    look,
+    onPull: setPulled,
+    onReach: setReach,
+  });
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- only these change what is in sight without a scroll
   useLayoutEffect(look, [edges, lines, frozen]);
   useLayoutEffect(() => {
@@ -98,29 +111,17 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
         <span role="rowheader" className={s['number']}>
           {row + 1}
         </span>
-        {across.map((column) => {
-          const text = cells.rows[row]?.[column] ?? '';
-          if (text === '') return null;
-          const worth = worths.at(row, column);
-          const isBad = isWrong(worth) || worths.isUnread(row, column);
-          const why = isWrong(worth) ? own.wrong[worth.wrong] : own.unread;
-          return (
-            <span
-              key={column}
-              role="gridcell"
-              aria-colindex={column + 2}
-              className={cx(
-                s['cell'],
-                typeof worth === 'number' && s['is-number'],
-                isBad && s['is-wrong'],
-              )}
-              title={isBad ? why : undefined}
-              style={{ left: px(NUMBERS + xOf(column)), width: px(widthAt(column)) }}
-            >
-              {worths.shown(row, column)}
-            </span>
-          );
-        })}
+        {across.map((column) => (
+          <CellSeen
+            key={column}
+            cells={cells}
+            spot={{ row, column }}
+            left={NUMBERS + xOf(column)}
+            width={widthAt(column)}
+            isTop={top === 0}
+            own={own}
+          />
+        ))}
       </div>
     );
   };
@@ -144,7 +145,7 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
   const isHead = chosen.at.line < frozen;
   const { at } = chosen;
   const name = spotName({ row: rowAt(at.line), column: at.column });
-  const said = worths.shown(done.spot.row, done.spot.column);
+  const said = seenIn(cells, worths, done.spot.row, done.spot.column);
   /** What is chosen, below the names of the columns or among them. */
   const veil = (from: number, to: number, first: number) =>
     to < from ? null : (
@@ -156,6 +157,16 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
           left: px(NUMBERS + xOf(span.left)),
           width: px(xOf(span.right + 1) - xOf(span.left)),
         }}
+      />
+    );
+  const corner = (from: number, to: number) =>
+    readOnly || writer.isWriting ? null : (
+      <Corner
+        used={done.used}
+        reach={reach}
+        from={from}
+        to={to}
+        xOf={(column) => NUMBERS + xOf(column)}
       />
     );
   return (
@@ -221,6 +232,7 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
                 {columnLines}
                 {head}
                 {veil(span.top, Math.min(span.bottom, 0), 0)}
+                {corner(0, 0)}
               </div>
             )}
             {filters === undefined ? null : (
@@ -252,6 +264,7 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
             {columnLines}
             {rows}
             {veil(Math.max(frozen, span.top), Math.min(span.bottom, lines - 1), frozen)}
+            {corner(frozen, lines - 1)}
           </div>
         </div>
       </div>

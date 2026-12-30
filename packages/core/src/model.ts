@@ -192,7 +192,7 @@ export type Page = {
 };
 /** `json` is the form of our own, `drawio` that of diagrams.net, `flow` a `*.flow.json` file: screens and moves, `md` a text of Markdown with diagrams of Mermaid, and `csv` a table of texts. */
 export type DiagramFormat = 'json' | 'drawio' | 'flow' | 'md' | 'csv';
-/** Of a workbook of Excel: colors and borders, merged cells, sums that we cannot work out, sheets that are hidden there, and pictures with charts. */
+/** Of a workbook of Excel: bold or colored letters and colors that follow a rule (`look`), merged cells, sums that we cannot work out, sheets that are hidden there, and pictures with charts. */
 export type Unread = 'look' | 'merged' | 'sums' | 'hidden' | 'pictures';
 export type Diagram = {
   readonly pages: readonly Page[];

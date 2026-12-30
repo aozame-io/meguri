@@ -78,7 +78,9 @@ export function sameForm(before: string | undefined, name: string): string {
 
 /** Whether there is more in it than the table that a file of CSV keeps. */
 export const isMoreThanTable = ({ pages }: Diagram): boolean =>
-  pages.length > 1 || pages.some(({ things }) => things.some(({ kind }) => kind !== 'layer'));
+  pages.length > 1 ||
+  pages.some(({ cells }) => cells?.looks !== undefined) ||
+  pages.some(({ things }) => things.some(({ kind }) => kind !== 'layer'));
 
 /** All of a drawing of this name, as the app keeps it. */
 export function textFor(name: string, diagram: Diagram): string {

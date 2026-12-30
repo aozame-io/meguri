@@ -10,6 +10,8 @@ export type AddonOptions = {
   flowGlob?: string;
   /** Where the saved diagrams of play functions are, for a catalog that is built. Left out, they are looked for in all folders. */
   playsGlob?: string;
+  /** In a built catalog, the maps of the files can be changed too, to try it out. Nothing is saved there. */
+  tryOut?: boolean;
   /** Who writes the comments. Left out, the `user.name` of git. */
   author?: string;
 };
@@ -17,31 +19,31 @@ export type AddonOptions = {
 /** What soroe adds to the options: the folder of the project. */
 type Given = AddonOptions & { root?: string };
 
-const indexer: Indexer = {
+const indexerFor = (tryOut: boolean): Indexer => ({
   test: /\.flow\.json$/u,
   async createIndex(file) {
     return [
       {
         type: 'story',
         exportName: 'Flow',
-        ...(await pageFor(file)),
+        ...(await pageFor(file, tryOut)),
         // Only its page counts: the story itself has nothing to show or to test
         tags: ['autodocs', '!dev', '!test', '!manifest'],
         metaTags: ['!manifest'],
       },
     ];
   },
-};
+});
 
 export const stories = <T>(
   entries: T[] = [],
   { flowGlob = 'src/**/*.flow.json' }: AddonOptions = {},
 ): (T | string)[] => [...entries, flowGlob];
 
-export const experimental_indexers = (existing: Indexer[] = []): Indexer[] => [
-  indexer,
-  ...existing,
-];
+export const experimental_indexers = (
+  existing: Indexer[] = [],
+  { tryOut = false }: AddonOptions = {},
+): Indexer[] => [indexerFor(tryOut), ...existing];
 
 export const previewAnnotations = async (
   entries: string[] = [],

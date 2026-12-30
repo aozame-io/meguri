@@ -44,7 +44,7 @@ export function readPlantIdeas(text: string): IdeaShape[] {
   const depths = entries.map(({ indent, signs }) => (isIndented ? indent : signs.length));
   const counts = new Map<string, number>();
   return entries.map(({ color, bare, said }, i): IdeaShape => {
-    const label = saidIn(said.replace(STEREOTYPE, ''));
+    const label = saidIn(said.trimEnd().replace(STEREOTYPE, ''));
     const count = (counts.get(label) ?? 0) + 1;
     counts.set(label, count);
     const parent = depths.findLastIndex((depth, at) => at < i && depth < (depths[i] ?? 0));

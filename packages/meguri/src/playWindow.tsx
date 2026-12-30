@@ -51,7 +51,8 @@ const Played = later<PlayedProps>(async () => {
 });
 
 /** A button that plays the drawing in a window. There is none on a page without screens, frames that lead on or scroll, and components that do something. */
-export function PlayButton(props: PlayProps) {
+/** `isBrief` leaves out the word on it. */
+export function PlayButton({ isBrief, ...props }: PlayProps & { isBrief: boolean }) {
   const { stage, words } = props;
   const [began, setBegan] = useState<Began | undefined>(undefined);
   const close = (): void => setBegan(undefined);
@@ -66,7 +67,7 @@ export function PlayButton(props: PlayProps) {
         onClick={() => setBegan(beginning(props))}
       >
         <PlayIcon />
-        {words.playShort}
+        {isBrief ? null : words.playShort}
       </Tool>
       {/* All of the browser's window: on a phone nothing less shows a screen in its own size */}
       {began === undefined ? null : (

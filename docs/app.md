@@ -23,7 +23,7 @@ the next time you start it. While no drawing is open, “Update the app” bring
 What you draw is kept in the app by itself, without “Save”. The house at the top left, “All drawings”, shows it: each with a small picture, the last one
 first. The app starts there, and on an iPhone or an iPad with the drawing that was open last.
 
-- Press the name of a drawing at the top to change it. The menu ⋯ in the list renames, duplicates and deletes a drawing.
+- Press the name of a drawing at the top to change it. The menu ⋯ in the list renames, duplicates and deletes a drawing. One without a name is listed with the first words in it: “Untitled (Order)”.
 - Files are in the list too, once you have opened them (in Chrome and Edge). After a new start of the app, the browser may ask once
   more whether it may open the file. “Remove from the list” leaves the file where it is.
 - “Save” in the File menu puts a drawing in a file. From then on “Save” writes there, and the app leaves the file alone until then.

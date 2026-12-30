@@ -17,6 +17,7 @@ import { isMermaid, tellsDesign, tellsDrizzle, tellsTables } from '../written/wr
 import { DiagramError, refuseTooLarge, tooLarge } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
+import { withoutMark, wordsIn } from './letters';
 import { isMarkdown, readMarkdown, writeMarkdown } from './markdown';
 import { withMeanings } from './meant';
 import { readMermaid } from './mermaid';
@@ -89,7 +90,7 @@ function markdownOf(bytes: Uint8Array<ArrayBuffer>): string {
 const isOldOffice = (bytes: Uint8Array): boolean =>
   [0xd0, 0xcf, 0x11, 0xe0].every((byte, i) => bytes[i] === byte);
 async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  if (!isPng(bytes)) return new TextDecoder().decode(bytes);
+  if (!isPng(bytes)) return wordsIn(bytes);
   const inside = await textInPng(bytes, PNG_NAME);
   if (inside === undefined) throw new DiagramError('a picture without a drawing in it');
   try {
@@ -156,6 +157,8 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   }
   // The app keeps more of it than a table when there is more: then it is a drawing of our own
   if (csv !== undefined && !(isOwn(text) && text.includes(OWN_SIGN))) return csv.read(text, name);
+  // What was not named as Markdown keeps it, for it can be some all the same
+  if (!isMarkdown(text)) text = withoutMark(text);
   if (isPlant(text)) {
     await loadPlant();
     return readPlant(text);

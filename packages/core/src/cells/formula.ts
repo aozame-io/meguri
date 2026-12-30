@@ -9,6 +9,7 @@ import {
   type Spot,
 } from './cells';
 import { FUNCTIONS, partsOf, type FunctionName } from './functions';
+import { withMovedLooks } from './looks';
 import { columnName } from './rows';
 
 /** Of whole columns, `B:C`, the rows go on without an end. */
@@ -226,9 +227,25 @@ export function placeAfterRemoving(axis: CellAxis, lines: ReadonlySet<number>): 
 }
 /** The table with those lines, and every sum in it that names something after them. */
 export const withFreshLines = (cells: Cells, axis: CellAxis, at: number, count: number): Cells =>
-  movedAll(withLines(cells, axis, at, count), placeAfterAdding(axis, at, count));
+  withMovedLooks(
+    cells,
+    movedAll(withLines(cells, axis, at, count), placeAfterAdding(axis, at, count)),
+    axis,
+    (lines) => {
+      if (at > lines.length) return lines;
+      // New ones look like the one before them, but not like the names of the columns
+      const isFirst = at === 0 || (axis === 'row' && at === 1 && cells.headless !== true);
+      const like = lines[isFirst ? at : at - 1];
+      return lines.toSpliced(at, 0, ...Array.from({ length: count }, () => like));
+    },
+  );
 export const withoutOldLines = (cells: Cells, axis: CellAxis, lines: ReadonlySet<number>): Cells =>
-  movedAll(withoutLines(cells, axis, lines), placeAfterRemoving(axis, lines));
+  withMovedLooks(
+    cells,
+    movedAll(withoutLines(cells, axis, lines), placeAfterRemoving(axis, lines)),
+    axis,
+    (all) => all.filter((_, at) => !lines.has(at)),
+  );
 /** The same for the name of a range alone, such as `A1:C9`. Nothing when it is gone. */
 export function movedRange(name: string, move: Move): string | undefined {
   const next = withPlaces(`=${name}`, move).slice(1);

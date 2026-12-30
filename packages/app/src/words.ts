@@ -9,6 +9,8 @@ export type Words = FolderWords &
     readonly history: string;
     readonly app: string;
     readonly untitled: string;
+    /** With the first words of the drawing. */
+    readonly untitledWith: (first: string) => string;
     /** The name of the first page of a new drawing. */
     readonly page: string;
     /** The kind of file, in the window that chooses one. */
@@ -80,6 +82,7 @@ const en: Words = {
   history: 'History',
   app: 'meguri',
   untitled: 'Untitled',
+  untitledWith: (first) => `Untitled (${first})`,
   page: 'Page 1',
   files: 'Diagrams',
   edited: 'Edited',
@@ -147,6 +150,7 @@ const ja: Words = {
   history: '履歴',
   app: 'meguri',
   untitled: '無題',
+  untitledWith: (first) => `無題（${first}）`,
   page: 'ページ 1',
   files: '図',
   edited: '未保存の変更あり',
@@ -214,6 +218,7 @@ const zh: Words = {
   history: '历史记录',
   app: 'meguri',
   untitled: '未命名',
+  untitledWith: (first) => `未命名（${first}）`,
   page: '第 1 页',
   files: '图表',
   edited: '有未保存的更改',

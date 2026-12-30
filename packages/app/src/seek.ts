@@ -11,17 +11,31 @@ const LETTERS: ReadonlyMap<string, string> = new Map([
 const written = new Map<string, string>();
 const MOST = 1000;
 
+const textOf = (picture: string): string =>
+  picture
+    .replaceAll(/<style[^>]*>[^<]*<\/style>/gu, '')
+    .replaceAll('</g>', '\n')
+    .replaceAll(/<[^>]*>/gu, '')
+    .replaceAll(/&(lt|gt|quot|amp);/gu, (whole, name: string) => LETTERS.get(name) ?? whole);
+
+/** So many letters tell one drawing from another. */
+const SHORT = 24;
+/** The first that is written in a small picture, to know a drawing by that has no name. */
+export function firstIn(picture: string | undefined): string | undefined {
+  const line = textOf(picture ?? '')
+    .split('\n')
+    .map((one) => one.trim())
+    .find((one) => one !== '');
+  if (line === undefined) return undefined;
+  const letters = Array.from(new Intl.Segmenter().segment(line), ({ segment }) => segment);
+  return letters.length > SHORT ? `${letters.slice(0, SHORT).join('')}…` : line;
+}
+
 /** What is written in a small picture. A line that is broken goes on without a gap: in Japanese that is within a word. */
 export function writtenIn(picture: string): string {
   const known = written.get(picture);
   if (known !== undefined) return known;
-  const text = folded(
-    picture
-      .replaceAll(/<style[^>]*>[^<]*<\/style>/gu, '')
-      .replaceAll('</g>', '\n')
-      .replaceAll(/<[^>]*>/gu, '')
-      .replaceAll(/&(lt|gt|quot|amp);/gu, (whole, name: string) => LETTERS.get(name) ?? whole),
-  ).replaceAll(/[^\S\n]+/gu, '');
+  const text = folded(textOf(picture)).replaceAll(/[^\S\n]+/gu, '');
   if (written.size >= MOST) written.clear();
   written.set(picture, text);
   return text;

@@ -23,6 +23,7 @@ const meta: Meta<Args> = {
           stage={() => stage}
           words={words}
           used={usedOn(stage.editor.page())}
+          hasTemplates
           onAdded={() => undefined}
           onPictures={() => undefined}
         />

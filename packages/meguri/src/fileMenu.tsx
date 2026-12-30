@@ -12,7 +12,7 @@ import { designsOn, type DesignName, hasExports } from '@meguri-dev/core/interna
 
 import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
-import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
+import { Menu, MenuItem, MenuSeparator, SubMenu } from '#najimu-ui';
 
 import { databasedNow } from './databased';
 import { DatabaseWindow, type Databased } from './databaseWindow';
@@ -148,15 +148,6 @@ export function FileMenu(props: FileMenuProps) {
             ) : null}
             {isLimited ? null : (
               <>
-                <MenuItem title={words.fromText} opens={fromTextId} />
-                <MenuItem title={words.asText} onClick={props.onText} />
-                <MenuItem
-                  title={words.asXml}
-                  opens={xmlId}
-                  onClick={() => {
-                    if (stage !== undefined) setWritten(writtenNow(stage, written));
-                  }}
-                />
                 {/* It stays there when there are slides: a menu whose pressed item is gone does not close */}
                 <MenuItem
                   title={hasSlides ? words.addSlide : words.makeSlides}
@@ -166,17 +157,42 @@ export function FileMenu(props: FileMenuProps) {
                     else setTalks(true);
                   }}
                 />
+                <SubMenu title={words.byText}>
+                  <MenuItem title={words.fromText} opens={fromTextId} />
+                  <MenuItem title={words.asText} onClick={props.onText} />
+                  <MenuItem
+                    title={words.asXml}
+                    opens={xmlId}
+                    onClick={() => {
+                      if (stage !== undefined) setWritten(writtenNow(stage, written));
+                    }}
+                  />
+                </SubMenu>
               </>
             )}
             <MenuSeparator />
           </>
         )}
-        {files.map((kind) => (
-          <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
-        ))}
-        {hasSlides ? (
-          <MenuItem title={words.downloads.pptx} onClick={() => onDownload('pptx')} />
-        ) : null}
+        {isTable ? null : (
+          <MenuItem
+            title={words.exportWith}
+            opens={pictureId}
+            onClick={() => {
+              void show();
+            }}
+          />
+        )}
+        <SubMenu title={words.downloadAs}>
+          {files.map((kind) => (
+            <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
+          ))}
+          {hasSlides ? (
+            <MenuItem title={words.downloads.pptx} onClick={() => onDownload('pptx')} />
+          ) : null}
+          {isTable || editor === undefined || !hasExports(editor.diagram()) ? null : (
+            <MenuItem title={words.downloads.exports} onClick={() => onDownload('exports')} />
+          )}
+        </SubMenu>
         {stage?.commands.hasDataTables() === true ? (
           <MenuItem
             title={words.asDatabase}
@@ -195,19 +211,6 @@ export function FileMenu(props: FileMenuProps) {
             ))}
         {isTable || files.includes('md') ? null : (
           <MenuItem title={words.toDocument} onClick={() => setDrawn(true)} />
-        )}
-        {isTable ? null : <MenuSeparator />}
-        {isTable ? null : (
-          <MenuItem
-            title={words.exportWith}
-            opens={pictureId}
-            onClick={() => {
-              void show();
-            }}
-          />
-        )}
-        {isTable || editor === undefined || !hasExports(editor.diagram()) ? null : (
-          <MenuItem title={words.downloads.exports} onClick={() => onDownload('exports')} />
         )}
         {isTable ? null : (
           <>

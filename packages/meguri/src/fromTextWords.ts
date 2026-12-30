@@ -36,6 +36,8 @@ export type FromTextWords = {
   chooseTold: string;
   /** The window with the drawing as XML, and the item that opens it. */
   asXml: string;
+  /** Holds the items of the menu that make or change a drawing by its text. */
+  byText: string;
   xmlField: string;
   xmlHint: string;
   takeXml: string;
@@ -43,6 +45,8 @@ export type FromTextWords = {
   unknownXml: string;
   /** What a text says that has no place in the drawing: `CHECK (2), VIEW (1)`. */
   leftOut: (what: string) => string;
+  /** Tables that a key points to and that the text does not make. */
+  noTables: (names: string) => string;
   cancel: string;
   /** The text is none of the kinds that are known. */
   unknownText: string;
@@ -84,11 +88,13 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     notInSql: 'There is no table on this page yet, or none with a name.',
     chooseTold: 'Choose one of the diagrams that were made from a text.',
     asXml: 'Edit as XML…',
+    byText: 'Text and XML',
     xmlField: 'The drawing in the form of .drawio files',
     xmlHint:
       'All pages, as a .drawio file has them. A change there is one step that “Undo” takes back.',
     takeXml: 'Take the changes',
     unknownXml: 'This cannot be read as a drawing. A tag may not be closed.',
+    noTables: (names) => `No line to ${names}: the text has no such table.`,
     leftOut: (what) =>
       `Not in the drawing: ${what}. They are missing when the tables are exported again.`,
     cancel: 'Cancel',
@@ -129,11 +135,13 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
       'このページには、SQL にできるテーブルがまだありません。名前のないテーブルは SQL にできません。',
     chooseTold: 'テキストから作った図のどれかを選んでください。',
     asXml: 'XML で編集…',
+    byText: 'テキストで作る・直す',
     xmlField: '.drawio 形式の図',
     xmlHint:
       'すべてのページを .drawio ファイルと同じ形で表示します。変更は「元に戻す」1 回で取り消せます。',
     takeXml: '変更を反映する',
     unknownXml: '図として読めません。閉じていないタグがないか確かめてください。',
+    noTables: (names) => `${names} というテーブルがテキストに無いので、線を引いていません。`,
     leftOut: (what) => `図に入らなかったもの: ${what}。テーブルを書き出しても出てきません。`,
     cancel: 'キャンセル',
     unknownText:
@@ -168,10 +176,12 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     notInSql: '此页面还没有可以转为 SQL 的表。没有名称的表无法转为 SQL。',
     chooseTold: '请选择一个由文本生成的图。',
     asXml: '以 XML 编辑…',
+    byText: '用文本创建或编辑',
     xmlField: '.drawio 格式的图表',
     xmlHint: '所有页面，与 .drawio 文件中的内容相同。所做的更改可以用一次“撤销”恢复。',
     takeXml: '应用更改',
     unknownXml: '无法读作图表。请检查是否有未闭合的标签。',
+    noTables: (names) => `文本中没有名为 ${names} 的表，因此没有画连线。`,
     leftOut: (what) => `未包含在图中的内容：${what}。重新导出表时也不会出现。`,
     cancel: '取消',
     unknownText:

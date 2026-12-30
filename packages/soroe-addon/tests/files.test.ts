@@ -32,6 +32,14 @@ test('a file gets a page that imports it, with the title from its epic', async (
   expect(title).toBe('Shop/UX Flow');
   expect(await Bun.file(importPath).text()).toContain(JSON.stringify(file));
 });
+test('only with that option can the page be changed where nothing is saved', async () => {
+  const codeOf = async (tryOut?: boolean): Promise<string> => {
+    const { importPath } = await pageFor(file, tryOut);
+    return Bun.file(importPath).text();
+  };
+  expect(await codeOf()).toContain(`flowPage(file, "${key}", false)`);
+  expect(await codeOf(true)).toContain(`flowPage(file, "${key}", true)`);
+});
 test('the variant of a file stands behind the title', async () => {
   await Bun.write(file, JSON.stringify({ ...FLOW, variant: 'Guest' }));
   const { title } = await pageFor(file);
