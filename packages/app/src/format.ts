@@ -17,6 +17,7 @@ const TOLD = {
   mmd: { extension: '.mmd', type: 'text/vnd.mermaid' },
   sql: { extension: '.sql', type: 'application/sql' },
   dynamo: { extension: '.dynamo', type: 'text/x-dynamodb-design' },
+  ts: { extension: '.ts', type: 'text/typescript' },
 } as const;
 type Form = DiagramFormat | keyof typeof TOLD;
 
@@ -36,6 +37,8 @@ export function formOf(name: string): Form | undefined {
   if (/\.(?:mmd|mermaid)$/u.test(lower)) return 'mmd';
   if (lower.endsWith('.sql')) return 'sql';
   if (lower.endsWith('.dynamo')) return 'dynamo';
+  // A schema of Drizzle: no other one can be read
+  if (lower.endsWith('.ts')) return 'ts';
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
 }
 
@@ -104,6 +107,7 @@ export function kindsFor(
     mmd: [TOLD.mmd, json, drawio],
     sql: [TOLD.sql, json, drawio],
     dynamo: [TOLD.dynamo, json, drawio],
+    ts: [TOLD.ts, json, drawio],
   } as const;
   return forms[form].map(({ type, extension }) => ({
     description: `${description} (${extension})`,

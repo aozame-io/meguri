@@ -151,7 +151,13 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each d
 
 Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
 
-A schema of [Drizzle](https://orm.drizzle.team) (`.ts`) becomes [the same tables](#from-a-text). The drawing keeps its text too. It is only read: what you change in the drawing does not go back into it.
+A schema of [Drizzle](https://orm.drizzle.team) (`.ts`) becomes [the same tables](#from-a-text). The drawing keeps its text too, and what you change in the drawing goes back into it:
+
+- Only the places that say what you changed are written. Comments, `check`, `$defaultFn`, `$type`, types and other code stay as they are.
+- A new name for a table or a column is its name in the database, as in `text('title')`. The names of the program stay, so the code that uses them goes on working.
+- Columns that several tables share, such as `...timestamps`, are written out in a table when you change one of them there.
+- When you delete a table or a column, what the schema says of it goes too, such as its references, indexes and `relations`. Other code that uses it is left for TypeScript to point out.
+- Schemas for other databases than PostgreSQL, MySQL and SQLite are only read.
 
 In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
 
@@ -164,7 +170,7 @@ withTold(diagram, newSql);
 ```
 
 `writeTold` gives the same text, with only what was changed in the drawing. With `withTold`, what is still there keeps its place and its look.
-Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read. `withTold` also takes a schema of Drizzle, so that the tables follow the code.
+Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 

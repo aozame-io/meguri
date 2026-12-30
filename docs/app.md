@@ -64,7 +64,7 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 computer, those in the folders within it, the [files of Markdown and MDX](./editor.md#files-of-markdown), and [tables](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`), of PlantUML, and schemas of Drizzle (`schema.ts`, `….schema.ts`). The last two are only read: what you make of them
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`), schemas of Drizzle (`schema.ts`, `….schema.ts`), and files of PlantUML. PlantUML is only read: what you make of it
 is a drawing of its own, saved as `.megu`.
 
 - In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
@@ -102,7 +102,7 @@ A step that nobody has begun is not told as a gap. Press a number or a place to 
 
 ## Files of SQL and Mermaid
 
-A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. “Save” writes your changes back
+A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. So does a [schema of Drizzle](./editor.md#files-of-mermaid) (`.ts`). “Save” writes your changes back
 into it.
 
 - Only what you changed is written. A `.dynamo` file is the exception: it is written anew, with the same rows. Comments, indents and all other statements stay as they are.

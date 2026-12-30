@@ -161,7 +161,7 @@ describe('a file of it', () => {
   const text = `${CORE}export const users = pgTable('users', { id: integer().primaryKey(), name: text() });`;
   test('is opened, and the drawing follows when it changes', async () => {
     const opened = await readDiagram(new File([text], 'schema.ts'));
-    expect([isTold(opened), followsText(opened)]).toEqual([false, true]);
+    expect([isTold(opened), followsText(opened)]).toEqual([true, true]);
     const page = opened.pages[0];
     if (page === undefined) throw new Error('no page');
     const things = page.things.map((thing) =>

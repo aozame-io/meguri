@@ -2,35 +2,13 @@
 import { describe, expect, test } from 'bun:test';
 
 import { removed, withText } from '../src/editor/edits';
-import { plain, richOf } from '../src/model';
+import { richOf } from '../src/model';
 import { isScribed } from '../src/written/scribe';
 import { scriptOf, textOf } from '../src/written/sqlScript';
+import { changes, choose } from './databaseChanges';
 import { thingId, thingIds } from './ids';
 import { DUMP, MYSQL, POSTGRES, SCRIPTS, sqlEdits, SQLITE, sqlNow } from './sqlEdits';
 import { told, type Told } from './toldEditor';
-
-/** Chooses the first shape whose text begins so, behind its keys. */
-function choose({ things, editor }: Told, start: string): string {
-  const found = things().find(
-    (one) =>
-      one.kind === 'shape' &&
-      plain(one.text)
-        .replace(/^.*? {2}(?=\S)/u, (keys) => (/^[A-Z\d., ]+$/u.test(keys) ? '' : keys))
-        .startsWith(start),
-  );
-  if (found === undefined) throw new Error(`nothing says ${start}`);
-  editor.select([found.id]);
-  return found.id;
-}
-/** The lines that a change takes from the text (`-`), and those that it puts there (`+`). */
-function changes(text: string, change: (all: Told) => void): string[] {
-  const all = told(text);
-  change(all);
-  const [before, after] = [text.split('\n'), all.text().split('\n')];
-  const only = (own: readonly string[], others: readonly string[], sign: string): string[] =>
-    own.filter((line) => !others.includes(line)).map((line) => `${sign} ${line.trim()}`);
-  return [...only(before, after, '-'), ...only(after, before, '+')];
-}
 
 test.each(SCRIPTS)('nothing is written anew in %j', (text) => {
   expect(isScribed(text)).toBe(true);

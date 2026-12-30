@@ -119,7 +119,13 @@ PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，从 `@
 
 打开含有 `CREATE TABLE` 的 SQL 文件（`.sql`）会得到[数据库的表](#从文本生成图)，并同样保留原来的 SQL。
 
-[Drizzle](https://orm.drizzle.team) 的 schema（`.ts`）也会变成[同样的表](#从文本生成图)。图中保留原来的代码，但只读取：在图上的修改不会写回代码。
+[Drizzle](https://orm.drizzle.team) 的 schema（`.ts`）也会变成[同样的表](#从文本生成图)。图中保留原来的代码，在图上的修改也会写回代码。
+
+- 只改写与修改有关的地方。注释、`check`、`$defaultFn`、`$type`、类型等其他代码保持不变。
+- 修改表名或列名时，变的是数据库中的名称，例如 `text('title')`。程序中的名称不变，因此使用它们的代码可以照常运行。
+- 多个表共用的列（例如 `...timestamps`），在某个表中修改时，只在该表中展开写出。
+- 删除表或列时，schema 中引用它的部分（引用、索引、`relations` 等）也会删除。其他代码中用到它的地方不会改动，请根据 TypeScript 的错误查找。
+- PostgreSQL、MySQL、SQLite 以外的 schema 只读取。
 
 在代码中，只含一段文本的图可以写回该文本；文本在别处更改后，图也可以随之更新：
 
@@ -132,7 +138,7 @@ withTold(diagram, newSql);
 ```
 
 `writeTold` 返回原来的文本，只有在图中更改的部分不同。使用 `withTold` 时，仍然存在的内容保持位置和外观。
-如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。`withTold` 也接受 Drizzle 的 schema，因此代码更改后，图可以随之更新。
+如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。
 
 “文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
 

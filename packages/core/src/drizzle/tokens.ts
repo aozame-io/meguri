@@ -9,6 +9,7 @@ export type Token = {
   readonly end: number;
   /** What a comment right before it says. */
   readonly note?: string;
+  readonly noteAt?: { readonly start: number; readonly end: number };
   /** Whether it is the first on its line. */
   readonly isFirst: boolean;
 };
@@ -31,7 +32,7 @@ const unescaped = (text: string): string =>
       return code > 0x10_ff_ff ? '' : String.fromCodePoint(code);
     },
   );
-const notedIn = (comment: string): string =>
+export const notedIn = (comment: string): string =>
   comment
     .split('\n')
     .map((line) => line.replace(/^\s*\*+\s?/u, '').trim())
@@ -92,6 +93,7 @@ export function tokensIn(text: string): Token[] {
   // oxlint-disable-next-line no-restricted-syntax -- each token begins where the one before it ends
   while (at <= text.length) {
     let note: string | undefined;
+    let noteAt = { start: at, end: at };
     let isFirst = at === 0;
     // oxlint-disable-next-line no-restricted-syntax -- goes past all the space and comments that there are
     while (at < text.length) {
@@ -100,11 +102,14 @@ export function tokensIn(text: string): Token[] {
       if (space === null) break;
       isFirst ||= space[0].includes('\n');
       const said = space.groups?.['note'];
-      if (said?.startsWith('*') === true) note = notedIn(said);
+      if (said?.startsWith('*') === true) {
+        note = notedIn(said);
+        noteAt = { start: at, end: at + space[0].length };
+      }
       at += space[0].length;
     }
     const start = at;
-    const own = { isFirst, start, ...(note === undefined || note === '' ? {} : { note }) };
+    const own = { isFirst, start, ...(note === undefined || note === '' ? {} : { note, noteAt }) };
     if (at >= text.length) {
       tokens.push({ ...own, kind: 'end', text: '', end: at });
       return tokens;

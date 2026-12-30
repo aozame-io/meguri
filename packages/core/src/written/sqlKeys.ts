@@ -24,6 +24,8 @@ export type Reference = {
   onDelete: string | undefined;
   /** The same when its key changes. */
   onUpdate: string | undefined;
+  /** Said by a relation of the program alone, which the database knows nothing of. */
+  isLoose?: boolean;
 };
 
 /** What of the text has no place in the drawing, by the words that SQL has for it, and how often. */
