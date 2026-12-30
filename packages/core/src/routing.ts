@@ -22,6 +22,8 @@ export type Routed = {
   /** Left out, the shorter way. */
   readonly leans?: Leaning | undefined;
   readonly apart?: Apart | undefined;
+  /** For a line that goes around shapes: how far each piece between its first and its last lies beside where it would, so that lines do not lie on each other. */
+  readonly shifts?: readonly number[] | undefined;
   /** A straight line that meets the edges of both squarely, where they lie across from each other. */
   readonly upright?: boolean | undefined;
   /** Whether its corners go along when what it joins is moved. */

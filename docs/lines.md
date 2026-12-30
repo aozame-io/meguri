@@ -41,6 +41,8 @@ New lines go around the shapes in between. When you move a shape, they look for 
 
 In a drawing that came from a `.drawio` file, new lines have right angles. draw.io does not know lines that go around shapes, and would draw them straight across what is in between.
 
+Where lines lie on each other, “Only find new ways for the lines” puts them side by side, without moving the shapes. A drawing that is made from a text, or arranged by its lines, has them side by side from the start.
+
 ## Where lines cross
 
 “Crossings” in the format panel makes it easier to tell crossing lines apart. A line can hop over another in a bow, a gap, a peak, or a gap between two strokes.
