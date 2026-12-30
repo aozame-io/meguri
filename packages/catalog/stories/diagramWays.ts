@@ -8,12 +8,13 @@ import { listShapes } from './listShapes';
 import { pressTool } from './pressTool';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
-async function exploreServices({ canvas, userEvent }: Steps): Promise<void> {
+async function exploreServices(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
   drawing.focus();
   await userEvent.keyboard('{Enter}');
-  await userEvent.click(await canvas.findByRole('button', { name: 'Follow the lines' }));
+  await pressTool(steps, 'Follow the lines');
   const window = within(await canvas.findByRole('dialog', { name: 'Follow the lines' }));
   const near = await window.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(near.querySelectorAll('[data-thing]')).toHaveLength(7));

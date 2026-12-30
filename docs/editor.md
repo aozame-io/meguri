@@ -2249,7 +2249,8 @@ the comments that are not settled.
 With `author`, the name of who is here, people can say what they think of a place in the drawing. “Comments” in the bar
 shows what was said about the page, with a numbered sign for each on the drawing. Press one in the list, and the drawing moves
 to where its sign is seen. “Add a comment” puts one on the chosen
-shape, or on the place that is pressed next; one on a shape moves with it. A comment can be answered, settled and opened
+shape, or on the place that is pressed next; one on a shape moves with it. Where nothing was said yet, “Comments” begins one
+at once. A comment can be answered, settled and opened
 again, and who wrote it can edit and delete it, a reply too. Ctrl+Enter sends what was written.
 
 A sign can be dragged to another place or another shape, or moved with the arrow keys once it has the focus. “Find in the

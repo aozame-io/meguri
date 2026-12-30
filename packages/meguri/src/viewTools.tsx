@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Thing } from '@meguri-dev/core';
+import { hasJoins } from '@meguri-dev/core/internal';
 
 import {
   ClockIcon,
@@ -27,7 +28,7 @@ import s from './diagram.module.css';
 const hasFlow = (thing: Thing): boolean => thing.kind === 'line' && thing.flow !== undefined;
 
 /** How much of the drawing is seen, and other ways to look at it. `short` leaves out what `MoreTools` has. */
-export function ViewTools(props: DiagramBarProps & { short: boolean }) {
+export function ViewTools(props: DiagramBarProps & { short: boolean; explored?: number }) {
   const { stage, words, locale, short } = props;
   const editor = stage?.editor;
   const commands = stage?.commands;
@@ -82,7 +83,12 @@ export function ViewTools(props: DiagramBarProps & { short: boolean }) {
       )}
       {stage === undefined ? null : (
         <>
-          <ExploreButton stage={stage} words={words} screens={props.screens} />
+          <ExploreButton
+            stage={stage}
+            words={words}
+            screens={props.screens}
+            asked={props.explored}
+          />
           <PlayButton stage={stage} words={words} screens={props.screens} />
           <PresentButton stage={stage} words={words} screens={props.screens} />
         </>
@@ -92,7 +98,7 @@ export function ViewTools(props: DiagramBarProps & { short: boolean }) {
 }
 
 /** The tools that a phone has no room for beside the others. Two fingers zoom there, but a keyboard cannot. */
-export function MoreTools(props: DiagramBarProps) {
+export function MoreTools(props: DiagramBarProps & { onExplore: () => void }) {
   const { stage, words } = props;
   const commands = stage?.commands;
   return (
@@ -118,8 +124,8 @@ export function MoreTools(props: DiagramBarProps) {
             onClick={() => stage?.editor.redo()}
           />
           <MenuItem title={words.fit} onClick={() => commands?.fit()} />
-          {props.commented ? (
-            <MenuItem title={words.comments} onClick={() => props.toggle('comments')} />
+          {stage !== undefined && hasJoins(stage.editor.page()) ? (
+            <MenuItem title={words.explore} onClick={props.onExplore} />
           ) : null}
           <MenuSeparator />
         </>
