@@ -1,10 +1,11 @@
+import { allStyles } from '../kit';
+import { plain, type Darks, type Diagram, type Line, type Shape, type Thing } from '../model';
+import { inEachMode, modesOn } from '../modes';
 /**
  * What goes by a style changes with it: a thing goes by one as long as it looks like it, and one that is given another
  * look by hand goes by it no longer.
  */
-import { allStyles } from '../kit';
-import { plain, type Darks, type Diagram, type Line, type Shape, type Thing } from '../model';
-import { inEachMode, modesOn } from '../modes';
+import { stopsSeen } from '../paint';
 import { familyOf } from '../shapes/place';
 import { isTable } from '../shapes/tables';
 import { anyOf } from '../shapes/things';
@@ -80,7 +81,7 @@ function darksFor(thing: Drawn, was: Styles, is: Styles): Darks | undefined {
     if (style.dark !== undefined) now.set(style.color, style.dark);
   });
   const { fill, gradient, body, stroke } = look;
-  const over = look.paints?.flatMap(({ stops }) => stops.map((stop) => stop.color)) ?? [];
+  const over = look.paints?.flatMap((paint) => stopsSeen(paint).map((stop) => stop.color)) ?? [];
   const used = new Set([fill, gradient, body, stroke, textLook.color, textLook.back, ...over]);
   const next = Object.fromEntries([...now].filter(([light]) => used.has(light)));
   if (JSON.stringify(next) === JSON.stringify(darks ?? {})) return darks;

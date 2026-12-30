@@ -110,6 +110,21 @@ test('each kind has only the fields that it has a use for', async () => {
   expect(await shown('checks')).toEqual(['Angle', 'Gap']);
   expect(await shown('dots')).toEqual(['Angle', 'Gap', 'Thickness']);
   expect(await shown('color')).toEqual([]);
+  // Without one, there is only the button to choose it
+  expect(await shown('picture')).toEqual(['Angle']);
+});
+test('a picture says how it lies, and has a size for each only side by side', async () => {
+  const image = encodeURIComponent('data:image/svg+xml,%3Csvg/%3E');
+  const { paints } = await opened(`picture w40 h20 i${image} 0:#ff0000`);
+  expect(labels()).not.toContainEqual(expect.stringContaining('Size of each'));
+  await give('Lies', 'tile');
+  await give('Size of each', '50');
+  expect(paints()[0]).toMatchObject({ as: 'picture', fit: 'tile', scale: 0.5 });
+  await give('Lies', 'cover');
+  expect(paints()[0]).not.toHaveProperty('fit');
+  // Another kind has the color that was there before
+  await give('Kind', 'dots');
+  expect(paints()[0]?.stops[0]?.color).toBe('#ff0000');
 });
 test('the middle and the reach are given as numbers, and the usual ones are not kept', async () => {
   const { paints } = await opened('radial 0:#ff0000 1:#0000ff');
