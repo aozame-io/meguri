@@ -185,6 +185,9 @@ export {
 export type { DatabaseProblem } from './database/checks';
 export { type ColumnKey, COUNTS_UP } from './database/row';
 export { databaseIn } from './database/tables';
+export type { DynamoProblem } from './dynamo/checks';
+export { hasDynamo } from './dynamo/known';
+export type { DynamoTitles } from './dynamo/write';
 export { showsOnlyTables } from './file/mermaid';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';

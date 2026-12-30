@@ -92,7 +92,7 @@ export function createEditor(
     const { past, now: last } = state.history;
     const isStep = group !== undefined && group === last.group;
     const base = isStep ? past.at(-1)?.value.diagram.pages.find(({ id }) => id === was.id) : was;
-    const fitted = only?.() === undefined ? next : fittedTables(was, next, measure);
+    const fitted = fittedTables(was, next, measure, only?.() !== undefined);
     return settled(was, withPatterns(was, fitted, measure), drawing.measure, base);
   };
   /** The drawing after an edit, on all pages: things follow their styles, and copies their components. */

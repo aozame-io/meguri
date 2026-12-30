@@ -2,6 +2,7 @@
 import type { ThingId } from '../brands';
 import { tableAt } from '../database/only';
 import { databaseIn } from '../database/tables';
+import { isDynamo } from '../dynamo/known';
 import type { Line, Page, Thing } from '../model';
 import { familyOf, withInner, type Family } from '../shapes/place';
 import { freedRelation, withRelation } from './drawnRelations';
@@ -13,13 +14,13 @@ import type { Joining } from './joining';
 import { drawnAmong, fitted, hasPlan, lineIn, NONE, withMeaning, type Drawn } from './meantTables';
 
 const isRelation = (thing: Thing | undefined): thing is Line =>
-  thing?.kind === 'line' && thing.means !== undefined;
+  thing?.kind === 'line' && thing.means?.as === 'relation';
 /** The tables, relations and lone rows with a meaning among the chosen things. */
 function meantAmong(family: Family, ids: readonly ThingId[]): Thing[] {
   const groups = ids.filter((id) => isGroup(family.byId.get(id)));
   const all = [...ids, ...withInner(family, groups)].flatMap((id) => {
     const thing = tableAt(family, id) ?? family.byId.get(id);
-    return thing?.means === undefined ? [] : [thing];
+    return thing?.means === undefined || isDynamo(thing) ? [] : [thing];
   });
   return [...new Set(all)];
 }

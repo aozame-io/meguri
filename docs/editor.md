@@ -464,6 +464,7 @@ like any others from then on: they can be moved, written on and joined. The text
   `@startyaml`) are read too
 - `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
   becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
+- a [design for DynamoDB](#designs-for-dynamodb), or the JSON of its tables from AWS
 - a schema of [Drizzle](https://orm.drizzle.team) for PostgreSQL, MySQL or SQLite, in TypeScript. It becomes tables in the same
   way, with `/** … */` as their descriptions. The code is only read, never run, so a value that only the program knows stays out. Paste
   the files of a schema one after the other when it has several. Where nothing says `references`, the lines come from its `relations`
@@ -1945,6 +1946,71 @@ export const withTags = (diagram: Diagram): Diagram =>
     tables.setKey(word, 'NN', true);
   });
 ```
+
+## Designs for DynamoDB
+
+DynamoDB has no joins, and finds things only by their keys. So a design for it begins with what is to be read, and not with the tables. “Design for
+DynamoDB” among the [templates](#templates) has three kinds of cards:
+
+- **Access patterns**: what has to be read, and what is known by then
+- **The table**, with its key and its indexes (GSI and LSI)
+- **The kinds of items** in the table, with what their keys are made of
+
+From each access pattern a line leads to the key or the index that answers it. The lines are made by what the cards say, and follow each
+change. What stands on them is the call: `GetItem` or `Query`. An orange one costs more than it has to, because something is filtered, sorted afterwards or read once more.
+A red one is a `Scan`: no key and no index answers it, so the whole table would be read.
+
+With nothing chosen, the format panel lists how each access pattern is read, and what may not be right yet: a partition that takes all requests, two kinds of items
+with the same key, or a number in a text key, where 10 comes before 9. With a row chosen, it has the condition for the keys, and a
+field to write in the row.
+
+All that a design knows stands in these rows, so you can write the whole design as a text as well. “Insert from text” takes it, and so does a file that
+ends in `.dynamo`:
+
+```text
+dynamodb
+
+reads Access patterns
+  A customer: Customer by customerId
+  Orders of a customer: Order by customerId sorted orderedAt desc
+  Orders to send: Order by status sorted orderedAt
+
+table Shop
+  key: PK, SK
+  GSI1: status, orderedAt (INCLUDE total)
+
+item Customer
+  PK = CUSTOMER#{customerId}
+  SK = PROFILE
+  name: S
+
+item Order
+  PK = CUSTOMER#{customerId}
+  SK = ORDER#{orderedAt}#{orderId}
+  status: S
+  orderedAt: S
+  total: N
+```
+
+| Row                                  | What it says                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `Order by customerId, orderedAt..`   | Find orders by a customer, and by a time in a range (`..`)                                 |
+| `Customer + Order by customerId`     | Read several kinds of items at once                                                        |
+| `sorted orderedAt desc`              | The order they have to come in                                                             |
+| `key: PK, SK`                        | The partition key and the sort key of the table. `SK: N` is a number                       |
+| `GSI1: status, orderedAt`            | A global index. Several attributes in one key are joined by `+`: `GSI1: shop + status, at` |
+| `local LSI1: PK, total`              | A local index                                                                              |
+| `(KEYS_ONLY)`, `(INCLUDE total)`     | What the index has of the items. All of it when nothing is said                            |
+| `SK = ORDER#{orderedAt}`, `total: N` | An attribute that is made of others, and one with its type                                 |
+
+With several tables, the title of an item says which one it is in: `item Order in Shop`.
+
+“Export the DynamoDB design…” in the File menu writes the tables with their keys and indexes as CloudFormation (JSON), as the input of
+`aws dynamodb create-table`, or as a document in Markdown with the access patterns. Nothing is sent to AWS. The other way, a CloudFormation template or the
+output of `aws dynamodb describe-table` becomes a design when it is opened or inserted. These files know nothing of access patterns and items, so you add those yourself.
+
+- Only JSON is read, and no YAML. Of a template, only its tables come in, and names that are made by functions such as `!Sub` do not.
+- How often something is read or written, and how large it is, is not looked at. The lines say what a key can answer, not what it costs.
 
 ## Pictures
 

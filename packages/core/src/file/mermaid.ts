@@ -1,6 +1,7 @@
 /** Files of Mermaid (`.mmd`), and those of SQL: opened as a drawing that keeps their text, and written of any drawing. */
 import { NO_THING } from '../brands';
 import { lettersHere, type Measure } from '../draw/text';
+import { answered } from '../dynamo/later';
 import { areAllTables } from '../editor/tablesOn';
 import { scopeOf } from '../editor/tellingScope';
 import { toldGroup } from '../editor/toldGroup';
@@ -16,7 +17,7 @@ export function readMermaid(text: string, name = 'Page-1'): Diagram {
   const page = newPage(name);
   const layer = page.things[0]?.id ?? NO_THING;
   const things = toldGroup(text, page, { layer, route: 'around', measure: lettersHere() });
-  return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
+  return { pages: [answered({ ...page, things: [...page.things, ...things] })], kept: undefined };
 }
 
 export const tellersIn = ({ things }: Scope): Shape[] =>

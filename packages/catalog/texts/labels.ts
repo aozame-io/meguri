@@ -138,6 +138,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Tables And Sql': 'テーブルと SQL',
     'Tables As Drizzle': 'テーブルを Drizzle で',
     'Sql Of Drawn Tables': '描いたテーブルの SQL',
+    'Design For Dynamo DB': 'DynamoDB の設計',
     'Meaning Of A Drawing': '自由な図に意味を付ける',
     'ER Diagram Of A Sketch': '落書きから ER 図のテキストへ',
     'Begin With A Text': 'テキストから始める',

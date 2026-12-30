@@ -652,6 +652,10 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 
 同样的表，写成 Drizzle 的 schema（TypeScript）。“文件”菜单中的“导出表（SQL、Drizzle）…”可以按 PostgreSQL、MySQL 或 SQLite 导出。把 schema 粘贴到页面上，就会变成表。
 
+## diagrams-shapes--design-for-dynamo-db
+
+DynamoDB 的设计，从“要读取什么”（访问模式）开始。每个访问模式都有一条线，指向能够回答它的键或索引；只能读取整个表（Scan）时，线是红色的。这里添加一个索引后，线会随之改变。通过“文件”菜单可以导出为 CloudFormation。
+
 ## diagrams-shapes--relation-of-tables
 
 两张表之间的连线，设置的是含义而不是外观：哪一列引用哪张表、一行可以对应多少行，以及删除被引用的行时怎么办。连线两端的符号会随之改变。

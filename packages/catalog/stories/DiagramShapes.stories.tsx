@@ -16,6 +16,7 @@ import {
   relateOnce,
 } from './diagramDatabase';
 import { drawScreen } from './diagramDrawn';
+import { answerWithIndex } from './diagramDynamo';
 import { formLetters } from './diagramLetters';
 import { drawLine } from './diagramLineMotion';
 import { swapNumbered } from './diagramNumbers';
@@ -38,6 +39,7 @@ import { siteOnAws } from './sampleAws';
 import { shopInCloud } from './sampleCloud';
 import { lending } from './sampleDatabase';
 import { empty, prices } from './sampleDiagram';
+import { dynamoShop } from './sampleDynamo';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { poster } from './sampleLetters';
@@ -160,6 +162,12 @@ export const ERDiagramOfASketch: Story = {
 export const BeginWithAText: Story = {
   args: { label: 'New drawing', defaultDiagram: newDiagram() },
   play: inEnglish(beginWithSql),
+};
+
+/** A design for DynamoDB begins with what is asked of it. Each access pattern has a line to the key or the index that answers it, and a red one where the whole table would be read (Scan). An index is added here, and the line follows. “Export the DynamoDB design…” in the File menu writes CloudFormation. */
+export const DesignForDynamoDB: Story = {
+  args: { label: 'A shop in one table', defaultDiagram: dynamoShop },
+  play: inEnglish(answerWithIndex),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

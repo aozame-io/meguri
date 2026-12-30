@@ -348,11 +348,12 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## テキストから図を作る
 
-「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。使えるテキストは次の 4 種類です。
+「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。使えるテキストは次のとおりです。
 
 - [Mermaid](https://mermaid.js.org) のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図、マインドマップ、ガントチャート、C4 図
 - [PlantUML](https://plantuml.com) の `@startuml` から `@enduml` まで。シーケンス図、クラス図、オブジェクト図、ER 図、ユースケース図、コンポーネント図、配置図、状態遷移図、アクティビティ図を読み取ります。アクティビティ図のスイムレーンは横に並びます。C4 モデル（`Person`、`Container`、`Rel` など）と、古い書き方のアクティビティ図（`(*) --> "手順"`）も読み取ります。マインドマップ（`@startmindmap`）、作業分解図（`@startwbs`）、ガントチャート（`@startgantt`）、データ（`@startjson`、`@startyaml`）も読み取ります
 - SQL の `CREATE TABLE`。PostgreSQL や MySQL のダンプのように、あとに続く外部キーとコメントも読み取ります。テーブルは列の並んだ[データベースのテーブル](#データベースのテーブル)になり、外部キーは列と列をつなぐ線になります
+- [DynamoDB の設計](#dynamodb-の設計)と、AWS のテーブルの JSON
 - [Drizzle](https://orm.drizzle.team) のスキーマ（TypeScript）。PostgreSQL、MySQL、SQLite 向けを、SQL と同じようにテーブルにします。`/** … */` は説明になります。コードは読むだけで実行しないので、プログラムを動かさないと決まらない値は入りません。ファイルが分かれているときは、続けて貼り付けてください。`references` が無いときは、`relations` から線を引きます
 - カンマで区切った表（CSV）と、表計算ソフトからコピーした行。1 行が 1 つの図形になり、`name` 列の値を表示します。`name` 列がなければ最初の列を使います
 - 字下げのある一覧。下げた行は、その上の行につながります。`a -> b` や `a -> 線の文字 -> b` と書くと、2 つを線で結びます
@@ -1351,6 +1352,63 @@ export const withTags = (diagram: Diagram): Diagram =>
     tables.setKey(word, 'NN', true);
   });
 ```
+
+## DynamoDB の設計
+
+DynamoDB には結合がなく、キーでしか探せません。そのため設計は、テーブルからではなく「何を読みたいか」から始めます。[ひな形](#ひな形)の「DynamoDB の設計」には、3 種類のカードがあります。
+
+- **アクセスパターン**: 何を読みたいか、そのとき何が分かっているか
+- **テーブル**: キーと索引（GSI と LSI）
+- **項目の種類**: テーブルに入るものと、そのキーの作り方
+
+アクセスパターンごとに、答えられるキーか索引へ線が出ます。線はカードの内容から作られ、書き換えるとつなぎ直されます。線の文字は、使う操作（`GetItem` か `Query`）です。オレンジの線は、読んだあとに絞り込む、並べ直す、もう一度読むなど、余分な手間がかかります。赤い線は `Scan` です。使えるキーも索引もなく、テーブル全体を読むことになります。
+
+何も選んでいないとき、書式パネルには、アクセスパターンごとの読み方と、確かめたほうがよい所が並びます。1 つのパーティションにアクセスが集まる、2 種類の項目のキーが同じになる、文字のキーに数が入っていて 10 が 9 より前に来る、などです。行を選ぶと、キーの条件と、行を書き換える欄が出ます。
+
+設計の内容は、すべてカードの行に書いてあります。そのため、全体をテキストでも書けます。「テキストから図を作る」に入れるか、`.dynamo` で終わるファイルとして開きます。
+
+```text
+dynamodb
+
+reads Access patterns
+  A customer: Customer by customerId
+  Orders of a customer: Order by customerId sorted orderedAt desc
+  Orders to send: Order by status sorted orderedAt
+
+table Shop
+  key: PK, SK
+  GSI1: status, orderedAt (INCLUDE total)
+
+item Customer
+  PK = CUSTOMER#{customerId}
+  SK = PROFILE
+  name: S
+
+item Order
+  PK = CUSTOMER#{customerId}
+  SK = ORDER#{orderedAt}#{orderId}
+  status: S
+  orderedAt: S
+  total: N
+```
+
+| 行                                   | 意味                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `Order by customerId, orderedAt..`   | 顧客と、時刻の範囲（`..`）で注文を探す                                             |
+| `Customer + Order by customerId`     | 何種類かの項目をまとめて読む                                                       |
+| `sorted orderedAt desc`              | ほしい並び順                                                                       |
+| `key: PK, SK`                        | テーブルのパーティションキーとソートキー。数なら `SK: N` と書く                    |
+| `GSI1: status, orderedAt`            | GSI。1 つのキーに属性がいくつもあるときは `GSI1: shop + status, at` のようにつなぐ |
+| `local LSI1: PK, total`              | LSI                                                                                |
+| `(KEYS_ONLY)`、`(INCLUDE total)`     | 索引に入れる属性。書かなければ全部                                                 |
+| `SK = ORDER#{orderedAt}`、`total: N` | ほかの値から作る属性と、型の付いた属性                                             |
+
+テーブルがいくつもあるときは、`item Order in Shop` のように、項目の名前の後ろにテーブルを書きます。
+
+「ファイル」メニューの「DynamoDB の設計を書き出す…」では、テーブルとキー、索引を、CloudFormation（JSON）か、`aws dynamodb create-table` に渡す JSON にできます。アクセスパターンも載せた Markdown の設計書も選べます。AWS には何も送りません。逆に、CloudFormation のテンプレートや `aws dynamodb describe-table` の結果を開くと、設計になります。これらのファイルにはアクセスパターンと項目の情報がないので、自分で足してください。
+
+- 読めるのは JSON だけで、YAML は読めません。テンプレートからはテーブルだけを取り込みます。`!Sub` などの関数で作る名前は入りません。
+- 読み書きの回数や、データの大きさは見ていません。線が表すのは「そのキーで答えられるか」で、料金ではありません。
 
 ## 画像
 

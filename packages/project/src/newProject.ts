@@ -13,6 +13,27 @@ const words = (...lines: readonly string[]): string => `${lines.join('\n')}\n`;
 const parts = (all: readonly (readonly [heading: string, about: string])[]): readonly string[] =>
   all.flatMap(([heading, about]) => ['', `## ${heading}`, '', hint(about)]);
 
+/** Where a drawing comes in: `meguri document`, and the same in the editor, fill what is between the two lines. */
+const drawn = (part: string): readonly string[] => [
+  '',
+  `<!-- meguri:${part} -->`,
+  '<!-- /meguri -->',
+];
+/** The drawings of the design, a page for each. The document finds them by these ids. */
+const DRAWINGS = JSON.stringify(
+  {
+    type: 'meguri',
+    version: 1,
+    pages: [
+      { id: 'system', name: '構成図', things: [] },
+      { id: 'screens', name: '画面遷移図', things: [] },
+      { id: 'data', name: 'ER 図', things: [] },
+    ],
+  },
+  undefined,
+  2,
+);
+
 const HOW = `## 番号とつながり
 
 要件、設計、テストには番号を付け、それぞれが「何を元にしたか」を書きます。これで、設計やテストの抜けが分かります。
@@ -33,6 +54,14 @@ const HOW = `## 番号とつながり
 - 設計書では、見出しを番号で始め、その下に \`元: REQ-001, REQ-002\` と書きます。
 - 表では「元」「対象」「関係」の列に番号を書きます。2 つ以上あるときは並べて書きます。
 - 使った番号は、ほかのものに付け直しません。やめるものは消さずに、状態を「取り下げ」にします。
+
+## 図から入る所
+
+基本設計書には、構成図、画面遷移図と画面の一覧、ER 図が、同じフォルダーの \`設計の図.megu\` から入ります。
+
+- 図を直したら、図の「ファイル」メニューの「図から文書を作る…」から「前に作った文書を新しくする…」を選び、基本設計書.md を渡します。
+- AI の道具では \`meguri document 02_基本設計/設計の図.megu -o 02_基本設計/基本設計書.md --lang ja\` です。
+- \`<!-- meguri:… -->\` から \`<!-- /meguri -->\` までは図から作り直されます。文章はその外に書きます。
 
 ## 決まった言葉
 
@@ -174,16 +203,25 @@ export function newProject(name: string): readonly ProjectFile[] {
         hint('見出しを「## BD-001 注文画面」のように番号で始め、その下に「元: REQ-001」と書く'),
         ...parts([
           ['目的と範囲', 'この設計書が決めることと、決めないこと'],
-          ['全体の構成', 'システムの部品と、そのつながり。構成図を入れる'],
-          ['画面', '画面の一覧と行き来。1 画面ごとに番号の付いた見出しを作る'],
+          ['全体の構成', 'システムの部品と、そのつながり'],
+        ]),
+        ...drawn('page system'),
+        ...parts([['画面', '画面の行き来の決まり。1 画面ごとに番号の付いた見出しを作る']]),
+        ...drawn('page screens'),
+        ...drawn('screens screens'),
+        ...parts([
           ['帳票', '出力する書類。無ければこの見出しを消す'],
-          ['データ', '持つデータと、その関係。ER 図を入れる'],
+          ['データ', '持つデータと、その関係'],
+        ]),
+        ...drawn('page data'),
+        ...parts([
           ['外部とのやり取り', '相手、渡すもの、時機、失敗したときの扱い'],
           ['まとめて行う処理', '夜間の集計など。始まる時刻と、やり直し方'],
           ['機能のほかの設計', '速さ、安全、止まったときの戻し方をどう満たすか'],
         ]),
       ),
     },
+    { path: '02_基本設計/設計の図.megu', text: words(DRAWINGS) },
     {
       path: '03_詳細設計/詳細設計書.md',
       text: words(

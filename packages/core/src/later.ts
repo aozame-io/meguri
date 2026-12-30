@@ -3,6 +3,7 @@
  * are loaded with `import()` take something from here. What they took from `index.ts` or `internal.ts`, a bundler would put
  * into what every page starts with. As `internal.ts`, it changes without notice.
  */
+export * as dynamo from './dynamo/all';
 export {
   documentFrom,
   documentKindOf,
