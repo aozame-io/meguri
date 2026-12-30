@@ -121,8 +121,7 @@ test('a diagram is drawn on its page, and what is drawn is in the text', async (
 });
 test('a file with nothing in it is begun', async () => {
   const editor = await open({ defaultDiagram: await readDiagram('', { name: 'a.md' }) });
-  await waitFor(() => page().textContent.includes('Begin to write'));
-  await click('Begin to write');
+  await waitFor(isWriting);
   await type('# New');
   await key('Escape');
   expect(writeDiagram(editor.now())).toBe('# New\n');
