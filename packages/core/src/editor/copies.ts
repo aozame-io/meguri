@@ -1,5 +1,5 @@
 /** Copies of things: in the page, and through the clipboard as a `.drawio` text, which other programs read too. */
-import { middle, type Box, type Point } from '../canvas/geometry';
+import { middle, minus, type Box, type Point } from '../canvas/geometry';
 import { sceneOf } from '../draw/scene';
 import { guessed } from '../draw/text';
 import { readDrawio } from '../file/read';
@@ -7,6 +7,7 @@ import { writeDrawio } from '../file/write';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf } from '../shapes/place';
 import { isSvg } from '../svg/isSvg';
+import type { Editor } from './editor';
 import { copied, inserted, moved, renamed, type IsMain } from './edits';
 import { wholeTables } from './tableEdits';
 
@@ -72,6 +73,23 @@ export function loose(page: Page, ids: readonly string[]): Thing[] {
     const { box, rotation } = placed.get(thing.id) ?? placeOf(family, thing);
     return standing(thing, box, rotation);
   });
+}
+
+/** The last copies that were made in each drawing, with what they were made from. */
+const lastCopies = new WeakMap<object, { from: readonly string[]; ids: readonly string[] }>();
+export function noteCopies(editor: object, from: readonly string[], ids: readonly string[]): void {
+  lastCopies.set(editor, { from, ids });
+}
+/** How far the chosen copies were put from what they were made from: the next ones go on by as much. */
+export function stepOfCopies(editor: Editor, chosen: readonly string[]): Point | undefined {
+  const { from, ids } = lastCopies.get(editor) ?? { from: [], ids: [] };
+  if (ids.length === 0 || ids.length !== chosen.length) return undefined;
+  if (!chosen.every((id) => ids.includes(id))) return undefined;
+  const { byId } = editor.scene().family;
+  if (!from.every((id) => byId.has(id))) return undefined;
+  const [was, is] = [editor.bounds(from), editor.bounds(ids)];
+  const by = was && is && minus(is, was);
+  return by === undefined || (by.x === 0 && by.y === 0) ? undefined : by;
 }
 
 /** The page with a second one of each chosen thing in front, moved by `by`. */

@@ -31,6 +31,8 @@ const KEYS = {
   fitText: 'Ctrl+Shift+Y',
   toFront: 'Ctrl+Shift+F',
   toBack: 'Ctrl+Shift+B',
+  forward: 'Ctrl+]',
+  backward: 'Ctrl+[',
   group: 'Ctrl+G',
   ungroup: 'Ctrl+Shift+U',
   selectHome: 'Shift+Enter',

@@ -5,7 +5,9 @@ import type { Commands } from './commands';
 import { isComposing } from './composing';
 import { croppingKey } from './cropping';
 import type { Editor } from './editor';
+import type { ToolName } from './editorState';
 import type { Side } from './edits';
+import type { AlignTo, Axis } from './lineUp';
 import type { Pen } from './pen';
 import { piecingKey } from './pieces';
 import { shapingKey } from './shapingHands';
@@ -29,6 +31,8 @@ export type KeyOptions = {
   save: (() => void) | undefined;
   /** Ctrl+F. */
   search: (() => void) | undefined;
+  /** Whether only the steps of the app are drawn: then no tool is taken by a key. */
+  isLimited?: (() => boolean) | undefined;
   /** Whether only the tables of a database are drawn. */
   isOfTables: () => boolean;
 };
@@ -122,6 +126,8 @@ function withCtrl(options: KeyOptions, event: KeyboardEvent): boolean {
   else if (key === 'd') commands.duplicate();
   else if (key === 'g') commands.group();
   else if (key === 'l') commands.lock();
+  else if (key === ']') commands.arrange('forward');
+  else if (key === '[') commands.arrange('backward');
   else if (key === 'f' && search !== undefined) search();
   else if (key === 'r' && !editor.state().fixed && editor.selection().length > 0)
     commands.turnQuarter();
@@ -175,6 +181,44 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
   }
 }
 
+/** By the place of the key, as with Alt a Mac writes another letter. */
+const ALIGNS: Readonly<Record<string, AlignTo>> = {
+  KeyA: 'left',
+  KeyH: 'center',
+  KeyD: 'right',
+  KeyW: 'top',
+  KeyV: 'middle',
+  KeyS: 'bottom',
+};
+const SPREADS: Readonly<Record<string, Axis>> = { KeyH: 'x', KeyV: 'y' };
+/** With Alt the letters around A line the chosen shapes up, and with Shift they leave the same gaps. */
+function lineUp({ editor, commands }: KeyOptions, { code, shiftKey }: KeyboardEvent): boolean {
+  if (editor.state().fixed || (commands.inRow() < 2 && !commands.hasFrame())) return false;
+  const [to, axis] = [ALIGNS[code], SPREADS[code]];
+  if (shiftKey && axis !== undefined) commands.spread(axis);
+  else if (!shiftKey && to !== undefined) commands.align(to);
+  else return false;
+  return true;
+}
+
+const TOOLS: Readonly<Record<string, ToolName>> = {
+  v: 'select',
+  h: 'hand',
+  l: 'line',
+  p: 'pen',
+  t: 'text',
+  r: 'rectangle',
+  o: 'ellipse',
+};
+/** A letter takes a tool while nothing is chosen: else it begins to type. */
+function takeTool({ editor, isLimited }: KeyOptions, { key, shiftKey }: KeyboardEvent): boolean {
+  const tool = shiftKey ? (key === 'P' ? 'freehand' : undefined) : TOOLS[key.toLowerCase()];
+  if (tool === undefined || editor.selection().length > 0) return false;
+  if (editor.state().fixed || isLimited?.() === true) return false;
+  editor.set({ tool });
+  return true;
+}
+
 /** With Alt, Enter lets a tree grow: one more under the chosen shape, or with Shift beside it. */
 function branch({ editor, commands }: KeyOptions, { key, shiftKey }: KeyboardEvent): boolean {
   if (key !== 'Enter' || editor.state().fixed || editor.selection().length === 0) return false;
@@ -193,7 +237,7 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   if (croppingKey(editor, commands, event)) return true;
   if (arrow(options, event)) return true;
   if (event.ctrlKey || event.metaKey) return withCtrl(options, event);
-  if (event.altKey) return branch(options, event);
+  if (event.altKey) return branch(options, event) || lineUp(options, event);
   if (event.shiftKey && (event.code === 'Digit1' || event.code === 'Digit2')) {
     const chosen = editor.selection();
     commands.fit(event.code === 'Digit2' && chosen.length > 0 ? chosen : undefined);
@@ -203,7 +247,7 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
     if (!editor.state().fixed) commands.showRulers(!commands.hasRulers());
     return true;
   }
-  if (single(options, event)) return true;
+  if (single(options, event) || takeTool(options, event)) return true;
   const [only, second] = editor.selection();
   // A letter begins to type the text of the chosen thing. It lands in the field, which has the focus by then
   if (event.key.length === 1 && event.key !== ' ' && only !== undefined && second === undefined)
