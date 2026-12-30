@@ -111,6 +111,7 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
       commands.swapInCopy(question.ids, chance.pick(question.all)?.id ?? '');
   },
   mask: ({ commands }) => commands.mask(),
+  endRepeat: ({ commands }) => commands.endRepeat(),
   unmask: ({ commands }) => commands.unmask(),
   fold: ({ commands }, chance) => commands.fold(isYes(chance)),
   putInto: ({ commands }, { pick }) =>

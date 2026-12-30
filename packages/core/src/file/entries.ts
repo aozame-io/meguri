@@ -1,4 +1,3 @@
-/** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
 import { tidy, tidyPart } from '../canvas/marks';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
@@ -28,6 +27,8 @@ import { orderingIn } from './orderings';
 import { paintsIn } from './paints';
 import { leadingIn } from './passages';
 import { portsAs } from './ports';
+/** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
+import { repeatIn } from './repeats';
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
 import { slotIn } from './slides';
@@ -136,6 +137,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...portsAs(thing.ports),
         ...columnsIn(thing),
         ...clipsIn(thing),
+        ...repeatIn(thing.repeats),
         ...exportsIn(thing.exports),
         ...chartIn(thing.chart),
         ...slotIn(thing.slot),

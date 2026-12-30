@@ -16,6 +16,7 @@ import { heard, said, type Find } from './find';
 import { handedIn, handedOf, readHanded } from './handover';
 import { motionIn, motionOf, readMotion } from './motions';
 import { readOrdering } from './orderings';
+import { readRepeat } from './repeats';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { flag, list, number, oneOf, partsOf, string, type Read } from './values';
 
@@ -52,6 +53,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     sizing: get('sizing', readSizing, undefined),
     span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
     floats: get('floats', flag, undefined),
+    repeats: get('repeats', readRepeat, undefined),
     mode: get('mode', string, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),

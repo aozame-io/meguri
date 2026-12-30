@@ -47,6 +47,7 @@ import { orderingOf } from './orderings';
 import { paintsOf } from './paints';
 import { leadingOf } from './passages';
 import { portsIn } from './ports';
+import { repeatOf } from './repeats';
 import { routeIn } from './routes';
 import { shadeOf } from './shades';
 import { slotOf } from './slides';
@@ -252,6 +253,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     ...portsIn(find),
     ...columnsOf(find),
     ...clipsOf(find),
+    ...repeatOf(find),
     ...exportsOf(find),
     ...chartOf(find),
     ...slotOf(find),
