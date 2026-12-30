@@ -3,7 +3,9 @@
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
 export { mark, svgText } from './canvas/marks';
-export { catalogAddress, codeOf, partWith } from './catalog/catalog';
+export { catalogAddress } from './catalog/catalog';
+export { copyName } from './catalog/copy';
+export { codeOf, partWith } from './catalog/source';
 export {
   catalogsIn,
   type FromCatalog,
