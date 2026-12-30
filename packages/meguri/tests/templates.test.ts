@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { drawSvg } from '../../core/src/draw/svg';
+import { loadDynamo } from '../../core/src/dynamo/later';
 import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { plain, type Thing } from '../../core/src/model';
@@ -14,6 +15,8 @@ import { TEMPLATES } from '../../core/src/templates/templates';
 import { clear, click, open, thingsOf } from './editorStage';
 
 setupDom();
+// One of them is a design for DynamoDB, which is drawn at once here
+await loadDynamo();
 afterEach(clear);
 const LANGUAGES: readonly Language[] = ['en', 'ja', 'zh'];
 const cases = TEMPLATES.flatMap((template) =>

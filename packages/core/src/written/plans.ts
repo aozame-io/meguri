@@ -230,7 +230,12 @@ export function readPlan(text: string): Plan {
         section: sections.length === 0 ? undefined : sections.length - 1,
         fields,
       });
-    } else said.set(word.toLowerCase(), rest.replace(/[#;].*$/u, '').trim());
+    } else {
+      const [key, value] = [word.toLowerCase(), rest.replace(/[#;].*$/u, '').trim()];
+      // Days are added to those of the lines before, and all else takes the place of what was said
+      const isMore = key === 'excludes' || key === 'includes';
+      said.set(key, isMore ? `${said.get(key) ?? ''} ${value}` : value);
+    }
   });
   const format = dateFormat(said.get('dateformat') ?? 'YYYY-MM-DD');
   const [excludes, includes] = [

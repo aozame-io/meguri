@@ -45,11 +45,12 @@ function reader(text: string, whole: string) {
       const start = at + open.length;
       const quoted = /\s*"[^"]*"\s*/uy;
       quoted.lastIndex = start;
-      const end = quoted.test(text) ? quoted.lastIndex : text.indexOf(close, start);
+      const isQuoted = quoted.test(text);
+      const end = isQuoted ? quoted.lastIndex : text.indexOf(close, start);
       if (end < 0 || !text.startsWith(close, end)) return undefined;
       const inner = text.slice(start, end);
       // Without quotes it ends with its line, and at the first bracket of its kind
-      if (!inner.includes('"') && /[\n\]]/u.test(inner)) return undefined;
+      if (!isQuoted && /[\n\]]/u.test(inner)) return undefined;
       at = end + close.length;
       return inner;
     },

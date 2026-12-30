@@ -16,6 +16,8 @@ import {
 import { rawIn } from '../src/loose';
 import { plain, richOf } from '../src/model';
 import { pageOf, SHOP } from './dynamoShop';
+import { thingId } from './ids';
+import { open } from './toldEditor';
 
 const answerLines = ({ things }: { things: readonly Thing[] }): Line[] =>
   things.filter(
@@ -128,4 +130,27 @@ test('a template of CloudFormation comes back as it was', async () => {
 
 test('no card of a design is a table of SQL', () => {
   expect(databaseOf(diagramFromText(SHOP)).tables).toEqual([]);
+});
+
+test('the lines go with their rows when these change places in the list', async () => {
+  const { editor, commands, things } = open(await readDiagram(SHOP));
+  const [first] = answerLines({ things: things() });
+  const before = first?.via;
+  commands.stepEntry(first?.from.thing ?? thingId(''), 1);
+  const after = answerLines({ things: things() });
+  const moved = after.find(({ from }) => from.thing === first?.from.thing);
+  expect(moved?.via).not.toEqual(before);
+  const again = await readDiagram(writeDiagram(editor.diagram()));
+  expect(answerLines(pageOf(again)).map(({ via }) => via)).toEqual(after.map(({ via }) => via));
+});
+
+test('words that are replaced in all of the drawing leave it as it opens again', async () => {
+  const { editor, commands } = open(await readDiagram(SHOP));
+  // No key finds it by that, so the whole table is read
+  expect(commands.replaceAll('by status', 'by size')).toBe(1);
+  const said = (page: { things: readonly Thing[] }) =>
+    answerLines(page).map(({ text, look, to }) => [plain(text), look.stroke, to.thing]);
+  const again = await readDiagram(writeDiagram(editor.diagram()));
+  expect(said(pageOf(again))).toEqual(said(pageOf(editor.diagram())));
+  expect(said(pageOf(again)).filter(([label]) => label === 'Scan')).toHaveLength(2);
 });

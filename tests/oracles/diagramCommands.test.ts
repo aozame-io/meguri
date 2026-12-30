@@ -14,6 +14,7 @@ import { array, constantFrom, integer, nat, record } from 'fast-check';
 import { svgText } from '../../packages/core/src/canvas/marks';
 import { sceneOf, type Scene } from '../../packages/core/src/draw/scene';
 import { guessed } from '../../packages/core/src/draw/text';
+import { loadDynamo } from '../../packages/core/src/dynamo/later';
 import { readDiagram, writeDiagram } from '../../packages/core/src/file/open';
 import type { Diagram, Page, Thing } from '../../packages/core/src/model';
 import { drawnAlone } from '../../packages/core/src/templates/drawnAlone';
@@ -24,6 +25,8 @@ import { thingId } from '../../packages/core/tests/ids';
 import { open, type Told } from '../../packages/core/tests/toldEditor';
 import { oracle } from './oracle';
 
+// One of the templates is a design for DynamoDB, which is drawn at once here
+await loadDynamo();
 const NAMES = Object.keys(DOINGS);
 type Step = { does: string; chances: number[] };
 type Made = { template: number; steps: Step[] };

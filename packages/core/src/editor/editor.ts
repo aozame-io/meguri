@@ -27,7 +27,7 @@ import { beginning, type EditorState } from './editorState';
 import { withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
-import { followed, momentOf, withCommentsOf, type Moment } from './moments';
+import { eachChanged, followed, momentOf, withCommentsOf, type Moment } from './moments';
 import { pageEdits } from './pageEdits';
 import { withPatterns } from './patternsKept';
 import { withStyles } from './restyling';
@@ -221,7 +221,7 @@ export function createEditor(
     editAll(change: (diagram: Diagram) => Diagram, group?: string): void {
       const { diagram: before } = now();
       const next = change(before);
-      if (next !== before) commit({ diagram: inStep(next) }, group);
+      if (next !== before) commit({ diagram: inStep(eachChanged(before, next, inOrder)) }, group);
     },
     /**
      * Changes the comments of the page, also of a drawing that is only looked at. It is no step to go back to: undo is
