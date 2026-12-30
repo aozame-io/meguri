@@ -14,6 +14,7 @@ const REST = 120;
 export type DrawnLayer = {
   /** `false` when the browser has to draw them. */
   draw: (marks: readonly Mark[], view: View, size: Size, moves: boolean) => boolean;
+  hide: () => void;
   destroy: () => void;
 };
 
@@ -116,6 +117,11 @@ export function createDrawnLayer(host: HTMLElement, before: Node, again: () => v
   window?.addEventListener('beforeprint', print(true), { signal });
   window?.addEventListener('afterprint', print(false), { signal });
 
+  const hide = (): void => {
+    window?.cancelAnimationFrame(frame);
+    clearTimeout(rest);
+    canvas.hidden = true;
+  };
   return {
     draw(...asked) {
       last = asked;
@@ -135,10 +141,10 @@ export function createDrawnLayer(host: HTMLElement, before: Node, again: () => v
         }
         refused = marks;
       }
-      window?.cancelAnimationFrame(frame);
-      canvas.hidden = true;
+      hide();
       return false;
     },
+    hide,
     destroy() {
       stop.abort();
       clearTimeout(rest);

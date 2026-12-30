@@ -1,9 +1,12 @@
 /** What the editor says about how the drawing is looked at: the panels out of the way, and what is hard to read. */
-import type { Readable } from '@meguri-dev/core/internal';
+import type { Readable, SeenAs } from '@meguri-dev/core/internal';
 
 export type SightWords = {
   hidePanels: string;
   showPanels: string;
+  /** The items for the other ways to see the drawing, and the one back from them. */
+  seeAs: Readonly<Record<SeenAs, string>>;
+  seePlain: string;
   selectOthers: string;
   /** How far an arrow key moves something. */
   nudgeBy: string;
@@ -22,6 +25,8 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
   en: {
     hidePanels: 'Hide the panels',
     showPanels: 'Show the panels',
+    seeAs: { outlines: 'Show only the outlines', dots: 'Show the pixels' },
+    seePlain: 'Show it as it is',
     selectOthers: 'Select the others',
     nudgeBy: 'Arrow keys move by',
     nudgeWithShift: 'With Shift',
@@ -35,6 +40,8 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
   ja: {
     hidePanels: 'パネルを隠す',
     showPanels: 'パネルを表示',
+    seeAs: { outlines: '輪郭の線だけを表示', dots: 'ピクセルで表示' },
+    seePlain: 'ふつうの表示に戻す',
     selectOthers: '選択を反転',
     nudgeBy: '矢印キーで動く幅',
     nudgeWithShift: 'Shift を押しながら',
@@ -48,6 +55,8 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
   zh: {
     hidePanels: '隐藏面板',
     showPanels: '显示面板',
+    seeAs: { outlines: '只显示轮廓', dots: '按像素显示' },
+    seePlain: '恢复正常显示',
     selectOthers: '反选',
     nudgeBy: '方向键移动的距离',
     nudgeWithShift: '按住 Shift 时',

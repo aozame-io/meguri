@@ -246,6 +246,11 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
     if (!editor.state().fixed) commands.showRulers(!commands.hasRulers());
     return true;
   }
+  if (event.shiftKey && event.key === 'O' && editor.selection().length === 0) {
+    const { seenAs } = editor.state();
+    editor.set({ seenAs: seenAs === 'outlines' ? undefined : 'outlines' });
+    return true;
+  }
   if (single(options, event) || takeTool(options, event)) return true;
   const [only, second] = editor.selection();
   // A letter begins to type the text of the chosen thing. It lands in the field, which has the focus by then

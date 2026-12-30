@@ -57,6 +57,8 @@ export const ZH: Readonly<Record<string, string>> = {
   'Pictures As Paints': '图片填充',
   'Painted Lines': '线条填充',
   'Hard To Read': '修正难以看清的文字',
+  'Only Outlines': '只显示轮廓',
+  'In Pixels': '按像素显示',
   'Only The Drawing': '只显示图',
   'Seen Through': '玻璃与背景模糊',
   'Finer Letters': '精细文字设置',

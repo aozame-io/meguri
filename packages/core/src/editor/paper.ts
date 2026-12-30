@@ -6,10 +6,13 @@ import type { Point } from '../canvas/geometry';
 import { mark, paint, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { paperStyle } from '../draw/dark';
+import type { Scene } from '../draw/scene';
 import { SLIDE_PAPER, slideBox } from '../slide';
+import { createDots } from './dots';
 import { createDrawnLayer } from './drawnLayer';
 import type { Editor } from './editor';
 import { gridMarks } from './gridMarks';
+import { createOutlines } from './outlines';
 import { sheetMarks } from './sheetMarks';
 import { createSight, isLarge, type Seen } from './sight';
 import { around, holdTouch } from './touching';
@@ -46,17 +49,27 @@ export function createPaper(
   const gridId = `meguri-grid-${String(count)}`;
   const sight = createSight();
   const canvas = createDrawnLayer(host, over, how.again);
-  /** The graphics card has painted the things. */
+  const dots = createDots(host, over, how.again);
+  /** The graphics card has painted the things, or they are seen as dots. */
   let isDrawn = false;
   /** The things around the pointer, where it was last. */
   let near: readonly string[] = [];
-  const drawSvg = (seen: Seen): void => {
+  let outlines: ReturnType<typeof createOutlines> | undefined;
+  /** The things as they are drawn now. */
+  const sceneNow = (): Scene => {
     const editor = how.editor();
     const scene = editor.scene();
+    if (editor.state().seenAs !== 'outlines') return scene;
+    outlines ??= createOutlines(editor.measure);
+    return outlines(scene);
+  };
+  const drawSvg = (seen: Seen): void => {
+    const editor = how.editor();
+    const scene = sceneNow();
     // In a small drawing all of them are there, as without the canvas
     const things: readonly Mark[] =
       isDrawn && isLarge(scene) ? near.flatMap((id) => scene.markOf(id) ?? []) : seen.marks;
-    const { view } = editor.state();
+    const { view, seenAs } = editor.state();
     const shown = editor.page();
     const slide = slideBox(shown);
     const back = editor.behind();
@@ -78,7 +91,12 @@ export function createPaper(
         // Colors mix with those of other things, and not with the paper
         mark(
           'g',
-          { transform, 'data-unseen': isDrawn ? '' : undefined, style: 'isolation:isolate' },
+          {
+            transform,
+            'data-unseen': isDrawn ? '' : undefined,
+            'data-outlines': seenAs === 'outlines' ? '' : undefined,
+            style: 'isolation:isolate',
+          },
           things,
           'things',
         ),
@@ -88,10 +106,16 @@ export function createPaper(
   return {
     draw() {
       const editor = how.editor();
-      const { view } = editor.state();
-      const seen = sight(editor.scene(), view, how.screen());
+      const { view, seenAs } = editor.state();
+      const size = how.screen();
+      const seen = sight(sceneNow(), view, size);
       const moves = editor.signs().flow === 'on';
-      isDrawn = canvas.draw(seen.marks, view, how.screen(), moves);
+      if (seenAs !== 'dots') dots.hide();
+      if (seenAs === undefined) isDrawn = canvas.draw(seen.marks, view, size, moves);
+      else {
+        canvas.hide();
+        isDrawn = seenAs === 'dots' && dots.draw({ marks: seen.marks, view, size });
+      }
       drawSvg(seen);
       return seen;
     },
@@ -110,6 +134,7 @@ export function createPaper(
     },
     destroy() {
       canvas.destroy();
+      dots.destroy();
     },
   };
 }
