@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { PageId, sure } from '../src/brands';
+import { readDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Page } from '../src/model';
 import { openComments, pointTo } from '../src/pointing';
@@ -46,3 +47,22 @@ test('lists the comments that are open, with what they are on and the replies', 
   );
   expect(openComments({ pages: [page] })).toBe('');
 });
+test.each([
+  ['a.mmd', 'flowchart TD\n  start[Input] --> send[Send]\n', '- rectangle "Send" key=send\n'],
+  [
+    'a.sql',
+    'CREATE TABLE users (id int PRIMARY KEY);',
+    '- swimlane "users" key=users\n- text "PK id: int" key=users/id\n',
+  ],
+])(
+  'in %p, whose ids are new each time, it says what the text calls it',
+  async (file, text, says) => {
+    const { pages } = await readDiagram(text, { name: file });
+    const [page] = pages;
+    if (page === undefined) throw new Error('No page');
+    const all = page.things.filter(({ kind }) => kind === 'shape').map(({ id }) => id);
+    const told = pointTo(page, all, { file });
+    expect(told).toContain(says);
+    expect(told).not.toContain('id=');
+  },
+);

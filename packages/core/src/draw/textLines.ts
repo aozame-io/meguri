@@ -13,6 +13,8 @@ export type Piece = {
   readonly width: number;
   readonly formula?: Formula | undefined;
   readonly size: number;
+  /** It stands upright in a line that goes down. */
+  readonly isUpright?: boolean | undefined;
 };
 type Grid = {
   readonly color: string;
@@ -106,6 +108,20 @@ export function lineOf(
     above,
     isSpread: apart !== undefined,
   };
+}
+
+/** How high a capital is, in font sizes. Few fonts are far from it. */
+const CAPITAL = 0.72;
+/** Without the room above the capitals of the first line, and below what the last one stands on. */
+export function trimmed(lines: readonly TextLine[], look: TextLook): TextLine[] {
+  const sizeOf = ({ pieces }: TextLine): number =>
+    pieces.length === 0 ? look.size : Math.max(...pieces.map(({ size }) => size));
+  return lines.map((line, i) => {
+    if (line.isRule || line.pieces.some(({ formula }) => formula !== undefined)) return line;
+    const above = i === 0 ? Math.max(0, line.base - CAPITAL * sizeOf(line)) : 0;
+    const below = i === lines.length - 1 ? line.height - line.base : 0;
+    return { ...line, base: line.base - above, height: line.height - above - below };
+  });
 }
 
 export const isTab = ({ text }: Piece): boolean => text === '\t';

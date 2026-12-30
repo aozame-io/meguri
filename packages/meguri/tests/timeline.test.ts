@@ -148,7 +148,7 @@ test('each key has a button that says what it is, and shows its time', async () 
   await flush();
   expect(keyAt(1).getAttribute('aria-pressed')).toBe('true');
   expect(slider().value).toBe('400');
-  expect(one(`${timeline} output`).textContent).toBe('0.40 s');
+  expect(slider().getAttribute('aria-valuetext')).toBe('0.40 s');
   expect(drawnAt() - before).toBe(40);
 });
 
@@ -274,7 +274,7 @@ test('it plays, and stops with the same button', async () => {
   });
   frames.go(600);
   expect(drawnAt()).toBeGreaterThan(50);
-  expect(Number(slider().value)).toBeGreaterThan(600);
+  await waitFor(() => Number(slider().value) > 600);
   frames.go(600);
   await waitFor(() => all(`${timeline} button[aria-label="Play the motions"]`).length === 1);
   await click('Play the motions');

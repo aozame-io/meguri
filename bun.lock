@@ -61,6 +61,16 @@
         "react-dom": "19.3.1",
       },
     },
+    "packages/cli": {
+      "name": "@meguri-dev/cli",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@meguri-dev/app": "workspace:*",
+        "@meguri-dev/aws-icons": "workspace:*",
+        "@meguri-dev/core": "workspace:*",
+        "@resvg/resvg-wasm": "2.6.2",
+      },
+    },
     "packages/core": {
       "name": "@meguri-dev/core",
       "version": "0.0.0",
@@ -184,6 +194,8 @@
     "@meguri-dev/aws-icons": ["@meguri-dev/aws-icons@workspace:packages/aws-icons"],
 
     "@meguri-dev/catalog": ["@meguri-dev/catalog@workspace:packages/catalog"],
+
+    "@meguri-dev/cli": ["@meguri-dev/cli@workspace:packages/cli"],
 
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
 
@@ -318,6 +330,8 @@
     "@resvg/resvg-js-win32-ia32-msvc": ["@resvg/resvg-js-win32-ia32-msvc@2.6.2", "", { "os": "win32", "cpu": "ia32" }, "sha512-har4aPAlvjnLcil40AC77YDIk6loMawuJwFINEM7n0pZviwMkMvjb2W5ZirsNOZY4aDbo5tLx0wNMREp5Brk+w=="],
 
     "@resvg/resvg-js-win32-x64-msvc": ["@resvg/resvg-js-win32-x64-msvc@2.6.2", "", { "os": "win32", "cpu": "x64" }, "sha512-ZXtYhtUr5SSaBrUDq7DiyjOFJqBVL/dOBN7N/qmi/pO0IgiWW/f/ue3nbvu9joWE5aAKDoIzy/CxsY0suwGosQ=="],
+
+    "@resvg/resvg-wasm": ["@resvg/resvg-wasm@2.6.2", "", {}, "sha512-FqALmHI8D4o6lk/LRWDnhw95z5eO+eAa6ORjVg09YRR7BkcM6oPHU9uyC0gtQG5vpFLvgpeU4+zEAz2H8APHNw=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.6.0", "", { "os": "android", "cpu": "arm" }, "sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w=="],
 

@@ -15,7 +15,8 @@ import { ToolButton } from '#najimu-ui';
 
 import { ComponentItems } from './componentList';
 import { OPENED, openedFile, type Failure } from './downloads';
-import { filesOf, type FieldEvent, type OnAdded } from './events';
+import type { OnAdded } from './events';
+import { FilePick } from './filePick';
 import { askFile } from './save';
 import type { DiagramWords } from './words';
 
@@ -105,15 +106,7 @@ export function KitList({ stage, words, offered, onAdded, onFailed }: KitListPro
       {kits.map((state) => (
         <OneKit key={state.kit.id} state={state} stage={stage} words={words} onAdded={onAdded} />
       ))}
-      <input
-        ref={fileRef}
-        type="file"
-        accept={OPENED}
-        hidden
-        onChange={(event: FieldEvent) => {
-          void open(filesOf(event));
-        }}
-      />
+      <FilePick inputRef={fileRef} accept={OPENED} onFiles={(files) => void open(files)} />
     </section>
   );
 }

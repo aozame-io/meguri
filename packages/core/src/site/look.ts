@@ -9,7 +9,7 @@ import { CORNER_SMOOTH } from '../shapes/form';
 import type { Family, Placed } from '../shapes/place';
 import { CELL } from '../shapes/tables';
 import { stylesIn, type Styles } from '../style';
-import { naming, slugOf } from './names';
+import { naming } from './names';
 
 /** What every page begins with. `family` is the font that most of its texts have. */
 const baseOf = (family: string): string => `*,
@@ -148,7 +148,14 @@ function inset(rules: readonly Rule[]): readonly Rule[] {
 
 const block = (selector: string, lines: readonly string[]): string =>
   [`${selector} {`, ...lines.map((line) => `  ${line}`), '}'].join('\n');
-export function looks(family: Family, styles: Styles, font: string) {
+type Known = {
+  readonly family: Family;
+  readonly styles: Styles;
+  readonly font: string;
+  /** What a style is called in the page. */
+  readonly nameOf: (style: string) => string;
+};
+export function looks({ family, styles, font, nameOf }: Known) {
   const nameFor = naming();
   ['screen', 'shade', 'cut', 'scroll'].forEach((name) => {
     nameFor(name);
@@ -157,14 +164,12 @@ export function looks(family: Family, styles: Styles, font: string) {
   const blocks: string[] = [];
   const used = new Set<keyof typeof PARTS>();
   const values = new Map<string, { readonly name: string; readonly value: string }>();
-  const variables = naming();
   /** A style that has another value here, as in a mode of its own, is not referred to. */
   const refer = (style: string, value: string): string => {
     const known = values.get(style);
     if (known !== undefined) return known.value === value ? `var(--${known.name})` : value;
-    const found = stylesIn(styles).find(({ id }) => id === style);
-    if (found === undefined) return value;
-    const name = variables(slugOf(found.name), 'style');
+    if (!stylesIn(styles).some(({ id }) => id === style)) return value;
+    const name = nameOf(style);
     values.set(style, { name, value });
     return `var(--${name})`;
   };

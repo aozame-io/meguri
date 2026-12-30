@@ -12,7 +12,7 @@ import {
   UnderlineIcon,
 } from '#icons';
 import { useLayoutEffect, useRef } from '#jsx';
-import { ToolButton } from '#najimu-ui';
+import { ColorSwatches, ToolButton } from '#najimu-ui';
 
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
@@ -74,20 +74,12 @@ export function LettersBar({ stage, words }: { stage: Stage; words: DiagramWords
         label={words.larger}
         onClick={() => change({ size: size + 2 })}
       />
-      <span className={s['colors']}>
-        {letterSwatchesOf(words).map(({ value, title }) => (
-          <button
-            key={value}
-            type="button"
-            className={s['color']}
-            style={{ color: value }}
-            title={title}
-            aria-label={title}
-            aria-pressed={letters?.color === value ? 'true' : 'false'}
-            onClick={() => change({ color: value })}
-          />
-        ))}
-      </span>
+      <ColorSwatches
+        label={words.textColor}
+        swatches={letterSwatchesOf(words)}
+        value={letters?.color ?? ''}
+        onChange={(color) => change({ color })}
+      />
       <ToolButton
         icon={<EraserIcon />}
         label={words.plainLetters}

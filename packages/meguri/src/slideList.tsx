@@ -100,6 +100,7 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
             <span className={s['number']} aria-hidden="true">
               {i + 1}
             </span>
+            {/* oxlint-disable-next-line react/forbid-elements -- Najimu has no row or card with a picture to press yet */}
             <button
               type="button"
               className={s['slide']}

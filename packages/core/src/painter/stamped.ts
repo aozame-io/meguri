@@ -18,6 +18,8 @@ export type Stamped =
       readonly y: number;
       readonly anchor: string;
       readonly pieces: readonly Letters[];
+      /** Forms of letters that only a drawing of the browser has, as CSS. */
+      readonly style?: string | undefined;
     }
   | {
       readonly kind: 'image';

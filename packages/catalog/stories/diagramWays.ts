@@ -231,7 +231,7 @@ async function changeLetters({ canvas, userEvent }: Steps): Promise<void> {
   if (letters) field.ownerDocument.getSelection()?.setBaseAndExtent(letters, 9, letters, 12);
   const bar = within(await canvas.findByRole('toolbar', { name: 'Chosen letters' }));
   await userEvent.click(bar.getByRole('button', { name: 'Bold' }));
-  await userEvent.click(bar.getByRole('button', { name: 'Red' }));
+  await userEvent.click(bar.getByRole('radio', { name: 'Red' }));
   await waitFor(() => expect(within(field).getByText('app')).toHaveStyle({ fontWeight: '700' }));
   await userEvent.keyboard('{Escape}');
   await waitFor(() =>

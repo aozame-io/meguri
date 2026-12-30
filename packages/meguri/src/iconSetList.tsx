@@ -4,7 +4,7 @@ import type { SetPart, Stage, Thing } from '@meguri-dev/core';
 import { drawnBy, partThings, routeFor } from '@meguri-dev/core/internal';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
-import { Accordion, Disclosure, Tool } from '#najimu-ui';
+import { Accordion, Disclosure, Link, Tool } from '#najimu-ui';
 
 import { cx } from './cx';
 import { dragIn } from './dragIn';
@@ -137,9 +137,9 @@ export function IconSetList({ set, parts, open, onOpen, ...common }: IconSetList
           )}
           {credit === undefined ? null : (
             <p className={s['none']}>
-              <a href={credit.href} target="_blank" rel="noreferrer">
+              <Link href={credit.href} target="_blank" rel="noreferrer">
                 {credit.text}
-              </a>
+              </Link>
             </p>
           )}
         </div>

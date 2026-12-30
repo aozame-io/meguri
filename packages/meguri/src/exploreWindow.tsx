@@ -12,7 +12,15 @@ import { hasJoins, WAYS } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, MinusIcon, PlusIcon, ShareIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions, Muted, Select, ToolButton } from '#najimu-ui';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  Muted,
+  Select,
+  ToolButton,
+  VisuallyHidden,
+} from '#najimu-ui';
 
 import { describe } from './describe';
 import { valueOf, type FieldEvent } from './events';
@@ -121,11 +129,11 @@ function Explored({ id, began, words, onShow }: ExploredProps) {
           aria-label={words.canvas}
         />
       </div>
-      <div className={s['said']} role="status">
+      <VisuallyHidden status>
         {explorer === undefined || chosen === undefined || chosen === now?.id
           ? ''
           : describe(explorer.stage, words)}
-      </div>
+      </VisuallyHidden>
       <DialogActions>
         <Button
           disabled={now === undefined}

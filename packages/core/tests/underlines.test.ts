@@ -67,7 +67,7 @@ describe('in a picture', () => {
 
 describe('the shape of it', () => {
   const drawn = (as: (typeof UNDERLINES)[number], width = 100): Mark['attrs'] =>
-    underline(as, { x: 10, base: 50, width }, 20, '#ff0000').attrs;
+    underline({ underlineAs: as }, { x: 10, base: 50, width }, 20, '#ff0000').attrs;
   test('two lines stand below each other', () => {
     expect(drawn('double')['d']).toBe('M10 52H110M10 54.8H110');
     expect(drawn('double')['stroke-dasharray']).toBeUndefined();
@@ -170,6 +170,14 @@ describe('a style of a text', () => {
     all.forEach((diagram) => {
       expect(diagram.styles?.texts).toEqual(kept);
       expect(get(pageOf(diagram), 'a').styled?.text).toBe(id);
+    });
+  });
+  test('it is as thick, as far below and of the color that is asked for', () => {
+    const own = { underlineThick: 4, underlineBelow: 6, underlineColor: '#00ff00' };
+    expect(underline(own, { x: 10, base: 50, width: 100 }, 20, '#ff0000').attrs).toMatchObject({
+      d: 'M10 58H110',
+      stroke: '#00ff00',
+      'stroke-width': 4,
     });
   });
 });

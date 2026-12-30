@@ -6,9 +6,10 @@ import { join } from 'node:path';
 
 import { buildApp } from '../packages/app/build';
 import { buildCatalog } from '../packages/catalog/build';
+import { buildCli } from '../packages/cli/build';
 import { buildDemo } from '../packages/demo/build';
 import { deadLinks } from '../site/links';
-import { APP_DIR, BASE, DEMO_DIR, LICENSES, PLACES } from '../site/meta';
+import { APP_DIR, BASE, CLI_DIR, DEMO_DIR, LICENSES, PLACES } from '../site/meta';
 
 const ROOT = join(import.meta.dir, '..');
 const DIST = join(ROOT, 'site/.vitepress/dist');
@@ -72,6 +73,7 @@ if (vitepress.exitCode !== 0) process.exit(vitepress.exitCode);
 const demo = (name: string): string => join(DIST, DEMO_DIR, name);
 await Promise.all([
   buildApp(join(DIST, APP_DIR)),
+  buildCli(join(DIST, CLI_DIR)),
   buildDemo(demo('editor')),
   buildExample('react', demo('react')),
   buildExample('workflow', demo('workflow')),

@@ -209,6 +209,12 @@ export const RoomForText: Story = {
   play: inEnglish(plays.giveLines),
 };
 
+/** Lines of like length in thin letters, paragraphs with an indent, an underline of its own, and figures of one width. The last card gets small capitals. */
+export const FinerLetters: Story = {
+  args: { label: 'Type', defaultDiagram: samples.setLetters },
+  play: inEnglish(plays.giveForms),
+};
+
 /** What the format panel makes of a drawn line: a filled shape with the ends and the dashes of it. The leaf has grown on every side, and still goes by a few points. */
 export const LinesAsShapes: Story = {
   args: { label: 'A leaf', defaultDiagram: samples.leaf },

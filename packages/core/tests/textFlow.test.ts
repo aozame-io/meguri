@@ -11,7 +11,7 @@ import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { newDiagram, newPage, richOf, TEXT_LOOK, type Diagram, type TextLook } from '../src/model';
 import { NO_STYLES } from '../src/style';
-import { cased } from '../src/textFlow';
+import { cased, fontStyle, soundAxes, soundForms } from '../src/textFlow';
 
 /** Each letter is as wide as the text is large. */
 const square: Measure = (text, { size }) => text.length * size;
@@ -63,6 +63,34 @@ test('there is room between paragraphs, but not between the lines of one', () =>
   const lines = broken(richOf('ab cd\nef'), lookWith({ paragraphGap: 6 }), square, 20);
   expect(lines.map(({ height }) => height)).toEqual([10, 10, 16]);
   expect(lines[2]?.base).toBeCloseTo(6 + 8.5);
+});
+
+test('the first line of each paragraph begins farther in, and has less room', () => {
+  const lines = broken(richOf('ab cd ef\ngh'), lookWith({ firstIndent: 20 }), square, 50);
+  expect(said(lines)).toEqual(['ab', 'cd ef', 'gh']);
+  expect(lines.map(({ indent }) => indent)).toEqual([20, 0, 20]);
+});
+test('lines of like length are no more than before, for each paragraph', () => {
+  const long = richOf('ab cd ef gh\nij');
+  expect(said(broken(long, lookWith({}), square, 85))).toEqual(['ab cd ef', 'gh', 'ij']);
+  expect(said(broken(long, lookWith({ evened: true }), square, 85))).toEqual([
+    'ab cd',
+    'ef gh',
+    'ij',
+  ]);
+});
+test('a trimmed text is as high as from its capitals to its feet', () => {
+  const lines = broken(richOf('ab\ncd'), lookWith({ trimmed: true, lineHeight: 2 }), square);
+  expect(heightOf(lines)).toBeCloseTo(20 + 7.2);
+  expect(lines[0]?.base).toBeCloseTo(7.2);
+  expect(heightOf(broken(richOf('ab'), lookWith({ trimmed: true }), square))).toBeCloseTo(7.2);
+});
+test('only names and numbers of a font reach the CSS', () => {
+  expect(soundForms('tnum tnum "x" ;} -liga toolong')).toBe('tnum -liga');
+  expect(soundAxes('wdth 80; slnt -5 url(x) abcd e')).toBe('wdth 80, slnt -5');
+  expect(fontStyle({ letterForms: 'tnum -liga', axes: 'wdth 80' })).toBe(
+    'font-feature-settings: "tnum", "liga" 0; font-variation-settings: "wdth" 80',
+  );
 });
 
 describe('a text without room', () => {
@@ -127,6 +155,15 @@ test('both kinds of files keep it, and say nothing of a usual text', async () =>
     paragraphGap: 7.5,
     long: 'cut',
     maxLines: 3,
+    weight: 300,
+    firstIndent: 12,
+    evened: true,
+    trimmed: true,
+    underlineThick: 3,
+    underlineBelow: -1.5,
+    underlineColor: '#ff0000',
+    letterForms: 'tnum -liga ss01',
+    axes: 'wdth 80, slnt -5.5',
   } as const;
   const formats = ['json', 'drawio'] as const;
   const read = await Promise.all(

@@ -56,6 +56,10 @@
 
 可以按词语或作者查找评论。作者可以修改自己写的内容，标记可以拖到其他位置。
 
+## diagrams-reading--pointing-for-an-ai
+
+按 Ctrl+Shift+C，可以把所选位置连同文件中的 id 一起复制，粘贴到 AI 的对话中。在“评论”中可以一次复制所有未解决的评论。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -516,6 +520,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 在 draw.io 中绘制的 AWS 架构图。AWS 的图标显示为官方徽标。改成红色的 Lambda 和没有对应徽标的 QuickSight 仍使用 meguri 的图案。
 
+## diagrams-shapes--ways-to-write
+
+竖排的文字。汉字和假名直立，拉丁字母和括号横躺。行通常从右开始，也可以从左开始。阿拉伯语等可以从右到左书写。
+
 ## diagrams-shapes--numbers-on-shapes
 
 可以给图形和线加上自动计数的编号标签，在说明文字中就能用编号来指代。选中两个图形后，用按钮可以交换它们的位置。
@@ -543,6 +551,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-design--pictures-as-paints
 
 叠加在图形上的图片：填满、显示全部、拉伸、转向、平铺，以及垫在渐变下面。
+
+## diagrams-design--finer-letters
+
+各行长度均衡的细体文字、首行缩进、自定粗细和颜色的下划线，以及等宽数字。最后一张卡片改为小型大写字母。
 
 ## diagrams-design--painted-lines
 

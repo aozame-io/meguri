@@ -1,7 +1,8 @@
 /** The words for how letters look. */
+import { LETTER_WORDS, type LetterWords } from './letterWords';
 import type { TextPlace } from './textPlaceRows';
 
-export type TextWords = {
+export type TextWords = LetterWords & {
   textColor: string;
   font: string;
   /** Kinds of fonts, of which the device takes its own. */
@@ -32,7 +33,8 @@ export type TextWords = {
   /** Where the text of a shape stands. */
   textPlace: string;
   textPlaces: Readonly<Record<TextPlace, string>>;
-  sideways: string;
+  textRuns: string;
+  textWays: Readonly<Record<'across' | 'up' | 'vertical-rl' | 'vertical-lr' | 'rtl', string>>;
   wraps: string;
   textBack: string;
   textEdge: string;
@@ -56,6 +58,7 @@ export type TextWords = {
 
 export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
   en: {
+    ...LETTER_WORDS.en,
     textColor: 'Text color',
     font: 'Font',
     fonts: { serif: 'Serif', monospace: 'Monospaced' },
@@ -99,7 +102,14 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       below: 'Below',
       'below-right': 'Below on the right',
     },
-    sideways: 'Write upwards',
+    textRuns: 'Direction',
+    textWays: {
+      across: 'Left to right',
+      up: 'Upwards, on its side',
+      'vertical-rl': 'Down, from the right',
+      'vertical-lr': 'Down, from the left',
+      rtl: 'Right to left',
+    },
     wraps: 'Break long lines',
     textBack: 'Behind the text',
     textEdge: 'Frame of the text',
@@ -115,6 +125,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     lineText: 'Text on a line',
   },
   ja: {
+    ...LETTER_WORDS.ja,
     textColor: '文字の色',
     font: 'フォント',
     fonts: { serif: '明朝体', monospace: '等幅' },
@@ -152,7 +163,14 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       below: '下',
       'below-right': '右下',
     },
-    sideways: '下から上へ書く',
+    textRuns: '書く向き',
+    textWays: {
+      across: '横書き',
+      up: '横倒しで下から上へ',
+      'vertical-rl': '縦書き',
+      'vertical-lr': '縦書き（左の行から）',
+      rtl: '右から左へ',
+    },
     wraps: '長い行を折り返す',
     textBack: '文字の背景',
     textEdge: '文字の枠線',
@@ -168,6 +186,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     lineText: '線の文字',
   },
   zh: {
+    ...LETTER_WORDS.zh,
     textColor: '文字颜色',
     font: '字体',
     fonts: { serif: '衬线', monospace: '等宽' },
@@ -205,7 +224,14 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       below: '下方',
       'below-right': '右下方',
     },
-    sideways: '自下而上书写',
+    textRuns: '书写方向',
+    textWays: {
+      across: '横排',
+      up: '侧转，自下而上',
+      'vertical-rl': '竖排',
+      'vertical-lr': '竖排（从左行开始）',
+      rtl: '从右到左',
+    },
     wraps: '长行自动换行',
     textBack: '文字背景',
     textEdge: '文字边框',

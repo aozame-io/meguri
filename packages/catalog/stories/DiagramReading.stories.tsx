@@ -61,6 +61,12 @@ export const FindingComments: Story = {
   play: inEnglish(plays.findComment),
 };
 
+/** Ctrl+Shift+C copies which part is chosen, with the ids of the file, to paste into the chat of an AI. “Comments” copies all that are open. */
+export const PointingForAnAi: Story = {
+  args: { file: 'docs/sign-in.megu' },
+  play: inEnglish(plays.pointOut),
+};
+
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   play: inEnglish(plays.findNoUndo),

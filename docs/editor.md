@@ -489,8 +489,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
 `index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
-You can try it in the window before you download it. What styles remember, conditions and variants of components are not
-in it yet, and shapes that move from screen to screen fade over instead.
+You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. Variants of components are not in it yet, and shapes that move from screen to screen fade over instead.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
@@ -1085,24 +1084,34 @@ set in the format panel is for the whole text, and takes the place of what its p
 ### Where the text stands
 
 “Place of the text” under “Text” puts a text on its shape or on one of the eight places around it, which suits icons and pictures.
-“Write upwards” turns it by a quarter. Without “Break long lines”, a text stays in one line until you begin a new one.
+“Direction” writes it in lines that go down, as in Japanese and Chinese, from the right to the left for Arabic and Hebrew, or upwards on its side. Without “Break long lines”, a text stays in one line until you begin a new one.
 “Behind the text” and “Frame of the text” give the text a color of its own behind it and a line around it.
 A lane has its title in its head, so it has no place to choose.
 
 ### Room for the text
 
-Five more things under “Text” say how a text goes with its shape:
+More things under “Text” say how a text goes with its shape:
 
 - “Without room” says what happens to a text that is too long. It stands over the edge, unless you choose “Smaller letters”,
   which are as large as there is room for, or “End with ‘…’”. That one also takes the most lines there may be.
 - “Align both edges” makes all lines but the last of a paragraph as wide as the text may be.
 - “Paragraph spacing” is the room where a new line was begun by hand.
 - “Case” shows the letters as capitals or small ones. The text itself stays as it was typed.
-- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves.
+- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves. Its thickness, distance and color can be
+  chosen too.
+- “Weight” goes from thin to black, as far as the font has them.
+- “Indent of paragraphs” moves the first line of each paragraph in, and “Lines of like length” breaks a text so that its last line is
+  not left with one word.
+- “No room above and below” cuts the box of the text to the capitals of the first line and the foot of the last one, so that it can be
+  aligned to the pixel.
+- “Forms of the letters” turns on what a font has beyond its usual letters: figures of one width, fractions, small capitals and
+  others by their OpenType names, such as `ss01`. “Axes of the font” is for variable fonts: `wdth 80, slnt -5`.
 
 A shape that is as high as its text grows instead, up to the most lines. While you write, all of a cut text is there.
 diagrams.net knows none of these: the file keeps them, and the text is drawn there as usual. In the values of a drawing, they are
-`long`, `maxLines`, `justified`, `paragraphGap`, `letterCase` and `underlineAs` of a `textLook`. The last three are in a style of a text too.
+`long`, `maxLines`, `justified`, `paragraphGap`, `letterCase` and `underlineAs` of a `textLook`. The others are named `weight`,
+`firstIndent`, `evened`, `trimmed`, `underlineThick`, `underlineBelow`, `underlineColor`, `letterForms` and `axes`. A style of a text
+keeps all but how it goes with its shape.
 
 ### Lists
 
@@ -2017,7 +2026,7 @@ docs/login.megu, page "Login" id=p1
 - line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
 ```
 
-With nothing chosen it is the page. While you type a text in the drawing, it says which words of it are marked. Give the
+With nothing chosen it is the page. In a file of Mermaid, SQL or Markdown there are no ids, so it says what the text calls the part: `key=users/id`. While you type a text in the drawing, it says which words of it are marked. Give the
 editor the way to the file with `file`. In code, `pointTo` of `@meguri-dev/core` makes the same text, and `openComments` lists
 the comments that are not settled.
 

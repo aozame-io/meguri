@@ -118,11 +118,32 @@ export type Parts = {
   readonly need: <T>(name: string, read: Read<T>) => T;
   readonly get: <T>(name: string, read: Read<T>, usual: T) => T;
 };
+/** The names that were asked for, by the place of what has them. Only kept while somebody wants to know. */
+let asked: Map<string, Set<string>> | undefined;
+/** Reads something, and tells which names were asked for at each place. All others say nothing to us. */
+export function askedBy(read: () => void): ReadonlyMap<string, ReadonlySet<string>> {
+  const found = new Map<string, Set<string>>();
+  asked = found;
+  try {
+    read();
+  } finally {
+    asked = undefined;
+  }
+  return found;
+}
 export function partsOf(value: unknown, at: string): Parts {
   const from = entry(value, at);
+  const names = asked && (asked.get(at) ?? new Set());
+  if (names !== undefined) asked?.set(at, names);
   const place = (name: string): string => (at === '' ? name : `${at}.${name}`);
   return {
-    need: (name, read) => read(from[name], place(name)),
-    get: (name, read, usual) => (from[name] === undefined ? usual : read(from[name], place(name))),
+    need(name, read) {
+      names?.add(name);
+      return read(from[name], place(name));
+    },
+    get(name, read, usual) {
+      names?.add(name);
+      return from[name] === undefined ? usual : read(from[name], place(name));
+    },
   };
 }
