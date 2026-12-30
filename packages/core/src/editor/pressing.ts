@@ -9,10 +9,12 @@ import { endAt } from '../model';
 import { isHit } from '../shapes/place';
 import { bending, bendNear, movingText } from './bending';
 import { blendingAt } from './blending';
+import { hasGround } from './boards';
 import { buildAt } from './building';
 import type { Commands } from './commands';
 import { croppingAt } from './cropping';
 import { framing, resizing, turning, type DragTools } from './drags';
+import type { Editor } from './editor';
 import type { Side } from './edits';
 import { eraseAt } from './erasing';
 import { fillAt } from './filling';
@@ -137,6 +139,28 @@ function onNote(commands: Commands, { target }: Pressed): Drag | undefined {
   return onClick(() => commands.readNote(sign.dataset['note']));
 }
 
+/** The empty part of a screen that is not chosen: its name moves it, and once it is chosen all of it does. */
+const isBare = (editor: Editor, at: Pressed, found: ThingId, id: ThingId | undefined): boolean =>
+  found === id &&
+  !at.alt &&
+  !editor.selection().includes(found) &&
+  hasGround(editor.scene().family, found) &&
+  !(at.target instanceof Element && at.target.closest('[data-name]') !== null);
+
+/** A drag there chooses what is in the screen. A press that goes nowhere chooses the screen. */
+function throughScreen(tools: DragTools, at: Pressed, id: ThingId): Drag {
+  const { editor } = tools;
+  const before = editor.selection();
+  const drag = framing(tools, at);
+  return {
+    ...drag,
+    end(last, hasMoved) {
+      drag.end(last, hasMoved);
+      if (!hasMoved) editor.select(chosenBy(editor.scene(), before, id, { adds: at.shift }));
+    },
+  };
+}
+
 export function beginPress(
   tools: DragTools,
   commands: Commands,
@@ -195,6 +219,7 @@ export function beginPress(
         );
       },
     };
+  if (found !== undefined && isBare(editor, at, found, id)) return throughScreen(tools, at, found);
   if (found !== undefined) return pullingLine(tools, at, found) ?? moving(tools, at, found);
   if (at.mod && at.shift) return makingRoom(tools, at);
   return insideChosen(tools, at) ?? framing(tools, at);

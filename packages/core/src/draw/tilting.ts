@@ -147,7 +147,13 @@ function drawnThrough(whole: Mark, lens: Lens, name: string): Mark {
     const now = attrs['transform'] === undefined ? by : times(by, matrixOf(attrs['transform']));
     const { transform: _, ...rest } = attrs;
     const bare: Mark = { ...one, attrs: rest };
-    if (tag === 'text') return pieced(bare, now, roomOf(one));
+    if (tag === 'text')
+      // Or else WebKit has other widths for the letters at each size, and no piece fits the next
+      return pieced(
+        { ...bare, attrs: { ...rest, 'text-rendering': 'geometricPrecision' } },
+        now,
+        roomOf(one),
+      );
     if (tag === 'image' || tag === 'svg') return pieced(bare, now, boxOf(one));
     if (tag === 'use') {
       const of = byId.get(String(attrs['href'] ?? '').slice(1));

@@ -23,6 +23,7 @@ import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
 import { bodyOf, headsOf } from './bodies';
 import { borderOf } from './borders';
+import { sizeIn, textIn, type CellText } from './cellText';
 import { chartOf } from './charts';
 import { colorOf } from './color';
 import { clipsOf, columnsOf } from './columns';
@@ -36,10 +37,9 @@ import { exportsOf } from './exported';
 import { fadeOf, unseenOf } from './fades';
 import { flag, numberOf, oneOf, standsAt, type Find } from './find';
 import { textFlowOf } from './flows';
-import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { asRead } from './kept';
-import { alongOf, broken } from './labels';
+import { alongOf } from './labels';
 import { listsOf } from './listed';
 import { effectsOf } from './mixing';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
@@ -91,7 +91,7 @@ function lookOf(find: Find, isLine: boolean): Look {
   };
 }
 
-function textLookOf(find: Find, isLine: boolean): TextLook {
+function textLookOf(find: Find, isLine: boolean, sides?: CellText['sides']): TextLook {
   const style = numberOf(find('fontStyle'), 0);
   const has = (bit: number): boolean => Math.trunc(style / bit) % 2 === 1;
   const all = numberOf(find('spacing'), 2);
@@ -122,9 +122,9 @@ function textLookOf(find: Find, isLine: boolean): TextLook {
     beside: { x: across, y: down },
     inset: {
       top: inset('Top'),
-      right: inset('Right'),
+      right: inset('Right') + (sides?.right ?? 0),
       bottom: inset('Bottom'),
-      left: inset('Left'),
+      left: inset('Left') + (sides?.left ?? 0),
     },
   };
 }
@@ -198,15 +198,19 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
   };
 }
 
-function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string): Shape {
+function shapeFrom(
+  common: Common,
+  cell: XmlElement,
+  [find, sides]: readonly [Find, CellText['sides']],
+  shape: string,
+): Shape {
   const geometry = geometryOf(cell);
   const place = pointOf(geometry) ?? { x: 0, y: 0 };
   const placed = geometry?.attrs['relative'] === '1';
   const shift = placed ? (pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 }) : place;
   const box: Box = {
     ...shift,
-    width: Math.max(0, numberOf(geometry?.attrs['width'], 0)),
-    height: Math.max(0, numberOf(geometry?.attrs['height'], 0)),
+    ...sizeIn(geometry),
   };
   const params = [...PARAMS, FIXED].flatMap((name): [string, number][] => {
     const value = numberOf(find(name), Number.NaN);
@@ -253,7 +257,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     ...slotOf(find),
     ...deedsOf(find),
     look: lookOf(shape === 'image' ? inPicture(find) : find, false),
-    textLook: textLookOf(find, false),
+    textLook: textLookOf(find, false, sides),
   };
   const fitsText = made.stack === undefined && canFitText(made);
   return { ...made, sizing: sizingOf(find, fitsText, made.textLook.wraps) };
@@ -268,15 +272,11 @@ function thingFrom(kept: Kept): Thing {
   const isShape = cell.attrs['vertex'] === '1';
   const isLine = cell.attrs['edge'] === '1';
   const value = (around === undefined ? cell.attrs['value'] : around.attrs['label']) ?? '';
+  const said = textIn(value, find, sizeIn(geometryOf(cell)));
   const common: Common = {
     id: idIn((around ?? cell).attrs['id']) ?? NO_THING,
     parent: idIn(cell.attrs['parent']),
-    text:
-      find('html') === '1'
-        ? readHtml(broken(value), numberOf(find('fontSize'), TEXT_LOOK.size))
-        : value === ''
-          ? []
-          : [{ text: value }],
+    text: said.text,
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
     ...linksOf(find),
@@ -290,5 +290,7 @@ function thingFrom(kept: Kept): Thing {
     ...aboutOf(around),
   };
   if (isLine) return lineOf(common, cell, find);
-  return isShape ? shapeFrom(common, cell, find, shapeOf(style)) : { ...common, kind: 'layer' };
+  return isShape
+    ? shapeFrom(common, cell, [find, said.sides], shapeOf(style))
+    : { ...common, kind: 'layer' };
 }

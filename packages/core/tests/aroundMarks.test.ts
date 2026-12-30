@@ -59,7 +59,7 @@ describe('a line with a width for each side', () => {
   test('fills a shape that has no room for more', () => {
     const wide = { top: 60, right: 0, bottom: 60, left: 0 };
     expect(forms(around({ border: { place: 'inside', sides: wide } }))).toEqual([
-      'M0 0L200 0L200 100L0 100L0 0Z',
+      'M0 0L200 0L200 100L0 100Z',
     ]);
   });
   test('has its dashes on each side by itself, in the middle of where the line lies', () => {

@@ -12,7 +12,7 @@ import { colorOf } from './color';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { asInFiles } from './frames';
 import { blank, BLANK_PAGE, newBase } from './fresh';
-import { writeHtml } from './htmlWrite';
+import { textAsKept } from './htmlPatch';
 import { isAsRead } from './kept';
 import { styleOfNew } from './names';
 import { withPageIn } from './pageExtras';
@@ -71,11 +71,18 @@ function shapeGeometry(geometry: XmlElement, before: Shape, now: Shape): XmlElem
 function placedGeometry(geometry: XmlElement, before: Shape, now: Shape): XmlElement {
   if (sameBox(before.box, now.box) && sameMaybe(before.placed, now.placed)) return geometry;
   const { x, y, width, height } = now.box;
-  const size = { width: numbered(width), height: numbered(height) };
+  // What is still the same keeps all of its digits, and is not written where it was left out
+  const sized = (name: 'width' | 'height', value: number): Record<string, string> =>
+    tidy(before.box[name]) === tidy(value) ? {} : { [name]: numbered(value) };
+  const size = { ...sized('width', width), ...sized('height', height) };
+  const moved = (name: 'x' | 'y', value: number): Record<string, string> =>
+    before.placed === undefined && tidy(before.box[name]) === tidy(value)
+      ? {}
+      : { [name]: numbered(value) };
   if (now.placed === undefined)
     return withAttrs(withChild(geometry, 'offset', undefined), {
-      x: numbered(x),
-      y: numbered(y),
+      ...moved('x', x),
+      ...moved('y', y),
       ...size,
       relative: undefined,
     });
@@ -177,13 +184,9 @@ function elementFor(thing: Thing): XmlElement {
   const attrs: Record<string, string | undefined> = {};
   const owner: Record<string, string | undefined> = { id: thing.id };
   if (!sameLetters(before.text, thing.text)) {
-    // A plain cell shows its text as it is written: one with parts of several looks has to become HTML
-    const isHtml = parseStyle(style).get('html') === '1';
-    const isPlain = !isHtml && thing.text.every((run) => Object.keys(run).length === 1);
-    if (!isHtml && !isPlain) style = patchStyle(style, { html: '1' });
-    owner[kept.around === undefined ? 'value' : 'label'] = isPlain
-      ? thing.text.map((run) => run.text).join('')
-      : writeHtml(thing.text);
+    const said = textAsKept(kept, style, [before.text, thing.text]);
+    ({ style } = said);
+    owner[kept.around === undefined ? 'value' : 'label'] = said.value;
   }
   if (style !== (cell.attrs['style'] ?? '')) attrs['style'] = style;
   if (before.parent !== thing.parent) attrs['parent'] = thing.parent;
@@ -286,10 +289,7 @@ export function writeDrawio(diagram: Diagram): string {
           ...others.slice(ahead),
         ],
       },
-      {
-        compressed: undefined,
-        ...(file.attrs['pages'] === undefined ? {} : { pages: String(diagram.pages.length) }),
-      },
+      file.attrs['pages'] === undefined ? {} : { pages: String(diagram.pages.length) },
     ),
   );
 }

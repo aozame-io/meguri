@@ -6,7 +6,7 @@ import type { RichText, Run, TextLook } from '../model';
 import { fontStyle, isOwnUnderline, isVertical, lettersLines } from '../textFlow';
 import { gridMarks } from './columns';
 import { broken, dropOf, familyOf, sizeOf, type Measure } from './text';
-import { heightOf, isTab, type TextLine } from './textLines';
+import { boxOnLine, heightOf, isTab, type TextLine } from './textLines';
 import { linesInRoom, roomIn } from './textRoom';
 import { underline } from './underlines';
 import { asAcross, boxAcross, turnedDown, uprightAt, withUpright } from './vertical';
@@ -291,9 +291,6 @@ export function lineText<U extends Unit>(
 ): Mark[] {
   if (text.length === 0 || look.unseen === true) return [];
   const lines = broken(text, look, measure);
-  const width = Math.max(0, ...lines.map((line) => line.width));
-  const height = heightOf(lines);
-  const shift = { left: 1, center: 0, right: -1 }[look.align];
-  const box = { x: at.x - width / 2 + (shift * width) / 2, y: at.y - height / 2, width, height };
+  const box = boxOnLine(lines, look, { x: at.x, y: at.y });
   return [...behind(look, box), ...linesMarks(lines, look, { top: box.y, room: box })];
 }

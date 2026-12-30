@@ -9,7 +9,7 @@ import { alongRoom } from './alongText';
 import { cutBox } from './cutting';
 import { boundsOfAll, type Laid, type Scene } from './scene';
 import { broken, guessed, type Measure } from './text';
-import { heightOf } from './textLines';
+import { boxOnLine } from './textLines';
 import { textAround } from './textMarks';
 
 export function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
@@ -21,12 +21,8 @@ export function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
     const around = boxAround(points);
     return around && alongRoom(text, line.textLook, around);
   }
-  const lines = broken(text, line.textLook, measure);
-  const width = Math.max(0, ...lines.map((one) => one.width));
-  const height = heightOf(lines);
   const at = add(besideLine(points, line.textAt), line.textBy);
-  const shift = { left: 1, center: 0, right: -1 }[line.textLook.align];
-  return { x: at.x + ((shift - 1) * width) / 2, y: at.y - height / 2, width, height };
+  return boxOnLine(broken(text, line.textLook, measure), line.textLook, at);
 }
 /** What a shadow of its own needs, and a line outside of the edge; the usual ones are within the edge of a picture. */
 function shadowBox(placed: Placed): Box | undefined {

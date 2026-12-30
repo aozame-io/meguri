@@ -86,6 +86,23 @@ test('colors mix with those below, and shadows lie around and inside', async () 
   expect(await colorAt(202, 30)).toBe('255 255 0 255');
   expect(await colorAt(220, 30)).toBe('0 0 255 255');
 });
+test('what is blurred is cut afterwards, and colors come and lines end as the browser draws them', async () => {
+  await show('soft');
+  await painted();
+  const colorAt = (x: number, y: number): Promise<number[]> =>
+    view.evaluate<number[]>(
+      `window.colorAt(${x + 20}, ${y + 20}).then((color) => color.split(' ').map(Number))`,
+    );
+  // Red behind it, up to its edge
+  expect(await colorAt(101, 40)).toEqual([255, 0, 0, 255]);
+  expect(await colorAt(120, 58)).toEqual([255, 0, 0, 255]);
+  // Half of a grey over the red
+  const [red = 0, green = 0] = await colorAt(180, 40);
+  expect(Math.abs(red - 190) + Math.abs(green - 64)).toBeLessThan(9);
+  expect(await colorAt(240, 55)).toEqual([0, 0, 255, 255]);
+  expect(await colorAt(259, 30)).toEqual([255, 0, 0, 255]);
+  expect(await colorAt(240, 20)).toEqual([255, 0, 0, 255]);
+});
 test('a picture has the light and the colors that the browser gives it in an SVG', async () => {
   await show('toned');
   await painted();

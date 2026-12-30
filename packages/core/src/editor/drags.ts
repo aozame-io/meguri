@@ -22,6 +22,7 @@ import type { Page, Shape } from '../model';
 import { NO_GUIDES } from '../pageGuides';
 import { spotOf } from '../shapes/tables';
 import type { WorkflowRules } from '../workflow/workflow';
+import { outerOnly } from './boards';
 import type { Commands } from './commands';
 import { topmost } from './copies';
 import type { Editor } from './editor';
@@ -40,6 +41,8 @@ export type DragTools = {
   workflow?: (() => WorkflowRules | undefined) | undefined;
   /** Whether a line stays at the things that it joins. */
   stays?: () => boolean;
+  /** What a new frame is called. */
+  frameName?: () => string;
   /** Where only tables of a database come to the page: a line between two makes the one refer to the other. */
   tables?: () => Pick<Commands, 'canRefer' | 'refer'> | undefined;
 };
@@ -163,7 +166,7 @@ export function framing({ editor, guide }: DragTools, from: Pressed): Drag {
         box !== undefined && holdsBox(marquee, box) ? meant(scene, thing.id, []) : undefined;
       return id ?? [];
     });
-    return [...new Set(found)];
+    return outerOnly(scene.family, [...new Set(found)]);
   };
   return {
     move(at) {

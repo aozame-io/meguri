@@ -14,10 +14,12 @@ export function placeOf(editor: Editor, thing: Thing): Place | undefined {
   if (thing.kind === 'line') {
     const points = scene.lines.get(thing.id)?.points ?? [];
     const spot: Point = add(besideLine(points, thing.textAt), thing.textBy);
-    return {
-      look: (scene.lines.get(thing.id)?.ruled ?? thing).textLook,
-      box: { x: spot.x - 70, y: spot.y - 10, width: 140, height: 20 },
-    };
+    const look = (scene.lines.get(thing.id)?.ruled ?? thing).textLook;
+    // It begins at its spot, ends there or goes over it, as the text does
+    const { align, valign, inset } = look;
+    const x = { left: inset.left, center: -70, right: -140 - inset.right }[align];
+    const y = { top: inset.top, middle: -10, bottom: -20 - inset.bottom }[valign];
+    return { look, box: { x: spot.x + x, y: spot.y + y, width: 140, height: 20 } };
   }
   const placed = scene.placed.get(thing.id);
   if (thing.kind !== 'shape' || placed === undefined) return undefined;

@@ -14,6 +14,7 @@ import {
   referToMember,
   relateOnce,
 } from './diagramDatabase';
+import { drawScreen } from './diagramDrawn';
 import { formLetters } from './diagramLetters';
 import { drawLine } from './diagramLineMotion';
 import { swapNumbered } from './diagramNumbers';
@@ -34,7 +35,7 @@ import { badge } from './sampleAlong';
 import { siteOnAws } from './sampleAws';
 import { shopInCloud } from './sampleCloud';
 import { lending } from './sampleDatabase';
-import { prices } from './sampleDiagram';
+import { empty, prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { poster } from './sampleLetters';
@@ -93,6 +94,12 @@ export const Repeating: Story = {
 export const TurnedInSpace: Story = {
   args: { label: 'Cards', defaultDiagram: tilts },
   play: inEnglish(leanBack),
+};
+
+/** The tool for frames: the format panel offers the sizes of phones and more, and a press draws the screen. What is drawn in it is a plain surface without a line, and the letters go on taking tools. */
+export const DrawingAScreen: Story = {
+  args: { label: 'New app', defaultDiagram: empty },
+  play: inEnglish(drawScreen),
 };
 
 /** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */

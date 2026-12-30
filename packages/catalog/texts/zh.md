@@ -188,6 +188,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 页面内容的列表。可以在这里选中、隐藏和锁定，拖动某一行可以更改顺序。
 
+## diagrams-reading--finding-in-contents
+
+按名称筛选内容较多的页面列表，找到的内容所在的容器会保留。
+
 ## diagrams-diagrameditor--variant-properties
 
 组件的变体可以按多个属性区分，这里是按钮的状态和尺寸。选中副本后，每个属性都有一个列表。
@@ -351,6 +355,10 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 ## diagrams-shapes--repeating
 
 在格式面板的“重复”中，可以把一个图形沿直线或环形重复绘制。实际只有第一个图形，修改它，全部都会改变。
+
+## diagrams-shapes--drawing-a-screen
+
+框架工具。格式面板会列出手机等的尺寸，点按即可放置页面。在页面中绘制的内容是没有线条的面，之后仍可用字母键切换工具。
 
 ## diagrams-shapes--turned-in-space
 

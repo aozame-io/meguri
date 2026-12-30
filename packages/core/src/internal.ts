@@ -130,6 +130,7 @@ export {
   isRounded,
   isScreen,
   LANE_ON_SIDE,
+  PLAIN_FRAME,
   SECTION,
   sizeOf,
 } from './editor/newShapes';

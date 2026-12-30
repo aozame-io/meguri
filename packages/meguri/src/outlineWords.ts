@@ -17,6 +17,8 @@ export type OutlineWords = {
   layerMenu: string;
   /** How the order is changed. */
   contentsHelp: string;
+  findEntry: string;
+  noEntry: string;
 };
 
 export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> = {
@@ -32,6 +34,8 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
     layerMenu: 'More for the layers',
     contentsHelp:
       'Drag a line, or press Alt and an arrow key, to change the order. Double-click a line, or press F2, to name it.',
+    findEntry: 'Find by name',
+    noEntry: 'Nothing has such a name.',
   },
   ja: {
     leftPanel: 'パネルに出すもの',
@@ -45,6 +49,8 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
     layerMenu: 'レイヤーのメニュー',
     contentsHelp:
       '行をドラッグするか、Alt+上下の矢印キーで順番を変えられます。名前はダブルクリックか F2 で付けられます。',
+    findEntry: '名前で探す',
+    noEntry: 'その名前のものはありません。',
   },
   zh: {
     leftPanel: '面板显示的内容',
@@ -57,5 +63,7 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
     nameEntry: (name) => `“${name}”的名称`,
     layerMenu: '图层菜单',
     contentsHelp: '拖动某一行，或按 Alt+上下箭头键，可以更改顺序。双击或按 F2 可以命名。',
+    findEntry: '按名称查找',
+    noEntry: '没有这个名称的内容。',
   },
 };

@@ -1,6 +1,6 @@
 /** What is done with stacks: made out of what stands on the page, given another order, and their sides another length. */
-import { NO_THING, type ThingId } from '../brands';
-import { boxAround, grow, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
+import type { ThingId } from '../brands';
+import { middle, minus, turned, type Box, type Point } from '../canvas/geometry';
 import { soundSpan } from '../columns';
 import type { Scene } from '../draw/scene';
 import type { Page, Shape } from '../model';
@@ -8,11 +8,9 @@ import { canFitText, type Side } from '../shapes/fitting';
 import { familyOf, type Family, type Placed } from '../shapes/place';
 import { CELL, ROW, TABLE } from '../shapes/tables';
 import type { Sizing, Stack } from '../stack';
-import { canHold, rehomed } from './containers';
-import { topmost } from './copies';
-import type { Editor } from './editor';
-import { inserted, patched } from './edits';
-import { FRAME, freshShape, STACK } from './newShapes';
+import { canHold } from './containers';
+import { patched } from './edits';
+import { STACK } from './newShapes';
 import {
   columnsIn,
   isWrapped,
@@ -23,13 +21,12 @@ import {
   stackAround,
   withSide,
 } from './stackParts';
-import { fittedToText } from './textSizes';
 
 type Way = Stack['way'];
-type Row = readonly (readonly [id: ThingId, box: Box])[];
+export type Row = readonly (readonly [id: ThingId, box: Box])[];
 const AXES = { row: ['x', 'width'], column: ['y', 'height'] } as const;
 
-const along = (row: Row, way: Way): Row => {
+export const along = (row: Row, way: Way): Row => {
   const [start, size] = AXES[way];
   return row.toSorted(([, a], [, b]) => a[start] + a[size] / 2 - b[start] - b[size] / 2);
 };
@@ -42,7 +39,7 @@ const gapsOf = (row: Row, way: Way): number[] => {
   });
 };
 /** Beside each other when nothing overlaps that way, and else below each other. */
-const wayOf = (row: Row): Way =>
+export const wayOf = (row: Row): Way =>
   row.length > 1 && Math.min(...gapsOf(row, 'row')) >= Math.min(0, ...gapsOf(row, 'column'))
     ? 'row'
     : 'column';
@@ -56,11 +53,12 @@ function alignOf(row: Row, way: Way): Stack['align'] {
   return isAt(0) ? 'start' : isAt(0.5) ? 'center' : isAt(1) ? 'end' : 'start';
 }
 /** The stack that changes the least about how things stand, with the usual room around them. */
-function stackFor(row: Row, way: Way): Stack {
+export function stackFor(row: Row, way: Way, padding = STACK.padding): Stack {
   const gaps = gapsOf(row, way).toSorted((a, b) => a - b);
   const gap = gaps[Math.floor(gaps.length / 2)];
   return {
     ...STACK,
+    padding,
     way,
     gap: gap === undefined ? STACK.gap : Math.max(0, Math.round(gap)),
     align: row.length < 2 ? STACK.align : alignOf(row, way),
@@ -165,7 +163,12 @@ const unstacked = (shape: Shape): Shape => {
 };
 
 /** Makes shapes a stack, or with no way one no more: then everything stays where it is. */
-export function withWay(page: Page, ids: readonly string[], way: Way | undefined): Page {
+export function withWay(
+  page: Page,
+  ids: readonly string[],
+  way: Way | undefined,
+  padding?: Stack['padding'],
+): Page {
   let next = page;
   ids.forEach((id) => {
     const thing = familyOf(page.things).byId.get(id);
@@ -184,7 +187,7 @@ export function withWay(page: Page, ids: readonly string[], way: Way | undefined
     );
     const made: Partial<Shape> = {
       container: true,
-      stack: stackFor(row, way),
+      stack: stackFor(row, way, padding),
       sizing: row.length === 0 ? thing.sizing : { width: 'content', height: 'content' },
     };
     next = reshaped(next, [id], (one) => ({ ...one, ...made }));
@@ -249,52 +252,3 @@ export const withLimit = (
       ? shape
       : { ...shape, sizing: { ...shape.sizing, [LIMITS[side][limit]]: to } },
   );
-
-const isHome = (family: Family, id: string | undefined): boolean => {
-  const thing = family.byId.get(id ?? '');
-  return thing?.kind === 'layer' || (thing?.kind === 'shape' && thing.container);
-};
-export function stacking(editor: Editor) {
-  /** The chosen shapes that can lie in another one than they do. */
-  const loose = (): ThingId[] => {
-    const { family, placed } = editor.scene();
-    return topmost(editor.page(), editor.selection()).filter((id) => {
-      const shape = placed.get(id)?.shape;
-      return shape !== undefined && shape.placed === undefined && isHome(family, shape.parent);
-    });
-  };
-  return {
-    canFitText: (): boolean =>
-      editor.chosen().some((one) => one.kind === 'shape' && one.text.length > 0 && canFitText(one)),
-    /** Makes the chosen shapes as large as their texts. The lines of the texts stay as they are. */
-    fitText(): void {
-      editor.edit((page) => fittedToText(page, editor.selection(), editor.measure));
-    },
-    canStack: (): boolean => loose().length > 0,
-    /** Puts a stack around the chosen shapes, where they stand. */
-    stack(): void {
-      const row: Row = loose().flatMap((id): [ThingId, Box][] => {
-        const box = editor.bounds([id]);
-        return box === undefined ? [] : [[id, box]];
-      });
-      const all = boxAround(
-        row.flatMap(([, box]) => [box, { x: box.x + box.width, y: box.y + box.height }]),
-      );
-      if (all === undefined) return;
-      const page = editor.page();
-      const { byId } = familyOf(page.things);
-      const parents = new Set(row.map(([id]) => byId.get(id)?.parent));
-      const home = byId.get([...parents][0] ?? NO_THING);
-      const way = wayOf(row);
-      const fresh = freshShape(FRAME, editor.layer(), grow(all, STACK.padding.top));
-      const frame: Shape = { ...fresh, stack: stackFor(row, way) };
-      const ids = along(row, way).map(([id]) => id);
-      let next = inserted(page, [frame]);
-      // Into the same container first, at the place of the first one: what lies in the frame then comes along
-      if (parents.size === 1 && home?.kind === 'shape') next = rehomed(next, [frame.id], home.id);
-      next = slotted(next, [frame.id], NO_THING, ids[0]);
-      next = rehomed(next, ids, frame.id);
-      editor.edit(() => next, { select: [frame.id] });
-    },
-  };
-}

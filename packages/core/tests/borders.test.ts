@@ -49,7 +49,8 @@ describe('the line', () => {
     const sides = { top: 0, right: 0, bottom: 4, left: 0 };
     const svg = drawSvg(holding({ look: { ...LOOK, border: { place: 'inside', sides } } }));
     expect(svg).toContain('fill-rule="evenodd"');
-    expect(svg).toContain('L200 96');
+    // Nothing but that side, without a second edge on the others
+    expect(svg).toContain('d="M200 96L200 100');
     const dashed = drawSvg(holding({ look: { ...LOOK, dash: [3, 3], border: { sides } } }));
     expect(dashed.match(/stroke-dasharray/gu)).toHaveLength(1);
   });
