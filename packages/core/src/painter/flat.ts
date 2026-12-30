@@ -139,6 +139,10 @@ function piecesIn(of: Mark, look: Look): Letters[] {
     ];
   });
 }
+const formsIn = ({ style }: Mark['attrs']): string | undefined =>
+  typeof style === 'string' && /font-(?:feature|variation)-settings/u.test(style)
+    ? style
+    : undefined;
 /** Letters are at most about so wide and high for their size, whatever the font. */
 const [WIDEST, HIGHEST, LOWEST] = [1.4, 1.6, 0.8];
 function writeText(to: Writing, of: Mark, look: Look): void {
@@ -159,7 +163,7 @@ function writeText(to: Writing, of: Mark, look: Look): void {
     { start: 0, middle: wide / 2, end: wide }[
       anchor === 'middle' || anchor === 'end' ? anchor : 'start'
     ];
-  const number = to.stamp(of, { kind: 'text', x, y, anchor, pieces });
+  const number = to.stamp(of, { kind: 'text', x, y, anchor, pieces, style: formsIn(attrs) });
   const [top, bottom] = [y - size * HIGHEST - drops, y + size * LOWEST + drops];
   to.numbers.push(3, number, size, left - size, top, wide + 2 * size, bottom - top);
 }

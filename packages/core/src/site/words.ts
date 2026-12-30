@@ -4,7 +4,7 @@ import { GIVE, type Measure } from '../draw/text';
 import { linesInRoom, roomIn, shrunk } from '../draw/textRoom';
 import type { Rule } from '../editor/placeRules';
 import { writeHtml } from '../file/htmlWrite';
-import { plain, type Shape } from '../model';
+import { plain, type Shape, type TextLook } from '../model';
 import { textBox } from '../shapes/place';
 import { linesOf } from './look';
 
@@ -116,11 +116,17 @@ export type Wording = {
   /** How many lines are left of a text that ends with “…”. */
   readonly lines?: number | undefined;
 };
-/** Lines that were broken by hand are paragraphs where those stand apart. */
-const paragraphed = (html: string, gap = 0): string =>
-  gap === 0
-    ? html
-    : html.replaceAll('<br>', `<span style="display: block; height: ${String(gap)}px"></span>`);
+/** Lines that were broken by hand are paragraphs where those stand apart, or begin farther in. */
+function paragraphed(html: string, { paragraphGap: gap, firstIndent: indent }: TextLook): string {
+  if (gap === undefined && indent === undefined) return html;
+  const between =
+    gap === undefined ? '<br>' : `<span style="display: block; height: ${String(gap)}px"></span>`;
+  const inward =
+    indent === undefined
+      ? ''
+      : `<span style="display: inline-block; width: ${String(indent)}px"></span>`;
+  return html.replaceAll('<br>', between + inward);
+}
 export function worded(shape: Shape, measure: Measure): Wording {
   const { box, textLook: asked } = shape;
   const room = roomIn(asked, box);
@@ -135,7 +141,7 @@ export function worded(shape: Shape, measure: Measure): Wording {
   const lined = asked.long === 'cut' ? lines.length : undefined;
   const { back, edge } = look;
   return {
-    html: paragraphed(writeHtml(text), look.paragraphGap),
+    html: paragraphed(writeHtml(text), look),
     // What cuts it is said of the lines and not of the box, in which they have a place
     shape: {
       ...shape,

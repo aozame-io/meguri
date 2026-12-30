@@ -32,3 +32,14 @@ export async function findComment({ canvas, canvasElement, userEvent }: Steps): 
   await waitFor(() => expect(sign.style.translate).not.toBe(moved));
   await waitFor(() => expect(sign).not.toHaveAttribute('data-held'));
 }
+
+/** Copies which shape is meant, for the chat of an AI. */
+export async function pointOut({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application');
+  await canvas.findByRole('button', { name: 'Zoom in' });
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  await userEvent.keyboard('{Control>}{Shift>}[KeyC]{/Shift}{/Control}');
+  await expect(await canvas.findByText(/^Copied\./u)).toBeVisible();
+  await expect(await navigator.clipboard.readText()).toContain('docs/sign-in.megu, page');
+}

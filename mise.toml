@@ -239,6 +239,11 @@ description = "入れる前に試せるページ（packages/demo）を、1 つ�
 depends = ["setup"]
 run = "bun packages/demo/build.ts dist/demo"
 
+[tasks."build:cli"]
+description = "AI が使う道具（packages/cli）を、1 つの JavaScript にして dist/cli/meguri.mjs に書き出す"
+depends = ["setup"]
+run = "bun packages/cli/build.ts dist/cli"
+
 [tasks.page]
 description = "図のファイルを、Claude や Codex のアプリで見られる 1 つの HTML にする: mise run page <図のファイル> <書き出す先.html>"
 depends = ["setup"]

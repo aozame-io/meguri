@@ -13,6 +13,7 @@ import {
 import { isPicture } from '../picture';
 import { LEANINGS } from '../routing';
 import { nameOfWay } from '../shapes/wayForm';
+import type { Direction } from '../written/sketch';
 import { isDataName } from './about';
 import { readBody } from './bodies';
 import { readChart } from './charts';
@@ -28,11 +29,14 @@ import { readFilm } from './films';
 import { readMeasures } from './handover';
 import { readJump } from './jumps';
 import { readKits } from './kits';
+import { TYPE, VERSION } from './ownForm';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
 import { readFolder } from './pageFolder';
 import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
+import { placed } from './placing';
+import { readSize, wholeThing, withLineIds, type Unplaced } from './rough';
 import { readApart } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
@@ -55,14 +59,6 @@ import {
   wrong,
 } from './values';
 import { readWay } from './ways';
-
-/** What the first line of a file says it is. */
-export const TYPE = 'meguri';
-/**
- * Raised when a file is written that this version would read wrongly. What was written before is then changed into the
- * new form as it is opened, one version after the other.
- */
-export const VERSION = 1;
 
 const end: Read<End> = (value, at) => {
   const { get } = partsOf(value, at);
@@ -115,9 +111,11 @@ const pictureOf =
     return pictures[name];
   };
 
+/** With `unplaced`, a thing may be told in short, and a shape without a place is put in there. */
 const thing =
-  (image: Read<string | undefined>): Read<Thing> =>
-  (value, at) => {
+  (image: Read<string | undefined>, unplaced?: Unplaced): Read<Thing> =>
+  (told, at) => {
+    const value = unplaced === undefined ? told : wholeThing(told);
     const { need, get } = partsOf(value, at);
     const kind = need('kind', oneOf('layer', 'shape', 'line'));
     const common = {
@@ -174,14 +172,15 @@ const thing =
       };
     }
     const way = get('way', readWay, undefined);
-    return {
+    const isPlaced = unplaced === undefined || get('box', isBox, false);
+    const made: Thing = {
       ...common,
       ...looks,
       kind,
       // The points say what the outline is
       ...(way === undefined ? { shape: need('shape', string) } : { shape: nameOfWay(way), way }),
       component: get('component', readComponent, undefined),
-      box: need('box', box),
+      box: isPlaced ? need('box', box) : { x: 0, y: 0, width: 0, height: 0 },
       rotation: get('rotation', number, 0),
       flipX: get('flipX', flag, false),
       flipY: get('flipY', flag, false),
@@ -198,17 +197,21 @@ const thing =
       ...readArranged(value, at),
       ports: get('ports', maybe(list(point)), undefined),
     };
+    if (!isPlaced) unplaced.set(made, need('box', readSize));
+    return made;
   };
+/** What is no list is refused when it is read as a box. */
+const isBox: Read<boolean> = (value) => !Array.isArray(value) || value.length !== 2;
 
 const page =
-  (image: Read<string | undefined>): Read<Page> =>
+  (image: Read<string | undefined>, unplaced?: Unplaced): Read<Page> =>
   (value, at) => {
     const { need, get } = partsOf(value, at);
     return {
       id: need('id', string),
       name: need('name', string),
       folder: get('folder', readFolder, undefined),
-      things: need('things', list(thing(image))),
+      things: need('things', list(thing(image, unplaced))),
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),
       background: get('background', color, undefined),
@@ -223,6 +226,17 @@ const page =
       backdrop: get('backdrop', readBackdrop(still(image)), undefined),
       kept: get('drawio', keptPage, undefined),
     };
+  };
+
+/** Which way what has no place yet goes on from what leads to it. It is only read: once saved, all of it has a place. */
+const readWayOn = oneOf('down', 'right', 'up', 'left');
+const ownPage =
+  (image: Read<string | undefined>): Read<Page> =>
+  (value, at) => {
+    const unplaced: Unplaced = new Map();
+    const way = partsOf(value, at).get<Direction | undefined>('arrange', readWayOn, undefined);
+    const read = soundPage(withLineIds(page(image, unplaced)(value, at), way));
+    return placed(read, unplaced, way ?? 'down');
   };
 
 /** A thing, and a page, with the pictures in it as they are. */
@@ -248,7 +262,7 @@ export function readOwn(file: unknown): Diagram {
     throw new DiagramError('the drawing was made by a later version', { isNewer: true });
   if (version !== VERSION) throw wrong('version', String(VERSION));
   const image = pictureOf(get('pictures', record(picture), {}));
-  const pages = need('pages', list(page(image))).map(soundPage);
+  const pages = need('pages', list(ownPage(image)));
   if (pages.length === 0) throw wrong('pages', 'a list of at least one page');
   const styles = get('styles', readStyles, undefined);
   const kits = get('kits', readKits(thing(image)), undefined);

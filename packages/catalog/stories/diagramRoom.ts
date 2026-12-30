@@ -1,6 +1,7 @@
 /** What the story of long texts does. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
 
 /** Lets the text of the second card have one line more. */
@@ -21,4 +22,20 @@ export async function giveLines({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.clear(field);
   await userEvent.type(field, '3{Enter}');
   await waitFor(() => expect(within(drawing).getByText(/…$/u).textContent).not.toBe(before));
+}
+
+/** Shows the figures of the last card in small capitals too, and thicker. */
+export async function giveForms(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(4)(steps);
+  canvas.getByRole('application', { name: 'Drawing' }).focus();
+  await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}');
+  await openFormat(canvas, userEvent);
+  const text = within(await canvas.findByRole('region', { name: 'Text' }));
+  const small = await text.findByRole('checkbox', { name: 'Small capitals' });
+  await expect(text.getByRole('checkbox', { name: 'Figures of one width' })).toBeChecked();
+  await userEvent.click(small);
+  await waitFor(() => expect(small).toBeChecked());
+  await userEvent.selectOptions(text.getByRole('combobox', { name: 'Weight' }), 'Bold');
+  small.scrollIntoView();
 }

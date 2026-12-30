@@ -3,7 +3,7 @@ import type { Box, Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import { SIGN_GAP } from '../lists';
 import type { RichText, Run, TextLook } from '../model';
-import { isVertical, lettersLines } from '../textFlow';
+import { fontStyle, isOwnUnderline, isVertical, lettersLines } from '../textFlow';
 import { gridMarks } from './columns';
 import { broken, dropOf, familyOf, sizeOf, type Measure } from './text';
 import { heightOf, isTab, type TextLine } from './textLines';
@@ -14,11 +14,11 @@ import { asAcross, boxAcross, turnedDown, uprightAt, withUpright } from './verti
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
 
 const isUnder = (run: Run, look: TextLook): boolean => run.underline ?? look.underline;
-/** The plain lines. One of another kind is drawn by itself: see underlines.ts. */
+/** The lines that fonts have. One of another kind is drawn by itself: see underlines.ts. */
 const decoration = (run: Run, look: TextLook): string | undefined =>
   lettersLines(
     {
-      underline: look.underlineAs === undefined && isUnder(run, look),
+      underline: !isOwnUnderline(look) && isUnder(run, look),
       strike: run.strike ?? look.strike,
     },
     {},
@@ -44,9 +44,10 @@ const pieceMark = (run: Run, text: string, look: TextLook, dy = 0): Mark =>
 const lettersOf = (look: TextLook): Mark['attrs'] => ({
   'font-family': familyOf(look.family),
   'font-size': look.size,
-  'font-weight': look.bold ? 'bold' : undefined,
+  'font-weight': look.bold ? 'bold' : look.weight,
   'font-style': look.italic ? 'italic' : undefined,
   'letter-spacing': look.letterSpacing === 0 ? undefined : look.letterSpacing,
+  style: fontStyle(look),
   fill: look.color,
   'xml:space': 'preserve',
 });
@@ -102,15 +103,14 @@ function backsOf({ pieces }: TextLine, look: TextLook, left: number, base: numbe
   });
 }
 function undersOf({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
-  const { underlineAs } = look;
-  if (underlineAs === undefined) return [];
+  if (!isOwnUnderline(look)) return [];
   let x = left;
   return pieces.flatMap(({ run, width, size, formula }) => {
     const at = x;
     x += width;
     if (formula !== undefined || width === 0 || !isUnder(run, look)) return [];
     const below = { x: at, base: base + dropOf(run, look), width };
-    return [underline(underlineAs, below, size, run.color ?? look.color)];
+    return [underline(look, below, size, run.color ?? look.color)];
   });
 }
 function lettersMark(

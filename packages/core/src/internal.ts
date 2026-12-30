@@ -2,7 +2,7 @@
  * What the editor (`meguri`) needs besides what everyone may use (`index.ts`). It changes without notice: the two are
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
-export { mark, svgText } from './canvas/marks';
+export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
 export { copyName } from './catalog/copy';
 export { codeOf, partWith } from './catalog/source';
@@ -18,6 +18,8 @@ export {
 export { optionOf, takenBy } from './catalog/read';
 export { fitsAddress, isNarrow } from './catalog/values';
 export { measuring } from './draw/text';
+export { UNDERLINE } from './draw/underlines';
+export { soundAxes, soundForms } from './textFlow';
 export { isScribed } from './written/scribe';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';
