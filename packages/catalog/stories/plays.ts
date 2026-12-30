@@ -1,6 +1,7 @@
 import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
+import { drawBranches } from './diagramBranching';
 import { changeCards } from './diagramCards';
 import { orderTwo, writeSum } from './diagramCart';
 import { changePart } from './diagramCatalog';
@@ -173,6 +174,7 @@ export const plays = {
   ringShape,
   paintWave,
   rubOut,
+  drawBranches,
   buildForms,
   fillBetween,
   scrollShop,

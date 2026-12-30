@@ -62,6 +62,12 @@ export const FillingBetween: Story = {
   play: inEnglish(plays.fillBetween),
 };
 
+/** While the points of a shape are shown, the pen adds lines to it. Where they meet, their points move together. */
+export const Branches: Story = {
+  args: { label: 'New drawing', defaultDiagram: samples.empty },
+  play: inEnglish(plays.drawBranches),
+};
+
 /** A stroke over the pieces that shapes cut each other into makes one shape of them. */
 export const BuildingShapes: Story = {
   args: { label: 'New drawing', defaultDiagram: samples.empty },

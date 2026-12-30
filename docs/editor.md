@@ -884,6 +884,8 @@ Double-click the form to change it, or press “Edit points” in the format pan
 - Press a point with Alt, or double-click it, to turn a corner into a round point and back.
 - Press more points with Shift, pull a frame around them, or press Ctrl+A or ⌘A for all. A drag of one of them, the arrow
   keys and Delete are for all that are chosen.
+- P takes the pen, and what it draws now belongs to the form. Begin at one of its points to let a line branch off there, and end at another
+  to join them. Points at the same spot move together. A filled form is open then, and fills each of its lines from the end to the beginning.
 - Delete takes the chosen point away. Esc or a press elsewhere ends it.
 - “Cut here” in the panel opens a closed form at the chosen point, and makes two shapes of an open one. Choose several
   open ones and press “Join the ends” to make one of them, joined where they are the closest.
