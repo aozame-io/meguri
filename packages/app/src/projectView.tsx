@@ -107,7 +107,18 @@ export function ProjectView({ language, title, folder, session }: ProjectViewPro
             />
             <TabPanel tabs={tabs} selected={view}>
               <div className={s['view']}>
-                {view === 'progress' ? <Progress project={project} words={words} /> : null}
+                {view === 'progress' ? (
+                  <Progress
+                    project={project}
+                    words={words}
+                    onOpen={openAt}
+                    fileOf={(path) => {
+                      const handle = opened?.handles.get(path);
+                      return handle?.isCopy === true ? undefined : handle;
+                    }}
+                    onChanged={() => setTurn((times) => times + 1)}
+                  />
+                ) : null}
                 {view === 'mend' ? (
                   <ToMend project={project} words={words} onOpen={openAt} />
                 ) : null}

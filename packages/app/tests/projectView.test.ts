@@ -105,3 +105,74 @@ test('a folder that is none yet can be made one', async () => {
   await waitFor(() => all('[role="tab"]').length === 4);
   expect(one('h1').textContent).toBe('Stock');
 });
+
+const WBS = '番号,工程,作業,予定開始,予定終了\r\n"WBS-001",製造,"作る, 直す",2027/2/1,2027/2/3\r\n';
+const barNow = (): string | null | undefined =>
+  all('button[data-fixed]')[0]?.getAttribute('aria-label');
+const chartOf = async (text = WBS) => {
+  const wbs = fakeFile('WBS.csv', text);
+  await opened([fakeFile('プロジェクト.md', '# 在庫\n'), wbs]);
+  await waitFor(() => all('button[data-fixed]').length > 0);
+  return wbs;
+};
+const press = async (key: string, shiftKey = false): Promise<void> => {
+  one('button[data-fixed]').dispatchEvent(
+    new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }),
+  );
+  await flush();
+};
+test('a bar moves the days of its task in the table, and back again', async () => {
+  const wbs = await chartOf();
+  await press('ArrowRight');
+  await press('ArrowRight', true);
+  expect(barNow()).toBe('WBS-001 作る, 直す 2027-02-02 – 2027-02-05');
+  expect(wbs.text).toBe(WBS);
+  one('button[data-fixed]').click();
+  await waitFor(() => wbs.text !== WBS);
+  expect(wbs.text).toBe(
+    WBS.replace('"WBS-001"', 'WBS-001').replace('2/1,2027/2/3', '2/2,2027/2/5'),
+  );
+  await waitFor(() => all('button').some(({ textContent }) => textContent === 'Take it back'));
+  all('button')
+    .find(({ textContent }) => textContent === 'Take it back')
+    ?.click();
+  await waitFor(() => wbs.text.includes('2027/2/1,2027/2/3'));
+});
+test('Escape leaves the days as they were, and a task keeps one day', async () => {
+  const wbs = await chartOf();
+  await press('ArrowRight');
+  await press('Escape');
+  expect(barNow()).toContain('2027-02-01 – 2027-02-03');
+  await Array.from({ length: 5 }).reduce<Promise<void>>(async (before) => {
+    await before;
+    await press('ArrowLeft', true);
+  }, Promise.resolve());
+  expect(barNow()).toContain('2027-02-01 – 2027-02-01');
+  expect(wbs.text).toBe(WBS);
+});
+test('days that another program changed are not written over', async () => {
+  const wbs = await chartOf();
+  wbs.text = WBS.replace('2027/2/3', '2027/2/9');
+  wbs.changed += 1;
+  await press('ArrowRight');
+  one('button[data-fixed]').click();
+  await waitFor(() => all('[role="alert"]').length > 0);
+  expect(one('[role="alert"]').textContent).toContain('something else by now');
+  await waitFor(() => barNow()?.includes('2027-02-09') === true);
+  expect(wbs.text).toContain('2027/2/1,2027/2/9');
+});
+test('nothing is written without a yes, and a copy cannot be written at all', async () => {
+  const wbs = await chartOf();
+  wbs.allowed = 'denied';
+  await press('ArrowRight');
+  one('button[data-fixed]').click();
+  await waitFor(() => all('[role="alert"]').length > 0);
+  expect(wbs.text).toBe(WBS);
+  expect(barNow()).toContain('2027-02-01');
+  clear();
+  const copy = Object.assign(fakeFile('WBS.csv', WBS), { isCopy: true as const });
+  await opened([fakeFile('プロジェクト.md', '# 在庫\n'), copy]);
+  await waitFor(() => all('button[data-fixed="true"]').length > 0);
+  await press('ArrowRight');
+  expect(barNow()).toContain('2027-02-01');
+});

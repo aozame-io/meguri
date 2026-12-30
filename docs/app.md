@@ -93,7 +93,7 @@ A PDF or a picture is only shown, not changed. “Open” also takes a single PD
 
 Each requirement, design and test has a number and says what it comes from: a row in a table, or a heading such as `## BD-001 注文画面` with a line `元: REQ-001` below it. One that is given up stays, with `状態: 取り下げ`: in its row, or in a line below its heading. From that, the app shows:
 
-- how far each step is, compared with what was planned by today, and the tasks as a Gantt chart
+- how far each step is, compared with what was planned by today, and the tasks as a Gantt chart. Pull a bar to move its task, or one of its ends for only that day: it is written into the row in `WBS.csv`. With the keyboard, go to a bar, press the left and right arrow keys, with Shift for the last day alone, and then Enter. No other task moves with it. Only Chrome and Edge can write into the file
 - what has to be put right: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing
 - what was made of each requirement, up to the tests and their results
 - how many tests went well, and how many bugs they found

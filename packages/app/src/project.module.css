@@ -86,6 +86,67 @@
   display: block;
 }
 
+/* In sight wherever the chart is scrolled to */
+.said {
+  position: sticky;
+  inset-block-end: 0;
+}
+
+/* As wide as the drawing: the bars lie over it by its measures, whatever is scrolled */
+.paper {
+  position: relative;
+  width: max-content;
+}
+
+/* Over the bar that is drawn */
+.bar {
+  position: absolute;
+  padding: 0;
+  touch-action: none;
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: var(--najimu-radius-s);
+}
+
+.bar[data-fixed="true"] {
+  touch-action: auto;
+  cursor: pointer;
+}
+
+.bar[data-side="from"],
+.bar[data-side="to"] {
+  cursor: ew-resize;
+}
+
+.bar:hover,
+.bar[data-moved="true"] {
+  outline: 2px solid var(--najimu-accent);
+}
+
+.bar:focus-visible {
+  outline: 3px solid var(--najimu-accent);
+  outline-offset: 1px;
+}
+
+.bar[data-moved="true"] {
+  z-index: var(--najimu-layer-raised);
+  background: color-mix(in srgb, var(--najimu-accent) 25%, transparent);
+}
+
+.days {
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  inset-inline-start: 0;
+  padding: 0 var(--najimu-space-xs);
+  font-family: var(--najimu-font);
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-surface);
+  white-space: nowrap;
+  background: var(--najimu-text);
+  border-radius: var(--najimu-radius-s);
+}
+
 /* The letters of the screen around it, over the family that is written on each text of the drawing. */
 .chart :is(text, tspan) {
   font-family: var(--najimu-font);
