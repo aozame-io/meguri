@@ -13,12 +13,13 @@
 }
 
 .under {
-  /* What is raised in the editor stays below the history */
-  isolation: isolate;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
+
+  /* What is raised in the editor stays below the history */
+  isolation: isolate;
 }
 
 .head {
