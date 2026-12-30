@@ -11,7 +11,7 @@ import { BROUGHT } from '../core/pack';
 import core from '../core/package.json' with { type: 'json' };
 import { buildDiagram } from './build';
 import own from './package.json' with { type: 'json' };
-import { FRAMEWORKS, SOURCES, type Framework } from './shared';
+import { FRAMEWORKS, type Framework } from './shared';
 
 const HERE = import.meta.dir;
 
@@ -35,10 +35,7 @@ async function typesFor(framework: Framework, ...entries: string[]): Promise<Map
     files: [join(HERE, '../../types/assets.d.ts')],
   });
   return new Map(
-    Array.from(written, ([path, text]) => [
-      path,
-      text.replaceAll('#jsx/', `${SOURCES[framework]}/`),
-    ]),
+    Array.from(written, ([path, text]) => [path, text.replaceAll('#jsx/', `${framework}/`)]),
   );
 }
 
@@ -52,16 +49,14 @@ const fitting = (tested: string): string => (tested.includes('-') ? tested : `^$
 const entry = (framework: Framework): Record<string, string> => {
   const styled = `./${framework}/index.js`;
   const server = `./${framework}.server.js`;
-  const bundled = { module: styled };
   return {
     types: `./types/${framework}/index.d.ts`,
     ...(framework === 'react' ? { 'react-server': styled } : {}),
-    ...(framework === 'hono' ? {} : bundled),
+    module: styled,
     ...Object.fromEntries(
       ['workerd', 'worker', 'edge-light', 'deno', 'bun', 'node'].map((name) => [name, server]),
     ),
     browser: styled,
-    ...bundled,
     default: server,
   };
 };

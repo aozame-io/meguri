@@ -113,12 +113,8 @@ run = ["arbitre", "zizmor --offline --min-severity=low .github/workflows .github
 [tasks.typecheck]
 description = "型チェック（bun check）"
 depends = ["setup"]
-# エディターは 3 つのフレームワークで見る。ルートの tsconfig は Preact
-run = [
-  "bun check --no-script -p .",
-  "bun check --no-script -p packages/meguri/tsconfig.react.json",
-  "bun check --no-script -p packages/meguri/tsconfig.hono.json",
-]
+# エディターは 2 つのフレームワークで見る。ルートの tsconfig は Preact
+run = ["bun check --no-script -p .", "bun check --no-script -p packages/meguri/tsconfig.react.json"]
 
 # --- テスト --------------------------------------------------------------------
 
@@ -217,7 +213,7 @@ run = [
 ]
 
 [tasks."test:packed"]
-description = "固めた 3 つを空のプロジェクトに入れ、React・Preact・hono のアプリと soroe のカタログが作れるか確かめる（npm に届くこと）"
+description = "固めた 3 つを空のプロジェクトに入れ、React・Preact のアプリと soroe のカタログが作れるか確かめる（npm に届くこと）"
 depends = ["pack"]
 run = "bun scripts/tryPacked.ts"
 

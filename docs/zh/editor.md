@@ -1589,7 +1589,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 
 ## 在服务器上
 
-用打包工具构建应用时，样式会随编辑器一起加入。如果用 hono/jsx 在服务器上绘制页面而没有处理 CSS 的打包工具，请在页面上放一次 `<DiagramStyles />`。不构建的页面请在 `@najimu/ui/styles.css` 之后引入 `meguri/styles.css`。
+用打包工具构建应用时，样式会随编辑器一起加入。不构建的页面请在 `@najimu/ui/styles.css` 之后引入 `meguri/styles.css`。
 
 ## 尚未提供
 
