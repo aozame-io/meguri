@@ -56,18 +56,40 @@ function boxesOf(all: Shade[]): Shade[][] {
   return boxes.map((box) => box.shades);
 }
 
+/** The number of the color that is the least away from the middle of a key. */
+function nearestOf(table: Uint8Array, count: number, key: number): number {
+  const red = ((key >> 10) & 0x1f) * 8 + 4;
+  const green = ((key >> 5) & 0x1f) * 8 + 4;
+  const blue = (key & 0x1f) * 8 + 4;
+  let best = 0;
+  let least = Infinity;
+  // oxlint-disable-next-line no-restricted-syntax -- eight million times for each file
+  for (let number = 0; number < count; number += 1) {
+    const [r, g, b] = [number * 3, number * 3 + 1, number * 3 + 2];
+    const away =
+      (red - (table[r] ?? 0)) ** 2 + (green - (table[g] ?? 0)) ** 2 + (blue - (table[b] ?? 0)) ** 2;
+    if (away < least) {
+      best = number;
+      least = away;
+    }
+  }
+  return best;
+}
+
 /** The colors for pictures of dots, each with red in its lowest byte. */
 export function colorsOf(pictures: readonly Uint32Array[]): Colors {
   const counts = new Uint32Array(KEYS);
   const sums = new Float64Array(KEYS * 3);
   pictures.forEach((picture) => {
-    picture.forEach((pixel) => {
+    // oxlint-disable-next-line no-restricted-syntax -- a million dots and more, for which a call each takes ten times as long
+    for (let i = 0; i < picture.length; i += 1) {
+      const pixel = picture[i] ?? 0;
       const key = keyOf(pixel);
       counts[key] = (counts[key] ?? 0) + 1;
       sums[key * 3] = (sums[key * 3] ?? 0) + (pixel & 0xff);
       sums[key * 3 + 1] = (sums[key * 3 + 1] ?? 0) + ((pixel >> 8) & 0xff);
       sums[key * 3 + 2] = (sums[key * 3 + 2] ?? 0) + ((pixel >> 16) & 0xff);
-    });
+    }
   });
   const shades = [...counts.entries()].flatMap(([key, count]): Shade[] =>
     count === 0
@@ -77,23 +99,16 @@ export function colorsOf(pictures: readonly Uint32Array[]): Colors {
   const table = new Uint8Array(256 * 3);
   const numberOf = new Uint8Array(KEYS);
   const boxes = shades.length === 0 ? [] : boxesOf(shades);
-  const middles = boxes.map((box, number) => {
+  boxes.forEach((box, number) => {
     const all = countOf(box);
     const rgb = [0, 1, 2].map((by) =>
       Math.round(box.reduce((sum, one) => sum + (one.rgb[by] ?? 0) * one.count, 0) / all),
     );
     table.set(rgb, number * 3);
-    return rgb;
   });
   // Also for the colors that these pictures do not have, as a later one may
   numberOf.forEach((_, key) => {
-    const rgb = [(key >> 10) & 0x1f, (key >> 5) & 0x1f, key & 0x1f].map((five) => five * 8 + 4);
-    let [best, least] = [0, Infinity];
-    middles.forEach((middle, number) => {
-      const away = rgb.reduce((sum, value, by) => sum + (value - (middle[by] ?? 0)) ** 2, 0);
-      if (away < least) [best, least] = [number, away];
-    });
-    numberOf[key] = best;
+    numberOf[key] = nearestOf(table, boxes.length, key);
   });
   boxes.forEach((box, number) => {
     box.forEach(({ key }) => {
