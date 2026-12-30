@@ -43,6 +43,8 @@ export type DiagramEditorProps = {
   diagram?: Diagram;
   /** The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back. */
   follows?: boolean;
+  /** The row that is chosen first where the page is a table, such as one that was looked for: from 0, the names of the columns count too. */
+  tableRow?: number | undefined;
   /** The drawing to begin with, when the editor keeps it itself. */
   defaultDiagram?: Diagram;
   /** An edit was made: once for each step that can be undone, not while something is dragged. */

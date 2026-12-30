@@ -98,7 +98,7 @@ Each requirement, design and test has a number and says what it comes from: a ro
 - what was made of each requirement, up to the tests and their results
 - how many tests went well, and how many bugs they found
 
-A step that nobody has begun is not told as a gap. The view is only read; it shows changes to the files when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
+A step that nobody has begun is not told as a gap. Press a number or a place to open its file; a table opens with that row chosen, so that you can put it right and save. Changes by other programs show when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
 
 ## Files of SQL and Mermaid
 

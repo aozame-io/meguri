@@ -67,7 +67,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     saved = diagram;
     place = from;
     const kept = shelf === undefined ? false : undefined;
-    const plain = { name: undefined, kept, fromLink: false, question: undefined };
+    const plain = { name: undefined, kept, fromLink: false, question: undefined, row: undefined };
     const seen = { atList: false, failed: undefined, ...UNCOVERED, ...UNTOUCHED };
     set({ opened: diagram, ...plain, ...seen, ...next });
   };
@@ -97,7 +97,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     const name = file.name === '' ? undefined : file.name;
     const first = { diagram, name, time: file.file.lastModified };
     slot?.take({ ...own, letGo, first, isCopy: at === undefined });
-    show(diagram, { name, fromLink: file.fromLink === true }, at);
+    show(diagram, { name, fromLink: file.fromLink === true, row: file.row }, at);
     // One that is only a copy, or a picture, comes into the list with its first change
     if (at !== undefined) await keep();
   };
@@ -259,7 +259,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
         await keep();
       },
     }),
-    launch: (handle) => void leaving(() => void openFrom(() => readHandle(handle))),
+    launch: (handle, row) => void leaving(() => void openFrom(() => readHandle(handle, row))),
     follow: (hash) => leaving(() => openFrom(() => readLink(hash))),
     saveAs,
     save,

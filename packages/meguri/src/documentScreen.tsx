@@ -31,6 +31,8 @@ export type DocumentScreenProps = Pick<
   stage: Stage;
   words: DiagramWords;
   view: DocumentView;
+  /** The row of a table to begin at. */
+  tableRow?: number | undefined;
 };
 
 type ViewSwitchProps = { words: DiagramWords; view: DocumentView };

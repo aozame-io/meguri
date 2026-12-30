@@ -38,6 +38,8 @@ export type State = {
   readonly inFile: boolean;
   /** Whether the app has it, so that nobody has to save it. Missing until it was tried. */
   readonly kept: boolean | undefined;
+  /** The row of a table that it was opened for, from 0. */
+  readonly row: number | undefined;
   /** Whether it came with a link (link.ts). It is a copy, and with the first change one of the drawings of the app. */
   readonly fromLink: boolean;
   /** Its id in the list. Missing for a new one with nothing in it, and while the list is shown. */
@@ -65,6 +67,7 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   isMore: false,
   inFile: false,
   kept,
+  row: undefined,
   fromLink: false,
   current: undefined,
   atList: false,
@@ -95,8 +98,8 @@ export type Session = {
   readVersion: (key: string) => Promise<Diagram>;
   /** The drawing is as it was then. How it is now comes into the history. */
   restore: (diagram: Diagram) => Promise<void>;
-  /** Opens the file the app was started with. */
-  launch: (handle: FileHandle) => void;
+  /** Opens the file the app was started with, or one that was found. `row`: the one to go to in a table. */
+  launch: (handle: FileHandle, row?: number) => void;
   /** Opens the drawing of a link, by what is behind its `#`. Ends when it is there, or when the reader is asked something. */
   follow: (hash: string) => Promise<void>;
   save: () => Promise<void>;
