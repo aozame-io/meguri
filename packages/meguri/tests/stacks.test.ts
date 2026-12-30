@@ -167,7 +167,7 @@ test('the panel says to which sides a shape in a plain container holds', async (
   await choose('Hold up and down', 'both');
   expect(shape(editor.now(), 'a').anchors).toEqual({ x: 'end', y: 'both' });
   await press(thing('frame'), 10, 150);
-  const field = all('aside label')
+  const field = all('aside[aria-label="Format"] label')
     .find((el) => el.textContent.startsWith('Width'))
     ?.querySelector('input');
   if (!field) throw new Error('no width');

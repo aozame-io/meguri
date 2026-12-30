@@ -52,8 +52,12 @@ export async function tabThrough(view: Bun.WebView): Promise<string[]> {
   }
 }
 
-/** An editor has at least so many, and a drawing in a page of the app fewer. A picture of a drawing has nothing to press, and so no place to stop at. */
-const LEAST_STOPS = `document.querySelector('[role="application"]') === null ? 0 : document.querySelector('.meguri-room') === null ? 10 : 5`;
+/** An editor has at least so many, and a drawing in a page of the app or under its text fewer. A picture of a drawing has nothing to press, and so no place to stop at. */
+const LEAST_STOPS = `(() => {
+  const drawing = document.querySelector('[role="application"]');
+  if (drawing === null) return 0;
+  return document.querySelector('.meguri-room') === null && drawing.closest('[inert]') === null ? 10 : 5;
+})()`;
 
 async function tabOn(view: Bun.WebView): Promise<string[]> {
   const least = await view.evaluate<number>(LEAST_STOPS);

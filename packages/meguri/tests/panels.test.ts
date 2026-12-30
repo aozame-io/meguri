@@ -32,7 +32,10 @@ beforeAll(async () => {
 afterEach(clear);
 
 const field = (label: string): HTMLInputElement | HTMLSelectElement => {
-  const rows = all('label').filter((el) => el.textContent.startsWith(label));
+  // The windows of the lists have fields too, which nobody sees while they are closed
+  const rows = all('label').filter(
+    (el) => el.closest('dialog:not([open])') === null && el.textContent.startsWith(label),
+  );
   // “Width” is not “Width by”
   const row = rows.find((el) => el.firstElementChild?.textContent === label) ?? rows[0];
   const found = row?.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');

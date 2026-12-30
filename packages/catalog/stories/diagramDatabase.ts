@@ -1,7 +1,7 @@
 /** What the story of the tables of a database does. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import { openFormat, type Steps } from './diagramPanels';
+import { opened, openFormat, type Steps } from './diagramPanels';
 
 /** Chooses a column in the panel, and lets it refer to another table. */
 export async function referToMember({ canvas, userEvent }: Steps): Promise<void> {
@@ -125,4 +125,9 @@ export async function giveMeaning({ canvas, userEvent }: Steps): Promise<void> {
   // A line brings the column that it needs
   await waitFor(() => expect(drawing).toHaveTextContent('customer_id'));
   await expect(drawing).toHaveTextContent('Later: coupons?');
+  // The tables bring an auto layout, whose part opens by itself
+  const heading = await canvas.findByRole('heading', { name: 'Auto layout' });
+  const layout = heading.closest('details');
+  await waitFor(() => expect(layout).toHaveAttribute('open'));
+  await opened(layout);
 }
