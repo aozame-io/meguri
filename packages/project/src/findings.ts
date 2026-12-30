@@ -38,6 +38,14 @@ const find = (
     const said = about(item);
     return said === undefined ? [] : [{ kind, item, about: said }];
   });
+/** One at an address is not looked for. A folder is there when a file is in it. */
+function isThere(document: string, paths: ReadonlySet<string>): boolean {
+  if (/^https?:/iu.test(document)) return true;
+  const path = document.normalize('NFC').replaceAll('\\', '/').replace(/^\.\//u, '');
+  return (
+    paths.has(path) || [...paths].some((one) => one.startsWith(`${path.replace(/\/$/u, '')}/`))
+  );
+}
 const whether = (is: boolean): string | undefined => (is ? '' : undefined);
 const listed = (ids: readonly string[]): string | undefined =>
   ids.length === 0 ? undefined : ids.join(', ');
@@ -53,7 +61,7 @@ export function findingsOf(project: Project): readonly ProjectFinding[] {
   const named = new Set(live.flatMap(({ kind, from }) => from.map((id) => `${kind} ${id}`)));
   const requirements = traces.map(({ requirement }) => requirement);
   const below = new Map(traces.map(({ requirement, found }) => [requirement.id, found]));
-  const byTask = new Map(tasks.map((task) => [task.item.id, task]));
+  const byTask = new Map(tasks.map((task) => [task.item, task]));
   const work = tasks.map(({ item }) => item);
   return [
     ...find('double', items, (item) => {
@@ -95,12 +103,12 @@ export function findingsOf(project: Project): readonly ProjectFinding[] {
         ),
       ),
     ),
-    ...find('lateTask', work, ({ id }) => {
-      const { to, done = 1 } = byTask.get(id) ?? {};
+    ...find('lateTask', work, (item) => {
+      const { to, done = 1 } = byTask.get(item) ?? {};
       return to !== undefined && to < day && done < 1 ? to : undefined;
     }),
-    ...find('lateStart', work, ({ id }) => {
-      const { from, to, began, done = 1 } = byTask.get(id) ?? {};
+    ...find('lateStart', work, (item) => {
+      const { from, to, began, done = 1 } = byTask.get(item) ?? {};
       const isLate = from !== undefined && from < day && (to === undefined || to >= day);
       return isLate && began === undefined && done === 0 ? from : undefined;
     }),
@@ -108,9 +116,9 @@ export function findingsOf(project: Project): readonly ProjectFinding[] {
       const until = dayIn(item.row?.at('期限') ?? '');
       return until !== undefined && until < day && !isSettled(item) ? until : undefined;
     }),
-    ...find('noDocument', work, ({ id }) => {
-      const { document = '', done = 0 } = byTask.get(id) ?? {};
-      return document !== '' && done === 1 && !paths.has(document) ? document : undefined;
+    ...find('noDocument', work, (item) => {
+      const { document = '', done = 0 } = byTask.get(item) ?? {};
+      return document !== '' && done === 1 && !isThere(document, paths) ? document : undefined;
     }),
   ];
 }
