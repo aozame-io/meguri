@@ -9,6 +9,7 @@ import { App } from './app';
 import { wasOpen } from './kept';
 import { watchKeyboard } from './keyboard';
 import { hasDrawing } from './link';
+import { watchOutside } from './outside';
 import { isAppleTouch } from './platform';
 import { createSession } from './session';
 import { keptShelf } from './shelf';
@@ -35,5 +36,6 @@ addEventListener('hashchange', () => void follow());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') void session.keep();
 });
+watchOutside(() => session.look());
 watchKeyboard(document.documentElement);
 if (root !== null) render(jsx(App, { language, words, session, shelf, pwa }), root);

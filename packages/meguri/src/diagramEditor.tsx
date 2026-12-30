@@ -21,6 +21,7 @@ import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import { filesOf, type ClickEvent, type FieldEvent } from './events';
 import { HtmlLeft, type LeftOut } from './htmlPart';
+import { show } from './opening';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
 import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
@@ -136,8 +137,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;
     now.shown = diagram;
-    stage.editor.open(diagram);
-    stage.commands.fit();
+    show(stage, diagram, now.props.follows);
   }, [stage, diagram]);
 
   // Another check may find something else in the same drawing
@@ -151,8 +151,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const next = await openedFile(file);
     setFailed(typeof next === 'string' ? next : undefined);
     if (typeof next === 'string') return;
-    stage.editor.open(next);
-    stage.commands.fit();
+    show(stage, next);
     const now = latestRef.current;
     now.shown = stage.editor.diagram();
     now.echoes.told(now.shown);

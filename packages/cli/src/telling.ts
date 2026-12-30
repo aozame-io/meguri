@@ -6,7 +6,7 @@ const shortOf = (text: string): string => {
   const line = text.replaceAll(/\s+/gu, ' ').trim();
   return line.length > 40 ? `${line.slice(0, 39)}…` : line;
 };
-export function naming(thing: Thing): string {
+function naming(thing: Thing): string {
   const text = shortOf(plain(thing));
   const says = text === '' ? '' : ` “${text}”`;
   if (thing.kind !== 'line') return `${thing.id}${says}`;
