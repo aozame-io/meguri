@@ -1,6 +1,6 @@
 /** Signs of value stream maps, and single ones of other kinds, that files ask for by name. Drawn by us. */
 import { box, corners, inks, lengthOf, type Form, type Params } from './form';
-import { closed, jump, line, open } from './path';
+import { closed, ellipse, jump, line, open } from './path';
 import { around, spot } from './turns';
 import { writtenForms } from './written';
 
@@ -62,6 +62,28 @@ const FORMS: Readonly<Record<string, Form>> = {
       ];
     },
   },
+  fifo_lane: {
+    isBare: true,
+    outline: box,
+    on(w, h) {
+      // Above the lane is room for a line of text
+      const top = Math.min(18, h / 2);
+      const [from, high] = [top + 4, Math.max(0, h - top - 8)];
+      return [
+        ...inks(open([0, top], [w, top]), open([0, h], [w, h])),
+        ...[
+          closed(
+            [w * 0.02, from],
+            [w * 0.28, from],
+            [w * 0.28, from + high],
+            [w * 0.02, from + high],
+          ),
+          ellipse(w * 0.35, from, w * 0.26, high),
+          closed([w * 0.69, from], [w * 0.98, from], [w * 0.835, from + high]),
+        ].map((path) => ({ path, as: 'paper' as const })),
+      ];
+    },
+  },
   timeline2: {
     isBare: true,
     outline: box,
@@ -92,18 +114,19 @@ const FORMS: Readonly<Record<string, Form>> = {
   timeline: {
     isBare: true,
     outline: box,
-    on: (w, h) =>
-      inks(
+    on(w, h) {
+      // Above the higher steps is room for a line of text
+      const top = Math.min(18, h / 2);
+      const steps = [0, 20, 70, 100, 140, 170, 220, 240].map((x) => (x / 240) * w);
+      return inks(
         open(
-          ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => {
-            const y = i % 2 === 0 ? h : 0;
-            return [
-              [(w * i) / 7, y],
-              [(w * (i + 1)) / 7, y],
-            ] as const;
+          ...steps.flatMap((x, i) => {
+            const [before, after] = i % 2 === 0 ? [top, h] : [h, top];
+            return i === 0 ? [[x, h] as const] : [[x, before] as const, [x, after] as const];
           }),
         ),
-      ),
+      );
+    },
   },
 };
 const OTHERS: Readonly<Record<string, Form>> = {
@@ -161,7 +184,6 @@ outside_sources:M 0 30L 33 2 33 30 67 2 67 30 100 2 100 100 0 100Z
 inventory_box:M 50 0L 100 100 0 100Z|M 40 45L 60 45M 50 45L 50 85M 40 85L 60 85
 operator:|+M 0 100C 0 60 100 60 100 100Z|+O 50 35 30 35
 truck_shipment:|+R 0 0 60 80|+R 60 35 40 45|*O 25 90 10 10|*O 75 90 10 10
-fifo_lane:|M 0 0L 100 0M 0 100L 100 100|+R 4 8 24 84|+O 48 50 13 42|+M 69 8L 98 8 84 92Z
 supermarket:|M 0 0L 100 0 100 100 0 100M 0 33L 100 33M 0 67L 100 67
 kaizen_lightening_burst:M 50 0L 60 22 80 6 78 28 100 26 84 44 100 56 80 64 86 90 64 78 52 100 42 78 18 92 24 66 0 62 18 46 2 26 24 28 22 6 40 22Z
 go_see_production_scheduling:|+O 22 65 22 35|+O 78 65 22 35|M 44 60C 48 50 52 50 56 60M 4 50L 20 0M 96 50L 80 0
