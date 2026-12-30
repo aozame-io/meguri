@@ -41,7 +41,7 @@ const RULES: Readonly<Record<Combine, (all: readonly boolean[]) => boolean>> = {
 };
 oracle<Input>({
   law: 'a place is in the one form that is made of several as the rule says of those',
-  authority: 'docs/editor.md "Making one shape of several"',
+  authority: 'docs/pen.md "Making one shape of several"',
   inputs: record({
     forms: someForms,
     how: constantFrom(...COMBINES),
@@ -73,7 +73,7 @@ oracle<Input>({
 
 oracle<Form[]>({
   law: 'a place in one of several forms is in exactly one of their pieces, that of the form in front there',
-  authority: 'docs/editor.md "Making one shape of several": Cut into pieces',
+  authority: 'docs/pen.md "Making one shape of several": Cut into pieces',
   inputs: someForms,
   edges: [
     [box(0, 0, 100, 100), box(50, 50, 100, 100)],
@@ -103,7 +103,7 @@ oracle<Form[]>({
 
 oracle<{ form: Form; by: number }>({
   law: 'a form is larger or smaller by as much on every side',
-  authority: 'docs/editor.md "Drawing with the pen": Grow and Shrink',
+  authority: 'docs/pen.md "Drawing with the pen": Grow and Shrink',
   inputs: record({
     form: someForms.map(([form]) => form ?? box(0, 0, 10, 10)),
     by: integer({ min: -30, max: 30 }),

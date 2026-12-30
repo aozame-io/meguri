@@ -5,7 +5,7 @@
 ## 画一画
 
 - **[编辑器](https://aozame-io.github.io/meguri/demo/editor/)**：流程图、可以点击浏览的界面，以及空白页。关闭页面后修改会消失，需要保留时请下载。
-- **[应用](https://aozame-io.github.io/meguri/app/)**：打开并保存电脑上的文件。打开过一次之后，离线也能使用。如何安装到电脑、iPhone 或 iPad，请看[绘图应用](app.md)。
+- **[应用](https://aozame-io.github.io/meguri/app/)**：打开并保存电脑上的文件。打开过一次之后，离线也能使用。如何安装到电脑、iPhone 或 iPad，请看[应用的用法](app.md)。
 
 ## 嵌入应用的示例
 

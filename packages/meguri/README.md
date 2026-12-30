@@ -61,9 +61,9 @@ The styles come with the editor when a bundler builds the app. A page without a 
 links `meguri/styles.css` after `@najimu/ui/styles.css`.
 
 [Getting started](https://github.com/aozame-io/meguri/blob/main/docs/start.md) puts it into an app in five minutes.
-The [guide](https://github.com/aozame-io/meguri/blob/main/docs/editor.md) has all of it, also in
-[Japanese](https://github.com/aozame-io/meguri/blob/main/docs/ja/editor.md) and
-[Chinese](https://github.com/aozame-io/meguri/blob/main/docs/zh/editor.md).
+The [guide](https://aozame-io.github.io/meguri/) has all of it, also in
+[Japanese](https://aozame-io.github.io/meguri/ja/) and
+[Chinese](https://aozame-io.github.io/meguri/zh/).
 
 ## Licence
 

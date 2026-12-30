@@ -1,12 +1,24 @@
 # meguri
 
-図を描いて、画面もデザインできるエディター。Web アプリに組み込むことも、[Soroe](https://github.com/aozame-io/soroe) の中で画面の試作とレビューに使うこともできるようにします。
+流れ図、システムの構成、データベース、画面を描けるアプリ。`.drawio` ファイルもそのまま開けます。無料で、アカウントは要りません。
 
-**[ガイドと、試せるエディター](https://aozame-io.github.io/meguri/ja/)**
+**[アプリを開く](https://aozame-io.github.io/meguri/app/)** ・ [はじめての図（3 分）](https://aozame-io.github.io/meguri/ja/first) ・ [ガイド](https://aozame-io.github.io/meguri/ja/)
 
-まだ npm には出していません。名前や使い方は、これから変わることがあります。
+![故障の原因を探すフローチャートを開いたアプリ](site/images/editor-light.png)
 
-## 中身
+エディターは、自分の Web アプリや [Soroe](https://github.com/aozame-io/soroe) のカタログに組み込むこともできます。まだ npm には出していません。名前や使い方は、これから変わることがあります。
+
+## ガイド
+
+| 読む人         | ページ                                                                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| はじめて使う   | [はじめての図](docs/ja/first.md)、[アプリの使い方](docs/ja/app.md)、[基本の操作](docs/ja/basics.md)                                                                                     |
+| AI と描く      | [AI と図を作る](docs/ja/ai.md)                                                                                                                                                          |
+| 組み込む開発者 | [はじめかた](docs/ja/start.md)、[エディターを組み込む](docs/ja/editor.md)、[コードで図を扱う](docs/ja/code.md)、[ワークフロー](docs/ja/workflow.md)、[フォームと承認](docs/ja/forms.md) |
+
+ほかのページの目次と、英語・中国語は[サイト](https://aozame-io.github.io/meguri/ja/)にあります。
+
+## リポジトリの中身
 
 | 場所                   | 中身                                                                                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -21,14 +33,6 @@
 | `tests/oracles`        | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験                                           |
 
 コードは [soroe の `packages/diagram`](https://github.com/aozame-io/soroe/tree/49fa2a7f/packages/diagram) から写しました。それより前の履歴は soroe にあります。
-
-## 使い方
-
-- [はじめかた: 5 分で自分のアプリに入れる](docs/ja/start.md)（[English](docs/start.md)、[简体中文](docs/zh/start.md)）。そのまま動く見本は [examples/react](examples/react)
-- [図のエディター](docs/ja/editor.md)（[English](docs/editor.md)、[简体中文](docs/zh/editor.md)）
-- [フォームと承認をアプリに組み込む](docs/ja/forms.md)（[English](docs/forms.md)、[简体中文](docs/zh/forms.md)）。使う人がドラッグで作るフォームと承認の流れを、自分の画面の中に置く
-- [アプリのワークフロー](docs/ja/workflow.md)（[English](docs/workflow.md)、[简体中文](docs/zh/workflow.md)）。承認のような流れを、図とデータの両方で扱う
-- [Mac や Windows に入れるアプリ](docs/ja/app.md)（[English](docs/app.md)、[简体中文](docs/zh/app.md)）
 
 ## 開発
 

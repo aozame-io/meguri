@@ -207,7 +207,7 @@ function act(player: Player, { does, x, y, which }: Act): void {
 
 oracle<Made>({
   law: 'whatever is pressed, one screen is in front, the others rest, and the way back leads to the first',
-  authority: 'docs/editor.md "Screen flows"',
+  authority: 'docs/screens.md "Screen flows"',
   inputs,
   edges: [],
   async check(made) {

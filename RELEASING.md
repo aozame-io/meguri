@@ -26,7 +26,7 @@
    ```
 
 5. それぞれの Settings → Publishing access で「Require two-factor authentication and disallow tokens」を選ぶ
-6. `docs/` の 3 つの言語の `editor.md` と `README.md` から「まだ npm にありません」を消す
+6. `docs/` の 3 つの言語の `start.md`、`editor.md`、`workflow.md`、`forms.md` と、`README.md` から「まだ npm にありません」を消す
 
 まだ無いパッケージを承認待ちに置くと、中身の無い `0.0.0-stage` という版だけが先に公開されます。名前はこの時点で見えます。
 

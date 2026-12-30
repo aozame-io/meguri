@@ -4,6 +4,17 @@
  */
 import type { DefaultTheme } from 'vitepress';
 
+/** 目次の並び。使う人のページが先で、コードを書く人のページは最後にまとめる。値はページの場所 */
+export const CONTENTS = [
+  { group: 'begin', pages: ['first', 'install', 'examples'] },
+  { group: 'draw', pages: ['basics', 'shapes', 'lines', 'looks', 'pen', 'arrange'] },
+  { group: 'make', pages: ['text', 'database', 'tables', 'screens', 'design', 'slides'] },
+  { group: 'share', pages: ['files', 'export', 'documents', 'review', 'ai'] },
+  { group: 'use', pages: ['start', 'editor', 'code', 'props', 'workflow', 'forms'] },
+] as const;
+
+type Page = (typeof CONTENTS)[number]['pages'][number];
+
 type Locale = {
   /** 言語メニューに出す名前 */
   label: string;
@@ -11,14 +22,12 @@ type Locale = {
   lang: string;
   description: string;
   /** 目次とヘッダー。ページの題と同じ */
-  pages: Record<'start' | 'editor' | 'workflow' | 'forms' | 'install' | 'ai' | 'examples', string>;
+  pages: Record<Page, string>;
   /** 目次の見出し */
-  groups: { use: string; look: string };
+  groups: Record<(typeof CONTENTS)[number]['group'], string>;
   nav: { guide: string; catalog: string; app: string };
   /** トップページの画面写真 */
   screenshot: { alt: string; open: string };
-  /** トップページの一番上に出す。npm に最初の版を出したら消す */
-  notice: { text: string; link: string };
   /** ページの下の文と、束ねたもののライセンスへのリンク */
   license: [message: string, link: string];
 };
@@ -26,27 +35,49 @@ type Locale = {
 export const ENGLISH: Locale = {
   label: 'English',
   lang: 'en',
-  description: 'An editor for diagrams and screens, for your own web app or as an app of its own.',
+  description:
+    'An app to draw flows, systems, databases and screens, and an editor for your own web app.',
   pages: {
-    start: 'Getting started',
-    editor: 'Diagram editor',
-    workflow: 'Workflows in your app',
-    forms: 'Forms and approvals in your app',
-    install: 'Diagram app',
-    ai: 'Drawing with an AI',
+    first: 'Your first drawing',
+    install: 'The app',
     examples: 'Examples to try',
+    basics: 'The basics',
+    shapes: 'Shapes, icons and pictures',
+    lines: 'Lines',
+    looks: 'Colors, letters and motion',
+    pen: 'Forms of your own',
+    arrange: 'Lining up and grouping',
+    text: 'From a text (Mermaid, SQL)',
+    database: 'Designing a database',
+    tables: 'Tables and charts',
+    screens: 'Screens and prototypes',
+    design: 'Components and layout',
+    slides: 'Slides and presenting',
+    files: 'Kinds of files',
+    export: 'Pictures, printing and PDF',
+    documents: 'Markdown and documents',
+    review: 'Comments and changes',
+    ai: 'Drawing with an AI',
+    start: 'Getting started',
+    editor: 'The editor in your app',
+    code: 'Drawings in code',
+    props: 'Props of the editor',
+    workflow: 'Workflows in your app',
+    forms: 'Forms and approvals',
   },
-  groups: { use: 'In your app', look: 'Without writing code' },
+  groups: {
+    begin: 'Begin',
+    draw: 'Draw',
+    make: 'What you can make',
+    share: 'Files and sharing',
+    use: 'For developers',
+  },
   nav: { guide: 'Guide', catalog: 'Catalog', app: 'Open the app' },
   screenshot: {
-    alt: 'The editor with a flowchart of an order: shapes to choose from on the left, the drawing in the middle, and its format on the right',
+    alt: 'The app with a flowchart that finds a fault: shapes to choose from on the left, the drawing in the middle, and its format on the right',
     open: 'Try it',
   },
   license: ['Released under the MIT License.', 'Licenses of what is bundled'],
-  notice: {
-    text: 'meguri is not on npm yet, so it cannot be installed into an app. You can already try it here:',
-    link: 'Examples to try',
-  },
 };
 
 export const LOCALES: Record<
@@ -60,27 +91,48 @@ export const LOCALES: Record<
     label: '日本語',
     lang: 'ja',
     description:
-      '図を描いて、画面もデザインできるエディター。自分の Web アプリに組み込むことも、アプリとして使うこともできます。',
+      '流れ図、システムの構成、データベース、画面を描けるアプリ。エディターは自分の Web アプリにも組み込めます。',
     pages: {
-      start: 'はじめかた',
-      editor: '図のエディター',
-      workflow: 'アプリのワークフロー',
-      forms: 'フォームと承認をアプリに組み込む',
-      install: '図のアプリ',
-      ai: 'AI と図を作る',
+      first: 'はじめての図',
+      install: 'アプリの使い方',
       examples: '試せる見本',
+      basics: '基本の操作',
+      shapes: '図形・アイコン・画像',
+      lines: '線',
+      looks: '色・文字・動き',
+      pen: '自由な形を描く',
+      arrange: '並べる・まとめる',
+      text: 'テキストから作る（Mermaid、SQL）',
+      database: 'データベースの設計',
+      tables: '表とグラフ',
+      screens: '画面遷移図と試作',
+      design: '部品とレイアウト',
+      slides: 'スライドと発表',
+      files: '開けるファイルと保存の形式',
+      export: '画像と印刷と PDF',
+      documents: 'Markdown と文書',
+      review: 'コメントと変わった所',
+      ai: 'AI と図を作る',
+      start: 'はじめかた',
+      editor: 'エディターを組み込む',
+      code: 'コードで図を扱う',
+      props: 'エディターの props',
+      workflow: 'アプリのワークフロー',
+      forms: 'フォームと承認',
     },
-    groups: { use: 'アプリに組み込む', look: 'コードを書かずに使う' },
+    groups: {
+      begin: 'はじめる',
+      draw: '描く',
+      make: '作れるもの',
+      share: 'ファイルと共有',
+      use: '開発者向け',
+    },
     nav: { guide: 'ガイド', catalog: 'カタログ', app: 'アプリを開く' },
     screenshot: {
-      alt: '注文の流れを描いたフローチャートを開いたエディター。左に図形の一覧、中央に図、右に書式が並ぶ',
+      alt: '故障の原因を探すフローチャートを開いたアプリ。左に図形の一覧、中央に図、右に書式が並ぶ',
       open: '試してみる',
     },
     license: ['MIT ライセンスで公開しています。', '同梱しているもののライセンス'],
-    notice: {
-      text: 'meguri はまだ npm にないので、アプリへのインストールはできません。ここで試すことはできます。',
-      link: '試せる見本',
-    },
     theme: {
       outline: { level: [2, 3], label: 'このページの内容' },
       docFooter: { prev: '前のページ', next: '次のページ' },
@@ -113,27 +165,48 @@ export const LOCALES: Record<
   zh: {
     label: '简体中文',
     lang: 'zh-CN',
-    description: '既能画图也能设计界面的编辑器，可以嵌入自己的 Web 应用，也可以作为应用使用。',
+    description: '绘制流程、系统架构、数据库和界面的应用，编辑器也可以嵌入自己的 Web 应用。',
     pages: {
+      first: '第一张图',
+      install: '应用的用法',
+      examples: '在线示例',
+      basics: '基本操作',
+      shapes: '图形、图标与图片',
+      lines: '线',
+      looks: '颜色、文字与动画',
+      pen: '绘制自由形状',
+      arrange: '排列与分组',
+      text: '从文本生成（Mermaid、SQL）',
+      database: '数据库设计',
+      tables: '表格与图表',
+      screens: '页面流程图与原型',
+      design: '组件与布局',
+      slides: '幻灯片与演示',
+      files: '文件格式',
+      export: '图片、打印与 PDF',
+      documents: 'Markdown 与文档',
+      review: '评论与更改',
+      ai: '与 AI 一起画图',
       start: '快速开始',
-      editor: '绘图编辑器',
+      editor: '嵌入编辑器',
+      code: '用代码处理图',
+      props: '编辑器的属性',
       workflow: '应用中的工作流',
       forms: '应用中的表单与审批',
-      install: '绘图应用',
-      ai: '与 AI 一起画图',
-      examples: '在线示例',
     },
-    groups: { use: '嵌入应用', look: '无需编写代码' },
+    groups: {
+      begin: '开始',
+      draw: '绘图',
+      make: '可以制作的内容',
+      share: '文件与共享',
+      use: '面向开发者',
+    },
     nav: { guide: '指南', catalog: '组件目录', app: '打开应用' },
     screenshot: {
-      alt: '编辑器中打开了一张订单流程图：左侧是图形列表，中间是图，右侧是格式',
+      alt: '应用中打开了一张查找故障的流程图：左侧是图形列表，中间是图，右侧是格式',
       open: '试一试',
     },
     license: ['基于 MIT 许可证发布。', '所含软件的许可证'],
-    notice: {
-      text: 'meguri 还没有发布到 npm，因此还不能安装到应用中。现在可以在这里试用：',
-      link: '在线示例',
-    },
     theme: {
       outline: { level: [2, 3], label: '本页内容' },
       docFooter: { prev: '上一页', next: '下一页' },

@@ -33,17 +33,17 @@ Now ask for what you want: “draw how an order goes through our services”, or
 | `document plan.megu -o design.md`          | writes a design, the decisions (`--kind decisions`) or the screens (`--kind screens`) as Markdown, and renews it later without touching what people wrote |
 | `page plan.megu -o plan.html`              | makes one HTML file to watch the drawing in the app of Claude or Codex, and to read the open comments and the decisions                                   |
 | `folder docs -o site`                      | makes a [folder of pages](#show-drawings-to-others) for those who only look                                                                               |
-| `link plan.megu`                           | makes a link that opens a copy of the drawing in the [app](./app.md)                                                                                      |
+| `link plan.megu`                           | makes a link that opens a copy of the drawing in the [app](app.md)                                                                                        |
 | `take <link> -o plan.megu`                 | writes the drawing that you changed in the app and gave back as a link                                                                                    |
 | `shapes`, `icons lambda, sqs`              | lists the shapes, and finds logos of AWS                                                                                                                  |
-| `project docs/shop`                        | says how far a [project](./app.md#the-documents-of-a-project) is, and what is missing. `project new docs/shop "Shop"` begins one                          |
+| `project docs/shop`                        | says how far a [project](documents.md#the-documents-of-a-project) is, and what is missing. `project new docs/shop "Shop"` begins one                      |
 
 The tool sends nothing anywhere: the whole drawing is in the link itself.
 
 Pictures look the same on every computer: the tool brings fonts for Latin and Japanese letters. For others, such as Korean, it
 takes a font of the computer, and says when there is none.
 
-With the file open in the [app](./app.md#when-another-program-changes-the-file) on the same computer, you see what the AI writes
+With the file open in the [app](app.md#when-another-program-changes-the-file) on the same computer, you see what the AI writes
 as it goes, and can change the drawing at the same time.
 
 ## Show drawings to others
@@ -147,7 +147,7 @@ What has a place keeps it. When the AI adds a shape to a drawing that you arrang
 thing has a line of its own in the file, so a change is easy to read in a pull request.
 
 Screens of an app are short too: `{ "id": "login", "shape": "screen", "text": "Sign in" }`, and on the line to the next one
-`"text": "Press Sign in [it worked]"`, what is done and when. Such a [flow](editor.md#screen-flows) can be tried in the app as it is.
+`"text": "Press Sign in [it worked]"`, what is done and when. Such a [flow](screens.md#screen-flows) can be tried in the app as it is.
 
 ## Slides
 
@@ -170,7 +170,20 @@ To be decided on Friday
 <!-- What only the speaker sees -->
 ```
 
-The text is written [as in the app](./editor.md#a-talk-as-a-text). A picture or a diagram beside the text comes along by its
+The text is written [as in the app](slides.md#a-talk-as-a-text). A picture or a diagram beside the text comes along by its
 name: `![](order.megu#Page-1)`, `![](plan.mmd)`, `![](screen.png)`. After a change of the text or of the diagram, the same
 command brings the slides up to date. What you moved, colored or added by hand stays, and so do comments.
 `draw talk.megu --page all -o talk.png` makes a picture of each slide.
+
+## Point an AI to a part
+
+Choose what you mean and press Ctrl+Shift+C, or “Copy “here” for the AI” in the menu of the right button. Paste it into the
+chat of Claude Code or Codex, and write what you want of it. The ids are those in the file, so the AI finds the place:
+
+```text
+docs/login.megu, page "Login" id=p1
+- rectangle "Send" id=send
+- line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
+```
+
+With nothing chosen it is the page. In a file of Mermaid, SQL or Markdown there are no ids, so it says what the text calls the part: `key=users/id`. While you type a text in the drawing, it says which words of it are marked.
