@@ -18,4 +18,7 @@ export { watchPads } from './play/pads';
 export { withColumns, withSquares } from './editor/frameColumns';
 export { filmsFrom, leadsTo, leadTo, screensFrom } from './editor/leading';
 export { legendOf } from './editor/legend';
+export { looseOn } from './play/loose';
+export { nameOf as nameOfScreen } from './play/moves';
+export { saidBy, saying } from './play/saying';
 export { valuedIn, worthOf } from './play/values';

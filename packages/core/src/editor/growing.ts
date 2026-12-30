@@ -9,6 +9,7 @@ import { stepOf } from '../workflow/workflow';
 import type { AddingOptions } from './adding';
 import type { Stamp } from './commands';
 import { BEFORE_STEP, continuing, fresh, type ContinuingOptions } from './continuing';
+import { emptyScreen, isDraft } from './drafts';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
 import { AWAY } from './sideArrows';
@@ -72,8 +73,12 @@ export function freeFrom(box: Box, others: readonly Box[], isRow: boolean): Box 
 }
 
 /** The place after this one in its row. */
-const after = (box: Box, isRow: boolean): Box =>
-  isRow ? { ...box, x: box.x + box.width + APART } : { ...box, y: box.y + box.height + APART };
+const after = (shape: Shape, isRow: boolean): Box => {
+  const { box } = shape;
+  // The name of a screen stands above it
+  const gap = isDraft(shape) ? 3 * APART : APART;
+  return isRow ? { ...box, x: box.x + box.width + gap } : { ...box, y: box.y + box.height + gap };
+};
 /** Where the first one under a shape stands: as far from it as it is from the one that it hangs on itself. */
 function under(from: Box, to: Box, side: Side): Box {
   const [a, b] = [middle(from), middle(to)];
@@ -96,7 +101,7 @@ function withTwin(
     // What holds others may lie behind all of them
     thing.kind === 'shape' && !thing.container ? thing.box : [],
   );
-  const copy = fresh(to, {
+  const copy = fresh(isDraft(to) ? emptyScreen(to) : to, {
     id: newId(),
     box: freeFrom(place, others, isRow),
     copyOf: to.component === undefined ? to.copyOf : to.id,
@@ -142,6 +147,7 @@ export function growing(
   ): void => {
     const made = withTwin(page, family, branch, at);
     editor.edit(() => made.page, { select: [made.id] });
+    if (isDraft(branch.to)) editor.set({ typing: made.id });
     show(2 * AWAY);
   };
   /** Whether this has to come about like any next shape: a table with its cells, a step as the app has it. */
@@ -181,16 +187,18 @@ export function growing(
       const trunk = branches.find(({ to }) => to === shape);
       const side =
         own.length > 0 ? growsTo(shape, branches) : trunk && growsTo(trunk.from, branches);
+      // One screen after the other goes along, as they are read
+      const first = isDraft(shape) ? 'e' : 's';
       const isRow = WAYS[side ?? 's'].x === 0;
       const last = own.toSorted((a, b) =>
         isRow ? b.to.box.x - a.to.box.x : b.to.box.y - a.to.box.y,
       )[0];
       if (side !== undefined && last !== undefined && !isOwn(last))
-        twin(at, last, { place: after(last.to.box, isRow), isRow });
+        twin(at, last, { place: after(last.to, isRow), isRow });
       else if (side !== undefined && trunk !== undefined && own.length === 0 && goesOn(trunk)) {
         const line = { ...trunk.line, from: { ...trunk.line.from, thing: shape.id } };
         twin(at, { line, to: shape }, { place: under(trunk.from.box, shape.box, side), isRow });
-      } else next(side ?? 's', shape.id);
+      } else next(side ?? first, shape.id);
     },
     /** One more beside the chosen shape, that hangs on the same one. */
     addSibling(): void {
@@ -201,7 +209,7 @@ export function growing(
       if (isOwn(trunk)) next(side, trunk.from.id);
       else {
         const isRow = WAYS[side].x === 0;
-        twin(at, trunk, { place: after(trunk.to.box, isRow), isRow });
+        twin(at, trunk, { place: after(trunk.to, isRow), isRow });
       }
     },
   };

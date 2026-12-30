@@ -42,6 +42,7 @@ import { FaintPart } from './legible';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
+import { LoosePart } from './loosePart';
 import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
 import { NewFramePart } from './newFramePart';
@@ -117,6 +118,7 @@ export function FormatPanel({
         <DataProblems editor={editor} commands={commands} words={words} />
         {isDynamo ? <DynamoPart editor={editor} commands={commands} words={words} /> : null}
         <PagePart editor={editor} words={words} math={math} />
+        <LoosePart editor={editor} commands={commands} words={words} />
         <FaintPart editor={editor} commands={commands} words={words} />
         <WebFontsPart editor={editor} words={words} />
         <SheetPart editor={editor} words={words} />
@@ -195,6 +197,7 @@ export function FormatPanel({
       <MeaningPart commands={commands} words={words} isRest={chosen.length === 1} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
+      {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       <CombinePart
         key={`combine ${ids.join(' ')}`}
         editor={editor}
@@ -234,7 +237,6 @@ export function FormatPanel({
       {shape === undefined || isCell || isText ? null : <FormPart {...some} shape={shape} />}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       <WayPart key={`way ${ids.join(' ')}`} editor={editor} commands={commands} words={words} />
-      {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       {shape === undefined || isCell ? null : (
         <ContainerPart {...some} commands={commands} shape={shape} />

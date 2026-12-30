@@ -168,6 +168,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Reading A Note': '阅读图形的注释',
   Sections: '分区',
   Prototype: '页面原型',
+  'Screens By Name': '从名称开始的页面流程图',
   'Frame Sizes': '框架大小',
   Videos: '视频',
   'Pulled Gradient': '拖动渐变',

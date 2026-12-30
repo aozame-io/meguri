@@ -1,5 +1,5 @@
 /** One screen of a drawing that is played: the real one or what is drawn, and the places on it that can be pressed. */
-import type { ThingId } from '../brands';
+import { ThingId, sure } from '../brands';
 import { add, minus, type Box, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import { catalogOf, propsOf } from '../catalog/placed';
@@ -8,9 +8,11 @@ import { insetOf } from '../draw/inset';
 import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
 import { isUnheld, type FilmAct } from '../trigger';
+import { askWay } from './choosing';
 import type { Doing } from './doings';
 import { createFilms } from './films';
 import { nameOf } from './moves';
+import { saidBy } from './saying';
 import { createAreas, type Spot } from './scrollAreas';
 import { scrolledScreen } from './scrolling';
 import { px } from './sizes';
@@ -166,6 +168,18 @@ export function createLayer(page: Document, id: ThingId, tools: LayerTools): Lay
     put(button, box);
     return button;
   };
+  /** From one place lines lead several ways, and nothing in the drawing tells which: whoever tries it says it. */
+  const ask = (at: ThingId, ways: readonly Doing[]): void => {
+    const box = spotNow(at)?.box;
+    if (box === undefined) return;
+    const { lines } = view().scene;
+    const all = ways.map((doing) => {
+      const line = doing.does.flatMap((one) => ('go' in one ? [one.go.line] : []))[0];
+      const { when } = saidBy(lines.get(sure(ThingId, line ?? ''))?.line.text ?? []);
+      return { label: when || doing.label, take: () => tools.act(doing) };
+    });
+    askWay(frame, { ways: all, box, back: elements.get(at) });
+  };
   type Place = { key: string; id: ThingId; label: string; press: (event: MouseEvent) => void };
   /** What can be pressed, and the shapes that the pointer does something else to. */
   const placesOf = (): Place[] => {
@@ -196,14 +210,16 @@ export function createLayer(page: Document, id: ThingId, tools: LayerTools): Lay
       };
       return [{ key: `place ${at}`, id: at, label, press }];
     });
-    const presses = pressed.map((doing): Place => ({
-      key: doing.key,
-      id: doing.at,
-      label: doing.label,
-      press() {
-        tools.act(doing);
-      },
-    }));
+    const presses = [...Map.groupBy(pressed, ({ at }) => at)].flatMap(([at, ways]): Place[] => {
+      const [doing] = ways;
+      if (doing === undefined) return [];
+      const press = (): void => {
+        if (ways.length === 1) tools.act(doing);
+        else ask(at, ways);
+      };
+      const label = ways.length === 1 ? doing.label : nameOf(view().scene, at) || doing.label;
+      return [{ key: doing.key, id: at, label, press }];
+    });
     return [...turns, ...running, ...others, ...presses];
   };
   const draw = (): void => {

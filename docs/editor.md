@@ -252,6 +252,22 @@ To begin a prototype, put “Prototype of an app” from the [templates](#templa
 go through. For screens of your own, take “Phone screen” from the list of shapes twice, put a button on the first one, and
 choose the second one from “A press leads to” in the format panel. That draws the line, which can be drawn by hand as well.
 
+### From names to a flow
+
+A flow can begin with only the names of the screens:
+
+1. Take “Screen” from the list of shapes and type its name. Enter ends the name.
+2. Press Tab. The next screen stands to the right and is joined already, so type its name. Alt+Shift+Enter puts another one beside it from
+   the same screen, for a second way.
+3. Choose a line and write “What is done” and “Only when” in the format panel, such as “Press Sign in” and “wrong password”. Both are the
+   text of the line, `Press Sign in [wrong password]`, and can be typed there as well.
+
+“Try the screens” goes through the same drawing: a line leads on by itself, and nothing is joined twice. Where several lines begin at one
+place, a press asks which way to go. Put shapes, pictures or a real screen on a screen whenever you like. Its name then goes above it.
+
+With nothing chosen, “Check the ways through” in the format panel lists the screens that no line leads to, and the ones that nothing leads on
+from. The [template](#templates) “Screen flow” has the way from signing in to an order.
+
 ### Drawing a screen
 
 Press F, or the button for a frame in the bar, and choose a size such as “iPhone 16e / 14” in the format panel, or drag

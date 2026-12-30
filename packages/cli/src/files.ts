@@ -4,7 +4,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { promisify } from 'node:util';
 
-import { hasDrawing, readLink } from '@meguri-dev/app/link';
+import { hasDrawing, LinkError, readLink } from '@meguri-dev/app/link';
 import {
   changesFrom,
   checkFile,
@@ -194,6 +194,11 @@ export async function given(what: string): Promise<Diagram> {
   if (at === -1) return readDiagram(text);
   const hash = /^\S+/u.exec(text.slice(at))?.[0] ?? '';
   if (!hasDrawing(hash)) throw new ToldError('there is no drawing in this link');
-  const { file, name } = await readLink(hash);
-  return readDiagram(await file.text(), { name });
+  try {
+    const { file, name } = await readLink(hash);
+    return await readDiagram(await file.text(), { name });
+  } catch (error) {
+    if (error instanceof LinkError) throw new ToldError(error.message, { cause: error });
+    throw error;
+  }
 }
