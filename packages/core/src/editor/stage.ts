@@ -47,9 +47,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       screens?.holds(target) === true ||
       pins?.holds(target) === true);
   let guides: Guides = {};
-  let touch = false;
-  let isDragging = false;
-  let hasAppeared = false;
+  let [touch, isDragging, hasAppeared] = [false, false, false];
   let frame = 0;
   let isDrawing = false; // with the pen, by the last press
   let pressed: { on: string | undefined; isHeld: boolean } = { on: undefined, isHeld: false };
@@ -240,6 +238,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     save: () => options.save?.(),
     search,
     isOfTables,
+    isLimited: options.onlySteps,
     screens,
     isOwn,
     whole,

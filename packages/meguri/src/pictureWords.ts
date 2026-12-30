@@ -1,7 +1,9 @@
 import type { FilmWay, Fit, Sides, ToneWay } from '@meguri-dev/core/internal';
 
+import { HTML_WORDS, type HtmlWords } from './htmlWords';
+
 /** What the editor says about how a picture lies in its shape, in each language. */
-export type PictureWords = {
+export type PictureWords = HtmlWords & {
   /** Other words that find the button for pictures in the list of shapes. */
   pictureFinds: string;
   inShape: string;
@@ -29,6 +31,7 @@ export type PictureWords = {
 
 export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> = {
   en: {
+    ...HTML_WORDS.en,
     pictureFinds: 'image photo movie film icon logo',
     inShape: 'Picture',
     pictureFit: 'Fit',
@@ -55,6 +58,7 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     filmTooLarge: 'The video is too large. It can have up to 20 MB.',
   },
   ja: {
+    ...HTML_WORDS.ja,
     pictureFinds: '写真 イメージ ビデオ ムービー ロゴ アイコン',
     inShape: '画像',
     pictureFit: '収め方',
@@ -76,6 +80,7 @@ export const PICTURE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureWords>> =
     filmTooLarge: '動画が大きすぎます。20 MB まで入れられます。',
   },
   zh: {
+    ...HTML_WORDS.zh,
     pictureFinds: '图像 照片 影片 徽标 图标',
     inShape: '图片',
     pictureFit: '适应方式',

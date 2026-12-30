@@ -121,7 +121,7 @@ const isLaidOut = (now: readonly Thing[], before: Keyed): boolean =>
   });
 
 /** The page with what another text tells in the group. Throws a `DiagramError` as `writtenThings` does. */
-function retold(page: Page, group: Shape, text: string, way: Way): Page {
+export function retold(page: Page, group: Shape, text: string, way: Way): Page {
   const family = familyOf(page.things);
   const inside = withInner(family, [group.id]);
   const onPage = byKey(page.things.filter(({ id }) => id !== group.id && inside.has(id)));

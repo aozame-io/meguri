@@ -8,6 +8,7 @@ import {
   allowed,
   changedElsewhere,
   download,
+  mayAsk,
   pickFile,
   pickPlace,
   readHandle,
@@ -15,20 +16,16 @@ import {
   type OpenedFile,
   type Place,
 } from './disk';
-import { failureOf } from './failure';
-import { formOf, readAs, sameForm, savedName, textFor } from './format';
+import { failureOf, isNamed, unsavedFor } from './failure';
+import { fileFor, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
+import { openedIn } from './opened';
 import { pastOf } from './past';
 import type { FileHandle } from './platform';
 import { stateOf, type Session, type State } from './sessionState';
 import { entryOf, type Entry, type Shelf } from './shelf';
 import { createSlot } from './slot';
 import type { Words } from './words';
-
-const isNamed = (error: unknown, ...names: readonly string[]): boolean =>
-  error instanceof DOMException && names.includes(error.name);
-/** A window that chooses a file only opens right after a press. Saving may have taken too long, or a window of its own. */
-const mayAsk = (): boolean => !('userActivation' in navigator) || navigator.userActivation.isActive;
 
 export function createSession(words: Words, shelf?: Shelf): Session {
   let onState: ((next: State) => void) | undefined;
@@ -86,8 +83,10 @@ export function createSession(words: Words, shelf?: Shelf): Session {
   };
 
   const showFile = async (file: OpenedFile, known: Entry | undefined): Promise<void> => {
-    const diagram = await readDiagram(file.file, { name: file.name });
-    const at = formOf(file.name) === undefined ? undefined : file.place;
+    const { diagram, at } = await openedIn(
+      file,
+      async () => known && (await shelf?.read(known.id)),
+    );
     const own = { id: known?.id ?? crypto.randomUUID(), picture: known?.picture };
     const letGo = await slot?.hold(own.id);
     if (slot !== undefined && letGo === undefined) {
@@ -173,15 +172,15 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     saving = true;
     try {
       await work();
-    } catch {
-      set({ failed: 'notSaved' });
+    } catch (error) {
+      set({ failed: unsavedFor(error) });
     } finally {
       saving = false;
     }
   };
   const writeTo = async (handle: FileHandle): Promise<void> => {
     const diagram = now;
-    place = await writeHandle(handle, textFor(handle.name, diagram));
+    place = await writeHandle(handle, fileFor(handle.name, diagram));
     saved = diagram;
     slot?.use();
     set({ name: handle.name, failed: undefined });
@@ -201,7 +200,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
         return;
       }
       const diagram = now;
-      if (!(await download(name, textFor(name, diagram)))) return;
+      if (!(await download(name, fileFor(name, diagram)))) return;
       saved = diagram;
       set({ name, failed: undefined });
       await keep();
