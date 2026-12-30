@@ -19,18 +19,18 @@ import { sharedIn } from './shared';
 import { backdropIn, paperIn } from './sheets';
 import { notesIn, slideIn } from './slides';
 import { soundThings } from './sound';
+import type { KnownStyles } from './styleRead';
 import { pageId } from './values';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
-const thingsOf = (root: XmlElement | undefined): readonly Thing[] =>
-  asOurs(
-    soundThings(
-      (root === undefined ? [] : elementsOf(root)).flatMap((element) => {
-        const kept = keptOf(element);
-        return kept === undefined ? [] : [readCell(kept)];
-      }),
-    ),
-  );
+function thingsOf(root: XmlElement | undefined): readonly Thing[] {
+  const known: KnownStyles = new Map();
+  const things = (root === undefined ? [] : elementsOf(root)).flatMap((element) => {
+    const kept = keptOf(element);
+    return kept === undefined ? [] : [readCell(kept, known)];
+  });
+  return asOurs(soundThings(things));
+}
 
 async function pageOf(page: XmlElement, at: number): Promise<Page> {
   const [inside] = elementsOf(page, 'mxGraphModel');
