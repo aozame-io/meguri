@@ -2,6 +2,7 @@ import type { Dialect } from '../database/types';
 /** Tables and columns that have another name in the drawing get it wherever SQL calls them by the old one. */
 import { quotedIn, TAKEN } from '../database/writeSql';
 import {
+  firstBy,
   isCalled,
   isWord,
   swapped,
@@ -11,16 +12,7 @@ import {
   type Script,
   type Swap,
 } from './sqlScript';
-import {
-  after,
-  bareName,
-  inBrackets,
-  nameAt,
-  placedTokens,
-  sameName,
-  upper,
-  type Placed,
-} from './sqlTokens';
+import { after, bareName, inBrackets, nameAt, placedTokens, upper, type Placed } from './sqlTokens';
 
 /** What a table and its columns were called, and are called now. */
 export type Renamed = {
@@ -50,10 +42,9 @@ export function renamedScript(
   dialect: Dialect,
 ): Script {
   const tables = tablesIn(script);
-  const named = (name: string): Renamed | undefined => {
-    const table = tableNamed(tables, name);
-    return renames.find(({ was }) => table !== undefined && sameName(was, table));
-  };
+  const byName = firstBy(renames, ({ was }) => was.toLowerCase());
+  const named = (name: string): Renamed | undefined =>
+    byName.get(tableNamed(tables, name)?.toLowerCase() ?? '');
   /** The name of a table that begins at a token, with all its parts. */
   const pathSwaps = (tokens: readonly Placed[], at: number, end: number): Swap[] => {
     const own = tokens.slice(at, end).filter((_, i) => i % 2 === 0);
