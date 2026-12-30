@@ -1,9 +1,9 @@
 /** Lets the shapes on the screens that are seen move by themselves, each screen from when it came. */
 import type { ThingId } from '../brands';
 import { ticking } from '../canvas/ticks';
-import type { Page, Shape } from '../model';
+import type { Page } from '../model';
 import { isOver } from '../motion';
-import { movingOn, pageBy } from '../shapes/motions';
+import { movingOn, pageBy, type Mover } from '../shapes/motions';
 import { isStill } from './passing';
 
 type MotionTools = {
@@ -25,7 +25,7 @@ export function createMotions(view: Window | null, { page, screens, inside, draw
   let homes: ReadonlyMap<string, object> = new Map();
   let stop: (() => void) | undefined;
   /** Nothing for what is not seen. A screen itself stays where it is: it is the paper of the others. */
-  const timeOf = ({ id }: Shape): number | undefined => {
+  const timeOf = ({ id }: Mover): number | undefined => {
     const screen = homes.get(id);
     if (screen === undefined) return undefined;
     // Whoever asked for less motion sees how it ends

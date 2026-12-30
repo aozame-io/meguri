@@ -5,7 +5,7 @@ import type { DiagramWords } from './words';
 
 /** How a value is shown: parts of a whole as a percentage. */
 export const sharesOf = (way: MotionWay): { readonly times: number; readonly unit: string } =>
-  way === 'opacity' || way === 'scale'
+  way === 'opacity' || way === 'scale' || way === 'drawn'
     ? { times: 100, unit: '%' }
     : { times: 1, unit: way === 'turn' ? '°' : 'px' };
 

@@ -38,6 +38,8 @@ export type Look = {
   readonly effects?: readonly Effect[] | undefined;
   /** How its colors mix with those below it. Left out, they lie over them. */
   readonly mix?: Mix | undefined;
+  /** How much of its line is drawn, from 0 to 1, while a motion draws it. Left out, all of it, as in every file. */
+  readonly drawn?: number | undefined;
   /** Drawn as if by hand. */
   readonly sketch: Sketch | undefined;
 };
