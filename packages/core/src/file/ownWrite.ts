@@ -5,6 +5,7 @@ import { nameFor } from '../id';
 import type { Kit } from '../kit';
 import type { Diagram, Page, Thing } from '../model';
 import { commentAs } from './comments';
+import { fontAs } from './fonts';
 import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownForm';
 import { thingAs, type Pictures } from './ownThings';
@@ -106,6 +107,7 @@ export function writeOwn(diagram: Diagram): string {
   const pictures = pictureStore();
   const pages = diagram.pages.map((page) => pageAs(page, pictures));
   const kits = (diagram.kits ?? []).map((kit) => kitLines(kit, pictures));
+  const fonts = (diagram.fonts ?? []).map((font) => `    ${JSON.stringify(fontAs(font))}`);
   const all = pictures.all().map(([name, picture]) => part(name, picture));
   return `${lines(
     [
@@ -118,6 +120,7 @@ export function writeOwn(diagram: Diagram): string {
       part('styles', stylesAs(diagram.styles)),
       kits.length === 0 ? undefined : `"kits": [${kits.join(', ')}]`,
       `"pages": [${pages.join(', ')}]`,
+      fonts.length === 0 ? undefined : `"fonts": [\n${fonts.join(',\n')}\n  ]`,
       all.length === 0 ? undefined : `"pictures": ${lines(all, '  ')}`,
     ],
     '',

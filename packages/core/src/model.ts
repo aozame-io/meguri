@@ -15,6 +15,7 @@ import type { Component } from './component';
 import type { Entrance } from './entrance';
 import type { XmlElement } from './file/xml';
 import type { Flow } from './flow';
+import type { FontFile } from './fontFile';
 import type { Measured } from './handover';
 import { newId } from './id';
 import type { Jump } from './jump';
@@ -191,6 +192,8 @@ export type Diagram = {
   readonly pages: readonly Page[];
   readonly styles?: Styles | undefined;
   readonly kits?: readonly Kit[] | undefined;
+  /** The files of fonts that its texts are written in. */
+  readonly fonts?: readonly FontFile[] | undefined;
   /** The form of the file it came from, in which it is saved again. Left out, it is `json`. */
   readonly format?: DiagramFormat | undefined;
   /** The `*.flow.json` file as it was read, so that writing changes only what was edited. */

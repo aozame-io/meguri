@@ -248,3 +248,15 @@ test('sums and conditions are said in the words of the script', () => {
   expect(js).not.toContain('many');
   expect(js).toMatch(/if \(state\.packs > 1 \|\| state\S+\) back\(\);/u);
 });
+
+test('the fonts of the drawing are files beside the page', async () => {
+  const font = { id: 'f', family: 'M PLUS 1p', weight: '400', italic: false };
+  const file = 'data:font/ttf;base64,AAEAAA==';
+  const title = button('Title', 'Teas', 40);
+  const written = { ...title, textLook: { ...title.textLook, family: 'M PLUS 1p' } };
+  const made = built({ ...drawn(screen('Teas', 0), written), fonts: [{ ...font, file }] });
+  expect(made.css).toStartWith("@font-face{font-family:'M PLUS 1p'");
+  expect(made.css).toContain('url(fonts/1.ttf)');
+  expect(siteFiles(made).map(({ name }) => name)).toContain('fonts/1.ttf');
+  expect(siteInOne(made)).toContain(`url(${file})`);
+});

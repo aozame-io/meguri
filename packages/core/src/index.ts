@@ -8,6 +8,7 @@ export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export { type Font, guessed, type Measure } from './draw/text';
+export { fontFamily, type FontFile, fontFrom, fontTable, withFonts } from './fontFile';
 export { drawHtml, type HtmlOptions } from './draw/html';
 export { buildSite } from './site/build';
 export type { Site, SiteOptions } from './site/site';

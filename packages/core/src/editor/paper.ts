@@ -6,6 +6,7 @@ import type { Point } from '../canvas/geometry';
 import { mark, paint, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { paperStyle } from '../draw/dark';
+import { fontReader } from '../draw/fontFaces';
 import type { Scene } from '../draw/scene';
 import { SLIDE_PAPER, slideBox } from '../slide';
 import { createDots } from './dots';
@@ -47,6 +48,8 @@ export function createPaper(
 ): Paper {
   count += 1;
   const gridId = `meguri-grid-${String(count)}`;
+  const stop = new AbortController();
+  const readFonts = fontReader(host.ownerDocument, how.editor, stop.signal);
   const sight = createSight();
   const canvas = createDrawnLayer(host, over, how.again);
   const dots = createDots(host, over, how.again);
@@ -105,6 +108,7 @@ export function createPaper(
   };
   return {
     draw() {
+      readFonts();
       const editor = how.editor();
       const { view, seenAs } = editor.state();
       const size = how.screen();
@@ -133,6 +137,7 @@ export function createPaper(
       holdTouch(host, paper, place, signal);
     },
     destroy() {
+      stop.abort();
       canvas.destroy();
       dots.destroy();
     },

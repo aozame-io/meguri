@@ -168,7 +168,7 @@ export function TextPart({
           onChange={(valign) => set({ valign })}
         />
       )}
-      <FontRows look={look} words={words} set={set} />
+      <FontRows editor={editor} words={words} family={look.family} set={set} />
       <NumberRow
         label={words.fontSize}
         value={look.size}

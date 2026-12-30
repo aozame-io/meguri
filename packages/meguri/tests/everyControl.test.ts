@@ -159,6 +159,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Shape / Change the shape',
   // “Another font…” asks for its name
   'Text / Font',
+  'Text / Open a font file…',
   'Auto layout / Limit how small and large it gets',
   'Arrange by the lines / Only find new ways for the lines',
   'Arrange by the lines / Space between',

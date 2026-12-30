@@ -7,6 +7,7 @@ import type { Formulas } from '../draw/formulas';
 import { sceneOf, type Scene } from '../draw/scene';
 import { withStandIns, type ScreenPictures } from '../draw/standIns';
 import { lettersHere, measureOn, withFormulas, type Measure } from '../draw/text';
+import { fontFace, fontsIn } from '../fontFile';
 import type { Diagram, Page, Shape } from '../model';
 import { nameOf } from '../play/moves';
 import { hasTurns } from '../play/turning';
@@ -46,7 +47,10 @@ export type Site = {
   /** `script.js`. */
   readonly js: string;
   readonly pictures: readonly SitePicture[];
+  readonly fonts: readonly SiteFont[];
 };
+/** A font of the drawing, by the name of its file. */
+type SiteFont = { readonly name: string; readonly file: string };
 
 const commonFont = (shapes: readonly Shape[]): string => {
   const counts = new Map<string, number>();
@@ -131,15 +135,16 @@ export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | u
     '  </head>',
     '  <body>',
   ];
+  const main = writeElement({ tag: 'main', attrs: { id: 'app' }, children: sections }, 2);
+  const sheet = look.text();
+  const fonts = fontsIn(`${main}${sheet}`, diagram.fonts).map((one, i) => ({
+    name: `fonts/${String(i + 1)}.${/^data:font\/(?<kind>\w+)/u.exec(one.file)?.groups?.['kind'] ?? 'ttf'}`,
+    file: one.file,
+    of: one,
+  }));
   return {
-    html: [
-      ...head,
-      writeElement({ tag: 'main', attrs: { id: 'app' }, children: sections }, 2),
-      '  </body>',
-      '</html>',
-      '',
-    ].join('\n'),
-    css: look.text(),
+    html: [...head, main, '  </body>', '</html>', ''].join('\n'),
+    css: [...fonts.map(({ of, name }) => fontFace(of, name)), sheet].join('\n'),
     js: scriptOf({
       first: names.get(first) ?? '',
       screens: screens.map((id) => ({ name: names.get(id) ?? '', title: nameOf(scene, id) })),
@@ -148,5 +153,6 @@ export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | u
       nameOf: (id) => names.get(id),
     }),
     pictures: files.files(),
+    fonts: fonts.map(({ name, file }) => ({ name, file })),
   };
 }

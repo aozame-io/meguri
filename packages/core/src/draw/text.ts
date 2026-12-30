@@ -2,6 +2,7 @@
  * A text broken into lines, with a place for each piece. Done here and not by the browser, so that the picture in a
  * saved SVG file is the same everywhere: a file with HTML in it is shown by few programs besides browsers.
  */
+import { quoted } from '../fontFile';
 import { hasLists, lineLooks, signsOf, STEP } from '../lists';
 import type { Page, RichText, Run, TextLook } from '../model';
 import { cased, endsInWord, fontStyle } from '../textFlow';
@@ -51,12 +52,6 @@ export const guessed: Measure = (text, { size, bold }) => {
 
 /** The fonts asked for, and what every device has after them. */
 export const familyOf = (family: string): string => `${quoted(family)}, Arial, sans-serif`;
-/** A name with a word that begins with a number, such as “M PLUS 1p”, is one for CSS only in quotes. */
-const quoted = (family: string): string =>
-  family
-    .split(',')
-    .map((name) => (/(?:^|\s)\d/u.test(name) && !/["']/u.test(name) ? `"${name.trim()}"` : name))
-    .join(',');
 
 /** Asks a canvas of the page, and remembers the answers. */
 export function measuring(page: Document): Measure {
