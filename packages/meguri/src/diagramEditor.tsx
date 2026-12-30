@@ -27,7 +27,6 @@ import { printStage } from './printing';
 import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
-import { TableBar } from './tableBar';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
@@ -98,7 +97,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
       search: () => setSearches((times) => times + 1),
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
       workflow: () => now.props.workflow,
-      only: () => now.props.only,
       onDetails: () => now.details((times) => times + 1),
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
@@ -172,14 +170,13 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const saved = onSave && (() => stage && onSave(stage.editor.diagram()));
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
-  const Bar = props.only === undefined ? DiagramBar : TableBar;
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
       className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
       aria-label={label}
     >
-      <Bar
+      <DiagramBar
         stage={stage}
         words={words}
         locale={locale}
@@ -227,7 +224,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         </Notice>
       )}
       <div className={s['body']}>
-        {readOnly || props.only !== undefined ? null : (
+        {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
             isShown={panels.shapes}

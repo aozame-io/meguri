@@ -96,7 +96,6 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Office Network': 'オフィスのネットワーク',
     'Entities And Signs': '実体と記号',
     'Database Tables': 'データベースのテーブル',
-    'Only Tables': 'テーブルだけを描く',
     'Relation Of Tables': 'テーブルどうしのリレーション',
     'Tables And Sql': 'テーブルと SQL',
     'Sql Of Drawn Tables': '描いたテーブルの SQL',

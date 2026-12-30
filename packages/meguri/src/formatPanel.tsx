@@ -37,6 +37,7 @@ import { MotionPart } from './motionPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
+import { RelationPart } from './relationPart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -124,6 +125,9 @@ export function FormatPanel({
       )}
       <EnterPart commands={commands} words={words} />
       <TablePart editor={editor} commands={commands} words={words} />
+      {line === undefined || commands.relation() === undefined ? null : (
+        <RelationPart key={line.id} editor={editor} commands={commands} words={words} line={line} />
+      )}
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <AskPart commands={commands} words={words} />

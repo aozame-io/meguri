@@ -37,7 +37,7 @@ export function OnDeleteRow({
   );
 }
 
-export function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
+function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
   const { table, column, refersTo, onDelete, tables } = chosen;
   if (column === undefined) return null;
   const { keys, name, type, standard = '', note = '' } = column;
@@ -111,7 +111,7 @@ export function ColumnRows({ commands, words, chosen }: DataTableProps & { chose
 }
 
 /** The chosen table, and its columns to choose from. */
-export function TableRows({
+function TableRows({
   editor,
   commands,
   words,
