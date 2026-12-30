@@ -51,3 +51,35 @@ export const shop: Diagram = drawn(
   leads('Teas again', 'Teas'),
   leads('Yes', 'Teas', { passage: { as: 'fade', time: 60 } }),
 );
+
+/** A cart: a count, a ribbon that may be seen, a greeting that changes at night, and an order that needs something in it. */
+const counted = drawn(
+  screen('Cart', 0, { box: { x: 0, y: 0, width: 200, height: 420 } }),
+  button('More', 'Cart', 10, { deeds: [{ does: 'add', style: 'packs', by: 1 }] }),
+  button('Less', 'Cart', 60, { deeds: [{ does: 'add', style: 'packs', by: -1 }] }),
+  button('Wrap', 'Cart', 110, { deeds: [{ does: 'turn', style: 'wrapped' }] }),
+  button('Night', 'Cart', 160, { deeds: [{ does: 'mode', mode: 'night' }] }),
+  button('Order', 'Cart', 210),
+  button('Count', 'Cart', 260, { text: richOf('0'), styled: { words: 'packs', fill: 'paper' } }),
+  button('Ribbon', 'Cart', 310, { hidden: true, styled: { shown: 'wrapped' } }),
+  button('Greeting', 'Cart', 360, { text: richOf('Hello'), styled: { words: 'hello' } }),
+  screen('Empty', 300),
+  screen('Thanks', 600),
+  leads('Order', 'Empty', { id: 'none', when: { style: 'packs', how: 'is', than: 0 } }),
+  leads('Order', 'Thanks'),
+);
+export const cart: Diagram = {
+  ...counted,
+  styles: {
+    texts: [],
+    colors: [
+      { id: 'paper', name: 'Paper', color: '#ffffff', modes: { night: { color: '#112233' } } },
+    ],
+    lengths: [{ id: 'packs', name: 'Packs', length: 0 }],
+    switches: [{ id: 'wrapped', name: 'As a gift', on: false }],
+    words: [
+      { id: 'hello', name: 'Hello', words: 'Hello', modes: { night: { words: 'Good night' } } },
+    ],
+    modes: [{ id: 'night', name: 'Night' }],
+  },
+};
