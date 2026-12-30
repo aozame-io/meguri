@@ -2,6 +2,7 @@
 import type { Diagram } from 'meguri/preact';
 
 import type { Failure } from './failure';
+import type { Outside } from './outside';
 import type { Past } from './past';
 import type { FileHandle } from './platform';
 import type { Entry } from './shelf';
@@ -23,6 +24,8 @@ export type State = {
   readonly name: string | undefined;
   /** The drawing as it was opened. The editor keeps the edits. */
   readonly opened: Diagram;
+  /** Whether `opened` is the drawing that was there, changed by another program, and what came of it. */
+  readonly outside: Outside | undefined;
   /** Whether something would be lost: it is not in its file, or not kept in the app. */
   readonly edited: boolean;
   /** Whether it belongs to a file. */
@@ -47,6 +50,7 @@ export type State = {
 export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   name: undefined,
   opened,
+  outside: undefined,
   edited: false,
   inFile: false,
   kept,
@@ -89,6 +93,8 @@ export type Session = {
   list: () => void;
   /** Reads the list again: another window may have changed it. */
   refresh: () => Promise<void>;
+  /** Brings in what another program did to the file. */
+  look: () => Promise<void>;
   answer: (yes: boolean) => void;
   /** Takes the way on that loses nothing. */
   instead: () => void;
@@ -101,3 +107,18 @@ export type Session = {
   /** Takes the message about a file away. */
   dismiss: () => void;
 };
+
+/** What a session does with the answer to a question. */
+export const answersOf = (state: () => State, set: (next: Partial<State>) => void) => ({
+  answer(yes: boolean): void {
+    const { question } = state();
+    if (question === undefined) return;
+    set({ question: undefined });
+    if (yes) question.yes();
+  },
+  instead(): void {
+    const { question } = state();
+    set({ question: undefined });
+    question?.instead?.();
+  },
+});

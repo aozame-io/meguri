@@ -19,7 +19,7 @@ const ENTRIES = {
 /** What an app installs only when it uses it. */
 export const BROUGHT = ['mathjax-full', '@resvg/resvg-js'] as const;
 /** Loaded with the first page that has formulas, and only an app with some installs MathJax. So it is with resvg. */
-const EXTERNAL = ['mathjax-full/*', '@resvg/resvg-js'];
+const EXTERNAL = ['mathjax-full/*', '@resvg/resvg-js', 'valibot'];
 const TEXTS = ['README.md', 'LICENSE'];
 /** Of the crates in the program that paints with the graphics card, which is among the scripts. */
 const LICENSES = 'licenses.txt';
@@ -95,6 +95,7 @@ export async function packCore(outdir: string): Promise<void> {
       './stage.css': './stage.css',
       './package.json': './package.json',
     },
+    dependencies: own.dependencies,
     // The next one of MathJax has another name and other files
     peerDependencies: Object.fromEntries(
       BROUGHT.map((peer) => [peer, `^${own.devDependencies[peer]}`]),

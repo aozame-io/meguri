@@ -15,6 +15,7 @@ import { isBoxy, linesOf, type Looks } from './look';
 import type { Memory } from './memory';
 import { nameOfShape } from './names';
 import { boxIn, type Drawn, type Pictures } from './pictures';
+import type { Variants } from './variants';
 import { isForPointer, linkOf, type Wiring } from './wiring';
 import { apart, hasWords, NOTHING, isWritten, worded } from './words';
 
@@ -43,8 +44,9 @@ type Known = {
   readonly files: Pictures;
   readonly wiring: Wiring;
   readonly memory: Memory;
+  readonly variants: Variants;
 };
-export function builder({ scene, measure, found, look, files, wiring, memory }: Known) {
+export function builder({ scene, measure, found, look, files, wiring, memory, variants }: Known) {
   const { screens, family } = found;
   const { names, doingsAt, linesIn } = wiring;
   const rank = new Map(scene.order.map(({ id }, i) => [id, i]));
@@ -82,6 +84,11 @@ export function builder({ scene, measure, found, look, files, wiring, memory }: 
     innerOf(shape).some(
       ({ id, shape: inner }) => inner !== undefined && (doingsAt.has(id) || hasDoings(inner)),
     );
+
+  /** Whether there is a text on it, or on what lies in it. */
+  const says = (shape: Shape): boolean =>
+    hasWords(shape) ||
+    innerOf(shape).some(({ shape: inner }) => inner !== undefined && says(inner));
 
   /** A picture or a video that is all of a shape. */
   const media = (shape: Shape, name: string): Element | undefined => {
@@ -222,8 +229,7 @@ export function builder({ scene, measure, found, look, files, wiring, memory }: 
           tabindex: isPressed && isNested ? '0' : undefined,
           id: own,
           class: className,
-          'aria-label':
-            isPressed && !hasWords(shape) && inner.length === 0 ? doings[0]?.label : undefined,
+          'aria-label': isPressed && !says(shape) ? doings[0]?.label : undefined,
           title: shape.tooltip,
           'data-words': lines === undefined ? changing : undefined,
         },
@@ -240,12 +246,26 @@ export function builder({ scene, measure, found, look, files, wiring, memory }: 
     screenOf(home) !== undefined && doingsAt.has(shape.id) && nameOf(scene, shape.id) === ''
       ? { ...shape, look: { ...shape.look, ...NOTHING } }
       : shape;
-  /** What may be shown and hidden says by what. */
-  const turned = (id: string, made: readonly Element[]): readonly Element[] => {
+  /** What may be shown and hidden says by what, and a variant which one it is. */
+  const turned = (id: string, built: readonly Element[]): readonly Element[] => {
+    const variant = variants.get(id);
     const by = memory.shownBy(id);
+    const made =
+      variant === undefined
+        ? built
+        : built.map((one) =>
+            withAttrs(one, {
+              'data-of': variant.of,
+              'data-is': variant.is,
+              hidden: variant.isFirst ? undefined : true,
+            }),
+          );
     if (by === undefined) return made;
     const attrs = { 'data-shown': by.name, hidden: by.isSeen ? undefined : (true as const) };
-    return made.map((one) => withAttrs(one, attrs));
+    if (variant === undefined) return made.map((one) => withAttrs(one, attrs));
+    // Each of the two hides it by itself
+    look.use('group');
+    return [{ tag: 'div', attrs: { class: 'group', ...attrs }, children: made }];
   };
   const insideOf = (shape: Shape, isInButton: boolean): Element[] => {
     const parts = innerOf(shape).map(({ id, shape: inner }) => ({

@@ -1,6 +1,5 @@
 /** A page as it is drawn: where everything is, the ways of the lines, and the marks. */
-import { reachOf } from '../body';
-import { grow, add, boxAround, sameBox, wholeTurn, type Box, type Point } from '../canvas/geometry';
+import { add, sameBox, wholeTurn, type Point } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import { answersAfter, changesIn, type Changes } from '../lines/changes';
 import { askedAgain, askingFor, obstaclesOf, type Asked, type Obstacles } from '../lines/obstacles';
@@ -10,7 +9,6 @@ import type { End, Line, Page, Shape, Thing } from '../model';
 import { Overlaid } from '../shapes/overlaid';
 import { fainter } from '../shapes/passing';
 import {
-  cornersOn,
   familyOf,
   isOnLine,
   isShown,
@@ -22,16 +20,18 @@ import {
 } from '../shapes/place';
 import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
-import { cutBox, cutting } from './cutting';
-import { colored } from './dark';
+import { colored, type Colors } from './dark';
 import { faded } from './fading';
 import { addHops } from './hops';
 import { lineMark } from './lineMark';
 import { painted } from './painted';
 import { endsOnLine, jumps, keepTies, signsOf, stepFrom } from './sceneStep';
+import { seenIn } from './seeing';
 import { measureOn } from './text';
 import { movedMark, shapeMark } from './thingMarks';
 import type { DrawOptions } from './thingParts';
+
+export { boundsOf, boundsOfAll, seenBounds } from './bounds';
 
 export type Laid = {
   readonly line: Line;
@@ -58,6 +58,8 @@ export type Scene = {
   readonly lines: ReadonlyMap<string, Laid>;
   /** What a thing looks like by itself, though what it lies in cuts it off. */
   readonly wholeOf: (id: string) => Mark | undefined;
+  /** The colors for the paper it is drawn on. */
+  readonly colors?: Colors | undefined;
   /** What is seen of it. Made when it is asked for first: of a large page, most is out of sight. */
   readonly markOf: (id: string) => Mark | undefined;
   /** All of them, from the back to the front. */
@@ -86,7 +88,10 @@ const onSheet = (line: Line, origin: Point): Line =>
  * The scene with its marks. Made apart from `sceneOf`: a function made in there would hold the scene before, that one the
  * one before it, and so every step of a drag for good.
  */
-function withMarks(laid: Omit<Scene, 'wholeOf' | 'markOf' | 'marks'>, options: DrawOptions): Scene {
+function withMarks(
+  laid: Omit<Scene, 'wholeOf' | 'markOf' | 'marks' | 'colors'>,
+  options: DrawOptions,
+): Scene {
   const { order, placed, lines } = laid;
   const wholeOf = (id: string): Mark | undefined => {
     const now = placed.get(id) ?? lines.get(id);
@@ -101,12 +106,13 @@ function withMarks(laid: Omit<Scene, 'wholeOf' | 'markOf' | 'marks'>, options: D
   };
   let cut: typeof wholeOf | undefined;
   const markOf = (id: string): Mark | undefined => {
-    cut ??= signsOf(laid).cuts ? cutting(laid, wholeOf) : wholeOf;
+    cut ??= seenIn({ ...laid, wholeOf, colors: options.colors });
     return cut(id);
   };
   let all: readonly Mark[] | undefined;
   return {
     ...laid,
+    colors: options.colors,
     wholeOf,
     markOf,
     get marks() {
@@ -277,24 +283,4 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   }
   const measure = measureOn(page, options.measure);
   return withMarks({ ...laid, page, order }, { ...options, measure });
-}
-
-/** The box around a thing as it is seen on the sheet. */
-export function boundsOf(scene: Scene, id: string): Box | undefined {
-  const placed = scene.placed.get(id);
-  if (placed !== undefined) return boxAround(cornersOn(placed));
-  const laid = scene.lines.get(id);
-  const box = boxAround(laid?.points ?? []);
-  const reach = reachOf((laid?.ruled ?? laid?.line)?.body);
-  return box === undefined || reach === 0 ? box : grow(box, reach);
-}
-/** The same without what is cut off; nothing when that is all of it. */
-export const seenBounds = (scene: Scene, id: string): Box | undefined =>
-  cutBox(scene, id, boundsOf(scene, id));
-/** Around all of the things as they are, or, with none given, around what is seen of the page. */
-export function boundsOfAll(scene: Scene, ids?: readonly string[]): Box | undefined {
-  const boxes = (ids ?? scene.order.map((thing) => thing.id)).flatMap(
-    (id) => (ids === undefined ? seenBounds(scene, id) : boundsOf(scene, id)) ?? [],
-  );
-  return boxAround(boxes.flatMap((box) => [box, { x: box.x + box.width, y: box.y + box.height }]));
 }

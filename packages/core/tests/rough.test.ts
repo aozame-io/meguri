@@ -1,0 +1,82 @@
+/** A drawing as an AI writes it: in short, without places. */
+import { expect, test } from 'bun:test';
+
+import { checkFile, readDiagram, writeDiagram, type Diagram, type Shape } from '../src/index';
+
+type Written = Readonly<Record<string, unknown>>;
+const fileOf = (things: readonly Written[], page: Written = {}): string =>
+  JSON.stringify({ type: 'meguri', version: 1, pages: [{ id: 'p', name: 'P', things, ...page }] });
+const shapesOf = ({ pages }: Diagram): ReadonlyMap<string, Shape> =>
+  new Map((pages[0]?.things ?? []).flatMap((one) => (one.kind === 'shape' ? [[one.id, one]] : [])));
+const SHORT: readonly Written[] = [
+  { id: 'a', text: 'A' },
+  { id: 'group', shape: 'swimlane', text: 'Group' },
+  { id: 'b', parent: 'group', shape: 'cylinder', text: 'B' },
+  { from: 'a', to: 'b', text: 'asks', end: 'open' },
+  { from: 'a', to: 'b' },
+];
+
+test('it gets places in the direction that was asked for, and ids for its lines', async () => {
+  const right = await readDiagram(fileOf(SHORT, { arrange: 'right' }));
+  const down = await readDiagram(fileOf(SHORT, { arrange: 'down' }));
+  const [across, below] = [right, down].map((one) => shapesOf(one));
+  expect(across?.get('group')?.box.x).toBeGreaterThan(across?.get('a')?.box.width ?? 0);
+  expect(below?.get('group')?.box.y).toBeGreaterThan(below?.get('a')?.box.height ?? 0);
+  expect(right.pages[0]?.things.filter(({ kind }) => kind === 'line').map(({ id }) => id)).toEqual([
+    'a-b',
+    'a-b-2',
+  ]);
+});
+
+test('written out and read again it is the same, and each time it is read', async () => {
+  const text = fileOf(SHORT, { arrange: 'right' });
+  const once = writeDiagram(await readDiagram(text), 'json');
+  expect(writeDiagram(await readDiagram(text), 'json')).toBe(once);
+  expect(writeDiagram(await readDiagram(once), 'json')).toBe(once);
+});
+
+test('what has a place stays there, and only the new shape gets one', async () => {
+  const things = [
+    { id: 'a', box: [500, 300, 100, 40] },
+    { id: 'b', box: [700, 300, 100, 40] },
+    { id: 'new' },
+    { from: 'b', to: 'new' },
+  ];
+  const shapes = shapesOf(await readDiagram(fileOf(things)));
+  expect(shapes.get('a')?.box).toEqual({ x: 500, y: 300, width: 100, height: 40 });
+  expect(shapes.get('b')?.box).toEqual({ x: 700, y: 300, width: 100, height: 40 });
+  const { findings } = await checkFile(fileOf(things), 'plan.megu');
+  expect(findings).toEqual([]);
+});
+
+test('the check names what is wrong by its id', async () => {
+  const things = [
+    { id: 'a', box: [0, 0, 100, 40], colour: 'red' },
+    { id: 'b', box: [50, 10, 100, 40] },
+    { id: 'l', from: 'a', to: 'nowhere' },
+  ];
+  const { findings } = await checkFile(fileOf(things), 'plan.megu');
+  const told = findings.map(({ level, ids, text }) => `${level} ${ids.join('+')} ${text}`);
+  expect(told.some((one) => one.startsWith('error') && one.includes('“colour”'))).toBe(true);
+  expect(told.some((one) => one.startsWith('error l') && one.includes('“nowhere”'))).toBe(true);
+  expect(told.some((one) => one.startsWith('look a+b'))).toBe(true);
+});
+
+test('a new shape goes on in the way of the lines that are there, level with what it is joined with', async () => {
+  const things = [
+    { id: 'frame', box: [0, 0, 400, 300] },
+    { id: 'a', parent: 'frame', box: [20, 20, 60, 60] },
+    { id: 'b', parent: 'frame', box: [200, 20, 60, 60] },
+    { id: 'a-b', from: 'a', to: 'b', leans: 'across' },
+    { id: 'out' },
+    { from: 'b', to: 'out' },
+    { id: 'in', parent: 'frame', box: [100, 500] },
+  ];
+  const shapes = shapesOf(await readDiagram(fileOf(things)));
+  const { x = 0, y = 0, height = 0 } = shapes.get('out')?.box ?? {};
+  expect(x).toBeGreaterThanOrEqual(400);
+  expect(y + height / 2).toBe(50);
+  // The frame makes room for what is put into it
+  const inside = shapes.get('in')?.box;
+  expect(shapes.get('frame')?.box.height).toBeGreaterThanOrEqual((inside?.y ?? 0) + 500);
+});

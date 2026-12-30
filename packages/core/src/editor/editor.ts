@@ -25,7 +25,7 @@ import { beginning, type EditorState } from './editorState';
 import { withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
-import { momentOf, withCommentsOf, type Moment } from './moments';
+import { followed, momentOf, withCommentsOf, type Moment } from './moments';
 import { pageEdits } from './pageEdits';
 import { withStyles } from './restyling';
 import { settled } from './settling';
@@ -256,6 +256,8 @@ export function createEditor(
     },
     canUndo: (): boolean => state.history.past.length > 0,
     canRedo: (): boolean => state.history.future.length > 0,
+    /** The same drawing, changed by somebody else: a step to go back from. */
+    follow: (next: Diagram): void => commit(followed(now(), next)),
     /** Another drawing, with a history of its own. */
     open(next: Diagram): void {
       state = {

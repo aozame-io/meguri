@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands, Editor } from '@meguri-dev/core';
-import type { Change } from '@meguri-dev/core/internal';
+import type { Change, RowChange } from '@meguri-dev/core/internal';
 
 import { useRef, useState } from '#jsx';
 import { Button, Muted, Notice, Tool } from '#najimu-ui';
@@ -101,14 +101,25 @@ function Changes({
 
 /** A press goes to it. What is gone has no place to go to. */
 function OneChange({ change, editor, commands, words }: CompareProps & { change: Change }) {
-  const { page, id, kind, thing, what } = change;
+  const { page, id, kind, thing, rows = [] } = change;
+  // The rows say what the text was and is
+  const what = change.what.filter((one) => rows.length === 0 || (one !== 'text' && one !== 'ends'));
   const about =
     what.length === 0
       ? words.changeKinds[kind]
       : `${words.changeKinds[kind]}: ${what.map((one) => words.differences[one]).join(', ')}`;
+  const reference = thing.kind === 'line' ? rows[0] : undefined;
   const said = (
     <>
-      {calledOf(thing, words)} <Muted>{about}</Muted>
+      {reference === undefined ? calledOf(thing, words) : <Row row={reference} />}{' '}
+      <Muted>{about}</Muted>
+      {reference === undefined
+        ? rows.map((row) => (
+            <span key={row.id + row.kind} className={s['detail']}>
+              {words.changeKinds[row.kind]} <Row row={row} />
+            </span>
+          ))
+        : null}
     </>
   );
   if (kind === 'gone') return <span className={s['said']}>{said}</span>;
@@ -124,6 +135,15 @@ function OneChange({ change, editor, commands, words }: CompareProps & { change:
     >
       <span>{said}</span>
     </Tool>
+  );
+}
+
+/** How a column or a reference was, and how it is. */
+function Row({ row: { was, now } }: { row: RowChange }) {
+  return (
+    <>
+      {was === undefined ? null : <del>{was}</del>} {now}
+    </>
   );
 }
 

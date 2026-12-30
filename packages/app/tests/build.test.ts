@@ -96,8 +96,8 @@ test('the app starts with little to load', async () => {
   // what shares little with the rest: with the writer of PowerPoint files behind one, which takes most of `core`, the sum was
   // 35,000 larger. Of the words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
   // With the history of a drawing it was 1,506,000, and 1,554,000 with the building of pages and the meaning of what is drawn freely.
-  // Files of SQL that are written back are 15,000 of what it is now
-  expect(size).toBeLessThan(1_580_000);
+  // Files of SQL that are written back are 15,000 of what it is now, and Valibot, which checks what comes from outside, 6,000
+  expect(size).toBeLessThan(1_620_000);
 });
 
 test('the page asks at once for all that the start needs, and for nothing else', async () => {

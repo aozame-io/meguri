@@ -3,9 +3,10 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { changeSteps } from './diagramReading';
+import { changeSteps, checkTables } from './diagramReading';
 import { plays } from './plays';
 import { guided } from './sampleActions';
+import { lending, lendingLater } from './sampleDatabase';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
@@ -42,6 +43,12 @@ export const MeasuresAndCss: Story = {
 export const SinceAnEarlierState: Story = {
   args: { label: 'A week', defaultDiagram: samples.cards, earlier: samples.cardsBefore },
   play: inEnglish(plays.readChanges),
+};
+
+/** What an AI changed about a database, to check: each table is one item, with the columns that are new or gone, and how the others were. */
+export const ChangedTables: Story = {
+  args: { label: 'A lending library', defaultDiagram: lendingLater, earlier: lending },
+  play: inEnglish(checkTables),
 };
 
 /** For whoever builds it: the sign on the corner says that the form is ready, and a note and a distance stay on the drawing. */

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { array, assert, property, constantFrom, tuple } from 'fast-check';
 
+import { PageId, sure } from '../src/brands';
 import { withText } from '../src/editor/edits';
 import { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from '../src/file/markdown';
 import { readDiagram, writeDiagram } from '../src/file/open';
@@ -50,7 +51,10 @@ describe('the drawing after the text was rewritten', () => {
     const before = await read(NOTE);
     const [flow, calls] = before.pages.map(({ id }) => id);
     const turned = rewrittenMarkdown(before, `${CALLS}\n\n${FLOW}\n`);
-    expect(turned.pages.map(({ id }) => id)).toEqual([calls ?? '', flow ?? '']);
+    expect(turned.pages.map(({ id }) => id)).toEqual([
+      sure(PageId, calls ?? ''),
+      sure(PageId, flow ?? ''),
+    ]);
     const more = rewrittenMarkdown(before, `${NOTE}\n# New\n\n${FLOW.replace('door', 'gate')}\n`);
     expect(names(more)).toEqual(['A plan', 'Who calls', 'New']);
     expect(new Set(more.pages.map(({ id }) => id)).size).toBe(3);

@@ -5,6 +5,7 @@ import { isFrame } from '../editor/frames';
 import type { Shape, Thing } from '../model';
 import { isWholeScreen, type Prototype } from '../play/moves';
 import { familyOf, type Family } from '../shapes/place';
+import type { Variants } from './variants';
 
 export type Gathered = {
   /** The ids of the screens, in the order of the drawing. */
@@ -73,13 +74,18 @@ export function gathered(scene: Scene, prototype: Prototype): Gathered | undefin
 }
 
 /** What stands on a place to press lies in it, as in the button of a page, where a press on it is one on the button. */
-export function inButtons(found: Gathered, pressed: ReadonlySet<string>): Gathered {
+export function inButtons(
+  found: Gathered,
+  pressed: ReadonlySet<string>,
+  variants: Variants,
+): Gathered {
   const { family, screens } = found;
   const things = [...family.byId.values()];
   const isBusy = (id: string): boolean =>
     pressed.has(id) || (family.within.get(id) ?? []).some((inner) => isBusy(inner.id));
   const moved = things.flatMap((thing, at): Thing[] => {
-    if (thing.kind !== 'shape' || screens.includes(thing.id) || isBusy(thing.id)) return [thing];
+    if (thing.kind !== 'shape' || screens.includes(thing.id)) return [thing];
+    if (variants.has(thing.id) || isBusy(thing.id)) return [thing];
     const { box, rotation } = thing;
     const under = things
       .slice(0, at)
@@ -87,6 +93,7 @@ export function inButtons(found: Gathered, pressed: ReadonlySet<string>): Gather
         (one) =>
           one.kind === 'shape' &&
           pressed.has(one.id) &&
+          !variants.has(one.id) &&
           one.parent === thing.parent &&
           one.rotation === 0 &&
           rotation === 0 &&

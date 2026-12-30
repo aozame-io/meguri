@@ -2,7 +2,9 @@
  * Opens the files of Visio (`.vsdx` and the like). They are only read: the drawing is then one of our own form, with shapes
  * and lines that can be changed like all others.
  */
+import type { PageId } from '../brands';
 import { DiagramError } from '../file/error';
+import { pageId } from '../file/values';
 import { elementsOf, XmlError, type XmlElement } from '../file/xml';
 import { newLayer, newPage, type Diagram, type Page, type Thing } from '../model';
 import { paletteOf } from './colors';
@@ -21,7 +23,8 @@ const inches = (sheet: Sheet, name: string, standard: number): number => {
 /** One of the pages or masters: what the list says of it, and what is in it. */
 type Listed = { readonly entry: XmlElement; readonly inside: XmlElement | undefined };
 
-const idOf = ({ entry }: Listed): string => `page-${entry.attrs['ID'] ?? ''}`;
+const idOf = ({ entry }: Listed): PageId =>
+  pageId(`page-${entry.attrs['ID'] ?? ''}`, 'the id of a page');
 
 type Inside = { readonly diagram: Diagram; readonly stencils: () => readonly Stencil[] };
 /** One of the shapes that a file has to draw with, as a drawing of its own. */

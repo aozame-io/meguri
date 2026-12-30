@@ -9,7 +9,7 @@ A drawing is a text file, `.megu`: JSON with one line for each thing. Edit it as
 3. `meguri draw plan.megu -o /tmp/plan.png`, then look at the picture. Put right what cannot be read, and draw again.
 4. `meguri changes plan.megu` says what is not as in the last commit. Only what you meant to change should be there.
 
-An id that a person pastes into the chat is the id in the file. Change only the lines of what you were asked to change. Keep the ids, and the places that are there: people know the drawing by them, and point at things with them.
+Change only the lines of what you were asked to change. Keep the ids, and the places that are there: people know the drawing by them, and point at things with them.
 
 To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL.
 
@@ -76,4 +76,6 @@ After `tidy` the lines are longer, since all of it is written out. Lines that yo
   - Keep the name of the file and the ids, or everything looks as if it were new.
 - `meguri link plan.megu` prints a link that opens a copy in the app. The whole drawing is in the link. Nothing is sent to a server.
 - A person who changed that copy gives back a link: `meguri take '<link>' -o plan.megu`, then `meguri changes plan.megu` says what they did.
-- People can write on the drawing: `meguri comments plan.megu` lists what is open, and `meguri answer plan.megu <comment> "what you did" --done` settles it.
+- People can write on the drawing: `meguri comments plan.megu` lists what is open, and `meguri answer plan.megu <comment> "what you did" --done --by Claude` settles it. Put your own name there.
+- A person may paste lines such as `- rectangle "Send" id=send` into the chat: that is the thing with this `id` in the file. For `.mmd` and `.sql` it says `key=users/id`, the name in the text.
+- A person may have the file open in the app, in the same folder: what you write shows up there by itself, and what they have not saved yet stays. So write only what you changed, and read the file again before you change it.

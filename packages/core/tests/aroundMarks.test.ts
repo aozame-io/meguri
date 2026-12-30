@@ -188,12 +188,12 @@ describe('a shadow', () => {
 
 test('a shape that is blurred as a whole has room for its blur, its line and its shadow', () => {
   const marks = [formOf(cast({}))].flatMap((one) => one ?? []);
-  expect(blurredWhole(marks, look({}), size)).toBe(marks);
+  expect(blurredWhole(marks, { id: 'a', look: look({}) }, size)).toBe(marks);
   const effects = [
     { ...EFFECTS.blur, blur: 20 },
     { ...EFFECTS.shadow, x: 300, blur: 40 },
   ];
-  const [filter] = blurredWhole(marks, look({ effects, strokeWidth: 10 }), size);
+  const [filter] = blurredWhole(marks, { id: 'a', look: look({ effects, strokeWidth: 10 }) }, size);
   // The shadow ends at 360, and is blurred by 30 more
   expect(Number(filter?.attrs['x'])).toBeLessThanOrEqual(-390);
   expect(Number(filter?.attrs['width'])).toBeGreaterThanOrEqual(200 + 2 * 390);

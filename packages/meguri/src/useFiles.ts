@@ -3,6 +3,7 @@ import type { Diagram, Stage } from '@meguri-dev/core';
 
 import type { DiagramEditorProps } from './diagramEditorProps';
 import { download, openedFile, type Failure, type Wanted } from './downloads';
+import { show } from './opening';
 import { printStage, type PrintLook } from './printing';
 import { askFile } from './save';
 import type { DiagramWords } from './words';
@@ -32,8 +33,7 @@ export function useFiles(
     const next = await openedFile(file);
     setFailed(typeof next === 'string' ? next : undefined);
     if (typeof next === 'string') return;
-    stage.editor.open(next);
-    stage.commands.fit();
+    show(stage, next);
     opened(stage.editor.diagram());
   };
   const save = async (...wanted: Wanted): Promise<void> => {
