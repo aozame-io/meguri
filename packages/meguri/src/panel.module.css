@@ -303,17 +303,6 @@
   align-items: center;
 }
 
-.problems .problem {
-  justify-content: start;
-  width: 100%;
-  height: auto;
-  min-height: var(--najimu-control-s);
-  padding: var(--najimu-space-2xs) var(--najimu-space-xs);
-  font: inherit;
-  text-align: start;
-  white-space: normal;
-}
-
 /* Two colors, side by side */
 .compared {
   display: flex;
@@ -333,6 +322,11 @@
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+/* In line with the rows that can be pressed */
+.gone {
+  padding-inline: var(--najimu-space-s);
 }
 
 /* A column of a table, or what a line refers to */

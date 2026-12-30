@@ -10,7 +10,7 @@ import {
 import { stepOf } from '@meguri-dev/core/internal';
 
 import { useState } from '#jsx';
-import { Heading, Muted, Tool } from '#najimu-ui';
+import { Heading, Muted, RowButton } from '#najimu-ui';
 
 import { ArrangePart } from './arrangePart';
 import { TextRow } from './fields';
@@ -78,15 +78,14 @@ function Problems({ editor, commands, words }: FormatPanelProps) {
             {on === undefined || on === only ? (
               text
             ) : (
-              <Tool
-                className={s['problem']}
+              <RowButton
+                size="s"
+                title={text}
                 onClick={() => {
                   editor.select([sure(ThingId, on)]);
                   commands.show();
                 }}
-              >
-                {text}
-              </Tool>
+              />
             )}
           </li>
         ))}

@@ -4,8 +4,9 @@ import type { Commands, Editor } from '@meguri-dev/core';
 import type { Change, RowChange } from '@meguri-dev/core/internal';
 
 import { useRef, useState } from '#jsx';
-import { Button, Heading, Muted, Notice, Tool } from '#najimu-ui';
+import { Button, Heading, Muted, Notice, RowButton } from '#najimu-ui';
 
+import { cx } from './cx';
 import { calledOf } from './describe';
 import { OPENED, openedFile, type Failure } from './downloads';
 import { FilePick } from './filePick';
@@ -143,21 +144,28 @@ function OneChange({ change, editor, commands, words, isPicked, onPick }: OneCha
     <>
       {reference === undefined ? calledOf(thing, words) : <Row row={reference} />}{' '}
       <Muted>{about}</Muted>
-      {reference === undefined
-        ? rows.map((row) => (
-            <span key={row.id + row.kind} className={s['detail']}>
-              {words.changeKinds[row.kind]} <Row row={row} />
-            </span>
-          ))
-        : null}
     </>
   );
+  const details =
+    reference !== undefined || rows.length === 0
+      ? undefined
+      : rows.map((row) => (
+          <span key={row.id + row.kind} className={s['detail']}>
+            {words.changeKinds[row.kind]} <Row row={row} />
+          </span>
+        ));
   if (kind === 'gone' && !commands.canTakeBack(change))
-    return <span className={s['said']}>{said}</span>;
+    return (
+      <span className={cx(s['said'], s['gone'])}>
+        {said}
+        {details}
+      </span>
+    );
   return (
-    <Tool
-      className={s['problem']}
-      aria-current={isPicked ? 'true' : undefined}
+    <RowButton
+      size="s"
+      title={said}
+      current={isPicked}
       onClick={() => {
         if (editor.page().id !== page) editor.showPage(page);
         onPick();
@@ -165,8 +173,8 @@ function OneChange({ change, editor, commands, words, isPicked, onPick }: OneCha
         if (kind !== 'gone') commands.show();
       }}
     >
-      <span>{said}</span>
-    </Tool>
+      {details}
+    </RowButton>
   );
 }
 
