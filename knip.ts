@@ -35,7 +35,7 @@ export default {
         '.soroe/{manager,preview}.ts',
         'react/.soroe/{manager,preview}.ts',
         'react/reactPlugin.ts',
-        'stories/*.stories.tsx',
+        'stories/**/*.stories.tsx',
       ],
       project: ['**/*.{ts,tsx}', '.soroe/*.ts', 'react/.soroe/*.ts'],
       // soroe.config.ts の addons に名前で書く

@@ -10,12 +10,16 @@ import type {
   Screens,
 } from '@meguri-dev/core';
 
+import type { ReactNode } from '#jsx';
+
 import type { ScreenChoice } from './screenPart';
 import type { DiagramOwnWords } from './words';
 import type { WorkflowOptions } from './workflow';
 
 /** `noCatalog`: there is none in those files. `notKept`: it is open, but only until the app is closed. */
 export type CatalogCopyProblem = 'noCatalog' | 'notKept' | 'tooLarge';
+/** Something that the app does with the file. */
+export type FileItem = { title: string; onClick: () => void };
 export type DiagramEditorProps = {
   /** What the drawing is, in a few words: the name of the editor for screen readers. */
   label: string;
@@ -31,6 +35,12 @@ export type DiagramEditorProps = {
   onSave?: (diagram: Diagram) => void;
   /** “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened. */
   onOpen?: () => void;
+  /** What the app does with the file besides, such as “New” or “Save as”: more items for the File menu, after “Open” and “Save”. */
+  fileItems?: readonly FileItem[];
+  /** Parts of the app at the start of the bar, such as the name of the drawing, so that there is only one bar above it. On a phone they have a line of their own. */
+  barStart?: ReactNode;
+  /** Parts of the app at the end of the bar, such as a button that shares the drawing. */
+  barEnd?: ReactNode;
   /** The shapes of the reader's own below the list of shapes, when the app keeps them. */
   ownShapes?: readonly OwnShape[];
   /** The reader's own shapes to begin with, when the editor keeps them itself. */

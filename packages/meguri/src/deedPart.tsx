@@ -1,6 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { type Commands, type Deed, type Shape, type Styles, ThingId, sure } from '@meguri-dev/core';
+import {
+  type Commands,
+  type Deed,
+  type Shape,
+  type Styles,
+  type Worth,
+  ThingId,
+  sure,
+} from '@meguri-dev/core';
 import {
   DEEDS,
   filmsFrom,
@@ -22,6 +30,7 @@ import { CheckRows, WorthRow } from './checkRows';
 import { ChooseRow, NumberRow } from './fields';
 import { FilmRows, type Films } from './filmRows';
 import type { SomeProps } from './formatParts';
+import { TermRow } from './termRow';
 import { TriggerRows } from './triggerRows';
 import type { DiagramWords } from './words';
 
@@ -40,14 +49,22 @@ function deedFor(styles: Styles, does: Kind, films: Films, before?: string): Dee
     const mode = modes.find(({ id }) => id !== styles.mode)?.id;
     return modes.length === 0 ? undefined : { does, mode };
   }
-  const all = does === 'set' ? valuedIn(styles) : does === 'add' ? lengths : switches;
+  const all =
+    does === 'set' || does === 'work' ? valuedIn(styles) : does === 'add' ? lengths : switches;
   const style = (all.find(({ id }) => id === before) ?? all[0])?.id;
   if (style === undefined) return undefined;
   if (does === 'turn') return { does, style };
   if (does === 'add') return { does, style, by: 1 };
   const to = worthOf(styles, style);
+  if (does === 'work') {
+    const own = `{${encodeURIComponent(style)}}`;
+    return { does, style, term: typeof to === 'number' ? `${own} + 1` : own };
+  }
   return to === undefined ? undefined : { does, style, to };
 }
+
+const kindOf = (worth: Worth | undefined): 'string' | 'number' | 'boolean' =>
+  typeof worth === 'number' ? 'number' : typeof worth === 'boolean' ? 'boolean' : 'string';
 
 type DeedProps = {
   deed: Deed;
@@ -67,7 +84,8 @@ function DoesRows({ deed, styles, films, words, set, onRemove, removes }: DeedPr
     (does) => does === deed.does || deedFor(styles, does, films) !== undefined,
   ).map((does) => [does, words.deeds[does]] as const);
   const { modes = [], lengths = [], switches = [] } = styles;
-  const all = deed.does === 'set' ? valuedIn(styles) : deed.does === 'add' ? lengths : switches;
+  const isAny = deed.does === 'set' || deed.does === 'work';
+  const all = isAny ? valuedIn(styles) : deed.does === 'add' ? lengths : switches;
   const value = 'style' in deed ? all.find(({ id }) => id === deed.style)?.id : undefined;
   return (
     <>
@@ -114,6 +132,15 @@ function DoesRows({ deed, styles, films, words, set, onRemove, removes }: DeedPr
           min={-MOST}
           max={MOST}
           onChange={(by) => set({ ...deed, by }, 'deed by')}
+        />
+      ) : null}
+      {deed.does === 'work' && value !== undefined ? (
+        <TermRow
+          styles={styles}
+          words={words}
+          term={deed.term}
+          kind={kindOf(worthOf(styles, value))}
+          onChange={(term) => set({ ...deed, term }, 'deed term')}
         />
       ) : null}
       {deed.does === 'set' && value !== undefined ? (

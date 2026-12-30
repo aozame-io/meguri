@@ -103,7 +103,7 @@ export function MoreTools(props: DiagramBarProps) {
       <MenuItem title={words.findAction} onClick={props.onFind} />
       <MenuItem title={words.search} onClick={props.onSearch} />
       <MenuItem title={words.map} onClick={props.onMap} />
-      <MenuItem title={words.inspect} onClick={props.onInspect} />
+      <MenuItem title={words.inspect} onClick={() => props.toggle('inspect')} />
       <MenuSeparator />
       <MenuItem title={words.zoomIn} onClick={() => commands?.zoomBy(1)} />
       <MenuItem title={words.zoomOut} onClick={() => commands?.zoomBy(-1)} />

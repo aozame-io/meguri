@@ -1,36 +1,30 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Screens, Stage } from '@meguri-dev/core';
-import { ALIKE, type ToolName } from '@meguri-dev/core/internal';
 
 import {
   CopyIcon,
   FileTextIcon,
-  LayersIcon,
-  LineIcon,
   MessageIcon,
-  MoveIcon,
-  PencilIcon,
   PanelLeftIcon,
   PanelRightIcon,
-  PointerIcon,
   RedoIcon,
   RulerIcon,
   TrashIcon,
   UndoIcon,
 } from '#icons';
 import { useId } from '#jsx';
-import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#najimu-ui';
+import { ToolButton, ToolSeparator } from '#najimu-ui';
 
-import { AroundItems } from './aroundItems';
+import { ArrangeMenu } from './arrangeMenu';
+import type { DiagramEditorProps } from './diagramEditorProps';
 import { ViewSwitch } from './documentScreen';
+import { DrawTools } from './drawTools';
 import { FileMenu } from './fileMenu';
-import { FreehandIcon } from './freehandIcon';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { hasText } from './hasText';
-import { keysOf } from './keyNames';
-import { ShapeTools } from './shapeTools';
+import type { Panels, toggled } from './panels';
 import type { TemplateWindow } from './templateWindow';
 import type { DocumentView } from './useDocumentView';
 import type { Files } from './useFiles';
@@ -49,33 +43,24 @@ export type DiagramBarProps = Omit<Files, 'save'> & {
   screens: Screens | undefined;
   /** Whether only the steps of the app are drawn: then there is nothing to draw freely with. */
   isLimited: boolean;
-  /** Without room for everything on a line or two: no lines between the groups, and no hand, as a finger is one. */
-  narrow: boolean;
-  shapes: boolean;
-  format: boolean;
+  /** Narrow, there is no room for everything on a line or two: no lines between the groups, and what draws is in the bar. */
+  panels: Panels;
+  toggle: (which: Parameters<typeof toggled>[1]) => void;
   map: boolean;
   onMap: () => void;
   onSearch: () => void;
   /** Opens the window that finds an action by its name. */
   onFind: () => void;
-  onShapes: () => void;
-  onFormat: () => void;
   /** Whether comments can be written here. Those that are there can always be read. */
   commented: boolean;
-  comments: boolean;
-  onComments: () => void;
-  inspect: boolean;
-  onInspect: () => void;
-  text: boolean;
-  onText: () => void;
   view: DocumentView;
-};
+} & Pick<DiagramEditorProps, 'barStart' | 'barEnd'>;
 
 /** The bar above the drawing. */
 export function DiagramBar(props: DiagramBarProps) {
-  const { stage, words, locale, readOnly, narrow, shapes, format } = props;
+  const { stage, words, locale, readOnly, panels, toggle } = props;
+  const { narrow } = panels;
   const { editor, commands } = stage ?? {};
-  const state = editor?.state();
   const count = editor?.selection().length ?? 0;
   const nothing = count === 0;
   const said = editor?.diagram().pages.flatMap(({ comments = [] }) => comments) ?? [];
@@ -86,37 +71,30 @@ export function DiagramBar(props: DiagramBarProps) {
   const isShort = narrow && !readOnly;
   const mayDraw = !readOnly && !props.isLimited;
   const between = narrow ? null : <ToolSeparator />;
-  const tool = (name: ToolName, label: string, icon: typeof MoveIcon | typeof FreehandIcon) => {
-    const Icon = icon;
-    return (
-      <ToolButton
-        icon={<Icon />}
-        label={label}
-        pressed={state === undefined ? name === 'select' : state.tool === name}
-        onClick={() => editor?.set({ tool: name })}
-      />
-    );
-  };
   return (
     <div className={s['bar']} role="group" aria-label={words.tools}>
+      {narrow ? null : props.barStart}
+      <FileMenu {...props} onText={() => toggle('text')} fromTextId={fromTextId} />
       {readOnly ? null : (
         <ToolButton
           icon={<PanelLeftIcon />}
           label={words.shapes}
-          pressed={shapes}
-          onClick={props.onShapes}
+          pressed={panels.shapes}
+          onClick={() => toggle('shapes')}
         />
       )}
-      <FileMenu {...props} fromTextId={fromTextId} />
       <ViewSwitch words={words} view={props.view} />
       {between}
-      {tool('select', words.select, PointerIcon)}
-      {narrow ? null : tool('hand', words.hand, MoveIcon)}
-      {mayDraw && !narrow ? <ShapeTools stage={stage} words={words} /> : null}
-      {readOnly ? null : tool('line', words.line, LineIcon)}
-      {!mayDraw || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
-      {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
-      {between}
+      {narrow || readOnly ? (
+        <DrawTools
+          stage={stage}
+          words={words}
+          readOnly={readOnly}
+          mayDraw={mayDraw}
+          narrow={narrow}
+        />
+      ) : null}
+      {readOnly ? between : null}
       {readOnly ? null : (
         <>
           <ToolButton
@@ -144,125 +122,35 @@ export function DiagramBar(props: DiagramBarProps) {
             disabled={nothing}
             onClick={() => commands?.remove()}
           />
-          <Menu label={words.arrange} icon={<LayersIcon />}>
-            <MenuItem
-              title={words.toFront}
-              {...keysOf('toFront')}
-              disabled={nothing}
-              onClick={() => commands?.arrange('front')}
-            />
-            <MenuItem
-              title={words.forward}
-              {...keysOf('forward')}
-              disabled={nothing}
-              onClick={() => commands?.arrange('forward')}
-            />
-            <MenuItem
-              title={words.backward}
-              {...keysOf('backward')}
-              disabled={nothing}
-              onClick={() => commands?.arrange('backward')}
-            />
-            <MenuItem
-              title={words.toBack}
-              {...keysOf('toBack')}
-              disabled={nothing}
-              onClick={() => commands?.arrange('back')}
-            />
-            {nothing && commands?.hasLocked() !== true ? null : <MenuSeparator />}
-            {count < 2 ? null : (
-              <MenuItem
-                title={words.group}
-                {...keysOf('group')}
-                onClick={() => commands?.group()}
-              />
-            )}
-            {commands?.canMask() === true ? (
-              <MenuItem title={words.mask} onClick={() => commands.mask()} />
-            ) : null}
-            {commands?.hasMask() === true ? (
-              <MenuItem title={words.unmask} onClick={() => commands.unmask()} />
-            ) : null}
-            <AroundItems commands={commands} words={words} />
-            {commands?.canMakeComponent() === true ? (
-              <MenuItem
-                title={words.makeComponent}
-                {...keysOf('makeComponent')}
-                onClick={() => commands.makeComponent()}
-              />
-            ) : null}
-            {commands?.hasGroup() === true ? (
-              <MenuItem
-                title={words.ungroup}
-                {...keysOf('ungroup')}
-                onClick={() => commands.ungroup()}
-              />
-            ) : null}
-            {nothing ? null : (
-              <>
-                <MenuItem title={words.flipAcross} onClick={() => commands?.flip('x')} />
-                <MenuItem title={words.flipDown} onClick={() => commands?.flip('y')} />
-                <MenuItem title={words.scaleWith} onClick={() => commands?.scaleWith(true)} />
-                <MenuItem
-                  title={words.copyLook}
-                  {...keysOf('copyLook')}
-                  onClick={() => commands?.copyLook()}
-                />
-              </>
-            )}
-            {!nothing && commands?.hasLook() === true ? (
-              <MenuItem
-                title={words.pasteLook}
-                {...keysOf('pasteLook')}
-                onClick={() => commands.pasteLook()}
-              />
-            ) : null}
-            {nothing ? null : (
-              <MenuItem title={words.lock} {...keysOf('lock')} onClick={() => commands?.lock()} />
-            )}
-            {commands?.hasLocked() === true ? (
-              <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />
-            ) : null}
-            {nothing ? null : (
-              <>
-                <MenuSeparator />
-                {ALIKE.map((by) => (
-                  <MenuItem
-                    key={by}
-                    title={words.selectAlike[by]}
-                    onClick={() => commands?.selectAlike(by)}
-                  />
-                ))}
-              </>
-            )}
-          </Menu>
-          {between}
+          <ArrangeMenu stage={stage} words={words} />
         </>
       )}
+      {isShort || readOnly ? null : <span className={s['space']} />}
       <ViewTools {...props} short={isShort} />
-      {isShort ? null : <span className={s['space']} />}
-      {isShort || !mayDraw || !(props.text || hasText(stage)) ? null : (
+      {readOnly ? <span className={s['space']} /> : null}
+      {isShort ? null : between}
+      {isShort || !mayDraw || !(panels.text || hasText(stage)) ? null : (
         <ToolButton
           icon={<FileTextIcon />}
           label={words.asText}
-          pressed={props.text}
-          onClick={props.onText}
+          pressed={panels.text}
+          onClick={() => toggle('text')}
         />
       )}
       {isShort ? null : (
         <ToolButton
           icon={<RulerIcon />}
           label={words.inspect}
-          pressed={props.inspect}
-          onClick={props.onInspect}
+          pressed={panels.inspect}
+          onClick={() => toggle('inspect')}
         />
       )}
       {hasComments ? (
         <ToolButton
           icon={<MessageIcon />}
           label={waiting === 0 ? words.comments : words.commentsOpen(waiting)}
-          pressed={props.comments}
-          onClick={props.onComments}
+          pressed={panels.comments}
+          onClick={() => toggle('comments')}
         />
       ) : null}
       {readOnly ? null : (
@@ -270,8 +158,8 @@ export function DiagramBar(props: DiagramBarProps) {
           <ToolButton
             icon={<PanelRightIcon />}
             label={words.format}
-            pressed={format}
-            onClick={props.onFormat}
+            pressed={panels.format}
+            onClick={() => toggle('format')}
           />
           {isShort ? <MoreTools {...props} /> : null}
           {stage === undefined ? null : (
@@ -290,6 +178,7 @@ export function DiagramBar(props: DiagramBarProps) {
           )}
         </>
       )}
+      {narrow ? null : props.barEnd}
     </div>
   );
 }

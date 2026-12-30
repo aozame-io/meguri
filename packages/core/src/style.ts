@@ -157,6 +157,7 @@ export const textStyleOf = ({
   underlineColor,
   letterForms,
   axes,
+  fontSource,
 }: TextStyleLook): TextStyleLook => ({
   size,
   family,
@@ -176,4 +177,5 @@ export const textStyleOf = ({
   underlineColor,
   letterForms,
   axes,
+  fontSource,
 });

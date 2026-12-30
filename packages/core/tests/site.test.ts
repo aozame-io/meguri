@@ -243,3 +243,26 @@ test('videos begin something, and buttons control them', () => {
   expect(js).toContain('function onVideo');
   expect(js).toContain('function direct');
 });
+
+test('sums and conditions are said in the words of the script', () => {
+  const [first, ...others] = cart.pages;
+  if (first === undefined) throw new Error('no page');
+  const all = button(thingId('All'), thingId('Cart'), 10, {
+    deeds: [
+      { does: 'work', style: 'packs', term: '({packs} + 1) * 2' },
+      { does: 'work', style: 'packs', term: '{packs} / 2 - 1' },
+      { does: 'work', style: 'wrapped', term: 'not {wrapped} and {packs} == 2' },
+      { does: 'work', style: 'packs', term: '"many"' },
+      { does: 'back', trigger: { on: 'down' }, when: { term: '{packs} > 1 or {wrapped}' } },
+    ],
+  });
+  const { js } = built({
+    ...cart,
+    pages: [{ ...first, things: [...first.things, all] }, ...others],
+  });
+  expect(js).toContain('set({ packs: (state.packs + 1) * 2 });');
+  expect(js).toContain('set({ packs: Math.max(0, Number((state.packs / 2 - 1).toFixed(6))) });');
+  expect(js).toMatch(/: !state\S+ && state\.packs === 2 \}\);/u);
+  expect(js).not.toContain('many');
+  expect(js).toMatch(/if \(state\.packs > 1 \|\| state\S+\) back\(\);/u);
+});

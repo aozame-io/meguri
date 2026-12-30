@@ -69,7 +69,7 @@ export { partThings } from './iconSet';
 export type { IconSet, Planned, SetFrame, SetIcon, SetPart, SetPlan } from './iconSet';
 export type { Motion, MotionKey } from './motion';
 export type { Passage } from './passage';
-export type { Check, Deed, FilmAct, Setting, Trigger, Worth } from './trigger';
+export type { Check, Compared, Deed, FilmAct, Setting, Trigger, Worth } from './trigger';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Anchor, Anchors, Sizing, Stack } from './stack';
 export type {

@@ -2,6 +2,7 @@
 import { easeRule } from '../ease';
 import type { Passage } from '../passage';
 import type { Move } from '../play/moves';
+import { scriptOfTerm, workedOut } from '../term';
 import type { Check, Setting } from '../trigger';
 import type { Happening, SiteAct } from './events';
 import type { Memory } from './memory';
@@ -55,9 +56,23 @@ type Names = (id: string) => string | undefined;
 /** A property of an object, by any name. */
 const at = (object: string, name: string): string =>
   /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(name) ? `${object}.${name}` : `${object}[${said(name)}]`;
+/** A sum or a condition in the script. What nothing changes is written as it is. */
+const termOf = (term: string, memory: Memory, object: string): string | undefined =>
+  scriptOfTerm(term, (leaf) => {
+    if ('worth' in leaf) return said(leaf.worth);
+    return memory.isLive(leaf.style)
+      ? at(object, memory.nameOf(leaf.style))
+      : said(memory.worthOf(leaf.style) ?? null);
+  });
 const WAYS = { is: '===', isNot: '!==', more: '>', less: '<' } as const;
 /** A check as it is asked in the script, of `state` or of what that was before something changed it. */
-function askedOf({ style, how, than }: Check, memory: Memory, object: string): string {
+function askedOf(check: Check, memory: Memory, object: string): string {
+  if ('term' in check) {
+    // What is no condition always holds
+    const isOne = typeof workedOut(check.term, memory.worthOf) === 'boolean';
+    return (isOne ? termOf(check.term, memory, object) : undefined) ?? 'true';
+  }
+  const { style, how, than } = check;
   const now = at(object, memory.nameOf(style));
   if (typeof than !== 'boolean') return `${now} ${WAYS[how]} ${said(than)}`;
   return (how === 'is') === than ? now : `!${now}`;
@@ -74,6 +89,16 @@ function setOf(setting: Setting, memory: Memory): string | undefined {
   if (setting.does === 'turn') return typeof worth === 'boolean' ? put(`!${now}`) : undefined;
   if (setting.does === 'set')
     return typeof setting.to === typeof worth ? put(said(setting.to)) : undefined;
+  if (setting.does === 'work') {
+    // The kinds of the styles stay, so what is worth something at first always is
+    const first = workedOut(setting.term, memory.worthOf);
+    const text = termOf(setting.term, memory, 'state');
+    if (typeof first !== typeof worth || text === undefined) return undefined;
+    if (typeof first !== 'number') return put(text);
+    const isWhole = !/[/.]/u.test(text.replaceAll('state.', '')) && Number.isInteger(first);
+    const sum = isWhole ? text : `Number((${text}).toFixed(6))`;
+    return put(text.includes('-') ? `Math.max(0, ${sum})` : sum);
+  }
   if (typeof worth !== 'number') return undefined;
   const { by } = setting;
   const sum = `${now} ${by < 0 ? '-' : '+'} ${String(Math.abs(by))}`;

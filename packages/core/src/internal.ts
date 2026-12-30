@@ -70,6 +70,7 @@ export {
   NAMED_EASES,
   type NamedEase,
 } from './ease';
+export { termOfCheck, termShown, termTyped, workedOut } from './term';
 export { watchPads } from './play/pads';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
@@ -185,6 +186,8 @@ export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
 export { isDataName } from './file/about';
+export { fontHostsFrom, fontsOf, loadFonts, onFonts, type WantedFont } from './draw/webFonts';
+export { soundSource } from './textFlow';
 export { HARDEST, sketchingFrom, WIDEST, type Sketching } from './editor/sketching';
 export { stepsOf, toToggle, withSteps, type Step } from './file/actions';
 export { targetOf, toPage } from './file/address';

@@ -49,6 +49,7 @@ import { WORKFLOW_WORDS } from './workflowWords';
 
 export const ja: DiagramWords = {
   tools: '図の操作',
+  drawTools: '描く道具',
   select: '選択',
   hand: '表示位置を動かす',
   line: '線を引く',

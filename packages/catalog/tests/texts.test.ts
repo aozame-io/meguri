@@ -9,7 +9,7 @@ import { NAMES, TITLES } from '../texts/labels';
 import { DESCRIPTIONS, translate } from '../texts/translate';
 
 let dir: string;
-let entries: { title: string; name: string }[];
+let entries: { id: string; title: string; name: string }[];
 let described: string[];
 let props: string[];
 
@@ -21,17 +21,7 @@ beforeAll(async () => {
   entries = Object.values(index.entries);
   type Described = { id: string; description?: string };
   // The editor's own is in the docgen, those of its stories in the story docs
-  const pages = [
-    'diagrams-design',
-    'diagrams-diagrameditor',
-    'diagrams-reading',
-    'diagrams-seeing',
-    'diagrams-files',
-    'diagrams-lines',
-    'diagrams-shapes',
-    'diagrams-slides',
-    'diagrams-workflow',
-  ];
+  const pages = [...new Set(entries.map(({ id }) => id.split('--')[0] ?? id))];
   const docs = await Promise.all(
     pages.map((page) =>
       read<{ components: Record<string, { stories: Record<string, Described> }> }>(
@@ -54,8 +44,13 @@ afterAll(() => rm(dir, { recursive: true, force: true }));
 describe.each(['ja', 'zh'])('%s', (language) => {
   test('titles and names of stories', () => {
     const parts = new Set(entries.flatMap(({ title }) => title.split('/')));
-    // That is a name in the code
+    // Those are names in the code: of the editor, and of each of its parts
     parts.delete('DiagramEditor');
+    entries
+      .filter(({ title }) => title.startsWith('Parts/'))
+      .forEach(({ title }) => {
+        parts.delete(title.split('/').at(-1) ?? '');
+      });
     expect(Object.keys(TITLES[language] ?? {}).toSorted()).toEqual([...parts].toSorted());
     const names = new Set(entries.map(({ name }) => name));
     expect(Object.keys(NAMES[language] ?? {}).toSorted()).toEqual([...names].toSorted());

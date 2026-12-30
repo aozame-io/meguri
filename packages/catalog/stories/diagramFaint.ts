@@ -61,3 +61,19 @@ export async function hidePanels(steps: Steps): Promise<void> {
   await waitFor(() => expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull());
   await expect(canvas.getByRole('button', { name: 'Show the panels' })).toBeVisible();
 }
+
+/** Chooses a card, and asks for a font that is not in the list. */
+export async function askForFont(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(3)(steps);
+  await openFormat(canvas, userEvent);
+  const faint = within(await canvas.findByRole('region', { name: 'Hard to read' }));
+  await userEvent.click(faint.getByRole('button', { name: /^Later/u }));
+  const text = within(await canvas.findByRole('region', { name: 'Text' }));
+  await userEvent.selectOptions(text.getByRole('combobox', { name: 'Font' }), 'Another font…');
+  const asked = await text.findByRole('group', { name: 'Another font…' });
+  const place = within(asked).getByRole('combobox', { name: 'Where it is' });
+  await userEvent.selectOptions(place, 'Google Fonts');
+  await userEvent.type(within(asked).getByRole('textbox', { name: 'Name of the font' }), 'Lobster');
+  asked.scrollIntoView({ block: 'center' });
+}

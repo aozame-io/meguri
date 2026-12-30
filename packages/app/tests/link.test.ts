@@ -87,7 +87,7 @@ describe('the window that makes one', () => {
     session.edit(await readDrawio(drawing(text)));
     session.rename('Plan');
     await flush();
-    const button = all('header button').find((el) => el.textContent === 'Share');
+    const button = all('main button').find((el) => el.textContent === 'Share');
     button?.click();
     await waitFor(() => all('dialog[open]').some((el) => /large|Copy/u.test(el.textContent)));
     return one('dialog[open]').textContent;

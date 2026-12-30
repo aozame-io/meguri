@@ -25,6 +25,8 @@
 - アプリの起動で読む量には上限がある（`packages/app/tests/build.test.ts`）。超えたら、まず起動に要らないものを `import()` で後から読む形にする。それでも上げるときは、何が何バイト増えたかと、減らせない理由を PR に書く。
 - エディターの見た目や操作を足したら、`packages/catalog/stories` にストーリーを足す。名前と説明の訳は `packages/catalog/texts` に書く（`tests/texts.test.ts` が見張る）。
 - CI は、カタログの見た目を PR の向き先と比べ、違いがあれば落とす。`visual-report` を見て、わざと変えたものなら PR に「見た目の変更」のラベルを付け、落ちたジョブだけ回し直す。
+- エディターの部品は、1 つずつのページを `packages/catalog/stories/parts` に置く。訳は `texts/partLabels.ts`、`partsJa.md`、`partsZh.md`。
+- PR のカタログは `/meguri/preview/<PR の番号>/` で開ける（`preview.yml` が作り、`site.yml` が載せる）。PR のコードを、公開の権限を持つジョブで動かさない。
 - npm への公開は `RELEASING.md` の手順で行い、最後の承認は人がする。
 - 使い方が変わったら `docs/`（英語が原文）と、`docs/ja`、`docs/zh` を一緒に直す。props のコメントを変えたら `packages/catalog/texts/props.ts` の訳も直し、`mise run docs:props` で表を書き直す。
 - サイト（`site/`、<https://aozame-io.github.io/meguri/>）は main に入ると公開される。`docs/` にページを足したら `site/locales.ts` の目次にも足す。アプリの場所 `/meguri/app/` は動かさない（入れた人のアプリが別のものになる）。

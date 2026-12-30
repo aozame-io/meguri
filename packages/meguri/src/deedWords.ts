@@ -1,4 +1,4 @@
-import type { Check, Deed, FilmAct } from '@meguri-dev/core';
+import type { Compared, Deed, FilmAct, Worth } from '@meguri-dev/core';
 
 /** What the panel says of what a shape does while the screens are tried, and when, in each language. */
 export type DeedWords = {
@@ -21,6 +21,12 @@ export type DeedWords = {
   deedBy: string;
   deedOn: string;
   deedOff: string;
+  /** A sum or a condition: its field, what can be typed there, and what it is worth now. */
+  term: string;
+  termCheck: string;
+  termHelp: Readonly<Record<'string' | 'number' | 'boolean', string>>;
+  termNow: (worth: string) => string;
+  termWorth: (worth: Worth) => string;
   /** What is done with a video, by how much, and with which one. */
   filmAct: string;
   filmActs: Readonly<Record<FilmAct['how'], string>>;
@@ -33,7 +39,7 @@ export type DeedWords = {
   checkNeeds: string;
   noCheck: string;
   checkHow: string;
-  checks: Readonly<Record<Check['how'], string>>;
+  checks: Readonly<Record<Compared['how'], string>>;
   checkThan: string;
 };
 
@@ -50,6 +56,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deeds: {
       back: 'Goes back to the last screen',
       set: 'Gives a style a value',
+      work: 'Works out a value',
       add: 'Adds to a number (a length)',
       turn: 'Shows or hides, in turn',
       mode: 'Changes the mode',
@@ -60,6 +67,15 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deedBy: 'By',
     deedOn: 'Shown',
     deedOff: 'Hidden',
+    term: 'Expression',
+    termCheck: 'A condition you write',
+    termHelp: {
+      string: 'Join texts with +: "Hello, " + name',
+      number: 'Use + - * / ( ), numbers and names of styles: (price + 5) * count',
+      boolean: 'Compare with = != < <= > >=, and join with and, or, not: count > 3 and not agreed',
+    },
+    termNow: (worth) => `Now: ${worth}`,
+    termWorth: (worth) => (typeof worth === 'boolean' ? (worth ? 'yes' : 'no') : String(worth)),
     filmAct: 'Video',
     filmActs: {
       playOrPause: 'Play or pause, in turn',
@@ -93,6 +109,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deeds: {
       back: '前の画面に戻る',
       set: 'スタイルの値を変える',
+      work: '式で値を決める',
       add: '数（長さ）に足す',
       turn: '出す・隠すを切り替える',
       mode: 'モードを変える',
@@ -103,6 +120,17 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deedBy: '足す数',
     deedOn: '出す',
     deedOff: '隠す',
+    term: '式',
+    termCheck: '条件を式で書く',
+    termHelp: {
+      string: '文字は + でつなげます。例: "こんにちは、" + 名前',
+      number: '+ - * / ( ) と、数やスタイルの名前を使えます。例: (値段 + 5) * 個数',
+      boolean:
+        '= != < <= > >= で比べ、and（かつ）、or（または）、not（でない）でつなげます。例: 個数 > 3 and not 同意',
+    },
+    termNow: (worth) => `今の値: ${worth}`,
+    termWorth: (worth) =>
+      typeof worth === 'boolean' ? (worth ? 'はい' : 'いいえ') : String(worth),
     filmAct: '動画',
     filmActs: {
       playOrPause: '再生と停止を切り替える',
@@ -141,6 +169,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deeds: {
       back: '返回上一页面',
       set: '更改样式的值',
+      work: '用表达式计算值',
       add: '增加数值（长度）',
       turn: '切换显示和隐藏',
       mode: '更改模式',
@@ -151,6 +180,16 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     deedBy: '增加的数',
     deedOn: '显示',
     deedOff: '隐藏',
+    term: '表达式',
+    termCheck: '自己写条件',
+    termHelp: {
+      string: '用 + 连接文字。例: "你好，" + 名字',
+      number: '可以使用 + - * / ( )、数字和样式的名称。例: (价格 + 5) * 数量',
+      boolean:
+        '用 = != < <= > >= 比较，用 and（且）、or（或）、not（非）连接。例: 数量 > 3 and not 同意',
+    },
+    termNow: (worth) => `当前值：${worth}`,
+    termWorth: (worth) => (typeof worth === 'boolean' ? (worth ? '是' : '否') : String(worth)),
     filmAct: '视频',
     filmActs: {
       playOrPause: '切换播放和暂停',

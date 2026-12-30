@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from '#jsx';
 
 import { keptNudges } from './keptNudges';
 import { keptSketching } from './keptSketching';
+import { useWebFonts } from './useWebFonts';
 
 import s from './diagram.module.css';
 
@@ -14,6 +15,7 @@ export function useBare(stage: Stage | undefined, hostRef: HostRef): string | un
   useEffect(() => {
     stage?.editor.set({ nudges: keptNudges(), sketching: keptSketching() });
   }, [stage]);
+  useWebFonts(stage);
   const lastRef = useRef({ bare, left: 0, top: 0 });
   useLayoutEffect(() => {
     const host = hostRef.current;

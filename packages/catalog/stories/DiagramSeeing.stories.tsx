@@ -47,3 +47,14 @@ export const NearlyAStyle: Story = {
   args: { label: 'Shop', defaultDiagram: samples.strays },
   play: inEnglish(plays.useStyles),
 };
+
+/** A font from another site. The editor names the site and asks before it loads the font, as that site learns of it. */
+export const FontsFromTheWeb: Story = {
+  args: { label: 'Sign', defaultDiagram: samples.webFont },
+};
+
+/** A font that is not in the list, by its name: one of the device, one of Google Fonts, or one at a web address. */
+export const AnotherFont: Story = {
+  args: { label: 'Cards', defaultDiagram: samples.faint },
+  play: inEnglish(plays.askForFont),
+};

@@ -54,7 +54,7 @@ const pick = async (name: string, item: string): Promise<void> => {
 };
 const press = async (text: string, within = 'main'): Promise<void> => {
   all(`${within} button`)
-    .find((el) => el.textContent === text)
+    .find((el) => el.textContent === text || el.title === text)
     ?.click();
   await flush();
 };
@@ -66,8 +66,8 @@ test('shows what the app keeps, and opens the one that is chosen', async () => {
   cardOf('First').querySelector('button')?.click();
   await waitFor(() => all('[data-thing="a"]').length > 0);
   expect(document.title).toBe('First – meguri');
-  expect(one('header [role="status"]').textContent).toBe('Kept automatically');
-  await press('All drawings', 'header');
+  expect(one('h1 + [role="status"]').textContent).toBe('Kept automatically');
+  await press('All drawings');
   await waitFor(() => all('main li').length === 2);
 });
 

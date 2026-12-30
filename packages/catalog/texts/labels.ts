@@ -1,11 +1,13 @@
 /** What the sidebar and the headings of the docs pages say in Japanese and Chinese. `DiagramEditor` is a name in the code. */
 import { ZH } from './labelsZh';
+import { PART_NAMES, PART_TITLES } from './partLabels';
 
 type Words = Readonly<Record<string, string>>;
 
 /** Parts of titles: the groups, and what is no name in the code. */
 export const TITLES: Readonly<Record<string, Words>> = {
   ja: {
+    ...PART_TITLES.ja,
     Diagrams: '図',
     Design: '画面のデザイン',
     Seeing: '見え方と点検',
@@ -17,6 +19,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Workflow: 'ワークフロー',
   },
   zh: {
+    ...PART_TITLES.zh,
     Diagrams: '绘图',
     Design: '界面设计',
     Seeing: '显示与检查',
@@ -32,6 +35,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
   ja: {
+    ...PART_NAMES.ja,
     Docs: 'ドキュメント',
     Default: '基本',
     Approval: '承認の流れ',
@@ -83,6 +87,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Read Only': '見せるだけ',
     'Around Shapes': '図形をよける線',
     'Dark Paper': '暗い紙',
+    'One Bar': 'アプリの名前とボタンを同じ段に',
     'From Text': 'テキストから',
     'Edited By Text': 'テキストで直す',
     'Change Of Shape': '形を変える',
@@ -95,6 +100,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Hard To Read': '読みにくい文字を直す',
     'Only Outlines': '輪郭の線だけを表示',
     'In Pixels': 'ピクセルで表示',
+    'Fonts From The Web': 'Web のフォント',
+    'Another Font': 'ほかのフォント',
     'Nearly A Style': 'スタイルに近い色をそろえる',
     'Only The Drawing': '図だけを表示',
     'Seen Through': 'ガラスと後ろのぼかし',
@@ -145,6 +152,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Asking Copies': 'コピーで変えられる項目',
     Modes: 'モードの切り替え',
     'Speed Of Motion': '動きの速さとばね',
+    'Worked Out': '式で決める値と条件',
     'Screen Motion': '画面の切り替えの動き',
     'Moving Along': '次の画面へ動く図形',
     'Lines As Shapes': '線から作る図形',
@@ -194,5 +202,5 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Tables: '表',
     Templates: 'ひな形',
   },
-  zh: ZH,
+  zh: { ...ZH, ...PART_NAMES.zh },
 };
