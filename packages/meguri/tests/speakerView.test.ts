@@ -32,8 +32,7 @@ const present = async (): Promise<void> => {
   await waitFor(() => all('[aria-label="Speaker view"]').length === 1);
   await flush();
 };
-const at = (): string =>
-  one('dialog[aria-label="Present the pages"] [role="group"] [role="status"]').textContent;
+const at = (): string => one('dialog[open] [role="group"] [role="status"]').textContent;
 
 test('it shows the notes and the next page, and turns the pages for all', async () => {
   const page = document.implementation.createHTMLDocument();

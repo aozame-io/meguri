@@ -108,7 +108,9 @@ type HeadProps = { name: string; words: DiagramWords; onClose: (() => void) | un
 function Head({ name, words, onClose }: HeadProps) {
   return (
     <div className={s['head']}>
-      <h4 className={s['kit-name']}>{name}</h4>
+      <Heading level={4} className={s['kit-name']}>
+        {name}
+      </Heading>
       {onClose === undefined ? null : (
         <ToolButton icon={<CloseIcon />} label={words.closeCatalog(name)} onClick={onClose} />
       )}

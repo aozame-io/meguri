@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Thing } from '@meguri-dev/core';
 
-import { Tool } from '#najimu-ui';
+import { PictureCard } from '#najimu-ui';
 
 import type { Read } from './keptDrawing';
 
@@ -16,12 +16,18 @@ type CardProps = { name: string; read: Read; onPick: () => void };
 export function Card({ name, read, onPick }: CardProps) {
   return (
     <li>
-      <Tool className={s['card']} title={name} disabled={read.things.length === 0} onClick={onPick}>
-        <span className={s['picture']}>
-          {read.picture === '' ? null : <img src={read.picture} alt="" draggable={false} />}
-        </span>
-        <span className={s['name']}>{name}</span>
-      </Tool>
+      <PictureCard
+        className={s['card']}
+        title={name}
+        ratio={4 / 3}
+        disabled={read.things.length === 0}
+        onClick={onPick}
+        picture={
+          <span className={s['picture']}>
+            {read.picture === '' ? null : <img src={read.picture} alt="" draggable={false} />}
+          </span>
+        }
+      />
     </li>
   );
 }

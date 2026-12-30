@@ -16,7 +16,7 @@ import { isPlayable, startsOn } from '@meguri-dev/core/internal';
 
 import { ArrowLeftIcon, CloseIcon, PlayIcon, ResetIcon } from '#icons';
 import { useEffect, useLayoutEffect, useRef, useState } from '#jsx';
-import { Button, Muted, Select, Tool, ToolButton } from '#najimu-ui';
+import { Button, Dialog, Muted, Select, Tool, ToolButton } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
 import type { DiagramWords } from './words';
@@ -184,12 +184,8 @@ function Played({ began, words, onClose }: PlayedProps) {
 /** A button that plays the drawing in a window. There is none on a page without screens, frames that lead on or scroll, and components that do something. */
 export function PlayButton(props: PlayProps) {
   const { stage, words } = props;
-  const ref = useRef<HTMLDialogElement>(null);
   const [began, setBegan] = useState<Began | undefined>(undefined);
-  const isOpen = began !== undefined;
-  useEffect(() => {
-    if (isOpen) ref.current?.showModal();
-  }, [isOpen]);
+  const close = (): void => setBegan(undefined);
   const page = stage.editor.page();
   if (!isPlayable(stage.editor.diagram(), page)) return null;
   return (
@@ -205,15 +201,9 @@ export function PlayButton(props: PlayProps) {
       </Tool>
       {/* All of the browser's window: on a phone nothing less shows a screen in its own size */}
       {began === undefined ? null : (
-        // oxlint-disable-next-line react/forbid-elements -- Najimu has no dialog as large as the window yet
-        <dialog
-          ref={ref}
-          className={s['window']}
-          aria-label={words.play}
-          onClose={() => setBegan(undefined)}
-        >
-          <Played began={began} words={words} onClose={() => ref.current?.close()} />
-        </dialog>
+        <Dialog open fullscreen title={words.play} onClose={close}>
+          <Played began={began} words={words} onClose={close} />
+        </Dialog>
       )}
     </>
   );

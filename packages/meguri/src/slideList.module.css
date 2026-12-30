@@ -39,24 +39,22 @@
 .slide {
   flex: 1;
   min-width: 0;
-  padding: 0;
-  overflow: hidden;
-  cursor: pointer;
-  background: none;
-  border: 1px solid var(--najimu-border);
-  border-radius: var(--najimu-radius-s);
+  font-size: var(--najimu-text-s);
 }
 
-.slide[aria-current],
-.slide:focus-visible {
-  outline: 2px solid var(--najimu-accent-text);
-  outline-offset: 1px;
+/* The words of a `PictureCard` have the room of a wide page around them, and it has no `size` yet */
+.slide > :last-child {
+  padding: var(--najimu-space-2xs) var(--najimu-space-xs);
+}
+
+.title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .slide img {
-  display: block;
-  width: 100%;
-  max-height: 9rem;
   object-fit: contain;
   -webkit-user-drag: none;
 }

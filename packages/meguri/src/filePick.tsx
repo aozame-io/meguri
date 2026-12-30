@@ -22,7 +22,7 @@ export function FilePick({
   onFiles,
 }: FilePickProps) {
   return (
-    // oxlint-disable-next-line react/forbid-elements -- never seen: what is pressed is a button of Najimu, and its `FileField` is a field
+    // oxlint-disable-next-line react/forbid-elements -- never seen. The `FileButton` of Najimu is always a button of its own: an item of a menu presses this one, it takes a whole folder, and an iPhone, which does not know our kinds of files, needs it without `accept`
     <input
       ref={inputRef}
       type="file"
