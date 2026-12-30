@@ -3,6 +3,7 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { askFirst } from './asking';
 import { openFormat, type Steps } from './diagramPanels';
+import { listShapes } from './listShapes';
 
 /** The list of shapes, which a narrow place closes once the drawing is there. */
 export async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElement> {
@@ -11,8 +12,7 @@ export async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElem
   await new Promise((resolve) => {
     setTimeout(resolve, 100);
   });
-  if (canvas.queryByRole('tab', { name: 'Shapes' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   return drawing;
 }
 

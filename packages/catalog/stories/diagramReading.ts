@@ -1,7 +1,7 @@
 import { expect, fireEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps } from './diagramPanels';
+import { opened, openFormat, type Steps } from './diagramPanels';
 /** What the stories of a drawing that is read do. */
 import { pressTool } from './pressTool';
 
@@ -73,6 +73,17 @@ export async function putBack({ canvas, userEvent }: Steps): Promise<void> {
   await expect(await list.findByRole('button', { name: 'Put this back' })).toBeVisible();
 }
 
+/** Waits for the changes in the text, and puts the first one back. */
+export async function checkText({ canvas, userEvent }: Steps): Promise<void> {
+  const text = within(await canvas.findByRole('article', { name: 'What has changed' }));
+  const all = await text.findAllByRole('button', { name: 'Put this back' });
+  const [, second] = all;
+  if (second !== undefined) await userEvent.click(second);
+  await waitFor(() =>
+    expect(text.getAllByRole('button', { name: 'Put this back' })).toHaveLength(all.length - 1),
+  );
+}
+
 /** Opens the panel with the notes, goes to the form that is ready, and writes the colors another way. */
 export async function readNotes(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;
@@ -91,6 +102,26 @@ export async function readNotes(steps: Steps): Promise<void> {
   await waitFor(() => expect(css).toHaveTextContent('background: oklch'));
 }
 
+/** Presses the sign of a note, and opens the list of the shapes that the page has. */
+export async function readOneNote(steps: Steps): Promise<void> {
+  const { canvas, canvasElement, userEvent } = steps;
+  await drawnThings(4)(steps);
+  const sign = await waitFor(() => {
+    const found = canvasElement.querySelector('[data-part="note-sign"]');
+    if (found === null) throw new Error('no sign');
+    return found;
+  });
+  await userEvent.click(sign);
+  await waitFor(() =>
+    expect(canvasElement.querySelector('[data-part="note"]')).toHaveTextContent('Wait here'),
+  );
+  // On a phone the list is closed
+  const used = canvas.queryByRole('heading', { name: 'On this page' });
+  if (used === null) return;
+  await userEvent.click(used);
+  await opened(used.closest('details'));
+}
+
 /** What only looks at a drawing has no buttons that change it. */
 export async function findNoUndo({ canvas }: Steps): Promise<void> {
   await canvas.findByRole('button', { name: 'Zoom in' });
@@ -102,9 +133,9 @@ export async function listContents(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;
   await drawnThings(14)(steps);
   // On a phone the panel is closed at first
-  if (canvas.queryByRole('tab', { name: 'Contents' }) === null)
+  if (canvas.queryByRole('tab', { name: 'Layers' }) === null)
     await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-  await userEvent.click(await canvas.findByRole('tab', { name: 'Contents' }));
+  await userEvent.click(await canvas.findByRole('tab', { name: 'Layers' }));
   const [last] = await canvas.findAllByRole('treeitem', { name: 'Product' });
   if (last === undefined) throw new Error('the cards are in the list');
   last.focus();

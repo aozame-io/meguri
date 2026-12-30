@@ -11,6 +11,7 @@ afterEach(clear);
 
 test('a page goes into a new group, which gets a name, is folded, and is broken up', async () => {
   const editor = await open();
+  await click('Layers');
   await click('Add a page');
   await click('Put in a new page group');
   const input = one('nav input');
@@ -33,6 +34,7 @@ test('a page goes into a new group, which gets a name, is folded, and is broken 
 test('a page is dragged beside one of a group, and is in it from then on', async () => {
   const pages = [newPage('Loose'), { ...newPage('Inside'), folder: 'Orders' }];
   const editor = await open({ diagram: { ...newDiagram(), pages } });
+  await click('Layers');
   const tab = (name: string): HTMLElement => {
     const found = all('nav [data-entry]').find((el) => el.textContent === name);
     if (found === undefined) throw new Error(`no page ${name}`);
@@ -40,11 +42,11 @@ test('a page is dragged beside one of a group, and is in it from then on', async
   };
   const over = spyOn(document, 'elementFromPoint').mockImplementation(() => tab('Inside'));
   pointer('pointerdown', tab('Loose'), [10, 10]);
-  pointer('pointermove', canvas(), [700, 10]);
+  pointer('pointermove', canvas(), [10, 500]);
   await flush();
-  // Every element is 800 wide here: that is on its right half
+  // Every element is 600 high here: that is on its lower half
   expect(tab('Inside').dataset['drop']).toBe('after');
-  pointer('pointerup', canvas(), [700, 10]);
+  pointer('pointerup', canvas(), [10, 500]);
   await flush();
   over.mockRestore();
   expect(editor.now().pages.map(({ name, folder }) => [name, folder])).toEqual([

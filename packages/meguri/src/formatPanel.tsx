@@ -28,7 +28,7 @@ import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
-import { LayerRow, LayersPart } from './layersPart';
+import { LayerRow } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { FaintPart } from './legible';
 import { LinePart } from './linePart';
@@ -99,7 +99,6 @@ export function FormatPanel({
         <StrayPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart editor={editor} commands={commands} words={words} />
-        <LayersPart editor={editor} words={words} />
         <TagsPart commands={commands} words={words} />
       </>
     );

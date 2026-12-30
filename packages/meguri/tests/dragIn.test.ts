@@ -133,7 +133,7 @@ test('what is open in the list stays so behind another tab, and is told to the a
   await click('Flowchart');
   await waitFor(() => told.length > 0);
   expect(told.at(-1)).toEqual(['flowchart', 'uml', 'Team']);
-  await click('Contents');
+  await click('Layers');
   await click('Shapes');
   expect(openNow()).toEqual(['Flowchart', 'UML', 'Team']);
 });

@@ -25,7 +25,7 @@ type LaterProps = {
   children: () => ReactNode;
 };
 /** What is in it is made when it is opened: hundreds of pictures would slow down the whole list. */
-function Later({ title, level, open = false, onOpen, children }: LaterProps) {
+export function Later({ title, level, open = false, onOpen, children }: LaterProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const latestRef = useRef(onOpen);

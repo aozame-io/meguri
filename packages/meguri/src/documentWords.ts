@@ -21,6 +21,8 @@ export type DocumentWords = {
   /** On a drawing with nothing in it: a text takes its place. */
   documentNew: string;
   documentMore: string;
+  /** Goes from one change of the text to the one after it. */
+  documentNext: string;
   /** Opens the diagram of a block, to draw on it or, where nothing can be changed, to look at it. */
   documentDraw: string;
   documentLook: string;
@@ -48,6 +50,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentStart: 'Begin to write',
     documentNew: 'Write a document (Markdown)',
     documentMore: 'Write on',
+    documentNext: 'Next change',
     documentDraw: 'Edit the diagram',
     documentLook: 'Open the diagram',
     documentKind: 'Kind of paragraph',
@@ -81,6 +84,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentStart: '書き始める',
     documentNew: '文章を書く（Markdown）',
     documentMore: '続きを書く',
+    documentNext: '次の変わった所',
     documentDraw: '図を編集',
     documentLook: '図を開く',
     documentKind: '段落の種類',
@@ -114,6 +118,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentStart: '开始书写',
     documentNew: '撰写文档（Markdown）',
     documentMore: '继续书写',
+    documentNext: '下一处更改',
     documentDraw: '编辑图',
     documentLook: '打开图',
     documentKind: '段落类型',

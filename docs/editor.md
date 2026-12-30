@@ -680,6 +680,8 @@ all pages without them.
 
 The list has the shapes in ten kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, entities and their relations, those of BPMN, the devices of a network, arrows, and figures and signs.
+“On this page” at the top has the shapes that the page uses already, to take one more.
+
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen. Where a shape stands there, it comes beside that one. Then the next letters you type are
 its text. Enter in the search adds the first shape that was found, and Alt+Enter joins it to the chosen one, so that many can be
@@ -1175,9 +1177,10 @@ The menu “Order and groups” makes a group and takes it apart. A press choose
 the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
 everything”.
 
-With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
-hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
-chosen, the same panel moves it to another layer.
+A page can have several layers. The menu ⋯ beside “Layers” in the panel on the left adds one. Where there is more than one, they
+are in the list there, with what lies on each. New things go to the marked one. A layer can be hidden, locked and named like
+everything else in the list, and the menu moves the marked one and deletes it with all that is on it. With something chosen,
+the format panel moves it to another layer.
 
 ### Several things at once
 
@@ -1234,7 +1237,7 @@ own. While the rulers are hidden, the lines are hidden too and nothing stops at 
 
 ### The list of what is on the page
 
-“Contents” at the top of the panel on the left lists everything on the page: what is in front comes first, and what lies
+“Layers” at the edge of the panel on the left lists the pages, and below them everything on the page that is shown: what is in front comes first, and what lies
 in a container or a group is one step further in. In a frame with auto layout and in a table, the order is that on the page.
 
 - Press a line to choose the thing. With Shift or Ctrl it is added to what is chosen.
@@ -2176,7 +2179,9 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 
 - “Ready to build” puts a sign on the corner of the chosen shapes. While nothing is chosen, the panel lists those that are ready on
   the page, and a press goes to one.
-- “Note” is a text that stands beside the shape while the panel is open. It can also show some of the look, such as the size or
+- “Note” is a text about the shape. A shape with one has a sign on its corner, and a press on the sign opens it, also where the
+  drawing is only looked at. While the panel is open, all notes stand beside their shapes. The same text is under “Link and data”
+  in the format panel. A note can also show some of the look, such as the size or
   the fill, which then goes along with each change.
 - With two shapes chosen, “Keep on the drawing” leaves the distance between them there. It is always the one of now.
 
@@ -2189,6 +2194,9 @@ Choose a change in the list and press “Put this back” to make that one thing
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
+
+In a file of Markdown or MDX, “Text” shows what is new, gone or changed right in the text, each with the words as they were and as they are, and a button
+that puts it back. The arrow in the bar goes to the next one. “Diagram” shows what changed in the drawings.
 
 An app that keeps earlier states of a drawing gives one of them with the prop `earlier`. The panel is then open with the list, and
 there is no file to choose. The [app](./app.md#earlier-states) shows its history this way.
