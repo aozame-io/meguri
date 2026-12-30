@@ -1,44 +1,39 @@
 ---
 layout: home
-title: 图与界面的编辑器
+title: 绘制图和界面的应用
 titleTemplate: meguri
 hero:
   name: meguri
-  text: 图与界面的编辑器
-  tagline: 可以嵌入自己的 Web 应用，也可以作为应用使用。
+  text: 绘制图和界面的应用
+  tagline: 在浏览器中绘制流程、系统架构、数据库和界面。免费，不需要账号，画好的图保留在您手中。
   actions:
     - theme: brand
-      text: 试一试
-      link: /demo/editor/
-      target: _self
-    - theme: alt
       text: 打开应用
       link: /app/
       target: _self
     - theme: alt
-      text: 阅读指南
-      link: /zh/start
+      text: 第一张图
+      link: /zh/first
     - theme: alt
-      text: 查看组件目录
-      link: /demo/catalog/
-      target: _self
+      text: 嵌入编辑器
+      link: /zh/start
 features:
-  - title: 嵌入自己的应用
-    details: 适用于 React 和 Preact 的组件。打开一张图，并取回修改后的结果。
-    link: /zh/start
-  - title: 各种图
-    details: 流程图、ER 图、BPMN 和网络图。也可以由 Mermaid 文本生成图。
-    link: /zh/editor
+  - title: 从任何内容开始
+    details: 模板、Mermaid 或 SQL 文本、draw.io、Visio 和 PowerPoint 文件，都能变成可以修改的图。
+    link: /zh/first
   - title: .drawio 文件
     details: 可以直接打开，保存后仍是 .drawio 文件。
-    link: /zh/editor#打开与保存
-  - title: 界面设计
-    details: 自动布局、组件和变体，还能制作可以点击浏览的界面原型。
-    link: /zh/editor#页面流程图
-  - title: 工作流
-    details: 审批等流程，既是给人看的图，也是给应用用的数据。
-    link: /zh/workflow
-  - title: 也是一个应用
-    details: 在电脑、iPhone 或 iPad 上都能使用，离线也可以。文件保留在您手中。
-    link: /zh/install
+    link: /zh/files
+  - title: 数据库
+    details: 表的图与 SQL、Drizzle 文本，从哪一边都可以修改。
+    link: /zh/database
+  - title: 界面原型
+    details: 画出应用的页面并用线连接，就能点按浏览。
+    link: /zh/screens
+  - title: 与 AI 一起
+    details: Claude Code 和 Codex 在仓库中画图，您可以查看、评论和修改。
+    link: /zh/ai
+  - title: 面向开发者
+    details: 编辑器也可以作为 React 和 Preact 的组件使用，还有工作流和表单。
+    link: /zh/start
 ---

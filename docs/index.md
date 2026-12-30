@@ -1,44 +1,39 @@
 ---
 layout: home
-title: An editor for diagrams and screens
+title: An app for diagrams and screens
 titleTemplate: meguri
 hero:
   name: meguri
-  text: An editor for diagrams and screens
-  tagline: Put it into your own web app, or use it as an app of its own.
+  text: An app for diagrams and screens
+  tagline: Draw flows, systems, databases and screens in your browser. It is free, needs no account, and your drawings stay with you.
   actions:
     - theme: brand
-      text: Try it
-      link: /demo/editor/
-      target: _self
-    - theme: alt
       text: Open the app
       link: /app/
       target: _self
     - theme: alt
-      text: Read the guide
-      link: /start
+      text: Your first drawing
+      link: /first
     - theme: alt
-      text: See the catalog
-      link: /demo/catalog/
-      target: _self
+      text: Put the editor into your app
+      link: /start
 features:
-  - title: In your own app
-    details: One component for React or Preact. It opens a drawing, and gives back what was changed.
-    link: /start
-  - title: Diagrams
-    details: Flowcharts, entity diagrams, BPMN and networks. A Mermaid text becomes a drawing, too.
-    link: /editor
+  - title: Begin with anything
+    details: A template, a Mermaid or SQL text, or a file of draw.io, Visio or PowerPoint becomes a drawing that you can change.
+    link: /first
   - title: Your .drawio files
     details: They open, and stay .drawio files when they are saved.
-    link: /editor#opening-and-saving
+    link: /files
+  - title: Databases
+    details: Tables, SQL and Drizzle, in the drawing and in the text at once.
+    link: /database
   - title: Screens
-    details: Auto layout, components and variants, and screens that you can click through.
-    link: /editor#screen-flows
-  - title: Workflows
-    details: Approvals and other flows, as a drawing for people and as data for your app.
-    link: /workflow
-  - title: An app as well
-    details: On a computer, an iPhone or an iPad, also without a network. Your files stay with you.
-    link: /install
+    details: Draw the screens of an app, join them, and click through them.
+    link: /screens
+  - title: Together with an AI
+    details: Claude Code and Codex draw in your repository. You look at it, comment, and put it right.
+    link: /ai
+  - title: For developers
+    details: The editor is a component for React and Preact as well, and workflows and forms are there too.
+    link: /start
 ---

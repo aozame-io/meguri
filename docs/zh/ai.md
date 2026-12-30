@@ -32,16 +32,16 @@ AI 用一个小工具检查自己写的内容、查看图片，并确认改动�
 | `document plan.megu -o design.md`          | 用 Markdown 生成设计文档、决定记录（`--kind decisions`）或界面一览（`--kind screens`）；再次运行时更新内容，并保留人写的文字 |
 | `page plan.megu -o plan.html`              | 生成一个 HTML 文件，可在 Claude 或 Codex 的应用中查看图，并列出未解决的评论、决定与理由                                      |
 | `folder docs -o site`                      | 为只看图的人制作[页面文件夹](#把图给别人看)                                                                                  |
-| `link plan.megu`                           | 生成链接，在[应用](./app.md)中打开图的副本                                                                                   |
+| `link plan.megu`                           | 生成链接，在[应用](app.md)中打开图的副本                                                                                     |
 | `take <链接> -o plan.megu`                 | 把你在应用中修改并以链接交回的图写入文件                                                                                     |
 | `shapes`、`icons lambda, sqs`              | 列出图形名称，查找 AWS 图标                                                                                                  |
-| `project docs/shop`                        | 说明[项目文档](./app.md#项目文档与进度)的进度和遗漏。`project new docs/shop "商店"` 会创建模板                               |
+| `project docs/shop`                        | 说明[项目文档](documents.md#项目文档与进度)的进度和遗漏。`project new docs/shop "商店"` 会创建模板                           |
 
 工具不会向任何地方发送内容，整张图都在链接里。
 
 图片中的文字在每台电脑上都一样：工具自带拉丁字母和日文的字体。其他文字（例如韩文）使用电脑上的字体，没有时会提示。
 
-在同一台电脑的[应用](./app.md#其他程序更改文件时)中打开文件，就能实时看到 AI 写入的内容，也可以同时自己修改。
+在同一台电脑的[应用](app.md#其他程序更改文件时)中打开文件，就能实时看到 AI 写入的内容，也可以同时自己修改。
 
 ## 把图给别人看
 
@@ -133,7 +133,7 @@ AI 只需写出有什么、什么与什么相连，位置会自动决定：
 
 已有位置的内容不会移动。AI 往你排好的图里添加图形时，只会安排新的图形。文件中每个内容占一行，在拉取请求里也容易看清改动。
 
-应用的页面也可以写得很短：页面写成 `{ "id": "login", "shape": "screen", "text": "登录" }`，通向下一页面的线写成 `"text": "点按登录 [正确时]"`，说明做什么、在什么情况下。这样写出的[页面流程图](editor.md#页面流程图)可以直接在应用中试用。
+应用的页面也可以写得很短：页面写成 `{ "id": "login", "shape": "screen", "text": "登录" }`，通向下一页面的线写成 `"text": "点按登录 [正确时]"`，说明做什么、在什么情况下。这样写出的[页面流程图](screens.md#页面流程图)可以直接在应用中试用。
 
 ## 幻灯片
 
@@ -155,4 +155,16 @@ To be decided on Friday
 <!-- What only the speaker sees -->
 ```
 
-写法[与应用中相同](./editor.md#用文字写演示)。放在文字旁边的图片和图可以用名称引用：`![](order.megu#第-1-页)`、`![](plan.mmd)`、`![](screen.png)`。修改文字或图之后，再执行同一条命令，幻灯片就会更新。手动移动的位置、更改的颜色、添加的内容和评论都会保留。`draw talk.megu --page all -o talk.png` 可以把每张幻灯片变成图片。
+写法[与应用中相同](slides.md#用文字写演示)。放在文字旁边的图片和图可以用名称引用：`![](order.megu#第-1-页)`、`![](plan.mmd)`、`![](screen.png)`。修改文字或图之后，再执行同一条命令，幻灯片就会更新。手动移动的位置、更改的颜色、添加的内容和评论都会保留。`draw talk.megu --page all -o talk.png` 可以把每张幻灯片变成图片。
+
+## 向 AI 指出位置
+
+选中要说明的内容，按 Ctrl+Shift+C，或在右键菜单中点按“复制“这里”给 AI”。粘贴到 Claude Code 或 Codex 的对话中，再写下要求。其中的 id 与文件中的相同，AI 能准确找到位置。
+
+```text
+docs/login.megu, page "Login" id=p1
+- rectangle "Send" id=send
+- line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
+```
+
+没有选中内容时，指的是整个页面。Mermaid、SQL 和 Markdown 文件中没有 id，因此用文本中的名称来指，例如 `key=users/id`。正在图中输入文字时，还会包含选中的词句。
