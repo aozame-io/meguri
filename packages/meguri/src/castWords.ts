@@ -7,6 +7,10 @@ export type CastWords = {
   /** One of them, counted from 1 at the top. */
   effect: (number: number) => string;
   removeEffect: (number: number) => string;
+  /** It stays, but is not drawn. */
+  hideEffect: (number: number) => string;
+  /** Over the next one. */
+  raiseEffect: (number: number) => string;
   effectKind: string;
   effectKinds: Readonly<Record<EffectKind, string>>;
   effectSpread: string;
@@ -21,6 +25,8 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     addEffect: 'Add an effect',
     effect: (number) => `Effect ${String(number)}`,
     removeEffect: (number) => `Remove effect ${String(number)}`,
+    hideEffect: (number) => `Hide effect ${String(number)}`,
+    raiseEffect: (number) => `Move effect ${String(number)} up`,
     effectKind: 'Kind',
     effectKinds: { shadow: 'Shadow', inner: 'Shadow inside', blur: 'Blur of the shape' },
     effectSpread: 'Spread',
@@ -50,6 +56,8 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     addEffect: '効果を足す',
     effect: (number) => `効果 ${String(number)}`,
     removeEffect: (number) => `効果 ${String(number)} を外す`,
+    hideEffect: (number) => `効果 ${String(number)} を隠す`,
+    raiseEffect: (number) => `効果 ${String(number)} を上へ`,
     effectKind: '種類',
     effectKinds: { shadow: '影', inner: '内側の影', blur: '図形のぼかし' },
     effectSpread: '広がり',
@@ -79,6 +87,8 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     addEffect: '添加效果',
     effect: (number) => `效果 ${String(number)}`,
     removeEffect: (number) => `移除效果 ${String(number)}`,
+    hideEffect: (number) => `隐藏效果 ${String(number)}`,
+    raiseEffect: (number) => `将效果 ${String(number)} 上移`,
     effectKind: '种类',
     effectKinds: { shadow: '阴影', inner: '内阴影', blur: '图形模糊' },
     effectSpread: '扩展',

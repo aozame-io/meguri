@@ -98,13 +98,15 @@ export function createSlot(shelf: Shelf, untitled: string): Slot {
       }
       const start = performance.now();
       if (isLeft || took < QUICK) picture = pictureOf(diagram);
-      const told = toldOf(diagram, name);
-      const text = place === undefined || unsaved ? told.text : undefined;
+      const isTold = place === undefined || unsaved;
+      // Of a file that was only opened nothing is written, and a large one takes long to tell
+      const told = isTold || isChanged ? toldOf(diagram, name) : undefined;
+      const text = isTold ? told?.text : undefined;
       took = performance.now() - start;
       const entry = { id: own, name, used: Date.now(), picture, place, unsaved };
       const isKept = await shelf.write(entry, text);
       // One that was only looked at has no history
-      if (isKept && isChanged) void seen.note(told, countOf(diagram), isLeft);
+      if (isKept && isChanged && told !== undefined) void seen.note(told, countOf(diagram), isLeft);
       return isKept;
     },
     async before({ diagram, name }) {

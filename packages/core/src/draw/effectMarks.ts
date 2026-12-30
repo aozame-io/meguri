@@ -2,6 +2,7 @@
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { blurOf, castReach, type Effect } from '../effects';
+import { shownOf } from '../layered';
 import type { Look } from '../model';
 import { closed, mapped, pathText, type Path } from '../shapes/path';
 import { cutTo } from './pictureMarks';
@@ -88,7 +89,7 @@ type Drawn = {
 };
 /** The shape between its shadows and those inside of it, and all of it blurred. The first effect lies on top. */
 export function withEffects({ marks, form, size, casts }: Drawn, look: Look): Mark[] {
-  const { effects } = look;
+  const effects = shownOf(look.effects);
   if (effects === undefined) return marks;
   const own = (as: Effect['as']): Effect[] =>
     casts ? effects.filter((effect) => effect.as === as).toReversed() : [];

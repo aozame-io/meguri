@@ -1,5 +1,5 @@
 /** What the sidebar and the headings of the docs pages say in Japanese and Chinese. `DiagramEditor` is a name in the code. */
-import { NAMES_ZH } from './labelsZh';
+import { ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
 
@@ -81,6 +81,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Lists: '箇条書き',
     'Room For Text': '文字の収め方',
     'Gradients And Patterns': 'グラデーションと模様',
+    'Pictures As Paints': '画像の塗り',
     'Lines And Corners': '線と角',
     Effects: '効果',
     Crossings: '線の交差',
@@ -165,5 +166,5 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Tables: '表',
     Templates: 'ひな形',
   },
-  zh: NAMES_ZH,
+  zh: ZH,
 };

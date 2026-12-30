@@ -1,5 +1,5 @@
-/** The names of the stories in Chinese. The others are in labels.ts. */
-export const NAMES_ZH: Readonly<Record<string, string>> = {
+/** The names of the stories in Chinese. */
+export const ZH: Readonly<Record<string, string>> = {
   'On Its Side': '横放的手机',
   Docs: '文档',
   Approval: '审批流程',
@@ -51,6 +51,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Lists: '列表',
   'Room For Text': '文字的容纳方式',
   'Gradients And Patterns': '渐变与图案',
+  'Pictures As Paints': '图片填充',
   'Lines And Corners': '线条与圆角',
   Effects: '效果',
   Crossings: '线条交叉',
