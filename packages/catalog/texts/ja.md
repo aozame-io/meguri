@@ -426,7 +426,11 @@ PlantUML の `.puml` ファイルを開くか、テキストをページに貼�
 
 ## diagrams-files--from-markdown
 
-Markdown のファイルを開くと、中の Mermaid の図が 1 つずつページになります。ページの名前は、すぐ上の見出しです。保存しても、変わるのは図のテキストだけです。
+Markdown のファイルは、読む形で表示されます。段落を押すと、その場で書けます。触っていない所は、ファイルの中で 1 文字も変わりません。
+
+## diagrams-files--diagram-in-markdown
+
+Markdown のファイルの中の Mermaid の図は、1 つずつページになります。ページの名前は、すぐ上の見出しです。図を直すと、図のテキストが変わります。
 
 ## diagrams-files--whole-document
 
@@ -447,6 +451,10 @@ Markdown のファイルを開くと、中の Mermaid の図が 1 つずつペ�
 ## diagrams-lines--by-finger
 
 スマホやタブレットでは、一覧の図形を少し長く押すと持ち上がり、そのまま置きたい所までドラッグできます。一覧が図に重なっているときは、ドラッグのあいだ見えなくなります。
+
+## diagrams-lines--drawn-by-hand
+
+長方形、楕円、テキストの道具は、角から角へドラッグした大きさで描きます。何も選んでいないときは、R、O、T のキーでも道具を選べます。Shift を押すと縦横が同じ長さになり、1 回押すだけなら、いつもの大きさで置きます。
 
 ## diagrams-lines--freehand
 

@@ -65,6 +65,7 @@ export function spanning(
       editor.select(fresh.ids);
       guide({
         lines: onto.lines,
+        spaces: onto.sizes,
         says: `${String(tidy(box.width))} × ${String(tidy(box.height))}`,
       });
     },

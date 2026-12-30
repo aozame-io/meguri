@@ -15,7 +15,7 @@ import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { databasedNow } from './databased';
 import { DatabaseWindow, type Databased } from './databaseWindow';
-import { DocumentWindow } from './documentWindow';
+import type { DocumentWindowProps } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
 import { keysOf } from './keyNames';
 import { PictureWindow, type Pictured } from './pictureWindow';
@@ -24,6 +24,7 @@ import { PresentWindow } from './presentWindow';
 import type { PrintLook } from './printing';
 import { PrintWindow } from './printWindow';
 import type { TemplateWindow } from './templateWindow';
+import { useLater } from './useLater';
 import type { DiagramWords } from './words';
 import { XmlWindow, type Written } from './xmlWindow';
 
@@ -67,6 +68,12 @@ const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => 
   turn: (before?.turn ?? 0) + 1,
 });
 
+const documentWindow = () => import('./documentWindow');
+function WholeDocument(props: DocumentWindowProps) {
+  const parts = useLater(documentWindow);
+  return parts === undefined ? null : <parts.DocumentWindow {...props} />;
+}
+
 /** What the drawing comes from, and what is made of it. */
 export function FileMenu(props: FileMenuProps) {
   const { stage, words, readOnly, isLimited, fromTextId, templateWindow, onSave, onDownload } =
@@ -105,13 +112,13 @@ export function FileMenu(props: FileMenuProps) {
                 onClick={templateWindow.ask}
               />
             )}
+            {files.includes('md') ? (
+              <MenuItem title={words.asDocument} onClick={() => setWhole(true)} />
+            ) : null}
             {isLimited ? null : (
               <>
                 <MenuItem title={words.fromText} opens={fromTextId} />
                 <MenuItem title={words.asText} onClick={props.onText} />
-                {files.includes('md') ? (
-                  <MenuItem title={words.asDocument} onClick={() => setWhole(true)} />
-                ) : null}
                 <MenuItem
                   title={words.asXml}
                   opens={xmlId}
@@ -179,7 +186,7 @@ export function FileMenu(props: FileMenuProps) {
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
       {whole && stage !== undefined ? (
-        <DocumentWindow
+        <WholeDocument
           id={documentId}
           stage={stage}
           words={words}
