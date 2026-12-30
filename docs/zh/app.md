@@ -48,11 +48,21 @@
 
 在 Chrome 和 Edge 中，图表列表里的“打开文件夹”会带着小图列出电脑文件夹中的 `.megu`、`.drawio` 和 `*.flow.json` 文件，包括其中子文件夹里的文件，以及含有 Mermaid 图的 [Markdown 文件](./editor.md#markdown-文件)。按一下即可打开，按“保存”写回该文件。
 
-Mermaid 和 PlantUML 文件，以及含有 `CREATE TABLE` 的 SQL 文件（`.sql`）也会列出。这些文件只读取，不会被改动；生成的图保存为 `.megu`。
+[SQL 和 Mermaid 文件](#sql-和-mermaid-文件)以及 PlantUML 文件也会列出。PlantUML 只读取，生成的图保存为 `.megu`。
 
 - 应用会记住这个文件夹。重新启动应用后，按“显示图表”，浏览器会再次询问。
 - 应用只读取文件夹。更改文件之前，浏览器会询问。
 - 名称以“.”开头的文件夹和 `node_modules` 不会列出，最多查看 500 个文件。
+
+## SQL 和 Mermaid 文件
+
+含有 `CREATE TABLE` 的 `.sql` 文件和 [Mermaid 文件](./editor.md#mermaid-文件)（`.mmd`）会作为图打开。按“保存”，更改会写回原来的文件。
+
+- 只写入更改的部分。注释、缩进和其他语句保持不变。
+- 位置、颜色和图旁边的便签不在文件中，由应用在此浏览器中记住。要交给别人时，请用链接分享，或保存为 `.megu`。
+- 其他程序或 AI 更改文件后，请重新打开：新的表和方框会出现，其余内容保持位置和颜色。
+- 如果文件的写法无法表达某个更改，应用不会写入任何内容，并会提示。用“另存为”选择 `.megu` 可以保留全部内容。
+- 只能读取的 Mermaid 种类保存为 `.megu`。
 
 ## 打开文件
 
@@ -74,7 +84,7 @@ Mermaid 和 PlantUML 文件，以及含有 `CREATE TABLE` 的 SQL 文件（`.sql
 
 - 新图保存为 `.megu` 文件。从 `.drawio` 打开的图仍保存为 `.drawio`，因此 draw.io 仍可以打开它。要换成另一种格式，请在“另存为”中选择文件类型。
 - “打开”也可以打开[页面流程图](./editor.md#页面流程图)（`*.flow.json`），保存后仍是 `*.flow.json`。
-- “打开”也可以打开 [Visio 文件](./editor.md#visio-文件)（`.vsdx`）、[PowerPoint 文件](./editor.md#powerpoint-文件)（`.pptx`）以及 [Gliffy 与 Lucidchart 文件](./editor.md#gliffy-与-lucidchart-文件)。它会保存为新的 `.megu` 或 `.drawio` 文件，原来的文件保持不变。[Mermaid 文件](./editor.md#mermaid-文件)（`.mmd`）、PlantUML 文件（`.puml`）和 SQL 文件（`.sql`）也一样。
+- “打开”也可以打开 [Visio 文件](./editor.md#visio-文件)（`.vsdx`）、[PowerPoint 文件](./editor.md#powerpoint-文件)（`.pptx`）以及 [Gliffy 与 Lucidchart 文件](./editor.md#gliffy-与-lucidchart-文件)。它会保存为新的 `.megu` 或 `.drawio` 文件，原来的文件保持不变。PlantUML 文件（`.puml`）也一样。
 - “打开”也可以打开 [Markdown 文件](./editor.md#markdown-文件)（`.md`）。其中每个 Mermaid 图成为一个页面，保存时写回同一个文件。不保存位置和大小。
 - 如果打开之后其他程序更改了文件，应用会在覆盖之前询问。
 - 关闭有更改尚未保存到文件的窗口之前，会先询问。打开另一张图表或电脑突然停止时，这些更改也会保留在应用中：列表中该文件会标明“有未保存的更改”，按“保存”会写入同一个文件。再次打开该文件时，应用会询问是否继续编辑这些更改。

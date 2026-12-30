@@ -113,11 +113,23 @@ export default function OpenPlan() {
 
 ## Mermaid 文件
 
-“打开”和 `readDiagram` 也接受 [Mermaid](https://mermaid.js.org) 的文件（`.mmd`、`.mermaid`），内容须是[可以从文本生成的图](#从文本生成图)之一。图中会保留原来的文本，因此既可以在图上修改，也可以通过文本修改。图保存为 `.megu`，原来的 Mermaid 文件保持不变。把 Mermaid 文本粘贴到页面上，同样会变成图。粘贴含有 `CREATE TABLE` 的 SQL，则会变成表。
+“打开”和 `readDiagram` 也接受 [Mermaid](https://mermaid.js.org) 的文件（`.mmd`、`.mermaid`），内容须是[可以从文本生成的图](#从文本生成图)之一。图中会保留原来的文本，因此既可以在图上修改，也可以通过文本修改。编辑器把图保存为 `.megu`；在[应用](./app.md#sql-和-mermaid-文件)中，还可以把更改写回原来的文件。把 Mermaid 文本粘贴到页面上，同样会变成图。粘贴含有 `CREATE TABLE` 的 SQL，则会变成表。
 
 PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，每个 `@startuml`、`@startmindmap`、`@startwbs` 成为一页。
 
 打开含有 `CREATE TABLE` 的 SQL 文件（`.sql`）会得到[数据库的表](#从文本生成图)，并同样保留原来的 SQL。
+
+在代码中，只含一段文本的图可以写回该文本；文本在别处更改后，图也可以随之更新：
+
+```ts
+import { readDiagram, withTold, writeTold } from 'meguri';
+
+const diagram = await readDiagram(sql, { name: 'shop.sql' });
+writeTold(diagram); // 原来的文本，只有在图中更改的部分不同
+withTold(diagram, newSql); // 仍然存在的内容保持位置和外观
+```
+
+如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。
 
 “文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
 
