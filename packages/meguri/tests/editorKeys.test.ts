@@ -30,7 +30,11 @@ afterEach(clear);
 test('the line around the drawing is back when the focus comes back after a press', async () => {
   await open({ diagram: pair });
   await press(thing('a'), 60, 60);
+  await key('ArrowRight');
   expect(canvas().dataset['pointer']).toBe('');
+  await key('Tab');
+  expect(canvas().dataset['pointer']).toBeUndefined();
+  await press(thing('a'), 60, 60);
   one('aside button').focus();
   expect(canvas().dataset['pointer']).toBeUndefined();
 });
