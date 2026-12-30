@@ -1,5 +1,5 @@
 /** Whether the text of a file of Markdown is shown, or the drawing of one of the diagrams in it. */
-import type { Stage } from '@meguri-dev/core';
+import type { Diagram, Stage } from '@meguri-dev/core';
 
 import { useEffect, useRef, useState } from '#jsx';
 
@@ -10,6 +10,8 @@ export type DocumentView = {
   /** Whether the drawing is in a text at all. */
   has: boolean;
   now: ViewName;
+  /** What it is compared with. */
+  earlier: Diagram | undefined;
   /** Whether it is the text that is shown. */
   isRead: boolean;
   show: (next: ViewName) => void;
@@ -18,10 +20,11 @@ export type DocumentView = {
 };
 
 type Given = Pick<DiagramEditorProps, 'earlier'>;
-/** A file of Markdown begins with its text. What is compared with an earlier one is shown as a drawing, where the differences are. */
+/** A file of Markdown begins with its text. */
 export function useDocumentView(stage: Stage | undefined, { earlier }: Given): DocumentView {
   const [wanted, setWanted] = useState<ViewName>('text');
-  const has = stage?.editor.diagram().markdown !== undefined && earlier === undefined;
+  const isText = stage?.editor.diagram().markdown !== undefined;
+  const has = isText && (earlier === undefined || earlier.markdown !== undefined);
   const now = has ? wanted : 'drawing';
   const beforeRef = useRef(now);
   useEffect(() => {
@@ -32,6 +35,7 @@ export function useDocumentView(stage: Stage | undefined, { earlier }: Given): D
   return {
     has,
     now,
+    earlier,
     isRead: now === 'text',
     show: setWanted,
     draw(page) {

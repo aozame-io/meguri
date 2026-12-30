@@ -103,6 +103,12 @@ export const ScreenMotion: Story = {
   play: inEnglish(plays.askOnTop),
 };
 
+/** How the speed of a motion goes: one that is ready, or a curve or a spring of one's own. */
+export const SpeedOfMotion: Story = {
+  args: { label: 'Orders', defaultDiagram: samples.phone },
+  play: inEnglish(plays.chooseSpring),
+};
+
 /** What has the same name on both screens moves to its new place: the small card grows into the page. “Try the screens” can begin with either of them, and shows them on a phone. */
 export const MovingAlong: Story = {
   args: { label: 'Teas', defaultDiagram: samples.moving },

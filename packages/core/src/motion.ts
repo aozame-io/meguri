@@ -1,5 +1,5 @@
 /** How a shape moves by itself while the screens are tried and slides are shown. Time is in milliseconds. */
-import type { PassageEase } from './passage';
+import { eased, type Ease } from './ease';
 
 /**
  * What can change on the way: how far it is from where it is drawn, how many times as large it is, how many degrees it is
@@ -18,7 +18,7 @@ export type MotionKey = {
   readonly at: number;
   readonly to: number;
   /** How the speed goes on the way to it. Left out, it is `out`. */
-  readonly ease?: PassageEase | undefined;
+  readonly ease?: Ease | undefined;
 };
 export type MotionKeys = Readonly<Partial<Record<MotionWay, readonly MotionKey[]>>>;
 export const MOTION_AGAIN = ['loop', 'back'] as const;
@@ -36,31 +36,6 @@ export const LONGEST_MOTION = 60_000;
 const SHORTEST = 50;
 /** So many keys for one of the ways are more than anybody sets by hand. */
 const MOST_KEYS = 500;
-
-/** The two points of the curve of each, as `cubic-bezier()` of CSS has them. */
-export const EASE_CURVES: Readonly<Record<PassageEase, readonly [number, number, number, number]>> =
-  {
-    out: [0, 0, 0.58, 1],
-    in: [0.42, 0, 1, 1],
-    both: [0.42, 0, 0.58, 1],
-    even: [0, 0, 1, 1],
-    spring: [0.34, 1.56, 0.64, 1],
-  };
-const along = (a: number, b: number, t: number): number =>
-  3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
-/** How far it is after a part of the time, from 0 to 1. */
-export function eased(ease: PassageEase, share: number): number {
-  if (ease === 'even' || share <= 0 || share >= 1) return Math.min(1, Math.max(0, share));
-  const [x1, y1, x2, y2] = EASE_CURVES[ease];
-  let [low, high] = [0, 1];
-  // oxlint-disable-next-line no-restricted-syntax -- halves the way until the time on the curve is found
-  for (let i = 0; i < 24; i += 1) {
-    const middle = (low + high) / 2;
-    if (along(x1, x2, middle) < share) low = middle;
-    else high = middle;
-  }
-  return along(y1, y2, (low + high) / 2);
-}
 
 const within = (value: number, least: number, most: number): number =>
   Math.min(most, Math.max(least, value));
@@ -84,7 +59,7 @@ export function soundMotion({ length, again, keys }: Motion): Motion | undefined
     const byTime = new Map(
       (keys[way] ?? []).map(({ at, to, ease }): [number, MotionKey] => {
         const time = soundTime(at, whole);
-        return [time, { at: time, to: soundValue(way, to), ...(ease && { ease }) }];
+        return [time, { at: time, to: soundValue(way, to), ...(ease !== undefined && { ease }) }];
       }),
     );
     const own = [...byTime.values()].toSorted((a, b) => a.at - b.at).slice(0, MOST_KEYS);

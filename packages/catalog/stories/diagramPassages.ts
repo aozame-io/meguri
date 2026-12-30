@@ -1,8 +1,8 @@
 /** What the story of the ways from screen to screen does. */
-import { expect, waitFor, within } from '@soroe/soroe/test';
+import { expect, fireEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import type { Steps } from './diagramPanels';
+import { openFormat, type Steps } from './diagramPanels';
 
 /** Opens an order, asks to cancel it, and keeps it: the question lies on the order until then. */
 export async function askOnTop(steps: Steps): Promise<void> {
@@ -27,4 +27,23 @@ export async function askOnTop(steps: Steps): Promise<void> {
   await waitFor(() => expect(screens()).toBe(1));
   await expect(inside.getByRole('status')).toHaveTextContent('Green tea');
   await userEvent.click(inside.getByRole('button', { name: 'Close' }));
+}
+
+/** Lets all the screens come with a spring that bounces less than at first. */
+export async function chooseSpring(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(11)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  await fireEvent.contextMenu(drawing, { clientX: 5, clientY: 5 });
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Select all lines' }));
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'While you try the screens' }));
+  await userEvent.selectOptions(part.getByRole('combobox', { name: 'Speed' }), 'Your own curve');
+  await expect(part.getByRole('spinbutton', { name: 'Point 1, time' })).toHaveValue(0);
+  await userEvent.selectOptions(part.getByRole('combobox', { name: 'Speed' }), 'Bouncy spring');
+  const bounce = await part.findByRole('spinbutton', { name: /^Bounce/u });
+  await userEvent.clear(bounce);
+  await userEvent.type(bounce, '60');
+  const curve = await part.findByRole('img', { name: 'Curve of the speed' });
+  curve.scrollIntoView({ block: 'center' });
 }

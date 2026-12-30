@@ -30,6 +30,7 @@ export async function buildScreens({ canvas, userEvent }: Steps): Promise<void> 
     'HTML/CSS/JS',
   );
   const built = await window.findByTitle<HTMLIFrameElement>('Preview');
+  // It is built after the window is there
   await waitFor(() => expect(built.srcdoc).toContain('Green tea, 2 boxes</button>'));
   await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
 }

@@ -2,6 +2,8 @@
 import type { StoryObj } from '@soroe/soroe';
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { listShapes } from './listShapes';
+
 export type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
 /** Shows the format panel. On a phone it is closed at first. */
@@ -184,8 +186,7 @@ export async function fillCard({ canvas, canvasElement, userEvent }: Steps): Pro
 export async function keepShape({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
-  if (canvas.queryByRole('region', { name: 'My shapes' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Sign-in' })).toBeEnabled());
   drawing.focus();
   await userEvent.keyboard('{Enter}');
@@ -198,7 +199,6 @@ export async function keepShape({ canvas, userEvent }: Steps): Promise<void> {
 /** Puts a template on the page. */
 export async function insertTemplate({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert a template' }));
   await userEvent.click(await canvas.findByRole('button', { name: 'Mind map' }));

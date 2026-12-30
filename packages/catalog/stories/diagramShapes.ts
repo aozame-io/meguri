@@ -2,15 +2,14 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { openFormat, type Steps } from './diagramPanels';
+import { listShapes } from './listShapes';
 
 /** Looks for all that an ER diagram is made of. */
 export async function findEntities({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   // The lists of a narrow editor close once it knows its width, before it draws
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
-  // On a phone the list is closed at first
-  if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   await userEvent.type(
     await canvas.findByRole('searchbox', { name: 'Find a shape' }),
     'ER diagram',
@@ -54,8 +53,7 @@ export async function lineCells({ canvas, userEvent }: Steps): Promise<void> {
 export async function findStorage({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(18));
-  if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'cloud');
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Object storage' })).toBeVisible());
 }
@@ -73,8 +71,7 @@ export async function drawOnAws({ canvas, userEvent }: Steps): Promise<void> {
   const count = (): number => drawing.querySelectorAll('[data-thing]').length;
   /** On a phone the list closes with everything that is put on the page. */
   const find = async (words: string): Promise<void> => {
-    if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await listShapes({ canvas, userEvent });
     const field = await canvas.findByRole('searchbox', { name: 'Find a shape' });
     await userEvent.clear(field);
     await userEvent.type(field, words);

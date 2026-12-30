@@ -284,19 +284,21 @@ What lies on a screen goes away with a press beside it, with “Back”, or with
 With “Stays when you press beside it”, a press there does nothing. It stands in the middle, at a side, in a corner, or right
 under what was pressed, as a menu does. The color on the screen behind it can be another one, or none.
 
-You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. For readers who asked their system for
+You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. Beside the speeds and
+springs that are ready, “Your own curve” takes the two points of a `cubic-bezier()` of CSS, and “Your own spring” how much it
+bounces. A small picture shows the way over the time. The keys of a motion have the same choice. For readers who asked their system for
 less motion, the screens change at once.
 
 Not everything has to begin with a press. “Begins” in the same part of the panel has these too:
 
-| Choice                                                        | What happens                                                      |
-| ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint  |
-| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                             |
-| When it is pressed down, when it is let go                    | One half of a press                                               |
-| When it is dragged                                            | It is pulled a little way, in any direction                       |
-| With a key                                                    | Press the key in the field. It works while no field has the focus |
-| After a while                                                 | The screen goes on by itself                                      |
+| Choice                                                        | What happens                                                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint                                                                  |
+| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                                                                                             |
+| When it is pressed down, when it is let go                    | One half of a press                                                                                                               |
+| When it is dragged                                            | It is pulled a little way, in any direction                                                                                       |
+| With a key                                                    | Press the key in the field, also with Ctrl, Alt or Shift, or a button of a game controller. It works while no field has the focus |
+| After a while                                                 | The screen goes on by itself                                                                                                      |
 
 What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
 tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
@@ -1175,9 +1177,10 @@ The menu “Order and groups” makes a group and takes it apart. A press choose
 the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
 everything”.
 
-With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
-hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
-chosen, the same panel moves it to another layer.
+A page can have several layers. The menu ⋯ beside “Layers” in the panel on the left adds one. Where there is more than one, they
+are in the list there, with what lies on each. New things go to the marked one. A layer can be hidden, locked and named like
+everything else in the list, and the menu moves the marked one and deletes it with all that is on it. With something chosen,
+the format panel moves it to another layer.
 
 ### Several things at once
 
@@ -1234,7 +1237,7 @@ own. While the rulers are hidden, the lines are hidden too and nothing stops at 
 
 ### The list of what is on the page
 
-“Contents” at the top of the panel on the left lists everything on the page: what is in front comes first, and what lies
+“Layers” at the edge of the panel on the left lists the pages, and below them everything on the page that is shown: what is in front comes first, and what lies
 in a container or a group is one step further in. In a frame with auto layout and in a table, the order is that on the page.
 
 - Press a line to choose the thing. With Shift or Ctrl it is added to what is chosen.
@@ -2196,6 +2199,9 @@ Choose a change in the list and press “Put this back” to make that one thing
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
+
+In a file of Markdown or MDX, “Text” shows what is new, gone or changed right in the text, each with the words as they were and as they are, and a button
+that puts it back. The arrow in the bar goes to the next one. “Diagram” shows what changed in the drawings.
 
 An app that keeps earlier states of a drawing gives one of them with the prop `earlier`. The panel is then open with the list, and
 there is no file to choose. The [app](./app.md#earlier-states) shows its history this way.

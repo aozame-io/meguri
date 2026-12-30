@@ -177,6 +177,46 @@
   border-radius: var(--najimu-radius-s);
 }
 
+/* What has changed since an earlier state: as it was, and as it is */
+.change {
+  margin-block: var(--najimu-space-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
+}
+
+.about {
+  display: flex;
+  gap: var(--najimu-space-s);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--najimu-control-m);
+  padding-inline: var(--najimu-space-xs);
+}
+
+.change > del,
+.change > ins {
+  display: block;
+  text-decoration: none;
+  border-inline-start: 3px solid var(--najimu-danger);
+}
+
+.change > ins {
+  border-inline-start-color: var(--najimu-success);
+}
+
+.change > del {
+  color: var(--najimu-text-muted);
+}
+
+.page ::highlight(meguri-gone) {
+  text-decoration: line-through;
+  background-color: var(--najimu-danger-soft);
+}
+
+.page ::highlight(meguri-come) {
+  background-color: var(--najimu-success-soft);
+}
+
 .more {
   margin-block-start: var(--najimu-space-s);
 }

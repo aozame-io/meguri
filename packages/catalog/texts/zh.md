@@ -272,6 +272,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 只有在列表中选中的更改才会显示恢复按钮，其他更改保持不变。
 
+## diagrams-reading--changed-text
+
+AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现在的文字。每一项都可以单独恢复。
+
 ## diagrams-reading--notes-to-build
 
 供开发者使用的图。角上的标记表示该画面可以开发；注释和图形之间的距离会保留在图上。
@@ -363,6 +367,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-design--timeline
 
 图形会依次出现。在图下方的时间轴中，可以修改什么时刻发生什么变化。在“试用页面”中，页面出现时动画就会开始，GIF 中也会动。
+
+## diagrams-design--speed-of-motion
+
+动画速度的变化方式。可以选用现成的，也可以自定义曲线或弹簧。
 
 ## diagrams-design--screen-motion
 
