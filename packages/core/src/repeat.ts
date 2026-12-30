@@ -1,7 +1,7 @@
 /** A shape that is drawn again and again, with all that lies in it: in rows, or around a ring. Only the first one is there. */
 import type { Point } from './canvas/geometry';
 
-export type RowRepeat = {
+type RowRepeat = {
   readonly how: 'rows';
   /** How many are beside each other, and how many below each other, with the first. */
   readonly across: number;
@@ -14,7 +14,7 @@ export type RowRepeat = {
   /** How large each is, in parts of the one before. Left out, equally large. */
   readonly size?: number | undefined;
 };
-export type RingRepeat = {
+type RingRepeat = {
   readonly how: 'ring';
   readonly count: number;
   /** From the middle of the first one down to the middle of the ring. */
