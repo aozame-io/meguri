@@ -223,6 +223,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
         {over === 'files' ? (
           <Files
             language={language}
+            words={words}
             session={session}
             alone={state.alone}
             folder={ofFolder.folder}
