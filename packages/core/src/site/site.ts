@@ -1,0 +1,130 @@
+/**
+ * The screens of a page as a page of the web: HTML, CSS and JavaScript as somebody would write them, to go on from there.
+ * Stacks are flexible boxes and grids, the named colors are variables, and what leads on is a button.
+ */
+import { svgText } from '../canvas/marks';
+import type { Formulas } from '../draw/formulas';
+import { sceneOf, type Scene } from '../draw/scene';
+import { withStandIns, type ScreenPictures } from '../draw/standIns';
+import { lettersHere, measureOn, withFormulas, type Measure } from '../draw/text';
+import type { Diagram, Shape } from '../model';
+import { nameOf } from '../play/moves';
+import { createViews } from '../play/views';
+import { NO_STYLES } from '../style';
+import { builder } from './building';
+import { writeElement, type Element } from './elements';
+import { gathered } from './gathering';
+import { looks, withFallback } from './look';
+import { pictures, type SitePicture } from './pictures';
+import { scriptOf } from './script';
+import { wiringOf } from './wiring';
+import { hasWords } from './words';
+
+export type SiteOptions = {
+  /** Which page, from 0. Left out, the first. */
+  readonly page?: number | undefined;
+  /** What the tab of the browser says. Left out, the name of the page. */
+  readonly title?: string | undefined;
+  /** The language of the texts, such as `ja`. */
+  readonly lang?: string | undefined;
+  /** How wide a text is, as with `drawSvg`. */
+  readonly measure?: Measure | undefined;
+  /** What draws the formulas in the texts, as with `drawSvg`. */
+  readonly formulas?: Formulas | undefined;
+  /** Pictures of the real screens, as with `drawSvg`. */
+  readonly screens?: ScreenPictures | undefined;
+};
+export type Site = {
+  /** `index.html`, which asks for the others. */
+  readonly html: string;
+  /** `style.css`. */
+  readonly css: string;
+  /** `script.js`. */
+  readonly js: string;
+  readonly pictures: readonly SitePicture[];
+};
+
+const commonFont = (shapes: readonly Shape[]): string => {
+  const counts = new Map<string, number>();
+  shapes.filter(hasWords).forEach(({ textLook: { family } }) => {
+    counts.set(family, (counts.get(family) ?? 0) + 1);
+  });
+  return [...counts].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? 'Helvetica';
+};
+/** Nothing for a page that has no screens. */
+export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | undefined {
+  const asked = diagram.pages[options.page ?? 0];
+  if (asked === undefined) throw new RangeError('the drawing has no such page');
+  const page = withStandIns(asked, options.screens);
+  const letters = options.measure ?? lettersHere();
+  const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
+  const { styles = NO_STYLES } = diagram;
+  const view = createViews(measure, undefined).viewOf({ page, styles, living: [] });
+  const scene: Scene = sceneOf(page, { measure, live: false });
+  const found = gathered(scene, view.prototype);
+  if (found === undefined) return undefined;
+  const { screens, first, family } = found;
+  const shapes = [...family.byId.values()].flatMap((thing) =>
+    thing.kind === 'shape' ? thing : [],
+  );
+  const font = withFallback(commonFont(shapes));
+  const look = looks(family, styles, font);
+  const files = pictures(page, measure);
+
+  const wiring = wiringOf(scene, view, found);
+  const { names } = wiring;
+  const build = builder({ scene, measure, found, look, files, wiring });
+  const sections = screens.flatMap((id): Element[] => {
+    const shape = family.byId.get(id);
+    if (shape?.kind !== 'shape') return [];
+    const title = nameOf(scene, id) || (names.get(id) ?? '');
+    look.title(title);
+    const [made] = build(shape);
+    const own = names.get(id);
+    if (made === undefined || own === undefined) return [];
+    return [
+      {
+        ...made,
+        tag: 'section',
+        attrs: {
+          id: own,
+          class: 'screen',
+          'aria-label': title,
+          tabindex: '-1',
+          hidden: id === first ? undefined : true,
+        },
+      },
+    ];
+  });
+  const title = options.title ?? page.name;
+  const lang = options.lang?.replaceAll(/[^\w-]/gu, '');
+  const head = [
+    '<!doctype html>',
+    lang === undefined ? '<html>' : `<html lang="${lang}">`,
+    '  <head>',
+    '    <meta charset="utf-8">',
+    '    <meta name="viewport" content="width=device-width">',
+    `    ${writeElement({ tag: 'title', attrs: {}, words: svgText(title) }, 0)}`,
+    '    <link rel="stylesheet" href="style.css">',
+    '    <script src="script.js" defer></script>',
+    '  </head>',
+    '  <body>',
+  ];
+  return {
+    html: [
+      ...head,
+      writeElement({ tag: 'main', attrs: { id: 'app' }, children: sections }, 2),
+      '  </body>',
+      '</html>',
+      '',
+    ].join('\n'),
+    css: look.text(),
+    js: scriptOf({
+      first: names.get(first) ?? '',
+      screens: screens.map((id) => ({ name: names.get(id) ?? '', title: nameOf(scene, id) })),
+      wired: wiring.wired,
+      nameOf: (id) => names.get(id),
+    }),
+    pictures: files.files(),
+  };
+}
