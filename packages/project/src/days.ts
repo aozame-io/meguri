@@ -17,6 +17,20 @@ export function dayIn(text: string): string | undefined {
 export const daysFrom = (from: string, to: string): number =>
   Math.max(Math.round((Date.parse(to) - Date.parse(from)) / DAY) + 1, 0);
 
+/** So many days later, or earlier. */
+export const dayAfter = (day: string, by: number): string =>
+  new Date(Date.parse(day) + by * DAY).toISOString().slice(0, 10);
+/** A day in the way that another one is written, such as `2027/2/1` as Excel does. */
+export function dayLike(old: string, day: string): string {
+  const said = narrow(old).trim();
+  const [y = '', m = '', d = ''] = day.split('-');
+  const sign = /^\d{4}(?<sign>[/.年])/u.exec(said)?.groups?.['sign'];
+  if (sign === undefined) return day;
+  const isShort = !/\D0\d/u.test(said);
+  const [month, date] = isShort ? [String(Number(m)), String(Number(d))] : [m, d];
+  return sign === '年' ? `${y}年${month}月${date}日` : [y, month, date].join(sign);
+}
+
 /** The day that it is where the reader is. */
 export function today(now = new Date()): string {
   const [y, m, d] = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(String);

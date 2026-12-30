@@ -2,10 +2,20 @@
  * The documents of a project that is made in steps, one after the other, as plain files: requirements, designs, tests, tasks,
  * reviews and issues have numbers and say what they come from. This reads the files and finds what is missing.
  */
-export { today } from './days';
+export { dayAfter, dayLike, daysFrom, today } from './days';
 export { decoded } from './decoding';
 export { findingsOf, waitingFor, type FindingKind, type ProjectFinding } from './findings';
-export { isSettled, resultOf, TESTS, type Item, type Kind, type ProjectFile } from './items';
+export {
+  isSettled,
+  itemsIn,
+  resultOf,
+  taskOf,
+  TESTS,
+  type Item,
+  type Kind,
+  type ProjectFile,
+  type Task,
+} from './items';
 export {
   isRead,
   PROJECT_FILE,

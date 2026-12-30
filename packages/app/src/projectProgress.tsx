@@ -1,11 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { isSettled, scheduleOf, type Item, type Kind, type Project } from '@meguri-dev/project';
-import { Heading, Meter, Stat, Table } from '@najimu/ui/preact';
-import { drawSvg, readDiagram } from 'meguri/preact';
+import { isSettled, type Item, type Kind, type Project } from '@meguri-dev/project';
+import { Meter, Stat, Table } from '@najimu/ui/preact';
 
-import { useEffect, useState } from '#jsx';
-
+import { Schedule, type ScheduleProps } from './projectSchedule';
 import type { ProjectViewWords } from './projectViewWords';
 
 import s from './project.module.css';
@@ -19,44 +17,9 @@ export type PartProps = {
 const openOf = (items: readonly Item[]): string =>
   String(items.filter((item) => !isSettled(item)).length);
 
-/** The tasks on the days that are planned for them, drawn as the Gantt charts of the editor are. */
-function Schedule({ project, words }: PartProps) {
-  const [picture, setPicture] = useState<string | undefined>(undefined);
-  const chart = scheduleOf(project);
-  useEffect(() => {
-    if (chart === undefined) return undefined;
-    let isLate = false;
-    const draw = async (): Promise<void> => {
-      const diagram = await readDiagram(chart, { name: 'plan.mmd' });
-      if (!isLate) setPicture(drawSvg(diagram, { fonts: false }));
-    };
-    void draw();
-    return () => {
-      isLate = true;
-    };
-  }, [chart]);
-  return (
-    <section aria-label={words.schedule}>
-      <Heading level={2} className={s['title']}>
-        {words.schedule}
-      </Heading>
-      {chart === undefined ? <p className={s['hint']}>{words.noDays}</p> : null}
-      {picture === undefined ? null : (
-        <div
-          className={s['chart']}
-          role="img"
-          aria-label={words.schedule}
-          // Put in the page and not in an <img>, which cannot use the letters of the page.
-          // oxlint-disable-next-line react/no-danger -- made by drawSvg, which escapes all that comes from the file
-          dangerouslySetInnerHTML={{ __html: picture }}
-        />
-      )}
-    </section>
-  );
-}
-
 /** How far each step is, and what is on which days. */
-export function Progress({ project, words }: PartProps) {
+export function Progress(props: ScheduleProps) {
+  const { project, words } = props;
   const { traces, phases, done, planned, reviews, issues } = project;
   const covered = (...kinds: readonly Kind[]): string =>
     `${String(traces.filter(({ found }) => kinds.some((kind) => found[kind] !== undefined)).length)} / ${String(traces.length)}`;
@@ -105,7 +68,7 @@ export function Progress({ project, words }: PartProps) {
           ))}
         </tbody>
       </Table>
-      <Schedule project={project} words={words} />
+      <Schedule {...props} />
     </>
   );
 }

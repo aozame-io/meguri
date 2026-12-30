@@ -1,6 +1,7 @@
 /** The words of the view of a project. */
 import { projectWords, type ProjectWords } from '@meguri-dev/project';
 
+import type { NotMoved } from './projectDays';
 import type { Language } from './words';
 
 export type ProjectViewWords = ProjectWords & {
@@ -31,6 +32,10 @@ export type ProjectViewWords = ProjectWords & {
   readonly points: string;
   readonly schedule: string;
   readonly noDays: string;
+  readonly howToMove: string;
+  readonly moved: (id: string, days: string) => string;
+  readonly takeBack: string;
+  readonly notMoved: Readonly<Record<NotMoved, string>>;
   readonly nothingToMend: string;
   readonly nothingToMendText: string;
   readonly number: string;
@@ -79,6 +84,15 @@ const en: ProjectViewWords = {
   points: 'Checklist',
   schedule: 'Schedule',
   noDays: 'It is shown here once the tasks in WBS.csv have days.',
+  howToMove:
+    'Pull a bar to move the task, or one of its ends. The days are written into the table. Press it to open its row.',
+  moved: (id, days) => `${id} is planned for ${days} now.`,
+  takeBack: 'Take it back',
+  notMoved: {
+    refused: 'Nothing was changed: the app was not allowed to write into the file.',
+    changed: 'The file says something else by now. It was read again, and nothing was changed.',
+    notMoved: 'The days could not be written into the file.',
+  },
   nothingToMend: 'Nothing is missing',
   nothingToMendText: 'All that has begun is linked, and nothing is late.',
   number: 'Number',
@@ -127,6 +141,15 @@ const ja: ProjectViewWords = {
   points: '完了の判定',
   schedule: '日程',
   noDays: 'WBS.csv の作業に予定の日付を入れると、ここに表示します。',
+  howToMove:
+    '棒を左右に動かすと作業が、端を引っ張ると始まりか終わりの日が変わり、表に書き込まれます。押すと、その行を開きます。',
+  moved: (id, days) => `${id} の予定を ${days} に変えました。`,
+  takeBack: '元に戻す',
+  notMoved: {
+    refused: 'ファイルへの書き込みが許可されなかったので、何も変えていません。',
+    changed: 'ファイルの内容がほかで変わっていたので、読み直しました。予定は変えていません。',
+    notMoved: 'ファイルに日付を書き込めませんでした。',
+  },
   nothingToMend: '直すところはありません',
   nothingToMendText: '始まっている工程はすべてつながっていて、遅れもありません。',
   number: '番号',
@@ -174,6 +197,15 @@ const zh: ProjectViewWords = {
   points: '完成判定',
   schedule: '日程',
   noDays: '在 WBS.csv 中填写任务的计划日期后，将显示在这里。',
+  howToMove:
+    '左右拖动条形可移动任务，拖动两端可更改开始或结束日期，更改会写入表格。按一下可打开对应的行。',
+  moved: (id, days) => `已将 ${id} 的计划改为 ${days}。`,
+  takeBack: '撤销',
+  notMoved: {
+    refused: '未获得写入文件的许可，没有更改任何内容。',
+    changed: '文件已在别处更改，现已重新读取。计划没有更改。',
+    notMoved: '未能将日期写入文件。',
+  },
   nothingToMend: '没有待处理的内容',
   nothingToMendText: '已开始的阶段都已关联，也没有延误。',
   number: '编号',

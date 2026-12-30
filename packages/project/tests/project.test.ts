@@ -3,6 +3,8 @@ import { describe, expect, test } from 'bun:test';
 
 import { readPlan } from '../../core/src/written/plans';
 import {
+  dayAfter,
+  dayLike,
   decoded,
   findingsOf,
   newProject,
@@ -274,5 +276,19 @@ test('a new project has nothing wrong with it, and is one', () => {
   expect(documents.filter((path) => !project.paths.has(path))).toEqual([]);
   expect(project.phases.filter(({ points }) => points === 0).map(({ name }) => name)).toEqual([
     '運用の準備',
+  ]);
+});
+
+test('a day is written as the one before it', () => {
+  expect(dayAfter('2027-02-28', 1)).toBe('2027-03-01');
+  expect(dayAfter('2027-01-01', -1)).toBe('2026-12-31');
+  const like = (old: string): string => dayLike(old, '2027-02-03');
+  expect(['2027-1-5', '2027/1/5', '2027/01/05', '2027.1.5', '2027年1月5日', ''].map(like)).toEqual([
+    '2027-02-03',
+    '2027/2/3',
+    '2027/02/03',
+    '2027.2.3',
+    '2027年2月3日',
+    '2027-02-03',
   ]);
 });
