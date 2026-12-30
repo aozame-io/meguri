@@ -8,6 +8,7 @@ import { Choice, Heading } from '#najimu-ui';
 import { ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import { FrameRows } from './frameRows';
+import { NudgeRows } from './nudgeRows';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -119,6 +120,7 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
         max={200}
         onChange={(gridSize) => set({ gridSize }, 'grid')}
       />
+      <NudgeRows editor={editor} words={words} />
       <ColorRow
         label={words.background}
         value={page.background}

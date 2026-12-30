@@ -288,6 +288,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 带有 12 列参考线的框架。移动其中的图形或拖动它的边时，会与列对齐。导出的图片和打印结果中没有参考线。
 
+## diagrams-design--hard-to-read
+
+难以看清的文字会列出来。其中一个的颜色加深到能看清为止。
+
+## diagrams-design--only-the-drawing
+
+隐藏面板，只显示图。
+
 ## diagrams-design--rulers-and-guides
 
 两条边上的标尺、从标尺中拖出的参考线，以及带有行和方格的框架。移动的图形会与它们对齐。

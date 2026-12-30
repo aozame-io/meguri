@@ -131,6 +131,23 @@
   width: 22rem;
 }
 
+/* Only the drawing. The parts stay on the page, so that what is open in them is so afterwards, and Ctrl+K finds them */
+.is-bare > :not(.body, dialog),
+.is-bare .shapes,
+.is-bare .format {
+  display: none;
+}
+
+.bare-button {
+  position: absolute;
+  inset-block-start: var(--najimu-space-s);
+  inset-inline-end: var(--najimu-space-s);
+  z-index: var(--najimu-layer-raised);
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
 /*
  * Around the drawing, for the menu of the right button. Two classes, as wherever a part of Najimu gets another look here:
  * which stylesheet comes last is up to the bundler of the app

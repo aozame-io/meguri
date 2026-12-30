@@ -88,6 +88,11 @@ export function EditingItems(props: ItemsProps) {
           {...keysOf('rulers')}
           onClick={() => commands.showRulers(!commands.hasRulers())}
         />
+        <MenuItem
+          title={words.hidePanels}
+          {...keysOf('bare')}
+          onClick={() => editor.set({ bare: true })}
+        />
         <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
         {props.onComment === undefined ? null : (
           <MenuItem title={words.addComment} onClick={props.onComment} />
@@ -149,6 +154,11 @@ export function EditingItems(props: ItemsProps) {
         />
       ) : null}
       <MenuItem title={words.selectAlike.look} onClick={() => commands.selectAlike('look')} />
+      <MenuItem
+        title={words.selectOthers}
+        {...keysOf('selectOthers')}
+        onClick={() => commands.selectOthers()}
+      />
       <MenuItem title={words.styleAsText} opens={props.styleId} onClick={props.onStyle} />
       {commands.canSetStandard() ? (
         <MenuItem title={words.setStandard} onClick={() => commands.setStandard()} />
