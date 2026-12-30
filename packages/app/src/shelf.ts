@@ -64,7 +64,7 @@ function hold(id: string): Promise<(() => void) | undefined> {
 }
 
 /** The app had a place for one drawing that was not saved. What is there comes into the list. */
-async function moveOld(store: Store): Promise<void> {
+async function moveAll(store: Store): Promise<void> {
   const old = openStore('meguri', 'drafts');
   const keys = await old.keys();
   await Promise.all(
@@ -92,10 +92,20 @@ async function moveOld(store: Store): Promise<void> {
   );
 }
 
+/** `false` when they are to be looked for again: the list is there without them too. */
+async function moveOld(store: Store): Promise<boolean> {
+  try {
+    await moveAll(store);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function keptShelf(): Shelf {
   const store = openStore('meguri.drawings', 'drawings');
   const history = keptHistory();
-  let moved: Promise<void> | undefined;
+  let moved: Promise<boolean> | undefined;
   let isAsked = false;
   const put = (entry: Entry, text: string | undefined): Promise<void> =>
     store.write(
@@ -114,8 +124,9 @@ export function keptShelf(): Shelf {
   return {
     async list() {
       try {
+        // The list is there without them too
         moved ??= moveOld(store);
-        await moved;
+        if (!(await moved)) moved = undefined;
         const keys = await store.keys();
         const found = await Promise.all(
           keys.filter((key) => key.startsWith(INFO)).map((key) => store.read(key)),

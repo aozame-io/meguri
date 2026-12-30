@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { dayAfter } from '@meguri-dev/project';
+import { dayAfter, daysFrom } from '@meguri-dev/project';
 
 import { useRef, useState } from '#jsx';
 
@@ -53,7 +53,9 @@ export function TaskBar({ bar, isFixed, onOpen, onMove }: TaskBarProps) {
   const pullRef = useRef<{ side: Side; at: number; id: number; isPulled: boolean } | undefined>(
     undefined,
   );
-  const length = Math.max(1, Math.round(bar.width / bar.day));
+  const wasPulledRef = useRef(false);
+  // Not by the width: in a chart of years, a bar of one day is wider than that
+  const length = daysFrom(from, last);
   const shifted = (side: Side, by: number): Shift => {
     if (side === 'both') return { from: by, to: by };
     // At least one day is left
@@ -71,6 +73,8 @@ export function TaskBar({ bar, isFixed, onOpen, onMove }: TaskBarProps) {
     setShift(STILL);
   };
   const onKeyDown = (event: KeyboardEvent): void => {
+    // The browser may not have told of a press after the last pull
+    wasPulledRef.current = false;
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (event.key === 'Escape' && !isStill(shift)) {
       event.stopPropagation();
@@ -85,7 +89,6 @@ export function TaskBar({ bar, isFixed, onOpen, onMove }: TaskBarProps) {
         : { from: now.from + by, to: now.to + by },
     );
   };
-  const wasPulledRef = useRef(false);
   return (
     // oxlint-disable-next-line react/forbid-elements -- it lies unseen over the bar of the drawing, and is as large
     <button
