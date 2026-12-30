@@ -4,7 +4,6 @@ import { parseArgs } from 'node:util';
 
 import { linkTo } from '@meguri-dev/app/link';
 import {
-  changesFrom,
   decisions,
   DiagramError,
   drawPng,
@@ -24,9 +23,19 @@ import {
 
 import { pageWith } from '../../page/fill';
 import { answered, commentedOn } from './comments';
-import { checked, earlier, followed, given, opened, put, save, ToldError } from './files';
+import {
+  changesSince,
+  checked,
+  earlier,
+  followed,
+  given,
+  opened,
+  put,
+  save,
+  ToldError,
+} from './files';
 import guide from './guide.md' with { type: 'text' };
-import { iconsFor } from './icons';
+import { tellIcons } from './icons';
 import { emptyPage } from './packed';
 import { painterWith } from './painter';
 import { tellChanges, tellFindings } from './telling';
@@ -154,8 +163,8 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   changes: {
     takes: '<file> [--since HEAD]: what is not as it was at a commit, or in another file',
     run: async (names, { since = 'HEAD' }) => {
-      const now = await opened(one(names));
-      say(tellChanges(now, changesFrom(await earlier(one(names), since), now)));
+      const { now, changes } = await changesSince(one(names), since);
+      say(tellChanges(now, changes));
     },
   },
   comments: {
@@ -243,26 +252,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   icons: {
     takes: '<words>[, <words>…]: the logos with these words in their names',
     run: async (names) => {
-      const asked = names
-        .join(' ')
-        .split(',')
-        .filter((words) => words.trim() !== '');
-      const most = asked.length > 1 ? 5 : 30;
-      const all = await Promise.all(asked.map(iconsFor));
-      say(
-        all
-          .map((found, i) => {
-            if (found.length === 0) return `none for “${asked[i]?.trim() ?? ''}”`;
-            return found
-              .slice(0, most)
-              .map(
-                ({ name, says, holds }) =>
-                  `${name}  ${says}${holds ? ' (a frame that others lie in)' : ''}`,
-              )
-              .join('\n');
-          })
-          .join(asked.length > 1 ? '\n\n' : '\n'),
-      );
+      say(await tellIcons(names.join(' ')));
     },
   },
 };
