@@ -18,6 +18,7 @@ import {
   type Thing,
   type TextLook,
 } from '../model';
+import type { Statement } from '../more/kind';
 import { lanesOf } from './lanes';
 import { breaksIn } from './lines';
 import { looked, written } from './looked';
@@ -236,6 +237,8 @@ export type Home = {
   readonly name?: ((id: ThingId, key: string) => void) | undefined;
   /** Is told which step of a sequence diagram a thing is: `message 0` is the first message. */
   readonly mark?: ((id: ThingId, mark: string) => void) | undefined;
+  /** Is told which words of the text each thing comes from, for the kinds of Mermaid in `more`. */
+  readonly says?: ((all: readonly Statement[]) => void) | undefined;
   /** Is told which line of the text one on the page is, by its number among them. */
   readonly nameLine?: ((id: ThingId, number: number) => void) | undefined;
 };

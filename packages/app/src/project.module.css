@@ -1,0 +1,107 @@
+/* The documents of a project, over the list of drawings */
+.project {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: inherit;
+  background: var(--najimu-surface);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  align-items: center;
+  padding: var(--najimu-space-xs) var(--najimu-space-m);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--najimu-text-m);
+  white-space: nowrap;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--najimu-space-s) var(--najimu-space-m) var(--najimu-space-l);
+  overflow-y: auto;
+  border-top: 1px solid var(--najimu-border);
+}
+
+.view {
+  display: grid;
+  gap: var(--najimu-space-l);
+  padding-top: var(--najimu-space-m);
+}
+
+.view > * {
+  min-width: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--najimu-space-m);
+}
+
+.title {
+  margin: 0 0 var(--najimu-space-s);
+  font-size: var(--najimu-text-m);
+}
+
+.meter {
+  min-width: 14rem;
+}
+
+.number {
+  white-space: nowrap;
+}
+
+.requirement {
+  min-width: 16rem;
+}
+
+.results {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-xs);
+}
+
+/* White in both themes, as the page of a drawing is */
+.chart {
+  overflow-x: auto;
+  /* stylelint-disable-next-line najimu/token-values -- the paper of the drawing, white in both themes */
+  background: #fff;
+  border: 1px solid var(--najimu-border);
+}
+
+.chart img {
+  display: block;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
+}
+
+.begin {
+  max-width: 40rem;
+}
+
+.files {
+  padding-inline-start: var(--najimu-space-l);
+  margin: 0;
+  font-size: var(--najimu-text-s);
+}
+
+.begin h3 {
+  margin-top: var(--najimu-space-l);
+}

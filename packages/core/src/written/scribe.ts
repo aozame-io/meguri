@@ -3,6 +3,7 @@ import { NO_THING, type ThingId } from '../brands';
 import { isDesign } from '../dynamo/known';
 import { dynamoHere } from '../dynamo/later';
 import type { Thing } from '../model';
+import { isLate, isPlotted, lateScribed } from '../more/later';
 import { familyOf, type Family } from '../shapes/place';
 import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
 import { rewriteContexts } from './contextMoves';
@@ -157,6 +158,7 @@ const scribeFor = (text: string): Scribe | undefined => {
   const start = bare(text).trimStart();
   return SCRIBES.find(({ header }) => header.test(start));
 };
+const isLateText = (text: string): boolean => isLate(bare(text).trimStart());
 const FENCED = /^(?<open>\s*```[^\n]*\n)(?<inner>[\s\S]*?)(?<close>\n[^\S\n]*```\s*)$/u;
 
 /**
@@ -217,6 +219,10 @@ function mended(
 /** The text for what is in the scope now. Nothing for a kind of text that is only read. */
 export function scribed(whole: string, scope: Scope, home: Home): Scribed | undefined {
   const { open = '', inner = whole, close = '' } = FENCED.exec(whole)?.groups ?? {};
+  if (isLateText(inner)) {
+    const next = lateScribed(inner, scope, home);
+    return next && { ...next, text: `${open}${next.text}${close}` };
+  }
   const own = ownScribe(inner);
   if (own !== undefined) {
     const told = tellingOf(inner, home);
@@ -261,6 +267,11 @@ export const isFlowchart = (text: string): boolean =>
 /** Whether a text is an ER diagram of Mermaid. */
 export const tellsEntities = (text: string): boolean =>
   scribeFor(innerOf(text))?.tongue === ENTITY_TONGUE;
+/** Whether the text says where all stands, so that nothing is held where it was. */
+export const placesAll = (text: string): boolean =>
+  isPlan(text) || (isLateText(innerOf(text)) && isPlotted(innerOf(text)));
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
-  ownScribe(innerOf(text)) !== undefined || scribeFor(innerOf(text)) !== undefined;
+  isLateText(innerOf(text)) ||
+  ownScribe(innerOf(text)) !== undefined ||
+  scribeFor(innerOf(text)) !== undefined;

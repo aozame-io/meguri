@@ -13,6 +13,7 @@ import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
 import { markdown, mdx } from './sampleMarkdown';
+import { boards } from './sampleMoreMermaid';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
@@ -121,6 +122,11 @@ export const FromGantt: Story = {
 /** A C4 diagram of Mermaid. Write on a box or drag it to another boundary, and the text says so. The second line of a box tells what it is, and what it is made with. */
 export const FromC4: Story = {
   args: { label: 'A library', defaultDiagram: contexts },
+};
+
+/** Charts and boards of Mermaid: a pie, an XY chart, a quadrant chart, a timeline, a user journey and a Kanban board. Each follows its text, and the text follows what is changed there: a point that is dragged gets other numbers, and a card in another column belongs to that one. */
+export const FromChartsAndBoards: Story = {
+  args: { label: 'A year in the greenhouse', defaultDiagram: boards },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */

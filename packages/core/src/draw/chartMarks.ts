@@ -30,37 +30,41 @@ const rectOf = (lies: boolean, from: number, to: number, along: number, thick: n
     : { x: along, y: least, width: thick, height: long };
 };
 
+const isLine = ({ as, lines }: Chart, series: number): boolean =>
+  as === 'line' || lines?.includes(series) === true;
 type Piece = { readonly series: number; readonly value: number; readonly box: Box };
 /** A piece for each number: beside those of its row, or on them. */
 function piecesOf(chart: Chart, { at, middleOf, room }: Turned): Piece[] {
   const lies = chart.as === 'bar';
   const isStacked = chart.stacked === true;
   const wide = room * THICK;
-  const each = isStacked ? wide : wide / Math.max(1, chart.series.length);
+  const own = [...chart.series.keys()].filter((i) => !isLine(chart, i));
+  const each = isStacked ? wide : wide / Math.max(1, own.length);
   const between = isStacked || each < GAP * 3 ? 0 : GAP;
   return chart.rows.flatMap(({ values }, row) => {
     const start = middleOf(row) - wide / 2;
     const sums = { up: 0, down: 0 };
     return values.flatMap((value, series): Piece[] => {
-      if (value === undefined) return [];
+      if (value === undefined || isLine(chart, series)) return [];
       const side = value < 0 ? 'down' : 'up';
       const from = isStacked ? sums[side] : 0;
       sums[side] += value;
       const [a, b] = [at(from), at(from + value)];
       // On another piece, a little of the paper is seen between the two
       const gap = isStacked && from !== 0 && Math.abs(b - a) > GAP * 2 ? GAP * Math.sign(b - a) : 0;
-      const along = start + (isStacked ? 0 : series * each) + between / 2;
+      const along = start + (isStacked ? 0 : own.indexOf(series) * each) + between / 2;
       return [{ series, value, box: rectOf(lies, a + gap, b, along, each - between) }];
     });
   });
 }
 function pieceMarks(chart: Chart, turned: Turned, pen: Pen): Mark[] {
   const lies = chart.as === 'bar';
+  const over = lineMarks(chart, turned, pen);
   const pieces = piecesOf(chart, turned);
   const marks = pieces.map(({ series, box }) =>
     mark('rect', { ...box, fill: chartColor(chart, series) }),
   );
-  if (chart.numbers !== true) return marks;
+  if (chart.numbers !== true) return [...marks, ...over];
   const texts = pieces.flatMap(({ value, box, series }) => {
     const text = numberText(value);
     const [width, height] = [pen.widthOf(text), pen.size];
@@ -83,18 +87,22 @@ function pieceMarks(chart: Chart, turned: Turned, pen: Pen): Mark[] {
     const end = sign > 0 ? box.y : box.y + box.height;
     return pen.write(text, { x, y: end - sign * pen.size * 0.7 });
   });
-  return [...marks, ...texts];
+  return [...marks, ...over, ...texts];
 }
 
 function lineMarks(chart: Chart, { at, middleOf, room }: Turned, pen: Pen): Mark[] {
+  const lies = chart.as === 'bar';
   const width = Math.max(2, pen.size / 7);
   const dot = width * 1.8;
   const hasDots = room > dot * 3;
   return chart.series.flatMap((_, series) => {
+    if (!isLine(chart, series)) return [];
     const color = chartColor(chart, series);
     const places = chart.rows.map(({ values }, row) => {
       const value = values[series];
-      return value === undefined ? undefined : { x: middleOf(row), y: at(value), value };
+      if (value === undefined) return undefined;
+      const [along, far] = [middleOf(row), at(value)];
+      return lies ? { x: far, y: along, value } : { x: along, y: far, value };
     });
     const known = places.filter((place) => place !== undefined);
     // Where a number is missing the line is interrupted
@@ -216,7 +224,7 @@ function plotted(chart: Chart, area: Box, pen: Pen, color: string): Mark[] {
   const room = (lies ? plot.height : plot.width) / count;
   if (plot.width < size || plot.height < size) return [];
   const at = (value: number): number => {
-    const part = (value - low) / (high - low);
+    const part = (Math.min(high, Math.max(low, value)) - low) / (high - low);
     return lies ? plot.x + part * plot.width : plot.y + (1 - part) * plot.height;
   };
   const middleOf = (row: number): number => (lies ? plot.y : plot.x) + (row + 0.5) * room;

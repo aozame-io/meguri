@@ -14,6 +14,8 @@ import { darkOf, isOwnPaper, type Colors } from './dark';
 import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
 import { movingMarks, reachOf } from './movingMarks';
+import { withNames } from './naming';
+import { apart } from './renaming';
 import { sceneOf, type Scene } from './scene';
 import { sceneOfOnly } from './sceneOnly';
 import { withStandIns, type ScreenPictures } from './standIns';
@@ -44,6 +46,10 @@ export type SvgOptions = {
   readonly theme?: 'light' | 'dark' | 'auto' | undefined;
   /** The names of shapes that are buttons in an SVG inside of a page, by their ids. Each can be reached with the Tab key, and has its id as `data-thing`. What a press does is up to the page. */
   readonly buttons?: Buttons | undefined;
+  /** Gives each thing its id as `data-thing`, for a page that the picture is a part of. A link to another page of the drawing goes to `#page-2` then. */
+  readonly named?: boolean | undefined;
+  /** What the names within the picture end with, so that several can be parts of one page. */
+  readonly ending?: string | undefined;
   /** Puts the drawing itself into the file as well (`.drawio.svg`), so that it can be opened again and edited: all of it, also with `only`. */
   readonly embed?: boolean | undefined;
   /** Puts the fonts of the drawing into the file. Left out, they are: a picture knows no others than its own and those of the computer. */
@@ -113,37 +119,38 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const fonts = options.fonts === false ? undefined : fontRules(page);
   const background = options.background ?? paperOf(page, colors);
-  const things = withButtons({ ...scene, marks }, options.buttons ?? {});
+  const pressed = withButtons({ ...scene, marks }, options.buttons ?? {});
+  const things = options.named === true ? withNames(pressed, scene, diagram) : pressed;
   const isMixed = [...scene.placed.values()].some(({ shape }) => shape.look.mix !== undefined);
-  const text = svgText(
-    mark(
-      'svg',
-      {
-        xmlns: 'http://www.w3.org/2000/svg',
-        width,
-        height,
-        viewBox: [x, y, width, height].map((value) => String(tidy(value))).join(' '),
-        // As a picture it would hide the buttons in it from some screen readers
-        role: hasButtons ? 'none' : undefined,
-        content: options.embed === true ? writeDrawio(diagram) : undefined,
-      },
-      [
-        ...(background === undefined
-          ? []
-          : [mark('rect', { x, y, width, height, fill: background })]),
-        ...(back?.marks ?? []),
-        ...(options.grid === true ? gridMarks(page.gridSize, { x, y, width, height }, colors) : []),
-        ...(fonts === undefined ? [] : [mark('style', {}, [fonts])]),
-        ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
-        ...(style === '' ? [] : [mark('style', {}, [style])]),
-        // Colors mix with those of other things, and not with the paper
-        ...(isMixed && background !== undefined
-          ? [mark('g', { style: 'isolation:isolate' }, things)]
-          : things),
-        ...(hasButtons ? [mark('style', {}, [ringStyle(colors)])] : []),
-      ],
-    ),
+  const picture = mark(
+    'svg',
+    {
+      xmlns: 'http://www.w3.org/2000/svg',
+      width,
+      height,
+      viewBox: [x, y, width, height].map((value) => String(tidy(value))).join(' '),
+      // As a picture it would hide the buttons in it from some screen readers
+      role: hasButtons ? 'none' : undefined,
+      content: options.embed === true ? writeDrawio(diagram) : undefined,
+    },
+    [
+      ...(background === undefined
+        ? []
+        : [mark('rect', { x, y, width, height, fill: background })]),
+      ...(back?.marks ?? []),
+      ...(options.grid === true ? gridMarks(page.gridSize, { x, y, width, height }, colors) : []),
+      ...(fonts === undefined ? [] : [mark('style', {}, [fonts])]),
+      ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
+      ...(style === '' ? [] : [mark('style', {}, [style])]),
+      // Colors mix with those of other things, and not with the paper
+      ...(isMixed && background !== undefined
+        ? [mark('g', { style: 'isolation:isolate' }, things)]
+        : things),
+      ...(hasButtons ? [mark('style', {}, [ringStyle(colors)])] : []),
+    ],
   );
+  const { ending } = options;
+  const text = svgText(ending === undefined ? picture : apart(picture, ending));
   const faces =
     options.fonts === false ? [] : fontsIn(text, diagram.fonts).map((font) => fontFace(font));
   // Behind the first tag: there is no `>` in what the tag says

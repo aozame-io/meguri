@@ -11,7 +11,7 @@ A drawing is a text file, `.megu`: JSON with one line for each thing. Edit it as
 
 Change only the lines of what you were asked to change. Keep the ids, and the places that are there: people know the drawing by them, and point at things with them. To put something between two shapes, take the line between them out, and add the shape without a `box` and its two lines: `tidy` finds the room.
 
-To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL. When that text changes, run the same command again: colors, comments and what somebody moved by hand stay; as long as nobody moved anything, tables may be laid out anew. So change the text, and not the tables in the drawing.
+To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, or take the schema of Drizzle in the code (`meguri tidy src/schema.ts -o schema.megu`), and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL, or from the schema of Drizzle where the project has one. When that text changes, run the same command again: colors, comments and what somebody moved by hand stay; as long as nobody moved anything, tables may be laid out anew. So change the text, and not the tables in the drawing.
 
 A design for DynamoDB is a text too, `shop.dynamo`. It begins with what is to be read, and `tidy` says which key answers each pattern: `look` tells of a `Scan` (nothing answers it), a filter, or a key that takes all requests. Put the keys right in the text, and run it again.
 
@@ -104,9 +104,19 @@ When `look` says that lines or texts lie on each other: give the line `leans` or
   - Claude: publish it as an Artifact. After each change publish the same Artifact again, never a new one: the page that a person has open shows the new drawing by itself. It begins private; leave it to the person whom to show it.
   - Codex: write the file and say its path, so that it opens in the preview of the app.
   - Keep the name of the file and the ids, or everything looks as if it were new.
+- `meguri folder docs -o site` makes small pages of all drawings in a folder, for those who only look and for CI to publish. Publish it only where the person said, since others can open it.
 - `meguri link plan.megu` prints a link that opens a copy in the app. The whole drawing is in the link. Nothing is sent to a server.
 - A person who changed that copy gives back a link: `meguri take '<link>' -o plan.megu`, then `meguri changes plan.megu` says what they did.
 - People can write on the drawing: `meguri comments plan.megu` lists what is open, and `meguri answer plan.megu <comment> "what you did" --done --by Claude` settles it. Put your own name there.
 - `meguri decisions plan.megu` lists what was decided on the drawing and why, with the objections. Read it before you change what is drawn, and do not undo a decision by yourself. When a choice is not plain from the drawing, leave one: `meguri comment plan.megu <id> "A queue, because orders come in bursts." --as decision --by Claude`, and `--as objection` with `meguri answer` for what speaks against it. A sentence or two each, and only for choices that somebody will ask about. Leave out `--done`: the person settles it. The page of `meguri page` lists the decisions with their reasons, and the comments that are open.
-- A person may paste lines such as `- rectangle "Send" id=send` into the chat: that is the thing with this `id` in the file. For `.mmd` and `.sql` it says `key=users/id`, the name in the text.
+- A person may paste lines such as `- rectangle "Send" id=send` into the chat: that is the thing with this `id` in the file. For `.mmd`, `.sql` and `.ts` it says `key=users/id`, the name in the text.
 - A person may have the file open in the app, in the same folder: what you write shows up there by itself, and what they have not saved yet stays. So write only what you changed, and read the file again before you change it.
+
+## The documents of a project
+
+For a project that goes step by step (要件定義, 基本設計, 詳細設計, 製造, テスト, 移行), `meguri project new docs/shop "Shop"` writes a folder of Markdown and CSV files to fill in; what is there already stays. `プロジェクト.md` says which numbers and words are used. Each requirement (`REQ-001`), design (`BD-001`, `DD-001`), test (`UT-`, `IT-`, `ST-`, `AT-`), task (`WBS-`), review finding (`RV-`) and issue (`IS-`) has a number: a row in a table, or a heading `## BD-001 注文画面` with a line `元: REQ-001, REQ-002` below it.
+
+- `meguri project docs/shop` says how far it is, and names each gap with its file and line: a requirement without a design or a test, a failed test without an issue, a task that is late. Run it after each change, and put right what you caused.
+- Change only the rows you mean to. Never give a number to something else, and do not delete a requirement: set its `状態` to `取り下げ`.
+- Do not write `OK` for a test that you did not run, and do not tick a point in `工程の完了判定.md`: people decide that.
+- `meguri project schedule docs/shop -o plan.mmd` makes a Gantt chart of the tasks. It is a copy: the days are changed in `WBS.csv`.

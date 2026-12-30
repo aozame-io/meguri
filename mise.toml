@@ -208,6 +208,11 @@ description = "フォントを図の字だけに絞る HarfBuzz を、npm の ha
 depends = ["setup"]
 run = "bun scripts/fontCutter.ts"
 
+[tasks."build:viewer"]
+description = "書き出した HTML の中で図を動かすプログラム（packages/core/src/viewer）を、code.ts に入れる"
+depends = ["setup"]
+run = "bun scripts/viewerCode.ts"
+
 [tasks.pack]
 description = "npm に出す 3 つ（packages/core、packages/meguri、packages/soroe-addon）を、出す形で dist/ に書き出す"
 depends = ["setup"]

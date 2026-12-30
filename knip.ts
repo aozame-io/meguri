@@ -22,6 +22,8 @@ export default {
     },
     // pack.ts が 3 つの入口を束ねる
     'packages/core': {
+      // scripts/viewerCode.ts が、場所で束ねて src/viewer/code.ts にする
+      entry: ['src/viewer/main.ts'],
       project: ['**/*.ts'],
       // scripts/fontCutter.ts が、中の WebAssembly を場所で読む
       ignoreDependencies: ['harfbuzzjs'],

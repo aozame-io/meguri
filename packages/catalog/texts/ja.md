@@ -536,6 +536,10 @@ Mermaid のガントチャートです。棒を別の日にドラッグすると
 
 Mermaid の C4 図です。箱の文字を直したり、箱をほかの境界へドラッグしたりすると、テキストも変わります。箱の 2 行目は、種類と使っている技術です。
 
+## diagrams-files--from-charts-and-boards
+
+Mermaid のグラフとボードです。円グラフ、XY チャート、四象限チャート、タイムライン、ユーザージャーニー、カンバンがあります。テキストを直すと図が変わり、図を直すとテキストも変わります。点をドラッグすると数値が変わり、カードをほかの列に動かすとその列のものになります。
+
 ## diagrams-files--from-markdown
 
 Markdown のファイルは、読む形で表示されます。段落を押すと、その場で書けます。触っていない所は、ファイルの中で 1 文字も変わりません。
@@ -626,7 +630,11 @@ MDX のファイルも、Markdown と同じように書けます。部品のタ�
 
 ## diagrams-shapes--database-tables
 
-データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
+データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
+
+## diagrams-shapes--tables-as-drizzle
+
+同じテーブルを、Drizzle のスキーマ（TypeScript）にしたものです。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。スキーマをページに貼り付けると、テーブルになります。
 
 ## diagrams-shapes--relation-of-tables
 

@@ -52,6 +52,22 @@ export async function readInSql({ canvas, userEvent }: Steps): Promise<void> {
   );
 }
 
+/** Opens the window with the tables as a text, and takes the schema of Drizzle. */
+export async function giveDrizzle({ canvas, userEvent }: Steps): Promise<void> {
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: /^Export the tables/u }));
+  const window = within(await canvas.findByRole('dialog', { name: /^Export the tables/u }));
+  await userEvent.selectOptions(
+    window.getByRole('combobox', { name: 'As' }),
+    'Drizzle (PostgreSQL)',
+  );
+  await waitFor(() =>
+    expect(
+      window.getByDisplayValue(/bookId: bigint\('book_id', .*references\(\(\) => books\.id\)/u),
+    ).toBeVisible(),
+  );
+}
+
 /** Gives tables that were drawn by hand their SQL, and adds one by that. */
 export async function giveSql({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
@@ -79,7 +95,10 @@ export async function giveEntities(steps: Steps): Promise<void> {
   await expect(text).toHaveTextContent('erDiagram');
   await userEvent.type(text, '\ncoupons {{\n  bigint id PK\n}');
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await waitFor(() => expect(drawing).toHaveTextContent('coupons'));
+  // The note says “coupons” from the beginning
+  const ofCoupons = (): Element[] =>
+    [...drawing.querySelectorAll('[data-thing]')].filter((one) => one.textContent === 'coupons');
+  await waitFor(() => expect(ofCoupons()).not.toHaveLength(0));
 }
 
 /** Begins a page with a text, and types half of another table. */

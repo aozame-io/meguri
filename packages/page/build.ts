@@ -5,8 +5,7 @@
  */
 import { basename, dirname, join } from 'node:path';
 
-import type { BunPlugin } from 'bun';
-
+import { readDiagram } from '../core/src/index';
 import { pageWith } from './fill';
 
 const SRC = join(import.meta.dir, 'src');
@@ -17,24 +16,12 @@ async function license(): Promise<string> {
   return Bun.file(join(dirname(manifest), 'LICENSE')).text();
 }
 
-/** GPU で描くプログラム（700 KB）は入れない。無いときと同じく、SVG で描く。 */
-const withoutPainter: BunPlugin = {
-  name: 'without-painter',
-  setup(build) {
-    build.onLoad({ filter: /[/\\]painter[/\\]brush\.ts$/u }, () => ({
-      contents: 'export const brushFor = async () => undefined;',
-      loader: 'js',
-    }));
-  },
-};
-
 /** 図の入っていないページ。図は `pageWith` で入れる。 */
 export async function buildPage(): Promise<string> {
   const built = await Bun.build({
     entrypoints: [join(SRC, 'main.ts')],
     target: 'browser',
     minify: true,
-    plugins: [withoutPainter],
   });
   if (!built.success) throw new Error('the page was not built');
   const only = (ending: string): Bun.BuildArtifact => {
@@ -63,5 +50,7 @@ if (import.meta.main) {
   if (from === undefined || to === undefined)
     throw new Error('usage: bun packages/page/build.ts <drawing> <page.html>');
   const text = await Bun.file(from).text();
-  await Bun.write(to, pageWith(await buildPage(), { text, name: basename(from) }));
+  const name = basename(from);
+  const diagram = await readDiagram(text, { name });
+  await Bun.write(to, await pageWith(await buildPage(), { diagram, name }));
 }
