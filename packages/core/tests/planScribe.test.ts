@@ -7,11 +7,14 @@ import { inserted, moved, removed, withText } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { newShape } from '../src/file/fresh';
 import { plain, richOf, type Page, type Shape, type Thing } from '../src/model';
+import { loadLate } from '../src/more/later';
 import { keyedThings } from '../src/written/keys';
 import { DAY } from '../src/written/planDates';
 import { readPlan } from '../src/written/plans';
 import { thingId, thingIds } from './ids';
 import { open, told, type Told } from './toldEditor';
+
+await loadLate();
 
 const TEXT = `gantt
   title The plan

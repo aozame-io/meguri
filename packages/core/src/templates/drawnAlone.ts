@@ -2,6 +2,7 @@
 import { NO_THING } from '../brands';
 import { answered, loadDynamo } from '../dynamo/later';
 import { newPage, type Diagram, type Thing } from '../model';
+import { loadLate } from '../more/later';
 import type { Home } from '../written/things';
 import type { Language, Template, TemplateKind } from './template';
 
@@ -9,7 +10,7 @@ export const TEMPLATE_KINDS: readonly TemplateKind[] = ['screens', 'flows', 'sof
 
 /** They take room that an editor does not need at its start. */
 export const readTemplates = async (): Promise<readonly Template[]> => {
-  const [{ TEMPLATES }] = await Promise.all([import('./templates'), loadDynamo()]);
+  const [{ TEMPLATES }] = await Promise.all([import('./templates'), loadDynamo(), loadLate()]);
   return TEMPLATES;
 };
 

@@ -17,13 +17,13 @@ import { DiagramError } from '../../packages/core/src/file/error';
 import { readDiagram, writeDiagram } from '../../packages/core/src/file/open';
 import { parseXml } from '../../packages/core/src/file/xml';
 import type { Diagram, DiagramFormat } from '../../packages/core/src/model';
-import { drawnAlone } from '../../packages/core/src/templates/drawnAlone';
-import { TEMPLATES } from '../../packages/core/src/templates/templates';
+import { drawnAlone, readTemplates } from '../../packages/core/src/templates/drawnAlone';
 import { diagramFromText } from '../../packages/core/src/written/fromText';
 import { cells, fileOf, PAIR } from '../../packages/core/tests/samples';
 import { BOX, shapeAt, text, visioOf } from '../../packages/core/tests/visioSamples';
 import { oracle } from './oracle';
 
+const TEMPLATES = await readTemplates();
 const DRAWN = TEMPLATES.map((template) => drawnAlone(template, 'en', guessed));
 /** The file of a drawing, with ids that are the same on every run. */
 function fileFor(diagram: Diagram, form: DiagramFormat): string {
