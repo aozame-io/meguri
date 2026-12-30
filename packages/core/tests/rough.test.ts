@@ -117,3 +117,36 @@ test('a name in the wrong place is told where it belongs', async () => {
   expect(findings[0]?.text).toContain('Write it into “look”');
   expect(findings[1]?.text).toContain('its “text”');
 });
+
+const SHOP: readonly Written[] = [
+  { id: 'customer', shape: 'person', text: 'お客さん' },
+  { id: 'shop', shape: 'swimlane', text: 'Shop' },
+  { id: 'web', parent: 'shop', text: 'Web' },
+  { id: 'api', parent: 'shop', text: 'API' },
+  { id: 'orders', parent: 'shop', shape: 'cylinder', text: 'Orders' },
+  { id: 'stock', parent: 'shop', text: 'Stock' },
+  { id: 'card', shape: 'cloud', text: 'Card company' },
+  { from: 'customer', to: 'web' },
+  { from: 'web', to: 'api' },
+  { from: 'api', to: 'orders' },
+  { from: 'api', to: 'stock' },
+];
+test('a line out of a container goes around what is beside its start', async () => {
+  const pay = { from: 'api', to: 'card', text: '支払い' };
+  const { diagram, findings } = await checkFile(
+    fileOf([...SHOP, pay], { arrange: 'right' }),
+    'shop.megu',
+  );
+  expect(findings).toEqual([]);
+  const lines = (diagram?.pages[0]?.things ?? []).filter((one) => one.kind === 'line');
+  expect(lines.map(({ leans }) => leans ?? 'around')).toEqual([
+    ...Array.from({ length: 4 }, () => 'across' as const),
+    'around',
+  ]);
+  // One that says how it goes is left as it is written
+  const said = await checkFile(
+    fileOf([...SHOP, { ...pay, leans: 'across' }], { arrange: 'right' }),
+    'shop.megu',
+  );
+  expect(said.findings.map(({ text }) => text)).toEqual(['the text of the line lies on the shape']);
+});
