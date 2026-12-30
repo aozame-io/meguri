@@ -172,13 +172,14 @@ const OF: Readonly<Record<string, Levers>> = {
     ];
   },
   'mxgraph.arrows2.uTurnArrow'(w, h, params) {
-    const long = length(params, 'dx', [38, h], track(w, h, 0, -1));
-    const neck = h - long.value;
-    const wide = length(params, 'arrowHead', [43, w], track(w, neck, -1, 0));
+    const wide = Math.min(params['arrowHead'] ?? 43, h);
+    const half = length(params, 'dy', [11, wide / 2], track(w, h, 0, -2));
+    // Where the bow ends and the head begins
+    const neck = Math.min((h - wide / 2 + half.value) / 2, w);
     return [
-      long,
-      wide,
-      length(params, 'dy', [11, wide.value / 2], track(w - wide.value / 2, neck / 2, 1, 0)),
+      length(params, 'dx2', [25, w - neck], track(neck, wide / 2, 1, 0)),
+      length(params, 'arrowHead', [43, h], track(neck, 0, 0, 1)),
+      half,
     ];
   },
   'mxgraph.arrows2.quadArrow': cross,

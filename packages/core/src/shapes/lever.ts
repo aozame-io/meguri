@@ -5,6 +5,7 @@ import { lengthOf, type Params } from './form';
 export const LEVER_NAMES = [
   'size',
   'dx',
+  'dx2',
   'dy',
   'arrowHead',
   'arrowWidth',

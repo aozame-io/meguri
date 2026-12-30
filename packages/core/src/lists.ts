@@ -12,18 +12,32 @@ export type LineLook = {
   readonly list?: ListKind | undefined;
   /** How many steps further in than a line that says nothing of it. */
   readonly depth?: number | undefined;
+  /** Room above it, and below the last one, in pixels. */
+  readonly above?: number | undefined;
+  readonly below?: number | undefined;
 };
 const DEEPEST = 8;
 /** How wide a step is, and the room between a sign and the text, in font sizes. */
 export const STEP = 1.5;
 export const SIGN_GAP = 0.4;
 
-const lookOf = ({ list, depth }: Run): LineLook => ({
+/** More room than that is never meant. */
+const MOST_ROOM = 400;
+const roomOf = ({ above = 0, below = 0 }: LineLook): LineLook => ({
+  ...(above > 0 ? { above: Math.min(MOST_ROOM, above) } : {}),
+  ...(below > 0 ? { below: Math.min(MOST_ROOM, below) } : {}),
+});
+const lookOf = ({ list, depth, ...room }: Run): LineLook => ({
+  ...roomOf(room),
   ...(list === undefined ? {} : { list }),
   ...(depth === undefined || depth <= 0 ? {} : { depth: Math.min(DEEPEST, Math.round(depth)) }),
 });
 export const hasLists = (text: RichText): boolean =>
   text.some(({ list, depth }) => list !== undefined || depth !== undefined);
+/** Whether a line says anything of itself: that it is in a list, or how much room is around it. */
+export const saysLine = (look: LineLook): boolean =>
+  isInList(look) || look.above !== undefined || look.below !== undefined;
+export const hasLineLooks = (text: RichText): boolean => text.some(saysLine);
 
 /** What each line is. An empty one at the end has no letter: it goes by the line break before it. */
 export function lineLooks(text: RichText): LineLook[] {
@@ -42,9 +56,11 @@ export function lineLooks(text: RichText): LineLook[] {
   return looks;
 }
 
-const linesOf = (runs: RichText, { list, depth }: LineLook = {}): Run[] =>
+const linesOf = (runs: RichText, { list, depth, above, below }: LineLook = {}): Run[] =>
   runs.flatMap((run) =>
-    run.list === list && run.depth === depth ? [run] : [{ ...run, list, depth }],
+    run.list === list && run.depth === depth && run.above === above && run.below === below
+      ? [run]
+      : [{ ...run, list, depth, above, below }],
   );
 /** The text with that said of its lines, and nothing else. */
 export function withLineLooks(text: RichText, looks: readonly LineLook[]): RichText {
@@ -112,10 +128,11 @@ export function carriedLooks(
 
 /** One of a kind, or of none when it was that already. */
 export const listed = (look: LineLook, list: ListKind | undefined): LineLook => {
-  if (list === undefined) return {};
+  const room = roomOf(look);
+  if (list === undefined) return room;
   // One that went on below a point stands where the text of that begins
   const depth = (look.depth ?? 0) - (look.list === undefined ? 1 : 0);
-  return depth > 0 ? { list, depth } : { list };
+  return depth > 0 ? { ...room, list, depth } : { ...room, list };
 };
 export const isInList = ({ list, depth }: LineLook): boolean =>
   list !== undefined || depth !== undefined;
@@ -123,7 +140,11 @@ export function deeper(look: LineLook, by: 1 | -1): LineLook {
   if (!isInList(look)) return look;
   const depth = Math.min(DEEPEST, Math.max(0, (look.depth ?? 0) + by));
   const { list } = look;
-  return { ...(list === undefined ? {} : { list }), ...(depth === 0 ? {} : { depth }) };
+  return {
+    ...roomOf(look),
+    ...(list === undefined ? {} : { list }),
+    ...(depth === 0 ? {} : { depth }),
+  };
 }
 /** The whole text as a list, or as none. */
 export const withList = (text: RichText, list: ListKind | undefined): RichText =>

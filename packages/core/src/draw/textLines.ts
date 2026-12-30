@@ -79,15 +79,16 @@ export const isInCell = ({ cell, cellBack }: Run): boolean =>
   cell !== undefined || cellBack !== undefined;
 
 type Around = {
-  /** Room above the line. */
+  /** Room above and below the line. */
   readonly above?: number;
+  readonly below?: number | undefined;
   /** How wide it is, for one that goes from edge to edge. */
   readonly reach?: number | undefined;
 };
 export function lineOf(
   all: readonly Piece[],
   look: TextLook,
-  { above = 0, reach }: Around = {},
+  { above = 0, below: after = 0, reach }: Around = {},
 ): TextLine {
   const pieces = [...all];
   // A space at the end of a line takes no room
@@ -110,7 +111,7 @@ export function lineOf(
   return {
     pieces: shown,
     width: isRule ? 0 : shown.reduce((sum, piece) => sum + piece.width, 0),
-    height: above + base + below,
+    height: above + base + below + after,
     base: above + base,
     isRule,
     indent: 0,

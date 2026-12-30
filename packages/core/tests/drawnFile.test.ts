@@ -140,7 +140,7 @@ test('a text keeps its rules, its cells and its small letters, also when it is w
 });
 test('letters of HTML have their size, font, color behind and number', () => {
   const said = (html: string): unknown => readHtml(html, 10)[0];
-  expect(said('<h1>A</h1>')).toEqual({ text: 'A', bold: true, size: 20 });
+  expect(said('<h1>A</h1>')).toMatchObject({ text: 'A', bold: true, size: 20, above: 13.4 });
   expect(said('<span style="font-size: 9pt">A</span>')).toEqual({ text: 'A', size: 12 });
   expect(said('<span style="font-size: 1.5em">A</span>')).toEqual({ text: 'A', size: 15 });
   expect(said('<font face="Courier New, mono">A</font>')).toEqual({

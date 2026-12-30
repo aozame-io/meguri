@@ -1,5 +1,5 @@
 /** Writes the text of a cell as the piece of HTML that a `.drawio` file keeps. */
-import { hasLists, isInList, lineLooks, type LineLook } from '../lists';
+import { hasLineLooks, isInList, lineLooks, type LineLook } from '../lists';
 import { plain, type RichText, type Run } from '../model';
 import { CELL_BREAK, cellsBegun, RULE, ruleLines, sliced, spliced } from '../runs';
 
@@ -53,6 +53,8 @@ const runsHtml = (text: RichText): string =>
   text.map((run, i) => runHtml(run, text[i - 1]?.text.slice(-1) ?? '')).join('');
 
 type Written = { readonly look: LineLook; readonly html: string; readonly style?: string };
+/** The lines of a list say themselves how much room is around them. */
+const FLUSH = ' style="margin-top: 0px; margin-bottom: 0px;"';
 const TAGS = { dot: 'ul', number: 'ol' } as const;
 /** Lines with those that are points put into lists, and what goes on below a point into that. */
 function listsHtml(lines: readonly Written[], around = 0): string {
@@ -73,9 +75,11 @@ function listsHtml(lines: readonly Written[], around = 0): string {
     const below = own.slice(i + 1, next === -1 ? undefined : next);
     return [`<li${line.style ?? ''}>${line.html}${listsHtml(below, depth + 1)}</li>`];
   });
-  const inner = `<${TAGS[list]}>${points.join('')}</${TAGS[list]}>`;
+  const inner = `<${TAGS[list]}${FLUSH}>${points.join('')}</${TAGS[list]}>`;
   // One that begins further in is put into lists that have no point
-  const [before, behind] = ['<ul>', '</ul>'].map((tag) => tag.repeat(Math.max(0, depth - around)));
+  const [before, behind] = [`<ul${FLUSH}>`, '</ul>'].map((tag) =>
+    tag.repeat(Math.max(0, depth - around)),
+  );
   return `${before ?? ''}${inner}${behind ?? ''}${listsHtml(left, around)}`;
 }
 
@@ -90,7 +94,13 @@ function linesHtml(text: RichText): string {
       const inside = sliced(text, at, at + line.length);
       at += line.length + 1;
       const align = inside[0]?.align;
-      const style = align === undefined ? '' : ` style="text-align: ${align};"`;
+      const says = [
+        align === undefined ? '' : `text-align: ${align};`,
+        look.above === undefined && look.below === undefined
+          ? ''
+          : `margin: ${String(look.above ?? 0)}px 0px ${String(look.below ?? 0)}px;`,
+      ].filter((part) => part !== '');
+      const style = says.length === 0 ? '' : ` style="${says.join(' ')}"`;
       if (line.includes('\t')) return { look, html: `<tr>${cellsHtml(inside)}</tr>` };
       const html = runsHtml(marked(inside));
       if (look.list !== undefined) return { look, html, style };
@@ -129,7 +139,7 @@ function cellsHtml(line: RichText): string {
     .join('');
 }
 export const writeHtml = (text: RichText): string =>
-  hasLists(text) || text.some((run) => run.align !== undefined || run.text.includes('\t'))
+  hasLineLooks(text) || text.some((run) => run.align !== undefined || run.text.includes('\t'))
     ? linesHtml(text)
     : runsHtml(marked(text)) + (plainEnd(text) ? '<br>' : '');
 /** Whether the text ends with a line break, which HTML would not show without another one. */

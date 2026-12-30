@@ -1,12 +1,12 @@
 /** The signs at the ends of a line. Each is drawn at its tip and points to the right, and is then turned. */
 import { add, bearing, turned, type Point } from '../canvas/geometry';
 import type { Arrow } from '../model';
-import { closed, curve, ellipse, jump, mapped, open, ROUND, type Path } from '../shapes/path';
+import { closed, curve, ellipse, jump, mapped, open, type Path } from '../shapes/path';
 
 type Head = {
   readonly path: (long: number) => Path;
-  /** Whether it has an inside that can be filled. */
-  readonly fills: boolean;
+  /** Whether it has an inside that can be filled, or one that is filled or empty whatever is said. */
+  readonly fills: boolean | 'always' | 'never';
   /** How far the line stops before the tip, in lengths of the sign. */
   readonly back: number;
 };
@@ -21,15 +21,24 @@ const chevron = (wide: number): Head => ({
   back: 0,
 });
 const lozenge = (wide: number): Head => ({
-  path: (long) => closed([0, 0], [-long, -long * wide], [-long * 2, 0], [-long, long * wide]),
-  fills: true,
-  back: 2,
-});
-const circle: Head = {
-  path: (long) => ellipse(-long, -long / 2, long, long),
+  path: (long) => closed([0, 0], [-long / 2, -long * wide], [-long, 0], [-long / 2, long * wide]),
   fills: true,
   back: 1,
+});
+/** A circle some lengths across, from some lengths before the tip on. */
+const ball = (wide: number, at: number): ((long: number) => Path) => {
+  const by = wide / 2;
+  return (long) => ellipse(-long * (at + wide), -long * by, long * wide, long * wide);
 };
+const circle: Head = { path: ball(2, 0), fills: true, back: 2 };
+/** Two lines through the middle of such a circle, up to its edge. */
+const plus =
+  (wide: number) =>
+  (long: number): Path => [
+    ...ball(wide, 0)(long),
+    ...open([-long * wide, 0], [0, 0]),
+    ...open([(-long * wide) / 2, (-long * wide) / 2], [(-long * wide) / 2, (long * wide) / 2]),
+  ];
 
 /** Three toes that spread to the tip. There and back, so that nothing between them is filled. */
 const toes = (long: number): Path =>
@@ -43,11 +52,16 @@ const HEADS: Readonly<Record<string, Head>> = {
   blockThin: wedge(0.33, 1),
   open: chevron(0.5),
   openThin: chevron(0.33),
-  oval: circle,
+  // Around the place where the line ends
+  oval: { path: ball(1, -0.5), fills: true, back: 0.5 },
   circle,
-  diamond: lozenge(0.6),
-  diamondThin: lozenge(0.35),
-  dash: { path: (long) => bar(long, 0), fills: false, back: 0 },
+  diamond: lozenge(0.5),
+  diamondThin: lozenge(0.29),
+  dash: {
+    path: (long) => open([-long * 1.5, -long / 2], [-long / 2, long / 2]),
+    fills: false,
+    back: 0,
+  },
   baseDash: { path: (long) => bar(long, 0), fills: false, back: 0 },
   // Half of an arrow: a message that nobody waits for
   async: {
@@ -71,36 +85,32 @@ const HEADS: Readonly<Record<string, Head>> = {
   },
   // What takes in the ball of another line
   halfCircle: {
-    path: (long) => [
-      jump(0, -long / 2),
-      curve(-long / 1.5, -long / 2, -long / 1.5, long / 2, 0, long / 2),
-    ],
+    path: (long) => [jump(0, -long), curve(-long * 1.33, -long, -long * 1.33, long, 0, long)],
     fills: false,
-    back: ROUND * 0.9,
-  },
-  circlePlus: {
-    path: (long) => [
-      ...circle.path(long),
-      ...open([-long, 0], [0, 0]),
-      ...open([-long / 2, -long / 2], [-long / 2, long / 2]),
-    ],
-    fills: true,
     back: 1,
+  },
+  circlePlus: { path: plus(2), fills: true, back: 2 },
+  sysMLPackCont: { path: plus(1), fills: 'never', back: 1 },
+  sysMLFound: { path: ball(1, 0), fills: 'always', back: 1 },
+  sysMLLost: {
+    path: (long) => [
+      ...ball(1, 0)(long),
+      ...open([-long * 1.55, -long / 2], [-long, 0], [-long * 1.55, long / 2], [-long, 0]),
+    ],
+    fills: 'always',
+    back: 0,
   },
   cross: {
     path: (long) => [
-      ...open([-long, -long / 2], [0, long / 2]),
-      ...open([-long, long / 2], [0, -long / 2]),
+      ...open([-long * 1.5, -long / 2], [-long / 2, long / 2]),
+      ...open([-long * 1.5, long / 2], [-long / 2, -long / 2]),
     ],
     fills: false,
     back: 0,
   },
-  ERone: { path: (long) => open([-long, -long / 2], [-long, long / 2]), fills: false, back: 0 },
+  ERone: { path: (long) => bar(long, -long / 2), fills: false, back: 0 },
   ERmandOne: {
-    path: (long) => [
-      ...open([-long, -long / 2], [-long, long / 2]),
-      ...open([-long * 1.6, -long / 2], [-long * 1.6, long / 2]),
-    ],
+    path: (long) => [...bar(long, -long / 2), ...bar(long, -long)],
     fills: false,
     back: 0,
   },
@@ -121,39 +131,49 @@ const HEADS: Readonly<Record<string, Head>> = {
   },
   ERzeroToOne: {
     path: (long) => [
-      ...open([-long * 0.6, -long / 2], [-long * 0.6, long / 2]),
+      ...open([-long / 2, -long / 2], [-long / 2, long / 2]),
       ...ellipse(-long * 2, -long / 2, long, long),
     ],
-    fills: true,
+    fills: 'never',
     back: 0,
   },
   ERzeroToMany: {
     path: (long) => [...toes(long), ...ellipse(-long * 2, -long / 2, long, long)],
-    fills: true,
+    fills: 'never',
     back: 0,
   },
 };
 
+const HALVES: ReadonlySet<string> = new Set(['async', 'openAsync']);
+
 /** Whether there is a head of that name. */
 export const isArrow = (head: string): boolean => head === 'none' || Object.hasOwn(HEADS, head);
 
-export type DrawnArrow = { readonly path: Path; readonly fills: boolean; readonly line: Point };
+export type DrawnArrow = {
+  readonly path: Path;
+  readonly fills: Head['fills'];
+  readonly line: Point;
+};
 
 /**
  * The sign at `tip` for a line that comes from `from`, and the point the line itself goes to, so that it does not
- * show through an open sign. Nothing for `none`; a name we do not know is drawn as the usual arrow.
+ * show through an open sign. Those with a half lie on one side of
+ * the line at both of its ends. Nothing for `none`; a name we do not know is drawn as the usual arrow.
  */
 export function arrowAt(
   arrow: Arrow,
   tip: Point,
   from: Point,
   width: number,
+  isStart = false,
 ): DrawnArrow | undefined {
   if (arrow.head === 'none' || arrow.head === '') return undefined;
   const head = (Object.hasOwn(HEADS, arrow.head) ? HEADS[arrow.head] : HEADS['classic']) ?? circle;
   const long = arrow.size + width;
   const angle = bearing(from, tip) - 90;
-  const put = (point: Point): Point => add(tip, turned(point, { x: 0, y: 0 }, angle));
+  const side = isStart && HALVES.has(arrow.head) ? -1 : 1;
+  const put = ({ x, y }: Point): Point =>
+    add(tip, turned({ x, y: y * side }, { x: 0, y: 0 }, angle));
   return {
     path: mapped(head.path(long), put),
     fills: head.fills,

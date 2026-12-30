@@ -21,6 +21,9 @@ export type Run = {
   /** The same for a line with a dot or a number before it, and for how many steps further in it stands. */
   readonly list?: ListKind | undefined;
   readonly depth?: number | undefined;
+  /** Room above its line, and below it when it is the last one, in pixels. */
+  readonly above?: number | undefined;
+  readonly below?: number | undefined;
   /** The color of the lines around the cells of its line. */
   readonly cell?: string | undefined;
   /** A color behind the whole cell that these letters are in, or that begins with this tab. */

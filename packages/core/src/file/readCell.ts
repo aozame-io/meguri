@@ -17,7 +17,7 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
-import { isBpmn, numbersOf } from '../shapes/bpmnWords';
+import { hasWords, numbersOf } from '../shapes/bpmnWords';
 import { LINE_DOWN } from '../shapes/fileForms';
 import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
@@ -36,7 +36,7 @@ import { flowOf, sketchOf } from './effects';
 import { entersOf } from './entrances';
 import { exportsOf } from './exported';
 import { fadeOf, unseenOf } from './fades';
-import { flag, numberOf, oneOf, type Find } from './find';
+import { flag, numberOf, oneOf, standsAt, type Find } from './find';
 import { textFlowOf } from './flows';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
@@ -113,7 +113,7 @@ function textLookOf(find: Find, isLine: boolean): TextLook {
     ...spacingOf(find),
     ...textFlowOf(find),
     align: oneOf(find('align'), ['left', 'center', 'right'], 'center'),
-    valign: oneOf(find('verticalAlign'), ['top', 'middle', 'bottom'], 'middle'),
+    valign: standsAt(find),
     wraps: find('whiteSpace') === 'wrap',
     sideways: find('horizontal') === '0',
     ...unseenOf(find),
@@ -219,7 +219,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     const value = numberOf(find(name), Number.NaN);
     return Number.isNaN(value) ? [] : [[name, value]];
   });
-  if (isBpmn(shape)) params.push(...numbersOf(find));
+  if (hasWords(shape)) params.push(...numbersOf(find));
   const turns = TURNS.indexOf(find('direction') ?? '');
   if (turns > 0) params.push(['turns', turns]);
   if (shape === 'folder' && find('tabPosition') !== 'left') params.push([TAB_ON_RIGHT, 1]);
