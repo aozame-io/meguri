@@ -6,7 +6,7 @@ import type { Kit } from '../kit';
 import type { Diagram, Page, Thing } from '../model';
 import { commentAs } from './comments';
 import { kitAs } from './kits';
-import { TYPE, VERSION } from './ownRead';
+import { TYPE, VERSION } from './ownForm';
 import { thingAs, type Pictures } from './ownThings';
 import { ruleAs } from './rules';
 import { stylesAs } from './styles';

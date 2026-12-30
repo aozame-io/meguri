@@ -19,7 +19,7 @@ import {
   usualSize,
   type FlowThings,
 } from './flowThings';
-import { VERSION } from './ownRead';
+import { VERSION } from './ownForm';
 import { pageValue, thingValue } from './ownWrite';
 import { entry, list, partsOf, type Entry } from './values';
 
