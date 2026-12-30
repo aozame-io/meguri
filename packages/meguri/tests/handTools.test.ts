@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
+import type { Color } from '../../core/src/brands';
 import type { Shape } from '../../core/src/model';
 import { LAYER, thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
@@ -117,7 +118,7 @@ test('while points are shown, it chooses those', async () => {
   expect(all('[data-knot] [data-part="chosen"], [data-knot][data-part="chosen"]')).toHaveLength(1);
 });
 
-const at = (id: string, x: number, y: number, size: number, fill?: string): Shape => {
+const at = (id: string, x: number, y: number, size: number, fill?: Color): Shape => {
   const shape = made(thingId(id), [size, size], {
     parent: LAYER,
     box: { x, y, width: size, height: size },

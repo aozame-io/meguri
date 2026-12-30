@@ -1,4 +1,5 @@
 /** Styles in a file, and what goes by them. */
+import type { Color } from '../brands';
 import { MOST_GAP } from '../columns';
 import {
   hasStyles,
@@ -62,7 +63,7 @@ const colorStyle: Read<ColorStyle> = (value, at) => {
     name: need('name', string),
     color: need('color', color),
     ...(dark === undefined ? {} : { dark }),
-    ...modesIn<{ color: string; dark: string }>(value, at, (own) => ({
+    ...modesIn<{ color: Color; dark: Color }>(value, at, (own) => ({
       color: own('color', color, undefined),
       dark: own('dark', color, undefined),
     })),

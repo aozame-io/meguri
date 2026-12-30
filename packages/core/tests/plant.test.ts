@@ -1,6 +1,7 @@
 /** Diagrams of PlantUML as diagrams. */
 import { describe, expect, test } from 'bun:test';
 
+import { Color, sure } from '../src/brands';
 import { DiagramError } from '../src/file/error';
 import { readDiagram } from '../src/file/open';
 import { plain, type Line } from '../src/model';
@@ -53,7 +54,7 @@ describe('sequence diagrams', () => {
       'none block',
       'none block',
     ]);
-    expect(lines(text)[3]?.look.stroke).toBe('red');
+    expect(lines(text)[3]?.look.stroke).toBe(sure(Color, 'red'));
   });
   test('a return goes back to who asked', () => {
     const text = uml(`A -> B ++ : ask
@@ -133,7 +134,7 @@ describe('classes and what is around them', () => {
       'tail',
       '«interface»\nPet',
     ]);
-    expect(named(shapes(text), 'Dog').look.fill).toBe('pink');
+    expect(named(shapes(text), 'Dog').look.fill).toBe(sure(Color, 'pink'));
     expect(lines(text).map(ends)).toEqual(['block none', 'block none dashed']);
   });
   test('relations with all that stands on them', () => {

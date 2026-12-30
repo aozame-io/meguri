@@ -2,6 +2,7 @@
  * Themes of slides: a few colors and two fonts that go together. The colors are styles of the drawing with ids of their
  * own, so that they are changed like every other style, and everything that goes by them follows.
  */
+import type { Color } from './brands';
 import type { ColorStyle, Styles } from './style';
 
 /** The paper, what is written on it, its titles, and four colors for shapes. The first of them is the paper of covers. */
@@ -10,20 +11,20 @@ export type ThemeColor = (typeof THEME_COLORS)[number];
 /** The fonts of the titles, and of all else. */
 export type ThemeFonts = { readonly title: string; readonly body: string };
 export type SlideTheme = {
-  readonly colors: Readonly<Record<ThemeColor, string>>;
+  readonly colors: Readonly<Record<ThemeColor, Color>>;
   readonly fonts: ThemeFonts;
 };
 
 const theme = (colors: string, title: string, body: string): SlideTheme => {
   const [
-    paper = '',
-    ink = '',
-    heading = '',
-    accent1 = '',
-    accent2 = '',
-    accent3 = '',
-    accent4 = '',
-  ] = colors.split(' ').map((color) => `#${color}`);
+    paper = '#000000',
+    ink = '#000000',
+    heading = '#000000',
+    accent1 = '#000000',
+    accent2 = '#000000',
+    accent3 = '#000000',
+    accent4 = '#000000',
+  ] = colors.split(' ').map((color) => `#${color}` as const);
   return {
     colors: { paper, ink, title: heading, accent1, accent2, accent3, accent4 },
     fonts: { title, body },
@@ -56,7 +57,7 @@ export const isThemeStyle = (id: string | undefined): boolean => id !== undefine
 export function themeOf(styles: Styles | undefined): SlideTheme | undefined {
   if (styles?.fonts === undefined) return undefined;
   const { colors: known, fonts } = styles;
-  const colorOf = (name: ThemeColor): string =>
+  const colorOf = (name: ThemeColor): Color =>
     known.find(({ id }) => id === themeStyle(name))?.color ?? THEMES.plain.colors[name];
   const colors = {
     paper: colorOf('paper'),

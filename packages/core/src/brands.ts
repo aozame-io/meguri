@@ -12,7 +12,7 @@ import {
   rawTransform,
 } from 'valibot';
 
-import { colorOf } from './file/color';
+import { colorOf, type ColorText } from './file/color';
 import { MOST, numberUpTo, textUpTo } from './outside';
 
 const id = textUpTo(MOST.name);
@@ -32,7 +32,7 @@ export const Color = pipe(
   }),
   brand('Color'),
 );
-export type Color = InferOutput<typeof Color>;
+export type Color = ColorText;
 
 /**
  * The type for a literal, or for what was worked out from values that were checked: `sure(ThingId, 'title')`. It looks at
@@ -40,6 +40,8 @@ export type Color = InferOutput<typeof Color>;
  */
 export const sure = <S extends GenericSchema>(_: S, value: InferInput<S>): InferOutput<S> => value;
 
+/** Nothing is painted, where a look has to say so. */
+export const NO_COLOR = sure(Color, 'none');
 /** For looking up what is not said: nothing has this id. */
 export const NO_THING = sure(ThingId, '');
 

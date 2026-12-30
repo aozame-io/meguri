@@ -1,4 +1,5 @@
 /** What is written in a shape, and how. */
+import type { Color } from '../brands';
 import { elementsOf, textIn, type XmlElement } from '../file/xml';
 import { TEXT_LOOK, type RichText, type Run, type TextLook } from '../model';
 import { INCH, type Paints } from './look';
@@ -10,11 +11,7 @@ const has = (row: Rows | undefined, name: string, bit: number): boolean =>
   Math.trunc((row?.number(name) ?? 0) / bit) % 2 === 1;
 
 type Letters = Pick<TextLook, 'bold' | 'italic' | 'underline' | 'strike' | 'color' | 'size'>;
-function lettersOf(
-  row: Rows | undefined,
-  themed: string | undefined,
-  { palette }: Paints,
-): Letters {
+function lettersOf(row: Rows | undefined, themed: Color | undefined, { palette }: Paints): Letters {
   const said = row?.text('Color');
   return {
     bold: has(row, 'Style', 1),

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { assert, property, integer, nat, string } from 'fast-check';
 
+import type { Color } from '../src/brands';
 import { newSlide, SLIDE_LAYOUTS } from '../src/editor/slides';
 import { dressed } from '../src/editor/theming';
 import { newDiagram, type Diagram, type Shape, type Thing } from '../src/model';
@@ -147,7 +148,7 @@ describe('the theme', () => {
   test('what goes by it follows it there too, and what was changed by hand does not', async () => {
     const { accent1, paper } = THEMES.forest.colors;
     const layer = page.things[0]?.id ?? '';
-    const filled = (id: string, fill: string): Shape => {
+    const filled = (id: string, fill: Color): Shape => {
       const shape = box(thingId(id), layer, { styled: { fill: 'theme-accent1' } });
       return { ...shape, look: { ...shape.look, fill } };
     };

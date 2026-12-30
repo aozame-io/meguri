@@ -1,3 +1,4 @@
+import type { Color } from '../brands';
 import { allStyles } from '../kit';
 import { plain, type Darks, type Diagram, type Line, type Shape, type Thing } from '../model';
 import { inEachMode, modesOn } from '../modes';
@@ -29,7 +30,7 @@ const sameText = (a: TextStyleLook, b: TextStyleLook): boolean =>
 
 const colorStyleIn = (styles: Styles, id: string): ColorStyle | undefined =>
   styles.colors.find((one) => one.id === id);
-export const colorIn = (styles: Styles, id: string): string | undefined =>
+export const colorIn = (styles: Styles, id: string): Color | undefined =>
   colorStyleIn(styles, id)?.color;
 export const textIn = (styles: Styles, id: string): TextStyle | undefined =>
   styles.texts.find((one) => one.id === id);
@@ -38,7 +39,7 @@ export const lengthIn = (styles: Styles, id: string): number | undefined =>
 
 export const colorOf = ({ look, textLook }: Drawn, part: 'fill' | 'stroke' | 'color') =>
   part === 'color' ? textLook.color : look[part];
-function colored(thing: Drawn, part: 'fill' | 'stroke' | 'color', color: string): Drawn {
+function colored(thing: Drawn, part: 'fill' | 'stroke' | 'color', color: Color): Drawn {
   if (part === 'color') return { ...thing, textLook: { ...thing.textLook, color } };
   // The room behind the cells of a table has the color of the whole
   const body = part === 'fill' && isTable(thing) && thing.look.body === thing.look.fill;
@@ -82,7 +83,15 @@ function darksFor(thing: Drawn, was: Styles, is: Styles): Darks | undefined {
   });
   const { fill, gradient, body, stroke } = look;
   const over = look.paints?.flatMap((paint) => stopsSeen(paint).map((stop) => stop.color)) ?? [];
-  const used = new Set([fill, gradient, body, stroke, textLook.color, textLook.back, ...over]);
+  const used = new Set<string | undefined>([
+    fill,
+    gradient,
+    body,
+    stroke,
+    textLook.color,
+    textLook.back,
+    ...over,
+  ]);
   const next = Object.fromEntries([...now].filter(([light]) => used.has(light)));
   if (JSON.stringify(next) === JSON.stringify(darks ?? {})) return darks;
   // The cell of a file may say other ones, so that there are none has to be said too

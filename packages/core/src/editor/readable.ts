@@ -1,5 +1,5 @@
 /** Whether the texts can be read on what is behind them, and the same colors so that they can. */
-import type { ThingId } from '../brands';
+import type { Color, ThingId } from '../brands';
 import { add, between, middle, type Point } from '../canvas/geometry';
 import {
   contrastOf,
@@ -101,7 +101,7 @@ const worst = (all: readonly Told[]): Told | undefined =>
   all.toSorted((a, b) => ORDER[a.level] - ORDER[b.level] || a.ratio - b.ratio)[0];
 
 /** The color itself where it can be read, or one that can. */
-function fixed(color: string, on: Light, isBig: boolean): string {
+function fixed(color: Color, on: Light, isBig: boolean): Color {
   const light = laidOn(color, 1, on);
   if (light === undefined || readable(contrastOf(light, on), isBig) !== 'low') return color;
   return madeReadable(color, on, isBig) ?? color;

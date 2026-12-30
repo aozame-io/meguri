@@ -1,5 +1,6 @@
 /** How shapes, lines and texts look, and how they do if nothing is said. */
 import type { Border } from './border';
+import type { Color } from './brands';
 import type { Point } from './canvas/geometry';
 import type { Effect, Mix } from './effects';
 import type { Paint } from './paint';
@@ -10,15 +11,15 @@ import type { TextFlow } from './textFlow';
 
 export type Look = {
   /** A CSS color, or nothing for no fill. */
-  readonly fill: string | undefined;
+  readonly fill: Color | undefined;
   /** A second color that the fill runs into. */
-  readonly gradient: string | undefined;
+  readonly gradient: Color | undefined;
   readonly gradientTo: 'north' | 'east' | 'south' | 'west' | 'radial';
   /** Over the fill, from the bottom up. */
   readonly paints?: readonly Paint[] | undefined;
   /** The color of a lane below its title; nothing lets the paper be seen. */
-  readonly body: string | undefined;
-  readonly stroke: string | undefined;
+  readonly body: Color | undefined;
+  readonly stroke: Color | undefined;
   readonly strokeWidth: number;
   /** The lengths of the dashes and the gaps, for a line of width 1; none for a whole line. */
   readonly dash: readonly number[];
@@ -44,7 +45,7 @@ export type Look = {
 export type TextLook = TextFlow & {
   readonly size: number;
   readonly family: string;
-  readonly color: string;
+  readonly color: Color;
   readonly bold: boolean;
   readonly italic: boolean;
   readonly underline: boolean;
@@ -62,8 +63,8 @@ export type TextLook = TextFlow & {
   /** It is not shown. */
   readonly unseen?: boolean | undefined;
   /** A color behind the letters. */
-  readonly back: string | undefined;
-  readonly edge?: string | undefined;
+  readonly back: Color | undefined;
+  readonly edge?: Color | undefined;
   /** Beside, above or below the shape rather than on it: -1, 0 or 1 on each axis. */
   readonly beside: Point;
   readonly inset: Sides;

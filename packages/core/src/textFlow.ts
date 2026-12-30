@@ -1,4 +1,6 @@
 /** What a text does beyond how its letters look. All of it is left out where a text is as usual. */
+import type { Color } from './brands';
+
 export const LETTER_CASES = ['upper', 'lower', 'title'] as const;
 export type LetterCase = (typeof LETTER_CASES)[number];
 /** What the line under the letters looks like, if it is not a plain one. */
@@ -28,7 +30,7 @@ export type TextFlow = {
   /** The line under the letters: how thick it is and how far below them, in pixels, and its color. */
   readonly underlineThick?: number | undefined;
   readonly underlineBelow?: number | undefined;
-  readonly underlineColor?: string | undefined;
+  readonly underlineColor?: Color | undefined;
   /** Other forms that the font has for its letters, by their OpenType names: `tnum zero -liga`. One with `-` is turned off. */
   readonly letterForms?: string | undefined;
   /** The axes of a variable font: `wdth 80, slnt -5`. */

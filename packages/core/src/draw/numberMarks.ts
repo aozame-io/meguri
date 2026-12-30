@@ -1,12 +1,12 @@
 /** The small label with the number of a thing. */
 import type { Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
-import { TEXT_LOOK } from '../model';
+import { TEXT_LOOK, type TextLook } from '../model';
 import type { Said } from '../shapes/saying';
 import type { Measure } from './text';
 import { lineText, widthOf } from './textMarks';
 
-const LOOK = { ...TEXT_LOOK, size: 10, bold: true, color: '#3d3000', wraps: false };
+const LOOK: TextLook = { ...TEXT_LOOK, size: 10, bold: true, color: '#3d3000', wraps: false };
 const [HEIGHT, BESIDE] = [16, 4];
 
 /** With its corner, or with its middle, at a point. */

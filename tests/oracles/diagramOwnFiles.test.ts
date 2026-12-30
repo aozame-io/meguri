@@ -25,7 +25,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { NO_THING, PageId, sure } from '../../packages/core/src/brands';
+import { Color, NO_THING, PageId, sure } from '../../packages/core/src/brands';
 import { readDiagram, writeDiagram } from '../../packages/core/src/file/open';
 import {
   SKETCH_FILLS,
@@ -61,7 +61,13 @@ const words = string({
   maxLength: 6,
 });
 const name = constantFrom('a', 'size', 'constructor', '__proto__', 'x y');
-const color = constantFrom('#ff0000', '#000000', '#ffffff', 'red', 'rgb(1, 2, 3)');
+const color = constantFrom<Color[]>(
+  '#ff0000',
+  '#000000',
+  '#ffffff',
+  sure(Color, 'red'),
+  sure(Color, 'rgb(1, 2, 3)'),
+);
 const point = record({ x: num, y: num });
 
 const sketch: Arbitrary<Sketch> = record({

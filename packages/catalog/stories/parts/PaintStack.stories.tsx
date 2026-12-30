@@ -3,12 +3,13 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { useState } from '#hooks';
 
+import type { Color } from '../../../core/src/brands';
 import type { Paint } from '../../../core/src/paint';
 import { PaintStack } from '../../../meguri/src/paintsPart';
 import { InPanel } from './inPanel';
 import { useWords } from './useWords';
 
-type Args = { title: string; paints: readonly Paint[]; color: string | undefined };
+type Args = { title: string; paints: readonly Paint[]; color: Color | undefined };
 /** Colors, gradients, patterns and pictures one over the other, the uppermost first: for a fill, a line or a border. */
 const meta: Meta<Args> = {
   title: 'Parts/Panels/PaintStack',

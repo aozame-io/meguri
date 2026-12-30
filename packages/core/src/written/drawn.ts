@@ -1,5 +1,5 @@
 /** Reads what shapes and lines say, in the words that a text has for it. */
-import { NO_THING, type ThingId } from '../brands';
+import { NO_COLOR, NO_THING, type ThingId } from '../brands';
 import { keyOfArrow } from '../looks';
 import { plain, type Line, type Shape, type Thing } from '../model';
 import { around, type Family } from '../shapes/place';
@@ -49,7 +49,7 @@ export type Names = {
 export type Drawn = { readonly saying: Saying; readonly names: Names };
 
 export const lookOf = ({ look, textLook }: Shape | Line): SaidLook => ({
-  fill: look.fill ?? 'none',
+  fill: look.fill ?? NO_COLOR,
   stroke: look.stroke ?? 'none',
   strokeWidth: look.strokeWidth,
   isDashed: look.dash.length > 0,

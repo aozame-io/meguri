@@ -264,7 +264,7 @@ describe('the SVG file', () => {
       ...box(0, 0, shape),
       text: richOf('x'),
       look: { ...box(0, 0).look, gradient: '#ff0000', shadow: true },
-    };
+    } as const;
     (
       [
         [100, 60],

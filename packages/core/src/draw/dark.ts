@@ -3,6 +3,7 @@
  * becomes the dark paper, black nearly white, and a light blue a dark one. What stands out from something else on white
  * paper stands out from it on dark paper too, nearly as much.
  */
+import { Color, sure } from '../brands';
 import { mark, type Mark } from '../canvas/marks';
 import { darksOf } from '../file/darks';
 import type { Page, Thing } from '../model';
@@ -113,13 +114,13 @@ function named(color: string): Parts | undefined {
 /** The parts of any color that can be read here. */
 export const partsIn = (color: string): Parts | undefined => partsOf(color) ?? named(color);
 
-const known = new Map<string, string>();
+const known = new Map<Color, Color>();
 /** The color on dark paper. */
-export function darkOf(color: string): string {
+export function darkOf(color: Color): Color {
   const before = known.get(color);
   if (before !== undefined) return before;
   const parts = partsIn(color);
-  const now =
+  const now: Color =
     parts === undefined ? color : `#${turned(parts.rgb).map(twoDigits).join('')}${parts.alpha}`;
   known.set(color, now);
   return now;
@@ -137,7 +138,8 @@ export function colored(of: Mark, colors: Colors, { darks, kept }: Thing): Mark 
   if (colors === 'light') return of;
   // A file of our own from before `darks` has them only in the cell that it keeps
   const pairs = darks ?? darksOf(kept) ?? {};
-  const paint = (color: string): string => {
+  const paint = (value: string): string => {
+    const color = sure(Color, value);
     const dark = pairs[color] ?? darkOf(color);
     return colors === 'dark' ? dark : `light-dark(${color}, ${dark})`;
   };

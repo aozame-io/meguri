@@ -4,13 +4,14 @@
  */
 
 import type { About } from '../about';
+import type { Color } from '../brands';
 
 /** What a text says of the look of one thing. What is left out is as in any new one. */
 export type SketchLook = {
-  readonly fill?: string | undefined;
-  readonly stroke?: string | undefined;
+  readonly fill?: Color | undefined;
+  readonly stroke?: Color | undefined;
   readonly strokeWidth?: number | undefined;
-  readonly color?: string | undefined;
+  readonly color?: Color | undefined;
   readonly dash?: readonly number[] | undefined;
 };
 export type SketchNode = {
