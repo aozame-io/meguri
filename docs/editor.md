@@ -574,11 +574,19 @@ const svg = drawSvg(diagram);
 
 ## Pictures, printing and PDF
 
-“Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded. There you choose the kind of file, its
-size in pixels, the margin, whether something is behind it, colors for a dark page, and whether the grid is drawn too. Pick
-“Transparent” for a picture that goes on a slide or a colored page.
+“Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded. There you choose the kind of file.
+“More settings” has the rest: its size in pixels, the margin, whether something is behind it, colors for a dark page, and
+whether the grid is drawn too. Pick “Transparent” for a picture that goes on a slide or a colored page.
 
-With “Can be opened and edited again”, a PNG or SVG (`.drawio.png` and `.drawio.svg`) looks like any other picture in a
+For an SVG, “Colors for” can be “The screen of the reader”: the drawing is light on a light screen and dark on a dark one, as in a
+README. Programs that do not know this show the light colors. “Copy the code” puts the SVG on the clipboard as text, to paste it into a
+page or a design tool.
+
+The kind “React” makes a component: a `.tsx` file with the picture in it, for the documents or the pages of an app. It needs no
+other package than React, and takes what an `svg` takes, such as `className` and `width`. It does not know the drawing: export it
+again after a change.
+
+With “Can be opened and edited again” under “More settings”, a PNG or SVG (`.drawio.png` and `.drawio.svg`) looks like any other picture in a
 README or a wiki, and carries the whole drawing, which this editor and diagrams.net open. Whoever gets such a picture gets
 every page of the drawing with it.
 
@@ -594,7 +602,7 @@ that your browser can make. A video lasts up to 20 seconds, and what goes round 
 The kind “HTML” makes one file with all pages that opens in any browser, for those who only
 look at the drawing. They move about in it, zoom, look for texts, go from page to page, and follow the links of the shapes. Lines flow
 and shapes move in it. The editor is not in it, so the file is small: a drawing with a few dozen shapes has 20 to 50 KB. It follows the light or dark
-theme of the reader, and can be opened here and edited again. The HTML that diagrams.net exports is opened too.
+theme of the reader. The drawing itself, with its comments and what is hidden in it, is only in the file with “Can be opened and edited again”. The HTML that diagrams.net exports is opened too.
 
 [Slides](#slides) fill the window in it: the arrow keys, the space bar and a click go on to the next one, and “Full screen” leaves nothing else in sight. What comes up one by one is there from the start.
 
@@ -2543,7 +2551,7 @@ that several such pictures have the same frame.
 
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
 to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. `drawVideo(diagram, 'mp4')` makes a video of the same, as does `'webm'`, where `await videoKinds()` has that kind. These take a browser. `drawHtml(diagram, { title, lang })`
-gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
+gives all pages as the text of an HTML file, anywhere. The drawing itself is in it too, unless you say `embed: false`. `drawReact(diagram, { page, name })` gives a page as the code of a React component. With `grid: true`, all of them draw the grid of the page as well.
 
 `await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
 `undefined` for a page without screens. `siteFiles(site)` makes files of them, for `archiveOf` or to be written side by side, and `siteInOne(site)` one
@@ -2608,7 +2616,7 @@ is dark by itself looks the same in both themes, and pictures are not changed.
 
 With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
-`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page. For a file by itself, `theme: 'reader'` follows the screen of whoever opens it.
 
 ## Large drawings
 

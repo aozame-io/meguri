@@ -17,6 +17,7 @@ export { drizzleOf } from './drizzle/write';
 export { documentHead, wayBetween, type DocumentHead } from './documents/ways';
 export { drawExports } from './draw/exports';
 export { drawHtml } from './draw/html';
+export { componentName, drawReact } from './draw/react';
 export { drawGif } from './draw/moving';
 export { drawVideo, videoKinds } from './draw/video';
 export { createExplorer } from './explore/explorer';
