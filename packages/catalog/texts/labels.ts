@@ -56,6 +56,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Slide Show': 'スライドの発表',
     'Connection Points': '線をつなぐ点',
     Freehand: 'フリーハンド',
+    Painting: '筆で描く',
     'Drawn By Hand': 'ドラッグで描く図形',
     'Kinds Of Lines': '線の種類',
     'Organization Chart': '組織図',

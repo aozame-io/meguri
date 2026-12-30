@@ -44,7 +44,7 @@ describe('a value', () => {
     expect(isMet(STYLES, undefined)).toBe(true);
   });
   test('it can be set, added to and turned', () => {
-    const then = (...deeds: Exclude<Deed, { does: 'back' }>[]): Styles =>
+    const then = (...deeds: Exclude<Deed, { does: 'back' | 'film' }>[]): Styles =>
       deeds.reduce(withSetting, STYLES);
     expect(worthOf(then({ does: 'set', style: 'hello', to: 'Hi' }), 'hello')).toBe('Hi');
     expect(worthOf(then({ does: 'set', style: 'ink', to: '#ff0000' }), 'ink')).toBe('#ff0000');

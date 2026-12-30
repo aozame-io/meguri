@@ -52,7 +52,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { askOnTop, chooseSpring } from './diagramPassages';
-import { drawShapes, formLine, ringShape, shapeCup } from './diagramPen';
+import { drawShapes, formLine, paintWave, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { beginPrototype } from './diagramPrototype';
 import {
@@ -165,6 +165,7 @@ export const plays = {
   readOneNote,
   drawShapes,
   ringShape,
+  paintWave,
   scrollShop,
   settleComment,
   formLine,

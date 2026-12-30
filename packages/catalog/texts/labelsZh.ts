@@ -20,6 +20,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Slide Show': '演示幻灯片',
   'Connection Points': '连接点',
   Freehand: '自由绘制',
+  Painting: '用画笔绘制',
   'Drawn By Hand': '拖动绘制图形',
   'Kinds Of Lines': '线的种类',
   'Organization Chart': '组织结构图',

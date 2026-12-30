@@ -16,7 +16,7 @@ cd my-app
 ## 2. The packages
 
 ```sh
-bun add meguri@alpha @najimu/ui@0.2.0-alpha.9   # or npm i, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui   # or npm i, pnpm add, yarn add
 ```
 
 Write `@alpha` on `meguri`, which has no other version yet. The editor works with this

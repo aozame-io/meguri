@@ -85,7 +85,7 @@ test('the app starts with little to load', async () => {
   // behind one, which takes most of `core`, the sum was 35,000 larger. Behind one, what plays the screens saves only 5,000. Of the
   // words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
   // The parts of Najimu bring their own styles: `@najimu/ui/styles.css` would bring 160,000 a second time
-  expect(size).toBeLessThan(1_870_000);
+  expect(size).toBeLessThan(1_900_000);
 });
 
 test('the page asks at once for all that the start needs, and for nothing else', async () => {

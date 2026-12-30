@@ -16,6 +16,8 @@ export type Pressed = {
   readonly mod: boolean;
   readonly alt: boolean;
   readonly touch: boolean;
+  /** From 0 to 1, for a pen alone: others say nothing about it. */
+  readonly pressure?: number | undefined;
 };
 export type Drag = {
   move: (to: Pressed) => void;
@@ -99,6 +101,7 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     mod: event.ctrlKey || event.metaKey,
     alt: event.altKey,
     touch: event.pointerType === 'touch',
+    pressure: event.pointerType === 'pen' ? event.pressure : undefined,
   });
   const panning = (from: Point, tap?: () => void): Drag => {
     let last = from;

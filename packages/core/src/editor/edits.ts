@@ -8,6 +8,7 @@ import type { End, Line, Look, Page, RichText, Shape, TextLook, Thing } from '..
 import { worded } from '../runs';
 import { around, familyOf, withInner } from '../shapes/place';
 import { changedAt, linesAt, placesOf } from '../shapes/things';
+import type { Deed } from '../trigger';
 import { followed } from './following';
 
 export const patched = (page: Page, ids: Iterable<string>, change: (thing: Thing) => Thing): Page =>
@@ -189,6 +190,11 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
     const [pressed, hovered] = [ids.get(press) ?? press, ids.get(hover) ?? hover];
     return { ...component, press: pressed || undefined, hover: hovered || undefined };
   };
+  /** A video that came along is meant by its new id. */
+  const directing = (deed: Deed): Deed =>
+    deed.does === 'film' && deed.film !== undefined
+      ? { ...deed, film: idOf(deed.film) ?? deed.film }
+      : deed;
   return things.map((thing): Thing => {
     const common = {
       id: ids.get(thing.id) ?? newId(),
@@ -201,6 +207,7 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
       return {
         ...thing,
         ...common,
+        ...(thing.deeds === undefined ? {} : { deeds: thing.deeds.map(directing) }),
         component: linked.has(thing.id) ? undefined : made(thing),
         // The component itself is handed over, and not each of its copies
         ...(common.copyOf === thing.copyOf
