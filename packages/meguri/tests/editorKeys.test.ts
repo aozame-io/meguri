@@ -184,3 +184,23 @@ describe('the keyboard', () => {
     expect(await key('s', { ctrlKey: true })).toBe(false);
   });
 });
+
+test('a letter takes a tool after a press on a button too, but not in a field or while something is chosen', async () => {
+  await open({ diagram: pair });
+  const letter = async (at: HTMLElement): Promise<void> => {
+    at.focus();
+    at.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    await flush();
+  };
+  await letter(one('aside input'));
+  expect(canvas().dataset['tool']).toBe('select');
+  await letter(one('button[aria-label="Show everything"]'));
+  expect(canvas().dataset['tool']).toBe('rectangle');
+  // Escape gives it back
+  expect(canvas().contains(document.activeElement)).toBe(true);
+  await key('Escape');
+  expect(canvas().dataset['tool']).toBe('select');
+  await press(thing('a'), 60, 60);
+  await letter(one('button[aria-label="Show everything"]'));
+  expect(canvas().dataset['tool']).toBe('select');
+});

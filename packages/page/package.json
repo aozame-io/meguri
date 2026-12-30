@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@meguri-dev/core": "workspace:*",
-    "@najimu/ui": "0.2.0",
+    "@najimu/ui": "0.2.1-alpha.2",
     "preact": "11.3.0",
     "valibot": "1.6.0"
   }

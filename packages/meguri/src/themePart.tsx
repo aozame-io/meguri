@@ -9,7 +9,7 @@ import {
 } from '@meguri-dev/core';
 import { THEME_NAMES } from '@meguri-dev/core/internal';
 
-import { Heading } from '#najimu-ui';
+import { Heading, PictureCard } from '#najimu-ui';
 
 import { ChooseRow } from './fields';
 import { fontsFor } from './fonts';
@@ -47,25 +47,24 @@ export function ThemePart({
           const theme: SlideTheme = THEMES[name];
           const { paper, title, accent1, accent2, accent3 } = theme.colors;
           return (
-            // oxlint-disable-next-line react/forbid-elements -- Najimu has no row or card with a picture to press yet
-            <button
+            <PictureCard
               key={name}
-              type="button"
               className={s['theme']}
-              aria-pressed={isSame(theme, now)}
+              title={words.themeNames[name]}
+              pressed={isSame(theme, now)}
               onClick={() => set(theme)}
-            >
-              <svg className={s['look']} viewBox="0 0 64 36" aria-hidden="true">
-                <rect width="64" height="36" fill={paper} />
-                <text x="6" y="20" fill={title} style={{ font: `15px ${theme.fonts.title}` }}>
-                  Aa
-                </text>
-                {[accent1, accent2, accent3].map((color, i) => (
-                  <rect key={color} x={6 + i * 10} y="26" width="8" height="4" fill={color} />
-                ))}
-              </svg>
-              {words.themeNames[name]}
-            </button>
+              picture={
+                <svg viewBox="0 0 64 36">
+                  <rect width="64" height="36" fill={paper} />
+                  <text x="6" y="20" fill={title} style={{ font: `15px ${theme.fonts.title}` }}>
+                    Aa
+                  </text>
+                  {[accent1, accent2, accent3].map((color, i) => (
+                    <rect key={color} x={6 + i * 10} y="26" width="8" height="4" fill={color} />
+                  ))}
+                </svg>
+              }
+            />
           );
         })}
       </div>

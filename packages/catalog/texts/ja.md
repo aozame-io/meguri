@@ -274,7 +274,7 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 ## diagrams-reading--putting-one-change-back
 
-一覧で選んだ変更にだけ、元に戻すボタンが出ます。ほかの変更はそのまま残ります。
+変更ごとに「戻す」ボタンがあります。押したものだけが戻り、ほかの変更はそのまま残ります。
 
 ## diagrams-reading--changed-text
 
@@ -519,6 +519,10 @@ PlantUML の `.puml` ファイルを開くか、テキストをページに貼�
 ## diagrams-files--from-gantt
 
 Mermaid のガントチャートです。棒を別の日にドラッグすると、その作業を待つ作業も一緒に動き、テキストの日付も変わります。灰色は休みの日です。
+
+## diagrams-files--from-c-4
+
+Mermaid の C4 図です。箱の文字を直したり、箱をほかの境界へドラッグしたりすると、テキストも変わります。箱の 2 行目は、種類と使っている技術です。
 
 ## diagrams-files--from-markdown
 

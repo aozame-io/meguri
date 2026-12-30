@@ -20,6 +20,7 @@ import { Choice, Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { restIf } from './rest';
 import { StackTools } from './stackTools';
 
 import s from './panel.module.css';
@@ -216,7 +217,11 @@ export function EffectsPart({
     );
   const { effectKinds, mixes } = words;
   return (
-    <section className={s['part']} aria-label={words.effects}>
+    <section
+      className={s['part']}
+      aria-label={words.effects}
+      {...restIf(effects.length === 0 && mix === 'normal')}
+    >
       <div className={s['head']}>
         <Heading level={3} className={s['title']}>
           {words.effects}

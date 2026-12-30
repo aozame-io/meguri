@@ -19,37 +19,26 @@
   list-style: none;
 }
 
-/* Two classes: a `Tool` is a square of its own size */
-.cards .card {
-  display: grid;
-  gap: var(--najimu-space-2xs);
-  justify-content: stretch;
-  width: 100%;
-  height: auto;
-  padding: var(--najimu-space-2xs);
-  font: inherit;
+.card {
+  height: 100%;
   font-size: var(--najimu-text-s);
-  text-align: center;
+}
+
+/* The words of a `PictureCard` have the room of a wide page around them, and it has no `size` yet */
+.card > :last-child {
+  padding: var(--najimu-space-xs) var(--najimu-space-s);
 }
 
 /* White in both themes, as the page is */
 .picture {
-  display: block;
-  height: 6.5rem;
+  box-sizing: border-box;
   padding: var(--najimu-space-2xs);
-  overflow: hidden;
   /* stylelint-disable-next-line najimu/token-values -- the paper of the drawing, white in both themes */
   background: #fff;
-  border: 1px solid var(--najimu-border);
-  border-radius: var(--najimu-radius-s);
 }
 
 .picture img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.name {
-  overflow-wrap: anywhere;
 }

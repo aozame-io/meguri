@@ -10,8 +10,8 @@ import {
   LaptopIcon,
   PlayIcon,
 } from '#icons';
-import { useEffect, useRef, useState } from '#jsx';
-import { Tool, ToolButton, VisuallyHidden } from '#najimu-ui';
+import { useEffect, useLayoutEffect, useRef, useState } from '#jsx';
+import { Dialog, Tool, ToolButton, VisuallyHidden } from '#najimu-ui';
 
 import { cx } from './cx';
 import { describe } from './describe';
@@ -29,16 +29,15 @@ export type PresentWindowProps = { began: Presented; words: DiagramWords; onClos
 
 /** The pages one at a time over all of the window, or of the screen. */
 export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
-  const windowRef = useRef<HTMLDialogElement>(null);
   const wholeRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const [presenter, setPresenter] = useState<Presenter | undefined>(undefined);
   const [, setTimes] = useState(0);
   const [idle, setIdle] = useState(false);
-  useEffect(() => {
-    const [window, whole, host] = [windowRef.current, wholeRef.current, hostRef.current];
-    if (window === null || whole === null || host === null) return undefined;
-    if (!window.open) window.showModal();
+  // Together with the window, so that the first key counts
+  useLayoutEffect(() => {
+    const [whole, host] = [wholeRef.current, hostRef.current];
+    if (whole === null || host === null) return undefined;
     const made = createPresenter(host, {
       ...began,
       whole,
@@ -104,8 +103,13 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
     }
   };
   return (
-    // oxlint-disable-next-line react/forbid-elements -- Najimu has no dialog as large as the window yet
-    <dialog ref={windowRef} className={s['window']} aria-label={words.present} onClose={onClose}>
+    <Dialog
+      open
+      fullscreen
+      title={words.present}
+      className={isSlide ? s['is-dark'] : undefined}
+      onClose={onClose}
+    >
       {/* No dialog may fill the screen, but what is in one may */}
       <div
         ref={wholeRef}
@@ -151,11 +155,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
               }}
             />
           ) : null}
-          <ToolButton
-            icon={<CloseIcon />}
-            label={words.presentClose}
-            onClick={() => windowRef.current?.close()}
-          />
+          <ToolButton icon={<CloseIcon />} label={words.presentClose} onClick={onClose} />
         </div>
         {isBlocked ? (
           <p className={s['blocked']} role="alert">
@@ -168,7 +168,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
             : describe(presenter.stage, words)}
         </VisuallyHidden>
       </div>
-    </dialog>
+    </Dialog>
   );
 }
 

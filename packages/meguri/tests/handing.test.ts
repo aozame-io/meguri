@@ -139,7 +139,9 @@ describe('an earlier file', () => {
     await click('Measures and CSS');
     await compareWith(was);
     await waitFor(() => part('What has changed').textContent.includes('3 changes'));
-    const items = [...part('What has changed').querySelectorAll('li')].map((el) => el.textContent);
+    const items = [...part('What has changed').querySelectorAll('li button:first-of-type')].map(
+      (el) => el.textContent,
+    );
     expect(items).toEqual(['Rectangle Changed: text', 'Send New', 'Bye Gone']);
     expect(signs('glow')).toHaveLength(2);
     part('What has changed').querySelector<HTMLElement>('li button')?.click();
@@ -150,7 +152,7 @@ describe('an earlier file', () => {
     expect(signs('glow')).toHaveLength(0);
     expect(editor.edits()).toBe(0);
   });
-  test('one change at a time goes back, and the button is only at the one that is chosen', async () => {
+  test('one change at a time goes back, and each has a button for that', async () => {
     const editor = await open({ defaultDiagram: pair });
     await click('Measures and CSS');
     await compareWith(was);
@@ -162,15 +164,13 @@ describe('an earlier file', () => {
       item.click();
       await flush();
     };
-    expect(part('What has changed').textContent).not.toContain('Put this back');
-    await pick('Bye');
-    await pick('Put this back');
+    // Nothing has to be chosen for it
+    await click('Put back: Bye');
     expect(shape(editor.now(), 'c').text).toEqual(richOf('Bye'));
     expect(part('What has changed').textContent).toContain('2 changes');
     await pick('Send');
-    await pick('Put this back');
-    await pick('Rectangle');
-    await pick('Put this back');
+    await click('Put back: Send');
+    await click('Put back: Rectangle');
     expect(part('What has changed').textContent).toContain('Nothing has changed.');
     expect(editor.edits()).toBe(3);
   });

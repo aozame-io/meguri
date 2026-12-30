@@ -274,7 +274,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-reading--putting-one-change-back
 
-只有在列表中选中的更改才会显示恢复按钮，其他更改保持不变。
+每项更改都有“恢复”按钮。只恢复点按的那一项，其他更改保持不变。
 
 ## diagrams-reading--changed-text
 
@@ -519,6 +519,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-files--from-gantt
 
 Mermaid 的甘特图。把条形拖到另一天，等待它的任务会一起移动，文本中的日期也会改变。灰色是休息日。
+
+## diagrams-files--from-c-4
+
+Mermaid 的 C4 图。修改方框中的文字，或把方框拖到另一个边界，文本也会改变。方框的第二行是种类和所用技术。
 
 ## diagrams-files--from-markdown
 

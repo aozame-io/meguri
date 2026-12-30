@@ -8,6 +8,7 @@ import { drawBlock, readDocument, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { openSlowly, turnSheets } from './diagramSheets';
 import { plays } from './plays';
+import { contexts } from './sampleContexts';
 import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
@@ -115,6 +116,11 @@ export const FromPlantUml: Story = {
 /** A Gantt chart of Mermaid. Drag a bar to another day: the tasks that wait for it go with it, and the text gets the new date. Gray days are without work. */
 export const FromGantt: Story = {
   args: { label: 'Opening the greenhouse', defaultDiagram: gantt },
+};
+
+/** A C4 diagram of Mermaid. Write on a box or drag it to another boundary, and the text says so. The second line of a box tells what it is, and what it is made with. */
+export const FromC4: Story = {
+  args: { label: 'A library', defaultDiagram: contexts },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */

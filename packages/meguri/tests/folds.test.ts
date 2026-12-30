@@ -39,6 +39,7 @@ test('what few need is closed for a usual shape, and what most need is no part t
   expect(titles('details')).toEqual([
     'Auto layout',
     'Repeat',
+    '3D',
     MORE,
     'Forms of the letters',
     'Line and corners',
@@ -198,9 +199,27 @@ test('another list of settings begins at its top as it comes, not after the read
     seen.push(panel.scrollTop);
     panel.scrollTop = 50;
   });
-  observer.observe(panel, { childList: true });
+  observer.observe(panel, { childList: true, subtree: true });
   await press(thing('a'), 60, 30);
   await flush();
   expect(seen).toEqual([0]);
   expect(panel.scrollTop).toBe(50);
+});
+
+test('what says nothing yet is marked, and all show once they are asked for', async () => {
+  await start();
+  const rest = (): string[] =>
+    all('aside[aria-label="Format"] [data-rest] summary').map((el) => el.textContent.trim());
+  expect(rest()).toContain('Auto layout');
+  const more = one('[data-more]');
+  expect(more.getAttribute('aria-expanded')).toBe('false');
+  more.click();
+  await flush();
+  // It is remembered for what is chosen next
+  await press(thing('b'), 340, 20);
+  expect(one('[data-more]').getAttribute('aria-expanded')).toBe('true');
+  // Opened by hand, it is in use
+  await turn('Auto layout');
+  await press(thing('a'), 60, 30);
+  expect(rest()).not.toContain('Auto layout');
 });

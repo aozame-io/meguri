@@ -27,10 +27,19 @@ export type Tongue = {
   /** For a kind with tables: the rows as they are when they come back from the text, one in each line. */
   readonly rows?: (rows: readonly string[]) => string;
   /** What stands above a name, and the name. */
-  readonly titled?: (label: string) => {
+  readonly titled?: (
+    label: string,
+    shape: Shape,
+  ) => {
     readonly kind: string | undefined;
     readonly label: string;
   };
+  /** What a line says, as it comes back from the text. */
+  readonly lined?: (label: string) => string;
+  /** The name of a group, as it comes back from the text. */
+  readonly boxed?: (label: string) => string;
+  /** The head of a line that has none, where the text knows no such line. */
+  readonly leastHead?: string;
   /** Whether no line can go to a group. */
   readonly hasLoneGroups?: boolean;
   /** Whether notes are told apart from the other shapes, and whether they have to be about one. */
@@ -106,7 +115,7 @@ export function drawnBy(
     tongue.isTight === true ? labelIn(thing).replaceAll(/[^\S\n]+/gu, ' ') : labelIn(thing);
   const names = new Map<ThingId, string>();
   const titleOf = (shape: Shape) =>
-    tongue.titled?.(labelOf(shape)) ?? { kind: undefined, label: labelOf(shape) };
+    tongue.titled?.(labelOf(shape), shape) ?? { kind: undefined, label: labelOf(shape) };
   /** Rows, and texts at the ends of lines: nothing in the text has their names, but both sides count them the same. */
   const parts = new Map<ThingId, string>();
   const used = new Set([...taken, ...known.things.values()]);
@@ -155,10 +164,12 @@ export function drawnBy(
   shapes.forEach((shape) => {
     const name = names.get(shape.id);
     if (name === undefined) return;
-    const { label, kind } = titleOf(shape);
     const group = groupOf(shape);
-    if (boxes.has(shape.id)) groups.set(name, { label, group });
-    else {
+    if (boxes.has(shape.id)) {
+      const own = labelOf(shape);
+      groups.set(name, { label: tongue.boxed?.(own) ?? titleOf(shape).label, group });
+    } else {
+      const { label, kind } = titleOf(shape);
       const form = tongue.shapeOf(shape);
       const flipped = form === 'parallelogram' && shape.flipX;
       const node = { label, shape: form, flipped, group, look: lookOf(shape) };
@@ -217,6 +228,7 @@ export function drawnBy(
       })
     );
   };
+  const headAt = (head: string): string => (head === 'none' ? (tongue.leastHead ?? head) : head);
   const edges = new Map<string, SaidEdge>();
   const lineNames = new Map<ThingId, string>();
   lines.forEach((line) => {
@@ -241,10 +253,10 @@ export function drawnBy(
     edges.set(key, {
       from,
       to,
-      label: labelOf(line),
+      label: tongue.lined?.(labelOf(line)) ?? labelOf(line),
       look: lookOf(line),
       start: tongue.onlyHead === undefined ? both : 'none',
-      end: tongue.onlyHead ?? (isTurned ? start : end),
+      end: tongue.onlyHead ?? headAt(isTurned ? start : end),
       ...endTexts(line, key),
     });
   });

@@ -22,6 +22,7 @@ import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { begun, FIRST, turnedInto, withStop } from './paintTurns';
 import { PictureRows } from './pictureRows';
+import { restIf } from './rest';
 import { ShapeFillRows } from './shapeFillRows';
 import { sourcesIn, type Sources } from './sourcesIn';
 import { StackTools } from './stackTools';
@@ -142,6 +143,8 @@ function PaintRows({
 }
 
 type PaintStackProps = Pick<SomeProps, 'words'> & {
+  /** With nothing in it, it shows only among all the settings. */
+  isRest?: boolean;
   title: string;
   paints: readonly Paint[];
   /** What the first one begins with. */
@@ -162,7 +165,11 @@ export function PaintStack(props: PaintStackProps) {
     );
   const { paintKinds } = words;
   return (
-    <section className={s['part']} aria-label={title}>
+    <section
+      className={s['part']}
+      aria-label={title}
+      {...restIf(props.isRest === true && paints.length === 0)}
+    >
       <div className={s['head']}>
         <Heading level={3} className={s['title']}>
           {title}
@@ -248,6 +255,7 @@ export function PaintsPart({
     <PaintStack
       words={words}
       title={words.paints}
+      isRest
       paints={look.paints ?? []}
       color={look.fill}
       sources={sourcesIn(editor, commands, words)}
