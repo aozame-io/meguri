@@ -1,5 +1,5 @@
 /** At the edge of the sight the sheet comes along with a drag, for as long as the pointer is there. */
-import type { Point } from './geometry';
+import type { ScreenPoint } from './geometry';
 import type { Drag, Pressed } from './gestures';
 
 /** So near the edge, in pixels, and by so many pixels in a millisecond at most. */
@@ -14,8 +14,8 @@ const hurry = (at: number, from: number, size: number): number =>
 
 type Going = {
   /** The drag, once it moves, while there is one that the sheet comes along with. */
-  held: () => { drag: Drag; from: Point; last?: Pressed } | undefined;
-  push: (by: Point) => void;
+  held: () => { drag: Drag; from: ScreenPoint; last?: Pressed } | undefined;
+  push: (by: ScreenPoint) => void;
 };
 
 export function goingOn(element: HTMLElement, { held, push }: Going) {

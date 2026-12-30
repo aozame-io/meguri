@@ -1,5 +1,5 @@
 /** The small label with the number of a thing. */
-import type { Point } from '../canvas/geometry';
+import type { PointOn, Unit } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { TEXT_LOOK, type TextLook } from '../model';
 import type { Said } from '../shapes/saying';
@@ -10,9 +10,9 @@ const LOOK: TextLook = { ...TEXT_LOOK, size: 10, bold: true, color: '#3d3000', w
 const [HEIGHT, BESIDE] = [16, 4];
 
 /** With its corner, or with its middle, at a point. */
-export function numberMarks(
+export function numberMarks<U extends Unit>(
   said: Said | undefined,
-  at: Point,
+  at: PointOn<U>,
   isMiddle: boolean,
   measure: Measure,
 ): Mark[] {
@@ -20,7 +20,7 @@ export function numberMarks(
   if (number === undefined) return [];
   const text = [{ text: number }];
   const width = Math.max(HEIGHT, widthOf(text, LOOK, measure) + 2 * BESIDE);
-  const middle = isMiddle ? at : { x: at.x + width / 2, y: at.y + HEIGHT / 2 };
+  const middle: PointOn<U> = isMiddle ? at : { x: at.x + width / 2, y: at.y + HEIGHT / 2 };
   return [
     mark('rect', {
       x: middle.x - width / 2,

@@ -1,5 +1,5 @@
 import type { ThingId } from '../brands';
-import { add, middle, minus, turned, type Point } from '../canvas/geometry';
+import { add, middle, minus, turned, type Point, type ScreenPoint } from '../canvas/geometry';
 /** The signs of comments on the drawing: buttons over it, in the same size at every zoom, and the press that puts a new one. */
 import type { Drag, Pressed } from '../canvas/gestures';
 import { toScreen, toSheet, type View } from '../canvas/view';
@@ -68,7 +68,7 @@ export const commenting = (
 export const DRAFT_PIN = '+';
 /** How far a press may slip, in pixels. */
 const SLOP = 4;
-const pointOf = ({ clientX, clientY }: PointerEvent): Point => ({ x: clientX, y: clientY });
+const pointOf = ({ clientX, clientY }: PointerEvent): ScreenPoint => ({ x: clientX, y: clientY });
 
 export type PinLayer = {
   draw: (scene: Scene, view: View) => void;
@@ -85,7 +85,7 @@ export function createPins(
   host.append(layer);
   const shown = new Map<string, HTMLButtonElement>();
   /** The sign that is dragged: where the pointer took it, and how far it is by now. */
-  let held: { id: string; from: Point; by: Point; hasMoved: boolean } | undefined;
+  let held: { id: string; from: ScreenPoint; by: ScreenPoint; hasMoved: boolean } | undefined;
   /** The click that comes after a drag opens nothing. */
   let dropped: string | undefined;
   const spotNow = (id: string): Point | undefined => {

@@ -1,5 +1,5 @@
 /** The points of a form over the drawing, while it is drawn or changed. */
-import type { Point } from '../canvas/geometry';
+import type { Point, ScreenPoint } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
 import { besideKnot, dividedWay, piecesOf, type Way } from '../shapes/knots';
@@ -20,7 +20,7 @@ export function knotMarks(
   way: Way,
   { view, touch, knot, chosen = [], divides }: KnotOptions,
 ): Mark[] {
-  const on = (point: Point): Point => toScreen(view, point);
+  const on = (point: Point): ScreenPoint => toScreen(view, point);
   // Those of the points beside it bend the same pieces
   const near = new Set(
     knot === undefined ? [] : [knot, besideKnot(way, knot, 1), besideKnot(way, knot, -1)],

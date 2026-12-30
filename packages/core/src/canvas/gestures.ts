@@ -3,13 +3,13 @@
  * the sheet is not known here: `press` gets the first touch and may answer with a `Drag`, which then gets the rest.
  */
 import { goingOn } from './edge';
-import { between, distance, type Point } from './geometry';
+import { between, distance, type ScreenPoint } from './geometry';
 import { holdTrackpad } from './trackpad';
 import { pushed, zoomedAt, type View } from './view';
 
 export type Pressed = {
   /** The place on the screen, from the top left corner of the canvas. */
-  readonly at: Point;
+  readonly at: ScreenPoint;
   readonly target: EventTarget | null;
   readonly shift: boolean;
   /** Ctrl, or ⌘ on a Mac. */
@@ -74,7 +74,7 @@ const LONG = 500;
 
 type Held = {
   drag: Drag;
-  from: Point;
+  from: ScreenPoint;
   moved: boolean;
   pointer: number;
   kind: string;
@@ -83,14 +83,14 @@ type Held = {
 
 export function holdGestures(element: HTMLElement, options: GestureOptions): Gestures {
   const { view, setView } = options;
-  const fingers = new Map<number, Point>();
+  const fingers = new Map<number, ScreenPoint>();
   let held: Held | undefined;
-  let pinch: { apart: number; at: Point } | undefined;
+  let pinch: { apart: number; at: ScreenPoint } | undefined;
   let isSpaceDown = false;
   let waiting: ReturnType<typeof setTimeout> | undefined;
   const page = element.ownerDocument;
 
-  const placeOf = (event: Pick<MouseEvent, 'clientX' | 'clientY'>): Point => {
+  const placeOf = (event: Pick<MouseEvent, 'clientX' | 'clientY'>): ScreenPoint => {
     const box = element.getBoundingClientRect();
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   };
@@ -103,7 +103,7 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     touch: event.pointerType === 'touch',
     pressure: event.pointerType === 'pen' ? event.pressure : undefined,
   });
-  const panning = (from: Point, tap?: () => void): Drag => {
+  const panning = (from: ScreenPoint, tap?: () => void): Drag => {
     let last = from;
     element.dataset['panning'] = '';
     const stop = (): void => {
@@ -145,7 +145,7 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
       if (drag !== undefined) held = { drag, from: pressed.at, moved: false, pointer, kind };
     }, LONG);
   };
-  const spread = (): { apart: number; at: Point } | undefined => {
+  const spread = (): { apart: number; at: ScreenPoint } | undefined => {
     const [a, b] = [...fingers.values()];
     return a === undefined || b === undefined
       ? undefined
