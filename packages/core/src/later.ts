@@ -36,12 +36,10 @@ export { saidBy, saying } from './play/saying';
 export { valuedIn, worthOf } from './play/values';
 export {
   changesOf,
-  columnName,
   isFormula,
   NO_CELLS,
   spotName,
   textAt,
-  trimmed,
   widthOf,
   withTexts,
   type CellAxis,
@@ -69,6 +67,7 @@ export {
   withFreshLines,
   withoutOldLines,
 } from './cells/formula';
+export { columnName, trimmed } from './cells/rows';
 export { hasNumbers, withChart, withTable } from './cells/linking';
 export { isWrong } from './cells/values';
 export { worthsOf, type Worths } from './cells/worth';

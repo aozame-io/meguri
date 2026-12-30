@@ -1,7 +1,7 @@
-import { trimmed } from '../cells/cells';
 /**
  * Writes our own form: JSON with a line for each thing, so that Git shows what changed, and only what is not as usual.
  */
+import { trimmed } from '../cells/rows';
 import { withoutShown } from '../draw/showing';
 import { nameFor } from '../id';
 import type { Kit } from '../kit';

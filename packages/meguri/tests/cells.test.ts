@@ -54,7 +54,8 @@ async function clip(kind: 'copy' | 'cut' | 'paste', board = new DataTransfer()) 
 }
 const said = (selector: string): (string | null)[] =>
   all(selector).map(({ textContent }) => textContent);
-const shown = (): (string | null)[] => said('[role="gridcell"]');
+// The field that is written in lies over them, in a cell of its own
+const shown = (): (string | null)[] => said('span[role="gridcell"]');
 
 test('a file of CSV is a table, and only the row that is written in changes', async () => {
   const editor = await begin();

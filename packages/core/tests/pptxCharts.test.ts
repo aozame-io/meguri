@@ -1,8 +1,8 @@
-/** Charts in a PowerPoint file: charts there too, with a workbook to edit their numbers in. */
 import { describe, expect, test } from 'bun:test';
 
 import type { ThingId } from '../src/brands';
-import { columnName } from '../src/cells/cells';
+/** Charts in a PowerPoint file: charts there too, with a workbook to edit their numbers in. */
+import { columnName } from '../src/cells/rows';
 import { SAMPLE_CHART, type Chart } from '../src/chart';
 import { freshShape } from '../src/editor/newShapes';
 import { elementsOf, parseXml, textIn, type XmlElement } from '../src/file/xml';

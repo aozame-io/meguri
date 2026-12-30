@@ -1,4 +1,3 @@
-/** Charts of a table: made from a part of it, and changed with it. */
 import type { PageId, ThingId } from '../brands';
 import {
   CHART,
@@ -12,8 +11,10 @@ import { freshShape } from '../editor/newShapes';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { amountText } from './amount';
 import { bodyOf } from './arranging';
-import { spotName, trimmed, widthOf, type Cells, type Span } from './cells';
+import { spotName, widthOf, type Cells, type Span } from './cells';
 import { movedRange, rangeIn, type Range } from './formula';
+/** Charts of a table: made from a part of it, and changed with it. */
+import { trimmed } from './rows';
 import { worthsOf } from './worth';
 
 /** The part of the table that a chart is of: what is chosen, or all of it for a single cell. Empty lines around it do not count. */

@@ -1,5 +1,5 @@
 /** The numbers of a chart as a workbook of Excel, which PowerPoint opens to edit them. */
-import { columnName } from '../cells/cells';
+import { columnName } from '../cells/rows';
 import { chartCells, numberIn, type Chart } from '../chart';
 import { Package } from './package';
 import { x } from './parts';

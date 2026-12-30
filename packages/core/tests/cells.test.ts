@@ -4,7 +4,7 @@ import { sure, PageId } from '../src/brands';
 import { amountIn, amountText } from '../src/cells/amount';
 import { bodyOf, leftBy, sorted, summed, totalsFor } from '../src/cells/arranging';
 import { carriedIn } from '../src/cells/carried';
-import { changesOf, columnAt, columnName, withTexts, type Cells } from '../src/cells/cells';
+import { changesOf, columnAt, withTexts, type Cells } from '../src/cells/cells';
 import { csvTextIn, harmless, readCells, writeCells } from '../src/cells/csvFile';
 import { withCellsDrawn } from '../src/cells/drawing';
 import {
@@ -15,6 +15,7 @@ import {
   withoutOldLines,
 } from '../src/cells/formula';
 import { withChart, withTable } from '../src/cells/linking';
+import { columnName } from '../src/cells/rows';
 import { isWrong } from '../src/cells/values';
 import { worthsOf } from '../src/cells/worth';
 import { CHART } from '../src/chart';

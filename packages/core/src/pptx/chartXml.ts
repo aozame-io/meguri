@@ -1,5 +1,5 @@
 /** A chart as those of PowerPoint, with colors, letters and numbers that can be changed there. */
-import { columnName } from '../cells/cells';
+import { columnName } from '../cells/rows';
 import { chartColor, type Chart } from '../chart';
 import { inkOn } from '../draw/chartPen';
 import { numberText } from '../draw/chartScale';

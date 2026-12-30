@@ -1,17 +1,9 @@
-/** Puts the rows of a table in order, finds those that a filter leaves, and adds sums below or beside numbers. */
-import {
-  isFormula,
-  spotName,
-  textAt,
-  trimmed,
-  widthOf,
-  type Cells,
-  type Span,
-  type Spot,
-} from './cells';
+import { isFormula, spotName, textAt, widthOf, type Cells, type Span, type Spot } from './cells';
 import { compared, testOf } from './comparing';
 import { rangeIn, sortedTo } from './formula';
 import { partsOf } from './functions';
+/** Puts the rows of a table in order, finds those that a filter leaves, and adds sums below or beside numbers. */
+import { trimmed } from './rows';
 import { isWrong, type Worth } from './values';
 import { worthsOf } from './worth';
 

@@ -3,6 +3,8 @@
  * (`formula.ts`), and all others say what they say. Rows that nobody touches stay the same objects, so that a file keeps them
  * to the letter (`csv.ts`).
  */
+import { columnName } from './rows';
+
 export type Row = readonly string[];
 export type Cells = {
   /** A row may be shorter than the others: what is missing is empty. */
@@ -26,9 +28,6 @@ export type CellAxis = 'row' | 'column';
 /** With room to begin in. */
 export const NO_CELLS: Cells = { rows: [] };
 
-/** `A`, `B`… `Z`, `AA`: the name of a column, counted from 0. */
-export const columnName = (at: number): string =>
-  (at < 26 ? '' : columnName(Math.floor(at / 26) - 1)) + String.fromCodePoint(65 + (at % 26));
 /** The place of the column of that name, from 0. */
 export const columnAt = (name: string): number =>
   name
@@ -59,7 +58,6 @@ function rowWith(row: Row, texts: ReadonlyMap<number, string>): Row {
   const width = Math.max(row.length, ...news.map(([column]) => column + 1));
   return Array.from({ length: width }, (_, at) => texts.get(at) ?? row[at] ?? '');
 }
-const isBlank = (row: Row): boolean => row.every((text) => text === '');
 
 /** `texts` by their column, for each row that something is put into. */
 export type Changes = ReadonlyMap<number, ReadonlyMap<number, string>>;
@@ -88,12 +86,6 @@ export const changesOf = (
       return row === undefined ? [] : [[row, new Map(line.map((text, j) => [left + j, text]))]];
     }),
   );
-
-/** Without the empty rows at the end, as it goes into a file. */
-export function trimmed(rows: Cells['rows']): Cells['rows'] {
-  const last = rows.findLastIndex((row) => !isBlank(row));
-  return last === rows.length - 1 ? rows : rows.slice(0, last + 1);
-}
 
 /** The widths of the columns after some came or went. */
 function movedWidths(cells: Cells, to: (column: number) => number | undefined): Cells['widths'] {
