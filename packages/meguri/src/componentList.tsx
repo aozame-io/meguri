@@ -3,7 +3,7 @@
 import { type Diagram, type Stage, type Thing, NO_THING } from '@meguri-dev/core';
 import { componentsOf, type Listed } from '@meguri-dev/core/internal';
 
-import { Heading, Tool } from '#najimu-ui';
+import { Heading, RowButton } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';
@@ -49,9 +49,18 @@ export function ComponentItems(props: ComponentListProps & { diagram: Diagram })
         const name = one.name ?? words.unnamedComponent;
         return (
           <li key={one.id} className={s['own']}>
-            <Tool
+            <RowButton
+              size="s"
+              truncate
               className={s['own-shape']}
-              title={one.note === undefined ? name : `${name}\n${one.note}`}
+              title={
+                one.note === undefined ? name : <span title={`${name}\n${one.note}`}>{name}</span>
+              }
+              icon={
+                <span className={s['own-picture']}>
+                  <img src={pictureOf(one, diagram)} alt="" draggable={false} />
+                </span>
+              }
               onPointerDown={(event: PressEvent) =>
                 dragIn(event, { stage: () => stage, what: one.things, onAdded })
               }
@@ -59,12 +68,7 @@ export function ComponentItems(props: ComponentListProps & { diagram: Diagram })
                 stage.commands.addToMiddle(one.things);
                 onAdded(event);
               }}
-            >
-              <span className={s['own-picture']}>
-                <img src={pictureOf(one, diagram)} alt="" draggable={false} />
-              </span>
-              <span className={s['own-name']}>{name}</span>
-            </Tool>
+            />
           </li>
         );
       })}

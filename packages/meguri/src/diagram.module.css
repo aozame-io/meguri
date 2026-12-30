@@ -349,17 +349,23 @@
   border: 0;
 }
 
-.tabs.is-list .page,
 .tabs.is-list .page-name {
+  width: auto;
   max-width: none;
   height: var(--najimu-control-s);
   padding: 0 var(--najimu-space-xs);
-  text-align: start;
 }
 
-.is-list .folder .page:not(.folder-name),
-.is-list .folder .page-name {
+.is-list .folder > :not(.folder-row) {
   margin-inline-start: var(--najimu-space-l);
+}
+
+.is-list .folder > .page-name:first-child {
+  margin-inline-start: 0;
+}
+
+.folder-row {
+  color: var(--najimu-text-muted);
 }
 
 .is-list [data-drop="before"] {

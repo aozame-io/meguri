@@ -3,7 +3,7 @@
 import type { Commands, Editor, Thing } from '@meguri-dev/core';
 import { plain } from '@meguri-dev/core/internal';
 
-import { Button, Heading, Tool } from '#najimu-ui';
+import { Button, Heading, RowButton } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 
@@ -52,15 +52,14 @@ export function FaintPart({ editor, commands, words }: LegibleProps & { editor: 
           const thing = things.get(id);
           return thing === undefined ? null : (
             <li key={id}>
-              <Tool
-                className={s['problem']}
+              <RowButton
+                size="s"
+                title={words.faintText(textOf(thing), said(ratio))}
                 onClick={() => {
                   editor.select([id]);
                   commands.show();
                 }}
-              >
-                {words.faintText(textOf(thing), said(ratio))}
-              </Tool>
+              />
             </li>
           );
         })}

@@ -47,16 +47,9 @@
   border-inline-start: 2px solid var(--najimu-border);
 }
 
-/* A `Tool` is a square of its own size, and has another color under the pointer: that takes three classes */
-.comment .open.open {
-  display: grid;
-  place-items: stretch;
-  width: 100%;
-  height: auto;
-  padding: 0;
-  font: inherit;
-  color: var(--najimu-text);
-  text-align: start;
+/* The words stay in line with what is below them, and the color under the pointer has the room around them */
+.open {
+  margin: calc(-1 * var(--najimu-space-2xs)) calc(-1 * var(--najimu-space-m));
 }
 
 .who {

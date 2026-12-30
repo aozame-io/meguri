@@ -5,7 +5,7 @@ import { clockOf, MOTION_WAYS, type MotionWay } from '@meguri-dev/core/internal'
 
 import { CloseIcon, PauseIcon, PlayIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Choice, Muted, Slider, Tool, ToolButton } from '#najimu-ui';
+import { Choice, Muted, RowButton, Slider, ToolButton } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { EaseRows } from './easeRows';
@@ -127,14 +127,14 @@ function ShapeRows(props: RowProps) {
   return (
     <li className={s['shape']}>
       <div className={s['row']}>
-        <Tool
-          className={s['name']}
-          active={isOpen}
+        <RowButton
+          size="s"
+          truncate
+          title={calledOf(shape, words)}
+          current={isOpen}
           aria-expanded={isOpen}
           onClick={() => editor.select(isOpen ? [] : [shape.id])}
-        >
-          {calledOf(shape, words)}
-        </Tool>
+        />
         <div className={s['track']} aria-hidden="true">
           <span className={s['bar']} style={{ inlineSize: partOf(motion.length, whole) }} />
         </div>

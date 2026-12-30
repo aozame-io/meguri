@@ -4,9 +4,8 @@ import { type SetPart, type Stage, type Thing, NO_THING } from '@meguri-dev/core
 import { drawnBy, partThings, routeFor } from '@meguri-dev/core/internal';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
-import { Accordion, Disclosure, Link, Tool } from '#najimu-ui';
+import { Accordion, Disclosure, Link, PictureCard, RowButton } from '#najimu-ui';
 
-import { cx } from './cx';
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';
 import { pictured } from './keptDrawing';
@@ -69,34 +68,47 @@ function OnePart({ part, parts, stage, onAdded }: OnePartProps) {
     // It gets into a layer when it is put there
     return partThings(part, parts, { layer: NO_THING, route });
   };
+  const given = {
+    title: name,
+    'aria-label': name,
+    onPointerDown: (event: PressEvent) => dragIn(event, { stage, what: things(), onAdded }),
+    onClick: (event: ClickEvent) => {
+      const commands = stage()?.commands;
+      if (part.kind === 'plan') {
+        commands?.stampBelow(things());
+        commands?.fit();
+      } else if (part.kind === 'frame') commands?.addFrame(things());
+      else if (!event.altKey || commands?.addJoined(things()) !== true)
+        commands?.addToMiddle(things());
+      onAdded(event);
+    },
+  };
+  const image = <img src={picture} alt="" draggable={false} />;
+  if (part.kind === 'plan')
+    return (
+      <li className={s['own']}>
+        <PictureCard
+          {...given}
+          className={s['plan']}
+          picture={<span className={s['plan-picture']}>{image}</span>}
+        />
+      </li>
+    );
   return (
     <li className={s['own']}>
-      <Tool
-        className={cx(s['own-shape'], s['part'], part.kind === 'plan' && s['plan'])}
-        title={name}
-        aria-label={name}
-        onPointerDown={(event: PressEvent) => dragIn(event, { stage, what: things(), onAdded })}
-        onClick={(event: ClickEvent) => {
-          const commands = stage()?.commands;
-          if (part.kind === 'plan') {
-            commands?.stampBelow(things());
-            commands?.fit();
-          } else if (part.kind === 'frame') commands?.addFrame(things());
-          else if (!event.altKey || commands?.addJoined(things()) !== true)
-            commands?.addToMiddle(things());
-          onAdded(event);
-        }}
-      >
-        <span
-          className={s['part-picture']}
-          style={
-            part.kind === 'icon' && part.back !== undefined ? { background: part.back } : undefined
-          }
-        >
-          <img src={picture} alt="" draggable={false} />
-        </span>
-        <span className={s['part-name']}>{name}</span>
-      </Tool>
+      <RowButton
+        {...given}
+        size="s"
+        className={s['own-shape']}
+        icon={
+          <span
+            className={s['part-picture']}
+            style={part.kind === 'icon' && part.back !== undefined ? { background: part.back } : {}}
+          >
+            {image}
+          </span>
+        }
+      />
     </li>
   );
 }

@@ -3,7 +3,7 @@
 import { type Commands, type Editor, ThingId, sure } from '@meguri-dev/core';
 
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '#icons';
-import { Button, Choice, Heading, Tool, ToolButton } from '#najimu-ui';
+import { Button, Choice, Heading, RowButton, ToolButton } from '#najimu-ui';
 
 import { StandardRow, TypeRows } from './columnRows';
 import { ChooseRow, TextRow } from './fields';
@@ -137,14 +137,14 @@ function TableRows({ editor, commands, words, chosen }: DataTableProps & { chose
       />
       <ul className={s['layers']} aria-label={words.dataColumns}>
         {table.columns.map(({ id, name, type, keys }) => (
-          <li key={id} className={s['layer']}>
-            <Tool
-              className={s['layer-name']}
-              aria-current={id === column?.id ? 'true' : undefined}
+          <li key={id}>
+            <RowButton
+              size="s"
+              truncate
+              title={[keys.join(', '), name, type].filter((part) => part !== '').join(' ')}
+              current={id === column?.id}
               onClick={() => editor.select([id])}
-            >
-              {[keys.join(', '), name, type].filter((part) => part !== '').join(' ')}
-            </Tool>
+            />
           </li>
         ))}
       </ul>
@@ -190,16 +190,16 @@ export function DataTableList({ editor, commands, words }: DataTableProps) {
       </Heading>
       <ul className={s['layers']}>
         {all.map((table) => (
-          <li key={table.id} className={s['layer']}>
-            <Tool
-              className={s['layer-name']}
+          <li key={table.id}>
+            <RowButton
+              size="s"
+              truncate
+              title={titleOf(table)}
               onClick={() => {
                 editor.select([table.id]);
                 commands.show();
               }}
-            >
-              {titleOf(table)}
-            </Tool>
+            />
           </li>
         ))}
       </ul>
@@ -225,15 +225,14 @@ export function DataProblems({ editor, commands, words }: DataTableProps) {
       <ul className={s['problems']}>
         {all.map(({ kind, id, names: [table = '', column = ''] }) => (
           <li key={`${kind} ${id}`}>
-            <Tool
-              className={s['problem']}
+            <RowButton
+              size="s"
+              title={words.dataProblem[kind](table, column)}
               onClick={() => {
                 editor.select([id]);
                 commands.show();
               }}
-            >
-              {words.dataProblem[kind](table, column)}
-            </Tool>
+            />
           </li>
         ))}
       </ul>

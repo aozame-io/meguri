@@ -4,7 +4,7 @@ import type { Comment, Remark, Standing } from '@meguri-dev/core';
 import { decisionOf } from '@meguri-dev/core/internal';
 
 import { useState, type ReactNode } from '#jsx';
-import { Badge, Button, RelativeTime, Tool } from '#najimu-ui';
+import { Badge, Button, RelativeTime, RowButton } from '#najimu-ui';
 
 import { Write } from './commentWrite';
 import type { DiagramWords } from './words';
@@ -109,27 +109,36 @@ export function CommentCard(props: CommentCardProps) {
   const outcome = isOpen || decision === comment ? undefined : decision;
   return (
     <li className={s['comment']} data-comment={id} data-open={isOpen || undefined}>
-      <Tool className={s['open']} aria-expanded={isOpen} onClick={onOpen}>
-        <Said
-          remark={comment}
-          locale={locale}
-          words={words}
-          before={
-            <>
-              <Badge>{sign}</Badge>
-              {page === undefined ? null : <span className={s['time']}>{words.onPage(page)}</span>}
-              {done === true && (isOpen || decision === undefined) ? (
-                <Badge>{words.settled}</Badge>
-              ) : null}
-            </>
-          }
-        />
-        {outcome === undefined ? null : (
-          <span className={s['outcome']}>
-            <Badge>{words.standings.decision}</Badge> {outcome.text}
-          </span>
-        )}
-      </Tool>
+      <RowButton
+        className={s['open']}
+        aria-expanded={isOpen}
+        onClick={onOpen}
+        title={
+          <>
+            <Said
+              remark={comment}
+              locale={locale}
+              words={words}
+              before={
+                <>
+                  <Badge>{sign}</Badge>
+                  {page === undefined ? null : (
+                    <span className={s['time']}>{words.onPage(page)}</span>
+                  )}
+                  {done === true && (isOpen || decision === undefined) ? (
+                    <Badge>{words.settled}</Badge>
+                  ) : null}
+                </>
+              }
+            />
+            {outcome === undefined ? null : (
+              <span className={s['outcome']}>
+                <Badge>{words.standings.decision}</Badge> {outcome.text}
+              </span>
+            )}
+          </>
+        }
+      />
       {!isOpen || by !== author ? null : (
         <Own
           remark={comment}
