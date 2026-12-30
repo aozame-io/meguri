@@ -299,12 +299,13 @@ Not everything has to begin with a press. “Begins” in the same part of the p
 | When it is dragged                                            | It is pulled a little way, in any direction                                                                                       |
 | With a key                                                    | Press the key in the field, also with Ctrl, Alt or Shift, or a button of a game controller. It works while no field has the focus |
 | After a while                                                 | The screen goes on by itself                                                                                                      |
+| When the video comes to a time, when the video ends           | For a video, and for a line that begins at one                                                                                    |
 
 What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
 tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
 
 A shape on a screen, or the screen itself, can go back without a line: choose it, press the plus sign beside “While you try the
-screens”, and it “Goes back to the last screen”. With “After a while”, a word of thanks goes by itself. A press on a shape with a link opens that link in a new tab,
+screens”, and it “Goes back to the last screen”. With “After a while”, a word of thanks goes by itself. “Controls a video” plays or pauses a video on the screen, turns its sound on or off, goes to a time in it, or skips on or back. A press on a shape with a link opens that link in a new tab,
 unless a line begins there with a press.
 
 ### Screens that remember
