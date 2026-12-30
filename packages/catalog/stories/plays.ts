@@ -1,6 +1,7 @@
 import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
+import { drawBranches } from './diagramBranching';
 import { changeCards } from './diagramCards';
 import { orderTwo, writeSum } from './diagramCart';
 import { changePart } from './diagramCatalog';
@@ -21,6 +22,7 @@ import {
   writeDocument,
   writeLook,
 } from './diagramFiles';
+import { buildForms, fillBetween } from './diagramFilling';
 import { askInFlow } from './diagramFlow';
 import { sizeFrame } from './diagramFrameSizes';
 import { layInGrid } from './diagramGrid';
@@ -35,7 +37,7 @@ import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
 import { openFileMenu } from './diagramOneBar';
 import { liftByFinger, putBetween } from './diagramOntoLine';
-import { addPaint, paintLine, pullSun, showTiles } from './diagramPaints';
+import { addPaint, brushLine, paintLine, pullSun, showTiles } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -68,7 +70,7 @@ import {
   readOneNote,
 } from './diagramReading';
 import { findComment, pointOut } from './diagramRemarks';
-import { giveForms, giveLines } from './diagramRoom';
+import { giveForms, giveLines, openFonts, seeLetters } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
@@ -92,9 +94,12 @@ export const plays = {
   makeChart,
   writeXml,
   giveForms,
+  openFonts,
+  seeLetters,
   giveLines,
   addPaint,
   paintLine,
+  brushLine,
   showTiles,
   addEffect,
   fixFaint,
@@ -170,6 +175,9 @@ export const plays = {
   ringShape,
   paintWave,
   rubOut,
+  drawBranches,
+  buildForms,
+  fillBetween,
   scrollShop,
   settleComment,
   formLine,

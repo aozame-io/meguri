@@ -2,7 +2,7 @@
  * Opens PowerPoint files. They are only read: the drawing is then one of our own form, with a slide for each of theirs, on
  * which shapes, lines, tables and charts can be changed like all others.
  */
-import { ThingId, sure } from '../brands';
+import { type Color, ThingId, sure } from '../brands';
 import { DiagramError } from '../file/error';
 import { newShape } from '../file/fresh';
 import { textIn, XmlError, type XmlElement } from '../file/xml';
@@ -52,7 +52,7 @@ async function layersOf(slide: DeckPart, load: Loader): Promise<Layers> {
 /** The colors and fonts of the file as a theme of ours. The titles have the color that the master gives them. */
 function themeFor({ theme: file, map, master }: Layers): SlideTheme {
   const { inkIn, font } = deckTheme(file, map);
-  const named = (name: string): string | undefined =>
+  const named = (name: string): Color | undefined =>
     inkIn({
       name: '',
       attrs: {},

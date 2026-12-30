@@ -1,6 +1,7 @@
 /** The kinds of lines under letters: in pictures, in CSS, PowerPoint files and styles of texts. */
 import { describe, expect, test } from 'bun:test';
 
+import { ModeId, StyleId, sure } from '../src/brands';
 import type { Mark } from '../src/canvas/marks';
 import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
@@ -54,7 +55,7 @@ describe('in a picture', () => {
     expect(svg).toContain('text-decoration="line-through"');
   });
   test('one part of a text can have it alone, in its color and where it stands', () => {
-    const text = [{ text: 'aaaa' }, { text: 'b', underline: true, color: '#ff0000' }];
+    const text: RichText = [{ text: 'aaaa' }, { text: 'b', underline: true, color: '#ff0000' }];
     const [path = '', ...more] = pathsIn(holding({ underlineAs: 'dotted', align: 'left' }, text));
     expect(more).toEqual([]);
     expect(path).toContain('stroke="#ff0000"');
@@ -147,13 +148,13 @@ describe('a style of a text', () => {
   test('gives them to what goes by it, and takes them back', () => {
     const { editor, commands, id, look, change } = styled();
     editor.select(thingIds('b'));
-    commands.applyStyle('text', id);
+    commands.applyStyle('text', sure(StyleId, id));
     expect(look('b')).toMatchObject(change);
     commands.changeTextStyle(id, { underlineAs: undefined, letterCase: undefined });
     expect([look('a').underlineAs, look('b').letterCase]).toEqual([undefined, undefined]);
     expect(look('b').paragraphGap).toBe(9);
     // Both still go by it
-    expect(get(editor.page(), 'a').styled?.text).toBe(id);
+    expect(get(editor.page(), 'a').styled?.text).toBe(sure(StyleId, id));
   });
   test('is gone by no longer once one of them is another', () => {
     const { editor } = styled();
@@ -163,7 +164,7 @@ describe('a style of a text', () => {
   test('stays as it is in files of both kinds, in every mode', async () => {
     const { editor, commands, id } = styled();
     commands.addMode('Dark');
-    const mode = commands.styles().modes?.at(-1)?.id ?? '';
+    const mode = commands.styles().modes?.at(-1)?.id ?? sure(ModeId, '');
     commands.changeTextStyle(id, { underlineAs: 'dotted' });
     const kept = editor.diagram().styles?.texts ?? [];
     expect(kept[0]?.modes?.[mode]).toMatchObject({ underlineAs: 'dotted' });
@@ -174,11 +175,11 @@ describe('a style of a text', () => {
     );
     all.forEach((diagram) => {
       expect(diagram.styles?.texts).toEqual(kept);
-      expect(get(pageOf(diagram), 'a').styled?.text).toBe(id);
+      expect(get(pageOf(diagram), 'a').styled?.text).toBe(sure(StyleId, id));
     });
   });
   test('it is as thick, as far below and of the color that is asked for', () => {
-    const own = { underlineThick: 4, underlineBelow: 6, underlineColor: '#00ff00' };
+    const own = { underlineThick: 4, underlineBelow: 6, underlineColor: '#00ff00' } as const;
     expect(underline(own, { x: 10, base: 50, width: 100 }, 20, '#ff0000').attrs).toMatchObject({
       d: 'M10 58H110',
       stroke: '#00ff00',

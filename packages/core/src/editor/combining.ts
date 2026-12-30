@@ -16,7 +16,7 @@ import { pieceCommands } from './pieces';
 import { reshaped, wayOnSheet } from './ways';
 
 /** The outline on the sheet. Nothing for what has none that is filled, such as a picture or a text. */
-function outlineOf(placed: Placed): Path | undefined {
+export function filledOutline(placed: Placed): Path | undefined {
   const { shape, box, rotation } = placed;
   const way = wayOnSheet(placed);
   if (way !== undefined) return way.closed ? pathOfWay(way) : undefined;
@@ -41,23 +41,24 @@ export function plainForm(editor: Editor, thing: Thing): Placed | undefined {
   return isPlain && !isLocked(family, thing) ? at : undefined;
 }
 
+/** The chosen shapes from the back to the front, when all of them can be made one. */
+export function formsChosen(editor: Editor): { placed: Placed; path: Path }[] {
+  const { order } = editor.scene();
+  const chosen = new Set(editor.selection());
+  if (editor.state().fixed || chosen.size < 2) return [];
+  const plain = order.flatMap((thing) =>
+    chosen.has(thing.id) ? (plainForm(editor, thing) ?? []) : [],
+  );
+  // The outlines take the most time, and with a line among many shapes there is no need for them
+  if (plain.length !== chosen.size) return [];
+  const found = plain.flatMap((at) => {
+    const path = filledOutline(at);
+    return path === undefined ? [] : [{ placed: at, path }];
+  });
+  return found.length === chosen.size ? found : [];
+}
 export function combineCommands(editor: Editor) {
-  /** The chosen shapes from the back to the front, when all of them can be made one. */
-  const forms = (): { placed: Placed; path: Path }[] => {
-    const { order } = editor.scene();
-    const chosen = new Set(editor.selection());
-    if (editor.state().fixed || chosen.size < 2) return [];
-    const plain = order.flatMap((thing) =>
-      chosen.has(thing.id) ? (plainForm(editor, thing) ?? []) : [],
-    );
-    // The outlines take the most time, and with a line among many shapes there is no need for them
-    if (plain.length !== chosen.size) return [];
-    const found = plain.flatMap((at) => {
-      const path = outlineOf(at);
-      return path === undefined ? [] : [{ placed: at, path }];
-    });
-    return found.length === chosen.size ? found : [];
-  };
+  const forms = () => formsChosen(editor);
   return {
     ...carveCommands(editor),
     ...pieceCommands(editor),

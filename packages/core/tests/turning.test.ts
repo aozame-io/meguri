@@ -2,6 +2,7 @@
 import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
+import type { Color } from '../src/brands';
 import type { Component } from '../src/component';
 import { newLine } from '../src/file/fresh';
 import { endAt, richOf, type Diagram, type Shape } from '../src/model';
@@ -28,7 +29,7 @@ const variant = (kind: string, more: Partial<Component>) => ({
   component: { name: 'Switch', set: thingId('s'), kind, ...more },
 });
 const { look } = made(thingId('look'), [1, 1], { parent: thingId('layer') });
-const filled = (fill: string): Partial<Shape> => ({ look: { ...look, fill } });
+const filled = (fill: Color): Partial<Shape> => ({ look: { ...look, fill } });
 const OFF = at('off', [0, 0], {
   ...variant('Off', { press: thingId('on'), hover: thingId('near') }),
   ...filled('#aaaaaa'),

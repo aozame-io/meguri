@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
+import type { Color } from '../../core/src/brands';
 import type { Shape } from '../../core/src/model';
 import { LAYER, thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
@@ -115,4 +116,86 @@ test('while points are shown, it chooses those', async () => {
     [280, 120],
   ]);
   expect(all('[data-knot] [data-part="chosen"], [data-knot][data-part="chosen"]')).toHaveLength(1);
+});
+
+const at = (id: string, x: number, y: number, size: number, fill?: Color): Shape => {
+  const shape = made(thingId(id), [size, size], {
+    parent: LAYER,
+    box: { x, y, width: size, height: size },
+  });
+  return { ...shape, look: { ...shape.look, fill } };
+};
+const shapes = ({ now }: Opened): Shape[] =>
+  thingsOf(now()).flatMap((one) => (one.kind === 'shape' ? [one] : []));
+const ids = (editor: Opened): string[] => shapes(editor).map(({ id }) => id);
+
+test('the bucket gives a whole shape its color, and a place between shapes a shape of its own', async () => {
+  const editor = await open({
+    defaultDiagram: drawing([at('a', 100, 100, 100), at('b', 150, 150, 100)]),
+  });
+  await take('B', { shiftKey: true });
+  await press(canvas(), 175, 175);
+  const [between] = shapes(editor);
+  // Behind both, as nothing there covers it
+  expect(ids(editor).slice(1)).toEqual(['a', 'b']);
+  expect(between?.box).toEqual({ x: 150, y: 150, width: 50, height: 50 });
+  expect(between?.look).toMatchObject({ fill: '#ffd966', stroke: undefined });
+  // The same place again is only colored again
+  await press(canvas(), 180, 180);
+  expect(shapes(editor)).toHaveLength(3);
+  expect(canvas().dataset['tool']).toBe('bucket');
+});
+test('over a shape that is filled, the place lies above it', async () => {
+  const editor = await open({
+    defaultDiagram: drawing([at('a', 100, 100, 100, '#ffffff'), at('b', 150, 150, 100)]),
+  });
+  await take('B', { shiftKey: true });
+  await press(canvas(), 120, 120);
+  expect(ids(editor)).toHaveLength(3);
+  expect([ids(editor)[0], ids(editor)[2]]).toEqual(['a', 'b']);
+});
+test('one shape alone gets the color itself, and nothing happens beside it', async () => {
+  const editor = await open({ defaultDiagram: drawing([at('a', 100, 100, 100)]) });
+  await take('B', { shiftKey: true });
+  await press(canvas(), 400, 400);
+  expect(shapes(editor)[0]?.look.fill).toBeUndefined();
+  await press(canvas(), 150, 150);
+  expect(shapes(editor).map(({ look }) => look.fill)).toEqual(['#ffd966']);
+});
+
+const building = async (): Promise<Opened> => {
+  const editor = await open({
+    defaultDiagram: drawing([at('a', 100, 100, 100, '#ff0000'), at('b', 150, 150, 100, '#0000ff')]),
+  });
+  await take('a', { ctrlKey: true });
+  await click('Build by drawing over');
+  expect(canvas().dataset['tool']).toBe('builder');
+  return editor;
+};
+test('the builder joins the pieces that the stroke goes over', async () => {
+  const editor = await building();
+  await drag(canvas(), [
+    [110, 110],
+    [140, 140],
+    [175, 175],
+  ]);
+  // The whole square of the first one, and what is left of the other
+  expect(shapes(editor)).toHaveLength(2);
+  const [a, b] = shapes(editor);
+  expect(a).toMatchObject({ id: 'a', box: { x: 100, y: 100, width: 100, height: 100 } });
+  expect(a?.look.fill).toBe('#ff0000');
+  expect(b?.way?.knots).toHaveLength(6);
+  await press(canvas(), 400, 400);
+  expect(canvas().dataset['tool']).toBe('select');
+});
+test('a press makes a shape of one piece, and with Alt it goes', async () => {
+  const editor = await building();
+  await press(canvas(), 175, 175);
+  expect(shapes(editor).map(({ look, way }) => [look.fill, way?.knots.length])).toEqual([
+    ['#ff0000', 6],
+    ['#0000ff', 6],
+    ['#0000ff', 4],
+  ]);
+  await press(canvas(), 175, 175, { altKey: true });
+  expect(ids(editor)).toEqual(['a', 'b']);
 });

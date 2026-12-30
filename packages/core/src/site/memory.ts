@@ -1,5 +1,5 @@
 /** What the screens remember while they are used: the styles that something on them gives another value. */
-import { ThingId, sure } from '../brands';
+import { type ModeId, type StyleId, ThingId, sure } from '../brands';
 import type { Page, Shape, Thing } from '../model';
 import { inMode } from '../modes';
 import { valuedIn, worthOf } from '../play/values';
@@ -13,12 +13,12 @@ type Values = Readonly<Record<string, Worth>>;
 const USUAL = 'usual';
 
 /** The styles that have a value of their own in some mode. */
-const modedIn = ({ words = [], lengths = [], switches = [], colors }: Styles): string[] =>
+const modedIn = ({ words = [], lengths = [], switches = [], colors }: Styles): StyleId[] =>
   [...words, ...lengths, ...switches, ...colors].flatMap(({ id, modes }) =>
     modes === undefined || Object.keys(modes).length === 0 ? [] : [id],
   );
 /** The styles that some deed changes. A mode changes all that have a value of their own in one. */
-function changedBy(deeds: readonly Deed[], styles: Styles): ReadonlySet<string> {
+function changedBy(deeds: readonly Deed[], styles: Styles): ReadonlySet<StyleId> {
   const moded = deeds.some(({ does }) => does === 'mode') ? modedIn(styles) : [];
   const named = deeds.flatMap((deed) => ('style' in deed ? [deed.style] : []));
   const known = new Set(valuedIn(styles).map(({ id }) => id));
@@ -30,7 +30,7 @@ export function memoryOf(page: Page, styles: Styles) {
   const names = new Map(
     stylesIn(styles).map(({ id, name }) => [id, nameFor(slugOf(name), 'style')]),
   );
-  const nameOf = (id: string): string => names.get(id) ?? 'style';
+  const nameOf = (id: StyleId): string => names.get(id) ?? 'style';
   const deeds = page.things.flatMap((thing) => (thing.kind === 'shape' ? (thing.deeds ?? []) : []));
   const live = changedBy(deeds, styles);
   const family = familyOf(page.things);
@@ -39,12 +39,12 @@ export function memoryOf(page: Page, styles: Styles) {
     [thing, ...around(family, thing)].every(
       (one) => one.kind !== 'shape' || one.mode === undefined,
     );
-  const boundTo = (thing: Thing | undefined, part: 'words' | 'shown'): string | undefined => {
+  const boundTo = (thing: Thing | undefined, part: 'words' | 'shown'): StyleId | undefined => {
     if (thing?.kind !== 'shape' && thing?.kind !== 'line') return undefined;
     const id = thing.styled?.[part];
     return id !== undefined && live.has(id) && isFree(thing) ? id : undefined;
   };
-  const valuesIn = (mode: string | undefined, ids: Iterable<string>): Values =>
+  const valuesIn = (mode: ModeId | undefined, ids: Iterable<StyleId>): Values =>
     Object.fromEntries(
       [...ids].flatMap((id) => {
         const worth = worthOf({ ...inMode(styles, mode), modes: undefined }, id);
@@ -61,7 +61,7 @@ export function memoryOf(page: Page, styles: Styles) {
   return {
     nameOf,
     worthOf: (id: string): Worth | undefined => worthOf(styles, id),
-    isLive: (id: string): boolean => live.has(id),
+    isLive: (id: StyleId): boolean => live.has(id),
     /** The page with all that may be shown at some time. */
     page: {
       ...page,
@@ -88,7 +88,7 @@ export function memoryOf(page: Page, styles: Styles) {
     /** What the values are in each mode, where they can be changed. */
     modes: hasModes ? [...modes].map(([id, name]) => [name, valuesIn(id, moded)] as const) : [],
     mode: hasModes ? modes.get(styles.mode) : undefined,
-    modeName: (id: string | undefined): string | undefined => modes.get(id),
+    modeName: (id: ModeId | undefined): string | undefined => modes.get(id),
   };
 }
 export type Memory = ReturnType<typeof memoryOf>;

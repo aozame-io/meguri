@@ -12,7 +12,7 @@ import type { DiagramWords } from './words';
 import s from './handTools.module.css';
 
 type DrawProps = { stage: Stage | undefined; words: DiagramWords };
-const TOOLS = ['eraser', 'lasso'] as const satisfies ToolName[];
+const TOOLS = ['eraser', 'bucket', 'lasso'] as const satisfies ToolName[];
 
 /** The tools to draw with that are needed less often. */
 export function HandItems({ stage, words }: DrawProps) {

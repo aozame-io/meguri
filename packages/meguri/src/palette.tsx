@@ -5,7 +5,7 @@ import { FILMS, isComposing, isScreen, PICTURES, stampOf } from '@meguri-dev/cor
 
 import { ImageIcon, TypeIcon } from '#icons';
 import { useMemo, useRef, useState } from '#jsx';
-import { Accordion, Disclosure, Heading, SearchField, Tool } from '#najimu-ui';
+import { Accordion, Heading, SearchField, Tool } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import {
@@ -195,24 +195,21 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
       <div ref={ref} className={s['kinds']} hidden={found !== undefined}>
         <Accordion>
           {OFFERED.map(([kind, shapes]) => (
-            <Disclosure
-              key={kind}
-              title={words.shapeKinds[kind]}
-              level={3}
-              open={opensAtFirst(kind)}
-            >
-              <div className={s['kind']}>
-                {shapes.map((shape) => (
-                  <OfferedShape key={shape} shape={shape} {...offer} />
-                ))}
-                {kind === 'general' ? (
-                  <>
-                    <PictureButton words={words} onPictures={onPictures} />
-                    {html}
-                  </>
-                ) : null}
-              </div>
-            </Disclosure>
+            <Later key={kind} title={words.shapeKinds[kind]} level={3} open={opensAtFirst(kind)}>
+              {() => (
+                <div className={s['kind']}>
+                  {shapes.map((shape) => (
+                    <OfferedShape key={shape} shape={shape} {...offer} />
+                  ))}
+                  {kind === 'general' ? (
+                    <>
+                      <PictureButton words={words} onPictures={onPictures} />
+                      {html}
+                    </>
+                  ) : null}
+                </div>
+              )}
+            </Later>
           ))}
           {sets.all.map((one) => (
             <IconSetList

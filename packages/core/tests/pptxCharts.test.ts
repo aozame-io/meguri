@@ -157,7 +157,7 @@ test('the text of the shape is the title', async () => {
 
 test('colors of the theme are named, others are not', async () => {
   const accent = forest.colors.find(({ id }) => id === 'theme-accent2');
-  const chart = { ...SAMPLE_CHART, colors: ['#123456', accent?.color ?? ''] };
+  const chart: Chart = { ...SAMPLE_CHART, colors: ['#123456', accent?.color ?? '#000000'] };
   const { xml } = await opened({ ...withChart({ chart }), styles: forest });
   const [first, second] = every(await xml('ppt/charts/chart1.xml'), 'c:ser');
   if (first === undefined || second === undefined) throw new Error('two series');

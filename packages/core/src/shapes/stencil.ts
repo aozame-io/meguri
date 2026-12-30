@@ -2,6 +2,7 @@
  * Forms that a file brings along: `stencil(…)` as the name of a shape, with the steps of a pen in it as packed XML. In
  * `.drawio` files that is how somebody's own shapes are kept, and we keep the shapes of other programs in the same way.
  */
+import { type Color, NO_COLOR } from '../brands';
 import type { Point } from '../canvas/geometry';
 import { colorOf } from '../file/color';
 import { numberOf } from '../file/find';
@@ -75,11 +76,11 @@ type Brush = { readonly own: Own; readonly pen: Pen };
 const PLAIN: Brush = { own: {}, pen: {} };
 
 /** `stroke` and the like stand for the colors of the shape itself. */
-const paintOf = (step: XmlElement): string | undefined => {
+const paintOf = (step: XmlElement): Color | undefined => {
   const color = step.attrs['color'] ?? '';
   return /^(?:fill|stroke|font|label|swimlane)/iu.test(color)
     ? undefined
-    : (colorOf(color) ?? 'none');
+    : (colorOf(color) ?? NO_COLOR);
 };
 function dipped(brush: Brush, step: XmlElement): Brush {
   const { own, pen } = brush;

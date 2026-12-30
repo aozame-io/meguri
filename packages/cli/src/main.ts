@@ -11,6 +11,7 @@ import {
   drawSvg,
   formNames,
   openComments,
+  cutFonts,
   writeDiagram,
   type Diagram,
   ThingId,
@@ -173,7 +174,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   link: {
     takes: '<file>: a link that opens a copy of the drawing in the app, for a person',
     run: async (names) => {
-      const diagram = await opened(one(names));
+      const { diagram } = await cutFonts(await opened(one(names)));
       say(
         await linkTo(APP, {
           name: basename(one(names)),

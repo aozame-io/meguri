@@ -26,6 +26,7 @@ import { readCheck, readTrigger } from './deeds';
 import { readEntrance } from './entrances';
 import { DiagramError } from './error';
 import { readFilm } from './films';
+import { readFonts } from './fonts';
 import { readMeasures } from './handover';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -42,7 +43,7 @@ import { readApart, readTied } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
 import { readNotes, readSlide } from './slides';
-import { soundPage } from './sound';
+import { onLayer, soundPage } from './sound';
 import { readStyles } from './styles';
 import {
   type Read,
@@ -242,7 +243,7 @@ const ownPage =
     const unplaced: Unplaced = new Map();
     const way = partsOf(value, at).get<Direction | undefined>('arrange', readWayOn, undefined);
     const read = soundPage(withLineIds(page(image, unplaced)(value, at), way));
-    return placed(read, unplaced, way);
+    return onLayer(placed(read, unplaced, way));
   };
 
 /** A thing, and a page, with the pictures in it as they are. */
@@ -272,5 +273,6 @@ export function readOwn(file: unknown): Diagram {
   if (pages.length === 0) throw wrong('pages', 'a list of at least one page');
   const styles = get('styles', readStyles, undefined);
   const kits = get('kits', readKits(thing(image)), undefined);
-  return { pages, styles, kits, kept: get('drawio', xml, undefined), format: 'json' };
+  const fonts = get('fonts', readFonts, undefined);
+  return { pages, styles, kits, fonts, kept: get('drawio', xml, undefined), format: 'json' };
 }

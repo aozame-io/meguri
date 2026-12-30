@@ -13,6 +13,7 @@ import {
 import { useLayoutEffect, useState } from '#jsx';
 
 import { CUT, linkTo, LONGEST, pageOf } from './link';
+import type { Given } from './past';
 import type { Session } from './sessionState';
 import type { Words } from './words';
 
@@ -45,17 +46,25 @@ async function send(url: string): Promise<void> {
   }
 }
 
+const NO_FONTS = { whole: [], left: [] };
 type LinkDialogProps = { name: string | undefined; words: Words; session: Session };
 
 /** Makes a link with the drawing in it and copies it at once, or says why a file is better. */
 export function LinkDialog({ name, words, session }: LinkDialogProps) {
   const [link, setLink] = useState<string | undefined>(undefined);
   const [isCopied, setIsCopied] = useState(false);
+  const [fonts, setFonts] = useState<Pick<Given, 'whole' | 'left'>>(NO_FONTS);
   // Not after the next picture: the press would be over for Safari
   useLayoutEffect(() => {
     const make = async (): Promise<void> => {
-      const made = linkTo(pageOf(location), { text: session.text(), name });
+      const given = session.given();
+      const linked = async (): Promise<string> => {
+        const { text } = await given;
+        return linkTo(pageOf(location), { text, name });
+      };
+      const made = linked();
       const copying = copied(made);
+      setFonts(await given);
       setLink(await made);
       setIsCopied(await copying);
     };
@@ -70,7 +79,14 @@ export function LinkDialog({ name, words, session }: LinkDialogProps) {
       description={isTooLong ? undefined : words.aboutLink}
       onClose={close}
     >
-      {isTooLong ? <Notice>{words.tooLong}</Notice> : null}
+      {isTooLong ? (
+        <Notice>
+          {fonts.whole.length === 0 ? words.tooLong : words.fontsTooLong(fonts.whole.join(', '))}
+        </Notice>
+      ) : null}
+      {fonts.left.length === 0 ? null : (
+        <Notice tone="warning">{words.fontsLeft(fonts.left.join(', '))}</Notice>
+      )}
       {link === undefined || isTooLong ? null : (
         <>
           <FormField label={words.linkField}>

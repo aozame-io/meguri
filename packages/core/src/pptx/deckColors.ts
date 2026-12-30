@@ -1,4 +1,5 @@
 /** The theme of a PowerPoint file, and the colors that go by it. */
+import type { Color, StyleId } from '../brands';
 import { colorOf } from '../file/color';
 import { elementsOf, type XmlElement } from '../file/xml';
 import { themeStyle, type SlideTheme, type ThemeColor } from '../theme';
@@ -8,7 +9,7 @@ import { SCHEME } from './parts';
 
 /** A color, and how much of it is there. */
 export type Ink = {
-  readonly color: string;
+  readonly color: Color;
   readonly alpha: number;
   /** What it is called in the theme, when it is that and nothing was done to it. */
   readonly scheme?: string | undefined;
@@ -35,7 +36,7 @@ const hex = (part: number): string =>
 /** A few names are shorter here than those of CSS. */
 const named = (name: string): string =>
   name.replace(/^dk/u, 'dark').replace(/^lt/u, 'light').replace(/^med/u, 'medium').toLowerCase();
-const NAMED: Readonly<Record<string, string>> = {
+const NAMED: Readonly<Record<string, Color>> = {
   black: '#000000',
   white: '#ffffff',
   red: '#ff0000',
@@ -53,11 +54,11 @@ const seen = (part: number): number =>
 const linear = (part: number): number =>
   part <= 0.0404 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
 /** Some of a color, and white or black for the rest, as light mixes. */
-const inLight = (color: string, part: number, rest: 0 | 1): string => {
+const inLight = (color: string, part: number, rest: 0 | 1): Color => {
   const [r, g, b] = rgbOf(color).map((one) => seen(linear(one) * part + rest * (1 - part)));
   return `#${hex(r ?? 0)}${hex(g ?? 0)}${hex(b ?? 0)}`;
 };
-const fromHue = (hue: number, strength: number, light: number): string => {
+const fromHue = (hue: number, strength: number, light: number): Color => {
   const wide = strength * Math.min(light, 1 - light);
   const at = (n: number): number => {
     const k = (n + hue / 30) % 12;
@@ -66,7 +67,7 @@ const fromHue = (hue: number, strength: number, light: number): string => {
   return `#${hex(at(0))}${hex(at(8))}${hex(at(4))}`;
 };
 
-function plainColor({ name, attrs }: XmlElement): string | undefined {
+function plainColor({ name, attrs }: XmlElement): Color | undefined {
   const { val = '' } = attrs;
   if (name === 'srgbClr') return SIX.test(val) ? `#${val.toLowerCase()}` : undefined;
   if (name === 'sysClr') {
@@ -87,7 +88,7 @@ function plainColor({ name, attrs }: XmlElement): string | undefined {
     : undefined;
 }
 
-const CHANGES: Readonly<Record<string, (color: string, part: number) => string>> = {
+const CHANGES: Readonly<Record<string, (color: string, part: number) => Color>> = {
   tint: (color, part) => inLight(color, part, 1),
   shade: (color, part) => inLight(color, part, 0),
   lumMod: (color, part) => changed(color, 1, part),
@@ -163,7 +164,7 @@ const byScheme = (
     ? []
     : NAMES.filter((name) => (map[SCHEME[name]] ?? SCHEME[name]) === scheme);
 /** The style of the drawing that an ink goes by, if its color is that of the style. */
-export type StyleOf = (ink: Ink | undefined, isTitle?: boolean) => string | undefined;
+export type StyleOf = (ink: Ink | undefined, isTitle?: boolean) => StyleId | undefined;
 export const stylesBy =
   (theme: SlideTheme | undefined, map: Readonly<Record<string, string>>): StyleOf =>
   (ink, isTitle = false) => {

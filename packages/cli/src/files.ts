@@ -1,6 +1,6 @@
 /** Reads and writes the files that the tool is given. */
 import { execFile } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { promisify } from 'node:util';
 
@@ -9,6 +9,8 @@ import {
   checkFile,
   DIAGRAM_FILES,
   isTold,
+  jsonIn,
+  MOST,
   readDiagram,
   writeDiagram,
   writeTold,
@@ -31,27 +33,39 @@ const formOf = (name: string): DiagramFormat | undefined => {
   return (['json', 'drawio', 'flow', 'md'] as const).find((form) => form === found?.form);
 };
 
+const tooLarge = (name: string): ToldError =>
+  new ToldError(`${name} is too large: a drawing has up to ${MOST.file / 1e6} MB`);
+/** What is handed to the tool, up to where it is too much. */
+async function handed(): Promise<string> {
+  const input: AsyncIterable<Uint8Array | string> = process.stdin;
+  const parts: Buffer[] = [];
+  let size = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- it stops as soon as there is too much, before the computer has no room
+  for await (const part of input) {
+    const piece = Buffer.from(part);
+    size += piece.length;
+    if (size > MOST.file) throw tooLarge('what is handed over');
+    parts.push(piece);
+  }
+  return Buffer.concat(parts).toString();
+}
 async function textOf(name: string): Promise<string> {
   try {
-    if (name === '-') {
-      const parts = await Array.fromAsync(process.stdin);
-      return Buffer.concat(parts.map((part: Uint8Array | string) => Buffer.from(part))).toString();
-    }
+    if (name === '-') return await handed();
+    const { size } = await stat(name);
+    if (size > MOST.file) throw tooLarge(name);
     return await readFile(name, 'utf8');
   } catch (error) {
+    if (error instanceof ToldError) throw error;
     throw new ToldError(`${name} cannot be read`, { cause: error });
   }
 }
 /** The text with the logos in it that it names. */
 async function whole(text: string): Promise<{ text: string; unknown: readonly string[] }> {
   if (!text.trimStart().startsWith('{') || !text.includes('"icon"')) return { text, unknown: [] };
-  let file: unknown;
-  try {
-    file = JSON.parse(text);
-  } catch {
-    // Reading it says where it is wrong
-    return { text, unknown: [] };
-  }
+  const file = jsonIn(text);
+  // Reading it says where it is wrong
+  if (file === undefined) return { text, unknown: [] };
   const { file: done, unknown } = await withIcons(file);
   return { text: JSON.stringify(done), unknown };
 }
@@ -99,13 +113,14 @@ export async function earlier(name: string, since: string): Promise<Diagram> {
     const shown = await promisify(execFile)('git', ['show', own], {
       cwd: folder,
       encoding: 'utf8',
-      maxBuffer: 1e9,
+      maxBuffer: MOST.file,
     });
     text = shown.stdout;
   } catch {
     try {
-      text = await readFile(since, 'utf8');
+      text = await textOf(since);
     } catch (error) {
+      if (error instanceof ToldError && error.cause === undefined) throw error;
       throw new ToldError(`${since} is no commit with ${name} in it, and no file`, {
         cause: error,
       });

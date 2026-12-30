@@ -26,6 +26,8 @@ export type ToolName =
   | 'freehand'
   | 'eraser'
   | 'lasso'
+  | 'bucket'
+  | 'builder'
   | 'comment'
   | DrawnShape;
 export type SeenAs = 'outlines' | 'dots';

@@ -23,6 +23,10 @@ export type LinkWords = {
   readonly longLink: string;
   /** In place of the link. */
   readonly tooLong: string;
+  /** The same where fonts are in it whole. */
+  readonly fontsTooLong: (names: string) => string;
+  /** Fonts that did not come along. */
+  readonly fontsLeft: (names: string) => string;
 };
 
 const en: LinkWords = {
@@ -45,7 +49,11 @@ const en: LinkWords = {
   longLink:
     'This link is long, and some chats cut off a long link. Try it once, or send the diagram as a file.',
   tooLong:
-    'This diagram is too large for a link. Diagrams with pictures often are. Save it as a file and send that instead.',
+    'This diagram is too large for a link. Diagrams with pictures or many different letters in a font of their own often are. Save it as a file and send that instead.',
+  fontsTooLong: (names) =>
+    `This diagram is too large for a link, as all of ${names} is in it: the font may not be cut down to the letters in use, or cannot be. Save it as a file and send that instead.`,
+  fontsLeft: (names) =>
+    `Not in the link: ${names}. The file of the font says that it may not be passed on, so others see another font there.`,
 };
 const ja: LinkWords = {
   person: '人',
@@ -66,7 +74,11 @@ const ja: LinkWords = {
   longLink:
     '長いリンクなので、チャットによっては途中で切れることがあります。一度試すか、図をファイルで送ってください。',
   tooLong:
-    'この図は大きすぎて、リンクに入りません。画像の入った図でよくあります。ファイルに保存して、そのファイルを送ってください。',
+    'この図は大きすぎて、リンクに入りません。画像の入った図や、入れたフォントで何種類もの字を書いた図でよくあります。ファイルに保存して、そのファイルを送ってください。',
+  fontsTooLong: (names) =>
+    `この図は大きすぎて、リンクに入りません。使っている字だけに絞れないフォント（${names}）が、丸ごと入っているためです。ファイルに保存して、そのファイルを送ってください。`,
+  fontsLeft: (names) =>
+    `リンクに入れなかったフォント: ${names}。配ってはいけないとフォントに書いてあるため、開いた人には別のフォントで見えます。`,
 };
 const zh: LinkWords = {
   person: '人',
@@ -84,6 +96,11 @@ const zh: LinkWords = {
   copied: '已复制',
   close: '关闭',
   longLink: '这个链接很长，有些聊天软件会把它截断。请先试一下，或者把图作为文件发送。',
-  tooLong: '这张图太大，放不进链接，含有图片的图常会如此。请保存为文件，然后发送该文件。',
+  tooLong:
+    '这张图太大，放不进链接。含有图片，或用自带字体写了很多不同文字的图常会如此。请保存为文件，然后发送该文件。',
+  fontsTooLong: (names) =>
+    `这张图太大，放不进链接，因为其中包含完整的字体（${names}），无法只保留用到的文字。请保存为文件，然后发送该文件。`,
+  fontsLeft: (names) =>
+    `未放入链接的字体：${names}。字体文件注明不得分发，因此其他人看到的会是别的字体。`,
 };
 export const linkWords = { en, ja, zh };

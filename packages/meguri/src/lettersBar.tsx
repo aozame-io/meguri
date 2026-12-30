@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
+import { colorOf } from '@meguri-dev/core/internal';
 
 import {
   BoldIcon,
@@ -78,7 +79,7 @@ export function LettersBar({ stage, words }: { stage: Stage; words: DiagramWords
         label={words.textColor}
         swatches={letterSwatchesOf(words)}
         value={letters?.color ?? ''}
-        onChange={(color) => change({ color })}
+        onChange={(color) => change({ color: colorOf(color) })}
       />
       <ToolButton
         icon={<EraserIcon />}

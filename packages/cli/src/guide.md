@@ -50,11 +50,13 @@ A shape: `id`, `shape` (`rectangle` if left out; `meguri shapes` lists all), `te
 
 - `box`: `[x, y, width, height]`. `[width, height]` gives the size and leaves the place open. Left out, it is as large as its text needs, and stands beside what it is joined with.
 - `look`: `fill`, `stroke` (a color such as `#dae8fc`, or `null` for none), `strokeWidth`, `dash` (`[3, 3]`), `rounded`, `shadow`, `opacity`.
-- `textLook`: `size`, `color`, `bold`, `italic`, `align` (`left`, `center`, `right`), `valign` (`top`, `middle`, `bottom`).
+- `textLook`: `family` (a font; leave it out unless you were asked for one), `size`, `color`, `bold`, `italic`, `align` (`left`, `center`, `right`), `valign` (`top`, `middle`, `bottom`).
 - `text` with several looks is a list: `[{ "text": "Total ", "bold": true }, { "text": "12" }]`. A line break is `\n`.
 - `stack` puts what lies in it into a row or a column by itself: `{ "way": "down", "gap": 8 }`.
 - `icon`: a logo. `meguri icons lambda` finds its name, such as `"icon": "aws:Lambda"`. `tidy` puts the picture in.
 - `link`, `tooltip`, and `data` (`[["owner", "Ada"]]`).
+
+`fonts` and `pictures` at the end of the file are long lines of data. Leave them as they are, and do not print them.
 
 Good forms: `rectangle`, `swimlane` (a box with a title that others lie in), `ellipse`, `rhombus` (a question), `cylinder` (stored data), `person`, `cloud`, `document`, `note`, `text` (only words), `hexagon`, `parallelogram`.
 

@@ -1,5 +1,5 @@
 /** Pulling a gradient on the drawing: its middle, its end, and its colors along the way. */
-import { add, middle, minus, turned, type Point } from '../canvas/geometry';
+import { add, middle, minus, turned, type Point, type ScreenPoint } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
@@ -52,7 +52,7 @@ const BESIDE = 16;
 /** From a place in the box of the shape to one on the screen. */
 const shownIn =
   ({ box, rotation }: Placed, view: View) =>
-  (place: Point): Point =>
+  (place: Point): ScreenPoint =>
     toScreen(view, turned(add(box, place), middle(box), rotation));
 /** A place on the sheet as one in the box of the shape. */
 const inBox = ({ box, rotation }: Placed, at: Point): Point =>
@@ -62,8 +62,8 @@ export function blendMarks({ placed, paint }: Blended, view: View, touch: boolea
   const way = wayOf(paint, placed.box);
   const shown = shownIn(placed, view);
   const [start, end] = [shown(way.start), shown(way.end)];
-  const beside = ofLength(towards(angleTo(start, end) + 90), BESIDE);
-  const dot = (at: Point, name: string, r: number, more: Mark['attrs'] = {}): Mark =>
+  const beside: ScreenPoint = ofLength(towards(angleTo(start, end) + 90), BESIDE);
+  const dot = (at: ScreenPoint, name: string, r: number, more: Mark['attrs'] = {}): Mark =>
     grip(
       at,
       { 'data-blend': name, style: 'cursor: move' },
@@ -77,7 +77,7 @@ export function blendMarks({ placed, paint }: Blended, view: View, touch: boolea
     }),
     ...paint.stops.map(({ at, color }, i) => {
       const place = shown(stopPlace(paint, way, at));
-      const aside =
+      const aside: ScreenPoint =
         paint.as === 'conic' ? ofLength(towards(angleTo(start, place)), BESIDE) : beside;
       return dot(add(place, aside), String(i), 6, { 'data-part': 'stop', fill: color });
     }),

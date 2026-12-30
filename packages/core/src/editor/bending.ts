@@ -12,6 +12,7 @@ import {
   withoutBend,
   type Bend,
 } from '../lines/bends';
+import { isLevel } from '../lines/levels';
 import { besideLine } from '../lines/route';
 import type { Line, Page } from '../model';
 import { bundleCommands } from './bundling';
@@ -85,7 +86,12 @@ export function bending(
     (by, at) => {
       const to = pointOnGrid(add(start, by), gridOf(page, at));
       const isGone = bare.length > 0 && awayFromWay(bare, to) < near;
-      return { via: within(laid, isGone ? without : bentTo(laid.points, bend, to)) };
+      return {
+        via: within(
+          laid,
+          isGone ? without : isLevel(laid.line.leans) ? [to] : bentTo(laid.points, bend, to),
+        ),
+      };
     },
     // Where it goes as it would by itself, nothing holds it any more when its shapes move
     (next) => {
@@ -169,7 +175,8 @@ export function bendCommands(editor: Editor) {
       const bend = longest(bendsOf(laid.line, laid.points), laid.points);
       if (bend === undefined) return;
       const step = 2 * Math.max(10, editor.page().gridSize);
-      put(laid, bentTo(laid.points, bend, add(bend.point, { x: step, y: step })));
+      const to = add(bend.point, { x: step, y: step });
+      put(laid, isLevel(laid.line.leans) ? [to] : bentTo(laid.points, bend, to));
     },
     /** Puts a corner somewhere else; with no place it is taken away. */
     putCorner(index: number, point: Point | undefined): void {

@@ -9,7 +9,7 @@ AI 用一个小工具检查自己写的内容、查看图片，并确认改动�
 [meguri.mjs](https://aozame-io.github.io/meguri/cli/meguri.mjs)。放进仓库（例如 `tools/`）后，没有网络也能运行。
 然后在 `CLAUDE.md` 或 `AGENTS.md` 中写上：
 
-```md
+```md translated
 图是 `docs/` 中的 `.megu` 文件。创建或修改之前，先运行 `node tools/meguri.mjs guide`。
 ```
 

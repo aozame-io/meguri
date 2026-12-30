@@ -1,5 +1,5 @@
 /** Drawings that no text tells: they are put together here, from shapes with places. */
-import { NO_THING, type ThingId } from '../brands';
+import { type Color, NO_THING, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { tableOf } from '../editor/templates';
 import { newLine, newShape } from '../file/fresh';
@@ -16,16 +16,16 @@ import { ROW, TABLE } from '../shapes/tables';
 import type { Home } from '../written/things';
 
 /** A soft color and the strong one that goes with it. */
-type Color = readonly [fill: string, stroke: string];
-const BLUE: Color = ['#d6e8fb', '#1f5fbf'];
-const GREEN: Color = ['#d8f0dc', '#1e7a3c'];
-const ORANGE: Color = ['#fdeccf', '#b45f06'];
-const PURPLE: Color = ['#e6defa', '#6b3fc4'];
-const RED: Color = ['#fadcdf', '#c0303d'];
+type Pair = readonly [fill: Color, stroke: Color];
+const BLUE: Pair = ['#d6e8fb', '#1f5fbf'];
+const GREEN: Pair = ['#d8f0dc', '#1e7a3c'];
+const ORANGE: Pair = ['#fdeccf', '#b45f06'];
+const PURPLE: Pair = ['#e6defa', '#6b3fc4'];
+const RED: Pair = ['#fadcdf', '#c0303d'];
 const COLORS = [BLUE, GREEN, ORANGE, PURPLE] as const;
-const colorAt = (i: number): Color => COLORS[i % COLORS.length] ?? BLUE;
+const colorAt = (i: number): Pair => COLORS[i % COLORS.length] ?? BLUE;
 
-type Style = { color?: Color | undefined; look?: Partial<Look>; text?: Partial<TextLook> };
+type Style = { color?: Pair | undefined; look?: Partial<Look>; text?: Partial<TextLook> };
 export function shapeIn(
   parent: ThingId,
   form: string,
@@ -95,7 +95,7 @@ export function mindMap(
     color: ['#fbf3c0', '#8a6d00'],
     text: { bold: true, size: 14 },
   });
-  const joined = (from: Shape, to: Shape, isLeft: boolean, color: string): Thing => {
+  const joined = (from: Shape, to: Shape, isLeft: boolean, color: Color): Thing => {
     const line = newLine(
       layer,
       endAt(from.id, { x: isLeft ? 0 : 1, y: 0.5 }),
@@ -122,7 +122,7 @@ export function mindMap(
     );
     const inner = leaves.flatMap((leaf, j): Thing[] => {
       const box = { x: isLeft ? 20 : 680, y: y - 25 + j * 50, width: 100, height: 40 };
-      const look = { rounded: true, fill: '#ffffff', stroke: color[1] };
+      const look: Partial<Look> = { rounded: true, fill: '#ffffff', stroke: color[1] };
       const shape = shapeIn(layer, 'rectangle', box, leaf, { look });
       return [shape, joined(branch, shape, isLeft, color[1])];
     });
@@ -227,7 +227,7 @@ export function comparedIn(
     const text = names[row]?.[cell] ?? '';
     const isName = row === 0 || cell === 0;
     cell += 1;
-    const look = isName ? { ...thing.look, fill: '#eef5fd' } : thing.look;
+    const look: Look = isName ? { ...thing.look, fill: '#eef5fd' } : thing.look;
     return { ...thing, text: richOf(text), look, textLook: { ...thing.textLook, bold: isName } };
   };
   return things.map((thing) => (thing.kind === 'shape' ? written(thing) : thing));

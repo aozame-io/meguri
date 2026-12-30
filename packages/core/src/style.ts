@@ -1,19 +1,20 @@
 /** Styles: colors, texts, lengths, words and switches with a name, that many things share. A style is changed once, and all of them follow. */
+import type { Color, ModeId, StyleId } from './brands';
 import type { TextLook } from './model';
 import type { StyledFlow } from './textFlow';
 import type { ThemeFonts } from './theme';
 
 /** What a style is in the modes of the drawing, by their ids. What is left out is as it is without a mode. */
 export type Values<T> = { readonly [K in keyof T]?: T[K] | undefined };
-type InModes<T> = { readonly modes?: Readonly<Record<string, Values<T>>> | undefined };
+type InModes<T> = { readonly modes?: Readonly<Record<ModeId, Values<T>>> | undefined };
 /** A set of values that the styles can have, as for a dark app or for another language. */
-export type Mode = { readonly id: string; readonly name: string };
-export type ColorStyle = InModes<{ readonly color: string; readonly dark: string }> & {
-  readonly id: string;
+export type Mode = { readonly id: ModeId; readonly name: string };
+export type ColorStyle = InModes<{ readonly color: Color; readonly dark: Color }> & {
+  readonly id: StyleId;
   readonly name: string;
-  readonly color: string;
+  readonly color: Color;
   /** What it is on dark paper. Left out, that is worked out from the color. */
-  readonly dark?: string | undefined;
+  readonly dark?: Color | undefined;
 };
 /** What a style says of a text. Its color has a style of its own. */
 export type TextStyleLook = Pick<
@@ -22,22 +23,22 @@ export type TextStyleLook = Pick<
 > &
   StyledFlow;
 export type TextStyle = InModes<TextStyleLook> &
-  TextStyleLook & { readonly id: string; readonly name: string };
+  TextStyleLook & { readonly id: StyleId; readonly name: string };
 /** For the room between things and the corners of shapes, in the pixels of the drawing. */
 export type LengthStyle = InModes<{ readonly length: number }> & {
-  readonly id: string;
+  readonly id: StyleId;
   readonly name: string;
   readonly length: number;
 };
 /** What things say. */
 export type WordStyle = InModes<{ readonly words: string }> & {
-  readonly id: string;
+  readonly id: StyleId;
   readonly name: string;
   readonly words: string;
 };
 /** Whether things are seen. */
 export type SwitchStyle = InModes<{ readonly on: boolean }> & {
-  readonly id: string;
+  readonly id: StyleId;
   readonly name: string;
   readonly on: boolean;
 };
@@ -50,29 +51,29 @@ export type Styles = {
   readonly switches?: readonly SwitchStyle[] | undefined;
   readonly modes?: readonly Mode[] | undefined;
   /** The mode that all is in which lies in no frame with another one. */
-  readonly mode?: string | undefined;
+  readonly mode?: ModeId | undefined;
   /** The fonts of the theme of the slides. Its colors are among the others: see theme.ts. */
   readonly fonts?: ThemeFonts | undefined;
 };
 /** The styles that a thing goes by, by their ids. Its look says the same, so that it can be drawn without them. */
 export type Styled = {
-  readonly fill?: string | undefined;
-  readonly stroke?: string | undefined;
+  readonly fill?: StyleId | undefined;
+  readonly stroke?: StyleId | undefined;
   /** For the color of the text. */
-  readonly color?: string | undefined;
-  readonly text?: string | undefined;
+  readonly color?: StyleId | undefined;
+  readonly text?: StyleId | undefined;
   /** For the gap in a stack. */
-  readonly gap?: string | undefined;
+  readonly gap?: StyleId | undefined;
   /** For its padding to the left and the right. */
-  readonly across?: string | undefined;
+  readonly across?: StyleId | undefined;
   /** For its padding at the top and the bottom. */
-  readonly down?: string | undefined;
+  readonly down?: StyleId | undefined;
   /** For how round the corners are. */
-  readonly radius?: string | undefined;
+  readonly radius?: StyleId | undefined;
   /** For what it says. */
-  readonly words?: string | undefined;
+  readonly words?: StyleId | undefined;
   /** For whether it is seen. */
-  readonly shown?: string | undefined;
+  readonly shown?: StyleId | undefined;
 };
 export type StyledPart = keyof Styled;
 export const LENGTH_PARTS = ['gap', 'across', 'down', 'radius'] as const satisfies StyledPart[];
@@ -95,7 +96,7 @@ export const styledBy = (idOf: (part: StyledPart) => string | undefined): Styled
 export const stylesFor = (
   { colors, texts, lengths = [], words = [], switches = [] }: Styles,
   part: StyledPart,
-): readonly { readonly id: string; readonly name: string }[] => {
+): readonly { readonly id: StyleId; readonly name: string }[] => {
   if (part === 'text') return texts;
   if (part === 'words') return [...words, ...lengths];
   if (part === 'shown') return switches;
@@ -110,7 +111,7 @@ export const stylesIn = ({
   lengths = [],
   words = [],
   switches = [],
-}: Styles): readonly { readonly id: string; readonly name: string }[] => [
+}: Styles): readonly { readonly id: StyleId; readonly name: string }[] => [
   ...colors,
   ...texts,
   ...lengths,
@@ -118,7 +119,7 @@ export const stylesIn = ({
   ...switches,
 ];
 /** What they have in common. */
-export type AnyStyle = InModes<object> & { readonly id: string; readonly name: string };
+export type AnyStyle = InModes<object> & { readonly id: StyleId; readonly name: string };
 const some = <T>(all: readonly T[]): readonly T[] | undefined =>
   all.length === 0 ? undefined : all;
 /** The same change for each of them, whatever it is for. */

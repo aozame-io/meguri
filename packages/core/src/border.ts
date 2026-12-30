@@ -1,4 +1,5 @@
 /** The line around a shape, where it is not the usual one: in the middle of the edge, round, and as wide on all sides. */
+import type { Color } from './brands';
 import { soundPaints, type Paint } from './paint';
 
 export type Wide = {
@@ -10,7 +11,18 @@ export type Wide = {
 export const PLACES = ['inside', 'outside'] as const;
 export const CAPS = ['round', 'square'] as const;
 export const JOINS = ['miter', 'bevel'] as const;
-export type Border = {
+/** What a line can be drawn with in place of a pen. */
+export const BRUSHES = ['ink', 'pencil', 'dry', 'chalk', 'spray', 'beads'] as const;
+export type Brush = (typeof BRUSHES)[number];
+/** What makes a line look drawn by a hand. */
+export type HandLine = {
+  /** How wide it is along its way: at which part of it, and in parts of its width. */
+  readonly widths?: readonly (readonly [at: number, wide: number])[] | undefined;
+  readonly brush?: Brush | undefined;
+  /** It goes so far beside its way, and to the other side after about so much. In pixels. */
+  readonly waver?: { readonly far: number; readonly often: number } | undefined;
+};
+export type Border = HandLine & {
   /** On which side of the edge it lies. */
   readonly place?: (typeof PLACES)[number] | undefined;
   /** How its ends look, and those of its dashes. Left out, they are cut off. */
@@ -31,12 +43,34 @@ export const longestTip = ({ join, tip }: Border = {}): number | undefined =>
 const MOST = 1000;
 const wide = (value: number): number => Math.min(MOST, Math.max(0, value));
 
+/** More than twice as wide is a wider line. */
+export const [WIDEST_PART, MOST_WIDTHS, FARTHEST] = [2, 20, 100];
+const within = (value: number, least: number, most: number): number =>
+  Math.min(most, Math.max(least, value));
+function soundHand({ widths = [], brush, waver }: HandLine): HandLine {
+  const stops = widths
+    .slice(0, MOST_WIDTHS)
+    .map(([at, part]) => [within(at, 0, 1), within(part, 0, WIDEST_PART)] as const)
+    .toSorted(([a], [b]) => a - b);
+  return {
+    ...(stops.every(([, part]) => part === 1) ? {} : { widths: stops }),
+    ...(brush === undefined ? {} : { brush }),
+    ...(waver === undefined || waver.far <= 0
+      ? {}
+      : { waver: { far: within(waver.far, 0, FARTHEST), often: within(waver.often, 2, MOST) } }),
+  };
+}
+/** Whether the line is a filled form of its own, and not what a pen draws. */
+export const isByHand = (border: Border | undefined): boolean =>
+  border?.widths !== undefined || border?.brush !== undefined || border?.waver !== undefined;
+
 /** Nothing where all of it is as usual. */
-export function soundBorder({ place, cap, join, sides, paints, tip = TIP }: Border = {}):
+export function soundBorder({ place, cap, join, sides, paints, tip = TIP, ...hand }: Border = {}):
   | Border
   | undefined {
   const over = soundPaints(paints);
   const said = {
+    ...soundHand(hand),
     ...(place === undefined ? {} : { place }),
     ...(cap === undefined ? {} : { cap }),
     ...(join === undefined ? {} : { join }),
@@ -64,10 +98,16 @@ export const borderReach = ({
   strokeWidth,
 }: {
   readonly border?: Border | undefined;
-  readonly stroke: string | undefined;
+  readonly stroke: Color | undefined;
   readonly strokeWidth: number;
 }): number => {
   if (stroke === undefined || border?.place === 'inside') return 0;
+  if (isByHand(border)) {
+    const widest = Math.max(1, ...(border?.widths ?? []).map(([, part]) => part));
+    const half = (strokeWidth * widest * (border?.brush === 'spray' ? 3 : 1)) / 2;
+    const beyond = border?.place === 'outside' ? half * 2 : half - strokeWidth / 2;
+    return Math.max(0, beyond) + (border?.waver?.far ?? 0);
+  }
   const { top, right, bottom, left } = border?.sides ?? {
     top: strokeWidth,
     right: strokeWidth,

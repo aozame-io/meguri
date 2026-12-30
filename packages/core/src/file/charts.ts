@@ -1,4 +1,5 @@
 /** Charts in a file. In a `.drawio` file they are a word of our own in the style, in the form that our own files have. */
+import type { Color } from '../brands';
 import { CHART_KINDS, soundChart, type Chart, type ChartRow } from '../chart';
 import { DiagramError } from './error';
 import type { Find } from './find';
@@ -13,7 +14,7 @@ const readRow: Read<ChartRow> = (value, at) => {
 export const readChart: Read<Chart> = (value, at) => {
   const { need, get } = partsOf(value, at);
   const [stacked, numbers] = [get('stacked', flag, false), get('numbers', flag, false)];
-  const colors = get<string[] | undefined>('colors', list(color), undefined);
+  const colors = get<Color[] | undefined>('colors', list(color), undefined);
   return soundChart({
     as: need('as', oneOf(...CHART_KINDS)),
     series: need('series', list(string)),

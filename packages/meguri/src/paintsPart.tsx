@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Look } from '@meguri-dev/core';
+import type { Color, Commands, Look } from '@meguri-dev/core';
 import {
   angleOf,
   GAP,
@@ -136,7 +136,7 @@ type PaintStackProps = Pick<SomeProps, 'words'> & {
   title: string;
   paints: readonly Paint[];
   /** What the first one begins with. */
-  color: string | undefined;
+  color: Color | undefined;
   onChange: (change: (now: readonly Paint[]) => readonly Paint[], group?: string) => void;
   /** Which of them is pulled on the drawing, and what the button for that does. Left out, there is none. */
   pull?: { pulled: number | undefined; onPull: (at: number) => void } | undefined;

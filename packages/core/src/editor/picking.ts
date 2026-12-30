@@ -1,6 +1,6 @@
 /** Which thing a pointer means. */
 import { NO_THING, ThingId, sure } from '../brands';
-import type { Point } from '../canvas/geometry';
+import type { Point, ScreenPoint } from '../canvas/geometry';
 import { picked, type Selection } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import type { Scene } from '../draw/scene';
@@ -27,7 +27,7 @@ const BESIDE = 6;
 export function thingNear(
   editor: Editor,
   target: EventTarget | null,
-  at: Point,
+  at: ScreenPoint,
 ): ThingId | undefined {
   const id = thingAt(target);
   const { view } = editor.state();

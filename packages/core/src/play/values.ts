@@ -1,4 +1,5 @@
 /** The styles as variables while the screens are tried: words, numbers, switches, colors and the mode that they are in. */
+import type { StyleId } from '../brands';
 import { altered, inMode } from '../modes';
 import type { Styles } from '../style';
 import { workedOut } from '../term';
@@ -10,7 +11,7 @@ export const valuedIn = ({
   lengths = [],
   switches = [],
   colors,
-}: Styles): readonly { readonly id: string; readonly name: string }[] => [
+}: Styles): readonly { readonly id: StyleId; readonly name: string }[] => [
   ...words,
   ...switches,
   ...lengths,

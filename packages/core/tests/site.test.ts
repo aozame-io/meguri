@@ -1,6 +1,7 @@
 /** Pages of HTML, CSS and JavaScript, built from the screens of a drawing. */
 import { expect, test } from 'bun:test';
 
+import { StyleId, sure } from '../src/brands';
 import { archiveOf } from '../src/draw/exports';
 import { guessed } from '../src/draw/text';
 import { STACK } from '../src/editor/newShapes';
@@ -137,18 +138,21 @@ test('things that look the same share a class, and named colors are variables', 
   const { fill } = badge.look;
   const diagram = drawn(
     screen('Teas', 0),
-    { ...badge, look: { ...badge.look, fill: '#1f7a3d' }, styled: { fill: 'leaf' } },
+    { ...badge, look: { ...badge.look, fill: '#1f7a3d' }, styled: { fill: sure(StyleId, 'leaf') } },
     {
       ...badge,
       id: thingId('b'),
       look: { ...badge.look, fill: '#1f7a3d' },
-      styled: { fill: 'leaf' },
+      styled: { fill: sure(StyleId, 'leaf') },
     },
   );
   expect(fill).not.toBe('#1f7a3d');
   const { html, css } = built({
     ...diagram,
-    styles: { ...NO_STYLES, colors: [{ id: 'leaf', name: 'Leaf green', color: '#1f7a3d' }] },
+    styles: {
+      ...NO_STYLES,
+      colors: [{ id: sure(StyleId, 'leaf'), name: 'Leaf green', color: '#1f7a3d' }],
+    },
   });
   expect(html.match(/class="badge"/gu)).toHaveLength(2);
   expect(css.match(/^\.badge \{/gmu)).toHaveLength(1);
@@ -249,10 +253,10 @@ test('sums and conditions are said in the words of the script', () => {
   if (first === undefined) throw new Error('no page');
   const all = button('All', thingId('Cart'), 10, {
     deeds: [
-      { does: 'work', style: 'packs', term: '({packs} + 1) * 2' },
-      { does: 'work', style: 'packs', term: '{packs} / 2 - 1' },
-      { does: 'work', style: 'wrapped', term: 'not {wrapped} and {packs} == 2' },
-      { does: 'work', style: 'packs', term: '"many"' },
+      { does: 'work', style: sure(StyleId, 'packs'), term: '({packs} + 1) * 2' },
+      { does: 'work', style: sure(StyleId, 'packs'), term: '{packs} / 2 - 1' },
+      { does: 'work', style: sure(StyleId, 'wrapped'), term: 'not {wrapped} and {packs} == 2' },
+      { does: 'work', style: sure(StyleId, 'packs'), term: '"many"' },
       { does: 'back', trigger: { on: 'down' }, when: { term: '{packs} > 1 or {wrapped}' } },
     ],
   });
@@ -265,4 +269,16 @@ test('sums and conditions are said in the words of the script', () => {
   expect(js).toMatch(/: !state\S+ && state\.packs === 2 \}\);/u);
   expect(js).not.toContain('many');
   expect(js).toMatch(/if \(state\.packs > 1 \|\| state\S+\) back\(\);/u);
+});
+
+test('the fonts of the drawing are files beside the page', async () => {
+  const font = { id: 'f', family: 'M PLUS 1p', weight: '400', italic: false };
+  const file = 'data:font/ttf;base64,AAEAAA==';
+  const title = button('Title', thingId('Teas'), 40);
+  const written = { ...title, textLook: { ...title.textLook, family: 'M PLUS 1p' } };
+  const made = built({ ...drawn(screen('Teas', 0), written), fonts: [{ ...font, file }] });
+  expect(made.css).toStartWith("@font-face{font-family:'M PLUS 1p'");
+  expect(made.css).toContain('url(fonts/1.ttf)');
+  expect(siteFiles(made).map(({ name }) => name)).toContain('fonts/1.ttf');
+  expect(siteInOne(made)).toContain(`url(${file})`);
 });

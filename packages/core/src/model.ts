@@ -5,7 +5,7 @@
 import type { About } from './about';
 import type { Asks } from './asks';
 import type { Body } from './body';
-import { PageId, type ThingId, sure } from './brands';
+import { type Color, PageId, type ThingId, sure } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import type { Size } from './canvas/view';
 import type { Chart } from './chart';
@@ -15,6 +15,7 @@ import type { Component } from './component';
 import type { Entrance } from './entrance';
 import type { XmlElement } from './file/xml';
 import type { Flow } from './flow';
+import type { FontFile } from './fontFile';
 import type { Measured } from './handover';
 import { newId } from './id';
 import type { Jump } from './jump';
@@ -49,7 +50,7 @@ export type Kept = {
 };
 
 /** What stands for some of the colors of a thing on dark paper, by those colors. The others get one that is worked out. */
-export type Darks = Readonly<Record<string, string>>;
+export type Darks = Readonly<Record<string, Color>>;
 
 type Common = About & {
   readonly id: ThingId;
@@ -158,7 +159,7 @@ export type Page = {
   readonly grid: boolean;
   readonly gridSize: number;
   /** The color of the paper. */
-  readonly background: string | undefined;
+  readonly background: Color | undefined;
   /** Whether formulas in the texts are drawn: `$$…$$`, `\\(…\\)` and AsciiMath between backticks. */
   readonly math?: boolean | undefined;
   /** What changes the look of things by their data. The first rule that sets something wins. */
@@ -191,6 +192,8 @@ export type Diagram = {
   readonly pages: readonly Page[];
   readonly styles?: Styles | undefined;
   readonly kits?: readonly Kit[] | undefined;
+  /** The files of fonts that its texts are written in. */
+  readonly fonts?: readonly FontFile[] | undefined;
   /** The form of the file it came from, in which it is saved again. Left out, it is `json`. */
   readonly format?: DiagramFormat | undefined;
   /** The `*.flow.json` file as it was read, so that writing changes only what was edited. */

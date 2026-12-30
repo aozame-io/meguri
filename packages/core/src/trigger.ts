@@ -1,5 +1,5 @@
 /** What begins a move or a deed while a drawing is tried as a prototype. Left out, it is a press. */
-import type { ThingId } from './brands';
+import type { ModeId, StyleId, ThingId } from './brands';
 export const HAND_CUES = ['hover', 'enter', 'leave', 'hold', 'down', 'up', 'drag'] as const;
 export const CUES = [...HAND_CUES, 'key', 'wait', 'moment', 'end'] as const;
 export type CueName = (typeof CUES)[number];
@@ -63,7 +63,7 @@ export const CHECKS = ['is', 'isNot', 'more', 'less'] as const;
 /** What a style has to be. */
 export type Compared = {
   /** The id of the style. */
-  readonly style: string;
+  readonly style: StyleId;
   readonly how: (typeof CHECKS)[number];
   readonly than: Worth;
 };
@@ -74,15 +74,15 @@ export type Compared = {
 export type Check = Compared | { readonly term: string };
 /** Something that gives a style another value, for as long as the screens are tried. */
 export type Setting =
-  | { readonly does: 'set'; readonly style: string; readonly to: Worth }
+  | { readonly does: 'set'; readonly style: StyleId; readonly to: Worth }
   /** Makes a number so much larger, or smaller. */
-  | { readonly does: 'add'; readonly style: string; readonly by: number }
+  | { readonly does: 'add'; readonly style: StyleId; readonly by: number }
   /** Gives it what a term is worth, as `term.ts` reads it. */
-  | { readonly does: 'work'; readonly style: string; readonly term: string }
+  | { readonly does: 'work'; readonly style: StyleId; readonly term: string }
   /** Turns a switch on or off. */
-  | { readonly does: 'turn'; readonly style: string }
+  | { readonly does: 'turn'; readonly style: StyleId }
   /** Shows all in a mode, or as it is without one. */
-  | { readonly does: 'mode'; readonly mode: string | undefined };
+  | { readonly does: 'mode'; readonly mode: ModeId | undefined };
 /** What is done with a video: `to` goes to a time in it, and `by` goes on so far, or back. */
 export const FILM_ACTS = [
   'playOrPause',

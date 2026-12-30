@@ -1,4 +1,5 @@
 /** A component with a line of text and a button, and the page with a copy of it. */
+import { Color, sure } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands, type Commands } from '../src/editor/commands';
 import { createEditor, type Editor } from '../src/editor/editor';
@@ -49,4 +50,4 @@ export const shapeOf = (page: Page, copy: string, original: string): Shape =>
   get(page, partOf(page, copy, original)?.id ?? '');
 export const said = (thing: Thing | undefined): string => plain(thing?.text ?? []);
 export const fill = (page: Page, id: string, color: string): Page =>
-  withLook(page, [id], { fill: color });
+  withLook(page, [id], { fill: sure(Color, color) });

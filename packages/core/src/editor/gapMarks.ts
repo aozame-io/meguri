@@ -1,14 +1,14 @@
 /** The ways between two things over the drawing, with their lengths. */
 import type { Gap } from '../canvas/gaps';
-import { between, type Box, type Point } from '../canvas/geometry';
+import { between, type Box, type ScreenPoint } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
 
 /** How long something is, on a sign with its middle there. */
-export const numberMarks = (at: Point, length: number): Mark[] =>
+export const numberMarks = (at: ScreenPoint, length: number): Mark[] =>
   signMarks(at, String(tidy(length)));
 /** The same for a few letters. */
-function signMarks(at: Point, said: string): Mark[] {
+function signMarks(at: ScreenPoint, said: string): Mark[] {
   const width = said.length * 7 + 10;
   return [
     mark('rect', {

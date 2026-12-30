@@ -63,5 +63,5 @@ export function playerText({ id, label, figure }: Player): string {
   if (type === undefined || type === 'actor') return `${type ?? 'participant'} ${id}${name}`;
   return `participant ${id}@{ "type": "${type}" }${name}`;
 }
-export const companyText = ({ label, fill = 'transparent' }: Company): string =>
-  behind(`box ${fill}`, label);
+export const companyText = ({ label, fill }: Company): string =>
+  behind(`box ${fill ?? 'transparent'}`, label);

@@ -2,6 +2,9 @@
  * What the editor (`meguri`) needs besides what everyone may use (`index.ts`). It changes without notice: the two are
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
+export { lettersMissing } from './cutting/letters';
+export { fontRights } from './fontFile';
+export { askFonts, canAskFonts, hasLocalFont, localFontFiles, localFonts } from './localFonts';
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
 export { copyName, filesInZip } from './catalog/copy';
@@ -149,6 +152,7 @@ export { partsAt } from './editor/styles';
 export type { Stray } from './editor/strays';
 export { type Change, type Difference } from './comparing';
 export type { RowChange } from './comparingTables';
+export { Color } from './brands';
 export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
 export { type Tell, TELLS } from './handover';
 export { ENTRANCES, pageAfter } from './entrance';
@@ -185,6 +189,7 @@ export { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from './file/markdow
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
+export { colorOf } from './file/color';
 export { isDataName } from './file/about';
 export { fontHostsFrom, fontsOf, loadFonts, onFonts, type WantedFont } from './draw/webFonts';
 export { soundSource } from './textFlow';
@@ -225,7 +230,16 @@ export {
 export { swapped, turnedOff, type Hideable } from './layered';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/knots';
-export { soundBorder, TIP, type Border } from './border';
+export {
+  BRUSHES,
+  FARTHEST,
+  MOST_WIDTHS,
+  soundBorder,
+  TIP,
+  WIDEST_PART,
+  type Border,
+  type Brush,
+} from './border';
 export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './shapes/corners';
 export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';

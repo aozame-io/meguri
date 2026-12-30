@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { assert, property, string } from 'fast-check';
 
+import { Color, sure } from '../src/brands';
 import { drawSvg } from '../src/draw/svg';
 import { newDiagram, newPage, plain, type Shape } from '../src/model';
 import { resvg } from '../src/server/resvg';
@@ -135,7 +136,7 @@ describe('looks', () => {
     });
     expect(look('url(#b)').paints?.[0]).toMatchObject({ as: 'linear', angle: 180 });
     expect(look('url(#r)').paints?.[0]?.as).toBe('radial');
-    expect(look('url(#gone) green').fill).toBe('green');
+    expect(look('url(#gone) green').fill).toBe(sure(Color, 'green'));
     expect(shapesOf(`${defs}<rect width="5" height="5" fill="url(#loop)"/>`)).toEqual([]);
   });
 });

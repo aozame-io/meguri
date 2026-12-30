@@ -32,7 +32,7 @@ test('is a picture as wide as there is room, up to its own size', async () => {
 });
 
 test('shows how far each step is, in colors for both themes or on white', async () => {
-  const states = { a: { fill: '#d5e8d4', says: 'Approved' } };
+  const states = { a: { fill: '#d5e8d4', says: 'Approved' } } as const;
   const view = await show({ states });
   expect(view.textContent).toContain('Approved');
   expect(view.innerHTML).toContain('light-dark(#d5e8d4, ');

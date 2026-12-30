@@ -1,5 +1,6 @@
 /** How the things of a page look by its rules. What is written in the drawing stays: only the drawn things are other ones. */
 import { tagsIn } from '../about';
+import type { Color } from '../brands';
 import { colorOf } from '../file/color';
 import { flag, numberOf } from '../file/find';
 import {
@@ -102,7 +103,7 @@ type Change = {
   readonly rotation?: number;
 };
 const colored =
-  (change: (color: string | undefined) => Change, standard?: string) =>
+  (change: (color: Color | undefined) => Change, standard?: Color) =>
   (value: string): Change | undefined => {
     const color = value === 'inherit' ? undefined : colorOf(value, standard);
     return color === undefined && value !== 'none' ? undefined : change(color);

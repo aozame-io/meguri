@@ -2,7 +2,7 @@
 import { jsonIn, listIn } from '../loose';
 import { RULE_SIGNS, type Rule } from '../rule';
 import { DiagramError } from './error';
-import { list, number, oneOf, partsOf, record, string, type Read } from './values';
+import { color, list, number, oneOf, partsOf, record, string, type Read } from './values';
 import { onOutermost, type XmlElement } from './xml';
 
 const RULES = 'styleRules';
@@ -30,7 +30,7 @@ export const readRule: Read<Rule> = (value, at) => {
       op,
       min: need('min', amount),
       max: need('max', amount),
-      colors: need('colors', list(string)),
+      colors: need('colors', list(color)),
       target: need('target', string),
     };
   return { ...common, op, value: get('value', said, ''), style: get('style', style, {}) };

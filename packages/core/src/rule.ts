@@ -1,4 +1,5 @@
 /** What a rule of a page is made of: it gives the things whose data matches another look. */
+import type { Color } from './brands';
 
 export const RULE_SIGNS = [
   '=',
@@ -31,7 +32,7 @@ export type ScaleRule = RuleFor & {
   readonly op: 'scale';
   readonly min: number;
   readonly max: number;
-  readonly colors: readonly string[];
+  readonly colors: readonly Color[];
   /** What gets the color: `fillColor`, `strokeColor`… */
   readonly target: string;
 };

@@ -1,9 +1,9 @@
 /** What people say about places of a page. It is no part of the drawing: no picture has it, and undo leaves it. */
-import type { ThingId } from './brands';
+import type { CommentId, ThingId } from './brands';
 import type { Point } from './canvas/geometry';
 
 export type Remark = {
-  readonly id: string;
+  readonly id: CommentId;
   /** The name of who wrote it, as the app gave it. */
   readonly by: string;
   /** When, as in `2026-12-24T09:30:00.000Z`. */

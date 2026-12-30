@@ -2,7 +2,7 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, type Steps, unfold } from './diagramPanels';
 
 /** Puts stripes over the last shape. */
 export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
@@ -76,6 +76,26 @@ export async function showTiles(steps: Steps): Promise<void> {
   await userEvent.selectOptions(part.getByRole('combobox', { name: 'Lies' }), 'tile');
   await part.findByRole('spinbutton', { name: /^Size of each/u });
   canvas.getByRole('region', { name: 'Paints over the fill' }).scrollIntoView();
+}
+
+/** Draws the line of the last card with ink too, thin at its beginning. */
+export async function brushLine(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(8)(steps);
+  canvas.getByRole('application', { name: 'Drawing' }).focus();
+  await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
+  await openFormat(canvas, userEvent);
+  // The panel follows the selection a moment later
+  await waitFor(() => expect(canvas.getByRole('spinbutton', { name: 'X' })).toHaveValue(445));
+  await unfold(canvas, userEvent, 'Line and corners');
+  const brush = await canvas.findByRole('combobox', { name: 'Drawn with' });
+  await userEvent.selectOptions(brush, 'ink');
+  await userEvent.selectOptions(
+    canvas.getByRole('combobox', { name: 'Width along the line' }),
+    'start',
+  );
+  await canvas.findByRole('spinbutton', { name: /^Width 2/u });
+  brush.scrollIntoView();
 }
 
 /** Puts a second paint over the line of the last card, and hides the first. */

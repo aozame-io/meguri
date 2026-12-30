@@ -10,7 +10,7 @@ It is one file for Node.js or Bun, with nothing to install:
 [meguri.mjs](https://aozame-io.github.io/meguri/cli/meguri.mjs). Put it in your repository, such as in `tools/`, and it
 works without a network. Then write into `CLAUDE.md` or `AGENTS.md`:
 
-```md
+```md translated
 Drawings are the `.megu` files in `docs/`. Before you make or change one, run `node tools/meguri.mjs guide`.
 ```
 
