@@ -2130,6 +2130,7 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 “Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages.
 A press goes to a shape and shows the lines of its CSS that are not the same. What is new and what has changed stands out on the
 drawing. The file is only read, and the drawing stays as it is.
+Choose a change in the list and press “Put this back” to make that one thing what it was before, with the lines and the things in it that it cannot be without.
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.

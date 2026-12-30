@@ -126,6 +126,7 @@ An AI or an editor may change the file while you have it open. In Chrome and Edg
 where you are.
 
 - What you have not saved yet stays, and the changes of the other program come beside it. “Undo” takes them back.
+- “See what changed” beside the name lists what the other program did since you last looked, and “Got it” ends that. Each change can be put back by itself.
 - Where both changed the same, such as the text of one shape, yours stays. The other state is in the history.
 - In a file of Markdown, this works only while you have no changes of your own. Otherwise “Save” asks before it replaces the file.
 
