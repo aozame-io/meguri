@@ -51,6 +51,10 @@ export const WORD_PARAMS = {
   rectStyle: ['square', 'rounded'],
   bpmnTransferType: ['none', 'input', 'output'],
   bpmnConversationType: ['conv', 'call'],
+  // Of a port of SysML, and of a gate
+  flowDir: ['n', 'e', 's', 'w'],
+  flowType: ['none', 'in', 'out'],
+  operation: ['and', 'or', 'xor'],
 } as const;
 export type WordParam = keyof typeof WORD_PARAMS;
 export type WordOf<Name extends WordParam> = (typeof WORD_PARAMS)[Name][number];
@@ -80,3 +84,6 @@ export function numbersOf(find: (name: string) => string | undefined): [string, 
   });
 }
 export const isBpmn = (shape: string): boolean => shape.startsWith('bpmn');
+/** Whether its style says things in words. */
+export const hasWords = (shape: string): boolean =>
+  isBpmn(shape) || shape === 'mxgraph.sysml.itemFlow' || shape.endsWith('.logic_gate');

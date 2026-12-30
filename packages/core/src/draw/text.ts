@@ -3,7 +3,7 @@
  * saved SVG file is the same everywhere: a file with HTML in it is shown by few programs besides browsers.
  */
 import { quoted } from '../fontFile';
-import { hasLists, lineLooks, signsOf, STEP } from '../lists';
+import { hasLineLooks, hasLists, lineLooks, signsOf, STEP } from '../lists';
 import type { Page, RichText, Run, TextLook } from '../model';
 import { cased, endsInWord, fontStyle } from '../textFlow';
 import { inColumns, rowsApart } from './columns';
@@ -156,7 +156,8 @@ function brokenAt(
   let long = 0;
   /** After a formula on a line of its own, what comes next begins another. */
   let isFull = false;
-  const signs = hasLists(text) ? signsOf(lineLooks(text)) : [];
+  const looks = hasLineLooks(text) ? lineLooks(text) : [];
+  const signs = hasLists(text) ? signsOf(looks) : [];
   const inList = { line: 0, isBegun: false };
   const indentNow = (): number =>
     (signs[inList.line]?.steps ?? 0) * STEP * look.size + (inList.isBegun ? 0 : firstIndent);
@@ -181,7 +182,10 @@ function brokenAt(
     lines.push(
       listed(
         lineOf(pieces, look, {
-          above: lines.length > 0 && !inList.isBegun ? paragraphGap : 0,
+          above: inList.isBegun
+            ? 0
+            : (lines.length > 0 ? paragraphGap : 0) + (looks[inList.line]?.above ?? 0),
+          below: isEnd ? looks[inList.line]?.below : undefined,
           reach: isSpread ? width - indentNow() : undefined,
         }),
       ),

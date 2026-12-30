@@ -1,3 +1,4 @@
+import type { ThingId } from '../brands';
 import { FILM_ADDRESS } from '../film';
 /** Opens a drawing in the form of our own, which `ownWrite.ts` writes. */
 import {
@@ -27,6 +28,7 @@ import { readEntrance } from './entrances';
 import { DiagramError } from './error';
 import { readFilm } from './films';
 import { readFonts } from './fonts';
+import { freed } from './freed';
 import { readMeasures } from './handover';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -242,8 +244,9 @@ const ownPage =
   (value, at) => {
     const unplaced: Unplaced = new Map();
     const way = partsOf(value, at).get<Direction | undefined>('arrange', readWayOn, undefined);
-    const read = soundPage(withLineIds(page(image, unplaced)(value, at), way));
-    return onLayer(placed(read, unplaced, way));
+    const leaning = new Set<ThingId>();
+    const read = soundPage(withLineIds(page(image, unplaced)(value, at), way, leaning));
+    return onLayer(freed(placed(read, unplaced, way), leaning));
   };
 
 /** A thing, and a page, with the pictures in it as they are. */

@@ -11,7 +11,7 @@ A drawing is a text file, `.megu`: JSON with one line for each thing. Edit it as
 
 Change only the lines of what you were asked to change. Keep the ids, and the places that are there: people know the drawing by them, and point at things with them.
 
-To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL.
+To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL. When that text changes, run the same command again: places, colors and comments in the `.megu` stay. So change the text, and not the tables in the drawing.
 
 ## The file
 

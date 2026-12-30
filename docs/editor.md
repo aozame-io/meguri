@@ -687,8 +687,9 @@ all pages without them.
 
 ## The list of shapes
 
-The list has the shapes in ten kinds: general ones, screens, containers, the signs of flowcharts, those of
-UML, entities and their relations, those of BPMN, the devices of a network, arrows, and figures and signs.
+The list has the shapes in fifteen kinds: general ones, screens, containers, the signs of flowcharts, those of
+UML, entities and their relations, those of BPMN, the devices of a network, clouds, Kubernetes, floor plans, circuits,
+value streams, arrows, and figures and signs.
 “On this page” at the top has the shapes that the page uses already, to take one more.
 
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
@@ -772,6 +773,10 @@ A `.drawio` file with icons of AWS, Azure, Google Cloud or Kubernetes shows the 
 the color of the icon, and keeps the name: opened in draw.io again, it has its icons. Icons that have no such picture are
 rectangles. In draw.io a new shape of “Cloud” is a plain box with its text, and one of “Kubernetes” has the icon of
 Kubernetes.
+
+“Floor plan” has walls, doors, windows, stairs and furniture, “Circuit” has resistors, batteries, transistors, logic gates
+and more, and “Value stream” has the signs for steps, stock and how goods are moved. draw.io has shapes with the same names,
+so a `.drawio` file of them shows the same kind of thing there.
 
 The icons of Azure, Google Cloud and Kubernetes are not in meguri. If you may use the official ones, open their files as a list
 of shapes of your own.

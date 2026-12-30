@@ -34,6 +34,9 @@ export const ARROW_NAMES: Readonly<Record<'en' | 'ja' | 'zh', Readonly<Record<st
     boxHollow: 'Hollow square',
     circlePlus: 'Dot with a plus',
     halfCircle: 'Half circle',
+    sysMLPackCont: 'Contained in a package (SysML)',
+    sysMLLost: 'Lost message (SysML)',
+    sysMLFound: 'Found message (SysML)',
     dash: 'Bar',
   },
   ja: {
@@ -70,6 +73,9 @@ export const ARROW_NAMES: Readonly<Record<'en' | 'ja' | 'zh', Readonly<Record<st
     boxHollow: '白抜きの四角',
     circlePlus: 'プラス入りの丸',
     halfCircle: '半円',
+    sysMLPackCont: 'パッケージに含む（SysML）',
+    sysMLLost: '届かないメッセージ（SysML）',
+    sysMLFound: '外から来たメッセージ（SysML）',
     dash: '棒',
   },
   zh: {
@@ -106,6 +112,9 @@ export const ARROW_NAMES: Readonly<Record<'en' | 'ja' | 'zh', Readonly<Record<st
     boxHollow: '空心方块',
     circlePlus: '带加号的圆',
     halfCircle: '半圆',
+    sysMLPackCont: '包含于包（SysML）',
+    sysMLLost: '丢失的消息（SysML）',
+    sysMLFound: '外来的消息（SysML）',
     dash: '竖线',
   },
 };

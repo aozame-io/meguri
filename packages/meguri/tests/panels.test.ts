@@ -214,7 +214,8 @@ describe('the format panel', () => {
 
 describe('the bar', () => {
   test('duplicate, order, delete and the zoom', async () => {
-    const editor = await open({ diagram: pair });
+    // As wide as the bar needs to have all of its buttons
+    const editor = await open({ diagram: pair }, 1200);
     await press(thing('a'), 60, 60);
     await click('Duplicate');
     expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes', 'One']);

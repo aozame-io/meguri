@@ -24,6 +24,7 @@ export const FORM_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FormWords>> = {
     levers: {
       size: 'Measure of the form',
       dx: 'Measure across',
+      dx2: 'Length of the head at the end',
       dy: 'Measure down',
       arrowHead: 'Breadth of the head',
       arrowWidth: 'Breadth of the shaft',
@@ -56,6 +57,7 @@ export const FORM_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FormWords>> = {
     levers: {
       size: '形の寸法',
       dx: '横の寸法',
+      dx2: '先の矢じりの長さ',
       dy: '縦の寸法',
       arrowHead: '矢じりの幅',
       arrowWidth: '軸の太さ',
@@ -88,6 +90,7 @@ export const FORM_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FormWords>> = {
     levers: {
       size: '形状尺寸',
       dx: '横向尺寸',
+      dx2: '末端箭头长度',
       dy: '纵向尺寸',
       arrowHead: '箭头宽度',
       arrowWidth: '箭杆粗细',

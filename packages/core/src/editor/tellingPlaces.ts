@@ -89,13 +89,18 @@ export function inPlace(now: readonly Thing[], before: Keyed, known: Keyed): Thi
   const freshIds = new Set(fresh.map(({ id }) => id));
   const besideIn = (parent: string | undefined): Box[] =>
     [...boxes].flatMap(([id, box]) => (parentOf(id) === parent ? [box] : []));
-  const neighbors = (id: string): ThingId[] =>
-    now.flatMap((thing) => {
-      if (thing.kind !== 'line') return [];
-      const [from, to] = [thing.from.thing, thing.to.thing];
-      return [from === id ? to : undefined, to === id ? from : undefined].flatMap(
-        (one) => one ?? [],
-      );
+  /** A thing and all that it lies in. */
+  const outward = (id: ThingId | undefined): readonly ThingId[] =>
+    id === undefined ? [] : [id, ...outward(laid.get(id)?.parent)];
+  /** The ends of the lines, with what they lie in: a relation joins the columns of two tables. */
+  const joins = now.flatMap((thing) =>
+    thing.kind === 'line' ? [[outward(thing.from.thing), outward(thing.to.thing)] as const] : [],
+  );
+  const neighbors = (id: ThingId): readonly ThingId[] =>
+    joins.flatMap(([from, to]) => {
+      const [isFrom, isTo] = [from.includes(id), to.includes(id)];
+      if (isFrom === isTo) return [];
+      return isFrom ? to : from;
     });
   const place = (shape: Shape): void => {
     const beside = neighbors(shape.id).find((id) => boxes.has(id) && parentOf(id) === shape.parent);

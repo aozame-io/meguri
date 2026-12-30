@@ -4,16 +4,24 @@
  * safe to open.
  */
 import { tidy } from '../canvas/marks';
-import { isInList, withLineLooks, type LineLook } from '../lists';
+import { saysLine, withLineLooks, type LineLook } from '../lists';
 import { TEXT_LOOK, type RichText, type Run } from '../model';
 import { CELL_BREAK, joined, RULE, type Letters } from '../runs';
-import { colorOf } from './color';
+import { colorOf as colorIn } from './color';
 import { ENTITIES } from './entities';
+import { roomAround } from './htmlRoom';
 import { asRows, cellLineOf, CELLS, spanOf } from './htmlTables';
 import { decoded } from './xml';
 
 /** `count` is how many cells a row has so far, and `held` for how many more rows cells reach down into each column. */
-type Open = { tag: string; style: Letters; count: number; span: number; held: Map<number, number> };
+type Open = {
+  tag: string;
+  style: Letters;
+  below: number;
+  count: number;
+  span: number;
+  held: Map<number, number>;
+};
 
 const TOKEN =
   /<!--[\s\S]*?-->|<(?<close>\/?)(?<tag>[a-zA-Z][\w:-]*)(?<attrs>(?:"[^"]*"|'[^']*'|[^>"'])*)>|(?<text>[^<]+|<)/gu;
@@ -24,6 +32,9 @@ const BLOCKS = new Set(
 );
 /** What is inside these is no text for people. */
 const SILENT = new Set(['script', 'style', 'title', 'template', 'noscript']);
+/** Among letters, `inherit` only says what is so anyway. */
+const colorOf = (value: string | undefined) => (value === 'inherit' ? undefined : colorIn(value));
+
 /** `<font size="4">` in pixels. */
 const FONT_SIZES = [10, 13, 16, 18, 24, 32, 48];
 /** From `h1` on, by how much their letters are larger than those around them. */
@@ -115,6 +126,11 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
   /** A point of a list has begun, and nothing stands in it so far. */
   let isBare = false;
   const looks: LineLook[] = [{}];
+  /** Between two blocks is the larger one of the room below the first and above the second. */
+  let room = 0;
+  const keepOff = (by: number): void => {
+    if (!open.some(({ tag }) => CELLS.has(tag))) room = Math.max(room, by);
+  };
   const depthNow = (): number => open.filter(({ tag }) => tag === 'ol' || tag === 'ul').length;
   /** What a line that begins here is: in a point of a list, it goes on below that. */
   const lineLook = (): LineLook =>
@@ -129,6 +145,9 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       runs.push({ text: lineBreak() });
       looks.push(lineLook());
     }
+    if (room > 0 && (isOwed || isLineEmpty))
+      looks[looks.length - 1] = { ...looks.at(-1), above: room };
+    if (text !== '') room = 0;
     isOwed = false;
     runs.push(open.reduce<Run>((run, { style }) => Object.assign(run, said(style)), { text }));
     const last = runs.at(-1);
@@ -140,7 +159,9 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
     write('');
     const last = open.findLast(({ tag }) => tag === 'ol' || tag === 'ul');
     const depth = depthNow() - 1;
+    const above = looks.at(-1)?.above;
     looks[looks.length - 1] = {
+      ...(above === undefined ? {} : { above }),
       list: last?.tag === 'ol' ? 'number' : 'dot',
       ...(depth > 0 ? { depth } : {}),
     };
@@ -199,6 +220,7 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       if (tag === 'tr' && ended !== undefined && ended.count > 0) passHeld(ended);
       const [closed] = at === -1 ? [] : open.splice(at);
       if (BLOCKS.has(tag)) block();
+      if (closed !== undefined) keepOff(closed.below);
       if (CELLS.has(tag)) {
         // What is a block of its own in a cell ends no line of the text
         const isEmpty = isLineEmpty && !isOwed;
@@ -222,6 +244,8 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       const row = CELLS.has(tag) ? open.findLast((one) => one.tag === 'tr') : undefined;
       const attrs = groups['attrs'] ?? '';
       const style = styleOf(tag, attrs, sizeNow());
+      const { above, below } = roomAround(tag, attrs, style.size ?? sizeNow(), depthNow());
+      keepOff(above);
       if (row !== undefined) {
         passHeld(row);
         // The break after the row before is written even when this cell is empty
@@ -237,13 +261,18 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
         Array.from({ length: span }).forEach((_, i) => {
           held?.set(row.count - 1 + i, down);
         });
-      open.push({ tag, style, count: 0, span, held: new Map() });
+      open.push({ tag, style, below, count: 0, span, held: new Map() });
       if (tag === 'li') beginPoint();
     }
   });
   const rows = asRows(joined(runs), looks);
   const text = withoutLastBreak(rows.text, rows.looks.at(-1)?.list !== undefined);
-  return rows.looks.some(isInList) ? withLineLooks(text, rows.looks) : text;
+  const last = rows.looks.at(-1);
+  const all =
+    room === 0 || last === undefined
+      ? rows.looks
+      : [...rows.looks.slice(0, -1), { ...last, below: room }];
+  return all.some(saysLine) ? withLineLooks(text, all) : text;
 }
 
 /** A `<br>` at the very end is how an editor holds an empty line open, and is not seen. An empty point of a list is. */
