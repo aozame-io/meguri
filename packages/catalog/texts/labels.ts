@@ -101,6 +101,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Relation Of Tables': 'テーブルどうしのリレーション',
     'Tables And Sql': 'テーブルと SQL',
     'Sql Of Drawn Tables': '描いたテーブルの SQL',
+    'Meaning Of A Drawing': '自由な図に意味を付ける',
     'Begin With A Text': 'テキストから始める',
     'Sheets And Background': '用紙と背景',
     'Between Two': '2 つの間に入れる',

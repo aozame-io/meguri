@@ -2,11 +2,13 @@
 import type { DatabaseProblem, SheetTitles } from '@meguri-dev/core/internal';
 
 import { COLUMN_WORDS, type ColumnWords } from './columnWords';
+import { MEANING_WORDS, type MeaningWords } from './meaningWords';
 import { RELATION_WORDS, type RelationWords } from './relationWords';
 
 /** The names of the table and of the column that it is about. */
 type Said = (table: string, column: string) => string;
 export type DataTableWords = ColumnWords &
+  MeaningWords &
   RelationWords & {
     addTable: string;
     /** What stands in the panel where only tables come to the page, while none is chosen. */
@@ -57,6 +59,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   en: {
     ...COLUMN_WORDS.en,
     ...RELATION_WORDS.en,
+    ...MEANING_WORDS.en,
     addTable: 'Add a table',
     addTableHint:
       'Choose a table to change its columns here. To make a relation, drag one of the arrows beside it to the table that refers to it.',
@@ -135,6 +138,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   ja: {
     ...COLUMN_WORDS.ja,
     ...RELATION_WORDS.ja,
+    ...MEANING_WORDS.ja,
     addTable: 'テーブルを追加',
     addTableHint:
       'テーブルを選ぶと、ここで列を直せます。リレーションは、選んだテーブルの横の矢印を、参照する側のテーブルまでドラッグします。',
@@ -205,6 +209,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   zh: {
     ...COLUMN_WORDS.zh,
     ...RELATION_WORDS.zh,
+    ...MEANING_WORDS.zh,
     addTable: '添加表',
     addTableHint:
       '选中一张表后，可以在这里修改它的列。要建立关系，请把所选表旁边的箭头拖到引用它的表上。',

@@ -23,4 +23,7 @@ export const DATA_DOINGS: Readonly<Record<string, Doing>> = {
   addReference: (told, { pick }) =>
     roomy(told) &&
     told.commands.addReference(pick(told.commands.dataTable()?.tables ?? [])?.id ?? ''),
+  makeTables: (told) => roomy(told) && told.commands.makeTables(),
+  free: ({ commands }) => commands.free(),
+  turnRelation: ({ commands }) => commands.turnRelation(),
 };

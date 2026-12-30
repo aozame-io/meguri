@@ -1586,6 +1586,32 @@ export const listOf = (diagram: Diagram): string[] =>
   );
 ```
 
+### Tables from a free drawing
+
+You can draw first and decide later what it means. Write the name of the table in a box, and a column in each line below it, such as `id bigint`,
+`mail (UK)` or only `name`. Then choose the box and press “Make a database table” in the format panel, or in the menu of the drawing. Texts that
+lie on a box, one below the other, are read as well. A column that is called `id` becomes the primary key, and a box with only a name gets one.
+
+- Lines between the boxes become relations. With only a line chosen, “Make a relation of tables” makes tables of the boxes at its ends too.
+- Many of the table that the line goes to belong to one of the other, and it gets the column for that. When one of them has the column
+  already (`user_id` for `users`), it is that one that refers. `1:N`, `N:1`, `1:1` or `N:M` on the line says it as well, and “Refer the other way” turns it around.
+- Several things can be chosen at once. Notes stay as they are, and so does a box that has other boxes in it.
+- Tables can be moved as before, and can stand among all other shapes.
+
+“Back to a free drawing” makes them the shapes and lines that they were, with what you have changed since. The file keeps how they were, so this
+works after it was saved, too.
+
+Who writes a `.megu` file without the editor, such as an AI, needs no more than `means`. `readDiagram` makes the table or the relation of it:
+
+```json
+{ "kind": "shape", "id": "users", "parent": "layer", "shape": "rectangle", "box": [0, 0, 160, 80],
+  "text": "users\nid bigint\nmail text", "means": { "as": "table" } },
+{ "kind": "line", "id": "has", "parent": "layer", "from": { "thing": "users" }, "to": { "thing": "orders" },
+  "means": { "as": "relation" } }
+```
+
+Leave out `was`, which holds how a thing was before. In a `.drawio` file, `meguriMeans=table` in the style says the same.
+
 ### Only tables
 
 With `only="database"` an app has nothing but tables drawn, and only what they need: a button that adds a table, the relations, SQL beside the drawing (“Edit as SQL”), and the check of the

@@ -8,6 +8,7 @@ import { freeName, newRow, widened, withKey, withRows, withSign, written } from 
 import type { Editor } from './editor';
 import { patched, removed } from './edits';
 import { isGroup, refitted } from './groups';
+import { meaningCommands } from './meaning';
 import { referring } from './referring';
 import { relating } from './relating';
 
@@ -74,10 +75,15 @@ export function dataTableCommands(
   };
   const wide = (page: Page, id: string): Page => widened(page, id, editor.measure);
 
-  const { lineTo, withReference, ...toRefer } = referring(editor, { ...adding, database, edit });
+  const { lineTo, withReference, waiting, ...toRefer } = referring(editor, {
+    ...adding,
+    database,
+    edit,
+  });
   const { show } = adding;
   return {
     ...toRefer,
+    ...meaningCommands(editor, { withReference, waiting }),
     ...relating(editor, { database, chosen: inHand, edit, wide, lineTo }),
     /** The table that is chosen, or that the chosen column is in. */
     dataTable: chosen,

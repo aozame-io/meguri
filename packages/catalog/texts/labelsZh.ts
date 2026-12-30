@@ -71,6 +71,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Relation Of Tables': '表之间的关系',
   'Tables And Sql': '表与 SQL',
   'Sql Of Drawn Tables': '手绘表的 SQL',
+  'Meaning Of A Drawing': '为自由绘制的图赋予含义',
   'Begin With A Text': '从文本开始',
   'Details Of The Form': '形状调整',
   'Sheets And Background': '纸张与背景',
