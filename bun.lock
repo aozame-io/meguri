@@ -30,9 +30,9 @@
       "devDependencies": {
         "@meguri-dev/aws-icons": "workspace:*",
         "@meguri-dev/project": "workspace:*",
-        "@najimu/icons": "0.2.1-alpha.5",
-        "@najimu/theme": "0.2.1-alpha.5",
-        "@najimu/ui": "0.2.1-alpha.5",
+        "@najimu/icons": "0.2.1-alpha.6",
+        "@najimu/theme": "0.2.1-alpha.6",
+        "@najimu/ui": "0.2.1-alpha.6",
         "@okeru/pwa": "0.1.1",
         "@okeru/webview": "0.1.1",
         "mathjax-full": "3.2.2",
@@ -54,8 +54,8 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/aws-icons": "workspace:*",
-        "@najimu/theme": "0.2.1-alpha.5",
-        "@najimu/ui": "0.2.1-alpha.5",
+        "@najimu/theme": "0.2.1-alpha.6",
+        "@najimu/ui": "0.2.1-alpha.6",
         "@soroe/addon-a11y": "0.1.0-beta.4",
         "@soroe/soroe": "0.1.0-beta.4",
         "meguri": "workspace:*",
@@ -97,7 +97,7 @@
       "name": "@meguri-dev/demo",
       "version": "0.0.0",
       "devDependencies": {
-        "@najimu/ui": "0.2.1-alpha.5",
+        "@najimu/ui": "0.2.1-alpha.6",
         "meguri": "workspace:*",
         "preact": "11.3.0",
       },
@@ -110,8 +110,8 @@
         "marked": "^18.4.4",
       },
       "devDependencies": {
-        "@najimu/icons": "0.2.1-alpha.5",
-        "@najimu/ui": "0.2.1-alpha.5",
+        "@najimu/icons": "0.2.1-alpha.6",
+        "@najimu/ui": "0.2.1-alpha.6",
         "preact": "11.3.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -122,7 +122,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/core": "workspace:*",
-        "@najimu/ui": "0.2.1-alpha.5",
+        "@najimu/ui": "0.2.1-alpha.6",
         "preact": "11.3.0",
         "valibot": "1.6.0",
       },
@@ -140,7 +140,7 @@
         "preact": "^11.3.0",
       },
       "devDependencies": {
-        "@najimu/ui": "0.2.1-alpha.5",
+        "@najimu/ui": "0.2.1-alpha.6",
         "@soroe/soroe": "0.1.0-beta.4",
       },
       "peerDependencies": {
@@ -151,7 +151,7 @@
       "name": "@meguri-dev/site",
       "version": "0.0.0",
       "devDependencies": {
-        "@najimu/theme": "0.2.1-alpha.5",
+        "@najimu/theme": "0.2.1-alpha.6",
         "vitepress": "2.0.0-alpha.21",
         "vue": "3.5.48",
       },
@@ -229,13 +229,13 @@
 
     "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
 
-    "@najimu/core": ["@najimu/core@0.2.1-alpha.5", "", { "dependencies": { "@najimu/theme": "0.2.1-alpha.5" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-BrZfvSgpN00oqP/oDcXgPRvu9vIB8SpUwY581INrZ0J/WYJdcWuXnQlAGaVvwsRmojZ3Wh1gFAchcqLclxJjPQ=="],
+    "@najimu/core": ["@najimu/core@0.2.1-alpha.6", "", { "dependencies": { "@najimu/theme": "0.2.1-alpha.6" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-n1kFmxC7z52plgmRSRaBf/UzYfAFah+yI/YcLBvZG1fp/EYEy4tXc5n1eSrfvOyPiQXq+n2nPx3gS3cjhGB5EQ=="],
 
-    "@najimu/icons": ["@najimu/icons@0.2.1-alpha.5", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-Ac8E1/ACI+19MDCyUhDbVhvfDJDd2dhMJXZJ9f86Rc3HwYUqSmpTbiHi6IqM71IVEDU014JkkEvfOBZzGQVi7w=="],
+    "@najimu/icons": ["@najimu/icons@0.2.1-alpha.6", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-ieV8sfph/779h5ftTbyWR0+W4PNg6EwyrhqxdfBKFiNUmXjcubaT2ffvSJ9NplVDFgYZkbj09HWTjlWHnVldnw=="],
 
-    "@najimu/theme": ["@najimu/theme@0.2.1-alpha.5", "", {}, "sha512-iYmVQkVAqCaAGfFLt1LUd/Nd87GkgYTnJlL+GbVab+txjLUg2PU+/57tdbwix5MUdB63myqpd++183zN8P3r2Q=="],
+    "@najimu/theme": ["@najimu/theme@0.2.1-alpha.6", "", {}, "sha512-EB5qSBbMGQonfRKW4EtTKj/zC00ZQA8kE986mWkipLziqoJ09z4ulFEgOthzZdYXeF/T+0TZWYNKId8xB1RqWw=="],
 
-    "@najimu/ui": ["@najimu/ui@0.2.1-alpha.5", "", { "dependencies": { "@najimu/core": "0.2.1-alpha.5", "@najimu/theme": "0.2.1-alpha.5" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-xggHq3RFtMZWlSs4K4O+73fMKX+LUMpS3SGTrpcl81m6sWenp4VaJ/KMq/iFxH+6rXRxLwBkDKMd61cvP5sOgg=="],
+    "@najimu/ui": ["@najimu/ui@0.2.1-alpha.6", "", { "dependencies": { "@najimu/core": "0.2.1-alpha.6", "@najimu/theme": "0.2.1-alpha.6" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-rcAYWwPGzCDSmKCivMCGfiDrCrei1DiTcNk38Zxx1SIqpPxC0B5nI+p/IDFxylfypihSGyeTeeTvCs8MP2uIKQ=="],
 
     "@napi-rs/canvas": ["@napi-rs/canvas@1.2.1", "", { "optionalDependencies": { "@napi-rs/canvas-android-arm64": "1.2.1", "@napi-rs/canvas-darwin-arm64": "1.2.1", "@napi-rs/canvas-darwin-x64": "1.2.1", "@napi-rs/canvas-linux-arm-gnueabihf": "1.2.1", "@napi-rs/canvas-linux-arm64-gnu": "1.2.1", "@napi-rs/canvas-linux-arm64-musl": "1.2.1", "@napi-rs/canvas-linux-riscv64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-musl": "1.2.1", "@napi-rs/canvas-win32-arm64-msvc": "1.2.1", "@napi-rs/canvas-win32-x64-msvc": "1.2.1" } }, "sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA=="],
 
