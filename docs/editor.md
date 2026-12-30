@@ -1600,7 +1600,10 @@ A style is a color, a text or a length with a name. Use it in many places, chang
 - Choose a shape, and press the plus sign under “Styles” in the format panel to make a style of its fill, its line, the
   color of its text, or its text. A style of a text has the font, its size, and whether it is bold, italic, underlined or
   struck through. Its name can be typed at once.
-- A length is for the gap and the padding of a frame that lays out what is in it, and for the corner radius of a shape. Chosen
+- A length is for the width, the height, the corner radius, the line width and the opacity (in percent) of a shape, and for
+  the gap and the padding of a frame that lays out what is in it. Point at the field of the number: the “#” button offers
+  the lengths with a name, or makes one of the number. Another number lets go of it. A width or a height that goes by the
+  content or by what is around has no such button. Chosen
   under “Words” of a shape, its number is the text. Let
   all cards go by one length, and change the room in them in one place.
 - Choose other things, and choose the style in the same place.

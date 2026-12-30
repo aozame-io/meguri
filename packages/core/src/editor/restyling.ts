@@ -118,8 +118,7 @@ function restyled(thing: Thing, was: Styles, is: Styles): Thing {
     if (isLength(part)) {
       const [before, now] = [lengthIn(was, id), lengthIn(is, id)];
       if (now === undefined) return;
-      if (before !== now && before === lengthOf(next, part) && next.kind === 'shape')
-        next = lengthened(next, part, now);
+      if (before !== now && before === lengthOf(next, part)) next = lengthened(next, part, now);
       if (lengthOf(next, part) === now) styled[part] = id;
       return;
     }

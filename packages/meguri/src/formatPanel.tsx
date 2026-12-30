@@ -168,7 +168,7 @@ export function FormatPanel({
       {single === undefined ? null : isText ? (
         <OnLinePart {...some} shape={single} />
       ) : (
-        <PlacePart {...some} narrow={narrow} shape={single} />
+        <PlacePart {...some} commands={commands} narrow={narrow} shape={single} />
       )}
       {line === undefined || commands.relation() === undefined ? null : (
         <RelationPart
@@ -189,7 +189,9 @@ export function FormatPanel({
         words={words}
       />
       <LayoutPart editor={editor} commands={commands} words={words} />
-      {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
+      {shape === undefined || isCell ? null : (
+        <StackPart {...some} commands={commands} shape={shape} />
+      )}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
       {shape === undefined ? null : <RepeatPart {...some} commands={commands} shape={shape} />}
       {shape === undefined ? null : <TiltPart {...some} shape={shape} />}

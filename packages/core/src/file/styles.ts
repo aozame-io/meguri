@@ -181,6 +181,10 @@ const KEYS = {
   across: 'meguriAcrossStyle',
   down: 'meguriDownStyle',
   radius: 'meguriRadiusStyle',
+  width: 'meguriWidthStyle',
+  height: 'meguriHeightStyle',
+  strokeWidth: 'meguriStrokeWidthStyle',
+  opacity: 'meguriOpacityStyle',
   words: 'meguriWords',
   shown: 'meguriShown',
 } as const;
