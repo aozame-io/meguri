@@ -33,7 +33,7 @@ async function filesOf(folder: string): Promise<readonly ProjectFile[]> {
     .map(({ parentPath, name }) => relative(folder, join(parentPath, name)).split(sep).join('/'))
     .filter((path) => !/(?:^|\/)(?:\.|node_modules\/)/u.test(path))
     .toSorted();
-  if (!paths.includes(PROJECT_FILE))
+  if (!paths.some((path) => path.normalize('NFC') === PROJECT_FILE))
     throw new ToldError(
       `${folder} has no ${PROJECT_FILE}. Begin a project with: project new ${folder} <name>`,
     );
@@ -43,11 +43,13 @@ async function filesOf(folder: string): Promise<readonly ProjectFile[]> {
     );
   return Promise.all(
     paths.map(async (path) => {
-      if (!isRead(path)) return { path, text: '' };
+      // A Mac may give the letters of a name in parts
+      const name = path.normalize('NFC');
+      if (!isRead(path)) return { path: name, text: '' };
       const file = join(folder, path);
       const { size } = await stat(file);
       if (size > MOST.file) throw new ToldError(`${path} is too large`);
-      return { path, text: decoded(await readFile(file)) };
+      return { path: name, text: decoded(await readFile(file)) };
     }),
   );
 }

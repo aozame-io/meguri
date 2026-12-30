@@ -1,6 +1,7 @@
 /** What the files of a project say: the things in them that have a number, and which others they come from. */
 import { dayIn } from './days';
 import { rowsOf, type Row } from './table';
+import { narrow } from './wide';
 
 export type ProjectFile = { readonly path: string; readonly text: string };
 
@@ -13,10 +14,8 @@ const NUMBER = new RegExp(
   String.raw`(?<![\w-])(?<kind>${KINDS.join('|')})-\d+(?:-\d+)*(?![\w-])`,
   'gu',
 );
-/** The numbers in a text. Those that were typed with wide letters count too. */
-const numbersIn = (text: string): readonly string[] => [
-  ...new Set(text.normalize('NFKC').match(NUMBER)),
-];
+/** The numbers in a text. */
+const numbersIn = (text: string): readonly string[] => [...new Set(narrow(text).match(NUMBER))];
 const kindOf = (id: string): Kind | undefined => KINDS.find((kind) => id.startsWith(`${kind}-`));
 
 export type Item = {
@@ -53,7 +52,7 @@ function itemsInTable({ path, text }: ProjectFile): readonly Item[] {
 /** Hints and code say nothing about the project. Their lines stay, so that the others keep their places. */
 const ASIDE = /<!--[\s\S]*?-->|^(?<fence>`{3,}|~{3,})[\s\S]*?^\k<fence>[^\S\n]*$/gmu;
 const HEADING = /^(?<marks>#{1,6})\s+(?<title>.*?)\s*#*$/u;
-const SOURCE = /^\s*(?:[-*]\s+)?\**元\**\s*[:：]\**(?<said>.*)$/u;
+const SAID = /^\s*(?:[-*]\s+)?\**(?<word>元|状態)\**\s*[:：]\**\s*(?<said>.*?)\s*$/u;
 
 function itemsInWords({ path, text }: ProjectFile): readonly Item[] {
   const lines = text
@@ -68,7 +67,7 @@ function itemsInWords({ path, text }: ProjectFile): readonly Item[] {
     const heading = HEADING.exec(said)?.groups;
     if (heading !== undefined) {
       const { marks = '', title = '' } = heading;
-      const clean = title.normalize('NFKC');
+      const clean = narrow(title);
       const [id] = numbersIn(clean);
       const kind = id === undefined || !clean.startsWith(id) ? undefined : kindOf(id);
       if (id !== undefined && kind !== undefined) {
@@ -81,9 +80,12 @@ function itemsInWords({ path, text }: ProjectFile): readonly Item[] {
       return;
     }
     const last = items.at(-1);
-    const source = SOURCE.exec(said)?.groups?.['said'];
-    if (!open || last === undefined || source === undefined) return;
-    items[items.length - 1] = { ...last, from: [...last.from, ...numbersIn(source)] };
+    const { word, said: about = '' } = SAID.exec(said)?.groups ?? {};
+    if (!open || last === undefined || word === undefined) return;
+    items[items.length - 1] =
+      word === '元'
+        ? { ...last, from: [...last.from, ...numbersIn(about)] }
+        : { ...last, isDropped: DROPPED.has(about) };
   });
   return items;
 }
@@ -106,7 +108,7 @@ const RESULTS: ReadonlyMap<string, Result> = new Map([
 ]);
 /** What came of a test. Nothing for a word that is none of ours. */
 export const resultOf = ({ row }: Item): Result | undefined =>
-  RESULTS.get((row?.at('結果') ?? '').normalize('NFKC').toUpperCase());
+  RESULTS.get(narrow(row?.at('結果') ?? '').toUpperCase());
 
 const SETTLED = new Set(['完了', '確認済み', '対応不要', ...DROPPED]);
 /** Whether nothing is left to do about a finding of a review, or an issue. */
@@ -129,7 +131,7 @@ export type Task = {
 export function taskOf(item: Item): Task {
   const at = (column: string): string => item.row?.at(column) ?? '';
   const ended = dayIn(at('実績終了'));
-  const said = Number(at('進み').normalize('NFKC').replace('%', ''));
+  const said = Number(narrow(at('進み')).replace('%', ''));
   const part = Number.isFinite(said) ? Math.min(Math.max(said / 100, 0), 1) : 0;
   return {
     item,

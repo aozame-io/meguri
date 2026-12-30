@@ -144,6 +144,36 @@ describe('what begins a move, and how it goes', () => {
     await choose(0, 'push');
     expect(wayIn(editor).passage).toEqual({ as: 'push', time: 300, ease: 'spring' });
   });
+  test("the speed can be a curve or a spring of one's own", async () => {
+    const editor = await opened();
+    await choose(0, 'over');
+    const ease = (): unknown => wayIn(editor).passage?.ease;
+    const curves = (): number => all(`${section} svg[aria-label="Curve of the speed"]`).length;
+    expect(curves()).toBe(0);
+    // One's own begins where the last one was
+    await chooseIn('Speed', 'even');
+    await chooseIn('Speed', 'curve');
+    expect(ease()).toMatch(/^curve_/u);
+    expect(curves()).toBe(1);
+    await type('Point 1, time', '0.4');
+    await type('Point 1, way', '-9');
+    await type('Point 2, time', '7');
+    await type('Point 2, way', '1.55');
+    expect(ease()).toBe('curve_0.4_-2_1_1.55');
+    await chooseIn('Speed', 'quick');
+    expect(ease()).toBe('bounce_0.4');
+    await type('Bounce', '55');
+    expect(ease()).toBe('bounce_0.55');
+    expect([field('Bounce').value, rowOf('Speed')?.querySelector('select')?.value]).toEqual([
+      '55',
+      'bounce',
+    ]);
+    await chooseIn('Speed', 'back');
+    expect(ease()).toBe('curve_0.36_0_0.66_-0.56');
+    await chooseIn('Speed', 'out');
+    expect(ease()).toBeUndefined();
+    expect(curves()).toBe(0);
+  });
   test('a menu can stand under what is pressed; a screen that pushes has only sides', async () => {
     await opened();
     await choose(0, 'over');

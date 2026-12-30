@@ -36,7 +36,7 @@ export function rowsOf(source: string): readonly Row[] {
 }
 
 const cellText = (text: string): string =>
-  /[",\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  /[",\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 /** A table as a file. Excel only takes it for UTF-8 with the sign at its beginning. */
 export function tableText(rows: readonly (readonly string[])[]): string {
   return `\uFEFF${rows.map((row) => `${row.map(cellText).join(',')}\n`).join('')}`;
