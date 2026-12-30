@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
-import { newDiagram } from '../../core/src/model';
+import { newDiagram, type Diagram } from '../../core/src/model';
 import type { DiagramEditorProps } from '../src/diagramEditorProps';
 import { clear, click, key, open, textsOf } from './editorStage';
 
@@ -121,8 +121,7 @@ test('a diagram is drawn on its page, and what is drawn is in the text', async (
 });
 test('a file with nothing in it is begun', async () => {
   const editor = await open({ defaultDiagram: await readDiagram('', { name: 'a.md' }) });
-  await waitFor(() => page().textContent.includes('Begin to write'));
-  await click('Begin to write');
+  await waitFor(isWriting);
   await type('# New');
   await key('Escape');
   expect(writeDiagram(editor.now())).toBe('# New\n');
@@ -138,4 +137,11 @@ test('a drawing that is in no text has no such page', async () => {
   await open({ defaultDiagram: newDiagram('One') });
   expect(all('article')).toHaveLength(0);
   expect(all('input[type="radio"][value="text"]')).toHaveLength(0);
+});
+test('an empty drawing becomes a text, and the first letter needs no press before it', async () => {
+  const seen: Diagram[] = [];
+  await open({ defaultDiagram: newDiagram('One'), onChange: (next) => void seen.push(next) });
+  await click('Write a document (Markdown)');
+  await waitFor(() => document.activeElement?.tagName === 'TEXTAREA');
+  expect(seen.at(-1)?.format).toBe('md');
 });
