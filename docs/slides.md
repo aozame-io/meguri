@@ -4,106 +4,105 @@ Make a talk of a text or of single slides, show it, and take it to PowerPoint. A
 
 ## Slides
 
-“Make slides” in the File menu or on an empty drawing opens a window for [the text of the talk](#a-talk-as-a-text).
-“Begin with an empty slide” there makes the page a slide of 16 to 9. The panel on the left gets a list of all slides. An
-empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slides come after it.
+Press “Make slides” in the File menu or on an empty drawing. There are two ways to begin:
 
-- The plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title,
-  one sentence, or a blank slide. The new slide comes after the one that is shown, with its size and background.
-- Drag a slide in the list to put it elsewhere. With the keyboard, the up and down arrows show the slide before or after,
-  with Alt they move it, and Delete removes it.
-- Press an empty place twice to write there. What an empty place says is only in the editor, not in pictures, on paper or
-  while presenting.
-- With nothing chosen, “Slide” in the panel on the right has the size (16 to 9 or 4 to 3, for all slides) and “Change the
-  layout”. Another layout keeps the texts that are written, also those it has no place for.
-- “Theme” has six sets of colors and fonts for all slides. The paper, the titles, the texts and the shapes that are added go
-  by it, and what got another color or font by hand keeps it. The fonts are below the themes. The colors are
-  [styles](design.md#styles) of the drawing: change one there, and all slides follow.
-- Things can [come up one after the other](#things-that-come-up) while the slide is shown.
-- What is dragged lines up with the edges and the middle of the slide too.
+- **From a text**: write your talk over [the one in the window](#a-talk-as-a-text).
+- **Slide by slide**: press “Begin with an empty slide”.
 
-A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
-`.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+The panel on the left gets a list of all slides. A drawing that was there already keeps its page.
+
+### Adding, ordering and writing
+
+- **Add one**: the plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title, one sentence, or a blank slide.
+- **Change the order**: drag a slide in the list.
+- **Write**: press an empty place twice. What an empty place says is not in pictures, on paper or while presenting.
+- **Change the layout or the size**: with nothing chosen, use “Slide” in the panel on the right. The size is 16 to 9 or 4 to 3. Another layout keeps the texts that are written.
+
+### Colors and fonts
+
+“Theme” in the panel on the right has six sets of colors and fonts for all slides. What got another color or font by hand keeps it.
+
+The colors are [styles](design.md#styles) of the drawing. Change one there, and all slides follow.
 
 ### A talk as a text
 
-The window begins with a talk that asks others to decide something: what is wrong, what could be done, how that would look,
-and what is to be decided. Write yours over it, in Markdown.
+The window begins with a talk that asks others to decide something: what is wrong, what could be done, how that would look, and what is to be decided. Write yours over it, in Markdown.
 
-- Three dashes on a line of their own begin the next slide. In a text without them, each heading does.
-- A slide is laid out by what is on it. A heading `#` with a line or two is a title slide, `###` headings stand beside each other
-  as columns, and one sentence alone is written large. Letters are as large as there is room.
-- Tables become tables, and blocks of `mermaid`, `plantuml` and `sql` become shapes, all of which can be edited.
-- `![](#Page-1)` shows [a page of the drawing](#a-diagram-on-a-slide). `<!-- … -->` is a note for the speaker.
-- `theme: night` and `size: 4:3` between two lines of dashes at the very top choose the theme and the size.
+- **Begin the next slide**: put three dashes on a line of their own. In a text without them, each heading begins one.
+- **Choose a layout**: it goes by what is on the slide. A heading `#` with a line or two is a title slide, `###` headings stand beside each other as columns, and one sentence alone is written large.
+- **Tables and diagrams**: tables become tables, and blocks of `mermaid`, `plantuml` and `sql` become shapes. All of them can be edited.
+- **Show a page of the drawing**: write `![](#Page-1)`.
+- **Notes for the speaker**: write `<!-- … -->`.
+- **Theme and size**: write `theme: night` or `size: 4:3` between two lines of dashes at the very top.
 
 An AI makes slides of the same text in [a file](./ai.md#slides), and there they follow the text.
 
 ### A diagram on a slide
 
-A slide can show a page of the same drawing: with nothing chosen, press the plus button at “Show a page of this
-drawing” in the panel on the right, and choose the page. It is drawn anew when that page is changed, so the plan in the talk is the plan as it is now. With it chosen, “Open
-the page” in the panel leads there.
+A slide can show another page of the same drawing. It is drawn anew when that page is changed, so the plan in your talk is always the plan as it is now.
 
-- While you present, only the slides follow each other, and the pages with the diagrams are left out.
-- “Print or save as PDF…” leaves these pages out as well (“All but diagrams” at “Pages”). To hand them out too, choose “All pages” there.
-- If the page is deleted, the last picture of it stays on the slide.
+With nothing chosen, press the plus button at “Show a page of this drawing” in the panel on the right, and choose the page. To change the diagram, choose it on the slide and press “Open the page”.
 
-Tables, charts and diagrams that you add to a slide with only a title or an empty text take the free place on it, with letters
-that can be read from the last row.
+Only the slides are shown and printed. To hand out the pages with the diagrams too, choose “All pages” at “Pages” in “Print or save as PDF…”.
 
 ### Things that come up
 
-Choose something on a slide, and say under “Coming up” in the panel how it comes: it appears, fades in, or rises. While
-the slide is shown, each press brings the next turn, and the next slide follows after the last one. A step back takes the
-last turn away again.
+Choose something on a slide, and say under “Coming up” in the panel how it comes: it appears, fades in, or rises. While you present, each press brings the next one.
 
-- What you choose together comes together. The arrows let a turn come earlier or later, and “Together with others” puts
-  the chosen things into the turn before.
-- What lies in a container or a group comes with it, and a line with the last of the shapes that it is tied to.
-- With nothing chosen, the panel lists the turns of the slide. Press one to choose what comes in it.
-- While you edit, in pictures and on paper, everything is there. For readers who ask their system for less motion, things
-  appear at once.
+- **Bring several together**: choose them together. “Together with others” joins them later.
+- **Change the order**: press the arrows.
+- **See the order**: with nothing chosen, the panel lists it.
 
 ### Files for PowerPoint
 
-With slides, the File menu also has “Download PowerPoint (.pptx)”. Shapes, texts, tables, charts, pictures, links and speaker notes
-stay what they are there: you can change a text, move a shape, and a line follows the shapes that it is tied to. Titles and
-texts sit in the layouts of the file, and its colors and fonts are those of the theme.
+Download the drawing as PowerPoint (.pptx) from the File menu. Shapes, texts, tables, charts, pictures, links and speaker notes can be changed in PowerPoint too, and a line follows the shapes that it is tied to.
 
-- Formulas, components of a catalog and frames that cut off what sticks out become pictures, since PowerPoint has nothing
-  like them. A picture of a component
-  shows its frame and its name.
-- A chart opens its numbers in Excel with “Edit Data”. One that is turned or drawn as if by hand becomes a picture.
-- A shape or a line that PowerPoint does not know becomes a free form in the same look. Its outline can be changed, but a
-  line of that kind does not follow a shape.
-- Things that [come up](#things-that-come-up) do so there too. A part of a group that would come by itself is there at once.
-- What flows along a line stands still, and PowerPoint takes its own fonts for those that a computer does not have, so a line of text can
-  break at another word.
-- A page of the drawing that is no slide comes as a slide too, made smaller where it has to be. One that [a slide
-  shows](#a-diagram-on-a-slide) is only there, as a picture.
+What PowerPoint does not have is replaced by something that looks the same. The [fine points](#in-powerpoint) say how.
 
 ## Presenting the pages
 
-“Present the pages” in the File menu shows the page over all of the window, without the grid and the panels, and as large
-as there is room. With slides, the button “Present” in the bar does the same. The button there fills the screen too, where the browser can do that.
+“Present the pages” in the File menu shows the page over all of the window. With slides, the button “Present” in the bar does the same. Another button fills the whole screen.
 
-- The right arrow, Page Down and Space go on to the next page, the left arrow, Page Up and Shift+Space back. Home and End
-  go to the first and the last. Esc ends it.
-- A shape with a link to a page leads there with a press. With the keyboard, Enter chooses the first
-  shape and Tab the next, and Enter on the one with the link goes there.
-- The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
+| To do this              | Do this                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| Go on                   | The right arrow, Page Down or Space. On a slide, a click or a swipe too              |
+| Go back                 | The left arrow, Page Up or Shift+Space                                               |
+| Go to the first or last | Home, End                                                                            |
+| Zoom and move           | The wheel or two fingers zoom, and a drag moves the drawing. A slide cannot be moved |
+| Follow a link           | Press the shape with the link                                                        |
+| End it                  | Esc                                                                                  |
 
-A page can also move by itself when it comes. With nothing chosen, add steps under “When the page opens” in the format panel:
-hide everything, show one shape after the other, make one stand out or go to it, with the same steps as those of
-a link. “Try it” below them presents the page, and Esc brings you back. They begin again at the end unless you take that away. Who asked the system for less motion sees them once, without the
-fading. In a `.drawio` file they are the animation of the page, as diagrams.net has it, and so they are read from there.
+### Speaker view
 
-A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
-Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
+“Speaker view” opens a window of its own with the page, the next one, your notes and the time. Leave it on your screen, and put the slides on the one that the others see. You can turn the pages in either.
 
-“Speaker view” opens a window of its own with the page, the next one, your notes and the time. Leave it on your screen, put the
-slides on the one that the others see, and turn the pages in either. Write the notes under “Speaker notes” in the panel on
-the right, while nothing on the slide is chosen.
+Write the notes under “Speaker notes” in the panel on the right, while nothing on the slide is chosen.
 
-It shows the drawing as it was when it began.
+### Drawings that move when their page opens
+
+To show a plan piece by piece, for example, a page can move by itself when it comes. With nothing chosen, add steps under “When the page opens” in the format panel: hide everything, show one shape after the other, make one stand out, or go to it. “Try it” shows how it looks.
+
+The steps begin again at the end, unless you take that away.
+
+## Fine points
+
+### Slides and presenting
+
+- A picture, a printed page and a PDF have exactly the size of the slide. Slides stay white in the dark theme.
+- While you edit, in pictures and on paper, everything that comes up is there from the start.
+- What lies in a container or a group comes up with it, and a line with the last of the shapes that it is tied to.
+- If the page of a diagram is deleted, the last picture of it stays on the slide.
+- Tables, charts and diagrams that you add to a slide with only a title or an empty text take the free place on it.
+- A talk shows the drawing as it was when it began. What lies beside a slide is not seen.
+- Who asked the system for less motion does not see things fade or move.
+- To follow a link with the keyboard, choose the first shape with Enter and the next with Tab, and press Enter on the one with the link.
+- In a `.drawio` file a slide is a page with paper of its size, and “When the page opens” is the animation of the page that draw.io has.
+
+### In PowerPoint
+
+- Formulas, components of a catalog and frames that cut off what sticks out become pictures. A picture of a component shows its frame and its name.
+- “Edit Data” opens the numbers of a chart in Excel. A chart that is turned or drawn as if by hand becomes a picture.
+- A shape or a line that PowerPoint does not know becomes a free form. A line of that kind does not follow a shape.
+- “Coming up” becomes an animation. A part of a group that would come by itself is there at once.
+- What flows along a line stands still. PowerPoint takes other fonts for those that a computer does not have, so a text can break at another word.
+- A page that is no slide becomes one too. A page that a slide shows is only there, as a picture.
