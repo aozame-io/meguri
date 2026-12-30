@@ -44,7 +44,7 @@ const looks = (look: Look): Entries => ({
   fillColor: look.fill ?? 'none',
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
-  ...paintsIn(look.paints),
+  ...paintsIn(look.paints, 'meguriPaints'),
   ...borderIn(look.border),
   swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',

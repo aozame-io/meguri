@@ -33,6 +33,7 @@ import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
+import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
@@ -125,9 +126,6 @@ export function FormatPanel({
       )}
       <EnterPart commands={commands} words={words} />
       <TablePart editor={editor} commands={commands} words={words} />
-      {line === undefined || commands.relation() === undefined ? null : (
-        <RelationPart key={line.id} editor={editor} commands={commands} words={words} line={line} />
-      )}
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <AskPart commands={commands} words={words} />
@@ -147,6 +145,10 @@ export function FormatPanel({
       ) : (
         <PlacePart {...some} narrow={narrow} shape={single} />
       )}
+      {line === undefined || commands.relation() === undefined ? null : (
+        <RelationPart key={line.id} editor={editor} commands={commands} words={words} line={line} />
+      )}
+      <MeaningPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <CombinePart key={ids.join(' ')} editor={editor} commands={commands} words={words} />

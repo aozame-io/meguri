@@ -93,6 +93,15 @@
         "react-dom": "19.3.1",
       },
     },
+    "packages/page": {
+      "name": "@meguri-dev/page",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@meguri-dev/core": "workspace:*",
+        "@najimu/ui": "0.2.0-alpha.9",
+        "preact": "11.3.0",
+      },
+    },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
       "version": "0.0.0",
@@ -176,6 +185,8 @@
     "@meguri-dev/core": ["@meguri-dev/core@workspace:packages/core"],
 
     "@meguri-dev/demo": ["@meguri-dev/demo@workspace:packages/demo"],
+
+    "@meguri-dev/page": ["@meguri-dev/page@workspace:packages/page"],
 
     "@meguri-dev/site": ["@meguri-dev/site@workspace:site"],
 

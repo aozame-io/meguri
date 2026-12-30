@@ -2,11 +2,13 @@
 import type { DatabaseProblem, SheetTitles } from '@meguri-dev/core/internal';
 
 import { COLUMN_WORDS, type ColumnWords } from './columnWords';
+import { MEANING_WORDS, type MeaningWords } from './meaningWords';
 import { RELATION_WORDS, type RelationWords } from './relationWords';
 
 /** The names of the table and of the column that it is about. */
 type Said = (table: string, column: string) => string;
 export type DataTableWords = ColumnWords &
+  MeaningWords &
   RelationWords & {
     /** The part of the panel for a table, and its fields. */
     dataTable: string;
@@ -47,6 +49,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   en: {
     ...COLUMN_WORDS.en,
     ...RELATION_WORDS.en,
+    ...MEANING_WORDS.en,
     dataTable: 'Database table',
     tableName: 'Name',
     tableNote: 'Description',
@@ -118,6 +121,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   ja: {
     ...COLUMN_WORDS.ja,
     ...RELATION_WORDS.ja,
+    ...MEANING_WORDS.ja,
     dataTable: 'データベースのテーブル',
     tableName: '名前',
     tableNote: '説明',
@@ -181,6 +185,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
   zh: {
     ...COLUMN_WORDS.zh,
     ...RELATION_WORDS.zh,
+    ...MEANING_WORDS.zh,
     dataTable: '数据库表',
     tableName: '名称',
     tableNote: '说明',

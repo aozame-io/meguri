@@ -111,12 +111,7 @@ function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chos
 }
 
 /** The chosen table, and its columns to choose from. */
-function TableRows({
-  editor,
-  commands,
-  words,
-  chosen,
-}: DataTableProps & { chosen: Chosen }) {
+function TableRows({ editor, commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
   const { table, column, tables } = chosen;
   const parents = tables.filter(({ columns }) => columns.some(({ keys }) => keys.includes('PK')));
   return (

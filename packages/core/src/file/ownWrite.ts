@@ -19,6 +19,7 @@ import {
 import type { Paint } from '../paint';
 import { chartAs } from './charts';
 import { commentAs } from './comments';
+import { meansAs } from './components';
 import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownRead';
 import { ruleAs } from './rules';
@@ -72,6 +73,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     role: thing.role,
     asks: thing.asks,
     told: thing.told,
+    means: thing.means && meansAs(thing.means),
     styled: styledAs(thing.styled),
     darks: thing.darks,
     enters: thing.enters,
@@ -89,11 +91,14 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     { ...thing.textLook, beside: pair(beside) },
     { ...TEXT_LOOK, beside: pair(TEXT_LOOK.beside) },
   );
-  const { paints } = thing.look;
+  const { paints, border } = thing.look;
   const look = {
     ...thing.look,
     ...(paints && {
       paints: paints.map((paint) => paintAs(paint, pictures)),
+    }),
+    ...(border?.paints && {
+      border: { ...border, paints: border.paints.map((paint) => paintAs(paint, pictures)) },
     }),
   };
   const looks = { look: changed(look, LOOK), textLook, drawio };
@@ -219,10 +224,7 @@ const backdropAs = ({ backdrop }: Page, pictures: Pictures): unknown =>
     : backdrop;
 function pageAs(page: Page, pictures: Pictures): string {
   const { kept } = page;
-  const drawio =
-    kept === undefined
-      ? undefined
-      : writeXml({ ...kept.page, children: [without(kept.model, 'root')] });
+  const drawio = kept && writeXml({ ...kept.page, children: [without(kept.model, 'root')] });
   const comments = (page.comments ?? []).map((one) => `        ${JSON.stringify(commentAs(one))}`);
   const things = page.things.map((thing) => `        ${JSON.stringify(thingAs(thing, pictures))}`);
   return lines(

@@ -1,0 +1,60 @@
+/** The words around the drawing, in the languages that the app has. */
+import type { Change } from '../../core/src/comparing';
+
+export type Words = {
+  readonly pages: string;
+  readonly fit: string;
+  readonly edit: string;
+  /** How many things are not as they were. */
+  readonly changed: (counts: Readonly<Record<Change['kind'], number>>) => string;
+  /** The button that goes to the next one of them. */
+  readonly next: string;
+  /** The button that takes the marks away. */
+  readonly seen: string;
+  readonly notRead: string;
+};
+export type Language = 'en' | 'ja' | 'zh-Hans';
+
+const WORDS: Readonly<Record<Language, Words>> = {
+  en: {
+    pages: 'Pages',
+    fit: 'Show all',
+    edit: 'Edit in meguri',
+    changed: ({ new: added, changed, gone }) =>
+      `Added ${String(added)}, changed ${String(changed)}, removed ${String(gone)}`,
+    next: 'Show next',
+    seen: 'Got it',
+    notRead: 'This drawing could not be read.',
+  },
+  ja: {
+    pages: 'ページ',
+    fit: '全体を表示',
+    edit: 'meguri で編集',
+    changed: ({ new: added, changed, gone }) =>
+      `追加 ${String(added)}、変更 ${String(changed)}、削除 ${String(gone)}`,
+    next: '次の変更へ',
+    seen: '確認した',
+    notRead: 'この図を読み込めませんでした。',
+  },
+  'zh-Hans': {
+    pages: '页面',
+    fit: '显示全部',
+    edit: '在 meguri 中编辑',
+    changed: ({ new: added, changed, gone }) =>
+      `新增 ${String(added)}，修改 ${String(changed)}，删除 ${String(gone)}`,
+    next: '下一处更改',
+    seen: '知道了',
+    notRead: '无法读取此图。',
+  },
+};
+
+/** The first of the reader's languages that there is. */
+export function languageOf(languages: readonly string[]): Language {
+  const known = languages.flatMap((one): Language[] => {
+    const [first] = one.toLowerCase().split('-');
+    if (first === 'zh') return ['zh-Hans'];
+    return first === 'en' || first === 'ja' ? [first] : [];
+  });
+  return known[0] ?? 'en';
+}
+export const wordsIn = (language: Language): Words => WORDS[language];

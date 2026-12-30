@@ -7,8 +7,15 @@ const LOCAL = 0x04_03_4b_50;
 /** All that is read of one archive, unpacked. A small file can be made that unpacks to far more than there is room for. */
 const MOST = 300_000_000;
 
-type Entry = { readonly at: number; readonly size: number; readonly method: number };
+type Entry = {
+  readonly name: string;
+  readonly at: number;
+  readonly size: number;
+  readonly method: number;
+};
 export type Zip = {
+  /** The files in it, by their way from the top. */
+  readonly names: readonly string[];
   /** The file of that name; nothing when there is none. */
   readonly read: (name: string) => Promise<Uint8Array<ArrayBuffer> | undefined>;
 };
@@ -35,6 +42,7 @@ function entriesOf(bytes: Uint8Array): Map<string, Entry> {
     const name = view.getUint16(at + 28, true);
     const text = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + name));
     entries.set(text.toLowerCase(), {
+      name: text,
       method: view.getUint16(at + 10, true),
       size: view.getUint32(at + 20, true),
       at: view.getUint32(at + 42, true),
@@ -75,6 +83,7 @@ export function readZip(bytes: Uint8Array<ArrayBuffer>): Zip {
   }
 
   return {
+    names: [...entries.values()].map(({ name }) => name).filter((name) => !name.endsWith('/')),
     async read(name) {
       const entry = entries.get(name.toLowerCase());
       if (entry === undefined) return undefined;

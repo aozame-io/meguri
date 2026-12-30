@@ -11,7 +11,7 @@ import { stampOf } from './templates';
 
 const SOMEWHERE = { x: 0, y: 0, width: 1, height: 1 };
 /** What has no form of its own to change: a text, a rule, a group, a picture. */
-const FORMLESS: ReadonlySet<string> = new Set(['text', 'line', 'group', 'image']);
+export const FORMLESS: ReadonlySet<string> = new Set(['text', 'line', 'group', 'image']);
 
 /** Whether a new shape of that name could take the place of another: it is one thing, and holds no others. */
 export const isForm = (name: string): boolean =>
@@ -22,7 +22,7 @@ export const isForm = (name: string): boolean =>
 const same = (a: unknown, b: unknown): boolean =>
   a === b || JSON.stringify(a) === JSON.stringify(b);
 /** What still is as `was` has it becomes as `is` has it, and what is otherwise was changed by hand and stays. */
-function followed<T extends object>(now: T, was: T, is: T): T {
+export function followed<T extends object>(now: T, was: T, is: T): T {
   const before = new Map<string, unknown>(Object.entries(was));
   const changed = Object.entries(now).filter(([key, value]) => !same(value, before.get(key)));
   return { ...is, ...Object.fromEntries(changed) };

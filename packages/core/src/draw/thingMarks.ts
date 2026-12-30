@@ -12,7 +12,7 @@ import { isLane, paramsOf } from '../shapes/lanes';
 import { pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/place';
 import { TABLE } from '../shapes/tables';
-import { borderMarks, nibOf } from './borderMarks';
+import { borderMarks, borderPaints, nibOf } from './borderMarks';
 import { chartMarks } from './chartMarks';
 import { blurredWhole, withEffects } from './effectMarks';
 import { fadedWords } from './fading';
@@ -94,14 +94,14 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);
   const lined = penned(look, formOf(shape.shape).pen?.(paramsOf(shape)));
   const nib = nibOf(lined);
-  const border = canPaint(shape)
-    ? borderMarks(
-        { d: form, size: box, radii: isRectangle(shape) ? radiiOf({ ...shape, box }) : undefined },
-        lined,
-      )
-    : undefined;
+  const around = { size: box, radii: isRectangle(shape) ? radiiOf({ ...shape, box }) : undefined };
+  const border = canPaint(shape) ? borderMarks({ d: form, ...around }, lined) : undefined;
+  const linePaints =
+    canPaint(shape) && look.sketch === undefined
+      ? borderPaints(edge ?? outline, around, lined)
+      : [];
   /** Whether the line is drawn by itself, after what lies on the fill. */
-  const isApart = paints !== undefined || border !== undefined;
+  const isApart = paints !== undefined || border !== undefined || linePaints.length > 0;
   const parts = on.flatMap((part) =>
     partMark(
       { ...part, path: settled(shape, box, part.path) },
@@ -158,11 +158,10 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
     ...(paints === undefined ? [] : paintMarks(paints, box, form)),
     ...(isApart
       ? [
-          mark(
-            'g',
-            { 'pointer-events': 'none' },
-            border ?? [mark('path', { d: form, fill: 'none', ...nib })],
-          ),
+          mark('g', { 'pointer-events': 'none' }, [
+            ...(border ?? [mark('path', { d: form, fill: 'none', ...nib })]),
+            ...linePaints,
+          ]),
         ]
       : []),
     ...(edge === undefined ? parts : []),
