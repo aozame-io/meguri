@@ -4,6 +4,8 @@ What can be opened, what a drawing is saved as, and what is kept of files from o
 
 ## What can be opened
 
+Choose the file with “Open” in the File menu.
+
 | File                                      | What it becomes                                                                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `.megu`, `.drawio`, `.xml`                | A drawing, saved in [the form it came in](#two-forms-of-files)                                          |
@@ -17,8 +19,7 @@ What can be opened, what a drawing is saved as, and what is kept of files from o
 
 ## Two forms of files
 
-A drawing is saved in the form it came in. One that began in this editor is saved in our own form, `.megu`, and one
-that was opened from a `.drawio` file stays one, so that the others who have the file can go on with it.
+A drawing is saved in the form it came in. One that began here is saved in our own form, `.megu`. One that was opened from a `.drawio` file stays one, so that the others who have the file can go on with it.
 
 |                      | `.megu`                                                           | `.drawio`                                |
 | -------------------- | ----------------------------------------------------------------- | ---------------------------------------- |
@@ -27,71 +28,51 @@ that was opened from a `.drawio` file stays one, so that the others who have the
 | What it knows        | Everything this editor can do, also what `.drawio` has no way for | What diagrams.net can do                 |
 | Who else can open it | Only this editor so far                                           | Many programs                            |
 
-A drawing that goes from one form to the other and back is the same drawing, with the same shapes, lines, layers,
-pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
-again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
-
-Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity` and the small picture of a `label`; “Edit the look as text…” changes
-them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
-beside each other, with the lines around them, their sides and their line breaks. While you type, a rule is a line with nothing but `⸻` in it.
-
-A cell of a table in a text can have a color behind it and be as wide or as high as several (`colspan`,
-`rowspan`). Pictures from other servers are not loaded.
+Changing the form does not change the drawing. Save a `.drawio` file as `.megu` and then as `.drawio` again, and it has the same shapes, lines, layers, pages and looks.
 
 ## What is kept in a file
 
-What this editor does not know stays in the file. Saving a file without an edit gives the same elements and
-attributes back, and an edit changes only the things it is about.
+Settings that meguri does not know stay in the file. Open a `.drawio` file and save it without an edit, and what is in it is the same. An edit changes only the shape it is about.
 
 Some of it looks different here than in the program the file comes from:
 
-- Shapes from libraries that meguri does not know are drawn as rectangles with their text. For the usual icons of cloud
-  services there is a picture of our own.
-- A shape that somebody made in diagrams.net (“Edit Shape”) is drawn as it is. Letters and pictures within its form are left
-  out.
+- Shapes that meguri does not know are rectangles with their text. For the usual icons of cloud services there is a picture of our own.
+- A shape that somebody made in draw.io (“Edit Shape”) keeps its form. Letters and pictures within the form are left out.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
-- Formulas are drawn as plain text, unless the app brings [MathJax](looks.md#formulas).
+- Formulas may be plain text. They are drawn as formulas where the app that has the editor in it uses [MathJax](looks.md#formulas).
 
 ## Files of Visio
 
-“Open” also takes the files of Microsoft Visio (`.vsdx`, `.vsdm`, `.vstx`). The drawing becomes one of our
-own form and is saved as `.megu`, or downloaded as `.drawio`; the file of Visio stays as it is. Nothing is written in the
-form of Visio.
+A file of Microsoft Visio (`.vsdx`, `.vsdm`, `.vstx`) becomes a new drawing, and the file itself stays as it is. Save the drawing as `.megu` or `.drawio`. It cannot be written in the form of Visio.
 
-- Pages, groups, shapes with their colors, gradients and text, and the colors of the theme are taken over. Shapes of a
-  form that this editor does not have are drawn as they are in Visio, and can be moved, resized and colored like others.
-- Connectors stay fastened to their shapes. One whose way cannot be laid here in the same way goes straight from point to
-  point, so that the page looks as it did.
-- The data of a shape becomes its [data](shapes.md#links-and-data), and its link a link. In names, spaces and signs become `_`. What a background page shows lies on a
-  locked layer of each page that has it.
-- Pictures are taken over when a browser can show them. For others, such as EMF, there is a dashed frame.
-- Formulas, macros, comments and what a layer is called are not read. What is on hidden layers is there, and hidden.
-  Hatched fillings become one color.
-- The older `.vsd` files cannot be opened. Save them as `.vsdx` in Visio first.
-- The shapes of a stencil (`.vssx`) are opened below the list of shapes, as [shapes of your own](shapes.md#shapes-of-your-own).
+- **Taken over**: pages, groups, the forms and colors of shapes, texts, the colors of the theme, the data of shapes, and links. Connectors stay fastened to their shapes.
+- **Changed**: what a background page shows lies on a locked layer of each page that has it. Hatched fillings become one color. A picture that a browser cannot show, such as EMF, becomes a dashed frame.
+- **Not read**: formulas, macros, comments, and the names of layers.
+
+The older `.vsd` files cannot be opened. Save them as `.vsdx` in Visio first. A stencil (`.vssx`) is opened below the list of shapes, as [shapes of your own](shapes.md#shapes-of-your-own).
 
 ## Files of PowerPoint
 
-“Open” also takes the files of Microsoft PowerPoint (`.pptx`, `.pptm`, `.ppsx`, `.potx`). Each slide becomes a
-[slide](slides.md#slides) here. The drawing is saved as `.megu`, or [downloaded as `.pptx`](slides.md#files-for-powerpoint) again; the first file stays as it is.
+In a file of Microsoft PowerPoint (`.pptx`, `.pptm`, `.ppsx`, `.potx`), each slide becomes a [slide](slides.md#slides) here. The file itself stays as it is. Save the drawing as `.megu`, or [download it as `.pptx`](slides.md#files-for-powerpoint) again.
 
-- Shapes, texts, lists, pictures, groups, tables, charts, links and speaker notes can be changed like all others. Connectors stay
-  fastened to their shapes.
-- The colors and fonts become the theme of the drawing, so another theme changes all slides.
-- What lies on the layout and the slide master is on a locked layer of each slide that has it. The layouts themselves are not taken over.
-- Things come up with the same presses, in one of the three ways that there are here. What moves, blinks or goes away, and how one
-  slide follows another, is not read.
-- SmartArt comes as shapes. A chart of a kind that is not known here, a video, a formula or a picture that a browser cannot show leaves a dashed frame or is missing.
-- A text can break at another word when the computer does not have its font.
-- The older `.ppt` files and those with a password cannot be opened. Save them as `.pptx`, without a password, in PowerPoint first.
+- **Taken over**: shapes, texts, lists, pictures, groups, tables, charts, links and speaker notes. All of them can be changed like other shapes. The colors and fonts become the theme of the drawing.
+- **Changed**: what lies on the layout and the slide master is on a locked layer of each slide. SmartArt becomes shapes. Things that come up one by one do so in one of the three ways that there are here.
+- **Not read**: animations that move, blink or go away, and how one slide follows another. A video, a formula, or a chart of a kind that is not known here leaves a dashed frame or is missing.
+
+The older `.ppt` files and those with a password cannot be opened. Save them as `.pptx`, without a password, in PowerPoint first.
 
 ## Files of Gliffy and Lucidchart
 
-“Open” also takes these too. As with Visio, they are only read, and the drawing is one of our own form.
+Both are only read, and become a new drawing.
 
-- **Gliffy** (`.gliffy`): pages, layers, groups, shapes with their colors and texts, lines with what they are fastened to,
-  and the pictures in the file. A shape of a form that is not known here becomes a rectangle in its place. Some heads of
-  lines may look different.
-- **Lucidchart**: the best way is to export the document for Visio there, and to open that. The table that “Export” gives as
-  “CSV of shape data” (`.csv`) is read too, with its pages, texts, containers and lines. It does not say where things
-  stand or what color they have, so everything is laid out here.
+- **Gliffy** (`.gliffy`): pages, layers, groups, shapes, lines and pictures are read. A shape of a form that is not known here becomes a rectangle. Some heads of lines may look different.
+- **Lucidchart**: the best way is to export the document for Visio there, and to open that. The “CSV of shape data” (`.csv`) is read too, but it does not say where things stand or what color they have, so meguri lays them out.
+
+## Fine points
+
+- Between `.drawio` and `.megu`, only elements that do not belong to a page or a shape are left behind.
+- Settings of a `.drawio` file are drawn even when the panel has no field for them, such as `fillOpacity`. “Edit the look as text…” in the menu of a right click changes them.
+- Texts with HTML keep their sizes, fonts, colors, rules and tables. A cell can have a color behind it, `colspan` and `rowspan`. While you type, a line with nothing but `⸻` is a rule.
+- Where a connector of Visio cannot go the same way here, straight lines join its corners, so that it looks as it did. Spaces and signs in the names of data become `_`.
+- What is on hidden layers in Visio is there, and hidden.
+- A text from PowerPoint can break at another word when the computer does not have its font.

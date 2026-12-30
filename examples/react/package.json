@@ -9,7 +9,7 @@
     "build": "bun check --no-script && vite build"
   },
   "dependencies": {
-    "@najimu/ui": "0.2.1-alpha.6",
+    "@najimu/ui": "0.2.1-alpha.8",
     "meguri": "alpha",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

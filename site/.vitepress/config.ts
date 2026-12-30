@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress';
 
 import { firstLanguageScript } from '../firstLanguage';
-import { joinCjkLines, siteHref, slugify } from '../links';
+import { joinCjkLines, pageHref, siteHref, slugify } from '../links';
 import { CONTENTS, ENGLISH, languageOf, LOCALES } from '../locales';
 import { APP_DIR, BASE, DEMO_DIR, LICENSES, REPO, SITE } from '../meta';
 
@@ -125,8 +125,12 @@ export default defineConfig({
             // `style={{ … }}` のようなコードを Vue の式として読ませない
             if (token.type === 'code_inline') token.attrSet('v-pre', '');
             const href = token.type === 'link_open' ? token.attrGet('href') : null;
-            const to = typeof href === 'string' ? siteHref(href) : undefined;
-            if (to === undefined) return;
+            if (typeof href !== 'string') return;
+            const to = siteHref(href);
+            if (to === undefined) {
+              token.attrSet('href', pageHref(href));
+              return;
+            }
             token.attrSet('href', to);
             // ガイドのページではないので、サイト内の画面遷移に乗せない
             token.attrSet('target', '_self');

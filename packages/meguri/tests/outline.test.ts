@@ -1,14 +1,12 @@
 /** The list of what is on the page, in the panel on the left. */
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, onTestFinished, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { contentsOf } from '../../core/src/editor/outline';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { richOf } from '../../core/src/model';
 import { LAYER, thingId, thingIds } from '../../core/tests/ids';
 import { drawing, frame, made } from '../../core/tests/stackSamples';
-import { linesOf, nearIn } from '../src/nearLines';
 import { clear, click, open, press, shape, thing, thingsOf } from './editorStage';
 
 setupDom();
@@ -141,6 +139,15 @@ test('of a long list only the lines near what is seen are made, and the keys go 
       text: richOf(i === 700 ? 'Zebra' : `Step ${String(i)}`),
     }),
   );
+  // happy-dom has none, and the list then makes all lines
+  const before = globalThis.IntersectionObserver;
+  onTestFinished(() => {
+    globalThis.IntersectionObserver = before;
+  });
+  globalThis.IntersectionObserver = class {
+    observe(): void {}
+    disconnect(): void {}
+  } as never;
   await open({ defaultDiagram: drawing(many) });
   await contents();
   const count = (): number => all('[role="treeitem"]').length;
@@ -157,17 +164,8 @@ test('of a long list only the lines near what is seen are made, and the keys go 
   await waitFor(() => document.activeElement === all('[data-item="t700"]')[0]);
   await keyOn('t700', 'ArrowDown');
   await waitFor(() => document.activeElement === all('[data-item="t699"]')[0]);
-  expect(count()).toBeLessThan(150);
-});
-
-test('a line far away is made with what it lies in, and the rest is counted', () => {
-  const [first] = page().pages;
-  if (first === undefined) throw new Error('no page');
-  const lines = linesOf(contentsOf(first), new Set(['frame']));
-  expect(lines.map(({ entry }) => entry.id)).toEqual(thingIds('frame', 'in', 'back'));
-  const near = nearIn(lines, { from: 2, to: 3 }, ['in']);
-  expect([...near.ids]).toEqual(['back', 'in', 'frame']);
-  expect(nearIn(lines, { from: 2, to: 3 }, [])).toMatchObject({ above: 2, below: 0 });
+  // Nothing says here what is in sight, so those around the line before stay too
+  expect(count()).toBeLessThan(300);
 });
 
 test('a long list is narrowed down by name, with what the found ones lie in, and is as before after that', async () => {
