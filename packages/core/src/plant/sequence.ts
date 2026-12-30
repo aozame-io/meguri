@@ -1,18 +1,19 @@
 /** Sequence diagrams of PlantUML: `Alice -> Bob: Hello`. */
 import { readLines } from '../written/lines';
 import type { Message, Script, Step } from '../written/script';
-import { cast, counter, FIGURES } from '../written/sequence';
+import { cast, FIGURES } from '../written/sequence';
+import { numbering } from './numbers';
 import { colorIn, lineLookIn, PASSED, saidIn } from './text';
 
 const NAME = String.raw`(?:"[^"]*"|[\p{L}\p{N}_.@$]+)`;
 const KINDS = 'participant|actor|boundary|control|entity|database|collections|queue';
 const ARROW = String.raw`(?<left>[ox]?(?:<<|<|\\\\|\\|\/\/|\/)|[ox](?=-))?(?<line>-+)(?:\[(?<style>[^\]]*)\])?(?<rest>-*)(?<right>(?:>>|>|\\\\|\\|\/\/|\/)[ox]?|[ox](?![\p{L}\p{N}_]))?`;
 const MESSAGE = new RegExp(
-  String.raw`^(?:& ?)?(?<from>${NAME}|\[|\?)? ?${ARROW} ?(?<to>${NAME}|\]|\?)? ?(?<marks>(?: ?(?:\+\+|--|\*\*|!!))*)(?: ?#\w+)?(?: ?: ?(?<text>.*))?$`,
+  String.raw`^(?:& ?)?(?:\{\w+\} ?)?(?:(?<from>${NAME}|\[|\?)(?: as (?<fromAs>${NAME}))?)? ?${ARROW} ?(?:\(\d+\) ?)?(?:(?<to>${NAME}|\]|\?)(?: as (?<toAs>${NAME}))?)? ?(?<marks>(?: ?(?:\+\+|--|\*\*|!!))*)(?: ?#\w+)?(?: ?: ?(?<text>.*))?$`,
   'u',
 );
 const PLAYER = new RegExp(
-  String.raw`^(?<creates>create )?(?:(?<kind>${KINDS}) )?(?<name>${NAME})(?: as (?<alias>${NAME}))?(?: ?<<.*>>)?(?: order (?<order>-?\d+))?(?: ?<<.*>>)?(?: ?#\S+)?$`,
+  String.raw`^(?<creates>create )?(?:(?<kind>${KINDS}) )?(?<name>${NAME})(?: as (?<alias>${NAME}))?(?: ?<<(?<sign>.*?)>>)?(?: order (?<order>-?\d+))?(?: ?<<(?<later>.*?)>>)?(?: ?#\S+)?$`,
   'iu',
 );
 /** Where a message comes from that nobody in the diagram sent, and where one goes. */
@@ -45,13 +46,15 @@ function shifts() {
 
 export function readSequence(text: string): Script {
   const { add, openCompany, closeCompany, all } = cast();
-  const numbers = counter();
+  const numbers = numbering();
   const working = shifts();
   const orders = new Map<string, number>();
   const steps: Step[] = [];
   /** Those that go over everybody, whoever is still to come. */
   const across: number[] = [];
   let depth = 0;
+  /** Each message begins work, and each answer ends it. */
+  let isAuto = false;
 
   const lastSent = (id?: string): number =>
     steps.findLastIndex(
@@ -64,6 +67,17 @@ export function readSequence(text: string): Script {
     steps.push(message);
     if (message.ends) working.end(message.from);
     if (message.begins) working.begin(message.to, message.from);
+  };
+  /** A player of a message, which can get a short name there: `"The shop" as S`. */
+  const known = (name: string, alias: string | undefined): string => {
+    if (alias !== undefined) add(bare(alias), { label: saidIn(bare(name)) });
+    return bare(alias ?? name);
+  };
+  const numbered = (label: string): Pick<Message, 'label' | 'number'> => {
+    const number = numbers.next();
+    return number !== undefined && numbers.isFormed()
+      ? { label: `${number} ${label}`.trim(), number: undefined }
+      : { label, number };
   };
   const noteOf = (of: readonly string[], side: 'left' | 'right' | 'over', label: string): void => {
     of.forEach((id) => {
@@ -89,41 +103,46 @@ export function readSequence(text: string): Script {
         style,
         marks = '',
         text: said = '',
+        fromAs,
+        toAs,
       }) => {
         if (left === undefined && right === undefined) return false;
         const isTurned = right === undefined;
-        const ends = [bare(from), bare(to)].map((id, i) =>
+        const ends = [known(from, fromAs), known(to, toAs)].map((id, i) =>
           id === '?' ? (i === 0 ? OUT_LEFT : OUT_RIGHT) : id,
         );
         const [a = '', b = ''] = isTurned ? ends.toReversed() : ends;
         const [start, end] = isTurned ? [right, left] : [left, right];
+        const isDashed = (line + rest).length > 1;
         if (marks.includes('**')) steps.push({ kind: 'comes', id: b });
         if (marks.includes('!!')) steps.push({ kind: 'goes', id: b });
         send({
           kind: 'message',
           from: a,
           to: b,
-          label: saidIn(said),
-          number: numbers.next(),
+          ...numbered(saidIn(said)),
           start: headOf(start),
           end: headOf(end),
-          isDashed: (line + rest).length > 1,
+          isDashed,
           stroke: lineLookIn(style).stroke,
-          begins: marks.includes('++'),
-          ends: marks.includes('--'),
+          begins: marks.includes('++') || (isAuto && !isDashed),
+          ends: marks.includes('--') || (isAuto && isDashed),
         });
         return true;
       },
     ],
     [
       PLAYER,
-      ({ creates, kind, name = '', alias, order }) => {
+      ({ creates, kind, name = '', alias, order, later, sign = later }) => {
         if (creates === undefined && kind === undefined) return false;
         // Either of them can be the longer one: `"Long name" as L` and `L as "Long name"`
         const isTurned = alias?.startsWith('"') === true;
         const id = bare(isTurned ? name : (alias ?? name));
         add(id, {
-          label: saidIn(isTurned ? alias : name),
+          label: [
+            ...(sign === undefined ? [] : [`«${saidIn(sign.replace(/^\([^)]*\) ?/u, ''))}»`]),
+            saidIn(isTurned ? alias : name),
+          ].join('\n'),
           figure: FIGURES[kind?.toLowerCase() ?? ''],
         });
         if (order !== undefined) orders.set(id, Number(order));
@@ -138,9 +157,7 @@ export function readSequence(text: string): Script {
         if (last === undefined) return null;
         const to = last.by ?? last.id;
         const looks = { start: 'none', end: 'block', isDashed: true, begins: false, ends: true };
-        const label = saidIn(said);
-        const number = numbers.next();
-        send({ kind: 'message', from: last.id, to, label, number, ...looks });
+        send({ kind: 'message', from: last.id, to, ...numbered(saidIn(said)), ...looks });
         return true;
       },
     ],
@@ -190,16 +207,18 @@ export function readSequence(text: string): Script {
       /^ref over (?<of>[^:]+?) ?: ?(?<said>.*)$/iu,
       ({ of = '', said = '' }) => noteOf(namesIn(of), 'over', String.raw`ref\n${said}`),
     ],
+    // How long it takes from one message to another
+    [/^\{\w+\} ?<-+> ?\{\w+\} ?: ?(?<said>.*)$/u, ({ said = '' }) => noteAcross(said)],
     [/^==+ ?(?<said>.*?) ?==+$/u, ({ said = '' }) => noteAcross(said)],
     [/^\.\.\. ?(?<said>.+?) ?\.\.\.$/u, ({ said = '' }) => noteAcross(said)],
     [/^(?:\.\.\.|\|\|\||\|\|\d+\|\||@\S+)$/u, () => undefined],
     [
-      /^autonumber\b ?(?<what>.*)$/iu,
-      ({ what = '' }) => {
-        const word = what.replace(/^resume ?/iu, '');
-        numbers.set(word.toLowerCase() === 'stop' ? 'off' : word.replace(/ ?".*$/u, ''));
+      /^autoactivate (?<word>on|off)$/iu,
+      ({ word = '' }) => {
+        isAuto = word.toLowerCase() === 'on';
       },
     ],
+    [/^autonumber\b ?(?<what>.*)$/iu, ({ what = '' }) => numbers.set(what)],
     [
       /^box\b ?(?<said>"[^"]*"|[^#]*?)? ?(?<color>#\S+)?$/iu,
       ({ said = '', color }) =>
@@ -207,22 +226,23 @@ export function readSequence(text: string): Script {
     ],
     [/^end ?box$/iu, () => (closeCompany() ? true : null)],
     [
-      /^(?<word>alt|opt|loop|par2?|break|critical|group)\b(?:#\S+)*(?: (?<said>.*))?$/iu,
+      /^(?<word>alt|opt|loop|par2?|break|critical|group|partition)\b(?:#\S+)*(?: (?<said>[^{]*))?$/iu,
       ({ word = '', said = '' }) => {
         depth += 1;
         const name = word.toLowerCase().replace('2', '');
         const [, title, second] = /^(.*?)(?: ?\[(.*)\])?$/u.exec(said) ?? [];
-        const isOwn = name === 'group' && title !== undefined && title !== '';
+        const isOwn =
+          (name === 'group' || name === 'partition') && title !== undefined && title !== '';
         const label = isOwn ? (second ?? '') : said.replace(/^#\S+ ?/u, '');
         steps.push({ kind: 'open', word: isOwn ? saidIn(title) : name, label: saidIn(label) });
       },
     ],
     [
-      /^(?:else|also)\b ?(?<said>.*)$/iu,
+      /^(?:else|also)\b(?: ?#\S+)? ?(?<said>.*)$/iu,
       ({ said = '' }) => (depth === 0 ? null : steps.push({ kind: 'part', label: saidIn(said) })),
     ],
     [
-      /^end\b(?: (?:alt|opt|loop|par|break|critical|group))?$/iu,
+      /^end\b(?: (?:alt|opt|loop|par|break|critical|group|partition))?$/iu,
       () => {
         if (depth === 0) return null;
         depth -= 1;

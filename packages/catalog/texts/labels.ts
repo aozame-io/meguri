@@ -207,6 +207,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Kits: '部品集',
     Assets: 'アセット',
     'Catalog Components': 'カタログのコンポーネント',
+    'Components Of Soroe': 'Soroe のコンポーネント',
     'Drawn With The Pen': 'ペンで描いた形',
     'Measures And Css': '寸法と CSS',
     'Putting One Change Back': '変更を 1 つ元に戻す',

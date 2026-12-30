@@ -14,13 +14,13 @@ type One = {
   readonly members: Members;
   look: SketchLook;
 };
-const TAIL = String.raw`(?<signs>(?: ?<<.*?>>)*)(?: ?\[\[[^\]]*\]\])?(?: ?(?<color>#[^\s{#]+))?(?: ?##\S*)?(?: ?(?<moreSigns><<.*?>>))?`;
+const TAIL = String.raw`(?<signs>(?: ?<<.*?>>| ?\$[\p{L}\p{N}_-]+)*)(?: ?\[\[[^\]]*\]\])?(?: ?(?<color>#[^\s{#]+))?(?: ?##\S*)?(?: ?(?<moreSigns><<.*?>>))?`;
 const DECLARED = new RegExp(
-  String.raw`^(?<kind>${KINDS})\/? (?<name>${TARGET})(?<generic> ?<(?!<)[^{]*?>(?!>))?(?: as (?<alias>${TARGET}))? ?${TAIL}(?: extends (?<parents>[^{]+?))?(?: implements (?<roles>[^{]+?))?(?: ?(?<laterColor>#[^\s{]+))? ?(?:(?<open>\{)(?<inner>[^}]*)(?<close>\})?)?$`,
+  String.raw`^(?<kind>${KINDS})\/? (?<name>${TARGET})(?<generic> ?<(?!<)[^{]*?>(?!>))?(?<earlySigns>(?: ?<<.*?>>)*)(?: as (?<alias>${TARGET}))? ?${TAIL}(?: extends (?<parents>[^{]+?))?(?: implements (?<roles>[^{]+?))?(?: ?(?<laterColor>#[^\s{]+))? ?(?:(?<open>\{)(?<inner>[^}]*)(?<close>\})?)?$`,
   'iu',
 );
 const ALONE = new RegExp(
-  String.raw`^(?<name>\[[^\][]+\]|\(\) ?(?:"[^"]*"|\S+)|\((?!\*\))[^()]+\)\/?|:[^:]+:\/?)(?: as (?<alias>${TARGET}))? ?${TAIL}$`,
+  String.raw`^(?<name>\[[^\][]+\]|\(\) ?(?:"[^"]*"|\S+)|\((?!\*\))[^()]+\)\/?|:[^:]+:\/?|"[^"]*"(?= as [[(:]))(?: as (?<alias>${TARGET}))? ?${TAIL}$`,
   'u',
 );
 const HOLDER = new RegExp(
@@ -47,9 +47,15 @@ export function readThings(text: string): Sketch {
   let last: string | undefined;
   let notes = 0;
 
+  /** `pack.A` is the `A` that was made in `pack`. */
+  const inHolder = (id: string): string => {
+    const { holder, own = '' } = /^(?<holder>.+)\.(?<own>[^.]+)$/u.exec(id)?.groups ?? {};
+    const isThere = known.has(own) && draft.nodes.get(own)?.group === holder;
+    return holder !== undefined && isThere ? own : id;
+  };
   const one = (written: string, kind?: string, label?: string): string => {
     const target = targetIn(written);
-    const id = aliases.get(target.id) ?? target.id;
+    const id = aliases.get(target.id) ?? inHolder(target.id);
     if (draft.groups.has(id)) return id;
     draft.node(id);
     const before = known.get(id);
@@ -100,6 +106,17 @@ export function readThings(text: string): Sketch {
         const current = open.at(-1);
         if (typeof current !== 'object') return false;
         const isEnd = line.endsWith('}') && !/\{\w+\}$/u.test(line);
+        // A row of a map can lead to something
+        const { key, to } =
+          (current.kind === 'map' && /^(?<key>.+?) ?\*-+> ?(?<to>.+)$/u.exec(line)?.groups) || {};
+        if (key !== undefined && to !== undefined) {
+          const own = last;
+          current.members.add(key);
+          const [id] = [...known].find(([, made]) => made === current) ?? [];
+          if (id !== undefined) join(id, one(to), { start: 'diamond', end: 'open' });
+          last = own;
+          return true;
+        }
         current.members.add(isEnd ? line.slice(0, -1).trim() : line);
         if (isEnd) open.pop();
         return true;
@@ -141,7 +158,7 @@ export function readThings(text: string): Sketch {
         const made = known.get(id);
         if (made === undefined) return null;
         made.label += generic.trim();
-        made.signs.push(...signsIn(signs), ...signsIn(moreSigns));
+        made.signs.push(...signsIn(found['earlySigns']), ...signsIn(signs), ...signsIn(moreSigns));
         made.look = { ...made.look, ...lookIn(color ?? found['laterColor']) };
         const inherits = (names: string | undefined, look: SketchLook): void => {
           if (names === undefined) return;

@@ -33,13 +33,20 @@ export async function moveTask(
     const head = cells?.rows.find((row) => row.some((cell) => cell.trim() !== ''));
     if (cells === undefined || head === undefined) return page;
     const names = head.map((cell) => cell.trim());
+    const columns = Object.values(COLUMNS).map((one) => names.lastIndexOf(one));
+    // `2027/10/12` alone does not say how the days before October are written
+    const isPadded = cells.rows.some((row) =>
+      columns.some((column) => /\D0\d(?:\D|$)/u.test(row[column] ?? '')),
+    );
     const rows = cells.rows.map((row, i) => {
       if (i !== at) return row;
       return row.map((cell, column) => {
         const side = (['from', 'to'] as const).find(
           (one) => names.lastIndexOf(COLUMNS[one]) === column,
         );
-        return side === undefined || days[side] === now?.[side] ? cell : dayLike(cell, days[side]);
+        return side === undefined || days[side] === now?.[side]
+          ? cell
+          : dayLike(cell, days[side], isPadded);
       });
     });
     return { ...page, cells: { ...cells, rows } };

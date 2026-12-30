@@ -1,11 +1,11 @@
-/** What the kinds of PlantUML text have in common: what is left out of it, and how a label is written, and looks. */
+/** What the kinds of PlantUML text have in common: how a label is written, and looks. */
 import type { Color } from '../brands';
 import { colorOf } from '../file/color';
 import type { SketchLook } from '../written/sketch';
 import { labelOf } from '../written/words';
 
-const FENCE = /^\s*```(?:plantuml|puml|uml)[^\S\n]*(?=\n)/iu;
-const BEGIN = /^[^\S\n]*@start(?:uml|mindmap|wbs|gantt|json|yaml)\b[^\n]*$/mu;
+export const FENCE = /^\s*```(?:plantuml|puml|uml)[^\S\n]*(?=\n)/iu;
+export const BEGIN = /^[^\S\n]*@start(?:uml|mindmap|wbs|gantt|json|yaml)\b[^\n]*$/mu;
 export const isPlant = (text: string): boolean => FENCE.test(text) || BEGIN.test(text);
 
 /** Every diagram of a file, with the name that stands after its `@startuml`, `@startmindmap` and the like. */
@@ -19,62 +19,6 @@ export function diagramsIn(text: string): { name: string | undefined; text: stri
     return { name: name === '' ? undefined : name, text: match[0] };
   });
   return found.length === 0 ? [{ name: undefined, text }] : found;
-}
-
-const blankOf = (text: string): string => text.replaceAll(/[^\n]/gu, '');
-/** A text of several lines put into the first of them. The others stay empty. */
-const inOne = (head: string, inner: string): string => {
-  const lines = inner.split('\n').map((line) => line.trim());
-  return `${head} : ${lines.join(String.raw`\n`)}${'\n'.repeat(lines.length)}`;
-};
-const BLOCKS: readonly RegExp[] = [
-  // Comments
-  /\/'[\s\S]*?'\//gu,
-  /^[^\S\n]*'[^\n]*$/gmu,
-  // Looks of all, which are not those of one thing
-  /<style>[\s\S]*?<\/style>/giu,
-  /^[^\S\n]*skinparam\b[^\n{]*\{[^}]*\}/gimu,
-  /^[^\S\n]*(?:(?:left|right|center|top|bottom)[^\S\n]+)*(?<what>legend|title|header|footer)\b[^\n]*\n(?:(?![^\S\n]*end ?\k<what>)[^\n]*\n)*[^\S\n]*end ?\k<what>[^\S\n]*$/gimu,
-];
-const NOTES =
-  /^(?<head>[^\S\n]*(?:\/[^\S\n]*)?(?:floating[^\S\n]+)?(?:[hr]?note|ref)\b[^\n:"]*?)[^\S\n]*\n(?<inner>(?:(?![^\S\n]*end ?(?:[hr]?note|ref)\b)[^\n]*\n)*)[^\S\n]*end ?(?:[hr]?note|ref)[^\S\n]*$/gimu;
-
-/** `!define NAME text` and `!$name = "text"` */
-function defined(text: string): string {
-  const known = [
-    ...text.matchAll(
-      /^[^\S\n]*!(?:define[^\S\n]+(?<name>\w+)[^\S\n]+(?<value>[^\n]+)|(?<variable>\$\w+)[^\S\n]*\??=[^\S\n]*"?(?<text>[^"\n]*)"?)/gmu,
-    ),
-  ].map(({ groups }) => ({
-    name: groups?.['name'] ?? groups?.['variable'] ?? '',
-    value: (groups?.['value'] ?? groups?.['text'] ?? '').trim(),
-  }));
-  const plain = text.replaceAll(/^[^\S\n]*![^\n]*$/gmu, '');
-  return known.reduce(
-    (whole, { name, value }) =>
-      whole.replaceAll(
-        new RegExp(String.raw`(?<![\w$])${name.replace('$', String.raw`\$`)}(?!\w)`, 'gu'),
-        () => value,
-      ),
-    plain,
-  );
-}
-
-/** The first diagram of a text without comments and looks, with every line where it was, and each note in one line. */
-export function cleaned(text: string): string {
-  const whole = text
-    .replaceAll('\r', '')
-    .replace(FENCE, '@startuml')
-    .replace(/\n[^\S\n]*```[^\S\n]*\s*$/u, '');
-  const start = BEGIN.exec(whole)?.index ?? 0;
-  const [inner = ''] = whole
-    .slice(start)
-    .split(/^[^\S\n]*@end(?:uml|mindmap|wbs|gantt|json|yaml)\b/mu);
-  const bare = BLOCKS.reduce((left, block) => left.replaceAll(block, blankOf), inner);
-  const notes = defined(bare).replaceAll(NOTES, (_, head: string, lines: string) =>
-    inOne(head, lines.replace(/\n$/u, '')),
-  );
-  return blankOf(whole.slice(0, start)) + notes;
 }
 
 /** Marks for how letters look, which are read, and not drawn. */
@@ -141,4 +85,4 @@ export function lineLookIn(text = ''): SketchLook {
 
 /** Lines about the page and about the looks of all: they are read, and nothing is drawn of them. */
 export const PASSED =
-  /^(?:(?:left |right |center )?(?:header|footer)|title|caption|scale|hide|show|remove|restore|skinparam|set|allow_?mixing|(?:ignore )?newpage|mainframe|page|autoactivate|url)\b/iu;
+  /^(?:(?:left |right |center )?(?:header|footer)|title|caption|scale|hide|show|remove|restore|skinparam|set|allow_?mixing|(?:ignore )?newpage|mainframe|page|url)\b/iu;

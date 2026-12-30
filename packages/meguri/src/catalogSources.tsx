@@ -15,8 +15,8 @@ import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
 
-/** Parts to try it with, for somebody who has no catalog yet. */
-const SAMPLE = 'https://aozame-io.github.io/soroe/alpha/demo/showcase/';
+/** Parts to try it with, for somebody who has no catalog yet: Najimu, whose catalog is made with Soroe. Its stories need no storage, which they do not get beside an editor of the same origin. */
+const SAMPLE = 'https://aozame-io.github.io/najimu/catalog/';
 
 /** The field for the address of another catalog. */
 function AddressField({ words, open }: { words: DiagramWords } & Pick<Catalogs, 'open'>) {

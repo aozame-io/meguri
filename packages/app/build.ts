@@ -44,7 +44,7 @@ const folderOf = async (name: string, from: string): Promise<string> =>
   dirname(await Bun.resolve(`${name}/package.json`, from));
 
 /** 束ねて配る、他の人のコードのライセンス。Preact（MIT）、MathJax と、その化学式の読み取り（どちらも Apache-2.0）、
- * GPU で描くプログラムに入っている Rust の部品（MIT など）、フォントを絞る HarfBuzz（Old MIT）、AWS のアイコン（CC BY-ND 2.0）、PDF を描く PDF.js（Apache-2.0）。 */
+ * GPU で描くプログラムに入っている Rust の部品（MIT など）、フォントを絞る HarfBuzz（Old MIT）、AWS のアイコン（CC BY-ND 2.0）、PDF を描く PDF.js（Apache-2.0）、コードに色を付ける highlight.js（BSD-3-Clause）。 */
 async function licenses(): Promise<string> {
   const mathjax = await Bun.resolve('mathjax-full/LICENSE', import.meta.dir);
   const parser = await Bun.resolve('mhchemparser/LICENSE.txt', dirname(mathjax));
@@ -55,7 +55,8 @@ async function licenses(): Promise<string> {
   const aws = join(await folderOf('@meguri-dev/aws-icons', import.meta.dir), 'icons');
   const harfbuzz = join(dirname(crates), 'harfbuzz.txt');
   const pdfjs = join(await folderOf('pdfjs-dist', import.meta.dir), 'LICENSE');
-  const [framework, first, second, painter, cutter, credit, icons, pdf] = await Promise.all(
+  const colors = join(await folderOf('highlight.js', import.meta.dir), 'LICENSE');
+  const [framework, first, second, painter, cutter, credit, icons, pdf, code] = await Promise.all(
     [
       preact,
       mathjax,
@@ -65,6 +66,7 @@ async function licenses(): Promise<string> {
       join(aws, 'README.md'),
       join(aws, 'LICENSE'),
       pdfjs,
+      colors,
     ].map((file) => Bun.file(file).text()),
   );
   return [
@@ -75,6 +77,7 @@ async function licenses(): Promise<string> {
     `HarfBuzz (https://github.com/harfbuzz/harfbuzz)\n\n${cutter}`,
     `aws-icons-for-plantuml (https://github.com/awslabs/aws-icons-for-plantuml)\n\n${credit}\n\n${icons}`,
     `PDF.js (https://github.com/mozilla/pdf.js)\n\n${pdf}`,
+    `highlight.js (https://highlightjs.org)\n\n${code}`,
   ].join('\n\n');
 }
 
