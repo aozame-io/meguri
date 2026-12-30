@@ -11,7 +11,7 @@ import {
 
 import { FolderOpenIcon, PlusIcon, SyncIcon, TrashIcon } from '#icons';
 import { useRef } from '#jsx';
-import { ToolButton } from '#najimu-ui';
+import { Heading, ToolButton } from '#najimu-ui';
 
 import { ComponentItems } from './componentList';
 import { OPENED, openedFile, type Failure } from './downloads';
@@ -95,7 +95,9 @@ export function KitList({ stage, words, offered, onAdded, onFailed }: KitListPro
   return (
     <section className={s['owns']} aria-label={words.kits}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.kits}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.kits}
+        </Heading>
         <ToolButton
           icon={<FolderOpenIcon />}
           label={words.openKit}

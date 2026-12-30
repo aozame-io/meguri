@@ -4,6 +4,7 @@ import type { SetPart, SetPlan, Stage } from '@meguri-dev/core';
 import { drawnBy, partThings, routeFor } from '@meguri-dev/core/internal';
 
 import { useEffect, useMemo } from '#jsx';
+import { Heading } from '#najimu-ui';
 
 import { pictured } from './keptDrawing';
 import { Card, type Insert } from './templateCard';
@@ -44,7 +45,9 @@ export function SetPlans({ words, stage, insert }: SetPlansProps) {
     if (typeof parts === 'string' || plans.length === 0) return null;
     return (
       <section key={set.name} aria-label={set.name}>
-        <h3 className={s['title']}>{set.name}</h3>
+        <Heading level={3} className={s['title']}>
+          {set.name}
+        </Heading>
         <ul className={s['cards']}>
           {plans.map((plan) => (
             <PlanCard key={plan.id} plan={plan} parts={parts} stage={stage} insert={insert} />

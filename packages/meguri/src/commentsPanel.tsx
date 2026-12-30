@@ -4,7 +4,7 @@ import { openComments, type Comment, type Editor, type Remark } from '@meguri-de
 import { newId } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef } from '#jsx';
-import { Button, Choice, CopyButton, Muted, TextField } from '#najimu-ui';
+import { Button, Choice, CopyButton, Heading, Muted, TextField } from '#najimu-ui';
 
 import { CommentCard } from './commentCard';
 import { Write } from './commentWrite';
@@ -57,7 +57,9 @@ export function CommentsPanel(props: CommentsPanelProps) {
   return (
     <>
       <div ref={headRef} className={s['head']}>
-        <h3 className={s['title']}>{words.comments}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.comments}
+        </Heading>
         {author === undefined ? null : (
           <Button size="s" aria-pressed={isWaiting} onClick={begin}>
             {words.addComment}

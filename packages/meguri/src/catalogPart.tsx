@@ -17,7 +17,7 @@ import {
 
 import { CopyIcon } from '#icons';
 import { useEffect, useState } from '#jsx';
-import { Button, Choice, Muted } from '#najimu-ui';
+import { Button, Choice, Heading, Muted } from '#najimu-ui';
 
 import { wantedWords } from './catalogWords';
 import { ChooseRow, NumberRow, TextRow } from './fields';
@@ -151,7 +151,9 @@ export function CatalogPart(all: CatalogPartProps) {
   if (catalog === undefined)
     return (
       <section className={s['part']} aria-label={words.catalogPart}>
-        <h3 className={s['title']}>{words.catalogPart}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.catalogPart}
+        </Heading>
         <Muted>{wantedWords(words, given.catalog)}</Muted>
       </section>
     );
@@ -179,7 +181,9 @@ export function CatalogPart(all: CatalogPartProps) {
   const stories = near?.stories ?? [];
   return (
     <section className={s['part']} aria-label={words.catalogPart}>
-      <h3 className={s['title']}>{near?.name ?? words.catalogPart}</h3>
+      <Heading level={3} className={s['title']}>
+        {near?.name ?? words.catalogPart}
+      </Heading>
       {near === undefined || isChosenAbove ? null : (
         <ChooseRow
           label={words.story}

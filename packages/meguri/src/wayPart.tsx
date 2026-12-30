@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { isSmooth } from '@meguri-dev/core/internal';
 
 import { PencilIcon, PlusIcon, TrashIcon } from '#icons';
-import { Button, Choice, Muted, ToolButton } from '#najimu-ui';
+import { Button, Choice, Heading, Muted, ToolButton } from '#najimu-ui';
 
 import { CarvePart } from './carvePart';
 import { NumberRow } from './fields';
@@ -18,7 +18,9 @@ export function WayPart({ editor, commands, words }: PanelProps & { commands: Co
   if (commands.canJoin())
     return (
       <section className={s['part']} aria-label={words.points}>
-        <h3 className={s['title']}>{words.points}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.points}
+        </Heading>
         <Button size="s" onClick={() => commands.joinWays()}>
           {words.joinEnds}
         </Button>

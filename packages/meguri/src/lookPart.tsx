@@ -3,7 +3,7 @@
 import type { Look, Shape } from '@meguri-dev/core';
 import { canRound, DASHES, dashName, SKETCH_FILLS, withTableLook } from '@meguri-dev/core/internal';
 
-import { Choice, Muted } from '#najimu-ui';
+import { Choice, Heading, Muted } from '#najimu-ui';
 
 import { EdgeRows } from './edgeRows';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
@@ -25,7 +25,9 @@ export function LookPart({
   };
   return (
     <section className={s['part']} aria-label={words.look}>
-      <h3 className={s['title']}>{words.look}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.look}
+      </Heading>
       {byRule ? <Muted>{words.byRule}</Muted> : null}
       {shape === undefined ? null : (
         <ColorRow
