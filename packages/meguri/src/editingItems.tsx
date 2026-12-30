@@ -2,13 +2,13 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { MenuItem, MenuSeparator } from '#najimu-ui';
+import { MenuItem, MenuSeparator, SubMenu } from '#najimu-ui';
 
 import { clipping } from './clipping';
 import type { ItemsProps } from './drawingMenu';
 import { keysOf } from './keyNames';
 import { MeaningItems } from './meaningPart';
-import { MoreItem, MoreOfPage, MoreOfThings } from './moreItems';
+import { MoreOfPage, MoreOfThings } from './moreItems';
 import type { DiagramWords } from './words';
 
 export function LinkItem({ commands, only, words }: OnlyProps) {
@@ -20,12 +20,15 @@ type OnlyProps = { commands: Commands; only: string | undefined; words: DiagramW
 
 /** The menu of the drawing where it can be edited. */
 export function EditingItems(props: ItemsProps) {
-  const { stage, words, which } = props;
+  const { stage, words } = props;
   const { editor, commands } = stage;
   const [only, second] = editor.selection();
   const More = only === undefined ? MoreOfPage : MoreOfThings;
-  if (which === 'rest') return <More {...props} />;
-  const more = which === 'all' ? <More {...props} /> : <MoreItem {...props} />;
+  const more = (
+    <SubMenu title={words.moreDeeds}>
+      <More {...props} />
+    </SubMenu>
+  );
   const { copy, paste } = clipping(props);
   const pasteItem = (
     <MenuItem

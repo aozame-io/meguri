@@ -7,11 +7,11 @@ import { EllipsisIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { Heading, Menu, MenuItem, RowButton, ToolButton } from '#najimu-ui';
 
+import { askFiles } from './askFiles';
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';
-import { FilePick } from './filePick';
 import { NOTHING, opened, type Read } from './keptDrawing';
-import { askFile, saveText } from './save';
+import { saveText } from './save';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
@@ -82,7 +82,6 @@ export type OwnShapesProps = {
 /** Shapes that the reader kept: below the others, to be put on the page like them. */
 export function OwnShapes(props: OwnShapesProps) {
   const { shapes, onChange, stage, words, name, onAdded, onFailed } = props;
-  const fileRef = useRef<HTMLInputElement>(null);
   const latestRef = useRef({ shapes, onChange });
   useEffect(() => {
     latestRef.current = { shapes, onChange };
@@ -128,7 +127,15 @@ export function OwnShapes(props: OwnShapesProps) {
           onClick={keep}
         />
         <Menu label={words.ownShapesMenu} icon={<EllipsisIcon />}>
-          <MenuItem title={words.openLibrary} onClick={() => askFile(fileRef.current)} />
+          <MenuItem
+            title={words.openLibrary}
+            onClick={() =>
+              askFiles({
+                accept: '.xml,.drawio,.vssx,.vssm,.vsdx',
+                onFiles: (files) => void open(files),
+              })
+            }
+          />
           {shapes.length === 0 ? null : (
             <MenuItem
               title={words.downloadLibrary}
@@ -157,11 +164,6 @@ export function OwnShapes(props: OwnShapesProps) {
           ))}
         </ul>
       )}
-      <FilePick
-        inputRef={fileRef}
-        accept=".xml,.drawio,.vssx,.vssm,.vsdx"
-        onFiles={(files) => void open(files)}
-      />
     </section>
   );
 }

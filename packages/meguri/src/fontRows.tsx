@@ -4,15 +4,14 @@ import { type Editor, type FontFile, fontFrom, withFonts } from '@meguri-dev/cor
 import { askFonts, canAskFonts, hasLocalFont, localFontFiles } from '@meguri-dev/core/later';
 
 import { EllipsisIcon } from '#icons';
-import { useRef, useState } from '#jsx';
+import { useState } from '#jsx';
 import { Menu, MenuItem, Notice } from '#najimu-ui';
 
+import { askFiles } from './askFiles';
 import { ChooseRow } from './fields';
-import { FilePick } from './filePick';
 import { FontNotes } from './fontNotes';
 import { fontsFor } from './fonts';
 import { type Font, OtherFont } from './otherFont';
-import { askFile } from './save';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -28,7 +27,6 @@ type FontRowsProps = {
 
 /** Which font it is, with more of them by their names, from files and from the computer. */
 export function FontRows({ editor, words, family, set }: FontRowsProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState<'noFont' | 'noFonts' | undefined>(undefined);
   const [isAsking, setIsAsking] = useState(false);
   const { fonts = [] } = editor.diagram();
@@ -42,12 +40,20 @@ export function FontRows({ editor, words, family, set }: FontRowsProps) {
     const read = await Promise.all(files.map((file) => fontFrom(file)));
     const found = read.flatMap((font) => font ?? []);
     const [first] = found;
-    setFailed(found.length < files.length ? 'noFont' : undefined);
+    if (found.length < files.length) setFailed('noFont');
     if (first === undefined) return;
     // One step to go back from
     const group = `font ${first.id}`;
     bring(found, group);
     set({ family: first.family, fontSource: undefined }, group);
+  };
+  const openFiles = (): void => {
+    setFailed(undefined);
+    askFiles({
+      accept: '.ttf,.otf,.woff,.woff2',
+      multiple: true,
+      onFiles: (files) => void open(files),
+    });
   };
   const ask = async (): Promise<void> => setFailed((await askFonts()) ? undefined : 'noFonts');
   const bringLocal = async (): Promise<void> => {
@@ -73,7 +79,7 @@ export function FontRows({ editor, words, family, set }: FontRowsProps) {
           }}
         />
         <Menu label={words.fontMenu} icon={<EllipsisIcon />}>
-          <MenuItem title={words.openFont} onClick={() => askFile(fileRef.current)} />
+          <MenuItem title={words.openFont} onClick={openFiles} />
           {canAskFonts() ? <MenuItem title={words.askFonts} onClick={() => void ask()} /> : null}
           {!isIn && hasLocalFont(family) ? (
             <MenuItem title={words.bringFont(family)} onClick={() => void bringLocal()} />
@@ -91,12 +97,6 @@ export function FontRows({ editor, words, family, set }: FontRowsProps) {
         />
       ) : null}
       <FontNotes editor={editor} words={words} family={family} />
-      <FilePick
-        inputRef={fileRef}
-        accept=".ttf,.otf,.woff,.woff2"
-        multiple
-        onFiles={(files) => void open(files)}
-      />
       {failed === undefined ? null : (
         <Notice tone="danger" alert onClose={() => setFailed(undefined)}>
           {words[failed]}

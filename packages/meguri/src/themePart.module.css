@@ -4,12 +4,3 @@
   grid-template-columns: repeat(3, 1fr);
   gap: var(--najimu-space-xs);
 }
-
-.theme {
-  font-size: var(--najimu-text-s);
-}
-
-/* The words of a `PictureCard` have the room of a wide page around them, and it has no `size` yet */
-.theme > :last-child {
-  padding: var(--najimu-space-2xs) var(--najimu-space-xs);
-}

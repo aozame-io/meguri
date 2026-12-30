@@ -88,6 +88,7 @@ function OnePart({ part, parts, stage, onAdded }: OnePartProps) {
     return (
       <li className={s['own']}>
         <PictureCard
+          size="s"
           {...given}
           className={s['plan']}
           picture={<span className={s['plan-picture']}>{image}</span>}

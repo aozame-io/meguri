@@ -30,11 +30,3 @@ export const valueOf = ({ currentTarget }: FieldEvent): string =>
   currentTarget instanceof HTMLSelectElement
     ? currentTarget.value
     : '';
-
-/** The files that were chosen. The field is emptied, so that the same ones can be chosen again. */
-export function filesOf({ currentTarget }: FieldEvent): File[] {
-  if (!(currentTarget instanceof HTMLInputElement)) return [];
-  const files = [...(currentTarget.files ?? [])];
-  currentTarget.value = '';
-  return files;
-}

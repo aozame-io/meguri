@@ -2,11 +2,11 @@
 import type { Diagram, Stage } from '@meguri-dev/core';
 import { readMarkdown } from '@meguri-dev/core/internal';
 
+import { askFiles } from './askFiles';
 import type { DiagramEditorProps, FileItem } from './diagramEditorProps';
-import { openedFile, type Failure, type Wanted } from './downloads';
+import { OPENED, openedFile, type Failure, type Wanted } from './downloads';
 import { show } from './opening';
 import type { PrintLook } from './printing';
-import { askFile } from './save';
 import type { DiagramWords } from './words';
 
 type Given = Pick<DiagramEditorProps, 'onOpen' | 'onSave' | 'fileItems' | 'documentFolder'> & {
@@ -16,7 +16,6 @@ type Given = Pick<DiagramEditorProps, 'onOpen' | 'onSave' | 'fileItems' | 'docum
 /** What is said of a file: what went wrong, or how much of it is made, from 0 to 1. */
 export type Said = Failure | number;
 type Around = {
-  input: { current: HTMLInputElement | null };
   setFailed: (what: Said | undefined) => void;
   /** The reader opened another drawing. */
   opened: (diagram: Diagram) => void;
@@ -36,13 +35,8 @@ export type Files = {
 export function useFiles(
   stage: Stage | undefined,
   { name, words, onOpen, onSave, fileItems, documentFolder }: Given,
-  { input, setFailed, opened }: Around,
-): {
-  files: Files;
-  choose: (files: readonly File[]) => void;
-  write: () => void;
-  tabulate: () => void;
-} {
+  { setFailed, opened }: Around,
+): { files: Files; write: () => void; tabulate: () => void } {
   const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined || stage === undefined) return;
     const next = await openedFile(file);
@@ -66,13 +60,13 @@ export function useFiles(
       name,
       fileItems,
       documentFolder,
-      onOpen: onOpen ?? (() => askFile(input.current)),
+      onOpen:
+        onOpen ?? (() => askFiles({ accept: OPENED, onFiles: (chosen) => void open(chosen) })),
       onSave: onSave && (() => stage && onSave(stage.editor.diagram())),
       onDownload: (...wanted) => void save(...wanted),
       onPrint: (look) => void print(look),
       save,
     },
-    choose: (chosen) => void open(chosen),
     write() {
       if (stage === undefined) return;
       show(stage, readMarkdown(''));

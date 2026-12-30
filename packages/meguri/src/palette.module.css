@@ -81,16 +81,6 @@
   object-fit: contain;
 }
 
-/* A whole drawing says nothing when it is as small as an icon */
-.plan {
-  font-size: var(--najimu-text-s);
-}
-
-/* The words of a `PictureCard` have the room of a wide page around them, and it has no `size` yet */
-.plan > :last-child {
-  padding: var(--najimu-space-xs) var(--najimu-space-s);
-}
-
 .plan-picture {
   /* stylelint-disable-next-line najimu/token-values -- the paper of the drawing, white in both themes */
   background: #fff;

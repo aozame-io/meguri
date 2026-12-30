@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { MenuAsked, Stage } from '@meguri-dev/core';
 
-import { useId, useState } from '#jsx';
+import { useEffect, useId, useState } from '#jsx';
 import { ContextMenu, MenuItem } from '#najimu-ui';
 
 import type { ActionSearch } from './actionSearch';
@@ -16,7 +16,6 @@ import { keysOf } from './keyNames';
 import { PictureItem } from './moreItems';
 import { StartHint } from './startHint';
 import type { TemplateWindow } from './templateWindow';
-import { useMenuParts } from './useMenuParts';
 import { usePointing } from './usePointing';
 import type { DiagramWords } from './words';
 
@@ -55,10 +54,6 @@ export type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   /** The window for the look as a text, and what fills it. */
   styleId: string;
   onStyle: () => void;
-  /** What of it is there: a first menu, the others after its last item, or all while it is closed. Then the window that finds actions reads it. */
-  which: 'main' | 'rest' | 'all';
-  /** Opens the menu again, with the others. */
-  onMore: () => void;
   /** Copies what is chosen as words that an AI finds it by. */
   onPoint: () => void;
 };
@@ -66,15 +61,20 @@ export type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
 /** The place of the drawing, with what a right click, a long press or the menu key brings up there. */
 export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
   const { asked } = rest;
-  const { which, onMore } = useMenuParts(hostRef, asked);
+  useEffect(() => {
+    // Only now the menu has what fits to what was pressed, and its size with that
+    if (asked === undefined) return;
+    const { clientX, clientY } = asked;
+    hostRef.current?.parentElement?.dispatchEvent(
+      new MouseEvent('contextmenu', { clientX, clientY, button: 2, cancelable: true }),
+    );
+  }, [asked, hostRef]);
   const styleId = useId();
   const [style, setStyle] = useState({ text: '', turn: 0 });
   const { words } = rest;
   const pointing = usePointing(stage, hostRef, rest);
   const items = {
     ...rest,
-    which,
-    onMore,
     onPoint: pointing.point,
     styleId,
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
