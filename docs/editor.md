@@ -241,7 +241,7 @@ The table is a page like others, so a `.megu` or `.drawio` file can have tables 
 
 “Open” and `readDiagram` also take a workbook of Excel (`.xlsx`, `.xlsm`). Each sheet becomes a table, with its texts, numbers and dates as they are shown, its sums
 and the widths of its columns. It is only read: the file stays as it is, and the drawing is saved as a file of its own. A sum that is not known here keeps its last
-result as a plain value. Colors, merged cells, pictures, charts and hidden sheets are left out, and the app says so (`unread` of the diagram). Files with a password and
+result as a plain value. Results of sums are shown as bare numbers, without marks such as `¥` or `%`. Colors, merged cells, pictures, charts and hidden sheets are left out, and the app says so (`unread` of the diagram). Files with a password and
 old ones (`.xls`) cannot be opened.
 
 Colors and borders of cells, merged cells, and saving as `.xlsx` are not there.

@@ -21,21 +21,21 @@ const listed = (
   between: string,
 ): string => [...what].map((one) => names[one]).join(between);
 const EN: Readonly<Record<Unread, string>> = {
-  look: 'colors and borders',
+  look: 'colors, borders and the look of results (such as ¥ and %)',
   merged: 'merged cells',
   sums: 'some sums (their results are here)',
   hidden: 'hidden sheets',
   pictures: 'pictures and charts',
 };
 const JA: Readonly<Record<Unread, string>> = {
-  look: '色と罫線',
+  look: '色、罫線、計算結果の書式（¥ や % など）',
   merged: 'セルの結合',
   sums: '一部の計算式（結果の値だけ入れました）',
   hidden: '非表示のシート',
   pictures: '画像とグラフ',
 };
 const ZH: Readonly<Record<Unread, string>> = {
-  look: '颜色和边框',
+  look: '颜色、边框和计算结果的格式（如 ¥ 和 %）',
   merged: '合并的单元格',
   sums: '部分公式（只保留了结果）',
   hidden: '隐藏的工作表',

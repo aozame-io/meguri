@@ -93,6 +93,19 @@ test('Escape leaves the cell as it was, and Ctrl+S takes what is typed with it',
   await press('Ctrl+s');
   expect(saved).toEqual([COSTS.replace('name', 'what')]);
 });
+test('“Open” and “Save as” reach the app around it, with what is typed', async () => {
+  const heard: string[] = [];
+  const hear = (event: KeyboardEvent): void => {
+    heard.push(event.key);
+  };
+  document.addEventListener('keydown', hear);
+  const editor = await begin();
+  await type('what');
+  await press('Ctrl+o', 'Ctrl+a');
+  document.removeEventListener('keydown', hear);
+  expect(heard).toEqual(['o']);
+  expect(editor.now().pages[0]?.cells?.rows[0]?.[0]).toBe('what');
+});
 test('a sum is worked out, moves with a copy, and goes to other programs as its result', async () => {
   const editor = await begin();
   await press('ArrowRight', 'ArrowRight', 'ArrowDown');

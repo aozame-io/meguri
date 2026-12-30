@@ -34,6 +34,8 @@ export type State = {
   readonly edited: boolean;
   /** Whether there is more in it than one table: a file of CSV keeps nothing else. */
   readonly isMore: boolean;
+  /** What of its workbook of Excel is not in it. */
+  readonly unread: Diagram['unread'];
   /** Whether it belongs to a file. */
   readonly inFile: boolean;
   /** Whether the app has it, so that nobody has to save it. Missing until it was tried. */
@@ -65,6 +67,7 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   reviews: false,
   edited: false,
   isMore: false,
+  unread: undefined,
   inFile: false,
   kept,
   row: undefined,

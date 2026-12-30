@@ -74,6 +74,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [ownShapes, setOwnShapes] = useOwnShapes();
   /** The file whose note was closed. */
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
+  /** The same for the words of what is missing from a workbook. */
+  const [read, setRead] = useState<Diagram['unread']>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
   const { over } = state;
@@ -167,8 +169,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           {opened !== noted && inFile && formOf(title) === 'csv' && state.isMore ? (
             <Notice onClose={() => setNoted(opened)}>{words.onlyTable}</Notice>
           ) : null}
-          {opened === noted || opened.unread === undefined ? null : (
-            <Notice onClose={() => setNoted(opened)}>{words.unread(opened.unread)}</Notice>
+          {state.unread === undefined || state.unread === read ? null : (
+            <Notice onClose={() => setRead(state.unread)}>{words.unread(state.unread)}</Notice>
           )}
           {atList && shelf !== undefined ? (
             <DrawingList

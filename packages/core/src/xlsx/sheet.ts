@@ -79,6 +79,8 @@ export function sheetIn(xml: string, book: Book): { cells: Cells; unread: Readon
     if (sum === undefined) return;
     // Days are texts here, so what is worked out from them is only kept as it came out
     const isKnown = cell.style.as !== 'time' && treeOf(sum) !== undefined;
+    // The result is a bare number here, without its mark of money or percents
+    if (isKnown && cell.style.as !== 'plain') unread.add('look');
     if (isKnown) worked.push({ ...at, text: sum, value: plain === '' ? undefined : said, number });
     else unread.add('sums');
   };

@@ -34,7 +34,7 @@ const KNOWN = new Map<number, string>([
   [47, 'h:mm:ss'],
 ]);
 
-export function styleOf(code: string): Style {
+function styleOf(code: string): Style {
   // Only what holds for numbers above zero, without the words in it
   const [first = ''] = code.split(';');
   const words = first.replaceAll(/\\./gu, '').replaceAll(/"[^"]*"/gu, '');
