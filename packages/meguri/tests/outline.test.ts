@@ -5,7 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { richOf } from '../../core/src/model';
-import { thingId, thingIds } from '../../core/tests/ids';
+import { LAYER, thingId, thingIds } from '../../core/tests/ids';
 import { drawing, frame, made } from '../../core/tests/stackSamples';
 import { clear, click, open, press, shape, thing, thingsOf } from './editorStage';
 
@@ -52,7 +52,7 @@ test('things are chosen in the list, and what is chosen on the drawing is opened
 
 test('a line has its name also where the id of the thing has a space in it', async () => {
   const spaced = drawing([
-    made('at the back', [80, 40], { parent: 'layer', text: richOf('Back') }),
+    made(thingId('at the back'), [80, 40], { parent: LAYER, text: richOf('Back') }),
   ]);
   await open({ defaultDiagram: spaced });
   await contents();
