@@ -1,4 +1,5 @@
 /** Shapes that were drawn with the pen, or made of the outline of another: their points on the sheet, and back. */
+import type { ThingId } from '../brands';
 import { add, middle, minus, turned, type Point } from '../canvas/geometry';
 import { shapePath } from '../draw/thingMarks';
 import { newShape } from '../file/fresh';
@@ -13,7 +14,7 @@ import { patched } from './edits';
 import { placedAt } from './sizes';
 
 /** A new shape along points of the sheet. An open one is only a line at first. */
-export function drawnShape(way: Way, layer: string): Shape {
+export function drawnShape(way: Way, layer: ThingId): Shape {
   const { way: parts, box } = framedWay(way);
   const shape = newShape(nameOfWay(parts), layer, box);
   const look = way.closed ? shape.look : { ...shape.look, fill: undefined };

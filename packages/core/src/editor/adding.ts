@@ -1,4 +1,5 @@
 /** Where something new goes: into what is chosen, beside what is there, or to the middle of what is seen. */
+import { NO_THING, type ThingId } from '../brands';
 import { add, middle, minus, type Box, type Point } from '../canvas/geometry';
 import { guessed } from '../draw/text';
 import { textAround } from '../draw/textMarks';
@@ -17,7 +18,7 @@ import { SECTION_ROOM } from './newShapes';
 import { sectionAt, withRoom } from './sections';
 import { behindInStack } from './stacks';
 
-type Copies = { readonly page: Page; readonly ids: readonly string[] };
+type Copies = { readonly page: Page; readonly ids: readonly ThingId[] };
 export type AddingOptions = {
   /** The page with something new on it, with its middle at the point. */
   withNew: (what: Stamp, point: Point, home: Placed | undefined) => Copies;
@@ -27,7 +28,7 @@ export type AddingOptions = {
   /** Moves the sheet as far as is needed to see what is chosen. */
   show: () => void;
   /** Shows the whole page when some of these are out of sight. */
-  bring: (ids: readonly string[]) => void;
+  bring: (ids: readonly ThingId[]) => void;
   /** The part of the sheet that is seen. */
   sight: () => Box;
 };
@@ -88,7 +89,7 @@ const firstIn = (box: Box | undefined, section: Box | undefined): Point =>
   box === undefined || section === undefined
     ? { x: 0, y: 0 }
     : minus(add(section, { x: SECTION_ROOM.side, y: SECTION_ROOM.top }), box);
-const intoSection = (page: Page, ids: readonly string[], section: string | undefined): Page =>
+const intoSection = (page: Page, ids: readonly ThingId[], section: string | undefined): Page =>
   section === undefined ? page : withRoom(rehomed(page, ids, section), section, ids);
 
 export function addingCommands(editor: Editor, options: AddingOptions) {
@@ -147,7 +148,7 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
       const [box, last] = [editor.boundsIn(made.page, made.ids), framesIn(scene, home).at(-1)];
       const by =
         box === undefined || last === undefined
-          ? firstIn(box, scene.placed.get(home ?? '')?.box)
+          ? firstIn(box, scene.placed.get(home ?? NO_THING)?.box)
           : asideOf(scene, last, box, gridOf(editor.page()));
       const named = namedApart(moved(made.page, made.ids, by), made.ids);
       put({ page: intoSection(named, made.ids, home), ids: made.ids });

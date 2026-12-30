@@ -2,6 +2,7 @@
  * How the things of a slide come up while it is shown to others: one turn after the other, each with a press. What says
  * nothing of it is there from the beginning.
  */
+import type { ThingId } from './brands';
 import type { Page, Thing } from './model';
 import { around, familyOf, type Family } from './shapes/place';
 
@@ -17,7 +18,7 @@ export const ENTRANCE_TIME = 400;
 /** How far a thing rises, in pixels of the slide. */
 export const RISE = 24;
 
-type Coming = ReadonlyMap<string, Entrance>;
+type Coming = ReadonlyMap<ThingId, Entrance>;
 /** The later of two; with the same turn, the one that is asked first. */
 const later = (a: Entrance | undefined, b: Entrance | undefined): Entrance | undefined =>
   a === undefined || (b !== undefined && b.turn > a.turn) ? b : a;
@@ -45,7 +46,7 @@ export function comingOn(page: Page): Coming {
   if (page.slide === undefined || page.things.every(({ enters }) => enters === undefined))
     return new Map();
   const family = familyOf(page.things);
-  const found = page.things.flatMap((thing): [string, Entrance][] => {
+  const found = page.things.flatMap((thing): [ThingId, Entrance][] => {
     const entrance = thing.kind === 'layer' ? undefined : entranceOf(family, thing);
     return entrance === undefined ? [] : [[thing.id, entrance]];
   });

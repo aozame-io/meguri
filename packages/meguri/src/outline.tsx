@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Stage, Thing } from '@meguri-dev/core';
+import { type Stage, type Thing, ThingId, sure } from '@meguri-dev/core';
 import { around, familyOf, plain, type Entry } from '@meguri-dev/core/internal';
 
 import { ChevronRightIcon, EyeIcon, EyeOffIcon, LockIcon } from '#icons';
@@ -16,7 +16,11 @@ import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
 
-type Item = TreeItem & { readonly entry: Entry; readonly children?: readonly Item[] };
+type Item = TreeItem & {
+  readonly id: ThingId;
+  readonly entry: Entry;
+  readonly children?: readonly Item[];
+};
 type Pressed = { detail: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
 type Naming = { words: DiagramWords; components: ReadonlyMap<string, string> };
@@ -94,7 +98,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
       if (event.key === 'F2') setNamed(id);
       if (!event.altKey || by === undefined) return;
       event.preventDefault();
-      commands.stepEntry(id, by);
+      commands.stepEntry(sure(ThingId, id), by);
     };
     list?.addEventListener('keydown', onKeyDown);
     return () => list?.removeEventListener('keydown', onKeyDown);

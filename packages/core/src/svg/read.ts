@@ -1,4 +1,5 @@
 /** Turns an SVG into shapes that can be changed one by one: its forms, texts and pictures. */
+import { NO_THING } from '../brands';
 import { boxAround, minus, turnedCorners } from '../canvas/geometry';
 import { newShape } from '../file/fresh';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from '../file/xml';
@@ -139,7 +140,7 @@ export function readSvg(text: string): SvgShapes | undefined {
   if (shapes.length === 1) return { shapes, size };
   const title = elementsOf(root).find((one) => nameOf(one) === 'title');
   const name = title === undefined ? '' : textIn(title).trim();
-  const group = newShape('group', '', box);
+  const group = newShape('group', NO_THING, box);
   const inside = shapes.map((shape): Shape => put(shape, group));
   return { shapes: [name === '' ? group : { ...group, name }, ...inside], size };
 }

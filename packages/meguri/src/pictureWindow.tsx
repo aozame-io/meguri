@@ -7,6 +7,7 @@ import {
   type Diagram,
   type Formulas,
   type ScreenPictures,
+  type ThingId,
 } from '@meguri-dev/core';
 import { isPlayable } from '@meguri-dev/core/internal';
 
@@ -25,7 +26,7 @@ export type Pictured = {
   readonly diagram: Diagram;
   /** The place of the page, from 0. */
   readonly page: number;
-  readonly chosen: readonly string[];
+  readonly chosen: readonly ThingId[];
   readonly formulas: Formulas | undefined;
   /** Pictures of the real screens; `undefined` until they are made. */
   readonly screens?: ScreenPictures | undefined;

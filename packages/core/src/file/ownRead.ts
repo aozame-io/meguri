@@ -66,7 +66,7 @@ import { readWay } from './ways';
 const end: Read<End> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
-    thing: get('thing', string, undefined),
+    thing: get('thing', thingId, undefined),
     at: get('at', point, undefined),
     point: get('point', point, undefined),
   };
@@ -123,13 +123,13 @@ const thing =
     const kind = need('kind', oneOf('layer', 'shape', 'line'));
     const common = {
       id: need('id', thingId),
-      parent: get('parent', string, undefined),
+      parent: get('parent', thingId, undefined),
       text: get('text', richText, []),
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
-      copyOf: get('copyOf', string, undefined),
+      copyOf: get('copyOf', thingId, undefined),
       asks: get('asks', readAsks, undefined),
-      role: get('role', string, undefined),
+      role: get('role', thingId, undefined),
       told: get('told', readTold, undefined),
       means: get('means', readMeans, undefined),
       ...readGoesBy(value, at),

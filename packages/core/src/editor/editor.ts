@@ -2,6 +2,7 @@
  * The state of an editor, without a screen: the drawing with its history, the page that is shown, what is chosen, and
  * what part is in sight. The canvas (stage.ts) and the panels read it and ask it to change.
  */
+import type { ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
 import type { Mark } from '../canvas/marks';
@@ -33,7 +34,7 @@ import { placedAt } from './sizes';
 
 export type { EditorState, ToolName } from './editorState';
 /** `kits` are those that the drawing has from then on. */
-type EditOptions = { select?: Selection; group?: string; kits?: Diagram['kits'] };
+type EditOptions = { select?: Selection<ThingId>; group?: string; kits?: Diagram['kits'] };
 export type Editor = ReturnType<typeof createEditor>;
 
 export function createEditor(
@@ -45,7 +46,7 @@ export function createEditor(
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
   /** What is chosen, kept until that or the page changes: every part of the panels asks for it. */
-  let chosen: { of: Page['things']; by: Selection; things: readonly Thing[] } | undefined;
+  let chosen: { of: Page['things']; by: Selection<ThingId>; things: readonly Thing[] } | undefined;
   let bare: { page: Page; typing: string; shown: Page } | undefined;
 
   const now = (): Moment => state.history.now.value;
@@ -152,8 +153,8 @@ export function createEditor(
       paper: isPlain() ? 'white' : 'theme',
       flow: state.still ? 'still' : 'on',
     }),
-    layer: (): string => layerOf(page(), state.layer),
-    selection: (): Selection => now().selection,
+    layer: (): ThingId => layerOf(page(), state.layer),
+    selection: (): Selection<ThingId> => now().selection,
     /** What is on the screen: the draft of a drag, or the page. */
     scene(): Scene {
       const { typing, scenario } = state;
@@ -194,7 +195,7 @@ export function createEditor(
     },
     /** What draws them, for a picture that is no part of the editor. */
     formulas: (): Formulas | undefined => drawing.measure.formulas,
-    select(selection: Selection): void {
+    select(selection: Selection<ThingId>): void {
       if (selection !== now().selection) aside({ selection });
     },
     /** An edit of the page. Edits with the same `group`, right after each other, are one step to go back. */
@@ -285,14 +286,14 @@ export function createEditor(
       aside({ page: id, selection: [] });
     },
     ...pageEdits({ now, commit, inStep }),
-    bounds(ids?: readonly string[]) {
+    bounds(ids?: readonly ThingId[]) {
       return (ids === undefined ? slideBox(page()) : undefined) ?? boundsOfAll(this.scene(), ids);
     },
     /** The same on a page that is not shown. */
-    boundsIn: (other: Page, ids: readonly string[]) =>
+    boundsIn: (other: Page, ids: readonly ThingId[]) =>
       boundsOfAll(sceneOf(other, { measure, live: false }), ids),
     /** The way that a line would have on another state of the page. */
-    wayIn: (other: Page, id: string): readonly Point[] =>
+    wayIn: (other: Page, id: ThingId): readonly Point[] =>
       sceneOf(other, drawing, scene).lines.get(id)?.points ?? [],
   };
 }

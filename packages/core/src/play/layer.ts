@@ -1,4 +1,5 @@
 /** One screen of a drawing that is played: the real one or what is drawn, and the places on it that can be pressed. */
+import type { ThingId } from '../brands';
 import { add, minus, type Box, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import { catalogOf, propsOf } from '../catalog/placed';
@@ -19,27 +20,27 @@ export type LayerTools = {
   readonly view: () => View;
   readonly screens: Screens | undefined;
   /** What a press on a shape is called that turns it into something else; nothing for the others. */
-  readonly pressLabel: (id: string) => string | undefined;
-  readonly press: (id: string) => void;
+  readonly pressLabel: (id: ThingId) => string | undefined;
+  readonly press: (id: ThingId) => void;
   readonly act: (doing: Doing) => void;
 };
 export type Layer = {
-  readonly id: string;
+  readonly id: ThingId;
   readonly frame: HTMLElement;
   /** Draws what the shapes look like now, and leaves a real screen as it is. */
   readonly draw: () => void;
   /** Only puts what is there where it is by now. */
   readonly move: () => void;
   /** Where a shape of that scene is seen, as far as things are scrolled now. */
-  readonly boxIn: (scene: Scene, id: string) => Box | undefined;
+  readonly boxIn: (scene: Scene, id: ThingId) => Box | undefined;
   /** The place of a shape that something begins at, or the whole screen. */
-  readonly elementOf: (id: string) => HTMLElement | undefined;
+  readonly elementOf: (id: ThingId) => HTMLElement | undefined;
   /** Whether it is a real screen, and not what is drawn. */
   readonly isReal: boolean;
   /** How far a frame on it is scrolled. */
-  readonly scrolledBy: (id: string) => Point;
+  readonly scrolledBy: (id: ThingId) => Point;
   /** Scrolls until that shape is in sight. */
-  readonly reveal: (id: string, isCalm: boolean) => void;
+  readonly reveal: (id: ThingId, isCalm: boolean) => void;
 };
 
 /** What the button of a video without a name is called: a sign that every reader knows. */
@@ -56,7 +57,7 @@ const put = ({ style }: HTMLElement, { x, y, width, height }: Box) =>
 const from = (box: Box, corner: Point): Box => ({ ...box, ...minus(box, corner) });
 const sizeOf = ({ width, height }: Box): number => width * height;
 
-export function createLayer(page: Document, id: string, tools: LayerTools): Layer {
+export function createLayer(page: Document, id: ThingId, tools: LayerTools): Layer {
   const { view, screens, pressLabel } = tools;
   const frame = page.createElement('div');
   frame.className = 'meguri-play';
@@ -139,9 +140,9 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
   const runs = new Map<string, (event: MouseEvent) => void>();
   /** One of the buttons of each shape. */
   let elements = new Map<string, HTMLElement>();
-  let standing: readonly { readonly id: string; readonly place: HTMLElement }[] = [];
+  let standing: readonly { readonly id: ThingId; readonly place: HTMLElement }[] = [];
   /** Where a shape can be pressed now. One that has not come into sight yet has its place, and nobody sees that. */
-  const spotNow = (one: string): (Spot & { readonly isSeen: boolean }) | undefined => {
+  const spotNow = (one: ThingId): (Spot & { readonly isSeen: boolean }) | undefined => {
     const { scene, still } = view();
     const spot = areas.spotOf(scene, one);
     if (spot !== undefined || scene === still) return spot && { ...spot, isSeen: true };
@@ -162,7 +163,7 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     put(button, box);
     return button;
   };
-  type Place = { key: string; id: string; label: string; press: (event: MouseEvent) => void };
+  type Place = { key: string; id: ThingId; label: string; press: (event: MouseEvent) => void };
   /** What can be pressed, and the shapes that the pointer does something else to. */
   const placesOf = (): Place[] => {
     const { prototype, doings } = view();

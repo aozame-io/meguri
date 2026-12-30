@@ -8,6 +8,7 @@ import { cssOfLine, cssOfShape } from '../src/editor/css';
 import { newLine } from '../src/file/fresh';
 import { endOn, richOf, type Shape, type Thing } from '../src/model';
 import { NO_STYLES, type Styles } from '../src/style';
+import { thingId } from './ids';
 import { drawing, frame, made } from './stackSamples';
 
 const box = (x: number, y: number, width = 100, height = 40): Box => ({ x, y, width, height });
@@ -38,21 +39,21 @@ const cssOf = (things: readonly Thing[], id: string, styles: Styles = NO_STYLES)
   const [page] = drawing(things).pages;
   if (page === undefined) throw new Error('no page');
   const scene = sceneOf(page, { measure: () => 10, live: false });
-  const placed = scene.placed.get(id);
-  const line = scene.lines.get(id);
+  const placed = scene.placed.get(thingId(id));
+  const line = scene.lines.get(thingId(id));
   const around = { family: scene.family, styles };
   if (line !== undefined) return cssOfLine(line.line, around).split('\n');
   if (placed === undefined) throw new Error(`no ${id}`);
   return cssOfShape(placed, around).split('\n');
 };
 const one = (change: Partial<Shape>): Shape =>
-  made('one', [120, 40], { parent: 'layer', ...change });
+  made(thingId('one'), [120, 40], { parent: thingId('layer'), ...change });
 const has = (css: readonly string[], rules: readonly string[]): void => {
   rules.forEach((rule) => {
     expect(css).toContain(rule);
   });
 };
-const { look, textLook } = made('any', [1, 1]);
+const { look, textLook } = made(thingId('any'), [1, 1]);
 
 describe('CSS', () => {
   test('a button has its size, its colors, its corners and its text', () => {
@@ -99,11 +100,11 @@ describe('CSS', () => {
     expect(css).toContain('background: #ff0000; /* Main * / x */');
   });
   test('auto layout is flex, and what fills it says so', () => {
-    const outer = frame({ parent: 'layer' });
+    const outer = frame({ parent: thingId('layer') });
     const things = [
       outer,
-      made('fills', [80, 40], { parent: outer.id, sizing: { width: 'fill' } }),
-      made('stays', [80, 40], { parent: outer.id }),
+      made(thingId('fills'), [80, 40], { parent: outer.id, sizing: { width: 'fill' } }),
+      made(thingId('stays'), [80, 40], { parent: outer.id }),
     ];
     const css = cssOf(things, outer.id);
     expect(css).toContain('display: flex;');
@@ -114,10 +115,20 @@ describe('CSS', () => {
     expect(cssOf(things, 'stays').join(',')).not.toContain('position');
   });
   test('in another container it goes by the sides that it is held to', () => {
-    const home = made('home', [200, 100], { parent: 'layer', container: true });
+    const home = made(thingId('home'), [200, 100], {
+      parent: thingId('layer'),
+      container: true,
+    });
     const inside = (change: Partial<Shape>): string[] =>
       cssOf(
-        [home, made('in', [80, 40], { parent: 'home', box: box(20, 10, 80, 40), ...change })],
+        [
+          home,
+          made(thingId('in'), [80, 40], {
+            parent: thingId('home'),
+            box: box(20, 10, 80, 40),
+            ...change,
+          }),
+        ],
         'in',
       );
     has(inside({}), ['left: 20px;', 'top: 10px;']);
@@ -137,7 +148,10 @@ describe('CSS', () => {
     expect(cssOf([one({ shape: 'rhombus' })], 'one')[0]).toContain('SVG');
     expect(cssOf([one({ shape: 'ellipse' })], 'one')).toContain('border-radius: 50%;');
     const ends = [endOn({ x: 0, y: 0 }), endOn({ x: 90, y: 0 })] as const;
-    const line = { ...newLine('layer', ...ends, 'straight'), id: 'line' };
+    const line = {
+      ...newLine(thingId('layer'), ...ends, 'straight'),
+      id: thingId('line'),
+    };
     expect(cssOf([line], 'line')).toContain('stroke-width: 1px;');
   });
 });

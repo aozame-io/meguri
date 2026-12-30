@@ -1,5 +1,5 @@
 /** The pages as a whole: a second one of a page, and where they stand. */
-import { PageId, sure } from '../brands';
+import { NO_THING, PageId, sure } from '../brands';
 import { newId } from '../id';
 import type { Page, Thing } from '../model';
 import type { Editor } from './editor';
@@ -8,7 +8,7 @@ import { pageFolderCommands } from './pageFolders';
 
 /** A page with the same things under ids of their own. What people said stays with the first one. */
 function secondOf(page: Page, name: string): Page {
-  const fresh = renamed(page.things, '', () => true);
+  const fresh = renamed(page.things, NO_THING, () => true);
   const things = page.things.map((thing, i): Thing => {
     const made = fresh[i] ?? thing;
     // The cell that all layers of a file lie in is in nothing itself

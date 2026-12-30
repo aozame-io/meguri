@@ -1,4 +1,5 @@
 /** The frames of a page, one after the other, for printing each on a sheet of its own. */
+import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { sceneOf } from '../draw/scene';
 import { lettersHere, measureOn } from '../draw/text';
@@ -7,7 +8,7 @@ import { familyOf } from '../shapes/place';
 import { isFrame } from './frames';
 
 export type FrameSheet = {
-  readonly id: string;
+  readonly id: ThingId;
   /** Left out for one that is turned: its picture is then as large as it takes. */
   readonly box: Box | undefined;
 };

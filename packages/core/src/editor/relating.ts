@@ -1,5 +1,6 @@
 /** What a line between two tables stands for: which column refers to which table, and what follows from it. */
 import { withDatum } from '../about';
+import { NO_THING, type ThingId } from '../brands';
 import { ON_DELETE } from '../database/row';
 import { mainKeyOf, type Column, type Database, type DataTable } from '../database/tables';
 import { typeToRefer } from '../database/types';
@@ -34,8 +35,8 @@ export function relating(
   editor: Editor,
   { database, chosen, edit, wide, lineTo }: RelatingOptions,
 ) {
-  const isLine = (id: string | undefined): boolean => editor.scene().lines.has(id ?? '');
-  const linesOf = (id: string): string[] =>
+  const isLine = (id: ThingId | undefined): boolean => editor.scene().lines.has(id ?? NO_THING);
+  const linesOf = (id: ThingId): ThingId[] =>
     database()
       .references.filter(({ columns }) => columns.includes(id))
       .map((one) => one.id);
@@ -43,7 +44,7 @@ export function relating(
   const joinedTo = (
     page: Page,
     { child, parent, onDelete }: Omit<Relation, 'column'>,
-    { column, gone }: { column: Column; gone: readonly string[] },
+    { column, gone }: { column: Column; gone: readonly ThingId[] },
   ): { page: Page; line: Line } => {
     const [target, ...more] = mainKeyOf(parent);
     // Both sides have to be of one type
@@ -105,8 +106,8 @@ export function relating(
       editTo(table.id, (page) => joinedTo(page, all, { column, gone: linesOf(column.id) }));
     },
     /** Lets another column of the same table refer to what the chosen line leads to. */
-    referBy(id: string): void {
-      const [line = ''] = editor.selection();
+    referBy(id: ThingId): void {
+      const [line = NO_THING] = editor.selection();
       const now = relation();
       const column = now?.child.columns.find((one) => one.id === id);
       if (now === undefined || column === undefined || now.column?.id === id) return;

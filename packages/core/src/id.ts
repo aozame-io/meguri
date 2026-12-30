@@ -1,10 +1,15 @@
+import { ThingId, sure } from './brands';
+
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 /** An id that no other drawing has, so that things can be pasted from one into another. */
-export const newId = (): string =>
-  Array.from(
-    crypto.getRandomValues(new Uint8Array(12)),
-    (byte) => LETTERS[byte % LETTERS.length] ?? 'a',
-  ).join('');
+export const newId = (): ThingId =>
+  sure(
+    ThingId,
+    Array.from(
+      crypto.getRandomValues(new Uint8Array(12)),
+      (byte) => LETTERS[byte % LETTERS.length] ?? 'a',
+    ).join(''),
+  );
 
 /** A short name that goes by what is in the text: the same picture has the same name in every file. */
 export function nameFor(text: string): string {

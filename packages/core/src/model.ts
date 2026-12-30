@@ -5,7 +5,7 @@
 import type { About } from './about';
 import type { Asks } from './asks';
 import type { Body } from './body';
-import { PageId, sure } from './brands';
+import { PageId, type ThingId, sure } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import type { Size } from './canvas/view';
 import type { Chart } from './chart';
@@ -51,14 +51,14 @@ export type Kept = {
 export type Darks = Readonly<Record<string, string>>;
 
 type Common = About & {
-  readonly id: string;
+  readonly id: ThingId;
   /** What it lies in: a layer, or another shape. */
-  readonly parent: string | undefined;
+  readonly parent: ThingId | undefined;
   readonly text: RichText;
   /** The component it is a copy of, or the thing in it that this one stands for in a copy. */
-  readonly copyOf?: string | undefined;
+  readonly copyOf?: ThingId | undefined;
   /** The same for things that stand for each other in the variants of a component. */
-  readonly role?: string | undefined;
+  readonly role?: ThingId | undefined;
   /** In a component: what its copies can have another of. */
   readonly asks?: Asks | undefined;
   readonly styled?: Styled | undefined;
@@ -113,7 +113,7 @@ export type Shape = Common &
 
 /** Where a line begins or ends: at a thing, or at a free point. */
 export type End = {
-  readonly thing: string | undefined;
+  readonly thing: ThingId | undefined;
   /** A fixed place on the thing, as parts of its width and height; else the side that suits the way. */
   readonly at: Point | undefined;
   /** A place on the sheet, used when there is no thing. */
@@ -204,10 +204,10 @@ export const richOf = (text: string): RichText => (text === '' ? [] : [{ text }]
 
 const COMMON = { text: [], hidden: false, locked: false, kept: undefined } as const;
 
-export function newLayer(id: string = newId()): Layer {
+export function newLayer(id: ThingId = newId()): Layer {
   return { ...COMMON, kind: 'layer', id, parent: undefined };
 }
-export const endAt = (thing: string, at?: Point): End => ({ thing, at, point: undefined });
+export const endAt = (thing: ThingId, at?: Point): End => ({ thing, at, point: undefined });
 export const endOn = (point: Point): End => ({ thing: undefined, at: undefined, point });
 
 export const newPage = (name: string): Page => ({

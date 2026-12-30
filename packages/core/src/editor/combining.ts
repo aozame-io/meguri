@@ -1,4 +1,5 @@
 /** Several shapes made one: together, cut out of each other, or only where they overlap. */
+import type { ThingId } from '../brands';
 import { add, middle, turned } from '../canvas/geometry';
 import { shapePath } from '../draw/thingMarks';
 import { dividedForms, madeOf, waysOfPath } from '../shapes/dividing';
@@ -82,7 +83,7 @@ export function combineCommands(editor: Editor) {
       const all = forms();
       if (all.length === 0) return;
       const cells = dividedForms(all.map(({ path }) => path));
-      const made: string[] = [];
+      const made: ThingId[] = [];
       const next = all.reduce((page, { placed }, i) => {
         const { id, look } = placed.shape;
         const [first, ...others] = cells

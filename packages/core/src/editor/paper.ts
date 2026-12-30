@@ -2,6 +2,7 @@
  * The page with its grid and the things on it: as SVG, and where there is one for it, painted by the graphics card
  * (`drawnLayer.ts`). Then the things in the SVG are unseen, and only there for the pointer.
  */
+import type { ThingId } from '../brands';
 import type { Point } from '../canvas/geometry';
 import { mark, paint, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
@@ -49,7 +50,7 @@ export function createPaper(
   /** The graphics card has painted the things. */
   let isDrawn = false;
   /** The things around the pointer, where it was last. */
-  let near: readonly string[] = [];
+  let near: readonly ThingId[] = [];
   const drawSvg = (seen: Seen): void => {
     const editor = how.editor();
     const scene = editor.scene();

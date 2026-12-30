@@ -1,4 +1,5 @@
 /** Edits that line shapes up with each other: along an edge or a middle, as far apart, and as large. */
+import type { ThingId } from '../brands';
 import { boxAround, type Box, type Point } from '../canvas/geometry';
 import type { Page } from '../model';
 import { movedApart } from './edits';
@@ -7,7 +8,7 @@ import { placedAt } from './sizes';
 export type AlignTo = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
 export type Axis = 'x' | 'y';
 /** The boxes of what is chosen, as it is seen on the sheet. */
-export type Boxes = ReadonlyMap<string, Box>;
+export type Boxes = ReadonlyMap<ThingId, Box>;
 
 const SIZE = { x: 'width', y: 'height' } as const;
 
@@ -39,7 +40,7 @@ export function aligned(page: Page, boxes: Boxes, to: AlignTo, home?: Box): Page
 }
 
 /** From the first to the last along an axis, by their middles. */
-const inOrder = (boxes: Boxes, axis: Axis): [string, Box][] =>
+const inOrder = (boxes: Boxes, axis: Axis): [ThingId, Box][] =>
   [...boxes].toSorted(
     ([, a], [, b]) => a[axis] + a[SIZE[axis]] / 2 - (b[axis] + b[SIZE[axis]] / 2),
   );
@@ -56,7 +57,7 @@ export function gapsIn(boxes: Boxes, axis: Axis): number[] | undefined {
 /** Leaves the first where it is, and that gap between each two. */
 export function spaced(page: Page, boxes: Boxes, axis: Axis, gap: number): Page {
   const row = inOrder(boxes, axis);
-  const ways = new Map<string, Point>();
+  const ways = new Map<ThingId, Point>();
   let at = row[0]?.[1][axis] ?? 0;
   row.forEach(([id, box]) => {
     const by = at - box[axis];

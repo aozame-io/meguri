@@ -1,4 +1,5 @@
 /** The videos on a screen while it is tried. What stands before one in the drawing is drawn before it here too. */
+import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { mark, paint, type Mark } from '../canvas/marks';
 import { filmOn, start } from '../film';
@@ -8,7 +9,7 @@ import { isStill } from './passing';
 import { px } from './sizes';
 
 const SVG = 'http://www.w3.org/2000/svg';
-type Drawn = { readonly id: string; readonly mark: Mark };
+type Drawn = { readonly id: ThingId; readonly mark: Mark };
 /** Where a video stands, from the corner of the screen. */
 export type Standing = {
   readonly shape: Shape;
@@ -34,13 +35,13 @@ const place = (video: HTMLVideoElement, { shape, box, cut, rotation }: Standing)
 export function createFilms(frame: HTMLElement, onChange: () => void) {
   const page = frame.ownerDocument;
   const layers: SVGSVGElement[] = [];
-  const videos = new Map<string, { readonly src: string; readonly video: HTMLVideoElement }>();
+  const videos = new Map<ThingId, { readonly src: string; readonly video: HTMLVideoElement }>();
   const layerAt = (i: number): SVGSVGElement => {
     const svg = layers[i] ?? page.createElementNS(SVG, 'svg');
     layers[i] = svg;
     return svg;
   };
-  const made = (id: string, { film, image, fit }: Shape): HTMLVideoElement | undefined => {
+  const made = (id: ThingId, { film, image, fit }: Shape): HTMLVideoElement | undefined => {
     if (film === undefined) return undefined;
     const known = videos.get(id);
     if (known?.src === film.src) return known.video;
@@ -60,7 +61,7 @@ export function createFilms(frame: HTMLElement, onChange: () => void) {
     paint(
       viewBox: string,
       drawn: readonly Drawn[],
-      standing: (id: string) => Standing | undefined,
+      standing: (id: ThingId) => Standing | undefined,
     ): void {
       const parts: Mark[][] = [[]];
       const seen = drawn.flatMap(({ id, mark: look }) => {
@@ -96,9 +97,9 @@ export function createFilms(frame: HTMLElement, onChange: () => void) {
       });
     },
     /** Whether it stands still. `undefined` for what is no video. */
-    isPaused: (id: string): boolean | undefined => videos.get(id)?.video.paused,
+    isPaused: (id: ThingId): boolean | undefined => videos.get(id)?.video.paused,
     /** Starts it, or lets it stand still. */
-    toggle(id: string): void {
+    toggle(id: ThingId): void {
       const video = videos.get(id)?.video;
       if (video?.paused === true) void start(video);
       else video?.pause();

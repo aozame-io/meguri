@@ -9,6 +9,8 @@ import {
   type Stage,
   type WorkflowRules,
   type WorkflowStep,
+  ThingId,
+  sure,
 } from '@meguri-dev/core';
 
 import { createPortal, Fragment, useEffect, useId, useMemo, useRef, type ReactNode } from '#jsx';
@@ -66,7 +68,7 @@ const WORDS: CanvasWords = {
 };
 
 /** While something new is dragged in, each move of it has an id of its own. What is still dragged may stay with the one it has. */
-function forget({ editor }: Stage, places: Map<string, HTMLElement>): void {
+function forget({ editor }: Stage, places: Map<ThingId, HTMLElement>): void {
   if (editor.state().draft !== undefined) return;
   const known = new Set(editor.page().things.map(({ id }) => id));
   [...places.keys()]
@@ -88,7 +90,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   const helpId = useId();
   const hostRef = useRef<HTMLDivElement>(null);
   /** Where the app draws each step, by its id. */
-  const places = useMemo(() => new Map<string, HTMLElement>(), []);
+  const places = useMemo(() => new Map<ThingId, HTMLElement>(), []);
   // What the stage calls later is what the app passes now
   const latestRef = useRef({
     props,
@@ -202,7 +204,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
         {words.help}
       </div>
       {steps.map((step) => {
-        const place = places.get(step.id);
+        const place = places.get(sure(ThingId, step.id));
         return place === undefined ? null : (
           <Fragment key={step.id}>{createPortal(content?.(step), place)}</Fragment>
         );

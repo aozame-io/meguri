@@ -20,6 +20,7 @@ import { newLine, newShape } from '../../packages/core/src/file/fresh';
 import { around } from '../../packages/core/src/lines/around';
 import { orthogonal, type Port } from '../../packages/core/src/lines/orthogonal';
 import { endAt, newDiagram, type Page, type Shape } from '../../packages/core/src/model';
+import { thingId, thingIds } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 const LOOK = { measure: guessed, live: false };
@@ -46,15 +47,15 @@ function pageWith(shapes: readonly Shape[], ways: readonly (readonly [string, st
   const [page] = newDiagram('One').pages;
   if (page === undefined) throw new Error('a new drawing has a page');
   const lines = ways.map(([from, to], i) => ({
-    ...newLine('1', endAt(from), endAt(to), 'around'),
-    id: `line${String(i)}`,
+    ...newLine(thingId('1'), endAt(thingId(from)), endAt(thingId(to)), 'around'),
+    id: thingId(`line${String(i)}`),
   }));
   return { ...page, things: [...page.things, ...shapes, ...lines] };
 }
 const shapesOf = (found: readonly Cell[]): Shape[] =>
   found.map((one, i) => ({
-    ...newShape('rectangle', '1', boxOf(one)),
-    id: `s${String(i)}`,
+    ...newShape('rectangle', thingId('1'), boxOf(one)),
+    id: thingId(`s${String(i)}`),
   }));
 
 /** Whether a piece that goes across or down has a part inside the box. */
@@ -82,7 +83,7 @@ oracle<Cell[]>({
   async check(found) {
     const shapes = shapesOf(found);
     const { lines } = sceneOf(pageWith(shapes, [['s0', 's1']]), LOOK);
-    const points = lines.get('line0')?.points ?? [];
+    const points = lines.get(thingId('line0'))?.points ?? [];
     expect(points.length).toBeGreaterThan(1);
     points.forEach((b, i) => {
       const a = points[i - 1];
@@ -98,7 +99,7 @@ type Step = { does: 'move' | 'all' | 'turn' | 'fill' | 'delete' | 'into'; at: nu
 type Drawing = { found: Cell[]; hasGroup: boolean; steps: Step[] };
 
 const EDITS: Record<Step['does'], (page: Page, id: string, by: Point) => Page> = {
-  move: (page, id, by) => moved(page, [id], by),
+  move: (page, id, by) => moved(page, thingIds(id), by),
   all: (page, _, by) =>
     moved(
       page,
@@ -107,8 +108,8 @@ const EDITS: Record<Step['does'], (page: Page, id: string, by: Point) => Page> =
     ),
   turn: (page, id, by) => changed(page, id, { rotation: by.x }),
   fill: (page, id, by) => changed(page, id, { params: { size: by.x } }),
-  delete: (page, id) => removed(page, [id]),
-  into: (page, id) => changed(page, id, { parent: id === 'box' ? '1' : 'box' }),
+  delete: (page, id) => removed(page, thingIds(id)),
+  into: (page, id) => changed(page, id, { parent: id === 'box' ? thingId('1') : thingId('box') }),
 };
 const withChange = (shape: Shape, change: Partial<Shape>): Shape => ({ ...shape, ...change });
 const changed = (page: Page, id: string, change: Partial<Shape>): Page => ({
@@ -167,13 +168,13 @@ oracle<Drawing>({
   ],
   async check({ found, hasGroup, steps }) {
     const box = {
-      ...newShape(hasGroup ? 'group' : 'rectangle', '1', {
+      ...newShape(hasGroup ? 'group' : 'rectangle', thingId('1'), {
         x: 130,
         y: 130,
         width: 200,
         height: 90,
       }),
-      id: 'box',
+      id: thingId('box'),
     };
     const shapes = [...shapesOf(found), box];
     const ways = shapes.slice(1).map(({ id }, i) => [`s${String(i)}`, id] as const);

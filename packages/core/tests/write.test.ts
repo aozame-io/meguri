@@ -5,6 +5,7 @@ import { placedAt } from '../src/editor/sizes';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import type { Thing } from '../src/model';
+import { thingId } from './ids';
 import { BOX, cells, fileOf, PAIR, vertex } from './samples';
 
 /** Changes every thing of a file, and gives the new file with what is read from it. */
@@ -92,7 +93,7 @@ test('what is no cell stays when the cells around it are taken away or copied', 
     ].map(([all, id]) => id ?? all);
   expect(written(page.things.filter(({ id }) => id !== 's'))).toEqual(['0', '1', '<odd', 't']);
   const copies = page.things.flatMap((thing) =>
-    thing.id === 's' ? [thing, { ...thing, id: 'copy' }] : [thing],
+    thing.id === 's' ? [thing, { ...thing, id: thingId('copy') }] : [thing],
   );
   expect(written(copies)).toEqual(['0', '1', 's', '<odd', 'copy', 't']);
 });

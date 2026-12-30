@@ -12,6 +12,7 @@ import { writeDrawio } from '../src/file/write';
 import type { Diagram, Page, Shape } from '../src/model';
 import { cornerRadius, withRadius } from '../src/shapes/corners';
 import { NO_STYLES } from '../src/style';
+import { thingId } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const PLACE = 'x="0" y="0" width="100" height="40"';
@@ -30,7 +31,7 @@ const radius = async (style: string): Promise<number> =>
   cornerRadius(shapeOf(pageOf(await open(style))));
 const cssOf = async (style: string): Promise<string> => {
   const scene = sceneOf(pageOf(await open(style)), { measure: () => 10, live: false });
-  const placed = scene.placed.get('a');
+  const placed = scene.placed.get(thingId('a'));
   if (placed === undefined) throw new Error('not drawn');
   return cssOfShape(placed, { family: scene.family, styles: NO_STYLES });
 };

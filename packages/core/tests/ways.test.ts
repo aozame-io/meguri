@@ -12,6 +12,7 @@ import { writeDrawio } from '../src/file/write';
 import type { Diagram, Shape } from '../src/model';
 import type { Way } from '../src/shapes/knots';
 import type { Placed } from '../src/shapes/place';
+import { thingId } from './ids';
 import { drawing, made } from './stackSamples';
 
 const LEAF: Way = {
@@ -28,9 +29,9 @@ const shapeIn = ({ pages }: Diagram, id: string): Shape => {
   return found;
 };
 const withLeaf = (change: Partial<Shape> = {}): Diagram =>
-  drawing([{ ...drawnShape(LEAF, 'layer'), id: 'leaf', ...change }]);
+  drawing([{ ...drawnShape(LEAF, thingId('layer')), id: thingId('leaf'), ...change }]);
 const placedIn = ({ pages: [page] }: Diagram, id: string): Placed => {
-  const placed = page && sceneOf(page, { measure: () => 1, live: false }).placed.get(id);
+  const placed = page && sceneOf(page, { measure: () => 1, live: false }).placed.get(thingId(id));
   if (placed === undefined) throw new Error(`no ${id}`);
   return placed;
 };
@@ -69,13 +70,15 @@ test('the points are where they were drawn, and stay there while one of them mov
 });
 
 test('the outline of another shape is where that is, turned as it is', () => {
-  const box = drawing([made('box', [80, 40], { parent: 'layer', rotation: 90 })]);
+  const box = drawing([made(thingId('box'), [80, 40], { parent: thingId('layer'), rotation: 90 })]);
   const { box: at } = placedIn(box, 'box');
   const way = outlineOnSheet(placedIn(box, 'box'));
   expect(way?.knots).toHaveLength(4);
   expect(way?.knots[0]?.at.x).toBeCloseTo(at.x + 60);
   expect(way?.knots[0]?.at.y).toBeCloseTo(at.y - 20);
-  const many = drawing([made('box', [80, 40], { parent: 'layer', shape: 'cylinder' })]);
+  const many = drawing([
+    made(thingId('box'), [80, 40], { parent: thingId('layer'), shape: 'cylinder' }),
+  ]);
   expect(outlineOnSheet(placedIn(many, 'box'))).toBeUndefined();
 });
 
@@ -109,7 +112,12 @@ describe('in a file', () => {
   });
   test('an outline that was changed elsewhere counts, and damaged points do not', async () => {
     const other = shapeIn(
-      drawing([{ ...drawnShape({ ...LEAF, closed: false }, 'layer'), id: 'leaf' }]),
+      drawing([
+        {
+          ...drawnShape({ ...LEAF, closed: false }, thingId('layer')),
+          id: thingId('leaf'),
+        },
+      ]),
       'leaf',
     ).shape;
     const text = writeDrawio(withLeaf());

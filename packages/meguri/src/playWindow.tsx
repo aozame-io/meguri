@@ -9,6 +9,8 @@ import {
   type Scenario,
   type Screens,
   type Stage,
+  ThingId,
+  sure,
 } from '@meguri-dev/core';
 import { isPlayable, startsOn } from '@meguri-dev/core/internal';
 
@@ -30,7 +32,7 @@ type Began = {
   page: Page;
   scenarios: readonly Scenario[];
   screens: Screens | undefined;
-  start: string | undefined;
+  start: ThingId | undefined;
   /** Those that a reader can begin with. */
   starts: ReturnType<typeof startsOn>;
   /** Whether the drawing is only read. */
@@ -94,7 +96,7 @@ function Played({ began, words, onClose }: PlayedProps) {
       diagram: began.diagram,
       page: began.page,
       screens: began.screens,
-      start: start === '' ? began.start : start,
+      start: start === '' ? began.start : sure(ThingId, start),
       scenario: scenario === '' ? undefined : scenario,
       fills: () => deviceRef.current !== 'none',
       onChange: () => setTimes((times: number) => times + 1),

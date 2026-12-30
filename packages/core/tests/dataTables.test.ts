@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { DATA_TABLE, stampOf } from '../src/editor/templates';
 import { writeSql } from '../src/index';
 import { plain, type Shape } from '../src/model';
+import { thingId } from './ids';
 import { open, told } from './toldEditor';
 
 const SHOP = `CREATE TABLE users (id bigserial PRIMARY KEY, name text);
@@ -198,7 +199,7 @@ describe('a line between two tables', () => {
     all.commands.referTo(all.shape('users').id);
     all.commands.setOnDelete('CASCADE');
     const line = (): string => all.lines().at(-1)?.id ?? '';
-    all.editor.select([line()]);
+    all.editor.select([thingId(line())]);
     return { ...all, line };
   };
   test('says what it stands for, and the column behind it is changed by it', () => {
@@ -223,11 +224,11 @@ describe('a line between two tables', () => {
     const { commands, rows, shape, editor, line } = chosen();
     commands.referBy(shape('note: text').id);
     expect(rows('orders').slice(1)).toEqual(['FK  note: bigint', 'user_id: bigint']);
-    expect(editor.selection()).toEqual([line()]);
+    expect(editor.selection()).toEqual([thingId(line())]);
     expect(commands.relation()).toMatchObject({ column: { name: 'note' }, onDelete: 'CASCADE' });
     commands.referTo(shape('orders').id);
     expect(commands.relation()).toMatchObject({ parent: { name: 'orders' }, onDelete: 'CASCADE' });
-    expect(editor.selection()).toEqual([line()]);
+    expect(editor.selection()).toEqual([thingId(line())]);
   });
   test('is deleted together with the foreign key', () => {
     const { commands, rows, lines } = chosen();

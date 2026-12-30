@@ -1,4 +1,5 @@
 /** What the parts of a slide in a PowerPoint file share while it is written: its ids, its links and its pictures. */
+import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
@@ -86,7 +87,7 @@ export type Sheet = {
   readonly slideOf: (page: string) => string | undefined;
   readonly shoot: Shoot;
   /** The number of a thing, which the ends of lines name. */
-  readonly idOf: (thing: string) => number;
+  readonly idOf: (thing: ThingId) => number;
   /** The shapes that lines can be tied to: at the middles of their sides, and `round` ones between them too. */
   readonly ties: Map<string, 'four' | 'round'>;
   /** A number for something that no line ends at. */

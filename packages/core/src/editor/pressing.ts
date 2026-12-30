@@ -1,3 +1,4 @@
+import { NO_THING, ThingId, sure } from '../brands';
 import { holds } from '../canvas/geometry';
 /** What a press on the drawing begins: moving, resizing, turning, drawing a line or a frame, or moving the sheet. */
 import type { Drag, GestureOptions, Pressed } from '../canvas/gestures';
@@ -32,7 +33,8 @@ function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | und
   const grip = at.target instanceof Element ? at.target.closest<SVGElement>(HELD) : null;
   if (grip === null) return undefined;
   const { handle, side, turn, end, bend, text, fold } = grip.dataset;
-  if (fold !== undefined) return folding(commands, fold, grip.dataset['open'] !== undefined);
+  if (fold !== undefined)
+    return folding(commands, sure(ThingId, fold), grip.dataset['open'] !== undefined);
   if (handle !== undefined && isHandle(handle)) return resizing(tools, at, handle);
   if (bend !== undefined) return bending(tools, at, bend);
   if (text !== undefined) return movingText(tools, at);
@@ -48,7 +50,7 @@ function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | und
 }
 
 /** A press on the sign of a container, which counts when it is let go there. */
-const folding = (commands: Commands, id: string, isOpen: boolean): Drag => ({
+const folding = (commands: Commands, id: ThingId, isOpen: boolean): Drag => ({
   move() {
     // It stays where it is
   },
@@ -79,7 +81,7 @@ function newLine(tools: DragTools, at: Pressed): Drag {
  * A line between two things cannot go anywhere else, so a drag bends it where it is held, without choosing it first. A
  * press that goes nowhere chooses it.
  */
-function pullingLine(tools: DragTools, at: Pressed, id: string): Drag | undefined {
+function pullingLine(tools: DragTools, at: Pressed, id: ThingId): Drag | undefined {
   const { editor } = tools;
   const laid = editor.scene().lines.get(id);
   // Between tables a line finds its way itself
@@ -102,7 +104,7 @@ function pullingLine(tools: DragTools, at: Pressed, id: string): Drag | undefine
 function insideChosen(tools: DragTools, at: Pressed): Drag | undefined {
   const { editor } = tools;
   const [id, second] = editor.selection();
-  const placed = editor.scene().placed.get(id ?? '');
+  const placed = editor.scene().placed.get(id ?? NO_THING);
   if (id === undefined || second !== undefined || placed === undefined || at.shift)
     return undefined;
   const { container, shape } = placed.shape;

@@ -5,6 +5,7 @@ import { removed, withText } from '../src/editor/edits';
 import { plain, richOf } from '../src/model';
 import { isScribed } from '../src/written/scribe';
 import { scriptOf, textOf } from '../src/written/sqlScript';
+import { thingId, thingIds } from './ids';
 import { DUMP, MYSQL, POSTGRES, SCRIPTS, sqlEdits, SQLITE, sqlNow } from './sqlEdits';
 import { told, type Told } from './toldEditor';
 
@@ -183,7 +184,7 @@ describe('tables', () => {
   test('one that is gone, with its comment and what refers to it', () => {
     const all = told(POSTGRES);
     const id = choose(all, 'users');
-    all.editor.edit((page) => removed(page, [id]));
+    all.editor.edit((page) => removed(page, thingIds(id)));
     const text = all.text();
     expect(text).toStartWith('-- The shop\n\nCREATE TABLE IF NOT EXISTS shop.orders (');
     expect(text).toContain('user_id bigint NOT NULL,');
@@ -193,7 +194,7 @@ describe('tables', () => {
   test('all of them: they come again when they are typed again', () => {
     const all = told(SQLITE);
     const ids = [choose(all, 'a'), choose(all, 'b')];
-    all.editor.edit((page) => removed(page, [ids[0] ?? '']));
+    all.editor.edit((page) => removed(page, thingIds(ids[0] ?? '')));
     expect(all.text()).toBe('CREATE TABLE b (id INTEGER PRIMARY KEY, a_id INTEGER)');
   });
   test('a new one', () => {
@@ -219,7 +220,7 @@ test('the text goes on from the drawing, and the drawing from the text', () => {
   all.commands.changeColumn({ name: 'post' });
   const group = all.commands.told();
   const row = all.shape('UK, NN  post: varchar(80)').id;
-  all.commands.write(group?.id ?? '', all.text().replace('post varchar(80)', 'post text'));
+  all.commands.write(thingId(group?.id ?? ''), all.text().replace('post varchar(80)', 'post text'));
   expect(all.shape('UK, NN  post: text').id).toBe(row);
   expect(all.lines()).toHaveLength(1);
   expect(all.text()).toContain('post text NOT NULL UNIQUE, -- where we write to');
@@ -229,8 +230,11 @@ test('what SQL has no words for stays in the drawing, and what cannot be read th
   const id = choose(all, 'name');
   all.editor.edit((page) => withText(page, id, richOf('FK  name: varchar( = (  (so)')));
   expect(all.text()).toContain(`name "varchar(" DEFAULT '('`);
-  all.commands.write(all.commands.told()?.id ?? '', all.text().replace('"varchar("', 'text'));
-  expect(all.shape('FK  name: text = (  (so)').id).toBe(id);
+  all.commands.write(
+    thingId(all.commands.told()?.id ?? ''),
+    all.text().replace('"varchar("', 'text'),
+  );
+  expect(all.shape('FK  name: text = (  (so)').id).toBe(thingId(id));
 });
 
 test('whatever is changed, the text says it', () => {

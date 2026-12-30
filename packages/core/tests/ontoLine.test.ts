@@ -6,6 +6,7 @@ import { assert, integer, property } from 'fast-check';
 import { middle } from '../src/canvas/geometry';
 import { readDrawio } from '../src/file/read';
 import type { Line, Shape } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { cells, vertex } from './samples';
 import { open } from './toldEditor';
 
@@ -82,7 +83,7 @@ describe('a shape that is let go on a line', () => {
   test('a text at the far end goes with that end', async () => {
     const { drop, lines, shape } = await drawn(edge(), label('near', -0.8) + label('far', 0.8));
     drop('rectangle', 250, 20);
-    expect(shape('near')?.parent).toBe('l');
+    expect(shape('near')?.parent).toBe(thingId('l'));
     expect(shape('far')?.parent).toBe(lines()[1]?.id);
   });
   test('beside the line, on a locked one, and to hold others, it is a shape like any other', async () => {
@@ -104,18 +105,18 @@ describe('a shape that is let go on a line', () => {
     const { drop, lines } = await drawn(edge(), loose);
     const made = drop('rectangle', 250, 30);
     expect(lines().find(({ id }) => id === 'm')?.to.thing).toBe(made?.id);
-    expect(lines().find(({ id }) => id === 'l')?.to.thing).toBe('b');
+    expect(lines().find(({ id }) => id === 'l')?.to.thing).toBe(thingId('b'));
   });
   test('wherever it lands on a bent line, the two ends stay, and no bend is lost or turned around', async () => {
     const points = via([150, 200], [250, 100], [350, 200]);
     await assert(
       property(integer({ min: 0, max: 100 }), async (part) => {
         const { editor, drop, lines } = await drawn(edge('', points));
-        const way = editor.scene().lines.get('l')?.points ?? [];
+        const way = editor.scene().lines.get(thingId('l'))?.points ?? [];
         const from = way[Math.floor((part / 101) * (way.length - 1))] ?? { x: 0, y: 0 };
         drop('rectangle', from.x, from.y);
         const [first, second] = lines();
-        expect([first?.from.thing, second?.to.thing]).toEqual(['a', 'b']);
+        expect([first?.from.thing, second?.to.thing]).toEqual(thingIds('a', 'b'));
         expect(first?.to.thing).toBe(second?.from.thing);
         const kept = [...(first?.via ?? []), ...(second?.via ?? [])];
         const all = [
@@ -174,7 +175,7 @@ describe('room for it', () => {
 describe('a shape that is added to the chosen one', () => {
   test('stands below it, joined, when nothing hangs there yet', async () => {
     const { editor, commands, lines, shape } = await drawn('');
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(commands.addJoined('ellipse')).toBe(true);
     const [id = ''] = editor.selection();
     expect(shape(id)).toMatchObject({ shape: 'ellipse' });
@@ -194,11 +195,11 @@ describe('a shape that is added to the chosen one', () => {
   });
   test('stands on the side of the others, not on top of them', async () => {
     const { editor, commands, shape } = await drawn();
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.addJoined('rhombus');
     const [first = ''] = editor.selection();
     expect(shape(first)?.box.x).toBeGreaterThan(100);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.addJoined('rhombus');
     const [second = ''] = editor.selection();
     expect(shape(second)?.box).not.toEqual(
@@ -207,18 +208,18 @@ describe('a shape that is added to the chosen one', () => {
   });
   test('goes on in the way that the line came', async () => {
     const { editor, commands, shape } = await drawn();
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.addJoined('ellipse');
     expect(shape(editor.selection()[0] ?? '')?.box.x).toBeGreaterThan(500);
   });
   test('needs one chosen shape, and a drawing that can be changed', async () => {
     const { editor, commands } = await drawn();
     expect(commands.addJoined('ellipse')).toBe(false);
-    editor.select(['a', 'b']);
+    editor.select(thingIds('a', 'b'));
     expect(commands.addJoined('ellipse')).toBe(false);
-    editor.select(['l']);
+    editor.select(thingIds('l'));
     expect(commands.addJoined('ellipse')).toBe(false);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     editor.set({ fixed: true });
     expect(commands.addJoined('ellipse')).toBe(false);
     expect(editor.canUndo()).toBe(false);

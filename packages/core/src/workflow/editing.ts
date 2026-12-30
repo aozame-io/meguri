@@ -1,4 +1,5 @@
 /** Steps in the editor: those that are put on the page, the one after another, and what the app says of one. */
+import { NO_THING } from '../brands';
 import { soundSpan } from '../columns';
 import type { Measure } from '../draw/text';
 import type { AddingOptions } from '../editor/adding';
@@ -34,7 +35,7 @@ export type StepChange = {
 
 /** What a kind of step puts on the page. */
 export const stepStamp = (kind: StepKind, measure: Measure): Shape[] => [
-  newStep(kind, '', roomFor(kind, kind.title, measure)),
+  newStep(kind, NO_THING, roomFor(kind, kind.title, measure)),
 ];
 
 /** After one of these comes something to do, and hardly ever another one of them. */
@@ -105,7 +106,7 @@ export function workflowCommands(
       if (kind === undefined || editor.state().fixed) return false;
       const what = stepStamp(kind, editor.measure);
       const page = editor.page();
-      const paper = editor.scene().placed.get(formIn(page)?.id ?? '');
+      const paper = editor.scene().placed.get(formIn(page)?.id ?? NO_THING);
       if (paper === undefined) {
         addToMiddle(what);
         return true;

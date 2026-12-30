@@ -11,6 +11,7 @@ import { arrowAt } from '../src/lines/arrows';
 import { ARROW_KEYS, arrowOf } from '../src/looks';
 import { NO_ARROW, type Line } from '../src/model';
 import { pathText } from '../src/shapes/path';
+import { thingId } from './ids';
 
 /** A ball as wide as the sign is long, with its right side there. */
 const ball = (x: number): string => {
@@ -77,7 +78,7 @@ const end = (x: number, y: number): Line['from'] => ({
   at: undefined,
   point: { x, y },
 });
-const base = newLine('1', end(0, 0), end(100, 0), 'straight');
+const base = newLine(thingId('1'), end(0, 0), end(100, 0), 'straight');
 type Change = Partial<Omit<Line, 'look'>> & { look?: Partial<Line['look']> };
 const lineOf = ({ look, ...change }: Change): Line => ({
   ...base,

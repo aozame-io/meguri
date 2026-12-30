@@ -5,6 +5,7 @@ import { patched } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { withInner, familyOf } from '../src/shapes/place';
 import { diagramFromText } from '../src/written/written';
+import { thingId, thingIds } from './ids';
 import { open } from './toldEditor';
 
 const SHOP = `CREATE TABLE users (id bigint PRIMARY KEY, mail text NOT NULL UNIQUE);
@@ -42,7 +43,10 @@ describe('SQL for tables that were drawn by hand', () => {
     const { editor, commands, shape } = all;
     commands.makeTold('sql');
     const at = editor.bounds([shape('users').id]);
-    commands.write(commands.toldHere()?.id ?? '', all.text().replaceAll('users', 'people'));
+    commands.write(
+      thingId(commands.toldHere()?.id ?? ''),
+      all.text().replaceAll('users', 'people'),
+    );
     expect(editor.bounds([shape('people').id])).toEqual(at);
     commands.endWriting();
     commands.addTable();
@@ -61,7 +65,7 @@ describe('SQL for tables that were drawn by hand', () => {
     commands.makeTold('sql');
     const page = editor.page();
     const group = commands.toldHere()?.id ?? '';
-    expect(withInner(familyOf(page.things), [group]).has(other)).toBe(false);
+    expect(withInner(familyOf(page.things), thingIds(group)).has(thingId(other))).toBe(false);
   });
   test('is refused where there is no table', () => {
     const { commands } = open();

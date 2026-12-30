@@ -7,6 +7,7 @@ import { openCatalog } from '../../core/src/catalog/catalog';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, richOf, type Diagram } from '../../core/src/model';
 import { ADDRESS, serveCatalog } from '../../core/tests/catalogSamples';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { DiagramEditor } from '../src/diagramEditor';
@@ -31,7 +32,11 @@ const touch = (name: string): boolean =>
   one(LIST).dispatchEvent(new Event(name, { bubbles: true, cancelable: true }));
 
 const COMPONENT = drawing([
-  made('buy', [80, 40], { parent: 'layer', text: richOf('Buy'), component: { name: 'Buy' } }),
+  made(thingId('buy'), [80, 40], {
+    parent: thingId('layer'),
+    text: richOf('Buy'),
+    component: { name: 'Buy' },
+  }),
 ]);
 const LISTS: readonly [string, string, Partial<DiagramEditorProps>][] = [
   ['a shape', 'button[aria-label="Ellipse"]', {}],

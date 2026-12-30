@@ -1,4 +1,5 @@
 /** Whether the texts can be read on what is behind them, and the same colors so that they can. */
+import type { ThingId } from '../brands';
 import { add, between, middle, type Point } from '../canvas/geometry';
 import {
   contrastOf,
@@ -50,7 +51,7 @@ function spotOf(scene: Scene, thing: Drawn): Point | undefined {
 }
 
 type Told = { readonly ratio: number; readonly level: Readable; readonly color: string };
-export type FaintText = { readonly id: string; readonly ratio: number };
+export type FaintText = { readonly id: ThingId; readonly ratio: number };
 
 /** What is behind the texts, each time for the things as they are now. */
 function lookingBehind(scene: Scene) {

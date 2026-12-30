@@ -1,4 +1,5 @@
 /** Slides for the tests of PowerPoint files, and how such a file is measured. */
+import type { ThingId } from '../src/brands';
 import type { Point } from '../src/canvas/geometry';
 import type { Painter } from '../src/draw/png';
 import { newSlide } from '../src/editor/slides';
@@ -16,6 +17,7 @@ import {
 import { SLIDE_SIZES } from '../src/slide';
 import { NO_STYLES } from '../src/style';
 import { THEMES, withTheme } from '../src/theme';
+import { thingId } from './ids';
 import { every, only } from './pptxFile';
 
 const names = {
@@ -42,14 +44,14 @@ export function deck(
     pages: [{ ...page, things: [...page.things, ...things(layer)], ...more }],
   };
 }
-export const box = (id: string, layer: string, more: Partial<Shape> = {}): Shape => ({
-  ...newShape('rectangle', layer, { x: 100, y: 50, width: 200, height: 100 }),
+export const box = (id: ThingId, layer: string, more: Partial<Shape> = {}): Shape => ({
+  ...newShape('rectangle', thingId(layer), { x: 100, y: 50, width: 200, height: 100 }),
   id,
   name: id,
   ...more,
 });
-export const line = (id: string, layer: string, more: Partial<Line> = {}): Line => ({
-  ...newLine(layer, endOn({ x: 0, y: 0 }), endOn({ x: 100, y: 50 }), 'straight'),
+export const line = (id: ThingId, layer: string, more: Partial<Line> = {}): Line => ({
+  ...newLine(thingId(layer), endOn({ x: 0, y: 0 }), endOn({ x: 100, y: 50 }), 'straight'),
   id,
   name: id,
   ...more,

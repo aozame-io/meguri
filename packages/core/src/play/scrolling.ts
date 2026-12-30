@@ -1,4 +1,5 @@
 /** Frames whose content moves while the screens are tried, as a long page does under a finger. */
+import type { ThingId } from '../brands';
 import { add, minus, type Box, type Point } from '../canvas/geometry';
 import { cutBox, framesOf } from '../draw/cutting';
 import { doesMask } from '../draw/masks';
@@ -13,7 +14,7 @@ export const NOWHERE: Point = { x: 0, y: 0 };
 const doesScroll = ({ clips, scrolls, collapsed, rotation }: Shape): boolean =>
   clips === true && scrolls !== undefined && !collapsed && rotation === 0;
 /** The ids of the frames of a page that are made to scroll. */
-export const scrollingOn = ({ things }: Pick<Page, 'things'>): string[] =>
+export const scrollingOn = ({ things }: Pick<Page, 'things'>): ThingId[] =>
   things.flatMap((thing: Thing) => (thing.kind === 'shape' && doesScroll(thing) ? [thing.id] : []));
 
 /** Whether a thing stays where it is while that frame scrolls: itself, or something that it lies in, does. */
@@ -34,7 +35,7 @@ export function staysIn(family: Family, id: string, frame: string): boolean {
 /** How large the content of a frame is, from its corner; nothing when all of it is seen already. */
 export function contentOf(
   scene: Scene,
-  id: string,
+  id: ThingId,
 ): { readonly width: number; readonly height: number } | undefined {
   const shape = scene.placed.get(id)?.shape;
   const frame = boundsOf(scene, id);
@@ -55,30 +56,30 @@ export function contentOf(
 }
 
 /** A screen with its frames as far as they are scrolled. */
-export function scrolledScreen(scene: Scene, screen: string, scrolledBy: (id: string) => Point) {
+export function scrolledScreen(scene: Scene, screen: ThingId, scrolledBy: (id: ThingId) => Point) {
   // What the screen itself lies in is not there while it is tried
   const inside = withInner(scene.family, [screen]);
   // What it cuts moves along with it
-  const isMaskHere = (one: string): boolean => {
+  const isMaskHere = (one: ThingId): boolean => {
     const thing = scene.family.byId.get(one);
     return thing !== undefined && doesMask(scene.family, thing);
   };
   const how = {
-    counts: (id: string) => inside.has(id),
-    shiftOf: (frame: string, id: string) =>
+    counts: (id: ThingId) => inside.has(id),
+    shiftOf: (frame: ThingId, id: ThingId) =>
       isMaskHere(frame) || staysIn(scene.family, id, frame)
         ? NOWHERE
         : minus(NOWHERE, scrolledBy(frame)),
   };
   return {
     /** How far a thing is moved by what scrolls around it. */
-    shiftOf: (id: string): Point =>
+    shiftOf: (id: ThingId): Point =>
       framesOf(scene, id, how).reduce(
         (sum, { shape }) => add(sum, how.shiftOf(shape.id, id)),
         NOWHERE,
       ),
     markOf: seenIn(scene, how),
     /** What is seen of a thing now; nothing when all of it is cut off. */
-    seenBox: (id: string): Box | undefined => cutBox(scene, id, boundsOf(scene, id), how),
+    seenBox: (id: ThingId): Box | undefined => cutBox(scene, id, boundsOf(scene, id), how),
   };
 }

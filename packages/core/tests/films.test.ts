@@ -15,6 +15,7 @@ import { filmWith, MOST_FILM, type Film } from '../src/film';
 import { newDiagram, type Diagram, type Shape, type Thing } from '../src/model';
 import { createPlayer, type Player, type PlayerOptions } from '../src/play/player';
 import { hostOf, withPlaces } from './handSamples';
+import { thingId, thingIds } from './ids';
 import { all, one, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -102,14 +103,14 @@ describe('in the editor', () => {
       film('b', { once: true }),
       part('c', 0, 0),
     );
-    editor.select(['a', 'b', 'c']);
+    editor.select(thingIds('a', 'b', 'c'));
     commands.playFilm({ waits: true });
     expect(films()).toEqual([
       { src: SRC, waits: true },
       { src: SRC, waits: true, once: true },
       undefined,
     ]);
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.playFilm({ once: false });
     expect(films()[1]).toEqual({ src: SRC, waits: true });
     commands.stillFilm();
@@ -120,7 +121,7 @@ describe('in the editor', () => {
   });
   test('a video is not cropped, as a picture can be', () => {
     const { editor, commands } = opened(film('a'));
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(commands.canCrop()).toBe(false);
     commands.stillFilm();
     expect(commands.canCrop()).toBe(true);
@@ -201,8 +202,8 @@ describe('while the screens are tried', () => {
   });
   const open = (things: readonly Thing[], options: Partial<PlayerOptions> = {}): Player => {
     player = createPlayer(hostOf(), {
-      page: pageOf(shape('home', 0, { container: true, clips: true }), ...things),
-      start: 'home',
+      page: pageOf(shape(thingId('home'), 0, { container: true, clips: true }), ...things),
+      start: thingId('home'),
       ...options,
     });
     return player;
@@ -259,27 +260,35 @@ describe('while the screens are tried', () => {
     expect(video().paused).toBe(false);
   });
   test('what the frame cuts off of it is not seen', () => {
-    open([film('film', {}, { parent: 'home', box: { x: 150, y: -10, width: 80, height: 30 } })]);
+    open([
+      film('film', {}, { parent: thingId('home'), box: { x: 150, y: -10, width: 80, height: 30 } }),
+    ]);
     expect(video().style.clipPath).toBe('inset(10px 30px 0px 0px)');
   });
   test('it is as round as the frame in whose corner it lies, and else not cut', () => {
-    const round = { ...shape('card', 0).look, rounded: true };
-    const card = shape('card', 0, {
-      parent: 'home',
+    const round = { ...shape(thingId('card'), 0).look, rounded: true };
+    const card = shape(thingId('card'), 0, {
+      parent: thingId('home'),
       container: true,
       clips: true,
       look: round,
       params: { absoluteArcSize: 1, arcSize: 40 },
       box: { x: 50, y: 50, width: 80, height: 90 },
     });
-    open([card, film('film', {}, { parent: 'card', box: { x: 0, y: 0, width: 80, height: 30 } })]);
+    open([
+      card,
+      film('film', {}, { parent: thingId('card'), box: { x: 0, y: 0, width: 80, height: 30 } }),
+    ]);
     expect(video().style.clipPath).toBe('inset(0px 0px 0px 0px round 20px 20px 0px 0px)');
     player?.destroy();
-    open([card, film('film', {}, { parent: 'card', box: { x: 5, y: 5, width: 20, height: 30 } })]);
+    open([
+      card,
+      film('film', {}, { parent: thingId('card'), box: { x: 5, y: 5, width: 20, height: 30 } }),
+    ]);
     expect(video().style.clipPath).toBe('');
   });
   test('a screen with nothing but a video on it is one to begin with', () => {
-    open([film('film', {}, { parent: 'home' })], { start: undefined });
+    open([film('film', {}, { parent: thingId('home') })], { start: undefined });
     expect(player?.now()?.id).toBe('home');
   });
   test('a hidden one is not there', () => {

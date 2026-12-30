@@ -1,4 +1,5 @@
 /** What a player is told, and what it can be asked. */
+import type { ThingId } from '../brands';
 import type { Screens } from '../editor/screens';
 import type { Page } from '../model';
 import type { Move } from './moves';
@@ -11,7 +12,7 @@ export type PlayerOptions = {
   /** What a shape shows whose data has a `screen`. The others are shown as they are drawn. */
   readonly screens?: Screens | undefined;
   /** The id of the shape to begin with, or of one on it. Left out, the first screen that no line leads to. */
-  readonly start?: string | undefined;
+  readonly start?: ThingId | undefined;
   /** The id of a scenario (`scenariosOf`): only its screens and moves are there. Left out, all of them. */
   readonly scenario?: string | undefined;
   /** Whether a screen that is smaller than the host is made as large as that. Asked again when the size of the host changes. */

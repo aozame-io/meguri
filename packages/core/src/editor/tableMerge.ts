@@ -1,4 +1,5 @@
 /** Cells of a table made one, and taken apart again. */
+import type { ThingId } from '../brands';
 import type { Page } from '../model';
 import { cellAt, columnsOf, coveredIn, isMerged, spanOf } from '../shapes/tables';
 import { byIds, withSpan, type Part } from './tableEdits';
@@ -43,7 +44,7 @@ export function wholePart(part: Part): Part {
 }
 
 /** The cells of the part as one. The texts of the others stay in the file, and come back when it is taken apart. */
-export function merged(page: Page, part: Part): { page: Page; id: string } | undefined {
+export function merged(page: Page, part: Part): { page: Page; id: ThingId } | undefined {
   const { grid, row, column } = wholePart(part);
   const first = cellAt(grid, row[0], column[0]);
   const [rows, columns] = [row[1] - row[0] + 1, column[1] - column[0] + 1];

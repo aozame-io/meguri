@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import type { Box } from '../src/canvas/geometry';
 import {
   canBeLaidOut,
@@ -14,16 +15,17 @@ import type { Graph } from '../src/layout/graph';
 import { flowDown } from '../src/layout/layered';
 import { organic } from '../src/layout/organic';
 import { endAt, newDiagram, type Line, type Page, type Shape, type Thing } from '../src/model';
+import { thingId } from './ids';
 
 const size = { width: 100, height: 40 };
-const shape = (id: string, change: Partial<Shape> = {}): Shape => ({
-  ...newShape('rectangle', '1', { x: 50, y: 70, ...size }),
+const shape = (id: ThingId, change: Partial<Shape> = {}): Shape => ({
+  ...newShape('rectangle', thingId('1'), { x: 50, y: 70, ...size }),
   id,
   ...change,
 });
 const line = (from: string, to: string, change: Partial<Line> = {}): Line => ({
-  ...newLine('1', endAt(from), endAt(to), 'orthogonal'),
-  id: `${from}${to}`,
+  ...newLine(thingId('1'), endAt(thingId(from)), endAt(thingId(to)), 'orthogonal'),
+  id: thingId(`${from}${to}`),
   ...change,
 });
 function pageOf(...things: readonly Thing[]): Page {
@@ -42,7 +44,13 @@ const find = (page: Page, id: string): Thing | undefined =>
 
 describe('laid out by the lines', () => {
   test('stands below what leads to it, in the middle of what follows', () => {
-    const page = pageOf(shape('a'), shape('b'), shape('c'), line('a', 'b'), line('a', 'c'));
+    const page = pageOf(
+      shape(thingId('a')),
+      shape(thingId('b')),
+      shape(thingId('c')),
+      line('a', 'b'),
+      line('a', 'c'),
+    );
     const after = boxes(laidOut(page, boxes(page, 'a', 'b', 'c'), 'down'), 'a', 'b', 'c');
     expect([...after.values()].map(({ x, y }) => [x, y])).toEqual([
       [120, 70],
@@ -52,13 +60,17 @@ describe('laid out by the lines', () => {
   });
   test('a line between two finds its way anew, and one within one of them stays', () => {
     const at = { x: 0, y: 0.5 };
-    const bent = { via: [{ x: 5, y: 5 }], from: endAt('a', at), to: endAt('inner', at) };
+    const bent = {
+      via: [{ x: 5, y: 5 }],
+      from: endAt(thingId('a'), at),
+      to: endAt(thingId('inner'), at),
+    };
     const page = pageOf(
-      shape('a'),
-      shape('box', { container: true }),
-      shape('inner', { parent: 'box' }),
+      shape(thingId('a')),
+      shape(thingId('box'), { container: true }),
+      shape(thingId('inner'), { parent: thingId('box') }),
       line('a', 'inner', bent),
-      line('inner', 'inner', { parent: 'box', via: [{ x: 1, y: 2 }] }),
+      line('inner', 'inner', { parent: thingId('box'), via: [{ x: 1, y: 2 }] }),
     );
     const after = laidOut(page, boxes(page, 'a', 'box'), 'right');
     expect(find(after, 'ainner')).toMatchObject({ via: [], to: { at: undefined } });
@@ -68,9 +80,9 @@ describe('laid out by the lines', () => {
   });
   test('what overlaps goes apart by the shorter way, and the rest stays', () => {
     const page = pageOf(
-      shape('a'),
-      shape('b', { box: { x: 60, y: 100, ...size } }),
-      shape('c', { box: { x: 400, y: 70, ...size } }),
+      shape(thingId('a')),
+      shape(thingId('b'), { box: { x: 60, y: 100, ...size } }),
+      shape(thingId('c'), { box: { x: 400, y: 70, ...size } }),
       line('a', 'b', { via: [{ x: 5, y: 5 }] }),
     );
     const after = laidOut(page, boxes(page, 'a', 'b', 'c'), 'apart');
@@ -82,7 +94,7 @@ describe('laid out by the lines', () => {
   describe('as a tree', () => {
     const family = (): Page =>
       pageOf(
-        ...['a', 'b', 'c', 'd', 'e'].map((id) => shape(id)),
+        ...['a', 'b', 'c', 'd', 'e'].map((id) => shape(thingId(id))),
         line('a', 'b'),
         line('c', 'a', { via: [{ x: 1, y: 1 }] }),
         line('b', 'd'),
@@ -158,9 +170,9 @@ describe('laid out by the lines', () => {
     });
     test('a line to something inside of one is not in the middle of that', () => {
       const page = pageOf(
-        shape('a'),
-        shape('box', { container: true }),
-        shape('inner', { parent: 'box' }),
+        shape(thingId('a')),
+        shape(thingId('box'), { container: true }),
+        shape(thingId('inner'), { parent: thingId('box') }),
         line('a', 'inner'),
       );
       expect(endsOf(laidOut(page, boxes(page, 'a', 'box'), 'tree'), 'ainner')).toEqual([
@@ -171,11 +183,11 @@ describe('laid out by the lines', () => {
     });
   });
   test('one alone stays, and so do lifelines and what is locked', () => {
-    const page = pageOf(shape('a'));
+    const page = pageOf(shape(thingId('a')));
     expect(laidOut(page, boxes(page, 'a'), 'down')).toBe(page);
-    expect(canBeLaidOut(shape('a'))).toBe(true);
-    expect(canBeLaidOut(shape('a', { locked: true }))).toBe(false);
-    expect(canBeLaidOut(shape('a', { shape: 'umlLifeline' }))).toBe(false);
+    expect(canBeLaidOut(shape(thingId('a')))).toBe(true);
+    expect(canBeLaidOut(shape(thingId('a'), { locked: true }))).toBe(false);
+    expect(canBeLaidOut(shape(thingId('a'), { shape: 'umlLifeline' }))).toBe(false);
     expect(canBeLaidOut(line('a', 'b'))).toBe(false);
   });
 });

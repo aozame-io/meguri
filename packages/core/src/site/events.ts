@@ -1,4 +1,5 @@
 /** What happens on the screens of a page, with the checks that are only answered while it is used. */
+import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import { groupsOn, labelAt, type Act } from '../play/doings';
 import { nameOf, type Move, type Prototype } from '../play/moves';
@@ -26,7 +27,7 @@ export type Happening = {
 const pressOf = (some: readonly Happening[], at: string): Happening | undefined =>
   some.find((one) => one.at === at && one.trigger === undefined);
 /** Gives what happens on a screen. */
-export type Happenings = (screen: string) => readonly Happening[];
+export type Happenings = (screen: ThingId) => readonly Happening[];
 
 type Known = {
   readonly scene: Scene;
@@ -44,7 +45,7 @@ export function happeningsOf({ scene, prototype, styles, memory, variants }: Kno
   const isUseful = (act: Act): boolean =>
     !('set' in act) || !('style' in act.set) || memory.isLive(act.set.style);
   /** What makes the components on a screen other variants. */
-  const turnsOn = (screen: string): Happening[] =>
+  const turnsOn = (screen: ThingId): Happening[] =>
     prototype.inside(screen).flatMap((at) => {
       const variant = variants.get(at);
       if (variant === undefined) return [];
@@ -58,7 +59,7 @@ export function happeningsOf({ scene, prototype, styles, memory, variants }: Kno
       };
       return [turn(press), turn(over, MOUSE.over), turn(leave, MOUSE.leave)].flat();
     });
-  const ownOn = (screen: string): Happening[] =>
+  const ownOn = (screen: ThingId): Happening[] =>
     groupsOn(scene, prototype, screen).flatMap((group): Happening[] => {
       const { at, trigger, visit } = group;
       const moves = group.moves.flatMap((move) => step(move, move.when));

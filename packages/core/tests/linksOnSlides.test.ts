@@ -6,10 +6,11 @@ import { veil } from '../src/editor/acting';
 import { createEditor, type Editor } from '../src/editor/editor';
 import type { Thing } from '../src/model';
 import { createTurns, type Turns } from '../src/play/entering';
+import { thingId } from './ids';
 import { box, deck } from './pptxDeck';
 
 function open(): { editor: Editor; turns: Turns; opacity: (id: string) => number } {
-  const slide = deck((layer) => [box('a', layer, { enters: { as: 'fade', turn: 1 } })]);
+  const slide = deck((layer) => [box(thingId('a'), layer, { enters: { as: 'fade', turn: 1 } })]);
   const editor = createEditor(slide, {
     measure: guessed,
     onChange: () => undefined,

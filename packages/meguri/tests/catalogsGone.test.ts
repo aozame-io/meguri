@@ -8,6 +8,7 @@ import { partShape, withProps } from '../../core/src/catalog/placed';
 import type { Props } from '../../core/src/catalog/values';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { ADDRESS, FILES, serveCatalog } from '../../core/tests/catalogSamples';
+import { thingId } from '../../core/tests/ids';
 import { frames, LIST, PANEL, partsNow, quietFrames, rowOf, type } from './catalogStage';
 import { clear, click, key, open, press, thing, type Opened } from './editorStage';
 
@@ -36,7 +37,7 @@ function drawn(story: string, props: Props = {}): Diagram {
   });
   const [page] = fresh.pages;
   if (page === undefined) throw new Error('no page');
-  const placed = { ...withProps(part, props), id: ID, parent: page.things[0]?.id };
+  const placed = { ...withProps(part, props), id: thingId(ID), parent: page.things[0]?.id };
   return { ...fresh, pages: [{ ...page, things: [...page.things, placed] }] };
 }
 async function chosen(diagram: Diagram): Promise<Opened> {

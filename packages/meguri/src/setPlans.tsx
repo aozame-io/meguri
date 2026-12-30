@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { SetPart, SetPlan, Stage } from '@meguri-dev/core';
+import { type SetPart, type SetPlan, type Stage, NO_THING } from '@meguri-dev/core';
 import { drawnBy, partThings, routeFor } from '@meguri-dev/core/internal';
 
 import { useEffect, useMemo } from '#jsx';
@@ -25,7 +25,7 @@ function PlanCard({ plan, parts, stage, insert }: PlanCardProps) {
       read={read}
       onPick={() => {
         // It gets into a layer when it is put there
-        const home = { layer: '', route: routeFor(stage.editor.diagram()) };
+        const home = { layer: NO_THING, route: routeFor(stage.editor.diagram()) };
         insert(partThings(plan, parts, home));
       }}
     />

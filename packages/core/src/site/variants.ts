@@ -2,6 +2,7 @@
  * Components that a press or the pointer makes another variant: all variants of a copy lie at its place, and one of them
  * is seen. What was in it before is in each of them.
  */
+import { ThingId, sure } from '../brands';
 import type { Measure } from '../draw/text';
 import { nameOf } from '../editor/componentNames';
 import type { Main } from '../editor/linking';
@@ -26,7 +27,7 @@ type Variant = Become & {
   /** When the pointer goes. */
   readonly leave: string | undefined;
 };
-export type Variants = ReadonlyMap<string, Variant>;
+export type Variants = ReadonlyMap<ThingId, Variant>;
 /** What only the pointer does, and no press. */
 export const MOUSE = { over: 'enter', leave: 'leave' } as const satisfies Record<
   string,
@@ -49,8 +50,8 @@ type State = {
 
 /** The same parts under other ids. What they lie in stays. */
 function apart(parts: readonly Part[], is: string): Part[] {
-  const ids = new Map(parts.map(({ thing: { id } }) => [id, `${id} ${is}`]));
-  const idOf = (id: string | undefined): string | undefined =>
+  const ids = new Map(parts.map(({ thing: { id } }) => [id, sure(ThingId, `${id} ${is}`)]));
+  const idOf = (id: ThingId | undefined): ThingId | undefined =>
     id === undefined ? undefined : (ids.get(id) ?? id);
   return parts.map(({ thing, ...part }): Part => {
     const own = { id: ids.get(thing.id) ?? thing.id, parent: idOf(thing.parent) };
@@ -62,7 +63,7 @@ function apart(parts: readonly Part[], is: string): Part[] {
 }
 
 /** The copies on the screens that become another variant. */
-export function livingOn(diagram: Played, page: Page): string[] {
+export function livingOn(diagram: Played, page: Page): ThingId[] {
   const { targetOf, originOf } = turnsIn(diagram);
   return page.things.flatMap((thing) => {
     const main = thing.kind === 'shape' ? originOf(thing) : undefined;
@@ -79,7 +80,7 @@ const isMasked = (family: Family, thing: Thing): boolean =>
 type Known = {
   readonly diagram: Played;
   readonly prototype: Prototype;
-  readonly screens: readonly string[];
+  readonly screens: readonly ThingId[];
   readonly measure: Measure;
 };
 /** The page with all variants that its screens may show. */
@@ -91,7 +92,7 @@ export function withVariants(
   const seen = new Set(screens.flatMap((screen) => prototype.inside(screen)));
   const page = asCopies(asked, seen);
   /** Those that change, from the outside in, without those that lie in another one. */
-  const changing = (at: Page, among: ReadonlySet<string>): string[] => {
+  const changing = (at: Page, among: ReadonlySet<string>): ThingId[] => {
     const family = familyOf(at.things);
     const all = new Set(
       livingOn(diagram, at).filter((id) => {
@@ -150,7 +151,7 @@ export function withVariants(
 
   const placeName = naming();
   const places = new Map<string, string>();
-  const allOf = (at: Page, id: string): Part[] => {
+  const allOf = (at: Page, id: ThingId): Part[] => {
     const copy = at.things.find((thing) => thing.id === id);
     const from = copy === undefined ? undefined : originOf(copy);
     if (copy?.kind !== 'shape' || from === undefined) return [];
@@ -201,7 +202,14 @@ export function withVariants(
     return (twins.get(at) ?? []).flatMap(({ thing: { id } }): Thing[] => {
       const end = (one: typeof thing.from): typeof thing.from =>
         one.thing === at ? { ...one, thing: id } : one;
-      return [{ ...thing, id: `${thing.id} ${id}`, from: end(thing.from), to: end(thing.to) }];
+      return [
+        {
+          ...thing,
+          id: sure(ThingId, `${thing.id} ${id}`),
+          from: end(thing.from),
+          to: end(thing.to),
+        },
+      ];
     });
   });
   return {

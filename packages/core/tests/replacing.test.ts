@@ -7,6 +7,7 @@ import { createEditor } from '../src/editor/editor';
 import { replaced } from '../src/editor/replacing';
 import { readDrawio } from '../src/file/read';
 import { plain, richOf, type RichText } from '../src/model';
+import { thingId } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const changed = (text: string, words: string, by: string): string =>
@@ -67,7 +68,7 @@ test('on all pages in one step, and never what is locked', async () => {
   editor.undo();
   expect(texts()).toEqual(before);
   const { id: page = '' } = editor.diagram().pages[1] ?? {};
-  expect(commands.replaceIn({ page, id: 'c' }, 'mail', 'post')).toBe(1);
+  expect(commands.replaceIn({ page, id: thingId('c') }, 'mail', 'post')).toBe(1);
   expect(texts()).toEqual(['Send mail', 'Locked mail', 'post list']);
   editor.set({ fixed: true });
   expect(commands.replaceAll('mail', 'post')).toBe(0);

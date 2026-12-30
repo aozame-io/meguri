@@ -1,4 +1,5 @@
 /** Places of one's own on a shape, for lines to be fixed to. */
+import { NO_THING } from '../brands';
 import { distance, middle, turned, type Point } from '../canvas/geometry';
 import type { Shape } from '../model';
 import type { Placed } from '../shapes/place';
@@ -21,7 +22,7 @@ function partAt({ box, rotation }: Placed, point: Point, near: number): Point {
 
 export function portCommands(editor: Editor) {
   const only = (): Placed | undefined => {
-    const [id = '', second] = editor.selection();
+    const [id = NO_THING, second] = editor.selection();
     const placed = second === undefined ? editor.scene().placed.get(id) : undefined;
     return placed !== undefined && placed.box.width > 0 && placed.box.height > 0
       ? placed

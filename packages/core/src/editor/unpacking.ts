@@ -1,3 +1,4 @@
+import type { ThingId } from '../brands';
 import { bytesOf } from '../bytes';
 /** Pictures made of forms taken apart: each form of an SVG becomes a shape that can be changed. */
 import { add, middle, turned, type Box, type Point } from '../canvas/geometry';
@@ -24,7 +25,7 @@ function svgIn(address: string): string | undefined {
   }
 }
 
-const within = (shape: Shape, parent: string): Shape => ({ ...shape, parent });
+const within = (shape: Shape, parent: ThingId): Shape => ({ ...shape, parent });
 const around = (width: number, height: number, at: Point): Box => ({
   x: at.x - width / 2,
   y: at.y - height / 2,

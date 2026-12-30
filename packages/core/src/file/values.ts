@@ -50,6 +50,9 @@ export const number = by(numberUpTo(MOST.number), 'a number');
 export const flag = by(aFlag(), 'true or false');
 export const color = by(Color, 'a color');
 export const thingId = by(ThingId, 'a text');
+/** The same for an attribute that may be missing. */
+export const idIn = (text: string | undefined): ThingId | undefined =>
+  text === undefined ? undefined : thingId(text, 'an id');
 export const pageId = by(PageId, 'a text');
 export const oneOf =
   <T extends string>(...names: readonly T[]): Read<T> =>

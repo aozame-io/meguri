@@ -1,6 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { StepChange, WorkflowLine, WorkflowStep } from '@meguri-dev/core';
+import {
+  type StepChange,
+  type WorkflowLine,
+  type WorkflowStep,
+  ThingId,
+  sure,
+} from '@meguri-dev/core';
 import { stepOf } from '@meguri-dev/core/internal';
 
 import { useState } from '#jsx';
@@ -75,7 +81,7 @@ function Problems({ editor, commands, words }: FormatPanelProps) {
               <Tool
                 className={s['problem']}
                 onClick={() => {
-                  editor.select([on]);
+                  editor.select([sure(ThingId, on)]);
                   commands.show();
                 }}
               >

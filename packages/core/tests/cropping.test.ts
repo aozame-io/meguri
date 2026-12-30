@@ -12,6 +12,7 @@ import { readDrawio } from '../src/file/read';
 import type { Diagram, Shape } from '../src/model';
 import { boxIn, cropFor, soundCrop, wholeOf } from '../src/picture';
 import { cornerRadius } from '../src/shapes/corners';
+import { thingIds } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const DOTS = 'data:image/png,ZG90cw==';
@@ -44,7 +45,7 @@ const open = async (style: string) => {
     newText: () => 'Text',
     visit: () => undefined,
   });
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   return { editor, commands, shape: () => shapeOf(editor.diagram()) };
 };
 const near = ({ x, y, width, height }: Box): number[] =>
@@ -85,7 +86,7 @@ describe('what is cut off', () => {
     expect(near({ x: x + width / 2, y: y + height / 2, width, height })).toEqual([
       200, 150, 100, 100,
     ]);
-    expect(editor.selection()).toEqual(['a']);
+    expect(editor.selection()).toEqual(thingIds('a'));
   });
 });
 

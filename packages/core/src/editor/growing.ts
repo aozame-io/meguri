@@ -1,4 +1,5 @@
 /** A tree that grows by the keyboard: one more shape under the chosen one, or beside it. */
+import type { ThingId } from '../brands';
 import { middle, overlaps, type Box } from '../canvas/geometry';
 import { newId } from '../id';
 import type { Line, Page, Shape } from '../model';
@@ -90,7 +91,7 @@ function withTwin(
   family: Family,
   { line, to }: Pick<Branch, 'line' | 'to'>,
   { place, isRow }: { place: Box; isRow: boolean },
-): { page: Page; id: string } {
+): { page: Page; id: ThingId } {
   const others = (family.within.get(to.parent ?? '') ?? []).flatMap((thing) =>
     // What holds others may lie behind all of them
     thing.kind === 'shape' && !thing.container ? thing.box : [],
@@ -120,7 +121,7 @@ export function growing(
 ) {
   const { show, workflow } = options;
   const arrows = continuing(editor, options);
-  const next = (side: Side, id: string): void => {
+  const next = (side: Side, id: ThingId): void => {
     arrows.continue(side, id);
   };
   /** The only chosen shape, with the branches of the page. */

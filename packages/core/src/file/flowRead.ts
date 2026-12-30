@@ -1,4 +1,5 @@
 /** Opens a `*.flow.json` file: the screens of an app and the moves between them. */
+import { NO_THING, type ThingId } from '../brands';
 import { isRaw } from '../loose';
 import type { Datum, Diagram, Line, Page, Shape, Thing } from '../model';
 import { DiagramError } from './error';
@@ -8,7 +9,7 @@ import { VERSION } from './ownForm';
 import { readPage, readThing } from './ownRead';
 import { thingValue } from './ownWrite';
 import { soundPage } from './sound';
-import { entry, list, number, partsOf, string, type Entry, type Read } from './values';
+import { entry, list, number, partsOf, thingId, type Entry, type Read } from './values';
 
 /** Where the file holds what only this editor knows, in a node, in an edge and in the file. */
 export const OWN = 'x-meguri';
@@ -21,7 +22,7 @@ const others = (data: readonly Datum[] | undefined): readonly Datum[] =>
   (data ?? []).filter(({ name }) => !NATIVE.has(name));
 
 /** Where a line ends: at the screen that the file names, or at the shape on it that is kept beside. */
-type EndOf = (node: string | undefined, own: string | undefined) => string | undefined;
+type EndOf = (node: ThingId | undefined, own: ThingId | undefined) => ThingId | undefined;
 
 /**
  * The thing as the file shows it, with what is kept beside. `null` takes away what is usually there. What the file has a
@@ -57,7 +58,7 @@ function besides(shapes: readonly Shape[], hasPlace: readonly boolean[]): Shape[
   );
 }
 
-function ordered(usual: readonly Thing[], extra: readonly Thing[], order: readonly string[]) {
+function ordered(usual: readonly Thing[], extra: readonly Thing[], order: readonly ThingId[]) {
   const all = new Map([...usual, ...extra].map((thing) => [thing.id, thing]));
   const [layer, ...rest] = usual;
   const found = order.flatMap((id) => all.get(id) ?? []);
@@ -104,7 +105,7 @@ export function readFlow(file: Entry): Diagram {
   const nodes = besides(shapes, places);
   const extra = new Map(page.things.map((thing) => [thing.id, thing]));
   const endOf: EndOf = (node, name) => {
-    const part = extra.get(name ?? '');
+    const part = extra.get(name ?? NO_THING);
     return part?.kind === 'shape' && nodeUnder(part, nodes)?.id === node ? name : node;
   };
   const lines = usual.lines.map((line, i) =>
@@ -113,7 +114,7 @@ export function readFlow(file: Entry): Diagram {
   const things = ordered(
     [usual.layer, ...nodes, ...lines],
     page.things,
-    own.get('order', list(string), []),
+    own.get('order', list(thingId), []),
   );
   const more = own.get<Page[]>('pages', list(readPage), []);
   return {

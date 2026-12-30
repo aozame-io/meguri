@@ -5,6 +5,8 @@ import {
   type StepState,
   type StepStates,
   type WorkflowOptions,
+  ThingId,
+  sure,
 } from 'meguri/preact';
 
 export const approvalSteps: readonly StepKind[] = [
@@ -25,11 +27,11 @@ export const expenses = diagramFromWorkflow(
       { id: 'done', kind: 'end' },
     ],
     lines: [
-      { id: 'line-1', from: 'start', to: 'lead' },
-      { id: 'line-2', from: 'lead', to: 'large' },
-      { id: 'line-3', from: 'large', to: 'director', text: 'Yes' },
-      { id: 'line-4', from: 'large', to: 'done', text: 'No' },
-      { id: 'line-5', from: 'director', to: 'done' },
+      { id: 'line-1', from: sure(ThingId, 'start'), to: sure(ThingId, 'lead') },
+      { id: 'line-2', from: sure(ThingId, 'lead'), to: sure(ThingId, 'large') },
+      { id: 'line-3', from: sure(ThingId, 'large'), to: sure(ThingId, 'director'), text: 'Yes' },
+      { id: 'line-4', from: sure(ThingId, 'large'), to: sure(ThingId, 'done'), text: 'No' },
+      { id: 'line-5', from: sure(ThingId, 'director'), to: sure(ThingId, 'done') },
     ],
   },
   { steps: approvalSteps, direction: 'down' },
@@ -46,10 +48,10 @@ export const unfinished = diagramFromWorkflow(
       { id: 'done', kind: 'end' },
     ],
     lines: [
-      { id: 'line-1', from: 'start', to: 'lead' },
-      { id: 'line-2', from: 'lead', to: 'large' },
-      { id: 'line-3', from: 'large', to: 'director', text: 'Yes' },
-      { id: 'line-4', from: 'large', to: 'done' },
+      { id: 'line-1', from: sure(ThingId, 'start'), to: sure(ThingId, 'lead') },
+      { id: 'line-2', from: sure(ThingId, 'lead'), to: sure(ThingId, 'large') },
+      { id: 'line-3', from: sure(ThingId, 'large'), to: sure(ThingId, 'director'), text: 'Yes' },
+      { id: 'line-4', from: sure(ThingId, 'large'), to: sure(ThingId, 'done') },
     ],
   },
   { steps: approvalSteps, direction: 'down' },

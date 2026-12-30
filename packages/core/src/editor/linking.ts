@@ -3,6 +3,7 @@
  * copy that was changed itself keeps that: a value goes along only while it is the same as the component had before.
  * So nothing has to be written down about what a copy has of its own.
  */
+import type { ThingId } from '../brands';
 import type { Kit } from '../kit';
 import type { Diagram, Page, Shape, Thing } from '../model';
 import { around, familyOf, withInner, type Family } from '../shapes/place';
@@ -116,7 +117,7 @@ const isEndless = (thing: Thing, own: string, outer: readonly Thing[], { mains }
   });
 
 /** What a thing is a copy of after an edit, that may have moved it or taken away what it was a copy of. */
-function linkOf(thing: Thing, family: Family, was: Known, is: Known): string | undefined {
+function linkOf(thing: Thing, family: Family, was: Known, is: Known): ThingId | undefined {
   const { copyOf } = thing;
   if (copyOf === undefined) return undefined;
   const outer = around(family, thing);

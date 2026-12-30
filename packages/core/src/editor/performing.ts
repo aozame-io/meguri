@@ -1,4 +1,5 @@
 /** Goes through the actions of a link: one after the other, some of them slowly, some together. */
+import type { ThingId } from '../brands';
 import { middle } from '../canvas/geometry';
 import { fitted, type Size, type View } from '../canvas/view';
 import type { Action } from '../file/actions';
@@ -12,7 +13,7 @@ type Performing = {
   /** Shows the page so many further on. */
   turn: (by: 1 | -1) => void;
   /** What has come up is to be seen. */
-  bring: (ids: readonly string[]) => void;
+  bring: (ids: readonly ThingId[]) => void;
   /** Whether nothing is to move, because the one who looks wants it so. */
   isCalm: () => boolean;
 };
@@ -77,7 +78,7 @@ export function createPerforming(
   /** Brings the things slowly to an opacity, from the one that they have. */
   const fade = (action: Action & { time: number }, time: number, group: string): void => {
     const drawn = new Map(editor.page().things.map((thing) => [thing.id, thing]));
-    const opacityOf = (id: string): number => {
+    const opacityOf = (id: ThingId): number => {
       const thing = drawn.get(id);
       return thing === undefined || thing.kind === 'layer' ? 1 : thing.look.opacity;
     };

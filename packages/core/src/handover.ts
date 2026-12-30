@@ -1,4 +1,5 @@
 /** What a drawing says to whoever builds it: that a shape is ready, what to mind there, and how far apart two of them are. */
+import type { ThingId } from './brands';
 
 /** What a note shows of the look of its shape, in the words of CSS. */
 export const TELLS = ['size', 'fill', 'stroke', 'corners', 'text', 'layout'] as const;
@@ -13,7 +14,7 @@ export type Handed = {
   readonly note?: Note | undefined;
 };
 /** The distance between two shapes, which stays on the drawing. */
-export type Measured = { readonly from: string; readonly to: string };
+export type Measured = { readonly from: ThingId; readonly to: ThingId };
 
 /** Each thing once and in our order. One that says nothing is none. */
 export function soundNote({ text, tells }: Note): Note | undefined {

@@ -1,4 +1,5 @@
 /** A drawing that only takes the tables of a database, and what refers from one to another. */
+import type { ThingId } from '../brands';
 import type { Diagram, Page, Shape, Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { rowsOf } from './tables';
@@ -17,7 +18,7 @@ export const tableAt = (family: Family, id: string | undefined): Shape | undefin
 };
 
 /** The tables of the columns among these, and the others as they are: a column is nothing without its table. */
-export const withTables = (family: Family, ids: readonly string[]): readonly string[] => [
+export const withTables = (family: Family, ids: readonly ThingId[]): readonly ThingId[] => [
   ...new Set(ids.map((id) => tableAt(family, id)?.id ?? id)),
 ];
 

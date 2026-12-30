@@ -1,4 +1,5 @@
 /** What people say about places of a page. It is no part of the drawing: no picture has it, and undo leaves it. */
+import type { ThingId } from './brands';
 import type { Point } from './canvas/geometry';
 
 export type Remark = {
@@ -13,7 +14,7 @@ export type Remark = {
 };
 export type CommentPlace = {
   /** The shape that it goes with. */
-  readonly on?: string | undefined;
+  readonly on?: ThingId | undefined;
   /** On that shape as parts of its width and height; without one, on the sheet. */
   readonly place: Point;
 };

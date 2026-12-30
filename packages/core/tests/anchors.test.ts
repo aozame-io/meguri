@@ -8,10 +8,15 @@ import { STACK } from '../src/editor/newShapes';
 import { placedAt } from '../src/editor/sizes';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Shape } from '../src/model';
+import { thingId } from './ids';
 import { at, drawing, editing, frame, get, HUG, made } from './stackSamples';
 
-const inside = (id: string, change: Partial<Shape>, parent = 'frame'): Shape =>
-  made(id, [40, 20], { parent, box: { x: 20, y: 10, width: 40, height: 20 }, ...change });
+const inside = (id: string, change: Partial<Shape>, parent = thingId('frame')): Shape =>
+  made(thingId(id), [40, 20], {
+    parent,
+    box: { x: 20, y: 10, width: 40, height: 20 },
+    ...change,
+  });
 const screen = (change: Partial<Shape> = {}): Shape => frame({ stack: undefined, ...change });
 /** Pulls the frame, which is 300 wide and 200 high. */
 const pull = (editor: Editor, width: number, height: number, group?: string): void => {
@@ -53,10 +58,10 @@ test('containers in containers go along, and stacks in them are put in order', (
   const editor = editing([
     screen(),
     inside('bar', { anchors: { x: 'both' }, container: true }),
-    inside('close', { anchors: { x: 'end' } }, 'bar'),
+    inside('close', { anchors: { x: 'end' } }, thingId('bar')),
     inside('row', { anchors: { x: 'both' }, container: true, stack: STACK }),
-    inside('wide', { sizing: { width: 'fill' } }, 'row'),
-    inside('own', { anchors: { x: 'end' }, container: true }, 'row'),
+    inside('wide', { sizing: { width: 'fill' } }, thingId('row')),
+    inside('own', { anchors: { x: 'end' }, container: true }, thingId('row')),
     inside('text', { sizing: HUG, anchors: { x: 'both' }, text: [{ text: 'Buy' }] }),
   ]);
   const before = get(editor.page(), 'text').box.width;
@@ -94,7 +99,7 @@ test('is chosen for shapes in a container, and kept in both forms of files', asy
   const editor = editing([
     screen(),
     inside('a', { sizing: HUG }),
-    made('out', [9, 9], { parent: 'layer' }),
+    made(thingId('out'), [9, 9], { parent: thingId('layer') }),
   ]);
   editor.edit((page) => withAnchor(page, ['a', 'out'], 'x', 'both'));
   editor.edit((page) => withAnchor(page, ['a'], 'y', 'end'));
@@ -118,8 +123,12 @@ test('a copy of another size holds what comes from its component to its own side
     drawing([
       screen({ component: { name: 'Bar' } }),
       inside('end', { anchors: { x: 'end' } }),
-      screen({ id: 'copy', copyOf: 'frame', box: { x: 0, y: 400, width: 300, height: 200 } }),
-      inside('twin', { anchors: { x: 'end' }, copyOf: 'end' }, 'copy'),
+      screen({
+        id: thingId('copy'),
+        copyOf: thingId('frame'),
+        box: { x: 0, y: 400, width: 300, height: 200 },
+      }),
+      inside('twin', { anchors: { x: 'end' }, copyOf: thingId('end') }, thingId('copy')),
     ]).pages.flatMap(({ things }) => things.filter((thing) => thing.kind === 'shape')),
   );
   editor.edit((page) =>

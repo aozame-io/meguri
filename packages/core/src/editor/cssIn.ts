@@ -1,4 +1,5 @@
 /** The CSS of one thing of a scene, with its colors written in one way. */
+import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import { NO_STYLES, type Styles } from '../style';
 import { withColorsIn, type ColorWay } from './colorWays';
@@ -8,7 +9,7 @@ type Written = { readonly styles: Styles | undefined; readonly way: ColorWay };
 /** Nothing for what is not there. */
 export function cssIn(
   scene: Scene,
-  id: string,
+  id: ThingId,
   { styles = NO_STYLES, way }: Written,
 ): string | undefined {
   const around = { family: scene.family, styles };

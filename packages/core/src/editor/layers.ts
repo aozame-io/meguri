@@ -1,4 +1,5 @@
 /** The layers of a page: which there are, and what is done with them. */
+import { NO_THING, type ThingId } from '../brands';
 import { newLayer, richOf, type Layer, type Page, type Thing } from '../model';
 import { familyOf, isOnLine } from '../shapes/place';
 import { topmost } from './copies';
@@ -16,25 +17,25 @@ export function layersOf(page: Page): Layer[] {
 const isOpen = ({ hidden, locked }: Layer): boolean => !hidden && !locked;
 
 /** The layer that new things go into: the wanted one, or the front one that can be seen and changed. */
-export function layerOf(page: Page, wanted?: string): string {
+export function layerOf(page: Page, wanted?: string): ThingId {
   const layers = layersOf(page);
   const open = layers.filter(isOpen);
-  return (open.find(({ id }) => id === wanted) ?? open.at(-1) ?? layers.at(-1))?.id ?? '';
+  return (open.find(({ id }) => id === wanted) ?? open.at(-1) ?? layers.at(-1))?.id ?? NO_THING;
 }
 
-export function withLayer(page: Page, name: string): { page: Page; id: string } {
+export function withLayer(page: Page, name: string): { page: Page; id: ThingId } {
   const parent = layersOf(page)[0]?.parent;
   const layer: Layer = { ...newLayer(), parent, text: richOf(name) };
   return { page: inserted(page, [layer]), id: layer.id };
 }
 
-const within = (thing: Thing, parent: string): Thing => ({ ...thing, parent });
+const within = (thing: Thing, parent: ThingId): Thing => ({ ...thing, parent });
 
 /**
  * Puts things on another layer, in front of what is there. They stay where they are on the sheet, and a text on a line
  * stays on its line.
  */
-export function movedToLayer(page: Page, ids: readonly string[], layer: string): Page {
+export function movedToLayer(page: Page, ids: readonly ThingId[], layer: ThingId): Page {
   const family = familyOf(page.things);
   const going = new Set(
     topmost(page, ids).filter((id) => {

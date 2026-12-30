@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { databaseIn } from '../src/database/tables';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { plain, type Page } from '../src/model';
+import { thingIds } from './ids';
 import { open } from './toldEditor';
 
 const box = (id: string, x: number, text: string, more: object = {}) => ({
@@ -74,7 +75,7 @@ describe('what a file says of its boxes and lines', () => {
   test('can be taken away again', async () => {
     const diagram = await readDiagram(fileOf(...SHOP, line('has', 'users', 'orders', RELATION)));
     const { editor, commands } = open(diagram);
-    editor.select(['users', 'orders', 'has']);
+    editor.select(thingIds('users', 'orders', 'has'));
     commands.free();
     const texts = editor.page().things.map((thing) => ('text' in thing ? plain(thing.text) : ''));
     expect(texts).toContain('users\nid bigint\nmail text');

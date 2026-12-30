@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
+import type { ThingId } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { readDiagram } from '../src/file/open';
@@ -9,15 +10,16 @@ import { richOf, type Thing } from '../src/model';
 import { prototypeOf } from '../src/play/moves';
 import { createPlayer, type Player } from '../src/play/player';
 import { scenariosOf } from '../src/play/scenarios';
+import { thingId, thingIds } from './ids';
 import { all, line, of, one, pageOf, part, screen, shape } from './playSamples';
 
 setupDom();
 
 const SHOP: readonly Thing[] = [
-  shape('shop', 0, screen('shop')),
+  shape(thingId('shop'), 0, screen('shop')),
   part('buy', 20, 300),
-  shape('cart', 400, screen('cart')),
-  shape('done', 800),
+  shape(thingId('cart'), 400, screen('cart')),
+  shape(thingId('done'), 800),
   line('buy', 'cart'),
   line('cart', 'done', { text: richOf('Order') }),
 ];
@@ -25,52 +27,60 @@ const SHOP: readonly Thing[] = [
 describe('moves', () => {
   test('a line from a shape on a screen begins at its place, and one from the screen has none', () => {
     const { from, start } = of(...SHOP);
-    expect(from('shop')).toEqual([
+    expect(from(thingId('shop'))).toEqual([
       {
         line: 'buy-cart',
         label: 'buy',
-        to: 'cart',
-        at: 'buy',
+        to: thingId('cart'),
+        at: thingId('buy'),
         place: { x: 20, y: 300, width: 80, height: 30 },
       },
     ]);
-    expect(from('cart')).toEqual([
-      { line: 'cart-done', label: 'Order', to: 'done', at: 'cart', place: undefined },
+    expect(from(thingId('cart'))).toEqual([
+      {
+        line: 'cart-done',
+        label: 'Order',
+        to: thingId('done'),
+        at: thingId('cart'),
+        place: undefined,
+      },
     ]);
-    expect(from('done')).toEqual([]);
-    expect(start()).toBe('shop');
-    expect(start('buy')).toBe('shop');
-    expect(start('gone')).toBe('shop');
+    expect(from(thingId('done'))).toEqual([]);
+    expect(start()).toBe(thingId('shop'));
+    expect(start(thingId('buy'))).toBe(thingId('shop'));
+    expect(start(thingId('gone'))).toBe(thingId('shop'));
   });
   test('the arrows say which way a line leads', () => {
     const arrow = { head: 'classic', size: 6, filled: true };
     const none = { ...arrow, head: 'none' };
     const { from } = of(
-      shape('a', 0),
-      shape('b', 400),
-      shape('c', 800),
+      shape(thingId('a'), 0),
+      shape(thingId('b'), 400),
+      shape(thingId('c'), 800),
       line('a', 'b', { start: arrow, end: arrow }),
       line('b', 'c', { start: arrow, end: none }),
     );
-    const ways = ['a', 'b', 'c'].map((id) => from(id).map(({ to }) => to));
-    expect(ways).toEqual([['b'], ['a'], ['b']]);
+    const ways = ['a', 'b', 'c'].map((id) => from(thingId(id)).map(({ to }) => to));
+    expect(ways).toEqual([thingIds('b'), thingIds('a'), [thingId('b')]]);
   });
   test('a drawn screen is what is around its parts, and not what is around screens', () => {
     const { from, inside } = of(
-      shape('all', -50, { box: { x: -50, y: -50, width: 2000, height: 600 } }),
-      shape('sketch', 0),
-      shape('card', 10, { box: { x: 10, y: 10, width: 150, height: 200 } }),
+      shape(thingId('all'), -50, { box: { x: -50, y: -50, width: 2000, height: 600 } }),
+      shape(thingId('sketch'), 0),
+      shape(thingId('card'), 10, { box: { x: 10, y: 10, width: 150, height: 200 } }),
       part('button', 20, 20),
-      shape('next', 400, screen('next')),
+      shape(thingId('next'), 400, screen('next')),
       line('button', 'next'),
-      line('card', 'button', { id: 'arrow' }),
+      line('card', 'button', { id: thingId('arrow') }),
     );
-    expect(from('sketch').map(({ to }) => to)).toEqual(['next']);
-    expect(inside('sketch')).toEqual(['card', 'button', 'arrow']);
+    expect(from(thingId('sketch')).map(({ to }) => to)).toEqual(thingIds('next'));
+    expect(inside(thingId('sketch'))).toEqual(thingIds('card', 'button', 'arrow'));
   });
   test('with no line yet, the first frame is where to begin', () => {
     const frame = { container: true, clips: true };
-    expect(of(shape('one', 0, frame), shape('two', 400, frame)).start()).toBe('one');
+    expect(of(shape(thingId('one'), 0, frame), shape(thingId('two'), 400, frame)).start()).toBe(
+      thingId('one'),
+    );
   });
   test('a page without shapes has nowhere to begin', () => {
     expect(of().start()).toBeUndefined();
@@ -84,7 +94,7 @@ describe('the player', () => {
     player?.destroy();
     document.body.replaceChildren();
   });
-  const open = (start?: string): Player => {
+  const open = (start?: ThingId): Player => {
     asked = [];
     const host = document.createElement('div');
     document.body.append(host);
@@ -140,7 +150,7 @@ describe('the player', () => {
     expect(shown()).toEqual(['shop', 'buy']);
   });
   test('begins with the screen of the shape that is chosen', () => {
-    expect(open('cart').now()?.id).toBe('cart');
+    expect(open(thingId('cart')).now()?.id).toBe('cart');
   });
 });
 
@@ -180,14 +190,14 @@ describe('scenarios', () => {
   test('one has only its own screens and moves', async () => {
     const { scene } = await opened();
     const { from, start } = prototypeOf(scene, 'buy');
-    const next = (id: string): string[] => from(id).map(({ to }) => to);
-    expect(start()).toBe('shop');
+    const next = (id: string): string[] => from(thingId(id)).map(({ to }) => to);
+    expect(start()).toBe(thingId('shop'));
     // The chosen screen is on another way
-    expect(start('news')).toBe('shop');
-    expect(start('cart')).toBe('cart');
+    expect(start(thingId('news'))).toBe(thingId('shop'));
+    expect(start(thingId('cart'))).toBe(thingId('cart'));
     // Not to `done`: both screens are on the way, and the line says that it is not
     expect(next('shop')).toEqual(['cart']);
     expect(next('news')).toEqual([]);
-    expect(prototypeOf(scene).from('shop')).toHaveLength(2);
+    expect(prototypeOf(scene).from(thingId('shop'))).toHaveLength(2);
   });
 });

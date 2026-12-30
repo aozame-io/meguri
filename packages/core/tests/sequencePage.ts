@@ -3,6 +3,7 @@ import { inserted, patched, removed, withText } from '../src/editor/edits';
 import { newLine } from '../src/file/fresh';
 import { arrowOf } from '../src/looks';
 import { endAt, NO_ARROW, plain, richOf, type Shape, type Thing } from '../src/model';
+import { thingIds } from './ids';
 import { told, type Told } from './toldEditor';
 
 export const START = 'sequenceDiagram\n';
@@ -23,7 +24,7 @@ export const write = ({ editor }: Told, id: string, text: string): void => {
   editor.edit((page) => withText(page, id, richOf(text)));
 };
 export const remove = ({ editor }: Told, id: string | undefined): void => {
-  editor.edit((page) => removed(page, [id ?? '']));
+  editor.edit((page) => removed(page, thingIds(id ?? '')));
 };
 export const change = (
   { editor }: Told,

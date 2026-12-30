@@ -12,6 +12,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { newDiagram, newPage, richOf, TEXT_LOOK, type Diagram, type TextLook } from '../src/model';
 import { NO_STYLES } from '../src/style';
 import { cased, fontStyle, soundAxes, soundForms } from '../src/textFlow';
+import { thingId } from './ids';
 
 /** Each letter is as wide as the text is large. */
 const square: Measure = (text, { size }) => text.length * size;
@@ -134,8 +135,8 @@ function holding(change: Partial<TextLook>): Diagram {
   const page = newPage('One');
   const box = { x: 0, y: 0, width: 120, height: 60 };
   const shape = {
-    ...newShape('rectangle', page.things[0]?.id ?? '', box),
-    id: 'a',
+    ...newShape('rectangle', thingId(page.things[0]?.id ?? ''), box),
+    id: thingId('a'),
     text: richOf('hi'),
   };
   const next = { ...page, things: [...page.things, shape] };
@@ -185,7 +186,7 @@ test('both kinds of files keep it, and say nothing of a usual text', async () =>
 test('the CSS of a shape says it', () => {
   const [page] = holding({ justified: true, letterCase: 'upper', long: 'cut', maxLines: 2 }).pages;
   const scene = page && sceneOf(page, { measure: square, live: false });
-  const placed = scene?.placed.get('a');
+  const placed = scene?.placed.get(thingId('a'));
   if (scene === undefined || placed === undefined) throw new Error('not drawn');
   const css = cssOfShape(placed, { family: scene.family, styles: NO_STYLES });
   expect(css).toContain('text-align: justify');

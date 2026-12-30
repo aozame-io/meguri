@@ -8,6 +8,7 @@ import { type Diagram, richOf } from '../src/model';
 import { siteFiles, siteInOne } from '../src/site/files';
 import { buildSite, type Site, type SiteOptions } from '../src/site/site';
 import { NO_STYLES } from '../src/style';
+import { thingId } from './ids';
 import { button, cart, drawn, leads, screen, shape, shop } from './siteSamples';
 
 const built = (diagram: Diagram, options: SiteOptions = {}): Site => {
@@ -17,7 +18,9 @@ const built = (diagram: Diagram, options: SiteOptions = {}): Site => {
 };
 
 test('a page without screens is no prototype', () => {
-  expect(buildSite(drawn(shape('Alone', [0, 0, 80, 40])), { measure: guessed })).toBeUndefined();
+  expect(
+    buildSite(drawn(shape(thingId('Alone'), [0, 0, 80, 40])), { measure: guessed }),
+  ).toBeUndefined();
   expect(() => buildSite(shop, { page: 4 })).toThrow(RangeError);
 });
 
@@ -49,7 +52,7 @@ test('the script says on one line what a press does', () => {
 test('other ways to go on than a press', () => {
   const on = (trigger: NonNullable<Parameters<typeof leads>[2]>['trigger'], y: number) => {
     const id = `b${String(y)}`;
-    return [button(id, 'One', y), leads(id, 'Two', { trigger })];
+    return [button(id, thingId('One'), y), leads(id, 'Two', { trigger })];
   };
   const { js } = built(
     drawn(
@@ -77,8 +80,12 @@ test('what stands on a place to press is in the button', () => {
   const { html, js } = built(
     drawn(
       screen('Teas', 0),
-      button('Card', 'Teas', 40, { text: [] }),
-      shape('Name', [30, 50, 80, 20], { parent: 'Teas', shape: 'text', text: richOf('Oolong') }),
+      button('Card', thingId('Teas'), 40, { text: [] }),
+      shape(thingId('Name'), [30, 50, 80, 20], {
+        parent: thingId('Teas'),
+        shape: 'text',
+        text: richOf('Oolong'),
+      }),
       screen('Tea', 300),
       leads('Card', 'Tea'),
     ),
@@ -112,8 +119,8 @@ test('a stack is a flexbox, and what lies in it says no place', () => {
           padding: { top: 8, right: 8, bottom: 8, left: 8 },
         },
       }),
-      button('Green tea', 'Teas', 40, { sizing: { width: 'fill' } }),
-      button('Black tea', 'Teas', 90),
+      button('Green tea', thingId('Teas'), 40, { sizing: { width: 'fill' } }),
+      button('Black tea', thingId('Teas'), 90),
     ),
   );
   expect(site.css).toMatch(
@@ -123,12 +130,20 @@ test('a stack is a flexbox, and what lies in it says no place', () => {
 });
 
 test('things that look the same share a class, and named colors are variables', () => {
-  const badge = shape('a', [20, 20, 100, 40], { parent: 'Teas', name: 'Badge' });
+  const badge = shape(thingId('a'), [20, 20, 100, 40], {
+    parent: thingId('Teas'),
+    name: 'Badge',
+  });
   const { fill } = badge.look;
   const diagram = drawn(
     screen('Teas', 0),
     { ...badge, look: { ...badge.look, fill: '#1f7a3d' }, styled: { fill: 'leaf' } },
-    { ...badge, id: 'b', look: { ...badge.look, fill: '#1f7a3d' }, styled: { fill: 'leaf' } },
+    {
+      ...badge,
+      id: thingId('b'),
+      look: { ...badge.look, fill: '#1f7a3d' },
+      styled: { fill: 'leaf' },
+    },
   );
   expect(fill).not.toBe('#1f7a3d');
   const { html, css } = built({
@@ -143,7 +158,10 @@ test('things that look the same share a class, and named colors are variables', 
 
 test('what CSS cannot draw is a picture next to the page', async () => {
   const diagram = drawn(screen('Teas', 0), {
-    ...shape('Cloud', [20, 20, 100, 60], { parent: 'Teas', name: 'Cloud' }),
+    ...shape(thingId('Cloud'), [20, 20, 100, 60], {
+      parent: thingId('Teas'),
+      name: 'Cloud',
+    }),
     shape: 'cloud',
   });
   const site = built(diagram);
@@ -164,7 +182,7 @@ test('what CSS cannot draw is a picture next to the page', async () => {
 });
 
 test('a place that is marked on a picture of a real screen is not seen', () => {
-  const mark = { ...button('Mark', 'Teas', 40), text: [] };
+  const mark = { ...button('Mark', thingId('Teas'), 40), text: [] };
   const real = { data: [{ name: 'screen', value: 'teas' }] };
   const site = built(
     drawn(screen('Teas', 0, real), screen('Tea', 300), mark, leads('Mark', 'Tea')),
@@ -187,9 +205,9 @@ test('words in the drawing are only words in the page', () => {
     drawn(
       screen('One', 0, { name: evil }),
       screen('Two', 300),
-      button(evil, 'One', 40),
+      button(evil, thingId('One'), 40),
       leads(evil, 'Two'),
-      button('Out', 'One', 90, { link: ADDRESS }),
+      button('Out', thingId('One'), 90, { link: ADDRESS }),
     ),
     { title: evil, lang: '"><script>' },
   );

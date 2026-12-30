@@ -1,4 +1,5 @@
 /** The field in which the text of a thing is typed, over the place where it stands. */
+import type { ThingId } from '../brands';
 import { toScreen } from '../canvas/view';
 import { roomIn, shrunk } from '../draw/textRoom';
 import { plain, type RichText, type TextLook, type Thing } from '../model';
@@ -51,7 +52,7 @@ export type TypingOptions = {
 };
 
 export function createTyping(host: HTMLElement, editor: Editor, options: TypingOptions): Typing {
-  let open: { id: string; field: LetterField; before: RichText; isWaiting: boolean } | undefined;
+  let open: { id: ThingId; field: LetterField; before: RichText; isWaiting: boolean } | undefined;
   /** What the drawing had before a field waited in it. */
   let tabIndex: number | undefined;
   /** The way back with Shift and Tab would end at the drawing, and so here again. */

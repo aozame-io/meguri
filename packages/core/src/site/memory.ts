@@ -1,4 +1,5 @@
 /** What the screens remember while they are used: the styles that something on them gives another value. */
+import { ThingId, sure } from '../brands';
 import type { Page, Shape, Thing } from '../model';
 import { inMode } from '../modes';
 import { valuedIn, worthOf } from '../play/values';
@@ -91,4 +92,4 @@ export function memoryOf(page: Page, styles: Styles) {
 }
 export type Memory = ReturnType<typeof memoryOf>;
 /** The text of a shape by itself goes by the id of that with this at the end. */
-export const textIdOf = ({ id }: Shape): string => `${id} text`;
+export const textIdOf = ({ id }: Shape): ThingId => sure(ThingId, `${id} text`);

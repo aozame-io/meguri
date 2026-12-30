@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { found } from '../../core/src/editor/search';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
+import { thingIds } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, key, onScreen, open, said, textsOf } from './editorStage';
 
@@ -48,8 +49,8 @@ const write = async (text: string): Promise<void> => {
 const count = (): string => one('[role="search"] [role="status"]').textContent;
 
 test('finds texts whatever their case, width and looks, without the hidden and the locked', () => {
-  expect(found(two, ' email ').map(({ id }) => id)).toEqual(['a', 'b', 'c']);
-  expect(found(two, 'mail arrives').map(({ id }) => id)).toEqual(['b']);
+  expect(found(two, ' email ').map(({ id }) => id)).toEqual(thingIds('a', 'b', 'c'));
+  expect(found(two, 'mail arrives').map(({ id }) => id)).toEqual(thingIds('b'));
   expect(found(two, '  ')).toEqual([]);
 });
 

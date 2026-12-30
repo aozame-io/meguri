@@ -13,6 +13,7 @@ import { writeDrawio } from '../src/file/write';
 import { newDiagram, plain, richOf, type Shape } from '../src/model';
 import { familyOf } from '../src/shapes/place';
 import { gridOf, isTable, type Grid } from '../src/shapes/tables';
+import { thingId, thingIds } from './ids';
 
 const nothing = (): void => undefined;
 /** An editor with a table on its page, whose cells say their place: `00` is the first. */
@@ -232,7 +233,7 @@ describe('the keyboard', () => {
     expect(editor.state().typing).toBe(cell('02').id);
     commands.typeNext(cell('22').id, 1);
     expect(texts()).toHaveLength(4);
-    expect(editor.selection()).toEqual([editor.state().typing ?? '']);
+    expect(editor.selection()).toEqual([thingId(editor.state().typing ?? '')]);
   });
   test('Delete empties cells and leaves the table', () => {
     const { commands, choose, texts, editor, grid } = start();
@@ -263,7 +264,7 @@ test('a copied cell brings its whole table, and layouts leave it alone', () => {
   commands.duplicate();
   const tables = editor.page().things.filter(isTable);
   expect(tables).toHaveLength(2);
-  expect(editor.selection()).toEqual([tables[1]?.id ?? '']);
+  expect(editor.selection()).toEqual(thingIds(tables[1]?.id ?? ''));
 });
 
 test('what is said of the table is said of its cells', () => {

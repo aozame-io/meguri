@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, drag, open, press, shape, thing } from './editorStage';
 
@@ -11,8 +12,11 @@ afterEach(clear);
 
 const page = () =>
   drawing([
-    made('frame', [400, 200], { parent: 'layer', container: true }),
-    made('card', [60, 40], { parent: 'frame', box: { x: 16, y: 20, width: 60, height: 40 } }),
+    made(thingId('frame'), [400, 200], { parent: thingId('layer'), container: true }),
+    made(thingId('card'), [60, 40], {
+      parent: thingId('frame'),
+      box: { x: 16, y: 20, width: 60, height: 40 },
+    }),
   ]);
 const bars = (): number => all('[data-part="columns"] > rect').length;
 

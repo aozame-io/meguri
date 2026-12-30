@@ -10,12 +10,13 @@ import { paramsOf } from '../src/shapes/lanes';
 import { LEVER_NAMES } from '../src/shapes/lever';
 import { leversOf, leverSpot, pulledTo } from '../src/shapes/levers';
 import { pathText } from '../src/shapes/path';
+import { thingId } from './ids';
 
 const SIZE = { width: 200, height: 120 };
 /** All under one id, so that two of them can be compared. */
 const made = (shape: string, change: Partial<Shape> = {}): Shape => ({
-  ...newShape(shape, '1', { x: 0, y: 0, ...SIZE }),
-  id: 'one',
+  ...newShape(shape, thingId('1'), { x: 0, y: 0, ...SIZE }),
+  id: thingId('one'),
   params: {},
   ...change,
 });

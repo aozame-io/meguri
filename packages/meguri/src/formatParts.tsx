@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Editor, Page, Shape } from '@meguri-dev/core';
+import { type Editor, type Page, type Shape, type ThingId, NO_THING } from '@meguri-dev/core';
 import { isFrame, placedAt, turnedTo } from '@meguri-dev/core/internal';
 
 import { Choice, Heading } from '#najimu-ui';
@@ -14,7 +14,7 @@ import type { DiagramWords } from './words';
 import s from './panel.module.css';
 
 export type PanelProps = { editor: Editor; words: DiagramWords };
-export type SomeProps = PanelProps & { ids: readonly string[] };
+export type SomeProps = PanelProps & { ids: readonly ThingId[] };
 
 type PlaceProps = PanelProps & { shape: Shape; narrow: boolean };
 /** Where one shape is, and how large. On a phone that is mostly done with the fingers, so only a frame shows its size at once. */
@@ -24,7 +24,7 @@ export function PlacePart({ editor, words, shape, narrow }: PlaceProps) {
   const { box } = placed;
   // In a container the place is told from its corner, as long as that is not turned
   const { family } = editor.scene();
-  const outer = editor.scene().placed.get(family.byId.get(shape.parent ?? '')?.id ?? '');
+  const outer = editor.scene().placed.get(family.byId.get(shape.parent ?? '')?.id ?? NO_THING);
   const from = outer?.rotation === 0 ? outer.box : { x: 0, y: 0 };
   const start = { x: from.x, y: from.y, width: 0, height: 0 };
   const row = (name: 'x' | 'y' | 'width' | 'height') => (

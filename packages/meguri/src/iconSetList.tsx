@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { SetPart, Stage, Thing } from '@meguri-dev/core';
+import { type SetPart, type Stage, type Thing, NO_THING } from '@meguri-dev/core';
 import { drawnBy, partThings, routeFor } from '@meguri-dev/core/internal';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
@@ -67,7 +67,7 @@ function OnePart({ part, parts, stage, onAdded }: OnePartProps) {
     const now = stage();
     const route = now === undefined ? 'around' : routeFor(now.editor.diagram());
     // It gets into a layer when it is put there
-    return partThings(part, parts, { layer: '', route });
+    return partThings(part, parts, { layer: NO_THING, route });
   };
   return (
     <li className={s['own']}>

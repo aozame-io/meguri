@@ -1,4 +1,5 @@
 /** How the statements of an entity relationship diagram of Mermaid are written. */
+import { NO_THING } from '../brands';
 import { columnOf } from '../database/row';
 import { newShape } from '../file/fresh';
 import { lookOf, type Tongue } from './drawn';
@@ -8,7 +9,7 @@ import { quoted, type SaidEdge } from './saying';
 import { labelOf } from './words';
 
 const BOX = { x: 0, y: 0, width: 100, height: 30 };
-export const TABLE_LOOK = lookOf(newShape('swimlane', '', BOX));
+export const TABLE_LOOK = lookOf(newShape('swimlane', NO_THING, BOX));
 
 /** How many there can be, by the signs at the beginning and at the end of a line. */
 const SIGNS: Readonly<Record<string, readonly [string, string]>> = {

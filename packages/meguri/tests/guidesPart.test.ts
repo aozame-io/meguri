@@ -5,6 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { PageGuides } from '../../core/src/pageGuides';
+import { thingId } from '../../core/tests/ids';
 import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import type { DiagramEditorProps } from '../src/diagramEditorProps';
 import {
@@ -236,6 +237,6 @@ test('what is moved in a frame with squares keeps to those, from the corner of t
     [345, 148],
   ]);
   const { box, parent } = shape(got.now(), 'a');
-  expect(parent).toBe('f');
+  expect(parent).toBe(thingId('f'));
   expect([box.x % 16, box.y % 16]).toEqual([0, 0]);
 });

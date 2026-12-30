@@ -1,4 +1,5 @@
 /** A text for what was drawn by hand: Mermaid for all of a page, or SQL or an ER diagram of Mermaid for the tables on it. */
+import type { ThingId } from '../brands';
 import type { Measure } from '../draw/text';
 import { DiagramError } from '../file/error';
 import { newShape } from '../file/fresh';
@@ -17,10 +18,10 @@ type Way = { readonly route: Line['route']; readonly measure: Measure };
 /** The page with what it shows in a group that has a text, and the id of that. Throws a `DiagramError`. */
 export function toldPage(
   page: Page,
-  layer: string,
+  layer: ThingId,
   way: Way,
   telling: Telling,
-): { page: Page; group: string } {
+): { page: Page; group: ThingId } {
   const { scope: drawn, header } = drawnOn(page);
   const isSql = telling === 'sql';
   const scope = telling === 'mermaid' ? drawn : tablesOn(drawn);

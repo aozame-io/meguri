@@ -1,4 +1,5 @@
 /** Makes one copy like its component: what differs between the component before and now is changed in the copy. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { newId } from '../id';
 import type { Page, Shape, Thing } from '../model';
@@ -16,7 +17,7 @@ type Step = {
   readonly whole?: boolean;
 };
 /** The thing in the copy that stands for one in the component. */
-type TwinOf = (id: string | undefined) => string | undefined;
+type TwinOf = (id: ThingId | undefined) => ThingId | undefined;
 
 const same = (a: unknown, b: unknown): boolean =>
   a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -87,7 +88,7 @@ const findsOwn =
   };
 
 /** Where a shape of the component is in the copy, before and now: a copy of another size holds things to its own sides. */
-type PlacesOf = (id: string, was: Shape, is: Shape) => readonly [Box, Box];
+type PlacesOf = (id: ThingId, was: Shape, is: Shape) => readonly [Box, Box];
 /** The same where the difference is only one of counting. */
 const near = (box: Box, own: Box): Box => {
   const at = (name: keyof Box): number =>
@@ -122,9 +123,9 @@ function followedPiece(
 }
 
 /** The things of the page with those of the copy in the order that they have in the component. */
-function reordered(things: readonly Thing[], inside: ReadonlySet<string>, main: Main): Thing[] {
+function reordered(things: readonly Thing[], inside: ReadonlySet<ThingId>, main: Main): Thing[] {
   const rank = new Map(main.things.map(({ id }, i) => [id, i]));
-  const rankOf = ({ id, copyOf = '' }: Thing): number =>
+  const rankOf = ({ id, copyOf = NO_THING }: Thing): number =>
     inside.has(id) ? (rank.get(copyOf) ?? -1) : -1;
   const sorted = things
     .filter((thing) => rankOf(thing) > 0)
@@ -137,22 +138,22 @@ function reordered(things: readonly Thing[], inside: ReadonlySet<string>, main: 
     return next ?? thing;
   });
 }
-const orderIn = ({ things }: Main, other: Main): string[] =>
+const orderIn = ({ things }: Main, other: Main): ThingId[] =>
   things.flatMap(({ id }) => (other.ids.has(id) ? [id] : []));
 
 const boxOf = (thing: Thing | undefined): Box | undefined =>
   thing?.kind === 'shape' ? thing.box : undefined;
 
 /** What lies in a place of the component that copies fill themselves: that is only what they begin with. */
-function filling({ family, things }: Main): ReadonlySet<string> {
+function filling({ family, things }: Main): ReadonlySet<ThingId> {
   const slots = things.filter(({ asks }) => asks?.slot === true).map(({ id }) => id);
   if (slots.length === 0) return NOTHING;
   return new Set([...withInner(family, slots)].filter((id) => !slots.includes(id)));
 }
-const NOTHING: ReadonlySet<string> = new Set();
+const NOTHING: ReadonlySet<ThingId> = new Set();
 
 /** The page with the copy of that id made like its component. */
-export function alike(page: Page, id: string, step: Step): Page {
+export function alike(page: Page, id: ThingId, step: Step): Page {
   const { old, main, whole = false } = step;
   const inside = withInner(familyOf(page.things), [id]);
   const free = whole ? NOTHING : new Set([...filling(old), ...filling(main)]);
@@ -160,12 +161,12 @@ export function alike(page: Page, id: string, step: Step): Page {
     (thing) =>
       thing.id === id ||
       (inside.has(thing.id) &&
-        (old.ids.has(thing.copyOf ?? '') || main.ids.has(thing.copyOf ?? ''))),
+        (old.ids.has(thing.copyOf ?? NO_THING) || main.ids.has(thing.copyOf ?? NO_THING))),
   );
   const root = pieces.find((piece) => piece.id === id);
   if (root === undefined) return page;
   const twins = new Map([
-    ...pieces.map((piece): [string, string] => [piece.copyOf ?? '', piece.id]),
+    ...pieces.map((piece): [ThingId, ThingId] => [piece.copyOf ?? NO_THING, piece.id]),
     [main.shape.id, id],
   ]);
   // What the copy does without was taken out of it, and only comes back when it is asked for
@@ -177,7 +178,7 @@ export function alike(page: Page, id: string, step: Step): Page {
       .map((thing) => [thing.id, thing]),
   );
   const hasHome = (thing: Thing): boolean => {
-    const { parent = '' } = thing;
+    const { parent = NO_THING } = thing;
     const outer = missing.get(parent);
     return outer === undefined ? twins.has(parent) : hasHome(outer);
   };
@@ -197,7 +198,7 @@ export function alike(page: Page, id: string, step: Step): Page {
   const follow = (piece: Thing): Thing => {
     const known = followed.get(piece.id);
     if (known !== undefined) return known;
-    const from = piece.id === id ? main.shape.id : (piece.copyOf ?? '');
+    const from = piece.id === id ? main.shape.id : (piece.copyOf ?? NO_THING);
     if (free.has(from)) return piece;
     const original = originals.get(from);
     const next =
@@ -210,11 +211,14 @@ export function alike(page: Page, id: string, step: Step): Page {
   };
   const placesOf: PlacesOf = (one, was, is) => {
     const piece = here.get(one);
-    const outer = one === id ? undefined : here.get(piece?.parent ?? '');
+    const outer = one === id ? undefined : here.get(piece?.parent ?? NO_THING);
     const [last, now] = [boxOf(outer), outer && boxOf(follow(outer))];
     if (last === undefined || now === undefined) return [was.box, is.box];
     const known = boxOf(piece) ?? is.box;
-    const [from, to] = [before.get(was.parent ?? ''), originals.get(is.parent ?? '')].map(boxOf);
+    const [from, to] = [
+      before.get(was.parent ?? NO_THING),
+      originals.get(is.parent ?? NO_THING),
+    ].map(boxOf);
     return [
       from === undefined ? was.box : near(anchoredBox(was, from, last), known),
       to === undefined ? is.box : near(anchoredBox(is, to, now), known),
@@ -223,13 +227,13 @@ export function alike(page: Page, id: string, step: Step): Page {
   let next = patched(page, here.keys(), follow);
   const sizes = new Map<string, Box | undefined>();
   /** How large something of the component is in the copy. */
-  const boxIn = (one: string | undefined): Box | undefined => {
-    const twin = twins.get(one ?? '');
+  const boxIn = (one: ThingId | undefined): Box | undefined => {
+    const twin = twins.get(one ?? NO_THING);
     if (twin !== undefined) return boxOf(followed.get(twin));
     if (one === undefined || sizes.has(one)) return sizes.get(one ?? '');
     const thing = missing.get(one);
     if (thing?.kind !== 'shape') return undefined;
-    const [from, to] = [boxOf(originals.get(thing.parent ?? '')), boxIn(thing.parent)];
+    const [from, to] = [boxOf(originals.get(thing.parent ?? NO_THING)), boxIn(thing.parent)];
     const box = from && to ? anchoredBox(thing, from, to) : thing.box;
     sizes.set(one, box);
     return box;

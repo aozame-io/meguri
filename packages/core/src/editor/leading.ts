@@ -1,4 +1,5 @@
 /** Where a press on a shape leads while the screens are tried, for choosing it by name instead of drawing the line. */
+import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import { newLine, routeFor } from '../file/fresh';
 import { endAt, type Line } from '../model';
@@ -16,16 +17,16 @@ function lineFrom({ order, lines }: Scene, id: string): Line | undefined {
   );
 }
 
-export type Screen = { readonly id: string; readonly name: string };
+export type Screen = { readonly id: ThingId; readonly name: string };
 /** The screens that a press on something can lead to: all but its own. */
-export const screensFrom = (scene: Scene, id: string): Screen[] =>
+export const screensFrom = (scene: Scene, id: ThingId): Screen[] =>
   scene.order.flatMap((thing) =>
     thing.kind === 'shape' && isWholeScreen(scene, thing.id) && !isOneScreen(scene, thing.id, id)
       ? [{ id: thing.id, name: nameOf(scene, thing.id) }]
       : [],
   );
 /** The one that it leads to now. */
-export const leadsTo = (scene: Scene, id: string): string | undefined => {
+export const leadsTo = (scene: Scene, id: ThingId): string | undefined => {
   const to = lineFrom(scene, id)?.to.thing;
   return screensFrom(scene, id).find(
     (screen) => to !== undefined && isOneScreen(scene, screen.id, to),
@@ -33,7 +34,7 @@ export const leadsTo = (scene: Scene, id: string): string | undefined => {
 };
 
 /** Leads to another screen, or with nothing to none. The line is the same one that can be drawn by hand. */
-export function leadTo(editor: Editor, id: string, to: string | undefined): void {
+export function leadTo(editor: Editor, id: ThingId, to: ThingId | undefined): void {
   const scene = editor.scene();
   const line = lineFrom(scene, id);
   if (to === undefined) {
