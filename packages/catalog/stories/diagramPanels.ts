@@ -31,7 +31,7 @@ export async function unfold(
   const part = heading.closest('details');
   if (part?.open === false) await user.click(heading);
   // It opens in a slow motion, and nothing in it has the focus before
-  const field = part?.querySelector('input, select');
+  const field = part?.querySelector('input, select, button');
   await waitFor(() => expect(field?.checkVisibility()).toBe(true));
   await opened(part);
 }

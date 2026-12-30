@@ -119,6 +119,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'ER Diagram Of A Sketch': '落書きから ER 図のテキストへ',
     'Begin With A Text': 'テキストから始める',
     'Sheets And Background': '用紙と背景',
+    'Opening Slowly': 'ページを開いたときの動き',
     'Between Two': '2 つの間に入れる',
     'By Finger': '指でドラッグ',
     'From Gliffy': 'Gliffy のファイルから',
