@@ -30,6 +30,7 @@ export function ThemePart({ commands, words }: { commands: Commands; words: Diag
           const theme: SlideTheme = THEMES[name];
           const { paper, title, accent1, accent2, accent3 } = theme.colors;
           return (
+            // oxlint-disable-next-line react/forbid-elements -- Najimu has no row or card with a picture to press yet
             <button
               key={name}
               type="button"

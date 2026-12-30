@@ -25,16 +25,19 @@ export function tellFindings(name: string, { findings }: Checked): string {
 }
 
 const KINDS = { new: '+', gone: '-', changed: '~' } as const;
+const rowLine = ({ kind, was, now }: NonNullable<Change['rows']>[number]): string =>
+  `    ${KINDS[kind]} ${[was, now].filter(Boolean).join(' ⇒ ')}`;
+/** With the columns of a table below it, and what a line refers to. */
+const changeLines = ({ kind, thing, what, rows = [] }: Change): string[] => [
+  [`${KINDS[kind]} ${naming(thing)}`, what.join(', ')].filter(Boolean).join(': '),
+  ...rows.map(rowLine),
+];
 export function tellChanges(diagram: Diagram, changes: readonly Change[]): string {
   if (changes.length === 0) return 'nothing has changed';
   const names = new Map(diagram.pages.map(({ id, name }) => [id, name]));
   const pages = [...new Set(changes.map(({ page }) => page))];
   const linesOf = (page: string): string[] => {
-    const lines = changes
-      .filter((one) => one.page === page)
-      .map(({ kind, thing, what }) =>
-        [`${KINDS[kind]} ${naming(thing)}`, what.join(', ')].filter(Boolean).join(': '),
-      );
+    const lines = changes.filter((one) => one.page === page).flatMap(changeLines);
     return [`[${names.get(page) ?? `${page}, which is gone`}]`, ...lines];
   };
   return pages.flatMap(linesOf).join('\n');

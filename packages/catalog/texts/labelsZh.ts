@@ -120,6 +120,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Catalog Components': '目录中的组件',
   'Drawn With The Pen': '用钢笔绘制的形状',
   'Measures And Css': '尺寸和 CSS',
+  'Changed Tables': '表的更改',
   'Since An Earlier State': '与以前状态的差异',
   'Notes To Build': '给开发者的注释',
   Sections: '分区',

@@ -54,6 +54,14 @@ export async function readChanges(steps: Steps): Promise<void> {
   await waitFor(() => expect(first).toHaveAttribute('aria-current', 'true'));
 }
 
+/** Reads which columns of a table are not as they were. */
+export async function checkTables({ canvas }: Steps): Promise<void> {
+  const list = within(await canvas.findByRole('region', { name: 'What has changed' }));
+  const books = await list.findByRole('button', { name: /^books/u });
+  await expect(books).toHaveTextContent('isbn');
+  await expect(list.getByText(/loans\.member_id → members\.id/u)).toBeVisible();
+}
+
 /** Opens the panel with the notes, goes to the form that is ready, and writes the colors another way. */
 export async function readNotes(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;

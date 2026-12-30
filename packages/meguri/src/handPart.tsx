@@ -4,7 +4,7 @@ import type { Commands, Editor, Shape } from '@meguri-dev/core';
 import { TELLS } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef } from '#jsx';
-import { Choice, Muted, TextArea, Tool } from '#najimu-ui';
+import { Choice, Choices, Muted, TextArea, Tool } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { valueOf, type FieldEvent } from './events';
@@ -49,23 +49,25 @@ export function HandPart({ editor, commands, words, shape }: HandProps & { shape
             defaultValue={text}
             onInput={(event: FieldEvent) => commands.writeNote({ text: valueOf(event) })}
           />
-          <fieldset className={s['ticks']}>
-            <legend>{words.noteShows}</legend>
-            {TELLS.map((tell) => (
-              <Choice
-                key={tell}
-                type="checkbox"
-                checked={tells.includes(tell)}
-                onChange={(on: boolean) =>
-                  commands.writeNote({
-                    tells: on ? [...tells, tell] : tells.filter((one) => one !== tell),
-                  })
-                }
-              >
-                {words.tells[tell]}
-              </Choice>
-            ))}
-          </fieldset>
+          <span aria-hidden="true">{words.noteShows}</span>
+          <Choices role="group" label={words.noteShows}>
+            <div className={s['ticks']}>
+              {TELLS.map((tell) => (
+                <Choice
+                  key={tell}
+                  type="checkbox"
+                  checked={tells.includes(tell)}
+                  onChange={(on: boolean) =>
+                    commands.writeNote({
+                      tells: on ? [...tells, tell] : tells.filter((one) => one !== tell),
+                    })
+                  }
+                >
+                  {words.tells[tell]}
+                </Choice>
+              ))}
+            </div>
+          </Choices>
           <Muted>{words.noteHint}</Muted>
         </>
       )}
