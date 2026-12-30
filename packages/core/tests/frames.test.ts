@@ -15,14 +15,14 @@ import { isPlayable } from '../src/play/playable';
 import { thingId, thingIds } from './ids';
 
 const endOn = (thing: ThingId): End => ({ thing, at: undefined, point: undefined });
-function started() {
+function started(height = 600) {
   const editor = createEditor(newDiagram(), {
     measure: guessed,
     onChange: () => undefined,
     onDraw: () => undefined,
   });
   const commands = createCommands(editor, {
-    screen: () => ({ width: 800, height: 600 }),
+    screen: () => ({ width: 800, height }),
     newText: () => 'Text',
     visit: () => undefined,
   });
@@ -238,13 +238,17 @@ describe('pasting', () => {
   });
 });
 
-test('a screen that is as high as what is seen shows as a whole, and a small shape moves nothing', () => {
-  const { editor, add } = started();
-  add('rectangle', '');
-  expect(editor.state().view.scale).toBe(1);
-  const box = editor.scene().placed.get(thingId(add('phone', 'Phone')))?.box;
-  const { view } = editor.state();
-  expect(view.scale).toBeLessThan(1);
-  expect(box?.y).toBeGreaterThan(view.y);
-  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan(view.y + 600 / view.scale);
-});
+test.each([600, 900])(
+  'a screen that is as high as the %i that are seen shows as a whole, and a small shape moves nothing',
+  (height) => {
+    const { editor, add } = started(height);
+    add('rectangle', '');
+    expect(editor.state().view.scale).toBe(1);
+    const screen = thingId(add('phoneScreen', 'Phone'));
+    const box = editor.scene().placed.get(screen)?.box;
+    const { view } = editor.state();
+    expect(view.scale).toBeLessThan(1);
+    expect(box?.y).toBeGreaterThan(view.y);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan(view.y + height / view.scale);
+  },
+);

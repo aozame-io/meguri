@@ -35,6 +35,8 @@ export function penFor(own: TextLook, measure: Measure): Pen {
     edge: undefined,
     letterSpacing: 0,
     lineHeight: 1.2,
+    valign: 'middle' as const,
+    inset: { top: 0, right: 0, bottom: 0, left: 0 },
   };
   const font = fontOf({ text: '' }, look);
   const widthOf = (text: string): number => measure(text, font);

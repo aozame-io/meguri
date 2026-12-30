@@ -2,12 +2,14 @@
  * Changes the words of a cell inside the HTML that it already has, so that all we do not know of stays: margins, the
  * room between lines, how a table is built. What comes out is read again, and only taken when it says the same.
  */
-import { plain, TEXT_LOOK, type Kept, type RichText, type Run } from '../model';
+import { plain, type Kept, type RichText, type Run } from '../model';
 import { alike, CELL_BREAK, RULE, sameLetters } from '../runs';
+import { sizeIn, textIn } from './cellText';
 import { ENTITIES } from './entities';
-import { readHtml, TOKEN } from './html';
+import { TOKEN } from './html';
 import { inHtml, runHtml, writeHtml } from './htmlWrite';
-import { broken } from './labels';
+import { lookup } from './names';
+import { geometryOf } from './readCell';
 import { parseStyle, patchStyle } from './style';
 import { decoded } from './xml';
 
@@ -127,8 +129,11 @@ export function textAsKept(
     return text.every((run) => Object.keys(run).length === 1)
       ? { style, value: plain(text) }
       : { style: patchStyle(style, { html: '1' }), value: writeHtml(text) };
-  const size = Number(find.get('fontSize') ?? TEXT_LOOK.size);
   const html = (around === undefined ? cell.attrs['value'] : around.attrs['label']) ?? '';
-  const value = patchHtml(html, [before, text], (one) => readHtml(broken(one), size));
+  const value = patchHtml(
+    html,
+    [before, text],
+    (one) => textIn(one, lookup(find), sizeIn(geometryOf(cell))).text,
+  );
   return { style, value: value ?? writeHtml(text) };
 }

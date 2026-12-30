@@ -33,8 +33,16 @@ afterEach(clear);
 
 const MENU = '[role="menu"][aria-label="What to do here"]';
 const items = (): string[] => all(`${MENU} [role="menuitem"]`).map(titleOf);
+const itemOf = (name: string): HTMLElement | undefined =>
+  all(`${MENU} [role="menuitem"]`).find((el) => titleOf(el) === name);
+/** Those that few look for are behind the last one. */
+async function askMore(): Promise<void> {
+  itemOf('More…')?.click();
+  await flush();
+}
 async function choose(name: string): Promise<void> {
-  const item = all(`${MENU} [role="menuitem"]`).find((el) => titleOf(el) === name);
+  if (itemOf(name) === undefined) await askMore();
+  const item = itemOf(name);
   if (item === undefined) throw new Error(`no ${name} among ${items().join(', ')}`);
   item.click();
   await flush();
@@ -78,7 +86,10 @@ test('is about the thing that was pressed, which is chosen by that', async () =>
   await ask(thing(line), 5, 5);
   expect(items()).toContain('Turn around');
   await ask(canvas(), 500, 500);
+  expect(items()).not.toContain('Select all shapes');
+  await askMore();
   expect(items()).toContain('Select all shapes');
+  expect(items()).not.toContain('Select everything');
   expect(items()).not.toContain('Delete');
 });
 
