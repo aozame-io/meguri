@@ -39,19 +39,21 @@ const NEAR = 1;
 /** From above to below. */
 const inOrder = (all: readonly Shape[]): Shape[] => all.toSorted((a, b) => a.box.y - b.box.y);
 /** The rows below the title of a table, or nothing where the shape is no table of a database. `isTable` says
- * that it is one, whatever its rows look like. */
+ * that it is one, whatever its rows look like; so does what somebody said that it stands for. */
 export function rowsOf(
   family: Family,
   shape: Shape,
-  isTable = false,
+  isTable = shape.means?.as === 'table',
 ): readonly Shape[] | undefined {
   if (shape.shape !== 'swimlane') return undefined;
   const inner = (family.within.get(shape.id) ?? []).filter((one) => one.kind === 'shape');
-  const isRow = ({ shape: form, box, placed }: Shape): boolean =>
+  const isRow = ({ shape: form, box, placed, sizing }: Shape): boolean =>
     form === 'text' &&
     placed === undefined &&
     Math.abs(box.x) < NEAR &&
-    Math.abs(box.width - shape.box.width) < NEAR;
+    // One that fills the table gets its width only when all is settled
+    ((shape.stack !== undefined && sizing?.width === 'fill') ||
+      Math.abs(box.width - shape.box.width) < NEAR);
   if (isTable) return inOrder(inner.filter(isRow));
   const says = inner.map(labelOf);
   // The members of a class have signs before them or are called, and a list has neither types nor keys
@@ -64,7 +66,7 @@ export function rowsOf(
     });
   return isColumns ? inOrder(inner) : undefined;
 }
-function tableOf(family: Family, shape: Shape, isTable: boolean): DataTable[] {
+function tableOf(family: Family, shape: Shape, isTable: true | undefined): DataTable[] {
   const rows = rowsOf(family, shape, isTable);
   if (rows === undefined) return [];
   const { rest, note } = noteOf(labelOf(shape));
@@ -161,7 +163,7 @@ export function databaseIn(
   const family = familyOf(page.things);
   const seen = page.things.filter((thing) => !thing.hidden);
   const tables = seen.flatMap((thing) =>
-    thing.kind === 'shape' ? tableOf(family, thing, known.has(thing.id)) : [],
+    thing.kind === 'shape' ? tableOf(family, thing, known.has(thing.id) || undefined) : [],
   );
   const byId = new Map(tables.map((table) => [table.id, table]));
   const sideOf = (id: string | undefined): Side | undefined => {

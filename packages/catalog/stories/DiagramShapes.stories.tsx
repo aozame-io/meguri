@@ -7,6 +7,7 @@ import { inEnglish } from '../texts/language';
 import {
   addTable,
   beginWithSql,
+  giveMeaning,
   giveSql,
   readInSql,
   referToMember,
@@ -29,6 +30,7 @@ import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { counted } from './sampleNumbers';
+import { sketch } from './sampleSketch';
 
 const LOCKED = { control: false } as const;
 /** The shapes that `DiagramEditor` has in its list, on a page. */
@@ -73,6 +75,12 @@ export const TablesAndSql: Story = {
 export const SqlOfDrawnTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
   play: inEnglish(giveSql),
+};
+
+/** Boxes and lines that were drawn freely become tables and relations: “Make a database table” in the format panel reads the first line of a box as the name and the others as columns. They can still be moved, and “Back to a free drawing” makes them what they were. */
+export const MeaningOfADrawing: Story = {
+  args: { label: 'Notes about a shop', defaultDiagram: sketch },
+  play: inEnglish(giveMeaning),
 };
 
 /** “Edit as text” in the File menu on a page with nothing on it: the button there takes a text to begin with, and the drawing has it beside it from then on. SQL that is only half typed is no mistake. The panel says at which line it breaks off, and the drawing waits. */

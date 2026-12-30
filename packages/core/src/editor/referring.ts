@@ -1,36 +1,15 @@
 /** How one table comes to refer to another: the column, its line, and new tables that begin with both. */
 import { middle, type Box, type Point } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
-import { rowOfColumn } from '../database/row';
-import {
-  databaseIn,
-  has,
-  mainKeyOf,
-  namesFor,
-  type Column,
-  type Database,
-  type DataTable,
-} from '../database/tables';
-import { typeToRefer } from '../database/types';
-import { newLine, routeFor } from '../file/fresh';
-import { newId } from '../id';
-import { endAt, plain, richOf, type Line, type Page, type Thing } from '../model';
-import { familyOf } from '../shapes/place';
-import { BETWEEN_ROWS } from '../written/things';
+import { databaseIn, mainKeyOf, type Database, type DataTable } from '../database/tables';
+import { routeFor } from '../file/fresh';
+import { plain, richOf, type Page, type Thing } from '../model';
 import type { AddingOptions } from './adding';
-import {
-  freeName,
-  newRow,
-  signOf,
-  signOfChild,
-  widened,
-  withKey,
-  withRows,
-  written,
-} from './dataRows';
+import { freeName } from './dataRows';
 import type { Editor } from './editor';
-import { inserted, type Side } from './edits';
+import type { Side } from './edits';
 import { freeFrom } from './growing';
+import { joiningOf } from './joining';
 import { WAYS } from './sideWays';
 import { dataTable } from './templates';
 
@@ -59,27 +38,12 @@ export function referring(
   editor: Editor,
   { show, withNew, put, sight, database, edit }: ReferringOptions,
 ) {
-  const wide = (page: Page, id: string): Page => widened(page, id, editor.measure);
-  /** A line for a column that refers to a table: from the key there, or from the table where that has several or none. */
-  const lineTo = (page: Page, parent: DataTable, child: DataTable, column: Column | undefined) => {
-    const main = mainKeyOf(parent);
-    const [only] = main;
-    const isWhole = main.length !== 1 || only === undefined;
-    const layer = familyOf(page.things).byId.get(child.id)?.parent ?? editor.layer();
-    const isNeeded = column === undefined || has(column, 'NN') || has(column, 'PK');
-    const line = newLine(
-      layer,
-      endAt(isWhole ? parent.id : only.id),
-      endAt(column?.id ?? child.id),
-      routeFor(editor.diagram()),
-    );
-    return {
-      ...line,
-      ...BETWEEN_ROWS,
-      start: signOf(isNeeded ? 'ERmandOne' : 'ERzeroToOne'),
-      end: signOf(column === undefined ? 'ERzeroToMany' : signOfChild(column, child)),
-    } satisfies Line;
-  };
+  const { lineTo, waiting, withReference } = joiningOf({
+    database,
+    measure: editor.measure,
+    layer: () => editor.layer(),
+    route: () => routeFor(editor.diagram()),
+  });
   /** The table that a thing is, or is a column of. */
   const tableWith = (id: string | undefined): DataTable | undefined =>
     id === undefined
@@ -87,62 +51,8 @@ export function referring(
       : database().tables.find(
           (table) => table.id === id || table.columns.some((column) => column.id === id),
         );
-  /** A column that waits for its reference: named as one to that table, and without a line yet. */
-  const waiting = (page: Page, child: DataTable, parent: DataTable): Column | undefined => {
-    const [target, ...more] = mainKeyOf(parent);
-    if (target === undefined || more.length > 0 || child.id === parent.id) return undefined;
-    const names = new Set(namesFor(parent, target).map((name) => name.toLowerCase()));
-    const { references } = database(page);
-    return child.columns.find(
-      (column) =>
-        !has(column, 'PK') &&
-        names.has(column.name.toLowerCase()) &&
-        !references.some(({ columns }) => columns.includes(column.id)),
-    );
-  };
   const fits = (child: DataTable, parent: DataTable): boolean =>
     waiting(editor.page(), child, parent) !== undefined;
-  /** The page with the columns in a table that hold the key of another one, and the line between the two. */
-  const withReference = (
-    page: Page,
-    child: DataTable,
-    parent: DataTable,
-  ): { page: Page; column: string } | undefined => {
-    const waits = waiting(page, child, parent);
-    const [key] = mainKeyOf(parent);
-    if (waits !== undefined && key !== undefined) {
-      const next = withKey({ ...waits, type: typeToRefer(key.type) }, 'FK', true);
-      const changed = wide(written(page, waits.id, next), child.id);
-      const line = lineTo(changed, parent, child, { ...next, id: waits.id });
-      return { page: inserted(changed, [line]), column: waits.id };
-    }
-    const shape = familyOf(page.things).byId.get(child.id);
-    const width = shape?.kind === 'shape' ? shape.box.width : 0;
-    const isOwn = child.id === parent.id;
-    const columns: Column[] = [];
-    mainKeyOf(parent).forEach((target) => {
-      // A table that refers to itself does not have its own key twice, and the first row of a tree has no parent
-      const [name = target.name] = isOwn ? [`parent_${target.name}`] : namesFor(parent, target);
-      columns.push({
-        id: newId(),
-        keys: isOwn ? ['FK'] : ['FK', 'NN'],
-        name: freeName(name, [...child.columns, ...columns]),
-        type: typeToRefer(target.type),
-      });
-    });
-    const [first] = columns;
-    if (first === undefined) return undefined;
-    const rows = columns.map((one) => ({
-      ...newRow(child.id, rowOfColumn(one), width),
-      id: one.id,
-    }));
-    const longer = wide(
-      withRows(page, child.id, (old) => [...old, ...rows]),
-      child.id,
-    );
-    const line = lineTo(longer, parent, child, columns.length === 1 ? first : undefined);
-    return { page: inserted(longer, [line]), column: first.id };
-  };
   const newTable = (): Thing[] => {
     const [table, ...rows] = dataTable();
     if (table === undefined) return [];
@@ -172,6 +82,7 @@ export function referring(
   return {
     lineTo,
     withReference,
+    waiting,
     /** A new table there, or in the middle of what is seen, whose name is typed next. */
     addTable(point?: Point): void {
       if (editor.state().fixed) return;

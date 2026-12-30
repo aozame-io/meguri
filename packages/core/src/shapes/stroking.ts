@@ -1,4 +1,4 @@
-import type { Border } from '../border';
+import { longestTip, type Border } from '../border';
 /** The line along a way as a form of its own: as wide as that, with its ends and its corners. */
 import { add, distance, minus, type Point } from '../canvas/geometry';
 import { combined } from './combine';
@@ -6,7 +6,7 @@ import { type Combine, besideKnot, pathOfWay, piecesOf, type Way } from './knots
 import { pointOf, sliced, type Piece } from './meeting';
 import { CLOSE, type Move, type Path } from './path';
 
-export type StrokeLine = { readonly width: number } & Pick<Border, 'cap' | 'join'>;
+export type StrokeLine = { readonly width: number } & Pick<Border, 'cap' | 'join' | 'tip'>;
 
 const times = ({ x, y }: Point, by: number): Point => ({ x: x * by, y: y * by });
 const unit = (way: Point): Point => {
@@ -95,7 +95,7 @@ function cornerOf(
   at: Point,
   [came, goes]: readonly [Point, Point],
   reach: number,
-  join: Border['join'],
+  { join, tip: sharpest }: Pick<Border, 'join' | 'tip'>,
 ): Path[] {
   const turn = turnFrom(came, goes);
   if (!isTurned(turn)) return [];
@@ -105,7 +105,7 @@ function cornerOf(
   const [start, end] = [add(at, from), add(at, to)];
   const long = 1 / Math.max(1e-6, Math.abs(Math.cos(turn / 2)));
   const tip =
-    join === 'miter' && long <= LONGEST_TIP
+    join === 'miter' && long <= (longestTip({ join, tip: sharpest }) ?? LONGEST_TIP)
       ? [lineTo(add(at, times(unit(add(from, to)), reach * long)))]
       : [];
   return [[jumpTo(at), lineTo(start), ...tip, lineTo(end), CLOSE]];
@@ -119,7 +119,7 @@ function endOf(at: Point, out: Point, reach: number, cap: Border['cap']): Path[]
   return [[jumpTo(left), lineTo(add(left, on)), lineTo(add(right, on)), lineTo(right), CLOSE]];
 }
 
-function partsOf(way: Way, { width, cap, join }: StrokeLine): Path[] {
+function partsOf(way: Way, { width, cap, join, tip }: StrokeLine): Path[] {
   const reach = width / 2;
   const pieces = new Map(
     piecesOf(way).flatMap(({ index, from, to }) => {
@@ -140,7 +140,8 @@ function partsOf(way: Way, { width, cap, join }: StrokeLine): Path[] {
     const [came, goes] = [pieces.get(before ?? -1), pieces.get(i)].map(
       (piece, isNext) => piece && waysOf(piece)[isNext === 0 ? 1 : 0],
     );
-    if (came !== undefined && goes !== undefined) return cornerOf(at, [came, goes], reach, join);
+    if (came !== undefined && goes !== undefined)
+      return cornerOf(at, [came, goes], reach, { join, tip });
     const out = came ?? (goes && times(goes, -1));
     return out === undefined ? [] : endOf(at, out, reach, cap);
   });

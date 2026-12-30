@@ -18,7 +18,7 @@ import { readBody } from './bodies';
 import { readChart } from './charts';
 import { readArranged } from './columns';
 import { readComment } from './comments';
-import { readAsks, readComponent, readTold } from './components';
+import { readAsks, readComponent, readMeans, readTold } from './components';
 import { readLying } from './crops';
 import { readGoesBy } from './darks';
 import { readCheck, readTrigger } from './deeds';
@@ -130,6 +130,7 @@ const thing =
       asks: get('asks', readAsks, undefined),
       role: get('role', string, undefined),
       told: get('told', readTold, undefined),
+      means: get('means', readMeans, undefined),
       ...readGoesBy(value, at),
       enters: get('enters', readEntrance, undefined),
       number: get('number', string, undefined),

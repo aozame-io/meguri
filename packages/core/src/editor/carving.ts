@@ -1,46 +1,18 @@
 import { newShape } from '../file/fresh';
 /** What else is made of a form: its line as a form, a larger or smaller one, one with fewer points, or parts of it. */
 import { plain, type Page, type Shape } from '../model';
-import { combined } from '../shapes/combine';
-import { boundsOfWay, pathOfWay, type Way } from '../shapes/knots';
-import { cutWay, dashedWays, joinedWays, ringed, ringsOfWay } from '../shapes/parting';
+import { boundsOfWay, type Way } from '../shapes/knots';
+import { lineForm } from '../shapes/lineForm';
+import { cutWay, joinedWays } from '../shapes/parting';
 import { isLocked, type Placed } from '../shapes/place';
 import { simplified } from '../shapes/simplifying';
-import { grownForm, strokeForm } from '../shapes/stroking';
+import { grownForm } from '../shapes/stroking';
 import type { Editor } from './editor';
 import { patched, removed, retied } from './edits';
 import { only, outlined, shapedIn } from './shaping';
 import { reshaped, wayOnSheet } from './ways';
 
 type Formed = { readonly placed: Placed; readonly way: Way };
-
-/** The line of a shape as a form, with its dashes, on the side of the edge where it lies. */
-function lineForm({ placed: { shape }, way }: Formed): Way | undefined {
-  const { strokeWidth, dash, dashStays, border } = shape.look;
-  const place = way.closed ? border?.place : undefined;
-  const line = {
-    width: place === undefined ? strokeWidth : strokeWidth * 2,
-    cap: border?.cap,
-    join: border?.join,
-  };
-  const by = dashStays === true ? 1 : Math.max(1, strokeWidth);
-  const parts = dashedWays(
-    way,
-    dash.map((length) => length * by),
-  );
-  const forms = parts.length > 1 && dash.length > 0 ? parts : [way];
-  const whole = ringed(
-    forms.flatMap((part) => {
-      const form = strokeForm(part, line);
-      return form === undefined ? [] : ringsOfWay(form);
-    }),
-  );
-  if (whole === undefined || place === undefined) return whole;
-  return combined(
-    [pathOfWay(whole), pathOfWay(way)],
-    place === 'inside' ? 'intersect' : 'subtract',
-  );
-}
 
 /** Whether something of a shape would still be seen without its line. */
 const hasMore = ({ look, text }: Shape): boolean =>
@@ -111,7 +83,8 @@ export function carveCommands(editor: Editor) {
      */
     formLine(): void {
       const now = formed();
-      const way = now !== undefined && canFormLine() ? lineForm(now) : undefined;
+      const way =
+        now !== undefined && canFormLine() ? lineForm(now.way, now.placed.shape.look) : undefined;
       if (now === undefined || way === undefined) return;
       const { placed } = now;
       const { shape } = placed;
