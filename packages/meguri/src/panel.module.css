@@ -244,6 +244,15 @@
   white-space: normal;
 }
 
+/* The colors that are compared, side by side */
+.problem .swatch {
+  flex: none;
+  width: var(--najimu-icon-s);
+  height: var(--najimu-icon-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
+}
+
 .said {
   margin: 0;
   overflow-wrap: anywhere;

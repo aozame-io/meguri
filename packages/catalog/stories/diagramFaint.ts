@@ -18,6 +18,18 @@ export async function fixFaint(steps: Steps): Promise<void> {
   row.scrollIntoView({ block: 'center' });
 }
 
+/** Lets the two cards go by the styles that they nearly look like. */
+export async function useStyles(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(5)(steps);
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Nearly a style' }));
+  await expect(part.getAllByRole('listitem')).toHaveLength(2);
+  await userEvent.click(part.getByRole('button', { name: /→ Soft/u }));
+  await waitFor(() => expect(part.getAllByRole('listitem')).toHaveLength(1));
+  part.getByRole('listitem').scrollIntoView({ block: 'center' });
+}
+
 /** The outlines alone, by their key. */
 export async function seeOutlines(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;

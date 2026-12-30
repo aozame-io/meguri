@@ -21,6 +21,7 @@ import { patched } from './edits';
 import { isLength, lengthened, lengthsAt, lengthSeen } from './lengths';
 import { modeCommands } from './modes';
 import { colorIn, colorOf, lengthIn, spoken, textIn, type Drawn } from './restyling';
+import { type Stray, strayColors } from './strays';
 import { partsOf, withTableLook, withTableText } from './tableLooks';
 import { colorCommands } from './usedColors';
 
@@ -104,8 +105,22 @@ export function styleCommands(editor: Editor) {
   const alter = (id: string, change: { name?: string }): void => {
     put((styles) => altered(styles, id, change), `style ${id} ${Object.keys(change).join(' ')}`);
   };
+  const strays = strayColors(editor);
   return {
     ...colorCommands(editor),
+    /** The colors on the page that are nearly those of a style, but do not go by it. */
+    strayColors: strays,
+    /** Lets them go by those styles. */
+    styleStrays(these: readonly Stray[] = strays()): void {
+      const isFor = modesOn(editor.page(), allStyles(editor.diagram()));
+      editor.edit((page) =>
+        these.reduce(
+          (next, { style, at }) =>
+            at.reduce((so, { id, part }) => withStyle(so, [id], part, style.id, isFor(id)), next),
+          page,
+        ),
+      );
+    },
     ...modeCommands(editor),
     /** Those of the drawing itself, and not of its kits, as they are in its mode. */
     styles: (): Styles => inMode(stylesNow(), stylesNow().mode),

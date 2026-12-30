@@ -8,6 +8,12 @@ export type SightWords = {
   seeAs: Readonly<Record<SeenAs, string>>;
   seePlain: string;
   selectOthers: string;
+  /** The same part of other frames and variants. */
+  selectMatching: string;
+  /** The list of colors that are nearly those of a style. */
+  strayColors: string;
+  strayColor: (color: string, style: string, count: number) => string;
+  styleStrays: string;
   /** How far an arrow key moves something. */
   nudgeBy: string;
   nudgeWithShift: string;
@@ -27,6 +33,10 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
     showPanels: 'Show the panels',
     seeAs: { outlines: 'Show only the outlines', dots: 'Show the pixels' },
     seePlain: 'Show it as it is',
+    selectMatching: 'Select the same part everywhere',
+    strayColors: 'Nearly a style',
+    strayColor: (color, style, count) => `${color} → ${style} (${String(count)}×)`,
+    styleStrays: 'Use the styles for all',
     selectOthers: 'Select the others',
     nudgeBy: 'Arrow keys move by',
     nudgeWithShift: 'With Shift',
@@ -42,6 +52,10 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
     showPanels: 'パネルを表示',
     seeAs: { outlines: '輪郭の線だけを表示', dots: 'ピクセルで表示' },
     seePlain: 'ふつうの表示に戻す',
+    selectMatching: 'ほかのフレームや種類の同じ部分も選ぶ',
+    strayColors: 'スタイルに近い色',
+    strayColor: (color, style, count) => `${color} → ${style}（${String(count)} か所）`,
+    styleStrays: '全部スタイルに合わせる',
     selectOthers: '選択を反転',
     nudgeBy: '矢印キーで動く幅',
     nudgeWithShift: 'Shift を押しながら',
@@ -57,6 +71,10 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
     showPanels: '显示面板',
     seeAs: { outlines: '只显示轮廓', dots: '按像素显示' },
     seePlain: '恢复正常显示',
+    selectMatching: '同时选中其他框架和变体中的相同部分',
+    strayColors: '接近样式的颜色',
+    strayColor: (color, style, count) => `${color} → ${style}（${String(count)} 处）`,
+    styleStrays: '全部使用样式',
     selectOthers: '反选',
     nudgeBy: '方向键移动的距离',
     nudgeWithShift: '按住 Shift 时',

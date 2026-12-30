@@ -1189,6 +1189,10 @@ stands for a number from 1 on, `##` for the same as `01`, and `*` for the name t
 “Number label” in the same part puts a small label on each of them, which counts them from 1 on, from the back to the front. With
 one thing chosen it is in the part “Data and link”, with a field for a number of your own, such as `3b`. The counting leaves such a thing out.
 
+“Select the same part everywhere” in the menu of the right button (Ctrl+Alt+A) also chooses the same part of the other variants
+of a component, or of the other frames beside this one, such as the title of every card. What you change then changes in all of
+them. It goes by the name of the part, or by its place among those of its form.
+
 ### Scale with lines and text
 
 Handles change the size of a shape, and leave its lines and letters as they are. To make a finished drawing larger or smaller as a
@@ -1486,6 +1490,9 @@ copies of a [component](#components) go by the styles that the component goes by
 Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several
 drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
+
+“Nearly a style” lists the colors of the page that look like a style but do not go by it. A press lets them go by it, and
+“Use the styles for all” does so for the whole list.
 
 ### Modes
 
@@ -2053,6 +2060,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                                                                        |
 | Shift+F10, the menu key    | The menu of what is chosen                                                                                                                 |
 | Ctrl+Shift+A               | Selects the others: what lies beside the chosen things and is not chosen                                                                   |
+| Ctrl+Alt+A                 | Selects the same part of the other frames and variants too                                                                                 |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                                                                  |
 | Ctrl+], Ctrl+[             | One step to the front, one step to the back                                                                                                |
 | Alt+A, Alt+H, Alt+D        | Lines up the chosen shapes at the left, the center, the right                                                                              |

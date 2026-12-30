@@ -25,6 +25,7 @@ const KEYS = {
   copyLook: 'Ctrl+Alt+C',
   pasteLook: 'Ctrl+Alt+V',
   selectAll: 'Ctrl+A',
+  selectMatching: 'Ctrl+Alt+A',
   selectOthers: 'Ctrl+Shift+A',
   rulers: 'Shift+R',
   outlines: 'Shift+O',
