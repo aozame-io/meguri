@@ -49,7 +49,9 @@ export function DrawTools({ stage, words, readOnly, mayDraw, narrow }: DrawTools
       ) : null}
       {readOnly ? null : tool('line', words.line, LineIcon)}
       {!mayDraw || (narrow && now !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
-      {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
+      {mayDraw && !(narrow && !readOnly && now !== 'freehand')
+        ? tool('freehand', words.freehand, FreehandIcon)
+        : null}
       {mayDraw && !narrow ? <HandTools stage={stage} words={words} /> : null}
     </>
   );

@@ -85,7 +85,7 @@ export function DiagramBar(props: DiagramBarProps) {
       )}
       <ViewSwitch words={words} view={props.view} />
       {between}
-      {narrow || readOnly ? (
+      {readOnly ? (
         <DrawTools
           stage={stage}
           words={words}
@@ -103,26 +103,35 @@ export function DiagramBar(props: DiagramBarProps) {
             disabled={editor?.canUndo() !== true}
             onClick={() => editor?.undo()}
           />
-          <ToolButton
-            icon={<RedoIcon />}
-            label={words.redo}
-            disabled={editor?.canRedo() !== true}
-            onClick={() => editor?.redo()}
-          />
+          {narrow ? null : (
+            <ToolButton
+              icon={<RedoIcon />}
+              label={words.redo}
+              disabled={editor?.canRedo() !== true}
+              onClick={() => editor?.redo()}
+            />
+          )}
           {between}
-          <ToolButton
-            icon={<CopyIcon />}
-            label={words.duplicate}
-            disabled={nothing}
-            onClick={() => commands?.duplicate()}
-          />
-          <ToolButton
-            icon={<TrashIcon />}
-            label={words.remove}
-            disabled={nothing}
-            onClick={() => commands?.remove()}
-          />
-          <ArrangeMenu stage={stage} words={words} />
+          {/* On a phone there is room for one of both */}
+          {narrow && (nothing || editor?.state().tool !== 'select') ? (
+            <DrawTools stage={stage} words={words} readOnly={false} mayDraw={mayDraw} narrow />
+          ) : (
+            <>
+              <ToolButton
+                icon={<CopyIcon />}
+                label={words.duplicate}
+                disabled={nothing}
+                onClick={() => commands?.duplicate()}
+              />
+              <ToolButton
+                icon={<TrashIcon />}
+                label={words.remove}
+                disabled={nothing}
+                onClick={() => commands?.remove()}
+              />
+              <ArrangeMenu stage={stage} words={words} />
+            </>
+          )}
         </>
       )}
       {narrow || readOnly ? null : <span className={s['space']} />}
@@ -145,7 +154,7 @@ export function DiagramBar(props: DiagramBarProps) {
           onClick={() => toggle('inspect')}
         />
       )}
-      {hasComments ? (
+      {hasComments && !(narrow && !readOnly && said.length === 0) ? (
         <ToolButton
           icon={<MessageIcon />}
           label={waiting === 0 ? words.comments : words.commentsOpen(waiting)}
