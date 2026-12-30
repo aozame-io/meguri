@@ -44,6 +44,7 @@ function Times({ versions, chosen, language, words, onChoose }: TimesProps) {
           <ul className={s['times']}>
             {those.map(({ key, time, reason }) => (
               <li key={key}>
+                {/* oxlint-disable-next-line react/forbid-elements -- Najimu has no list of such rows yet: its `NavList` has only links */}
                 <button
                   type="button"
                   className={s['time']}

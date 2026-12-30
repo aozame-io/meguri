@@ -13,8 +13,10 @@ import { createViews } from '../play/views';
 import { NO_STYLES } from '../style';
 import { builder } from './building';
 import { writeElement, type Element } from './elements';
+import { happeningsOf } from './events';
 import { gathered, inButtons } from './gathering';
 import { looks, withFallback } from './look';
+import { memoryOf } from './memory';
 import { pictures, type SitePicture } from './pictures';
 import { scriptOf } from './script';
 import { pressedIn, wiringOf } from './wiring';
@@ -55,26 +57,28 @@ const commonFont = (shapes: readonly Shape[]): string => {
 export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | undefined {
   const asked = diagram.pages[options.page ?? 0];
   if (asked === undefined) throw new RangeError('the drawing has no such page');
-  const page = withStandIns(asked, options.screens);
+  const { styles = NO_STYLES } = diagram;
+  const memory = memoryOf(withStandIns(asked, options.screens), styles);
+  const { page } = memory;
   const letters = options.measure ?? lettersHere();
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
-  const { styles = NO_STYLES } = diagram;
-  const view = createViews(measure, undefined).viewOf({ page, styles, living: [] });
+  const { prototype } = createViews(measure, undefined).viewOf({ page, styles, living: [] });
   const scene: Scene = sceneOf(page, { measure, live: false });
-  const all = gathered(scene, view.prototype);
+  const all = gathered(scene, prototype);
   if (all === undefined) return undefined;
-  const found = inButtons(all, pressedIn(view, all.screens));
+  const happenings = happeningsOf({ scene, prototype, styles, memory });
+  const found = inButtons(all, pressedIn(happenings, all.screens));
   const { screens, first, family } = found;
   const shapes = [...family.byId.values()].flatMap((thing) =>
     thing.kind === 'shape' ? thing : [],
   );
   const font = withFallback(commonFont(shapes));
-  const look = looks(family, styles, font);
+  const look = looks({ family, styles, font, nameOf: memory.nameOf });
   const files = pictures(page, measure);
 
-  const wiring = wiringOf(scene, view, found);
+  const wiring = wiringOf({ scene, prototype, happenings, found });
   const { names } = wiring;
-  const build = builder({ scene, measure, found, look, files, wiring });
+  const build = builder({ scene, measure, found, look, files, wiring, memory });
   const sections = screens.flatMap((id): Element[] => {
     const shape = family.byId.get(id);
     if (shape?.kind !== 'shape') return [];
@@ -124,6 +128,7 @@ export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | u
       first: names.get(first) ?? '',
       screens: screens.map((id) => ({ name: names.get(id) ?? '', title: nameOf(scene, id) })),
       wired: wiring.wired,
+      memory,
       nameOf: (id) => names.get(id),
     }),
     pictures: files.files(),

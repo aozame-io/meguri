@@ -3,15 +3,22 @@
 import { Button } from '@najimu/ui/preact';
 
 import { Card } from './card';
+import type { SeenFile } from './folder';
 import type { Session } from './sessionState';
 import type { Folders } from './useFolder';
 import type { Words } from './words';
 
 import s from './drawingList.module.css';
 
-type FolderPartProps = { of: Folders; words: Words; session: Session };
+type FolderPartProps = {
+  of: Folders;
+  /** Those of its files that are shown: the ones that were looked for. */
+  files: readonly SeenFile[] | undefined;
+  words: Words;
+  session: Session;
+};
 /** The drawings of a folder on the computer, below those of the app. */
-export function FolderPart({ of, words, session }: FolderPartProps) {
+export function FolderPart({ of, files, words, session }: FolderPartProps) {
   const { folder } = of;
   /** The browser refuses a folder of the system, or one that is gone. */
   const trying = async (work: () => Promise<void>): Promise<void> => {
@@ -29,7 +36,7 @@ export function FolderPart({ of, words, session }: FolderPartProps) {
       </div>
     );
   }
-  const { name, isLocked, files, known } = folder;
+  const { name, isLocked, known } = folder;
   return (
     <section className={s['folder']} aria-label={name}>
       <div className={s['head']}>
@@ -72,7 +79,7 @@ export function FolderPart({ of, words, session }: FolderPartProps) {
         <p className={s['hint']} role="status">
           {isLocked ? words.lockedFolder : words.lookingFolder}
         </p>
-      ) : files.length === 0 ? (
+      ) : folder.files?.length === 0 ? (
         <p className={s['hint']}>{words.emptyFolder}</p>
       ) : null}
     </section>

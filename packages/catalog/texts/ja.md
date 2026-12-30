@@ -56,6 +56,10 @@ Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、�
 
 コメントは、言葉や書いた人から探せます。書いた人は文を直せ、印はドラッグした場所に移ります。
 
+## diagrams-reading--pointing-for-an-ai
+
+Ctrl+Shift+C で、選んだ所をファイルの id と一緒にコピーし、AI のチャットに貼れます。「コメント」からは、未解決のものをまとめてコピーできます。
+
 ## diagrams-reading--link-actions
 
 リンクで、タグの付いたものを出したり隠したりできます。`readOnly` では見ている人の画面だけが変わり、図はそのままです。
@@ -255,6 +259,10 @@ HTML の見た目を、画像にして図に入れます。元の HTML も控え
 ## diagrams-reading--since-an-earlier-state
 
 `earlier` に前の状態を渡すと、そのあとに追加、削除、変更したものがパネルに並び、図の上でも囲まれます。
+
+## diagrams-reading--changed-tables
+
+AI がデータベースのどこを変えたかを確かめます。テーブルごとに 1 件にまとまり、追加した列、削除した列、変えた列の前と今が並びます。
 
 ## diagrams-reading--notes-to-build
 
@@ -515,6 +523,10 @@ AWS の公式のロゴと囲みで描いた構成図です。一覧の「AWS」�
 ## diagrams-shapes--aws-in-files
 
 draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロゴで出ます。赤にした Lambda と、合うロゴが無い QuickSight は meguri の絵のままです。
+
+## diagrams-shapes--ways-to-write
+
+縦書きの文字です。漢字やかなは立ち、英字とかっこは横に倒れます。行は右から始めるのがふつうで、左からにもできます。アラビア語などは右から左へ書けます。
 
 ## diagrams-shapes--numbers-on-shapes
 

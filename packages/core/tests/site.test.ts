@@ -8,7 +8,7 @@ import { type Diagram, richOf } from '../src/model';
 import { siteFiles, siteInOne } from '../src/site/files';
 import { buildSite, type Site, type SiteOptions } from '../src/site/site';
 import { NO_STYLES } from '../src/style';
-import { button, drawn, leads, screen, shape, shop } from './siteSamples';
+import { button, cart, drawn, leads, screen, shape, shop } from './siteSamples';
 
 const built = (diagram: Diagram, options: SiteOptions = {}): Site => {
   const site = buildSite(diagram, { measure: guessed, ...options });
@@ -85,6 +85,20 @@ test('what stands on a place to press is in the button', () => {
   );
   expect(html).toMatch(/<button [^>]*id="tea-2"[^>]*>\s*<span class="oolong">Oolong<\/span>/u);
   expect(js).toContain("onPress('tea-2', () => go('tea'));");
+});
+
+test('what the screens remember is a state that the script changes', () => {
+  const { html, js } = built(cart);
+  [
+    "const state = { packs: 0, 'as-a-gift': false, hello: 'Hello', paper: '#ffffff' };",
+    "onPress('more', () => set({ packs: state.packs + 1 }));",
+    "onPress('less', () => set({ packs: Math.max(0, state.packs - 1) }));",
+    "onPress('wrap', () => set({ 'as-a-gift': !state['as-a-gift'] }));",
+    "onPress('night', () => changeMode('night'));",
+    "onPress('order', () => (state.packs === 0 ? go('empty') : go('thanks')));",
+  ].forEach((line) => expect(js).toContain(line));
+  expect(html).toMatch(/data-words="packs">0</u);
+  expect(html).toMatch(/data-shown="as-a-gift" hidden>Ribbon</u);
 });
 
 test('a stack is a flexbox, and what lies in it says no place', () => {

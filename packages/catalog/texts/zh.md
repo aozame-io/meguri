@@ -56,6 +56,10 @@
 
 可以按词语或作者查找评论。作者可以修改自己写的内容，标记可以拖到其他位置。
 
+## diagrams-reading--pointing-for-an-ai
+
+按 Ctrl+Shift+C，可以把所选位置连同文件中的 id 一起复制，粘贴到 AI 的对话中。在“评论”中可以一次复制所有未解决的评论。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -255,6 +259,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-reading--since-an-earlier-state
 
 把以前的状态传给 `earlier` 后，面板会列出此后新增、删除和更改的内容，并在图上突出显示。
+
+## diagrams-reading--changed-tables
+
+查看 AI 更改了数据库的哪些地方。每个表是一项，下面列出新增的列、删除的列，以及修改过的列以前和现在的样子。
 
 ## diagrams-reading--notes-to-build
 
@@ -515,6 +523,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-shapes--aws-in-files
 
 在 draw.io 中绘制的 AWS 架构图。AWS 的图标显示为官方徽标。改成红色的 Lambda 和没有对应徽标的 QuickSight 仍使用 meguri 的图案。
+
+## diagrams-shapes--ways-to-write
+
+竖排的文字。汉字和假名直立，拉丁字母和括号横躺。行通常从右开始，也可以从左开始。阿拉伯语等可以从右到左书写。
 
 ## diagrams-shapes--numbers-on-shapes
 

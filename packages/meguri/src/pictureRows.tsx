@@ -5,8 +5,8 @@ import { PAINT_FITS, pictureIn, PICTURES, type Paint } from '@meguri-dev/core/in
 import { useRef } from '#jsx';
 import { Button } from '#najimu-ui';
 
-import { filesOf, type FieldEvent } from './events';
 import { ChooseRow, NumberRow } from './fields';
+import { FilePick } from './filePick';
 import type { PaintRowsProps } from './stopRows';
 
 /** Which picture a paint has, how it lies in the shape, and how large it is where it lies there side by side. */
@@ -25,13 +25,7 @@ export function PictureRows({ words, paint, onChange }: PaintRowsProps) {
       <Button size="s" onClick={() => fileRef.current?.click()}>
         {words.choosePicture}
       </Button>
-      <input
-        ref={fileRef}
-        type="file"
-        accept={PICTURES}
-        hidden
-        onChange={(event: FieldEvent) => void bring(filesOf(event))}
-      />
+      <FilePick inputRef={fileRef} accept={PICTURES} onFiles={(files) => void bring(files)} />
       {paint.image === undefined ? null : (
         <ChooseRow
           label={words.paintFit}

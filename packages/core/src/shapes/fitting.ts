@@ -1,5 +1,6 @@
-/** How large a shape has to be for its text to have the room it needs. */
 import type { Shape } from '../model';
+/** How large a shape has to be for its text to have the room it needs. */
+import { isVertical } from '../textFlow';
 import { formOf } from './forms';
 import { textBox } from './place';
 
@@ -18,6 +19,7 @@ export const canFitText = (shape: Shape): boolean =>
   !shape.container &&
   !WITHOUT.has(shape.shape) &&
   !shape.textLook.sideways &&
+  !isVertical(shape.textLook) &&
   shape.textLook.beside.x === 0 &&
   shape.textLook.beside.y === 0 &&
   (formOf(shape.shape).inside === undefined ||

@@ -4,6 +4,7 @@ import { add, boxAround, grow, type Box } from '../canvas/geometry';
 import { castReach } from '../effects';
 import { besideLine } from '../lines/route';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
+import { isVertical } from '../textFlow';
 import { cutBox } from './cutting';
 import { boundsOfAll, type Laid, type Scene } from './scene';
 import { broken, guessed, type Measure } from './text';
@@ -37,7 +38,8 @@ function shapeTextBox(placed: Placed, measure: Measure): Box | undefined {
     text.length === 0 ||
     shape.textLook.unseen === true ||
     rotation !== 0 ||
-    shape.textLook.sideways
+    shape.textLook.sideways ||
+    isVertical(shape.textLook)
   )
     return undefined;
   return textAround(text, shape.textLook, box, measure);

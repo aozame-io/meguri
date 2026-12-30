@@ -12,6 +12,7 @@ import {
   MenuItem,
   MenuSeparator,
   RelativeTime,
+  SearchField,
   TextField,
 } from '@najimu/ui/preact';
 
@@ -21,6 +22,7 @@ import { saveAll } from './archive';
 import { Card } from './card';
 import { canPickFolder } from './disk';
 import { FolderPart } from './folderPart';
+import { isFound } from './seek';
 import type { Over, Session } from './sessionState';
 import { copied, renamed, type Entry, type Shelf } from './shelf';
 import type { Folders } from './useFolder';
@@ -64,6 +66,9 @@ function EntryCard({ entry, words, onOpen, onCopy, onAsk }: EntryCardProps) {
     </Card>
   );
 }
+
+/** With fewer they are all seen at once. */
+const FEW = 6;
 
 type RenameProps = { name: string; words: Words; onDone: (name: string | undefined) => void };
 function Rename({ name, words, onDone }: RenameProps) {
@@ -111,6 +116,7 @@ export type DrawingListProps = {
 export function DrawingList({ entries, words, session, shelf, ofFolder }: DrawingListProps) {
   const [asked, setAsked] = useState<Asked | undefined>(undefined);
   const [isBusy, setIsBusy] = useState(false);
+  const [typed, setTyped] = useState('');
   useEffect(() => {
     // Another window may have changed it
     const look = (): void => void session.refresh();
@@ -144,7 +150,16 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
   };
   // A file of the folder is shown there
   const inFolder = new Set(ofFolder.folder?.known.values());
-  const shown = entries.filter((one) => !inFolder.has(one));
+  const apart = entries.filter((one) => !inFolder.has(one));
+  const canSeek = apart.length + (ofFolder.folder?.files?.length ?? 0) > FEW;
+  // What was typed does not count while there is no field to see it in
+  const sought = canSeek ? typed : '';
+  const shown = apart.filter(({ name = words.untitled, picture }) =>
+    isFound(sought, name, picture),
+  );
+  const files = ofFolder.folder?.files?.filter(({ path, picture }) =>
+    isFound(sought, path, ofFolder.folder?.known.get(path)?.picture ?? picture),
+  );
   const done = (): void => setAsked(undefined);
   const entry = asked?.entry;
   const isFile = entry?.place !== undefined;
@@ -161,6 +176,23 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
         >
           {words.nothingYetText}
         </Empty>
+      ) : null}
+      {canSeek ? (
+        <div className={s['seek']}>
+          <SearchField
+            aria-label={words.seek}
+            placeholder={words.seek}
+            value={typed}
+            onInput={(event: { currentTarget: HTMLInputElement }) =>
+              setTyped(event.currentTarget.value)
+            }
+          />
+        </div>
+      ) : null}
+      {canSeek && shown.length === 0 && (files ?? []).length === 0 ? (
+        <p className={s['hint']} role="status">
+          {words.notFound}
+        </p>
       ) : null}
       {shown.length === 0 ? null : (
         <ul className={s['cards']} aria-label={words.drawings}>
@@ -184,7 +216,9 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
           </Button>
         </div>
       ) : null}
-      {canPickFolder() ? <FolderPart of={ofFolder} words={words} session={session} /> : null}
+      {canPickFolder() ? (
+        <FolderPart of={ofFolder} files={files} words={words} session={session} />
+      ) : null}
       {asked?.to === 'rename' && entry !== undefined ? (
         <Rename
           name={entry.name ?? ''}

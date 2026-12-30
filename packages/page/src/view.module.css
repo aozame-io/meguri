@@ -39,6 +39,38 @@
   font-size: var(--najimu-text-s);
 }
 
+.list {
+  flex-basis: 100%;
+}
+
+.things {
+  display: grid;
+  gap: var(--najimu-space-2xs);
+  max-height: 40dvh;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.things .thing {
+  justify-content: start;
+  width: 100%;
+  height: auto;
+  text-align: start;
+  white-space: normal;
+}
+
+.row {
+  display: block;
+  padding-inline-start: var(--najimu-space-m);
+  overflow-wrap: anywhere;
+}
+
+.row del {
+  color: var(--najimu-text-muted);
+}
+
 .room {
   display: flex;
   flex: 1;

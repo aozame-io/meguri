@@ -3,9 +3,10 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { changeSteps } from './diagramReading';
+import { changeSteps, checkTables } from './diagramReading';
 import { plays } from './plays';
 import { guided } from './sampleActions';
+import { lending, lendingLater } from './sampleDatabase';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
@@ -44,6 +45,12 @@ export const SinceAnEarlierState: Story = {
   play: inEnglish(plays.readChanges),
 };
 
+/** What an AI changed about a database, to check: each table is one item, with the columns that are new or gone, and how the others were. */
+export const ChangedTables: Story = {
+  args: { label: 'A lending library', defaultDiagram: lendingLater, earlier: lending },
+  play: inEnglish(checkTables),
+};
+
 /** For whoever builds it: the sign on the corner says that the form is ready, and a note and a distance stay on the drawing. */
 export const NotesToBuild: Story = {
   args: { label: 'A form', defaultDiagram: samples.handed, readOnly: false },
@@ -59,6 +66,12 @@ export const FindingComments: Story = {
     author: 'Mika',
   },
   play: inEnglish(plays.findComment),
+};
+
+/** Ctrl+Shift+C copies which part is chosen, with the ids of the file, to paste into the chat of an AI. “Comments” copies all that are open. */
+export const PointingForAnAi: Story = {
+  args: { file: 'docs/sign-in.megu' },
+  play: inEnglish(plays.pointOut),
 };
 
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
