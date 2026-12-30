@@ -18,7 +18,7 @@ import { readBody } from './bodies';
 import { readChart } from './charts';
 import { readArranged } from './columns';
 import { readComment } from './comments';
-import { readAsks, readComponent, readTold } from './components';
+import { readAsks, readComponent, readMeans, readTold } from './components';
 import { readLying } from './crops';
 import { readGoesBy } from './darks';
 import { readCheck, readTrigger } from './deeds';
@@ -30,6 +30,7 @@ import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
+import { readFolder } from './pageFolder';
 import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { readApart } from './routes';
@@ -129,8 +130,10 @@ const thing =
       asks: get('asks', readAsks, undefined),
       role: get('role', string, undefined),
       told: get('told', readTold, undefined),
+      means: get('means', readMeans, undefined),
       ...readGoesBy(value, at),
       enters: get('enters', readEntrance, undefined),
+      number: get('number', string, undefined),
       kept: get('drawio', kept, undefined),
       name: get('name', string, undefined),
       link: get('link', string, undefined),
@@ -204,6 +207,7 @@ const page =
     return {
       id: need('id', string),
       name: need('name', string),
+      folder: get('folder', readFolder, undefined),
       things: need('things', list(thing(image))),
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),

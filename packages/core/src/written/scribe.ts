@@ -244,6 +244,9 @@ export const isInOrder = (text: string): boolean => SEQUENCE.test(bare(innerOf(t
 /** Whether a text is of the kind that has words for any drawing. */
 export const isFlowchart = (text: string): boolean =>
   scribeFor(innerOf(text))?.tongue === FLOW_TONGUE;
+/** Whether a text is an ER diagram of Mermaid. */
+export const tellsEntities = (text: string): boolean =>
+  scribeFor(innerOf(text))?.tongue === ENTITY_TONGUE;
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
   ownScribe(innerOf(text)) !== undefined || scribeFor(innerOf(text)) !== undefined;

@@ -29,6 +29,11 @@ const opened = async (paints = ''): Promise<Part> => {
     },
   };
 };
+/** The line has a button of the same name. */
+async function add(): Promise<void> {
+  one(`${PART} button[aria-label="Add a paint"]`).click();
+  await flush();
+}
 const labels = (): string[] => all(`${PART} label`).map((row) => row.textContent.trim());
 async function give(label: string, value: string, at = 0): Promise<void> {
   const rows = all(`${PART} label`).filter((row) => row.textContent.trim().startsWith(label));
@@ -52,7 +57,7 @@ const isPulled = (): string | null =>
 
 test('adds paints on top, up to eight, and takes one away', async () => {
   const { paints } = await opened();
-  await click('Add a paint');
+  await add();
   expect(paints()).toEqual([
     {
       as: 'linear',
@@ -62,7 +67,7 @@ test('adds paints on top, up to eight, and takes one away', async () => {
       ],
     },
   ]);
-  await click('Add a paint');
+  await add();
   await give('Kind', 'dots');
   expect(paints().map(({ as }) => as)).toEqual(['linear', 'dots']);
   await click('Remove paint 1');

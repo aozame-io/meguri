@@ -12,7 +12,14 @@ import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './dia
 import { addEffect } from './diagramEffects';
 import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
-import { layOnPaper, makePicture, writeBeside, writeDocument, writeLook } from './diagramFiles';
+import {
+  buildScreens,
+  layOnPaper,
+  makePicture,
+  writeBeside,
+  writeDocument,
+  writeLook,
+} from './diagramFiles';
 import { askInFlow } from './diagramFlow';
 import { sizeFrame } from './diagramFrameSizes';
 import { layInGrid } from './diagramGrid';
@@ -25,9 +32,8 @@ import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
 import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
-import { takeOffers } from './diagramOffers';
 import { liftByFinger, putBetween } from './diagramOntoLine';
-import { addPaint, pullSun, showTiles } from './diagramPaints';
+import { addPaint, paintLine, pullSun, showTiles } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -59,7 +65,7 @@ import {
   readNotes,
 } from './diagramReading';
 import { findComment } from './diagramRemarks';
-import { giveLines } from './diagramRoom';
+import { giveForms, giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
@@ -72,18 +78,20 @@ import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
 
 export const plays = {
+  buildScreens,
   liftByFinger,
   putBetween,
   pullSun,
   editTimes,
-  takeOffers,
   findAction,
   makeList,
   growTree,
   makeChart,
   writeXml,
+  giveForms,
   giveLines,
   addPaint,
+  paintLine,
   showTiles,
   addEffect,
   addGuideLine,

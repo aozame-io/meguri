@@ -1,7 +1,7 @@
 /** The drawings to begin with, and the window that puts one on the page. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom, waitFor } from '../../../tests/dom';
+import { setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { drawSvg } from '../../core/src/draw/svg';
 import { readDrawio } from '../../core/src/file/read';
@@ -11,7 +11,6 @@ import { familyOf, placeOf } from '../../core/src/shapes/place';
 import { drawnAlone, nameOf } from '../../core/src/templates/drawnAlone';
 import type { Language } from '../../core/src/templates/template';
 import { TEMPLATES } from '../../core/src/templates/templates';
-import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, open, thingsOf } from './editorStage';
 
 setupDom();
@@ -121,24 +120,6 @@ describe('the window', () => {
     clear();
     await open({ workflow: { steps: [] } });
     expect(document.body.textContent).not.toContain('start from a template');
-  });
-  test('has those of the app first', async () => {
-    const drawing = fileOf(
-      cells(vertex('v', 'Our logo', '', 'x="0" y="0" width="90" height="40"')),
-    );
-    const editor = await open({
-      templates: [
-        { name: 'Letter', drawing },
-        { name: 'Broken', drawing: 'nothing' },
-      ],
-    });
-    const dialog = await show();
-    await flush();
-    expect(dialog.querySelector('h3')?.textContent).toBe('From this app');
-    const broken = all('dialog button').find((el) => el.textContent.trim() === 'Broken');
-    expect(broken?.hasAttribute('disabled')).toBe(true);
-    await click('Letter');
-    expect(thingsOf(editor.now()).map((thing) => plain(thing.text))).toEqual(['Our logo']);
   });
   test('has its words in the language of the page', async () => {
     await open({ locale: 'ja-JP' });

@@ -17,7 +17,7 @@ import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
-import { DataProblems } from './dataTablePart';
+import { DataProblems, DataTableList } from './dataTablePart';
 import { DeedPart } from './deedPart';
 import type { Wanted } from './downloads';
 import { EffectsPart } from './effectsPart';
@@ -33,10 +33,12 @@ import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
+import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
+import { RelationPart } from './relationPart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -84,6 +86,7 @@ export function FormatPanel({
     return (
       <>
         <SlidePart editor={editor} commands={commands} words={words} />
+        <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <SheetPart editor={editor} words={words} />
@@ -143,6 +146,10 @@ export function FormatPanel({
       ) : (
         <PlacePart {...some} narrow={narrow} shape={single} />
       )}
+      {line === undefined || commands.relation() === undefined ? null : (
+        <RelationPart key={line.id} editor={editor} commands={commands} words={words} line={line} />
+      )}
+      <MeaningPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <CombinePart key={ids.join(' ')} editor={editor} commands={commands} words={words} />

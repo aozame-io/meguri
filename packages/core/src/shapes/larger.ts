@@ -2,7 +2,9 @@
 import type { Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import type { End, Line, Look, RichText, Shape, TextLook } from '../model';
+import type { Paint } from '../paint';
 import type { Sides } from '../stack';
+import { FLOW_LENGTHS } from '../textFlow';
 import { CORNER_RADII, lengthsIn } from './form';
 import { formOf } from './forms';
 import { isLane, paramsOf, titleOf } from './lanes';
@@ -22,26 +24,27 @@ const sides = (all: Sides, by: number): Sides => times(all, by, 'top', 'right', 
 const change = <T>(name: string, from: T | undefined, to: (from: T) => T) =>
   from === undefined ? {} : { [name]: to(from) };
 
+const paintsBy = (all: readonly Paint[], by: number): Paint[] =>
+  all.map((paint) =>
+    times(paint.fit === 'tile' ? { scale: 1, ...paint } : paint, by, 'gap', 'size', 'scale'),
+  );
 const lookBy = (look: Look, by: number): Look => ({
   ...times(look, by, 'strokeWidth'),
   ...(look.dashStays === true ? { dash: look.dash.map((length) => tidy(length * by)) } : {}),
   ...change('border', look.border, (border) => ({
     ...border,
     ...change('sides', border.sides, (all) => sides(all, by)),
+    ...change('paints', border.paints, (all) => paintsBy(all, by)),
   })),
   ...change('shade', look.shade, (shade) => times(shade, by, 'x', 'y', 'blur')),
   ...change('effects', look.effects, (all) =>
     all.map((effect) => times(effect, by, 'x', 'y', 'blur', 'spread')),
   ),
-  ...change('paints', look.paints, (all) =>
-    all.map((paint) =>
-      times(paint.fit === 'tile' ? { scale: 1, ...paint } : paint, by, 'gap', 'size', 'scale'),
-    ),
-  ),
+  ...change('paints', look.paints, (all) => paintsBy(all, by)),
   ...change('sketch', look.sketch, (sketch) => times(sketch, by, 'gap', 'weight')),
 });
 const lettersBy = (look: TextLook, by: number): TextLook => ({
-  ...times(look, by, 'size', 'letterSpacing', 'paragraphGap'),
+  ...times(look, by, 'size', 'letterSpacing', ...FLOW_LENGTHS),
   inset: sides(look.inset, by),
 });
 const textBy = (text: RichText, by: number): RichText => text.map((run) => times(run, by, 'size'));

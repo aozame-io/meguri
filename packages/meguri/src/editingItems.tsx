@@ -9,6 +9,7 @@ import { clipping } from './clipping';
 import { copyPicture } from './downloads';
 import type { ItemsProps } from './drawingMenu';
 import { keysOf } from './keyNames';
+import { MeaningItems } from './meaningPart';
 import type { DiagramWords } from './words';
 
 export function PictureItem({ stage, words, onFailed }: ItemsProps) {
@@ -87,6 +88,10 @@ export function EditingItems(props: ItemsProps) {
           {...keysOf('rulers')}
           onClick={() => commands.showRulers(!commands.hasRulers())}
         />
+        <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
+        {props.onComment === undefined ? null : (
+          <MenuItem title={words.addComment} onClick={props.onComment} />
+        )}
         <MenuItem title={words.fit} {...keysOf('fit')} onClick={() => commands.fit()} />
         <MenuItem title={words.findAction} {...keysOf('findAction')} onClick={props.actions.find} />
       </>
@@ -109,6 +114,7 @@ export function EditingItems(props: ItemsProps) {
       {props.onForms !== undefined && commands.canReform() ? (
         <MenuItem title={words.changeForm} onClick={props.onForms} />
       ) : null}
+      <MeaningItems commands={commands} words={words} />
       <MenuItem
         title={words.cut}
         {...keysOf('cut')}
@@ -117,6 +123,10 @@ export function EditingItems(props: ItemsProps) {
         }}
       />
       <MenuItem title={words.copy} {...keysOf('copy')} onClick={() => void copy()} />
+      <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
+      {props.onComment === undefined ? null : (
+        <MenuItem title={words.addComment} onClick={props.onComment} />
+      )}
       <PictureItem {...props} />
       {pasteItem}
       <MenuItem

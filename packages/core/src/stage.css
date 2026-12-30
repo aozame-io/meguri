@@ -35,7 +35,10 @@
 
   .meguri-canvas[data-tool="line"],
   .meguri-canvas[data-tool="pen"],
-  .meguri-canvas[data-tool="freehand"] {
+  .meguri-canvas[data-tool="freehand"],
+  .meguri-canvas[data-tool="rectangle"],
+  .meguri-canvas[data-tool="ellipse"],
+  .meguri-canvas[data-tool="text"] {
     cursor: crosshair;
   }
 
@@ -198,6 +201,9 @@
   .meguri-canvas[data-tool="line"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="pen"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="freehand"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="rectangle"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="ellipse"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="text"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="hand"] .meguri-paper [data-thing],
   .meguri-canvas[data-hand] .meguri-paper [data-thing] {
     cursor: inherit;

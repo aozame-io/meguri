@@ -28,6 +28,7 @@ first. The app starts there, and on an iPhone or an iPad with the drawing that w
   more whether it may open the file. “Remove from the list” leaves the file where it is.
 - “Save as a file” puts a drawing in a file. From then on “Save” writes there, and the app leaves the file alone until then.
 - A drawing is open in one window at a time.
+- [Shapes of your own](./editor.md#shapes-of-your-own) are kept too, the same for all drawings.
 - The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
   all that are in no file into one archive. Do that now and then, and before you move to another computer.
 
@@ -62,12 +63,24 @@ In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu
 computer, those in the folders within it, and the [files of Markdown](./editor.md#files-of-markdown) that have a Mermaid
 diagram. Each has a small picture. Press one to open it: “Save” writes to that file, as always.
 
-Files of Mermaid and PlantUML and those of SQL with a `CREATE TABLE` are shown too. They are only read: what you make of them is a
-drawing of its own, saved as `.megu`.
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML. PlantUML is only read: what you make of it
+is a drawing of its own, saved as `.megu`.
 
 - The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.
 - The app only reads the folder. Before it changes a file, the browser asks.
 - Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
+
+## Files of SQL and Mermaid
+
+A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. “Save” writes your changes back
+into it.
+
+- Only what you changed is written. Comments, indents and all other statements stay as they are.
+- Places, colors and notes beside the drawing are not in the file. The app remembers them in this browser. To give them to somebody,
+  share a link or save the drawing as `.megu`.
+- When another program or an AI changed the file, open it again: new tables and boxes are there, and all others keep their place and color.
+- When the file has no words for a change, nothing is written and the app says so. “Save as” with `.megu` keeps all of it.
+- Kinds of Mermaid that can only be read are saved as `.megu`.
 
 ## Open a file
 
@@ -95,7 +108,7 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
   change from one to the other, choose the other kind in “Save as”.
 - “Open” also takes a [screen flow](./editor.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
 - “Open” also takes a [file of Visio](./editor.md#files-of-visio) (`.vsdx`), [of PowerPoint](./editor.md#files-of-powerpoint) (`.pptx`), and [of Gliffy or Lucidchart](./editor.md#files-of-gliffy-and-lucidchart). It is saved as a new
-  `.megu` or `.drawio` file, and the first file stays as it is. So it is with a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), PlantUML (`.puml`) or SQL (`.sql`).
+  `.megu` or `.drawio` file, and the first file stays as it is. So it is with a file of PlantUML (`.puml`).
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.

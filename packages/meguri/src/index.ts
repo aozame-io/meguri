@@ -1,17 +1,14 @@
 /**
- * An editor for diagrams in the look of Najimu, for Preact, React and hono/jsx, with files of its own and `.drawio`
- * files. One source; `build.ts` compiles it for each.
+ * An editor for diagrams in the look of Najimu, for Preact and React, with files of its own and `.drawio` files. One
+ * source; `build.ts` compiles it for each.
  */
 export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
-export type { AppMenuItem, MenuItemsOf, MenuPlace } from './appMenu';
-export type { ColorChoice } from './swatches';
 export { DiagramCanvas, type DiagramCanvasProps } from './diagramCanvas';
 export { FormFields, type FormFieldsProps } from './formFields';
 export { StepButton, type StepButtonProps } from './stepButton';
 export { useCanvas, type Canvas } from './useCanvas';
 export { DiagramView, type DiagramViewProps } from './diagramView';
-export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export {
   type About,
   archiveOf,
@@ -60,6 +57,7 @@ export {
   type GifPictureOptions,
   type HtmlOptions,
   type IconSet,
+  isTold,
   type Kit,
   type KitSource,
   type Layer,
@@ -113,12 +111,14 @@ export {
   type WorkflowRules,
   type WorkflowStep,
   withStates,
+  withTold,
   writeDiagram,
   writeDrawio,
   writeLibrary,
   writeMermaid,
   writeSql,
   writeSqlChanges,
+  writeTold,
 } from '@meguri-dev/core';
 export type { WorkflowOptions } from './workflow';
 

@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 
 import { ToolButton } from '#najimu-ui';
 
-import { AlignIcon, type AlignIconName } from './alignIcon';
+import { AlignIcon, SwapIcon, type AlignIconName } from './alignIcon';
 import { NumberRow } from './fields';
 import type { DiagramWords } from './words';
 
@@ -46,6 +46,13 @@ export function ArrangePart({ commands, words }: { commands: Commands; words: Di
             {button('spread-y', () => commands.spread('y'), count < 3)}
             {button('size-x', () => commands.sameSize('x'))}
             {button('size-y', () => commands.sameSize('y'))}
+            {count === 2 ? (
+              <ToolButton
+                icon={<SwapIcon />}
+                label={words.swapPlaces}
+                onClick={() => commands.swapPlaces()}
+              />
+            ) : null}
           </div>
           {(['x', 'y'] as const).map((axis) => {
             const gaps = commands.gaps(axis);

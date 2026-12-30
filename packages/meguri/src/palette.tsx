@@ -17,6 +17,7 @@ import {
   type SearchKeyEvent,
 } from './events';
 import { FilePick } from './filePick';
+import { HtmlButton } from './htmlPart';
 import { IconSetList, PartList } from './iconSetList';
 import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
@@ -115,21 +116,34 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
     shown: isFinding && typeof parts !== 'string' ? partsFor(wanted, parts) : [],
   }));
   const isReading = inSets.some(({ parts }) => parts === 'reading');
+  const html = (
+    <HtmlButton
+      className={s['shape']}
+      words={words}
+      commands={() => stage()?.commands}
+      onAdded={onAdded}
+    />
+  );
+  const hasHtml = isFinding && goesBy(wanted, `${words.fromHtml} ${words.htmlFinds}`);
   const hasPicture = isFinding && goesBy(wanted, `${words.picture} ${words.pictureFinds}`);
   const hasNone =
-    found?.length === 0 && !hasPicture && inSets.every(({ shown }) => shown.length === 0);
+    found?.length === 0 &&
+    !hasPicture &&
+    !hasHtml &&
+    inSets.every(({ shown }) => shown.length === 0);
   const setsFirst = areSetsFirst(
     wanted,
     { found: found ?? [], parts: inSets.flatMap(({ shown }) => shown) },
     words,
   );
   const own =
-    found === undefined || (found.length === 0 && !hasPicture) ? null : (
+    found === undefined || (found.length === 0 && !hasPicture && !hasHtml) ? null : (
       <div key="own" className={s['palette']}>
         {found.map((shape) => (
           <OfferedShape key={shape} shape={shape} {...offer} />
         ))}
         {hasPicture ? <PictureButton words={words} onPictures={onPictures} /> : null}
+        {hasHtml ? html : null}
       </div>
     );
   const logos = inSets.map(({ set, parts, shown }) =>
@@ -172,7 +186,10 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
                   <OfferedShape key={shape} shape={shape} {...offer} />
                 ))}
                 {kind === 'general' ? (
-                  <PictureButton words={words} onPictures={onPictures} />
+                  <>
+                    <PictureButton words={words} onPictures={onPictures} />
+                    {html}
+                  </>
                 ) : null}
               </div>
             </Disclosure>

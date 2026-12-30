@@ -8,6 +8,7 @@ import { readDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
+import { shop } from '../../core/tests/siteSamples';
 import { clear, click, open, press, textsOf, thing, thingsOf, titleOf } from './editorStage';
 
 setupDom();
@@ -195,6 +196,16 @@ test('downloads all pages as HTML, which opens again', async () => {
   const html = saved.get('plan.html') ?? '';
   expect(html).toContain('<title>plan</title>');
   expect(textsOf(await readDiagram(html))).toEqual(['One', 'Two', 'goes']);
+});
+test('screens are downloaded as a page of the web, which can be tried before', async () => {
+  catchFiles();
+  await open({ diagram: shop, name: 'shop' });
+  await exportAs('HTML/CSS/JS', async () => {
+    await waitFor(() => all('dialog iframe').length === 1);
+    expect(one('dialog iframe').getAttribute('srcdoc')).toContain("onPress('green-tea'");
+  });
+  await waitFor(() => saved.has('shop.zip'));
+  expect(saved.get('shop.zip')).toMatch(/index\.html.*style\.css.*script\.js/su);
 });
 test('the drawing is changed as XML in one step, and stays as it is when that cannot be read', async () => {
   const editor = await open({ diagram: pair });

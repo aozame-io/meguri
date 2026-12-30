@@ -1,7 +1,7 @@
 /** The drawings that are only in the app, as files in one archive. */
 import { archiveOf, saveFile } from 'meguri/preact';
 
-import { formOf } from './format';
+import { formOf, isToldFile } from './format';
 import type { Shelf } from './shelf';
 
 /** A name that every system takes for a file. */
@@ -30,8 +30,10 @@ export async function saveAll(shelf: Shelf, untitled: string): Promise<void> {
       place === undefined ? { name, text: await shelf.read(id) } : { name, text: undefined },
     ),
   );
-  const files = texts.flatMap(({ name = untitled, text }) => {
+  const files = texts.flatMap(({ name: given = untitled, text }) => {
     if (text === undefined) return [];
+    // The app has more of those than their file would
+    const name = isToldFile(given) ? given.replace(/\.[a-z]+$/iu, '') : given;
     const isNamed = formOf(name) !== undefined;
     const end = isNamed ? '' : text.trimStart().startsWith('<') ? '.drawio' : '.megu';
     return { name: `${fileName(name)}${end}`, file: new Blob([text]) };

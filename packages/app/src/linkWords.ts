@@ -1,5 +1,7 @@
 /** The words of drawings in links. */
 export type LinkWords = {
+  /** Who writes the comments, beside an AI that answers them with its own name. */
+  readonly person: string;
   /** The link was cut off, or changed on its way. */
   readonly badLink: string;
   /** Above a drawing that came with a link. */
@@ -22,6 +24,7 @@ export type LinkWords = {
 };
 
 const en: LinkWords = {
+  person: 'Person',
   badLink:
     'This link is not whole, so its diagram could not be opened. Ask for the link once more, or for the diagram as a file.',
   fromLink:
@@ -42,6 +45,7 @@ const en: LinkWords = {
     'This diagram is too large for a link. Diagrams with pictures often are. Save it as a file and send that instead.',
 };
 const ja: LinkWords = {
+  person: '人',
   badLink:
     'リンクが途中で切れているか、壊れているため、図を開けませんでした。もう一度リンクを送ってもらうか、ファイルでもらってください。',
   fromLink: 'リンクで届いた図です。自由に動かせます。変更は、あなた用のコピーに残ります。',
@@ -61,6 +65,7 @@ const ja: LinkWords = {
     'この図は大きすぎて、リンクに入りません。画像の入った図でよくあります。ファイルに保存して、そのファイルを送ってください。',
 };
 const zh: LinkWords = {
+  person: '人',
   badLink: '此链接不完整或已损坏，无法打开其中的图。请对方重新发送链接，或者发送文件。',
   fromLink: '这是通过链接收到的图，可以随意更改。更改会保存在你自己的副本中。',
   share: '分享',

@@ -6,7 +6,7 @@ import type { Page, Shape, Thing } from '../model';
 import { around, isLocked, type Placed } from '../shapes/place';
 import type { Stamp } from './commands';
 import { containing, rehomed, takesIn } from './containers';
-import { copyOf, topmost } from './copies';
+import { copyOf, noteCopies, stepOfCopies, topmost } from './copies';
 import { gridOf } from './drags';
 import type { Editor } from './editor';
 import { moved } from './edits';
@@ -166,7 +166,7 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
       const by =
         isAside && box !== undefined
           ? asideOf(scene, box, box, gridOf(page))
-          : { x: gridSize, y: gridSize };
+          : (stepOfCopies(editor, tops) ?? { x: gridSize, y: gridSize });
       const { now } = containing(editor).homes();
       const copy = copyOf(page, chosen, by, editor.layer());
       if (copy.ids.length === 0) return;
@@ -174,7 +174,9 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
       const wide = now === undefined ? next : intoSection(next, copy.ids, sectionAt(next, now)?.id);
       const named = isAside ? namedApart(wide, copy.ids) : wide;
       editor.edit(() => behindInStack(named, chosen, copy.ids), { select: copy.ids });
+      noteCopies(editor, tops, copy.ids);
       if (isAside) bring(copy.ids);
+      else show();
     },
   };
 }

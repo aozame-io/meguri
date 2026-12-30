@@ -52,6 +52,7 @@ const run: Read<Run> = (value, at) => {
     level: get('level', maybe(oneOf('sub', 'sup')), undefined),
     list: get('list', oneOf(...LISTS), undefined),
     depth: get('depth', number, undefined),
+    cell: get('cell', color, undefined),
   };
 };
 /** A text of one look is written as it is, and else as a list of its pieces. */
@@ -73,7 +74,7 @@ export const look =
   (value, at) => {
     const { get } = partsOf(value, at);
     const fade = get('fade', readFade, undefined);
-    const border = soundBorder(get('border', readBorder, {}));
+    const border = soundBorder(get('border', readBorder(image), {}));
     const paints = soundPaints(get('paints', list(readPaint(image)), []));
     return {
       fill: get('fill', maybe(color), LOOK.fill),

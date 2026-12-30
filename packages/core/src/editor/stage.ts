@@ -23,7 +23,7 @@ import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
 import { createPaper, layerIn } from './paper';
 import { createPen, type Pen } from './pen';
-import { thingAt } from './picking';
+import { thingNear } from './picking';
 import { commenting, createPins, type PinLayer } from './pins';
 import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
@@ -32,7 +32,7 @@ import { createScreens } from './screens';
 import { holdKeys } from './stageKeys';
 import { STAGE_WORDS, type Stage, type StageOptions } from './stageOptions';
 import { createTyping } from './typing';
-import { waitingFor } from './waiting';
+import { hasKeys, waitingFor } from './waiting';
 
 export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const page = host.ownerDocument;
@@ -47,12 +47,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       screens?.holds(target) === true ||
       pins?.holds(target) === true);
   let guides: Guides = {};
-  let touch = false;
-  let isDragging = false;
-  let hasAppeared = false;
+  let [touch, isDragging, hasAppeared] = [false, false, false];
   let frame = 0;
-  /** The last press was one of the pen. */
-  let isDrawing = false;
+  let isDrawing = false; // with the pen, by the last press
   let pressed: { on: string | undefined; isHeld: boolean } = { on: undefined, isHeld: false };
   let map: Minimap | undefined;
   let pins: PinLayer | undefined;
@@ -184,13 +181,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       editor.set({ view: options.staysInSight === true ? commands.hold(view) : view });
     },
     leaves: (target) => screens?.holds(target) === true,
+    hears: (target) => hasKeys(host) && !isOwn(target),
     press(at) {
       if (isOwn(at.target)) return undefined;
       ({ touch } = at);
       ruler.clear();
       Object.assign(host.dataset, { pointer: '' });
       host.focus({ preventScroll: true });
-      pressed = { on: thingAt(at.target), isHeld: isGrip(at.target) };
+      pressed = { on: thingNear(editor, at.target, at.at), isHeld: isGrip(at.target) };
       const ruling = rulingAt(tools, at);
       if (ruling !== undefined) return watched(ruling, dragged);
       if (editor.state().tool === 'comment')
@@ -240,6 +238,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     save: () => options.save?.(),
     search,
     isOfTables,
+    isLimited: options.onlySteps,
     screens,
     isOwn,
     whole,

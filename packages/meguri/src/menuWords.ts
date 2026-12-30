@@ -1,5 +1,7 @@
 /** The words of the menu of the right button, and of the one for the page, in each language. */
-export type MenuWords = {
+import { FOLDER_WORDS, type FolderWords } from './folderWords';
+
+export type MenuWords = FolderWords & {
   /** The name of the menu of the right button. */
   drawingMenu: string;
   editTextOf: string;
@@ -7,6 +9,10 @@ export type MenuWords = {
   cut: string;
   copy: string;
   paste: string;
+  /** Copies where in the file it is, for the chat of an AI. */
+  pointOut: string;
+  /** Once it is copied. */
+  pointedOut: string;
   copyLook: string;
   pasteLook: string;
   /** The look as the text of a `.drawio` file. */
@@ -45,12 +51,15 @@ export type MenuWords = {
 
 export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
   en: {
+    ...FOLDER_WORDS.en,
     drawingMenu: 'What to do here',
     editTextOf: 'Edit its text',
     openLink: 'Open the link',
     cut: 'Cut',
     copy: 'Copy',
     paste: 'Paste here',
+    pointOut: 'Copy “here” for the AI',
+    pointedOut: 'Copied. Paste it into the chat of the AI, and write what you want.',
     copyLook: 'Copy the look',
     pasteLook: 'Paste the look',
     styleAsText: 'Edit the look as text…',
@@ -80,12 +89,15 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     pageOn: 'Move to the right',
   },
   ja: {
+    ...FOLDER_WORDS.ja,
     drawingMenu: 'ここでできること',
     editTextOf: '文字を書く',
     openLink: 'リンクを開く',
     cut: '切り取り',
     copy: 'コピー',
     paste: 'ここに貼り付け',
+    pointOut: 'AI用に「ここ」をコピー',
+    pointedOut: 'コピーしました。AIのチャットに貼って、続けてしてほしいことを書いてください。',
     copyLook: '見た目をコピー',
     pasteLook: '見た目を貼り付け',
     styleAsText: '見た目を文字で編集…',
@@ -115,12 +127,15 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     pageOn: '右へ移動',
   },
   zh: {
+    ...FOLDER_WORDS.zh,
     drawingMenu: '可在此处进行的操作',
     editTextOf: '编辑文字',
     openLink: '打开链接',
     cut: '剪切',
     copy: '复制',
     paste: '粘贴到此处',
+    pointOut: '复制“这里”给 AI',
+    pointedOut: '已复制。请粘贴到 AI 的对话中，再写下您的要求。',
     copyLook: '复制样式',
     pasteLook: '粘贴样式',
     styleAsText: '以文本编辑外观…',

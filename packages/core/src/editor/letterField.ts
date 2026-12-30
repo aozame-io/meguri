@@ -205,7 +205,7 @@ export function createLetterField({
       if (event.isComposing) return;
       if (isWaiting()) {
         // Everything else is a key of the drawing, and so is the space bar
-        if (event.inputType !== 'insertText' || event.data === ' ') {
+        if (event.inputType !== 'insertText' || event.data?.trim() === '') {
           event.preventDefault();
           return;
         }

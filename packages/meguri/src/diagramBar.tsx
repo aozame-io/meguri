@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { OwnShape, Screens, Stage } from '@meguri-dev/core';
+import type { Screens, Stage } from '@meguri-dev/core';
 import { ALIKE, type ToolName } from '@meguri-dev/core/internal';
 
 import {
@@ -31,6 +31,7 @@ import { FromText } from './fromText';
 import { hasText } from './hasText';
 import { keysOf } from './keyNames';
 import type { PrintLook } from './printing';
+import { ShapeTools } from './shapeTools';
 import type { TemplateWindow } from './templateWindow';
 import { MoreTools, ViewTools } from './viewTools';
 import { languageOf, type DiagramWords } from './words';
@@ -42,9 +43,7 @@ export type DiagramBarProps = {
   words: DiagramWords;
   locale: string;
   readOnly: boolean;
-  /** The drawings to begin with that the app brings. */
-  templates: readonly OwnShape[];
-  /** The window with those and with ours. */
+  /** The window with the drawings to begin with. */
   templateWindow: TemplateWindow | undefined;
   screens: Screens | undefined;
   /** Whether only the steps of the app are drawn: then there is nothing to draw freely with. */
@@ -116,6 +115,7 @@ export function DiagramBar(props: DiagramBarProps) {
       {between}
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
+      {mayDraw && !narrow ? <ShapeTools stage={stage} words={words} /> : null}
       {readOnly ? null : tool('line', words.line, LineIcon)}
       {!mayDraw || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
       {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
@@ -156,11 +156,13 @@ export function DiagramBar(props: DiagramBarProps) {
             />
             <MenuItem
               title={words.forward}
+              {...keysOf('forward')}
               disabled={nothing}
               onClick={() => commands?.arrange('forward')}
             />
             <MenuItem
               title={words.backward}
+              {...keysOf('backward')}
               disabled={nothing}
               onClick={() => commands?.arrange('backward')}
             />
@@ -283,8 +285,6 @@ export function DiagramBar(props: DiagramBarProps) {
                   stage={stage}
                   words={words}
                   language={languageOf(locale)}
-                  own={props.templates}
-                  onlyOwn={props.isLimited}
                   shown={props.templateWindow.asked}
                 />
               )}

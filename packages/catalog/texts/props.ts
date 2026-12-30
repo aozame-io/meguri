@@ -35,18 +35,8 @@ export const PROPS_JA: Words = {
     '利用者が開くカタログの URL の初期値。エディター自身が持つときに使います。はじめに何も開かないなら `[]` を渡します。',
   'The reader opened a catalog, or closed one.':
     '利用者がカタログを開いたか、閉じたときに呼ばれます。',
-  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
-    'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
-  "The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.":
-    "色を選ぶ欄に最初に並べる色（ブランドの色など）。用意された色の代わりに出ます。`{ value: '#1f5fbf', name: 'Sea' }` のように書きます。ほかの色も選べます。",
-  'The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.':
-    '選べるフォントの名前。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。',
-  'More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.':
-    '右クリックのメニューで、用意された項目の下に足す項目。メニューを描くたびに、選んでいるものを渡して呼ばれます。項目には `title` と、`onClick` か、変えたあとの図を返す `edit` を書きます。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     'アプリのワークフロー（承認の流れなど）。図形の一覧にはアプリの手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。図は `workflowOf` でデータとして読めます。',
-  'What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays.':
-    'ページに置けるものを絞ります。`database` では、テーブルとその参照だけを置けます。テーブルを追加するボタン（ダブルクリックでも追加できます）、選んだテーブルの列を直すパネル、メニューの SQL など、ER 図に要るものだけが出ます。テーブルの幅は文字に合わせて変わります。テーブルから別のテーブルへ線を引くと、引いた先のテーブルが元のテーブルを参照します。図にもともとあるものは残ります。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '文字の中の数式を描くもの。`meguri/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。',
   'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':
@@ -63,6 +53,8 @@ export const PROPS_JA: Words = {
     '目立たせるシナリオの ID（画面遷移図の `scenarios` のもの）。そのシナリオが通らない所は薄く描きます。図そのものは変わりません。省くと、すべて同じ濃さです。',
   'An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.':
     '図の前の状態。アプリが残している履歴の 1 つなどを渡します。そのあとに追加、削除、変更したものがパネルに並び、追加したものと変更したものは図の上でも囲まれます。',
+  'The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.':
+    '図のファイルの場所。`docs/login.megu` のようにフォルダーから書きます。「AI用に「ここ」をコピー」でコピーする文に入り、AI がどのファイルを見ればよいか分かります。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使っている人の名前。書いたコメントに付きます。渡すと、`readOnly` のときもコメントを書けます。省くと、ファイルにあるコメントを読むだけです。コメントは `onChange` に渡る図に入ります。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -105,18 +97,8 @@ export const PROPS_ZH: Words = {
   'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
     '使用者打开的目录网址的初始值，由编辑器自己保存时使用。一开始不打开任何目录时传入 `[]`。',
   'The reader opened a catalog, or closed one.': '使用者打开或关闭目录时调用。',
-  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
-    '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
-  "The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.":
-    "颜色栏中最先列出的颜色，例如品牌颜色，用来代替内置的颜色：`{ value: '#1f5fbf', name: 'Sea' }`。仍可选择其他任何颜色。",
-  'The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.':
-    '可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。',
-  'More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.':
-    '添加到右键菜单中内置项目下方的项目。每次绘制菜单时都会带着所选内容调用。项目包含 `title`，以及 `onClick` 或返回修改后的图的 `edit`。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     '应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。',
-  'What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays.':
-    '限定页面上可以放置的内容。`database` 表示只能放置表以及表之间的引用。编辑器只保留 ER 图所需的功能：添加表的按钮（双击也可以添加）、修改所选表的列的面板，以及菜单中的 SQL。表的宽度随文字变化。从一个表向另一个表画线后，线指向的表会引用起点的表。图中原有的内容会保留。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
   'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':
@@ -133,6 +115,8 @@ export const PROPS_ZH: Words = {
     '要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。',
   'An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.':
     '图以前的状态，例如应用保存的历史记录之一。此后新增、删除和更改的内容会列在面板中，新增和更改的内容在图上也会突出显示。',
+  'The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.':
+    '图所在的文件，最好带上路径，例如 `docs/login.megu`。它会写进“复制“这里”给 AI”所复制的文字中，让 AI 知道该看哪个文件。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':

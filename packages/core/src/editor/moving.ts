@@ -1,13 +1,14 @@
 /** Dragging what is chosen to another place: on the grid, or in line with what stands around it. */
-import { add, minus } from '../canvas/geometry';
+import { add, minus, type Box, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { moveOnGrid } from '../canvas/grid';
-import { snapped } from '../canvas/snapping';
+import { snapped, type Snapped } from '../canvas/snapping';
+import { evenGaps, evenly } from '../canvas/spacing';
 import { withTables } from '../database/only';
 import type { Page } from '../model';
 import { withInner, type Placed } from '../shapes/place';
 import { containerAt, rehomed } from './containers';
-import { copyOf, topmost } from './copies';
+import { copyOf, noteCopies, topmost } from './copies';
 import { gridOf, sheetAt, SNAP, type DragTools } from './drags';
 import { moved } from './edits';
 import { beneath } from './nearby';
@@ -31,6 +32,28 @@ const settled = (next: Page, going: readonly string[], { home, slot }: Goal): Pa
   const ids = queued.map(({ id }) => id);
   return ids.length === 0 ? put : slotted(put, ids, home.shape.id, slot);
 };
+
+const AXES = ['x', 'y'] as const;
+/** Lined up with others, or where that is nearer, as far apart as they are. */
+function putInRow(box: Box, others: readonly Box[], onto: Snapped, to: Point, reach: number) {
+  const [x, y] = AXES.map((axis) => {
+    const even = to[axis] === 0 ? undefined : evenly(box, others, { axis, reach });
+    const line = onto[axis];
+    return even !== undefined && (line === undefined || Math.abs(even) < Math.abs(line))
+      ? even
+      : line;
+  });
+  const there = add(box, { x: x ?? 0, y: y ?? 0 });
+  const isOnLine = { x: x === onto.x, y: y === onto.y };
+  return {
+    x,
+    y,
+    lines: onto.lines.filter(({ from, to: end }) => isOnLine[from.x === end.x ? 'x' : 'y']),
+    spaces: AXES.flatMap((axis) =>
+      (axis === 'x' ? x : y) === undefined ? [] : evenGaps({ ...box, ...there }, others, axis),
+    ),
+  };
+}
 
 /**
  * Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself, and with Alt what
@@ -58,14 +81,12 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
       const way = minus(sheetAt(editor, at), start);
       const flat = Math.abs(way.x) > Math.abs(way.y) ? { x: way.x, y: 0 } : { x: 0, y: way.y };
       const to = at.shift ? flat : way;
+      const others = at.alt ? around.all : around.others;
+      const reach = SNAP / editor.state().view.scale;
+      const near = box && !at.mod ? { ...box, ...add(box, to) } : undefined;
+      const axes = AXES.filter((axis) => to[axis] !== 0);
       const onto =
-        box === undefined || at.mod
-          ? undefined
-          : snapped({ ...box, ...add(box, to) }, at.alt ? around.all : around.others, {
-              reach: SNAP / editor.state().view.scale,
-              places,
-              axes: (['x', 'y'] as const).filter((axis) => to[axis] !== 0),
-            });
+        near && putInRow(near, others, snapped(near, others, { reach, places, axes }), to, reach);
       const going = at.alt ? undefined : own;
       const home = containerAt(still, sheetAt(editor, at), going);
       // The squares of a frame begin in its corner, wherever that is
@@ -79,7 +100,7 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
       const slot = home && slotAt(still, home, sheetAt(editor, at), going);
       // A stack finds the place, so there is nothing to line up with
       const isFree = doesFloat || home?.shape.stack === undefined;
-      guide({ lines: isFree ? onto?.lines : undefined, home });
+      guide(isFree ? { lines: onto?.lines, spaces: onto?.spaces, home } : { home });
       last = at.alt
         ? { page: settled(moved(copy.page, copy.ids, by), copy.ids, { home, slot }), ids: copy.ids }
         : { page: settled(moved(page, top, by), top, { home, slot }), ids };
@@ -87,8 +108,10 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
     },
     end(at, hasMoved) {
       guide({});
-      if (hasMoved) editor.edit(() => last.page, { select: last.ids });
-      else if (at.alt && !at.shift) {
+      if (hasMoved) {
+        editor.edit(() => last.page, { select: last.ids });
+        if (at.alt) noteCopies(editor, top, last.ids);
+      } else if (at.alt && !at.shift) {
         const reach = SNAP / editor.state().view.scale;
         const under = beneath(still, start, before, reach);
         editor.select(under === undefined ? before : [under]);

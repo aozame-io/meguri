@@ -9,9 +9,7 @@ import type {
   Screens,
 } from '@meguri-dev/core';
 
-import type { MenuItemsOf } from './appMenu';
 import type { ScreenChoice } from './screenPart';
-import type { ColorChoice } from './swatches';
 import type { DiagramOwnWords } from './words';
 import type { WorkflowOptions } from './workflow';
 
@@ -42,18 +40,8 @@ export type DiagramEditorProps = {
   defaultOpenShapes?: readonly string[];
   /** A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them. */
   onOpenShapesChange?: (names: readonly string[]) => void;
-  /** Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file. */
-  templates?: readonly OwnShape[];
-  /** The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen. */
-  colors?: readonly ColorChoice[];
-  /** The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`. */
-  fonts?: readonly string[];
-  /** More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be. */
-  menuItems?: MenuItemsOf;
   /** Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data. */
   workflow?: WorkflowOptions;
-  /** What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays. */
-  only?: 'database';
   /** What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written. */
   formulas?: () => Promise<Formulas>;
   /** Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. */
@@ -72,6 +60,8 @@ export type DiagramEditorProps = {
   scenario?: string;
   /** The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`. */
   author?: string;
+  /** The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look. */
+  file?: string | undefined;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
   /** An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing. */
@@ -88,5 +78,4 @@ export type DiagramEditorProps = {
   className?: string | undefined;
 };
 /** Whether not all of our shapes can be put on the page. */
-export const isLimitedBy = ({ workflow, only }: DiagramEditorProps): boolean =>
-  workflow !== undefined || only !== undefined;
+export const isLimitedBy = ({ workflow }: DiagramEditorProps): boolean => workflow !== undefined;

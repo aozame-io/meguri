@@ -64,6 +64,8 @@ type Common = About & {
   readonly darks?: Darks | undefined;
   /** When it comes up on a slide that is shown to others. Left out, it is there from the beginning. */
   readonly enters?: Entrance | undefined;
+  /** The number on its label. An empty one is counted: from 1 on, from the back to the front. */
+  readonly number?: string | undefined;
   readonly hidden: boolean;
   readonly locked: boolean;
   /** Whether the rules of the page leave it as it is. */
@@ -147,6 +149,8 @@ export type Thing = Layer | Shape | Line;
 export type Page = {
   readonly id: string;
   readonly name: string;
+  /** The name of the folder that it is in, among the pages. */
+  readonly folder?: string | undefined;
   /** From the back to the front. */
   readonly things: readonly Thing[];
   readonly grid: boolean;

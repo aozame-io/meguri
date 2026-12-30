@@ -21,6 +21,7 @@ import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, TextRow } from './fields';
 import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
+import { NumberedChoice } from './severalPart';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -196,13 +197,16 @@ function DataRows({ thing, words, set }: OneProps) {
 }
 
 /** A name alone does not open the part: every screen has one, and it is seen above the screen. */
-const isTold = ({ link, tooltip, data = [], placeholders }: About): boolean =>
-  [link, tooltip].some((one = '') => one !== '') || data.length > 0 || placeholders === true;
+const isTold = ({ link, tooltip, data = [], placeholders, number }: Thing): boolean =>
+  number !== undefined ||
+  [link, tooltip].some((one = '') => one !== '') ||
+  data.length > 0 ||
+  placeholders === true;
 
 /** Where a click on the chosen thing leads, and what is known about it. */
 export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing }) {
-  const { editor, words, thing } = props;
-  const set: Change = (change, group) => {
+  const { editor, commands, words, thing } = props;
+  const set = (change: About & Pick<Thing, 'number'>, group?: string): void => {
     editor.edit(
       (page) => patched(page, [thing.id], (one) => ({ ...one, ...change })),
       group === undefined ? {} : { group: `${thing.id} ${group}` },
@@ -230,6 +234,16 @@ export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing
         >
           {words.placeholders}
         </Choice>
+        <NumberedChoice commands={commands} words={words} />
+        {thing.number === undefined ? null : (
+          <TextRow
+            key={`${thing.id} number`}
+            mayBeEmpty
+            label={words.ownNumber}
+            value={thing.number}
+            onChange={(number) => set({ number }, 'number')}
+          />
+        )}
       </Fold>
     </section>
   );

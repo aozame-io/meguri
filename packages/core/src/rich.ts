@@ -15,11 +15,13 @@ export type Run = {
   readonly back?: string | undefined;
   /** Small, below or above the others. */
   readonly level?: 'sub' | 'sup' | undefined;
-  /** For the line that begins with it. */
+  /** For the line that begins with it, or for the cell where the line has several, apart by tabs. */
   readonly align?: 'left' | 'center' | 'right' | undefined;
   /** The same for a line with a dot or a number before it, and for how many steps further in it stands. */
   readonly list?: ListKind | undefined;
   readonly depth?: number | undefined;
+  /** The color of the lines around the cells of its line. */
+  readonly cell?: string | undefined;
 };
 /** A text with its line breaks (`\n`) in it. */
 export type RichText = readonly Run[];

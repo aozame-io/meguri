@@ -1,0 +1,59 @@
+/* The drawing fills the window, below one line about it */
+.view {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  font-family: var(--najimu-font);
+  color: var(--najimu-text);
+  background: var(--najimu-surface);
+}
+
+.head,
+.changes,
+.pages {
+  display: flex;
+  flex: none;
+  gap: var(--najimu-space-s);
+  align-items: center;
+  padding: var(--najimu-space-xs) var(--najimu-space-m);
+}
+
+.head {
+  flex-wrap: wrap;
+}
+
+.name {
+  flex: 1;
+  min-width: 6em;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--najimu-text-m);
+  font-weight: var(--najimu-weight-bold);
+  white-space: nowrap;
+}
+
+.changes {
+  flex-wrap: wrap;
+  font-size: var(--najimu-text-s);
+}
+
+.room {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-block-start: 1px solid var(--najimu-border);
+}
+
+.pages {
+  overflow-x: auto;
+  white-space: nowrap;
+  border-block-start: 1px solid var(--najimu-border);
+}
+
+.pages .page {
+  flex: none;
+  width: auto;
+  padding-inline: var(--najimu-space-s);
+}
