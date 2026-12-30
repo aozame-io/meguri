@@ -141,3 +141,11 @@
 ## parts-app-card--without-picture
 
 大きすぎて小さな絵を作れない図には、絵がありません。
+
+## parts-panels-searchbar
+
+図の文字を探し、次へ進み、置き換える欄です。エディターでは Ctrl+F で開きます。
+
+## parts-panels-searchbar--finding
+
+いくつ見つかったかを出し、いま見ているものを図の中で選びます。
