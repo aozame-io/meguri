@@ -20,6 +20,8 @@ export type HandWords = {
   compareWith: string;
   endCompare: string;
   noChanges: string;
+  /** The button that makes one change what it was before. */
+  takeBack: string;
   changeCount: (count: number) => string;
   moreChanges: (count: number) => string;
   changeKinds: Readonly<Record<Change['kind'], string>>;
@@ -54,6 +56,7 @@ export const HAND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HandWords>> = {
     compareHint: 'Choose an earlier file of this drawing to see what is not the same.',
     compareWith: 'Compare with a file…',
     endCompare: 'Stop comparing',
+    takeBack: 'Put this back',
     noChanges: 'Nothing has changed.',
     changeCount: (count) => (count === 1 ? '1 change' : `${String(count)} changes`),
     moreChanges: (count) => `and ${String(count)} more`,
@@ -91,6 +94,7 @@ export const HAND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HandWords>> = {
     compareHint: 'この図の前のファイルを選ぶと、違う所が出ます。',
     compareWith: 'ファイルと比べる…',
     endCompare: '比べるのをやめる',
+    takeBack: 'これを元に戻す',
     noChanges: '変わった所はありません。',
     changeCount: (count) => `${String(count)} か所`,
     moreChanges: (count) => `ほか ${String(count)} か所`,
@@ -128,6 +132,7 @@ export const HAND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HandWords>> = {
     compareHint: '选择此图以前的文件，即可查看不同之处。',
     compareWith: '与文件比较…',
     endCompare: '停止比较',
+    takeBack: '恢复此项',
     noChanges: '没有更改。',
     changeCount: (count) => `${String(count)} 处更改`,
     moreChanges: (count) => `另有 ${String(count)} 处`,

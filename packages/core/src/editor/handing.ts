@@ -4,6 +4,7 @@ import { changesFrom, linesApart, pageBefore, type Change } from '../comparing';
 import { sceneOf, type Scene } from '../draw/scene';
 import { isBetween, soundNote, type Note } from '../handover';
 import type { Diagram, Shape } from '../model';
+import { takenBack } from '../takingBack';
 import type { ColorWay } from './colorWays';
 import { cssIn } from './cssIn';
 import type { Editor } from './editor';
@@ -49,6 +50,18 @@ export function handCommands(editor: Editor) {
     /** Without a drawing, it is compared with none. */
     compareWith(earlier: Diagram | undefined): void {
       editor.set({ earlier });
+    },
+    /** Nothing can come back to a page that is gone, or to a drawing that is only looked at. */
+    canTakeBack: ({ page }: Change): boolean =>
+      !editor.state().fixed && editor.diagram().pages.some(({ id }) => id === page),
+    /** Makes one thing what it was in the drawing that this one is compared with. */
+    takeBack(change: Change): void {
+      const { earlier } = editor.state();
+      if (earlier === undefined) return;
+      if (editor.page().id !== change.page) editor.showPage(change.page);
+      // Not in the middle of its motions, where an edit is a step of them
+      editor.set({ time: undefined });
+      editor.edit((page) => takenBack(earlier, page, change), { select: [change.id] });
     },
     /** The lines of the CSS of a thing that are not as they were. */
     cssChanges(id: string): { gone: string[]; come: string[] } | undefined {

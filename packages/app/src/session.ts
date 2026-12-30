@@ -20,7 +20,7 @@ import { failureOf, isNamed, unsavedFor } from './failure';
 import { fileFor, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
 import { openedIn } from './opened';
-import { outsideOf } from './outside';
+import { outsideOf, UNTOUCHED } from './outside';
 import { pastOf } from './past';
 import type { FileHandle } from './platform';
 import { answersOf, stateOf, type Session, type State } from './sessionState';
@@ -68,7 +68,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     place = from;
     const kept = shelf === undefined ? false : undefined;
     const plain = { name: undefined, kept, fromLink: false, question: undefined };
-    const seen = { atList: false, over: undefined, failed: undefined, outside: undefined };
+    const seen = { atList: false, over: undefined, failed: undefined, ...UNTOUCHED };
     set({ opened: diagram, ...plain, ...seen, ...next });
   };
   /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
@@ -253,7 +253,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       async put(diagram) {
         now = diagram;
         slot?.use();
-        set({ opened: diagram, over: undefined, outside: undefined });
+        set({ opened: diagram, over: undefined, ...UNTOUCHED });
         await keep();
       },
     }),
@@ -279,8 +279,9 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       current: () => ({ now, saved, place, state }),
       note: (diagram) => slot?.before({ diagram, name: state.name }) ?? Promise.resolve(),
       async put(diagram, theirs, at, outside) {
+        const before = state.before ?? now;
         [now, saved, place] = [diagram, theirs, at];
-        set({ opened: diagram, outside });
+        set({ opened: diagram, outside, before });
         await keep(false);
       },
     }),

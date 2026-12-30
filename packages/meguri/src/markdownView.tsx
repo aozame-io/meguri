@@ -2,10 +2,11 @@
 /** @jsxImportSource #jsx */
 import type { MarkedToken, Token, Tokens } from 'marked';
 
+import type { Pictures } from './documentPictures';
+import { keyed } from './keyed';
+
 import s from './document.module.css';
 
-/** Pictures of the diagrams, by what their code blocks say. */
-export type Pictures = ReadonlyMap<string, { readonly name: string; readonly address: string }>;
 type ViewProps = { tokens: readonly Token[]; pictures: Pictures };
 
 const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
@@ -17,17 +18,6 @@ const signsIn = (text: string): string =>
   text.includes('&')
     ? new DOMParser().parseFromString(text.replaceAll('<', '&lt;'), 'text/html').body.textContent
     : text;
-
-/** A name for each, which stays the same when another one changes. */
-function keyed<T>(all: readonly T[], sayingOf: (one: T) => string): [key: string, one: T][] {
-  const counts = new Map<string, number>();
-  return all.map((one) => {
-    const said = sayingOf(one);
-    const count = (counts.get(said) ?? 0) + 1;
-    counts.set(said, count);
-    return [`${String(count)} ${said}`, one];
-  });
-}
 
 function Code({
   token: { text, lang = '' },

@@ -47,7 +47,7 @@ export type ShapesPanelProps = {
 export function ShapesPanel(props: ShapesPanelProps) {
   const { className, isShown, stage, words, steps, kits, catalogs, name, own } = props;
   const { onOwn, onAdded, onFailed } = props;
-  const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents'>('shapes');
+  const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents' | 'assets'>('shapes');
   const id = useId();
   const ref = useRef<HTMLElement>(null);
   const scrolledRef = useRef(0);
@@ -78,7 +78,10 @@ export function ShapesPanel(props: ShapesPanelProps) {
     <aside
       ref={ref}
       hidden={!isShown}
-      className={cx(className, tab === 'contents' ? s['is-wide'] : hasSlides && s['has-slides'])}
+      className={cx(
+        className,
+        tab === 'contents' || tab === 'assets' ? s['is-wide'] : hasSlides && s['has-slides'],
+      )}
       aria-label={title}
     >
       <Tabs
@@ -89,6 +92,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
           ...(hasSlides ? [{ id: 'slides' as const, title: words.slides }] : []),
           { id: 'shapes', title },
           { id: 'contents', title: words.contents },
+          ...(steps === undefined ? [{ id: 'assets' as const, title: words.assets }] : []),
         ]}
         selected={tab}
         onSelect={setChosen}
@@ -113,21 +117,6 @@ export function ShapesPanel(props: ShapesPanelProps) {
                 onAdded();
               }}
             />
-            {stage === undefined ? null : (
-              <ComponentList stage={stage} words={words} onAdded={onAdded} />
-            )}
-            {stage === undefined ? null : (
-              <KitList
-                stage={stage}
-                words={words}
-                offered={kits}
-                onAdded={onAdded}
-                onFailed={onFailed}
-              />
-            )}
-            {stage === undefined ? null : (
-              <CatalogList stage={stage} words={words} catalogs={catalogs} onAdded={onAdded} />
-            )}
             <OwnShapes
               shapes={own}
               onChange={onOwn}
@@ -136,6 +125,19 @@ export function ShapesPanel(props: ShapesPanelProps) {
               name={name}
               onAdded={onAdded}
               onFailed={() => onFailed('notOpened')}
+            />
+          </div>
+        ) : null}
+        {steps === undefined && stage !== undefined ? (
+          <div hidden={tab !== 'assets'}>
+            <ComponentList stage={stage} words={words} onAdded={onAdded} />
+            <CatalogList stage={stage} words={words} catalogs={catalogs} onAdded={onAdded} />
+            <KitList
+              stage={stage}
+              words={words}
+              offered={kits}
+              onAdded={onAdded}
+              onFailed={onFailed}
             />
           </div>
         ) : null}
