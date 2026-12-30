@@ -8,10 +8,12 @@ const SHAPES = {
   double: 'link',
   arrow: 'flexArrow',
   pipe: 'pipe',
+  taper: 'taperedArrow',
   wire: 'wire',
   lined: 'filledEdge',
 } as const;
 const [SHAFT, HEAD, GAP] = [10, 20, 4];
+const [WIDE, NARROW] = [12, 2];
 
 export function bodyOf(find: Find): Body | undefined {
   const shape = find('shape') ?? find(NAME);
@@ -21,6 +23,8 @@ export function bodyOf(find: Find): Body | undefined {
   if (shape === SHAPES.pipe) return { as: 'pipe', width: long('width', GAP) };
   if (shape === SHAPES.wire) return { as: 'wire' };
   if (shape === SHAPES.lined) return { as: 'lined' };
+  if (shape === SHAPES.taper)
+    return { as: 'taper', start: long('startWidth', WIDE), end: long('endWidth', NARROW) };
   if (shape !== SHAPES.arrow) return undefined;
   const width = long('width', SHAFT);
   const [start, end] = [long('startWidth', HEAD), long('endWidth', HEAD)];
@@ -29,14 +33,15 @@ export function bodyOf(find: Find): Body | undefined {
 export function bodyIn(body: Body | undefined): Record<string, string | undefined> {
   if (body === undefined) return {};
   const heads =
-    body.as === 'arrow' ? { startWidth: String(body.start), endWidth: String(body.end) } : {};
+    'start' in body ? { startWidth: String(body.start), endWidth: String(body.end) } : {};
   const width = 'width' in body ? { width: String(body.width) } : {};
   return { shape: SHAPES[body.as], ...width, ...heads };
 }
 export const readBody: Read<Body> = (value, at) => {
   const { need } = partsOf(value, at);
-  const as = need('as', oneOf('double', 'arrow', 'pipe', 'wire', 'lined'));
+  const as = need('as', oneOf('double', 'arrow', 'taper', 'pipe', 'wire', 'lined'));
   if (as === 'wire' || as === 'lined') return { as };
+  if (as === 'taper') return { as, start: need('start', number), end: need('end', number) };
   const width = need('width', number);
   return as === 'arrow'
     ? { as, width, start: need('start', number), end: need('end', number) }

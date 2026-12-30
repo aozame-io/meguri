@@ -2,10 +2,10 @@
 import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
 import { MOTION_AGAIN, MOTION_KINDS, MOTION_WAYS } from '../src/motion';
-import { ORDERS } from '../src/ordering';
 import { COMBINES } from '../src/shapes/knots';
 import { TONE_WAYS } from '../src/tone';
 import { DATA_DOINGS } from './anyDataTable';
+import { ORDER_DOINGS } from './anyOrder';
 import { by, idIn, isYes, point, roomy, type Doing } from './chances';
 import type { Told } from './toldEditor';
 
@@ -40,6 +40,7 @@ const choose: Doing = ({ editor, things }, { pick, number }) => {
 };
 
 export const DOINGS: Readonly<Record<string, Doing>> = {
+  ...ORDER_DOINGS,
   // Most of the others need something that is chosen
   choose,
   chooseMore: choose,
@@ -59,9 +60,6 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   arrange: ({ commands }, { pick }) =>
     commands.arrange(pick(['front', 'back', 'forward', 'backward'] as const) ?? 'front'),
   chooseHome: ({ commands }) => commands.chooseHome(),
-  foresee: ({ commands }, { pick }) => commands.foresee(pick([undefined, ...LAYOUTS])),
-  orderInside: ({ commands }, { pick }) =>
-    commands.orderInside(pick([undefined, ...ORDERS.map((name) => ({ by: name }))])),
   layOut: ({ commands }, { pick }) => commands.layOut(pick(LAYOUTS) ?? 'down'),
   align: ({ commands }, { pick }) =>
     commands.align(pick(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const) ?? 'left'),

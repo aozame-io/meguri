@@ -50,6 +50,7 @@ import { StyledPart, StylesPart } from './stylesPart';
 import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
+import { TiePart } from './tiePart';
 import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 
@@ -157,6 +158,7 @@ export function FormatPanel({
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
+      {shape === undefined ? null : <TiePart {...some} commands={commands} shape={shape} />}
       <LayerRow {...some} />
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />

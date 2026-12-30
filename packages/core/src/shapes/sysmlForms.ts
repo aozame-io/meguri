@@ -137,6 +137,11 @@ const OTHERS: Readonly<Record<string, Form>> = {
     },
   },
   backbone: { isBare: true, outline: box, on: (w, h) => [ink(open([0, h / 2], [w, h / 2]))] },
+  tie: {
+    isBare: true,
+    outline: box,
+    on: (w, h) => [ink(h >= w ? open([w / 2, 0], [w / 2, h]) : open([0, h / 2], [w, h / 2]))],
+  },
   wire: { isBare: true, outline: box, on: (w, h) => [ink(open([0, h / 2], [w, h / 2]))] },
   curlyBrace: {
     isBare: true,

@@ -50,7 +50,10 @@ const known = new WeakMap<Scene['lines'], Ties>();
 const MOST = 0.5;
 
 const sameEnds = (a: Line, b: Line): boolean =>
-  a.from.thing === b.from.thing && a.to.thing === b.to.thing;
+  a.from.thing === b.from.thing &&
+  a.to.thing === b.to.thing &&
+  a.ties === b.ties &&
+  a.lanes === b.lanes;
 /** Whether both are painted at the same time, and in the same things. */
 function sameStanding(was: Thing, now: Thing): boolean {
   if (was.id !== now.id || was.parent !== now.parent || was.hidden !== now.hidden) return false;
@@ -76,7 +79,11 @@ function tiesOf({ family, placed, lines }: Laying): Ties {
     if (endsOnLine(family, laid.line)) atLines.add(id);
     if (laid.asked !== undefined) asking.add(id);
     // oxlint-disable-next-line no-restricted-syntax -- one or two shapes for each line of the page
-    for (const shape of new Set([laid.from?.shape.id, laid.to?.shape.id])) {
+    for (const shape of new Set([
+      laid.from?.shape.id,
+      laid.to?.shape.id,
+      ...(laid.line.ties ?? []),
+    ])) {
       if (shape === undefined) continue;
       const list = at.get(shape);
       if (list === undefined) at.set(shape, [id]);
