@@ -37,13 +37,18 @@ const start = async (): Promise<Opened> => {
   await press(thing('go'), 60, 40);
   return editor;
 };
+const found = (): HTMLSelectElement | undefined =>
+  all('label')
+    .find((label) => label.textContent.startsWith('A press leads to'))
+    ?.querySelector('select') ?? undefined;
 const field = (): HTMLSelectElement => {
-  const row = all('label').find((label) => label.textContent.startsWith('A press leads to'));
-  const select = row?.querySelector('select') ?? undefined;
+  const select = found();
   if (select === undefined) throw new Error('no field for the screen');
   return select;
 };
 const choose = async (id: string): Promise<void> => {
+  // The panel is drawn after the drawing
+  await waitFor(() => found() !== undefined);
   const select = field();
   select.value = id;
   select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -55,6 +60,7 @@ const linesOf = ({ now }: Opened): Line[] =>
 describe('a press leads to', () => {
   test('another screen, by its name: the line is drawn, led elsewhere, and taken away', async () => {
     const editor = await start();
+    await waitFor(() => found() !== undefined);
     const options = [...field().options].map(({ textContent }) => textContent);
     // Its own screen is none of them
     expect(options).toEqual(['None', 'Second', 'Question']);
@@ -65,7 +71,7 @@ describe('a press leads to', () => {
       thingId('two'),
       undefined,
     ]);
-    expect(field().value).toBe('two');
+    await waitFor(() => found()?.value === 'two');
     await choose('ask');
     expect(linesOf(editor).map(({ id, to }) => [id, to.thing])).toEqual([
       thingIds(line?.id ?? '', 'ask'),

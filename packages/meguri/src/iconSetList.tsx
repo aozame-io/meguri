@@ -83,7 +83,8 @@ function OnePart({ part, parts, stage, onAdded }: OnePartProps) {
       onAdded(event);
     },
   };
-  const image = <img src={picture} alt="" draggable={false} />;
+  // One letter in the search finds hundreds of them, and only a few are in sight
+  const image = <img loading="lazy" src={picture} alt="" draggable={false} />;
   if (part.kind === 'plan')
     return (
       <li className={s['own']}>
