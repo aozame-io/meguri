@@ -312,6 +312,10 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 
 使用其他网站字体的图。加载时会连接该网站，因此编辑器会显示网站名称并先询问。
 
+## diagrams-seeing--font-with-some-letters
+
+通过链接收到的图，字体只包含图中原有的文字。格式面板会列出其中没有的文字。
+
 ## diagrams-seeing--another-font
 
 按名称选择列表中没有的字体：本设备的字体、Google Fonts，或某个网址上的字体。
