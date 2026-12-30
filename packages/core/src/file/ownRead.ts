@@ -133,6 +133,7 @@ const thing =
       means: get('means', readMeans, undefined),
       ...readGoesBy(value, at),
       enters: get('enters', readEntrance, undefined),
+      number: get('number', string, undefined),
       kept: get('drawio', kept, undefined),
       name: get('name', string, undefined),
       link: get('link', string, undefined),

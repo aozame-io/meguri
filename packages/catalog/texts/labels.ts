@@ -112,6 +112,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Cloud Services': 'クラウドのサービス',
     'Logos Of Aws': 'AWS のロゴ',
     'Aws In Files': 'ファイルの中の AWS アイコン',
+    'Numbers On Shapes': '図形の番号',
     'All Forms': 'すべての図形',
     'Auto Layout': '自動レイアウト',
     Components: '部品',

@@ -98,6 +98,18 @@ export function severalCommands(editor: Editor) {
       });
     },
     /** Names the chosen things one after the other, in their order on the page. */
+    hasNumbers: (): boolean => {
+      const things = editor.chosen();
+      return things.length > 0 && things.every(({ number }) => number !== undefined);
+    },
+    /** Puts a counted number on each that has none, or takes them away. */
+    putNumbers(on: boolean): void {
+      editor.edit((page) =>
+        patched(page, editor.selection(), (thing) =>
+          (thing.number !== undefined) === on ? thing : { ...thing, number: on ? '' : undefined },
+        ),
+      );
+    },
     nameAll(pattern: string): void {
       const chosen = editor.chosen().filter(isDrawn);
       const names = new Map(

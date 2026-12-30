@@ -11,6 +11,7 @@ import { bodyMarks } from './bodyMarks';
 import { fadedWords } from './fading';
 import { flowingDashes, flowMarks } from './flow';
 import { hopping, linePath } from './hops';
+import { numberMarks } from './numberMarks';
 import { lineText } from './textMarks';
 import { dashes, inStyle, linked, pen, tooltipMarks, type DrawOptions } from './thingParts';
 
@@ -92,6 +93,7 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
       ),
       ...(look.stroke === undefined ? [] : flowMarks(line.flow, d, ink, look.strokeWidth)),
       ...fadedWords(lineText(said?.text ?? line.text, line.textLook, spot, measure), look.fade),
+      ...numberMarks(said, besideLine(points, { x: -0.5, y: 0 }), true, measure),
     ],
     line.id,
   );

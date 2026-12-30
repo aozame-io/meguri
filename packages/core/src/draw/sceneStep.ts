@@ -51,6 +51,7 @@ const sameEnds = (a: Line, b: Line): boolean =>
 /** Whether both are painted at the same time, and in the same things. */
 function sameStanding(was: Thing, now: Thing): boolean {
   if (was.id !== now.id || was.parent !== now.parent || was.hidden !== now.hidden) return false;
+  if (was.number !== now.number) return false;
   if (was.kind === 'shape')
     return now.kind === 'shape' && was.shape === now.shape && was.collapsed === now.collapsed;
   return was.kind === 'line' ? now.kind === 'line' && sameEnds(was, now) : now.kind === was.kind;

@@ -508,6 +508,10 @@ AWS の公式のロゴと囲みで描いた構成図です。一覧の「AWS」�
 
 draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロゴで出ます。赤にした Lambda と、合うロゴが無い QuickSight は meguri の絵のままです。
 
+## diagrams-shapes--numbers-on-shapes
+
+図形と線に、順番を数える番号の札を付けられます。説明の文から「2 の手順」のように指せます。2 つ選んだ図形は、ボタンで場所を入れ替えられます。
+
 ## diagrams-shapes--all-forms
 
 図形が取れるすべての形と、BPMN の印です。形を変えると、ここの見た目が変わります。
