@@ -38,6 +38,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Whole Document': '编辑整个文档',
   'Picture With Settings': '导出图片或 HTML',
   'Screens As Code': '把可操作的界面导出为 HTML、CSS、JS',
+  'Bundled Lines': '捆扎的线',
   'Texts On Lines': '线上的文字',
   'Large As Text': '调整为文字的大小',
   'Link Actions': '链接的动作',
