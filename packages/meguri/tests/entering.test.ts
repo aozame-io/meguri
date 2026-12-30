@@ -18,7 +18,7 @@ beforeAll(() => {
 });
 afterEach(clear);
 
-const WINDOW = 'dialog[aria-label="Present the pages"]';
+const WINDOW = 'dialog[open]';
 const HOST = `${WINDOW} [role="application"]`;
 const first = deck((layer) => [
   box(thingId('a'), layer),

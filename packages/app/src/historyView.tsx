@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { Button, Empty, Heading, Notice, SegmentedControl } from '@najimu/ui/preact';
+import { Button, Empty, Heading, Notice, RowButton, SegmentedControl } from '@najimu/ui/preact';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, type Diagram } from 'meguri/preact';
 
@@ -51,18 +51,14 @@ function Times({ versions, chosen, language, words, onChoose }: TimesProps) {
           <ul className={s['times']}>
             {those.map(({ key, time, reason }) => (
               <li key={key}>
-                {/* oxlint-disable-next-line react/forbid-elements -- Najimu has no list of such rows yet: its `NavList` has only links */}
-                <button
-                  type="button"
-                  className={s['time']}
-                  aria-current={key === chosen ? 'true' : undefined}
+                <RowButton
+                  size="s"
+                  title={<time dateTime={new Date(time).toISOString()}>{format.format(time)}</time>}
+                  current={key === chosen}
                   onClick={() => onChoose(key)}
                 >
-                  <time dateTime={new Date(time).toISOString()}>{format.format(time)}</time>
-                  {reason === undefined ? null : (
-                    <span className={s['reason']}>{words.reasons[reason]}</span>
-                  )}
-                </button>
+                  {reason === undefined ? null : words.reasons[reason]}
+                </RowButton>
               </li>
             ))}
           </ul>

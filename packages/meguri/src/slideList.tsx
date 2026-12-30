@@ -5,7 +5,7 @@ import { logosNow, plain, SLIDE_LAYOUTS } from '@meguri-dev/core/internal';
 
 import { EllipsisIcon, PlusIcon } from '#icons';
 import { useEffect, useRef } from '#jsx';
-import { Menu, MenuItem } from '#najimu-ui';
+import { Menu, MenuItem, PictureCard } from '#najimu-ui';
 
 import { dragLine } from './dragEntry';
 import type { KeyEvent, PressEvent } from './events';
@@ -47,7 +47,7 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
   /** What a key in the list began to change: the focus goes to the slide that is shown once that is done. */
   const leftRef = useRef<{ pages: readonly Page[]; now: string } | undefined>(undefined);
   useEffect(() => {
-    const shown = listRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const shown = listRef.current?.querySelector<HTMLElement>('[aria-current]');
     shown?.scrollIntoView({ block: 'nearest' });
     const left = leftRef.current;
     if (left === undefined || (left.pages === pages && left.now === now.id)) return;
@@ -100,12 +100,12 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
             <span className={s['number']} aria-hidden="true">
               {i + 1}
             </span>
-            {/* oxlint-disable-next-line react/forbid-elements -- Najimu has no row or card with a picture to press yet */}
-            <button
-              type="button"
+            <PictureCard
               className={s['slide']}
+              title={<span className={s['title']}>{titleOf(page)}</span>}
+              ratio={page.slide === undefined ? 16 / 9 : page.slide.width / page.slide.height}
               aria-label={words.slideLabel(i + 1, titleOf(page))}
-              aria-current={page.id === now.id ? 'page' : undefined}
+              current={page.id === now.id}
               onKeyDown={press}
               onPointerDown={(event: PressEvent) =>
                 dragLine(event, {
@@ -118,9 +118,10 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
                 })
               }
               onClick={() => commands.openPage(page.id)}
-            >
-              <img src={pictureOf(diagram, page, editor.formulas())} alt="" draggable={false} />
-            </button>
+              picture={
+                <img src={pictureOf(diagram, page, editor.formulas())} alt="" draggable={false} />
+              }
+            />
           </li>
         ))}
       </ol>
