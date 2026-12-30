@@ -87,7 +87,9 @@ function unchanged(old: Thing | undefined, now: Thing): Thing {
   const known = new Map<string, unknown>(Object.entries(old));
   const isSame =
     sameBox(old.box, now.box) &&
-    Object.entries(now).every(([name, value]) => name === 'box' || known.get(name) === value);
+    Object.entries(now).every(([name, value]) => name === 'box' || known.get(name) === value) &&
+    // What was taken back can be without something that it had
+    [...known].every(([name, value]) => value === undefined || name in now);
   return isSame ? old : now;
 }
 

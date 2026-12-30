@@ -10,6 +10,8 @@ export const isBeside = (
   target: EventTarget | null,
 ): boolean =>
   target instanceof Element &&
+  // Behind the text that it is in, the drawing takes nothing
+  host.closest('[inert]') === null &&
   !host.contains(target) &&
   whole?.contains(target) === true &&
   target.closest(TAKES) === null;

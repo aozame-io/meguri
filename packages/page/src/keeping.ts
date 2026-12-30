@@ -2,15 +2,32 @@
  * What the reader had in sight, over the moment in which a newer page takes the place of this one: an artifact of Claude is
  * loaded anew each time that it is published, and so is a file.
  */
+import { MOST } from '@meguri-dev/core';
+import {
+  type InferOutput,
+  gtValue,
+  is,
+  maxLength,
+  maxValue,
+  minValue,
+  number,
+  object,
+  pipe,
+  string,
+} from 'valibot';
+
 import type { Told } from '../fill';
 
-export type Kept = {
-  readonly name: string;
+const Place = pipe(number(), minValue(-MOST.far), maxValue(MOST.far));
+/** It comes out of a storage, or from the page around this one, so it is checked. */
+const KeptOf = object({
+  name: string(),
   /** The drawing that the reader has seen: what is not the same since is marked. */
-  readonly seen: string;
-  readonly page: string;
-  readonly view: { readonly x: number; readonly y: number; readonly scale: number };
-};
+  seen: pipe(string(), maxLength(MOST.file)),
+  page: string(),
+  view: object({ x: Place, y: Place, scale: pipe(number(), gtValue(0), maxValue(MOST.far)) }),
+});
+export type Kept = Readonly<InferOutput<typeof KeptOf>>;
 /** What the page of an artifact has for this. */
 type Hot = {
   readonly data?: unknown;
@@ -22,16 +39,6 @@ declare global {
 }
 
 const KEY = 'meguri.page';
-
-const isKept = (value: unknown, name: string): value is Kept =>
-  typeof value === 'object' &&
-  value !== null &&
-  'seen' in value &&
-  typeof value.seen === 'string' &&
-  'page' in value &&
-  'view' in value &&
-  'name' in value &&
-  value.name === name;
 
 function stored(): unknown {
   try {
@@ -51,7 +58,7 @@ export async function keptOf({ name }: Told): Promise<Kept | undefined> {
       : await new Promise<unknown>((resolve) => {
           hot.ready?.(resolve);
         });
-  return [handed, stored()].find((one): one is Kept => isKept(one, name));
+  return [handed, stored()].find((one): one is Kept => is(KeptOf, one) && one.name === name);
 }
 
 export function keepWith(take: () => Kept): void {

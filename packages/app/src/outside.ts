@@ -11,6 +11,9 @@ import type { State } from './sessionState';
 /** What came from outside. `both`: some things were changed here too, and stayed as they are here. */
 export type Outside = 'taken' | 'both';
 
+/** Nothing came from outside. */
+export const UNTOUCHED = { outside: undefined, before: undefined, reviews: false } as const;
+
 type Open = {
   /** `saved` is the drawing as the file had it last. */
   current: () => { now: Diagram; saved: Diagram; place: Place | undefined; state: State };

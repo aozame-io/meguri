@@ -209,6 +209,18 @@ export const CatalogComponents: Story = {
   play: inEnglish(plays.changePart),
 };
 
+/** Under “Assets” the reader opens more catalogs that Soroe or Storybook has built: by an address on the web, or as a folder or a ZIP from the computer. With `onCatalogFiles` the app takes the files and keeps them. Here it finds nothing in them. */
+export const Assets: Story = {
+  args: {
+    label: 'Order sent',
+    defaultDiagram: samples.orderSent,
+    catalogs: [samples.catalog],
+    defaultCatalogUrls: [],
+    onCatalogFiles: () => Promise.resolve('noCatalog'),
+  },
+  play: inEnglish(plays.openAssets),
+};
+
 /** Dots or numbers before the lines of a text, also further in below a point. “Text” in the format panel makes a list of all lines. */
 export const Lists: Story = {
   args: { label: 'Tea', defaultDiagram: samples.steps },

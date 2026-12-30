@@ -23,22 +23,23 @@ import { useId } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#najimu-ui';
 
 import { AroundItems } from './aroundItems';
-import type { Wanted } from './downloads';
+import { ViewSwitch } from './documentScreen';
 import { FileMenu } from './fileMenu';
 import { FreehandIcon } from './freehandIcon';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
 import { hasText } from './hasText';
 import { keysOf } from './keyNames';
-import type { PrintLook } from './printing';
 import { ShapeTools } from './shapeTools';
 import type { TemplateWindow } from './templateWindow';
+import type { DocumentView } from './useDocumentView';
+import type { Files } from './useFiles';
 import { MoreTools, ViewTools } from './viewTools';
 import { languageOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
 
-export type DiagramBarProps = {
+export type DiagramBarProps = Omit<Files, 'save'> & {
   stage: Stage | undefined;
   words: DiagramWords;
   locale: string;
@@ -67,18 +68,13 @@ export type DiagramBarProps = {
   onInspect: () => void;
   text: boolean;
   onText: () => void;
-  onOpen: () => void;
-  onSave: (() => void) | undefined;
-  /** `chosen` for a picture of what is chosen only. */
-  onDownload: (...wanted: Wanted) => void;
-  onPrint: (look: PrintLook) => void;
+  view: DocumentView;
 };
 
 /** The bar above the drawing. */
 export function DiagramBar(props: DiagramBarProps) {
   const { stage, words, locale, readOnly, narrow, shapes, format } = props;
-  const editor = stage?.editor;
-  const commands = stage?.commands;
+  const { editor, commands } = stage ?? {};
   const state = editor?.state();
   const count = editor?.selection().length ?? 0;
   const nothing = count === 0;
@@ -112,6 +108,7 @@ export function DiagramBar(props: DiagramBarProps) {
         />
       )}
       <FileMenu {...props} fromTextId={fromTextId} />
+      <ViewSwitch words={words} view={props.view} />
       {between}
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}

@@ -4,7 +4,7 @@
  */
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
-export { copyName } from './catalog/copy';
+export { copyName, filesInZip } from './catalog/copy';
 export { codeOf, partWith } from './catalog/source';
 export {
   catalogsIn,

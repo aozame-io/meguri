@@ -239,7 +239,7 @@ const ownPage =
     const unplaced: Unplaced = new Map();
     const way = partsOf(value, at).get<Direction | undefined>('arrange', readWayOn, undefined);
     const read = soundPage(withLineIds(page(image, unplaced)(value, at), way));
-    return placed(read, unplaced, way ?? 'down');
+    return placed(read, unplaced, way);
   };
 
 /** A thing, and a page, with the pictures in it as they are. */

@@ -66,3 +66,13 @@ test('nothing is written over those that could not be read', async () => {
   expect(window.names()).toEqual(['New']);
   expect(kept.get('all')).toEqual([shape('Old')]);
 });
+test('what cannot be understood is not shown, and is still there afterwards', async () => {
+  const later = { title: 'of a later version' };
+  const kept = new Map<string, unknown>([['all', [later, shape('Old')]]]);
+  const window = openWindow(fakeStore(kept));
+  await waitFor(() => window.names().length === 1);
+  window.add('New');
+  await flush();
+  expect(window.names()).toEqual(['Old', 'New']);
+  expect(kept.get('all')).toEqual([shape('Old'), shape('New'), later]);
+});

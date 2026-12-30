@@ -263,6 +263,10 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     ),
   keepMeasure: ({ commands }, chance) => commands.keepMeasure(isYes(chance)),
   compareWith: ({ editor, commands }) => commands.compareWith(editor.diagram()),
+  takeBack: ({ commands }, { pick }) => {
+    const change = pick((commands.changes() ?? []).filter((one) => commands.canTakeBack(one)));
+    if (change !== undefined) commands.takeBack(change);
+  },
   showNotes: ({ commands }, chance) => commands.showNotes(isYes(chance)),
   undo: ({ editor }) => editor.undo(),
   redo: ({ editor }) => editor.redo(),

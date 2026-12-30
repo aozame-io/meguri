@@ -5,6 +5,7 @@ import { changesFrom, type Change } from '../src/comparing';
 import type { RowChange } from '../src/comparingTables';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Diagram } from '../src/model';
+import { takenBack } from '../src/takingBack';
 import { open } from './toldEditor';
 
 const EMPTY = JSON.parse(writeDiagram(open().editor.diagram())) as object;
@@ -85,5 +86,17 @@ describe('changes of tables', () => {
     expect(told(was, await read({ ...users(), box: [50, 0, 200, 80] }))).toEqual([
       ['changed', 'place'],
     ]);
+  });
+  test('a table goes back with all of its columns, and the others stay', async () => {
+    const was = await read(users(), orders());
+    const now = await read(
+      users('people\nPK id: bigint\nname: text'),
+      orders('orders\nNN id: int'),
+    );
+    const [page] = now.pages;
+    if (page === undefined) throw new Error('no page');
+    const next = { ...now, pages: [takenBack(was, page, { id: 'users' })] };
+    const rows = changesFrom(was, next).flatMap((one) => said(one.rows));
+    expect(rows).toEqual(['changed: PK id: bigint | PK, NN id: int', 'gone: FK user_id: bigint']);
   });
 });

@@ -187,13 +187,12 @@ test('offers a newer version only while no file and no change would be lost', as
 
 test('says what a file of Markdown does not keep, until that is closed', async () => {
   launch([fakeFile('plan.md', '```mermaid\ngraph TD\n  a --> b\n```\n')]);
-  await waitFor(() => document.body.textContent.includes('Saving changes only their text'));
+  await waitFor(() => document.body.textContent.includes('only their text is saved'));
   const close = all('button').find((found) => found.getAttribute('aria-label') === 'Close');
   close?.click();
   await flush();
-  expect(document.body.textContent).not.toContain('Saving changes only their text');
+  expect(document.body.textContent).not.toContain('only their text is saved');
   launch([fakeFile('words.md', 'Only words\n')]);
-  await waitFor(() => document.body.textContent.includes('There is no Mermaid diagram'));
-  launch([fakeFile('plan.drawio', drawing('One'))]);
-  await waitFor(() => !document.body.textContent.includes('There is no Mermaid diagram'));
+  await waitFor(() => all('article p').some((found) => found.textContent === 'Only words'));
+  expect(document.body.textContent).not.toContain('only their text is saved');
 });

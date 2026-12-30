@@ -26,7 +26,7 @@ import { sizeFrame } from './diagramFrameSizes';
 import { layInGrid } from './diagramGrid';
 import { addGuideLine } from './diagramGuides';
 import { pullToOrder } from './diagramHands';
-import { drawnThings, updateKit } from './diagramKits';
+import { drawnThings, openAssets, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
@@ -173,6 +173,7 @@ export const plays = {
   turnPaper,
   turnWrap,
   updateKit,
+  openAssets,
   writeBeside,
   writeDocument,
   writeLook,

@@ -200,6 +200,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 传入 `catalogs` 后，设计系统中的真实组件会与图形一起列出。它们在图表中与应用中完全一致，可以在面板中设置 props，也可以复制代码。
 
+## diagrams-design--assets
+
+在“资源”中可以打开用 Soroe 或 Storybook 生成的其他目录：可以输入网址，也可以选择电脑上的文件夹或 ZIP。传入 `onCatalogFiles` 后，由应用接收并保存这些文件。在这个示例中，无论选择什么都找不到目录。
+
 ## diagrams-diagrameditor--drawn-with-the-pen
 
 用工具栏中的“钢笔”绘制的形状。双击形状会显示它的点，可以移动、添加，或变为平滑。
@@ -263,6 +267,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-reading--changed-tables
 
 查看 AI 更改了数据库的哪些地方。每个表是一项，下面列出新增的列、删除的列，以及修改过的列以前和现在的样子。
+
+## diagrams-reading--putting-one-change-back
+
+只有在列表中选中的更改才会显示恢复按钮，其他更改保持不变。
 
 ## diagrams-reading--notes-to-build
 
@@ -434,7 +442,11 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-files--from-markdown
 
-打开 Markdown 文件时，其中每个 Mermaid 图成为一个页面，页面名称取自上方最近的标题。保存时只更改图的文本。
+Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。
+
+## diagrams-files--diagram-in-markdown
+
+Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上方最近的标题。在页面上修改图，图的文本也会随之改变。
 
 ## diagrams-files--whole-document
 

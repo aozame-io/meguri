@@ -2,6 +2,8 @@
  * A drawing in a link. All of it is behind the `#`, which a browser sends to no server. Whoever opens the link gets a copy
  * that belongs to nothing they have: it comes into their list with their first change.
  */
+import { type InferOutput, fallback, maxLength, object, parse, pipe, string } from 'valibot';
+
 import type { OpenedFile } from './disk';
 import type { Told } from './history';
 import { packed, unpacked } from './pack';
@@ -10,6 +12,12 @@ import { packed, unpacked } from './pack';
 const [START, FORM] = ['#drawing=', '1'];
 /** What is read at most: the letters of the link, the bytes that come out of them, and the letters of the name. */
 const [LETTERS, BYTES, NAME] = [2_000_000, 50_000_000, 200];
+
+/** What is packed in a link, which anybody can have written. */
+const ToldInLink = object({
+  text: pipe(string(), maxLength(BYTES)),
+  name: fallback(string(), ''),
+});
 
 /** Some chats cut off what is longer than the first, and some browsers do not open what is longer than the second. */
 export const [CUT, LONGEST] = [4000, 60_000];
@@ -58,15 +66,12 @@ export async function readLink(hash: string): Promise<OpenedFile> {
   const [, form, letters = ''] = /^(\d+)\.([\w-]*)/u.exec(hash.slice(START.length)) ?? [];
   if (form !== undefined && form !== FORM) throw new LinkError(true);
   if (letters === '' || letters.length > LETTERS) throw new LinkError(false);
-  let told: unknown;
+  let told: InferOutput<typeof ToldInLink>;
   try {
-    told = JSON.parse(await unpacked(bytesOf(letters), BYTES));
+    told = parse(ToldInLink, JSON.parse(await unpacked(bytesOf(letters), BYTES)));
   } catch {
     throw new LinkError(false);
   }
-  if (typeof told !== 'object' || told === null || !('text' in told)) throw new LinkError(false);
-  if (typeof told.text !== 'string') throw new LinkError(false);
-  const given = 'name' in told && typeof told.name === 'string' ? told.name : '';
-  const name = given.replaceAll(/\p{C}/gu, '').trim().slice(0, NAME);
+  const name = told.name.replaceAll(/\p{C}/gu, '').trim().slice(0, NAME);
   return { name, file: new File([told.text], name), place: undefined, fromLink: true };
 }
