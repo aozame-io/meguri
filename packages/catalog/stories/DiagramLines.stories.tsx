@@ -4,6 +4,7 @@ import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
 import { plays } from './plays';
+import { bundled } from './sampleBundle';
 import { lineKinds } from './sampleLineKinds';
 import { people } from './samplePeople';
 import { samples } from './samples';
@@ -58,6 +59,11 @@ export const FirstFlow: Story = {
 /** What a line can be: two strokes, a broad arrow, a pipe, a wire. It can go out to the sides first as between tables, have the slopes of an isometric drawing, and keep away from the shapes. */
 export const KindsOfLines: Story = {
   args: { label: 'Lines', defaultDiagram: lineKinds },
+};
+
+/** “Bundle the lines” lets lines run side by side through a tie, and they follow it wherever it is dragged. A tapered arrow is broad where it begins and narrow where it ends. */
+export const BundledLines: Story = {
+  args: { label: 'Cables', defaultDiagram: bundled },
 };
 
 /** The buttons under “Arrange by the lines” find places for all at once: as a flow, a tree, a chart of an organization, a mind map, or rings. In a chart the last ones hang one under the other. */

@@ -1,4 +1,5 @@
 /** Which way a line takes from one end to the other. */
+import type { ThingId } from './brands';
 
 /** `around` has right angles too, and goes around the shapes in between. */
 type Route = 'straight' | 'orthogonal' | 'around';
@@ -22,4 +23,10 @@ export type Routed = {
   readonly apart?: Apart | undefined;
   /** A straight line that meets the edges of both squarely, where they lie across from each other. */
   readonly upright?: boolean | undefined;
+  /** Whether its corners go along when what it joins is moved. */
+  readonly follows?: boolean | undefined;
+  /** The ties that it runs through, from its start to its end. */
+  readonly ties?: readonly ThingId[] | undefined;
+  /** Which lane it has in each of them: the smaller number is further left, or higher. */
+  readonly lanes?: readonly number[] | undefined;
 };

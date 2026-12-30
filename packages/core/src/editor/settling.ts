@@ -3,6 +3,7 @@ import type { Measure } from '../draw/text';
 import { filled } from '../form/paper';
 import type { Page } from '../model';
 import { anchored } from './anchors';
+import { tiesSized } from './bundling';
 import { ordered } from './ordering';
 import { stacked } from './stacking';
 import { tidied } from './tableGrid';
@@ -12,7 +13,10 @@ const MOST = 8;
 /** `base` is the page before the first of several edits that are one step. */
 export function settled(before: Page, after: Page, measure: Measure, base = before): Page {
   let last = before;
-  let now = ordered(before, stacked(before, filled(tidied(before, after)), measure));
+  let now = ordered(
+    before,
+    stacked(before, filled(tidied(before, tiesSized(before, after))), measure),
+  );
   // oxlint-disable-next-line no-restricted-syntax -- settles again until nothing changes
   for (let i = 0; i < MOST && now !== last; i += 1) {
     const next = anchored(i === 0 ? base : last, last, now);

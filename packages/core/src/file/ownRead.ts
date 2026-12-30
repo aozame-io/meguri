@@ -37,7 +37,7 @@ import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { placed } from './placing';
 import { readSize, wholeThing, withLineIds, type Unplaced } from './rough';
-import { readApart } from './routes';
+import { readApart, readTied } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
 import { readNotes, readSlide } from './slides';
@@ -161,6 +161,7 @@ const thing =
         ...(leans === undefined ? {} : { leans }),
         apart: get('apart', readApart, undefined),
         upright: get('upright', flag, undefined),
+        ...readTied(value, at),
         curved: get('curved', flag, false),
         start: get('start', arrow, NO_ARROW),
         end: get('end', arrow, NO_ARROW),

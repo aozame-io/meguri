@@ -24,6 +24,16 @@ export type LineWords = {
   /** Between the line and the shape. */
   startGap: string;
   endGap: string;
+  taperStart: string;
+  taperEnd: string;
+  /** The corners go along when a shape at the line is moved. */
+  follows: string;
+  bundle: string;
+  unbundle: string;
+  /** The part about a chosen tie. */
+  tie: string;
+  tieSpacing: string;
+  chooseTied: string;
 };
 
 export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
@@ -45,6 +55,7 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
       single: 'One line',
       double: 'Two lines',
       arrow: 'Broad arrow',
+      taper: 'Tapered arrow',
       pipe: 'Pipe',
       wire: 'Wire',
       lined: 'Color inside',
@@ -57,6 +68,14 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
     endSize: 'End size',
     startGap: 'Gap at start',
     endGap: 'Gap at end',
+    taperStart: 'Breadth at start',
+    taperEnd: 'Breadth at end',
+    follows: 'Corners go along with the shapes',
+    bundle: 'Bundle the lines',
+    unbundle: 'Let the lines go',
+    tie: 'Tie',
+    tieSpacing: 'Between the lines',
+    chooseTied: 'Select the lines',
   },
   ja: {
     routes: {
@@ -76,6 +95,7 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
       single: '1 本線',
       double: '二重線',
       arrow: '太い矢印',
+      taper: '先細りの矢印',
       pipe: 'パイプ',
       wire: '縞模様',
       lined: '縁取り',
@@ -88,6 +108,14 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
     endSize: '終点の大きさ',
     startGap: '始点のすき間',
     endGap: '終点のすき間',
+    taperStart: '始点の幅',
+    taperEnd: '終点の幅',
+    follows: '折れ点も図形と一緒に動かす',
+    bundle: '線を束ねる',
+    unbundle: '束ねるのをやめる',
+    tie: '線の束',
+    tieSpacing: '線の間隔',
+    chooseTied: '束の線を選ぶ',
   },
   zh: {
     routes: {
@@ -107,6 +135,7 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
       single: '单线',
       double: '双线',
       arrow: '宽箭头',
+      taper: '渐细箭头',
       pipe: '管道',
       wire: '条纹线',
       lined: '描边线',
@@ -119,5 +148,13 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
     endSize: '终点大小',
     startGap: '起点间距',
     endGap: '终点间距',
+    taperStart: '起点宽度',
+    taperEnd: '终点宽度',
+    follows: '拐角随图形移动',
+    bundle: '捆扎线条',
+    unbundle: '取消捆扎',
+    tie: '线束',
+    tieSpacing: '线条间距',
+    chooseTied: '选择束中的线',
   },
 };

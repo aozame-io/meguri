@@ -131,6 +131,22 @@ export function turnedInto(field: Field, kind: BlockKind): Field {
   return at(now, Math.max(0, now.length - (text.length - end)));
 }
 
+/** Enough of a block to know it by. */
+export const shortened = (text: string): string => {
+  const [line = ''] = text.replace(/^[\s#>*+-]+/u, '').split('\n');
+  return line.length > 30 ? `${line.slice(0, 30)}…` : line;
+};
+
+const BOX = /^((?:[ \t]|>)*(?:[-*+]|\d{1,9}[.)])[ \t]+\[)([ xX])(?=\][ \t])/gmu;
+/** The block with one of its boxes ticked, or no longer. */
+export function ticked(text: string, box: number): string {
+  let count = -1;
+  return text.replaceAll(BOX, (whole, before: string, sign: string) => {
+    count += 1;
+    return count === box ? `${before}${sign === ' ' ? 'x' : ' '}` : whole;
+  });
+}
+
 /**
  * The place in the text as it is written for one in the text as it is read: every letter that is read is found again,
  * one after the other, and the marks between them are passed.

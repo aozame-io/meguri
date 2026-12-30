@@ -14,7 +14,7 @@ export type FolderFile = {
   readonly handle: FileHandle;
 };
 type Look = {
-  /** Whether there is a drawing in it: most files of Markdown and SQL have none. */
+  /** Whether there is a drawing in it: most files of SQL have none. */
   readonly isDrawing: boolean;
   readonly picture: string | undefined;
 };
@@ -32,10 +32,8 @@ const TOLD = /\.(?:sql|mmd|mermaid|puml|plantuml|pu)$/iu;
 const isOurs = (name: string): boolean =>
   TOLD.test(name) || (formOf(name) !== undefined && !name.toLowerCase().endsWith('.xml'));
 /** What has to be in a file that is no drawing by its name alone. */
-const signOf = (name: string): RegExp | undefined => {
-  if (formOf(name) === 'md') return /^\s*(?:```|~~~)\s*mermaid/mu;
-  return /\.sql$/iu.test(name) ? /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu : undefined;
-};
+const signOf = (name: string): RegExp | undefined =>
+  /\.sql$/iu.test(name) ? /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu : undefined;
 
 type Level = readonly { readonly way: string; readonly folder: FolderHandle }[];
 async function filesOn(level: Level, depth: number): Promise<readonly FolderFile[]> {

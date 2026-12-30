@@ -11,6 +11,7 @@ import {
 import type { Line } from '../model';
 import { around as outersOf, cornersOn, type Family, type Placed } from '../shapes/place';
 import type { Walls } from './around';
+import { TIE } from './ties';
 
 /** A shape in the way, with the box around it as it stands. */
 type Obstacle = { readonly placed: Placed; readonly box: Box; readonly order: number };
@@ -49,7 +50,7 @@ export function obstaclesOf(family: Family, places: Iterable<Placed>): Obstacles
   const wide: Obstacle[] = [];
   // oxlint-disable-next-line no-restricted-syntax -- runs for every shape of the page during a drag
   for (const placed of places) {
-    if (OPEN.has(placed.shape.shape)) continue;
+    if (OPEN.has(placed.shape.shape) || placed.shape.shape === TIE) continue;
     const box = placed.rotation === 0 ? placed.box : boxAround(cornersOn(placed));
     if (box === undefined) continue;
     const one = { placed, box, order: all.length };

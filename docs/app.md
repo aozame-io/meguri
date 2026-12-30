@@ -62,8 +62,8 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 ## A folder of drawings
 
 In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
-computer, those in the folders within it, and the [files of Markdown](./editor.md#files-of-markdown) that have a Mermaid
-diagram. Each has a small picture. Press one to open it: “Save” writes to that file, as always.
+computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
+Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
 Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML. PlantUML is only read: what you make of it
 is a drawing of its own, saved as `.megu`.

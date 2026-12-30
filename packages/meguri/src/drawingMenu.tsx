@@ -36,6 +36,8 @@ export type DrawingProps = {
   onComment: (() => void) | undefined;
   /** The window with the drawings to begin with, when there is one. */
   templates: TemplateWindow | undefined;
+  /** Makes a text of a drawing that is still empty. */
+  onWrite: () => void;
   /** The window that finds an action by its name. */
   actions: ActionSearch;
   /** Shows the forms that the chosen shapes can have; nothing where they stay as the app gives them. */
@@ -87,7 +89,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
           aria-describedby={rest.readOnly ? undefined : helpId}
         />
         <BackToDrawing stage={stage} title={words.toDrawing} />
-        <StartHint stage={stage} words={words} templates={rest.templates} />
+        <StartHint stage={stage} words={words} templates={rest.templates} onWrite={rest.onWrite} />
       </ContextMenu>
       {pointing.told}
       {rest.actions.actionWindow}

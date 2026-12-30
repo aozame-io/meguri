@@ -21,12 +21,12 @@ function known(find: Find): readonly [by: string, isTurned?: boolean] | undefine
   const layout = find('childLayout');
   if (layout === 'treeLayout') return find('horizontalTree') === '0' ? ['tree'] : ['treeRight'];
   if (layout === 'flowLayout') {
-    const flow = new Map(Object.entries(FLOWS)).get(find('flowOrientation') ?? 'north') ?? [];
+    const flow = new Map(Object.entries(FLOWS)).get(find('flowOrientation') ?? 'east') ?? [];
     return [String(flow[0] ?? 'down'), flow[1] === true];
   }
   if (layout === 'circleLayout') return ['circle'];
   if (layout === 'organicLayout') return ['organic'];
-  return layout === 'radialTree' ? ['radial'] : undefined;
+  return undefined;
 }
 export function orderingOf(find: Find): Ordering | undefined {
   const [own, gap, turned] = find(OWN)?.split(' ') ?? [];
@@ -40,7 +40,6 @@ const THEIRS: Partial<Readonly<Record<OrderName, Record<string, string>>>> = {
   treeRight: { childLayout: 'treeLayout', horizontalTree: '1' },
   circle: { childLayout: 'circleLayout' },
   organic: { childLayout: 'organicLayout' },
-  radial: { childLayout: 'radialTree' },
 };
 export function orderingIn(ordering: Ordering | undefined): Record<string, string | undefined> {
   if (ordering === undefined) return {};
