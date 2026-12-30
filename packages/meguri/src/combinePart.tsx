@@ -26,6 +26,7 @@ export function CombinePart({ editor, commands, words }: PanelProps & { commands
   const made = commands.madeBy();
   if (made === undefined && !commands.canCombine()) return null;
   const title = made === undefined ? words.combine : words.madeOf;
+  const isBuilding = editor.state().tool === 'builder';
   const isShown = commands.pieced() !== undefined;
   return (
     <section className={s['part']} aria-label={title}>
@@ -61,15 +62,25 @@ export function CombinePart({ editor, commands, words }: PanelProps & { commands
         </div>
         <div className={s['tools']}>
           {made === undefined ? (
-            <Button size="s" onClick={() => commands.divideForms()}>
-              {words.divideForms}
-            </Button>
+            <>
+              <Button size="s" onClick={() => commands.divideForms()}>
+                {words.divideForms}
+              </Button>
+              <Button
+                size="s"
+                aria-pressed={isBuilding}
+                onClick={() => editor.set({ tool: isBuilding ? 'select' : 'builder' })}
+              >
+                {words.buildForms}
+              </Button>
+            </>
           ) : (
             <Button size="s" onClick={() => commands.takeApart()}>
               {words.takeApart}
             </Button>
           )}
         </div>
+        {isBuilding ? <Muted>{words.buildHow}</Muted> : null}
         <div role="status">{isEmpty ? <Muted>{words.nothingLeft}</Muted> : null}</div>
       </Fold>
     </section>

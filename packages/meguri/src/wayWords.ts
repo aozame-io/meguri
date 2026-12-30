@@ -9,6 +9,9 @@ export type WayWords = {
   eraser: string;
   eraserWidth: string;
   lasso: string;
+  bucket: string;
+  bucketColor: string;
+  bucketHow: string;
   /** What a screen reader calls a form that was drawn with it. */
   drawnForm: string;
   points: string;
@@ -46,6 +49,9 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     eraser: 'Eraser',
     eraserWidth: 'Width of the eraser',
     lasso: 'Lasso (choose by drawing around)',
+    bucket: 'Bucket',
+    bucketColor: 'Color to fill with',
+    bucketHow: 'Press a place that lines go all the way around.',
     drawnForm: 'Drawn shape',
     points: 'Points of the shape',
     editPoints: 'Edit points',
@@ -72,6 +78,9 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     eraser: '消しゴム',
     eraserWidth: '消しゴムの幅',
     lasso: '投げ縄（囲んで選ぶ）',
+    bucket: '面を塗る',
+    bucketColor: '塗る色',
+    bucketHow: '線で囲まれた所を押すと塗れます。',
     drawnForm: 'ペンで描いた図形',
     points: '図形の点',
     editPoints: '点を編集',
@@ -98,6 +107,9 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     eraser: '橡皮擦',
     eraserWidth: '橡皮擦的宽度',
     lasso: '套索（圈选）',
+    bucket: '填充区域',
+    bucketColor: '填充颜色',
+    bucketHow: '点按被线围起来的区域即可填充。',
     drawnForm: '用钢笔绘制的图形',
     points: '图形的点',
     editPoints: '编辑点',

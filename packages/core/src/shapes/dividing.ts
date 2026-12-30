@@ -27,6 +27,9 @@ function sizeOf(ring: Way): number {
     return sum + (a.x * b.y - b.x * a.y) / 2;
   }, 0);
 }
+/** How much room a closed form takes, without its holes. */
+export const roomOf = (way: Way): number =>
+  Math.abs(ringsOfWay(way).reduce((sum, ring) => sum + sizeOf(ring), 0));
 /** Each part of a form that lies apart from the others, with the holes in it. */
 export function apartOf(way: Way): Way[] {
   const rings = ringsOfWay(way).map((ring) => ({ ring, size: sizeOf(ring) }));
