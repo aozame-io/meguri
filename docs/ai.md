@@ -34,6 +34,9 @@ Now ask for what you want: “draw how an order goes through our services”, or
 
 The tool sends nothing anywhere: the whole drawing is in the link itself.
 
+With the file open in the [app](./app.md#when-another-program-changes-the-file) on the same computer, you see what the AI writes
+as it goes, and can change the drawing at the same time.
+
 ## A drawing is short to write
 
 The AI says what there is and what is joined. The places are found:

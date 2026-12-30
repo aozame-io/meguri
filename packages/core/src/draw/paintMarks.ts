@@ -4,6 +4,7 @@ import { mark, tidy, tidyPart, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { angleOf, GAP, inOrder, isPattern, SIZE, type Paint, type Stop } from '../paint';
 import { covering, longOf, middleOf } from '../paintPlaces';
+import { chance } from './chance';
 import { pictureFill } from './pictureFill';
 import { cutTo } from './pictureMarks';
 
@@ -122,15 +123,12 @@ function conic(paint: Paint, size: Size): Mark[] {
   });
 }
 
-/** A number from 0 to 1 as if by chance, but the same in every drawing. */
-function chance(row: number, column: number, which: number): number {
-  const value = Math.sin(row * 127.1 + column * 311.7 + which * 74.7) * 43_758.5453;
-  return value - Math.floor(value);
-}
+const inColor = (forms: readonly string[], stop: Stop | undefined): Mark =>
+  mark('path', { d: forms.join(''), fill: stop?.color, opacity: stop?.opacity });
 
 /** More signs than that slow the drawing down, and are too small to be seen. */
 const MOST = 4000;
-function pattern(paint: Paint, size: Size): Mark {
+function pattern(paint: Paint, size: Size): Mark[] {
   const { width, height } = size;
   const wide = Math.hypot(width, height);
   const isRows = paint.as === 'lines' || paint.as === 'grid';
@@ -153,18 +151,6 @@ function pattern(paint: Paint, size: Size): Mark {
             `M${text(x + at - half)} ${text(y + down)}${round}${text(2 * half)} 0${round}${text(-2 * half)} 0Z`,
         ),
       ),
-    grain: () =>
-      spots.flatMap((down, i) =>
-        spots.map((at, j) => {
-          const [right, below] = [chance(i, j, 1), chance(i, j, 2)];
-          return boxPath(
-            x + at + (right - 0.5) * gap - half,
-            y + down + (below - 0.5) * gap - half,
-            2 * half,
-            2 * half,
-          );
-        }),
-      ),
     checks: () =>
       spots.flatMap((down, i) =>
         spots
@@ -172,12 +158,21 @@ function pattern(paint: Paint, size: Size): Mark {
           .map((at) => boxPath(x + at - gap / 2, y + down - gap / 2, gap, gap)),
       ),
   };
-  const [first] = paint.stops;
-  return mark('path', {
-    d: (made[paint.as]?.() ?? []).join(''),
-    fill: first?.color,
-    opacity: first?.opacity,
-  });
+  if (paint.as !== 'grain') return [inColor(made[paint.as]?.() ?? [], paint.stops[0])];
+  const grains = spots.flatMap((down, i) =>
+    spots.map((at, j) => {
+      const [right, below] = [chance(i, j, 1), chance(i, j, 2)];
+      const place = [x + at + (right - 0.5) * gap - half, y + down + (below - 0.5) * gap - half];
+      const d = boxPath(place[0] ?? 0, place[1] ?? 0, 2 * half, 2 * half);
+      return { d, color: Math.floor(chance(i, j, 3) * paint.stops.length) };
+    }),
+  );
+  return paint.stops.map((stop, i) =>
+    inColor(
+      grains.filter(({ color }) => color === i).map(({ d }) => d),
+      stop,
+    ),
+  );
 }
 
 function marksOf(paint: Paint, size: Size, d: string): Mark[] {
@@ -187,7 +182,7 @@ function marksOf(paint: Paint, size: Size, d: string): Mark[] {
   if (paint.as === 'picture') return cutTo(d, pictureFill(paint, size));
   if (paint.as === 'radial') return cutTo(d, radial(paint, size));
   const middle = middleOf(isPattern(paint) ? { as: 'dots', stops: [] } : paint, size);
-  if (isPattern(paint)) return cutTo(d, turnedBy(angleOf(paint), middle, [pattern(paint, size)]));
+  if (isPattern(paint)) return cutTo(d, turnedBy(angleOf(paint), middle, pattern(paint, size)));
   if (paint.as === 'linear') return cutTo(d, linear(paint, size));
   return cutTo(
     d,

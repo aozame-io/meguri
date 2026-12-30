@@ -17,11 +17,13 @@ const turnsAtAll = ({ shape: { component } }: Main): boolean =>
   component?.set !== undefined && (component.press !== undefined || component.hover !== undefined);
 
 /** Components with variants on the page as copies of themselves: they do there what their copies do. */
-function asCopies(page: Page): Page {
+export function asCopies(page: Page, among?: ReadonlySet<string>): Page {
   const inside = withInner(
     familyOf(page.things),
     page.things.flatMap((thing) =>
-      thing.kind === 'shape' && thing.component?.set !== undefined ? [thing.id] : [],
+      thing.kind === 'shape' && thing.component?.set !== undefined && among?.has(thing.id) !== false
+        ? [thing.id]
+        : [],
     ),
   );
   if (inside.size === 0) return page;
@@ -48,12 +50,27 @@ export function hasTurns(diagram: Pages, page: Page): boolean {
 /** The parts of a drawing that count while it is tried. */
 export type Played = Pages & Partial<Pick<Diagram, 'styles' | 'kits'>>;
 
+/** What the copies of components become, by a press or under the pointer. */
+export function turnsIn(diagram: Played) {
+  const mains = new Map(mainsOf(diagram).map((main) => [main.shape.id, main]));
+  return {
+    mains,
+    originOf: originIn(diagram),
+    targetOf: (main: Main | undefined, by: Turn): Main | undefined => {
+      const component = main?.shape.component;
+      const to = mains.get(component?.[by] ?? '');
+      return component?.set !== undefined && to?.shape.component?.set === component.set
+        ? to
+        : undefined;
+    },
+  };
+}
+
 export function turningOf(diagram: Played, page: Page, measure: Measure) {
   const knownIn = (all: Played) => ({
     diagram: all,
     styles: all.styles ?? NO_STYLES,
-    mains: new Map(mainsOf(all).map((main) => [main.shape.id, main])),
-    originOf: originIn(all),
+    ...turnsIn(all),
   });
   const beginning = knownIn(diagram);
   /** With the values that the styles have by now. */
@@ -69,13 +86,7 @@ export function turningOf(diagram: Played, page: Page, measure: Measure) {
     const thing = familyOf(at.things).byId.get(id);
     return thing?.kind === 'shape' ? now.originOf(thing) : undefined;
   };
-  const targetOf = (main: Main | undefined, by: Turn): Main | undefined => {
-    const component = main?.shape.component;
-    const to = now.mains.get(component?.[by] ?? '');
-    return component?.set !== undefined && to?.shape.component?.set === component.set
-      ? to
-      : undefined;
-  };
+  const targetOf = (main: Main | undefined, by: Turn): Main | undefined => now.targetOf(main, by);
   /** The same step gives the same page: what is new on it would else have another id each time. */
   const made = new WeakMap<Page, Map<string, Page>>();
   const turned = (at: Page, id: string, to: Main | undefined): Page => {

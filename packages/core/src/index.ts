@@ -20,6 +20,7 @@ export { diagramFromText, type FromTextOptions } from './written/written';
 export { formNames } from './shapes/forms';
 export { checkFile, findingsIn, type Checked, type Finding } from './checking/check';
 export { type Change, changesFrom } from './comparing';
+export { mergedWith, type Merged } from './merging';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, OPENED_FILES, readDiagram, writeDiagram } from './file/open';
 export { writeMermaid, type MermaidOptions } from './file/mermaid';

@@ -127,6 +127,7 @@ export { DRAFT_PIN } from './editor/pins';
 export { darkOf } from './draw/dark';
 export { partsAt } from './editor/styles';
 export { type Change, type Difference } from './comparing';
+export type { RowChange } from './comparingTables';
 export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
 export { type Tell, TELLS } from './handover';
 export { ENTRANCES, pageAfter } from './entrance';
@@ -189,6 +190,7 @@ export { MOST_SHADE, SHADE } from './shade';
 export {
   EFFECT_KINDS,
   EFFECTS,
+  hasColor,
   MIXES,
   MOST_EFFECTS,
   soundEffects,

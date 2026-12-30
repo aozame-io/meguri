@@ -260,6 +260,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 把以前的状态传给 `earlier` 后，面板会列出此后新增、删除和更改的内容，并在图上突出显示。
 
+## diagrams-reading--changed-tables
+
+查看 AI 更改了数据库的哪些地方。每个表是一项，下面列出新增的列、删除的列，以及修改过的列以前和现在的样子。
+
 ## diagrams-reading--notes-to-build
 
 供开发者使用的图。角上的标记表示该画面可以开发；注释和图形之间的距离会保留在图上。
@@ -551,6 +555,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-design--pictures-as-paints
 
 叠加在图形上的图片：填满、显示全部、拉伸、转向、平铺，以及垫在渐变下面。
+
+## diagrams-design--seen-through
+
+模糊背后内容的卡片、模糊逐渐增强的卡片、玻璃透镜、粗糙的边缘和三种颜色的颗粒。最后一张卡片变成玻璃。
 
 ## diagrams-design--finer-letters
 
