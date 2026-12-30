@@ -81,13 +81,25 @@ await Promise.all([
 ]);
 await writeLicenses();
 
-const files = await Array.fromAsync(new Bun.Glob('{*,ja/*,zh/*}.html').scan({ cwd: DIST }));
+const built = (names: string): Promise<string[]> =>
+  Array.fromAsync(new Bun.Glob(names).scan({ cwd: DIST }));
+// `{*,ja/*}` のように `/` を `{ }` の中に書くと、Bun の Glob は何も見つけない
+const [files, translated, texts, tools] = await Promise.all([
+  built('*.html'),
+  built('{ja,zh}/*.html'),
+  built('*.txt'),
+  built(`${CLI_DIR}/*`),
+]);
+if (files.length === 0 || translated.length === 0)
+  throw new Error('ガイドのページが見つからず、リンクを確かめられない');
 const pages = new Map(
   await Promise.all(
-    files.map(async (file) => [file, await Bun.file(join(DIST, file)).text()] as const),
+    [...files, ...translated].map(
+      async (file) => [file, await Bun.file(join(DIST, file)).text()] as const,
+    ),
   ),
 );
-const dead = deadLinks(pages, { base: BASE, places: PLACES });
+const dead = deadLinks(pages, { base: BASE, places: PLACES, files: [...texts, ...tools] });
 dead.forEach((problem) => {
   console.error(problem);
 });

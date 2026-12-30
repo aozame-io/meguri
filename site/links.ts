@@ -15,6 +15,10 @@ export const slugify = (heading: string): string =>
 export const siteHref = (href: string): string | undefined =>
   href.startsWith(SITE) ? `/${href.slice(SITE.length)}` : undefined;
 
+/** `app.md` は `/install` で開く（config の `rewrites`）。VitePress はリンクのほうを読み替えない */
+export const pageHref = (href: string): string =>
+  href.replace(/^(\.\/)?app\.md(?=#|$)/u, 'install.md');
+
 /** 行の折り返しの前後が、漢字・かな（約物を含む）どうしか、どちらかが全角の約物 */
 const BETWEEN_CJK =
   /[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\u3000-\u303F\u30FC\uFF00-\uFFEF“”]\n[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\u3000-\u303F\u30FC\uFF00-\uFFEF“”]|[、。，；：（）「」]\n|\n[、。，；：（）「」]/u;
@@ -32,16 +36,17 @@ export function joinCjkLines(tokens: { type: string; content: string }[]): void 
 /** `?` のあと（カタログで開くストーリーなど）は見ない */
 const LINK = /<a [^>]*?href="([^"#?]*)(?:\?[^"#]*)?(?:#([^"]+))?"/gu;
 
-/** ガイドのページ（パス → HTML）にある、行き先の無いリンク。`places` は、ガイドのほかに指してよいフォルダ */
+/** ガイドのページ（パス → HTML）にある、行き先の無いリンク。`places` は、ガイドのほかに指してよいフォルダ。`files` は、そのまま受け取るファイル */
 export function deadLinks(
   pages: ReadonlyMap<string, string>,
-  { base, places }: { base: string; places: readonly string[] },
+  { base, places, files }: { base: string; places: readonly string[]; files: readonly string[] },
 ): string[] {
   const dead = Array.from(pages, ([page, html]) =>
     [...html.matchAll(LINK)].flatMap(([, path = '', hash]) => {
       if (/^[a-z]+:/iu.test(path)) return [];
       const from = path === '' ? page : posix.join(posix.dirname(page), path);
       const site = path.startsWith(base) ? path.slice(base.length) : from;
+      if (files.includes(site)) return [];
       const target = site.replace(/(?:(^|\/)|\.html)$/u, (_, dir?: string) =>
         dir === undefined ? '' : `${dir}index`,
       );
