@@ -6,7 +6,7 @@ React and Preact: shapes that are joined by lines, on one page or several, with 
 This is an early version: names and props can still change.
 
 ```sh
-bun add meguri@alpha @najimu/ui@0.2.0-alpha.9   # or npm i, pnpm add, yarn add
+bun add meguri@alpha @najimu/ui   # or npm i, pnpm add, yarn add
 ```
 
 Write `@alpha` on `meguri`, which has no other version yet. The editor works with this
