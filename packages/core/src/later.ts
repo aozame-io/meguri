@@ -17,3 +17,41 @@ export { withColumns, withSquares } from './editor/frameColumns';
 export { filmsFrom, leadsTo, leadTo, screensFrom } from './editor/leading';
 export { legendOf } from './editor/legend';
 export { valuedIn, worthOf } from './play/values';
+export {
+  changesOf,
+  columnName,
+  isFormula,
+  NO_CELLS,
+  spotName,
+  textAt,
+  trimmed,
+  widthOf,
+  withTexts,
+  type CellAxis,
+  type Changes,
+  type Span,
+  type Spot,
+} from './cells/cells';
+export {
+  bodyOf,
+  leftBy,
+  sorted,
+  summed,
+  TOTALS,
+  totalsFor,
+  type Filters,
+  type Total,
+} from './cells/arranging';
+export { amountIn, amountText } from './cells/amount';
+export { CARRIED_KIND, carriedIn } from './cells/carried';
+export { harmless } from './cells/csv';
+export {
+  copiedTo,
+  placeAfterAdding,
+  placeAfterRemoving,
+  withFreshLines,
+  withoutOldLines,
+} from './cells/formula';
+export { hasNumbers, withChart, withTable } from './cells/linking';
+export { isWrong } from './cells/values';
+export { worthsOf, type Worths } from './cells/worth';

@@ -2,11 +2,11 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { ThingId } from '../src/brands';
+import { columnName } from '../src/cells/cells';
 import { SAMPLE_CHART, type Chart } from '../src/chart';
 import { freshShape } from '../src/editor/newShapes';
 import { elementsOf, parseXml, textIn, type XmlElement } from '../src/file/xml';
 import { newDiagram, newPage, richOf, type Diagram, type Shape } from '../src/model';
-import { columnName } from '../src/pptx/workbook';
 import { readZip } from '../src/visio/zip';
 import { thingId } from './ids';
 import { deck, forest, painter, px } from './pptxDeck';

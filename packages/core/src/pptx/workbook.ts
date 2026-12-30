@@ -1,4 +1,5 @@
 /** The numbers of a chart as a workbook of Excel, which PowerPoint opens to edit them. */
+import { columnName } from '../cells/cells';
 import { chartCells, numberIn, type Chart } from '../chart';
 import { Package } from './package';
 import { x } from './parts';
@@ -7,10 +8,6 @@ import { Relations } from './sheet';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const KIND = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
 export const SHEET = 'Sheet1';
-
-/** `A`, `B`… `Z`, `AA`: the name of a column, counted from 0. */
-export const columnName = (at: number): string =>
-  (at < 26 ? '' : columnName(Math.floor(at / 26) - 1)) + String.fromCodePoint(65 + (at % 26));
 
 export function workbookOf(chart: Chart): Uint8Array {
   const pack = new Package();

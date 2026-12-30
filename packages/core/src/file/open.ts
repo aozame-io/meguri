@@ -1,6 +1,8 @@
-import { isGliffy, isLucid } from '../foreign/known';
 /** Opens and saves a drawing in any of the forms. */
-import type { Diagram, DiagramFormat, Thing } from '../model';
+import { sure, PageId } from '../brands';
+import { csvTextIn, isCsvName, readCells, writeCells } from '../cells/csv';
+import { isGliffy, isLucid } from '../foreign/known';
+import { newPage, type Diagram, type DiagramFormat, type Thing } from '../model';
 import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
@@ -12,6 +14,7 @@ import { writeFlow } from './flowWrite';
 import { isMarkdown, readMarkdown, writeMarkdown } from './markdown';
 import { withMeanings } from './meant';
 import { readMermaid } from './mermaid';
+import { TYPE } from './ownForm';
 import { isOwn, parseJson, readOwn } from './ownRead';
 import { writeOwn } from './ownWrite';
 import { readPlant } from './plant';
@@ -25,6 +28,7 @@ export const DIAGRAM_FILES = {
   drawio: { extension: '.drawio', type: 'application/vnd.jgraph.mxfile' },
   flow: { extension: '.flow.json', type: 'application/json' },
   md: { extension: '.md', type: 'text/markdown' },
+  csv: { extension: '.csv', type: 'text/csv' },
 } as const satisfies Record<DiagramFormat, { extension: string; type: string }>;
 
 /**
@@ -49,7 +53,8 @@ export const OPENED_FILES = {
   'application/vnd.visio': ['.vsd'],
   'application/vnd.ms-powerpoint': ['.ppt'],
   'application/gliffy+json': ['.gliffy'],
-  'text/csv': ['.csv'],
+  [DIAGRAM_FILES.csv.type]: [DIAGRAM_FILES.csv.extension],
+  'text/tab-separated-values': ['.tsv'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
   [DIAGRAM_FILES.md.type]: [DIAGRAM_FILES.md.extension, '.markdown'],
   'text/mdx': ['.mdx'],
@@ -103,6 +108,7 @@ const hasPlant = (thing: Thing): boolean =>
   thing.kind === 'shape' && thing.told?.text !== undefined && isPlant(thing.told.text);
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   const isNamed = /\.(?:mdx?|markdown)$/iu.test(name);
+  const isCsv = isCsvName(name);
   let text = source;
   if (typeof text !== 'string') {
     const bytes = new Uint8Array(await text.arrayBuffer());
@@ -118,13 +124,15 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
           isTooOld: true,
         },
       );
-    text = isNamed ? markdownOf(bytes) : await textOf(bytes);
+    text = isNamed ? markdownOf(bytes) : isCsv ? csvTextIn(bytes) : await textOf(bytes);
   }
   if (isNamed) return readMarkdown(text, /x$/iu.test(name));
   if (isLucid(text)) {
     const { readLucid } = await import('../foreign/lucid');
     return readLucid(text);
   }
+  // The app keeps more of it than a table when there is more: then it is a drawing of our own
+  if (isCsv && !(isOwn(text) && text.includes(OWN_SIGN))) return readCsvFile(text, name);
   if (isPlant(text)) {
     await loadPlant();
     return readPlant(text);
@@ -145,6 +153,20 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   return isFlow(file) ? readFlow(file) : withMeanings(readOwn(file));
 }
 
+const OWN_SIGN = `"type": "${TYPE}"`;
+/** Its one page has the same id each time, so that it stays in sight when the file changes. */
+function readCsvFile(text: string, name: string): Diagram {
+  const { cells, form } = readCells(text, name);
+  const title = name.replace(/\.[a-z]+$/iu, '');
+  const page = { ...newPage(title), id: sure(PageId, 'cells'), cells };
+  return { pages: [page], kept: undefined, format: 'csv', csv: form };
+}
+/** The table that is written: that of the page, or the first one that there is. */
+function writeCsvFile({ pages, csv }: Diagram): string {
+  const cells = pages.find((page) => page.cells !== undefined)?.cells;
+  return cells === undefined ? '' : writeCells(cells, csv);
+}
+
 const nameOf = (source: string | Blob): string =>
   typeof source === 'object' && 'name' in source && typeof source.name === 'string'
     ? source.name
@@ -154,6 +176,7 @@ const WRITERS: Readonly<Record<DiagramFormat, (diagram: Diagram) => string>> = {
   drawio: writeDrawio,
   flow: writeFlow,
   md: writeMarkdown,
+  csv: writeCsvFile,
 };
 /** The drawing as the text of a file: in the form it was opened from, and one that began here in our own. */
 export const writeDiagram = (diagram: Diagram, format: DiagramFormat = formatOf(diagram)): string =>

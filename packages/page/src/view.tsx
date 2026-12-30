@@ -6,6 +6,7 @@ import { Button, CopyButton, Link, Tool, UiProvider, ja, zhHans } from '@najimu/
 import { useEffect, useRef, useState } from '#jsx';
 
 import type { Told } from '../fill';
+import { CellsView } from './cellsView';
 import { Changes } from './changes';
 import { keepWith, type Kept } from './keeping';
 import { Talk } from './talk';
@@ -68,6 +69,7 @@ export function View({ language, words, told, diagram, earlier, kept, link }: Vi
       next.destroy();
     };
   }, [told, diagram, earlier, kept]);
+  const cells = stage?.editor.drawn().cells;
   const pages = diagram.pages.filter(({ id }) => stage !== undefined && id !== '');
   const changed = new Set((stage?.commands.changes() ?? []).map(({ page }) => page));
   return (
@@ -107,6 +109,13 @@ export function View({ language, words, told, diagram, earlier, kept, link }: Vi
             role="application"
             aria-label={told.name}
           />
+          {cells === undefined ? null : (
+            <CellsView
+              cells={cells}
+              label={stage?.editor.drawn().name ?? told.name}
+              more={words.moreRows}
+            />
+          )}
         </div>
         {stage === undefined || pages.length < 2 ? null : (
           <nav className={s['pages']} aria-label={words.pages}>

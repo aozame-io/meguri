@@ -1,4 +1,5 @@
 /** A chart as those of PowerPoint, with colors, letters and numbers that can be changed there. */
+import { columnName } from '../cells/cells';
 import { chartColor, type Chart } from '../chart';
 import { inkOn } from '../draw/chartPen';
 import { numberText } from '../draw/chartScale';
@@ -7,7 +8,7 @@ import type { TextLook } from '../model';
 import { themeStyle, type SlideTheme } from '../theme';
 import { typefaceOf } from './letters';
 import { colorOf, emu, filled, points, x } from './parts';
-import { columnName, SHEET } from './workbook';
+import { SHEET } from './workbook';
 
 export type ChartLook = {
   readonly theme: SlideTheme | undefined;

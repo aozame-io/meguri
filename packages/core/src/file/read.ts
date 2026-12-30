@@ -1,6 +1,7 @@
 /** Opens a `.drawio` file. Everything in it that we do not know is kept, and is written back. */
 import { newId } from '../id';
 import { newDiagram, type Diagram, type Page, type Thing } from '../model';
+import { cellsIn } from './cells';
 import { colorOf } from './color';
 import { commentsIn } from './comments';
 import { inflated } from './deflate';
@@ -46,6 +47,7 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
     id: pageId(page.attrs['id'] ?? newId(), 'the id of a page'),
     name: page.attrs['name'] ?? `Page-${String(at + 1)}`,
     folder: folderIn(things[0]?.kept?.around),
+    cells: cellsIn(things[0]?.kept?.around),
     things,
     grid: model.attrs['grid'] !== '0',
     gridSize: Math.max(1, numberOf(model.attrs['gridSize'], 10)),

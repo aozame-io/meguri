@@ -26,6 +26,8 @@ export type Words = {
   /** Before what was said against a decision. */
   readonly objection: string;
   readonly notRead: string;
+  /** Below a table that is longer than what is shown of it. */
+  readonly moreRows: (count: number) => string;
 };
 export type Language = 'en' | 'ja' | 'zh-Hans';
 
@@ -47,6 +49,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
     decisions: (count) => `Decisions and reasons (${String(count)})`,
     objection: 'Objection',
     notRead: 'This drawing could not be read.',
+    moreRows: (count) => `${String(count)} more rows. Open it in meguri to see them.`,
   },
   ja: {
     pages: 'ページ',
@@ -65,6 +68,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
     decisions: (count) => `決めたことと理由（${String(count)}）`,
     objection: '反対意見',
     notRead: 'この図を読み込めませんでした。',
+    moreRows: (count) => `ほかに ${String(count)} 行あります。meguri で開くと見られます。`,
   },
   'zh-Hans': {
     pages: '页面',
@@ -83,6 +87,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
     decisions: (count) => `决定与理由（${String(count)}）`,
     objection: '反对意见',
     notRead: '无法读取此图。',
+    moreRows: (count) => `还有 ${String(count)} 行。用 meguri 打开即可查看。`,
   },
 };
 

@@ -17,6 +17,7 @@ import { nameOfWay } from '../shapes/wayForm';
 import type { Direction } from '../written/sketch';
 import { isDataName } from './about';
 import { readBody } from './bodies';
+import { readCells } from './cells';
 import { readChart } from './charts';
 import { readArranged } from './columns';
 import { readComment } from './comments';
@@ -219,6 +220,7 @@ const page =
       id: need('id', pageId),
       name: need('name', string),
       folder: get('folder', readFolder, undefined),
+      cells: get('cells', readCells, undefined),
       things: need('things', list(thing(image, unplaced))),
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),

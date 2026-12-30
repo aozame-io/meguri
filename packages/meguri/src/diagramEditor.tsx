@@ -13,10 +13,10 @@ import { useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { BarHead } from './barHead';
+import { Cover } from './cover';
 import { cx } from './cx';
 import { DiagramBar } from './diagramBar';
 import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
-import { DocumentScreen } from './documentScreen';
 import { OPENED } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
@@ -165,7 +165,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
 
   const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
-  const { files, choose, write } = useFiles(
+  const { files, choose, write, tabulate } = useFiles(
     stage,
     { ...props, name, words },
     {
@@ -186,7 +186,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const added: OnAdded = (by) => makeWay(by, hostRef.current, panels, setPanels);
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
-  const hasPageBar = readOnly || view.isRead || !listsPages(panels, stage);
+  const hasPageBar = readOnly || view.isBehind || !listsPages(panels, stage);
   const bare = useBare(stage, hostRef);
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
@@ -194,8 +194,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
       className={cx(s['editor'], ...roomClasses(panels, isWriting), bare, className)}
       aria-label={label}
     >
-      <BarHead props={props} isShown={panels.narrow || view.isRead} />
-      {view.isRead ? null : (
+      <BarHead props={props} isShown={panels.narrow || view.isBehind} />
+      {view.isBehind ? null : (
         <DiagramBar
           {...files}
           barStart={props.barStart}
@@ -220,8 +220,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
       <FilePick inputRef={fileRef} accept={OPENED} onFiles={choose} />
       <FileNotice said={failed} words={words} onClose={() => setFailed(undefined)} />
       <HtmlLeft left={left} words={words} onClose={() => setLeft([])} />
-      {view.isRead && stage !== undefined ? (
-        <DocumentScreen
+      {view.isBehind && stage !== undefined ? (
+        <Cover
           {...files}
           stage={stage}
           words={words}
@@ -230,7 +230,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           view={view}
         />
       ) : null}
-      <div className={cx(s['body'], view.isRead && s['is-behind'])} inert={view.isRead}>
+      <div className={cx(s['body'], view.isBehind && s['is-behind'])} inert={view.isBehind}>
         {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
@@ -259,6 +259,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           tools={toolsOver(props, panels)}
           templates={readOnly ? undefined : templates}
           onWrite={write}
+          onTable={tabulate}
           actions={actions}
           onForms={forms.show}
           file={props.file}

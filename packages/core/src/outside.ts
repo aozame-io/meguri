@@ -26,6 +26,10 @@ export const MOST = {
   name: 100_000,
   /** The entries of a list, and the things in a drawing. */
   list: 2_000_000,
+  /** The cells of a table of texts, and its rows and columns. A browser cannot scroll much further than these rows reach. */
+  cells: 2_000_000,
+  rows: 500_000,
+  columns: 16_384,
   /** The files of a folder or an archive that is taken in as a whole, such as a catalog. */
   files: 50_000,
   /** The largest number: all whole ones up to there are exact. */

@@ -1,0 +1,287 @@
+/* A page that is a table, in place of the drawing. That stays behind it, with all that can be undone */
+.screen {
+  position: relative;
+  z-index: var(--najimu-layer-raised);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--najimu-surface);
+}
+
+.content {
+  display: flex;
+  flex: none;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+  padding: var(--najimu-space-2xs) var(--najimu-space-s);
+  border-block-end: 1px solid var(--najimu-border);
+}
+
+.name {
+  flex: none;
+  min-width: 3.5em;
+  font-size: var(--najimu-text-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--najimu-text-muted);
+  text-align: center;
+}
+
+.screen .content-field {
+  flex: 1;
+  max-width: none;
+  min-height: 0;
+  font-size: var(--najimu-text-s);
+  resize: none;
+}
+
+.place {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* stylelint-disable najimu/token-values -- the lines have heights in pixels (cellsPlaces.ts) that the letters have to fit into, and the layers count only in here */
+.scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: var(--najimu-text-s);
+  line-height: 18px;
+  cursor: cell;
+  user-select: none;
+  isolation: isolate;
+}
+
+.sheet {
+  position: relative;
+}
+
+/* The letters, the names of the columns and the fields of the filter stay in sight */
+.top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  background: var(--najimu-surface);
+  border-block-end: 1px solid var(--najimu-border);
+}
+
+.letters,
+.head,
+.filters {
+  position: relative;
+}
+
+.letters {
+  height: 24px;
+  cursor: default;
+  background: var(--najimu-bar-bg);
+}
+
+.letter {
+  position: absolute;
+  inset-block-start: 0;
+  box-sizing: border-box;
+  height: 24px;
+  line-height: 24px;
+  color: var(--najimu-text-muted);
+  text-align: center;
+  border-block-end: 1px solid var(--najimu-border);
+  border-inline-end: 1px solid var(--najimu-border);
+}
+
+/* Its end is pulled to make it wider */
+.letter::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -5px;
+  z-index: 1;
+  width: 10px;
+  cursor: col-resize;
+  content: "";
+}
+
+.is-in {
+  color: var(--najimu-text);
+  background: color-mix(in srgb, var(--najimu-accent) 16%, transparent);
+}
+
+.head {
+  height: 26px;
+  font-weight: var(--najimu-weight-bold);
+}
+
+.filters {
+  height: 32px;
+}
+
+.top .filter {
+  position: absolute;
+  inset-block-start: 2px;
+  min-width: 0;
+  height: 28px;
+  font-size: var(--najimu-text-s);
+}
+
+.rows {
+  position: relative;
+  background-image: linear-gradient(to top, var(--najimu-border) 1px, transparent 1px);
+}
+
+.line {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  pointer-events: none;
+  background: var(--najimu-border);
+}
+
+.row {
+  position: absolute;
+  inset-inline: 0;
+  height: 26px;
+}
+
+.number {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: block;
+  width: 52px;
+  height: 26px;
+  font-size: var(--najimu-text-s);
+  font-weight: var(--najimu-weight-normal);
+  font-variant-numeric: tabular-nums;
+  line-height: 25px;
+  color: var(--najimu-text-muted);
+  text-align: center;
+  cursor: default;
+  background: var(--najimu-bar-bg);
+  border-block-end: 1px solid var(--najimu-border);
+  border-inline-end: 1px solid var(--najimu-border);
+}
+
+.corner {
+  height: 24px;
+}
+
+.filters .number {
+  height: 32px;
+}
+
+.cell {
+  position: absolute;
+  inset-block-start: 0;
+  box-sizing: border-box;
+  height: 26px;
+  padding: var(--najimu-space-xs) 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.is-wrong {
+  color: var(--najimu-danger);
+}
+
+.veil {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--najimu-accent) 10%, transparent);
+  border: 1px solid var(--najimu-accent);
+}
+
+/* The cell that is written in. It takes no room, so that it can stand among the lines that stay in sight too */
+.writer {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.writer.is-head {
+  position: sticky;
+  z-index: 4;
+}
+
+.field {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: -1px;
+  box-sizing: border-box;
+  width: 0;
+  height: 0;
+  padding: 3px 7px;
+  overflow: hidden;
+  font: inherit;
+  line-height: 18px;
+  color: transparent;
+  white-space: pre;
+  caret-color: transparent;
+  resize: none;
+  outline: 0;
+  background: transparent;
+  border: 2px solid var(--najimu-accent);
+  border-radius: 0;
+}
+
+.field::selection {
+  color: transparent;
+  background: transparent;
+}
+
+/* What is written lies over all else */
+.writer.is-writing {
+  z-index: 4;
+}
+
+.is-writing .field {
+  overflow: auto;
+  color: var(--najimu-text);
+  pointer-events: auto;
+  cursor: text;
+  caret-color: auto;
+  background: var(--najimu-surface);
+  box-shadow: var(--najimu-shadow-m);
+}
+
+.is-writing .field::selection {
+  color: var(--najimu-text);
+  background: color-mix(in srgb, var(--najimu-accent) 30%, transparent);
+}
+
+/* stylelint-enable najimu/token-values */
+
+.none {
+  position: absolute;
+  inset-block-start: 6rem;
+  inset-inline: 0;
+  margin: 0;
+  color: var(--najimu-text-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.below {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-m);
+  justify-content: flex-end;
+  padding: var(--najimu-space-2xs) var(--najimu-space-s);
+  margin: 0;
+  font-size: var(--najimu-text-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--najimu-text-muted);
+  border-block-start: 1px solid var(--najimu-border);
+}

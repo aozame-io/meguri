@@ -42,6 +42,8 @@ export const ZH: Readonly<Record<string, string>> = {
   'From Markdown': 'Markdown 文档',
   'Diagram In Markdown': 'Markdown 中的图',
   'From Mdx': 'MDX 文档',
+  'From Csv': 'CSV 表格',
+  'Chart Of Table': '表格的图表',
   'Whole Document': '编辑整个文档',
   'Picture With Settings': '导出图片或 HTML',
   'Screens As Code': '把可操作的界面导出为 HTML、CSS、JS',

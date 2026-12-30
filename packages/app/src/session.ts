@@ -17,7 +17,7 @@ import {
   type Place,
 } from './disk';
 import { failureOf, isNamed, unsavedFor } from './failure';
-import { fileFor, namedAs, readAs, sameForm, savedName } from './format';
+import { fileFor, isMoreThanTable, namedAs, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
 import { openedIn } from './opened';
 import { outsideOf, UNTOUCHED } from './outside';
@@ -39,7 +39,8 @@ export function createSession(words: Words, shelf?: Shelf): Session {
   let state = stateOf(now, shelf === undefined ? false : undefined);
 
   const set = (next: Partial<State>): void => {
-    state = { ...state, ...next, edited: now !== saved, inFile: place !== undefined };
+    const isMore = isMoreThanTable(now);
+    state = { ...state, ...next, edited: now !== saved, inFile: place !== undefined, isMore };
     state = { ...state, current: slot?.isUsed() === true && !state.atList ? slot.id() : undefined };
     onState?.(state);
   };
@@ -226,7 +227,8 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       now = diagram;
       if (now !== saved) slot?.use();
       const name = namedAs(state.name, words.untitled, now);
-      if (state.edited !== (now !== saved) || state.name !== name) set({ name });
+      const isNew = state.name !== name || state.isMore !== isMoreThanTable(now);
+      if (state.edited !== (now !== saved) || isNew) set({ name });
       if (slot?.isUsed() !== true) return;
       clearTimeout(later);
       later = setTimeout(() => void keep(false), slot.pause());

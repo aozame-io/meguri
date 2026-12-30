@@ -1,9 +1,11 @@
+import { trimmed } from '../cells/cells';
 /**
  * Writes our own form: JSON with a line for each thing, so that Git shows what changed, and only what is not as usual.
  */
 import { nameFor } from '../id';
 import type { Kit } from '../kit';
 import type { Diagram, Page, Thing } from '../model';
+import { cellsText } from './cells';
 import { commentAs } from './comments';
 import { fontAs } from './fonts';
 import { kitAs } from './kits';
@@ -74,6 +76,8 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('math', page.math === true ? true : undefined),
       part('rules', page.rules?.map(ruleAs)),
       part('drawio', drawio),
+      page.cells &&
+        `"cells": ${cellsText({ ...page.cells, rows: trimmed(page.cells.rows) }, '      ')}`,
       `"things": [\n${things.join(',\n')}\n      ]`,
       comments.length === 0 ? undefined : `"comments": [\n${comments.join(',\n')}\n      ]`,
     ],

@@ -154,7 +154,13 @@ export function FormatPanel({
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
       <AskPart commands={commands} words={words} />
-      <ChartPart key={`chart ${ids.join(' ')}`} commands={commands} words={words} />
+      <ChartPart
+        key={`chart ${ids.join(' ')}`}
+        commands={commands}
+        words={words}
+        hasPage={(page) => editor.diagram().pages.some(({ id }) => id === page)}
+        onTable={(page) => editor.showPage(page)}
+      />
       <ArrangePart commands={commands} words={words} />
       {chosen.length < 2 ? null : (
         <SeveralPart

@@ -72,10 +72,34 @@
 }
 
 .room {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
   border-block-start: 1px solid var(--najimu-border);
+}
+
+/* A page that is a table lies over the drawing, which has nothing on that page */
+.cells {
+  position: absolute;
+  inset: 0;
+  padding: var(--najimu-space-m);
+  overflow: auto;
+  font-size: var(--najimu-text-s);
+  background: var(--najimu-surface);
+}
+
+.cells [data-head="true"] td {
+  font-weight: var(--najimu-weight-bold);
+}
+
+.cells [data-as="number"] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.cells [data-as="wrong"] {
+  color: var(--najimu-danger);
 }
 
 .pages {

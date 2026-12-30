@@ -48,7 +48,7 @@
 
 ## 打开文件夹
 
-在 Chrome 和 Edge 中，图表列表里的“打开文件夹”会带着小图列出电脑文件夹中的 `.megu`、`.drawio` 和 `*.flow.json` 文件，包括其中子文件夹里的文件，以及 [Markdown 和 MDX 文件](./editor.md#markdown-文件)。没有图的文档显示开头几行。按一下即可打开，按“保存”写回该文件。
+在 Chrome 和 Edge 中，图表列表里的“打开文件夹”会带着小图列出电脑文件夹中的 `.megu`、`.drawio` 和 `*.flow.json` 文件，包括其中子文件夹里的文件，以及 [Markdown 和 MDX 文件](./editor.md#markdown-文件)和[表格](./editor.md#表格与-csv-文件)（`.csv`、`.tsv`）。没有图的文档显示开头几行。按一下即可打开，按“保存”写回该文件。
 
 [SQL 和 Mermaid 文件](#sql-和-mermaid-文件)以及 PlantUML 文件也会列出。PlantUML 只读取，生成的图保存为 `.megu`。
 
@@ -88,6 +88,7 @@
 - “打开”也可以打开[页面流程图](./editor.md#页面流程图)（`*.flow.json`），保存后仍是 `*.flow.json`。
 - “打开”也可以打开 [Visio 文件](./editor.md#visio-文件)（`.vsdx`）、[PowerPoint 文件](./editor.md#powerpoint-文件)（`.pptx`）以及 [Gliffy 与 Lucidchart 文件](./editor.md#gliffy-与-lucidchart-文件)。它会保存为新的 `.megu` 或 `.drawio` 文件，原来的文件保持不变。PlantUML 文件（`.puml`）也一样。
 - “打开”也可以打开 [Markdown 文件](./editor.md#markdown-文件)（`.md`）。其中每个 Mermaid 图成为一个页面，保存时写回同一个文件。不保存位置和大小。
+- “打开”也可以打开[表格](./editor.md#表格与-csv-文件)（`.csv`、`.tsv`），保存时写回同一个文件。如果有图表等无法保存在其中的内容，应用会提示。
 - 如果打开之后其他程序更改了文件，应用会在覆盖之前询问。
 - 关闭有更改尚未保存到文件的窗口之前，会先询问。打开另一张图表或电脑突然停止时，这些更改也会保留在应用中：列表中该文件会标明“有未保存的更改”，按“保存”会写入同一个文件。再次打开该文件时，应用会询问是否继续编辑这些更改。
 - 从 SVG 或 PNG 打开的图会保存为单独的文件，原来的图片保持不变。

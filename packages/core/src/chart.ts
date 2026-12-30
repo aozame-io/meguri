@@ -1,11 +1,13 @@
 /** Charts: numbers in a table, drawn as columns, bars, lines or the parts of a circle. */
-import type { Color } from './brands';
+import type { Color, PageId } from './brands';
 
 export const CHART_KINDS = ['column', 'bar', 'line', 'pie'] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
 /** Nothing where a number is missing: that is not 0. */
 type ChartValue = number | undefined;
 export type ChartRow = { readonly label: string; readonly values: readonly ChartValue[] };
+/** The part of a table that a chart shows, such as `A1:C9` of that page. */
+export type ChartSource = { readonly page: PageId; readonly range: string };
 export type Chart = {
   readonly as: ChartKind;
   /** What is counted: a column of the table, and a color. The parts of a circle are those of the first one. */
@@ -17,6 +19,8 @@ export type Chart = {
   readonly numbers?: boolean | undefined;
   /** One for each series, or for each part of a circle. Those left out are the usual ones. */
   readonly colors?: readonly Color[] | undefined;
+  /** Where its numbers come from. They follow when those change. */
+  readonly from?: ChartSource | undefined;
 };
 
 /** The name of the form of a new one. */

@@ -62,6 +62,25 @@ Good forms: `rectangle`, `swimlane` (a box with a title that others lie in), `el
 
 A line: `from` and `to` are ids, or `{ "point": [x, y] }`. It has an arrow at its end and goes around shapes. When you want them: `text`, `start` and `end` (`none`, `classic`, `open`, `block`, `blockHollow`, `diamond`, `oval`, `ERone`, `ERmany`), `route` (`around`, `orthogonal`, `straight`), `leans` (`across`: it leaves and comes in at the sides, `down`: at the top and bottom), `look` as above.
 
+A page can be a table instead of a drawing. It has `cells`, and nothing in `things`:
+
+```json
+{
+  "id": "costs",
+  "name": "Costs",
+  "things": [],
+  "cells": {
+    "rows": [
+      ["Item", "Cost"],
+      ["Rent", "900"],
+      ["Sum", "=SUM(B2:B2)"]
+    ]
+  }
+}
+```
+
+Each cell is a text, also a number. The first row names the columns. A text that begins with `=` is a sum as in a spreadsheet. For a table alone, a `.csv` file is enough: the app opens and saves it.
+
 After `tidy` the lines are longer, since all of it is written out. Lines that you add may be short again.
 
 ## So that it can be read

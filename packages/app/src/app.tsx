@@ -161,6 +161,9 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           formOf(title) !== 'md' ? null : (
             <Notice onClose={() => setNoted(opened)}>{words.markdown}</Notice>
           )}
+          {opened !== noted && inFile && formOf(title) === 'csv' && state.isMore ? (
+            <Notice onClose={() => setNoted(opened)}>{words.onlyTable}</Notice>
+          ) : null}
           {atList && shelf !== undefined ? (
             <DrawingList
               entries={entries}

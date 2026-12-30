@@ -20,6 +20,8 @@ export type DocumentWords = {
   documentStart: string;
   /** On a drawing with nothing in it: a text takes its place. */
   documentNew: string;
+  /** There too: the page becomes a table of cells. */
+  newTable: string;
   documentMore: string;
   /** Goes from one change of the text to the one after it. */
   documentNext: string;
@@ -49,6 +51,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentEdit: (said) => `Edit: ${said}`,
     documentStart: 'Begin to write',
     documentNew: 'Write a document (Markdown)',
+    newTable: 'Make a table (rows and columns)',
     documentMore: 'Write on',
     documentNext: 'Next change',
     documentDraw: 'Edit the diagram',
@@ -83,6 +86,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentEdit: (said) => `直す: ${said}`,
     documentStart: '書き始める',
     documentNew: '文章を書く（Markdown）',
+    newTable: '表を作る（行と列）',
     documentMore: '続きを書く',
     documentNext: '次の変わった所',
     documentDraw: '図を編集',
@@ -117,6 +121,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentEdit: (said) => `修改：${said}`,
     documentStart: '开始书写',
     documentNew: '撰写文档（Markdown）',
+    newTable: '制作表格（行和列）',
     documentMore: '继续书写',
     documentNext: '下一处更改',
     documentDraw: '编辑图',
