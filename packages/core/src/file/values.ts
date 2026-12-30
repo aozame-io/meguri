@@ -19,7 +19,7 @@ import type { Box, Point } from '../canvas/geometry';
 import { isRaw, type Raw } from '../loose';
 import { isTooMuch, MOST, numberUpTo, textUpTo } from '../outside';
 import type { Sides } from '../stack';
-import { DiagramError } from './error';
+import { DiagramError, tooLarge } from './error';
 
 /** `at` is the place in the file, such as `pages[0].things[3].box`. */
 export type Read<T> = (value: unknown, at: string) => T;
@@ -35,7 +35,7 @@ function by<S extends GenericSchema>(schema: S, wanted: string): Read<InferOutpu
     if (found.success) return found.output;
     const [issue] = found.issues;
     if (!isTooMuch(issue)) throw wrong(at, wanted);
-    throw new DiagramError(`${at} is too large: ${issue.message}`, { isTooLarge: true });
+    throw tooLarge(`${at} is too large: ${issue.message}`);
   };
 }
 
@@ -67,8 +67,7 @@ export const list =
   <T>(read: Read<T>): Read<T[]> =>
   (value, at) => {
     if (!Array.isArray(value)) throw wrong(at, 'a list');
-    if (value.length > MOST.list)
-      throw new DiagramError(`${at} is too large`, { isTooLarge: true });
+    if (value.length > MOST.list) throw tooLarge(`${at} is too large`);
     return value.map((one: unknown, i) => read(one, `${at}[${String(i)}]`));
   };
 export const record =

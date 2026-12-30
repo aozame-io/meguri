@@ -9,7 +9,7 @@ import { newDiagram, type Diagram, type Page } from '../model';
 import { cornersOn } from '../shapes/place';
 import { isZip } from '../visio/zip';
 import { inflated } from './deflate';
-import { DiagramError } from './error';
+import { DiagramError, refuseTooLarge } from './error';
 import { numberOf } from './find';
 import { newShape } from './fresh';
 import { readDrawio } from './read';
@@ -75,6 +75,7 @@ async function shapeOf(entry: unknown, at: number): Promise<OwnShape | undefined
  * out; what is no library throws a `DiagramError`.
  */
 export async function readLibrary(source: string | Blob): Promise<OwnShape[]> {
+  refuseTooLarge(source);
   if (typeof source === 'string') return entriesIn(source);
   const bytes = new Uint8Array(await source.arrayBuffer());
   if (!isZip(bytes)) return entriesIn(new TextDecoder().decode(bytes));
