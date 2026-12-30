@@ -13,7 +13,6 @@ import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, VisuallyHidden, useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
-import { BareButton } from './bareView';
 import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
@@ -262,16 +261,13 @@ export function DiagramEditor(props: DiagramEditorProps) {
           onComment={commenting.write}
           onFailed={setFailed}
         />
-        <BareButton stage={stage} hostRef={hostRef} words={words} />
         <OverCanvas
           stage={stage}
+          hostRef={hostRef}
           words={words}
           searches={searches}
           mapped={mapped}
-          onSearchClose={() => {
-            setSearches(0);
-            hostRef.current?.focus({ preventScroll: true });
-          }}
+          onSearchClose={() => setSearches(0)}
         />
         {stage === undefined ? null : (
           <SidePanels
