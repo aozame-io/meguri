@@ -1,0 +1,15 @@
+{
+  "name": "@meguri-dev/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The tool with which an AI makes, checks and looks at drawings of meguri where there is no screen",
+  "license": "MIT",
+  "//": "npm にはまだ出さない。build.ts が 1 つの JavaScript にする（mise run build:cli → dist/cli/meguri.js）。Node でも Bun でも、ほかに何も入れずに動く",
+  "type": "module",
+  "devDependencies": {
+    "@meguri-dev/app": "workspace:*",
+    "@meguri-dev/aws-icons": "workspace:*",
+    "@meguri-dev/core": "workspace:*",
+    "@resvg/resvg-wasm": "2.6.2"
+  }
+}
