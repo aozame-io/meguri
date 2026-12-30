@@ -1,6 +1,6 @@
 /** Writes a Mermaid text with one statement in each line anew after its drawing was changed. All that still holds stays as somebody wrote it. */
 import { entriesOf, partsOf, type Entry } from './lineEntries';
-import type { Grammar } from './lineGrammar';
+import type { Grammar, Parts } from './lineGrammar';
 import { lineLooks } from './lineLooks';
 import { mendedNodes, nodeLines } from './lineNodes';
 import { parseLines } from './lineText';
@@ -43,7 +43,7 @@ export const rewriteLines =
       if (before === undefined || before.label === group.label) return;
       entries.forEach(({ statement }, i) => {
         if (statement.id !== id) return;
-        if (statement.kind === 'open') next.set(i, grammar.group(id, group));
+        if (statement.kind === 'open') next.set(i, grammar.group(id, group, partsOf(statement)));
         else if (statement.kind === 'node') next.set(i, undefined);
       });
     });
@@ -71,6 +71,7 @@ export const rewriteLines =
     const lay = (key: string, { from, to }: SaidEdge, group: string | undefined): void => {
       edges.push(key);
       laid.add(key);
+      if (grammar.hasFreeLines === true) return;
       name(from, group);
       name(to, group);
     };
@@ -93,6 +94,14 @@ export const rewriteLines =
         lay(key, edge, group);
       });
     };
+    /** How a shape that has moved to another group was told. */
+    const oldOf = (id: string): Parts | undefined => {
+      if (grammar.hasFreeLines !== true) return undefined;
+      const last = entries.findLast(
+        ({ statement: { kind, id: of } }) => kind === 'node' && of === id,
+      );
+      return last === undefined ? undefined : partsOf(last.statement);
+    };
     /** What is new in a group, or outside of all. */
     const append = (group: string | undefined, indent: string): void => {
       now.nodes.forEach((node, id) => {
@@ -104,7 +113,7 @@ export const rewriteLines =
         const isLeft =
           !anew.has(id) &&
           entries.some(({ statement }) => statement.kind === 'node' && statement.id === id);
-        (isLeft ? [grammar.bare(id)] : nodeLines(grammar, id, node)).forEach((text) =>
+        (isLeft ? [grammar.bare(id)] : nodeLines(grammar, id, node, oldOf(id))).forEach((text) =>
           line(indent, text),
         );
         anew.delete(id);
@@ -140,16 +149,16 @@ export const rewriteLines =
         const [edge, before] = [now.edges.get(key), was.edges.get(key)];
         if (edge === undefined || before === undefined) return undefined;
         const { from, to } = edge;
+        const isTurned = from !== before.from || to !== before.to;
         const isAway =
-          from !== before.from ||
-          to !== before.to ||
-          ![from, to].every((id) => isKept(id, group)) ||
+          (grammar.hasFreeLines !== true &&
+            (isTurned || ![from, to].every((id) => isKept(id, group)))) ||
           (grammar.homeOf !== undefined &&
             homeOf(edge) !== undefined &&
             homeOf(edge) !== entry.part);
         if (isAway) return undefined;
         lay(key, edge, group);
-        return isOther(edge, before, grammar.hasDashes)
+        return isTurned || isOther(edge, before, grammar.hasDashes)
           ? grammar.edge(edge, partsOf(statement), before)
           : raw;
       }

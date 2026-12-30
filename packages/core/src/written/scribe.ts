@@ -3,6 +3,9 @@ import { NO_THING, type ThingId } from '../brands';
 import type { Thing } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
+import { rewriteContexts } from './contextMoves';
+import { CONTEXT_HEADER, DYNAMIC } from './contexts';
+import { contextTongue } from './contextScribe';
 import { drawnBy, type Drawn, type Names, type Tongue } from './drawn';
 import { ENTITY_GRAMMAR, ENTITY_TONGUE } from './entityScribe';
 import { namedGroups, rewriteFlow } from './flowScribe';
@@ -54,6 +57,8 @@ const SCRIBES: readonly Scribe[] = [
     rewrite: rewriteLines(STATE_GRAMMAR),
     isAnew: true,
   },
+  { header: DYNAMIC, tongue: contextTongue(true), rewrite: rewriteContexts, isAnew: true },
+  { header: CONTEXT_HEADER, tongue: contextTongue(false), rewrite: rewriteContexts, isAnew: true },
 ];
 
 const GANTT = /^gantt\b/iu;

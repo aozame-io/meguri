@@ -184,7 +184,7 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
   changes: words, spaces, line ends and other code blocks.
 - Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from a sequence, state, class or entity relationship diagram, from a mind map or from a Gantt chart, is not saved either.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram, from a mind map, from a Gantt chart or from a C4 diagram, is not saved either.
 - A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
@@ -392,7 +392,7 @@ A page with nothing on it shows a button for this too, until the first shape is 
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
-  relationship diagram, a sequence diagram, a mind map or a Gantt chart
+  relationship diagram, a sequence diagram, a mind map, a Gantt chart or a C4 diagram
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
   The C4 model (`Person`, `Container`, `Rel` …) and the first kind of activity diagram (`(*) --> "Step"`) are read as well.
@@ -468,6 +468,10 @@ sizes and shadows, stays in the drawing.
   is written in those. Tasks that wait for it (`after`) go with it. Drag it up or down to put it in another row or section.
   The arrow keys move it by a day or a row. A copy of a bar, or a new rectangle in the group of the chart, is a new task.
   Days without work (`excludes`) are gray, and are not counted. Colors stay in the drawing.
+- In a C4 diagram, a box says its name, then what it is and what it is made with (`[Container: Go]`), then what it does. Change any
+  of them, or drag the box or a whole boundary to another boundary. A new shape is a `System`, or a `Person` when it looks like one,
+  until you write such a second line in it. Colors get an `UpdateElementStyle` or `UpdateRelStyle`; those of boundaries stay in the
+  drawing.
 
 SQL goes both ways too. Tables, columns, types, keys, defaults, indexes, references and descriptions that you change in the
 drawing are changed in the SQL, and a new name also changes in the statements that use it. The rest of the SQL stays as

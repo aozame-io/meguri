@@ -38,6 +38,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'From Drawio': '从 .drawio 打开的图',
   'From Plant Uml': '从 PlantUML 打开的图',
   'From Gantt': '甘特图',
+  'From C 4': 'C4 图',
   'From Markdown': 'Markdown 文档',
   'Diagram In Markdown': 'Markdown 中的图',
   'From Mdx': 'MDX 文档',
