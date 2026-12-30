@@ -21,7 +21,7 @@ const en: FolderWords = {
   notFound: 'No drawing has this in its name or its text.',
   openFolder: 'Open a folder',
   aboutFolder:
-    'Shows the drawings in a folder on your computer here, and files of Markdown, Mermaid and SQL that a drawing can be made of.',
+    'Shows the drawings in a folder on your computer here, and files of Markdown and MDX, and Mermaid and SQL that a drawing can be made of.',
   otherFolder: 'Open another',
   closeFolder: 'Close the folder',
   unlockFolder: 'Show the drawings',
@@ -35,7 +35,7 @@ const ja: FolderWords = {
   notFound: '名前にも中の文字にも、当てはまる図はありません。',
   openFolder: 'フォルダーを開く',
   aboutFolder:
-    'パソコンのフォルダーにある図と、図にできる Markdown、Mermaid、SQL のファイルを、ここに並べます。',
+    'パソコンのフォルダーにある図と Markdown・MDX の文章、図にできる Mermaid と SQL のファイルを、ここに並べます。',
   otherFolder: 'ほかのフォルダー',
   closeFolder: 'フォルダーを閉じる',
   unlockFolder: '図を表示',
@@ -48,7 +48,8 @@ const zh: FolderWords = {
   seek: '按名称或图中文字查找',
   notFound: '没有名称或文字匹配的图表。',
   openFolder: '打开文件夹',
-  aboutFolder: '在这里列出电脑文件夹中的图表，以及可以生成图的 Markdown、Mermaid 和 SQL 文件。',
+  aboutFolder:
+    '在这里列出电脑文件夹中的图表、Markdown 和 MDX 文档，以及可以生成图的 Mermaid 和 SQL 文件。',
   otherFolder: '其他文件夹',
   closeFolder: '关闭文件夹',
   unlockFolder: '显示图表',

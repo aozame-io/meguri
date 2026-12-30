@@ -17,7 +17,7 @@ import {
   type Place,
 } from './disk';
 import { failureOf, isNamed, unsavedFor } from './failure';
-import { fileFor, readAs, sameForm, savedName } from './format';
+import { fileFor, namedAs, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
 import { openedIn } from './opened';
 import { outsideOf, UNTOUCHED } from './outside';
@@ -143,13 +143,10 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     }
   };
   /** From the list. The file itself is read when the app has nothing more than that. */
-  const openEntry = async (entry: Entry): Promise<void> => {
+  const openEntry = (entry: Entry): Promise<void> => {
     const { place: at, unsaved } = entry;
-    if (at === undefined || unsaved) {
-      await showKept(entry);
-      return;
-    }
-    await openFrom(async () => {
+    if (at === undefined || unsaved) return showKept(entry);
+    return openFrom(async () => {
       try {
         // After a new start the browser asks the reader again
         return (await allowed(at.handle)) ? await readHandle(at.handle) : undefined;
@@ -228,7 +225,8 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     edit(diagram) {
       now = diagram;
       if (now !== saved) slot?.use();
-      if (state.edited !== (now !== saved)) set({});
+      const name = namedAs(state.name, words.untitled, now);
+      if (state.edited !== (now !== saved) || state.name !== name) set({ name });
       if (slot?.isUsed() !== true) return;
       clearTimeout(later);
       later = setTimeout(() => void keep(false), slot.pause());
