@@ -3,13 +3,29 @@
 import type { Commands } from '@meguri-dev/core';
 
 import { useLayoutEffect, useRef, useState } from '#jsx';
-import { Button, Muted, TextArea, TextField } from '#najimu-ui';
+import { Button, Choice, Muted, TextArea, TextField } from '#najimu-ui';
 
 import { valueOf, type FieldEvent } from './events';
 import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
 
 import s from './panel.module.css';
+
+/** Whether all that is chosen has a label with a number. */
+export function NumberedChoice({
+  commands,
+  words,
+}: Pick<PanelProps, 'words'> & { commands: Commands }) {
+  return (
+    <Choice
+      type="checkbox"
+      checked={commands.hasNumbers()}
+      onChange={(on: boolean) => commands.putNumbers(on)}
+    >
+      {words.numbered}
+    </Choice>
+  );
+}
 
 /** One text for all that is chosen, and names that are counted. */
 export function SeveralPart({ editor, commands, words }: PanelProps & { commands: Commands }) {
@@ -24,6 +40,7 @@ export function SeveralPart({ editor, commands, words }: PanelProps & { commands
   return (
     <section className={s['part']} aria-label={words.several}>
       <Fold editor={editor} title={words.several} isSet={false}>
+        <NumberedChoice commands={commands} words={words} />
         <label ref={ref} className={s['row']}>
           <span className={s['name']}>{words.textOfAll}</span>
           <TextArea

@@ -29,9 +29,7 @@ export function OverCanvas({ stage, words, searches, onSearchClose, mapped }: Ov
   const isTyping = stage?.editor.state().typing !== undefined;
   return (
     <div className={s['over-canvas']}>
-      {isTyping && words.offers?.only === undefined ? (
-        <LettersBar stage={stage} words={words} />
-      ) : null}
+      {isTyping ? <LettersBar stage={stage} words={words} /> : null}
       {searches > 0 && stage !== undefined ? (
         <SearchBar asked={searches} stage={stage} words={words} onClose={onSearchClose} />
       ) : null}

@@ -464,10 +464,6 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、文档）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
 
-## diagrams-shapes--only-tables
-
-加上 `only="database"` 后，只能绘制表，并且只显示 ER 图所需的功能。用按钮添加表；双击列会转到面板中的输入栏；把表旁边的箭头拖到另一个表上，那个表就会引用它。
-
 ## diagrams-shapes--relation-of-tables
 
 两张表之间的连线，设置的是含义而不是外观：哪一列引用哪张表、一行可以对应多少行，以及删除被引用的行时怎么办。连线两端的符号会随之改变。
@@ -482,7 +478,7 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-shapes--sql-of-drawn-tables
 
-手绘的表也可以有自己的 SQL：点按上方的“用 SQL 编辑”，再点按“把表转为 SQL”。没有设置 `only` 时，请使用“文件”菜单中的“用文本编辑”。之后添加的表无论位于何处，都会写入 SQL。
+手绘的表也可以有自己的 SQL：打开“文件”菜单中的“用文本编辑”，再点按“把表转为 SQL”。之后添加的表无论位于何处，都会写入 SQL。
 
 ## diagrams-shapes--tables-and-sql
 
@@ -507,6 +503,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-shapes--aws-in-files
 
 在 draw.io 中绘制的 AWS 架构图。AWS 的图标显示为官方徽标。改成红色的 Lambda 和没有对应徽标的 QuickSight 仍使用 meguri 的图案。
+
+## diagrams-shapes--numbers-on-shapes
+
+可以给图形和线加上自动计数的编号标签，在说明文字中就能用编号来指代。选中两个图形后，用按钮可以交换它们的位置。
 
 ## diagrams-shapes--all-forms
 

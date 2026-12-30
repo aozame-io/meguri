@@ -18,6 +18,7 @@ import { blurredWhole, withEffects } from './effectMarks';
 import { fadedWords } from './fading';
 import { gradientId, gradientMark, shineMarks } from './gradient';
 import { laneMarks } from './laneMarks';
+import { numberMarks } from './numberMarks';
 import { paintMarks } from './paintMarks';
 import { pictureMarks } from './pictureMarks';
 import { shadowMarks, withShadow } from './shadow';
@@ -185,6 +186,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
       boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
       look.fade,
     ),
+    ...numberMarks(said, { x: 0, y: 0 }, false, measure),
   ];
   const made = mark(
     'g',
