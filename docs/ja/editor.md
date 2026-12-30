@@ -1435,7 +1435,7 @@ docs/login.megu, page "Login" id=p1
 - line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
 ```
 
-何も選んでいなければ、ページ全体を指します。図の文字を書いている途中なら、選んでいる言葉も入ります。図のファイルの場所は `file` でエディターに渡します。コードからは、`@meguri-dev/core` の `pointTo` で同じ文を作れます。`openComments` は、解決していないコメントを一覧にします。
+何も選んでいなければ、ページ全体を指します。Mermaid、SQL、Markdown のファイルには id が無いので、`key=users/id` のように、文の中での名前で指します。図の文字を書いている途中なら、選んでいる言葉も入ります。図のファイルの場所は `file` でエディターに渡します。コードからは、`@meguri-dev/core` の `pointTo` で同じ文を作れます。`openComments` は、解決していないコメントを一覧にします。
 
 ## コメント
 

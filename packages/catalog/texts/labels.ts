@@ -70,6 +70,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Link Actions': 'リンクの動作',
     'Link Steps': '順に動くリンク',
     Tags: 'タグ',
+    'Pointing For An Ai': 'AIに指す',
     Presenting: '発表',
     Containers: 'コンテナー',
     'Read Only': '見せるだけ',
