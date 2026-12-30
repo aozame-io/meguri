@@ -7,7 +7,7 @@ import { LayersIcon } from '#icons';
 import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { AroundItems } from './aroundItems';
-import { keysOf } from './keyNames';
+import { keysOnceOn } from './keyNames';
 import type { DiagramWords } from './words';
 
 type ArrangeMenuProps = { stage: Stage | undefined; words: DiagramWords };
@@ -20,31 +20,35 @@ export function ArrangeMenu({ stage, words }: ArrangeMenuProps) {
     <Menu label={words.arrange} icon={<LayersIcon />}>
       <MenuItem
         title={words.toFront}
-        {...keysOf('toFront')}
+        {...keysOnceOn(stage, 'toFront')}
         disabled={nothing}
         onClick={() => commands?.arrange('front')}
       />
       <MenuItem
         title={words.forward}
-        {...keysOf('forward')}
+        {...keysOnceOn(stage, 'forward')}
         disabled={nothing}
         onClick={() => commands?.arrange('forward')}
       />
       <MenuItem
         title={words.backward}
-        {...keysOf('backward')}
+        {...keysOnceOn(stage, 'backward')}
         disabled={nothing}
         onClick={() => commands?.arrange('backward')}
       />
       <MenuItem
         title={words.toBack}
-        {...keysOf('toBack')}
+        {...keysOnceOn(stage, 'toBack')}
         disabled={nothing}
         onClick={() => commands?.arrange('back')}
       />
       {nothing && commands?.hasLocked() !== true ? null : <MenuSeparator />}
       {count < 2 ? null : (
-        <MenuItem title={words.group} {...keysOf('group')} onClick={() => commands?.group()} />
+        <MenuItem
+          title={words.group}
+          {...keysOnceOn(stage, 'group')}
+          onClick={() => commands?.group()}
+        />
       )}
       {commands?.canMask() === true ? (
         <MenuItem title={words.mask} onClick={() => commands.mask()} />
@@ -56,12 +60,16 @@ export function ArrangeMenu({ stage, words }: ArrangeMenuProps) {
       {commands?.canMakeComponent() === true ? (
         <MenuItem
           title={words.makeComponent}
-          {...keysOf('makeComponent')}
+          {...keysOnceOn(stage, 'makeComponent')}
           onClick={() => commands.makeComponent()}
         />
       ) : null}
       {commands?.hasGroup() === true ? (
-        <MenuItem title={words.ungroup} {...keysOf('ungroup')} onClick={() => commands.ungroup()} />
+        <MenuItem
+          title={words.ungroup}
+          {...keysOnceOn(stage, 'ungroup')}
+          onClick={() => commands.ungroup()}
+        />
       ) : null}
       {nothing ? null : (
         <>
@@ -70,7 +78,7 @@ export function ArrangeMenu({ stage, words }: ArrangeMenuProps) {
           <MenuItem title={words.scaleWith} onClick={() => commands?.scaleWith(true)} />
           <MenuItem
             title={words.copyLook}
-            {...keysOf('copyLook')}
+            {...keysOnceOn(stage, 'copyLook')}
             onClick={() => commands?.copyLook()}
           />
         </>
@@ -78,12 +86,16 @@ export function ArrangeMenu({ stage, words }: ArrangeMenuProps) {
       {!nothing && commands?.hasLook() === true ? (
         <MenuItem
           title={words.pasteLook}
-          {...keysOf('pasteLook')}
+          {...keysOnceOn(stage, 'pasteLook')}
           onClick={() => commands.pasteLook()}
         />
       ) : null}
       {nothing ? null : (
-        <MenuItem title={words.lock} {...keysOf('lock')} onClick={() => commands?.lock()} />
+        <MenuItem
+          title={words.lock}
+          {...keysOnceOn(stage, 'lock')}
+          onClick={() => commands?.lock()}
+        />
       )}
       {commands?.hasLocked() === true ? (
         <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />

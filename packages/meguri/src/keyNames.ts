@@ -63,3 +63,9 @@ export function written(keys: string, onMac: boolean): string {
 /** The shortcut of an item of a menu. */
 export const keysOf = (action: keyof typeof KEYS): { keys?: string } =>
   isByFinger() ? {} : { keys: written(KEYS[action], isMac()) };
+/**
+ * The same for what is drawn before there is a stage. Until then it is as on a server, which knows neither the computer
+ * nor its pointer: React goes on with the HTML of a server only when the first drawing is the same.
+ */
+export const keysOnceOn = (stage: object | undefined, action: Parameters<typeof keysOf>[0]) =>
+  stage === undefined ? {} : keysOf(action);

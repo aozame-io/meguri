@@ -21,7 +21,7 @@ import type { DocumentWindowProps } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
 import type { DrawnDocumentProps } from './drawnDocument';
 import { drawnPages } from './drawnPages';
-import { keysOf } from './keyNames';
+import { keysOnceOn } from './keyNames';
 import { later } from './later';
 import { PictureWindow, type Pictured } from './pictureWindow';
 import { presented, type Presented } from './presented';
@@ -128,7 +128,7 @@ export function FileMenu(props: FileMenuProps) {
       <Menu label={words.file} icon={<FileIcon />}>
         {readOnly ? null : <MenuItem title={words.open} onClick={props.onOpen} />}
         {onSave === undefined || readOnly ? null : (
-          <MenuItem title={words.save} {...keysOf('save')} onClick={onSave} />
+          <MenuItem title={words.save} {...keysOnceOn(stage, 'save')} onClick={onSave} />
         )}
         {props.fileItems?.map(({ title, onClick }) => (
           <MenuItem key={title} title={title} onClick={onClick} />

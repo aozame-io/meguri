@@ -18,7 +18,10 @@ test('the package is drawn on a server without a page, and the rest of it runs t
     import { createElement } from 'react';
     import { DiagramEditor, drawSvg, readDrawio, writeDrawio } from 'meguri/react';
     const drawing = await readDrawio(await Bun.file('sample.drawio').text());
-    console.log(renderToString(createElement(DiagramEditor, { label: 'On a server', defaultDiagram: drawing })).includes('On a server'));
+    const html = renderToString(createElement(DiagramEditor, { label: 'On a server', defaultDiagram: drawing, onSave() {} }));
+    console.log(html.includes('On a server'));
+    // A Mac writes keys in another way than a server that does not know it, and React would begin anew there
+    console.log(html.match(/>(?:(?:Ctrl|Alt|Shift)[+])+[^<>]+</gu));
     console.log(drawSvg(drawing).startsWith('<svg'), writeDrawio(drawing).startsWith('<mxfile'));`;
   await Bun.write(join(app.dir, 'server.ts'), script);
   const run = Bun.spawn([process.execPath, 'server.ts'], {
@@ -31,7 +34,7 @@ test('the package is drawn on a server without a page, and the rest of it runs t
     new Response(run.stderr).text(),
   ]);
   expect(err).toBe('');
-  expect(out).toBe('true\ntrue true\n');
+  expect(out).toBe('true\nnull\ntrue true\n');
 });
 
 /** The scripts of an app that shows the editor. */
