@@ -1,6 +1,7 @@
 import { isGliffy, isLucid } from '../foreign/known';
 /** Opens and saves a drawing in any of the forms. */
-import type { Diagram, DiagramFormat, Thing } from '../model';
+import type { Diagram, DiagramFormat } from '../model';
+import { loadLate, mayHaveLate } from '../more/later';
 import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
@@ -96,11 +97,13 @@ export async function readDiagram(
   if (diagram.pages.reduce((sum, { things }) => sum + things.length, 0) > MOST.list)
     throw tooLarge('too many things in the drawing');
   // It can be asked for the text of a group as soon as it is there
-  if (diagram.pages.some(({ things }) => things.some(hasPlant))) await loadPlant();
+  const told = diagram.pages.flatMap(({ things }) =>
+    things.flatMap((thing) => (thing.kind === 'shape' ? (thing.told?.text ?? []) : [])),
+  );
+  if (told.some(isPlant)) await loadPlant();
+  if (told.some(mayHaveLate)) await loadLate();
   return diagram;
 }
-const hasPlant = (thing: Thing): boolean =>
-  thing.kind === 'shape' && thing.told?.text !== undefined && isPlant(thing.told.text);
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   const isNamed = /\.(?:mdx?|markdown)$/iu.test(name);
   let text = source;
@@ -120,6 +123,7 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
       );
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
+  if (mayHaveLate(text)) await loadLate();
   if (isNamed) return readMarkdown(text, /x$/iu.test(name));
   if (isLucid(text)) {
     const { readLucid } = await import('../foreign/lucid');

@@ -1,6 +1,7 @@
 /** A text that tells a diagram, made into one that can be edited. */
 import { DiagramError } from '../file/error';
 import type { Thing } from '../model';
+import { isLate, lateThings } from '../more/later';
 import { plantThings } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { readClasses } from './classes';
@@ -44,7 +45,9 @@ const unfenced = (text: string): string =>
 
 const readerOf = (clean: string): Drawing | undefined => {
   const start = bare(clean).trimStart();
-  return MERMAID.find(([header]) => header.test(start))?.[1];
+  return (
+    MERMAID.find(([header]) => header.test(start))?.[1] ?? (isLate(start) ? lateThings : undefined)
+  );
 };
 /** Whether a text begins as one of the diagrams of Mermaid that are known here. */
 export const isMermaid = (text: string): boolean => readerOf(unfenced(text)) !== undefined;

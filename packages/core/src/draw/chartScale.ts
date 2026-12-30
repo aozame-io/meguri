@@ -6,8 +6,9 @@ const WRITTEN = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
 export const numberText = (value: number): string => WRITTEN.format(value);
 
 const sum = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
-/** How far the numbers of a chart go. 0 is always among them, so that lengths can be compared. */
-export function rangeOf({ rows, stacked, as }: Chart): readonly [number, number] {
+/** How far the numbers of a chart go. 0 is always among them, so that lengths can be compared, unless the chart says it. */
+export function rangeOf({ rows, stacked, as, range }: Chart): readonly [number, number] {
+  if (range !== undefined) return range;
   const isStacked = stacked === true && as !== 'line';
   const ends = rows.flatMap(({ values }) => {
     const known = values.filter((value) => value !== undefined);

@@ -2,6 +2,8 @@
 import { NO_THING } from '../brands';
 import type { Measure } from '../draw/text';
 import { newPage, type Diagram } from '../model';
+import { LATE } from '../more/kinds';
+import { keepLate } from '../more/later';
 import { keepPlant } from '../plant/later';
 import { plantThings } from '../plant/plant';
 import { writtenThings } from './written';
@@ -18,6 +20,7 @@ export type FromTextOptions = {
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {
   keepPlant(plantThings);
+  keepLate(LATE);
   const page = newPage(options.name ?? 'Page-1');
   const things = writtenThings(text, {
     layer: page.things[0]?.id ?? NO_THING,

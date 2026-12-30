@@ -5,6 +5,7 @@ import { DiagramError } from '../file/error';
 import { routeFor } from '../file/fresh';
 import { newId } from '../id';
 import type { Page, Shape, Thing } from '../model';
+import { loadLate } from '../more/later';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { around, familyOf } from '../shapes/place';
@@ -37,6 +38,7 @@ type TellingOptions = {
 export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: TellingOptions) {
   // A text can be typed or pasted from now on
   void loadPlant();
+  void loadLate();
   const way = (): Way => ({ route: routeFor(editor.diagram()), measure: editor.measure });
   /** The text of a group as the page has it now, and the page where all that it is about has its keys. */
   type Now = { readonly page: Page; readonly group: Shape };
