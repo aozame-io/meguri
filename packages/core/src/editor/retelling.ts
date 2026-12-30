@@ -4,7 +4,7 @@ import { mixedRow, mixedTitle } from '../database/row';
 import type { Measure } from '../draw/text';
 import { plain, richOf, type Line, type Page, type Shape, type Thing } from '../model';
 import { familyOf, withInner } from '../shapes/place';
-import { colorsOf, inSoft } from '../soft';
+import { colorsOf, inPlain, inSoft, isSoft } from '../soft';
 import { keyedThings } from '../written/keys';
 import { isInOrder, isScribed, placesAll, tellsEntities, waysIn } from '../written/scribe';
 import { tellsDrizzle, tellsTables } from '../written/written';
@@ -157,17 +157,21 @@ export function retold(
     isMoved([...onPage.values()], then);
   const areLaidOut = isHeld || placesAll(text) || isLaidOut(now, before);
   const laid = isHeld ? inPlace(now, before, known) : now;
-  // What is new looks as the others do
-  const fresh = colorsOf(page.things) === 'soft' ? inSoft(laid) : laid;
-  const next = laid.map((thing, i) => {
+  const merging = laid.map((thing) => {
     const key = thing.told?.key ?? '';
     const own = known.get(key);
     return own === undefined
-      ? (fresh[i] ?? thing)
-      : merged(own, before.get(key), thing, {
+      ? thing
+      : merged(inPlain(own), before.get(key), thing, {
           isLaidOut: areLaidOut,
           areTables,
         });
+  });
+  // What is new looks as the others do, and what became another kind of thing gets the color of that
+  const soft = colorsOf(page.things) === 'soft' ? inSoft(merging) : merging;
+  const next = merging.map((thing, i) => {
+    const own = known.get(thing.told?.key ?? '');
+    return own === undefined || isSoft(own) ? (soft[i] ?? thing) : thing;
   });
   const stays = new Set(next.map(({ id }) => id));
   const gone = [...onPage.values()].flatMap(({ id }) => (stays.has(id) ? [] : [id]));

@@ -38,7 +38,7 @@ const isPlain = (thing: Thing): boolean => {
   if (thing.kind === 'shape') return isPlainShape(thing);
   return thing.kind === 'line' && thing.look.stroke === BLACK && thing.styled?.stroke === undefined;
 };
-const isSoft = (thing: Thing): boolean => {
+export const isSoft = (thing: Thing): boolean => {
   if (thing.kind === 'layer') return false;
   const { fill, stroke } = thing.look;
   if (thing.kind === 'line') return stroke === LINE;
@@ -75,6 +75,14 @@ export function inSoft(things: readonly Thing[]): Thing[] {
     const filled = thing.look.fill === undefined ? {} : { fill };
     return { ...thing, look: { ...thing.look, ...filled, stroke } };
   });
+}
+
+/** What `change` makes of it, in the soft colors of what it stands for then, where it had soft ones before. */
+export function changedSoftly(shape: Shape, change: (shape: Shape) => Shape): Shape {
+  if (!isSoft(shape)) return change(shape);
+  const next = change({ ...shape, look: plainLook(shape) });
+  const [soft] = inSoft([next]);
+  return soft?.kind === 'shape' ? soft : next;
 }
 
 /** Screens and what has no color by itself say nothing about the colors of a drawing. */
