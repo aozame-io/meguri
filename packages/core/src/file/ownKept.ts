@@ -1,7 +1,7 @@
 /** What a file of our own form holds of a `.drawio` file, for the way back there. */
 import type { Kept, Page } from '../model';
 import { DiagramError } from './error';
-import { keptOf } from './readCell';
+import { keptOf } from './kept';
 import { string, wrong, type Read } from './values';
 import { elementsOf, parseXml, type XmlElement } from './xml';
 
