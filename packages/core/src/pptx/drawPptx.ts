@@ -4,7 +4,7 @@
  */
 import type { Formulas } from '../draw/formulas';
 import type { Painter } from '../draw/png';
-import { isShowing } from '../draw/showing';
+import { pagesOnSlides } from '../draw/showing';
 import { lettersHere, type Measure } from '../draw/text';
 import type { Diagram } from '../model';
 import { SLIDE_SIZES, type Slide } from '../slide';
@@ -51,13 +51,9 @@ const CHART_TYPE = 'application/vnd.openxmlformats-officedocument.drawingml.char
 const slideName = (at: number): string => `slide${String(at + 1)}.xml`;
 /** A diagram that a slide shows is in the file already, on that slide. */
 function withoutSources(diagram: Diagram): Diagram {
-  const shown = new Set(
-    diagram.pages.flatMap(({ slide, things }) =>
-      slide === undefined ? [] : things.flatMap((thing) => (isShowing(thing) ? [thing.shows] : [])),
-    ),
-  );
-  if (shown.size === 0) return diagram;
-  const pages = diagram.pages.filter(({ id, slide }) => slide !== undefined || !shown.has(id));
+  const left = pagesOnSlides(diagram);
+  if (left.size === 0) return diagram;
+  const pages = diagram.pages.filter(({ id }) => !left.has(id));
   return { ...diagram, pages };
 }
 
