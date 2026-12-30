@@ -126,6 +126,8 @@ export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
 export { type Tell, TELLS } from './handover';
 export { ENTRANCES, pageAfter } from './entrance';
 export { hasStyles, stylesFor } from './style';
+export { MOST_HTML_WIDTH } from './draw/htmlKept';
+export type { HtmlLeftOut, HtmlPicture } from './draw/htmlPicture';
 export { picturesOf } from './editor/pictures';
 export { type TableAxis } from './editor/tableEdits';
 export { CELL_LINE_KINDS, type CellLines } from './editor/tableLines';

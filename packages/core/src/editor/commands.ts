@@ -3,7 +3,7 @@ import { holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
 import { reveal, toSheet, type Size, type View } from '../canvas/view';
 import type { CommentPlace } from '../comment';
-import { withTables, type Only } from '../database/only';
+import { withTables } from '../database/only';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Placed } from '../shapes/place';
 import { workflowCommands } from '../workflow/editing';
@@ -12,11 +12,10 @@ import { addingCommands } from './adding';
 import { arranging } from './arranging';
 import { askCommands } from './asking';
 import { bendCommands } from './bending';
-import { cellTextsOf, tableWith, withoutEdges } from './cellTexts';
 import { combineCommands } from './combining';
 import { componentCommands } from './components';
 import { containerAt, containing, rehomed, standingIn } from './containers';
-import { copiedInto, fromClipboard, toClipboard, topmost } from './copies';
+import { copiedInto, toClipboard, topmost } from './copies';
 import { cropCommands } from './cropping';
 import { dataTableCommands } from './dataTables';
 import { boxAt, onGridBy } from './drags';
@@ -24,6 +23,7 @@ import type { Editor } from './editor';
 import { inserted, moved, ordered, type Place } from './edits';
 import { hollowBehind } from './framing';
 import { growing } from './growing';
+import { htmlCommands, type HtmlOptions } from './htmls';
 import { readCommands } from './inspecting';
 import { kindCommands } from './kinds';
 import { kitCommands } from './kits';
@@ -33,10 +33,11 @@ import { linkCommands, type Lead } from './links';
 import { lookCommands } from './looks';
 import { maskCommands } from './masking';
 import { nearbyCommands } from './nearby';
-import { freshShape, pastedText, sizeOf } from './newShapes';
+import { freshShape, sizeOf } from './newShapes';
 import { ontoLineCommands } from './ontoLine';
 import { outlineCommands } from './outline';
 import { pageCommands } from './pages';
+import { pasteText } from './pasteText';
 import { pasteInto } from './pasting';
 import { meant } from './picking';
 import { spotOfComment } from './pins';
@@ -62,7 +63,7 @@ import { variantCommands } from './variants';
 import { wholeView } from './wholeView';
 import { zoomCommands } from './zooming';
 
-export type CommandOptions = {
+export type CommandOptions = Pick<HtmlOptions, 'only' | 'onHtml'> & {
   /** The size of the canvas on the screen. */
   screen: () => Size;
   /** What a new text says until it is typed over. */
@@ -72,8 +73,6 @@ export type CommandOptions = {
   isCalm?: (() => boolean) | undefined;
   /** What steps the workflows of the app have, when it has some. */
   workflow?: (() => WorkflowRules | undefined) | undefined;
-  /** What alone can be put on the page. */
-  only?: (() => Only | undefined) | undefined;
   onDetails?: (() => void) | undefined;
 };
 /** What can be put on the page: a new shape by its name, or copies of things. */
@@ -181,6 +180,13 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   const dataTables = dataTableCommands(editor, adding);
   const pasting = pasteInto(editor, { ...adding, isMain });
 
+  const brought = (things: readonly Thing[], point?: Point, isTold = false): void => {
+    if (point === undefined) (isTold ? stampBelow : pasting)(things);
+    else add(things, point);
+    show();
+  };
+  const htmls = htmlCommands(editor, { ...options, bring: brought });
+
   return {
     ...toAdd,
     ...arranging(editor),
@@ -190,6 +196,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...containing(editor),
     ...cropCommands(editor),
     ...dataTables,
+    ...htmls,
     ...growing(editor, {
       show,
       withNew,
@@ -274,21 +281,13 @@ export function createCommands(editor: Editor, options: CommandOptions) {
       editor.selection().length === 0
         ? undefined
         : toClipboard(editor.page(), editor.selection(), editor.layer()),
-    /** Puts a copied text on the page: at the point, or else in sight. */
-    async paste(text: string, point?: Point): Promise<void> {
-      const things = await fromClipboard(text);
-      if (things === undefined) {
-        const lines = withoutEdges(text);
-        if (lines.trim() === '' || tables.fillCells(lines)) return;
-        const told = telling.toldIn(text, options.only?.());
-        const fresh = told ??
-          tableWith(cellTextsOf(lines)) ?? [pastedText(made('text', center()), lines.trim())];
-        if (point === undefined) (told === undefined ? pasting : stampBelow)(fresh);
-        else add(fresh, point);
-      } else if (point === undefined) pasting(things);
-      else add(things, point);
-      show();
-    },
+    paste: pasteText({
+      fillCells: (lines) => tables.fillCells(lines),
+      pasteHtml: htmls.pasteHtml,
+      toldIn: (text) => telling.toldIn(text, options.only?.()),
+      newText: () => made('text', center()),
+      bring: brought,
+    }),
     ...whole,
     showComment,
     ...linkCommands(editor, { ...options, fit, bring }),
