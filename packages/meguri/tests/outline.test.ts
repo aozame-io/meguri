@@ -39,6 +39,16 @@ const keyOn = async (id: string, key: string, altKey = false): Promise<void> => 
   await flush();
 };
 
+test('the up and down arrows go through the tabs at the edge', async () => {
+  await open({ defaultDiagram: page() });
+  await contents();
+  expect(one('[role="tablist"]').getAttribute('aria-orientation')).toBe('vertical');
+  const [layers, shapes] = all('[role="tab"]');
+  layers?.focus();
+  layers?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  await waitFor(() => document.activeElement === shapes);
+});
+
 test('things are chosen in the list, and what is chosen on the drawing is opened there', async () => {
   await open({ defaultDiagram: page() });
   await contents();

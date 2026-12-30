@@ -102,6 +102,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
     <aside ref={ref} hidden={!isShown} className={cx(className, s['panel'])} aria-label={title}>
       <Tabs
         id={id}
+        vertical
         className={s['tabs']}
         label={words.leftPanel}
         items={[

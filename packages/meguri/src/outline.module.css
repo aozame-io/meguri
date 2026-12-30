@@ -8,21 +8,17 @@
   min-width: 0;
 }
 
-/* Twice, to come before the look of `Tabs` */
-.tabs.tabs {
+/* Three times, to come before the look of `Tabs`, whose upright form counts as two */
+.tabs.tabs.tabs {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--najimu-layer-raised);
   box-sizing: border-box;
-  flex-direction: column;
   align-self: flex-start;
   width: 3.75rem;
   height: 100%;
   padding: var(--najimu-space-xs) var(--najimu-space-2xs);
-  overflow: hidden auto;
   background: var(--najimu-surface);
-  border-block-end: 0;
-  border-inline-end: 1px solid var(--najimu-border);
 }
 
 .tabs.tabs [role="tab"] {
