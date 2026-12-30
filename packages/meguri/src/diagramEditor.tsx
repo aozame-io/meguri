@@ -32,6 +32,7 @@ import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
+import { useBare } from './useBare';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useDetails } from './useDetails';
@@ -173,10 +174,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
   };
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
+  const bare = useBare(stage, hostRef);
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
-      className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
+      className={cx(s['editor'], ...roomClasses(panels, isWriting), bare, className)}
       aria-label={label}
     >
       {view.isRead ? null : (
@@ -262,13 +264,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
         />
         <OverCanvas
           stage={stage}
+          hostRef={hostRef}
           words={words}
           searches={searches}
           mapped={mapped}
-          onSearchClose={() => {
-            setSearches(0);
-            hostRef.current?.focus({ preventScroll: true });
-          }}
+          onSearchClose={() => setSearches(0)}
         />
         {stage === undefined ? null : (
           <SidePanels
