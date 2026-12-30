@@ -188,6 +188,7 @@ export {
   type EffectKind,
   type Mix,
 } from './effects';
+export { swapped, turnedOff, type Hideable } from './layered';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/knots';
 export { soundBorder, type Border } from './border';

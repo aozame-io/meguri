@@ -1013,6 +1013,7 @@ of the others, up to eight.
 - Dots, lines, a grid, checks and grain have one color, a gap and a thickness. Grain looks as if by chance, but is the same each
   time.
 - “Paint opacity” is for one paint as a whole.
+- The eye hides a paint, which keeps all that was set. The arrow puts it over the next one.
 
 They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
 “Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach.
@@ -1027,6 +1028,7 @@ that. The plus sign adds an effect on top of the others, up to eight.
 - A shadow has a color, an opacity, a place, a blur and a spread, which makes it wider than the shape, or smaller.
 - A shadow inside lies on the shape, along its edge, so that the shape looks pressed in.
 - A blur is for all of the shape, with its text.
+- The eye hides an effect, and the arrow puts it over the next one.
 - “Mix with below” says how the colors of the shape mix with those of the shapes below it, such as multiply or screen. The paper
   is left out, so that a picture without a background looks the same.
 

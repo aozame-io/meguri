@@ -70,6 +70,20 @@ test('adds paints on top, up to eight, and takes one away', async () => {
   await click('Remove paint 1');
   expect(paints()).toEqual([]);
 });
+test('hides one, and shows it again where it was; the kind can change meanwhile', async () => {
+  const { paints } = await opened('dots 0:#ff0000|lines 0:#0000ff');
+  await click('Hide paint 1');
+  await give('Kind', 'grid', 1);
+  expect(paints()).toMatchObject([{ as: 'grid', off: true }, { as: 'lines' }]);
+  await click('Hide paint 1');
+  expect(paints()[0]).not.toHaveProperty('off');
+});
+test('moves one over the next, and the uppermost goes no further', async () => {
+  const { paints } = await opened('dots 0:#ff0000|lines 0:#0000ff|grid 0:#0000ff');
+  await click('Move paint 1 up');
+  expect(paints().map(({ as }) => as)).toEqual(['lines', 'dots', 'grid']);
+  expect(all(`${PART} [aria-label$=" up"]`)).toHaveLength(2);
+});
 test('a color comes into the widest gap, has its own place, and two are left', async () => {
   const { paints } = await opened('linear 0:#ff0000 0.2:#00ff00 1:#0000ff');
   await click('Add a color');

@@ -6,6 +6,7 @@ import { tidy } from '../canvas/marks';
 import { PAINT_KINDS, soundPaints, type Paint, type Stop } from '../paint';
 import { colorOf } from './color';
 import type { Find } from './find';
+import { OFF, readHidden, withoutOff } from './hidden';
 import { color, list, number, oneOf, partsOf, type Read } from './values';
 
 const PAINTS = 'meguriPaints';
@@ -31,7 +32,8 @@ function stopOf(word: string): Stop[] {
 export function paintsOf(find: Find): { paints?: readonly Paint[] } {
   const paints = soundPaints(
     (find(PAINTS) ?? '').split('|').flatMap((one) => {
-      const [name, ...words] = one.trim().split(/\s+/u);
+      const [name, ...all] = one.trim().split(/\s+/u);
+      const { words, hidden } = withoutOff(all);
       const as = PAINT_KINDS.find((kind) => kind === name);
       if (as === undefined) return [];
       const said = PARTS.flatMap((part) => {
@@ -39,7 +41,7 @@ export function paintsOf(find: Find): { paints?: readonly Paint[] } {
         const value = Number(word?.slice(1));
         return Number.isFinite(value) ? [[part, value] as const] : [];
       });
-      return [{ as, stops: words.flatMap(stopOf), ...Object.fromEntries(said) }];
+      return [{ as, stops: words.flatMap(stopOf), ...Object.fromEntries(said), ...hidden }];
     }),
   );
   return paints === undefined ? {} : { paints };
@@ -51,6 +53,7 @@ export const paintsIn = (
     ?.map((paint) =>
       [
         paint.as,
+        ...(paint.off ? [OFF] : []),
         ...PARTS.flatMap((part) =>
           paint[part] === undefined ? [] : `${LETTERS[part]}${String(tidy(paint[part]))}`,
         ),
@@ -79,6 +82,7 @@ export const readPaint: Read<Paint> = (value, at) => {
   const maybe = (name: string) => get<number | undefined>(name, number, undefined);
   return {
     as: need('as', oneOf(...PAINT_KINDS)),
+    ...readHidden(value, at),
     stops: need('stops', list(readStop)),
     angle: maybe('angle'),
     gap: maybe('gap'),

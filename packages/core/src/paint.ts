@@ -1,4 +1,5 @@
 /** Paints of a shape over its fill: colors that turn into others, and patterns. The first lies at the bottom. */
+import type { Hideable } from './layered';
 import type { Shape } from './model';
 import { isBare } from './shapes/forms';
 import { isLane } from './shapes/lanes';
@@ -15,7 +16,7 @@ export type Stop = {
   /** From 0 to 1. Left out, nothing is seen through it. */
   readonly opacity?: number | undefined;
 };
-export type Paint = {
+export type Paint = Hideable & {
   readonly as: PaintKind;
   /** At least one. A pattern and a plain color have the first. */
   readonly stops: readonly Stop[];
@@ -53,7 +54,7 @@ const known = (value: number | undefined, least: number, most: number): number |
 const placed = (value: number | undefined): number | undefined =>
   value === undefined || Math.abs(value - 0.5) < 0.005 ? undefined : known(value, -1, 2);
 
-function soundPaint({ as, stops, angle, gap, size, opacity, ...round }: Paint): Paint {
+function soundPaint({ as, stops, off, angle, gap, size, opacity, ...round }: Paint): Paint {
   const all = stops.slice(0, MOST_STOPS).map(({ at, color, opacity: own }) => {
     const [place, seen] = [within(at, 0, 1), part(own)];
     return seen === undefined ? { at: place, color } : { at: place, color, opacity: seen };
@@ -70,6 +71,7 @@ function soundPaint({ as, stops, angle, gap, size, opacity, ...round }: Paint): 
   return {
     as,
     stops: all,
+    ...(off && { off }),
     ...Object.fromEntries(Object.entries(made).filter(([, one]) => one !== undefined)),
   };
 }
