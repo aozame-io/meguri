@@ -250,6 +250,17 @@
   white-space: pre-wrap;
 }
 
+/* A column of a table, or what a line refers to */
+.detail {
+  display: block;
+  padding-inline-start: var(--najimu-space-s);
+  overflow-wrap: anywhere;
+}
+
+.detail del {
+  color: var(--najimu-text-muted);
+}
+
 .ticks {
   display: grid;
   grid-template-columns: 1fr 1fr;

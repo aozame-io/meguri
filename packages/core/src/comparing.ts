@@ -1,5 +1,6 @@
 /** What is not the same in two states of a drawing. */
-import type { Diagram, Page, Thing } from './model';
+import { sameNamed, tablesApart, type RowChange } from './comparingTables';
+import { plain, type Diagram, type Page, type Thing } from './model';
 
 /** What can be different about a thing. */
 const DIFFERENCES = ['place', 'size', 'look', 'text', 'ends', 'more'] as const;
@@ -12,6 +13,8 @@ export type Change = {
   readonly thing: Thing;
   /** For one that changed. */
   readonly what: readonly Difference[];
+  /** What it says of a database: the columns of a table that are not as they were, or what a line refers to. */
+  readonly rows?: readonly RowChange[];
 };
 
 const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
@@ -59,8 +62,14 @@ const ASIDE = new Set(['id', 'kept', 'styled', 'copyOf', 'role', 'otherSize']);
 function differences(was: Thing, now: Thing): readonly Difference[] {
   const [before, after] = [was, now].map((one) => new Map<string, unknown>(Object.entries(one)));
   if (before === undefined || after === undefined) return [];
+  // What it was before it got its meaning is only for the way back
+  const isSaidSame = was.means?.as === now.means?.as;
   const names = [...new Set([...before.keys(), ...after.keys()])].filter(
-    (name) => !ASIDE.has(name) && name !== 'box' && !alike(before.get(name), after.get(name)),
+    (name) =>
+      !ASIDE.has(name) &&
+      !(name === 'means' && isSaidSame) &&
+      name !== 'box' &&
+      !alike(before.get(name), after.get(name)),
   );
   const found = new Set(names.map((name): Difference => KINDS[name] ?? 'more'));
   if (was.kind === 'shape' && now.kind === 'shape') {
@@ -70,7 +79,7 @@ function differences(was: Thing, now: Thing): readonly Difference[] {
   return DIFFERENCES.filter((one) => found.has(one));
 }
 
-function changesOn(was: Page | undefined, now: Page | undefined, page: string): Change[] {
+function thingsApart(was: Page | undefined, now: Page | undefined, page: string): Change[] {
   const [before, after] = [was, now].map(
     (one) => new Map((one?.things ?? []).map((thing) => [thing.id, thing])),
   );
@@ -84,6 +93,53 @@ function changesOn(was: Page | undefined, now: Page | undefined, page: string): 
   const gone = [...before.values()].flatMap((thing): Change[] =>
     after.has(thing.id) ? [] : [{ page, id: thing.id, kind: 'gone', thing, what: [] }],
   );
+  return [...here, ...gone];
+}
+
+const SAID: ReadonlySet<Difference> = new Set(['place', 'size', 'text']);
+/** What is different about the look of a column, which its row does not say. */
+function besides({ thing, what }: Change, before: Page | undefined): readonly Difference[] {
+  const old = before?.things.find(({ id }) => id === thing.id);
+  const isRewritten = old !== undefined && plain(old.text) === plain(thing.text);
+  return what.filter((one) => !SAID.has(one) || (one === 'text' && isRewritten));
+}
+/** A table is one change with all that is in it. */
+function changesOn(earlier: Page | undefined, now: Page | undefined, page: string): Change[] {
+  const was = earlier && now ? sameNamed(earlier, now) : earlier;
+  const { tableOf, rows, turned } = tablesApart(was, now);
+  const all = thingsApart(was, now, page);
+  const own = new Map(all.filter(({ id }) => !tableOf.has(id)).map((one) => [one.id, one]));
+  const inside = Map.groupBy(
+    all.filter(({ id, kind }) => tableOf.has(id) && kind === 'changed'),
+    ({ id }) => tableOf.get(id),
+  );
+  const isTable = new Set(tableOf.values());
+  const here = (now?.things ?? []).flatMap((thing): Change[] => {
+    const { id } = thing;
+    if (tableOf.has(id)) return [];
+    const change = own.get(id);
+    const said = rows.get(id) ?? [];
+    if (thing.kind === 'line' || change?.kind === 'new')
+      return change === undefined ? [] : [said.length === 0 ? change : { ...change, rows: said }];
+    const looks = new Set([
+      ...(change?.what ?? []),
+      ...(inside.get(id) ?? []).flatMap((one) => besides(one, was)),
+      ...(turned.has(id) ? (['place'] as const) : []),
+      ...(said.length === 0 ? [] : (['text'] as const)),
+    ]);
+    // A table grows with its columns
+    if (said.length > 0 && isTable.has(id)) looks.delete('size');
+    const what = DIFFERENCES.filter((one) => looks.has(one));
+    if (what.length === 0) return [];
+    return [
+      { page, id, kind: 'changed', thing, what, ...(said.length === 0 ? {} : { rows: said }) },
+    ];
+  });
+  const gone = [...own.values()].flatMap((change): Change[] => {
+    if (change.kind !== 'gone') return [];
+    const said = rows.get(change.id);
+    return [said === undefined ? change : { ...change, rows: said }];
+  });
   return [...here, ...gone];
 }
 

@@ -151,6 +151,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Catalog Components': 'カタログのコンポーネント',
     'Drawn With The Pen': 'ペンで描いた形',
     'Measures And Css': '寸法と CSS',
+    'Changed Tables': 'テーブルの変更',
     'Since An Earlier State': '前の状態との違い',
     'Notes To Build': '作る人への注記',
     Sections: 'セクション',

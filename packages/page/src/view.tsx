@@ -1,10 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { createStage, pointTo, type Diagram, type Stage } from '@meguri-dev/core';
-import { Button, CopyButton, Link, Tool, UiProvider, ja, zhHans } from '@najimu/ui/preact';
+import {
+  Button,
+  CopyButton,
+  Disclosure,
+  Link,
+  Tool,
+  UiProvider,
+  ja,
+  zhHans,
+} from '@najimu/ui/preact';
 
 import { useEffect, useRef, useState } from '#jsx';
 
+import type { Change } from '../../core/src/comparing';
+import { plain } from '../../core/src/model';
 import type { Told } from '../fill';
 import { keepWith, type Kept } from './keeping';
 import type { Language, Words } from './words';
@@ -28,6 +39,9 @@ export type ViewProps = {
 const WORDS = { ja, 'zh-Hans': zhHans };
 /** The color of meguri. */
 const TOKENS = { accent: { light: '#5b5bd6', dark: '#8f8ff0' } };
+
+/** More of them nobody reads one by one. */
+const MOST = 100;
 
 /** The drawing, to look at, and one line about it. */
 export function View({ language, words, told, diagram, earlier, kept, link }: ViewProps) {
@@ -128,10 +142,9 @@ function Changes({ stage: { editor, commands }, words }: { stage: Stage; words: 
   const count = (kind: string): number => changes.filter((one) => one.kind === kind).length;
   // What is gone has no place to go to
   const there = changes.filter(({ kind }) => kind !== 'gone');
-  const next = (): void => {
-    atRef.current = (atRef.current + 1) % there.length;
-    const change = there[atRef.current];
+  const goTo = (change: Change | undefined): void => {
     if (change === undefined) return;
+    atRef.current = there.indexOf(change);
     if (editor.page().id !== change.page) commands.openPage(change.page);
     editor.select([change.id]);
     commands.show();
@@ -142,7 +155,7 @@ function Changes({ stage: { editor, commands }, words }: { stage: Stage; words: 
         {words.changed({ new: count('new'), changed: count('changed'), gone: count('gone') })}
       </span>
       {there.length === 0 ? null : (
-        <Button size="s" onClick={next}>
+        <Button size="s" onClick={() => goTo(there[(atRef.current + 1) % there.length])}>
           {words.next}
         </Button>
       )}
@@ -156,6 +169,58 @@ function Changes({ stage: { editor, commands }, words }: { stage: Stage; words: 
       >
         {words.seen}
       </Button>
+      <div className={s['list']}>
+        <Disclosure title={words.list}>
+          <ul className={s['things']}>
+            {changes.slice(0, MOST).map((change) => (
+              <li key={`${change.page} ${change.id}`}>
+                <OneChange change={change} words={words} onGo={goTo} />
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
+      </div>
     </div>
+  );
+}
+
+/** How a column or a reference was, and how it is. */
+function Row({ row: { was, now } }: { row: NonNullable<Change['rows']>[number] }) {
+  return (
+    <>
+      {was === undefined ? null : <del>{was}</del>} {now}
+    </>
+  );
+}
+
+type OneChangeProps = { change: Change; words: Words; onGo: (change: Change) => void };
+/** Which thing, and of a table each column. */
+function OneChange({ change, words, onGo }: OneChangeProps) {
+  const { kind, thing, rows = [] } = change;
+  const text = plain(thing.text).replaceAll(/\s+/gu, ' ').trim();
+  const reference = thing.kind === 'line' ? rows[0] : undefined;
+  const said = (
+    <span>
+      {words.kinds[kind]}:{' '}
+      {reference === undefined ? (
+        (thing.name ?? (text === '' ? words.things[thing.kind] : text))
+      ) : (
+        <Row row={reference} />
+      )}
+      {reference === undefined
+        ? rows.map((row) => (
+            <span key={row.id + row.kind} className={s['row']}>
+              {words.kinds[row.kind]}: <Row row={row} />
+            </span>
+          ))
+        : null}
+    </span>
+  );
+  // What is gone has no place to go to
+  if (kind === 'gone') return said;
+  return (
+    <Tool className={s['thing']} onClick={() => onGo(change)}>
+      {said}
+    </Tool>
   );
 }
