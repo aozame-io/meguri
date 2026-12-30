@@ -6,19 +6,25 @@ import { isMet } from '../play/values';
 import type { Styles } from '../style';
 import type { Check, Trigger } from '../trigger';
 import type { Memory } from './memory';
+import { MOUSE, type Become, type Variants } from './variants';
 
 /** Something that happens if a check holds, or in any case. */
 type Step<T> = { readonly does: T; readonly when: Check | undefined };
 const isAsked = ({ when }: Step<Move>): boolean => when !== undefined;
+export type SiteAct = Act | { readonly become: Become };
 export type Happening = {
   readonly at: string;
   readonly label: string;
   /** `undefined` for a press. */
   readonly trigger: Trigger | undefined;
-  readonly steps: readonly Step<Act>[];
+  readonly steps: readonly Step<SiteAct>[];
+  /** It only shows that the pointer is over it: nothing that somebody has to be told of. */
+  readonly isQuiet?: boolean | undefined;
   /** The first of them whose check holds is gone. */
   readonly ways: readonly Step<Move>[];
 };
+const pressOf = (some: readonly Happening[], at: string): Happening | undefined =>
+  some.find((one) => one.at === at && one.trigger === undefined);
 /** Gives what happens on a screen. */
 export type Happenings = (screen: string) => readonly Happening[];
 
@@ -27,8 +33,9 @@ type Known = {
   readonly prototype: Prototype;
   readonly styles: Styles;
   readonly memory: Memory;
+  readonly variants: Variants;
 };
-export function happeningsOf({ scene, prototype, styles, memory }: Known): Happenings {
+export function happeningsOf({ scene, prototype, styles, memory, variants }: Known): Happenings {
   /** A check of what never changes is answered already. */
   const step = <T>(does: T, when: Check | undefined): Step<T>[] => {
     if (when !== undefined && memory.isLive(when.style)) return [{ does, when }];
@@ -36,7 +43,22 @@ export function happeningsOf({ scene, prototype, styles, memory }: Known): Happe
   };
   const isUseful = (act: Act): boolean =>
     !('set' in act) || !('style' in act.set) || memory.isLive(act.set.style);
-  return (screen) =>
+  /** What makes the components on a screen other variants. */
+  const turnsOn = (screen: string): Happening[] =>
+    prototype.inside(screen).flatMap((at) => {
+      const variant = variants.get(at);
+      if (variant === undefined) return [];
+      const { of, press, over, leave } = variant;
+      const turn = (is: string | undefined, on?: 'enter' | 'leave'): Happening[] => {
+        if (is === undefined) return [];
+        const trigger = on && { on };
+        const steps = [{ does: { become: { of, is } }, when: undefined }];
+        const label = labelAt(scene, at, []);
+        return [{ at, label, trigger, steps, ways: [], isQuiet: on !== undefined }];
+      };
+      return [turn(press), turn(over, MOUSE.over), turn(leave, MOUSE.leave)].flat();
+    });
+  const ownOn = (screen: string): Happening[] =>
     groupsOn(scene, prototype, screen).flatMap((group): Happening[] => {
       const { at, trigger, visit } = group;
       const moves = group.moves.flatMap((move) => step(move, move.when));
@@ -61,4 +83,18 @@ export function happeningsOf({ scene, prototype, styles, memory }: Known): Happe
           : first.does.label || nameOf(scene, first.does.to);
       return [{ at, label, trigger, steps, ways }];
     });
+  return (screen) => {
+    const turns = turnsOn(screen);
+    const own = ownOn(screen);
+    // A press that also does something else is one press
+    return [
+      ...turns.filter(({ at, trigger }) => trigger !== undefined || !pressOf(own, at)),
+      ...own.flatMap((one) => {
+        const turn = one.trigger === undefined ? pressOf(turns, one.at) : undefined;
+        return turn === undefined
+          ? [one]
+          : [{ ...one, label: turn.label, steps: [...turn.steps, ...one.steps] }];
+      }),
+    ];
+  };
 }
