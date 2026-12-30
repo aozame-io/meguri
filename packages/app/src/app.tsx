@@ -18,6 +18,7 @@ import { platform } from './platform';
 import type { Session } from './sessionState';
 import type { Shelf } from './shelf';
 import { useFolder } from './useFolder';
+import { useOwnShapes } from './useOwnShapes';
 import type { Language, Words } from './words';
 
 import s from './app.module.css';
@@ -62,6 +63,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [explained, setExplained] = useState(false);
   const [catalogUrls, setCatalogUrls] = useState(() => kept(CATALOGS) ?? []);
   const [openShapes, setOpenShapes] = useState(() => kept(OPEN_SHAPES));
+  const [ownShapes, setOwnShapes] = useOwnShapes();
   /** The file whose note was closed. */
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
@@ -243,6 +245,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
                 setOpenShapes(names);
                 keep(OPEN_SHAPES, names);
               }}
+              ownShapes={ownShapes}
+              onOwnShapesChange={setOwnShapes}
               catalogUrls={catalogUrls}
               onCatalogUrlsChange={(urls) => {
                 setCatalogUrls(urls);
