@@ -1532,7 +1532,7 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 `drawPicture(diagram, 'jpeg')` と `drawPicture(diagram, 'webp')` は、ほかの種類の画像を作ります。`quality` に 0 から 1 で画質を渡せます。`drawGif(diagram)` は、線が流れ、図形が動く GIF を作ります。この 3 つにはブラウザーが要ります。`drawHtml(diagram, { title, lang })` は、すべてのページを HTML ファイルの文字列にし、どこでも動きます。どれも `grid: true` を渡すと、ページの格子も描きます。
 
-`buildSite(diagram, { page, title, lang })` は、ページの画面を `html`、`css`、`js`、`pictures` にして返します。画面のないページでは `undefined` です。`siteFiles(site)` はそれをファイルの一覧にするので、`archiveOf` に渡すか、並べて書き込んでください。`siteInOne(site)` は 1 つの HTML の文字列にします。
+`await buildSite(diagram, { page, title, lang })` は、ページの画面を `html`、`css`、`js`、`pictures` にして返します。画面のないページでは `undefined` です。`siteFiles(site)` はそれをファイルの一覧にするので、`archiveOf` に渡すか、並べて書き込んでください。`siteInOne(site)` は 1 つの HTML の文字列にします。
 
 `drawExports(diagram)` は、図形に付けた書き出しの設定どおりに画像を作り、`name` と `file`（`Blob`）の組を返します。`archiveOf(files)` でそれを ZIP にまとめられます。`only` に id を渡すと、その図形の分だけを作ります。PNG を作るには、ここでもブラウザーか `painter` が要ります。
 
