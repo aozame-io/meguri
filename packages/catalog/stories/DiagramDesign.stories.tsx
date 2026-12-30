@@ -238,20 +238,3 @@ export const Effects: Story = {
   args: { label: 'Effects', defaultDiagram: samples.effects },
   play: inEnglish(plays.addEffect),
 };
-
-/** An app gives the colors and fonts of its brand to choose from, and items of its own for the menu of the right button. */
-export const OwnOffers: Story = {
-  args: {
-    label: 'Sign-in flow',
-    defaultDiagram: samples.signIn,
-    colors: [
-      { value: '#0b3954', name: 'Night' },
-      { value: '#bfd7ea', name: 'Mist' },
-      { value: '#ff5a5f', name: 'Coral' },
-      { value: '#fdf5df', name: 'Sand' },
-    ],
-    fonts: ['Inter'],
-    menuItems: ({ chosen }) => (chosen.length === 0 ? [] : [{ title: 'Ask the team' }]),
-  },
-  play: inEnglish(plays.takeOffers),
-};

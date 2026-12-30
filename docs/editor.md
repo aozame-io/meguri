@@ -347,21 +347,6 @@ common architectures are there too.
 
 A page with nothing on it shows a button for this too, until the first shape is there.
 
-With `templates` the app adds its own, which come first. `drawing` is the text of a `.drawio` file, of which the first
-page is taken:
-
-```tsx file=src/OurTemplates.tsx
-import { DiagramEditor, diagramFromText, writeDiagram } from 'meguri/react';
-
-const answer = diagramFromText(`flowchart LR
-  ask[Question] --> look[Look it up] --> tell[Answer]`);
-const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
-
-export default function OurTemplates() {
-  return <DiagramEditor label="New diagram" templates={templates} />;
-}
-```
-
 ## From a text
 
 “Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
@@ -2131,47 +2116,6 @@ With nothing chosen, the format panel has “White paper in the dark theme”, w
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
 `drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
 
-## Colors, fonts and menu items of your app
-
-- `colors` are the colors that every color field offers first, in place of ours. The first eight are also beside a text
-  that is being written. Any other color can still be chosen.
-- `fonts` are the names of the fonts to choose from, in place of ours. Load them on the page, as with `@font-face`.
-- `menuItems` adds to the [menu of the right button](#the-menu-of-the-right-button). It is a function, so that the items can depend on what is chosen.
-  `onClick` does something in your app. `edit` returns the drawing as it is to be, which is one step to undo; with `readOnly`
-  such an item is not there. Ctrl+K finds the items too.
-
-```tsx file=src/Branded.tsx
-import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
-
-const colors: ColorChoice[] = [
-  { value: '#0b3954', name: 'Night' },
-  { value: '#bfd7ea', name: 'Mist' },
-  { value: '#ff5a5f', name: 'Coral' },
-];
-const menuItems: MenuItemsOf = ({ chosen }) =>
-  chosen.length === 0
-    ? []
-    : [
-        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
-        {
-          title: 'Hide it',
-          edit: (diagram) => ({
-            ...diagram,
-            pages: diagram.pages.map((page) => ({
-              ...page,
-              things: page.things.map((thing) =>
-                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
-              ),
-            })),
-          }),
-        },
-      ];
-
-export function Branded() {
-  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
-}
-```
-
 ## Large drawings
 
 From 300 shapes and lines on, only those in and around the part in sight are put on the page. The others follow as
@@ -2238,10 +2182,6 @@ Working on a drawing together.
 | `iconSets`            | `readonly IconSet[]`                    | Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.                                                                                                                                                     |
 | `defaultOpenShapes`   | `readonly string[]`                     | The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out.                                                                                                                                                                                                                                                                                      |
 | `onOpenShapesChange`  | `(names: readonly string[]) => void`    | A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.                                                                                                                                                                                                                                                                                                  |
-| `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                                                                                                                                                                |
-| `colors`              | `readonly ColorChoice[]`                | The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.                                                                                                                                                                                                                                                           |
-| `fonts`               | `readonly string[]`                     | The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.                                                                                                                                                                                                                                                                                                           |
-| `menuItems`           | `MenuItemsOf`                           | More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.                                                                                                                                                                                                   |
 | `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                                                                                                                                                                           |
 | `only`                | `"database"`                            | What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays. |
 | `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                                                                                                                                                                    |

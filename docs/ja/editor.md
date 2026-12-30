@@ -262,20 +262,6 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 「ファイル」メニューの「ひな形から作る」には、描き始めるための図が 16 種類あります。すぐに試せるアプリの画面、業務などの流れ、ソフトウェアの構成や手順、マインドマップ・作業のボード・タイムラインといったアイデアと計画の図です。選んだひな形はページにある図の下に、エディターの言語で入ります。ひな形はふつうの図形と線でできているので、そのまま編集できます。[AWS のロゴ](#aws-のロゴ)があるアプリでは、よくある構成もここに並びます。何もないページには、同じ入り口がページの真ん中にも出ます。
 
-`templates` を渡すと、アプリのひな形が先に並びます。`drawing` には `.drawio` ファイルのテキストを渡します。使うのは最初のページだけです。
-
-```tsx file=src/OurTemplates.tsx
-import { DiagramEditor, diagramFromText, writeDiagram } from 'meguri/react';
-
-const answer = diagramFromText(`flowchart LR
-  ask[Question] --> look[Look it up] --> tell[Answer]`);
-const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
-
-export default function OurTemplates() {
-  return <DiagramEditor label="New diagram" templates={templates} />;
-}
-```
-
 ## テキストから図を作る
 
 「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。使えるテキストは次の 4 種類です。
@@ -1523,44 +1509,6 @@ export default defineConfig({
 
 何も選んでいないときに書式のパネルに出る「ダークテーマでも紙を白くする」を選ぶと、ライトテーマと同じ見た目になります。アプリから同じことをするには `paper="white"` を渡します。ダウンロードと印刷はいつも白い紙の色です。暗いページに載せる画像は `drawSvg(diagram, { theme: 'dark' })` で作れます。`drawPng` にも同じ `theme` があります。SVG をページの HTML に直接入れるときは、`theme: 'auto'` でそのページのテーマに合わせられます。
 
-## アプリの色とフォントとメニュー
-
-- `colors` は、色を選ぶ欄に最初に並ぶ色です。用意された色の代わりに出ます。文字を書いているときに横に出るのは、はじめの 8 つです。ほかの色も今までどおり選べます。
-- `fonts` は、選べるフォントの名前です。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。
-- `menuItems` は、[右クリックのメニュー](#右クリックのメニュー)に項目を足します。関数なので、選んでいるものに合わせて項目を変えられます。`onClick` はアプリの処理をします。`edit` は変えたあとの図を返し、「元に戻す」1 回で戻せます。`edit` のある項目は `readOnly` では出ません。Ctrl+K でも探せます。
-
-```tsx file=src/Branded.tsx
-import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
-
-const colors: ColorChoice[] = [
-  { value: '#0b3954', name: 'Night' },
-  { value: '#bfd7ea', name: 'Mist' },
-  { value: '#ff5a5f', name: 'Coral' },
-];
-const menuItems: MenuItemsOf = ({ chosen }) =>
-  chosen.length === 0
-    ? []
-    : [
-        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
-        {
-          title: 'Hide it',
-          edit: (diagram) => ({
-            ...diagram,
-            pages: diagram.pages.map((page) => ({
-              ...page,
-              things: page.things.map((thing) =>
-                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
-              ),
-            })),
-          }),
-        },
-      ];
-
-export function Branded() {
-  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
-}
-```
-
 ## 大きな図
 
 図形と線が合わせて 300 個以上あると、見えている所とそのまわりのものだけをページに置きます。残りは表示がそこに近づくと置かれます。全体図、検索、保存したファイルには、いつもすべてが入っています。自分のテストで図形の要素を探すときは、先にその図形が見える所まで表示を動かしてください。
@@ -1617,10 +1565,6 @@ WebAssembly を動かせないブラウザーは、1 行目と同じです。Web
 | `iconSets`            | `readonly IconSet[]`                    | ほかの人が描いた絵の集まり。クラウドのロゴと、その囲みと、よくある構成などです。図形の一覧の下に並び、「図形を探す」でも見つかります。使う人が初めて開くか、何かを探したときに読み込みます。                                                                                                                                                                                                |
 | `defaultOpenShapes`   | `readonly string[]`                     | 図形の一覧で、はじめに開いておく分類。`onOpenShapesChange` が渡した名前で指定します。省略すると `general` だけが開きます。                                                                                                                                                                                                                                                                  |
 | `onOpenShapesChange`  | `(names: readonly string[]) => void`    | 図形の一覧で、分類が開いたか閉じたときに呼ばれます。いま開いているすべての名前を渡すので、アプリで保存しておけます。                                                                                                                                                                                                                                                                        |
-| `templates`           | `readonly OwnShape[]`                   | アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。                                                                                                                                                                                                                                               |
-| `colors`              | `readonly ColorChoice[]`                | 色を選ぶ欄に最初に並べる色（ブランドの色など）。用意された色の代わりに出ます。`{ value: '#1f5fbf', name: 'Sea' }` のように書きます。ほかの色も選べます。                                                                                                                                                                                                                                    |
-| `fonts`               | `readonly string[]`                     | 選べるフォントの名前。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。                                                                                                                                                                                                                                                                            |
-| `menuItems`           | `MenuItemsOf`                           | 右クリックのメニューで、用意された項目の下に足す項目。メニューを描くたびに、選んでいるものを渡して呼ばれます。項目には `title` と、`onClick` か、変えたあとの図を返す `edit` を書きます。                                                                                                                                                                                                   |
 | `workflow`            | `WorkflowOptions`                       | アプリのワークフロー（承認の流れなど）。図形の一覧にはアプリの手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。図は `workflowOf` でデータとして読めます。                                                                                                                                                                                                    |
 | `only`                | `"database"`                            | ページに置けるものを絞ります。`database` では、テーブルとその参照だけを置けます。テーブルを追加するボタン（ダブルクリックでも追加できます）、選んだテーブルの列を直すパネル、メニューの SQL など、ER 図に要るものだけが出ます。テーブルの幅は文字に合わせて変わります。テーブルから別のテーブルへ線を引くと、引いた先のテーブルが元のテーブルを参照します。図にもともとあるものは残ります。 |
 | `formulas`            | `() => Promise<Formulas>`               | 文字の中の数式を描くもの。`meguri/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。                                                                                                                                                                                                                                 |
