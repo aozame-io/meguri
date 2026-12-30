@@ -2,7 +2,12 @@
 import { isTold, readDiagram, withTold, type Diagram } from 'meguri/preact';
 
 import type { OpenedFile, Place } from './disk';
+import { isPdf } from './fileKind';
 import { formOf, isToldFile } from './format';
+
+/** A PDF is only looked at: what is open stays as it is below. */
+export const lookedAt = ({ name, file }: OpenedFile) =>
+  isPdf(name) ? ({ over: 'files', alone: file, failed: undefined } as const) : undefined;
 
 /** `kept` reads the drawing as the app had it last. */
 export async function openedIn(

@@ -20,6 +20,7 @@ export async function openSlowly({ canvas, userEvent }: Steps): Promise<void> {
   const again = part.getByRole('checkbox', { name: 'Begin again at the end' });
   await expect(again).toBeChecked();
   await userEvent.click(again);
+  await waitFor(() => expect(again).not.toBeChecked());
   again.scrollIntoView({ block: 'center' });
 }
 
