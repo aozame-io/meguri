@@ -206,7 +206,15 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   tonePicture: ({ commands }, { pick, number }) =>
     commands.tonePicture(pick([{ [pick(TONE_WAYS) ?? 'light']: number(-15, 15) / 10 }, undefined])),
   blend: ({ commands }, chance) =>
-    isYes(chance) ? commands.blend(chance.number(0, 2)) : commands.endBlending(),
+    isYes(chance)
+      ? commands.blend(
+          chance.pick([
+            { of: 'widths' },
+            { of: 'fill', paint: chance.number(0, 2) },
+            { of: 'line', paint: chance.number(0, 2) },
+          ]) ?? { of: 'widths' },
+        )
+      : commands.endBlending(),
   setStandard: ({ commands }) => commands.setStandard(),
   clearStandard: ({ commands }) => commands.clearStandard(),
   addColorStyle: ({ commands }, { pick }) =>

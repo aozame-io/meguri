@@ -15,7 +15,7 @@ import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/pla
 import { TABLE } from '../shapes/tables';
 import { guideAround } from './along';
 import { alongText } from './alongText';
-import { borderMarks, borderPaints, nibOf } from './borderMarks';
+import { areaOf, borderInk, borderMarks, borderPaints, nibOf } from './borderMarks';
 import { chartMarks } from './chartMarks';
 import { blurredWhole, withEffects } from './effectMarks';
 import { fadedWords } from './fading';
@@ -83,6 +83,27 @@ export const movedMark = (before: Mark, placed: Placed): Mark => ({
   attrs: { ...before.attrs, transform: transformOf(placed) },
 });
 
+/** Drawn with the pen, it is hit where it is seen, not in the whole of its box. */
+const edgeOf = ({ shape, box }: Placed): Path | undefined =>
+  shape.way &&
+  uneven(settled(shape, box, pathOfWay(sizedWay(shape.way, ...drawnSize(shape, box)))), shape.look);
+const linedOf = ({ shape }: Placed): Look =>
+  penned(shape.look, formOf(shape.shape).pen?.(paramsOf(shape)));
+const aroundOf = ({ shape, box }: Placed, form: Path) => ({
+  form,
+  size: box,
+  radii:
+    isRectangle(shape) && effectOf(shape.look, 'texture') === undefined
+      ? radiiOf({ ...shape, box })
+      : undefined,
+});
+/** The box that the paints over the line of a shape go through, from the corner of its own. */
+export function borderArea(at: Placed): Box | undefined {
+  const placed = asRuled(at);
+  const form = edgeOf(placed) ?? uneven(shapePath(placed), placed.shape.look);
+  return areaOf(borderInk(aroundOf(placed, form), linedOf(placed)));
+}
+
 export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const placed = asRuled(at);
   const { shape, box, said } = placed;
@@ -90,9 +111,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const { width, height } = box;
   const size = drawnSize(shape, box);
   const hasGradient = look.fill !== undefined && look.gradient !== undefined;
-  // Drawn with the pen, it is hit where it is seen, not in the whole of its box
-  const edge =
-    shape.way && uneven(settled(shape, box, pathOfWay(sizedWay(shape.way, ...size))), look);
+  const edge = edgeOf(placed);
   const fill = hasGradient ? `url(#${gradientId(look)})` : (look.fill ?? 'none');
   const outline = canPaint(shape) ? uneven(shapePath(placed), look) : shapePath(placed);
   const d = pathText(outline);
@@ -104,16 +123,9 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const isFilled = look.fill !== undefined || paints !== undefined;
   const form = edge === undefined ? d : pathText(edge);
   const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);
-  const lined = penned(look, formOf(shape.shape).pen?.(paramsOf(shape)));
+  const lined = linedOf(placed);
   const nib = nibOf(lined);
-  const around = {
-    form: edge ?? outline,
-    size: box,
-    radii:
-      isRectangle(shape) && effectOf(look, 'texture') === undefined
-        ? radiiOf({ ...shape, box })
-        : undefined,
-  };
+  const around = aroundOf(placed, edge ?? outline);
   const { drawn = 1 } = look;
   const partly = (): Mark[] => [
     mark('path', { d: pathText(partOfPath(around.form, drawn)), fill: 'none', ...nib }),

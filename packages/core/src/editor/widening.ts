@@ -1,37 +1,15 @@
 /** Pulling a line wider or thinner on the drawing, at the places where its shape says how wide it is. */
-import { WIDEST_PART } from '../border';
-import {
-  add,
-  between,
-  distance,
-  middle,
-  minus,
-  turned,
-  type Point,
-  type ScreenPoint,
-} from '../canvas/geometry';
+import { WIDEST_PART, type Border } from '../border';
+import { add, between, distance, minus, type Point, type ScreenPoint } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
-import { toScreen, type View } from '../canvas/view';
-import { shapePath } from '../draw/thingMarks';
-import type { Look } from '../look';
-import { canPaint } from '../paint';
+import type { View } from '../canvas/view';
 import { flattened, strokesOf } from '../shapes/path';
-import type { Placed } from '../shapes/place';
 import { grip } from './grips';
+import { shownIn, type Held } from './held';
 
-/** From a place in the box of a shape to one on the screen. */
-export const shownIn =
-  ({ box, rotation }: Placed, view: View) =>
-  (place: Point): ScreenPoint =>
-    toScreen(view, turned(add(box, place), middle(box), rotation));
-/** A place on the sheet as one in the box of the shape. */
-export const inBox = ({ box, rotation }: Placed, at: Point): Point =>
-  minus(turned(at, middle(box), -rotation), box);
-
-export type Widened = { readonly placed: Placed; readonly index: 'widths' };
-type Widths = NonNullable<NonNullable<Look['border']>['widths']>;
-export const widthsIn = ({ shape }: Placed): Widths =>
-  canPaint(shape) && shape.look.stroke !== undefined ? (shape.look.border?.widths ?? []) : [];
+export type Widened = { readonly held: Held; readonly of: 'widths' };
+type Widths = NonNullable<Border['widths']>;
+export const widthsIn = ({ border }: Held): Widths => border?.widths ?? [];
 
 /** So far beside the edge of the line the handles for its width stand, in pixels of the screen: some of it may have none. */
 const BESIDE = 14;
@@ -40,8 +18,8 @@ const FINEST = 40;
 
 type Spot = { readonly at: Point; readonly aside: Point };
 /** The way of the line in the box of the shape: of several, the first. */
-function wayOf(placed: Placed): Point[] {
-  const [first] = strokesOf(shapePath(placed));
+function wayOf(held: Held): Point[] {
+  const [first] = strokesOf(held.path());
   return first === undefined ? [] : flattened(first);
 }
 const longOf = (way: readonly Point[]): number =>
@@ -72,14 +50,14 @@ const far = ({ x, y }: Point, by: number): Point => ({ x: x * by, y: y * by });
  * Whether the handle for a width stands in the shape: with a line that lies inside. Where a line comes back to its beginning,
  * both ends are at one place, and that of the last one stands on the other side.
  */
-function facesIn({ shape }: Placed, way: readonly Point[], [at]: Widths[number]): boolean {
+function facesIn({ border }: Held, way: readonly Point[], [at]: Widths[number]): boolean {
   const [first, last] = [way[0], way.at(-1)];
   const isBack = first !== undefined && last !== undefined && distance(first, last) === 0;
-  return (shape.look.border?.place === 'inside') !== (at === 1 && isBack);
+  return (border?.place === 'inside') !== (at === 1 && isBack);
 }
 /** How wide the line is on one side of its way where it has all of its width. */
-const halfOf = ({ shape: { look } }: Placed): number =>
-  look.border?.place === undefined ? look.strokeWidth / 2 : look.strokeWidth;
+const halfOf = ({ thing: { look }, border }: Held): number =>
+  border?.place === undefined ? look.strokeWidth / 2 : look.strokeWidth;
 
 const dot = (at: ScreenPoint, name: string, touch: boolean): Mark =>
   grip(
@@ -89,13 +67,13 @@ const dot = (at: ScreenPoint, name: string, touch: boolean): Mark =>
     mark('circle', { cx: at.x, cy: at.y, r: 5, 'data-part': 'handle' }),
   );
 
-export function widthMarks({ placed }: Widened, view: View, touch: boolean): Mark[] {
-  const [way, shown] = [wayOf(placed), shownIn(placed, view)];
-  return widthsIn(placed).flatMap((stop, i) => {
+export function widthMarks({ held }: Widened, view: View, touch: boolean): Mark[] {
+  const [way, shown] = [wayOf(held), shownIn(held, view)];
+  return widthsIn(held).flatMap((stop, i) => {
     const [at, part] = stop;
-    const spot = spotAt(way, at, facesIn(placed, way, stop));
+    const spot = spotAt(way, at, facesIn(held, way, stop));
     if (spot === undefined) return [];
-    const edge = halfOf(placed) * part + BESIDE / view.scale;
+    const edge = halfOf(held) * part + BESIDE / view.scale;
     const [on, beside] = [shown(spot.at), shown(add(spot.at, far(spot.aside, edge)))];
     return [
       mark('path', {
@@ -128,14 +106,14 @@ function partNear(way: readonly Point[], to: Point): number {
 
 /** The widths after a handle was pulled so far, both in the box of the shape. Nothing for another handle. */
 export function widenedBy(
-  placed: Placed,
+  held: Held,
   name: string,
   scale: number,
 ): ((by: Point) => Widths) | undefined {
   const [what, number] = name.split(' ');
-  const [i, all, way] = [Number(number), widthsIn(placed), wayOf(placed)];
+  const [i, all, way] = [Number(number), widthsIn(held), wayOf(held)];
   const now = all[i];
-  const spot = now && spotAt(way, now[0], facesIn(placed, way, now));
+  const spot = now && spotAt(way, now[0], facesIn(held, way, now));
   if (now === undefined || spot === undefined) return undefined;
   const [at, part] = now;
   if (what === 'place')
@@ -143,7 +121,7 @@ export function widenedBy(
       const to = tidied(partNear(way, add(spot.at, by)));
       return all.with(i, [within(to, all[i - 1]?.[0] ?? 0, all[i + 1]?.[0] ?? 1), part]);
     };
-  const full = Math.max(halfOf(placed), FINEST / 2 / scale);
+  const full = Math.max(halfOf(held), FINEST / 2 / scale);
   return (by) => {
     const out = by.x * spot.aside.x + by.y * spot.aside.y;
     return all.with(i, [at, tidied(within(part + out / full, 0, WIDEST_PART))]);

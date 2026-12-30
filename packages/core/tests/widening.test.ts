@@ -29,7 +29,7 @@ const open = (border: Border) => {
   });
   editor.set({ view: VIEW });
   editor.select(thingIds('a'));
-  commands.blend('widths');
+  commands.blend({ of: 'widths' });
   const pull = (name: string, x: number, y: number): void => {
     const target = document.createElement('i');
     target.dataset['blend'] = name;

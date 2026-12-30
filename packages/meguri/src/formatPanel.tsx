@@ -208,7 +208,7 @@ export function FormatPanel({
         shape={shape}
         byRule={isByRule(scene, first)}
       />
-      {line === undefined ? null : <LinePart {...some} line={line} />}
+      {line === undefined ? null : <LinePart {...some} commands={commands} line={line} />}
       {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
       {shape === undefined ? null : <PicturePart {...some} commands={commands} shape={shape} />}
       <TextPart {...some} commands={commands} look={first.textLook} shape={shape} />

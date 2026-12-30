@@ -22,6 +22,7 @@ import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 import { HandLineRows } from './handLineRows';
 import { PaintStack } from './paintsPart';
+import { pullOf, widthPull } from './pulls';
 import { sourcesIn } from './sourcesIn';
 
 import s from './panel.module.css';
@@ -55,11 +56,6 @@ export function BorderPart({ editor, commands, words, ids, look, shape }: Border
     change((now) => ({ ...now, look: { ...now.look, ...made(now.look) } }), group);
   const set = (next: Border, group?: string): void =>
     lookAs((now) => ({ border: soundBorder({ ...now.border, ...next }) }), group);
-  const isPulled = commands.blended()?.index === 'widths';
-  const onPull = (): void => {
-    if (isPulled) commands.endBlending();
-    else commands.blend('widths');
-  };
   const usual = { top: strokeWidth, right: strokeWidth, bottom: strokeWidth, left: strokeWidth };
   const [long = 0, gap = 0] = dash;
   // Those of a file may be lengths for a line of width 1
@@ -104,12 +100,7 @@ export function BorderPart({ editor, commands, words, ids, look, shape }: Border
           </>
         )}
         {stroke === undefined || !canPaint(shape) ? null : (
-          <HandLineRows
-            words={words}
-            border={border}
-            set={set}
-            pull={ids.length === 1 ? { isOn: isPulled, onPull } : undefined}
-          />
+          <HandLineRows words={words} border={border} set={set} pull={widthPull(commands, ids)} />
         )}
         {stroke === undefined || dash.length === 0 ? null : (
           <>
@@ -256,6 +247,7 @@ export function BorderPart({ editor, commands, words, ids, look, shape }: Border
           <PaintStack
             words={words}
             title={words.linePaints}
+            pull={pullOf(commands, 'line', ids)}
             paints={border.paints ?? []}
             color={stroke}
             sources={sourcesIn(editor, commands, words)}

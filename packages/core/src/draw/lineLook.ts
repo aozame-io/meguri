@@ -9,7 +9,7 @@ import { waysOfPath } from '../shapes/dividing';
 import { pathOfWay, type Way } from '../shapes/knots';
 import { lineForm } from '../shapes/lineForm';
 import type { Path } from '../shapes/path';
-import { borderMarks, inkedHand, inkedWay, paintedIn } from './borderMarks';
+import { borderMarks, inkedHand, inkedWay, paintedIn, type Inked } from './borderMarks';
 
 /** Only a plain line has them: the others are forms of their own. */
 const hasOwn = ({ look, body }: Line): boolean =>
@@ -30,15 +30,11 @@ const unitedOf = (ways: readonly (Way | undefined)[]): Way | undefined => {
   const parts = ways.flatMap((way) => (way === undefined ? [] : [pathOfWay(way)]));
   return parts.length === 0 ? undefined : combined(parts, 'unite');
 };
-/** The paints over all that has the color of the line, with the signs at its ends. */
-export function linePaints(
-  line: Line,
-  form: Path,
-  arrows: readonly { readonly arrow: DrawnArrow; readonly isInked: boolean }[],
-): Mark[] {
+type Signs = readonly { readonly arrow: DrawnArrow; readonly isInked: boolean }[];
+/** All that has the color of the line, with the signs at its ends. */
+export function lineInk(line: Line, form: Path, arrows: Signs): Inked[] {
   const { look } = line;
-  const paints = hasOwn(line) ? shownOf(look.border?.paints) : undefined;
-  if (paints === undefined || look.stroke === undefined || look.strokeWidth === 0) return [];
+  if (!hasOwn(line) || look.stroke === undefined || look.strokeWidth === 0) return [];
   const isHand = isByHand(look.border);
   const plain = { ...look, dash: [], border: undefined };
   const signs = arrows.flatMap(({ arrow, isInked }) => [
@@ -48,8 +44,9 @@ export function linePaints(
   // To unite the thousands of grains of chalk would take minutes
   const united = unitedOf(isHand ? signs : [formOf(form, look), ...signs]);
   const forms = [isHand ? inkedHand(form, look) : undefined, united && inkedWay(united)];
-  return paintedIn(
-    paints,
-    forms.flatMap((one) => one ?? []),
-  );
+  return forms.flatMap((one) => one ?? []);
+}
+export function linePaints(line: Line, form: Path, arrows: Signs): Mark[] {
+  const paints = shownOf(line.look.border?.paints);
+  return paints === undefined ? [] : paintedIn(paints, lineInk(line, form, arrows));
 }

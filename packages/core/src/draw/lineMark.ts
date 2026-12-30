@@ -1,19 +1,20 @@
 /** What a line looks like, as marks. */
 import { reachOf } from '../body';
-import { add, type Point } from '../canvas/geometry';
+import { add, type Box, type Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { arrowAt, type DrawnArrow } from '../lines/arrows';
 import { besideLine } from '../lines/route';
 import type { Line } from '../model';
-import { flattened, partOfPath, pathText } from '../shapes/path';
+import { flattened, partOfPath, pathText, type Path } from '../shapes/path';
 import type { Said } from '../shapes/saying';
 import { guideOn } from './along';
 import { alongText } from './alongText';
 import { bodyMarks } from './bodyMarks';
+import { areaOf } from './borderMarks';
 import { fadedWords } from './fading';
 import { flowingDashes, flowMarks } from './flow';
 import { hopping, linePath } from './hops';
-import { handWay, linePaints } from './lineLook';
+import { handWay, lineInk, linePaints } from './lineLook';
 import { numberMarks } from './numberMarks';
 import { lineText } from './textMarks';
 import { dashes, inStyle, linked, pen, tooltipMarks, type DrawOptions } from './thingParts';
@@ -40,24 +41,44 @@ function partly(now: Drawn): Drawn {
   const look = { ...line.look, rounded: false };
   return { ...now, points, ruled: { ...line, look, curved: false } };
 }
-/** All of the line but its words. */
-function strokeMarks(now: Drawn, live: boolean): Mark[] {
+/** The line as far as its signs, and with its hops over others. */
+function formOf(now: Drawn) {
   const { points } = now;
   const line = now.ruled ?? now.line;
-  const { look } = line;
+  const { look, jump } = line;
   const [first, second, last, beforeLast] = [points[0], points[1], points.at(-1), points.at(-2)];
   if (first === undefined || second === undefined || last === undefined || beforeLast === undefined)
-    return [];
+    return undefined;
   const start = arrowAt(line.start, first, second, look.strokeWidth, true);
   const end = arrowAt(line.end, last, beforeLast, look.strokeWidth);
   const drawn = [start?.line ?? first, ...points.slice(1, -1), end?.line ?? last];
   const path = linePath(drawn, line);
+  const form = jump === undefined ? path : hopping(path, now.hops ?? [], jump, look.strokeWidth);
+  const signs = [
+    { arrow: start, filled: line.start.filled },
+    { arrow: end, filled: line.end.filled },
+  ].flatMap(({ arrow, filled }) => {
+    if (arrow === undefined) return [];
+    const fill = fillOf(arrow, filled);
+    return [{ arrow, fill, isInked: fill === undefined }];
+  });
+  return { line, drawn, path, form, signs };
+}
+/** The way of a line, and the box that the paints over it go through. */
+export function lineAround(now: Drawn): { way: Path; area: Box | undefined } | undefined {
+  const formed = formOf(now);
+  if (formed === undefined) return undefined;
+  return { way: formed.path, area: areaOf(lineInk(formed.line, formed.form, formed.signs)) };
+}
+/** All of the line but its words. */
+function strokeMarks(now: Drawn, live: boolean): Mark[] {
+  const made = formOf(now);
+  if (made === undefined) return [];
+  const { line, drawn, path, form, signs } = made;
+  const { look } = line;
   const d = pathText(path);
-  const { jump } = line;
-  const hops = now.hops ?? [];
   const ink = look.stroke ?? 'none';
-  const form = jump === undefined ? path : hopping(path, hops, jump, look.strokeWidth);
-  const formed = jump === undefined ? d : pathText(form);
+  const formed = form === path ? d : pathText(form);
   const way = handWay(line, form, formed) ?? [
     mark('path', {
       d: formed,
@@ -67,22 +88,14 @@ function strokeMarks(now: Drawn, live: boolean): Mark[] {
       ...flowingDashes(line.flow, dashes(look)),
     }),
   ];
-  const signs = [
-    { arrow: start, filled: line.start.filled },
-    { arrow: end, filled: line.end.filled },
-  ];
-  const arrows = signs.flatMap(({ arrow, filled }) =>
-    arrow === undefined
-      ? []
-      : [
-          mark('path', {
-            d: pathText(arrow.path),
-            fill: fillOf(arrow, filled) ?? ink,
-            stroke: ink,
-            'stroke-width': look.strokeWidth,
-            'stroke-linejoin': 'round',
-          }),
-        ],
+  const arrows = signs.map(({ arrow, fill }) =>
+    mark('path', {
+      d: pathText(arrow.path),
+      fill: fill ?? ink,
+      stroke: ink,
+      'stroke-width': look.strokeWidth,
+      'stroke-linejoin': 'round',
+    }),
   );
   const isWire = line.body?.as === 'wire' || line.body?.as === 'lined';
   return [
@@ -99,21 +112,9 @@ function strokeMarks(now: Drawn, live: boolean): Mark[] {
       : []),
     ...inStyle(
       line.body === undefined
-        ? [
-            ...way,
-            ...arrows,
-            ...linePaints(
-              line,
-              form,
-              signs.flatMap(({ arrow, filled }) =>
-                arrow === undefined
-                  ? []
-                  : [{ arrow, isInked: fillOf(arrow, filled) === undefined }],
-              ),
-            ),
-          ]
+        ? [...way, ...arrows, ...linePaints(line, form, signs)]
         : [
-            ...bodyMarks(line, line.body, isWire ? drawn : points, pen(look)),
+            ...bodyMarks(line, line.body, isWire ? drawn : now.points, pen(look)),
             ...(isWire ? arrows : []),
           ],
       line,

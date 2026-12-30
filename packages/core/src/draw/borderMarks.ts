@@ -164,7 +164,7 @@ function formed({ form, size, radii }: Omit<Outline, 'd'>, look: Look): Way | un
   const way = waysOfPath(form);
   return way && lineForm(way, look);
 }
-type Inked = { readonly path: Path; readonly box: Box };
+export type Inked = { readonly path: Path; readonly box: Box };
 export const inkedWay = (way: Way): Inked => ({ path: pathOfWay(way), box: boundsOfWay(way) });
 /** A line drawn by hand, as it is: chalk has thousands of grains, which take seconds to be made points. */
 export function inkedHand(form: Path, look: Look): Inked | undefined {
@@ -172,9 +172,12 @@ export function inkedHand(form: Path, look: Look): Inked | undefined {
   const box = boxAround(flattened(path));
   return box && { path, box };
 }
+/** The box that paints over forms go through. */
+export const areaOf = (forms: readonly Inked[]): Box | undefined =>
+  boxAround(forms.flatMap((form) => cornersOf(form.box)));
 /** The paints within forms, from one side of the box around all of them to the other. */
 export function paintedIn(paints: readonly Paint[], forms: readonly Inked[]): Mark[] {
-  const box = boxAround(forms.flatMap((form) => cornersOf(form.box)));
+  const box = areaOf(forms);
   if (box === undefined) return [];
   const { x, y, ...size } = box;
   const inside = forms.flatMap(({ path }) =>
@@ -182,13 +185,17 @@ export function paintedIn(paints: readonly Paint[], forms: readonly Inked[]): Ma
   );
   return [mark('g', { transform: `translate(${String(tidy(x))} ${String(tidy(y))})` }, inside)];
 }
-/** What lies over the color of the line. It goes through the box of the line, not only through that of the shape. */
-export function borderPaints(outline: Omit<Outline, 'd'>, look: Look): Mark[] {
-  const paints = shownOf(look.border?.paints);
-  if (paints === undefined || look.stroke === undefined || look.strokeWidth === 0) return [];
+/** All that has the color of the line. */
+export function borderInk(outline: Omit<Outline, 'd'>, look: Look): Inked[] {
+  if (look.stroke === undefined || look.strokeWidth === 0) return [];
   const { border } = look;
   const isWhole = isByHand(border) && border?.place === undefined;
   const way = isWhole ? undefined : formed(outline, look);
   const inked = isWhole ? inkedHand(outline.form, look) : way && inkedWay(way);
-  return inked === undefined ? [] : paintedIn(paints, [inked]);
+  return inked === undefined ? [] : [inked];
+}
+/** What lies over the color of the line. It goes through the box of the line, not only through that of the shape. */
+export function borderPaints(outline: Omit<Outline, 'd'>, look: Look): Mark[] {
+  const paints = shownOf(look.border?.paints);
+  return paints === undefined ? [] : paintedIn(paints, borderInk(outline, look));
 }

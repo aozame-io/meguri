@@ -22,6 +22,7 @@ import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { begun, FIRST, turnedInto, withStop } from './paintTurns';
 import { PictureRows } from './pictureRows';
+import { pullOf } from './pulls';
 import { restIf } from './rest';
 import { ShapeFillRows } from './shapeFillRows';
 import { sourcesIn, type Sources } from './sourcesIn';
@@ -250,8 +251,6 @@ export function PaintsPart({
   ids,
   look,
 }: SomeProps & { commands: Commands; look: Look }) {
-  const blended = commands.blended()?.index;
-  const pulled = blended === 'widths' ? undefined : blended;
   return (
     <PaintStack
       words={words}
@@ -274,17 +273,7 @@ export function PaintsPart({
           group === undefined ? {} : { group: `paint ${group}` },
         );
       }}
-      pull={
-        ids.length === 1
-          ? {
-              pulled,
-              onPull: (at) => {
-                if (pulled === at) commands.endBlending();
-                else commands.blend(at);
-              },
-            }
-          : undefined
-      }
+      pull={pullOf(commands, 'fill', ids)}
     />
   );
 }

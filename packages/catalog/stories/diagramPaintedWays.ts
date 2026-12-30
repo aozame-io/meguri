@@ -16,4 +16,8 @@ export async function paintWay({ canvas, canvasElement, userEvent }: Steps): Pro
   await userEvent.click(part.getByRole('button', { name: 'Add a paint' }));
   await waitFor(() => expect(line()?.querySelector('clipPath')).not.toBeNull());
   await expect(part.getByRole('spinbutton', { name: /Angle/u })).toHaveValue(90);
+  await userEvent.click(part.getByRole('button', { name: 'Pull it on the drawing' }));
+  await waitFor(() =>
+    expect(canvasElement.querySelectorAll('[data-blend]').length).toBeGreaterThan(2),
+  );
 }
