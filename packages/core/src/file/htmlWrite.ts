@@ -13,7 +13,7 @@ const marked = (text: RichText): RichText =>
   }, text);
 
 /** `before` is what stands before the text: a space there, or nothing at the start, says how its own is kept. */
-const inHtml = (text: string, before: string): string =>
+export const inHtml = (text: string, before: string): string =>
   text
     // Several spaces, or one where a line begins, would be lost
     .replaceAll(' ', (space, at: number) =>
@@ -39,7 +39,7 @@ const css = (run: Run): string =>
     .filter((part) => part !== '')
     .join(' ');
 
-const runHtml = (run: Run, before: string): string => {
+export const runHtml = (run: Run, before: string): string => {
   let inside = inHtml(run.text, before);
   if (run.level !== undefined) inside = `<${run.level}>${inside}</${run.level}>`;
   if (run.strike === true) inside = `<s>${inside}</s>`;
