@@ -121,6 +121,7 @@ export const ZH: Readonly<Record<string, string>> = {
   Masks: '角的数量与蒙版',
   Repeating: '重复',
   'Words Along A Line': '沿线条排列的文字',
+  'Line Draws Itself': '逐渐画出的线',
   'Letters As Shape': '转为图形的文字',
   'Shape As Pattern': '用图形作图案',
   'Grid Of Cards': '网格排列的卡片',

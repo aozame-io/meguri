@@ -1,7 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Shape } from '@meguri-dev/core';
+import type { Commands, Line, Shape } from '@meguri-dev/core';
 import {
+  LINE_KINDS,
+  LINE_WAYS,
   LONGEST_MOTION,
   MOTION_AGAIN,
   MOTION_KINDS,
@@ -19,21 +21,21 @@ import { sharesOf } from './motionValues';
 
 import s from './panel.module.css';
 
-type MotionPartProps = PanelProps & { commands: Commands; shape: Shape };
+type MotionPartProps = PanelProps & { commands: Commands; thing: Shape | Line };
 
 function ValueRow({
   commands,
   words,
-  shape,
+  thing,
   way,
 }: Omit<MotionPartProps, 'editor'> & { way: MotionWay }) {
   const { times, unit } = sharesOf(way);
   return (
     <NumberRow
       label={words.motionWays[way]}
-      value={commands.motionValue(shape, way) * times}
-      min={way === 'opacity' || way === 'scale' ? 0 : undefined}
-      max={way === 'opacity' ? 100 : undefined}
+      value={commands.motionValue(thing, way) * times}
+      min={way === 'opacity' || way === 'scale' || way === 'drawn' ? 0 : undefined}
+      max={way === 'opacity' || way === 'drawn' ? 100 : undefined}
       unit={unit}
       onChange={(value) => commands.setMotion(way, value / times)}
     />
@@ -41,8 +43,9 @@ function ValueRow({
 }
 
 /** How the chosen shapes move by themselves. */
-export function MotionPart({ editor, commands, words, shape }: MotionPartProps) {
-  const { motion } = shape;
+export function MotionPart({ editor, commands, words, thing }: MotionPartProps) {
+  const { motion } = thing;
+  const isLine = thing.kind === 'line';
   const { time } = editor.state();
   const kind = MOTION_KINDS.find(
     (one) =>
@@ -58,7 +61,9 @@ export function MotionPart({ editor, commands, words, shape }: MotionPartProps) 
           value={kind ?? (isOwn ? 'own' : 'none')}
           options={[
             ['none', words.motionKinds.none] as const,
-            ...MOTION_KINDS.map((one) => [one, words.motionKinds[one]] as const),
+            ...(isLine ? LINE_KINDS : MOTION_KINDS).map(
+              (one) => [one, words.motionKinds[one]] as const,
+            ),
             ...(isOwn ? [['own', words.motionKinds.own] as const] : []),
           ]}
           onChange={(to) => {
@@ -95,8 +100,8 @@ export function MotionPart({ editor, commands, words, shape }: MotionPartProps) 
         </Button>
         {time === undefined
           ? null
-          : MOTION_WAYS.map((way) => (
-              <ValueRow key={way} commands={commands} words={words} shape={shape} way={way} />
+          : (isLine ? LINE_WAYS : MOTION_WAYS).map((way) => (
+              <ValueRow key={way} commands={commands} words={words} thing={thing} way={way} />
             ))}
       </Fold>
     </section>

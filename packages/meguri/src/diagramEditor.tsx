@@ -9,7 +9,7 @@ import {
 } from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Notice, useLocale } from '#najimu-ui';
+import { useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { BarHead } from './barHead';
@@ -17,10 +17,11 @@ import { cx } from './cx';
 import { DiagramBar } from './diagramBar';
 import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
 import { DocumentScreen } from './documentScreen';
-import { OPENED, type Failure } from './downloads';
+import { OPENED } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import type { OnAdded } from './events';
+import { FileNotice } from './fileNotice';
 import { FilePick } from './filePick';
 import { HtmlLeft, type LeftOut } from './htmlPart';
 import { makeWay } from './makeWay';
@@ -48,7 +49,7 @@ import { useComments } from './useComments';
 import { useDetails } from './useDetails';
 import { useDocumentView } from './useDocumentView';
 import { useEarlier } from './useEarlier';
-import { useFiles } from './useFiles';
+import { useFiles, type Said } from './useFiles';
 import { useForms } from './useForms';
 import { useLoaded } from './useLoaded';
 import { useOwn } from './useOwn';
@@ -79,8 +80,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [mapped, setMapped] = useState(false);
   const forms = useForms(setPanels, props.workflow === undefined);
   const [asked, setAsked] = useState<MenuAsked | undefined>(undefined);
-  // What went wrong with a file, until the next one
-  const [failed, setFailed] = useState<Failure | undefined>(undefined);
+  // What went wrong with a file, until the next one, or how much of it is made
+  const [failed, setFailed] = useState<Said | undefined>(undefined);
   const [own, setOwn] = useOwn(props);
   const [left, setLeft] = useState<LeftOut>([]);
   const commenting = useComments(stage, props, { words, on: panels.comments, setPanels });
@@ -213,11 +214,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         />
       )}
       <FilePick inputRef={fileRef} accept={OPENED} onFiles={choose} />
-      {failed === undefined ? null : (
-        <Notice tone="danger" alert onClose={() => setFailed(undefined)}>
-          {words[failed]}
-        </Notice>
-      )}
+      <FileNotice said={failed} words={words} onClose={() => setFailed(undefined)} />
       <HtmlLeft left={left} words={words} onClose={() => setLeft([])} />
       {view.isRead && stage !== undefined ? (
         <DocumentScreen

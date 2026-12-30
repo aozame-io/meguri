@@ -5,6 +5,7 @@ import { ThingId } from '../brands';
 import type { Line } from '../model';
 import { isSlanted, type Apart, type Leaning, type Routed } from '../routing';
 import { flag, numberOf, type Find } from './find';
+import { motionIn, motionOf, readMotion } from './motions';
 import { flag as isOn, list, number, partsOf, thingId, type Read } from './values';
 
 /** Of our own: the line goes around the shapes in between. diagrams.net keeps it, and draws a line with right angles. */
@@ -33,13 +34,14 @@ export const readApart: Read<Apart> = (value, at) => {
 const FOLLOWS = 'followTerminals';
 const TIES = 'ties';
 const LANES = 'meguriLanes';
-type Tied = Pick<Routed, 'follows' | 'ties' | 'lanes'>;
+type Tied = Pick<Routed, 'follows' | 'ties' | 'lanes' | 'motion'>;
 export const readTied: Read<Tied> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
     follows: get('follows', isOn, undefined),
     ties: get('ties', list(thingId), undefined),
     lanes: get('lanes', list(number), undefined),
+    motion: get('motion', readMotion, undefined),
   };
 };
 function tiedOf(find: Find): Tied {
@@ -48,11 +50,13 @@ function tiedOf(find: Find): Tied {
     return found.success && found.output !== '' ? [found.output] : [];
   });
   const lanes = find(LANES)?.split(' ').map(Number) ?? [];
+  const motion = motionOf(find);
   const isSound = lanes.length === ids.length && lanes.every((lane) => Number.isFinite(lane));
   return {
     ...(flag(find(FOLLOWS)) ? { follows: true } : {}),
     ...(ids.length === 0 ? {} : { ties: ids }),
     ...(ids.length > 0 && isSound ? { lanes } : {}),
+    ...(motion === undefined ? {} : { motion }),
   };
 }
 function endingOf(find: Find): Pick<Routed, 'apart' | 'upright'> {
@@ -82,7 +86,7 @@ function styleOf({ route, leans }: Line): string {
 }
 const spacing = (by = 0): string | undefined => (by === 0 ? undefined : String(by));
 export function routeAs(line: Line): Record<string, string | undefined> {
-  const { route, leans, apart, upright, follows, ties, lanes } = line;
+  const { route, leans, apart, upright, follows, ties, lanes, motion } = line;
   const turns = leans === undefined || leans === 'entity' ? undefined : leans;
   const isDown = turns === 'down' || turns === 'isometricDown';
   return {
@@ -95,5 +99,6 @@ export function routeAs(line: Line): Record<string, string | undefined> {
     [FOLLOWS]: follows === true ? '1' : undefined,
     [TIES]: ties?.join(','),
     [LANES]: lanes?.join(' '),
+    ...motionIn(motion),
   };
 }

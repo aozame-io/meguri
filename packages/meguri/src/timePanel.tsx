@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Motion, MotionKey, Shape, Stage } from '@meguri-dev/core';
+import type { Line, Motion, MotionKey, Shape, Stage } from '@meguri-dev/core';
 import { clockOf, MOTION_WAYS, type MotionWay } from '@meguri-dev/core/internal';
 
 import { CloseIcon, PauseIcon, PlayIcon, TrashIcon } from '#icons';
@@ -23,7 +23,7 @@ const STEP = 50;
 const partOf = (at: number, whole: number): string => `${String((at / whole) * 100)}%`;
 
 type RowProps = TimeProps & {
-  shape: Shape;
+  shape: Shape | Line;
   motion: Motion;
   whole: number;
   chosen: Chosen | undefined;

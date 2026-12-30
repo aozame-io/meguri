@@ -55,15 +55,16 @@ const wordOf = ({ name = '' }: Shape): string =>
     .replaceAll(/[^a-z\d]+/gu, '-')
     .replaceAll(/^-+|-+$/gu, '') || 'motion';
 
-/** The rule for the element, and the blocks that belong beside it. Nothing for what does not move. */
-export function motionRules(shape: Shape): string {
-  const { motion, look } = shape;
-  if (motion === undefined) return '';
+/** What the element says of its motion, and the blocks that this names. */
+export function motionAs(
+  motion: Motion,
+  { word, opacity }: { word: string; opacity: number },
+): { rule: string; blocks: readonly string[] } {
   const { length, again } = motion;
-  const word = /^\d/u.test(wordOf(shape)) ? `motion-${wordOf(shape)}` : wordOf(shape);
-  const moving = propertiesOf(look.opacity).filter(({ ways }) =>
+  const moving = propertiesOf(opacity).filter(({ ways }) =>
     ways.some((way) => motion.keys[way] !== undefined),
   );
+  if (moving.length === 0) return { rule: '', blocks: [] };
   const how = again === undefined ? 'both' : `infinite${again === 'back' ? ' alternate' : ''} both`;
   const rule = moving
     .map(({ name }) => `${word}-${name} ${String(tidy(length / 1000))}s ${how}`)
@@ -76,5 +77,13 @@ export function motionRules(shape: Shape): string {
     });
     return [`@keyframes ${word}-${name} {`, ...rows, '}'].join('\n');
   });
-  return [`animation: ${rule};`, ...blocks].join('\n');
+  return { rule: `animation: ${rule}`, blocks };
+}
+/** The rule for the element, and the blocks that belong beside it. Nothing for what does not move. */
+export function motionRules(shape: Shape): string {
+  const { motion, look } = shape;
+  if (motion === undefined) return '';
+  const word = /^\d/u.test(wordOf(shape)) ? `motion-${wordOf(shape)}` : wordOf(shape);
+  const { rule, blocks } = motionAs(motion, { word, opacity: look.opacity });
+  return rule === '' ? '' : [`${rule};`, ...blocks].join('\n');
 }

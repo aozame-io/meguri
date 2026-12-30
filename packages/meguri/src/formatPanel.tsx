@@ -221,8 +221,8 @@ export function FormatPanel({
           }}
         />
       )}
-      {shape === undefined || isCell || isText ? null : (
-        <MotionPart editor={editor} commands={commands} words={words} shape={shape} />
+      {isCell || isText ? null : (
+        <MotionPart editor={editor} commands={commands} words={words} thing={first} />
       )}
       <TagRows editor={editor} commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}

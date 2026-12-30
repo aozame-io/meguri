@@ -512,6 +512,9 @@ it is chosen too.
 
 Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the file may get; Safari cannot make WebP. Where
 [lines flow](#lines-on-which-something-moves) or [shapes move](#shapes-that-move-by-themselves), a GIF shows that where no SVG can be shown, such as in a chat.
+In an SVG the shapes move by themselves wherever it is shown, also in a README, unless you take the check mark at “Shapes move” away.
+There is a video too, as MP4 or WebM: it is smoother than a GIF, has all colors, and goes on a slide or into a post. The list has the kinds
+that your browser can make. A video lasts up to 20 seconds, and what goes round and round is shown for four seconds at least.
 
 The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
 shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
@@ -1030,12 +1033,12 @@ stand still on the line.
 
 ## Shapes that move by themselves
 
-“Motion” in the format panel lets the chosen shape fade in, rise or grow into place, turn around, grow and shrink, or go to
-and fro. Below it you say how long that lasts, and whether it happens once, again and again, or there and back. While you
+“Motion” in the format panel lets the chosen shape come up in several ways (fade in, rise, slide, drop or grow into place), fade out,
+turn around, grow and shrink, go to and fro, shake or blink. With “Draws its line”, its outline is drawn little by little. Below it you say how long that lasts, and whether it happens once, again and again, or there and back. While you
 edit, everything stays where it is drawn.
 
 “Edit the times…” opens the timeline below the drawing. It has a row for each shape that moves, and those of the chosen
-shape show its keys: what its place, size, turn or opacity is at which time. In between, the shape goes from one to the next.
+shape show its keys: what its place, size, turn or opacity is, and how much of its line is drawn, at which time. In between, the shape goes from one to the next.
 
 - Move the slider to see the drawing at a time, or press “Play the motions”.
 - Type a value in “Motion” while a time is shown, and it becomes a key at that time.
@@ -1046,9 +1049,12 @@ shape show its keys: what its place, size, turn or opacity is at which time. In 
 
 In “Try the screens” and when you [present the pages](#presenting-the-pages), the motions begin when their screen or page
 comes. For a person whose system asks for less motion, everything stands where its motion ends. A
-[GIF](#pictures-printing-and-pdf) shows the motions too, up to 20 seconds of them. Other pictures and paper show the shapes
-where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. Lines do not move by themselves, but
-the ends that are on a shape go along with it.
+[GIF, a video or an SVG](#pictures-printing-and-pdf) shows the motions too, the first two up to 20 seconds of them. Other pictures and paper show the shapes
+where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. The ends of a line that are on a shape go
+along with it.
+
+A line has a “Motion” as well: it fades in or out, blinks, or draws itself from its start to its end, with its arrow at the tip. “Copy CSS” and
+the kind “HTML/CSS/JS” have no word for a line that draws itself, and leave that out.
 
 ## Changing the form of a shape
 
@@ -2329,7 +2335,7 @@ With `time`, `drawSvg` and `drawPng` draw the page as it is that many millisecon
 that several such pictures have the same frame.
 
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
-to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
+to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. `drawVideo(diagram, 'mp4')` makes a video of the same, as does `'webm'`, where `await videoKinds()` has that kind. These take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
 `await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or

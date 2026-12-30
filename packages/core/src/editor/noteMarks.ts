@@ -1,14 +1,16 @@
 /** What is on the drawing for whoever builds it: the sign of what is ready, notes, distances, and what has changed. */
 import type { ThingId } from '../brands';
 import { gapsBetween } from '../canvas/gaps';
-import { boxAround, type ScreenBox } from '../canvas/geometry';
+import { boxAround, cornersOf, type Box, type ScreenBox } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
 import type { Change } from '../comparing';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { guessed } from '../draw/text';
+import { nameBeside } from '../draw/textBounds';
 import type { Note, Tell } from '../handover';
-import { cornersOn } from '../shapes/place';
+import { isLane } from '../shapes/lanes';
+import { cornersOn, type Placed } from '../shapes/place';
 import { FAR, fitted } from './componentMarks';
 import { wayMarks } from './gapMarks';
 import { glowMarks } from './glowMarks';
@@ -136,11 +138,20 @@ export function noteMarks(
 
 const TONES = { new: '#1a9f5a', changed: '#e0860b' } as const;
 /** The columns of a table that are not as they were, and the table itself only for something else about it. */
-function glowing({ id, kind, what, rows = [] }: Change): Pick<Change, 'id' | 'kind'>[] {
+function glowing({ id, kind, thing, what, rows = [] }: Change): Pick<Change, 'id' | 'kind'>[] {
+  // A frame grows with what is put into it, and that is marked itself
+  const isFrame = thing.kind === 'shape' && (thing.container || isLane(thing));
+  if (isFrame && kind === 'changed' && what.every((one) => one === 'size')) return [];
   const here = rows.filter((row) => row.kind !== 'gone');
   const isWhole = here.length === 0 || what.some((one) => one !== 'text');
   return [...(isWhole ? [{ id, kind }] : []), ...here.filter((row) => row.id !== id || !isWhole)];
 }
+/** With the name below it, as a logo has: an edge between the two would lie on the name. */
+const withName = (placed: Placed): Box => {
+  const name = nameBeside(placed, guessed);
+  const all = name && boxAround([placed.box, name].flatMap(cornersOf));
+  return all ?? placed.box;
+};
 /** Around what is new, and around what has changed. What is gone has no place any more. */
 export const changeGlows = (scene: Scene, view: View, changes: readonly Change[]): Mark[] =>
   (['new', 'changed'] as const).flatMap((kind) => {
@@ -153,7 +164,9 @@ export const changeGlows = (scene: Scene, view: View, changes: readonly Change[]
     const color = TONES[kind];
     // As with a marker pen: the text on a line and its arrowhead are read through it
     const marked = glowMarks(scene, view, [{ ids: lines, color, opacity: 0.35 }]);
-    const around = glowMarks(scene, view, [{ ids: shapes, color, opacity: 1 }]);
+    const around = glowMarks(scene, view, [{ ids: shapes, color, opacity: 1 }], {
+      boxOf: withName,
+    });
     around.unshift(mark('g', { 'data-part': 'marked' }, marked));
     return around;
   });

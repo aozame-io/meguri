@@ -29,6 +29,12 @@ export type Around = {
   readonly within: Box | undefined;
 };
 
+type Asked = {
+  readonly way: Direction;
+  readonly room: Box;
+  readonly faultsAt: (box: Box) => number;
+};
+
 /** From one that is there to one that is put beside it, and the least that has to be left. */
 const GAP = 60;
 const LEAST = 10;
@@ -37,7 +43,19 @@ const STEP = 10;
 /** So many places are tried each way at most. */
 const TRIES = 80;
 /** What each fault costs, in units of the way that the lines get longer. */
-const COST = { tight: 3, bend: 25, back: 300, over: 200, onLine: 150, meets: 40, outside: 400 };
+const COST = {
+  tight: 3,
+  bend: 25,
+  back: 300,
+  over: 200,
+  onLine: 150,
+  meets: 40,
+  outside: 400,
+  fault: 500,
+};
+/** So many places are looked at as they would be drawn, and so far from each other. */
+const CHOICES = 60;
+const APART = 20;
 
 const turnedBox = ({ x, y, width, height }: Box): Box => ({
   x: y,
@@ -72,12 +90,31 @@ function tightness(a: Box, b: Box): number {
   return Math.max(0, SEEN - Math.max(across, down));
 }
 
-/** The best place, as if all lines led to the right. */
-function best(size: Size, joined: readonly Joined[], { taken, lines, within }: Around, room: Box) {
+type Tried = { readonly box: Box; readonly cost: number };
+/** Those that are cheap, and not beside each other: what is wrong in one place is mostly wrong next to it too. */
+function apart(all: readonly Tried[]): Tried[] {
+  const found: Tried[] = [];
+  all.forEach((one) => {
+    const isNew = ({ box: { x, y } }: Tried): boolean =>
+      Math.max(Math.abs(x - one.box.x), Math.abs(y - one.box.y)) >= APART;
+    if (found.length < CHOICES && found.every(isNew)) found.push(one);
+  });
+  return found;
+}
+
+/** The places from the best on, as if all lines led to the right. */
+function best(
+  size: Size,
+  joined: readonly Joined[],
+  { taken, lines, within }: Around,
+  room: Box,
+): Tried[] {
   const { width, height } = size;
   const costOf = (box: Box): number => {
     const own = { x: box.x + room.x, y: box.y + room.y, width: room.width, height: room.height };
     if (taken.some((one) => overlaps(grow(one, LEAST), own))) return Infinity;
+    // A frame grows to the right and down only
+    if (within !== undefined && (own.x < within.x || own.y < within.y)) return Infinity;
     const near = joined.map((one) => {
       const gap = one.isBefore ? box.x - one.box.x - one.box.width : one.box.x - box.x - width;
       const aside = Math.abs(middle(box).y - one.aim.y);
@@ -94,9 +131,7 @@ function best(size: Size, joined: readonly Joined[], { taken, lines, within }: A
     });
     const isOut =
       within !== undefined &&
-      (own.x < within.x ||
-        own.y < within.y ||
-        own.x + own.width > within.x + within.width ||
+      (own.x + own.width > within.x + within.width ||
         own.y + own.height > within.y + within.height);
     return (
       near.reduce((sum, one) => sum + one, 0) +
@@ -105,7 +140,7 @@ function best(size: Size, joined: readonly Joined[], { taken, lines, within }: A
     );
   };
   const all = boxAround(joined.flatMap(({ box }) => cornersOf(box)));
-  if (all === undefined) return undefined;
+  if (all === undefined) return [];
   const [first, last] = [joined.find((one) => one.isBefore), joined.find((one) => !one.isBefore)];
   const xs = [
     ...joined.map(({ box, isBefore }) =>
@@ -126,25 +161,39 @@ function best(size: Size, joined: readonly Joined[], { taken, lines, within }: A
     }),
   );
   // Of two that are as good, the one that is further down, as what is added mostly is
-  const least = Math.min(...tried.map(({ cost }) => cost));
-  if (least === Infinity) return undefined;
-  return tried.filter(({ cost }) => cost <= least + 0.5).toSorted((a, b) => b.box.y - a.box.y)[0]
-    ?.box;
+  return apart(
+    tried
+      .filter(({ cost }) => cost !== Infinity)
+      .toSorted((a, b) => Math.round(a.cost) - Math.round(b.cost) || b.box.y - a.box.y),
+  );
 }
 
-/** `room` is what the new one takes up with its name, counted from its own corner. Nothing where there is no place near. */
+/**
+ * `room` is what the new one takes up with its name, counted from its own corner. `faultsAt` says how much could not be
+ * read with it there. Nothing where there is no place near.
+ */
 export function besideJoined(
   size: Size,
   joined: readonly Joined[],
   around: Around,
-  { way, room }: { way: Direction; room: Box },
+  { way, room, faultsAt }: Asked,
 ): Box | undefined {
   // Those that lead back are those that lead on, seen from the other end
   const isBack = way === 'left' || way === 'up';
   const all = isBack
     ? joined.map(({ box, aim, isBefore }) => ({ box, aim, isBefore: !isBefore }))
     : joined;
-  if (way === 'right' || way === 'left') return best(size, all, around, room);
+  const cheapest = (tried: readonly Tried[]): Box | undefined => {
+    let least: Tried | undefined;
+    // oxlint-disable-next-line no-restricted-syntax -- drawing it is slow, so it stops where no other place can be better
+    for (const { box, cost } of tried) {
+      if (least !== undefined && cost >= least.cost) break;
+      const whole = cost + faultsAt(box) * COST.fault;
+      if (least === undefined || whole < least.cost) least = { box, cost: whole };
+    }
+    return least?.box;
+  };
+  if (way === 'right' || way === 'left') return cheapest(best(size, all, around, room));
   const found = best(
     { width: size.height, height: size.width },
     all.map(({ box, aim, isBefore }) => ({
@@ -159,5 +208,5 @@ export function besideJoined(
     },
     turnedBox(room),
   );
-  return found && turnedBox(found);
+  return cheapest(found.map(({ box, cost }) => ({ box: turnedBox(box), cost })));
 }

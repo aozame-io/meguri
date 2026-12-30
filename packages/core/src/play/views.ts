@@ -35,7 +35,8 @@ export function createViews(measure: Measure, scenario: string | undefined) {
     ): View {
       const scene = drawn(page, before);
       const doing = page.things.flatMap((thing) =>
-        thing.kind === 'shape' && (thing.deeds ?? thing.film ?? thing.motion) !== undefined
+        (thing.kind === 'shape' && (thing.deeds ?? thing.film ?? thing.motion) !== undefined) ||
+        (thing.kind === 'line' && thing.motion !== undefined)
           ? [thing.id]
           : [],
       );

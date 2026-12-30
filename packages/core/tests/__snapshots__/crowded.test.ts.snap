@@ -1,0 +1,26 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`a cache before an API the check sees what cannot be read 1`] = `
+[
+  "out in: the text of the first line lies on the other line",
+  "in out: the second line begins where the first ends",
+]
+`;
+
+exports[`what happens when a payment fails the check sees what cannot be read 1`] = `
+[
+  "keep orders: the text of the line lies on the shape",
+  "keep failed: the text of the line lies on the shape",
+  "keep: the text of the line hides its arrowhead",
+  "in shop: the line runs along an edge of the shape",
+]
+`;
+
+exports[`a queue between two services the check sees what cannot be read 1`] = `
+[
+  "in api: the text of the line lies on the shape",
+  "out stock: the text of the line lies on the shape",
+  "out queue: the text of the line lies on the shape",
+  "out: the text of the line hides its arrowhead",
+]
+`;

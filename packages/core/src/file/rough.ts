@@ -55,7 +55,9 @@ export function wholeThing(value: unknown): unknown {
   if (kind === 'line') {
     const { from, to, start, end } = value;
     const isWhole = [from, to, start, end].every((part) => typeof part !== 'string');
-    if ('id' in value && isWhole) return value;
+    // The editor says the kind of all that it writes
+    const isShort = !('id' in value && 'kind' in value);
+    if (!isShort && isWhole) return value;
     const said = {
       ...value,
       kind,
@@ -64,7 +66,7 @@ export function wholeThing(value: unknown): unknown {
       ...(start === undefined ? {} : { start: headIn(start) }),
       ...(end === undefined ? {} : { end: headIn(end) }),
     };
-    return 'id' in value ? said : over(usualOf('line', NO_THING), { ...said, id: '' });
+    return isShort ? over(usualOf('line', NO_THING), { id: '', ...said }) : said;
   }
   const isPlaced = Array.isArray(value['box']) && value['box'].length === 4;
   if (kind !== 'shape' || (isPlaced && 'kind' in value)) return value;
