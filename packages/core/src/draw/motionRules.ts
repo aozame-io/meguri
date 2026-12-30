@@ -64,6 +64,7 @@ export function motionAs(
   const moving = propertiesOf(opacity).filter(({ ways }) =>
     ways.some((way) => motion.keys[way] !== undefined),
   );
+  if (moving.length === 0) return { rule: '', blocks: [] };
   const how = again === undefined ? 'both' : `infinite${again === 'back' ? ' alternate' : ''} both`;
   const rule = moving
     .map(({ name }) => `${word}-${name} ${String(tidy(length / 1000))}s ${how}`)
@@ -84,5 +85,5 @@ export function motionRules(shape: Shape): string {
   if (motion === undefined) return '';
   const word = /^\d/u.test(wordOf(shape)) ? `motion-${wordOf(shape)}` : wordOf(shape);
   const { rule, blocks } = motionAs(motion, { word, opacity: look.opacity });
-  return [`${rule};`, ...blocks].join('\n');
+  return rule === '' ? '' : [`${rule};`, ...blocks].join('\n');
 }

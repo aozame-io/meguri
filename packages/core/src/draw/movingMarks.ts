@@ -5,9 +5,9 @@
 import type { ThingId } from '../brands';
 import { boxAround, cornersOf, middle, type Box } from '../canvas/geometry';
 import { mark, svgText, tidy, tidyPart, type Mark } from '../canvas/marks';
-import type { Page, Shape, Thing } from '../model';
+import type { Page, Thing } from '../model';
 import { roundOf, type Motion } from '../motion';
-import { movingOn, pageAt } from '../shapes/motions';
+import { movingOn, pageAt, type Mover } from '../shapes/motions';
 import { around } from '../shapes/place';
 import { framesOf } from './cutting';
 import { motionAs } from './motionRules';
@@ -70,6 +70,7 @@ function renamed(one: Mark, end: string): Mark {
 const isTurned = (thing: Thing): boolean => thing.kind === 'shape' && thing.rotation !== 0;
 const repeats = (thing: Thing): boolean => thing.kind === 'shape' && thing.repeats !== undefined;
 
+type Moving = Mover & { readonly motion: Motion };
 export type MovingMarks = {
   readonly marks: readonly Mark[];
   /** The rules that move them. */
@@ -80,7 +81,7 @@ export function movingMarks(page: Page, scene: Scene, options: DrawOptions): Mov
   const { family } = scene;
   const all = movingOn(page);
   if (all.length === 0) return { marks: scene.marks, style: '' };
-  const movers = new Map<string, Shape & { motion: Motion }>(
+  const movers = new Map<string, Moving>(
     all.flatMap((shape) => {
       const { motion } = shape;
       return motion === undefined ? [] : [[shape.id, { ...shape, motion }] as const];
@@ -88,7 +89,7 @@ export function movingMarks(page: Page, scene: Scene, options: DrawOptions): Mov
   );
   const motions = [...movers.values()].map(({ motion }) => motion);
   /** What moves it, from the outside inwards. */
-  const chainOf = (thing: Thing): readonly (Shape & { motion: Motion })[] =>
+  const chainOf = (thing: Thing): readonly Moving[] =>
     [thing, ...around(family, thing)].flatMap(({ id }) => movers.get(id) ?? []).toReversed();
   const known = new Map<number, Scene>();
   const sceneAt = (time: number): Scene => {
@@ -99,32 +100,36 @@ export function movingMarks(page: Page, scene: Scene, options: DrawOptions): Mov
     return made;
   };
   const isTied = signsOf(scene).frosts;
-  const goesWith = (thing: Thing | undefined, chain: readonly Shape[]): boolean => {
+  const goesWith = (thing: Thing | undefined, chain: readonly Mover[]): boolean => {
     if (thing === undefined) return true;
     const own = chainOf(thing);
     return own.length === chain.length && own.every(({ id }, i) => id === chain[i]?.id);
   };
   /** Whether moving the picture of it is all that happens. */
-  const goesAlong = (thing: Thing, chain: readonly Shape[]): boolean => {
+  const goesAlong = (thing: Thing, chain: readonly Mover[]): boolean => {
+    // No rule draws a line in part
+    if (movers.get(thing.id)?.motion.keys.drawn !== undefined) return false;
     if (isTied || [thing, ...around(family, thing)].some(repeats)) return false;
     // In what is turned, across is not across on the sheet
     if (chain.some((shape) => around(family, shape).some(isTurned))) return false;
     // What cuts it off has to go the same way
     if (!framesOf(scene, thing.id).every(({ shape }) => goesWith(shape, chain))) return false;
     if (thing.kind !== 'line') return true;
+    const outer = chain.filter(({ id }) => id !== thing.id);
     return [thing.from.thing, thing.to.thing].every((id) =>
-      goesWith(id === undefined ? undefined : family.byId.get(id), chain),
+      goesWith(id === undefined ? undefined : family.byId.get(id), outer),
     );
   };
 
   const rules = new Map<string, string>();
   const names = new Map([...movers.keys()].map((id, i) => [id, `meguri-m${String(i)}`]));
-  const moved = (one: Mark, shape: Shape & { motion: Motion }): Mark => {
+  const moved = (one: Mark, shape: Moving): Mark => {
     const name = names.get(shape.id) ?? '';
     const at = scene.placed.get(shape.id)?.box;
-    if (at !== undefined && !rules.has(name)) {
-      const { x, y } = middle(at);
+    if (!rules.has(name)) {
       const { rule, blocks } = motionAs(shape.motion, { word: name, opacity: 1 });
+      // A line only gets fainter, for which it has no middle
+      const { x, y } = at === undefined ? { x: 0, y: 0 } : middle(at);
       const origin = `transform-origin:${String(tidy(x))}px ${String(tidy(y))}px`;
       rules.set(name, [`.${name}{${origin};${rule}}`, ...blocks].join('\n'));
     }

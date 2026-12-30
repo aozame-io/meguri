@@ -112,6 +112,7 @@ export function thingAs(thing: Thing, pictures: Pictures): unknown {
       follows: thing.follows,
       ties: thing.ties,
       lanes: thing.lanes,
+      motion: thing.motion,
       curved: set(thing.curved),
       start: arrowAs(thing.start),
       end: arrowAs(thing.end),

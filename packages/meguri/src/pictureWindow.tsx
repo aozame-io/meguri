@@ -112,7 +112,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
   };
   const { diagram, page, formulas, screens } = of;
   const things = diagram.pages[page]?.things ?? [];
-  const isMoving = things.some((thing) => thing.kind === 'shape' && thing.motion !== undefined);
+  const isMoving = things.some((thing) => thing.kind !== 'layer' && thing.motion !== undefined);
   const flows =
     isMoving || things.some((thing) => thing.kind === 'line' && thing.flow !== undefined);
   const videos = useVideos(flows);

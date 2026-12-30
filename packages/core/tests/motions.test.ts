@@ -142,7 +142,10 @@ describe('the keys', () => {
       [50, 700, 2000].forEach((length) => {
         const motion = motionLike(kind, length);
         expect(soundMotion(motion)).toEqual(motion);
-        if (motion.again === undefined) expect(movedAt(motion, length)).toEqual(REST);
+        if (motion.again === undefined)
+          expect(movedAt(motion, length)).toEqual(
+            kind === 'vanish' ? { ...REST, opacity: 0 } : REST,
+          );
       });
     });
   });

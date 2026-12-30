@@ -1029,12 +1029,12 @@ stand still on the line.
 
 ## Shapes that move by themselves
 
-“Motion” in the format panel lets the chosen shape fade in, rise or grow into place, turn around, grow and shrink, or go to
-and fro. Below it you say how long that lasts, and whether it happens once, again and again, or there and back. While you
+“Motion” in the format panel lets the chosen shape come up in several ways (fade in, rise, slide, drop or grow into place), fade out,
+turn around, grow and shrink, go to and fro, shake or blink. With “Draws its line”, its outline is drawn little by little. Below it you say how long that lasts, and whether it happens once, again and again, or there and back. While you
 edit, everything stays where it is drawn.
 
 “Edit the times…” opens the timeline below the drawing. It has a row for each shape that moves, and those of the chosen
-shape show its keys: what its place, size, turn or opacity is at which time. In between, the shape goes from one to the next.
+shape show its keys: what its place, size, turn or opacity is, and how much of its line is drawn, at which time. In between, the shape goes from one to the next.
 
 - Move the slider to see the drawing at a time, or press “Play the motions”.
 - Type a value in “Motion” while a time is shown, and it becomes a key at that time.
@@ -1046,8 +1046,11 @@ shape show its keys: what its place, size, turn or opacity is at which time. In 
 In “Try the screens” and when you [present the pages](#presenting-the-pages), the motions begin when their screen or page
 comes. For a person whose system asks for less motion, everything stands where its motion ends. A
 [GIF, a video or an SVG](#pictures-printing-and-pdf) shows the motions too, the first two up to 20 seconds of them. Other pictures and paper show the shapes
-where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. Lines do not move by themselves, but
-the ends that are on a shape go along with it.
+where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. The ends of a line that are on a shape go
+along with it.
+
+A line has a “Motion” as well: it fades in or out, blinks, or draws itself from its start to its end, with its arrow at the tip. “Copy CSS” and
+the kind “HTML/CSS/JS” have no word for a line that draws itself, and leave that out.
 
 ## Changing the form of a shape
 

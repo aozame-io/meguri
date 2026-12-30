@@ -1,5 +1,5 @@
 /** The outline of a form as moves of a pen: drawn as SVG, and asked where a line meets it. */
-import { between, type Point, type PointOn, type Unit } from '../canvas/geometry';
+import { between, distance, type Point, type PointOn, type Unit } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 
 type MoveOn<U extends Unit> =
@@ -152,6 +152,30 @@ export function flattened(path: Path): Point[] {
     points.push(move.to);
   }
   return points;
+}
+
+const lengthOf = (points: readonly Point[]): number =>
+  points.reduce((sum, point, i) => sum + distance(points[i - 1] ?? point, point), 0);
+/** The first part of a path, from 0 to 1, as straight pieces. */
+export function partOfPath(path: Path, share: number): Path {
+  const strokes = strokesOf(path).map(flattened);
+  let left = strokes.reduce((sum, points) => sum + lengthOf(points), 0) * share;
+  return strokes.flatMap((points) => {
+    const kept: Point[] = [];
+    points.forEach((point, i) => {
+      const last = points[i - 1];
+      if (left <= 0) return;
+      if (last === undefined) {
+        kept.push(point);
+        return;
+      }
+      const long = distance(last, point);
+      if (long === 0) return;
+      kept.push(between(last, point, Math.min(1, left / long)));
+      left -= long;
+    });
+    return kept.length < 2 ? [] : open(...kept.map(({ x, y }) => [x, y] as const));
+  });
 }
 
 /** The pieces of a path that are drawn without lifting the pen. */
