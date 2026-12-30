@@ -3,7 +3,7 @@
 import type { Commands, Editor, Thing } from '@meguri-dev/core';
 import { plain } from '@meguri-dev/core/internal';
 
-import { Button, Tool } from '#najimu-ui';
+import { Button, Heading, Tool } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 
@@ -44,7 +44,9 @@ export function FaintPart({ editor, commands, words }: LegibleProps & { editor: 
   const things = new Map(editor.page().things.map((thing) => [thing.id, thing] as const));
   return (
     <section className={s['part']} aria-label={words.faintTexts}>
-      <h3 className={s['title']}>{words.faintTexts}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.faintTexts}
+      </Heading>
       <ul className={s['problems']}>
         {all.slice(0, SHOWN).map(({ id, ratio }) => {
           const thing = things.get(id);
