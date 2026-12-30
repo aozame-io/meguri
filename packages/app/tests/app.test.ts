@@ -61,7 +61,9 @@ beforeEach(async () => {
 afterEach(clear);
 
 const button = (text: string): HTMLElement => {
-  const found = all('header button, dialog button').find((el) => el.textContent === text);
+  const found = all('main button, main [role="menuitem"], dialog button').find(
+    (el) => el.textContent.trim() === text,
+  );
   if (found === undefined) throw new Error(`no button ${text}`);
   return found;
 };
@@ -92,7 +94,7 @@ test('opens the file it was started with, and saves it with the keyboard', async
   expect(document.title).toBe('plan.drawio – meguri');
   expect(one('h1').textContent).toBe('plan.drawio');
   await addShape();
-  expect(one('header [role="status"]').textContent).toBe('Edited');
+  expect(one('h1 + [role="status"]').textContent).toBe('Edited');
   expect(await key('s')).toBe(true);
   await waitFor(() => !document.title.startsWith('•'));
   expect(file.text.match(/vertex="1"/gu)).toHaveLength(2);
@@ -123,13 +125,12 @@ test('asks before changes are thrown away, also when the window closes', async (
   await waitFor(() => !document.title.startsWith('•'));
 });
 
-test('“Open” in the menu of the editor, the button and the key all choose a file', async () => {
+test('“Open” in the menu of the editor and the key both choose a file', async () => {
   let times = 0;
   platform().showOpenFilePicker = async () => {
     times += 1;
     throw new Error('broken');
   };
-  button('Open').click();
   await key('o');
   all('button')
     .find((el) => el.textContent.trim() === 'File' || el.getAttribute('aria-label') === 'File')
@@ -138,7 +139,7 @@ test('“Open” in the menu of the editor, the button and the key all choose a 
   all('[role="menuitem"]')
     .find((el) => el.textContent.trim().startsWith('Open'))
     ?.click();
-  await waitFor(() => times === 3);
+  await waitFor(() => times === 2);
   // The last refusal is told too, before the message is closed
   await flush();
   await waitFor(() => all('[data-notice][role="alert"]').length === 1);
@@ -153,18 +154,19 @@ test('saves under another name', async () => {
     names.push(suggestedName);
     return fakeFile('b.drawio', '');
   };
-  button('Save as a file').click();
+  await key('s');
   await waitFor(() => document.title.startsWith('b.drawio'));
   await key('s', { shiftKey: true });
-  button('Save').click();
+  // Only a file has it: anything else is saved as one
+  button('Save as').click();
   await flush();
-  expect(names).toEqual(['Untitled.megu', 'b.drawio']);
+  expect(names).toEqual(['Untitled.megu', 'b.drawio', 'b.drawio']);
   delete platform().showSaveFilePicker;
 });
 
 test('offers to install itself while the browser would', async () => {
   const shown = (): boolean =>
-    all('header button').some((el) => el.textContent === 'Install the app');
+    all('main button').some((el) => el.textContent === 'Install the app');
   expect(shown()).toBe(false);
   tell({ way: 'prompt' });
   await waitFor(shown);
@@ -174,8 +176,7 @@ test('offers to install itself while the browser would', async () => {
 });
 
 test('offers a newer version only while no file and no change would be lost', async () => {
-  const shown = (): boolean =>
-    all('header button').some((el) => el.textContent === 'Update the app');
+  const shown = (): boolean => all('main button').some((el) => el.textContent === 'Update the app');
   expect(shown()).toBe(false);
   tell({ ready: true });
   await waitFor(shown);

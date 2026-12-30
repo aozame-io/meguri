@@ -49,6 +49,7 @@ import { WORKFLOW_WORDS } from './workflowWords';
 
 export const zh: DiagramWords = {
   tools: '图表工具',
+  drawTools: '绘图工具',
   select: '选择',
   hand: '移动视图',
   line: '画线',

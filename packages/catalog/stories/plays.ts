@@ -33,6 +33,7 @@ import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
 import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
+import { openFileMenu } from './diagramOneBar';
 import { liftByFinger, putBetween } from './diagramOntoLine';
 import { addPaint, paintLine, pullSun, showTiles } from './diagramPaints';
 import {
@@ -78,8 +79,8 @@ import { growTree, makeChart } from './diagramTrees';
 import { playVideo } from './diagramVideo';
 import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
-
 export const plays = {
+  openFileMenu,
   buildScreens,
   liftByFinger,
   putBetween,

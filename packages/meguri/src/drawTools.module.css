@@ -1,0 +1,20 @@
+/* Over the drawing, as wide as its tools */
+.over {
+  position: absolute;
+  inset-block-end: var(--najimu-space-m);
+  inset-inline-start: 50%;
+  z-index: var(--najimu-layer-raised);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-2xs);
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--najimu-space-s));
+  padding: var(--najimu-space-xs);
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+  box-shadow: var(--najimu-shadow-m);
+  transform: translateX(-50%);
+}
