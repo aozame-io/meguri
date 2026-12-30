@@ -1,29 +1,16 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Catalog, CatalogPart, Stage } from '@meguri-dev/core';
-import { catalogsIn, partShape } from '@meguri-dev/core/internal';
+import { catalogsIn, copyName, partShape } from '@meguri-dev/core/internal';
 
-import { CloseIcon, PlusIcon } from '#icons';
-import { useRef, useState } from '#jsx';
-import {
-  Accordion,
-  Button,
-  Disclosure,
-  SearchField,
-  TextField,
-  Tool,
-  ToolButton,
-} from '#najimu-ui';
+import { CloseIcon } from '#icons';
+import { useState } from '#jsx';
+import { Accordion, Button, Disclosure, SearchField, Tool, ToolButton } from '#najimu-ui';
 
+import { CatalogSources } from './catalogSources';
+import { wantedWords } from './catalogWords';
 import { dragIn } from './dragIn';
-import {
-  valueOf,
-  type ClickEvent,
-  type FieldEvent,
-  type KeyEvent,
-  type OnAdded,
-  type PressEvent,
-} from './events';
+import { valueOf, type ClickEvent, type FieldEvent, type OnAdded, type PressEvent } from './events';
 import type { Catalogs, OpenedCatalog } from './useCatalogs';
 import type { DiagramWords } from './words';
 
@@ -142,50 +129,18 @@ function Unread({ address, reading, ...head }: Omit<HeadProps, 'name'> & OpenedC
   );
 }
 
-/** The field for the address of another catalog. */
-function AddressField({ words, open }: Pick<Common, 'words'> & Pick<Catalogs, 'open'>) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isRefused, setIsRefused] = useState(false);
-  const enter = (): void => {
-    const field = ref.current?.querySelector('input') ?? null;
-    if (field === null) return;
-    const isOpen = open(field.value);
-    setIsRefused(!isOpen);
-    if (isOpen) field.value = '';
-  };
-  return (
-    <>
-      <div ref={ref} className={s['address']}>
-        <TextField
-          type="url"
-          aria-label={words.catalogAddress}
-          placeholder={words.catalogAddress}
-          invalid={isRefused}
-          onInput={() => setIsRefused(false)}
-          onKeyDown={(event: KeyEvent) => {
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
-            enter();
-          }}
-        />
-        <ToolButton icon={<PlusIcon />} label={words.addCatalog} onClick={enter} />
-      </div>
-      <p className={s['nothing']} role="status">
-        {isRefused ? words.catalogProblems.address : ''}
-      </p>
-    </>
-  );
-}
-
 /** The parts of the catalogs that are open, each to be pressed or dragged onto the page. Left out when there can be none. */
 export function CatalogList({ catalogs, ...common }: Common & { catalogs: Catalogs }) {
-  const { all, opened, open, close } = catalogs;
+  const { all, opened, open, close, take } = catalogs;
   const { stage, words } = common;
-  if (opened === undefined && all.length === 0) return null;
+  if (opened === undefined && take === undefined && all.length === 0) return null;
   const known = new Set([...all, ...(opened ?? [])].map(({ address }) => address));
   const missing = catalogsIn(stage.editor.diagram()).filter((address) => !known.has(address));
   const closing = (address: string): (() => void) | undefined =>
-    opened?.some((one) => one.address === address) === true ? () => close(address) : undefined;
+    opened?.some((one) => one.address === address) === true ||
+    (take !== undefined && copyName(address) !== undefined)
+      ? () => close(address)
+      : undefined;
   return (
     <section className={s['owns']} aria-label={words.catalogs}>
       <div className={s['head']}>
@@ -198,15 +153,17 @@ export function CatalogList({ catalogs, ...common }: Common & { catalogs: Catalo
         ? null
         : missing.map((address) => (
             <div key={address} className={s['wanted']}>
-              <p className={s['none']}>{words.catalogWanted(address)}</p>
-              <Button
-                size="s"
-                onClick={() => {
-                  open(address);
-                }}
-              >
-                {words.openCatalog}
-              </Button>
+              <p className={s['none']}>{wantedWords(words, address)}</p>
+              {copyName(address) === undefined ? (
+                <Button
+                  size="s"
+                  onClick={() => {
+                    open(address);
+                  }}
+                >
+                  {words.openCatalog}
+                </Button>
+              ) : null}
             </div>
           ))}
       {all.map((catalog) => (
@@ -220,7 +177,12 @@ export function CatalogList({ catalogs, ...common }: Common & { catalogs: Catalo
       {opened?.map((one) => (
         <Unread key={one.address} words={words} onClose={() => close(one.address)} {...one} />
       ))}
-      {opened === undefined ? null : <AddressField words={words} open={open} />}
+      <CatalogSources
+        words={words}
+        open={opened === undefined ? undefined : open}
+        take={take}
+        isFirst={known.size === 0 && missing.length === 0}
+      />
     </section>
   );
 }

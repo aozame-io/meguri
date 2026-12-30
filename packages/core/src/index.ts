@@ -86,7 +86,7 @@ export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';
 export type { ScreenAsk, Screens } from './editor/screens';
 export { openCatalog } from './catalog/catalog';
-export { type CatalogCopy, copyOf, filesInZip, openCopy } from './catalog/copy';
+export { type CatalogCopy, copyOf, openCopy } from './catalog/copy';
 export type { CatalogFiles } from './catalog/copyFiles';
 export {
   type Catalog,

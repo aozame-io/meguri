@@ -120,6 +120,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Variant Properties': '变体的属性',
   Reactions: '组件的交互',
   Kits: '组件集',
+  Assets: '资源',
   'Catalog Components': '目录中的组件',
   'Drawn With The Pen': '用钢笔绘制的形状',
   'Measures And Css': '尺寸和 CSS',

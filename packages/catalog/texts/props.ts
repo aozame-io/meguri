@@ -35,6 +35,10 @@ export const PROPS_JA: Words = {
     '利用者が開いたり閉じたりするカタログの URL。アプリが保存するときに使います。これか `defaultCatalogUrls` を渡すと、URL の欄が出ます。どちらも省くと、使えるのはアプリの `catalogs` だけです。カタログのコードは、切り離された枠の中で動きます。',
   'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
     '利用者が開くカタログの URL の初期値。エディター自身が持つときに使います。はじめに何も開かないなら `[]` を渡します。',
+  'The reader chose a folder or a ZIP archive with a catalog on this computer. The app opens it with `copyOf` and `openCopy`, keeps it, and passes it in `catalogs`. It gives back what went wrong. Left out, there are no buttons for that.':
+    '利用者が、パソコンにあるカタログのフォルダーか ZIP を選んだときに呼ばれます。アプリは `copyOf` と `openCopy` で開いて保存し、`catalogs` で渡します。うまくいかなかったときは、その理由を返します。省くと、そのボタンは出ません。',
+  'The reader no longer wants a catalog that came from this computer.':
+    '利用者が、パソコンから取り込んだカタログを外したときに呼ばれます。',
   'The reader opened a catalog, or closed one.':
     '利用者がカタログを開いたか、閉じたときに呼ばれます。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
@@ -100,6 +104,10 @@ export const PROPS_ZH: Words = {
     '由使用者打开和关闭的目录的网址，由应用保存时使用。传入它或 `defaultCatalogUrls` 后会出现网址输入框；都省略时，只能使用应用的 `catalogs`。目录的代码在隔离的框架中运行。',
   'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
     '使用者打开的目录网址的初始值，由编辑器自己保存时使用。一开始不打开任何目录时传入 `[]`。',
+  'The reader chose a folder or a ZIP archive with a catalog on this computer. The app opens it with `copyOf` and `openCopy`, keeps it, and passes it in `catalogs`. It gives back what went wrong. Left out, there are no buttons for that.':
+    '使用者选择了电脑上含有目录的文件夹或 ZIP 时调用。应用用 `copyOf` 和 `openCopy` 打开并保存它，再通过 `catalogs` 传入，并返回出现的问题。省略时不显示相应的按钮。',
+  'The reader no longer wants a catalog that came from this computer.':
+    '使用者不再需要从电脑导入的目录时调用。',
   'The reader opened a catalog, or closed one.': '使用者打开或关闭目录时调用。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     '应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。',

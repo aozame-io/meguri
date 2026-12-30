@@ -77,8 +77,8 @@ export type Stage = {
   enter: (id: string | undefined) => boolean;
   /** Pictures of the real screens that have been in sight on this page, for `drawSvg`. Those of other sites are not among them. */
   screenPictures: () => Promise<ScreenPictures>;
-  /** Asks for the real screens again that there was nothing for, as when a catalog has been opened since. */
-  renewScreens: () => void;
+  /** Asks for the real screens again that there was nothing for, as when a catalog has been opened since. With the address of a catalog, for all that are from it too. */
+  renewScreens: (catalog?: string) => void;
   /** Draws from now on: the place for the drawing has the size that it keeps. */
   appear: () => void;
   /** The look of the letters that are chosen in the field for a text, and the place of the buttons for it. */
