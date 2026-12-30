@@ -1,6 +1,7 @@
 /** What the stories of hard to read texts and of the drawing alone do. */
 import { expect, fireEvent, waitFor, within } from '@soroe/soroe/test';
 
+import { itemOf } from './asking';
 import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
 
@@ -48,7 +49,7 @@ export async function seeDots(steps: Steps): Promise<void> {
   drawing.focus();
   await userEvent.keyboard('{Control>}+++{/Control}');
   await fireEvent.contextMenu(drawing, { clientX: 5, clientY: 5 });
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Show the pixels' }));
+  await userEvent.click(await itemOf(steps, 'Show the pixels'));
   await waitFor(() => expect(drawing.querySelector('.meguri-dots > canvas')).not.toBeNull());
 }
 

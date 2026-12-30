@@ -1,6 +1,7 @@
 /** What the story of the ways from screen to screen does. */
 import { expect, fireEvent, waitFor, within } from '@soroe/soroe/test';
 
+import { itemOf } from './asking';
 import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
 
@@ -35,7 +36,7 @@ export async function chooseSpring(steps: Steps): Promise<void> {
   await drawnThings(11)(steps);
   const drawing = canvas.getByRole('application', { name: 'Drawing' });
   await fireEvent.contextMenu(drawing, { clientX: 5, clientY: 5 });
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Select all lines' }));
+  await userEvent.click(await itemOf(steps, 'Select all lines'));
   await openFormat(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'While you try the screens' }));
   await userEvent.selectOptions(part.getByRole('combobox', { name: 'Speed' }), 'Your own curve');

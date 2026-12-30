@@ -1,5 +1,6 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { itemOf } from './asking';
 import { openFormat, unfold, type Steps } from './diagramPanels';
 /** What the stories of following lines and of looking for shapes do. */
 import { changeForm } from './diagramReform';
@@ -81,7 +82,8 @@ async function findLifeline({ canvas, userEvent }: Steps): Promise<void> {
 }
 
 /** Gives the look of one shape to another, with the menu of the right button. */
-async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
+async function askForMenu(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
   // The focus brings all of the drawing in sight, and a scroll would close the menu: it is over with the next frame
@@ -96,16 +98,10 @@ async function askForMenu({ canvas, userEvent }: Steps): Promise<void> {
     const coords = { clientX: left + width / 2, clientY: top + height / 2 };
     await userEvent.pointer({ keys: '[MouseRight]', target: thing, coords });
   };
-  // “Order and groups” in the bar has some of the same
-  const item = async (name: string): Promise<HTMLElement> => {
-    const menu = await canvas.findByRole('menu', { name: 'What to do here' });
-    // Some have a shortcut after their name
-    return within(menu).findByRole('menuitem', { name: (said) => said.startsWith(name) });
-  };
   await ask(first);
-  await userEvent.click(await item('Copy the look'));
+  await userEvent.click(await itemOf(steps, 'Copy the look'));
   await ask(second);
-  await userEvent.click(await item('Paste the look'));
+  await userEvent.click(await itemOf(steps, 'Paste the look'));
   await waitFor(() => expect(canvas.queryByRole('menu', { name: 'What to do here' })).toBeNull());
 }
 
