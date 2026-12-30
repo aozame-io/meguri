@@ -76,6 +76,22 @@
   gap: var(--najimu-space-2xs);
 }
 
+/* How the speed of a motion goes */
+.ease {
+  width: 100%;
+  max-width: 14rem;
+  height: 6rem;
+  fill: none;
+  stroke: var(--najimu-border);
+}
+
+.ease polyline {
+  stroke: var(--najimu-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Position and size, two to a row */
 .pairs {
   display: grid;

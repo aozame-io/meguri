@@ -2,9 +2,10 @@
 import { describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
+import { NAMED_EASES, type Ease } from '../src/ease';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Line, Page, Shape, Thing } from '../src/model';
-import { PASSAGE_EASES, PASSAGE_PLACES, type Passage } from '../src/passage';
+import { PASSAGE_PLACES, type Passage } from '../src/passage';
 import {
   HAND_CUES,
   LONGEST_WAIT,
@@ -15,6 +16,8 @@ import {
   type Worth,
 } from '../src/trigger';
 import { line, of, pageOf, shape } from './playSamples';
+
+const OWN_EASES: readonly Ease[] = ['curve_0.36_-0.5_0.66_1.5', 'bounce_0.4'];
 
 setupDom();
 
@@ -86,7 +89,12 @@ describe.each(FORMS)('%s', (form) => {
   test('how a screen comes', async () => {
     const passages: readonly Passage[] = [
       ...PASSAGE_PLACES.map((side): Passage => ({ as: 'over', side, time: 250 })),
-      ...PASSAGE_EASES.map((ease): Passage => ({ as: 'swap', side: undefined, time: 0, ease })),
+      ...[...NAMED_EASES, ...OWN_EASES].map((ease): Passage => ({
+        as: 'swap',
+        side: undefined,
+        time: 0,
+        ease,
+      })),
       { as: 'over', side: undefined, time: 300, shade: 'none', keeps: true },
       { as: 'over', side: 'top', time: 300, shade: '#ff000066' },
       { as: 'scroll', side: undefined, time: 300 },

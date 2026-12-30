@@ -4,15 +4,18 @@ import type { Trigger } from '@meguri-dev/core';
 import {
   CUES,
   LONGEST_WAIT,
+  pressOf,
   SHORTEST_WAIT,
   soundWait,
   triggerFor,
+  watchPads,
   type CueName,
 } from '@meguri-dev/core/internal';
 
+import { useEffect, useRef, useState } from '#jsx';
 import { TextField } from '#najimu-ui';
 
-import type { KeyEvent } from './events';
+import type { HeldKeyEvent } from './events';
 import { ChooseRow, NumberRow } from './fields';
 import type { DiagramWords } from './words';
 
@@ -29,6 +32,37 @@ const KINDS = ['press', ...CUES] as const;
 /** With these one goes on to the next field, out of the window, or to another key. */
 const PASSED = new Set(['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Process']);
 
+type KeyRowProps = { label: string; value: string; onPress: (key: string) => void };
+/** Takes the next key that is pressed in it, or the next button of a game controller. */
+function KeyRow({ label, value, onPress }: KeyRowProps) {
+  const [isIn, setIsIn] = useState(false);
+  const pressRef = useRef(onPress);
+  useEffect(() => {
+    pressRef.current = onPress;
+  });
+  useEffect(
+    () => (isIn ? watchPads(document.defaultView, (key) => pressRef.current(key)) : undefined),
+    [isIn],
+  );
+  return (
+    <label className={s['row']}>
+      <span className={s['name']}>{label}</span>
+      <TextField
+        className={s['words']}
+        readOnly
+        value={value === ' ' ? 'Space' : value}
+        onFocus={() => setIsIn(true)}
+        onBlur={() => setIsIn(false)}
+        onKeyDown={(event: HeldKeyEvent) => {
+          if (PASSED.has(event.key)) return;
+          event.preventDefault();
+          onPress(pressOf(event));
+        }}
+      />
+    </label>
+  );
+}
+
 /** What begins a move or a deed while the screens are tried. */
 export function TriggerRows({ words, trigger, onChange }: TriggerProps) {
   return (
@@ -40,19 +74,11 @@ export function TriggerRows({ words, trigger, onChange }: TriggerProps) {
         onChange={(on) => onChange(on === 'press' ? undefined : triggerFor(on))}
       />
       {trigger?.on === 'key' ? (
-        <label className={s['row']}>
-          <span className={s['name']}>{words.triggerKey}</span>
-          <TextField
-            className={s['words']}
-            readOnly
-            value={trigger.key === ' ' ? 'Space' : trigger.key}
-            onKeyDown={(event: KeyEvent) => {
-              if (PASSED.has(event.key)) return;
-              event.preventDefault();
-              onChange({ on: 'key', key: event.key });
-            }}
-          />
-        </label>
+        <KeyRow
+          label={words.triggerKey}
+          value={trigger.key}
+          onPress={(key) => onChange({ on: 'key', key })}
+        />
       ) : null}
       {trigger?.on === 'wait' ? (
         <NumberRow

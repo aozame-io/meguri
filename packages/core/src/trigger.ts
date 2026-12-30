@@ -9,10 +9,28 @@ export type CueName = (typeof CUES)[number];
  */
 export type Trigger =
   | { readonly on: (typeof HAND_CUES)[number] }
-  /** The key as the browser names it: `Enter`, `ArrowRight`, `a`. */
+  /**
+   * The key as the browser names it: `Enter`, `ArrowRight`, `a`, also with others that are held: `Ctrl+Shift+K`. ⌘ counts as
+   * Ctrl. `Pad A` is a button of a game controller.
+   */
   | { readonly on: 'key'; readonly key: string }
   /** In milliseconds. */
   | { readonly on: 'wait'; readonly time: number };
+
+type Pressed = Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>;
+/** The key that was pressed, with those that are held, as a trigger has it. */
+export function pressOf({ key, code, ctrlKey, metaKey, altKey, shiftKey }: Pressed): string {
+  const isHeld = ctrlKey || metaKey || altKey;
+  // With them a letter can be another one, or a sign
+  const own = isHeld ? /^(?:Key|Digit)(?<sign>.)$/u.exec(code)?.groups?.['sign'] : undefined;
+  return [
+    ...(ctrlKey || metaKey ? ['Ctrl'] : []),
+    ...(altKey ? ['Alt'] : []),
+    // A sign or a large letter says it by itself
+    ...(shiftKey && (isHeld || key.length > 1) ? ['Shift'] : []),
+    own ?? key,
+  ].join('+');
+}
 
 export const WAIT_TIME = 800;
 /** A screen that would go at once is never seen, and two of them would go around without an end. */

@@ -284,19 +284,21 @@ What lies on a screen goes away with a press beside it, with “Back”, or with
 With “Stays when you press beside it”, a press there does nothing. It stands in the middle, at a side, in a corner, or right
 under what was pressed, as a menu does. The color on the screen behind it can be another one, or none.
 
-You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. For readers who asked their system for
+You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. Beside the speeds and
+springs that are ready, “Your own curve” takes the two points of a `cubic-bezier()` of CSS, and “Your own spring” how much it
+bounces. A small picture shows the way over the time. The keys of a motion have the same choice. For readers who asked their system for
 less motion, the screens change at once.
 
 Not everything has to begin with a press. “Begins” in the same part of the panel has these too:
 
-| Choice                                                        | What happens                                                      |
-| ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint  |
-| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                             |
-| When it is pressed down, when it is let go                    | One half of a press                                               |
-| When it is dragged                                            | It is pulled a little way, in any direction                       |
-| With a key                                                    | Press the key in the field. It works while no field has the focus |
-| After a while                                                 | The screen goes on by itself                                      |
+| Choice                                                        | What happens                                                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint                                                                  |
+| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                                                                                             |
+| When it is pressed down, when it is let go                    | One half of a press                                                                                                               |
+| When it is dragged                                            | It is pulled a little way, in any direction                                                                                       |
+| With a key                                                    | Press the key in the field, also with Ctrl, Alt or Shift, or a button of a game controller. It works while no field has the focus |
+| After a while                                                 | The screen goes on by itself                                                                                                      |
 
 What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
 tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.

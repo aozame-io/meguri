@@ -2,10 +2,10 @@
  * How shapes move by themselves, in a file. In a `.drawio` file it is a word of our own in the style:
  * `2000 loop|x 0:0 500:40:spring|opacity 0:1`.
  */
+import { easeOf } from '../ease';
 import { MOTION_AGAIN, MOTION_WAYS, soundMotion, type Motion, type MotionKey } from '../motion';
-import { PASSAGE_EASES } from '../passage';
 import type { Find } from './find';
-import { list, number, oneOf, partsOf, wrong, type Read } from './values';
+import { aEase, list, number, oneOf, partsOf, wrong, type Read } from './values';
 
 const MOTION = 'meguriMotion';
 
@@ -14,7 +14,7 @@ const readKey: Read<MotionKey> = (value, at) => {
   return {
     at: need('at', number),
     to: need('to', number),
-    ease: get('ease', oneOf(...PASSAGE_EASES), undefined),
+    ease: get('ease', aEase, undefined),
   };
 };
 export const readMotion: Read<Motion> = (value, at) => {
@@ -37,7 +37,7 @@ const keyOf = (word: string): MotionKey[] => {
   const [at, to, way] = word.split(':');
   const [time, value] = [Number(at), to === undefined || to === '' ? Number.NaN : Number(to)];
   if (!Number.isFinite(time) || !Number.isFinite(value)) return [];
-  return [{ at: time, to: value, ease: PASSAGE_EASES.find((one) => one === way) }];
+  return [{ at: time, to: value, ease: easeOf(way) }];
 };
 export function motionOf(find: Find): Motion | undefined {
   const [head = '', ...rows] = find(MOTION)?.split('|') ?? [];

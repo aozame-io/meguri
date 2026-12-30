@@ -142,6 +142,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Grid Of Cards': '升目に並べたカード',
     'Asking Copies': 'コピーで変えられる項目',
     Modes: 'モードの切り替え',
+    'Speed Of Motion': '動きの速さとばね',
     'Screen Motion': '画面の切り替えの動き',
     'Moving Along': '次の画面へ動く図形',
     'Lines As Shapes': '線から作る図形',

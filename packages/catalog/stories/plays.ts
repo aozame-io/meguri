@@ -51,7 +51,7 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
-import { askOnTop } from './diagramPassages';
+import { askOnTop, chooseSpring } from './diagramPassages';
 import { drawShapes, formLine, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { beginPrototype } from './diagramPrototype';
@@ -120,6 +120,7 @@ export const plays = {
   layScreens,
   ...ways,
   askOnTop,
+  chooseSpring,
   pullToOrder,
   orderTwo,
   openRedTea,
