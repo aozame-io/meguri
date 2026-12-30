@@ -18,7 +18,6 @@ import {
 
 import { useEffect, useId, useState } from '#jsx';
 
-import { saveAll } from './archive';
 import { Card } from './card';
 import { canPickFolder } from './disk';
 import { FolderPart } from './folderPart';
@@ -141,6 +140,7 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
   const pack = async (): Promise<void> => {
     setIsBusy(true);
     try {
+      const { saveAll } = await import('./archive');
       await saveAll(shelf, words.untitled);
     } catch {
       session.say('notSaved');
