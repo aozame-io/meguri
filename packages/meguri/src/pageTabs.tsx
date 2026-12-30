@@ -13,7 +13,16 @@ import {
   TrashIcon,
 } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Heading, Menu, MenuItem, MenuSeparator, TextField, Tool, ToolButton } from '#najimu-ui';
+import {
+  Heading,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  RowButton,
+  TextField,
+  Tool,
+  ToolButton,
+} from '#najimu-ui';
 
 import { cx } from './cx';
 import { dragLine } from './dragEntry';
@@ -101,30 +110,47 @@ export function PageTabs({ stage, words, readOnly, isList = false }: PageTabsPro
       }}
     />
   );
-  const tabOf = (page: Page) =>
-    naming === 'page' && page.id === now.id ? (
-      nameField
+  const tabOf = (page: Page) => {
+    const isNow = page.id === now.id;
+    if (naming === 'page' && isNow) return nameField;
+    const given = {
+      'data-entry': pageEntry(page.id),
+      onPointerDown: (event: PressEvent) => drag(event, { page: page.id }),
+      onClick: (event: { detail: number }) => {
+        if (!isNow) editor.showPage(page.id);
+        // The second press of a double click
+        else if (event.detail === 2 && !readOnly) name('page');
+      },
+    };
+    return isList ? (
+      <RowButton key={page.id} {...given} size="s" truncate title={page.name} current={isNow} />
     ) : (
       <Tool
         key={page.id}
+        {...given}
         className={s['page']}
-        active={page.id === now.id}
-        aria-current={page.id === now.id ? 'page' : undefined}
-        data-entry={pageEntry(page.id)}
-        onPointerDown={(event: PressEvent) => drag(event, { page: page.id })}
-        onClick={(event: { detail: number }) => {
-          if (page.id !== now.id) editor.showPage(page.id);
-          // The second press of a double click
-          else if (event.detail === 2 && !readOnly) name('page');
-        }}
+        active={isNow}
+        aria-current={isNow ? 'true' : undefined}
       >
         {page.name}
       </Tool>
     );
+  };
   const runOf = ({ folder, pages: inside }: PageRun) => {
     if (folder === undefined) return inside.map(tabOf);
     const isFolded = folded.has(folder);
     const isNamed = naming === 'folder' && inside.includes(now);
+    const given = {
+      'aria-expanded': !isFolded,
+      'data-entry': folderEntry(folder),
+      onPointerDown: (event: PressEvent) => drag(event, { folder }),
+      onClick: () => {
+        const others = [...folded].filter((one) => one !== folder);
+        setFolded(new Set(isFolded ? others : [...others, folder]));
+      },
+    };
+    const hint = isFolded ? words.openFolder(folder) : words.closeFolder(folder);
+    const arrow = isFolded ? <ChevronRightIcon /> : <ChevronDownIcon />;
     return (
       <span
         key={`folder ${inside[0]?.id ?? ''}`}
@@ -134,19 +160,18 @@ export function PageTabs({ stage, words, readOnly, isList = false }: PageTabsPro
       >
         {isNamed ? (
           nameField
+        ) : isList ? (
+          <RowButton
+            {...given}
+            size="s"
+            truncate
+            className={s['folder-row']}
+            title={<span title={hint}>{folder}</span>}
+            icon={arrow}
+          />
         ) : (
-          <Tool
-            className={cx(s['page'], s['folder-name'])}
-            aria-expanded={!isFolded}
-            title={isFolded ? words.openFolder(folder) : words.closeFolder(folder)}
-            data-entry={folderEntry(folder)}
-            onPointerDown={(event: PressEvent) => drag(event, { folder })}
-            onClick={() => {
-              const others = [...folded].filter((one) => one !== folder);
-              setFolded(new Set(isFolded ? others : [...others, folder]));
-            }}
-          >
-            {isFolded ? <ChevronRightIcon /> : <ChevronDownIcon />}
+          <Tool {...given} className={cx(s['page'], s['folder-name'])} title={hint}>
+            {arrow}
             {folder}
           </Tool>
         )}

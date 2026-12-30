@@ -5,7 +5,15 @@ import { catalogsIn, copyName, partShape } from '@meguri-dev/core/internal';
 
 import { CloseIcon } from '#icons';
 import { useState } from '#jsx';
-import { Accordion, Button, Disclosure, Heading, SearchField, Tool, ToolButton } from '#najimu-ui';
+import {
+  Accordion,
+  Button,
+  Disclosure,
+  Heading,
+  RowButton,
+  SearchField,
+  ToolButton,
+} from '#najimu-ui';
 
 import { CatalogSources } from './catalogSources';
 import { wantedWords } from './catalogWords';
@@ -34,10 +42,12 @@ function Offered({
         const made = () => [partShape({ ...part, catalog: catalog.address, story })];
         return (
           <li key={story.id} className={s['own']}>
-            <Tool
+            <RowButton
+              size="s"
+              truncate
               className={s['own-shape']}
-              title={part.about ?? title}
               aria-label={title}
+              title={part.about === undefined ? title : <span title={part.about}>{title}</span>}
               onPointerDown={(event: PressEvent) =>
                 dragIn(event, { stage: () => stage, what: made(), onAdded })
               }
@@ -45,9 +55,7 @@ function Offered({
                 stage.commands.addToMiddle(made());
                 onAdded(event);
               }}
-            >
-              <span className={s['own-name']}>{title}</span>
-            </Tool>
+            />
           </li>
         );
       })}

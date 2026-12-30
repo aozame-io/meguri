@@ -30,7 +30,7 @@ beforeAll(async () => {
 afterEach(clear);
 const DRAWING = fileOf(cells(PAIR));
 const names = (): string[] =>
-  all('[aria-label="My shapes"] li button:first-child').map((el) => el.title);
+  all('[aria-label="My shapes"] li button[title]:not([aria-label])').map((el) => el.title);
 /** The button of one's own shape, once its drawing was read. */
 const own = async (name: string): Promise<HTMLElement> => {
   const selector = `[aria-label="My shapes"] li button[title="${name}"]`;

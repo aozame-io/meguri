@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { ENTRANCES } from '@meguri-dev/core/internal';
 
 import { ArrowDownIcon, ArrowUpIcon } from '#icons';
-import { Choice, Heading, Tool, ToolButton } from '#najimu-ui';
+import { Choice, Heading, RowButton, ToolButton } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { ChooseRow } from './fields';
@@ -79,13 +79,13 @@ export function TurnsPart({ editor, commands, words }: PanelProps & { commands: 
       </Heading>
       <ol className={s['layers']}>
         {turns.map((things, i) => (
-          <li key={things.map(({ id }) => id).join(' ')} className={s['layer']}>
-            <Tool
-              className={s['layer-name']}
+          <li key={things.map(({ id }) => id).join(' ')}>
+            <RowButton
+              size="s"
+              truncate
+              title={`${String(i + 1)}. ${things.map((thing) => calledOf(thing, words)).join(', ')}`}
               onClick={() => editor.select(things.map(({ id }) => id))}
-            >
-              {`${String(i + 1)}. ${things.map((thing) => calledOf(thing, words)).join(', ')}`}
-            </Tool>
+            />
           </li>
         ))}
       </ol>

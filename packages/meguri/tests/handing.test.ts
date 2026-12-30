@@ -139,9 +139,9 @@ describe('an earlier file', () => {
     await click('Measures and CSS');
     await compareWith(was);
     await waitFor(() => part('What has changed').textContent.includes('3 changes'));
-    const items = [...part('What has changed').querySelectorAll('li button:first-of-type')].map(
-      (el) => el.textContent,
-    );
+    const items = [
+      ...part('What has changed').querySelectorAll('li [data-row-button] > button'),
+    ].map((el) => el.textContent);
     expect(items).toEqual(['Rectangle Changed: text', 'Send New', 'Bye Gone']);
     expect(signs('glow')).toHaveLength(2);
     part('What has changed').querySelector<HTMLElement>('li button')?.click();

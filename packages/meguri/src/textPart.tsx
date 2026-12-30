@@ -21,6 +21,7 @@ import {
 } from '#icons';
 import { Heading, ToolButton } from '#najimu-ui';
 
+import { colorNameNow } from './colorNames';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import { FontRows } from './fontRows';
@@ -29,6 +30,7 @@ import { JustifyIcon } from './justifyIcon';
 import { ContrastRow } from './legible';
 import { LetterFormRows, WeightRow } from './letterFormRows';
 import { LettersButton } from './lettersButton';
+import { NamedColors } from './namedColors';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
 import { FlowRows } from './textFlowRows';
@@ -182,6 +184,8 @@ export function TextPart({
         label={words.textColor}
         value={look.color}
         words={words}
+        called={colorNameNow({ editor, commands, part: 'color' })}
+        more={<NamedColors {...{ editor, commands, words }} part="color" />}
         onChange={(color) => {
           if (color !== undefined) set({ color }, 'color');
         }}

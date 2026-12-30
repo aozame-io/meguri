@@ -58,19 +58,6 @@
   padding-inline-end: var(--najimu-space-s);
 }
 
-.row .name {
-  display: block;
-  width: auto;
-  height: auto;
-  min-height: var(--najimu-control-s);
-  padding: 0 var(--najimu-space-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: inherit;
-  text-align: start;
-  white-space: nowrap;
-}
-
 .way {
   padding-inline-start: var(--najimu-space-m);
   color: var(--najimu-text-muted);

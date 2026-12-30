@@ -178,8 +178,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
       },
     },
   );
-  const toggle = (which: Parameters<typeof toggled>[1]): void =>
-    setPanels((before: Panels) => toggled(before, which));
+  const toggle = (which: Parameters<typeof toggled>[1]): void => {
+    // Nobody opens them to read that there is none
+    if (which === 'comments' && !panels.comments && commenting.isNew()) commenting.write?.();
+    else setPanels((before: Panels) => toggled(before, which));
+  };
   const added: OnAdded = (by) => makeWay(by, hostRef.current, panels, setPanels);
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));

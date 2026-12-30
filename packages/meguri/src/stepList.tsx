@@ -3,7 +3,7 @@
 import type { Stage, StepKind } from '@meguri-dev/core';
 import { stepStamp } from '@meguri-dev/core/internal';
 
-import { Tool } from '#najimu-ui';
+import { RowButton } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';
@@ -24,9 +24,16 @@ export function StepList({ steps, stage, words, onAdded }: StepListProps) {
     <ul className={s['steps']} aria-label={words.steps}>
       {steps.map((kind) => (
         <li key={kind.name} className={s['own']}>
-          <Tool
+          <RowButton
+            size="s"
+            truncate
             className={s['own-shape']}
             title={kind.title}
+            icon={
+              <span className={s['step-icon']}>
+                <ShapeIcon shape={kind.shape ?? 'rectangle'} />
+              </span>
+            }
             onPointerDown={(event: PressEvent) =>
               dragIn(event, {
                 stage: () => stage,
@@ -38,12 +45,7 @@ export function StepList({ steps, stage, words, onAdded }: StepListProps) {
               stage.commands.addToMiddle(stepStamp(kind, stage.editor.measure));
               onAdded(event);
             }}
-          >
-            <span className={s['step-icon']}>
-              <ShapeIcon shape={kind.shape ?? 'rectangle'} />
-            </span>
-            <span className={s['own-name']}>{kind.title}</span>
-          </Tool>
+          />
         </li>
       ))}
     </ul>
