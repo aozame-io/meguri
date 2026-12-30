@@ -102,6 +102,7 @@ export function itemsOn(
     shapes
       .filter((one) => isNode(one) || fresh.includes(one))
       .map((one) => {
+        if (kind.parentOf !== undefined) return [one.id, kind.parentOf(one, now)] as const;
         const outer = around(family, one).map(({ id }) => id);
         return [one.id, homeOf(now, one, homesFor(one), outer)] as const;
       }),

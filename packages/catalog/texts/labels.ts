@@ -79,6 +79,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'From C 4': 'C4 図',
     'From Charts And Boards': 'グラフとボード',
     'From Graphs': 'Git グラフや構成の図',
+    'From Parts': '内訳や原因の図',
     'From Markdown': 'Markdown の文章',
     'Diagram In Markdown': 'Markdown の中の図',
     'From Mdx': 'MDX の文章',

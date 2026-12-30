@@ -112,8 +112,80 @@ Tank,Pots,20
 Tank,Lost,10`,
 ];
 
-const [read, graphsRead] = await Promise.all(
-  [TEXTS, GRAPHS].map((texts) => Promise.all(texts.map((text) => readDiagram(text)))),
+const PARTS = [
+  `packet
+  title What a sensor sends
+  0-7: "Kind"
+  8-15: "Bed"
+  16-31: "Moisture"
+  32-63: "Time"`,
+  `radar-beta
+  title Two greenhouses
+  axis light["Light"], warm["Warmth"], water["Water"]
+  axis room["Room"], cost["Cost"]
+  curve old["Old one"]{3, 2, 4, 2, 4}
+  curve new["New one"]{5, 4, 4, 5, 2}
+  max 5`,
+  `treemap-beta
+"Building"
+    "Glass": 420
+    "Frame": 260
+    "Door": 60
+"Running"
+    "Heating": 180
+    "Water": 90`,
+  `treeView-beta
+    greenhouse/
+        beds/
+            tomatoes.md ## 12 plants
+            herbs.md
+        plan.megu :::highlight ## this drawing
+    README.md`,
+  `venn-beta
+  title "Who does what"
+  set A["Garden"]
+    text A1["Watering"]
+  set B["Office"]
+    text B1["Orders"]
+  union A,B["Open day"]`,
+  `ishikawa-beta
+    Leaves turn yellow
+    Water
+        Too much
+        Too cold
+    Light
+        Dirty glass
+    Soil
+        No nitrogen
+    People
+        Holidays`,
+  `cynefin-beta
+  title What to do about it
+  complex
+    "New plants"
+  complicated
+    "Heating"
+  clear
+    "Watering"
+  chaotic
+    "Broken glass"
+  complex --> complicated : "learned"`,
+  `wardley-beta
+title The way to a salad
+anchor Visitor [0.95, 0.60]
+component Salad [0.78, 0.68]
+component Vegetables [0.55, 0.55]
+component Greenhouse [0.32, 0.35]
+component Water [0.12, 0.90]
+Visitor -> Salad
+Salad -> Vegetables
+Vegetables -> Greenhouse
+Greenhouse -> Water
+evolve Greenhouse 0.60`,
+];
+
+const [read, graphsRead, partsRead] = await Promise.all(
+  [TEXTS, GRAPHS, PARTS].map((texts) => Promise.all(texts.map((text) => readDiagram(text)))),
 );
 
 /** All of them on one page, three beside each other. */
@@ -139,3 +211,4 @@ function side(
 }
 export const boards = side(read ?? [], [640, 440]);
 export const graphs = side(graphsRead ?? [], [720, 480]);
+export const parts = side(partsRead ?? [], [1020, 700]);

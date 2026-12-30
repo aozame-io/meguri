@@ -3,17 +3,25 @@ import { DiagramError } from '../file/error';
 import { bare } from '../written/lines';
 import { ARCHITECTURE } from './architecture';
 import { BLOCK } from './block';
+import { CYNEFIN } from './cynefin';
 import { GIT_GRAPH } from './gitgraph';
+import { ISHIKAWA } from './ishikawa';
 import { JOURNEY } from './journey';
 import { KANBAN } from './kanban';
 import type { Kind } from './kind';
 import type { Late } from './later';
 import { scribedBy } from './mending';
+import { PACKET } from './packet';
 import { PIE } from './pie';
 import { QUADRANT_CHART } from './quadrant';
+import { RADAR } from './radar';
 import { REQUIREMENT } from './requirement';
 import { SANKEY } from './sankey';
 import { TIMELINE } from './timeline';
+import { TREEMAP } from './treemap';
+import { TREE_VIEW } from './treeview';
+import { VENN } from './venn';
+import { WARDLEY } from './wardley';
 import { XYCHART } from './xychart';
 
 const KINDS: readonly Kind[] = [
@@ -28,6 +36,14 @@ const KINDS: readonly Kind[] = [
   BLOCK,
   REQUIREMENT,
   SANKEY,
+  PACKET,
+  RADAR,
+  TREEMAP,
+  TREE_VIEW,
+  VENN,
+  ISHIKAWA,
+  CYNEFIN,
+  WARDLEY,
 ];
 const kindOf = (text: string): Kind | undefined => {
   const start = bare(text).trimStart();
