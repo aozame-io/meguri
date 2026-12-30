@@ -353,6 +353,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 - [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图、ER 图、时序图、思维导图、甘特图或 C4 图
 - [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列。也可以读取 C4 模型（`Person`、`Container`、`Rel` 等）和旧写法的活动图（`(*) --> "步骤"`），以及思维导图（`@startmindmap`）、工作分解图（`@startwbs`）、甘特图（`@startgantt`）和数据（`@startjson`、`@startyaml`）
 - SQL 的 `CREATE TABLE`，以及之后的外键和注释，例如 PostgreSQL 或 MySQL 的转储文件。每个表变成列出各列的[数据库表](#数据库表)，每个外键变成连接两列的线
+- [DynamoDB 设计](#dynamodb-设计)，以及 AWS 的表的 JSON
 - [Drizzle](https://orm.drizzle.team) 的 schema（TypeScript），支持 PostgreSQL、MySQL 和 SQLite。它同样变成表，`/** … */` 成为说明。代码只读取，不会运行，因此只有程序运行时才知道的值不会放入图中。schema 分成多个文件时，请依次粘贴在一起。没有 `references` 时，根据 `relations` 画线
 - 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
 - 带缩进的列表。缩进的行与上面的行相连；写成 `a -> b` 或 `a -> 线上的文字 -> b` 会用线连接两者
@@ -1351,6 +1352,63 @@ export const withTags = (diagram: Diagram): Diagram =>
     tables.setKey(word, 'NN', true);
   });
 ```
+
+## DynamoDB 设计
+
+DynamoDB 没有连接查询，只能通过键查找。因此设计从“要读取什么”开始，而不是从表开始。[模板](#模板)中的“DynamoDB 设计”有三种卡片：
+
+- **访问模式**：要读取什么，以及那时已知什么
+- **表**：键和索引（GSI 与 LSI）
+- **项目种类**：表中存放的内容，以及键由什么组成
+
+每个访问模式都有一条线，指向能够回答它的键或索引。这些线由卡片的内容生成，修改后会随之改变。线上的文字是要使用的操作（`GetItem` 或 `Query`）。橙色的线表示有额外开销：读取后还要过滤、重新排序或再读一次。红色的线是 `Scan`：没有可用的键或索引，需要读取整个表。
+
+没有选中任何内容时，格式面板会列出每个访问模式的读取方式，以及可能有问题的地方：请求集中在一个分区、两种项目的键相同，或文本键中含有数字而使 10 排在 9 之前。选中一行时，会显示键的条件和用来修改该行的输入框。
+
+设计的全部内容都写在卡片的行里，所以也可以用文本来写整个设计。可以放入“从文本生成图”，也可以作为以 `.dynamo` 结尾的文件打开：
+
+```text
+dynamodb
+
+reads Access patterns
+  A customer: Customer by customerId
+  Orders of a customer: Order by customerId sorted orderedAt desc
+  Orders to send: Order by status sorted orderedAt
+
+table Shop
+  key: PK, SK
+  GSI1: status, orderedAt (INCLUDE total)
+
+item Customer
+  PK = CUSTOMER#{customerId}
+  SK = PROFILE
+  name: S
+
+item Order
+  PK = CUSTOMER#{customerId}
+  SK = ORDER#{orderedAt}#{orderId}
+  status: S
+  orderedAt: S
+  total: N
+```
+
+| 行                                   | 含义                                                            |
+| ------------------------------------ | --------------------------------------------------------------- |
+| `Order by customerId, orderedAt..`   | 按客户和时间范围（`..`）查找订单                                |
+| `Customer + Order by customerId`     | 一次读取多种项目                                                |
+| `sorted orderedAt desc`              | 需要的顺序                                                      |
+| `key: PK, SK`                        | 表的分区键和排序键。数字写作 `SK: N`                            |
+| `GSI1: status, orderedAt`            | GSI。一个键含有多个属性时用 `+` 连接：`GSI1: shop + status, at` |
+| `local LSI1: PK, total`              | LSI                                                             |
+| `(KEYS_ONLY)`、`(INCLUDE total)`     | 索引包含的属性。不写则包含全部                                  |
+| `SK = ORDER#{orderedAt}`、`total: N` | 由其他值组成的属性，以及带类型的属性                            |
+
+有多个表时，在项目名称后写出所在的表：`item Order in Shop`。
+
+“文件”菜单中的“导出 DynamoDB 设计…”可以把表、键和索引写成 CloudFormation（JSON）、`aws dynamodb create-table` 的输入，或包含访问模式的 Markdown 文档。不会向 AWS 发送任何内容。反过来，打开 CloudFormation 模板或 `aws dynamodb describe-table` 的结果，也会得到设计。这些文件中没有访问模式和项目，需要自己补充。
+
+- 只能读取 JSON，不能读取 YAML。模板中只读取表，由 `!Sub` 等函数生成的名称不会读入。
+- 不考虑读写次数和数据大小。线表示的是键能否回答，而不是费用。
 
 ## 图片
 

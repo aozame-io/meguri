@@ -106,7 +106,7 @@ export async function opened(name: string): Promise<Diagram> {
   return diagram;
 }
 
-const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql|ts)$/iu.test(name);
+const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql|dynamo|ts)$/iu.test(name);
 /**
  * The drawing in `out` that was made from the text in `name` before, with what the text says now: places, looks and comments stay.
  * Nothing when there is no such drawing yet.

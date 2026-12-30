@@ -64,7 +64,7 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML and schemas of Drizzle (`schema.ts`, `….schema.ts`). These two are only read: what you make of them
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`), of PlantUML, and schemas of Drizzle (`schema.ts`, `….schema.ts`). The last two are only read: what you make of them
 is a drawing of its own, saved as `.megu`.
 
 - In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
@@ -102,7 +102,7 @@ A step that nobody has begun is not told as a gap. The view is only read; it sho
 A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. “Save” writes your changes back
 into it.
 
-- Only what you changed is written. Comments, indents and all other statements stay as they are.
+- Only what you changed is written. A `.dynamo` file is the exception: it is written anew, with the same rows. Comments, indents and all other statements stay as they are.
 - Places, colors and notes beside the drawing are not in the file. The app remembers them in this browser. To give them to somebody,
   share a link or save the drawing as `.megu`.
 - When another program or an AI changed the file, open it again: new tables and boxes are there, and all others keep their place and color.

@@ -1,19 +1,22 @@
 /** The words for tables, in each language. */
 import { DATA_TABLE_WORDS, type DataTableWords } from './dataTableWords';
+import { DYNAMO_WORDS, type DynamoWords } from './dynamoWords';
 import type { TableIconName } from './tableIcon';
 
-export type TableWords = DataTableWords & {
-  /** The title over the buttons. */
-  table: string;
-  rows: string;
-  columns: string;
-  /** What each button does. */
-  tableActions: Readonly<Record<TableIconName, string>>;
-};
+export type TableWords = DataTableWords &
+  DynamoWords & {
+    /** The title over the buttons. */
+    table: string;
+    rows: string;
+    columns: string;
+    /** What each button does. */
+    tableActions: Readonly<Record<TableIconName, string>>;
+  };
 
 export const TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TableWords>> = {
   en: {
     ...DATA_TABLE_WORDS.en,
+    ...DYNAMO_WORDS.en,
     table: 'Table',
     rows: 'Rows',
     columns: 'Columns',
@@ -47,6 +50,7 @@ export const TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TableWords>> = {
   },
   ja: {
     ...DATA_TABLE_WORDS.ja,
+    ...DYNAMO_WORDS.ja,
     table: '表',
     rows: '行の数',
     columns: '列の数',
@@ -80,6 +84,7 @@ export const TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TableWords>> = {
   },
   zh: {
     ...DATA_TABLE_WORDS.zh,
+    ...DYNAMO_WORDS.zh,
     table: '表格',
     rows: '行数',
     columns: '列数',

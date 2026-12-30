@@ -1,6 +1,8 @@
-/** A text that tells a diagram, made into one that can be edited. */
 import { drizzleTables } from '../drizzle/later';
 import { isDrizzle } from '../drizzle/text';
+/** A text that tells a diagram, made into one that can be edited. */
+import { isDesign, mayBeDynamoFile } from '../dynamo/known';
+import { dynamoHere, dynamoNow } from '../dynamo/later';
 import { DiagramError } from '../file/error';
 import type { Thing } from '../model';
 import { isLate, lateThings } from '../more/later';
@@ -58,6 +60,7 @@ export const isMermaid = (text: string): boolean => readerOf(unfenced(text)) !==
 export function toldBy(text: string, home: Home): Thing[] {
   if (isPlant(text)) return plantThings(text, home);
   const clean = unfenced(text);
+  if (isDesign(clean)) return dynamoNow().designThings(clean, home);
   const reader = readerOf(clean);
   if (reader !== undefined) return reader(clean, home);
   if (isDrizzle(clean)) return thingsOf(sketchOfTables(drizzleTables(clean)), home);
@@ -69,7 +72,10 @@ export function toldBy(text: string, home: Home): Thing[] {
   );
 }
 
-const isOther = (text: string): boolean => isPlant(text) || readerOf(unfenced(text)) !== undefined;
+/** Whether a text is a design for DynamoDB. */
+export const tellsDesign = (text: string): boolean => isDesign(unfenced(text));
+const isOther = (text: string): boolean =>
+  isPlant(text) || tellsDesign(text) || readerOf(unfenced(text)) !== undefined;
 /** Whether a text is a schema of Drizzle, which is only read. */
 export const tellsDrizzle = (text: string): boolean => !isOther(text) && isDrizzle(unfenced(text));
 /** Whether a text is the SQL that makes the tables of a database. */
@@ -90,6 +96,7 @@ export function halfTypedLine(text: string, old: string): number | undefined {
  * other text, and for one that cannot be read.
  */
 export function leftOutOf(text: string): readonly (readonly [string, number])[] {
+  if (mayBeDynamoFile(text)) return [...(dynamoHere()?.toldByJsonText(text)?.left ?? [])];
   try {
     if (tellsDrizzle(text)) return [...drizzleTables(unfenced(text)).left];
     if (!tellsTables(text)) return [];
