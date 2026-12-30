@@ -6,15 +6,17 @@ import { groupsIn, type wordsFor } from './writeSql';
 /** So many bytes a name can have. */
 const LONGEST = 63;
 const sizeOf = (text: string): number => new TextEncoder().encode(text).length;
+/** Its beginning in so many bytes, without half of a letter at the end. */
+const cutTo = (text: string, size: number): string =>
+  new TextDecoder().decode(new TextEncoder().encode(text).subarray(0, size), { stream: true });
 /** What is too long is cut from the longer one, or from both alike. */
 function nameFrom(table: string, columns: string, label: string): string {
   const room = LONGEST - sizeOf(label) - (columns === '' ? 1 : 2);
-  const [a, b] = [sizeOf(table), sizeOf(columns)];
-  if (a + b <= room) return [table, columns, label].filter((part) => part !== '').join('_');
+  // A name that is too long is cut as soon as it is given
+  const [a, b] = [Math.min(LONGEST, sizeOf(table)), Math.min(LONGEST, sizeOf(columns))];
   const half = Math.floor(room / 2);
-  const long = b <= half ? room - b : Math.max(room - half, room - b);
-  const own = a <= room - half ? a : long;
-  return [table.slice(0, own), columns.slice(0, room - own), label]
+  const own = a + b <= room || a <= room - half ? a : Math.max(room - half, room - b);
+  return [cutTo(table, own), cutTo(columns, Math.min(b, room - own)), label]
     .filter((part) => part !== '')
     .join('_');
 }
