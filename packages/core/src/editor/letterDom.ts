@@ -77,9 +77,8 @@ export function letterDom(element: HTMLElement, look: TextLook) {
       .map((line, i) => {
         const end = at + line.length;
         const made = lineOf(sliced(now, at, end), sliced(now, end, end + 1)[0], {
-          steps: 0,
-          sign: undefined,
-          ...signs[i],
+          steps: signs[i]?.steps ?? 0,
+          sign: signs[i]?.sign,
           ...looks[i],
         });
         at = end + 1;
