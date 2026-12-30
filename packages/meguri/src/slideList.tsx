@@ -101,6 +101,7 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
               {i + 1}
             </span>
             <PictureCard
+              size="s"
               className={s['slide']}
               title={<span className={s['title']}>{titleOf(page)}</span>}
               ratio={page.slide === undefined ? 16 / 9 : page.slide.width / page.slide.height}

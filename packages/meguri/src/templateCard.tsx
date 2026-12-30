@@ -17,6 +17,7 @@ export function Card({ name, read, onPick }: CardProps) {
   return (
     <li>
       <PictureCard
+        size="s"
         className={s['card']}
         title={name}
         ratio={4 / 3}

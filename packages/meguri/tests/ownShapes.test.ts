@@ -12,6 +12,7 @@ import {
   canvas,
   clear,
   click,
+  give,
   key,
   onScreen,
   open,
@@ -108,11 +109,9 @@ describe('in the editor', () => {
   });
   test('a library is opened below the others, and another file says that it is none', async () => {
     await open({ diagram: pair, defaultOwnShapes: [{ name: 'Mine', drawing: DRAWING }] });
-    const field = one('aside input[accept^=".xml,.drawio"]');
     const choose = async (text: string): Promise<void> => {
-      Object.defineProperty(field, 'files', { value: [new File([text], 'a')], configurable: true });
-      field.dispatchEvent(new Event('change', { bubbles: true }));
-      await flush();
+      await click('Open a library…');
+      await give([new File([text], 'a')]);
     };
     await choose(await writeLibrary([{ name: 'Theirs', drawing: DRAWING }]));
     await waitFor(() => names().length === 2);
@@ -124,9 +123,8 @@ describe('in the editor', () => {
     await open({ diagram: pair });
     const { promise, resolve } = Promise.withResolvers<ArrayBuffer>();
     const file = Object.assign(new File([], 'a'), { arrayBuffer: () => promise });
-    const field = one('aside input[accept^=".xml,.drawio"]');
-    Object.defineProperty(field, 'files', { value: [file], configurable: true });
-    field.dispatchEvent(new Event('change', { bubbles: true }));
+    await click('Open a library…');
+    await give([file]);
     await press(thing('a'), 60, 50);
     await click('Keep what is chosen as a shape');
     resolve(

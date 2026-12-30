@@ -23,11 +23,6 @@ export function PictureItem({ stage, words, onFailed }: ItemsProps) {
   );
 }
 
-/** Leads to the others. */
-export function MoreItem({ words, onMore }: ItemsProps) {
-  return <MenuItem title={words.moreDeeds} onClick={onMore} />;
-}
-
 /** The places of the shape that lines are fixed to, where it was pressed. */
 function PortItems({ stage: { commands }, words, asked }: ItemsProps) {
   const at = asked?.at;

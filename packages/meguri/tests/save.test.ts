@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
-import { askFile, saveFile, saveText } from '../src/save';
+import { saveFile, saveText } from '../src/save';
 
 setupDom();
 
@@ -85,13 +85,5 @@ describe('on an iPhone', () => {
     } finally {
       click.mockRestore();
     }
-  });
-  test('any file can be chosen, as it does not know ours', () => {
-    const field = Object.assign(document.createElement('input'), { type: 'file', accept: '.megu' });
-    askFile(field);
-    expect(field.accept).toBe('.megu');
-    phone(async () => {});
-    askFile(field);
-    expect(field.hasAttribute('accept')).toBe(false);
   });
 });

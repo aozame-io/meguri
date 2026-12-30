@@ -53,9 +53,3 @@ export async function saveFile(
 /** Hands a text to the reader as a file. */
 export const saveText = (text: string, name: string, type: string): Promise<boolean> =>
   saveFile(new Blob([text], { type }), name);
-
-/** Lets the reader choose a file. An iPhone does not know our kinds of files, and lets nobody choose one of those. */
-export function askFile(field: HTMLInputElement | null): void {
-  if (isAppleTouch()) field?.removeAttribute('accept');
-  field?.click();
-}

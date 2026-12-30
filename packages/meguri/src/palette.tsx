@@ -7,6 +7,7 @@ import { ImageIcon, TypeIcon } from '#icons';
 import { useMemo, useRef, useState } from '#jsx';
 import { Accordion, Heading, SearchField, Tool } from '#najimu-ui';
 
+import { askFiles } from './askFiles';
 import { dragIn } from './dragIn';
 import {
   valueOf,
@@ -16,7 +17,6 @@ import {
   type PressEvent,
   type SearchKeyEvent,
 } from './events';
-import { FilePick } from './filePick';
 import { HtmlButton } from './htmlPart';
 import { IconSetList, Later, PartList } from './iconSetList';
 import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
@@ -70,19 +70,17 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
 }
 
 function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPictures'>) {
-  const fileRef = useRef<HTMLInputElement>(null);
   return (
-    <>
-      <Tool
-        className={s['shape']}
-        title={words.picture}
-        aria-label={words.picture}
-        onClick={() => fileRef.current?.click()}
-      >
-        <ImageIcon />
-      </Tool>
-      <FilePick inputRef={fileRef} accept={`${PICTURES},${FILMS}`} multiple onFiles={onPictures} />
-    </>
+    <Tool
+      className={s['shape']}
+      title={words.picture}
+      aria-label={words.picture}
+      onClick={() =>
+        askFiles({ accept: `${PICTURES},${FILMS}`, multiple: true, onFiles: onPictures })
+      }
+    >
+      <ImageIcon />
+    </Tool>
   );
 }
 

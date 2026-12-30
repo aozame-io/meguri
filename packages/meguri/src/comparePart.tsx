@@ -6,11 +6,10 @@ import type { Change, RowChange } from '@meguri-dev/core/internal';
 import { useRef, useState } from '#jsx';
 import { Button, Heading, Muted, Notice, RowButton } from '#najimu-ui';
 
+import { askFiles } from './askFiles';
 import { cx } from './cx';
 import { calledOf } from './describe';
 import { OPENED, openedFile, type Failure } from './downloads';
-import { FilePick } from './filePick';
-import { askFile } from './save';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -27,7 +26,6 @@ export function ComparePart({
   words,
   isGiven = false,
 }: CompareProps & { isGiven?: boolean }) {
-  const ref = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const changes = commands.changes();
   const take = async ([file]: readonly File[]): Promise<void> => {
@@ -52,19 +50,19 @@ export function ComparePart({
         </Notice>
       )}
       {isGiven ? null : (
-        <>
-          <div className={s['tools']}>
-            <Button size="s" onClick={() => askFile(ref.current)}>
-              {words.compareWith}
+        <div className={s['tools']}>
+          <Button
+            size="s"
+            onClick={() => askFiles({ accept: OPENED, onFiles: (files) => void take(files) })}
+          >
+            {words.compareWith}
+          </Button>
+          {changes === undefined ? null : (
+            <Button size="s" emphasis="quiet" onClick={() => commands.compareWith(undefined)}>
+              {words.endCompare}
             </Button>
-            {changes === undefined ? null : (
-              <Button size="s" emphasis="quiet" onClick={() => commands.compareWith(undefined)}>
-                {words.endCompare}
-              </Button>
-            )}
-          </div>
-          <FilePick inputRef={ref} accept={OPENED} onFiles={(files) => void take(files)} />
-        </>
+          )}
+        </div>
       )}
     </section>
   );

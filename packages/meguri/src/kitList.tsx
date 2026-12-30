@@ -10,14 +10,12 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { FolderOpenIcon, PlusIcon, SyncIcon, TrashIcon } from '#icons';
-import { useRef } from '#jsx';
 import { Heading, ToolButton } from '#najimu-ui';
 
+import { askFiles } from './askFiles';
 import { ComponentItems } from './componentList';
 import { OPENED, openedFile, type Failure } from './downloads';
 import type { OnAdded } from './events';
-import { FilePick } from './filePick';
-import { askFile } from './save';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
@@ -86,7 +84,6 @@ export type KitListProps = {
 };
 /** Components of other drawings, to put copies of them on the page. */
 export function KitList({ stage, words, offered, onAdded, onFailed }: KitListProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
   const kits = stage.commands.kits(offered);
   const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined) return;
@@ -103,14 +100,13 @@ export function KitList({ stage, words, offered, onAdded, onFailed }: KitListPro
         <ToolButton
           icon={<FolderOpenIcon />}
           label={words.openKit}
-          onClick={() => askFile(fileRef.current)}
+          onClick={() => askFiles({ accept: OPENED, onFiles: (files) => void open(files) })}
         />
       </div>
       {kits.length === 0 ? <p className={s['none']}>{words.noKits}</p> : null}
       {kits.map((state) => (
         <OneKit key={state.kit.id} state={state} stage={stage} words={words} onAdded={onAdded} />
       ))}
-      <FilePick inputRef={fileRef} accept={OPENED} onFiles={(files) => void open(files)} />
     </section>
   );
 }

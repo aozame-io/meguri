@@ -150,6 +150,15 @@ export async function click(name: string): Promise<void> {
   await flush();
 }
 
+/** Chooses files in the window that the last press has opened. */
+export async function give(files: readonly File[]): Promise<void> {
+  const field = document.querySelector('body > input[type="file"]');
+  if (field === null) throw new Error('nothing asks for files');
+  Object.defineProperty(field, 'files', { value: files, configurable: true });
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+}
+
 export const thingsOf = (diagram: Diagram, page = 0): readonly Thing[] =>
   (diagram.pages[page]?.things ?? []).filter((one_) => one_.kind !== 'layer');
 export function shape(diagram: Diagram, id: string): Shape {

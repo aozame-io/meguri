@@ -32,12 +32,14 @@ beforeAll(() => {
 afterEach(clear);
 
 const MENU = '[role="menu"][aria-label="What to do here"]';
-const items = (): string[] => all(`${MENU} [role="menuitem"]`).map(titleOf);
-const itemOf = (name: string): HTMLElement | undefined =>
-  all(`${MENU} [role="menuitem"]`).find((el) => titleOf(el) === name);
-/** Those that few look for are behind the last one. */
+/** Those that few look for are in a menu of their own, which the last one opens. */
+const CLOSED = '[aria-expanded="false"] + [role="menu"]';
+const seen = (): HTMLElement[] =>
+  all(`${MENU} [role="menuitem"]`).filter((el) => el.closest(CLOSED) === null);
+const items = (): string[] => seen().map(titleOf);
+const itemOf = (name: string): HTMLElement | undefined => seen().find((el) => titleOf(el) === name);
 async function askMore(): Promise<void> {
-  itemOf('More…')?.click();
+  itemOf('More')?.click();
   await flush();
 }
 async function choose(name: string): Promise<void> {
@@ -89,7 +91,7 @@ test('is about the thing that was pressed, which is chosen by that', async () =>
   expect(items()).not.toContain('Select all shapes');
   await askMore();
   expect(items()).toContain('Select all shapes');
-  expect(items()).not.toContain('Select everything');
+  expect(items()).toContain('Select everything');
   expect(items()).not.toContain('Delete');
 });
 

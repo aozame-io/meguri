@@ -7,7 +7,7 @@ import { writeOwn } from '../../core/src/file/ownWrite';
 import { richOf, type Diagram, type Shape } from '../../core/src/model';
 import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
-import { canvas, clear, click, open, press, shape, thing } from './editorStage';
+import { canvas, clear, click, give, open, press, shape, thing } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -37,14 +37,9 @@ const signs = (name: string): Element[] => all(`.meguri-over [data-part="${name}
 const texts = (name: string): string[] =>
   signs(name).flatMap((sign) => [...sign.querySelectorAll('text')].map((el) => el.textContent));
 const compareWith = async (diagram: Diagram | string): Promise<void> => {
-  const field = one('section[aria-label="What has changed"] input[type="file"]');
+  await click('Compare with a file…');
   const text = typeof diagram === 'string' ? diagram : writeOwn(diagram);
-  Object.defineProperty(field, 'files', {
-    value: [new File([text], 'a.megu')],
-    configurable: true,
-  });
-  field.dispatchEvent(new Event('change', { bubbles: true }));
-  await flush();
+  await give([new File([text], 'a.megu')]);
 };
 
 test('a shape is marked as ready, and the list goes to it', async () => {
@@ -189,6 +184,6 @@ test('what an app gives as an earlier state is compared at once, without a file'
   await open({ diagram: later, earlier: pair, readOnly: true });
   await waitFor(() => has('What has changed'));
   expect(part('What has changed').textContent).toContain('2');
-  expect(all('section[aria-label="What has changed"] input[type="file"]')).toHaveLength(0);
+  expect(part('What has changed').textContent).not.toContain('Compare with a file…');
   expect(all('section[aria-label="What has changed"] li').length).toBe(2);
 });

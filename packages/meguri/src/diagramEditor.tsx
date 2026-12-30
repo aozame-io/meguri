@@ -17,12 +17,10 @@ import { cx } from './cx';
 import { DiagramBar } from './diagramBar';
 import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
 import { DocumentScreen } from './documentScreen';
-import { OPENED } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import type { OnAdded } from './events';
 import { FileNotice } from './fileNotice';
-import { FilePick } from './filePick';
 import { HtmlLeft, type LeftOut } from './htmlPart';
 import { makeWay } from './makeWay';
 import { show } from './opening';
@@ -71,7 +69,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const words = { ...wordsOf(locale, props.words), offers: { ...props, locale } };
   const helpId = useId();
   const hostRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage | undefined>(undefined);
   const [, setVersion] = useState(0);
   const [begun, setBegun] = useState(diagram ?? defaultDiagram);
@@ -165,11 +162,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
 
   const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
-  const { files, choose, write } = useFiles(
+  const { files, write } = useFiles(
     stage,
     { ...props, name, words },
     {
-      input: fileRef,
       setFailed,
       opened(next) {
         latestRef.current.told(next);
@@ -217,7 +213,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
           toggle={toggle}
         />
       )}
-      <FilePick inputRef={fileRef} accept={OPENED} onFiles={choose} />
       <FileNotice said={failed} words={words} onClose={() => setFailed(undefined)} />
       <HtmlLeft left={left} words={words} onClose={() => setLeft([])} />
       {view.isRead && stage !== undefined ? (

@@ -7,7 +7,7 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import { canvas, clear, click, open, onScreen, press, thing, thingsOf } from './editorStage';
+import { canvas, clear, click, give, onScreen, open, press, thing, thingsOf } from './editorStage';
 
 setupDom();
 const image = (name: string, type = 'image/png'): File => new File(['dots'], name, { type });
@@ -40,12 +40,11 @@ const pictures = (diagram: Diagram): (string | undefined)[] =>
 describe('pictures', () => {
   test('one from the device goes to the middle, not larger than 400, and into the file', async () => {
     const editor = await open({ diagram: newDiagram() });
-    const field = one('aside input[type="file"][multiple]');
-    const asked = spyOn(field, 'click');
+    const asked = spyOn(HTMLInputElement.prototype, 'click');
     await click('Picture or video from a file');
     expect(asked).toHaveBeenCalledTimes(1);
-    Object.defineProperty(field, 'files', { value: [image('a.png')], configurable: true });
-    field.dispatchEvent(new Event('change', { bubbles: true }));
+    asked.mockRestore();
+    await give([image('a.png')]);
     await waitFor(() => editor.edits() === 1);
     expect(thingsOf(editor.now())).toMatchObject([
       { shape: 'image', image: DOTS, box: { width: 400, height: 200 } },
