@@ -28,6 +28,7 @@ export type ToolName =
   | 'lasso'
   | 'bucket'
   | 'builder'
+  | 'source'
   | 'comment'
   | DrawnShape;
 export type SeenAs = 'outlines' | 'dots';

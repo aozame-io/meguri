@@ -8,8 +8,9 @@ import { withInner, type Family } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { changedBetween, placesIn, withChanged } from '../shapes/things';
 import { cuts } from './cutting';
-import { frosts } from './frosting';
+import { frosts as isFrosted } from './frosting';
 import type { Laid, Scene } from './scene';
+import { showsOthers } from './tiling';
 
 export type Step = {
   /** What is painted, in the order it was in before. */
@@ -38,7 +39,7 @@ type Ties = {
   /** Whether a line hops over others, and whether a frame cuts something off. */
   readonly hops: boolean;
   readonly cuts: boolean;
-  /** Whether something is blurred that lies behind a shape. */
+  /** Whether something is blurred that lies behind a shape, or is the pattern of another one. */
   readonly frosts: boolean;
   /** Stands for the scene, without holding it: each one would hold the one before, and so all of a drag. */
   readonly token: object;
@@ -46,6 +47,7 @@ type Ties = {
   readonly since?: { readonly token: object; readonly ids: readonly ThingId[] };
 };
 const known = new WeakMap<Scene['lines'], Ties>();
+const frosts = (shape: Shape): boolean => isFrosted(shape) || showsOthers(shape);
 
 /** With more changed than this part of the page, laying all of it out anew takes no longer. */
 const MOST = 0.5;
@@ -148,9 +150,9 @@ export function keepTies(
 }
 /** What is another in the scene that was laid out right after that one; nothing when it was not, or as a whole. */
 export function changedSince(before: Scene, now: Scene): readonly ThingId[] | undefined {
-  const { token, since, hops, frosts: isFrosted } = tiesOf(now);
+  const { token, since, hops, frosts: goesByOthers } = tiesOf(now);
   // Where a line hops goes by all the others, and so does what is seen through a shape
-  if (hops || isFrosted || since === undefined)
+  if (hops || goesByOthers || since === undefined)
     return token === tiesOf(before).token ? [] : undefined;
   return since.token === tiesOf(before).token ? since.ids : undefined;
 }
