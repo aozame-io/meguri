@@ -13,42 +13,146 @@ export type TextFlow = {
   readonly underlineAs?: (typeof UNDERLINES)[number] | undefined;
   /** More room between the paragraphs, in pixels. */
   readonly paragraphGap?: number | undefined;
+  /** How thick the letters are where they are not bold: 100 is thin, 400 as usual, 900 black. */
+  readonly weight?: number | undefined;
+  /** How far in the first line of each paragraph begins, in pixels. */
+  readonly firstIndent?: number | undefined;
+  /** Its lines are about as long as each other, rather than the last one short. */
+  readonly evened?: boolean | undefined;
+  /** No room above the capitals of the first line, nor below what the last one stands on. */
+  readonly trimmed?: boolean | undefined;
+  /** The line under the letters: how thick it is and how far below them, in pixels, and its color. */
+  readonly underlineThick?: number | undefined;
+  readonly underlineBelow?: number | undefined;
+  readonly underlineColor?: string | undefined;
+  /** Other forms that the font has for its letters, by their OpenType names: `tnum zero -liga`. One with `-` is turned off. */
+  readonly letterForms?: string | undefined;
+  /** The axes of a variable font: `wdth 80, slnt -5`. */
+  readonly axes?: string | undefined;
   /** What happens to a text that its shape has no room for: smaller letters, or “…” at its end. Else it stands over. */
   readonly long?: (typeof LONG_TEXTS)[number] | undefined;
   /** With `cut`, no more lines than these, even when there is room. */
   readonly maxLines?: number | undefined;
 };
 /** All of it as usual, for one text to look as another does. */
+/** What a style of a text says of it too. */
+export type StyledFlow = Pick<
+  TextFlow,
+  | 'letterCase'
+  | 'paragraphGap'
+  | 'firstIndent'
+  | 'weight'
+  | 'underlineAs'
+  | 'underlineThick'
+  | 'underlineBelow'
+  | 'underlineColor'
+  | 'letterForms'
+  | 'axes'
+>;
 export const PLAIN_FLOW: Record<keyof TextFlow, undefined> = {
   justified: undefined,
   letterCase: undefined,
   underlineAs: undefined,
   paragraphGap: undefined,
+  weight: undefined,
+  firstIndent: undefined,
+  evened: undefined,
+  trimmed: undefined,
+  underlineThick: undefined,
+  underlineBelow: undefined,
+  underlineColor: undefined,
+  letterForms: undefined,
+  axes: undefined,
   long: undefined,
   maxLines: undefined,
 };
+/** The names in it that a font can have. It ends up in CSS, so nothing else may stay. */
+export const soundForms = (forms = ''): string =>
+  [...new Set(forms.match(/(?<![\w-])-?[A-Za-z0-9]{4}(?!\w)/gu))].join(' ');
+const axesIn = (axes = ''): [name: string, value: string][] =>
+  [...axes.matchAll(/(?<!\w)([A-Za-z0-9]{4})\s+(-?\d{1,5}(?:\.\d+)?)(?![\w.])/gu)].map(
+    ([, name = '', value = '']) => [name, value],
+  );
+export const soundAxes = (axes?: string): string =>
+  [...new Map(axesIn(axes))].map((axis) => axis.join(' ')).join(', ');
+/** Those that grow with the text. */
+export const FLOW_LENGTHS = [
+  'paragraphGap',
+  'firstIndent',
+  'underlineThick',
+  'underlineBelow',
+] as const;
 /** Without what is as usual, so that a text that was changed back is the same as before. */
 export function soundFlow(flow: TextFlow): TextFlow {
   const { justified, letterCase, underlineAs, paragraphGap = 0, long, maxLines = 0 } = flow;
+  const { weight = 400, firstIndent = 0, evened, trimmed } = flow;
+  const { underlineThick = 0, underlineBelow, underlineColor } = flow;
+  const [letterForms, axes] = [soundForms(flow.letterForms), soundAxes(flow.axes)];
   const lines = Math.floor(maxLines);
   return {
     ...(justified === true ? { justified } : {}),
     ...(letterCase === undefined ? {} : { letterCase }),
     ...(underlineAs === undefined ? {} : { underlineAs }),
     ...(paragraphGap > 0 ? { paragraphGap: Math.min(400, paragraphGap) } : {}),
+    ...(weight === 400 ? {} : { weight: Math.min(1000, Math.max(1, Math.round(weight))) }),
+    ...(firstIndent > 0 ? { firstIndent: Math.min(400, firstIndent) } : {}),
+    ...(evened === true ? { evened } : {}),
+    ...(trimmed === true ? { trimmed } : {}),
+    ...(underlineThick > 0 ? { underlineThick: Math.min(100, underlineThick) } : {}),
+    ...(underlineBelow === undefined
+      ? {}
+      : { underlineBelow: Math.min(400, Math.max(-400, underlineBelow)) }),
+    ...(underlineColor === undefined ? {} : { underlineColor }),
+    ...(letterForms === '' ? {} : { letterForms }),
+    ...(axes === '' ? {} : { axes }),
     ...(long === undefined ? {} : { long }),
     ...(long === 'cut' && lines > 0 ? { maxLines: Math.min(1000, lines) } : {}),
   };
 }
 
-/** The lines at some letters, as a `text-decoration`. */
+/** Whether the line under the letters is another one than the font has. */
+export const isOwnUnderline = (flow: TextFlow): boolean =>
+  flow.underlineAs !== undefined ||
+  flow.underlineThick !== undefined ||
+  flow.underlineBelow !== undefined ||
+  flow.underlineColor !== undefined;
+export const formsRule = ({ letterForms }: TextFlow): string | undefined =>
+  letterForms
+    ?.split(' ')
+    .map((name) => (name.startsWith('-') ? `"${name.slice(1)}" 0` : `"${name}"`))
+    .join(', ');
+export const axesRule = ({ axes }: TextFlow): string | undefined =>
+  axes === undefined
+    ? undefined
+    : axesIn(axes)
+        .map(([name, value]) => `"${name}" ${value}`)
+        .join(', ');
+/** Both of them, for one element. SVG has no attributes for them. */
+export function fontStyle(flow: TextFlow): string | undefined {
+  const [forms, axes] = [formsRule(flow), axesRule(flow)];
+  const rules = [
+    ...(forms === undefined ? [] : [`font-feature-settings: ${forms}`]),
+    ...(axes === undefined ? [] : [`font-variation-settings: ${axes}`]),
+  ];
+  return rules.length === 0 ? undefined : rules.join('; ');
+}
+
+/** The lines at some letters, as a `text-decoration`. A line through them cannot differ from that under them. */
 export const lettersLines = (
   { underline, strike }: { readonly underline: boolean; readonly strike: boolean },
-  { underlineAs }: TextFlow,
+  { underlineAs, underlineThick, underlineColor }: TextFlow,
+  length = (pixels: number): string => `${String(pixels)}px`,
 ): string | undefined => {
   if (!underline) return strike ? 'line-through' : undefined;
-  const kind = underlineAs === undefined ? '' : ` ${underlineAs}`;
-  return `underline${strike ? ' line-through' : ''}${kind}`;
+  return [
+    'underline',
+    strike ? 'line-through' : undefined,
+    underlineAs,
+    underlineThick === undefined ? undefined : length(underlineThick),
+    underlineColor,
+  ]
+    .filter((part) => part !== undefined)
+    .join(' ');
 };
 
 /** The first letter of each word, where a word begins with a letter. An apostrophe is within a word. */

@@ -21,6 +21,8 @@ export function letterDom(element: HTMLElement, look: TextLook) {
   /** What the elements in the field say of their letters, by the number they carry. */
   const known: Letters[] = [];
 
+  const inEm = (pixels: number): string => `${String(pixels / look.size)}em`;
+
   const styled = (run: Run): HTMLElement => {
     const { text, ...letters } = run;
     const span = page.createElement('span');
@@ -30,7 +32,8 @@ export function letterDom(element: HTMLElement, look: TextLook) {
     if (run.bold !== undefined) style.fontWeight = run.bold ? 'bold' : 'normal';
     if (run.italic !== undefined) style.fontStyle = run.italic ? 'italic' : 'normal';
     const { underline = look.underline, strike = look.strike } = run;
-    style.textDecoration = lettersLines({ underline, strike }, look) ?? '';
+    style.textDecoration = lettersLines({ underline, strike }, look, inEm) ?? '';
+    if (look.underlineBelow !== undefined) style.textUnderlineOffset = inEm(look.underlineBelow);
     if (run.color !== undefined) style.color = `light-dark(${run.color}, ${darkOf(run.color)})`;
     if (run.size !== undefined) style.fontSize = `${String(run.size / look.size)}em`;
     if (run.family !== undefined) style.fontFamily = familyOf(run.family);
@@ -82,7 +85,7 @@ export function letterDom(element: HTMLElement, look: TextLook) {
   };
   const write = (now: RichText, looks: readonly LineLook[]): void => {
     known.length = 0;
-    if (looks.some(isInList) || look.paragraphGap !== undefined) {
+    if (looks.some(isInList) || look.paragraphGap !== undefined || look.firstIndent !== undefined) {
       element.replaceChildren(...linesOf(now, looks));
       return;
     }

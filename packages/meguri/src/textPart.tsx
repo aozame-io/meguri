@@ -26,6 +26,7 @@ import { Fold } from './fold';
 import { fontsIn } from './fonts';
 import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
+import { LetterFormRows, WeightRow } from './letterFormRows';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
 import { FlowRows } from './textFlowRows';
@@ -44,6 +45,15 @@ const isFine = (look: TextLook, onLine: boolean): boolean =>
       'paragraphGap',
       'letterCase',
       'underlineAs',
+      'underlineThick',
+      'underlineBelow',
+      'underlineColor',
+      'weight',
+      'firstIndent',
+      'evened',
+      'trimmed',
+      'letterForms',
+      'axes',
       'long',
       'edge',
       'sideways',
@@ -205,6 +215,7 @@ export function TextPart({
             />
           </>
         )}
+        <WeightRow words={words} look={look} set={set} />
         <NumberRow
           label={words.lineHeight}
           value={look.lineHeight}
@@ -236,6 +247,7 @@ export function TextPart({
           hasLine={look.underline || isLined}
           set={set}
         />
+        <LetterFormRows editor={editor} words={words} look={look} set={set} />
       </Fold>
     </section>
   );

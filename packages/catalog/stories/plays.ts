@@ -58,7 +58,7 @@ import {
   readNotes,
 } from './diagramReading';
 import { findComment } from './diagramRemarks';
-import { giveLines } from './diagramRoom';
+import { giveForms, giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
@@ -80,6 +80,7 @@ export const plays = {
   growTree,
   makeChart,
   writeXml,
+  giveForms,
   giveLines,
   addPaint,
   paintLine,

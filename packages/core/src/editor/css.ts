@@ -12,7 +12,7 @@ import type { Stack } from '../stack';
 import { stylesFor, type StyledPart, type Styles } from '../style';
 import { lettersLines } from '../textFlow';
 import { effectRules } from './effectRules';
-import { alignRule, caseRule, cutRules } from './flowRules';
+import { alignRule, caseRule, cutRules, letterRules } from './flowRules';
 import { backgroundOf, framedBackground } from './paintRules';
 import { NO_EDGES, placeRules, px, type Rule, sides, sizeRules, within } from './placeRules';
 import { stackAround } from './stackParts';
@@ -170,13 +170,14 @@ const textRules = (thing: Shape | Line, { named, as }: Words): Rule[] => {
     ['color', as('color', color), named('color')],
     ['font-family', familyIn(look.family), named('text')],
     ['font-size', px(look.size)],
-    ['font-weight', look.bold ? '700' : undefined],
+    ['font-weight', look.bold ? '700' : look.weight?.toString()],
     ['font-style', look.italic ? 'italic' : undefined],
     ['text-decoration', lettersLines(look, look)],
     ['line-height', String(tidy(look.lineHeight))],
     ['letter-spacing', look.letterSpacing === 0 ? undefined : px(look.letterSpacing)],
     ['text-align', alignRule(look)],
     ['text-transform', caseRule(look.letterCase)],
+    ...letterRules(look),
     ...cutRules(look),
     ['white-space', look.wraps ? undefined : 'nowrap'],
     ['writing-mode', look.sideways ? 'sideways-lr' : undefined],
