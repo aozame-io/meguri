@@ -47,7 +47,7 @@ export type Grammar = {
   readonly block?: (row: string) => number;
   readonly sign?: (kind: string, id?: string) => string;
   readonly note?: (note: SaidNote, old?: Parts) => string;
-  readonly group: (id: string, group: SaidGroup) => string;
+  readonly group: (id: string, group: SaidGroup, old?: Parts) => string;
   readonly close: string;
   /** What stands between two parts of a group. */
   readonly between?: string;
@@ -55,6 +55,8 @@ export type Grammar = {
   readonly homeOf?: (edge: SaidEdge) => string | undefined;
   /** The look of a shape that nothing is said of, or nothing where no look can be told. */
   readonly standard: (node: SaidNode) => SaidLook | undefined;
+  /** Whether lines only name things that are told elsewhere, and can stand in any group. */
+  readonly hasFreeLines?: boolean;
   /** Whether dashes are told by the signs of a line. */
   readonly hasDashes: boolean;
 };
