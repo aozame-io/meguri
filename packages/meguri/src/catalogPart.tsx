@@ -19,6 +19,7 @@ import { CopyIcon } from '#icons';
 import { useEffect, useState } from '#jsx';
 import { Button, Choice, Heading, Muted } from '#najimu-ui';
 
+import { wantedWords } from './catalogWords';
 import { ChooseRow, NumberRow, TextRow } from './fields';
 import type { PanelProps } from './formatParts';
 import type { DiagramWords } from './words';
@@ -153,7 +154,7 @@ export function CatalogPart(all: CatalogPartProps) {
         <Heading level={3} className={s['title']}>
           {words.catalogPart}
         </Heading>
-        <Muted>{words.catalogWanted(given.catalog)}</Muted>
+        <Muted>{wantedWords(words, given.catalog)}</Muted>
       </section>
     );
   // A screen that the app has beside its catalog, or a story that stops on its way

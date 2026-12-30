@@ -220,6 +220,14 @@
   margin-block-start: var(--najimu-space-s);
 }
 
+/* From this computer: a folder or an archive */
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-xs);
+  margin-block-start: var(--najimu-space-s);
+}
+
 /* A catalog that the drawing has parts of, and that is not open */
 .wanted {
   padding-block-end: var(--najimu-space-s);

@@ -75,18 +75,44 @@ function Changes({
   commands,
   words,
 }: CompareProps & { changes: readonly Change[] }) {
+  const [picked, setPicked] = useState<string | undefined>(undefined);
+  const countRef = useRef<HTMLSpanElement>(null);
   if (changes.length === 0) return <Muted>{words.noChanges}</Muted>;
   const [only, second] = editor.selection();
+  /** What is gone cannot be chosen on the drawing, so the list knows which one it is. */
+  const isPicked = ({ page, id, kind }: Change): boolean =>
+    kind === 'gone'
+      ? only === undefined && picked === `${page} ${id}`
+      : only === id && second === undefined && page === editor.page().id;
   const css = only === undefined || second !== undefined ? undefined : commands.cssChanges(only);
   return (
     <>
-      <span role="status">
+      <span ref={countRef} role="status" tabIndex={-1}>
         <Muted>{words.changeCount(changes.length)}</Muted>
       </span>
       <ul className={s['problems']}>
         {changes.slice(0, MOST).map((change) => (
           <li key={`${change.page} ${change.id}`}>
-            <OneChange change={change} editor={editor} commands={commands} words={words} />
+            <OneChange
+              change={change}
+              editor={editor}
+              commands={commands}
+              words={words}
+              isPicked={isPicked(change)}
+              onPick={() => setPicked(`${change.page} ${change.id}`)}
+            />
+            {isPicked(change) && commands.canTakeBack(change) ? (
+              <Button
+                size="s"
+                onClick={() => {
+                  commands.takeBack(change);
+                  // The button is gone with the change
+                  countRef.current?.focus();
+                }}
+              >
+                {words.takeBack}
+              </Button>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -101,8 +127,9 @@ function Changes({
   );
 }
 
-/** A press goes to it. What is gone has no place to go to. */
-function OneChange({ change, editor, commands, words }: CompareProps & { change: Change }) {
+type OneChangeProps = CompareProps & { change: Change; isPicked: boolean; onPick: () => void };
+/** A press goes to it. What is gone has no place to go to, and is only chosen in the list. */
+function OneChange({ change, editor, commands, words, isPicked, onPick }: OneChangeProps) {
   const { page, id, kind, thing, rows = [] } = change;
   // The rows say what the text was and is
   const what = change.what.filter((one) => rows.length === 0 || (one !== 'text' && one !== 'ends'));
@@ -124,15 +151,17 @@ function OneChange({ change, editor, commands, words }: CompareProps & { change:
         : null}
     </>
   );
-  if (kind === 'gone') return <span className={s['said']}>{said}</span>;
+  if (kind === 'gone' && !commands.canTakeBack(change))
+    return <span className={s['said']}>{said}</span>;
   return (
     <Tool
       className={s['problem']}
-      aria-current={editor.selection().includes(id) ? 'true' : undefined}
+      aria-current={isPicked ? 'true' : undefined}
       onClick={() => {
         if (editor.page().id !== page) editor.showPage(page);
-        editor.select([id]);
-        commands.show();
+        onPick();
+        editor.select(kind === 'gone' ? [] : [id]);
+        if (kind !== 'gone') commands.show();
       }}
     >
       <span>{said}</span>

@@ -273,8 +273,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     letters: field,
     enter: (id) => screens?.enter(id) ?? false,
     screenPictures: async () => (await screens?.pictures()) ?? new Map(),
-    renewScreens() {
-      screens?.renew();
+    renewScreens(catalog) {
+      screens?.renew(catalog);
       onDraw();
     },
     appear() {
