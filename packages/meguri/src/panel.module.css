@@ -2,8 +2,8 @@
 .part {
   display: flex;
   flex-direction: column;
-  gap: var(--najimu-space-s);
-  padding: var(--najimu-space-m);
+  gap: var(--najimu-space-xs);
+  padding: var(--najimu-space-s) var(--najimu-space-m) var(--najimu-space-m);
 }
 
 .part + .part {
@@ -14,11 +14,14 @@
 .inside {
   display: flex;
   flex-direction: column;
-  gap: var(--najimu-space-s);
+  gap: var(--najimu-space-xs);
   margin-inline-start: calc(-1 * (var(--najimu-icon-m) + var(--najimu-space-s)));
 }
 
 .title.title {
+  display: flex;
+  align-items: center;
+  min-height: var(--najimu-control-s);
   margin: 0;
   font-size: var(--najimu-text-s);
   font-weight: var(--najimu-weight-bold);
@@ -28,7 +31,7 @@
   display: flex;
   gap: var(--najimu-space-s);
   align-items: center;
-  min-height: var(--najimu-control-m);
+  min-height: var(--najimu-control-s);
 }
 
 .name {
@@ -64,6 +67,36 @@
   width: 9.5em;
 }
 
+/* Filled and without an edge, so that many fields stay calm. In high contrast the edge is there */
+.row .number,
+.row .words,
+.row .choose select,
+.row button[commandfor] {
+  height: var(--najimu-control-s);
+  min-height: 0;
+  background-color: color-mix(in srgb, var(--najimu-text) 6%, transparent);
+  border-color: transparent;
+}
+
+.row button[commandfor] {
+  gap: var(--najimu-space-xs);
+  padding-inline: var(--najimu-space-xs);
+  font-size: var(--najimu-text-s);
+}
+
+.row .number:hover,
+.row .words:hover,
+.row .choose select:hover,
+.row button[commandfor]:hover {
+  border-color: var(--najimu-border);
+}
+
+/* The color itself */
+.row button[commandfor] > :first-child {
+  width: var(--najimu-icon-m);
+  height: var(--najimu-icon-m);
+}
+
 .checks {
   display: flex;
   flex-wrap: wrap;
@@ -96,23 +129,28 @@
 .pairs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--najimu-space-s);
+  gap: var(--najimu-space-xs) var(--najimu-space-s);
 }
 
 .pairs .row {
-  gap: var(--najimu-space-xs);
+  gap: 0;
+  padding-inline-start: var(--najimu-space-xs);
+  background: color-mix(in srgb, var(--najimu-text) 6%, transparent);
+  border-radius: var(--najimu-radius-s);
+}
+
+/* The name stands in the field */
+.pairs .name {
+  flex: none;
+  color: var(--najimu-text-muted);
 }
 
 .pairs .row .number {
-  width: 5em;
+  flex: 1;
+  width: 0;
+  min-width: 0;
   padding-inline: var(--najimu-space-xs);
-}
-
-/* Letters in a field are larger there, so that Safari does not zoom in, and the second one would be cut off at the edge */
-@media (pointer: coarse) {
-  .pairs .row .number {
-    width: 4.25em;
-  }
+  background: none;
 }
 
 .corner {
