@@ -55,6 +55,8 @@ export type Flow = {
   readonly read: (content: string) => Promise<Diagram>;
   /** What is on the page and not in the file yet; `undefined` when that is nothing. */
   readonly onEdit?: ((unsaved: Diagram | undefined) => void) | undefined;
+  /** Where nothing can be saved, it can be changed all the same. */
+  readonly tryOut?: boolean | undefined;
   /** For a part of a page, which has a title over it already. Left out, it is the title of the page. */
   readonly title?: string | undefined;
   /** The play functions that failed, in words. */
@@ -71,8 +73,10 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
   const { key, onHeld } = flow;
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => (ref.current === null ? undefined : widen(ref.current)), []);
-  // Nobody answers in a catalog that was built: there it is only looked at
+  // Nobody answers in a catalog that was built: there it is only looked at, or tried out
   const [server, setServer] = useState(answer);
+  const isTrial = server === undefined && flow.tryOut === true;
+  const isFixed = server === undefined && !isTrial;
   const [diagram, setDiagram] = useState(first.now);
   const [base, setBase] = useState({ content: flow.content, text: writeDiagram(first.saved) });
   const [scenario, setScenario] = useState('');
@@ -136,7 +140,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
     emit(EVENTS.save, { key, base: base.content, text } satisfies Save);
   };
   useEffect(() => {
-    if (!isChanged) return undefined;
+    if (!isChanged || isTrial) return undefined;
     const ask = (event: BeforeUnloadEvent): void => {
       event.preventDefault();
     };
@@ -144,7 +148,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
     return () => {
       removeEventListener('beforeunload', ask);
     };
-  }, [isChanged]);
+  }, [isChanged, isTrial]);
   const [page] = diagram.pages;
   const scenarios = page === undefined ? [] : scenariosOf(diagram, page);
   // One that is no longer in the file is chosen no more
@@ -174,6 +178,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
             ))}
           </Select>
         )}
+        {isTrial ? <Muted>{words.trial}</Muted> : null}
         {server === undefined || !isChanged ? null : (
           <>
             <Muted>{words.unsaved}</Muted>
@@ -211,7 +216,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
         label={title}
         diagram={diagram}
         onChange={setDiagram}
-        readOnly={server === undefined}
+        readOnly={isFixed}
         locale={language}
         screens={screens}
         {...(chosen === undefined ? {} : { scenario: chosen })}
@@ -224,7 +229,7 @@ export function FlowEditor({ flow, first, answer, listen }: FlowEditorProps) {
         diagram={diagram}
         words={words}
         // To look at another story of a screen is no edit where nothing can be edited
-        onPick={server === undefined ? setDiagram : undefined}
+        onPick={isFixed ? setDiagram : undefined}
       />
     </div>
   );

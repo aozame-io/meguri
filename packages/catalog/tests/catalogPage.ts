@@ -33,10 +33,10 @@ export function catalogPage([part, of]: Part = [0, 1]): CatalogPage {
     dir = await mkdtemp(join(tmpdir(), 'meguri-catalog-'));
     await buildCatalog(dir);
     const index = (await Bun.file(join(dir, 'index.json')).json()) as {
-      entries: Record<string, { id: string; type: string }>;
+      entries: Record<string, { id: string; type: string; tags?: string[] }>;
     };
     stories = Object.values(index.entries)
-      .filter(({ type }) => type === 'story')
+      .filter(({ type, tags }) => type === 'story' && tags?.includes('test') !== false)
       .map(({ id }) => id)
       .filter((_, i) => i % of === part);
     server = Bun.serve({

@@ -65,9 +65,12 @@ async function cacheOf(file: string): Promise<string> {
 
 /**
  * Writes the story file that stands for a flow: its docs page is the map, which works with every renderer. It imports the
- * flow, so the page follows the file.
+ * flow, so the page follows the file. `tryOut`: it can be changed also where nothing can be saved.
  */
-export async function pageFor(file: string): Promise<{ title: string; importPath: string }> {
+export async function pageFor(
+  file: string,
+  tryOut = false,
+): Promise<{ title: string; importPath: string }> {
   const content: unknown = await Bun.file(file).json();
   // Says where the file is wrong as the catalog is built, not on the page
   await readDiagram(JSON.stringify(content));
@@ -82,7 +85,7 @@ import file from ${JSON.stringify(file)};
 
 export default {
   title: ${JSON.stringify(title)},
-  parameters: { docs: { page: () => flowPage(file, ${JSON.stringify(key)}), toc: false } },
+  parameters: { docs: { page: () => flowPage(file, ${JSON.stringify(key)}, ${String(tryOut)}), toc: false } },
 };
 export const Flow = {};
 

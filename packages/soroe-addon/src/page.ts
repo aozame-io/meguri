@@ -11,7 +11,7 @@ type Shown = {
 const shown = new Map<string, Shown>();
 
 /** `key` stands for the file when it is saved. Coming back to the page finds it as it was left. */
-export function flowPage(file: unknown, key: string): HTMLElement {
+export function flowPage(file: unknown, key: string, tryOut = false): HTMLElement {
   const before = shown.get(key);
   if (before !== undefined) return before.element;
   const element = document.createElement('div');
@@ -33,6 +33,7 @@ export function flowPage(file: unknown, key: string): HTMLElement {
     made.changed = await showFlow(element, {
       content,
       key,
+      tryOut,
       onSave(next) {
         contents.add(next);
       },

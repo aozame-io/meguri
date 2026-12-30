@@ -155,6 +155,7 @@ export const ZH: Readonly<Record<string, string>> = {
   Kits: '组件集',
   Assets: '资源',
   'Catalog Components': '目录中的组件',
+  'Components Of Soroe': 'Soroe 的组件',
   'Drawn With The Pen': '用钢笔绘制的形状',
   'Measures And Css': '尺寸和 CSS',
   'Putting One Change Back': '恢复一项更改',

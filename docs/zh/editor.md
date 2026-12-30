@@ -1165,7 +1165,7 @@ export default function WithKits() {
 - **通过网址**：在输入框中输入目录的网址，然后点按“+”。目录中任何页面的网址都可以。
 - **从电脑**：点按“文件夹”，选择构建生成的文件夹，也可以选择打包好的 ZIP。应用会保存一份副本，因此没有网络也能使用。重新构建后请再选择一次，图表中的组件也会换成新的。
 
-点按“试用示例”会打开一个已发布的小目录。打开之后：
+点按“试用示例”会打开一个已发布的目录。打开之后：
 
 - 点按组件，或将其拖到页面上。搜索时也能找到单个故事，例如“Button: Danger”。
 - 选中组件后，可以在面板中更改故事和 props，支持文字、数字、选项和开关。接受函数、列表或元素的 props 无法在此更改。
@@ -1177,7 +1177,7 @@ export default function WithKits() {
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
