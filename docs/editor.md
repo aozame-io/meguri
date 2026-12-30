@@ -250,6 +250,19 @@ To begin a prototype, put “Prototype of an app” from the [templates](#templa
 go through. For screens of your own, take “Phone screen” from the list of shapes twice, put a button on the first one, and
 choose the second one from “A press leads to” in the format panel. That draws the line, which can be drawn by hand as well.
 
+### Drawing a screen
+
+Press F, or the button for a frame in the bar, and choose a size such as “iPhone 16e / 14” in the format panel, or drag
+from corner to corner. What the frame was drawn around lies in it from then on. In a screen the editor works as a design tool does:
+
+- What you draw with R, O and F has no line there, and a text begins where you press.
+- The letters take a tool while something is chosen too. To write on a shape, press Enter or press it twice.
+- A drag that begins on an empty place of the screen chooses what it goes around. To move the screen, drag its name, or choose it first.
+- Shift+A puts the chosen things in a frame that is not seen itself. A single frame with things in it gets auto layout itself, and
+  nothing in it moves.
+
+These go by “Cut off what reaches beyond it”: a container without that works as in a flow chart.
+
 “Try the screens” in the bar fills the window and shows them one at a time, from the chosen one or the first, and goes on as the lines say.
 To make a button on a screen lead on, put a rectangle over it and draw the line from there; without a text it is not
 seen while you try the screens. Press beside the buttons, and for a moment you see where they are. The other moves are buttons below the screen. A page of your own has the button too, as
@@ -2198,6 +2211,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Shift+R                                  | With nothing chosen: shows the rulers and the guide lines, or hides them                                                                   |
 | Shift+O                                  | With nothing chosen: shows only the outlines, or everything again                                                                          |
 | V, H, L, P, Shift+P, Shift+E, Shift+B, Q | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand, the eraser, the bucket, the lasso              |
+| F                                        | With nothing chosen: draws a frame, such as a screen. The format panel then offers sizes of phones and more                                |
 | R, O, T                                  | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once        |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An

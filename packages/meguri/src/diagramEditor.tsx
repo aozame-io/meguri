@@ -41,6 +41,7 @@ import {
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
 import { Spoken } from './spoken';
+import { stageWords } from './stageWords';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useBare } from './useBare';
@@ -117,7 +118,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const made = createStage(host, {
       diagram: first,
       fixed: now.props.readOnly === true,
-      words: () => ({ ...now.words, naming: now.words.name, prompts: now.words.slidePrompts }),
+      words: () => stageWords(now.words),
       save: () => now.props.onSave && (() => now.props.onSave?.(made.editor.diagram())),
       search: () => setSearches((times) => times + 1),
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),

@@ -41,6 +41,7 @@
   .meguri-canvas[data-tool="bucket"],
   .meguri-canvas[data-tool="builder"],
   .meguri-canvas[data-tool="source"],
+  .meguri-canvas[data-tool="frame"],
   .meguri-canvas[data-tool="rectangle"],
   .meguri-canvas[data-tool="ellipse"],
   .meguri-canvas[data-tool="text"] {
@@ -229,6 +230,7 @@
   .meguri-canvas[data-tool="bucket"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="builder"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="source"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="frame"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="rectangle"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="ellipse"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="text"] .meguri-paper [data-thing],

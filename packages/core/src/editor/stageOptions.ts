@@ -20,7 +20,13 @@ export type StageOptions = {
   /** Only to look at: nothing in it can be changed. */
   fixed?: boolean;
   /** What a new text says, the name of the field a text is typed in, and what empty places on a slide say. */
-  words?: () => { newText: string; typing: string; naming?: string; prompts?: Prompts };
+  words?: () => {
+    newText: string;
+    typing: string;
+    naming?: string;
+    frameName?: string;
+    prompts?: Prompts;
+  };
   onChange?: (diagram: Diagram) => void;
   /** Something that the panels show is another now. */
   onState?: () => void;
@@ -94,5 +100,6 @@ export const STAGE_WORDS = {
   newText: 'Text',
   typing: 'Text',
   naming: 'Name',
+  frameName: 'Frame',
   prompts: { title: 'Title', subtitle: 'Subtitle', body: 'Text' },
 };

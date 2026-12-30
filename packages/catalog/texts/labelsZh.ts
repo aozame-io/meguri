@@ -121,6 +121,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Scale With Lines': '连同线条缩放',
   Masks: '角的数量与蒙版',
   Repeating: '重复',
+  'Drawing A Screen': '绘制页面',
   'Turned In Space': '立体倾斜',
   'Words Along A Line': '沿线条排列的文字',
   'Line Draws Itself': '逐渐画出的线',
