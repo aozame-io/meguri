@@ -19,7 +19,7 @@ export type Change = {
 
 const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
 /** What is left out and what is there without a value are the same. */
-function alike(a: unknown, b: unknown): boolean {
+export function alike(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if (!isObject(a) || !isObject(b) || Array.isArray(a) !== Array.isArray(b)) return false;
   const [mine, others] = [a, b].map((one) => new Map<string, unknown>(Object.entries(one)));

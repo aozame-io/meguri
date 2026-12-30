@@ -111,6 +111,7 @@ export {
   type WorkflowRules,
   type WorkflowStep,
   withStates,
+  mergedWith,
   withTold,
   writeDiagram,
   writeDrawio,

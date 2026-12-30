@@ -20,9 +20,10 @@ import { failureOf, isNamed, unsavedFor } from './failure';
 import { fileFor, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
 import { openedIn } from './opened';
+import { outsideOf } from './outside';
 import { pastOf } from './past';
 import type { FileHandle } from './platform';
-import { stateOf, type Session, type State } from './sessionState';
+import { answersOf, stateOf, type Session, type State } from './sessionState';
 import { entryOf, type Entry, type Shelf } from './shelf';
 import { createSlot } from './slot';
 import type { Words } from './words';
@@ -67,7 +68,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     place = from;
     const kept = shelf === undefined ? false : undefined;
     const plain = { name: undefined, kept, fromLink: false, question: undefined };
-    const seen = { atList: false, over: undefined, failed: undefined };
+    const seen = { atList: false, over: undefined, failed: undefined, outside: undefined };
     set({ opened: diagram, ...plain, ...seen, ...next });
   };
   /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
@@ -252,7 +253,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       async put(diagram) {
         now = diagram;
         slot?.use();
-        set({ opened: diagram, over: undefined });
+        set({ opened: diagram, over: undefined, outside: undefined });
         await keep();
       },
     }),
@@ -273,17 +274,16 @@ export function createSession(words: Words, shelf?: Shelf): Session {
         void refresh();
       }),
     refresh,
-    answer(yes) {
-      const { question } = state;
-      if (question === undefined) return;
-      set({ question: undefined });
-      if (yes) question.yes();
-    },
-    instead() {
-      const { question } = state;
-      set({ question: undefined });
-      question?.instead?.();
-    },
+    ...answersOf(() => state, set),
+    ...outsideOf({
+      current: () => ({ now, saved, place, state }),
+      note: (diagram) => slot?.before({ diagram, name: state.name }) ?? Promise.resolve(),
+      async put(diagram, theirs, at, outside) {
+        [now, saved, place] = [diagram, theirs, at];
+        set({ opened: diagram, outside });
+        await keep(false);
+      },
+    }),
     keep: () => keep(),
     async start(wanted, asked) {
       await refresh();
