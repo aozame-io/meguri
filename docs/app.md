@@ -64,7 +64,7 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML. PlantUML is only read: what you make of it
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML and schemas of Drizzle (`schema.ts`, `….schema.ts`). These two are only read: what you make of them
 is a drawing of its own, saved as `.megu`.
 
 - In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
@@ -83,6 +83,19 @@ is a drawing of its own, saved as `.megu`.
 - Drawings and Markdown. “Edit” opens them in the editor.
 
 A PDF, a picture or a text is only shown, not changed. “Open” also takes a single PDF. What a PDF or a picture brings to be run is never run.
+
+### The documents of a project
+
+“Project documents” beside the name of the folder is for software that is made step by step, as is common in Japan: requirements, basic design, detailed design, coding, tests, going live. In a folder without them, “Put the documents in” writes a set of Markdown and CSV files, in Japanese. Files that are there already stay as they are, and `プロジェクト.md` says how all of it is written. Only Chrome and Edge can write into a folder.
+
+Each requirement, design and test has a number and says what it comes from: a row in a table, or a heading such as `## BD-001 注文画面` with a line `元: REQ-001` below it. From that, the app shows:
+
+- how far each step is, compared with what was planned by today, and the tasks as a Gantt chart
+- what has to be put right: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing
+- what was made of each requirement, up to the tests and their results
+- how many tests went well, and how many bugs they found
+
+A step that nobody has begun is not told as a gap. The view is only read; it shows changes to the files when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
 
 ## Files of SQL and Mermaid
 

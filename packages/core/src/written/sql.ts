@@ -3,7 +3,7 @@ import { ON_DELETE, ON_UPDATE, rowOfColumn, withNote, type ColumnKey } from '../
 import { drafting, type Sketch } from './sketch';
 import type { Column, LeftOut, Table } from './sqlKeys';
 import { rowName } from './sqlLinks';
-import { readAll } from './sqlRead';
+import { readAll, type SqlRead } from './sqlRead';
 import { sameName } from './sqlTokens';
 
 export const isSql = (text: string): boolean => /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu.test(text);
@@ -11,8 +11,9 @@ export const isSql = (text: string): boolean => /\bCREATE\s+(?:\w+\s+){0,3}TABLE
 /** What of the text has no place in the drawing, by the words of SQL, and how often. */
 export const leftOutOfSql = (text: string): LeftOut => readAll(text).left;
 
-export function readSql(text: string): Sketch {
-  const { tables, references, find } = readAll(text);
+export const readSql = (text: string): Sketch => sketchOfTables(readAll(text));
+/** The tables that a text tells, in whatever language, as things to be drawn. */
+export function sketchOfTables({ tables, references, find }: SqlRead): Sketch {
   const draft = drafting();
   draft.turn('right');
   tables.forEach(({ name, columns, note }) => {

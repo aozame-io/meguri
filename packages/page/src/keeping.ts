@@ -2,7 +2,6 @@
  * What the reader had in sight, over the moment in which a newer page takes the place of this one: an artifact of Claude is
  * loaded anew each time that it is published, and so is a file.
  */
-import { MOST } from '@meguri-dev/core';
 import {
   type InferOutput,
   gtValue,
@@ -16,13 +15,14 @@ import {
   string,
 } from 'valibot';
 
+import { MOST } from '../../core/src/outside';
 import type { Told } from '../fill';
 
 const Place = pipe(number(), minValue(-MOST.far), maxValue(MOST.far));
 /** It comes out of a storage, or from the page around this one, so it is checked. */
 const KeptOf = object({
   name: string(),
-  /** The drawing that the reader has seen: what is not the same since is marked. */
+  /** What the reader has seen, as `factsOf` tells it: what is not the same since is marked. */
   seen: pipe(string(), maxLength(MOST.file)),
   page: string(),
   view: object({ x: Place, y: Place, scale: pipe(number(), gtValue(0), maxValue(MOST.far)) }),

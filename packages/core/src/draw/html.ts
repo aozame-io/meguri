@@ -17,6 +17,8 @@ export type HtmlOptions = Pick<
 > & {
   /** What the tab of the browser says. Left out, the name of the first page. */
   readonly title?: string | undefined;
+  /** The address of the list that this page is from. It gets a link to it, as an installed app has no way back of its own. */
+  readonly home?: string | undefined;
   /** The language of the texts, such as `ja`. */
   readonly lang?: string | undefined;
 };
@@ -33,16 +35,22 @@ const POLICY = [
   "form-action 'none'",
 ].join(';');
 
-/** The drawing as the text of an HTML file, with links from page to page. It can be opened and edited again, unless `embed` is `false`. */
-export function drawHtml(diagram: Diagram, options: HtmlOptions = {}): string {
-  const { title, lang, theme = 'auto', embed = true, moves = true, ...rest } = options;
+/** What the viewer (`viewer/viewer.ts`) goes through: a `section` for each page, and the rules of the fonts for the style sheet. */
+export function drawnPages(
+  diagram: Diagram,
+  {
+    theme = 'auto',
+    embed = true,
+    moves = true,
+    ...rest
+  }: Omit<HtmlOptions, 'title' | 'lang' | 'home'> = {},
+): { readonly sections: string; readonly faces: string } {
   const { pages } = diagram;
   // Once, and not in the picture of each page
   const faces = [
     ...(diagram.fonts ?? []).map((font) => fontFace(font)),
     fontRules({ things: pages.flatMap(({ things }) => things) }) ?? '',
-  ];
-  const name = title ?? pages[0]?.name ?? '';
+  ].join('');
   const isOne = pages.length < 2;
   const sections = pages.map((page, i) => {
     const svg = drawSvg(diagram, {
@@ -58,6 +66,16 @@ export function drawHtml(diagram: Diagram, options: HtmlOptions = {}): string {
     const head = isOne ? '' : `<h2>${svgText(page.name)}</h2>`;
     return `<section id="${pageName(i)}"${page.slide === undefined ? '' : ' data-slide'}>${head}<div>${svg}</div></section>`;
   });
+  return { sections: sections.join('\n'), faces };
+}
+
+/** The drawing as the text of an HTML file, with links from page to page. It can be opened and edited again, unless `embed` is `false`. */
+export function drawHtml(diagram: Diagram, options: HtmlOptions = {}): string {
+  const { title, lang, home, ...look } = options;
+  const { theme = 'auto' } = look;
+  const { pages } = diagram;
+  const name = title ?? pages[0]?.name ?? '';
+  const { sections, faces } = drawnPages(diagram, look);
   const links = pages.map((page, i) => `<a href="#${pageName(i)}">${svgText(page.name)}</a>`);
   return [
     '<!doctype html>',
@@ -67,10 +85,10 @@ export function drawHtml(diagram: Diagram, options: HtmlOptions = {}): string {
     '<meta name="viewport" content="width=device-width">',
     `<meta name="color-scheme" content="${SCHEMES[theme]}">`,
     `<title>${svgText(name)}</title>`,
-    `<style>:root{color-scheme:${SCHEMES[theme]}}${VIEWER_STYLE}${faces.join('')}</style>`,
-    `<header><h1>${svgText(name)}</h1></header>`,
-    `<main>${sections.join('\n')}</main>`,
-    ...(isOne ? [] : [`<nav>${links.join('')}</nav>`]),
+    `<style>:root{color-scheme:${SCHEMES[theme]}}${VIEWER_STYLE}${faces}</style>`,
+    `<header>${home === undefined ? '' : `<a href="${svgText(home)}" rel="up">←</a>`}<h1>${svgText(name)}</h1></header>`,
+    `<main>${sections}</main>`,
+    ...(pages.length < 2 ? [] : [`<nav>${links.join('')}</nav>`]),
     `<script>${VIEWER}</script>`,
     '</html>\n',
   ].join('\n');

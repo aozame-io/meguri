@@ -1,12 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 /** What is not as the reader saw it last. */
-import type { Diagram, Stage, Thing } from '@meguri-dev/core';
+import type { Thing } from '@meguri-dev/core';
 import { Button, Disclosure, Tool } from '@najimu/ui/preact';
 
 import { useRef } from '#jsx';
 
 import type { Change } from '../../core/src/comparing';
+import type { Listed, Look } from './look';
 import { nameOf, textOf } from './naming';
 import type { Words } from './words';
 
@@ -15,16 +16,22 @@ import s from './view.module.css';
 /** More of them nobody reads one by one. */
 const MOST = 100;
 
-const thingIn = (diagram: Diagram | undefined, { page, id }: Change): Thing | undefined =>
-  (diagram?.pages.find((one) => one.id === page) ?? diagram?.pages[0])?.things.find(
+const thingIn = (diagram: Listed, { page, id }: Change): Thing | undefined =>
+  (diagram.pages.find((one) => one.id === page) ?? diagram.pages[0])?.things.find(
     (one) => one.id === id,
   );
 
 /** How much is not as the reader saw it last, and the way through it. */
-type ChangesProps = { stage: Stage; words: Words; earlier: Diagram | undefined };
-export function Changes({ stage: { editor, commands }, words, earlier }: ChangesProps) {
+type ChangesProps = {
+  look: Look;
+  words: Words;
+  changes: readonly Change[];
+  earlier: Listed;
+  /** The reader has seen them. */
+  onSeen: () => void;
+};
+export function Changes({ look, words, changes, earlier, onSeen }: ChangesProps) {
   const atRef = useRef(-1);
-  const changes = commands.changes() ?? [];
   if (changes.length === 0) return null;
   const count = (kind: string): number => changes.filter((one) => one.kind === kind).length;
   // What is gone has no place to go to
@@ -32,9 +39,7 @@ export function Changes({ stage: { editor, commands }, words, earlier }: Changes
   const goTo = (change: Change | undefined): void => {
     if (change === undefined) return;
     atRef.current = there.indexOf(change);
-    if (editor.page().id !== change.page) commands.openPage(change.page);
-    editor.select([change.id]);
-    commands.show();
+    look.goTo(change.page, change.id);
   };
   return (
     <div className={s['changes']}>
@@ -46,14 +51,7 @@ export function Changes({ stage: { editor, commands }, words, earlier }: Changes
           {words.next}
         </Button>
       )}
-      <Button
-        size="s"
-        emphasis="quiet"
-        onClick={() => {
-          commands.compareWith(undefined);
-          commands.showNotes(false);
-        }}
-      >
+      <Button size="s" emphasis="quiet" onClick={onSeen}>
         {words.seen}
       </Button>
       <div className={s['list']}>
@@ -64,7 +62,7 @@ export function Changes({ stage: { editor, commands }, words, earlier }: Changes
                 <OneChange
                   change={change}
                   words={words}
-                  name={(thing) => nameOf(thing, editor.diagram(), words)}
+                  name={(thing) => nameOf(thing, look.drawing, words)}
                   was={thingIn(earlier, change)}
                   onGo={goTo}
                 />

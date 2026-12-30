@@ -4,11 +4,12 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { promisify } from 'node:util';
 
-import { hasDrawing, readLink } from '@meguri-dev/app/link';
+import { hasDrawing, LinkError, readLink } from '@meguri-dev/app/link';
 import {
   changesFrom,
   checkFile,
   DIAGRAM_FILES,
+  followsText,
   isTold,
   jsonIn,
   MOST,
@@ -28,6 +29,16 @@ import { withIcons } from './icons';
 export class ToldError extends Error {
   override name = 'ToldError';
 }
+
+/** One after the other, so that what they say does not mix. */
+export const inTurn = (
+  names: readonly string[],
+  work: (name: string) => Promise<unknown>,
+): Promise<unknown> =>
+  names.reduce<Promise<unknown>>(async (before, name) => {
+    await before;
+    return work(name);
+  }, Promise.resolve());
 
 /** Writes a file, and the folder for it. */
 export async function put(name: string, what: string | Uint8Array): Promise<void> {
@@ -114,7 +125,7 @@ export async function isThere(name: string): Promise<boolean> {
   }
 }
 
-const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql)$/iu.test(name);
+const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql|ts)$/iu.test(name);
 /**
  * The drawing in `out` that was made from the text in `name` before, with what the text says now: places, looks and comments stay.
  * Nothing when there is no such drawing yet.
@@ -123,7 +134,7 @@ export async function followed(name: string, out: string): Promise<Diagram | und
   if (name === out || !isText(name) || isText(out)) return undefined;
   if (!(await isThere(out))) return undefined;
   const before = await opened(out);
-  return isTold(before) ? withTold(before, await textOf(name)) : undefined;
+  return followsText(before) ? withTold(before, await textOf(name)) : undefined;
 }
 
 export async function save(name: string, diagram: Diagram): Promise<void> {
@@ -146,7 +157,7 @@ export async function changesSince(
   since: string,
 ): Promise<{ readonly now: Diagram; readonly changes: readonly Change[] }> {
   const before = await earlier(name, since);
-  if (!isText(name) || !isTold(before)) {
+  if (!isText(name) || !followsText(before)) {
     const now = await opened(name);
     return { now, changes: changesFrom(before, now) };
   }
@@ -198,6 +209,11 @@ export async function given(what: string): Promise<Diagram> {
   if (at === -1) return readDiagram(text);
   const hash = /^\S+/u.exec(text.slice(at))?.[0] ?? '';
   if (!hasDrawing(hash)) throw new ToldError('there is no drawing in this link');
-  const { file, name } = await readLink(hash);
-  return readDiagram(await file.text(), { name });
+  try {
+    const { file, name } = await readLink(hash);
+    return await readDiagram(await file.text(), { name });
+  } catch (error) {
+    if (error instanceof LinkError) throw new ToldError(error.message, { cause: error });
+    throw error;
+  }
 }

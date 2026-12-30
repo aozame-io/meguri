@@ -16,8 +16,8 @@ type Question = {
   instead?: () => void;
 };
 
-/** The earlier states, the link with the drawing in it, or files that are only looked at. */
-export type Over = 'history' | 'link' | 'files';
+/** The earlier states, the link with the drawing in it, files that are only looked at, or the project in the folder. */
+export type Over = 'history' | 'link' | 'files' | 'project';
 
 export type State = {
   /** The name of the file, or the one that a drawing of the app was given. Missing for a new one. */

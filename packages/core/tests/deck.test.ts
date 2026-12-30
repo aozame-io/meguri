@@ -77,6 +77,13 @@ describe('reading', () => {
         });
     });
   });
+  test('kinds of diagrams that are loaded later are drawn too', async () => {
+    const pie = '```mermaid\npie\n  "Slow" : 3\n  "Fine" : 7\n```';
+    const uml = '```plantuml\n@startuml\nAlice -> Bob: asks\n@enduml\n```';
+    const { pages } = await deckOf(`## Pie\n\n${pie}\n\n---\n\n## Talk\n\n${uml}\n`);
+    expect(pages.map((page) => shapesOn(page).length > 1)).toEqual([true, true]);
+    expect(said(pages[1])).toContain('Alice');
+  });
   test('headings alone begin slides too', async () => {
     const { pages } = await deckOf('# One\n\nIt begins\n\n## Two\n\n- a\n\n## Three\n\n- b\n');
     expect(pages.map(({ name }) => name)).toEqual(['One', 'Two', 'Three']);

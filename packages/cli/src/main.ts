@@ -6,36 +6,36 @@ import { linkTo } from '@meguri-dev/app/link';
 import {
   decisions,
   DiagramError,
-  drawPng,
-  drawSvg,
   findingsIn,
   formNames,
   openComments,
   cutFonts,
   writeDiagram,
   type Checked,
-  type Diagram,
   ThingId,
   sure,
 } from '@meguri-dev/core';
 
 import { pageWith } from '../../page/fill';
 import { answered, commentedOn, standingOf } from './comments';
+import { draw, pageIn } from './drawing';
 import {
   changesSince,
   checked,
   earlier,
   followed,
   given,
+  inTurn,
   opened,
   put,
   save,
   ToldError,
 } from './files';
+import { folder } from './folder';
 import guide from './guide.md' with { type: 'text' };
 import { tellIcons } from './icons';
 import { emptyPage } from './packed';
-import { painterWith } from './painter';
+import { onProject } from './project';
 import { talkIn } from './talk';
 import { tellChanges, tellFindings } from './telling';
 
@@ -50,6 +50,8 @@ const OPTIONS = {
   only: { type: 'string' },
   since: { type: 'string' },
   by: { type: 'string' },
+  app: { type: 'string' },
+  icon: { type: 'string' },
   as: { type: 'string' },
   dark: { type: 'boolean' },
   done: { type: 'boolean' },
@@ -57,51 +59,6 @@ const OPTIONS = {
 } as const;
 const readArgs = () => parseArgs({ allowPositionals: true, options: OPTIONS });
 type Given = ReturnType<typeof readArgs>['values'];
-
-/** By its number from 1, its name or its id. */
-function pageIn({ pages }: Diagram, wanted: string | undefined): number {
-  if (wanted === undefined) return 0;
-  const named = pages.findIndex(({ id, name }) => id === wanted || name === wanted);
-  const at = named === -1 ? Number(wanted) - 1 : named;
-  if (pages[at] === undefined)
-    throw new ToldError(
-      `no page “${wanted}”. There are ${pages.map(({ name }) => name).join(', ')}`,
-    );
-  return at;
-}
-
-async function draw(name: string, options: Given): Promise<void> {
-  const { out, page, only, dark } = options;
-  const found = await checked(name);
-  const { diagram } = found;
-  if (diagram === undefined) throw new ToldError(tellFindings(name, found));
-  const file = out ?? `${name.replace(/(?:\.flow)?\.[a-z]+$/iu, '')}.png`;
-  if (page === 'all') {
-    const [, start = file, end = ''] = /^(?<start>.*)(?<end>\.\w+)$/u.exec(file) ?? [];
-    await inTurn(
-      diagram.pages.map((_, i) => String(i + 1)),
-      (at) => draw(name, { ...options, page: at, out: `${start}-${at}${end}` }),
-    );
-    return;
-  }
-  const shown = {
-    page: pageIn(diagram, page),
-    ...(only === undefined ? {} : { only: only.split(',').map((id) => sure(ThingId, id)) }),
-    theme: dark === true ? ('dark' as const) : ('light' as const),
-  };
-  if (file.toLowerCase().endsWith('.svg')) await put(file, drawSvg(diagram, shown));
-  else {
-    const painter = painterWith((letters) => {
-      say(
-        `This computer has no font for ${letters.slice(0, 10).join(' ')}: the picture shows boxes for them, and the drawing itself is fine. To see them, install a font such as fonts-noto-cjk`,
-      );
-    });
-    const picture = await drawPng(diagram, { ...shown, painter });
-    await put(file, new Uint8Array(await picture.arrayBuffer()));
-  }
-  if (found.findings.length > 0) say(tellFindings(name, found));
-  say(`${file} (page ${String(shown.page + 1)} of ${String(diagram.pages.length)})`);
-}
 
 /** Says what is wrong, and whether that is only how it looks. */
 function told(name: string, found: Checked): boolean {
@@ -130,15 +87,6 @@ const one = ([name]: readonly string[]): string => {
   if (name === undefined) throw new ToldError('name a file');
   return name;
 };
-const inTurn = (
-  names: readonly string[],
-  work: (name: string) => Promise<unknown>,
-): Promise<unknown> =>
-  names.reduce<Promise<unknown>>(async (before, name) => {
-    await before;
-    return work(name);
-  }, Promise.resolve());
-
 const COMMANDS: Readonly<Record<string, Command>> = {
   guide: {
     takes: 'how a drawing is written, and how to work on one',
@@ -170,7 +118,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   draw: {
     takes:
       '<file> [-o picture.png|.svg] [--page name|all] [--only id,id] [--dark]: a picture to look at',
-    run: (names, options) => draw(one(names), options),
+    run: async (names, options) => say(await draw(one(names), options)),
   },
   changes: {
     takes: '<file> [--since HEAD]: what is not as it was at a commit, or in another file',
@@ -226,13 +174,22 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       if (out === undefined) throw new ToldError('name the page with -o');
       const name = one(names);
       const before = since === undefined ? undefined : await earlier(name, since);
-      const written = { text: writeDiagram(await opened(name)), name: basename(name) };
-      const page = pageWith(await emptyPage(), {
-        ...written,
-        earlier: before && writeDiagram(before),
+      const page = await pageWith(await emptyPage(), {
+        diagram: await opened(name),
+        name: basename(name),
+        earlier: before,
       });
       await put(out, page);
       say(out);
+    },
+  },
+  folder: {
+    takes:
+      '<file|folder…> -o <folder> [--since main] [--app "Name" [--icon icon.png]]: small pages for those who only look, to put on any server; with --app they can be installed',
+    run: async (names, { out, since, app, icon }) => {
+      if (out === undefined) throw new ToldError('name the folder with -o');
+      one(names);
+      say(await folder(names, { out, since, app, icon }));
     },
   },
   link: {
@@ -253,6 +210,15 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       if (out === undefined) throw new ToldError('name the file with -o');
       await save(out, await given(one(names)));
       told(out, await checked(out));
+    },
+  },
+  project: {
+    takes:
+      '<folder> | new <folder> <name> | schedule <folder> [-o plan.mmd]: the requirements, designs, tests and tasks of a project, and what is missing',
+    run: async (names, { out }) => {
+      const { text, isSound } = await onProject(names, out);
+      say(text);
+      if (!isSound) process.exitCode = 1;
     },
   },
   shapes: {

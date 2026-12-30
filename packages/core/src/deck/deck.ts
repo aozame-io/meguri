@@ -8,6 +8,8 @@ import { newSlide, type SlideLayout } from '../editor/slides';
 import { dressed, inColor } from '../editor/theming';
 import { DiagramError } from '../file/error';
 import { plain, type Diagram, type Page, type RichText, type Shape, type Thing } from '../model';
+import { loadLate } from '../more/later';
+import { loadPlant } from '../plant/later';
 import { BELOW_TITLE, boxOn, SLIDE_SIZES } from '../slide';
 import { NO_STYLES } from '../style';
 import { THEMES, themeOf, withTheme, type ThemeColor } from '../theme';
@@ -120,10 +122,13 @@ function decoded(text: string): string {
     return text;
   }
 }
-const picturesOf = ({ parts, columns }: Told): string[] =>
-  [...parts, ...columns.flatMap((column) => column.parts)].flatMap((part) =>
-    part.kind === 'picture' ? [part.address] : [],
-  );
+const partsIn = ({ parts, columns }: Told): Part[] => [
+  ...parts,
+  ...columns.flatMap((column) => column.parts),
+];
+const picturesOf = (told: Told): string[] =>
+  partsIn(told).flatMap((part) => (part.kind === 'picture' ? [part.address] : []));
+const hasDiagram = (told: Told): boolean => partsIn(told).some(({ kind }) => kind === 'diagram');
 
 const isThemeName = (name: string): name is keyof typeof THEMES => Object.hasOwn(THEMES, name);
 
@@ -135,6 +140,7 @@ export async function readDeck(text: string, options: DeckOptions = {}): Promise
   const { into, find, measure = lettersHere(), names = NAMES } = options;
   const { settings, slides } = outlineOf(text);
   if (slides.length === 0) throw new DiagramError('there is nothing in the text for a slide');
+  if (slides.some(hasDiagram)) await Promise.all([loadPlant(), loadLate()]);
   const known = (into?.pages ?? []).filter(({ slide }) => slide === undefined);
   const addresses = [...new Set(slides.flatMap(picturesOf))];
   const found = new Map(

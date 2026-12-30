@@ -1,0 +1,13 @@
+{
+  "name": "@meguri-dev/project",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The documents of a waterfall project as plain files, and what is missing between them",
+  "license": "MIT",
+  "//": "npm には出さない。アプリ（packages/app）と AI の道具（packages/cli）が使う。文字を受け取って文字と値を返すだけで、ファイルも画面も図も知らない",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  }
+}
