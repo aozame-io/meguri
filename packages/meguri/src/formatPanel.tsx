@@ -42,6 +42,7 @@ import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
 import type { Presented } from './presented';
 import { RelationPart } from './relationPart';
+import { RepeatPart } from './repeatPart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -185,6 +186,7 @@ export function FormatPanel({
       <LayoutPart editor={editor} commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
+      {shape === undefined ? null : <RepeatPart {...some} commands={commands} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
       {shape === undefined ? null : <TiePart {...some} commands={commands} shape={shape} />}
       <LayerRow {...some} />

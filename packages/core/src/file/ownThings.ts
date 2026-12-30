@@ -156,6 +156,7 @@ export function thingAs(thing: Thing, pictures: Pictures): unknown {
     sizing: thing.sizing,
     span: thing.span,
     floats: set(thing.floats === true),
+    repeats: thing.repeats,
     mode: thing.mode,
     anchors: thing.anchors,
     ports: thing.ports?.map(pair),

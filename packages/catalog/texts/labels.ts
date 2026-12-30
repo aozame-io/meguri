@@ -155,6 +155,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Several At Once': 'まとめて直す',
     'Scale With Lines': '線ごと拡大・縮小',
     Masks: '角の数とマスク',
+    Repeating: 'くり返し',
     'Grid Of Cards': '升目に並べたカード',
     'Asking Copies': 'コピーで変えられる項目',
     Modes: 'モードの切り替え',
