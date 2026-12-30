@@ -2231,7 +2231,7 @@ that several such pictures have the same frame.
 to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
-`buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
+`await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
 `undefined` for a page without screens. `siteFiles(site)` makes files of them, for `archiveOf` or to be written side by side, and `siteInOne(site)` one
 text of HTML.
 
