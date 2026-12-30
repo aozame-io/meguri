@@ -28,6 +28,7 @@ first. The app starts there, and on an iPhone or an iPad with the drawing that w
   more whether it may open the file. “Remove from the list” leaves the file where it is.
 - “Save as a file” puts a drawing in a file. From then on “Save” writes there, and the app leaves the file alone until then.
 - A drawing is open in one window at a time.
+- [Shapes of your own](./editor.md#shapes-of-your-own) are kept too, the same for all drawings.
 - The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
   all that are in no file into one archive. Do that now and then, and before you move to another computer.
 

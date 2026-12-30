@@ -56,6 +56,10 @@
 
 可以按词语或作者查找评论。作者可以修改自己写的内容，标记可以拖到其他位置。
 
+## diagrams-reading--pointing-for-an-ai
+
+按 Ctrl+Shift+C，可以把所选位置连同文件中的 id 一起复制，粘贴到 AI 的对话中。在“评论”中可以一次复制所有未解决的评论。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -543,6 +547,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-design--pictures-as-paints
 
 叠加在图形上的图片：填满、显示全部、拉伸、转向、平铺，以及垫在渐变下面。
+
+## diagrams-design--finer-letters
+
+各行长度均衡的细体文字、首行缩进、自定粗细和颜色的下划线，以及等宽数字。最后一张卡片改为小型大写字母。
 
 ## diagrams-design--painted-lines
 

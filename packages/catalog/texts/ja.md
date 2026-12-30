@@ -56,6 +56,10 @@ Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、�
 
 コメントは、言葉や書いた人から探せます。書いた人は文を直せ、印はドラッグした場所に移ります。
 
+## diagrams-reading--pointing-for-an-ai
+
+Ctrl+Shift+C で、選んだ所をファイルの id と一緒にコピーし、AI のチャットに貼れます。「コメント」からは、未解決のものをまとめてコピーできます。
+
 ## diagrams-reading--link-actions
 
 リンクで、タグの付いたものを出したり隠したりできます。`readOnly` では見ている人の画面だけが変わり、図はそのままです。
@@ -543,6 +547,10 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-design--pictures-as-paints
 
 図形に重ねた画像です。枠いっぱい、全体、引き伸ばし、横向き、並べたもの、グラデーションの下に敷いたものがあります。
+
+## diagrams-design--finer-letters
+
+行の長さをそろえた細い文字、段落の字下げ、太さと色を変えた下線、幅をそろえた数字です。最後のカードを、小さい大文字にします。
 
 ## diagrams-design--painted-lines
 

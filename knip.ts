@@ -60,6 +60,11 @@ export default {
       ignoreDependencies: ['mathjax-full'],
     },
     // build.ts が src/main.ts をパスで束ねる
+    'packages/cli': {
+      entry: ['src/main.ts'],
+      project: ['**/*.ts'],
+    },
+    // build.ts が src/main.ts をパスで束ねる
     'packages/demo': {
       entry: ['src/main.ts'],
       project: ['**/*.{ts,tsx}'],

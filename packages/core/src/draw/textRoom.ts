@@ -1,6 +1,7 @@
 /** A text that its shape has no room for: in smaller letters, or with “…” at its end. */
 import type { Size } from '../canvas/view';
 import type { RichText, TextLook } from '../model';
+import { FLOW_LENGTHS } from '../textFlow';
 import { broken, fontOf, GIVE, lettersIn, wideAs, type Measure } from './text';
 import { heightOf, isTab, type Piece, type TextLine } from './textLines';
 
@@ -34,7 +35,12 @@ const scaled = ({ text, look }: Written, by: number): Written => ({
     ...look,
     size: look.size * by,
     letterSpacing: look.letterSpacing * by,
-    paragraphGap: look.paragraphGap === undefined ? undefined : look.paragraphGap * by,
+    ...Object.fromEntries(
+      FLOW_LENGTHS.flatMap((name) => {
+        const length = look[name];
+        return length === undefined ? [] : [[name, length * by]];
+      }),
+    ),
   },
 });
 /** The sizes that are tried are that far apart, in pixels. */

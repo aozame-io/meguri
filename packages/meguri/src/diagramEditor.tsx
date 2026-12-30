@@ -66,7 +66,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
   const [left, setLeft] = useState<LeftOut>([]);
-  const commenting = useComments(stage, { words, on: panels.comments, author: props.author });
+  const commenting = useComments(stage, props, { words, on: panels.comments, setPanels });
   const catalogs = useCatalogs(stage, props);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
@@ -258,6 +258,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           actions={actions}
           onForms={forms.show}
           file={props.file}
+          onComment={commenting.write}
           onFailed={setFailed}
         />
         <OverCanvas

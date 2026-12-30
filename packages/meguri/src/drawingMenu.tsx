@@ -32,6 +32,8 @@ export type DrawingProps = {
   onFailed: (what: Failure | undefined) => void;
   /** The file that the drawing is in, for an AI that is told of it. */
   file: string | undefined;
+  /** Begins a comment on what is chosen; nothing where they are only read. */
+  onComment: (() => void) | undefined;
   /** The window with the drawings to begin with, when there is one. */
   templates: TemplateWindow | undefined;
   /** The window that finds an action by its name. */
@@ -126,6 +128,9 @@ function LookingItems(props: ItemsProps) {
         </>
       )}
       <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
+      {props.onComment === undefined ? null : (
+        <MenuItem title={words.addComment} onClick={props.onComment} />
+      )}
       <MenuItem title={words.fit} {...keysOf('fit')} onClick={() => commands.fit()} />
       <MenuItem title={words.findAction} {...keysOf('findAction')} onClick={props.actions.find} />
     </>

@@ -16,11 +16,15 @@ export const APP_DIR = 'app';
 /** 試せるもののフォルダ。`<SITE>demo/<名前>/` で開く */
 export const DEMO_DIR = 'demo';
 
+/** AI が使う道具（packages/cli）のフォルダ。中の `meguri.mjs` 1 つで動く */
+export const CLI_DIR = 'cli';
+
 /** 束ねて配る、他の人のコードのライセンス。ページの下から開く */
 export const LICENSES = 'licenses.txt';
 
 /** `docs/` のリンクが指してよい、ガイドのページではないもの */
 export const PLACES = [
   APP_DIR,
+  `${CLI_DIR}/meguri.mjs`,
   ...['editor', 'workflow', 'react', 'catalog'].map((name) => `${DEMO_DIR}/${name}`),
 ];

@@ -222,6 +222,12 @@ export const canRound = (shape: string): boolean =>
 export const isBare = (shape: string): boolean =>
   BARE.has(shape) || (FILE_FORMS.get(shape) ?? stencilIn(shape))?.isBare === true;
 
+/** The names that a shape can have. */
+export const formNames = (): readonly string[] => [...Object.keys(FORMS), ...FILE_FORMS.keys()];
+/** Whether there is a form of that name. */
+export const isKnownForm = (shape: string): boolean =>
+  Object.hasOwn(FORMS, shape) || FILE_FORMS.has(shape) || stencilIn(shape) !== undefined;
+
 /** The form of that name, or the one that is in it; a rectangle for a name that we do not know. */
 export function formOf(shape: string): Form {
   const known: Readonly<Record<string, Form>> = FORMS;

@@ -17,7 +17,8 @@ const page = () =>
     frame({ stack: undefined }),
     made('in', [80, 40], { text: richOf('Inside\nmore') }),
   ]);
-const names = (): string[] => all('[data-entry]').map((line) => line.textContent.trim());
+const names = (): string[] =>
+  all('[role="treeitem"] [data-entry]').map((line) => line.textContent.trim());
 const chosen = (): number => all('[data-part="frame"]').length;
 const contents = async (): Promise<void> => {
   all('[role="tab"]')

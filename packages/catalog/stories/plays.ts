@@ -64,8 +64,8 @@ import {
   readChanges,
   readNotes,
 } from './diagramReading';
-import { findComment } from './diagramRemarks';
-import { giveLines } from './diagramRoom';
+import { findComment, pointOut } from './diagramRemarks';
+import { giveForms, giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
@@ -88,6 +88,7 @@ export const plays = {
   growTree,
   makeChart,
   writeXml,
+  giveForms,
   giveLines,
   addPaint,
   paintLine,
@@ -134,6 +135,7 @@ export const plays = {
   drawnThings,
   fillCard,
   findComment,
+  pointOut,
   findNoUndo,
   loseDrawing,
   foldOrder,
