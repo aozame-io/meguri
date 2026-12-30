@@ -1,7 +1,7 @@
 /** The words that tell an AI which part of a drawing is meant. */
 import { expect, test } from 'bun:test';
 
-import { PageId, sure } from '../src/brands';
+import { CommentId, PageId, sure } from '../src/brands';
 import { readDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Page } from '../src/model';
@@ -34,14 +34,14 @@ test('lists the comments that are open, with what they are on and the replies', 
   const place = { x: 1, y: 0 };
   const comments = [
     {
-      id: 'one',
+      id: sure(CommentId, 'one'),
       ...said,
       on: thingId('a'),
       place,
-      replies: [{ id: 'r', ...said, by: 'Claude', text: 'OK' }],
+      replies: [{ id: sure(CommentId, 'r'), ...said, by: 'Claude', text: 'OK' }],
     },
-    { id: 'two', ...said, place, done: true, replies: [] },
-    { id: 'three', ...said, place, replies: [] },
+    { id: sure(CommentId, 'two'), ...said, place, done: true, replies: [] },
+    { id: sure(CommentId, 'three'), ...said, place, replies: [] },
   ];
   expect(openComments({ pages: [{ ...page, comments }, page] }, { file: 'a.megu' })).toBe(
     'a.megu, page "Login" id=p1\n- comment id=one on rectangle "One" id=a\n  Mika: Larger\n    please\n  Claude: OK\n- comment id=three at x=1 y=0\n  Mika: Larger\n    please\n',
@@ -52,12 +52,12 @@ test('lists what was decided, with what was said against it', async () => {
   const page = await pageNow();
   const place = { x: 1, y: 0 };
   const replies = [
-    { id: 'r', ...said, text: 'Costly', as: 'objection' as const },
-    { id: 's', ...said, text: 'Two', as: 'decision' as const },
+    { id: sure(CommentId, 'r'), ...said, text: 'Costly', as: 'objection' as const },
+    { id: sure(CommentId, 's'), ...said, text: 'Two', as: 'decision' as const },
   ];
   const comments = [
-    { id: 'one', ...said, text: 'One or two?', place, done: true, replies },
-    { id: 'two', ...said, place, done: true, replies: [] },
+    { id: sure(CommentId, 'one'), ...said, text: 'One or two?', place, done: true, replies },
+    { id: sure(CommentId, 'two'), ...said, place, done: true, replies: [] },
   ];
   const pages = [{ ...page, comments }];
   expect(decisions({ pages })).toBe(

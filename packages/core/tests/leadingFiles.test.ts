@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
+import { ModeId, StyleId, sure } from '../src/brands';
 import { NAMED_EASES, type Ease } from '../src/ease';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Line, Page, Shape, Thing } from '../src/model';
@@ -44,7 +45,7 @@ const TRIGGERS: readonly Trigger[] = [
   { on: 'end' },
 ];
 const WORTHS: readonly Worth[] = ['', 'Hello, you; and = @ ? %', 'あ', 0, -1.5, true, false];
-const MORE: Check = { style: 'n', how: 'more', than: 3 };
+const MORE: Check = { style: sure(StyleId, 'n'), how: 'more', than: 3 };
 
 describe.each(FORMS)('%s', (form) => {
   test('what begins a move', async () => {
@@ -65,15 +66,15 @@ describe.each(FORMS)('%s', (form) => {
       { does: 'back' },
       ...TRIGGERS.map((trigger): Deed => ({ does: 'back', trigger })),
       ...WORTHS.flatMap((to): Deed[] => [
-        { does: 'set', style: 'a/b c', to },
-        { does: 'back', when: { style: 'x?@,', how: 'isNot', than: to } },
+        { does: 'set', style: sure(StyleId, 'a/b c'), to },
+        { does: 'back', when: { style: sure(StyleId, 'x?@,'), how: 'isNot', than: to } },
       ]),
-      { does: 'add', style: 'n', by: -2.5, trigger: { on: 'down' }, when: MORE },
-      { does: 'turn', style: 's' },
-      { does: 'work', style: 'n', term: '({a%2Fb} + 1.5) * 2 @ ? ; , = "x"' },
+      { does: 'add', style: sure(StyleId, 'n'), by: -2.5, trigger: { on: 'down' }, when: MORE },
+      { does: 'turn', style: sure(StyleId, 's') },
+      { does: 'work', style: sure(StyleId, 'n'), term: '({a%2Fb} + 1.5) * 2 @ ? ; , = "x"' },
       { does: 'back', when: { term: '{n} == 2 and not {if}' } },
-      { does: 'back', when: { style: 'if', how: 'is', than: 2 } },
-      { does: 'mode', mode: 'night' },
+      { does: 'back', when: { style: sure(StyleId, 'if'), how: 'is', than: 2 } },
+      { does: 'mode', mode: sure(ModeId, 'night') },
       { does: 'mode', mode: undefined },
       { does: 'film', how: 'playOrPause' },
       { does: 'film', how: 'by', time: -10_000, film: thingId('a b') },
@@ -85,7 +86,7 @@ describe.each(FORMS)('%s', (form) => {
   test('when a line is one to go on', async () => {
     const checks: readonly Check[] = [
       MORE,
-      ...WORTHS.map((than): Check => ({ style: 'a b', how: 'is', than })),
+      ...WORTHS.map((than): Check => ({ style: sure(StyleId, 'a b'), how: 'is', than })),
     ];
     const found = await Promise.all(
       checks.map(async (when) => {

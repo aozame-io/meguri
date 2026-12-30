@@ -1,12 +1,20 @@
 /** Answers what people wrote on the drawing, and says that it is settled. */
-import type { Comment, Diagram, Remark, Standing, ThingId } from '@meguri-dev/core';
+import {
+  CommentId,
+  freshId,
+  type Comment,
+  type Diagram,
+  type Remark,
+  type Standing,
+  type ThingId,
+} from '@meguri-dev/core';
 
 import { ToldError } from './files';
 
 type Said = { readonly text: string; readonly by: string; readonly as?: Standing | undefined };
 export type Answer = Said & { readonly isDone: boolean };
 const remarkOf = ({ text, by, as }: Said): Remark => ({
-  id: crypto.randomUUID(),
+  id: freshId(CommentId),
   by,
   at: new Date().toISOString(),
   text,

@@ -17,7 +17,7 @@ import { handedIn, handedOf, readHanded } from './handover';
 import { motionIn, motionOf, readMotion } from './motions';
 import { readOrdering } from './orderings';
 import { readAnchors, readSizing, readStack } from './stacks';
-import { flag, list, number, oneOf, partsOf, string, type Read } from './values';
+import { flag, list, modeId, modeIn, number, oneOf, partsOf, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
 const ROWS = 'meguriRows';
@@ -52,7 +52,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     sizing: get('sizing', readSizing, undefined),
     span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
     floats: get('floats', flag, undefined),
-    mode: get('mode', string, undefined),
+    mode: get('mode', modeId, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
     rows: get('rows', readColumns, undefined),
@@ -116,7 +116,7 @@ export function clipsOf(
     | 'stays'
   > {
   const way = find(SCROLLS);
-  const mode = heard(find(MODE));
+  const mode = modeIn(heard(find(MODE)));
   const motion = motionOf(find);
   const span = Number(find(SPAN)?.trim() ?? '');
   const scrolls = WAYS.find((one) => one === way);

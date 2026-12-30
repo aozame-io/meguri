@@ -1,6 +1,6 @@
 /** Styles in the editor: made, changed, and given to what is chosen. */
-import type { Color, ThingId } from '../brands';
-import { newId } from '../id';
+import { type Color, StyleId, type ThingId } from '../brands';
+import { freshId } from '../id';
 import { allStyles } from '../kit';
 import { plain, type Page } from '../model';
 import { altered, inMode, modesOn } from '../modes';
@@ -60,7 +60,7 @@ function withNew(
   styles: Styles,
   thing: Drawn,
   part: StyledPart,
-  named: { readonly id: string; readonly name: string },
+  named: { readonly id: StyleId; readonly name: string },
 ): Styles | undefined {
   const { colors, texts, lengths = [] } = styles;
   if (part === 'text')
@@ -126,7 +126,10 @@ export function styleCommands(editor: Editor) {
     /** Those of the drawing itself, and not of its kits, as they are in its mode. */
     styles: (): Styles => inMode(stylesNow(), stylesNow().mode),
     addColorStyle(name: string, color: Color): void {
-      put((styles) => ({ ...styles, colors: [...styles.colors, { id: newId(), name, color }] }));
+      put((styles) => ({
+        ...styles,
+        colors: [...styles.colors, { id: freshId(StyleId), name, color }],
+      }));
     },
     /** Whatever it is for: the ids are of all of them together. */
     renameStyle(id: string, name: string): void {
@@ -141,7 +144,7 @@ export function styleCommands(editor: Editor) {
     addLengthStyle(name: string, length: number): void {
       put(({ lengths = [], ...styles }) => ({
         ...styles,
-        lengths: [...lengths, { id: newId(), name, length }],
+        lengths: [...lengths, { id: freshId(StyleId), name, length }],
       }));
     },
     changeLengthStyle(id: string, change: Change<LengthStyle>): void {
@@ -150,7 +153,7 @@ export function styleCommands(editor: Editor) {
     addWordStyle(name: string, words: string): void {
       put((styles) => ({
         ...styles,
-        words: [...(styles.words ?? []), { id: newId(), name, words }],
+        words: [...(styles.words ?? []), { id: freshId(StyleId), name, words }],
       }));
     },
     changeWordStyle(id: string, change: Change<WordStyle>): void {
@@ -159,7 +162,7 @@ export function styleCommands(editor: Editor) {
     addSwitchStyle(name: string, on: boolean): void {
       put((styles) => ({
         ...styles,
-        switches: [...(styles.switches ?? []), { id: newId(), name, on }],
+        switches: [...(styles.switches ?? []), { id: freshId(StyleId), name, on }],
       }));
     },
     changeSwitchStyle(id: string, change: Change<SwitchStyle>): void {
@@ -170,7 +173,7 @@ export function styleCommands(editor: Editor) {
       put((styles) => eachStyle(styles, (those) => those.filter((one) => one.id !== id)));
     },
     /** Lets what is chosen go by a style. */
-    applyStyle(part: StyledPart, style: string | undefined): void {
+    applyStyle(part: StyledPart, style: StyleId | undefined): void {
       const isFor = modesOn(editor.page(), allStyles(editor.diagram()));
       editor.edit((page) =>
         [...Map.groupBy(editor.selection(), isFor)].reduce(
@@ -183,7 +186,7 @@ export function styleCommands(editor: Editor) {
     makeStyle(part: StyledPart, name: string): void {
       const first = editor.chosen().find((thing) => thing.kind !== 'layer');
       if (first === undefined) return;
-      const id = newId();
+      const id = freshId(StyleId);
       const styles = withNew(stylesNow(), first, part, { id, name });
       if (styles === undefined) return;
       const shown = editor.page().id;

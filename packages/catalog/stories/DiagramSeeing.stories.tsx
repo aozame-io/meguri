@@ -58,3 +58,9 @@ export const AnotherFont: Story = {
   args: { label: 'Cards', defaultDiagram: samples.faint },
   play: inEnglish(plays.askForFont),
 };
+
+/** A font that came with a link has only the letters that were in the drawing. The format panel says which ones are not in it. */
+export const FontWithSomeLetters: Story = {
+  args: { label: 'Sign', defaultDiagram: samples.cutFont },
+  play: inEnglish(plays.seeLetters),
+};

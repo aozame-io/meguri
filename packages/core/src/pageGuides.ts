@@ -1,8 +1,7 @@
 /** Guide lines across a page: nobody sees them but who edits it, and what is moved lines up with them. */
-import type { Point } from './canvas/geometry';
 
 /** Where they are on the sheet: under `x` those that go from top to bottom, under `y` those from side to side. */
-export type PageGuides = Readonly<Record<keyof Point, readonly number[]>>;
+export type PageGuides = Readonly<Record<'x' | 'y', readonly number[]>>;
 export type GuideAxis = keyof PageGuides;
 
 export const GUIDE_AXES = ['x', 'y'] as const satisfies readonly GuideAxis[];

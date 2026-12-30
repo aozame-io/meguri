@@ -1,11 +1,17 @@
 /** The outline of a form as moves of a pen: drawn as SVG, and asked where a line meets it. */
-import { between, type Point } from '../canvas/geometry';
+import { between, type Point, type PointOn, type Unit } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 
-export type Move =
-  | { readonly to: Point; readonly by: 'jump' | 'line' }
-  | { readonly to: Point; readonly by: 'curve'; readonly one: Point; readonly two: Point }
+type MoveOn<U extends Unit> =
+  | { readonly to: PointOn<U>; readonly by: 'jump' | 'line' }
+  | {
+      readonly to: PointOn<U>;
+      readonly by: 'curve';
+      readonly one: PointOn<U>;
+      readonly two: PointOn<U>;
+    }
   | { readonly by: 'close' };
+export type Move = MoveOn<'sheet'>;
 export type Path = readonly Move[];
 
 const at = (x: number, y: number): Point => ({ x, y });
@@ -98,17 +104,21 @@ function cutFrom(corner: Point, other: Point, radius: number, radiusThere: numbe
 }
 
 /** Every point of the path put somewhere else: turned, mirrored, moved. */
-export const mapped = (path: Path, put: (point: Point) => Point): Path =>
-  path.map((move): Move => {
+export const mapped = <U extends Unit = 'sheet'>(
+  path: Path,
+  put: (point: Point) => PointOn<U>,
+): MoveOn<U>[] =>
+  path.map((move): MoveOn<U> => {
     if (move.by === 'close') return move;
     return move.by === 'curve'
       ? { by: 'curve', one: put(move.one), two: put(move.two), to: put(move.to) }
       : { by: move.by, to: put(move.to) };
   });
 
-const pair = ({ x, y }: Point): string => `${String(tidy(x))} ${String(tidy(y))}`;
+const pair = <U extends Unit>({ x, y }: PointOn<U>): string =>
+  `${String(tidy(x))} ${String(tidy(y))}`;
 /** The path as the `d` of an SVG `<path>`. */
-export const pathText = (path: Path): string =>
+export const pathText = <U extends Unit>(path: readonly MoveOn<U>[]): string =>
   path
     .map((move) => {
       if (move.by === 'close') return 'Z';

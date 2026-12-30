@@ -2,7 +2,7 @@
 import { useLocale } from '@najimu/ui/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
-import type { Comment } from 'meguri/preact';
+import { type Comment, sure, CommentId } from 'meguri/preact';
 
 import { CommentCard, type CommentCardProps } from '../../../meguri/src/commentCard';
 import { inEnglish } from '../../texts/language';
@@ -12,7 +12,7 @@ import { useWords } from './useWords';
 import s from './parts.module.css';
 
 const comment: Comment = {
-  id: 'c1',
+  id: sure(CommentId, 'c1'),
   by: 'Mika',
   at: '2026-04-01T09:30:00.000Z',
   text: 'Could this be checked while the reader types?',
@@ -21,7 +21,14 @@ const comment: Comment = {
 };
 const answered: Comment = {
   ...comment,
-  replies: [{ id: 'r1', by: 'Ren', at: '2026-04-01T10:05:00.000Z', text: 'Yes, from now on.' }],
+  replies: [
+    {
+      id: sure(CommentId, 'r1'),
+      by: 'Ren',
+      at: '2026-04-01T10:05:00.000Z',
+      text: 'Yes, from now on.',
+    },
+  ],
 };
 
 type Args = Omit<CommentCardProps, 'words' | 'locale'>;
@@ -78,14 +85,14 @@ const decided: Comment = {
   done: true,
   replies: [
     {
-      id: 'r1',
+      id: sure(CommentId, 'r1'),
       by: 'Ren',
       at: '2026-04-01T10:05:00.000Z',
       as: 'objection',
       text: 'A queue is one more thing to run.',
     },
     {
-      id: 'r2',
+      id: sure(CommentId, 'r2'),
       by: 'Claude',
       at: '2026-04-01T10:20:00.000Z',
       as: 'decision',

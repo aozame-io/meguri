@@ -1,12 +1,12 @@
 /** What people say about places of a page. It is no part of the drawing: no picture has it, and undo leaves it. */
-import type { ThingId } from './brands';
+import type { CommentId, ThingId } from './brands';
 import type { Point } from './canvas/geometry';
 
 /** What a remark is in the talk, where that is to be found again: what was decided and why, or what speaks against it. */
 export const STANDINGS = ['decision', 'objection'] as const;
 export type Standing = (typeof STANDINGS)[number];
 export type Remark = {
-  readonly id: string;
+  readonly id: CommentId;
   /** The name of who wrote it, as the app gave it. */
   readonly by: string;
   /** When, as in `2026-12-24T09:30:00.000Z`. */

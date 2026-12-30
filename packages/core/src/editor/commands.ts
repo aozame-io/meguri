@@ -1,5 +1,5 @@
 /** What the buttons and the keys do. */
-import type { ThingId } from '../brands';
+import type { Address, ThingId } from '../brands';
 import { holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
 import { reveal, toSheet, type Size, type View } from '../canvas/view';
@@ -69,7 +69,7 @@ export type CommandOptions = Pick<HtmlOptions, 'only' | 'onHtml'> & {
   screen: () => Size;
   /** What a new text says until it is typed over. */
   newText: () => string;
-  visit: (address: string) => void;
+  visit: (address: Address) => void;
   lead?: Lead | undefined;
   isCalm?: (() => boolean) | undefined;
   /** What steps the workflows of the app have, when it has some. */

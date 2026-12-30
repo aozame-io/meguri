@@ -105,6 +105,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const lined = penned(look, formOf(shape.shape).pen?.(paramsOf(shape)));
   const nib = nibOf(lined);
   const around = {
+    form: edge ?? outline,
     size: box,
     radii:
       isRectangle(shape) && effectOf(look, 'texture') === undefined
@@ -113,9 +114,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   };
   const border = canPaint(shape) ? borderMarks({ d: form, ...around }, lined) : undefined;
   const linePaints =
-    canPaint(shape) && look.sketch === undefined
-      ? borderPaints(edge ?? outline, around, lined)
-      : [];
+    canPaint(shape) && look.sketch === undefined ? borderPaints(around, lined) : [];
   /** Whether the line is drawn by itself, after what lies on the fill. */
   const isApart = paints !== undefined || border !== undefined || linePaints.length > 0;
   const parts = on.flatMap((part) =>

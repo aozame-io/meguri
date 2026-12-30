@@ -2,21 +2,36 @@
  * The pen: a press puts a point, a pull from there bends the way through it. A press on the first point closes the form,
  * and one on the last point, Enter, Escape or another tool ends it as it is.
  */
+import { soundBorder } from '../border';
 import { NO_THING } from '../brands';
 import { add, bearing, distance, minus, samePoint, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { onGrid, pointOnGrid } from '../canvas/grid';
 import { newId } from '../id';
 import type { Page, Shape } from '../model';
+import { knotNear, withStroke } from '../shapes/branching';
 import { smoothKnot, type Knot, type Way } from '../shapes/knots';
+import type { Placed } from '../shapes/place';
 import { containerAt, rehomed } from './containers';
 import { gridOf, sheetAt, type DragTools } from './drags';
-import { inserted } from './edits';
+import { inserted, patched } from './edits';
+import { shapedIn } from './shaping';
 import { likeStandard } from './standard';
-import { drawnShape, unfilled } from './ways';
+import { drawnShape, reshaped, unfilled } from './ways';
 
 /** So near to a point it is meant, in pixels. */
 const reachOf = (touch: boolean): number => (touch ? 16 : 8);
+
+type Formed = { readonly placed: Placed; readonly way: Way };
+/** The shape with one more line in it. Where lines meet, the end of one is as round as a corner. */
+function branched(page: Page, { placed, way }: Formed, { knots, closed }: Way): Page {
+  const next = reshaped(page, placed, withStroke(way, knots, closed));
+  return patched(next, [placed.shape.id], (thing) => {
+    if (thing.kind !== 'shape') return thing;
+    const { border } = thing.look;
+    return { ...thing, look: { ...thing.look, border: soundBorder({ cap: 'round', ...border }) } };
+  });
+}
 
 export type Pen = {
   press: (at: Pressed) => Drag;
@@ -31,6 +46,8 @@ export function createPen({ editor, guide }: DragTools): Pen {
   let knots: readonly Knot[] = [];
   let id = NO_THING;
   let page: Page | undefined;
+  /** The shape whose points are shown, which gets what is drawn. */
+  let base: Formed | undefined;
 
   const shapeOf = (way: Way): Shape => {
     const shape = drawnShape(way, editor.layer());
@@ -42,6 +59,12 @@ export function createPen({ editor, guide }: DragTools): Pen {
   const show = (next?: Knot, closed = false): void => {
     const all = next === undefined ? knots : [...knots, next];
     guide({ pen: { knots: all, closed } });
+    if (base !== undefined) {
+      editor.draft(
+        all.length < 2 ? undefined : branched(editor.page(), base, { knots: all, closed }),
+      );
+      return;
+    }
     editor.draft(
       all.length < 2 ? undefined : inserted(editor.page(), [shapeOf({ knots: all, closed })]),
     );
@@ -50,12 +73,16 @@ export function createPen({ editor, guide }: DragTools): Pen {
     const drawn = knots;
     const shape = drawn.length > 1 ? shapeOf({ knots: drawn, closed }) : undefined;
     const isHere = page?.id === editor.page().id;
+    const onto = base;
+    base = undefined;
     knots = [];
     id = NO_THING;
     page = undefined;
     guide({});
     editor.draft(undefined);
-    if (shape !== undefined && isHere) {
+    if (onto !== undefined && shape !== undefined && isHere)
+      editor.edit((now) => branched(now, onto, { knots: drawn, closed }));
+    else if (shape !== undefined && isHere) {
       const [first] = drawn;
       const home = first && containerAt(editor.scene(), first.at)?.shape.id;
       editor.edit((now) => rehomed(inserted(now, [shape]), [shape.id], home), {
@@ -132,6 +159,22 @@ export function createPen({ editor, guide }: DragTools): Pen {
       // Nothing was done yet
     },
   };
+  /** A point of the shape that gets what is drawn. */
+  const spotOn = (at: Pressed): Point | undefined =>
+    base && knotNear(base.way, sheetAt(editor, at), reachOf(at.touch) / editor.state().view.scale);
+  /** Ends at a point that is there already. */
+  const joining = (spot: Point): Drag => ({
+    move() {
+      // The point stays where it is
+    },
+    end() {
+      knots = [...knots, { at: spot }];
+      end();
+    },
+    cancel() {
+      show();
+    },
+  });
   return {
     press(at) {
       const [first, last] = [knots[0], knots.at(-1)];
@@ -140,8 +183,11 @@ export function createPen({ editor, guide }: DragTools): Pen {
       if (first === undefined) {
         id = newId();
         page = editor.page();
+        base = shapedIn(editor);
       }
-      return putting(placeOf(at, last?.at));
+      const spot = spotOn(at);
+      if (spot !== undefined && last !== undefined) return joining(spot);
+      return putting(spot ?? placeOf(at, last?.at));
     },
     hover(at) {
       const [first, last] = [knots[0], knots.at(-1)];
@@ -150,7 +196,7 @@ export function createPen({ editor, guide }: DragTools): Pen {
         show(undefined, true);
         return;
       }
-      const to = placeOf(at, last.at);
+      const to = spotOn(at) ?? placeOf(at, last.at);
       show(samePoint(to, last.at) ? undefined : { at: to });
     },
     key({ key, ctrlKey, metaKey }) {

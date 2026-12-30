@@ -1,5 +1,5 @@
 /** The arrows beside what is chosen: a line begins there, and a press adds a shape that is joined with it. */
-import { add, middle, turned, type Box, type Point } from '../canvas/geometry';
+import { add, middle, turned, type ScreenBox, type ScreenPoint } from '../canvas/geometry';
 import { handleAt, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
@@ -10,9 +10,9 @@ import { grip, reachOf } from './grips';
 import { stackAround } from './stackParts';
 
 /** The frame of the chosen things, on the screen: turned with the shape when it is only one. */
-export type Frame = { readonly box: Box; readonly rotation: number };
+export type Frame = { readonly box: ScreenBox; readonly rotation: number };
 
-const SIDES: readonly { side: Side; handle: Handle; by: Point; turn: number }[] = [
+const SIDES: readonly { side: Side; handle: Handle; by: ScreenPoint; turn: number }[] = [
   { side: 'n', handle: 'n', by: { x: 0, y: -1 }, turn: 0 },
   { side: 'e', handle: 'e', by: { x: 1, y: 0 }, turn: 90 },
   { side: 's', handle: 's', by: { x: 0, y: 1 }, turn: 180 },
@@ -30,7 +30,7 @@ function sidesFree(scene: Scene, id: string | undefined): typeof SIDES {
 }
 
 /** The lines that end at it, on the screen. An arrow over one would be in the way of its text, and hide its tip. */
-const arriving = ({ order, lines }: Scene, view: View, id: string | undefined): Point[][] =>
+const arriving = ({ order, lines }: Scene, view: View, id: string | undefined): ScreenPoint[][] =>
   order
     .filter((thing) => thing.kind === 'line' && thing.to.thing === id)
     .map((line) => (lines.get(line.id)?.points ?? []).map((point) => toScreen(view, point)));
