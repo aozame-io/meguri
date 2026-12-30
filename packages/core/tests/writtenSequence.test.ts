@@ -1,6 +1,7 @@
 /** Sequence diagrams of Mermaid as diagrams. */
 import { describe, expect, test } from 'bun:test';
 
+import { Color, sure } from '../src/brands';
 import { plain, type Line } from '../src/model';
 import { diagramFromText } from '../src/written/written';
 import { failing, forms, joins, lines, named, shapes } from './writtenThings';
@@ -69,7 +70,7 @@ describe('who takes part', () => {
       end
       A->>C: x`);
     const front = named(all, 'The front');
-    expect(front.look.fill).toBe('rgb(200, 220, 255)');
+    expect(front.look.fill).toBe(sure(Color, 'rgb(200, 220, 255)'));
     expect(named(all, 'Back office').look.fill).toBeUndefined();
     ['A', 'B'].forEach((name) => {
       const { box } = named(all, name);

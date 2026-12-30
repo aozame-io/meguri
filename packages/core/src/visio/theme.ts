@@ -2,21 +2,22 @@
  * What `Themed` stands for in a cell. A theme has colors and, for each of them, a few ways to fill a shape and to draw its
  * line; a shape says by number which color and which way.
  */
+import type { Color } from '../brands';
 import { numberOf } from '../file/find';
 import { elementsOf, type XmlElement } from '../file/xml';
-import { changed, mixed, rgbOf } from './colors';
+import { changed, hashed, mixed, rgbOf } from './colors';
 import type { Sheet } from './sheet';
 
 export type Theme = {
   /** Its number, by which a page or a shape asks for it. */
   readonly name: string | undefined;
   /** What fills a shape: one color, or the first and the last of several. */
-  readonly fill: (sheet: Sheet) => { from: string; to: string | undefined } | undefined;
+  readonly fill: (sheet: Sheet) => { from: Color; to: Color | undefined } | undefined;
   readonly line: (sheet: Sheet, isLine: boolean) => ThemedLine;
-  readonly font: (sheet: Sheet, isLine: boolean) => string | undefined;
+  readonly font: (sheet: Sheet, isLine: boolean) => Color | undefined;
 };
 type ThemedLine = {
-  readonly color: string | undefined;
+  readonly color: Color | undefined;
   /** In inches. */
   readonly width: number | undefined;
   readonly pattern: number | undefined;
@@ -49,25 +50,23 @@ const listIn = (element: XmlElement | undefined, ...names: readonly string[]): X
 const NAMES = ['dk1', 'lt1', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'];
 const isKnown = (value: number): boolean => value >= 0 && value < 1000;
 
-type Colors = (name: string) => string | undefined;
+type Colors = (name: string) => Color | undefined;
 
 /** The color in an element, with all that is to be done to it. `own` is what `phClr` stands for. */
 function colorIn(
   holder: XmlElement | undefined,
-  own: string | undefined,
+  own: Color | undefined,
   named: Colors,
-): string | undefined {
+): Color | undefined {
   const [element] = holder === undefined ? [] : elementsOf(holder);
   if (element === undefined) return undefined;
   const value = element.attrs['val'] ?? '';
   const kind = localName(element);
   const color =
     kind === 'srgbClr'
-      ? /^[\da-f]{6}$/iu.test(value)
-        ? `#${value.toLowerCase()}`
-        : undefined
+      ? hashed(value)
       : kind === 'sysClr'
-        ? `#${element.attrs['lastClr'] ?? (value === 'window' ? 'ffffff' : '000000')}`
+        ? hashed(element.attrs['lastClr'] ?? (value === 'window' ? 'ffffff' : '000000'))
         : value === 'phClr'
           ? own
           : named(value);
@@ -115,7 +114,7 @@ export function themeOf(file: XmlElement): Theme {
     listIn(file, 'fontStylesGroup', 'connectorFontStyles'),
   ] as const;
 
-  const colorOf = (sheet: Sheet, cell: string): string | undefined => {
+  const colorOf = (sheet: Sheet, cell: string): Color | undefined => {
     const index = sheet.number(cell, 100);
     if (index === 8) return back;
     if (index < 100) return named(NAMES[index] ?? '');

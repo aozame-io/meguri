@@ -189,6 +189,7 @@ export { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from './file/markdow
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
+export { colorOf } from './file/color';
 export { isDataName } from './file/about';
 export { fontHostsFrom, fontsOf, loadFonts, onFonts, type WantedFont } from './draw/webFonts';
 export { soundSource } from './textFlow';
@@ -229,7 +230,16 @@ export {
 export { swapped, turnedOff, type Hideable } from './layered';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/knots';
-export { soundBorder, TIP, type Border } from './border';
+export {
+  BRUSHES,
+  FARTHEST,
+  MOST_WIDTHS,
+  soundBorder,
+  TIP,
+  WIDEST_PART,
+  type Border,
+  type Brush,
+} from './border';
 export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './shapes/corners';
 export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';

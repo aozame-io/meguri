@@ -33,7 +33,7 @@ describe('shapes', () => {
       rounded: true,
       shadow: true,
       fade: { fill: 0.5 },
-    };
+    } as const;
     expect(await shapeAgain({ look, params: { arcSize: 20 } })).toMatchObject({
       params: { arcSize: 20 },
       look: {

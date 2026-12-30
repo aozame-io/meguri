@@ -54,7 +54,7 @@ describe('in a picture', () => {
     expect(svg).toContain('text-decoration="line-through"');
   });
   test('one part of a text can have it alone, in its color and where it stands', () => {
-    const text = [{ text: 'aaaa' }, { text: 'b', underline: true, color: '#ff0000' }];
+    const text: RichText = [{ text: 'aaaa' }, { text: 'b', underline: true, color: '#ff0000' }];
     const [path = '', ...more] = pathsIn(holding({ underlineAs: 'dotted', align: 'left' }, text));
     expect(more).toEqual([]);
     expect(path).toContain('stroke="#ff0000"');
@@ -178,7 +178,7 @@ describe('a style of a text', () => {
     });
   });
   test('it is as thick, as far below and of the color that is asked for', () => {
-    const own = { underlineThick: 4, underlineBelow: 6, underlineColor: '#00ff00' };
+    const own = { underlineThick: 4, underlineBelow: 6, underlineColor: '#00ff00' } as const;
     expect(underline(own, { x: 10, base: 50, width: 100 }, 20, '#ff0000').attrs).toMatchObject({
       d: 'M10 58H110',
       stroke: '#00ff00',

@@ -2,10 +2,10 @@
  * Pictures that somebody else drew, such as the logos of a cloud, with the groups that go around them and drawings to
  * begin with. An app gives the editor such a set. It is read when the reader first looks into it.
  */
-import type { ThingId } from './brands';
+import type { Color, ThingId } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import { newLine, newShape } from './file/fresh';
-import { endAt, richOf, type Line, type Shape, type Thing } from './model';
+import { endAt, richOf, type Darks, type Line, type Shape, type Thing } from './model';
 
 type Known = {
   /** The same in all versions and languages. */
@@ -32,7 +32,7 @@ export type SetIcon = Known & {
   /** What stands below it. Left out, that is the name. */
   readonly label?: string | undefined;
   /** A color behind it, for a picture that cannot be seen on every paper. It is the same on dark paper. */
-  readonly back?: string | undefined;
+  readonly back?: Color | undefined;
 };
 /** An edge with a title, which other things are put into. */
 export type SetFrame = Known & {
@@ -40,10 +40,10 @@ export type SetFrame = Known & {
   readonly width: number;
   readonly height: number;
   /** The color of the edge and the title. */
-  readonly color: string;
+  readonly color: Color;
   /** Whether that color can be seen on dark paper too. Left out, it gets another lightness there. */
   readonly stays?: boolean | undefined;
-  readonly fill?: string | undefined;
+  readonly fill?: Color | undefined;
   readonly edge?: 'dashed' | 'dotted' | undefined;
   /** The small picture in its corner, as a `data:` address. */
   readonly image?: string | undefined;
@@ -100,7 +100,7 @@ const SIDES = {
 const DASHES = { dashed: [6, 4], dotted: [2, 3] } as const;
 
 /** It stays that color on dark paper, where others get another lightness. */
-const staying = (color: string) => ({ darks: { [color]: color } });
+const staying = (color: Color): { darks: Darks } => ({ darks: { [color]: color } });
 function iconShape({ image, label, name, back }: SetIcon, parent: ThingId, at: Point): Shape {
   const box = { x: at.x, y: at.y, width: ICON, height: ICON };
   const shape = { ...newShape('image', parent, box), text: richOf(label ?? name), image };

@@ -91,7 +91,10 @@ describe('CSS', () => {
     expect(css.join('\n')).not.toContain('position');
   });
   test('a style is named, and its name cannot end the comment', () => {
-    const styles = { colors: [{ id: 'm', name: 'Main */ x', color: '#ff0000' }], texts: [] };
+    const styles: Styles = {
+      colors: [{ id: 'm', name: 'Main */ x', color: '#ff0000' }],
+      texts: [],
+    };
     const css = cssOf(
       [one({ look: { ...look, fill: '#ff0000' }, styled: { fill: 'm' } })],
       'one',

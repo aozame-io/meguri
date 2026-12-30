@@ -1,4 +1,5 @@
 /** Charts: numbers in a table, drawn as columns, bars, lines or the parts of a circle. */
+import type { Color } from './brands';
 
 export const CHART_KINDS = ['column', 'bar', 'line', 'pie'] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
@@ -15,7 +16,7 @@ export type Chart = {
   /** Each number is written where it is drawn. */
   readonly numbers?: boolean | undefined;
   /** One for each series, or for each part of a circle. Those left out are the usual ones. */
-  readonly colors?: readonly string[] | undefined;
+  readonly colors?: readonly Color[] | undefined;
 };
 
 /** The name of the form of a new one. */
@@ -43,14 +44,14 @@ const COLORS = [
   '#6a4ce2',
   '#ec4647',
 ] as const;
-const usual = (at: number): string => COLORS[at % COLORS.length] ?? COLORS[0];
-export const chartColor = ({ colors }: Pick<Chart, 'colors'>, at: number): string =>
+const usual = (at: number): Color => COLORS[at % COLORS.length] ?? COLORS[0];
+export const chartColor = ({ colors }: Pick<Chart, 'colors'>, at: number): Color =>
   colors?.[at] ?? usual(at);
 /** What has a color of its own: each series, or each part of a circle. */
 export const coloredIn = ({ as, series, rows }: Chart): readonly string[] =>
   as === 'pie' ? rows.map(({ label }) => label) : series;
 /** With another color for one of them. */
-export const withChartColor = (chart: Chart, at: number, color: string): Chart => ({
+export const withChartColor = (chart: Chart, at: number, color: Color): Chart => ({
   ...chart,
   colors: coloredIn(chart).map((_, i) => (i === at ? color : chartColor(chart, i))),
 });
@@ -59,7 +60,7 @@ export const withChartColor = (chart: Chart, at: number, color: string): Chart =
 export function chartInTheme(
   chart: Chart,
   was: readonly string[] | undefined,
-  is: readonly string[],
+  is: readonly Color[],
 ): Chart {
   const count = Math.max(is.length, chart.colors?.length ?? 0);
   const colors = Array.from({ length: count }, (_, i) => {

@@ -1,8 +1,10 @@
-import { NO_THING } from '../brands';
-import { newShape } from '../file/fresh';
 /** What else is made of a form: its line as a form, a larger or smaller one, one with fewer points, or parts of it. */
+import { isByHand } from '../border';
+import { NO_THING } from '../brands';
+import { handForm } from '../draw/borderMarks';
+import { newShape } from '../file/fresh';
 import { plain, type Page, type Shape } from '../model';
-import { boundsOfWay, type Way } from '../shapes/knots';
+import { boundsOfWay, pathOfWay, type Way } from '../shapes/knots';
 import { lineForm } from '../shapes/lineForm';
 import { cutWay, joinedWays } from '../shapes/parting';
 import { isLocked, type Placed } from '../shapes/place';
@@ -21,6 +23,8 @@ const hasMore = ({ look, text }: Shape): boolean =>
   look.gradient !== undefined ||
   (look.paints ?? []).length > 0 ||
   plain(text) !== '';
+const formOfLine = (way: Way, look: Shape['look']): Way | undefined =>
+  isByHand(look.border) ? handForm(pathOfWay(way), look) : lineForm(way, look);
 /** The look of a form that was the line of a shape. */
 const filledAs = ({ look }: Shape): Shape['look'] => ({
   ...look,
@@ -88,7 +92,7 @@ export function carveCommands(editor: Editor) {
     formLine(): void {
       const now = formed();
       const way =
-        now !== undefined && canFormLine() ? lineForm(now.way, now.placed.shape.look) : undefined;
+        now !== undefined && canFormLine() ? formOfLine(now.way, now.placed.shape.look) : undefined;
       if (now === undefined || way === undefined) return;
       const { placed } = now;
       const { shape } = placed;

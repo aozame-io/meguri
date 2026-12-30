@@ -1,6 +1,7 @@
 /** One screen becomes another: what is on both moves, and the rest fades. */
 import { describe, expect, test } from 'bun:test';
 
+import { Color, sure } from '../src/brands';
 import { LOOK, plain, TEXT_LOOK, type Shape } from '../src/model';
 import { GROUND } from '../src/play/pairing';
 import { thingId } from './ids';
@@ -158,8 +159,8 @@ test('at its ends, the way looks as the screens do', () => {
       : [],
   );
   expect(last).toEqual([
-    ['last', { x: 0, y: 0, width: 200, height: 400 }, '#ffffff'],
-    ['A', { x: 100, y: 90, width: 80, height: 30 }, '#ffffff'],
-    ['C', { x: 20, y: 300, width: 80, height: 30 }, '#ffffff'],
+    [sure(Color, 'last'), { x: 0, y: 0, width: 200, height: 400 }, '#ffffff'],
+    [sure(Color, 'A'), { x: 100, y: 90, width: 80, height: 30 }, '#ffffff'],
+    [sure(Color, 'C'), { x: 20, y: 300, width: 80, height: 30 }, '#ffffff'],
   ]);
 });

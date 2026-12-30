@@ -1,5 +1,5 @@
 /** What lies between two looks and two places, and which things have something in between at all. */
-import type { ThingId } from '../brands';
+import type { Color, ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
 import { LOOK, type End, type Look, type Shape, type TextLook } from '../model';
 import { mixed } from '../visio/colors';
@@ -20,7 +20,7 @@ export const boxAt = (from: Box, to: Box, at: number): Box => ({
   height: Math.max(0, part(from.height, to.height, at)),
 });
 const share = (at: number): number => Math.min(1, Math.max(0, at));
-function colorAt<T extends string | undefined>(from: T, to: T, at: number): T | string {
+function colorAt<T extends string | undefined>(from: T, to: T, at: number): T | Color {
   return from !== undefined && to !== undefined && from !== to && isHex(from) && isHex(to)
     ? mixed(from, to, share(at))
     : to;

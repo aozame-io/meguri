@@ -1,5 +1,5 @@
 /** Small prototypes for the tests of the pages that are built from them. */
-import type { ThingId } from '../src/brands';
+import type { Color, ThingId } from '../src/brands';
 import type { Component } from '../src/component';
 import { newLine, newShape } from '../src/file/fresh';
 import {
@@ -99,7 +99,7 @@ export const cart: Diagram = {
   },
 };
 
-const variant = (id: string, y: number, fill: string, more: Partial<Shape>): Shape =>
+const variant = (id: string, y: number, fill: Color, more: Partial<Shape>): Shape =>
   shape(thingId(id), [-300, y, 60, 30], {
     look: { ...newShape('rectangle', layer.id, { x: 0, y: 0, width: 1, height: 1 }).look, fill },
     ...more,

@@ -1,5 +1,5 @@
 /** The picture of a shape as marks. */
-import type { Box } from '../canvas/geometry';
+import type { Box, BoxOn, Unit } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { pictureBox, wholeOf, type Pictured } from '../picture';
@@ -13,7 +13,7 @@ function covering({ width, height }: Size, ratio: number): Box {
   return { x: (width - wide) / 2, y: (height - high) / 2, width: wide, height: high };
 }
 /** All of the picture in a box, whatever is cut off of it. */
-export function wholePicture(shown: Pictured, box: Box): Mark {
+export function wholePicture<U extends Unit>(shown: Pictured, box: BoxOn<U>): Mark {
   const drawn = plainPicture(shown, box);
   if (shown.tone === undefined) return drawn;
   const values = matrixFor(shown.tone).join(' ');
@@ -26,7 +26,7 @@ export function wholePicture(shown: Pictured, box: Box): Mark {
     drawn,
   ]);
 }
-function plainPicture({ image = '', fit }: Pictured, box: Box): Mark {
+function plainPicture<U extends Unit>({ image = '', fit }: Pictured, box: BoxOn<U>): Mark {
   // Chromium and WebKit let an SVG fit itself into the box, whatever `slice` says. All of them stretch it when told to
   const ratio = fit === 'cover' && image.startsWith('data:image/svg') ? svgRatio(image) : undefined;
   if (ratio !== undefined && box.width > 0 && box.height > 0) {

@@ -1,6 +1,7 @@
 /** Mind maps and work breakdowns of PlantUML. */
 import { describe, expect, test } from 'bun:test';
 
+import { Color, sure } from '../src/brands';
 import { readDiagram } from '../src/file/open';
 import { plain } from '../src/model';
 import { failing, joins, lines, named, shapes } from './writtenThings';
@@ -39,7 +40,7 @@ describe('mind maps', () => {
   });
   test('colors, and those without a box', () => {
     const all = shapes(mind('*[#Orange] a\n**[#FFBBCC] b\n**_ c\n***[#lightgreen]_ d'));
-    expect(named(all, 'a').look.fill).toBe('orange');
+    expect(named(all, 'a').look.fill).toBe(sure(Color, 'orange'));
     expect(named(all, 'b').look.fill).toBe('#FFBBCC');
     expect(named(all, 'c').look).toMatchObject({ fill: undefined, stroke: undefined });
     expect(named(all, 'd').look.stroke).toBeUndefined();

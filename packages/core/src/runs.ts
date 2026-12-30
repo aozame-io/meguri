@@ -1,4 +1,5 @@
 /** Texts of which each piece can look another way: parts of them, and what is changed about those. */
+import type { Color } from './brands';
 import type { ListKind } from './lists';
 import type { RichText, Run, TextLook, Thing } from './model';
 
@@ -10,7 +11,7 @@ export type LettersSeen = {
   readonly italic: boolean;
   readonly underline: boolean;
   readonly strike: boolean;
-  readonly color: string | undefined;
+  readonly color: Color | undefined;
   readonly size: number | undefined;
   /** The kind of list that the lines with these letters are in. */
   readonly list?: ListKind | undefined;

@@ -14,7 +14,7 @@ import { shapeBy } from '../src/shapes/larger';
 import { thingId } from './ids';
 
 const IMAGE = 'data:image/png;base64,iVBORw0K+/8=';
-const STOP = { at: 0, color: '#123456' };
+const STOP = { at: 0, color: '#123456' } as const;
 const PICTURE: Paint = { as: 'picture', stops: [STOP], image: IMAGE, wide: 40, high: 20 };
 const TILE: Paint = { ...PICTURE, fit: 'tile' };
 const page = newPage('One');

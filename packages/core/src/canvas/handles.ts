@@ -1,5 +1,14 @@
 /** Pulling a box larger or smaller by one of its eight handles, also when the box is turned. */
-import { middle, minus, turned, type Box, type Point } from './geometry';
+import {
+  middle,
+  minus,
+  turned,
+  type Box,
+  type BoxOn,
+  type Point,
+  type PointOn,
+  type Unit,
+} from './geometry';
 
 /** Which way each handle lies from the middle, on both axes. */
 export const HANDLES = {
@@ -16,7 +25,7 @@ export type Handle = keyof typeof HANDLES;
 
 export const isHandle = (name: string): name is Handle => Object.hasOwn(HANDLES, name);
 
-export const handleAt = (box: Box, handle: Handle): Point => {
+export const handleAt = <U extends Unit>(box: BoxOn<U>, handle: Handle): PointOn<U> => {
   const [across, down] = HANDLES[handle];
   return {
     x: box.x + (box.width * (across + 1)) / 2,

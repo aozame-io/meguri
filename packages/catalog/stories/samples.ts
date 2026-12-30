@@ -2,7 +2,7 @@
 import { unfolding } from './sampleActions';
 import { asking } from './sampleAsks';
 import { badges } from './sampleBadges';
-import { borders, lines as paintedLines } from './sampleBorders';
+import { borders, handLines, lines as paintedLines } from './sampleBorders';
 import { process } from './sampleBpmn';
 import { cards, cardsBefore } from './sampleCards';
 import { cart } from './sampleCart';
@@ -79,6 +79,7 @@ export const samples = {
   room,
   setLetters,
   paintedLines,
+  handLines,
   paints,
   picturePaints,
   badges,

@@ -1,5 +1,5 @@
 /** What part of an endless sheet is in sight: `x` and `y` are the point of the sheet at the top left corner. */
-import { grow, type Box, type Point } from './geometry';
+import { grow, type Box, type Point, type ScreenPoint } from './geometry';
 
 export type View = Point & { readonly scale: number };
 export type Size = { readonly width: number; readonly height: number };
@@ -13,7 +13,7 @@ const STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8];
 
 const held = (scale: number): number => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 
-export const toSheet = (view: View, { x, y }: Point): Point => ({
+export const toSheet = (view: View, { x, y }: ScreenPoint): Point => ({
   x: view.x + x / view.scale,
   y: view.y + y / view.scale,
 });
@@ -24,20 +24,20 @@ export const pointOn =
     const { left, top } = host.getBoundingClientRect();
     return toSheet(view(), { x: clientX - left, y: clientY - top });
   };
-export const toScreen = (view: View, { x, y }: Point): Point => ({
+export const toScreen = (view: View, { x, y }: Point): ScreenPoint => ({
   x: (x - view.x) * view.scale,
   y: (y - view.y) * view.scale,
 });
 
 /** Another scale, with the point of the sheet under `at` (a place on the screen) staying there. */
-export function zoomedAt(view: View, at: Point, wanted: number): View {
+export function zoomedAt(view: View, at: ScreenPoint, wanted: number): View {
   const scale = held(wanted);
   const under = toSheet(view, at);
   return { scale, x: under.x - at.x / scale, y: under.y - at.y / scale };
 }
 
 /** Moved by a number of pixels on the screen, as a hand moves paper. */
-export const pushed = (view: View, by: Point): View => ({
+export const pushed = (view: View, by: ScreenPoint): View => ({
   ...view,
   x: view.x - by.x / view.scale,
   y: view.y - by.y / view.scale,

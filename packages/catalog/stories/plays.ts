@@ -1,6 +1,7 @@
 import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
+import { drawBranches } from './diagramBranching';
 import { changeCards } from './diagramCards';
 import { orderTwo, writeSum } from './diagramCart';
 import { changePart } from './diagramCatalog';
@@ -36,7 +37,7 @@ import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
 import { openFileMenu } from './diagramOneBar';
 import { liftByFinger, putBetween } from './diagramOntoLine';
-import { addPaint, paintLine, pullSun, showTiles } from './diagramPaints';
+import { addPaint, brushLine, paintLine, pullSun, showTiles } from './diagramPaints';
 import {
   changeOwner,
   changeRules,
@@ -98,6 +99,7 @@ export const plays = {
   giveLines,
   addPaint,
   paintLine,
+  brushLine,
   showTiles,
   addEffect,
   fixFaint,
@@ -173,6 +175,7 @@ export const plays = {
   ringShape,
   paintWave,
   rubOut,
+  drawBranches,
   buildForms,
   fillBetween,
   scrollShop,

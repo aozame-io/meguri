@@ -1,4 +1,5 @@
 /** The marks of a thing as shapes of a PowerPoint file: each of its paths is one, which can be edited there. */
+import { Color, sure } from '../brands';
 import { boxAround, samePoint, type Box, type Point } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import { gradientId } from '../draw/gradient';
@@ -13,9 +14,9 @@ import type { Sheet } from './sheet';
 /** A path with how it is drawn. */
 export type Leaf = {
   readonly path: Path;
-  readonly fill: string | undefined;
+  readonly fill: Color | undefined;
   readonly fillAlpha: number;
-  readonly stroke: string | undefined;
+  readonly stroke: Color | undefined;
   readonly strokeAlpha: number;
   readonly width: number;
   readonly dash: readonly number[];
@@ -23,8 +24,10 @@ export type Leaf = {
   readonly isRound?: boolean;
 };
 
-const wordOf = (value: Mark['attrs'][string]): string | undefined =>
-  typeof value === 'string' && value !== 'none' && value !== 'transparent' ? value : undefined;
+const wordOf = (value: Mark['attrs'][string]): Color | undefined =>
+  typeof value === 'string' && value !== 'none' && value !== 'transparent'
+    ? sure(Color, value)
+    : undefined;
 const partOf = (value: Mark['attrs'][string]): number => (value === undefined ? 1 : Number(value));
 
 /** A stroke of no length is a dot in a drawing, and nothing in PowerPoint. */

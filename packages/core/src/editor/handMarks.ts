@@ -1,5 +1,5 @@
 /** What a hand that draws over things leaves on the screen while it does. */
-import type { Point } from '../canvas/geometry';
+import type { Point, ScreenPoint } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
 import { pathOfWay, type Way } from '../shapes/knots';
@@ -12,7 +12,7 @@ export type HandGuides = {
   readonly cells?: { readonly ways: readonly Way[]; readonly isGone: boolean } | undefined;
 };
 
-const text = (points: readonly Point[]): string =>
+const text = (points: readonly ScreenPoint[]): string =>
   points.map(({ x, y }) => `${String(x)},${String(y)}`).join(' ');
 
 export function handMarks({ trail, cells }: HandGuides, view: View): Mark[] {

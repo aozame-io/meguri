@@ -1,4 +1,5 @@
 /** What a form is, and what the forms are drawn with. */
+import type { Color } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { closed, type Path } from './path';
 
@@ -13,7 +14,7 @@ export type Pen = {
 /** Colors that a part has whatever those of the shape are. */
 export type Own = {
   readonly fill?: string | undefined;
-  readonly stroke?: string | undefined;
+  readonly stroke?: Color | undefined;
   readonly opacity?: number;
 };
 /**
