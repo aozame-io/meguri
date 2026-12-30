@@ -4,6 +4,8 @@ import { mark, paint, type Mark } from '../canvas/marks';
 import { filmOn, start } from '../film';
 import type { Shape } from '../model';
 import { radiusRule } from '../shapes/corners';
+import type { FilmAct } from '../trigger';
+import { directed } from './directing';
 import { isStill } from './passing';
 import { px } from './sizes';
 
@@ -46,6 +48,8 @@ export function createFilms(frame: HTMLElement, onChange: () => void) {
     if (known?.src === film.src) return known.video;
     known?.video.remove();
     const video = filmOn(page, film, { image, fit });
+    // What begins with it is found by this
+    video.dataset['film'] = id;
     // The buttons on the screen say what it does
     video.setAttribute('aria-hidden', 'true');
     ['play', 'pause'].forEach((name) => {
@@ -97,6 +101,13 @@ export function createFilms(frame: HTMLElement, onChange: () => void) {
     },
     /** Whether it stands still. `undefined` for what is no video. */
     isPaused: (id: string): boolean | undefined => videos.get(id)?.video.paused,
+    /** Does that with the video that is meant, or with each where that is not here. */
+    direct(act: FilmAct): void {
+      const known = videos.get(act.film ?? '');
+      (known === undefined ? [...videos.values()] : [known]).forEach(({ video }) => {
+        directed(video, act);
+      });
+    },
     /** Starts it, or lets it stand still. */
     toggle(id: string): void {
       const video = videos.get(id)?.video;

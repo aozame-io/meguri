@@ -7,7 +7,7 @@ own, so an app without diagrams carries none of it.
 > `meguri` is not on npm yet. Until its first version it is in this repository, in `packages/meguri`.
 
 ```sh
-bun add meguri@alpha @najimu/ui@0.2.0-alpha.9
+bun add meguri@alpha @najimu/ui
 ```
 
 ```tsx file=src/Plan.tsx
@@ -285,25 +285,28 @@ What lies on a screen goes away with a press beside it, with “Back”, or with
 With “Stays when you press beside it”, a press there does nothing. It stands in the middle, at a side, in a corner, or right
 under what was pressed, as a menu does. The color on the screen behind it can be another one, or none.
 
-You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. For readers who asked their system for
+You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. Beside the speeds and
+springs that are ready, “Your own curve” takes the two points of a `cubic-bezier()` of CSS, and “Your own spring” how much it
+bounces. A small picture shows the way over the time. The keys of a motion have the same choice. For readers who asked their system for
 less motion, the screens change at once.
 
 Not everything has to begin with a press. “Begins” in the same part of the panel has these too:
 
-| Choice                                                        | What happens                                                      |
-| ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint  |
-| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                             |
-| When it is pressed down, when it is let go                    | One half of a press                                               |
-| When it is dragged                                            | It is pulled a little way, in any direction                       |
-| With a key                                                    | Press the key in the field. It works while no field has the focus |
-| After a while                                                 | The screen goes on by itself                                      |
+| Choice                                                        | What happens                                                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint                                                                  |
+| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                                                                                             |
+| When it is pressed down, when it is let go                    | One half of a press                                                                                                               |
+| When it is dragged                                            | It is pulled a little way, in any direction                                                                                       |
+| With a key                                                    | Press the key in the field, also with Ctrl, Alt or Shift, or a button of a game controller. It works while no field has the focus |
+| After a while                                                 | The screen goes on by itself                                                                                                      |
+| When the video comes to a time, when the video ends           | For a video, and for a line that begins at one                                                                                    |
 
 What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
 tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
 
 A shape on a screen, or the screen itself, can go back without a line: choose it, press the plus sign beside “While you try the
-screens”, and it “Goes back to the last screen”. With “After a while”, a word of thanks goes by itself. A press on a shape with a link opens that link in a new tab,
+screens”, and it “Goes back to the last screen”. With “After a while”, a word of thanks goes by itself. “Controls a video” plays or pauses a video on the screen, turns its sound on or off, goes to a time in it, or skips on or back. A press on a shape with a link opens that link in a new tab,
 unless a line begins there with a press.
 
 ### Screens that remember
@@ -856,6 +859,10 @@ point in one of eight directions, Ctrl or ⌘ puts it past the grid, and Ctrl+Z 
 “Freehand” draws the way the mouse, the finger or the stylus goes, and stays for the next stroke until Esc. The line becomes a
 form with few points, so it can be changed like one of the pen. When it ends near where it began, it closes, and is not
 filled: a ring around something does not cover it.
+
+While it is on and nothing is chosen, the format panel says how the hand draws. “Brush” paints a stroke with a width of its own, and a
+pen that is pressed harder paints wider, by as much as “Effect of the pressure” says; the mouse and fingers always paint the same. With “Only the pen
+draws”, a finger moves the drawing and two zoom it, so the hand can lie on the glass. The browser keeps all of this for the next time.
 
 Double-click the form to change it, or press “Edit points” in the format panel:
 
@@ -2031,6 +2038,11 @@ as there is room. With slides, the button “Present” in the bar does the same
   shape and Tab the next, and Enter on the one with the link goes there.
 - The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
 
+A page can also move by itself when it comes. With nothing chosen, add steps under “When the page opens” in the format panel:
+hide everything, show one shape after the other, make one stand out or go to it, with the same steps as those of
+a link. They begin again at the end unless you take that away. Who asked the system for less motion sees them once, without the
+fading. In a `.drawio` file they are the animation of the page, as diagrams.net has it, and so they are read from there.
+
 A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
 Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
 
@@ -2195,6 +2207,9 @@ Choose a change in the list and press “Put this back” to make that one thing
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
+
+In a file of Markdown or MDX, “Text” shows what is new, gone or changed right in the text, each with the words as they were and as they are, and a button
+that puts it back. The arrow in the bar goes to the next one. “Diagram” shows what changed in the drawings.
 
 An app that keeps earlier states of a drawing gives one of them with the prop `earlier`. The panel is then open with the list, and
 there is no file to choose. The [app](./app.md#earlier-states) shows its history this way.

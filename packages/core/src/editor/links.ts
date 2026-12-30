@@ -1,4 +1,5 @@
 import type { Size } from '../canvas/view';
+import { actionsOf } from '../file/actions';
 /** Where a click on a thing leads: to another page of the drawing, or out of it. Or what it does on the page. */
 import { targetOf, type Target } from '../file/address';
 import type { Thing } from '../model';
@@ -79,6 +80,15 @@ export function linkCommands(
       .find((target) => isThere(target));
   };
   return {
+    /** Begins what the page does by itself, in place of what a link still did. */
+    playOpening(): void {
+      performing.stop();
+      const { opening } = editor.page();
+      const actions = opening && opening.off !== true ? actionsOf(opening.link) : undefined;
+      if (opening === undefined || actions === undefined) return;
+      // Who wants no motion sees how it ends
+      performing.start(actions, opening.once !== true && !isCalm());
+    },
     /** Ends what a link still does. */
     endActions: performing.stop,
     hasLink: (id: string): boolean => lead?.(id) !== undefined || leadsTo(id) !== undefined,

@@ -1,5 +1,7 @@
 /** The parts of the script of a page, as they are written into it. Only those that a page needs are there. */
 
+import { DIRECT, ON_VIDEO } from './scriptFilms';
+import { ON_KEY } from './scriptKeys';
 import { BECOME, ON_MOUSE } from './variantParts';
 
 const BASE = `
@@ -222,19 +224,6 @@ function whilePressed(id, act) {
   byId(id).addEventListener('click', (event) => event.detail === 0 && act());
 }
 `;
-const ON_KEY = `
-function onKey(screen, key, act) {
-  document.addEventListener('keydown', (event) => {
-    if (!isFront(screen) || event.repeat || event.key.toLowerCase() !== key.toLowerCase()) return;
-    if (event.target.closest('input, textarea, select')) return;
-    if (['Enter', ' '].includes(event.key) && event.target.closest('button, a')) return;
-    // Only one screen hears it
-    event.stopImmediatePropagation();
-    event.preventDefault();
-    act();
-  });
-}
-`;
 const ON_WAIT = `
 /** A while after the screen came, if it is still there. */
 function onWait(screen, time, act) {
@@ -289,6 +278,8 @@ export const PARTS = {
   whilePressed: WHILE_PRESSED,
   onKey: ON_KEY,
   onWait: ON_WAIT,
+  onVideo: ON_VIDEO,
+  direct: DIRECT,
   bringIntoSight: SCROLL_TO,
   onMouse: ON_MOUSE,
   become: BECOME,

@@ -4,7 +4,8 @@
   overflow-y: auto;
 }
 
-.title {
+/* Twice, to come before the size of `Heading`, whatever is loaded first */
+.title.title {
   margin-block: var(--najimu-space-s) var(--najimu-space-2xs);
   font-size: var(--najimu-text-s);
 }

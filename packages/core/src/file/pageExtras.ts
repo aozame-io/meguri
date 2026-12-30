@@ -2,6 +2,7 @@
 import type { Page } from '../model';
 import { withCommentsIn } from './comments';
 import { withMeasuresIn } from './handover';
+import { withOpeningIn } from './opening';
 import { withFolderIn } from './pageFolder';
 import { withGuidesIn } from './pageGuides';
 import { withRulesIn } from './rules';
@@ -12,5 +13,5 @@ export function withPageIn(outermost: XmlElement, page: Page, model: XmlElement)
   const measured = withMeasuresIn(outermost, page.measures);
   const ruled = withGuidesIn(withRulesIn(measured, page.rules), page.guides);
   const slide = withSlideIn(withCommentsIn(ruled, page.comments), page.slide, model);
-  return withFolderIn(withNotesIn(slide, page.notes), page.folder);
+  return withOpeningIn(withFolderIn(withNotesIn(slide, page.notes), page.folder), page.opening);
 }

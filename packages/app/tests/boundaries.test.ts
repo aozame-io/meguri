@@ -6,7 +6,7 @@ const APP = join(import.meta.dir, '..');
 const IMPORTED = /\b(?:from|import)\s*\(?\s*'(?<path>[^'\n]+)'/gu;
 const PUBLIC = new Set(['meguri/preact', 'meguri/math', '@meguri-dev/aws-icons']);
 /** What the package has done already. It goes when the app takes the editor from npm. */
-const HERE_ONLY = ['build.ts: ../meguri/wordFiles'];
+const HERE_ONLY = ['build.ts: ../meguri/src/languages', 'build.ts: ../meguri/wordFiles'];
 
 test('it imports its own files, and the editor only by its public names', async () => {
   const all = await Array.fromAsync(new Bun.Glob('**/*.{ts,tsx}').scan({ cwd: APP }));

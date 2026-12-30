@@ -126,6 +126,8 @@ type HtmlLeftProps = { left: LeftOut; words: DiagramWords; onClose: () => void }
 export function HtmlLeft({ left, words, onClose }: HtmlLeftProps) {
   if (left.length === 0) return null;
   return (
-    <Notice onClose={onClose}>{words.htmlLeft(left.map((what) => words.htmlLefts[what]))}</Notice>
+    <Notice onClose={onClose}>
+      {words.htmlLeft(...left.map((what) => words.htmlLefts[what]))}
+    </Notice>
   );
 }

@@ -16,7 +16,12 @@ import s from './history.module.css';
 
 type Way = 'was' | 'since';
 type Shown = { key: string; diagram: Diagram };
-type HistoryViewProps = { language: Language; name: string; session: Session; title: string };
+export type HistoryViewProps = {
+  language: Language;
+  name: string;
+  session: Session;
+  title: string;
+};
 
 /** Those of one day under its name. */
 const daysOf = (
@@ -78,7 +83,6 @@ export function HistoryView({ language, name, session, title }: HistoryViewProps
   const [isUnread, setIsUnread] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   useEffect(() => {
-    const before = document.activeElement;
     backRef.current?.focus();
     const read = async (): Promise<void> => {
       const found = await session.past();
@@ -86,12 +90,6 @@ export function HistoryView({ language, name, session, title }: HistoryViewProps
       setChosen(found.versions[0]?.key);
     };
     void read();
-    return () => {
-      // What it covers can be used again a moment later
-      setTimeout(() => {
-        if (before instanceof HTMLElement) before.focus({ preventScroll: true });
-      });
-    };
   }, [session]);
   useEffect(() => {
     if (chosen === undefined) return undefined;

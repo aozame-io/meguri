@@ -4,6 +4,11 @@ import type { StepKind } from './actionSteps';
 export type ActionWords = {
   /** The link does something in the drawing, which is listed below. */
   linkActs: string;
+  /** What a page does by itself while it is presented. */
+  opening: string;
+  openingHint: string;
+  openingAgain: string;
+  openingOff: string;
   /** The name of the list, and of one in it. */
   linkSteps: string;
   stepNumber: (number: number) => string;
@@ -27,6 +32,10 @@ export type ActionWords = {
 export const ACTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ActionWords>> = {
   en: {
     linkActs: 'Do something here…',
+    opening: 'When the page opens',
+    openingHint: 'These steps go on by themselves while the page is presented.',
+    openingAgain: 'Begin again at the end',
+    openingOff: 'Pause these steps',
     linkSteps: 'What the link does',
     stepNumber: (number) => `Step ${String(number)}`,
     stepKinds: {
@@ -59,6 +68,10 @@ export const ACTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ActionWords>> = {
   },
   ja: {
     linkActs: '図の中で動かす…',
+    opening: 'ページを開いたときの動き',
+    openingHint: '発表でこのページが出ると、順番に動きます。',
+    openingAgain: '終わったら最初から繰り返す',
+    openingOff: '今は動かさない',
     linkSteps: 'リンクの動作',
     stepNumber: (number) => `動作 ${String(number)}`,
     stepKinds: {
@@ -91,6 +104,10 @@ export const ACTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ActionWords>> = {
   },
   zh: {
     linkActs: '在图中执行动作…',
+    opening: '打开页面时的动作',
+    openingHint: '演示到此页面时，会按顺序自动进行。',
+    openingAgain: '结束后从头重复',
+    openingOff: '暂不播放',
     linkSteps: '链接的动作',
     stepNumber: (number) => `动作 ${String(number)}`,
     stepKinds: {

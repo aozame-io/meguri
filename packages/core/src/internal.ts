@@ -38,25 +38,39 @@ export { ordered, patched, removed, withLine, withLook, withText } from './edito
 export { layersOf, movedToLayer, withLayer } from './editor/layers';
 export {
   LONGEST_PASSAGE,
-  PASSAGE_EASES,
   PASSAGE_PLACES,
   PASSAGE_SIDES,
   PASSAGE_TIME,
   PASSAGES,
   soundTime,
-  type PassageEase,
   type PassagePlace,
 } from './passage';
 export {
   CHECKS,
   CUES,
   DEEDS,
+  FILM_ACTS,
+  LONGEST_FILM,
   LONGEST_WAIT,
+  pressOf,
   SHORTEST_WAIT,
+  soundMoment,
   soundWait,
   triggerFor,
   type CueName,
 } from './trigger';
+export {
+  bounceEase,
+  bounceOf,
+  CURVE_REACH,
+  curveEase,
+  curveOf,
+  type Ease,
+  eased,
+  NAMED_EASES,
+  type NamedEase,
+} from './ease';
+export { watchPads } from './play/pads';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
 export { MOST_EXPORTS, soundExports } from './exported';
@@ -79,7 +93,7 @@ export { ALIKE, type Alike } from './editor/several';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns, withSquares } from './editor/frameColumns';
-export { leadsTo, leadTo, screensFrom } from './editor/leading';
+export { filmsFrom, leadsTo, leadTo, screensFrom } from './editor/leading';
 export { isFrame } from './editor/frames';
 export { framesOn, hasFrames } from './editor/frameSheets';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
@@ -171,6 +185,7 @@ export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
 export { isDataName } from './file/about';
+export { HARDEST, sketchingFrom, WIDEST, type Sketching } from './editor/sketching';
 export { stepsOf, toToggle, withSteps, type Step } from './file/actions';
 export { targetOf, toPage } from './file/address';
 export { routeFor } from './file/fresh';

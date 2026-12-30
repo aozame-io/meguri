@@ -3,6 +3,7 @@ import type { Stage } from '@meguri-dev/core';
 import { useEffect, useLayoutEffect, useRef } from '#jsx';
 
 import { keptNudges } from './keptNudges';
+import { keptSketching } from './keptSketching';
 
 import s from './diagram.module.css';
 
@@ -11,7 +12,7 @@ type HostRef = { current: HTMLElement | null };
 export function useBare(stage: Stage | undefined, hostRef: HostRef): string | undefined {
   const bare = stage?.editor.state().bare === true;
   useEffect(() => {
-    stage?.editor.set({ nudges: keptNudges() });
+    stage?.editor.set({ nudges: keptNudges(), sketching: keptSketching() });
   }, [stage]);
   const lastRef = useRef({ bare, left: 0, top: 0 });
   useLayoutEffect(() => {

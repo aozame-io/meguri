@@ -1,11 +1,13 @@
 import type { Passage } from '@meguri-dev/core';
-import type { CueName, PassageEase, PassagePlace } from '@meguri-dev/core/internal';
+import type { CueName, PassagePlace } from '@meguri-dev/core/internal';
 
 import { DEED_WORDS, type DeedWords } from './deedWords';
+import { EASE_WORDS, type EaseWords } from './easeWords';
 import { MOTION_WORDS, type MotionWords } from './motionWords';
 
 /** The words of the window that plays the drawing, in each language. */
 export type PlayWords = DeedWords &
+  EaseWords &
   MotionWords & {
     /** The button in the bar, and the title of the window. */
     play: string;
@@ -41,7 +43,6 @@ export type PlayWords = DeedWords &
     passageSides: Readonly<Record<PassagePlace | 'middle', string>>;
     passageTime: string;
     passageEase: string;
-    passageEases: Readonly<Record<PassageEase, string>>;
     /** The color on the screen behind one that lies on it. */
     passageShade: string;
     passageKeeps: string;
@@ -53,11 +54,14 @@ export type PlayWords = DeedWords &
     triggers: Readonly<Record<CueName | 'press', string>>;
     triggerKey: string;
     triggerWait: string;
+    /** A time in a video. */
+    triggerMoment: string;
   };
 
 export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   en: {
     ...DEED_WORDS.en,
+    ...EASE_WORDS.en,
     ...MOTION_WORDS.en,
     play: 'Try the screens',
     playBack: 'Back',
@@ -103,13 +107,6 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     },
     passageTime: 'Takes',
     passageEase: 'Speed',
-    passageEases: {
-      out: 'Slower at the end',
-      in: 'Slower at the start',
-      both: 'Slower at both ends',
-      even: 'Always the same',
-      spring: 'Springs a little',
-    },
     passageShade: 'Color on the screen behind',
     passageKeeps: 'Stays when you press beside it',
     passageHere: 'On the same screen',
@@ -126,12 +123,16 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
       drag: 'When it is dragged',
       key: 'With a key',
       wait: 'After a while',
+      moment: 'When the video comes to a time',
+      end: 'When the video ends',
     },
     triggerKey: 'Key (press it here)',
     triggerWait: 'After',
+    triggerMoment: 'Time in the video',
   },
   ja: {
     ...DEED_WORDS.ja,
+    ...EASE_WORDS.ja,
     ...MOTION_WORDS.ja,
     play: '画面を試す',
     playBack: '戻る',
@@ -182,13 +183,6 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     },
     passageTime: 'かける時間',
     passageEase: '速さの変化',
-    passageEases: {
-      out: '終わりをゆっくり',
-      in: '始まりをゆっくり',
-      both: '始まりと終わりをゆっくり',
-      even: 'ずっと同じ速さ',
-      spring: '少しはずむ',
-    },
     passageShade: '後ろの画面にかける色',
     passageKeeps: '外側を押しても閉じない',
     passageHere: '同じ画面の中で',
@@ -205,12 +199,16 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
       drag: 'ドラッグしたとき',
       key: 'キーを押したとき',
       wait: '時間がたったとき',
+      moment: '動画が決めた時刻に来たとき',
+      end: '動画が終わったとき',
     },
     triggerKey: 'キー（ここで押す）',
     triggerWait: '待つ時間',
+    triggerMoment: '動画の時刻',
   },
   zh: {
     ...DEED_WORDS.zh,
+    ...EASE_WORDS.zh,
     ...MOTION_WORDS.zh,
     play: '试用页面',
     playBack: '返回',
@@ -255,13 +253,6 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
     },
     passageTime: '用时',
     passageEase: '速度变化',
-    passageEases: {
-      out: '结尾放慢',
-      in: '开头放慢',
-      both: '开头和结尾放慢',
-      even: '匀速',
-      spring: '略微回弹',
-    },
     passageShade: '后方页面上的颜色',
     passageKeeps: '点按外侧时不关闭',
     passageHere: '在同一页面内',
@@ -278,8 +269,11 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
       drag: '拖动时',
       key: '按下按键时',
       wait: '经过一段时间后',
+      moment: '视频到达指定时间时',
+      end: '视频结束时',
     },
     triggerKey: '按键（在此按下）',
     triggerWait: '等待时间',
+    triggerMoment: '视频中的时间',
   },
 };

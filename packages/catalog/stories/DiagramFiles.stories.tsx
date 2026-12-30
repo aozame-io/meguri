@@ -6,7 +6,7 @@ import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 import { inEnglish } from '../texts/language';
 import { drawBlock, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
-import { turnSheets } from './diagramSheets';
+import { openSlowly, turnSheets } from './diagramSheets';
 import { plays } from './plays';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
@@ -47,6 +47,12 @@ export const OnPaper: Story = {
 export const SheetsAndBackground: Story = {
   args: { label: 'A greenhouse', defaultDiagram: onSheets },
   play: inEnglish(turnSheets),
+};
+
+/** “When the page opens” in the format panel, with nothing chosen, has steps that go on by themselves while the page is presented. */
+export const OpeningSlowly: Story = {
+  args: { label: 'A greenhouse', defaultDiagram: onSheets },
+  play: inEnglish(openSlowly),
 };
 
 /** Pages in groups, below the drawing. The menu of the page puts it in one, and a press on the name of a group folds it. */

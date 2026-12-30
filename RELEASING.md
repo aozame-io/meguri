@@ -37,14 +37,14 @@
 1. `mise run release:version 0.1.0-alpha.1` で 3 つの版を書き換え、PR で main に入れる
 2. GitHub の Actions で「公開の準備」を main で動かす。`mise run release:stage` と同じことをする
 3. npm の画面で中身を見て、`@meguri-dev/core` から順に承認する
-4. 入れて動くか確かめる: 空のフォルダで `bun add meguri@alpha @najimu/ui@<下の版> react`
+4. 入れて動くか確かめる: 空のフォルダで `bun add meguri@alpha @najimu/ui react`
 
 版の書き方で、npm での印が決まります。`0.1.0-alpha.1` は `alpha`、`0.1.0` は `latest` です。ただし、最初に出した版には `latest` も付きます。
 
 ## 気を付けること
 
 - 公開した版は、同じ番号で出し直せない。間違えたら次の番号で出す
-- `@najimu/ui` は、試しの版（いまは `0.2.0-alpha.9`）のあいだ、`^` を付けずにぴったり指定する。版が混ざると `@najimu/core` が 2 つ入る。Najimu の版が進んだら、試してから版を上げ、文書の入れ方（`docs/start.md`、`docs/editor.md`、`packages/meguri/README.md`）も直して出し直す。試しの版でなくなれば、`pack.ts` が `^` を付ける
+- `@najimu/ui` の peer は、`pack.ts` が手元の版に `^` を付けて書く。試しの版（番号に `-` が付く）に上げたときだけ、版が混ざって `@najimu/core` が 2 つ入らないよう、ぴったりの版になる。そのときは文書の入れ方（`docs/start.md`、`docs/editor.md`、`packages/meguri/README.md`）にも版を書く
 
 ## 元にした資料
 

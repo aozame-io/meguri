@@ -145,3 +145,20 @@ test('an empty drawing becomes a text, and the first letter needs no press befor
   await waitFor(() => document.activeElement?.tagName === 'TEXTAREA');
   expect(seen.at(-1)?.format).toBe('md');
 });
+test('what has changed stands in the text, and one change is put back', async () => {
+  const later = NOTE.replace('First *words*.', 'First *new* words.').replace(
+    'The end',
+    'More\n\nThe end',
+  );
+  const editor = await open({
+    defaultDiagram: await readDiagram(later, { name: 'a.md' }),
+    earlier: await readDiagram(NOTE, { name: 'a.md' }),
+  });
+  const kinds = (): (string | undefined)[] =>
+    all('article [data-kind]').map((part) => part.dataset['kind']);
+  await waitFor(() => kinds().length === 2);
+  expect(kinds()).toEqual(['changed', 'new']);
+  await click('Put this back');
+  await waitFor(() => kinds().length === 1);
+  expect(writeDiagram(editor.now())).toBe(NOTE.replace('The end', 'More\n\nThe end'));
+});

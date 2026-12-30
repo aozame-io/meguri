@@ -74,6 +74,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
       if (isOther) {
         fit();
         moving.begin();
+        stage.commands.playOpening();
       }
       onChange?.();
     },
@@ -215,6 +216,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
   fit();
   moving.begin();
   stage.appear();
+  stage.commands.playOpening();
 
   return {
     at,
