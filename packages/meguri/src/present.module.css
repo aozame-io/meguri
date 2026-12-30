@@ -1,16 +1,4 @@
 /* The pages one at a time, over everything else */
-.window {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  padding: 0;
-  margin: 0;
-  color: var(--najimu-text);
-  background: var(--najimu-bg);
-  border: 0;
-}
-
 .whole {
   display: flex;
   flex-direction: column;
@@ -31,6 +19,10 @@
 /* A slide has the whole screen, and the buttons lie over it */
 .is-slide {
   position: relative;
+}
+
+.is-slide,
+.is-dark {
   /* stylelint-disable-next-line najimu/token-values -- what is beside a slide on a wall is no light, in every theme */
   background: #000;
 }

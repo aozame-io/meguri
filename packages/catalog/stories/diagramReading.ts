@@ -62,15 +62,13 @@ export async function checkTables({ canvas }: Steps): Promise<void> {
   await expect(list.getByText(/loans\.member_id → members\.id/u)).toBeVisible();
 }
 
-/** Chooses one table in the list and puts it back. */
+/** Puts one table of the list back. */
 export async function putBack({ canvas, userEvent }: Steps): Promise<void> {
   const list = within(await canvas.findByRole('region', { name: 'What has changed' }));
-  await expect(list.queryByRole('button', { name: 'Put this back' })).toBeNull();
-  await userEvent.click(await list.findByRole('button', { name: /^books/u }));
-  await userEvent.click(await list.findByRole('button', { name: 'Put this back' }));
+  await userEvent.click(await list.findByRole('button', { name: 'Put back: books' }));
   await waitFor(() => expect(list.queryByRole('button', { name: /^books/u })).toBeNull());
   await userEvent.click(list.getByRole('button', { name: /^members/u }));
-  await expect(await list.findByRole('button', { name: 'Put this back' })).toBeVisible();
+  await expect(await list.findByRole('button', { name: /^Put back: members/u })).toBeVisible();
 }
 
 /** Waits for the changes in the text, and puts the first one back. */

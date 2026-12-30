@@ -197,3 +197,11 @@ test('says what a file of Markdown does not keep, until that is closed', async (
   await waitFor(() => all('article p').some((found) => found.textContent === 'Only words'));
   expect(document.body.textContent).not.toContain('only their text is saved');
 });
+
+test('a letter takes a tool at once, with the focus on nothing yet', async () => {
+  launch([fakeFile('plan.drawio', drawing('Hello'))]);
+  await waitFor(() => all('[data-thing="a"]').length > 0);
+  expect(document.activeElement).toBe(document.body);
+  expect(await key('r', { ctrlKey: false })).toBe(true);
+  expect(one('.meguri-canvas').dataset['tool']).toBe('rectangle');
+});

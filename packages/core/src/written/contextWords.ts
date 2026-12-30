@@ -46,7 +46,7 @@ const ARGUMENT =
   /,(?<empty>,)|,|\s*(?<quoted>"[^"]*")|\s*\$(?<name>[^=",]*)=\s*(?<value>"[^"]*")|(?<bare>[^,\n]+)/gu;
 /** Two commas side by side have an empty one between them, and count as one: so does Mermaid. */
 export const argumentsIn = (inner: string): Argument[] =>
-  [...inner.matchAll(ARGUMENT)].flatMap(({ groups = {} }) => {
+  [...inner.matchAll(ARGUMENT)].flatMap(({ groups = {} }): Argument[] => {
     const { empty, quoted, name, value, bare: open } = groups;
     if (empty !== undefined) return [{ name: undefined, raw: '""' }];
     const raw = quoted ?? value ?? open?.trim();

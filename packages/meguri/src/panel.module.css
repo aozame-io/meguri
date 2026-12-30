@@ -10,6 +10,20 @@
   border-block-start: 1px solid var(--najimu-border);
 }
 
+/* What says nothing yet, until all is asked for. A window that a part opened stays */
+.is-few [data-rest]:not(:has(dialog[open])),
+.is-few .part:has(> [data-rest]:not(.loose)) {
+  display: none;
+}
+
+.loose {
+  display: contents;
+}
+
+.parts:not(:has([data-rest])) > .more {
+  display: none;
+}
+
 /* From the edge, and not from the words of the title, so that the fields line up with those of the other parts */
 .inside {
   display: flex;
@@ -298,6 +312,14 @@
   margin: 0;
   font-size: var(--najimu-text-s);
   list-style: none;
+}
+
+/* What it is, and what takes it back */
+.change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--najimu-space-xs);
+  align-items: center;
 }
 
 .problems .problem {

@@ -1,7 +1,7 @@
 import { expect, fireEvent, waitFor } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, showAll, type Steps } from './diagramPanels';
 
 /** Shows the points of the cup with the keyboard, and chooses the first of them. */
 export async function shapeCup(steps: Steps): Promise<void> {
@@ -21,7 +21,7 @@ export async function formLine(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   await drawnThings(2)(steps);
   const drawing = canvas.getByRole('application', { name: 'Drawing' });
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   drawing.focus();
   await userEvent.keyboard('{Enter}');
   const wide = await canvas.findByRole('spinbutton', { name: 'Width' });

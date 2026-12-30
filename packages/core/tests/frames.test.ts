@@ -237,3 +237,14 @@ describe('pasting', () => {
     expect(shape(editor.selection()[0] ?? '').parent).toBe(thingId(screen));
   });
 });
+
+test('a screen that is as high as what is seen shows as a whole, and a small shape moves nothing', () => {
+  const { editor, add } = started();
+  add('rectangle', '');
+  expect(editor.state().view.scale).toBe(1);
+  const box = editor.scene().placed.get(thingId(add('phone', 'Phone')))?.box;
+  const { view } = editor.state();
+  expect(view.scale).toBeLessThan(1);
+  expect(box?.y).toBeGreaterThan(view.y);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan(view.y + 600 / view.scale);
+});

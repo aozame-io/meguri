@@ -142,6 +142,10 @@
 
 何も選んでいないと、ページの設定になります。
 
+## parts-panels-formatpanel--all-settings
+
+設定できるもの全部。図形がまだ使っていないものも出ます。
+
 ## parts-panels-formatpanel--of-several
 
 2 つ以上を選ぶと、そろえるボタンが出ます。変えたことは全部に効きます。

@@ -8,6 +8,7 @@ import { Button, Choice, Heading, ToolButton } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
+import { restIf } from './rest';
 
 import s from './panel.module.css';
 
@@ -16,7 +17,7 @@ export function GuidesPart({ editor, commands, words }: PanelProps & { commands:
   const { guides = NO_GUIDES } = editor.page();
   const isOn = commands.hasRulers();
   return (
-    <section className={s['part']} aria-label={words.rulers}>
+    <section className={s['part']} aria-label={words.rulers} {...restIf(!isOn)}>
       <Heading level={3} className={s['title']}>
         {words.rulers}
       </Heading>

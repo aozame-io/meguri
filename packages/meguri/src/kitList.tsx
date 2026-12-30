@@ -42,7 +42,9 @@ function OneKit({ state, stage, words, onAdded }: OneProps) {
   return (
     <section aria-label={name}>
       <div className={s['head']}>
-        <h4 className={s['kit-name']}>{name}</h4>
+        <Heading level={4} className={s['kit-name']}>
+          {name}
+        </Heading>
         {newer === undefined ? null : (
           <ToolButton
             icon={<SyncIcon />}

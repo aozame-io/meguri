@@ -165,7 +165,8 @@
   font-size: var(--najimu-text-s);
 }
 
-.kit-name {
+/* Twice, to come before the look of `Heading` */
+.kit-name.kit-name {
   flex: 1;
   min-width: 0;
   margin: 0;

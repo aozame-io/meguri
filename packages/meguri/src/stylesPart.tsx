@@ -11,6 +11,7 @@ import { ChooseRow, ColorChooser, ColorRow, NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
 import { FrameModeRow, ModeRows, ValueRows } from './modeRows';
 import { NameField } from './nameField';
+import { restIf } from './rest';
 import { StyleHead, type StyleProps } from './styleHead';
 
 import s from './panel.module.css';
@@ -20,7 +21,7 @@ export function StylesPart({ commands, words }: StyleProps) {
   const styles = commands.styles();
   const { colors, texts, lengths = [], words: said = [], switches = [], modes = [] } = styles;
   return (
-    <section className={s['part']} aria-label={words.styles}>
+    <section className={s['part']} aria-label={words.styles} {...restIf(!hasStyles(styles))}>
       <div className={s['head']}>
         <Heading level={3} className={s['title']}>
           {words.styles}
@@ -141,7 +142,7 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
       : words.lengthStyleName(lengths.length + 1);
   };
   return (
-    <section className={s['part']} aria-label={words.styles}>
+    <section className={s['part']} aria-label={words.styles} {...restIf(!hasStyles(own))}>
       <div className={s['head']}>
         <Heading level={3} className={s['title']}>
           {words.styles}

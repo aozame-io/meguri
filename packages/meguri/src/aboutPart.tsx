@@ -13,7 +13,7 @@ import {
 
 import { ExternalIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Choice, Muted, TextArea, TextField, ToolButton } from '#najimu-ui';
+import { Choice, Heading, Muted, TextArea, TextField, ToolButton } from '#najimu-ui';
 
 import { ActionRows } from './actionRows';
 import { stepOf } from './actionSteps';
@@ -149,7 +149,9 @@ function DataRows({ thing, words, set }: OneProps) {
   };
   return (
     <>
-      <h4 className={s['title']}>{words.data}</h4>
+      <Heading level={4} className={s['title']}>
+        {words.data}
+      </Heading>
       {data.length === 0 ? null : (
         <ul ref={listRef} className={s['layers']}>
           {data.map(({ name, value }) => (

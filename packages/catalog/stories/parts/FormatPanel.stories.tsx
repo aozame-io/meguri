@@ -1,5 +1,6 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect } from '@soroe/soroe/test';
 import type { Diagram } from 'meguri/preact';
 
 import { FormatPanel } from '../../../meguri/src/formatPanel';
@@ -44,6 +45,19 @@ export const OfPage: Story = {};
 export const OfShape: Story = { args: { chosen: ['form'] } };
 
 export const OfLine: Story = { args: { chosen: ['b'] } };
+
+/** All that can be set, also what the shape does not use yet. */
+export const AllSettings: Story = {
+  args: { chosen: ['form'] },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /More settings|ほかの設定|更多设置/u }),
+    );
+    await expect(
+      canvas.getByRole('button', { expanded: true, name: /Fewer|閉じる|收起/u }),
+    ).toBeVisible();
+  },
+};
 
 /** More than one: they can be lined up, and what is changed is changed for all. */
 export const OfSeveral: Story = { args: { chosen: ['start', 'form', 'right'] } };

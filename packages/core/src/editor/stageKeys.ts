@@ -1,6 +1,6 @@
 /** The keys on the drawing, and those with Ctrl on the panels around it. A field and a real screen keep theirs. */
-import { pressKey, type KeyOptions } from './keys';
-import { isBeside } from './panelKeys';
+import { pressKey, takeTool, type KeyOptions } from './keys';
+import { isBeside, isLetterFree } from './panelKeys';
 import type { ScreenLayer } from './screens';
 
 type StageKeys = Omit<KeyOptions, 'save'> & {
@@ -42,7 +42,14 @@ export function holdKeys(
         return;
       }
       if (isOwn(event.target)) return;
-      if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
+      if (!isHere && !isBeside(host, whole, event.target)) return;
+      if (!isHere && !isShortcut) {
+        if (!isLetterFree(event) || !takeTool({ ...options, save: save() }, event)) return;
+        // Escape gives the tool back
+        host.focus({ preventScroll: true });
+        event.preventDefault();
+        return;
+      }
       // After a press only Tab asks where the focus is: the other keys work on what was pressed
       if (event.key === 'Tab') delete host.dataset['pointer'];
       if (pressKey({ ...options, save: save() }, event)) event.preventDefault();

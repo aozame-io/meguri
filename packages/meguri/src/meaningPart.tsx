@@ -4,6 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 
 import { Button, MenuItem } from '#najimu-ui';
 
+import { restIf } from './rest';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -24,10 +25,16 @@ const deedsFor = ({ commands, words }: MeaningProps): (readonly [string, () => v
 };
 
 /** Lets what was drawn freely stand for the tables of a database, and be free again. */
-export function MeaningPart(props: MeaningProps) {
+export function MeaningPart(props: MeaningProps & { isRest: boolean }) {
+  const { commands } = props;
+  const isMeant = commands.canFree() || commands.canTurnRelation();
   const deeds = deedsFor(props);
   return deeds.length === 0 ? null : (
-    <section className={s['part']} aria-label={props.words.meaning}>
+    <section
+      className={s['part']}
+      aria-label={props.words.meaning}
+      {...restIf(props.isRest && !isMeant)}
+    >
       {deeds.map(([name, act]) => (
         <Button key={name} onClick={act}>
           {name}

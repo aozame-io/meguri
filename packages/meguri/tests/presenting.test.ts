@@ -28,7 +28,7 @@ beforeAll(async () => {
 });
 afterEach(clear);
 
-const WINDOW = 'dialog[aria-label="Present the pages"]';
+const WINDOW = 'dialog[open]';
 const present = async (): Promise<void> => {
   await click('File');
   await click('Present the pages');

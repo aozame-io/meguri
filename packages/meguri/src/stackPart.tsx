@@ -213,6 +213,7 @@ export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Sh
       <Fold
         editor={editor}
         title={words.stack}
+        isNear={shape.container}
         isSet={
           stack !== undefined || isInOne || (shape.sizing !== undefined && !isPlainText(shape))
         }

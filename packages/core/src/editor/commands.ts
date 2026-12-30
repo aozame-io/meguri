@@ -111,9 +111,10 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const box = editor.bounds(ids);
     return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
   };
-  /** Shows the whole page when some of these are out of sight. */
-  const bring = (ids: readonly ThingId[]): void => {
-    if (editor.bounds(ids) !== undefined && screen().width > 0 && !isInSight(...ids)) fit();
+  /** Shows the whole page when some of these are out of sight, or in any case. */
+  const bring = (ids: readonly ThingId[], isAnyway = false): void => {
+    if (editor.bounds(ids) === undefined || screen().width === 0) return;
+    if (isAnyway || !isInSight(...ids)) fit();
   };
   const whole = wholeView(editor, screen);
   const { fit } = whole;

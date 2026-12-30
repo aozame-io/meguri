@@ -626,7 +626,8 @@ Where there is little room, as on a phone, the bar has the drawing tools too, an
 The format panel shows what most drawings need: the place, the look and the text. The rest is closed under its title, such
 as “Auto layout”, “More about the text”, “More about the line”, “Tags” and “Link and data”. With several shapes chosen,
 so are “Make one shape” and “Arrange by the lines”, and on a phone “Position and size”. A part is open where the chosen shape has something in
-it, and one that you open stays open for the next shape too.
+it, and one that you open stays open for the next shape too. Parts that the chosen shape does not use yet are left out:
+press “More settings” at the end of the panel for all of them, or find one by its name with Ctrl+K (⌘K on a Mac).
 
 ### Phones, tablets and Apple Pencil
 
@@ -2303,7 +2304,7 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 “Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages.
 A press goes to a shape and shows the lines of its CSS that are not the same. What is new and what has changed stands out on the
 drawing. The file is only read, and the drawing stays as it is.
-Choose a change in the list and press “Put this back” to make that one thing what it was before, with the lines and the things in it that it cannot be without.
+Press “Put back” at a change in the list to make that one thing what it was before, with the lines and the things in it that it cannot be without.
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
