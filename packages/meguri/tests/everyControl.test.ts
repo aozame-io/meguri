@@ -159,6 +159,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Shape / Change the shape',
   // “Another font…” asks for its name
   'Text / Font',
+  'Text / Open a font file…',
   'Auto layout / Limit how small and large it gets',
   'Arrange by the lines / Only find new ways for the lines',
   'Arrange by the lines / Space between',
@@ -176,6 +177,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Chart / Edit the numbers…',
   'Chart / Close',
   'Motion / Edit the times…',
+  'Make one shape / Build by drawing over',
 ]);
 /** A button with a color on it opens what that is chosen with. */
 const isColor = (name: string): boolean => /: #[\da-f]{6}$/u.test(name);

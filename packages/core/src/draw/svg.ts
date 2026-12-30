@@ -3,6 +3,7 @@ import type { ThingId } from '../brands';
 import { boxAround, cornersOf, grow, type Box } from '../canvas/geometry';
 import { mark, svgText, tidy, type Mark } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
+import { fontFace, fontsIn } from '../fontFile';
 import type { Diagram, Page } from '../model';
 import { pageAt } from '../shapes/motions';
 import { sheetsUnder } from '../sheet';
@@ -42,6 +43,8 @@ export type SvgOptions = {
   readonly buttons?: Buttons | undefined;
   /** Puts the drawing itself into the file as well (`.drawio.svg`), so that it can be opened again and edited: all of it, also with `only`. */
   readonly embed?: boolean | undefined;
+  /** Puts the fonts of the drawing into the file. Left out, they are: a picture knows no others than its own and those of the computer. */
+  readonly fonts?: boolean | undefined;
   /** How wide a text is. Left out, the browser is asked; where there is none, it is guessed. */
   readonly measure?: Measure | undefined;
   /** What draws the formulas in the texts: `await mathjax()` from `meguri/math`. Left out, they stay as they are written. */
@@ -94,11 +97,11 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const { x, y, width, height } =
     options.area ?? grow(bounds, Math.max(options.margin ?? room, hasButtons ? RING_ROOM : 0));
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
-  const fonts = fontRules(page);
+  const fonts = options.fonts === false ? undefined : fontRules(page);
   const background = options.background ?? paperOf(page, colors);
   const things = withButtons(scene, options.buttons ?? {});
   const isMixed = [...scene.placed.values()].some(({ shape }) => shape.look.mix !== undefined);
-  return svgText(
+  const text = svgText(
     mark(
       'svg',
       {
@@ -126,4 +129,8 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
       ],
     ),
   );
+  const faces =
+    options.fonts === false ? [] : fontsIn(text, diagram.fonts).map((font) => fontFace(font));
+  // Behind the first tag: there is no `>` in what the tag says
+  return faces.length === 0 ? text : text.replace('>', () => `><style>${faces.join('')}</style>`);
 }

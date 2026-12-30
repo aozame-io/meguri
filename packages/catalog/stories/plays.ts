@@ -21,6 +21,7 @@ import {
   writeDocument,
   writeLook,
 } from './diagramFiles';
+import { buildForms, fillBetween } from './diagramFilling';
 import { askInFlow } from './diagramFlow';
 import { sizeFrame } from './diagramFrameSizes';
 import { layInGrid } from './diagramGrid';
@@ -68,7 +69,7 @@ import {
   readOneNote,
 } from './diagramReading';
 import { findComment, pointOut } from './diagramRemarks';
-import { giveForms, giveLines } from './diagramRoom';
+import { giveForms, giveLines, openFonts } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
@@ -92,6 +93,7 @@ export const plays = {
   makeChart,
   writeXml,
   giveForms,
+  openFonts,
   giveLines,
   addPaint,
   paintLine,
@@ -170,6 +172,8 @@ export const plays = {
   ringShape,
   paintWave,
   rubOut,
+  buildForms,
+  fillBetween,
   scrollShop,
   settleComment,
   formLine,

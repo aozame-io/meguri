@@ -68,6 +68,13 @@
   padding-inline: var(--najimu-space-s);
 }
 
+.with-menu {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+}
+
 .choose {
   flex: none;
   width: 9.5em;

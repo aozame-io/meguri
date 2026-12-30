@@ -536,6 +536,14 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 
 橡皮擦会擦掉它经过的部分：线会出现缺口，选中的图形会缺掉一块。粗细可以在格式面板中修改。
 
+## diagrams-lines--filling-between
+
+“填充区域”会填充被线围起来的地方，这里填充的是圆重叠的部分。颜色可以在格式面板中选择。
+
+## diagrams-lines--building-shapes
+
+划过图形重叠产生的各部分，它们就会合并为一个形状。按住 Alt 划过则会删除。
+
 ## diagrams-lines--first-flow
 
 从空白的图开始绘制流程图。写着问题的菱形会随文字变大，点按旁边的箭头可以添加下一个步骤，双击连线可以在线上写下答案。
@@ -655,6 +663,10 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 ## diagrams-design--finer-letters
 
 各行长度均衡的细体文字、首行缩进、自定粗细和颜色的下划线，以及等宽数字。最后一张卡片改为小型大写字母。
+
+## diagrams-design--fonts-of-the-drawing
+
+更换一张卡片的字体。用列表旁边的按钮把字体文件放入图中后，无论谁打开，文字都一样。
 
 ## diagrams-design--painted-lines
 

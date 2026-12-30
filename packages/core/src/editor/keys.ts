@@ -211,7 +211,7 @@ const TOOLS: Readonly<Record<string, ToolName>> = {
   o: 'ellipse',
   q: 'lasso',
 };
-const WITH_SHIFT: Readonly<Record<string, ToolName>> = { p: 'freehand', e: 'eraser' };
+const WITH_SHIFT: Readonly<Record<string, ToolName>> = { p: 'freehand', e: 'eraser', b: 'bucket' };
 /** A letter takes a tool while nothing is chosen: else it begins to type. */
 function takeTool({ editor, isLimited }: KeyOptions, { key, shiftKey }: KeyboardEvent): boolean {
   const tool = (shiftKey ? WITH_SHIFT : TOOLS)[key.toLowerCase()];
