@@ -68,6 +68,12 @@ export const NotesToBuild: Story = {
   play: inEnglish(plays.readNotes),
 };
 
+/** A shape with a note has a sign on its corner, and a press on it opens the note. “On this page” lists the shapes that are used already. */
+export const ReadingANote: Story = {
+  args: { label: 'A form', defaultDiagram: samples.handed, readOnly: false },
+  play: inEnglish(plays.readOneNote),
+};
+
 /** Comments are found by a word or by who wrote them. Who wrote one can put it in other words, and its sign goes where it is dragged. */
 export const FindingComments: Story = {
   args: {

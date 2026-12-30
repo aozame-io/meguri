@@ -70,26 +70,56 @@ function rowsOf(text: string): string[] {
 }
 
 /** The rows of a note: what somebody wrote, and then how the shape looks. */
-function noteRows({ text, tells }: Note, css: string): string[] {
+function noteRows({ text, tells }: Note, css: string, most: number): string[] {
   const rules = css
     .split('\n')
     .filter((line) => tells.some((tell) => RULES[tell].test(line)))
     .map((line) => fitted(line.replace(/;.*$/u, ''), WIDE));
   const rows = [...(text.trim() === '' ? [] : rowsOf(text.trim())), ...rules];
-  return rows.length > MOST ? [...rows.slice(0, MOST - 1), '…'] : rows;
+  return rows.length > most ? [...rows.slice(0, most - 1), '…'] : rows;
 }
 
-type Written = { seen: (id: string) => boolean; cssOf: (id: string) => string };
+/** The sign on a shape with a note, while the notes are not all on the drawing. A press on it opens the note. */
+export function noteSigns(scene: Scene, view: View, seen: (id: string) => boolean): Mark[] {
+  if (view.scale < FAR / 2) return [];
+  return scene.order.flatMap((thing) => {
+    if (thing.kind !== 'shape' || !seen(thing.id)) return [];
+    const box = (thing.note?.text ?? '').trim() === '' ? undefined : boxOn(scene, view, thing.id);
+    if (box === undefined) return [];
+    // Beside the sign of what is ready
+    const x = box.x + box.width - (thing.ready === true ? 28 : 8);
+    const at = `translate(${x.toFixed(1)} ${(box.y - 12).toFixed(1)})`;
+    return [
+      mark('g', { 'data-part': 'note-sign', 'data-note': thing.id, transform: at }, [
+        mark('rect', { x: -8, y: -8, width: 16, height: 16, rx: 4 }),
+        mark('path', { d: 'M-4 -3H4M-4 0H4M-4 3H1' }),
+      ]),
+    ];
+  });
+}
+
+type Written = {
+  seen: (id: string) => boolean;
+  cssOf: (id: string) => string;
+  most?: number;
+  right?: number;
+};
 /** Each on the right of its shape, in the same size at every zoom. */
-export function noteMarks(scene: Scene, view: View, { seen, cssOf }: Written): Mark[] {
+export function noteMarks(
+  scene: Scene,
+  view: View,
+  { seen, cssOf, most = MOST, right = Infinity }: Written,
+): Mark[] {
   if (view.scale < FAR) return [];
   return scene.order.flatMap((thing) => {
     if (thing.kind !== 'shape' || thing.note === undefined || !seen(thing.id)) return [];
     const box = boxOn(scene, view, thing.id);
-    const rows = noteRows(thing.note, cssOf(thing.id));
+    const rows = noteRows(thing.note, cssOf(thing.id), most);
     if (box === undefined || rows.length === 0) return [];
-    const [x, y] = [box.x + box.width, box.y + Math.min(box.height / 2, 14)];
     const width = Math.max(...rows.map((row) => guessed(row, FONT))) + 2 * EDGE;
+    // Where there is no room beside the shape, it lies over it
+    const x = Math.max(0, Math.min(box.x + box.width, right - width - OFF - EDGE));
+    const y = box.y + Math.min(box.height / 2, 14);
     const height = rows.length * ROW + EDGE;
     const at = `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
     return [

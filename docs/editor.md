@@ -678,6 +678,8 @@ all pages without them.
 
 The list has the shapes in ten kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, entities and their relations, those of BPMN, the devices of a network, arrows, and figures and signs.
+“On this page” at the top has the shapes that the page uses already, to take one more.
+
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen. Where a shape stands there, it comes beside that one. Then the next letters you type are
 its text. Enter in the search adds the first shape that was found, and Alt+Enter joins it to the chosen one, so that many can be
@@ -2174,7 +2176,9 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 
 - “Ready to build” puts a sign on the corner of the chosen shapes. While nothing is chosen, the panel lists those that are ready on
   the page, and a press goes to one.
-- “Note” is a text that stands beside the shape while the panel is open. It can also show some of the look, such as the size or
+- “Note” is a text about the shape. A shape with one has a sign on its corner, and a press on the sign opens it, also where the
+  drawing is only looked at. While the panel is open, all notes stand beside their shapes. The same text is under “Link and data”
+  in the format panel. A note can also show some of the look, such as the size or
   the fill, which then goes along with each change.
 - With two shapes chosen, “Keep on the drawing” leaves the distance between them there. It is always the one of now.
 

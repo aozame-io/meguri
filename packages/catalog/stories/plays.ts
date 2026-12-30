@@ -64,6 +64,7 @@ import {
   readCard,
   readChanges,
   readNotes,
+  readOneNote,
 } from './diagramReading';
 import { findComment, pointOut } from './diagramRemarks';
 import { giveForms, giveLines } from './diagramRoom';
@@ -160,6 +161,7 @@ export const plays = {
   readCard,
   readChanges,
   readNotes,
+  readOneNote,
   drawShapes,
   ringShape,
   scrollShop,
