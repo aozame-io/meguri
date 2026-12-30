@@ -76,6 +76,10 @@ export default function App() {
 
 `bun run dev` でエディターが出ます。図形を動かして Ctrl+S（Mac は ⌘S）を押し、ページを読み直します。図形は動かした場所に残っています。
 
+::: tip エディターの幅が狭いとき
+Vite で作ったばかりのアプリは、幅が 1126 ピクセルまでになっています。`src/index.css` の `#root` の決まりを消すと、画面いっぱいに広がります。
+:::
+
 ## 5. サーバーに保存する
 
 `writeDiagram` は図をテキストにし、`readDiagram` はそれを図に戻します。どこに置くかは自由です。`GET` と `PUT` に答える URL があれば、2 つの関数は次のようになります。
@@ -99,5 +103,5 @@ async function save(diagram: Diagram): Promise<void> {
 - **使う人が自分で作るフォームや、自分の画面に図だけを置きたいとき:** [フォームと承認をアプリに組み込む](forms.md)。
 - **Preact:** `meguri/preact` から import します。props は同じです。
 - **高さを変える:** `className` で変えるまで、エディターの高さは 640 ピクセルです。
-- **サーバーで描く:** 必要なことは[サーバーで描くとき](editor.md#サーバーで描くとき)にあります。
+- **最初の HTML をサーバーで作るアプリ:** 図はブラウザーで読みます。[サーバーで描くとき](editor.md#サーバーで描くとき)に説明があります。
 - **全部入りの小さいアプリ:** [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)

@@ -90,7 +90,13 @@ export const first = diagramFromWorkflow(
 );
 ```
 
-设为 `direction: 'down'` 时，流程从上往下走。以下情况会抛出 `DiagramError`：两个 id 相同；线所连的步骤不存在；数据的名称里有空格（文件无法保存）。步骤和线共用一套 id：如果数据库里两者都用数字编号，请在其中一种前面加上前缀，例如 `line-1`。
+设为 `direction: 'down'` 时，流程从上往下走。
+
+以下情况会抛出 `DiagramError`：
+
+- **两个 id 相同**：步骤和线共用一套 id。如果数据库里两者都用数字编号，请在其中一种前面加上前缀，例如 `line-1`。
+- **线所连的步骤不存在**。
+- **数据的名称里有空格**：文件无法保存。
 
 ## 编辑器中只显示应用的步骤
 
@@ -201,7 +207,7 @@ export function Progress({ drawing, states }: Props) {
 ```
 
 - 状态中可以写 `fill`、`stroke`、`strokeWidth`、`dash`、`opacity` 中需要更改的项，以及 `says`。`says` 是显示在步骤文字下方的一两个词。有些人难以分辨颜色，屏幕阅读器也不会读出颜色，所以请不要省略。线也有 id，同样可以传入状态。
-- 图会成为页面中的一张图片。只使用它的页面不会加载编辑器：压缩后的脚本约 100 KB，加上 `readDiagram` 约 120 KB；而编辑器约 330 KB，还需要样式。`DiagramView` 既不需要样式，也不需要 `UiProvider`。
+- 图会成为页面中的一张图片。只使用它的页面不会加载编辑器：除 React 之外，压缩后的脚本约 190 KB，加上 `readDiagram` 约 270 KB；而编辑器约 600 KB，还需要样式。`DiagramView` 既不需要样式，也不需要 `UiProvider`。
 - 服务器生成的首个 HTML 中也包含图。文字宽度在服务器上是估算的，在浏览器中会于显示之前重新测量。
 - 宽度会占满所在位置，但不超过原始大小。在手机上显示较宽的图时，请放入带有 `overflow-x: auto` 的元素，并通过 `className` 设置 `min-width`。
 - 颜色跟随页面的 `color-scheme`，在深色主题中会变为深色。`paper="white"` 则始终显示在白纸上。
@@ -245,7 +251,7 @@ export function Pressed({ diagram }: { diagram: Diagram }) {
 
 ## 用自己的数据绘制图表
 
-`diagramFromChart` 根据应用的数据生成只含一个图表的图，例如用于仪表板。`as` 可以是 `column`、`bar`、`line` 或 `pie`。图表按指定的尺寸绘制，所以请传入它在页面上的实际尺寸；缩小显示会让文字难以阅读。缺少的数值用 `undefined` 表示，它与 0 不同。
+`diagramFromChart` 根据应用的数据生成只含一个图表的图，例如用于仪表板。
 
 ```tsx file=chart.tsx
 import { diagramFromChart, DiagramView } from 'meguri/react';
@@ -266,6 +272,10 @@ export const Expenses = () => (
   <DiagramView label="Expenses: travel 440, books 120" diagram={chart} />
 );
 ```
+
+- **图表的种类**：`as` 可以是 `column`、`bar`、`line` 或 `pie`。
+- **尺寸**：请传入它在页面上的实际尺寸。缩小显示会让文字难以阅读。
+- **缺少的数值**：用 `undefined` 表示，它与 0 不同。
 
 ## 完整示例
 

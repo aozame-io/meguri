@@ -146,22 +146,25 @@ export function Bar({
       </label>
       <label>
         Grid size
-        <input
-          type="number"
-          min={5}
-          defaultValue={grid.size}
-          onChange={(event) => changeGrid({ size: event.currentTarget.valueAsNumber })}
-        />
+        <select
+          value={grid.size}
+          onChange={(event) => changeGrid({ size: Number(event.currentTarget.value) })}
+        >
+          {[5, 10, 20, 40].map((size) => (
+            <option key={size}>{size}</option>
+          ))}
+        </select>
       </label>
       <label>
         Columns
-        <input
-          type="number"
-          min={1}
-          max={4}
-          defaultValue={columns}
-          onChange={(event) => changeColumns(event.currentTarget.valueAsNumber)}
-        />
+        <select
+          value={columns}
+          onChange={(event) => changeColumns(Number(event.currentTarget.value))}
+        >
+          {[1, 2, 3, 4].map((count) => (
+            <option key={count}>{count}</option>
+          ))}
+        </select>
       </label>
     </>
   );
@@ -291,7 +294,7 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `words`          | `{ help?: string; typing?: string; back?: string }` | 告诉屏幕阅读器的文字；`back` 是图形移出画面时返回按钮上的文字。请使用应用的语言。省略时为英语               |
 | `className`      | `string`                                            | 用于页面中的布局。高度与外层元素相同                                                                        |
 
-`useCanvas` 返回的内容：
+### `useCanvas` 返回的内容
 
 | 项目                                     | 说明                                                                                                                                              |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -308,4 +311,12 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `diagram()`                              | 当前的图                                                                                                                                          |
 | `stage`                                  | 编辑器能做的其他一切，与 [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) 相同。图出现在页面上之前为 `undefined` |
 
-`StepButton` 接受 `canvas`、种类名称 `kind`、`className`，以及按钮上的内容。 按下按钮就会放入该步骤。传入 `onPress` 时改为执行你的操作（例如先展示这个步骤是什么），再用 `add(kind)` 放入；拖动仍照常可用。
+### `StepButton` 的属性
+
+| 属性        | 说明                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------- |
+| `canvas`    | `useCanvas` 的返回值                                                                    |
+| `kind`      | 步骤种类的名称                                                                          |
+| `children`  | 按钮上的内容                                                                            |
+| `className` | 用于外观和布局                                                                          |
+| `onPress`   | 按下时代替放入步骤的操作，例如先展示这是什么步骤，再用 `add(kind)` 放入。拖动仍照常使用 |

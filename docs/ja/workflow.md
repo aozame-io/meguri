@@ -90,7 +90,13 @@ export const first = diagramFromWorkflow(
 );
 ```
 
-`direction: 'down'` にすると、上から下へ進む図になります。次のときは `DiagramError` を投げます。同じ id が 2 つあるとき、線の先の手順が無いとき、データの名前に空白があるとき（ファイルに書けないため）です。id は手順と線を合わせて 1 つずつです。データベースで両方に番号を振っているなら、`line-1` のように片方の前に何か付けてください。
+`direction: 'down'` にすると、上から下へ進む図になります。
+
+次のときは `DiagramError` を投げます。
+
+- **同じ id が 2 つあるとき**: 手順と線も、同じ id を使えません。データベースで両方に番号を振っているなら、`line-1` のように片方の前に何か付けてください。
+- **線の先の手順が無いとき**。
+- **データの名前に空白があるとき**: ファイルに書けないためです。
 
 ## エディターにアプリの手順だけを出す
 
@@ -201,7 +207,7 @@ export function Progress({ drawing, states }: Props) {
 ```
 
 - 状態には `fill`、`stroke`、`strokeWidth`、`dash`、`opacity` のうち変えたいものと、`says` を書きます。`says` は、手順の文字の下に出る短い言葉です。色を見分けにくい人もいて、読み上げソフトは色を伝えないので、省かないでください。線にも id があり、同じように状態を渡せます。
-- 図は、ページの中の 1 枚の絵になります。これだけを使うページには、エディターが入りません。圧縮したスクリプトは約 100 KB、`readDiagram` も使うと約 120 KB です。エディターは約 330 KB で、ほかにスタイルも要ります。`DiagramView` にはスタイルも `UiProvider` も要りません。
+- 図は、ページの中の 1 枚の絵になります。これだけを使うページには、エディターが入りません。圧縮したスクリプトは、React のほかに約 190 KB、`readDiagram` も使うと約 270 KB です。エディターは約 600 KB で、ほかにスタイルも要ります。`DiagramView` にはスタイルも `UiProvider` も要りません。
 - サーバーで作る最初の HTML にも図が入ります。文字の幅はサーバーでは見積もりで、ブラウザーでは画面に出る前に測り直します。
 - 幅は置いた場所いっぱいに広がり、元の大きさより大きくはなりません。横に長い図をスマホで見せるときは、`overflow-x: auto` を付けた要素に入れ、`className` で `min-width` を付けてください。
 - 色はページの `color-scheme` に従い、ダークテーマでは暗い色になります。`paper="white"` を渡すと、いつも白い紙の上に出ます。
@@ -245,7 +251,7 @@ export function Pressed({ diagram }: { diagram: Diagram }) {
 
 ## 自分のデータのグラフ
 
-`diagramFromChart` は、アプリの数字から、グラフ 1 つの図を作ります。ダッシュボードなどに使えます。`as` は `column`、`bar`、`line`、`pie` のどれかです。渡した大きさに合わせて描くので、ページの上での大きさを渡してください。縮めて表示すると、文字が読みにくくなります。無い数字は `undefined` にします。0 とは別のものです。
+`diagramFromChart` は、アプリの数字から、グラフ 1 つの図を作ります。ダッシュボードなどに使えます。
 
 ```tsx file=chart.tsx
 import { diagramFromChart, DiagramView } from 'meguri/react';
@@ -266,6 +272,10 @@ export const Expenses = () => (
   <DiagramView label="Expenses: travel 440, books 120" diagram={chart} />
 );
 ```
+
+- **グラフの種類**: `as` に `column`、`bar`、`line`、`pie` のどれかを書きます。
+- **大きさ**: ページの上での大きさを渡してください。縮めて表示すると、文字が読みにくくなります。
+- **無い数字**: `undefined` にします。0 とは別のものです。
 
 ## 全部入りの見本
 
