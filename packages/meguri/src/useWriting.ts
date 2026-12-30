@@ -153,11 +153,12 @@ export function useWriting(stage: Stage, diagram: Diagram): Writing {
   }, [open?.turn]);
   useEffect(() => {
     // Undo, or another drawing: the text that is written in is no longer there
-    if (openRef.current === undefined || ownRef.current === diagram) return;
+    // `diagram` can be one behind: whoever types fast has written the next one before this runs
+    if (openRef.current === undefined || ownRef.current === editor.diagram()) return;
     clearTimeout(timerRef.current);
     timerRef.current = undefined;
     show(undefined);
-  }, [diagram]);
+  }, [editor, diagram]);
   const writeRef = useRef(write);
   useLayoutEffect(() => {
     writeRef.current = write;
