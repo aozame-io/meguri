@@ -28,12 +28,15 @@ const LARGE = 3_000_000;
 
 const isPassed = (name: string): boolean => name.startsWith('.') || name === 'node_modules';
 /** Texts that a drawing is made of. It is saved in a file of its own. */
-const TOLD = /\.(?:sql|mmd|mermaid|puml|plantuml|pu)$/iu;
+const TOLD = /\.(?:sql|mmd|mermaid|puml|plantuml|pu)$|(?:^|\.)schema\.ts$/iu;
 const isOurs = (name: string): boolean =>
   TOLD.test(name) || (formOf(name) !== undefined && !name.toLowerCase().endsWith('.xml'));
 /** What has to be in a file that is no drawing by its name alone. */
-const signOf = (name: string): RegExp | undefined =>
-  /\.sql$/iu.test(name) ? /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu : undefined;
+const signOf = (name: string): RegExp | undefined => {
+  // A schema of Drizzle. Of all the others in a folder of code, not one has a drawing in it
+  if (/\.ts$/iu.test(name)) return /["']drizzle-orm\/[a-z]+-core["']/u;
+  return /\.sql$/iu.test(name) ? /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu : undefined;
+};
 
 type Level = readonly { readonly way: string; readonly folder: FolderHandle }[];
 async function filesOn(level: Level, depth: number): Promise<readonly FolderFile[]> {

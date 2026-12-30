@@ -39,3 +39,27 @@ test('the places and ids stay when the SQL changes', async () => {
   const posts = next.find((one) => one.told?.key === 'posts');
   expect(posts?.kind === 'shape' && posts.box.x).toBeGreaterThan(700);
 });
+
+test('so they do when a schema of Drizzle changes', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'meguri-'));
+  const [schema, out] = [join(folder, 'schema.ts'), join(folder, 'a.megu')];
+  const text = `import { integer, pgTable } from 'drizzle-orm/pg-core';
+export const teams = pgTable('teams', { id: integer().primaryKey() });
+export const users = pgTable('users', { id: integer().primaryKey(), teamId: integer().references(() => teams.id) });
+`;
+  await Bun.write(schema, text);
+  const first = writeDiagram(await opened(schema), 'json');
+  await Bun.write(
+    out,
+    first.replace(
+      /("shape":"swimlane","box":)\[[^,]+,[^,]+(?=[^\]]*\],"text":"users")/u,
+      '$1[700,300',
+    ),
+  );
+  await Bun.write(schema, `${text}export const tags = pgTable('tags', { id: integer() });\n`);
+  const again = await followed(schema, out);
+  const things = again?.pages[0]?.things ?? [];
+  const users = things.find((one) => one.told?.key === 'users');
+  expect(users?.kind === 'shape' && users.box.x).toBe(700);
+  expect(things.some((one) => one.told?.key === 'tags')).toBe(true);
+});

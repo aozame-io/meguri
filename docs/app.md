@@ -64,7 +64,7 @@ In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu
 computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML. PlantUML is only read: what you make of it
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML and schemas of Drizzle (`schema.ts`, `….schema.ts`). These two are only read: what you make of them
 is a drawing of its own, saved as `.megu`.
 
 - The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.

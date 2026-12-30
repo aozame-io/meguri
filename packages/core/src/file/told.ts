@@ -8,12 +8,13 @@ import { gathered, scopeOf } from '../editor/tellingScope';
 import type { Diagram, Page, Shape } from '../model';
 import { familyOf } from '../shapes/place';
 import { isFlowchart, isScribed, scribed, type Scribed } from '../written/scribe';
+import { tellsDrizzle } from '../written/written';
 import { DiagramError } from './error';
 import { drawnOn, tellersIn } from './mermaid';
 
 type Teller = { readonly page: Page; readonly group: Shape; readonly text: string };
-/** The only text in a drawing. Nothing when there is none, or more than one. */
-function tellerIn({ pages }: Diagram): Teller | undefined {
+/** The only text in a drawing, of a kind that `isKnown` says. Nothing when there is none, or more than one. */
+function tellerIn({ pages }: Diagram, isKnown = isScribed): Teller | undefined {
   const [found, ...others] = pages.flatMap((page) =>
     tellersIn({ family: familyOf(page.things), things: page.things }).map((group) => ({
       page,
@@ -21,10 +22,15 @@ function tellerIn({ pages }: Diagram): Teller | undefined {
       text: group.told?.text ?? '',
     })),
   );
-  return others.length === 0 && found !== undefined && isScribed(found.text) ? found : undefined;
+  return others.length === 0 && found !== undefined && isKnown(found.text) ? found : undefined;
 }
 /** Whether a drawing can be saved as the text that it was made of. */
 export const isTold = (diagram: Diagram): boolean => tellerIn(diagram) !== undefined;
+/** A text that is only read can change as well, and the drawing follows it. */
+const isFollowed = (text: string): boolean => isScribed(text) || tellsDrizzle(text);
+/** Whether `withTold` can put another text into a drawing: that of a file, or a schema of Drizzle. */
+export const followsText = (diagram: Diagram): boolean =>
+  tellerIn(diagram, isFollowed) !== undefined;
 
 const wayHere = (): { route: 'around'; measure: Measure } => ({
   route: 'around',
@@ -62,12 +68,18 @@ export function writeTold(diagram: Diagram): string {
  * place and its look. Throws a `DiagramError` when the text cannot be read, or when there is not one text in the drawing.
  */
 export function withTold(diagram: Diagram, text: string): Diagram {
-  const teller = tellerIn(diagram);
+  const teller = tellerIn(diagram, isFollowed);
   if (teller === undefined) throw new DiagramError('the drawing has not one text to be told in');
+  const { page, group } = teller;
+  const withPage = (next: Page): Diagram => ({
+    ...diagram,
+    pages: diagram.pages.map((one) => (one === page ? next : one)),
+  });
+  if (!isScribed(teller.text))
+    return teller.text === text ? diagram : withPage(retold(page, group, text, wayHere()));
   const said = saidIn(teller);
   if (said.text === text) return diagram;
-  const { page, group } = teller;
   const own: Shape = { ...group, told: { ...group.told, text: said.text } };
   const next = retold(gathered(page, group, said.scope, said.keys), own, text, wayHere());
-  return { ...diagram, pages: diagram.pages.map((one) => (one === page ? next : one)) };
+  return withPage(next);
 }
