@@ -96,7 +96,7 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
         ...(onto.axes.includes('y') ? { y: onto.box.y, height: onto.box.height } : {}),
       };
       const said = [to.width, to.height].map((size) => String(tidy(size))).join(' × ');
-      guide({ lines: onto.lines, says: said });
+      guide({ lines: onto.lines, spaces: onto.sizes, says: said });
       last = scales
         ? scaledWhole(page, scene, ids, { from: whole, to })
         : placedAt(
