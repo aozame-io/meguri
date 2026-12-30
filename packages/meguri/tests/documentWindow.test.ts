@@ -51,6 +51,8 @@ async function begin(diagram?: Diagram): ReturnType<typeof open> {
   await click('File');
   await click(ITEM);
   await waitFor(() => all('dialog[open] section h1').length > 0);
+  // The second time it is there at once, before it listens
+  await flush();
   return editor;
 }
 
