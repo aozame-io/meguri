@@ -986,8 +986,8 @@ Under “Line” in the format panel a line gets its way, its signs and what it 
   straight from point to point
 - **Squarely between the shapes** lets a straight line run exactly across or down, where the two shapes lie across from each
   other
-- **Line kind** is one line, two lines, a broad arrow, a tapered arrow, a pipe, a wire with stripes, or a line with another color inside. The
-  last five have a color of their own, and those with a breadth a field for it
+- **Line kind** is one line, two lines, a broad arrow, a tapered arrow, a pipe, a wire with stripes, a line with another color inside,
+  lightning, or a line with a jolt in its middle. From the broad arrow to the lightning they have a color of their own, and those with a breadth a field for it
 - **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
 - **Gap at start** and **Gap at end** keep the line away from the shape. They are under “More about the line”, as the
   sizes of the ends, the flow and the crossings are
@@ -1200,6 +1200,8 @@ A lane has its title in its head, so it has no place to choose.
 text of a line between shapes. “Place on the line” says where: a closed outline begins at the middle of its lower side, so 50 % is at the top. You
 also choose the distance, which may be less than 0, and the other side of the line. For words on the inside at the bottom of a circle, choose the other side and
 0 %. The text is one line then, and goes on straight where an open line ends. diagrams.net shows it in the shape as usual.
+
+“Make the letters a shape” under “More about the text” turns the letters into a shape whose points can be pulled, painted and combined like those of any other. It looks the same where the font is missing. A text on its own becomes that shape; in a shape with a fill or a line, the letters lie in it as one of their own. They can no longer be typed into, so keep a copy, or undo. All of them get one color, that of most of the letters.
 
 ### Room for the text
 

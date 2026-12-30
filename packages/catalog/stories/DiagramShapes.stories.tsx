@@ -14,6 +14,7 @@ import {
   referToMember,
   relateOnce,
 } from './diagramDatabase';
+import { formLetters } from './diagramLetters';
 import { swapNumbered } from './diagramNumbers';
 import { orderParts } from './diagramOrdering';
 import { drawHtmlCard } from './diagramPictures';
@@ -35,6 +36,7 @@ import { lending } from './sampleDatabase';
 import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
+import { poster } from './sampleLetters';
 import { counted } from './sampleNumbers';
 import { unordered } from './sampleOrdered';
 import { repeats } from './sampleRepeats';
@@ -58,6 +60,12 @@ type Story = StoryObj<DiagramEditorProps>;
 export const WordsAlongALine: Story = {
   args: { label: 'Badge', defaultDiagram: badge },
   play: inEnglish(writeAround),
+};
+
+/** “Make the letters a shape” in the format panel gives letters points that can be pulled. They look the same then where the font is missing. */
+export const LettersAsShape: Story = {
+  args: { label: 'Poster', defaultDiagram: poster },
+  play: inEnglish(formLetters),
 };
 
 /** A paint of the kind “Another shape” covers a shape with another one of the page, again and again. “Choose on the drawing” waits for a press on it. */

@@ -160,7 +160,6 @@ export const LEAN_FORMS: readonly (readonly [string, Form])[] = [
 outside_sources:M 0 30L 33 2 33 30 67 2 67 30 100 2 100 100 0 100Z
 inventory_box:M 50 0L 100 100 0 100Z|M 40 45L 60 45M 50 45L 50 85M 40 85L 60 85
 operator:|+M 0 100C 0 60 100 60 100 100Z|+O 50 35 30 35
-schedule:.|M 0 20L 100 20M 0 100L 100 20
 truck_shipment:|+R 0 0 60 80|+R 60 35 40 45|*O 25 90 10 10|*O 75 90 10 10
 fifo_lane:|M 0 0L 100 0M 0 100L 100 100|+R 4 8 24 84|+O 48 50 13 42|+M 69 8L 98 8 84 92Z
 supermarket:|M 0 0L 100 0 100 100 0 100M 0 33L 100 33M 0 67L 100 67

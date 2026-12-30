@@ -6,8 +6,9 @@ import { quoted } from '../fontFile';
 import { hasLineLooks, hasLists, lineLooks, signsOf, STEP } from '../lists';
 import type { Page, RichText, Run, TextLook } from '../model';
 import { cased, endsInWord, fontStyle } from '../textFlow';
-import { inColumns, rowsApart } from './columns';
+import { inColumns } from './columns';
 import { splitAtFormulas, type Formulas } from './formulas';
+import { rowsApart } from './rows';
 import { isInCell, isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
 import { fontsAge } from './webFonts';
 

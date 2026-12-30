@@ -10,6 +10,7 @@ import { sameLetters } from '../runs';
 import { withAboutIn } from './about';
 import { colorOf } from './color';
 import { changesOf, entriesOf, type Entries } from './entries';
+import { asInFiles } from './frames';
 import { blank, BLANK_PAGE, newBase } from './fresh';
 import { writeHtml } from './htmlWrite';
 import { isAsRead } from './kept';
@@ -85,7 +86,7 @@ function placedGeometry(geometry: XmlElement, before: Shape, now: Shape): XmlEle
 function lineGeometry(geometry: XmlElement, before: Line, now: Line): XmlElement {
   let out = geometry;
   if (!samePoint(before.textAt, now.textAt))
-    out = withAttrs(out, { x: String(now.textAt.x), y: String(now.textAt.y) });
+    out = withAttrs(out, { x: String(now.textAt.x), y: String(now.textAt.y), relative: '1' });
   if (!samePoint(before.textBy, now.textBy))
     out = withChild(out, 'offset', pointAs(now.textBy, 'offset'));
   const ends: [string, End, End][] = [
@@ -212,6 +213,9 @@ function elementFor(thing: Thing): XmlElement {
   return { ...kept.around, attrs: withAboutIn(own, before, thing), children: inside };
 }
 
+const onBase = (thing: Thing, base: ThingId): Thing =>
+  thing.kind === 'layer' && thing.parent === undefined ? { ...thing, parent: base } : thing;
+
 function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles' | 'fonts'>): XmlElement {
   const kept = page.kept ?? BLANK_PAGE;
   const known = new Set(page.things.map((thing) => thing.id));
@@ -222,11 +226,8 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles' | 'font
     top.parent === undefined &&
     page.things.some((thing) => thing.parent === top.id && thing.kind === 'layer');
   const base = known.has(sure(ThingId, '0')) ? newBase(known) : sure(ThingId, '0');
-  const things = hasTop
-    ? page.things
-    : page.things.map((thing) =>
-        thing.kind === 'layer' && thing.parent === undefined ? { ...thing, parent: base } : thing,
-      );
+  const placed = asInFiles(page.things);
+  const things = hasTop ? placed : placed.map((thing) => onBase(thing, base));
   const strange = strangeOf(page);
   const behind = (element: XmlElement | undefined): XmlNode[] => {
     const found = strange.get(element) ?? [];

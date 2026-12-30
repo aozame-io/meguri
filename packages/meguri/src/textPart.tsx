@@ -28,6 +28,7 @@ import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
 import { ContrastRow } from './legible';
 import { LetterFormRows, WeightRow } from './letterFormRows';
+import { LettersButton } from './lettersButton';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
 import { FlowRows } from './textFlowRows';
@@ -246,6 +247,7 @@ export function TextPart({
           set={set}
         />
         <LetterFormRows editor={editor} words={words} look={look} set={set} />
+        <LettersButton commands={commands} words={words} />
       </Fold>
     </section>
   );

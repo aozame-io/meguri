@@ -8,6 +8,7 @@ import { BASIC_SOLIDS } from './basicSolids';
 import { ELECTRIC_FORMS } from './electricForms';
 import { box, corners, ink, inks, type Form, type Params, type Part } from './form';
 import { INFOGRAPHIC_FORMS } from './infographicForms';
+import { ISO_FORMS } from './isoForms';
 import { LEAN_FORMS } from './leanForms';
 import { MOCK } from './mockForms';
 import { MORE_ARROWS } from './moreArrowForms';
@@ -213,6 +214,18 @@ export const FILE_FORMS: ReadonlyMap<string, Form> = new Map<string, Form>([
   ...INFOGRAPHIC_FORMS,
   ...ELECTRIC_FORMS,
   ...LEAN_FORMS,
+  ...ISO_FORMS,
+  [
+    'mxgraph.ios7ui.horLines',
+    {
+      isBare: true,
+      outline: box,
+      on: (w, h) => [
+        { path: box(w, h), as: 'plain' },
+        ...inks(open([0, 0], [w, 0]), open([0, h], [w, h])),
+      ],
+    },
+  ],
 ]);
 
 /** The second edge inside, of a weak entity and of what joins it: as far from the first one on every side. */

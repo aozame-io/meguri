@@ -13,6 +13,8 @@ export type Piece = {
   readonly width: number;
   readonly formula?: Formula | undefined;
   readonly size: number;
+  /** How far below its line it stands, in the middle of a cell of several rows. */
+  readonly drop?: number | undefined;
   /** It stands upright in a line that goes down. */
   readonly isUpright?: boolean | undefined;
 };
