@@ -2,6 +2,7 @@ import { trimmed } from '../cells/cells';
 /**
  * Writes our own form: JSON with a line for each thing, so that Git shows what changed, and only what is not as usual.
  */
+import { withoutShown } from '../draw/showing';
 import { nameFor } from '../id';
 import type { Kit } from '../kit';
 import type { Diagram, Page, Thing } from '../model';
@@ -108,7 +109,8 @@ export function thingValue(thing: Thing): unknown {
 export const pageValue = (page: Page): unknown => JSON.parse(pageAs(page, PLAIN));
 
 /** The drawing as the text of a file of our own form. */
-export function writeOwn(diagram: Diagram): string {
+export function writeOwn(whole: Diagram): string {
+  const diagram = withoutShown(whole);
   const pictures = pictureStore();
   const pages = diagram.pages.map((page) => pageAs(offLayer(page), pictures));
   const kits = (diagram.kits ?? []).map((kit) => kitLines(kit, pictures));

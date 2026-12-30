@@ -140,6 +140,19 @@ describe('while the screens are tried', () => {
   });
 });
 
+test('of a talk only the slides follow each other', () => {
+  const at = (id: string, isSlide: boolean) => ({
+    ...pageOf(part(`in-${id}`, 0, 0)),
+    id: sure(PageId, id),
+    ...(isSlide && { slide: { width: 960, height: 540 } }),
+  });
+  const pages = [at('one', true), at('plan', false), at('two', true)];
+  presenter = createPresenter(hostOf(800, 600), { diagram: { ...newDiagram(), pages } });
+  expect(presenter.inTurn).toEqual([0, 2]);
+  presenter.step(1);
+  expect([presenter.at(), presenter.canStep(1)]).toEqual([2, false]);
+});
+
 describe('while pages are shown to others', () => {
   const pages = [
     pageOf({ ...part('a', 300, 0), motion: inwards }),

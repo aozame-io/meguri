@@ -180,19 +180,23 @@ export function CellsGrid({ label, own, ...given }: CellsGridProps) {
           <div
             className={cx(s['writer'], isHead && s['is-head'], writer.isWriting && s['is-writing'])}
             data-writer="cell"
+            role="row"
+            aria-rowindex={at.line + 2}
             style={{
               top: px(isHead ? LETTERS : topRoom + (at.line - frozen) * ROW),
               left: px(NUMBERS + xOf(at.column)),
             }}
           >
-            {/* oxlint-disable-next-line react/forbid-elements -- it is the cell itself, over which it lies */}
-            <textarea
-              className={s['field']}
-              style={{ minWidth: px(widthAt(at.column) + 1), minHeight: px(ROW + 1) }}
-              rows={1}
-              readOnly={readOnly}
-              aria-label={`${name} ${said}`}
-            />
+            <div role="gridcell" aria-colindex={at.column + 2}>
+              {/* oxlint-disable-next-line react/forbid-elements -- it is the cell itself, over which it lies */}
+              <textarea
+                className={s['field']}
+                style={{ minWidth: px(widthAt(at.column) + 1), minHeight: px(ROW + 1) }}
+                rows={1}
+                readOnly={readOnly}
+                aria-label={`${name} ${said}`}
+              />
+            </div>
           </div>
           <div className={s['top']} style={{ height: px(topRoom) }}>
             <div role="row" aria-rowindex={1} className={s['letters']}>

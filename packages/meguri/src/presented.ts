@@ -12,10 +12,14 @@ export type Presented = {
   /** When it began, in milliseconds: the speaker sees how long ago that is. */
   since: number;
 };
-export const presented = ({ editor }: Stage, screens: Screens | undefined): Presented => ({
+export const presented = (
+  { editor }: Stage,
+  screens: Screens | undefined,
+  page: string = editor.page().id,
+): Presented => ({
   since: Date.now(),
   diagram: drawnPages(editor.diagram(), 0).diagram,
-  page: editor.page().id,
+  page,
   screens,
   formulas: editor.formulas(),
   whitePaper: editor.state().whitePaper,

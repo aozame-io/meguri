@@ -44,6 +44,11 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
   }, [began]);
   const { pages } = began.diagram;
   const at = presenter?.at() ?? 0;
+  const inTurn = presenter?.inTurn ?? [];
+  // A page that only a link leads to is not counted
+  const place = inTurn.includes(at)
+    ? words.pageOf(inTurn.indexOf(at) + 1, inTurn.length, pages[at]?.name ?? '')
+    : (pages[at]?.name ?? '');
   const [speaker, setSpeaker] = useState<SpeakerView | undefined>(undefined);
   const [isBlocked, setIsBlocked] = useState(false);
   const came = presenter?.came() ?? 0;
@@ -58,6 +63,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
   const openSpeaker = (): void => {
     const made = openSpeakerView({
       diagram: began.diagram,
+      inTurn,
       formulas: began.formulas,
       words,
       lang: wholeRef.current?.closest<HTMLElement>('[lang]')?.lang ?? '',
@@ -125,7 +131,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
             onClick={() => presenter?.step(-1)}
           />
           <span className={s['at']} role="status">
-            {words.pageOf(at + 1, pages.length, pages[at]?.name ?? '')}
+            {place}
           </span>
           <ToolButton
             icon={<ChevronRightIcon />}

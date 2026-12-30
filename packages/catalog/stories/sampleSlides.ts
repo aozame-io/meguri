@@ -195,3 +195,29 @@ export const harvest: Diagram = await readDiagram(
     ],
   }),
 );
+
+/** A plan, and the slide that shows it. */
+export const planned: Diagram = await readDiagram(
+  JSON.stringify({
+    type: 'meguri',
+    version: 1,
+    pages: [
+      slide('s1', 'The plan', 'paper', [
+        words('t1', 'title', 'Where the water goes', [90, 50, 1100, 101], TITLE),
+        { kind: 'shape', id: 'plan', shape: 'image', box: [90, 180, 1100, 475], shows: 'pipes' },
+      ]),
+      {
+        id: 'pipes',
+        name: 'Pipes',
+        arrange: 'right',
+        things: [
+          { id: 'rain', shape: 'cloud', text: 'Rain' },
+          { id: 'tank', shape: 'cylinder', text: 'Tank' },
+          { id: 'beds', text: 'Beds' },
+          { from: 'rain', to: 'tank' },
+          { from: 'tank', to: 'beds', text: 'at night' },
+        ],
+      },
+    ],
+  }),
+);

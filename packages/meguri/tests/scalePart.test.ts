@@ -140,10 +140,12 @@ describe('a color from the screen', () => {
   test('the fill of the chosen shape becomes it', async () => {
     using _ = withDropper(() => Promise.resolve({ sRGBHex: '#123456' }));
     const { now } = await opened('fillColor=#ff0000;');
-    // happy-dom has no popovers, so this says that it opened
-    const opens = Object.assign(new Event('beforetoggle'), { newState: 'open' });
-    one('[popover][aria-label="Fill"]').dispatchEvent(opens);
-    await waitFor(() => has('Pick from the screen'));
+    // happy-dom has no popovers, so this says that it opened. It is heard from an effect of the panel on
+    await waitFor(() => {
+      const opens = Object.assign(new Event('beforetoggle'), { newState: 'open' });
+      one('[popover][aria-label="Fill"]').dispatchEvent(opens);
+      return has('Pick from the screen');
+    });
     await click('Pick from the screen');
     await waitFor(() => shape(now(), 'a').look.fill === '#123456');
   });

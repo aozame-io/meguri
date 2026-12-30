@@ -14,8 +14,10 @@ import { fontRules } from './webFonts';
 
 export type HtmlOptions = Pick<
   SvgOptions,
-  'margin' | 'grid' | 'theme' | 'embed' | 'measure' | 'formulas' | 'screens' | 'moves'
+  'margin' | 'grid' | 'embed' | 'measure' | 'formulas' | 'screens' | 'moves'
 > & {
+  /** Left out, the theme of whoever reads it. */
+  readonly theme?: 'light' | 'dark' | 'auto' | undefined;
   /** What the tab of the browser says. Left out, the name of the first page. */
   readonly title?: string | undefined;
   /** The address of the list that this page is from. It gets a link to it, as an installed app has no way back of its own. */

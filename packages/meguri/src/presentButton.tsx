@@ -23,7 +23,13 @@ export function PresentButton({ stage, words, screens }: PresentButtonProps) {
         className={bar['try']}
         aria-label={words.present}
         title={words.present}
-        onClick={() => setBegan(presented(stage, screens))}
+        onClick={() => {
+          const { editor } = stage;
+          // A diagram among the slides is no part of the talk by itself
+          const first = editor.diagram().pages.find(({ slide }) => slide !== undefined);
+          const isOnSlide = editor.page().slide !== undefined;
+          setBegan(presented(stage, screens, isOnSlide ? undefined : first?.id));
+        }}
       >
         <PlayIcon />
         {words.presentShort}

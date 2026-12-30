@@ -55,6 +55,8 @@ export const PROPS_JA: Words = {
     '図の中に本物の画面を出します。データに `screen` がある図形について、そのページの `<iframe>` など、見せるものを作って返します。ダブルクリックか Enter で画面の中を操作でき、画面の外を押すと終わります。名前はファイルから来るので、アプリが持つ一覧と照らし合わせてください。',
   'The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.':
     'パネルの「画面」の欄で選べる画面の一覧。`name` は `screens` に渡る名前です。省くと、画面の名前は図形のデータに書きます。',
+  'The folder that documents of the drawing are saved in, and renewed in later without choosing them. Left out, they are downloads.':
+    '図から作った文書を保存するフォルダー。次からは文書を選び直さずに、そこで新しくできます。省くとダウンロードになります。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
@@ -129,6 +131,8 @@ export const PROPS_ZH: Words = {
     '在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。',
   'The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.':
     '面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。',
+  'The folder that documents of the drawing are saved in, and renewed in later without choosing them. Left out, they are downloads.':
+    '保存由图生成的文档的文件夹。以后无需重新选择文档即可在其中更新。省略时以下载方式提供。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':

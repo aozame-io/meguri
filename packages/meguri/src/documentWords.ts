@@ -50,6 +50,16 @@ export type DocumentWords = {
   toDocumentKept: (titles: string) => string;
   toDocumentGone: (titles: string) => string;
   toDocumentOther: (file: string) => string;
+  /** In a folder that is open. */
+  toDocumentFolderHint: string;
+  toDocumentPlace: (way: string) => string;
+  toDocumentFound: (way: string) => string;
+  toDocumentPut: string;
+  toDocumentDone: (way: string) => string;
+  toDocumentBusy: (way: string) => string;
+  toDocumentClosed: string;
+  toDocumentNotPut: string;
+  toDocumentInWay: (way: string) => string;
 };
 
 export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>> = {
@@ -107,6 +117,20 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     toDocumentGone: (titles) =>
       `Not in the drawing any more, but somebody wrote about it: ${titles}. Delete it if nobody needs it.`,
     toDocumentOther: (file) => `“${file}” was not made of a drawing here, so it cannot be renewed.`,
+    toDocumentFolderHint:
+      'Write between the parts as you like. When the drawing has changed, open this window again and save: only what was made of the drawing is made anew.',
+    toDocumentPlace: (way) => `It is saved as “${way}”.`,
+    toDocumentFound: (way) =>
+      `“${way}” as it will be with the drawing of now. What you wrote in it is still there.`,
+    toDocumentPut: 'Save to the folder',
+    toDocumentDone: (way) => `Saved: “${way}”`,
+    toDocumentBusy: (way) =>
+      `The app has changes to “${way}” that are not saved. Open it and save them first, so that none of your words are lost.`,
+    toDocumentClosed: 'The folder may not be read, so the document is a download.',
+    toDocumentNotPut:
+      'The document could not be saved. The browser may not write into the folder, or the file is open elsewhere.',
+    toDocumentInWay: (way) =>
+      `Another file is there as “${way}” by now. It stays as it is. Open this window again.`,
   },
   ja: {
     asDocument: '文章全体を直す',
@@ -163,6 +187,20 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
       `いまの図にはありませんが、文章が書かれているので残しました: ${titles}。要らなければ消してください。`,
     toDocumentOther: (file) =>
       `「${file}」はここで図から作った文書ではないので、新しくできません。`,
+    toDocumentFolderHint:
+      '間に文章を自由に書き足せます。図を直したら、もう一度この窓を開いて保存すると、図から作った所だけが新しくなります。',
+    toDocumentPlace: (way) => `「${way}」に保存します。`,
+    toDocumentFound: (way) =>
+      `「${way}」を今の図に合わせると、こうなります。書き足した文章はそのままです。`,
+    toDocumentPut: 'フォルダーに保存',
+    toDocumentDone: (way) => `保存しました: 「${way}」`,
+    toDocumentBusy: (way) =>
+      `「${way}」に、まだ保存していない変更があります。書いた文章が消えないように、先にその文書を開いて保存してください。`,
+    toDocumentClosed: 'フォルダーを読めないので、文書はダウンロードになります。',
+    toDocumentNotPut:
+      '文書を保存できませんでした。フォルダーへの書き込みが許可されていないか、ほかで開いている可能性があります。',
+    toDocumentInWay: (way) =>
+      `「${way}」に別のファイルができていたので、そのまま残しました。この窓を開き直してください。`,
   },
   zh: {
     asDocument: '编辑整个文档',
@@ -217,5 +255,16 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     toDocumentGone: (titles) =>
       `当前的图中已没有，但因为有人写过文字而保留：${titles}。不需要时请删除。`,
     toDocumentOther: (file) => `“${file}”不是在这里用图生成的文档，无法更新。`,
+    toDocumentFolderHint:
+      '可以在各部分之间自由书写。修改图之后，再次打开此窗口并保存，只有由图生成的部分会更新。',
+    toDocumentPlace: (way) => `将保存为“${way}”。`,
+    toDocumentFound: (way) => `“${way}”按当前的图更新后如下，您写的文字保持不变。`,
+    toDocumentPut: '保存到文件夹',
+    toDocumentDone: (way) => `已保存：“${way}”`,
+    toDocumentBusy: (way) =>
+      `“${way}”中有尚未保存的更改。为避免丢失您写的文字，请先打开该文档并保存。`,
+    toDocumentClosed: '无法读取文件夹，因此文档将以下载方式提供。',
+    toDocumentNotPut: '无法保存文档。可能不允许写入该文件夹，或文件正在其他地方打开。',
+    toDocumentInWay: (way) => `“${way}”处已有其他文件，已原样保留。请重新打开此窗口。`,
   },
 };

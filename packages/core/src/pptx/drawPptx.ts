@@ -4,6 +4,7 @@
  */
 import type { Formulas } from '../draw/formulas';
 import type { Painter } from '../draw/png';
+import { isShowing } from '../draw/showing';
 import { lettersHere, type Measure } from '../draw/text';
 import type { Diagram } from '../model';
 import { SLIDE_SIZES, type Slide } from '../slide';
@@ -48,8 +49,21 @@ function sizeOf({ pages }: Diagram): Slide {
 const KIND = 'application/vnd.openxmlformats-officedocument.presentationml';
 const CHART_TYPE = 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml';
 const slideName = (at: number): string => `slide${String(at + 1)}.xml`;
+/** A diagram that a slide shows is in the file already, on that slide. */
+function withoutSources(diagram: Diagram): Diagram {
+  const shown = new Set(
+    diagram.pages.flatMap(({ slide, things }) =>
+      slide === undefined ? [] : things.flatMap((thing) => (isShowing(thing) ? [thing.shows] : [])),
+    ),
+  );
+  if (shown.size === 0) return diagram;
+  const pages = diagram.pages.filter(({ id, slide }) => slide !== undefined || !shown.has(id));
+  return { ...diagram, pages };
+}
+
 /** The drawing as a `.pptx` file. A page that is no slide is put in the middle of one. */
-export async function drawPptx(diagram: Diagram, options: PptxOptions = {}): Promise<Blob> {
+export async function drawPptx(whole: Diagram, options: PptxOptions = {}): Promise<Blob> {
+  const diagram = withoutSources(whole);
   const { names = NAMES, formulas, painter } = options;
   const measure = options.measure ?? lettersHere();
   const { styles, pages } = diagram;

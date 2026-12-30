@@ -8,7 +8,8 @@ import type { Scope, Scribed } from '../written/scribe';
 import type { Home } from '../written/things';
 
 /** A text that begins so is one of them. An arrow behind the name makes it a line of a plain list. */
-const NAMES = 'pie|journey|timeline|quadrantChart|xychart(?:-beta)?|kanban';
+const NAMES =
+  'pie|journey|timeline|quadrantChart|xychart(?:-beta)?|kanban|gitGraph|architecture(?:-beta)?|block(?:-beta)?|requirementDiagram|sankey(?:-beta)?';
 const BEGINS = String.raw`(?:${NAMES})(?![\w-])(?![^\S\n]*-+>)`;
 const BEGIN = new RegExp(`^${BEGINS}`, 'iu');
 const SOMEWHERE = new RegExp(String.raw`^[^\S\n]*${BEGINS}`, 'imu');

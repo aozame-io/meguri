@@ -12,6 +12,7 @@ export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export { type CutFonts, cutFonts } from './cutting/cutting';
 export { type Font, guessed, type Measure } from './draw/text';
 export { fontFamily, type FontFile, fontFrom, fontTable, withFonts } from './fontFile';
+export { drawReact, type ReactOptions } from './draw/react';
 export { drawHtml, type HtmlOptions } from './draw/html';
 export { buildSite } from './site/build';
 export type { Site, SiteOptions } from './site/site';

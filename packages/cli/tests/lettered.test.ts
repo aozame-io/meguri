@@ -30,3 +30,11 @@ test('the fonts that come with the tool are read', async () => {
   expect([plain.family, japanese.family]).toEqual(['Arimo', 'Noto Sans JP']);
   expect([plain.has('A'), plain.has('漢'), japanese.has('漢')]).toEqual([true, false, true]);
 });
+
+test('a page that is shown on another one has its letters too', async () => {
+  const inner = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10"><text font-family="Arial">在庫</text></svg>`;
+  const image = `<image x="1" width="9" height="9" href="data:image/svg+xml,${encodeURIComponent(inner)}"/>`;
+  const { drawn } = await lettered(`<svg xmlns="http://www.w3.org/2000/svg">${image}</svg>`);
+  expect(drawn).toContain('<svg x="1" width="9" height="9" viewBox="0 0 10 10">');
+  expect(drawn).toContain('<tspan font-family="Noto Sans JP">在庫</tspan>');
+});

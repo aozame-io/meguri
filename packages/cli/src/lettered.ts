@@ -60,13 +60,36 @@ function broughtIn(svg: string): ReadonlyMap<string, Font> {
   );
 }
 
+const PICTURE =
+  /<image(?<rest>[^>]*?) href="data:image\/svg\+xml,(?<text>[^"]*)"(?<more>[^>]*)\/>/gu;
+/** How `drawSvg` begins: such a picture is a page of the drawing, and has no styles of its own. */
+const OURS = /^<svg xmlns="[^"]*" width="[^"]*" height="[^"]*" (?<box>viewBox="[^"]*")[^>]*>/u;
+/** Pages that are shown on others as part of the file itself: Resvg has no fonts for a picture in a picture. */
+function unpacked(svg: string): string {
+  let count = 0;
+  return svg.replaceAll(PICTURE, (tag, rest: string, text: string, more: string) => {
+    const inner = decodeURIComponent(text);
+    const begin = OURS.exec(inner);
+    if (begin === null || inner.replaceAll(FACE, '').includes('<style>.')) return tag;
+    count += 1;
+    // Two pages may both have an id for a gradient
+    const own = inner.replaceAll(
+      /(?<before> id="|url\(#|href="#)(?=[^")])/gu,
+      `$<before>in${String(count)}-`,
+    );
+    const box = begin.groups?.['box'] ?? '';
+    return `<svg${rest}${more} ${box}>${unpacked(own.slice(own.indexOf('>') + 1))}`;
+  });
+}
+
 export type Lettered = {
   readonly drawn: string;
   readonly files: readonly Uint8Array[];
   /** Letters that no font here has. The picture shows empty boxes for them. */
   readonly missing: readonly string[];
 };
-export async function lettered(svg: string): Promise<Lettered> {
+export async function lettered(whole: string): Promise<Lettered> {
+  const svg = unpacked(whole);
   const brought = broughtIn(svg);
   const parts = partsOf(svg.replaceAll(FACE, ''));
   const texts = parts.flatMap(({ text, families }) =>

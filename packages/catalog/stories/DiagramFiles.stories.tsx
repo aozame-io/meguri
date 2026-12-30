@@ -15,7 +15,7 @@ import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
 import { markdown, mdx } from './sampleMarkdown';
-import { boards } from './sampleMoreMermaid';
+import { boards, graphs } from './sampleMoreMermaid';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
@@ -35,6 +35,11 @@ type Story = StoryObj<DiagramEditorProps>;
 /** “Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded: its size, its margin, and what is behind it. */
 export const PictureWithSettings: Story = {
   play: inEnglish(plays.makePicture),
+};
+
+/** An SVG can go by the screen of whoever opens it. The window shows both that it can become, and copies its code. The settings that few need are folded away. */
+export const SvgForEveryScreen: Story = {
+  play: inEnglish(plays.makeLiveSvg),
 };
 
 /** Screens can be exported as “HTML/CSS/JS”: a page of the web on which a press goes on to the next one, with code to build on. It works in the window already. */
@@ -141,6 +146,11 @@ export const FromC4: Story = {
 /** Charts and boards of Mermaid: a pie, an XY chart, a quadrant chart, a timeline, a user journey and a Kanban board. Each follows its text, and the text follows what is changed there: a point that is dragged gets other numbers, and a card in another column belongs to that one. */
 export const FromChartsAndBoards: Story = {
   args: { label: 'A year in the greenhouse', defaultDiagram: boards },
+};
+
+/** Mermaid diagrams whose text says where all stands: a git graph, an architecture, blocks, requirements and a Sankey diagram. Write on them, draw a line or drag a block, and the text says so. How wide a flow is comes from its number. */
+export const FromGraphs: Story = {
+  args: { label: 'Building a greenhouse', defaultDiagram: graphs },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */
