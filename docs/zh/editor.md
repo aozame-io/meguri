@@ -119,6 +119,8 @@ PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，从 `@
 
 打开含有 `CREATE TABLE` 的 SQL 文件（`.sql`）会得到[数据库的表](#从文本生成图)，并同样保留原来的 SQL。
 
+[Drizzle](https://orm.drizzle.team) 的 schema（`.ts`）也会变成[同样的表](#从文本生成图)。图中保留原来的代码，但只读取：在图上的修改不会写回代码。
+
 在代码中，只含一段文本的图可以写回该文本；文本在别处更改后，图也可以随之更新：
 
 ```ts nocheck
@@ -130,7 +132,7 @@ withTold(diagram, newSql);
 ```
 
 `writeTold` 返回原来的文本，只有在图中更改的部分不同。使用 `withTold` 时，仍然存在的内容保持位置和外观。
-如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。
+如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。`withTold` 也接受 Drizzle 的 schema，因此代码更改后，图可以随之更新。
 
 “文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
 
@@ -339,6 +341,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 - [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图、ER 图、时序图、思维导图、甘特图或 C4 图
 - [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列。也可以读取 C4 模型（`Person`、`Container`、`Rel` 等）和旧写法的活动图（`(*) --> "步骤"`），以及思维导图（`@startmindmap`）、工作分解图（`@startwbs`）、甘特图（`@startgantt`）和数据（`@startjson`、`@startyaml`）
 - SQL 的 `CREATE TABLE`，以及之后的外键和注释，例如 PostgreSQL 或 MySQL 的转储文件。每个表变成列出各列的[数据库表](#数据库表)，每个外键变成连接两列的线
+- [Drizzle](https://orm.drizzle.team) 的 schema（TypeScript），支持 PostgreSQL、MySQL 和 SQLite。它同样变成表，`/** … */` 成为说明。代码只读取，不会运行，因此只有程序运行时才知道的值不会放入图中。schema 分成多个文件时，请依次粘贴在一起。没有 `references` 时，根据 `relations` 画线
 - 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
 - 带缩进的列表。缩进的行与上面的行相连；写成 `a -> b` 或 `a -> 线上的文字 -> b` 会用线连接两者
 
@@ -1259,9 +1262,11 @@ FK, NN  user_id: bigint = 0  (who ordered)
 
 没有选中任何内容时，格式面板的“此页面的表”会按名称列出所有表，不必在图中寻找，点按即可修改。其下的“检查表”会列出可能需要确认的地方：没有主键的表、没有连线的外键、类型与所引用的列不同的列等。点按即可转到该处。
 
-“文件”菜单中的“将表导出为 SQL…”可以把页面上的表导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。如需列出各表各列的文档，请[用图生成文档](#用图生成文档)。某个数据库没有的类型会换成它在那里的名称。索引会重新命名。
+“文件”菜单中的“导出表（SQL、Drizzle）…”可以把页面上的表导出为 PostgreSQL、MySQL 或 SQLite 的 SQL 或 Drizzle 的 schema。如需列出各表各列的文档，请[用图生成文档](#用图生成文档)。某个数据库没有的类型会换成它在那里的名称。索引会重新命名。
 
-图中不能包含数据库的全部内容。插入的 SQL 中有 `CHECK`、视图、触发器，或除列以外还带有条件、表达式、降序等的索引时，会有一个窗口说明哪些内容没有放入图中以及各有多少；选中整个图时，格式面板中也会显示。`ENGINE` 等存储设置和 `INSERT` 的数据行会直接省略，不作提示。
+Drizzle 的 schema 在 0.45 和 1.0 版本中都能使用。两个版本中 `relations` 的写法不同，因此不会导出。Drizzle 没有对应函数的类型会写成 `customType`；对于 SQLite，类型会变成 Drizzle 在那里提供的五种之一。
+
+图中不能包含数据库的全部内容。插入的 SQL 中有 `CHECK`、视图、触发器，或除列以外还带有条件、表达式、降序等的索引时（Drizzle 的 schema 也一样），会有一个窗口说明哪些内容没有放入图中以及各有多少；选中整个图时，格式面板中也会显示。`ENGINE` 等存储设置和 `INSERT` 的数据行会直接省略，不作提示。
 
 在代码中可以使用 `writeSql`。它也能在服务器上运行；页面上没有这样的表时，会抛出 `DiagramError`。
 

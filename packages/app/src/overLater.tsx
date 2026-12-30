@@ -5,6 +5,7 @@ import { useEffect, useState } from '#jsx';
 
 import type { FilesView, FilesViewProps } from './filesView';
 import type { HistoryView, HistoryViewProps } from './historyView';
+import type { ProjectView, ProjectViewProps } from './projectView';
 
 function useOver<T>(load: () => Promise<T>): T | undefined {
   const [parts, setParts] = useState<{ loaded: T } | undefined>(undefined);
@@ -35,6 +36,10 @@ const loadFiles = async (): Promise<{ View: typeof FilesView }> => {
   const { FilesView: View } = await import('./filesView');
   return { View };
 };
+const loadProject = async (): Promise<{ View: typeof ProjectView }> => {
+  const { ProjectView: View } = await import('./projectView');
+  return { View };
+};
 
 /** The earlier states of the drawing. */
 export function History(props: HistoryViewProps) {
@@ -44,5 +49,10 @@ export function History(props: HistoryViewProps) {
 /** All files of a folder, or one file by itself. */
 export function Files(props: FilesViewProps) {
   const parts = useOver(loadFiles);
+  return parts === undefined ? null : <parts.View {...props} />;
+}
+/** The documents of a project in the folder, and how far it is. */
+export function Project(props: ProjectViewProps) {
+  const parts = useOver(loadProject);
   return parts === undefined ? null : <parts.View {...props} />;
 }

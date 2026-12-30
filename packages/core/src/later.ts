@@ -11,6 +11,7 @@ export {
   isDrawnDocument,
   type DocumentKind,
 } from './documents/document';
+export { drizzleOf } from './drizzle/write';
 export { drawExports } from './draw/exports';
 export { drawHtml } from './draw/html';
 export { drawGif } from './draw/moving';

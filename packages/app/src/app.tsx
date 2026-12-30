@@ -17,7 +17,7 @@ import { handOn } from './handOn';
 import { HeadEnd, HeadStart, type HeadProps } from './head';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { LinkDialog } from './linkDialog';
-import { Files, History } from './overLater';
+import { Files, History, Project } from './overLater';
 import { platform } from './platform';
 import type { Session } from './sessionState';
 import type { Shelf } from './shelf';
@@ -77,7 +77,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
   const { over } = state;
   /** What lies over it takes the whole window. */
-  const isCovered = over === 'history' || over === 'files';
+  const isCovered = over === 'history' || over === 'files' || over === 'project';
   /** It is still as it came with a link. */
   const isLinked = state.fromLink && current === undefined;
   /** Nobody else keeps it. */
@@ -211,6 +211,14 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
         </div>
         {over === 'history' ? (
           <History language={language} name={words.history} session={session} title={title} />
+        ) : null}
+        {over === 'project' && ofFolder.folder !== undefined ? (
+          <Project
+            language={language}
+            title={words.project}
+            folder={ofFolder.folder.handle}
+            session={session}
+          />
         ) : null}
         {over === 'files' ? (
           <Files

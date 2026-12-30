@@ -29,6 +29,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/aws-icons": "workspace:*",
+        "@meguri-dev/project": "workspace:*",
         "@najimu/icons": "0.2.1-alpha.3",
         "@najimu/theme": "0.2.1-alpha.3",
         "@najimu/ui": "0.2.1-alpha.3",
@@ -72,6 +73,8 @@
         "@meguri-dev/app": "workspace:*",
         "@meguri-dev/aws-icons": "workspace:*",
         "@meguri-dev/core": "workspace:*",
+        "@meguri-dev/project": "workspace:*",
+        "@okeru/pwa": "0.1.1",
         "@resvg/resvg-wasm": "2.6.2",
         "@types/subset-font": "2.3.0",
         "subset-font": "2.10.0",
@@ -122,6 +125,10 @@
         "preact": "11.3.0",
         "valibot": "1.6.0",
       },
+    },
+    "packages/project": {
+      "name": "@meguri-dev/project",
+      "version": "0.0.0",
     },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
@@ -214,6 +221,8 @@
     "@meguri-dev/demo": ["@meguri-dev/demo@workspace:packages/demo"],
 
     "@meguri-dev/page": ["@meguri-dev/page@workspace:packages/page"],
+
+    "@meguri-dev/project": ["@meguri-dev/project@workspace:packages/project"],
 
     "@meguri-dev/site": ["@meguri-dev/site@workspace:site"],
 
