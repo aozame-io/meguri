@@ -1,4 +1,5 @@
 /** Lines of a text with tabs below each other: a table, whose cells begin below each other. */
+import { mark, tidy, type Mark } from '../canvas/marks';
 import type { RichText, TextLook } from '../model';
 import { CELL_BREAK, joined, sliced } from '../runs';
 import { isTab, type Piece, type TextLine } from './textLines';
@@ -144,4 +145,18 @@ export function inColumns(
   });
   settle();
   return out;
+}
+
+/** The lines around the cells of a line. */
+export function gridMarks({ grid, height }: TextLine, left: number, top: number): Mark[] {
+  if (grid === undefined) return [];
+  const at = grid.at.map((x) => String(tidy(left + x)));
+  const [first = '', last = ''] = [at[0], at.at(-1)];
+  const [y, end] = [String(tidy(top)), String(tidy(top + height))];
+  const d = [
+    ...at.map((x) => `M${x} ${y}V${end}`),
+    ...(grid.isFirst ? [`M${first} ${y}H${last}`] : []),
+    ...(grid.isLast ? [`M${first} ${end}H${last}`] : []),
+  ].join('');
+  return [mark('path', { d, fill: 'none', stroke: grid.color, 'stroke-width': 1 })];
 }

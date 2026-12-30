@@ -250,9 +250,17 @@ describe('the place of the text', () => {
     }, Promise.resolve([]));
     expect(new Set(seen).size).toBe(9);
   });
+  test('down and to the left, which the file says as others do', async () => {
+    const editor = await start('whiteSpace=wrap;');
+    await change('Text', 'Direction', 'vertical-rl');
+    const { textLook } = await again(editor.now());
+    expect(textLook.direction).toBe('vertical-rl');
+    await change('Text', 'Direction', 'across');
+    expect(shape(editor.now(), 's0').textLook.direction).toBeUndefined();
+  });
   test('upwards, without breaks, and with colors behind and around', async () => {
     const editor = await start('whiteSpace=wrap;');
-    await check('Text', 'Write upwards');
+    await change('Text', 'Direction', 'up');
     await check('Text', 'Break long lines');
     await check('Text', 'Behind the text');
     await check('Text', 'Frame of the text');

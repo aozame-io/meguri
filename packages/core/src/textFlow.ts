@@ -4,7 +4,11 @@ export type LetterCase = (typeof LETTER_CASES)[number];
 /** What the line under the letters looks like, if it is not a plain one. */
 export const UNDERLINES = ['double', 'dotted', 'dashed', 'wavy'] as const;
 export const LONG_TEXTS = ['shrink', 'cut'] as const;
+/** The words of `writing-mode` and `direction` in CSS. Vertical lines begin at the right with `vertical-rl`. */
+export const DIRECTIONS = ['vertical-rl', 'vertical-lr', 'rtl'] as const;
 export type TextFlow = {
+  /** Which way it is written, if not from the left to the right. */
+  readonly direction?: (typeof DIRECTIONS)[number] | undefined;
   /** Its lines reach from one edge to the other, but for the last of each paragraph. */
   readonly justified?: boolean | undefined;
   /** How the letters are shown; they stay as they were typed. */
@@ -34,6 +38,8 @@ export type TextFlow = {
   /** With `cut`, no more lines than these, even when there is room. */
   readonly maxLines?: number | undefined;
 };
+export const isVertical = ({ direction }: TextFlow): boolean =>
+  direction === 'vertical-rl' || direction === 'vertical-lr';
 /** All of it as usual, for one text to look as another does. */
 /** What a style of a text says of it too. */
 export type StyledFlow = Pick<
@@ -50,6 +56,7 @@ export type StyledFlow = Pick<
   | 'axes'
 >;
 export const PLAIN_FLOW: Record<keyof TextFlow, undefined> = {
+  direction: undefined,
   justified: undefined,
   letterCase: undefined,
   underlineAs: undefined,
@@ -84,12 +91,14 @@ export const FLOW_LENGTHS = [
 ] as const;
 /** Without what is as usual, so that a text that was changed back is the same as before. */
 export function soundFlow(flow: TextFlow): TextFlow {
-  const { justified, letterCase, underlineAs, paragraphGap = 0, long, maxLines = 0 } = flow;
+  const { direction, justified, letterCase, underlineAs } = flow;
+  const { paragraphGap = 0, long, maxLines = 0 } = flow;
   const { weight = 400, firstIndent = 0, evened, trimmed } = flow;
   const { underlineThick = 0, underlineBelow, underlineColor } = flow;
   const [letterForms, axes] = [soundForms(flow.letterForms), soundAxes(flow.axes)];
   const lines = Math.floor(maxLines);
   return {
+    ...(direction === undefined ? {} : { direction }),
     ...(justified === true ? { justified } : {}),
     ...(letterCase === undefined ? {} : { letterCase }),
     ...(underlineAs === undefined ? {} : { underlineAs }),
