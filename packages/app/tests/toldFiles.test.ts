@@ -125,3 +125,14 @@ test('a design for DynamoDB is saved as the text it was', async () => {
   await session.save();
   expect(file.text).toBe(text.replace('name: S', 'title: S'));
 });
+
+test('a design for MongoDB belongs to its drawing as well', async () => {
+  const text =
+    'mongodb\n\nreads All\n  one: users by name\n\ncollection users\n  _id: objectId\n  name: string\n  index name\n';
+  file = fakeFile('app.mongo', text);
+  await launch();
+  expect(session.state()).toMatchObject({ inFile: true, name: 'app.mongo', edited: false });
+  session.edit(renamed(session.state().opened, 'name: string', 'name: string (required)'));
+  await session.save();
+  expect(file.text).toBe(text.replace('name: string', 'name: string (required)'));
+});

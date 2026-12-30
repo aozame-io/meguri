@@ -6,6 +6,7 @@ import { NO_THING } from '../brands';
 import { grow, holdsBox, overlaps, type Box } from '../canvas/geometry';
 import { problemsIn } from '../database/checks';
 import { databaseOf } from '../database/tables';
+import { designProblemsIn } from '../designs/later';
 import { GIVE, standing } from '../draw/crossing';
 import { faultsIn } from '../draw/legible';
 import { sceneOf, type Scene } from '../draw/scene';
@@ -13,9 +14,6 @@ import { guessed, measureOn } from '../draw/text';
 import { heightOf } from '../draw/textLines';
 import { linesInRoom, roomIn } from '../draw/textRoom';
 import { linesMet } from '../draw/ways';
-import type { DynamoProblem } from '../dynamo/checks';
-import { hasDynamo } from '../dynamo/known';
-import { dynamoHere } from '../dynamo/later';
 import { DiagramError } from '../file/error';
 import { readDiagram } from '../file/open';
 import { isOwn, parseJson, readOwn } from '../file/ownRead';
@@ -206,36 +204,9 @@ const DATABASE: Readonly<Record<ReturnType<typeof problemsIn>[number]['kind'], s
   crowd: 'many to many needs a table in between',
 };
 
-const DYNAMO: Readonly<Record<DynamoProblem['kind'], string>> = {
-  unread: 'this row of the design for DynamoDB cannot be read',
-  badName:
-    'DynamoDB takes 3 to 255 letters, digits, “_”, “-” and “.” as the name of a table or an index',
-  sameName: 'another one has this name',
-  noKey: 'the table has no row for its key, such as “key: PK, SK”',
-  keyParts:
-    'a key has one partition key and up to one sort key, and in a global index up to four of each. A local index needs a sort key',
-  tooMany: 'a table has up to 20 global indexes, unless AWS allows more, and up to 5 local ones',
-  localKey: 'a local index has the partition key of its table, and that table needs a sort key',
-  keyType: 'a key can only be a text (S), a number (N) or bytes (B)',
-  noTable: 'no table has this item. With several tables its title says which: “Order in Shop”',
-  noKeyValue: 'the item has no value for this key of its table',
-  sameKey: 'both have the same key, so that one writes over the other',
-  onePartition:
-    'all items of this kind have the same partition key, which takes only so many requests in a second',
-  noItem: 'there is no item with this name',
-  noField: 'the item has no such attribute',
-  scan: 'no key and no index finds this: DynamoDB would read the whole table',
-  numberInText:
-    'this number stands in a text key and is read in order: write it with zeros before it, or 10 comes before 9',
-  filter: 'the keys do not say this, so DynamoDB reads more than it gives back',
-  others: 'items of another kind are read with it',
-  order: 'the index does not have them in this order',
-  partial: 'the index does not have all attributes, so each item has to be read again',
-};
 function checkDesign(page: Page, say: Say): void {
-  const dynamo = hasDynamo(page) ? dynamoHere() : undefined;
-  dynamo?.dynamoProblemsIn(dynamo.designIn(page)).forEach(({ kind, id, names }) => {
-    say('look', [id], `${names.join(', ')}: ${DYNAMO[kind]}`);
+  designProblemsIn(page).forEach(({ id, names, said }) => {
+    say('look', [id], `${names.join(', ')}: ${said}`);
   });
 }
 

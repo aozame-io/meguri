@@ -1,8 +1,8 @@
 /** The Mermaid text of things on a page: the one that they were made of, with all that was changed in the drawing. */
 import { NO_THING, type ThingId } from '../brands';
+import { isDesign } from '../designs/known';
+import { designScribe } from '../designs/later';
 import { drizzleHere } from '../drizzle/later';
-import { isDesign } from '../dynamo/known';
-import { dynamoHere } from '../dynamo/later';
 import type { Thing } from '../model';
 import { isLate, isOneWay, isPlotted, lateScribed } from '../more/later';
 import { familyOf, type Family } from '../shapes/place';
@@ -71,7 +71,7 @@ export type OwnScribe = (
 const scribedSchema: OwnScribe = (text, scope, old, read) =>
   scribedTables(text, scope, old, read, drizzleHere());
 const ownScribe = (text: string): OwnScribe | undefined => {
-  if (isDesign(text)) return dynamoHere()?.scribedDesign;
+  if (isDesign(text)) return designScribe(text);
   if (tellsTables(text)) return scribedTables;
   return writesDrizzle(text) ? scribedSchema : undefined;
 };

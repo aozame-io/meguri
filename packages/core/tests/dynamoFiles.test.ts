@@ -1,7 +1,8 @@
 /** Designs for DynamoDB in files: the lines that belong to them, the text beside the drawing, and the JSON of AWS. */
 import { expect, test } from 'bun:test';
 
-import { designIn } from '../src/dynamo/cards';
+import { cardsIn } from '../src/designs/cards';
+import { dynamoDesign, dynamoSpeech } from '../src/dynamo/speech';
 import { cloudFormationOf, createTableOf } from '../src/dynamo/write';
 import {
   databaseOf,
@@ -11,6 +12,7 @@ import {
   writeDiagram,
   writeTold,
   type Line,
+  type Page,
   type Thing,
 } from '../src/index';
 import { rawIn } from '../src/loose';
@@ -19,6 +21,7 @@ import { pageOf, SHOP } from './dynamoShop';
 import { thingId } from './ids';
 import { open } from './toldEditor';
 
+const designIn = (page: Page) => dynamoDesign(cardsIn(page, dynamoSpeech));
 const answerLines = ({ things }: { things: readonly Thing[] }): Line[] =>
   things.filter(
     (thing): thing is Line => thing.means?.as === 'dynamoAnswer' && thing.kind === 'line',

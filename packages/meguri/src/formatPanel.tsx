@@ -5,7 +5,7 @@ import {
   canPaint,
   CELL,
   fromCatalog,
-  hasDynamo,
+  designsOn,
   isByRule,
   lookSeen,
 } from '@meguri-dev/core/internal';
@@ -73,7 +73,7 @@ import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 import { WebFontsPart } from './webFontsPart';
 
-const DynamoPart = later(() => import('./dynamoPart'));
+const DesignPart = later(() => import('./designPart'));
 
 export type FormatPanelProps = PanelProps & {
   commands: Commands;
@@ -104,7 +104,9 @@ export function FormatPanel({
   forms,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
-  const isDynamo = hasDynamo(editor.page());
+  const designs = designsOn(editor.page()).map((name) => (
+    <DesignPart key={name} name={name} editor={editor} commands={commands} words={words} />
+  ));
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');
   const first = shape ?? line;
@@ -116,7 +118,7 @@ export function FormatPanel({
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
-        {isDynamo ? <DynamoPart editor={editor} commands={commands} words={words} /> : null}
+        {designs}
         <PagePart editor={editor} words={words} math={math} />
         <LoosePart editor={editor} commands={commands} words={words} />
         <FaintPart editor={editor} commands={commands} words={words} />
@@ -164,7 +166,7 @@ export function FormatPanel({
         />
       )}
       <EnterPart commands={commands} words={words} />
-      {isDynamo ? <DynamoPart editor={editor} commands={commands} words={words} /> : null}
+      {designs}
       <TablePart editor={editor} commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />

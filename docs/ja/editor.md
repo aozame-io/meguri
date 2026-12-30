@@ -378,7 +378,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## ひな形
 
-「ファイル」メニューの「ひな形から作る」には、描き始めるための図が 17 種類あります。すぐに試せるアプリの画面、業務などの流れ、ソフトウェアの構成や手順、マインドマップ・作業のボード・タイムラインといったアイデアと計画の図です。選んだひな形はページにある図の下に、エディターの言語で入ります。ひな形はふつうの図形と線でできているので、そのまま編集できます。[AWS のロゴ](#aws-のロゴ)があるアプリでは、よくある構成もここに並びます。何もないページには、同じ入り口がページの真ん中にも出ます。
+「ファイル」メニューの「ひな形から作る」には、描き始めるための図が 18 種類あります。すぐに試せるアプリの画面、業務などの流れ、ソフトウェアの構成や手順、マインドマップ・作業のボード・タイムラインといったアイデアと計画の図です。選んだひな形はページにある図の下に、エディターの言語で入ります。ひな形はふつうの図形と線でできているので、そのまま編集できます。[AWS のロゴ](#aws-のロゴ)があるアプリでは、よくある構成もここに並びます。何もないページには、同じ入り口がページの真ん中にも出ます。
 
 ひな形は「図形を探す」でも、「組織図」「マインドマップ」のように名前で見つかります。
 
@@ -390,6 +390,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 - [PlantUML](https://plantuml.com) の `@startuml` から `@enduml` まで。シーケンス図、クラス図、オブジェクト図、ER 図、ユースケース図、コンポーネント図、配置図、状態遷移図、アクティビティ図を読み取ります。アクティビティ図のスイムレーンは横に並びます。C4 モデル（`Person`、`Container`、`Rel` など）と、古い書き方のアクティビティ図（`(*) --> "手順"`）も読み取ります。マインドマップ（`@startmindmap`）、作業分解図（`@startwbs`）、ガントチャート（`@startgantt`）、データ（`@startjson`、`@startyaml`）も読み取ります
 - SQL の `CREATE TABLE`。PostgreSQL や MySQL のダンプのように、あとに続く外部キーとコメントも読み取ります。テーブルは列の並んだ[データベースのテーブル](#データベースのテーブル)になり、外部キーは列と列をつなぐ線になります
 - [DynamoDB の設計](#dynamodb-の設計)と、AWS のテーブルの JSON
+- [MongoDB の設計](#mongodb-の設計)と、コレクションの JSON
 - [Drizzle](https://orm.drizzle.team) のスキーマ（TypeScript）。PostgreSQL、MySQL、SQLite 向けを、SQL と同じようにテーブルにします。`/** … */` は説明になります。コードは読むだけで実行しないので、プログラムを動かさないと決まらない値は入りません。ファイルが分かれているときは、続けて貼り付けてください。`references` が無いときは、`relations` から線を引きます
 - カンマで区切った表（CSV）と、表計算ソフトからコピーした行。1 行が 1 つの図形になり、`name` 列の値を表示します。`name` 列がなければ最初の列を使います
 - 字下げのある一覧。下げた行は、その上の行につながります。`a -> b` や `a -> 線の文字 -> b` と書くと、2 つを線で結びます
@@ -1477,6 +1478,74 @@ item Order
 
 - 読めるのは JSON だけで、YAML は読めません。テンプレートからはテーブルだけを取り込みます。`!Sub` などの関数で作る名前は入りません。
 - 読み書きの回数や、データの大きさは見ていません。線が表すのは「そのキーで答えられるか」で、料金ではありません。
+
+## MongoDB の設計
+
+MongoDB の設計も「何を読みたいか」から始めます。[ひな形](#ひな形)の「MongoDB の設計」には、2 種類のカードがあります。アクセスパターンと、コレクションです。コレクションのカードには、項目、参照、索引を書きます。
+
+アクセスパターンごとに、答えられる索引へ線が出ます。線の文字は、MongoDB の `explain()` で出る言葉と同じです。
+
+- **青**: 索引で読める（`IXSCAN`）か、`_id` で読める
+- **オレンジ**: 余分な手間がかかる。`+ filter` は返すより多くのデータを調べ、`+ sort` は見つけたものをメモリーで並べ替える
+- **赤**: `COLLSCAN`。使える索引がなく、コレクション全体を読む
+
+灰色の線は、項目がどのコレクションを参照しているかを表します。何も選んでいないとき、書式パネルには、アクセスパターンごとの読み方と、確かめたほうがよい所が並びます。ほかの索引で足りる索引、配列が 2 つ入った索引、全体を読まないとたどれない `$lookup` などです。
+
+索引では、項目を書く順番が大事です。値が決まっている項目、並び順の項目、範囲の項目の順に書きます。
+
+設計はテキストでも書けます。「テキストから図を作る」に入れるか、`.mongo` で終わるファイルとして開きます。
+
+```text
+mongodb
+
+reads Access patterns
+  A customer by e-mail: customers by email
+  Orders of a customer: orders by customerId sorted orderedAt desc
+  An order with its customer: orders + customers by _id
+  Orders to send: orders by status sorted orderedAt
+
+collection customers
+  _id: objectId
+  email: string (required)
+  index email (unique)
+
+collection orders
+  _id: objectId
+  customerId: objectId -> customers (required)
+  status: string
+  orderedAt: date
+  lines: object[]
+  lines.quantity: int
+  index customerId, orderedAt desc
+```
+
+| 行                                       | 意味                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------- |
+| `orders by customerId, orderedAt..`      | 顧客と、時刻の範囲（`..`）で注文を探す                                 |
+| `sorted status, orderedAt desc`          | ほしい並び順                                                           |
+| `orders + customers by _id`              | 注文を探し、その顧客を `$lookup` でつなげる                            |
+| `email: string (required)`               | 項目と型。`string \| null` なら空でもよい                              |
+| `lines: object[]`、`lines.quantity: int` | 配列と、その中の項目                                                   |
+| `customerId: objectId -> customers`      | 顧客の `_id` が入る                                                    |
+| `index customerId, orderedAt desc`       | 索引。項目には `hashed`、`text`、`2dsphere` も付けられる               |
+| `(unique)`、`(sparse)`、`(expires 3600)` | 索引の最後に書く。`expires` は、日付から数えた秒数でドキュメントを消す |
+| `(partial)`                              | 一部のドキュメントだけの索引。アクセスパターンの答えには使わない       |
+
+「ファイル」メニューの「MongoDB の設計を書き出す…」では、`mongosh` のスクリプトか、Markdown の設計書にできます。スクリプトは、項目の型（`$jsonSchema`）と索引を付けてコレクションを作ります。meguri はデータベースにつながらないので、自分で実行してください。実行したあとは、型に合わないドキュメントを MongoDB が断ります。もうデータがあるときは、先に写しで試してください。
+
+逆に、`mongodump` の `.metadata.json` を開くと、設計になります。`mongosh` で次を実行した結果も開けます。
+
+```js nocheck
+EJSON.stringify(
+  db
+    .getCollectionInfos({ type: 'collection' })
+    .map((one) => ({ ...one, indexes: db.getCollection(one.name).getIndexes() })),
+);
+```
+
+- 検証の設定から読むのは、型だけです。参照とアクセスパターンはこれらのファイルにないので、自分で足してください。検証の設定がないコレクションは、`_id` と索引だけになります。
+- データの量や、読む回数は見ていません。MongoDB はそれも考えて索引を選ぶので、データベースができたら `explain()` で確かめてください。
+- `text` と `2dsphere` の索引は、描くことと書き出すことはできますが、アクセスパターンの線はつながりません。
 
 ## 画像
 

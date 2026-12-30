@@ -2,6 +2,7 @@
  * A drawing that belongs to a text, such as a file of Mermaid or SQL. The text says what there is, and the drawing where
  * it is and how it looks: each can be changed, and the other one follows.
  */
+import { answered } from '../designs/later';
 import { lettersHere, type Measure } from '../draw/text';
 import { retold } from '../editor/retelling';
 import { gathered, scopeOf } from '../editor/tellingScope';
@@ -73,7 +74,7 @@ export function withTold(diagram: Diagram, text: string): Diagram {
   const { page, group } = teller;
   const withPage = (next: Page): Diagram => ({
     ...diagram,
-    pages: diagram.pages.map((one) => (one === page ? next : one)),
+    pages: diagram.pages.map((one) => (one === page ? answered(next) : one)),
   });
   if (!isScribed(teller.text))
     return teller.text === text ? diagram : withPage(retold(page, group, text, wayHere()));

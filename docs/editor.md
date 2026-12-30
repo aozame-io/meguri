@@ -489,7 +489,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## Templates
 
-“Insert a template” in the File menu has seventeen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
+“Insert a template” in the File menu has eighteen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
 ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
 there already, in the language of the editor, and is made of ordinary shapes and lines. With the [logos of AWS](#the-logos-of-aws), the
 common architectures are there too.
@@ -511,6 +511,7 @@ like any others from then on: they can be moved, written on and joined. The text
 - `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
   becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
 - a [design for DynamoDB](#designs-for-dynamodb), or the JSON of its tables from AWS
+- a [design for MongoDB](#designs-for-mongodb), or the JSON of its collections
 - a schema of [Drizzle](https://orm.drizzle.team) for PostgreSQL, MySQL or SQLite, in TypeScript. It becomes tables in the same
   way, with `/** … */` as their descriptions. The code is only read, never run, so a value that only the program knows stays out. Paste
   the files of a schema one after the other when it has several. Where nothing says `references`, the lines come from its `relations`
@@ -2094,6 +2095,77 @@ output of `aws dynamodb describe-table` becomes a design when it is opened or in
 
 - Only JSON is read, and no YAML. Of a template, only its tables come in, and names that are made by functions such as `!Sub` do not.
 - How often something is read or written, and how large it is, is not looked at. The lines say what a key can answer, not what it costs.
+
+## Designs for MongoDB
+
+A design for MongoDB begins with what is to be read as well. “Design for MongoDB” among the [templates](#templates) has two kinds of cards: the access patterns, and the
+collections with their fields, references and indexes.
+
+From each access pattern a line leads to the index that answers it. It says what `explain()` of MongoDB would say:
+
+- **Blue**: `IXSCAN` with an index, or `_id`
+- **Orange**: more work than it has to be. With `+ filter`, more is looked at than is given back. With `+ sort`, what is found is sorted in memory
+- **Red**: `COLLSCAN`. No index answers it, so the whole collection would be read
+
+A grey line shows which collection a field refers to. With nothing chosen, the format panel lists how each access pattern is read, and what may not be right yet: an index that another one makes needless, an index over
+two lists, or a reference that `$lookup` cannot follow without reading everything.
+
+In an index the order of the fields counts. Put those first that are known, then those that say the order, and then the ranges.
+
+You can write the design as a text too, in “Insert from text” or in a file that ends in `.mongo`:
+
+```text
+mongodb
+
+reads Access patterns
+  A customer by e-mail: customers by email
+  Orders of a customer: orders by customerId sorted orderedAt desc
+  An order with its customer: orders + customers by _id
+  Orders to send: orders by status sorted orderedAt
+
+collection customers
+  _id: objectId
+  email: string (required)
+  index email (unique)
+
+collection orders
+  _id: objectId
+  customerId: objectId -> customers (required)
+  status: string
+  orderedAt: date
+  lines: object[]
+  lines.quantity: int
+  index customerId, orderedAt desc
+```
+
+| Row                                      | What it says                                                                        |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| `orders by customerId, orderedAt..`      | Find orders by a customer, and by a time in a range (`..`)                          |
+| `sorted status, orderedAt desc`          | The order they have to come in                                                      |
+| `orders + customers by _id`              | Find an order, and join its customer with `$lookup`                                 |
+| `email: string (required)`               | A field with its type. `string \| null` can be empty                                |
+| `lines: object[]`, `lines.quantity: int` | A list, and a field of what lies in it                                              |
+| `customerId: objectId -> customers`      | It holds the `_id` of a customer                                                    |
+| `index customerId, orderedAt desc`       | An index. A field can also be `hashed`, `text` or `2dsphere`                        |
+| `(unique)`, `(sparse)`, `(expires 3600)` | At the end of an index. `expires` removes a document so many seconds after its date |
+| `(partial)`                              | The index has only some documents. No access pattern is planned with it             |
+
+“Export the MongoDB design…” in the File menu writes a script for `mongosh`, which makes the collections with the types of their fields (`$jsonSchema`) and their indexes, or a document in Markdown. meguri
+does not connect to a database: you run the script yourself. MongoDB then refuses documents that do not fit to these types, so try it on a copy first when there is data already.
+
+The other way, a `.metadata.json` of `mongodump` becomes a design when it is opened or inserted. So does what this prints in `mongosh`:
+
+```js nocheck
+EJSON.stringify(
+  db
+    .getCollectionInfos({ type: 'collection' })
+    .map((one) => ({ ...one, indexes: db.getCollection(one.name).getIndexes() })),
+);
+```
+
+- Only the types of a validator are read. References and access patterns are not in these files, so you add those yourself. A collection without a validator has only its `_id` and its indexes.
+- How much data there is and how often it is read is not looked at. MongoDB chooses with that in mind, so ask `explain()` when the database is there.
+- `text` and `2dsphere` indexes can be drawn and written, but no access pattern leads to them.
 
 ## Pictures
 

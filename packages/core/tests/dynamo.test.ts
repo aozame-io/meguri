@@ -1,14 +1,15 @@
 /** Designs for DynamoDB: how each thing is read, and what is not right. */
 import { expect, test } from 'bun:test';
 
-import { answerLabel } from '../src/dynamo/answers';
-import { designIn } from '../src/dynamo/cards';
+import { cardsIn } from '../src/designs/cards';
 import { dynamoProblemsIn } from '../src/dynamo/checks';
 import { answersTo } from '../src/dynamo/plan';
+import { answerLabel, dynamoDesign, dynamoSpeech } from '../src/dynamo/speech';
 import { diagramFromText } from '../src/index';
 import { pageOf, SHOP } from './dynamoShop';
 
-const designFrom = (text: string) => designIn(pageOf(diagramFromText(text)));
+const designFrom = (text: string) =>
+  dynamoDesign(cardsIn(pageOf(diagramFromText(text)), dynamoSpeech));
 const waysIn = (text: string) =>
   answersTo(designFrom(text)).map((one) => [
     one.read.name,

@@ -186,7 +186,7 @@ const weightOf = ({ how, index, costs, filters }: Answer): number =>
   filters.length +
   costs.reduce((sum, cost) => sum + WEIGHTS[cost], 0);
 
-export function answerTo(design: Design, read: Read): Answer {
+function answerTo(design: Design, read: Read): Answer {
   const [table, ...others] = new Set(read.items.map((item) => item.table));
   const nothing: Answer = { read, how: 'scan', table, keys: '', filters: read.given, costs: [] };
   if (table === undefined || others.length > 0) return nothing;

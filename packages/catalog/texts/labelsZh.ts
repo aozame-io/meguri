@@ -109,6 +109,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Tables As Drizzle': '把表写成 Drizzle',
   'Sql Of Drawn Tables': '手绘表的 SQL',
   'Design For Dynamo DB': 'DynamoDB 设计',
+  'Design For Mongo DB': 'MongoDB 设计',
   'Meaning Of A Drawing': '为自由绘制的图赋予含义',
   'ER Diagram Of A Sketch': '从草图到 ER 图文本',
   'Begin With A Text': '从文本开始',

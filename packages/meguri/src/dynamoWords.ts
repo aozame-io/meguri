@@ -1,43 +1,16 @@
 /** The words for a design for DynamoDB, in each language. */
-import type { DynamoProblem, DynamoTitles } from '@meguri-dev/core/internal';
+import type { DynamoTrouble } from '@meguri-dev/core/internal';
 
-/** What it is about, and what is wrong with it: the name of an attribute, an index or an item. */
-type Said = (name: string, what: string) => string;
-export type DynamoWords = {
-  /** The part of the panel for the page. */
-  dynamo: string;
-  /** What is read, with how it is found. */
-  dynamoReads: string;
-  dynamoProblems: string;
-  dynamoProblem: Readonly<Record<DynamoProblem['kind'], Said>>;
-  /** Buttons that add a row to the card of each kind, and what stands in it at first. */
-  addDynamoRow: Readonly<Record<'table' | 'item' | 'reads', string>>;
-  dynamoRow: Readonly<Record<'table' | 'item' | 'reads', string>>;
-  /** The text of the chosen row. */
-  dynamoText: string;
-  /** How a row of each kind is written. */
-  dynamoHint: Readonly<Record<'table' | 'item' | 'reads', string>>;
-  addDynamoItem: string;
-  dynamoItem: string;
-  /** Where it is read, and the condition for the keys. */
-  dynamoFrom: string;
-  dynamoKeys: string;
-  /** The window that writes it out, and the item that opens it. */
-  asDynamo: string;
-  dynamoSheet: string;
-  dynamoHintOut: string;
-  dynamoCount: (count: number) => string;
-  dynamoTitles: DynamoTitles;
-  makeDynamo: string;
-  makeDynamoHint: string;
-};
+import type { DesignWords } from './designWords';
 
-export const DYNAMO_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DynamoWords>> = {
+export const DYNAMO_WORDS: Readonly<
+  Record<'en' | 'ja' | 'zh', DesignWords<DynamoTrouble, 'table' | 'item' | 'reads'>>
+> = {
   en: {
-    dynamo: 'Design for DynamoDB',
-    dynamoReads: 'How each access pattern is read',
-    dynamoProblems: 'Check of the design',
-    dynamoProblem: {
+    title: 'Design for DynamoDB',
+    reads: 'How each access pattern is read',
+    problems: 'Check of the design',
+    problem: {
       unread: (row) => `The row “${row}” cannot be read.`,
       badName: (name) =>
         `“${name}” cannot be the name of a table or an index: DynamoDB takes 3 to 255 letters, digits, “_”, “-” and “.”.`,
@@ -69,37 +42,37 @@ export const DYNAMO_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DynamoWords>> = {
       partial: (read, index) =>
         `“${read}”: “${index}” does not have all attributes, so each item is read once more.`,
     },
-    addDynamoRow: {
+    addRow: {
       table: 'Add an index',
       item: 'Add an attribute',
       reads: 'Add an access pattern',
     },
-    dynamoRow: {
+    newRow: {
       table: 'GSI: GSIPK, GSISK',
       item: 'attribute: S',
       reads: 'New pattern',
     },
-    dynamoText: 'Row',
-    dynamoHint: {
+    rowText: 'Row',
+    hint: {
       table:
         'key: PK, SK — the key of the table. GSI1: GSI1PK, GSI1SK — a global index. local LSI1: PK, createdAt — a local one. (KEYS_ONLY) or (INCLUDE name, total) at the end says what the index holds.',
       item: 'SK = ORDER#{orderedAt} — a key that is made of others. total: N — an attribute with its type.',
       reads:
         'Name: Order by customerId — what is known. orderedAt.. — from here to there. sorted orderedAt desc — the order. Customer + Order — several kinds at once.',
     },
-    addDynamoItem: 'Add a kind of item',
-    dynamoItem: 'Item',
-    dynamoFrom: 'Read from',
-    dynamoKeys: 'Condition for the keys',
-    asDynamo: 'Export the DynamoDB design…',
-    dynamoSheet: 'Design document (Markdown)',
-    dynamoHintOut:
+    addCard: 'Add a kind of item',
+    newCard: 'Item',
+    from: 'Read from',
+    keys: 'Condition for the keys',
+    exportIt: 'Export the DynamoDB design…',
+    sheet: 'Design document (Markdown)',
+    fileHint:
       'The tables on this page with their keys and indexes, billed per request. Nothing is sent to AWS.',
-    dynamoCount: (count) =>
+    count: (count) =>
       count === 1
         ? 'One thing in the design may not be right yet. Close this window and choose nothing: the panel says what.'
         : `${String(count)} things in the design may not be right yet. Close this window and choose nothing: the panel says what.`,
-    dynamoTitles: {
+    titles: {
       reads: 'Access patterns',
       read: 'Access pattern',
       item: 'Item',
@@ -110,14 +83,14 @@ export const DYNAMO_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DynamoWords>> = {
       items: 'Items',
       fields: 'Other attributes',
     },
-    makeDynamo: 'Make a text of the DynamoDB design',
-    makeDynamoHint: 'The design can be changed as a text as well, beside the drawing.',
+    makeText: 'Make a text of the DynamoDB design',
+    makeTextHint: 'The design can be changed as a text as well, beside the drawing.',
   },
   ja: {
-    dynamo: 'DynamoDB の設計',
-    dynamoReads: 'アクセスパターンごとの読み方',
-    dynamoProblems: '設計の点検',
-    dynamoProblem: {
+    title: 'DynamoDB の設計',
+    reads: 'アクセスパターンごとの読み方',
+    problems: '設計の点検',
+    problem: {
       unread: (row) => `「${row}」の行が読み取れません。`,
       badName: (name) =>
         `「${name}」はテーブルや索引の名前に使えません。DynamoDB で使えるのは、3〜255 文字の英数字と「_」「-」「.」です。`,
@@ -150,31 +123,31 @@ export const DYNAMO_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DynamoWords>> = {
       partial: (read, index) =>
         `「${read}」: 「${index}」には全部の属性が無いので、1 件ずつ読み直します。`,
     },
-    addDynamoRow: { table: '索引を足す', item: '属性を足す', reads: 'アクセスパターンを足す' },
-    dynamoRow: {
+    addRow: { table: '索引を足す', item: '属性を足す', reads: 'アクセスパターンを足す' },
+    newRow: {
       table: 'GSI: GSIPK, GSISK',
       item: 'attribute: S',
       reads: '新しい読み方',
     },
-    dynamoText: '行',
-    dynamoHint: {
+    rowText: '行',
+    hint: {
       table:
         'key: PK, SK はテーブルのキー、GSI1: GSI1PK, GSI1SK は GSI、local LSI1: PK, createdAt は LSI です。最後に (KEYS_ONLY) や (INCLUDE name, total) と書くと、索引に入れる属性を絞れます。',
       item: 'SK = ORDER#{orderedAt} はほかの値から作るキー、total: N は属性と型です。',
       reads:
         '名前: 注文 by customerId で、分かっている値を書きます。orderedAt.. は範囲、sorted orderedAt desc は並び順、顧客 + 注文 はまとめて読む形です。',
     },
-    addDynamoItem: '項目の種類を足す',
-    dynamoItem: '項目',
-    dynamoFrom: '読む所',
-    dynamoKeys: 'キーの条件',
-    asDynamo: 'DynamoDB の設計を書き出す…',
-    dynamoSheet: '設計書（Markdown）',
-    dynamoHintOut:
+    addCard: '項目の種類を足す',
+    newCard: '項目',
+    from: '読む所',
+    keys: 'キーの条件',
+    exportIt: 'DynamoDB の設計を書き出す…',
+    sheet: '設計書（Markdown）',
+    fileHint:
       'このページのテーブルと、キー、索引です。料金はリクエスト単位の設定で書き出します。AWS には何も送りません。',
-    dynamoCount: (count) =>
+    count: (count) =>
       `設計に、確かめたほうがよい所が ${String(count)} 件あります。この窓を閉じて何も選ばずにいると、パネルに出ます。`,
-    dynamoTitles: {
+    titles: {
       reads: 'アクセスパターン',
       read: 'アクセスパターン',
       item: '項目',
@@ -185,14 +158,14 @@ export const DYNAMO_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DynamoWords>> = {
       items: '項目の種類',
       fields: 'ほかの属性',
     },
-    makeDynamo: 'DynamoDB の設計をテキストにする',
-    makeDynamoHint: '図の横で、設計をテキストでも直せるようになります。',
+    makeText: 'DynamoDB の設計をテキストにする',
+    makeTextHint: '図の横で、設計をテキストでも直せるようになります。',
   },
   zh: {
-    dynamo: 'DynamoDB 设计',
-    dynamoReads: '各访问模式的读取方式',
-    dynamoProblems: '检查设计',
-    dynamoProblem: {
+    title: 'DynamoDB 设计',
+    reads: '各访问模式的读取方式',
+    problems: '检查设计',
+    problem: {
       unread: (row) => `无法读取“${row}”这一行。`,
       badName: (name) =>
         `“${name}”不能作为表或索引的名称。DynamoDB 允许 3 到 255 个字母、数字、“_”、“-”和“.”。`,
@@ -219,30 +192,30 @@ export const DYNAMO_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DynamoWords>> = {
       order: (read, name) => `“${read}”：索引不是按“${name}”排序的。`,
       partial: (read, index) => `“${read}”：“${index}”不包含所有属性，因此每个项目要再读一次。`,
     },
-    addDynamoRow: { table: '添加索引', item: '添加属性', reads: '添加访问模式' },
-    dynamoRow: {
+    addRow: { table: '添加索引', item: '添加属性', reads: '添加访问模式' },
+    newRow: {
       table: 'GSI: GSIPK, GSISK',
       item: 'attribute: S',
       reads: '新的访问模式',
     },
-    dynamoText: '行',
-    dynamoHint: {
+    rowText: '行',
+    hint: {
       table:
         'key: PK, SK 是表的键，GSI1: GSI1PK, GSI1SK 是 GSI，local LSI1: PK, createdAt 是 LSI。末尾写 (KEYS_ONLY) 或 (INCLUDE name, total) 可以限定索引包含的属性。',
       item: 'SK = ORDER#{orderedAt} 是由其他值组成的键，total: N 是属性及其类型。',
       reads:
         '名称: 订单 by customerId 写出已知的值。orderedAt.. 是范围，sorted orderedAt desc 是顺序，客户 + 订单 是一次读取多种项目。',
     },
-    addDynamoItem: '添加项目种类',
-    dynamoItem: '项目',
-    dynamoFrom: '读取位置',
-    dynamoKeys: '键的条件',
-    asDynamo: '导出 DynamoDB 设计…',
-    dynamoSheet: '设计文档（Markdown）',
-    dynamoHintOut: '此页面的表及其键和索引，按请求计费。不会向 AWS 发送任何内容。',
-    dynamoCount: (count) =>
+    addCard: '添加项目种类',
+    newCard: '项目',
+    from: '读取位置',
+    keys: '键的条件',
+    exportIt: '导出 DynamoDB 设计…',
+    sheet: '设计文档（Markdown）',
+    fileHint: '此页面的表及其键和索引，按请求计费。不会向 AWS 发送任何内容。',
+    count: (count) =>
       `设计中有 ${String(count)} 处可能需要确认。关闭此窗口并且不选择任何内容，面板会显示详情。`,
-    dynamoTitles: {
+    titles: {
       reads: '访问模式',
       read: '访问模式',
       item: '项目',
@@ -253,7 +226,7 @@ export const DYNAMO_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DynamoWords>> = {
       items: '项目种类',
       fields: '其他属性',
     },
-    makeDynamo: '把 DynamoDB 设计转为文本',
-    makeDynamoHint: '之后可以在图旁边用文本修改设计。',
+    makeText: '把 DynamoDB 设计转为文本',
+    makeTextHint: '之后可以在图旁边用文本修改设计。',
   },
 };

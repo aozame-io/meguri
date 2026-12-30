@@ -9,8 +9,8 @@ import {
   type Database,
   type DataTable,
 } from '../database/tables';
+import { isDesigned } from '../designs/known';
 import { broken, type Measure } from '../draw/text';
-import { isDynamo } from '../dynamo/known';
 import { newShape } from '../file/fresh';
 import { arrowOf } from '../looks';
 import { NO_ARROW, richOf, type Page, type Shape, type Thing } from '../model';
@@ -154,10 +154,10 @@ export function widened(page: Page, id: string, measure: Measure): Page {
 }
 /** A table with hardly any text in it still has to be hit, and to have room for its signs. */
 const LEAST = 120;
-/** The page with each table as wide as its texts, as far as these are not those of before. The cards of a design for DynamoDB
+/** The page with each table as wide as its texts, as far as these are not those of before. The cards of a design
  * always are, and `areAll` is for a drawing of nothing but tables. */
 export function fittedTables(before: Page, after: Page, measure: Measure, areAll: boolean): Page {
-  const isFor = (thing: Thing): boolean => areAll || isDynamo(thing);
+  const isFor = (thing: Thing): boolean => areAll || isDesigned(thing);
   if (before.things === after.things || !after.things.some(isFor)) return after;
   const old = new Map(before.things.map((thing) => [thing.id, thing]));
   const others = after.things.filter((thing) => {

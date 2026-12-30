@@ -1,3 +1,4 @@
+import { DESIGNS } from './designs';
 /** The drawings to begin with. They are a file of their own, which is read when somebody asks for them. */
 import { FLOWS } from './flows';
 import { PLANS } from './plans';
@@ -11,5 +12,6 @@ export const TEMPLATES: readonly Template[] = [
   ...SCREENS,
   ...FLOWS,
   ...SOFTWARE,
+  ...DESIGNS,
   ...PLANS,
 ];

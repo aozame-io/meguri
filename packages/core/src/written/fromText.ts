@@ -1,17 +1,10 @@
 /** A diagram made from a text at once, by who has all of the readers with it. */
 import { NO_THING } from '../brands';
+import { cardsIn, designThings, scribedDesign, SPEECHES, withLines } from '../designs/all';
+import { answered, asDesign, keepDesigns } from '../designs/later';
 import type { Measure } from '../draw/text';
 import { drizzleSpeech } from '../drizzle/drizzleSpeech';
 import { keepDrizzle } from '../drizzle/later';
-import {
-  designIn,
-  designThings,
-  dynamoProblemsIn,
-  scribedDesign,
-  toldByJsonText,
-  withAnswers,
-} from '../dynamo/all';
-import { answered, asDesign, keepDynamo } from '../dynamo/later';
 import { newPage, type Diagram } from '../model';
 import { LATE } from '../more/kinds';
 import { keepLate } from '../more/later';
@@ -31,14 +24,7 @@ export type FromTextOptions = {
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {
   keepPlant(plantThings);
-  keepDynamo({
-    designIn,
-    designThings,
-    dynamoProblemsIn,
-    scribedDesign,
-    toldByJsonText,
-    withAnswers,
-  });
+  keepDesigns({ cardsIn, designThings, scribedDesign, SPEECHES, withLines });
   keepLate(LATE);
   keepDrizzle(drizzleSpeech);
   const page = newPage(options.name ?? 'Page-1');
