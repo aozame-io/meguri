@@ -1,4 +1,7 @@
 /** A catalog whose files are on this computer: a folder or an archive that was chosen, instead of an address on the web. */
+import { refuseTooLarge, tooLarge } from '../file/error';
+import { jsonIn } from '../loose';
+import { MOST } from '../outside';
 import { readZip } from '../visio/zip';
 import { catalogIn, readyFiles, type CatalogFiles } from './copyFiles';
 import { BEGINNING, type ForFrame } from './copyFrame';
@@ -20,10 +23,13 @@ async function titleIn(files: CatalogFiles, folder: string): Promise<string> {
   const isOwn = title !== '' && !/^soroe$|\bstorybook$/iu.test(title);
   return isOwn ? title : (folder.split('/').findLast((part) => part !== '') ?? 'catalog');
 }
-/** Finds the catalog among the files of a folder. Throws a `CatalogError` when there is none. */
+/** Finds the catalog among the files of a folder. Throws a `CatalogError` when there is none, and a `DiagramError` when it is too large. */
 export async function copyOf(given: CatalogFiles): Promise<CatalogCopy> {
   const found = catalogIn(given);
   if (found === undefined) throw new CatalogError('noCatalog', '');
+  const bytes = [...found.files.values()].reduce((sum, { size }) => sum + size, 0);
+  if (found.files.size > MOST.files || bytes > MOST.file)
+    throw tooLarge('the catalog is too large');
   const name = await titleIn(found.files, found.folder);
   // A file that was chosen can no longer be read when it changes, as it does with every build
   const files = await Promise.all(
@@ -62,11 +68,7 @@ export function openCopy({ address, name, files }: CatalogCopy): Promise<Catalog
     origin: 'null',
     rights: 'allow-scripts allow-forms',
     async read(path) {
-      try {
-        return JSON.parse((await files.get(path)?.text()) ?? '') as unknown;
-      } catch {
-        return undefined;
-      }
+      return jsonIn(await files.get(path)?.text());
     },
     load(frame, place) {
       if (!pages.has(frame)) frame.addEventListener('load', () => void give(frame));
@@ -78,6 +80,7 @@ export function openCopy({ address, name, files }: CatalogCopy): Promise<Catalog
 
 /** The files of an archive, as if it had been a folder. */
 export async function filesInZip(archive: Blob): Promise<CatalogFiles> {
+  refuseTooLarge(archive);
   const { names, read } = readZip(new Uint8Array(await archive.arrayBuffer()));
   const files = await Promise.all(
     names.map(async (name) => {

@@ -1,7 +1,10 @@
 /** What is known of HTML and its pictures before any is drawn. That is loaded with the first one (`htmlPicture.ts`). */
+import { fallback, maxValue, minValue, number, object, optional, parse, pipe } from 'valibot';
+
 import { bytesOf } from '../bytes';
 import type { Size } from '../canvas/view';
 import { textInPng } from '../file/pngText';
+import { MOST, textUpTo } from '../outside';
 
 export const NAME = 'meguri-html';
 export const HEAD = 'data:image/png;base64,';
@@ -20,6 +23,12 @@ export function isHtml(text: string): boolean {
   return name !== '' && !/^<[A-Z][a-z]/u.test(trimmed) && trimmed.endsWith('>');
 }
 
+const LengthOf = pipe(number(), minValue(1), maxValue(MOST_LENGTH));
+const SourceOf = object({
+  html: textUpTo(MOST.text),
+  width: fallback(optional(LengthOf), undefined),
+  size: object({ width: LengthOf, height: LengthOf }),
+});
 /** What a picture was made of. */
 export type HtmlSource = {
   readonly html: string;
@@ -44,15 +53,9 @@ export async function htmlIn(image: string): Promise<HtmlSource | undefined> {
   if (!isOfHtml(image)) return undefined;
   try {
     const text = await textInPng(bytesOf(image.slice(HEAD.length)), NAME);
-    const found: unknown = JSON.parse(decodeURIComponent(text ?? ''));
-    if (typeof found !== 'object' || found === null) return undefined;
-    const { html, width, size } = found as Partial<Record<keyof HtmlSource, unknown>>;
-    const { width: w, height: h } = (size ?? {}) as Partial<Record<keyof Size, unknown>>;
-    if (typeof html !== 'string' || !isLength(w) || !isLength(h)) return undefined;
-    return { html, width: isLength(width) ? width : undefined, size: { width: w, height: h } };
+    const found = parse(SourceOf, JSON.parse(decodeURIComponent(text ?? '')));
+    return { ...found, width: found.width };
   } catch {
     return undefined;
   }
 }
-const isLength = (value: unknown): value is number =>
-  typeof value === 'number' && value >= 1 && value <= MOST_LENGTH;

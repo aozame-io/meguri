@@ -4,16 +4,17 @@ import type { Size } from '../canvas/view';
 import { boundsOfAll, sceneOf } from '../draw/scene';
 import { guessed } from '../draw/text';
 import { moved } from '../editor/edits';
+import { isRaw, listIn, textIn, type Raw } from '../loose';
 import { newDiagram, type Diagram, type Page } from '../model';
 import { cornersOn } from '../shapes/place';
 import { isZip } from '../visio/zip';
 import { inflated } from './deflate';
-import { DiagramError } from './error';
+import { DiagramError, refuseTooLarge } from './error';
 import { numberOf } from './find';
 import { newShape } from './fresh';
 import { readDrawio } from './read';
 import { writeDrawio } from './write';
-import { el, elementsOf, parseXml, textIn, writeXml } from './xml';
+import { el, elementsOf, parseXml, textIn as textInside, writeXml } from './xml';
 
 export type OwnShape = {
   readonly name: string;
@@ -21,10 +22,10 @@ export type OwnShape = {
   readonly drawing: string;
 };
 
-type Entry = Readonly<Record<string, unknown>>;
-const isEntry = (value: unknown): value is Entry => typeof value === 'object' && value !== null;
-const textOf = (value: unknown): string | undefined =>
-  typeof value === 'string' && value.trim() !== '' ? value : undefined;
+const textOf = (value: unknown): string | undefined => {
+  const text = textIn(value);
+  return text?.trim() === '' ? undefined : text;
+};
 
 async function opened(drawing: string): Promise<Diagram | undefined> {
   try {
@@ -44,7 +45,7 @@ async function unpacked(xml: string): Promise<string | undefined> {
 }
 
 /** A picture alone, which a library keeps without a drawing around it. */
-function pictureDrawing(image: string, entry: Entry): string {
+function pictureDrawing(image: string, entry: Raw): string {
   const [width, height] = [entry['w'], entry['h']].map((side) => numberOf(String(side), 80));
   const diagram = newDiagram();
   const [page] = diagram.pages;
@@ -56,7 +57,7 @@ function pictureDrawing(image: string, entry: Entry): string {
 }
 
 async function shapeOf(entry: unknown, at: number): Promise<OwnShape | undefined> {
-  if (!isEntry(entry)) return undefined;
+  if (!isRaw(entry)) return undefined;
   const name = textOf(entry['title']) ?? String(at + 1);
   const [xml, data] = [textOf(entry['xml']), textOf(entry['data'])];
   if (xml === undefined)
@@ -74,6 +75,7 @@ async function shapeOf(entry: unknown, at: number): Promise<OwnShape | undefined
  * out; what is no library throws a `DiagramError`.
  */
 export async function readLibrary(source: string | Blob): Promise<OwnShape[]> {
+  refuseTooLarge(source);
   if (typeof source === 'string') return entriesIn(source);
   const bytes = new Uint8Array(await source.arrayBuffer());
   if (!isZip(bytes)) return entriesIn(new TextDecoder().decode(bytes));
@@ -86,12 +88,13 @@ async function entriesIn(text: string): Promise<OwnShape[]> {
   let entries: unknown;
   try {
     const file = parseXml(text);
-    if (file.name === 'mxlibrary') entries = JSON.parse(textIn(file));
+    if (file.name === 'mxlibrary') entries = JSON.parse(textInside(file));
   } catch (error) {
     throw new DiagramError('not a library of shapes', { cause: error });
   }
-  if (!Array.isArray(entries)) throw new DiagramError('not a library of shapes');
-  const shapes = await Promise.all(entries.map(shapeOf));
+  const all = listIn(entries);
+  if (all === undefined) throw new DiagramError('not a library of shapes');
+  const shapes = await Promise.all(all.map(shapeOf));
   return shapes.filter((shape) => shape !== undefined);
 }
 
@@ -104,7 +107,7 @@ function inCorner(page: Page): { page: Page; size: Size } {
   return { page: moved(page, ids, { x: -corner.x, y: -corner.y }), size: bounds };
 }
 
-async function entryOf({ name, drawing }: OwnShape): Promise<Entry | undefined> {
+async function entryOf({ name, drawing }: OwnShape): Promise<Raw | undefined> {
   const diagram = await opened(drawing);
   const [first] = diagram?.pages ?? [];
   if (diagram === undefined || first === undefined) return undefined;
