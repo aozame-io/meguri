@@ -5,31 +5,39 @@ import {
   type Diagram,
   newDiagram,
   type MenuAsked,
-  type OwnShape,
   type Stage,
 } from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Notice, VisuallyHidden, useLocale } from '#najimu-ui';
+import { Notice, useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { cx } from './cx';
-import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
 import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
 import { DocumentScreen } from './documentScreen';
 import { OPENED, type Failure } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
-import type { ClickEvent } from './events';
+import type { OnAdded } from './events';
 import { FilePick } from './filePick';
 import { HtmlLeft, type LeftOut } from './htmlPart';
+import { makeWay } from './makeWay';
 import { show } from './opening';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
-import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
+import {
+  listsPages,
+  NARROW_PANELS,
+  PANELS,
+  roomAround,
+  shownOf,
+  toggled,
+  type Panels,
+} from './panels';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
+import { Spoken } from './spoken';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useBare } from './useBare';
@@ -41,6 +49,7 @@ import { useEarlier } from './useEarlier';
 import { useFiles } from './useFiles';
 import { useForms } from './useForms';
 import { useLoaded } from './useLoaded';
+import { useOwn } from './useOwn';
 import { roomClasses, useRoom } from './useRoom';
 import { wordsOf } from './words';
 
@@ -61,6 +70,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage | undefined>(undefined);
   const [, setVersion] = useState(0);
+  const [begun, setBegun] = useState(diagram ?? defaultDiagram);
   const [panels, setPanels] = useState<Panels>(PANELS);
   // How often it was asked for since it was opened: again puts the focus back into its field
   const [searches, setSearches] = useState(0);
@@ -69,7 +79,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [asked, setAsked] = useState<MenuAsked | undefined>(undefined);
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
-  const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
+  const [own, setOwn] = useOwn(props);
   const [left, setLeft] = useState<LeftOut>([]);
   const commenting = useComments(stage, props, { words, on: panels.comments, setPanels });
   const catalogs = useCatalogs(stage, props);
@@ -132,10 +142,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
   useRoom(stage, hostRef, panels, setPanels);
   useEarlier(stage, props.earlier, setPanels);
   const view = useDocumentView(stage, props);
-  const whitePaper = paper === 'white';
   useEffect(() => {
-    stage?.editor.set({ fixed: readOnly, whitePaper, scenario });
-  }, [stage, readOnly, whitePaper, scenario]);
+    stage?.editor.set({ fixed: readOnly, whitePaper: paper === 'white', scenario });
+  }, [stage, readOnly, paper, scenario]);
   useEffect(() => {
     const now = latestRef.current;
     // It runs for a new stage too, which has this drawing already
@@ -143,6 +152,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;
     now.shown = diagram;
+    if (now.props.follows !== true) setBegun(diagram);
     show(stage, diagram, now.props.follows);
   }, [stage, diagram]);
 
@@ -158,22 +168,18 @@ export function DiagramEditor(props: DiagramEditorProps) {
       input: fileRef,
       setFailed,
       opened(next) {
-        const now = latestRef.current;
-        now.told(next);
+        latestRef.current.told(next);
+        setBegun(next);
         view.show('text');
       },
     },
   );
   const toggle = (which: Parameters<typeof toggled>[1]): void =>
     setPanels((before: Panels) => toggled(before, which));
-  /** Where the list lies over the drawing, it makes way for what was just put there. */
-  const added = (by?: ClickEvent): void => {
-    // After a press the next key is for the new shape. Who uses the keyboard stays in the list
-    if (by?.detail !== 0) hostRef.current?.focus({ preventScroll: true });
-    if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
-  };
+  const added: OnAdded = (by) => makeWay(by, hostRef.current, panels, setPanels);
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
+  const hasPageBar = readOnly || view.isRead || !listsPages(panels, stage);
   const bare = useBare(stage, hostRef);
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
@@ -238,11 +244,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
             kits={kits}
             catalogs={catalogs}
             name={name}
-            own={props.ownShapes ?? kept}
-            onOwn={(shapes) => {
-              setKept(shapes);
-              props.onOwnShapesChange?.(shapes);
-            }}
+            own={own}
+            onOwn={setOwn}
+            begun={begun}
+            hasPages={!hasPageBar}
             onAdded={added}
             onFailed={setFailed}
           />
@@ -286,15 +291,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
         )}
       </div>
       <TimePanel stage={stage} words={words} />
-      {stage === undefined || view.isRead ? null : (
+      {stage === undefined || !hasPageBar || view.isRead ? null : (
         <PageTabs stage={stage} words={words} readOnly={readOnly} />
       )}
-      <div id={helpId}>
-        <VisuallyHidden>{words.canvasHelp}</VisuallyHidden>
-      </div>
-      <VisuallyHidden status>
-        {stage === undefined || stage.editor.selection().length === 0 ? '' : describe(stage, words)}
-      </VisuallyHidden>
+      <Spoken id={helpId} stage={stage} words={words} />
     </section>
   );
 }

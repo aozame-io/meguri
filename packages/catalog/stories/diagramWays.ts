@@ -3,6 +3,7 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 import { openFormat, unfold, type Steps } from './diagramPanels';
 /** What the stories of following lines and of looking for shapes do. */
 import { changeForm } from './diagramReform';
+import { listShapes } from './listShapes';
 import { pressTool } from './pressTool';
 
 /** Goes along the lines from the first service to the next, and shows more of them. */
@@ -27,9 +28,7 @@ async function findServer({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   // The lists of a narrow editor close once it knows its width, before it draws
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(19));
-  // On a phone the list is closed at first
-  if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'server');
   await expect(await canvas.findByRole('button', { name: 'Mail server' })).toBeVisible();
 }
@@ -73,8 +72,7 @@ async function findText(steps: Steps): Promise<void> {
 async function findLifeline({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
-  if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
   await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
   await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
@@ -150,10 +148,8 @@ async function writeAtEnds({ canvas, userEvent }: Steps): Promise<void> {
 /** Puts a shape of the list on an empty page. */
 async function addRectangle({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await canvas.findByRole('navigation', { name: 'Pages' });
-  // On a phone the list is closed at first
-  if (canvas.queryByRole('button', { name: 'Rectangle' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await waitFor(() => expect(drawing.querySelector('svg')).not.toBeNull());
+  await listShapes({ canvas, userEvent });
   await userEvent.click(await canvas.findByRole('button', { name: 'Rectangle' }));
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
   // The drawing is drawn at once, the bar around it when the framework comes to it

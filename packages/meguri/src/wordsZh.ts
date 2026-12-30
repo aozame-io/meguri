@@ -231,8 +231,6 @@ export const zh: DiagramWords = {
   layers: '图层',
   layer: '图层',
   layerName: (number) => `图层 ${number}`,
-  hideLayer: (name) => `隐藏${name}`,
-  lockLayer: (name) => `锁定${name}`,
   addLayer: '添加图层',
   removeLayer: '删除选中的图层',
   layerUp: '图层上移一层',

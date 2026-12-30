@@ -1,17 +1,35 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Stage, Thing } from '@meguri-dev/core';
-import { around, familyOf, plain, type Entry } from '@meguri-dev/core/internal';
+import {
+  around,
+  familyOf,
+  layersOf,
+  offeredName,
+  plain,
+  type Entry,
+} from '@meguri-dev/core/internal';
 
-import { ChevronRightIcon, EyeIcon, EyeOffIcon, LockIcon } from '#icons';
+import {
+  ChevronRightIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LayersIcon,
+  LineIcon,
+  LockIcon,
+  SquareDashedIcon,
+} from '#icons';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
-import { Muted, Tool, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
+import { Heading, Muted, Tool, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
 
 import { cx } from './cx';
 import { kindNameOf } from './describe';
 import { dragEntry } from './dragEntry';
 import { EntryName } from './entryName';
 import type { PressEvent } from './events';
+import { layerNameOf } from './layerName';
+import { LayerMenu } from './layersPart';
+import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
@@ -19,9 +37,14 @@ import s from './outline.module.css';
 type Item = TreeItem & { readonly entry: Entry; readonly children?: readonly Item[] };
 type Pressed = { detail: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
-type Naming = { words: DiagramWords; components: ReadonlyMap<string, string> };
+type Naming = {
+  words: DiagramWords;
+  components: ReadonlyMap<string, string>;
+  layers: ReadonlyMap<string, string>;
+};
 /** What a thing is called in the list: by its name or that of its component, by what is written on it, or by its form. */
-function nameOf(thing: Thing, { words, components }: Naming): string {
+function nameOf(thing: Thing, { words, components, layers }: Naming): string {
+  if (thing.kind === 'layer') return layers.get(thing.id) ?? words.layer;
   const names = [
     thing.name,
     thing.kind === 'shape' ? thing.component?.name : undefined,
@@ -29,7 +52,15 @@ function nameOf(thing: Thing, { words, components }: Naming): string {
     components.get(thing.copyOf ?? ''),
   ];
   const own = names.find((name) => name !== undefined && name.trim() !== '');
-  return own ?? (thing.kind === 'layer' ? words.layer : kindNameOf(thing, words));
+  return own ?? kindNameOf(thing, words);
+}
+
+/** What it is, before its name. */
+function KindIcon({ thing }: { thing: Thing }) {
+  if (thing.kind === 'layer') return <LayersIcon />;
+  if (thing.kind === 'line') return <LineIcon />;
+  if (thing.shape === 'group') return <SquareDashedIcon />;
+  return <ShapeIcon shape={offeredName(thing.shape)} />;
 }
 
 /** The name that it was given; a layer has it as its text. */
@@ -60,7 +91,11 @@ function itemOf(entry: Entry, naming: Naming): Item {
 /** What is on the page, the front first, with what lies in it: to choose, hide and lock, and to change the order. */
 export function Outline({ stage, words }: { stage: Stage; words: DiagramWords }) {
   const { editor, commands } = stage;
-  const [open, setOpen] = useState<readonly string[]>([]);
+  const [open, setOpen] = useState<readonly string[]>(() => {
+    // All that is there lies in one: closed, the list would say nothing
+    const [only, ...others] = commands.contents();
+    return only === undefined || others.length > 0 ? [] : [only.id];
+  });
   const [named, setNamed] = useState<string | undefined>(undefined);
   const ref = useRef<HTMLDivElement>(null);
   const names = useId();
@@ -102,7 +137,11 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
 
   const chosen = new Set(selection);
   const layer = editor.layer();
-  const naming = { words, components: commands.componentNames() };
+  const naming = {
+    words,
+    components: commands.componentNames(),
+    layers: new Map(layersOf(page).map((one, i) => [one.id, layerNameOf(one, i, words)])),
+  };
   const { byId } = familyOf(page.things);
   const canHold = (id: string): boolean => {
     const thing = byId.get(id);
@@ -126,6 +165,9 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
       >
         <span className={cx(s['arrow'], isOpen && s['is-open'])}>
           {item.children === undefined ? null : <ChevronRightIcon />}
+        </span>
+        <span className={s['kind']} aria-hidden="true">
+          <KindIcon thing={thing} />
         </span>
         {named === id ? (
           <EntryName
@@ -180,6 +222,12 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
   };
   return (
     <div ref={ref} className={s['outline']}>
+      <div className={s['head']}>
+        <Heading level={3} className={s['title']}>
+          {words.layers}
+        </Heading>
+        <LayerMenu editor={editor} words={words} />
+      </div>
       <Tree<Item>
         className={s['tree']}
         label={words.contents}
