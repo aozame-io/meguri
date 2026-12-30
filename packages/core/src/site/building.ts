@@ -1,12 +1,11 @@
 /** The elements that the shapes of a drawing become, each with what lies in it. */
 import type { ThingId } from '../brands';
-import { tidy } from '../canvas/marks';
 import type { Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
 import type { Rule } from '../editor/placeRules';
 import { screenOf } from '../editor/screens';
 import { stackAround } from '../editor/stackParts';
-import type { Shape } from '../model';
+import { plain, type Shape } from '../model';
 import { nameOf } from '../play/moves';
 import type { Placed } from '../shapes/place';
 import { ROW } from '../shapes/tables';
@@ -15,12 +14,11 @@ import type { Gathered } from './gathering';
 import { isBoxy, linesOf, type Looks } from './look';
 import type { Memory } from './memory';
 import { nameOfShape } from './names';
-import { boxIn, type Drawn, type Pictures } from './pictures';
+import { boxIn, drawnRules, px, type Drawn, type Pictures } from './pictures';
 import type { Variants } from './variants';
 import { isForPointer, linkOf, type Wiring } from './wiring';
 import { apart, hasWords, NOTHING, isWritten, worded } from './words';
 
-const px = (value: number): string => `${String(tidy(value))}px`;
 const isAbsolute = (rules: readonly Rule[]): boolean =>
   rules.some(([name, value]) => name === 'position' && value === 'absolute');
 const withAttrs = (one: Element, attrs: Element['attrs']): Element => ({
@@ -28,14 +26,6 @@ const withAttrs = (one: Element, attrs: Element['attrs']): Element => ({
   attrs: { ...one.attrs, ...attrs },
 });
 const HTML_BLOCK = /<(?:div|ul|ol|table|hr)\b/u;
-
-const drawnRules = ({ box }: Drawn): Rule[] => [
-  ['position', 'absolute'],
-  ['left', px(box.x)],
-  ['top', px(box.y)],
-  ['width', px(box.width)],
-  ['height', px(box.height)],
-];
 
 type Known = {
   readonly scene: Scene;
@@ -58,12 +48,12 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
     const { left, top } = linesOf(shape);
     return { x: x + left, y: y + top };
   };
-  const image = (drawn: Drawn, name: string, more: readonly Rule[] = []): Element => ({
+  const image = (drawn: Drawn, name: string, more: readonly Rule[] = [], alt = ''): Element => ({
     tag: 'img',
     attrs: {
       class: look.classFor([...drawnRules(drawn), ...more], name),
       src: drawn.file,
-      alt: '',
+      alt,
     },
   });
   const lineOf = (id: ThingId, home: Shape): Element[] => {
@@ -85,6 +75,8 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
     innerOf(shape).some(
       ({ id, shape: inner }) => inner !== undefined && (doingsAt.has(id) || hasDoings(inner)),
     );
+
+  const isPressable = (shape: Shape): boolean => doingsAt.has(shape.id) || hasDoings(shape);
 
   /** Whether there is a text on it, or on what lies in it. */
   const says = (shape: Shape): boolean =>
@@ -136,7 +128,13 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
     }
     const inner = innerOf(shape);
     const isMasked = inner.some(({ shape: one }) => one?.masks === true);
-    const isWhole = isMasked || shape.chart !== undefined || isWritten(shape, measure);
+    const isWhole =
+      isMasked ||
+      shape.chart !== undefined ||
+      isWritten(shape, measure) ||
+      (shape.textLook.along !== undefined && hasWords(shape)) ||
+      // What can be pressed in it is there once, and works
+      (shape.repeats !== undefined && !isPressable(shape));
     const { box, words } = isWhole
       ? { box: { ...shape, text: [] }, words: undefined }
       : apart(shape, inner.length === 0);
@@ -209,13 +207,16 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
     const className = isScreen ? 'screen' : look.classFor(all, name, shape.motion && shape);
     const children = [
       // Behind what it says
-      ...(form === undefined ? [] : [image(form, `${name}-form`, [['z-index', '-1']])]),
+      ...(form === undefined
+        ? []
+        : [image(form, `${name}-form`, [['z-index', '-1']], isWhole ? plain(shape.text) : '')]),
       ...(words === undefined ? [] : build(words, isHeld)),
       ...(isWhole ? [] : insideOf(shape, isHeld)),
     ];
     const lines = direct?.lines;
     if (lines !== undefined) look.use('cut');
     const html = direct?.html;
+    if (html?.includes('<td') === true) look.use('table');
     // The text by itself changes with what it was taken from
     const said = memory.wordsOf(shape.id) ?? memory.wordsOf(shape.id.replace(/ text$/u, ''));
     const changing = direct === undefined ? undefined : said;

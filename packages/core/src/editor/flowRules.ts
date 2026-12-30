@@ -1,13 +1,31 @@
 /** What a text does beyond how its letters look, as CSS. */
 import { tidy } from '../canvas/marks';
 import type { TextLook } from '../model';
-import { axesRule, formsRule, type LetterCase, type TextFlow } from '../textFlow';
+import { axesRule, formsRule, isVertical, type LetterCase, type TextFlow } from '../textFlow';
 
 const CASES = { upper: 'uppercase', lower: 'lowercase', title: 'capitalize' } as const;
 export const caseRule = (letterCase: LetterCase | undefined): string | undefined =>
   letterCase && CASES[letterCase];
-export const alignRule = ({ justified, align }: TextLook): string =>
-  justified === true ? 'justify' : align;
+const STANDS = { top: 'start', middle: 'center', bottom: 'end' } as const;
+/** Along the lines: those of a vertical text begin at the top. */
+export function alignRule(look: TextLook): string {
+  if (look.justified === true) return 'justify';
+  if (isDown(look)) return STANDS[look.valign];
+  // Where lines begin at the right, `left` is never what is usual
+  return look.direction === 'rtl' && look.align === 'left' ? 'end' : look.align;
+}
+const isDown = (look: TextLook): boolean => isVertical(look) && !look.sideways;
+/** From one line to the next, as `align-content` says it. */
+export function standRule(look: TextLook): string {
+  if (!isDown(look)) return STANDS[look.valign];
+  if (look.align === 'center') return 'center';
+  return (look.align === 'left') === (look.direction === 'vertical-lr') ? 'start' : 'end';
+}
+/** Which way it is written. */
+export const wayRules = (look: TextLook): [string, string | undefined][] => [
+  ['direction', look.direction === 'rtl' ? 'rtl' : undefined],
+  ['writing-mode', look.sideways ? 'sideways-lr' : isDown(look) ? look.direction : undefined],
+];
 const px = (value: number | undefined): string | undefined =>
   value === undefined ? undefined : `${String(tidy(value))}px`;
 /** What only few texts have. */

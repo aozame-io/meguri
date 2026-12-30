@@ -21,11 +21,12 @@ const boxesOf = (row: Row): Box | undefined =>
 const size = (length: number): number => Math.max(0, Math.round(length));
 /** The room that is between the edge of a frame and what lies in it now. */
 function roomNow({ box }: Shape, all: Box): Stack['padding'] {
+  const [top, left] = [size(all.y), size(all.x)];
   return {
-    top: size(all.y),
-    right: size(box.width - all.x - all.width),
-    bottom: size(box.height - all.y - all.height),
-    left: size(all.x),
+    top,
+    right: size(box.width - all.width - left),
+    bottom: size(box.height - all.height - top),
+    left,
   };
 }
 
