@@ -247,7 +247,7 @@ test('videos begin something, and buttons control them', () => {
 test('sums and conditions are said in the words of the script', () => {
   const [first, ...others] = cart.pages;
   if (first === undefined) throw new Error('no page');
-  const all = button(thingId('All'), thingId('Cart'), 10, {
+  const all = button('All', thingId('Cart'), 10, {
     deeds: [
       { does: 'work', style: 'packs', term: '({packs} + 1) * 2' },
       { does: 'work', style: 'packs', term: '{packs} / 2 - 1' },
