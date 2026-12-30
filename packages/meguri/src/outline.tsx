@@ -1,36 +1,17 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { type Stage, type Thing, ThingId, sure } from '@meguri-dev/core';
-import {
-  around,
-  familyOf,
-  layersOf,
-  offeredName,
-  plain,
-  type Entry,
-} from '@meguri-dev/core/internal';
+import { type Stage, ThingId, sure } from '@meguri-dev/core';
+import { around, familyOf, layersOf, type Entry } from '@meguri-dev/core/internal';
 
-import {
-  ChevronRightIcon,
-  EyeIcon,
-  EyeOffIcon,
-  LayersIcon,
-  LineIcon,
-  LockIcon,
-  SquareDashedIcon,
-} from '#icons';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
-import { Heading, Muted, SearchField, Tool, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
+import { Heading, Muted, SearchField, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
 
-import { cx } from './cx';
-import { dragEntry } from './dragEntry';
-import { EntryName } from './entryName';
-import { valueOf, type FieldEvent, type PressEvent } from './events';
+import { valueOf, type FieldEvent } from './events';
 import { layerNameOf } from './layerName';
 import { LayerMenu } from './layersPart';
 import { linesOf, useNear } from './nearLines';
 import { foundIn, holdersIn, nameOfThing, type Naming } from './outlineNames';
-import { ShapeIcon } from './shapeIcon';
+import { OutlineRow } from './outlineRow';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
@@ -42,21 +23,7 @@ type Item = TreeItem & {
   readonly entry: Entry;
   readonly children?: readonly Item[];
 };
-type Pressed = { detail: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
-/** What it is, before its name. */
-function KindIcon({ thing }: { thing: Thing }) {
-  if (thing.kind === 'layer') return <LayersIcon />;
-  if (thing.kind === 'line') return <LineIcon />;
-  if (thing.shape === 'group') return <SquareDashedIcon />;
-  return <ShapeIcon shape={offeredName(thing.shape)} />;
-}
-
-/** The name that it was given; a layer has it as its text. */
-const ownNameOf = (thing: Thing): string => {
-  if (thing.kind === 'layer') return plain(thing.text);
-  return (thing.kind === 'shape' ? thing.component?.name : undefined) ?? thing.name ?? '';
-};
 /** An id that other elements can point to: a space would end it, and the ids of things in a file may have one. */
 const nameIdOf = (names: string, id: string): string =>
   `${names}${id.replaceAll(/[\s~]/gu, (sign) => `~${String(sign.codePointAt(0))}`)}`;
@@ -152,84 +119,34 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
     return () => list?.removeEventListener('keydown', onKeyDown);
   }, [commands]);
 
+  const canHold = useCallback(
+    (id: string): boolean => {
+      const thing = familyOf(editor.page().things).byId.get(id);
+      return thing?.kind === 'layer' || (thing?.kind === 'shape' && thing.container);
+    },
+    [editor],
+  );
+  const focusLine = useCallback((id: string) => lineOf(ref.current, id)?.focus(), []);
   const chosen = new Set(selection);
   const layer = editor.layer();
-  const { byId } = familyOf(page.things);
-  const canHold = (id: string): boolean => {
-    const thing = byId.get(id);
-    return thing?.kind === 'layer' || (thing?.kind === 'shape' && thing.container);
-  };
   const line = ({ item, level, open: isOpen, current }: TreeRow<Item>) => {
     const { id, entry } = item;
-    const { thing } = entry;
-    const isChosen = chosen.has(id) || (thing.kind === 'layer' && id === layer);
-    const tabIndex = current ? 0 : -1;
     return (
-      <div
-        className={cx(
-          s['entry'],
-          isChosen && s['is-chosen'],
-          entry.isOut && s['is-out'],
-          entry.isLocked && s['is-locked'],
-        )}
-        data-entry={id}
-        style={{ paddingInlineStart: `calc(${String(level - 1)} * var(--najimu-space-m))` }}
-      >
-        <span className={cx(s['arrow'], isOpen && s['is-open'])}>
-          {item.children === undefined ? null : <ChevronRightIcon />}
-        </span>
-        <span className={s['kind']} aria-hidden="true">
-          <KindIcon thing={thing} />
-        </span>
-        {named === id ? (
-          <EntryName
-            id={nameIdOf(names, id)}
-            label={words.nameEntry(item.title)}
-            name={ownNameOf(thing)}
-            onDone={(name, byKey) => {
-              setNamed(undefined);
-              if (name !== undefined) commands.nameEntry(id, name);
-              if (byKey) lineOf(ref.current, id)?.focus();
-            }}
-          />
-        ) : (
-          <Tool
-            id={nameIdOf(names, id)}
-            className={s['name']}
-            tabIndex={-1}
-            title={item.title}
-            onPointerDown={(event: PressEvent) => dragEntry(event, id, commands, canHold)}
-            onClick={(event: Pressed) => {
-              // The frameworks call a double click by different names
-              if (event.detail === 2) setNamed(id);
-              commands.chooseEntry(id, event.ctrlKey || event.metaKey || event.shiftKey);
-              commands.show();
-            }}
-          >
-            {item.title}
-          </Tool>
-        )}
-        <Tool
-          className={s['sign']}
-          tabIndex={tabIndex}
-          title={words.hideEntry(item.title)}
-          aria-label={words.hideEntry(item.title)}
-          aria-pressed={thing.hidden}
-          onClick={() => commands.putEntry(id, { hidden: !thing.hidden })}
-        >
-          {thing.hidden ? <EyeOffIcon /> : <EyeIcon />}
-        </Tool>
-        <Tool
-          className={s['sign']}
-          tabIndex={tabIndex}
-          title={words.lockEntry(item.title)}
-          aria-label={words.lockEntry(item.title)}
-          aria-pressed={thing.locked}
-          onClick={() => commands.putEntry(id, { locked: !thing.locked })}
-        >
-          <LockIcon />
-        </Tool>
-      </div>
+      <OutlineRow
+        entry={entry}
+        title={item.title}
+        nameId={nameIdOf(names, id)}
+        level={level}
+        isOpen={item.children === undefined ? undefined : isOpen}
+        isCurrent={current}
+        isChosen={chosen.has(id) || (entry.thing.kind === 'layer' && id === layer)}
+        isNamed={named === id}
+        words={words}
+        commands={commands}
+        canHold={canHold}
+        onName={setNamed}
+        onFocus={focusLine}
+      />
     );
   };
   return (

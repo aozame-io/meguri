@@ -6,15 +6,18 @@
 export * as dynamo from './dynamo/all';
 export {
   documentFrom,
-  documentKindOf,
   documentKindsOf,
+  documentParts,
   documentTextIn,
   isDrawnDocument,
   type DocumentKind,
+  type DrawnDocument,
 } from './documents/document';
 export { drizzleOf } from './drizzle/write';
+export { documentHead, wayBetween, type DocumentHead } from './documents/ways';
 export { drawExports } from './draw/exports';
 export { drawHtml } from './draw/html';
+export { componentName, drawReact } from './draw/react';
 export { drawGif } from './draw/moving';
 export { drawVideo, videoKinds } from './draw/video';
 export { createExplorer } from './explore/explorer';
@@ -30,3 +33,6 @@ export { looseOn } from './play/loose';
 export { nameOf as nameOfScreen } from './play/moves';
 export { saidBy, saying } from './play/saying';
 export { valuedIn, worthOf } from './play/values';
+export { pageNamed, readDeck, type DeckOptions } from './deck/deck';
+export type { Found } from './deck/letters';
+export { asNew, broughtId, withDeck } from './deck/merging';

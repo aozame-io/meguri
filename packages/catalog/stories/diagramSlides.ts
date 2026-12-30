@@ -11,6 +11,7 @@ export async function makeSlides({ canvas, userEvent }: Steps): Promise<void> {
     waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(wanted));
   await userEvent.click(await canvas.findByTitle('File'));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Make slides' }));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Begin with an empty slide' }));
   await count(2);
   const [title] = drawing.querySelectorAll('[data-thing]');
   if (title === undefined) throw new Error('a slide has a place for its title');
@@ -32,6 +33,34 @@ export async function makeSlides({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(await panel.findByRole('menuitem', { name: 'Two columns' }));
   await count(3);
   await expect(await panel.findByRole('button', { name: 'Slide 1: Spring plans' })).toBeVisible();
+}
+
+/** Makes slides of the text that the window begins with. */
+export async function writeTalk({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing.querySelector('svg')).not.toBeNull());
+  await userEvent.click(await canvas.findByRole('button', { name: 'Write a talk' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Write a talk' }));
+  await userEvent.click(window.getByRole('button', { name: 'Make slides' }));
+  await waitFor(() => expect(drawing).toHaveTextContent('What do we want to decide?'));
+  // On a phone the panels are closed
+  if (canvas.queryByRole('tab', { name: 'Slides' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Slide 4: How B would look' }));
+  await waitFor(() => expect(drawing).toHaveTextContent('Order API'));
+}
+
+/** Goes from the picture on a slide to the page that it shows. */
+export async function followPlan({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const shown = await waitFor(() => {
+    const found = drawing.querySelector('[data-thing="plan"]');
+    if (found === null) throw new Error('the slide shows the plan');
+    return found;
+  });
+  await userEvent.click(shown);
+  await openFormat(canvas, userEvent);
+  await expect(await canvas.findByRole('button', { name: 'Open the page' })).toBeVisible();
 }
 
 /** Gives the slides another theme, and adds a shape in its colors. */

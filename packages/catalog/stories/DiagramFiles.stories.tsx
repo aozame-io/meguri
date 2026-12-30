@@ -35,6 +35,11 @@ export const PictureWithSettings: Story = {
   play: inEnglish(plays.makePicture),
 };
 
+/** An SVG can go by the screen of whoever opens it. The window shows both that it can become, and copies its code. The settings that few need are folded away. */
+export const SvgForEveryScreen: Story = {
+  play: inEnglish(plays.makeLiveSvg),
+};
+
 /** Screens can be exported as “HTML/CSS/JS”: a page of the web on which a press goes on to the next one, with code to build on. It works in the window already. */
 export const ScreensAsCode: Story = {
   args: { label: 'Order tea', defaultDiagram: samples.phone },

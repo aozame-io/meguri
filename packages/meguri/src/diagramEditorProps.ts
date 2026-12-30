@@ -20,6 +20,22 @@ import type { WorkflowOptions } from './workflow';
 export type CatalogCopyProblem = 'noCatalog' | 'notKept' | 'tooLarge';
 /** Something that the app does with the file. */
 export type FileItem = { title: string; onClick: () => void };
+/** A folder that the app has open, for documents that are made of the drawing. All ways begin at the folder: `docs/design.md`. */
+export type DocumentFolder = {
+  /** Reads which files are there. Throws when the folder may not be read. */
+  look: () => Promise<{
+    /** The way to the file of the drawing. Left out when that is not in the folder. */
+    drawing?: string | undefined;
+    /** The files of Markdown and MDX. `isBusy`: the app has changes to it that are not in the file. */
+    files: readonly { way: string; file: Blob; isBusy: boolean }[];
+  }>;
+  /** Asks the reader, when needed, whether files may be written. Called right after a press. */
+  allow: () => Promise<boolean>;
+  /** The file as it is now. Nothing when there is none. */
+  read: (way: string) => Promise<Blob | undefined>;
+  /** Writes the texts one after the other, and makes the folders for them. */
+  write: (files: ReadonlyMap<string, string>) => Promise<void>;
+};
 export type DiagramEditorProps = {
   /** What the drawing is, in a few words: the name of the editor for screen readers. */
   label: string;
@@ -81,6 +97,8 @@ export type DiagramEditorProps = {
   author?: string;
   /** The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look. */
   file?: string | undefined;
+  /** The folder that documents of the drawing are saved in, and renewed in later without choosing them. Left out, they are downloads. */
+  documentFolder?: DocumentFolder | undefined;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
   /** An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing. */

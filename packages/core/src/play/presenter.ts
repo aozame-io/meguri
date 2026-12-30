@@ -30,6 +30,8 @@ export type PresenterOptions = {
 export type Presenter = {
   /** The page that is shown, counted from 0. */
   readonly at: () => number;
+  /** The pages that follow each other, counted from 0: of a drawing that begins with a slide only the slides. */
+  readonly inTurn: readonly number[];
   readonly go: (page: number) => void;
   /** The next things on the slide, or else the page after it; or one step back. Nothing happens at the end. */
   readonly step: (by: 1 | -1) => void;
@@ -123,14 +125,19 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     fit();
   };
   const go = (to: number): void => show(to, false);
+  /** Of a talk only the slides follow each other: the diagrams that they show are pages of the same drawing. */
+  const isTalk = (pages.find(({ id }) => id === page) ?? pages[0])?.slide !== undefined;
+  const inTurn = pages.flatMap(({ slide }, i) => (isTalk && slide === undefined ? [] : [i]));
+  const beside = (by: 1 | -1): number | undefined =>
+    by === 1 ? inTurn.find((i) => i > at()) : inTurn.findLast((i) => i < at());
   const canStep = (by: 1 | -1): boolean =>
-    pages[at() + by] !== undefined || (by === 1 ? turns.done() < turns.all() : turns.done() > 0);
+    beside(by) !== undefined || (by === 1 ? turns.done() < turns.all() : turns.done() > 0);
   const step = (by: 1 | -1): void => {
     if (turns.step(by)) {
       onChange?.();
       return;
     }
-    show(at() + by, by === -1);
+    show(beside(by) ?? -1, by === -1);
   };
 
   /** A slide on which nothing is chosen: a press on a key or on it is for the next one. */
@@ -143,8 +150,8 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
     else if (BACK.has(key)) step(-1);
     else if (key === ' ' && target === host) step(shiftKey ? -1 : 1);
     else if (key === 'Enter' && target === host && isPlain() && !isLeading()) step(1);
-    else if (key === 'Home') go(0);
-    else if (key === 'End') go(pages.length - 1);
+    else if (key === 'Home') go(inTurn[0] ?? 0);
+    else if (key === 'End') go(inTurn.at(-1) ?? 0);
     else return false;
     return true;
   };
@@ -220,6 +227,7 @@ export function createPresenter(host: HTMLElement, options: PresenterOptions): P
 
   return {
     at,
+    inTurn,
     go,
     step,
     canStep,

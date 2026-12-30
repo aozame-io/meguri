@@ -1,6 +1,6 @@
 /** Writes documents of a drawing, and renews those that are there. */
 import { stat } from 'node:fs/promises';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 
 import {
   cutFonts,
@@ -30,6 +30,8 @@ function languageIn(name: string | undefined): Language | undefined {
 type Wanted = {
   readonly file: string;
   readonly title: string;
+  /** The way from the document to the drawing. */
+  readonly drawing: string;
   readonly kind: string | undefined;
   readonly language: Language | undefined;
 };
@@ -40,7 +42,7 @@ type Documented = Omit<DrawnDocument, 'pictures'> & {
 };
 async function documented(
   diagram: Diagram,
-  { file, title, kind: asked, language }: Wanted,
+  { file, title, drawing, kind: asked, language }: Wanted,
 ): Promise<Documented> {
   if (!/\.mdx?$/iu.test(file)) throw new ToldError(`${file}: a document is a .md or .mdx file`);
   const kind = DOCUMENT_KINDS.find((one) => one === asked);
@@ -55,7 +57,7 @@ async function documented(
     throw new ToldError(
       `${file} was not made of a drawing, and has no marks to fill. It stays as it is: name another file, or see “meguri guide”`,
     );
-  const made = documentFrom(diagram, { name: title, file, kind, language, before });
+  const made = documentFrom(diagram, { name: title, file, drawing, kind, language, before });
   const { diagram: given } = await cutFonts(diagram);
   return {
     ...made,
@@ -86,7 +88,13 @@ export async function makeDocument(
     return lines.join('\n') || 'there is nothing in the drawing';
   }
   const title = basename(name).replace(/(?:\.flow)?\.[a-z]+$/iu, '');
-  const made = await documented(diagram, { file: out, title, kind, language });
+  const made = await documented(diagram, {
+    file: out,
+    title,
+    drawing: relative(dirname(out), name).replaceAll(sep, '/'),
+    kind,
+    language,
+  });
   await Promise.all(made.pictures.map(({ file, svg }) => put(join(dirname(out), file), svg)));
   if (made.isNew || made.isChanged) await put(out, made.text);
   return tellDocument(out, made);

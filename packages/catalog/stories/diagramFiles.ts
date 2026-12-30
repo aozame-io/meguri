@@ -10,12 +10,30 @@ export async function makePicture({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Export (PNG, SVG, HTML)…' }));
   const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)…' }));
+  // Only the kind is asked for at first
+  await userEvent.click(await window.findByText('More settings'));
   await userEvent.selectOptions(
     await window.findByRole('combobox', { name: 'Behind it' }),
     'Transparent',
   );
   await userEvent.selectOptions(window.getByRole('combobox', { name: 'Size' }), '4×');
   await waitFor(() => expect(window.getByRole('status')).toHaveTextContent(/px$/u));
+  await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
+}
+
+/** Asks for an SVG that is dark on a dark screen, and leaves the window as it is opened: with the kind of file alone. */
+export async function makeLiveSvg({ canvas, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('navigation', { name: 'Pages' });
+  await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Export (PNG, SVG, HTML)…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)…' }));
+  await userEvent.selectOptions(await window.findByRole('combobox', { name: 'File' }), 'SVG');
+  await userEvent.click(window.getByText('More settings'));
+  await userEvent.selectOptions(
+    window.getByRole('combobox', { name: 'Colors for' }),
+    'The screen of the reader',
+  );
+  await expect(window.getByRole('button', { name: 'Copy the code' })).toBeVisible();
   await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
 }
 

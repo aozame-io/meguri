@@ -3,67 +3,19 @@ import { afterEach, beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { patched } from '../../core/src/editor/edits';
 import { readDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
-import { shop } from '../../core/tests/siteSamples';
 import { clear, click, open, press, textsOf, thing, thingsOf, titleOf } from './editorStage';
+import { catchFiles, check, exportAs, menu, pick, saved } from './fileSteps';
 
 setupDom();
 let pair: Diagram;
-let saved: Map<string, string>;
 beforeAll(async () => {
   pair = await readDrawio(fileOf(cells(PAIR)));
 });
 afterEach(clear);
-
-const keep = async (name: string, file: Blob | undefined): Promise<void> => {
-  saved.set(name, (await file?.text()) ?? '');
-};
-/** Catches the files that are handed to the reader. */
-const catchFiles = (): void => {
-  saved = new Map();
-  const urls = new Map<string, Blob>();
-  URL.createObjectURL = (blob: Blob) => {
-    const url = `blob:${String(urls.size)}`;
-    urls.set(url, blob);
-    return url;
-  };
-  HTMLAnchorElement.prototype.click = function save(this: HTMLAnchorElement) {
-    void keep(this.download, urls.get(this.getAttribute('href') ?? ''));
-  };
-};
-const menu = async (name: string, item: string): Promise<void> => {
-  await click(name);
-  const found = all('button, [role="menuitem"]').find((el) => titleOf(el) === item);
-  if (found === undefined) throw new Error(`no item ${item}`);
-  found.click();
-  await (item.startsWith('Export') ? waitFor(() => all('dialog img').length > 0) : flush());
-};
-/** Gives a list of the window the choice with that title. */
-const pick = async (title: string): Promise<void> => {
-  const row = all('dialog:has(img) select')
-    .filter((found) => found instanceof HTMLSelectElement)
-    .find(({ options }) => [...options].some((option) => option.textContent === title));
-  if (row === undefined) throw new Error(`no ${title}`);
-  row.value = [...row.options].find((option) => option.textContent === title)?.value ?? '';
-  row.dispatchEvent(new Event('change', { bubbles: true }));
-  await flush();
-};
-const check = async (title: string): Promise<void> => {
-  const label = all('dialog:has(img) label').find((found) => found.textContent.includes(title));
-  label?.querySelector('input')?.click();
-  await flush();
-};
-/** Opens the window for it, and takes the file as it is offered there. */
-const exportAs = async (kind: string, more?: () => Promise<void>): Promise<void> => {
-  await menu('File', 'Export (PNG, SVG, HTML)…');
-  await pick(kind);
-  await more?.();
-  await click('Download');
-};
 
 test('downloads the drawing and the picture of the page', async () => {
   catchFiles();
@@ -135,78 +87,6 @@ test('downloads a picture of what is chosen only', async () => {
   expect(saved.get('plan.svg')).not.toContain('>Two<');
 });
 
-test('a window makes a picture as it is asked for, and shows it first', async () => {
-  catchFiles();
-  await open({ diagram: pair, name: 'plan' });
-  await press(thing('a'), 10, 10);
-  await menu('File', 'Export (PNG, SVG, HTML)…');
-  const preview = (): string =>
-    decodeURIComponent(one('img[alt="Preview"]').getAttribute('src') ?? '');
-  expect(preview()).toContain('>Two<');
-  await pick('What is chosen');
-  expect(preview()).not.toContain('>Two<');
-  await pick('The whole page');
-  expect(preview()).toContain('>Two<');
-  await pick('SVG');
-  await pick('Transparent');
-  await pick('A dark page');
-  await click('Download');
-  await waitFor(() => saved.has('plan.svg'));
-  expect(saved.get('plan.svg')).toBe(preview().replace('data:image/svg+xml,', ''));
-  expect(saved.get('plan.svg')).toContain('fill="none"');
-});
-test('each kind of file has the fields that it can go by', async () => {
-  catchFiles();
-  const [page] = pair.pages;
-  if (page === undefined) throw new Error('no page');
-  const flowing = patched(page, ['l'], (one_) =>
-    one_.kind === 'line' ? { ...one_, flow: { as: 'dash', reverse: false } } : one_,
-  );
-  await open({ diagram: { ...pair, pages: [flowing] }, name: 'plan' });
-  await menu('File', 'Export (PNG, SVG, HTML)…');
-  const shows = (text: string): boolean =>
-    all('dialog label').some((label) => label.textContent.includes(text));
-  const fields = async (kind: string): Promise<boolean[]> => {
-    await pick(kind);
-    return ['Size', 'Quality', 'Behind it', 'Can be opened'].map(shows);
-  };
-  expect(one('dialog:has(img) select').textContent).toBe('PNGJPEGWebPSVGGIFHTML');
-  expect(await fields('PNG')).toEqual([true, false, true, true]);
-  expect(await fields('JPEG')).toEqual([true, true, false, false]);
-  expect(await fields('WebP')).toEqual([true, true, true, false]);
-  expect(await fields('GIF')).toEqual([true, false, false, false]);
-  expect(await fields('SVG')).toEqual([false, false, true, true]);
-  await check('grid');
-  await click('Download');
-  await waitFor(() => saved.has('plan.svg'));
-  expect(saved.get('plan.svg')).toContain('<pattern');
-});
-test('downloads all pages as HTML, which opens again', async () => {
-  catchFiles();
-  await open({ diagram: pair, name: 'plan' });
-  // What is chosen for a picture says nothing about a file with all pages
-  await press(thing('a'), 10, 10);
-  await exportAs('PNG', async () => {
-    await pick('What is chosen');
-    await pick('HTML');
-    expect(one('dialog:has(img)').querySelectorAll('select')).toHaveLength(1);
-    expect(one('dialog:has(img)').textContent).toContain('for those who only look');
-  });
-  await waitFor(() => saved.has('plan.html'));
-  const html = saved.get('plan.html') ?? '';
-  expect(html).toContain('<title>plan</title>');
-  expect(textsOf(await readDiagram(html))).toEqual(['One', 'Two', 'goes']);
-});
-test('screens are downloaded as a page of the web, which can be tried before', async () => {
-  catchFiles();
-  await open({ diagram: shop, name: 'shop' });
-  await exportAs('HTML/CSS/JS', async () => {
-    const page = `dialog iframe[srcdoc*="onPress('green-tea'"]`;
-    await waitFor(() => all(page).length === 1);
-  });
-  await waitFor(() => saved.has('shop.zip'));
-  expect(saved.get('shop.zip')).toMatch(/index\.html.*style\.css.*script\.js/su);
-});
 test('the drawing is changed as XML in one step, and stays as it is when that cannot be read', async () => {
   const editor = await open({ diagram: pair });
   await menu('File', 'Edit as XML…');

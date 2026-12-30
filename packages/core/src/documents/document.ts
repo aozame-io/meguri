@@ -21,6 +21,8 @@ export type DocumentOptions = {
   readonly name: string;
   /** The name of the file, `design.md` or `design.mdx`. The pictures lie in a folder beside it that is called after it. */
   readonly file: string;
+  /** The way from the document to the file of the drawing (`wayBetween`), so that it is found again. */
+  readonly drawing?: string | undefined;
   /** The text of the document as it is now. Left out, or empty, a new one begins. */
   readonly before?: string | undefined;
 };
@@ -96,12 +98,6 @@ export async function documentTextIn(file: Blob): Promise<string | undefined> {
   const { success, output } = safeParse(DocumentText, await file.text());
   return success ? output : undefined;
 }
-/** The kind of a document that was made before. */
-export function documentKindOf(text: string): DocumentKind | undefined {
-  const kind = headIn(text)?.kind ?? '';
-  return isKind(kind) ? kind : undefined;
-}
-
 /** All that can be put into a text by its mark: `page order`, with the first line of what it says. */
 export const documentParts = (
   diagram: Diagram,
@@ -120,7 +116,7 @@ const headingOf =
   };
 
 export function documentFrom(diagram: Diagram, options: DocumentOptions): DrawnDocument {
-  const { name, file, before = '' } = options;
+  const { name, file, drawing, before = '' } = options;
   const isMdx = /\.mdx$/iu.test(file);
   const isNew = before.trim() === '';
   const head = headIn(before);
@@ -138,7 +134,7 @@ export function documentFrom(diagram: Diagram, options: DocumentOptions): DrawnD
       .map((one) => ({ page: one.page, file: `${folder}/${one.file}` }));
   if (isNew) {
     const text = [
-      headOf({ kind, language, known: parts.map(({ id }) => id) }, isMdx),
+      headOf({ kind, language, known: parts.map(({ id }) => id), from: drawing }, isMdx),
       `# ${words.titles[kind](name)}`,
       ...(kind === 'design' ? [`## ${words.purpose}`, askOf(words.asks.purpose, isMdx)] : []),
       ...parts.flatMap((part) => [
@@ -159,6 +155,7 @@ export function documentFrom(diagram: Diagram, options: DocumentOptions): DrawnD
             ask: ask === undefined ? undefined : askOf(ask, isMdx),
           })),
     goneNote: words.gone,
+    from: drawing,
     asks: new Set(Object.values(words.asks).map((ask) => askOf(ask, isMdx))),
     isMdx,
   });

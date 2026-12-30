@@ -16,6 +16,7 @@ import { framedChosen } from './framing';
 import { APART, freeFrom } from './growing';
 import { SECTION_ROOM } from './newShapes';
 import { sectionAt, withRoom } from './sections';
+import { filledAlone } from './slideRoom';
 import { behindInStack } from './stacks';
 
 type Copies = { readonly page: Page; readonly ids: readonly ThingId[] };
@@ -112,6 +113,11 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
     const seen = sight();
     const start = home === undefined ? middle(seen) : middleSeen(home.box, seen);
     const made = withNew(what, start, home);
+    const full = home === undefined ? filledAlone(made.page, made.ids, editor.measure) : undefined;
+    if (full !== undefined) {
+      put({ page: full, ids: made.ids });
+      return;
+    }
     const [id, second] = made.ids;
     const only = second === undefined ? made.page.things.find((one) => one.id === id) : undefined;
     const bare = editor.boundsIn(made.page, made.ids);

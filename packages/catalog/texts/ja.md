@@ -46,7 +46,11 @@ Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、�
 
 ## diagrams-slides--first-slides
 
-「ファイル」メニューの「スライドを作る」で始めます。プラスのボタンで型を選ぶと、文字を入れる場所のあるスライドが増えます。
+「ファイル」メニューの「スライドを作る」で下書きの文章を書くか、白紙のスライドから始めます。プラスのボタンで型を選ぶと、文字を入れる場所のあるスライドが増えます。
+
+## diagrams-slides--shown-page
+
+スライドに、同じ図の別のページを載せられます。元のページを直すと、スライドの絵も変わります。
 
 ## diagrams-slides--slide-show
 
@@ -55,6 +59,10 @@ Ctrl+F で、どのページの文字も探せます。鉛筆のボタンで、�
 ## diagrams-slides--themes
 
 テーマを選ぶと、すべてのスライドの色とフォントがそろいます。色はスタイルにもなり、あとから足す図形にも付きます。
+
+## diagrams-slides--write-a-talk
+
+発表の全体を文章で書けます。--- で区切ったところが 1 枚ずつスライドになります。はじめから入っている下書きは、みんなで決めごとをするための流れです。
 
 ## diagrams-reading--finding-comments
 
@@ -87,6 +95,10 @@ Ctrl+Shift+Y か右クリックのメニューで、図形を中の文字に合�
 ## diagrams-files--picture-with-settings
 
 「ファイル」メニューの「書き出す（PNG、SVG、HTML など）…」では、大きさ、余白、背景を選び、できあがりを見てからダウンロードできます。
+
+## diagrams-files--svg-for-every-screen
+
+SVG を、見る人の画面に合わせて明るくも暗くもなる形で書き出せます。窓には両方のできあがりが並び、コードをコピーすることもできます。あまり使わない設定は、たたんであります。
 
 ## diagrams-files--screens-as-code
 
@@ -795,3 +807,7 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-reading--document-of-a-drawing
 
 図の中身から、設計書、決めたことの記録、画面の一覧を Markdown で作れます。図を直してからもう一度作っても、書き足した文章は残ります。
+
+## diagrams-reading--document-in-a-folder
+
+`documentFolder` を渡すと、文書はアプリのフォルダーに保存されます。次に窓を開くとその文書が自動で見つかり、人が書いた文章を残したまま新しくできます。

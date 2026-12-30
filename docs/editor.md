@@ -241,6 +241,9 @@ only what was made of the drawing is made anew, and your words stay as they are.
 Your own words.
 ```
 
+In the [app](./app.md), with a folder open, the document is saved into it, beside the drawing. The next time the window finds it there by itself, also when it has
+another name or place by then: its first line has the way to the drawing. Only when the drawing itself was moved or renamed, choose the document once more. An app of your own does this with `documentFolder`.
+
 - Where somebody changed the text between two marks, it stays, and the window says which part is not as in the drawing.
 - When a page is gone but somebody wrote about it, its heading stays with a line that says so.
 - A part that you take out does not come back.
@@ -571,11 +574,19 @@ const svg = drawSvg(diagram);
 
 ## Pictures, printing and PDF
 
-“Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded. There you choose the kind of file, its
-size in pixels, the margin, whether something is behind it, colors for a dark page, and whether the grid is drawn too. Pick
-“Transparent” for a picture that goes on a slide or a colored page.
+“Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded. There you choose the kind of file.
+“More settings” has the rest: its size in pixels, the margin, whether something is behind it, colors for a dark page, and
+whether the grid is drawn too. Pick “Transparent” for a picture that goes on a slide or a colored page.
 
-With “Can be opened and edited again”, a PNG or SVG (`.drawio.png` and `.drawio.svg`) looks like any other picture in a
+For an SVG, “Colors for” can be “The screen of the reader”: the drawing is light on a light screen and dark on a dark one, as in a
+README. Programs that do not know this show the light colors. “Copy the code” puts the SVG on the clipboard as text, to paste it into a
+page or a design tool.
+
+The kind “React” makes a component: a `.tsx` file with the picture in it, for the documents or the pages of an app. It needs no
+other package than React, and takes what an `svg` takes, such as `className` and `width`. It does not know the drawing: export it
+again after a change.
+
+With “Can be opened and edited again” under “More settings”, a PNG or SVG (`.drawio.png` and `.drawio.svg`) looks like any other picture in a
 README or a wiki, and carries the whole drawing, which this editor and diagrams.net open. Whoever gets such a picture gets
 every page of the drawing with it.
 
@@ -591,7 +602,7 @@ that your browser can make. A video lasts up to 20 seconds, and what goes round 
 The kind “HTML” makes one file with all pages that opens in any browser, for those who only
 look at the drawing. They move about in it, zoom, look for texts, go from page to page, and follow the links of the shapes. Lines flow
 and shapes move in it. The editor is not in it, so the file is small: a drawing with a few dozen shapes has 20 to 50 KB. It follows the light or dark
-theme of the reader, and can be opened here and edited again. The HTML that diagrams.net exports is opened too.
+theme of the reader. The drawing itself, with its comments and what is hidden in it, is only in the file with “Can be opened and edited again”. The HTML that diagrams.net exports is opened too.
 
 [Slides](#slides) fill the window in it: the arrow keys, the space bar and a click go on to the next one, and “Full screen” leaves nothing else in sight. What comes up one by one is there from the start.
 
@@ -2230,8 +2241,9 @@ chart too, whose numbers can be edited there.
 
 ## Slides
 
-“Make slides” in the File menu makes the page a slide of 16 to 9, and the panel on the left gets a list of all slides. An
-empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slide comes after it.
+“Make slides” in the File menu, or “Write a talk” on an empty drawing, opens a window for [the text of the talk](#a-talk-as-a-text).
+“Begin with an empty slide” there makes the page a slide of 16 to 9. The panel on the left gets a list of all slides. An
+empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slides come after it.
 
 - The plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title,
   one sentence, or a blank slide. The new slide comes after the one that is shown, with its size and background.
@@ -2249,6 +2261,33 @@ empty drawing becomes the first slide. A drawing with something on it keeps its 
 
 A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
 `.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+
+### A talk as a text
+
+The window begins with a talk that asks others to decide something: what is wrong, what could be done, how that would look,
+and what is to be decided. Write yours over it, in Markdown.
+
+- Three dashes on a line of their own begin the next slide. In a text without them, each heading does.
+- A slide is laid out by what is on it. A heading `#` with a line or two is a title slide, `###` headings stand beside each other
+  as columns, and one sentence alone is written large. Letters are as large as there is room.
+- Tables become tables, and blocks of `mermaid`, `plantuml` and `sql` become shapes, all of which can be edited.
+- `![](#Page-1)` shows [a page of the drawing](#a-diagram-on-a-slide). `<!-- … -->` is a note for the speaker.
+- `theme: night` and `size: 4:3` between two lines of dashes at the very top choose the theme and the size.
+
+An AI makes slides of the same text in [a file](./ai.md#slides), and there they follow the text.
+
+### A diagram on a slide
+
+A slide can show a page of the same drawing: with nothing chosen, press the plus button at “Show a page of this
+drawing” in the panel on the right, and choose the page. It is drawn anew when that page is changed, so the plan in the talk is the plan as it is now. With it chosen, “Open
+the page” in the panel leads there.
+
+- While you present, only the slides follow each other, and the pages with the diagrams are left out.
+- “Print or save as PDF…” leaves these pages out as well (“All but diagrams” at “Pages”). To hand them out too, choose “All pages” there.
+- If the page is deleted, the last picture of it stays on the slide.
+
+Tables, charts and diagrams that you add to a slide with only a title or an empty text take the free place on it, with letters
+that can be read from the last row.
 
 ### Things that come up
 
@@ -2278,7 +2317,8 @@ texts sit in the layouts of the file, and its colors and fonts are those of the 
 - Things that [come up](#things-that-come-up) do so there too. A part of a group that would come by itself is there at once.
 - What flows along a line stands still, and PowerPoint takes its own fonts for those that a computer does not have, so a line of text can
   break at another word.
-- A page of the drawing that is no slide comes as a slide too, made smaller where it has to be.
+- A page of the drawing that is no slide comes as a slide too, made smaller where it has to be. One that [a slide
+  shows](#a-diagram-on-a-slide) is only there, as a picture.
 
 An app gets the same file from [`drawPptx`](#a-picture-without-the-editor).
 
@@ -2512,7 +2552,7 @@ that several such pictures have the same frame.
 
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
 to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. `drawVideo(diagram, 'mp4')` makes a video of the same, as does `'webm'`, where `await videoKinds()` has that kind. These take a browser. `drawHtml(diagram, { title, lang })`
-gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
+gives all pages as the text of an HTML file, anywhere. The drawing itself is in it too, unless you say `embed: false`. `drawReact(diagram, { page, name })` gives a page as the code of a React component. With `grid: true`, all of them draw the grid of the page as well.
 
 `await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
 `undefined` for a page without screens. `siteFiles(site)` makes files of them, for `archiveOf` or to be written side by side, and `siteInOne(site)` one
@@ -2577,7 +2617,7 @@ is dark by itself looks the same in both themes, and pictures are not changed.
 
 With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
-`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page. For a file by itself, `theme: 'reader'` follows the screen of whoever opens it.
 
 ## Large drawings
 
@@ -2662,6 +2702,7 @@ Working on a drawing together.
 | `scenario`            | `string`                                                            | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                        |
 | `author`              | `string`                                                            | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                               |
 | `file`                | `string`                                                            | The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.                                                                                                   |
+| `documentFolder`      | `DocumentFolder`                                                    | The folder that documents of the drawing are saved in, and renewed in later without choosing them. Left out, they are downloads.                                                                                                                                      |
 | `name`                | `string`                                                            | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                         |
 | `earlier`             | `Diagram`                                                           | An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.                                                                    |
 | `readOnly`            | `boolean`                                                           | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                      |

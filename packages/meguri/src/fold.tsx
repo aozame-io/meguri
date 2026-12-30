@@ -56,8 +56,16 @@ function OneFold({ editor, title, isSet, isNear = false, level = 3, children }: 
   );
 }
 
+/** Each set of chosen things has a name of its own. Of very many it is long, and every fold of the panel asks for it. */
+const keys = new WeakMap<readonly string[], string>();
+function keyOf(selection: readonly string[]): string {
+  const key = keys.get(selection) ?? selection.join(' ');
+  keys.set(selection, key);
+  return key;
+}
+
 /** Rows of the format panel that few need: closed until asked for, or where the chosen things have some of it. */
 export function Fold(props: FoldProps) {
   // Another choice begins anew, at once and not in a slow motion. While one thing is worked on nothing closes by itself
-  return <OneFold key={props.editor.selection().join(' ')} {...props} />;
+  return <OneFold key={keyOf(props.editor.selection())} {...props} />;
 }

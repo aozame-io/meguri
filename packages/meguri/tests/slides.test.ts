@@ -33,11 +33,33 @@ test('a plain drawing has no list of slides, and the File menu begins one', asyn
   expect(tabs()).toEqual(['Layers', 'Shapes', 'Assets']);
   await click('File');
   await click('Make slides');
+  await waitFor(() => all('dialog[open] textarea').length > 0);
+  await click('Begin with an empty slide');
   await waitFor(() => listed().length > 0);
   expect(tabs()).toEqual(['Slides', 'Layers', 'Shapes', 'Assets']);
   expect(editor.now().pages[0]?.slide).toEqual(SLIDE_SIZES.wide);
   expect(listed()).toEqual(['Slide 1: Slide 1']);
   expect(one('.meguri-over [data-part="slot"]').textContent).toBe('Add a title');
+});
+
+test('a talk is written as a text, and what cannot be made of it is told', async () => {
+  const editor = await open();
+  await click('Write a talk');
+  await waitFor(() => all('dialog[open] textarea').length > 0);
+  const field = one('dialog[open] textarea');
+  if (!(field instanceof HTMLTextAreaElement)) throw new Error('the talk is typed into a field');
+  const make = async (text: string): Promise<void> => {
+    field.value = text;
+    // The File menu has an item of this name too
+    all('dialog[open] button').at(-1)?.click();
+    await flush();
+  };
+  await make('## Plan\n\n![](#Nowhere)');
+  await waitFor(() => document.body.textContent.includes('This drawing has no page “#Nowhere”.'));
+  await make('# Shall we?\n\nOn Friday\n\n---\n\n## Why\n\n- It is slow');
+  await waitFor(() => listed().length > 0);
+  expect(names(editor.now())).toEqual(['Shall we?', 'Why']);
+  expect(all('dialog[open]')).toHaveLength(0);
 });
 
 test('the keys go through the list, move a slide, and take it away', async () => {

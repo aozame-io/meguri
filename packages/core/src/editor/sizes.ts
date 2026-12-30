@@ -14,7 +14,7 @@ const scaledEnd = (end: End, by: Point): End =>
     : { ...end, point: { x: end.point.x * by.x, y: end.point.y * by.y } };
 
 /** What lies in a group grows with it. */
-function scaled(thing: Thing, by: Point): Thing {
+export function scaled(thing: Thing, by: Point): Thing {
   if (thing.kind === 'layer') return thing;
   if (thing.kind === 'line')
     return {
