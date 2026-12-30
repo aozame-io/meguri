@@ -9,7 +9,7 @@ import { withStatement, type Wanted, type WantedReference, type WantedTable } fr
 
 const listKey = (names: readonly string[]): string =>
   JSON.stringify(names.map((name) => name.toLowerCase()));
-const setKey = (names: readonly string[]): string => listKey(names.toSorted());
+export const setKey = (names: readonly string[]): string => listKey(names.toSorted());
 
 /** How tables and columns are written where the text makes them. */
 function writing(script: Script, dialect: Dialect) {
@@ -99,7 +99,7 @@ function withMain(
 }
 
 /** Those that are still to come. One of a single column can be said more than once. */
-function counted(all: readonly (readonly string[])[]) {
+export function counted(all: readonly (readonly string[])[]) {
   const left = new Map(
     [...Map.groupBy(all, listKey)].map(([key, same]) => [
       key,
@@ -174,7 +174,7 @@ function freeIndex({ parts }: Script, table: string, names: readonly string[]): 
   return all.find((one) => !taken.has(one.toLowerCase())) ?? whole;
 }
 
-const ends = ({
+export const ends = ({
   from,
   to,
   columns,

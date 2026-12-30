@@ -5,14 +5,16 @@ import { databaseIn } from '../database/tables';
 import type { Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf, withInner, type Family } from '../shapes/place';
 import type { Scope } from '../written/scribe';
-import { tellsTables } from '../written/written';
+import { tellsTables, writesDrizzle } from '../written/written';
 import { shiftedLine } from './refitting';
 
 /** The outermost thing that one lies in, on its layer. */
 const topOf = (family: Family, thing: Thing): Thing =>
   around(family, thing).findLast(({ kind }) => kind !== 'layer') ?? thing;
 
-const isSql = ({ told }: Thing): boolean => told?.text !== undefined && tellsTables(told.text);
+/** Whether a thing has a text of tables, in SQL or as a schema of Drizzle. */
+const isSql = ({ told }: Thing): boolean =>
+  told?.text !== undefined && (tellsTables(told.text) || writesDrizzle(told.text));
 /** The tables on a page, where only one group tells SQL: there is no other text that they could belong to. */
 function tablesFor(page: Page, group: Shape): ReadonlySet<string> {
   return isSql(group) && page.things.every((thing) => thing.id === group.id || !isSql(thing))

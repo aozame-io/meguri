@@ -1,12 +1,13 @@
 /** Whether SQL that was written anew says what the drawing does. */
 import { ThingId, sure } from '../brands';
 import { columnOf, rowOfColumn } from '../database/row';
+import type { Dialect } from '../database/types';
 import { groupsIn } from '../database/writeSql';
 import { keysSaid } from './sql';
 import { readBack, typeSaid, valueSaid } from './sqlClauses';
 import { mainOf } from './sqlLinks';
-import { readAll } from './sqlRead';
-import type { Wanted, WantedReference } from './sqlWanted';
+import { readAll, type SqlRead } from './sqlRead';
+import type { Wanted, WantedColumn, WantedReference, WantedTable } from './sqlWanted';
 
 const same = (a: unknown, b: unknown): boolean =>
   JSON.stringify(a).toLowerCase() === JSON.stringify(b).toLowerCase();
@@ -27,18 +28,50 @@ const shown = (one: Omit<WantedReference, 'from' | 'to'>, from: string, to: stri
   one.onUpdate ?? '',
 ];
 
-export function saysAll(text: string, { tables, references, dialect }: Wanted): boolean {
+/** How a language says types, values and notes, so that both sides can be compared. */
+export type Words = {
+  readonly read: (text: string) => SqlRead;
+  /** The type and the value of a column. `isTold` for one that comes from the text. */
+  readonly words: (
+    column: Pick<WantedColumn, 'name' | 'type' | 'standard'>,
+    table: WantedTable,
+    isTold: boolean,
+  ) => readonly [string, string];
+  /** Nothing where notes cannot be read again. */
+  readonly noteOf: ((note: string) => string) | undefined;
+};
+export const SQL_WORDS = (dialect: Dialect): Words => ({
+  read: readAll,
+  words: ({ type, standard }, _, isTold) =>
+    isTold
+      ? [type, standard]
+      : [
+          type === '' ? '' : readBack(typeSaid(type)),
+          standard === '' ? '' : readBack(valueSaid(standard)),
+        ],
+  noteOf: dialect === 'sqlite' ? undefined : (note) => note,
+});
+
+export function saysAll(
+  text: string,
+  { tables, references }: Wanted,
+  { read, words, noteOf }: Words,
+): boolean {
   if (tables.length === 0) return false;
-  const { tables: told, references: links, find } = readAll(text);
+  const { tables: told, references: links, find } = read(text);
+  const wantedLinks = sorted(references.map((one) => shown(one, one.from, one.to)));
   const toldLinks = links.flatMap((one) => {
     const [from, to] = [find(one.from), find(one.to)];
     if (from === undefined || to === undefined) return [];
     const targets = one.targets.length === 0 ? mainOf(to) : one.targets;
-    return [shown({ ...one, targets }, from.name, to.name)];
+    const link = shown({ ...one, targets }, from.name, to.name);
+    // What a relation says can be more than there are lines for
+    const isExtra = one.isLoose === true && !wantedLinks.includes(sorted([link])[0] ?? '');
+    return isExtra ? [] : [link];
   });
   return (
     told.length === tables.length &&
-    same(sorted(toldLinks), sorted(references.map((one) => shown(one, one.from, one.to)))) &&
+    same(sorted(toldLinks), wantedLinks) &&
     tables.every((table) => {
       const own = told.find(({ name }) => name === table.name);
       if (own === undefined) return false;
@@ -48,28 +81,26 @@ export function saysAll(text: string, { tables, references, dialect }: Wanted): 
       });
       const groups = (kind: 'UK' | 'IX'): string[] =>
         listed(groupsIn(columns, kind).map(({ ids }) => ids));
-      const hasNotes = dialect !== 'sqlite';
       return (
         same(
           columns.map(({ name, type, standard = '', note = '', keys }) => [
             name,
-            type,
-            standard,
-            hasNotes ? note : '',
+            words({ name, type, standard }, table, true),
+            noteOf === undefined ? '' : note,
             keys.includes('NN'),
           ]),
           table.columns.map(({ name, type, standard, note, isNeeded }) => [
             name,
-            type === '' ? '' : readBack(typeSaid(type)),
-            standard === '' ? '' : readBack(valueSaid(standard)),
-            hasNotes ? note : '',
+            words({ name, type, standard }, table, false),
+            noteOf?.(note) ?? '',
             isNeeded,
           ]),
         ) &&
         same(mainOf(own), table.main) &&
         same(groups('UK'), listed(table.unique)) &&
         same(groups('IX'), listed(table.indexes)) &&
-        (!hasNotes || same(columnOf(`x  (${own.note ?? ''})`).note ?? '', table.note))
+        (noteOf === undefined ||
+          same(columnOf(`x  (${own.note ?? ''})`).note ?? '', noteOf(table.note)))
       );
     })
   );

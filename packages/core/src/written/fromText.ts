@@ -1,8 +1,8 @@
 /** A diagram made from a text at once, by who has all of the readers with it. */
 import { NO_THING } from '../brands';
 import type { Measure } from '../draw/text';
+import { drizzleSpeech } from '../drizzle/drizzleSpeech';
 import { keepDrizzle } from '../drizzle/later';
-import { readDrizzle } from '../drizzle/read';
 import {
   designIn,
   designThings,
@@ -40,7 +40,7 @@ export function diagramFromText(text: string, options: FromTextOptions = {}): Di
     withAnswers,
   });
   keepLate(LATE);
-  keepDrizzle(readDrizzle);
+  keepDrizzle(drizzleSpeech);
   const page = newPage(options.name ?? 'Page-1');
   const things = writtenThings(asDesign(text), {
     layer: page.things[0]?.id ?? NO_THING,

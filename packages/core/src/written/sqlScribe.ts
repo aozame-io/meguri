@@ -1,26 +1,18 @@
 /** The SQL of a drawing with all that was changed on the page. */
 import { columnOf, rowOfColumn, type ColumnText } from '../database/row';
 import { databaseIn, has, type Column } from '../database/tables';
-import type { Dialect } from '../database/types';
 import { groupsIn } from '../database/writeSql';
 import type { Thing } from '../model';
 import type { Keyed } from './keys';
 import type { Scope, Scribed } from './scribe';
 import { keysSaid } from './sql';
-import { saysAll } from './sqlCheck';
 import { linesOn, linksIn, mainOf, rowName, type Link, type Matched } from './sqlLinks';
-import { mended } from './sqlMend';
-import { readAll, type SqlRead } from './sqlRead';
+import type { SqlRead } from './sqlRead';
 import type { Renamed } from './sqlRenamed';
-import { scriptOf, textOf } from './sqlScript';
+import { SQL, type Speech } from './sqlSpeech';
 import { sameName } from './sqlTokens';
 import type { Wanted, WantedReference, WantedTable } from './sqlWanted';
 
-/** Which database a text is for, by words that only one of them has. */
-function dialectOf(text: string): Dialect {
-  if (/\bAUTOINCREMENT\b|\bPRAGMA\b|\bWITHOUT\s+ROWID\b/iu.test(text)) return 'sqlite';
-  return /`|\bAUTO_INCREMENT\b|\bENGINE\s*=|\bCOMMENT\s*=?\s*'/iu.test(text) ? 'mysql' : 'postgres';
-}
 /** The first of each name: SQL cannot have a second one. */
 function firstOfName<T extends { readonly name: string }>(all: readonly T[]): T[] {
   const names = new Set<string>();
@@ -58,8 +50,10 @@ export function scribedTables(
   { things }: Scope,
   old: Keyed,
   read: (text: string) => Keyed | undefined,
+  speech: Speech = SQL,
 ): Scribed | undefined {
-  const reading = text === '' ? NOTHING_READ : readAll(text);
+  const reading = text === '' ? NOTHING_READ : speech.read(text);
+  const dialect = speech.dialectOf(text);
   const known = namesByKey(old);
   const tableByName = new Map(reading.tables.map((table) => [table.name, table]));
   const taken = new Set<string>();
@@ -74,7 +68,12 @@ export function scribedTables(
   );
   const shown = things.map((thing): Thing => ({ ...thing, hidden: false }));
   const sure = new Set([...nameOf].flatMap(([id, name]) => (tableByName.has(name) ? [id] : [])));
-  const now = databaseIn({ things: shown }, sure);
+  const drawnNow = databaseIn({ things: shown }, sure);
+  const tablesNow = drawnNow.tables.map((one) => ({
+    ...one,
+    name: speech.nameOf(one.name, dialect),
+  }));
+  const now = { ...drawnNow, tables: tablesNow };
   const isKnown = ({ id }: { readonly id: string }): number => (nameOf.has(id) ? 0 : 1);
   const tables = firstOfName(now.tables.toSorted((a, b) => isKnown(a) - isKnown(b)));
 
@@ -158,7 +157,7 @@ export function scribedTables(
     wantedNames,
   });
   const wanted: Wanted = {
-    dialect: dialectOf(text),
+    dialect,
     tables: wantedTables,
     references,
     renames,
@@ -169,15 +168,15 @@ export function scribedTables(
       ),
     ),
   };
-  const next = textOf(mended(scriptOf(text), wanted));
+  const next = speech.mended(text, wanted);
   // All of them were taken away. What else the text says is still there
   if (tables.length === 0) return { text: next, keys: new Map() };
-  if (!saysAll(next, wanted)) return undefined;
+  if (!speech.isWhole(next, wanted)) return undefined;
   const told = read(next);
   return (
     told && {
       text: next,
-      keys: keysFor(told, linksIn(readAll(next)), { drawn, lines, references }),
+      keys: keysFor(told, linksIn(speech.read(next)), { drawn, lines, references }),
     }
   );
 }
