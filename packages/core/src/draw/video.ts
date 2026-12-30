@@ -4,7 +4,7 @@ import { reelOf, type GifPictureOptions } from './moving';
 import { drawnOn } from './raster';
 import type { Packet, VideoOf } from './videoFile';
 
-export const VIDEO_KINDS = ['mp4', 'webm'] as const;
+const VIDEO_KINDS = ['mp4', 'webm'] as const;
 export type VideoKind = (typeof VIDEO_KINDS)[number];
 
 const RATE = 30;
