@@ -559,6 +559,7 @@ Some of it looks different here than in the program the file comes from:
 | Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines                            |
 | Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays                               |
 | Move the view                   | The wheel, the middle button, or Space and drag                                             |
+| Go on past the edge             | Hold what you drag at the edge of the view, and the drawing comes along                     |
 | Go back to the drawing          | “Back to the drawing”, which is there while nothing of it is in sight                       |
 | Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there                  |
 | See what can be done with it    | Press the right button, or hold a finger on it                                              |
@@ -802,6 +803,8 @@ export function WithIconSet() {
 A chosen line can be taken by the dots on it. Drag the dot on a piece of a line with right angles to move that piece
 across, and the dot in the middle of a straight piece to make a corner there. A corner that you drag back to the
 straight way is gone. The dot below its text moves the text along the line, or beside it.
+
+A line between two shapes need not be chosen first: drag it where you want it to bend. Its text can be dragged the same way.
 
 A line can have more texts than its own, such as `1` and `0..*` at its ends. Choose the line and press “At the start”, “In the
 middle” or “At the end” under “Write on the line” in the format panel, or double-click the line away from its text. Such a
