@@ -1,5 +1,5 @@
 /** The page in a real Chrome: what it says to who opens it, and when a newer one takes its place. */
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import { warmChrome } from '../../../tests/chrome';
 import { handsOn } from '../../../tests/handsOn';
@@ -45,6 +45,9 @@ beforeAll(async () => {
     hostname: 'localhost',
     fetch: () => new Response(page, { headers: { 'content-type': 'text/html' } }),
   });
+}, 60_000);
+// A page loads itself again when there is a newer one, and that would meet with the next test in the same tab
+beforeEach(() => {
   const path = process.env['BUN_CHROME_PATH'];
   const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
   view = new Bun.WebView({
@@ -55,9 +58,11 @@ beforeAll(async () => {
     width: 1000,
     height: 700,
   });
-}, 60_000);
-afterAll(async () => {
+});
+afterEach(() => {
   view.close();
+});
+afterAll(async () => {
   await server.stop(true);
 });
 
