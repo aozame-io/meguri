@@ -56,6 +56,7 @@ export type { Component, Trait } from './component';
 export type { Columns, Scrolls } from './columns';
 export type { PageGuides } from './pageGuides';
 export type { Comment, CommentPlace, Remark } from './comment';
+export { openComments, type PointOptions, pointTo } from './pointing';
 export type { Kit, KitSource } from './kit';
 export type { IconSet, Planned, SetFrame, SetIcon, SetPart, SetPlan } from './iconSet';
 export type { Motion, MotionKey } from './motion';

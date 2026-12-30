@@ -1,6 +1,5 @@
 /**
- * Writes a drawing in the form of our own: JSON with a line for each thing, so that a version control system shows what
- * changed. Only what is not as usual is written, which keeps the lines short.
+ * Writes our own form: JSON with a line for each thing, so that Git shows what changed, and only what is not as usual.
  */
 import { nameFor } from '../id';
 import type { Kit } from '../kit';

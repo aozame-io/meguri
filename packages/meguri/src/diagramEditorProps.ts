@@ -60,6 +60,8 @@ export type DiagramEditorProps = {
   scenario?: string;
   /** The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`. */
   author?: string;
+  /** The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look. */
+  file?: string | undefined;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
   /** An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing. */

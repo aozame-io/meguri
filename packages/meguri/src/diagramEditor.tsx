@@ -257,6 +257,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           templates={readOnly ? undefined : templates}
           actions={actions}
           onForms={forms.show}
+          file={props.file}
           onFailed={setFailed}
         />
         <OverCanvas
