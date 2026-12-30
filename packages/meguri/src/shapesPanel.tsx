@@ -17,7 +17,7 @@ import { Outline } from './outline';
 import { OwnShapes } from './ownShapes';
 import { PageTabs } from './pageTabs';
 import { Palette } from './palette';
-import { SlideList } from './slideList';
+import { SlideListLater } from './slideListLater';
 import { StepList } from './stepList';
 import type { Catalogs } from './useCatalogs';
 import type { DiagramWords } from './words';
@@ -120,7 +120,9 @@ export function ShapesPanel(props: ShapesPanelProps) {
       />
       <TabPanel tabs={id} selected={tab}>
         {tab === 'shapes' ? <p className={s['by-finger']}>{words.holdToDrag}</p> : null}
-        {tab === 'slides' && stage !== undefined ? <SlideList stage={stage} words={words} /> : null}
+        {tab === 'slides' && stage !== undefined ? (
+          <SlideListLater stage={stage} words={words} />
+        ) : null}
         {tab === 'contents' && stage !== undefined ? (
           <>
             {props.hasPages ? (

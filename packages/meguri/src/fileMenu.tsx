@@ -27,6 +27,7 @@ import { presented, type Presented } from './presented';
 import { PresentLater } from './presentLater';
 import type { PrintLook } from './printing';
 import { PrintWindow } from './printWindow';
+import { TalkWindow } from './talkWindow';
 import type { TemplateWindow } from './templateWindow';
 import { useLater } from './useLater';
 import type { DiagramWords } from './words';
@@ -97,6 +98,7 @@ export function FileMenu(props: FileMenuProps) {
   const drawnId = useId();
   const [drawn, setDrawn] = useState(false);
   const [whole, setWhole] = useState(false);
+  const [talks, setTalks] = useState(false);
   const [written, setWritten] = useState<Written | undefined>(undefined);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
@@ -153,8 +155,8 @@ export function FileMenu(props: FileMenuProps) {
                   title={hasSlides ? words.addSlide : words.makeSlides}
                   onClick={() => {
                     const count = editor?.diagram().pages.length ?? 0;
-                    const name = words.slideName(hasSlides ? count + 1 : 1);
-                    stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
+                    if (hasSlides) stage.commands.addSlide(words.slideName(count + 1));
+                    else setTalks(true);
                   }}
                 />
               </>
@@ -216,6 +218,9 @@ export function FileMenu(props: FileMenuProps) {
       <DatabaseWindow id={databaseId} of={databased} words={words} />
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
+      {talks && stage !== undefined ? (
+        <TalkWindow stage={stage} words={words} onClose={() => setTalks(false)} />
+      ) : null}
       {drawn && stage !== undefined ? (
         <DrawnDocument
           id={drawnId}

@@ -202,6 +202,7 @@ const thing =
       flipY: get('flipY', flag, false),
       params: get('params', record(number), {}),
       image: get('image', still(image), undefined),
+      shows: get('shows', maybe(pageId), undefined),
       film: get('film', readFilm(image), undefined),
       chart: get('chart', readChart, undefined),
       ...readLying(value, at),

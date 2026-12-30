@@ -30,6 +30,16 @@ export class ToldError extends Error {
   override name = 'ToldError';
 }
 
+/** One after the other, so that what they say does not mix. */
+export const inTurn = (
+  names: readonly string[],
+  work: (name: string) => Promise<unknown>,
+): Promise<unknown> =>
+  names.reduce<Promise<unknown>>(async (before, name) => {
+    await before;
+    return work(name);
+  }, Promise.resolve());
+
 /** Writes a file, and the folder for it. */
 export async function put(name: string, what: string | Uint8Array): Promise<void> {
   try {
@@ -106,6 +116,15 @@ export async function opened(name: string): Promise<Diagram> {
   return diagram;
 }
 
+export async function isThere(name: string): Promise<boolean> {
+  try {
+    await stat(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql|dynamo|ts)$/iu.test(name);
 /**
  * The drawing in `out` that was made from the text in `name` before, with what the text says now: places, looks and comments stay.
@@ -113,11 +132,7 @@ const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql|dynamo|ts)$/iu.t
  */
 export async function followed(name: string, out: string): Promise<Diagram | undefined> {
   if (name === out || !isText(name) || isText(out)) return undefined;
-  try {
-    await stat(out);
-  } catch {
-    return undefined;
-  }
+  if (!(await isThere(out))) return undefined;
   const before = await opened(out);
   return followsText(before) ? withTold(before, await textOf(name)) : undefined;
 }

@@ -28,7 +28,8 @@ const paperFor = ({ things }: Page, { colors }: SlideTheme): 'paper' | 'accent1'
     ? 'accent1'
     : 'paper';
 
-const inColor = <T extends Shape | Line>(
+/** With a color of the theme there, which goes along when that is changed. */
+export const inColor = <T extends Shape | Line>(
   thing: T,
   part: 'color' | 'fill' | 'stroke',
   color: ThemeColor,

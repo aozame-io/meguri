@@ -177,7 +177,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     draw();
   };
 
-  const step = (by: 1 | -1): void => show(sheets.indexOf(sheet) + by);
+  /** After a slide comes the next slide: the diagrams that a talk shows are pages of the same drawing. */
+  const step = (by: 1 | -1): void => {
+    const others = sheets.filter((one) => one === sheet || !sheet.isSlide || one.isSlide);
+    const next = others[others.indexOf(sheet) + by];
+    if (next !== undefined) show(sheets.indexOf(next));
+  };
   /** A press on a link follows it. The canvas holds the pointer, so the browser does not see it as one on the link. */
   const follow = (link: Element): void => {
     const address = link.getAttribute('href') ?? '';

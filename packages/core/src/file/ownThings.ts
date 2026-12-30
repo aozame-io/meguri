@@ -142,6 +142,7 @@ export function thingAs(thing: Thing, pictures: Pictures): unknown {
     flipY: set(thing.flipY),
     params: changed(thing.params, {}),
     image: thing.image === undefined ? undefined : pictures.nameOf(thing.image),
+    shows: thing.shows,
     film: thing.film && { ...thing.film, src: pictures.nameOf(thing.film.src) },
     fit: thing.fit,
     crop: thing.crop,

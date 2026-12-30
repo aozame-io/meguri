@@ -3,7 +3,7 @@
 import type { Commands, Editor, Shape } from '@meguri-dev/core';
 import { FILM_WAYS, NO_CROP, TONE_WAYS } from '@meguri-dev/core/internal';
 
-import { Button, Choice, Heading } from '#najimu-ui';
+import { Button, Choice, Heading, Muted } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import { Fold } from './fold';
@@ -59,6 +59,19 @@ export function PicturePart({
   words: DiagramWords;
   shape: Shape;
 }) {
+  const { shows } = shape;
+  if (shows !== undefined)
+    return (
+      <section className={s['part']} aria-label={words.shownPage}>
+        <Heading level={3} className={s['title']}>
+          {words.shownPage}
+        </Heading>
+        <Muted>{words.shownPageHint}</Muted>
+        <Button size="s" onClick={() => commands.openPage(shows)}>
+          {words.openShownPage}
+        </Button>
+      </section>
+    );
   if (shape.image === undefined) return null;
   const { crop = NO_CROP, fit } = shape;
   const { whole, cover, stretch } = words.fits;

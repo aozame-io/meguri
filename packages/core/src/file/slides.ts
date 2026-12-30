@@ -2,16 +2,20 @@
  * Slides in a file. In a `.drawio` file the size is that of its paper, as other programs show it, and a word of our own on
  * the outermost cell says that the page is a slide.
  */
+import { safeParse } from 'valibot';
+
+import { PageId } from '../brands';
 import type { Shape } from '../model';
 import { SLOTS, soundSlide, type Slide, type Slot } from '../slide';
 import { extraIn, withExtraIn } from './extras';
-import { numberOf, type Find } from './find';
+import { heard, numberOf, said, type Find } from './find';
 import { number, partsOf, string, type Read } from './values';
 import { onOutermost, type XmlElement } from './xml';
 
 const SLIDE = 'meguriSlide';
 const SLOT = 'meguriSlot';
 const NOTES = 'meguriNotes';
+const SHOWS = 'meguriShows';
 
 export const readSlide: Read<Slide> = (value, at) => {
   const { need } = partsOf(value, at);
@@ -55,6 +59,14 @@ export function slotOf(find: Find): Pick<Shape, 'slot'> {
   const slot = SLOTS.find((one) => one === find(SLOT));
   return slot === undefined ? {} : { slot };
 }
+/** The page that a picture is of. Other programs show the picture as it was last. */
+export function showsOf(find: Find): Pick<Shape, 'shows'> {
+  const page = safeParse(PageId, heard(find(SHOWS)));
+  return page.success && page.output !== '' ? { shows: page.output } : {};
+}
+export const showsIn = (page: PageId | undefined): Record<string, string | undefined> => ({
+  [SHOWS]: said(page),
+});
 export const slotIn = (slot: Slot | undefined): Record<string, string | undefined> => ({
   [SLOT]: slot,
 });

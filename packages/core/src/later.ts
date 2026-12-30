@@ -30,3 +30,6 @@ export { looseOn } from './play/loose';
 export { nameOf as nameOfScreen } from './play/moves';
 export { saidBy, saying } from './play/saying';
 export { valuedIn, worthOf } from './play/values';
+export { pageNamed, readDeck, type DeckOptions } from './deck/deck';
+export type { Found } from './deck/letters';
+export { asNew, broughtId, withDeck } from './deck/merging';
