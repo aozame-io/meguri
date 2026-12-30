@@ -1085,7 +1085,7 @@ set in the format panel is for the whole text, and takes the place of what its p
 ### Where the text stands
 
 “Place of the text” under “Text” puts a text on its shape or on one of the eight places around it, which suits icons and pictures.
-“Write upwards” turns it by a quarter. Without “Break long lines”, a text stays in one line until you begin a new one.
+“Direction” writes it in lines that go down, as in Japanese and Chinese, from the right to the left for Arabic and Hebrew, or upwards on its side. Without “Break long lines”, a text stays in one line until you begin a new one.
 “Behind the text” and “Frame of the text” give the text a color of its own behind it and a line around it.
 A lane has its title in its head, so it has no place to choose.
 

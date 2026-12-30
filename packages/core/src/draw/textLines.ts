@@ -13,6 +13,8 @@ export type Piece = {
   readonly width: number;
   readonly formula?: Formula | undefined;
   readonly size: number;
+  /** It stands upright in a line that goes down. */
+  readonly isUpright?: boolean | undefined;
 };
 type Grid = {
   readonly color: string;

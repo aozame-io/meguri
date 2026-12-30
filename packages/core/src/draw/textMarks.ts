@@ -3,11 +3,13 @@ import type { Box, Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import { SIGN_GAP } from '../lists';
 import type { RichText, Run, TextLook } from '../model';
-import { lettersLines } from '../textFlow';
+import { isVertical, lettersLines } from '../textFlow';
+import { gridMarks } from './columns';
 import { broken, dropOf, familyOf, sizeOf, type Measure } from './text';
 import { heightOf, isTab, type TextLine } from './textLines';
 import { linesInRoom, roomIn } from './textRoom';
 import { underline } from './underlines';
+import { asAcross, boxAcross, turnedDown, uprightAt, withUpright } from './vertical';
 
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
 
@@ -52,10 +54,18 @@ const lettersOf = (look: TextLook): Mark['attrs'] => ({
 /** A line with formulas or tabs in it: each piece has a place of its own, as we know how wide they are. */
 function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
   let x = left;
-  return pieces.flatMap(({ run, text, width, size, formula }) => {
+  return pieces.flatMap((piece) => {
+    const { run, text, width, size, formula } = piece;
     const at = x;
     x += width;
     if (text.trim() === '' && decoration(run, look) === undefined) return [];
+    if (piece.isUpright === true) {
+      const { transform, ...spot } = uprightAt(piece, at, base);
+      const letter = pieceMark(run, text, { ...look, underline: false, strike: false });
+      return mark('g', { transform }, [
+        mark('text', { ...spot, 'text-anchor': 'middle', ...lettersOf(look) }, [letter]),
+      ]);
+    }
     if (formula === undefined)
       return mark('text', { x: at, y: base, ...lettersOf(look) }, [
         pieceMark(run, text, look, dropOf(run, look)),
@@ -112,7 +122,13 @@ function lettersMark(
   return mark(
     'text',
     { x, y: base, 'text-anchor': ANCHORS[align], ...lettersOf(look) },
-    pieces.map(({ run, text }) => {
+    pieces.map(({ run, text: written }, i) => {
+      const isLast = i === pieces.length - 1;
+      // The signs of Unicode say it everywhere: the attribute `direction` turns the anchors around, too
+      const text =
+        look.direction === 'rtl'
+          ? `${i === 0 ? '\u{2067}' : ''}${written}${isLast ? '\u{2069}' : ''}`
+          : written;
       const before = drop;
       drop = dropOf(run, look);
       return pieceMark(run, text, look, drop - before);
@@ -129,19 +145,6 @@ function signMarks({ sign }: TextLine, look: TextLook, left: number, base: numbe
   const at = { x: tidy(left - SIGN_GAP * look.size), y: base, 'text-anchor': 'end' };
   const plain = { ...look, underline: false, strike: false };
   return [mark('text', { ...at, ...lettersOf(look) }, [pieceMark(run, sign.text, plain)])];
-}
-/** The lines around the cells of a line. */
-function gridMarks({ grid, height }: TextLine, left: number, top: number): Mark[] {
-  if (grid === undefined) return [];
-  const at = grid.at.map((x) => String(tidy(left + x)));
-  const [first = '', last = ''] = [at[0], at.at(-1)];
-  const [y, end] = [String(tidy(top)), String(tidy(top + height))];
-  const d = [
-    ...at.map((x) => `M${x} ${y}V${end}`),
-    ...(grid.isFirst ? [`M${first} ${y}H${last}`] : []),
-    ...(grid.isLast ? [`M${first} ${end}H${last}`] : []),
-  ].join('');
-  return [mark('path', { d, fill: 'none', stroke: grid.color, 'stroke-width': 1 })];
 }
 /** `room` is from where to where the lines go: those of a text that runs over it stay beside each other. */
 function linesMarks(
@@ -172,7 +175,10 @@ function linesMarks(
     ];
     const isApart =
       line.isSpread ||
-      line.pieces.some(({ formula, text }) => formula !== undefined || text === '\t');
+      line.pieces.some(
+        ({ formula, text, isUpright }) =>
+          formula !== undefined || text === '\t' || isUpright === true,
+      );
     if (isApart) return [...backs, ...piecesMarks(line, look, left, base)];
     return [...backs, lettersMark(line, look, { x: x + line.indent * FROM[align], base, align })];
   });
@@ -232,6 +238,18 @@ export function firstBase(text: RichText, look: TextLook, box: Box, measure: Mea
 export function boxText(text: RichText, asked: TextLook, box: Box, measure: Measure): Mark[] {
   if (text.length === 0 || asked.unseen === true) return [];
   const outer = besideBox(box, asked.beside);
+  if (isVertical(asked) && !asked.sideways) {
+    const across = asAcross(asked);
+    const { area, lines, look, around } = textArea(text, across, boxAcross(outer), measure);
+    const down = lines.map((line) => withUpright(line, look, measure));
+    const inOrder = asked.direction === 'vertical-lr' ? down.toReversed() : down;
+    return [
+      turnedDown(outer, [
+        ...behind(look, around),
+        ...linesMarks(inOrder, look, { top: around.y, room: area }),
+      ]),
+    ];
+  }
   const { area, lines, look, around } = textArea(text, asked, outer, measure);
   const marks = [
     ...behind(look, around),

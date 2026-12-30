@@ -47,6 +47,7 @@ const isFine = (look: TextLook, onLine: boolean): boolean =>
       'long',
       'edge',
       'sideways',
+      'direction',
     ] as const
   ).some((name) => look[name] !== TEXT_LOOK[name]);
 

@@ -21,6 +21,8 @@ const PLACES = [
 ] as const;
 export type TextPlace = (typeof PLACES)[number][0];
 
+const WAYS = ['across', 'vertical-rl', 'vertical-lr', 'rtl', 'up'] as const;
+
 type TextPlaceRowsProps = Pick<SomeProps, 'words'> & {
   look: TextLook;
   /** Whether it stands in a shape, and that is no lane, whose text is its title. */
@@ -51,13 +53,17 @@ export function TextPlaceRows({ words, look, hasPlace, set }: TextPlaceRowsProps
             options={PLACES.map(([name]) => [name, words.textPlaces[name]])}
             onChange={move}
           />
-          <Choice
-            type="checkbox"
-            checked={look.sideways}
-            onChange={(sideways: boolean) => set({ sideways })}
-          >
-            {words.sideways}
-          </Choice>
+          <ChooseRow
+            label={words.textRuns}
+            value={look.sideways ? 'up' : (look.direction ?? 'across')}
+            options={WAYS.map((way) => [way, words.textWays[way]])}
+            onChange={(way) =>
+              set({
+                sideways: way === 'up',
+                direction: way === 'up' || way === 'across' ? undefined : way,
+              })
+            }
+          />
           <Choice
             type="checkbox"
             checked={look.wraps}

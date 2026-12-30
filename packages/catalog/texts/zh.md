@@ -516,6 +516,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 在 draw.io 中绘制的 AWS 架构图。AWS 的图标显示为官方徽标。改成红色的 Lambda 和没有对应徽标的 QuickSight 仍使用 meguri 的图案。
 
+## diagrams-shapes--ways-to-write
+
+竖排的文字。汉字和假名直立，拉丁字母和括号横躺。行通常从右开始，也可以从左开始。阿拉伯语等可以从右到左书写。
+
 ## diagrams-shapes--numbers-on-shapes
 
 可以给图形和线加上自动计数的编号标签，在说明文字中就能用编号来指代。选中两个图形后，用按钮可以交换它们的位置。
