@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands } from '@meguri-dev/core';
+import type { Commands, Editor } from '@meguri-dev/core';
 
 import { MenuItem, MenuSeparator } from '#najimu-ui';
 
@@ -49,6 +49,20 @@ function PortItems({ stage: { commands }, words, asked }: ItemsProps) {
   );
 }
 
+/** The other ways to see the drawing. In one of them, its item leads back. */
+function SeenItems({ editor, words }: { editor: Editor; words: DiagramWords }) {
+  const now = editor.state().seenAs;
+  return SEEN_AS.map((how) => (
+    <MenuItem
+      key={how}
+      title={now === how ? words.seePlain : words.seeAs[how]}
+      {...(how === 'outlines' && keysOf('outlines'))}
+      onClick={() => editor.set({ seenAs: now === how ? undefined : how })}
+    />
+  ));
+}
+const SEEN_AS = ['outlines', 'dots'] as const;
+
 /** The menu of the drawing where it can be edited. */
 export function EditingItems(props: ItemsProps) {
   const { stage, words } = props;
@@ -88,6 +102,7 @@ export function EditingItems(props: ItemsProps) {
           {...keysOf('rulers')}
           onClick={() => commands.showRulers(!commands.hasRulers())}
         />
+        <SeenItems editor={editor} words={words} />
         <MenuItem
           title={words.hidePanels}
           {...keysOf('bare')}
@@ -154,6 +169,13 @@ export function EditingItems(props: ItemsProps) {
         />
       ) : null}
       <MenuItem title={words.selectAlike.look} onClick={() => commands.selectAlike('look')} />
+      {commands.hasMatching() ? (
+        <MenuItem
+          title={words.selectMatching}
+          {...keysOf('selectMatching')}
+          onClick={() => commands.selectMatching()}
+        />
+      ) : null}
       <MenuItem
         title={words.selectOthers}
         {...keysOf('selectOthers')}

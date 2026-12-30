@@ -24,6 +24,7 @@ export type ToolName =
   | 'freehand'
   | 'comment'
   | DrawnShape;
+export type SeenAs = 'outlines' | 'dots';
 export type EditorState = {
   readonly history: History<Moment>;
   /** The page as it looks in the middle of a drag, before that is an edit. */
@@ -59,6 +60,8 @@ export type EditorState = {
   readonly whitePaper: boolean;
   /** Whether the rulers and the guide lines are seen; left out, they are where the page has such lines. */
   readonly rulers: boolean | undefined;
+  /** Another way to see the things: only their outlines, or the dots of a picture. Left out, as they are. */
+  readonly seenAs: SeenAs | undefined;
   /** Whether only the drawing is on the screen, without the bar and the panels. */
   readonly bare: boolean;
   /** How far the arrow keys move something. */
@@ -69,6 +72,8 @@ export type EditorState = {
   readonly still: boolean;
   /** Whether the notes and the distances for whoever builds it are on the drawing. */
   readonly noted: boolean;
+  /** The shape whose note is read now. */
+  readonly reading: string | undefined;
   /** How colors are written in the CSS. */
   readonly colorWay: ColorWay;
   /** The drawing as it was before, that this one is compared with. */
@@ -102,11 +107,13 @@ export const beginning = (moment: Moment): EditorState => ({
   runs: false,
   whitePaper: false,
   rulers: undefined,
+  seenAs: undefined,
   bare: false,
   nudges: {},
   scenario: undefined,
   still: false,
   noted: false,
+  reading: undefined,
   colorWay: 'hex',
   earlier: undefined,
   layer: undefined,

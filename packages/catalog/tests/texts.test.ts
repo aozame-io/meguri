@@ -25,6 +25,7 @@ beforeAll(async () => {
     'diagrams-design',
     'diagrams-diagrameditor',
     'diagrams-reading',
+    'diagrams-seeing',
     'diagrams-files',
     'diagrams-lines',
     'diagrams-shapes',

@@ -4,7 +4,7 @@ import type { Stage } from '@meguri-dev/core';
 import { FILMS, isComposing, isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
 
 import { ImageIcon, TypeIcon } from '#icons';
-import { useRef, useState } from '#jsx';
+import { useMemo, useRef, useState } from '#jsx';
 import { Accordion, Disclosure, Heading, SearchField, Tool } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
@@ -18,9 +18,10 @@ import {
 } from './events';
 import { FilePick } from './filePick';
 import { HtmlButton } from './htmlPart';
-import { IconSetList, PartList } from './iconSetList';
+import { IconSetList, Later, PartList } from './iconSetList';
 import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
+import { usedOn } from './usedShapes';
 import { useIconSets } from './useIconSets';
 import { useOpenKinds } from './useOpenKinds';
 import type { DiagramWords } from './words';
@@ -108,6 +109,8 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
     [...OFFERED.map(([kind]) => kind), ...sets.all.map(({ set }) => set.name)],
     words.offers,
   );
+  const page = stage()?.editor.page();
+  const used = useMemo(() => (page === undefined ? [] : usedOn(page)), [page]);
   const isFinding = wanted.trim() !== '';
   const found = isFinding ? shapesFor(wanted, words) : undefined;
   const inSets = sets.all.map(({ set, parts }) => ({
@@ -173,6 +176,21 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
         {hasNone ? (isReading ? words.readingSet : words.noShape) : ''}
       </p>
       <div ref={foundRef}>{setsFirst ? [logos, own] : [own, logos]}</div>
+      {used.length === 0 ? null : (
+        <div className={s['kinds']} hidden={isFinding}>
+          <Accordion>
+            <Later title={words.usedHere} level={3}>
+              {() => (
+                <div className={s['kind']}>
+                  {used.map((shape) => (
+                    <OfferedShape key={shape} shape={shape} {...offer} />
+                  ))}
+                </div>
+              )}
+            </Later>
+          </Accordion>
+        </div>
+      )}
       {/* It stays, so that what was open in it still is after a search */}
       <div ref={ref} className={s['kinds']} hidden={found !== undefined}>
         <Accordion>

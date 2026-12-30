@@ -276,6 +276,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 供开发者使用的图。角上的标记表示该画面可以开发；注释和图形之间的距离会保留在图上。
 
+## diagrams-reading--reading-a-note
+
+有注释的图形角上会有标记，点击即可阅读。列表中的“此页面的图形”会列出已经使用的图形。
+
 ## diagrams-reading--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
@@ -288,13 +292,29 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 带有 12 列参考线的框架。移动其中的图形或拖动它的边时，会与列对齐。导出的图片和打印结果中没有参考线。
 
-## diagrams-design--hard-to-read
+## diagrams-seeing
+
+用于改变图的显示方式、查找需要修正之处的 `DiagramEditor`。
+
+## diagrams-seeing--nearly-a-style
+
+与样式几乎相同的颜色会列出来。按一下就会使用该样式。
+
+## diagrams-seeing--hard-to-read
 
 难以看清的文字会列出来。其中一个的颜色加深到能看清为止。
 
-## diagrams-design--only-the-drawing
+## diagrams-seeing--only-the-drawing
 
 隐藏面板，只显示图。
+
+## diagrams-seeing--only-outlines
+
+去掉颜色和效果，只显示图形的轮廓。
+
+## diagrams-seeing--in-pixels
+
+把导出为图片时的像素放大显示。
 
 ## diagrams-design--rulers-and-guides
 
