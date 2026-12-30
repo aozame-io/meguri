@@ -1,8 +1,10 @@
 /** What is changed in the drawing of a schema of Drizzle, as its code says it. */
 import { describe, expect, test } from 'bun:test';
 
+import { databaseIn } from '../src/database/tables';
 import { loadDrizzle } from '../src/drizzle/later';
-import { removed } from '../src/editor/edits';
+import { removed, withText } from '../src/editor/edits';
+import { richOf, type Thing } from '../src/model';
 import { isScribed } from '../src/written/scribe';
 import { changes, choose } from './databaseChanges';
 import { LOOSE, MYSQL_SCHEMA, SCHEMAS, SHOP, SQLITE_SCHEMA } from './drizzleEdits';
@@ -187,19 +189,60 @@ test('the text goes on from the drawing, and the drawing from the text', () => {
   expect(all.shape('UK, NN  post: text  (Where we write to)').id).toBe(row);
 });
 
-/** What the drawing has no place for in `SHOP`, by the column that it needs, or at any time. */
-const UNREAD: readonly (readonly [RegExp, string])[] = [
+describe('a name that is taken already takes no code away', () => {
+  const titled = (from: string, to: string): Told => {
+    const all = told(SHOP);
+    const id = choose(all, from);
+    all.editor.edit((page) => withText(page, id, richOf(to)));
+    return all;
+  };
+  test.each(['users', ''])('of a table that is called %j now', (name) => {
+    const all = titled('shop.orders', name);
+    expect(all.text()).toBe(SHOP);
+  });
+  test('also when a copy has its old name', () => {
+    const all = told(SHOP);
+    const id = choose(all, 'shop.orders');
+    all.commands.duplicate();
+    all.editor.edit((page) => withText(page, id, richOf('users')));
+    expect(all.text()).toBe(SHOP);
+  });
+  test('of a column', () => {
+    expect(titled('total', 'id').text()).toContain(PAID);
+  });
+  test('and the next name goes on from there', () => {
+    const all = told(SHOP);
+    const id = choose(all, 'shop.orders');
+    ['users', 'shop.sales'].forEach((name) => {
+      all.editor.edit((page) => withText(page, id, richOf(name)));
+      all.text();
+    });
+    expect(all.text()).toBe(SHOP.replace("'orders'", "'sales'"));
+  });
+});
+
+/** What the drawing has no place for in `SHOP`, at any time or by the column that it belongs to. */
+const UNREAD: readonly (readonly [string, string])[] = [
   ['', "import { invoices } from './invoices';"],
   ['', "export const role = pgEnum('role', ['admin', 'member']);"],
   ['', "const shop = pgSchema('shop');"],
   ['', '.$onUpdate(() => new Date()),\n};'],
   ['', 'export type Order = typeof orders.$inferSelect;'],
-  ['  role: ', ".$type<'admin' | 'member'>()"],
-  ['  token: ', '.$defaultFn(() => nanoid())'],
-  ['  invoiceId: ', '.references(() => invoices.id)'],
-  ['  total: ', `// Nobody gets money\n    ${PAID}`],
-  ['  total: ', LARGE],
-].map(([column = '', code = '']) => [new RegExp(`^ *${column}`, 'mu'), code] as const);
+  ['users/role', ".$type<'admin' | 'member'>()"],
+  ['users/token', '.$defaultFn(() => nanoid())'],
+  ['shop.orders/invoice_id', '.references(() => invoices.id)'],
+  ['shop.orders/total', `// Nobody gets money\n    ${PAID}`],
+  ['shop.orders/total', LARGE],
+];
+/** Whether a column that the text told is still in its table. A copy comes behind it, and has nothing of what only the text knows. */
+function isThere(things: readonly Thing[], key: string): boolean {
+  const [table, column] = [key.replace(/\/.*$/u, ''), key].map((one) =>
+    things.find(({ told: own }) => own?.key === one),
+  );
+  return databaseIn({ things }).tables.some(
+    ({ id, columns }) => id === table?.id && columns.some((one) => one.id === column?.id),
+  );
+}
 
 test('whatever is changed, the code says it, and what the drawing does not know stays', () => {
   sqlEdits(SCHEMAS, ({ things }, text) => {
@@ -209,7 +252,9 @@ test('whatever is changed, the code says it, and what the drawing does not know 
     // Throws where it is no TypeScript
     new Bun.Transpiler({ loader: 'ts' }).transformSync(text);
     if (!text.startsWith('// The shop')) return;
-    const lost = UNREAD.filter(([column, code]) => column.test(text) && !text.includes(code));
+    const lost = UNREAD.filter(
+      ([key, code]) => (key === '' || isThere(things(), key)) && !text.includes(code),
+    );
     expect(lost.map(([, code]) => code)).toEqual([]);
   });
 }, 60_000);

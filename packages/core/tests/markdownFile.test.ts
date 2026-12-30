@@ -32,6 +32,25 @@ test('each diagram is a page, called as the heading above it', async () => {
   expect(twice.pages.map(({ name }) => name)).toEqual(['Page-1', 'Page-2', 'Next', 'Next-2']);
 });
 
+describe('a diagram that cannot be read', () => {
+  const text =
+    '# One\n\n```mermaid\npie\n  "a" : 1\n  oh no\n```\n\n- so\n\n  ```mermaid\n  hologram\n  ```\n';
+  test('stays in the text, and the file says where it is', async () => {
+    const read = await readDiagram(text, { name: 'a.md' });
+    expect(read.markdown?.unread).toEqual([
+      { text: 'pie\n  "a" : 1\n  oh no', line: 3, lineInFile: 6 },
+      { text: 'hologram', line: undefined, lineInFile: 11 },
+    ]);
+    expect(writeDiagram(read)).toBe(text);
+  });
+  test('is a page as soon as it is mended', async () => {
+    const read = await readDiagram(text, { name: 'a.md' });
+    const mended = rewrittenMarkdown(read, text.replace('  oh no\n', ''));
+    expect(mended.pages.map(({ name }) => name)).toEqual(['One']);
+    expect(mended.markdown?.unread?.map(({ lineInFile }) => lineInFile)).toEqual([10]);
+  });
+});
+
 describe('what nobody changed is written as it was', () => {
   test.each([
     ['a note', NOTE],

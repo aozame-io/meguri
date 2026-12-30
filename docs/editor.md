@@ -192,9 +192,9 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
   changes: words, spaces, line ends and other code blocks.
 - Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from a sequence, state, class or entity relationship diagram, from a mind map, from a Gantt chart or from a C4 diagram, is not saved either.
+- A shape that stands apart from the diagram is not saved either. Only a flowchart takes it in.
 - A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
-- Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
+- A diagram with a line that cannot be read gets no page. It stays in the file as it is, and the line is told below it. Mend it there, and it becomes a page. In code, `diagram.markdown.unread` lists them.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
 
 The file is shown as it is read, diagrams included. “Text” and “Diagram” in the bar change between that and the drawing.
@@ -497,7 +497,7 @@ A page with nothing on it shows a button for this too, until the first shape is 
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
-  relationship diagram, a sequence diagram, a mind map, a Gantt chart or a C4 diagram
+  relationship diagram, a sequence diagram, a mind map, a Gantt chart, a C4 diagram and [all its other kinds](#kinds-of-mermaid)
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
   The C4 model (`Person`, `Container`, `Rel` …) and the first kind of activity diagram (`(*) --> "Step"`) are read as well.
@@ -581,6 +581,34 @@ sizes and shadows, stays in the drawing.
   of them, or drag the box or a whole boundary to another boundary. A new shape is a `System`, or a `Person` when it looks like one,
   until you write such a second line in it. Colors get an `UpdateElementStyle` or `UpdateRelStyle`; those of boundaries stay in the
   drawing.
+
+### Kinds of Mermaid
+
+All kinds of diagrams in the [guide of Mermaid](https://mermaid.js.org/intro/) can be read. How much of a change in the drawing comes into the text differs:
+
+| It begins with                                                                                    | Diagram                                                             | What the text gets from the drawing                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flowchart`, `graph`                                                                              | Flowchart                                                           | All of it                                                                                                                                                           |
+| `sequenceDiagram`, `classDiagram`, `stateDiagram`, `erDiagram`, `mindmap`, `gantt`, `C4Context` … | Sequence, class, state, entity relationship, mind map, Gantt and C4 | As in the list above                                                                                                                                                |
+| `c4-beta`                                                                                         | The newer way to write C4                                           | Boxes and what they say, boundaries, lines                                                                                                                          |
+| `swimlane`                                                                                        | Swimlanes                                                           | Lanes, steps, lines                                                                                                                                                 |
+| `agentflow`                                                                                       | Flow of an agent                                                    | Steps, frames, lines. What `view: collapsed` hides is shown                                                                                                         |
+| `usecase`                                                                                         | Use cases                                                           | Actors, use cases, systems, notes, lines. Tables of JSON only from the text                                                                                         |
+| `gitGraph`                                                                                        | Git graph                                                           | Names, tags and new commits. What comes from what follows from the order in the text                                                                                |
+| `architecture`, `block`, `requirementDiagram`                                                     | Architecture, blocks, requirements                                  | Boxes, words, lines. A new frame in a block diagram only from the text                                                                                              |
+| `sankey`                                                                                          | Sankey                                                              | Names and new flows. How wide a flow is comes from its number in the text                                                                                           |
+| `pie`, `xychart`                                                                                  | Pie and XY chart                                                    | Numbers, names and the title, in the table of the chart                                                                                                             |
+| `quadrantChart`, `radar`, `wardley`                                                               | Quadrants, radar, Wardley map                                       | Names, and the numbers of a point that is dragged. Curves and axes of a radar are added in the text                                                                 |
+| `timeline`, `journey`, `kanban`                                                                   | Timeline, user journey, kanban                                      | Words, and what is added, deleted or moved to another column. The score of a journey changes when its face is dragged. The small words of a card only from the text |
+| `packet`, `treemap`, `treeView`, `ishikawa`                                                       | Packet, treemap, tree of files, causes and effects                  | Words, and what is deleted. The sizes in a treemap come from its numbers                                                                                            |
+| `venn`, `cynefin`                                                                                 | Venn, Cynefin                                                       | Words, and the field that a card is dragged to. Circles are placed by the text                                                                                      |
+| `eventmodeling`                                                                                   | Event modeling                                                      | Names, order, lanes, new frames. Arrows and data only from the text                                                                                                 |
+| `railroad`, `railroad-ebnf`, `railroad-abnf`, `railroad-peg`                                      | Railroad diagram of a grammar                                       | Names and words. Rules and parts are added and deleted in the text                                                                                                  |
+| `json`, `yaml`, `zenuml`, `info`                                                                  | JSON, YAML, ZenUML, the version                                     | Nothing: these are only shown. Change the text                                                                                                                      |
+
+Colors stay in the drawing for the kinds from `c4-beta` on. Beginnings with `-beta` are read too. A text that the editor cannot read is never changed: the panel, the page of a Markdown file and the app say at which line it is not understood.
+
+### Tables of SQL and pages without a text
 
 SQL goes both ways too. Tables, columns, types, keys, defaults, indexes, references and descriptions that you change in the
 drawing are changed in the SQL, and a new name also changes in the statements that use it. The rest of the SQL stays as

@@ -13,7 +13,9 @@ export type Failure =
   | 'notTold'
   | 'elsewhere'
   | 'noFolder'
-  | 'badLink';
+  | 'badLink'
+  /** In a text that is made into a drawing: the first line that is not understood. */
+  | { readonly line: number };
 
 export const isNamed = (error: unknown, ...names: readonly string[]): boolean =>
   error instanceof DOMException && names.includes(error.name);
@@ -28,5 +30,8 @@ export function failureOf(error: unknown): Failure {
   if ((isLink || error instanceof DiagramError) && error.isNewer) return 'newer';
   if (error instanceof DiagramError && error.isTooLarge) return 'tooLarge';
   if (error instanceof DiagramError && error.isTooOld) return 'tooOld';
-  return isLink ? 'badLink' : 'notOpened';
+  if (isLink) return 'badLink';
+  return error instanceof DiagramError && error.line !== undefined
+    ? { line: error.line }
+    : 'notOpened';
 }

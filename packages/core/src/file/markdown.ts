@@ -1,6 +1,6 @@
 /** Files of Markdown: each diagram of Mermaid in one is a page, and all else stays as it was written. */
 import type { PageId } from '../brands';
-import type { MarkdownBlock } from '../markdown';
+import type { MarkdownBlock, UnreadBlock } from '../markdown';
 import { newPage, type Diagram, type Page } from '../model';
 import { isMermaid } from '../written/written';
 import { DiagramError } from './error';
@@ -65,19 +65,21 @@ const shifted = (text: string, change: (line: string) => string): string =>
 const dedented = (text: string, indent: string): string =>
   shifted(text, (line) => (line.startsWith(indent) ? line.slice(indent.length) : line.trimStart()));
 
-/** A page, or nothing for a diagram that cannot be read. It stays in the text then, as any other words. */
-function pageOf(text: string, name: string): Page | undefined {
-  if (!isMermaid(text)) return undefined;
+/** A page, or why there is none. The diagram stays in the text then, as any other words. */
+function pageOf(text: string, name: string): Page | DiagramError {
+  const unknown = new DiagramError('none of the diagrams of Mermaid that are known here');
+  if (!isMermaid(text)) return unknown;
   try {
-    return readMermaid(text, name).pages[0];
+    return readMermaid(text, name).pages[0] ?? unknown;
   } catch (error) {
-    if (error instanceof DiagramError) return undefined;
+    if (error instanceof DiagramError) return error;
     throw error;
   }
 }
 export function readMarkdown(source: string, isMdx = false): Diagram {
   const blocks: MarkdownBlock[] = [];
   const parts: string[] = [];
+  const unread: UnreadBlock[] = [];
   const names = new Map<string, number>();
   let at = 0;
   fencedIn(source).forEach(({ start, end, open, inner, close, indent, heading }) => {
@@ -86,7 +88,13 @@ export function readMarkdown(source: string, isMdx = false): Diagram {
     const base = said === '' ? 'Page' : said;
     const count = (names.get(base) ?? 0) + 1;
     const page = pageOf(text, count === 1 && base !== 'Page' ? base : `${base}-${String(count)}`);
-    if (page === undefined) return;
+    if (page instanceof DiagramError) {
+      const { line } = page;
+      const first = linesIn(source.slice(0, start)).length + 1;
+      if (text.trim() !== '')
+        unread.push({ text: text.trim(), line, lineInFile: first + (line ?? 0) });
+      return;
+    }
     names.set(base, count);
     parts.push(source.slice(at, start));
     blocks.push({ page, open, inner, close, indent });
@@ -98,7 +106,12 @@ export function readMarkdown(source: string, isMdx = false): Diagram {
     pages: pages.length === 0 ? [newPage('Page-1')] : pages,
     kept: undefined,
     format: 'md',
-    markdown: { parts, blocks, ...(isMdx && { isMdx }) },
+    markdown: {
+      parts,
+      blocks,
+      unread: unread.length === 0 ? undefined : unread,
+      ...(isMdx && { isMdx }),
+    },
   };
 }
 
@@ -134,7 +147,7 @@ export function rewrittenMarkdown(diagram: Diagram, typed: string): Diagram {
   const source = withLineEnds(was, typed);
   if (was === source) return diagram;
   const next = readMarkdown(source);
-  const { parts = [], blocks = [] } = next.markdown ?? {};
+  const { parts = [], blocks = [], unread } = next.markdown ?? {};
   const left = new Map(diagram.pages.map((page) => [page, blockText(page)]));
   const same = blocks.map(({ inner, indent }) => {
     const text = dedented(inner, indent);
@@ -153,7 +166,7 @@ export function rewrittenMarkdown(diagram: Diagram, typed: string): Diagram {
   return {
     ...diagram,
     pages: pages.length === 0 ? next.pages : pages,
-    markdown: { ...diagram.markdown, parts, blocks: known },
+    markdown: { ...diagram.markdown, parts, blocks: known, unread },
   };
 }
 /** The pages by what stands in their code blocks. */

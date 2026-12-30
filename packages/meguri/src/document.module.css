@@ -25,6 +25,11 @@
   color: var(--najimu-text-muted);
 }
 
+.unread {
+  margin-block: var(--najimu-space-2xs);
+  color: var(--najimu-text-muted);
+}
+
 .code {
   overflow: auto;
 }

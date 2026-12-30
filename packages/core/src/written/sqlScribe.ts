@@ -4,6 +4,7 @@ import { databaseIn, has, type Column } from '../database/tables';
 import { groupsIn } from '../database/writeSql';
 import type { Thing } from '../model';
 import type { Keyed } from './keys';
+import { ownNames } from './ownNames';
 import type { Scope, Scribed } from './scribe';
 import { keysSaid } from './sql';
 import { linesOn, linksIn, mainOf, rowName, type Link, type Matched } from './sqlLinks';
@@ -13,16 +14,6 @@ import { SQL, type Speech } from './sqlSpeech';
 import { sameName } from './sqlTokens';
 import type { Wanted, WantedReference, WantedTable } from './sqlWanted';
 
-/** The first of each name: SQL cannot have a second one. */
-function firstOfName<T extends { readonly name: string }>(all: readonly T[]): T[] {
-  const names = new Set<string>();
-  return all.filter(({ name }) => {
-    const id = name.toLowerCase();
-    if (id === '' || names.has(id)) return false;
-    names.add(id);
-    return true;
-  });
-}
 /** The names that a text has for what it told, by the keys of that. */
 function namesByKey({ things, names }: Keyed): {
   things: Map<string, string>;
@@ -74,8 +65,7 @@ export function scribedTables(
     name: speech.nameOf(one.name, dialect),
   }));
   const now = { ...drawnNow, tables: tablesNow };
-  const isKnown = ({ id }: { readonly id: string }): number => (nameOf.has(id) ? 0 : 1);
-  const tables = firstOfName(now.tables.toSorted((a, b) => isKnown(a) - isKnown(b)));
+  const tables = ownNames(now.tables, ({ id }) => nameOf.get(id));
 
   const matched = new Map<string, Matched>();
   const wantedNames = new Map<string, string>();
@@ -84,12 +74,10 @@ export function scribedTables(
     const own = (table?.columns ?? []).map(({ name }) => name);
     const oldName = (id: string): string | undefined =>
       own.find((name) => table !== undefined && nameOf.get(id) === rowName(table.name, name));
-    const all = firstOfName(
-      one.columns.toSorted(
-        (a, b) => Number(oldName(a.id) === undefined) - Number(oldName(b.id) === undefined),
-      ),
+    const kept = new Map(
+      ownNames(one.columns, ({ id }) => oldName(id)).map((column) => [column.id, column]),
     );
-    const columns = one.columns.filter((column) => all.includes(column));
+    const columns = one.columns.flatMap(({ id }) => kept.get(id) ?? []);
     const names = new Map(
       columns.flatMap(({ id }) => {
         const name = oldName(id);

@@ -14,7 +14,7 @@ import { contexts } from './sampleContexts';
 import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
-import { markdown, mdx } from './sampleMarkdown';
+import { markdown, markdownUnread, mdx } from './sampleMarkdown';
 import { boards, graphs, parts, systems } from './sampleMoreMermaid';
 import { plant } from './samplePlant';
 import { rules } from './sampleRules';
@@ -88,6 +88,11 @@ export const FromMarkdown: Story = {
 export const DiagramInMarkdown: Story = {
   args: { label: 'How we ship', defaultDiagram: markdown },
   play: inEnglish(drawBlock),
+};
+
+/** A Mermaid diagram with a line that cannot be read stays in the file as it is. Below it stands which line that is. Press the text to mend it, and it becomes a diagram. */
+export const UnreadInMarkdown: Story = {
+  args: { label: 'How we ship', defaultDiagram: markdownUnread },
 };
 
 /** A file of MDX is written in like one of Markdown. The code in it, such as the tags of components, is shown as it is written and never run. */
