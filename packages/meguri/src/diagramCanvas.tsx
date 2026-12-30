@@ -166,7 +166,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   }, [stage, readOnly, paper]);
   useEffect(() => {
     const now = latestRef.current;
-    // hono/jsx runs an effect again though nothing it names has changed
+    // It runs for a new stage too, which has this drawing already
     if (diagram === undefined || stage === undefined || diagram === now.given) return;
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;

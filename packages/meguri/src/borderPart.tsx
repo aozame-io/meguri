@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Look, Shape } from '@meguri-dev/core';
 import {
+  canPaint,
   canRound,
   CORNER_SMOOTH,
   hasOwnRadii,
@@ -9,15 +10,17 @@ import {
   patched,
   radiiOf,
   soundBorder,
+  TIP,
   withRadii,
   type Border,
 } from '@meguri-dev/core/internal';
 
 import { Choice } from '#najimu-ui';
 
-import { ChooseRow, NumberRow } from './fields';
+import { ChooseRow, NumberRow, TextRow } from './fields';
 import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
+import { PaintStack } from './paintsPart';
 
 import s from './panel.module.css';
 
@@ -115,7 +118,28 @@ export function BorderPart({ editor, words, ids, look, shape }: BorderPartProps)
                 lookAs(() => ({ dash: [long * by, next], dashStays: true }), 'gap')
               }
             />
+            <TextRow
+              label={words.dashAll}
+              value={dash.map((length) => String(Math.round(length * by * 100) / 100)).join(' ')}
+              onChange={(said) => {
+                const lengths = said.split(/[\s,]+/u).map(Number);
+                const isWhole = lengths.every((one) => one >= 0 && one <= MOST);
+                // While it is typed, a line of nothing but gaps would come and go
+                if (isWhole && lengths.some((one) => one > 0))
+                  lookAs(() => ({ dash: lengths, dashStays: true }), 'dashes');
+              }}
+            />
           </>
+        )}
+        {stroke === undefined || border.join !== 'miter' ? null : (
+          <NumberRow
+            label={words.sharpest}
+            value={border.tip ?? TIP}
+            min={1}
+            max={180}
+            unit="°"
+            onChange={(tip) => set({ tip }, 'tip')}
+          />
         )}
         {stroke === undefined || !isRectangle(shape) ? null : (
           <Choice
@@ -213,6 +237,22 @@ export function BorderPart({ editor, words, ids, look, shape }: BorderPartProps)
             }
           />
         ) : null}
+        {stroke === undefined || !canPaint(shape) ? null : (
+          <PaintStack
+            words={words}
+            title={words.linePaints}
+            paints={border.paints ?? []}
+            color={stroke}
+            onChange={(paint, group) =>
+              lookAs(
+                (now) => ({
+                  border: soundBorder({ ...now.border, paints: paint(now.border?.paints ?? []) }),
+                }),
+                group === undefined ? undefined : `paint ${group}`,
+              )
+            }
+          />
+        )}
       </Fold>
     </section>
   );

@@ -50,7 +50,7 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
       (field.value === '' || (value !== undefined && givenRef.current.includes(value)))
     )
       return;
-    // Empty is 0 as a number; hono/jsx draws the field empty, as it knows no `defaultValue`
+    // Empty is 0 as a number
     if (field.value === '' || Number(field.value) !== Number(shown(value)))
       field.value = shown(value);
   }, [value]);
@@ -122,7 +122,7 @@ export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: Te
   );
 }
 
-type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor' | 'offers'>;
+type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor'>;
 export type ColorChooserProps = {
   label: string;
   value: string;

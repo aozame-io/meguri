@@ -270,20 +270,6 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 “文件”菜单的“从模板创建”中有 16 种可以作为起点的图：可以马上试用的应用页面、业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。带有 [AWS 徽标](#aws-徽标)的应用中，常见架构也在这里。空白页面的中央也会显示同样的入口。
 
-用 `templates` 可以添加应用自己的模板，它们排在最前面。`drawing` 是 `.drawio` 文件的文本，只使用其中的第一页。
-
-```tsx file=src/OurTemplates.tsx
-import { DiagramEditor, diagramFromText, writeDiagram } from 'meguri/react';
-
-const answer = diagramFromText(`flowchart LR
-  ask[Question] --> look[Look it up] --> tell[Answer]`);
-const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
-
-export default function OurTemplates() {
-  return <DiagramEditor label="New diagram" templates={templates} />;
-}
-```
-
 ## 从文本生成图
 
 “文件”菜单中的“从文本生成图”会把文本变成图形和线，放在页面已有内容的下方。之后它们与其他图形和线一样，可以移动、写字和连接。可以使用的文本有：
@@ -421,6 +407,7 @@ const svg = drawSvg(diagram);
 | 自由移动           | 按住 Ctrl 或 ⌘ 拖动，不对齐网格和参考线                      |
 | 保持图形的比例     | 按住 Shift 拖动角；再按住 Alt 则中心不动                     |
 | 移动视图           | 滚轮、中键，或按住空格键拖动                                 |
+| 拖到视图之外       | 拖动时停在边缘，画面会跟着移动                               |
 | 回到图形所在处     | 图形全部移出画面时出现的“回到图形”                           |
 | 缩放               | Ctrl 或 ⌘ 加滚轮，或双指捏合；指针下方的位置保持不动         |
 | 打开操作菜单       | 点按右键，或长按                                             |
@@ -429,7 +416,7 @@ const svg = drawSvg(diagram);
 
 每个图形都可以有自己的连接点，适合把多条线接到一个宽图形上。在线要连接的位置点右键，选择“在此处添加连接点”。在连接点上打开同一菜单可以删除它，“恢复默认连接点”会恢复每个图形都有的点。选中图形时会显示这些点。`.drawio` 文件把它们保存为 `points`。
 
-拖动图形时，它的边或中心与其他图形对齐的地方会停住，参考线会显示与哪个图形对齐。调整大小时，拖动的边也会停在其他图形的边缘。
+拖动图形时，它的边或中心与其他图形对齐的地方会停住，参考线会显示与哪个图形对齐。调整大小时，拖动的边也会停在其他图形的边缘。与相邻图形间距相等的地方也会停住，并显示间距。调整大小或旋转时，图形下方会显示当前的大小或角度。
 
 在较窄的屏幕上，工具栏放不下的工具会收在“更多工具”中，格式面板和评论则在图的下方打开。手机横放时，它们在图的旁边打开。
 
@@ -480,7 +467,9 @@ export const SavedPlan = () => (
 
 ## 页面
 
-页面排列在图的下方。点按可以显示该页，再连续点按一次可以改名。带三个点的菜单可以复制页面，或把页面向左、向右移动。副本包含评论以外的所有内容。
+页面排列在图的下方。点按可以显示该页，再连续点按一次可以改名。带三个点的菜单可以复制页面，或把页面向左、向右移动。副本包含评论以外的所有内容。用鼠标可以拖动页面来调整顺序。“按名称排列页面”会把“页面 2”排在“页面 10”之前。
+
+页面较多时，可以用同一菜单中的“放入新的页面分组”来归类。其他页面可以从菜单中移入，也可以拖到该组页面的旁边。点按分组的名称可以折叠，只留下当前显示的页面。拖动名称会移动整组页面。两种格式的文件都会保存分组。用其他软件打开该 `.drawio` 文件时，不显示分组，而是列出所有页面。
 
 ## 图形列表
 
@@ -585,6 +574,8 @@ export function WithIconSet() {
 ## 弯折线
 
 选中一条线后，线上会出现可以拖动的圆点。对于直角线，拖动一段上的圆点会把这一段横向或纵向移开；对于直线，拖动中间的圆点会在那里形成一个拐角。把拐角拖回直线的位置，它就会消失。拖动文字下方的圆点，可以让文字沿着线移动，或者放到线的旁边。
+
+连接两个图形的线不必先选中，直接拖动想弯折的位置即可。线上的文字也可以这样移动。
 
 除了线自身的文字，还可以在线上添加更多文字，例如在两端写 `1` 和 `0..*`。选中线后，在格式面板的“在线上写文字”中按“起点”“中间”或“终点”，或者双击线上离文字较远的位置。这些文字会随线一起移动，可以拖动，也可以有自己的样式。
 
@@ -717,7 +708,9 @@ export function WithIconSet() {
 
 - 线条位置有三种：边缘上、内侧、外侧。选外侧时图形大小不变，线条加在外面
 - 线条的转角可以是圆角、尖角或斜切。虚线的端点可以是平头、圆头或方头
-- 使用虚线时，可以设定线段长度和间隔。端点选圆头、长度设为 0，就会得到一排圆点
+- 使用虚线时，可以设定线段长度和间隔。端点选圆头、长度设为 0，就会得到一排圆点。在“线段与间隔”里可以连续写，例如 `18 8 2 8`
+- 比“尖角的最小角度”更尖的角会被切掉
+- “叠加在线条上的填充”与填充一样，可以在线条颜色上叠加渐变、图案和图片
 - 矩形可以为每条边设定粗细。设为 0 的边不画线
 - 设为圆角的矩形，可以为每个角设定半径。调高“圆角平滑度”，弯曲的起点就不明显
 
@@ -1128,6 +1121,28 @@ export const listOf = (diagram: Diagram): string[] =>
   );
 ```
 
+### 把自由绘制的图形转为表
+
+可以先自由绘制，之后再赋予含义。在方框的第一行写表名，从第二行起每行写一列，例如 `id bigint`、`mail (UK)`，或只写名称 `name`。选中方框，在格式面板或图的菜单中点按“转为数据库表”。方框上纵向排列的文字也会被读取。名为 `id` 的列会成为主键；只有名称的方框会得到一个 `id` 列。
+
+- 方框之间的线会成为关系。只选中线并点按“转为表的关系”时，两端的方框也会成为表。
+- 线终点的表引用起点的表：起点的一行可以对应终点的任意多行，并会添加所需的列。如果其中一个表已有这样的列（例如对应 `users` 的 `user_id`），则由该表引用。也可以在线上写 `1:N`、`N:1`、`1:1` 或 `N:M`。点按“反转引用方向”可以反过来。
+- 可以一次选中多个。便签图形以及里面有其他方框的方框会保持原样。
+- 成为表之后仍可自由移动，也可以与其他图形放在同一页面上。
+
+点按“恢复为自由图形”，即可变回原来的图形和线，期间修改的内容会保留。原来的形状也保存在文件中，因此保存并重新打开后仍可恢复。
+
+不使用编辑器而直接编写 `.megu` 文件时（例如由 AI 编写），只需写上 `means`，`readDiagram` 就会把它变成表或关系：
+
+```json
+{ "kind": "shape", "id": "users", "parent": "layer", "shape": "rectangle", "box": [0, 0, 160, 80],
+  "text": "users\nid bigint\nmail text", "means": { "as": "table" } },
+{ "kind": "line", "id": "has", "parent": "layer", "from": { "thing": "users" }, "to": { "thing": "orders" },
+  "means": { "as": "relation" } }
+```
+
+保存原来形状的 `was` 不需要写。在 `.drawio` 文件中，在样式里写 `meguriMeans=table` 效果相同。
+
 ### 只绘制表
 
 加上 `only="database"` 后，编辑器只用于绘制表，并且只保留 ER 图所需的功能：添加表的按钮、关系、显示在图旁的 SQL（“用 SQL 编辑”）和表的检查。双击空白处也可以在那里添加表，添加后可以直接输入名称。双击表或列，会转到面板中的输入栏；类型和常用的默认值可以从列表中选择。表的宽度始终随文字变化。拖动列时，整张表会一起移动；列的顺序用面板中的箭头调整。空间足够时，面板会并排显示表的设置和所选列的设置。
@@ -1531,44 +1546,6 @@ export default defineConfig({
 
 没有选中任何内容时，格式面板中有“深色主题下也使用白纸”，选中后图与浅色主题下相同。在应用中传入 `paper="white"` 也有同样的效果。下载和打印始终使用白纸的颜色；要在深色页面中放图片，请使用 `drawSvg(diagram, { theme: 'dark' })`，`drawPng` 也有同样的 `theme`。把 SVG 直接放入页面的 HTML 时，用 `theme: 'auto'` 可以跟随该页面的主题。
 
-## 应用自己的颜色、字体和菜单项
-
-- `colors` 是颜色栏中最先列出的颜色，用来代替内置的颜色。输入文字时旁边显示其中的前八个。仍然可以选择其他任何颜色。
-- `fonts` 是可选字体的名称，用来代替内置的字体。请在页面中用 `@font-face` 等方式加载这些字体。
-- `menuItems` 向[右键菜单](#右键菜单)中添加项目。它是一个函数，因此可以根据所选内容决定显示哪些项目。`onClick` 执行应用中的操作。`edit` 返回修改后的图，一次撤销即可恢复；设置 `readOnly` 时不显示这样的项目。用 Ctrl+K 也能找到它们。
-
-```tsx file=src/Branded.tsx
-import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
-
-const colors: ColorChoice[] = [
-  { value: '#0b3954', name: 'Night' },
-  { value: '#bfd7ea', name: 'Mist' },
-  { value: '#ff5a5f', name: 'Coral' },
-];
-const menuItems: MenuItemsOf = ({ chosen }) =>
-  chosen.length === 0
-    ? []
-    : [
-        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
-        {
-          title: 'Hide it',
-          edit: (diagram) => ({
-            ...diagram,
-            pages: diagram.pages.map((page) => ({
-              ...page,
-              things: page.things.map((thing) =>
-                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
-              ),
-            })),
-          }),
-        },
-      ];
-
-export function Branded() {
-  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
-}
-```
-
 ## 大型图
 
 图形和线合计达到 300 个时，页面上只放置可见部分及其周围的内容，其余的在视图靠近时才放上去。全图、查找和保存的文件始终包含全部内容。在自己的测试中查找某个图形的元素之前，请先把它移到可见范围内。
@@ -1600,7 +1577,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 
 ## 在服务器上
 
-用打包工具构建应用时，样式会随编辑器一起加入。如果用 hono/jsx 在服务器上绘制页面而没有处理 CSS 的打包工具，请在页面上放一次 `<DiagramStyles />`。不构建的页面请在 `@najimu/ui/styles.css` 之后引入 `meguri/styles.css`。
+用打包工具构建应用时，样式会随编辑器一起加入。不构建的页面请在 `@najimu/ui/styles.css` 之后引入 `meguri/styles.css`。
 
 ## 尚未提供
 
@@ -1625,10 +1602,6 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `iconSets`            | `readonly IconSet[]`                    | 由他人绘制的图片集，例如云服务的徽标，以及围住它们的分组框和可作为起点的架构。它们列在图形下方，也可以用“查找图形”找到。使用者首次打开或查找时才会读取。                                                                                                                  |
 | `defaultOpenShapes`   | `readonly string[]`                     | 图形列表中一开始展开的分类，使用 `onOpenShapesChange` 给出的名称。省略时只展开 `general`。                                                                                                                                                                                |
 | `onOpenShapesChange`  | `(names: readonly string[]) => void`    | 图形列表中的分类展开或收起时调用，给出当前展开的所有名称，便于应用保存。                                                                                                                                                                                                  |
-| `templates`           | `readonly OwnShape[]`                   | 应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。                                                                                                                                                                             |
-| `colors`              | `readonly ColorChoice[]`                | 颜色栏中最先列出的颜色，例如品牌颜色，用来代替内置的颜色：`{ value: '#1f5fbf', name: 'Sea' }`。仍可选择其他任何颜色。                                                                                                                                                     |
-| `fonts`               | `readonly string[]`                     | 可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。                                                                                                                                                                                                 |
-| `menuItems`           | `MenuItemsOf`                           | 添加到右键菜单中内置项目下方的项目。每次绘制菜单时都会带着所选内容调用。项目包含 `title`，以及 `onClick` 或返回修改后的图的 `edit`。                                                                                                                                      |
 | `workflow`            | `WorkflowOptions`                       | 应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。                                                                                                                                  |
 | `only`                | `"database"`                            | 限定页面上可以放置的内容。`database` 表示只能放置表以及表之间的引用。编辑器只保留 ER 图所需的功能：添加表的按钮（双击也可以添加）、修改所选表的列的面板，以及菜单中的 SQL。表的宽度随文字变化。从一个表向另一个表画线后，线指向的表会引用起点的表。图中原有的内容会保留。 |
 | `formulas`            | `() => Promise<Formulas>`               | 绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。                                                                                                                                                               |

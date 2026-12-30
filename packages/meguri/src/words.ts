@@ -99,7 +99,7 @@ export type DiagramWords = AboutWords &
   TagWords &
   TextWords &
   WorkflowWords & {
-    /** No words: the colors and fonts of the app. They are here since each field that offers them has the words. */
+    /** No words: what the app gives to choose from. It is here since the parts that show it have the words. */
     offers?: Offers;
     /** The name of the bar of buttons. */
     tools: string;

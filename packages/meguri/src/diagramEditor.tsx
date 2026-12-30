@@ -50,7 +50,7 @@ import s from './diagram.module.css';
  */
 export function DiagramEditor(props: DiagramEditorProps) {
   const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false } = props;
-  const { className, paper = 'theme', scenario, templates: own = [] } = props;
+  const { className, paper = 'theme', scenario } = props;
   const locale = useLocale(props.locale);
   const words = { ...wordsOf(locale, props.words), offers: { ...props, locale } };
   const helpId = useId();
@@ -134,7 +134,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   }, [stage, readOnly, whitePaper, scenario]);
   useEffect(() => {
     const now = latestRef.current;
-    // hono/jsx runs an effect again though nothing it names has changed
+    // It runs for a new stage too, which has this drawing already
     if (diagram === undefined || stage === undefined || diagram === now.given) return;
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;
@@ -170,7 +170,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
   const actions = useActionSearch(hostRef, words, readOnly);
-  const templates = useTemplateWindow(!isLimitedBy(props) || own.length > 0);
+  const templates = useTemplateWindow(!isLimitedBy(props));
   const Bar = props.only === undefined ? DiagramBar : TableBar;
   return (
     <section
@@ -188,7 +188,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
           words={words}
           locale={locale}
           readOnly={readOnly}
-          templates={own}
           templateWindow={templates}
           screens={catalogs.screens}
           isLimited={isLimitedBy(props)}
@@ -254,7 +253,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
           words={words}
           readOnly={readOnly}
           asked={asked}
-          items={props.menuItems}
           templates={readOnly ? undefined : templates}
           actions={actions}
           onForms={forms.show}

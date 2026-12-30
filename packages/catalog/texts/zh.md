@@ -12,10 +12,6 @@
 
 一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
 
-## diagrams-design--own-offers
-
-应用提供自己品牌的颜色和字体供选择，并在右键菜单中添加自己的项目。
-
 ## diagrams-design--on-its-side
 
 横放的手机高度较小：工具栏会变短，面板在图的旁边打开，而不是在下方。
@@ -138,7 +134,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--templates
 
-“文件”菜单的“从模板创建”中有可以作为起点的图。`templates` 中的应用自带模板排在最前面。
+“文件”菜单的“从模板创建”中有可以作为起点的图。
 
 ## diagrams-diagrameditor--links-and-data
 
@@ -388,6 +384,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 分成 A4 纸张的页面，后面垫着另一个页面。两者都在未选中任何内容时格式面板的“纸张与背景”中设置。打印时正好按这些纸张输出。
 
+## diagrams-files--page-groups
+
+把图下方的页面分成了几组。可以在页面的菜单中放入分组，点按名称即可折叠。
+
 ## diagrams-files--from-gliffy
 
 打开 Gliffy 文件后的图，图形、颜色、文字和线条都会保留，之后可以像其他图一样修改。
@@ -480,6 +480,10 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 
 在空白页面的“文件”菜单中选择“用文本编辑”，会显示一个按钮，用来从文本开始。之后文本会一直显示在图的旁边。尚未写完的 SQL 不算错误：面板会说明在哪一行中断，写完之前图不会变化。
 
+## diagrams-shapes--meaning-of-a-drawing
+
+把自由绘制的方框和线变成表和关系。在格式面板中点按“转为数据库表”，方框的第一行成为表名，其余各行成为列。之后仍可自由移动。点按“恢复为自由图形”，即可变回原来的图形。
+
 ## diagrams-shapes--sql-of-drawn-tables
 
 手绘的表也可以有自己的 SQL：点按上方的“用 SQL 编辑”，再点按“把表转为 SQL”。没有设置 `only` 时，请使用“文件”菜单中的“用文本编辑”。之后添加的表无论位于何处，都会写入 SQL。
@@ -531,6 +535,10 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 ## diagrams-design--pictures-as-paints
 
 叠加在图形上的图片：填满、显示全部、拉伸、转向、平铺，以及垫在渐变下面。
+
+## diagrams-design--painted-lines
+
+在线条颜色上叠加渐变和图案。虚线、边缘内侧或外侧的线、各边粗细不同的线都可以使用。
 
 ## diagrams-design--lines-and-corners
 

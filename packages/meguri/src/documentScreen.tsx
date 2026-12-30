@@ -57,7 +57,6 @@ export function DocumentScreen({ view, ...files }: DocumentScreenProps) {
     >
       <FileMenu
         {...files}
-        templates={[]}
         isLimited
         fromTextId={fromTextId}
         templateWindow={undefined}

@@ -24,14 +24,11 @@ const MOUNT: Record<Framework, string> = {
     const mount = (node, root) => createRoot(root).render(node);`,
   preact: `import { render } from 'preact';
     const mount = (node, root) => render(node, root);`,
-  hono: `import { render } from 'hono/jsx/dom';
-    const mount = (node, root) => render(node, root);`,
 };
 
 const HOOKS: Record<Framework, string> = {
   react: 'react',
   preact: 'preact/hooks',
-  hono: 'hono/jsx',
 };
 
 /**
@@ -44,7 +41,7 @@ async function bundle(app: string, framework: Framework): Promise<void> {
   await Bun.write(
     entry,
     `/** @jsxRuntime automatic */
-/** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
+/** @jsxImportSource ${framework} */
 import { DiagramCanvas, DiagramEditor, diagramFromForm, diagramFromWorkflow, DiagramView, FormFields, formOf, readDrawio, StepButton, useCanvas, writeDrawio } from 'meguri/${framework}';
 import { useState } from '${HOOKS[framework]}';
 import { UiProvider } from '@najimu/ui/${framework}';
@@ -144,7 +141,7 @@ export async function sampleApp(file: string): Promise<SampleApp> {
     ),
   ]);
   await Promise.all(
-    ['react', 'react-dom', 'scheduler', 'preact', 'hono'].map((name) =>
+    ['react', 'react-dom', 'scheduler', 'preact'].map((name) =>
       symlink(installed(name), join(app, 'node_modules', name)),
     ),
   );

@@ -3,7 +3,6 @@
 import {
   formatOf,
   type DiagramFormat,
-  type OwnShape,
   type Screens,
   type Stage,
   writeDiagram,
@@ -34,8 +33,6 @@ export type FileMenuProps = {
   words: DiagramWords;
   readOnly: boolean;
   screens: Screens | undefined;
-  /** The drawings to begin with that the app brings. */
-  templates: readonly OwnShape[];
   /** Whether only the steps of the app are drawn: our templates have none. */
   isLimited: boolean;
   /** The ids of the windows that two of the items open. */

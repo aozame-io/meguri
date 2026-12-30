@@ -24,7 +24,7 @@ hero:
       target: _self
 features:
   - title: 嵌入自己的应用
-    details: 适用于 React、Preact 和 hono/jsx 的组件。打开一张图，并取回修改后的结果。
+    details: 适用于 React 和 Preact 的组件。打开一张图，并取回修改后的结果。
     link: /zh/start
   - title: 各种图
     details: 流程图、ER 图、BPMN 和网络图。也可以由 Mermaid 文本生成图。
