@@ -1,6 +1,7 @@
-/** What a text does beyond how its letters look, in the style of a cell. diagrams.net has no words for it, so these are ours. */
+/** What a text does beyond how its letters look, in the style of a cell. diagrams.net has a word for the direction only, so the others are ours. */
 import { tidy } from '../canvas/marks';
 import {
+  DIRECTIONS,
   LETTER_CASES,
   LONG_TEXTS,
   soundAxes,
@@ -30,6 +31,7 @@ const lengthOf = (value: string | undefined): number | undefined =>
   value === undefined ? undefined : numberOf(value, 0);
 export const textFlowOf = (find: Find): TextFlow =>
   soundFlow({
+    direction: oneIn(DIRECTIONS, find('textDirection')),
     justified: flag(find('meguriJustify')),
     letterCase: oneIn(LETTER_CASES, find('meguriCase')),
     underlineAs: oneIn(UNDERLINES, find('meguriUnderline')),
@@ -49,9 +51,10 @@ export const textFlowOf = (find: Find): TextFlow =>
 const length = (value: number | undefined): string | undefined =>
   value === undefined ? undefined : String(tidy(value));
 export function textFlowIn(look: TextFlow): Record<string, string | undefined> {
-  const { justified, letterCase, underlineAs, paragraphGap, long, maxLines, ...more } =
+  const { direction, justified, letterCase, underlineAs, paragraphGap, long, maxLines, ...more } =
     soundFlow(look);
   return {
+    textDirection: direction,
     meguriJustify: justified === true ? '1' : undefined,
     meguriCase: letterCase,
     meguriUnderline: underlineAs,
@@ -87,6 +90,7 @@ export const styledFlowIn = (get: Parts['get']): StyledFlow => ({
 export const readTextFlow: Read<TextFlow> = (value, at) => {
   const { get } = partsOf(value, at);
   return soundFlow({
+    direction: get<TextFlow['direction']>('direction', oneOf(...DIRECTIONS), undefined),
     justified: get('justified', yes, false),
     ...styledFlowIn(get),
     evened: get('evened', yes, false),

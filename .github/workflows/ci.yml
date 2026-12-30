@@ -5,6 +5,8 @@ name: CI
 
 on:
   pull_request:
+    # closed は、閉じた PR の残りの検査を止めるため（下の concurrency）。ジョブは動かさない
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
 
@@ -12,8 +14,10 @@ permissions:
   contents: read
 
 concurrency:
-  # 同じ PR に続けて push したら、古いほうの実行は捨てる
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # 同じ PR に続けて push したら、古いほうの実行は捨てる。マージしたか閉じた PR の残りも捨てる（main の検査とサイトの公開が
+  # 順番を待たされるため）。main では走っているものを止めず、待つ分は最後の 1 つだけ残る。
+  # マージすると github.ref が main に変わるので、PR は番号で分ける
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -23,6 +27,7 @@ env:
 jobs:
   check:
     name: 検査とテスト
+    if: ${{ github.event.action != 'closed' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -87,6 +92,7 @@ jobs:
 
   catalog:
     name: カタログ（描画・操作・アクセシビリティ・見た目の比較）
+    if: ${{ github.event.action != 'closed' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

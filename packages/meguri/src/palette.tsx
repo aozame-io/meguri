@@ -9,7 +9,6 @@ import { Accordion, Disclosure, SearchField, Tool } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import {
-  filesOf,
   valueOf,
   type ClickEvent,
   type FieldEvent,
@@ -17,6 +16,7 @@ import {
   type PressEvent,
   type SearchKeyEvent,
 } from './events';
+import { FilePick } from './filePick';
 import { HtmlButton } from './htmlPart';
 import { IconSetList, PartList } from './iconSetList';
 import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
@@ -80,14 +80,7 @@ function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPi
       >
         <ImageIcon />
       </Tool>
-      <input
-        ref={fileRef}
-        type="file"
-        accept={`${PICTURES},${FILMS}`}
-        multiple
-        hidden
-        onChange={(event: FieldEvent) => onPictures(filesOf(event))}
-      />
+      <FilePick inputRef={fileRef} accept={`${PICTURES},${FILMS}`} multiple onFiles={onPictures} />
     </>
   );
 }

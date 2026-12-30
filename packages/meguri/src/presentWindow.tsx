@@ -11,7 +11,7 @@ import {
   PlayIcon,
 } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Tool, ToolButton } from '#najimu-ui';
+import { Tool, ToolButton, VisuallyHidden } from '#najimu-ui';
 
 import { cx } from './cx';
 import { describe } from './describe';
@@ -104,6 +104,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
     }
   };
   return (
+    // oxlint-disable-next-line react/forbid-elements -- Najimu has no dialog as large as the window yet
     <dialog ref={windowRef} className={s['window']} aria-label={words.present} onClose={onClose}>
       {/* No dialog may fill the screen, but what is in one may */}
       <div
@@ -161,11 +162,11 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
             {words.speakerBlocked}
           </p>
         ) : null}
-        <div className={s['said']} role="status">
+        <VisuallyHidden status>
           {presenter === undefined || presenter.stage.editor.selection().length === 0
             ? ''
             : describe(presenter.stage, words)}
-        </div>
+        </VisuallyHidden>
       </div>
     </dialog>
   );

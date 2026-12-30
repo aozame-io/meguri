@@ -289,17 +289,6 @@
   width: 10em;
 }
 
-/* Only for screen readers */
-.said {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
 /* Lies over the corner of the drawing: an element without a width of its own beside it */
 .over-canvas {
   position: relative;

@@ -5,10 +5,10 @@ import { clockOf, MOTION_WAYS, PASSAGE_EASES, type MotionWay } from '@meguri-dev
 
 import { CloseIcon, PauseIcon, PlayIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Choice, Muted, Tool, ToolButton } from '#najimu-ui';
+import { Choice, Muted, Slider, Tool, ToolButton } from '#najimu-ui';
 
 import { calledOf } from './describe';
-import { valueOf, type FieldEvent, type KeyEvent, type PressEvent } from './events';
+import type { FieldEvent, KeyEvent, PressEvent } from './events';
 import { ChooseRow } from './fields';
 import { saidKey, saidTime } from './motionValues';
 import type { DiagramWords } from './words';
@@ -96,6 +96,7 @@ function WayRow({
       <span className={s['way']}>{words.motionWays[way]}</span>
       <div className={s['track']}>
         {motion.keys[way]?.map((key, i) => (
+          // oxlint-disable-next-line react/forbid-elements -- a sign on the line of the time, and not a button to look at
           <button
             // By its place in the row, so that it keeps the focus while its time changes
             // oxlint-disable-next-line react/no-array-index-key -- see above
@@ -147,26 +148,42 @@ function ShapeRows(props: RowProps) {
   );
 }
 
-/** The time that is shown, with the button that lets it go on. */
-function TimeTools({ stage, words, whole }: TimeProps & { whole: number }) {
+/** The time that is shown. By itself: while the drawing goes on only this is drawn again, and not all of the panels. */
+function TimeSlider({ stage, words, whole }: TimeProps & { whole: number }) {
   const { editor, commands } = stage;
-  const { time = 0, runs, records } = editor.state();
-  const sliderRef = useRef<HTMLInputElement>(null);
-  const saidRef = useRef<HTMLOutputElement>(null);
+  const { time = 0, runs } = editor.state();
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(time);
   useEffect(() => {
-    const view = sliderRef.current?.ownerDocument.defaultView;
+    const view = ref.current?.ownerDocument.defaultView;
     let frame = 0;
-    // While it goes on, only these two are written, and not all of the panels
     const show = (): void => {
-      const now = editor.state().time ?? 0;
-      const seen = now > whole ? now % whole : now;
-      if (sliderRef.current !== null) sliderRef.current.value = String(seen);
-      if (saidRef.current !== null) saidRef.current.textContent = saidTime(seen, words);
+      setShown(editor.state().time ?? 0);
       if (editor.state().runs && view) frame = view.requestAnimationFrame(show);
     };
     show();
     return () => view?.cancelAnimationFrame(frame);
-  }, [editor, words, whole, time, runs]);
+  }, [editor, time, runs]);
+  return (
+    <span ref={ref} className={s['time']}>
+      <Slider
+        className={s['slider']}
+        min={0}
+        max={whole}
+        step={10}
+        aria-label={words.time}
+        format={(at) => saidTime(at, words)}
+        value={shown > whole ? shown % whole : shown}
+        onChange={(at) => commands.showTime(at)}
+      />
+    </span>
+  );
+}
+
+/** The time that is shown, with the button that lets it go on. */
+function TimeTools({ stage, words, whole }: TimeProps & { whole: number }) {
+  const { editor, commands } = stage;
+  const { runs, records } = editor.state();
   return (
     <>
       <ToolButton
@@ -178,17 +195,7 @@ function TimeTools({ stage, words, whole }: TimeProps & { whole: number }) {
           else commands.playMotions();
         }}
       />
-      <input
-        ref={sliderRef}
-        className={s['slider']}
-        type="range"
-        min={0}
-        max={whole}
-        step={10}
-        aria-label={words.time}
-        onInput={(event: FieldEvent) => commands.showTime(Number(valueOf(event)))}
-      />
-      <output ref={saidRef} className={s['said']} />
+      <TimeSlider stage={stage} words={words} whole={whole} />
       <Choice
         type="checkbox"
         checked={records}
