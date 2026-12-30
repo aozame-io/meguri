@@ -1,4 +1,5 @@
 /** A line of a text: how high it is, what its tabs do, and its words from one edge to the other. */
+import type { Box, Point } from '../canvas/geometry';
 import type { Run, TextLook } from '../model';
 import { RULE, type Letters } from '../runs';
 import type { Formula } from './formulas';
@@ -158,3 +159,26 @@ function merged(pieces: readonly Piece[]): Piece[] {
 }
 export const heightOf = (lines: readonly TextLine[]): number =>
   lines.reduce((sum, { height }) => sum + height, 0);
+/** Where a text stands on a line: around its place, or beside that, with its padding between the two. */
+export function boxOnLine(
+  lines: readonly TextLine[],
+  { align, valign, inset }: TextLook,
+  at: Point,
+): Box {
+  const width = Math.max(0, ...lines.map((line) => line.width));
+  const height = heightOf(lines);
+  return {
+    x: {
+      left: at.x + inset.left,
+      center: at.x - width / 2 + (inset.left - inset.right) / 2,
+      right: at.x - width - inset.right,
+    }[align],
+    y: {
+      top: at.y + inset.top,
+      middle: at.y - height / 2 + (inset.top - inset.bottom) / 2,
+      bottom: at.y - height - inset.bottom,
+    }[valign],
+    width,
+    height,
+  };
+}
