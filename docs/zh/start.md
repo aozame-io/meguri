@@ -97,7 +97,7 @@ async function save(diagram: Diagram): Promise<void> {
 - **`.drawio` 文件：** `readDiagram` 也能打开。详见[打开与保存](editor.md#打开与保存)。
 - **审批等由应用运行的流程：** [应用中的工作流](workflow.md)。
 - **由用户自己制作的表单，或在自己的页面中只放入图：** [应用中的表单与审批](forms.md)。
-- **Preact 或 hono/jsx：** 从 `meguri/preact` 或 `meguri/hono` 导入，props 相同。
+- **Preact：** 从 `meguri/preact` 导入，props 相同。
 - **改变高度：** 在用 `className` 指定之前，编辑器高 640 像素。
 - **在服务器上绘制：** 需要做的事见[在服务器上](editor.md#在服务器上)。
 - **完整的小应用：** [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)

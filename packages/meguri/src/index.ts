@@ -1,6 +1,6 @@
 /**
- * An editor for diagrams in the look of Najimu, for Preact, React and hono/jsx, with files of its own and `.drawio`
- * files. One source; `build.ts` compiles it for each.
+ * An editor for diagrams in the look of Najimu, for Preact and React, with files of its own and `.drawio` files. One
+ * source; `build.ts` compiles it for each.
  */
 export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
@@ -11,7 +11,6 @@ export { FormFields, type FormFieldsProps } from './formFields';
 export { StepButton, type StepButtonProps } from './stepButton';
 export { useCanvas, type Canvas } from './useCanvas';
 export { DiagramView, type DiagramViewProps } from './diagramView';
-export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export {
   type About,
   archiveOf,

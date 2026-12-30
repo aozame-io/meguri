@@ -52,7 +52,7 @@ export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
     const field = tabsRef.current?.querySelector('input') ?? null;
     if (naming === undefined || field === null || field === field.ownerDocument.activeElement)
       return;
-    // Set here and not drawn: hono/jsx knows no `defaultValue`
+    // Set here and not drawn, so that another drawing leaves what is typed
     field.value = nameNow;
     field.focus();
     field.select();

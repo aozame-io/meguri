@@ -2222,9 +2222,8 @@ there is no file to put anywhere.
 
 ## On a server
 
-The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
-bundler for CSS puts `<DiagramStyles />` on the page once. A page without a build links `meguri/styles.css`
-after `@najimu/ui/styles.css`.
+The styles come with the editor when a bundler builds the app. A page without a build links
+`meguri/styles.css` after `@najimu/ui/styles.css`.
 
 ## Not here yet
 

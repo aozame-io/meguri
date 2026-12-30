@@ -24,7 +24,7 @@ hero:
       target: _self
 features:
   - title: 自分のアプリに組み込む
-    details: React、Preact、hono/jsx で使えるコンポーネントです。図を開き、直したものを受け取れます。
+    details: React と Preact で使えるコンポーネントです。図を開き、直したものを受け取れます。
     link: /ja/start
   - title: いろいろな図
     details: フローチャート、ER 図、BPMN、ネットワーク図。Mermaid のテキストからも図を作れます。
