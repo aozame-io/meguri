@@ -231,8 +231,6 @@ export type DiagramWords = AboutWords &
     layer: string;
     /** What a layer without a name is called. */
     layerName: (number: number) => string;
-    hideLayer: (name: string) => string;
-    lockLayer: (name: string) => string;
     addLayer: string;
     removeLayer: string;
     layerUp: string;

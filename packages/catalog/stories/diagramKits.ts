@@ -1,6 +1,8 @@
 import type { StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
+import { listShapes } from './listShapes';
+
 type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
 /** Waits until that many shapes and lines are drawn. */
@@ -18,9 +20,7 @@ export const drawnThings =
 export async function updateKit(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   await drawnThings(4)(steps);
-  // On a phone the list is closed at first
-  if (canvas.queryByRole('region', { name: 'Kits' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   const update = await canvas.findByRole('button', { name: 'Update “Team parts”' });
   await userEvent.click(update);
   await waitFor(() => expect(update).not.toBeInTheDocument());

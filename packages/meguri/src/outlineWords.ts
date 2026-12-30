@@ -11,6 +11,8 @@ export type OutlineWords = {
   lockEntry: (name: string) => string;
   /** The field in place of a name. */
   nameEntry: (name: string) => string;
+  /** What is done with the layers. */
+  layerMenu: string;
   /** How the order is changed. */
   contentsHelp: string;
 };
@@ -24,6 +26,7 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
     hideEntry: (name) => `Hide “${name}”`,
     lockEntry: (name) => `Lock “${name}”`,
     nameEntry: (name) => `Name of “${name}”`,
+    layerMenu: 'More for the layers',
     contentsHelp:
       'Drag a line, or press Alt and an arrow key, to change the order. Double-click a line, or press F2, to name it.',
   },
@@ -35,6 +38,7 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
     hideEntry: (name) => `「${name}」を隠す`,
     lockEntry: (name) => `「${name}」をロック`,
     nameEntry: (name) => `「${name}」の名前`,
+    layerMenu: 'レイヤーのメニュー',
     contentsHelp:
       '行をドラッグするか、Alt+上下の矢印キーで順番を変えられます。名前はダブルクリックか F2 で付けられます。',
   },
@@ -46,6 +50,7 @@ export const OUTLINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', OutlineWords>> =
     hideEntry: (name) => `隐藏“${name}”`,
     lockEntry: (name) => `锁定“${name}”`,
     nameEntry: (name) => `“${name}”的名称`,
+    layerMenu: '图层菜单',
     contentsHelp: '拖动某一行，或按 Alt+上下箭头键，可以更改顺序。双击或按 F2 可以命名。',
   },
 };

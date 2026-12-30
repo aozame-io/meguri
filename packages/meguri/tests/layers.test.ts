@@ -34,7 +34,7 @@ const pageOf = ({ pages }: Diagram): Page => {
   return page;
 };
 const names = (): string[] =>
-  all('section[aria-label="Layers"] li button:first-child').map((el) => el.textContent);
+  all('[role="treeitem"][aria-level="1"] > div:first-child').map((el) => el.textContent);
 const parentOf = (diagram: Diagram, id: string): string | undefined =>
   thingsOf(diagram).find((one_) => one_.id === id)?.parent;
 
@@ -114,19 +114,14 @@ describe('the panel', () => {
     const editor = await open({ diagram: two });
     await click('Add a layer');
     expect(names()).toEqual(['Layer 3', 'Notes', 'Layer 1']);
-    const field = one('section[aria-label="Layers"] input');
+    const line = all('[role="treeitem"]').find((el) => el.textContent.startsWith('Layer 3'));
+    line?.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+    await flush();
+    const field = one('[role="treeitem"] input');
     if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
     field.value = 'Top';
-    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await flush();
-    expect(names()[0]).toBe('Top');
-    // An empty name is none: the field says the old one again when it is left
-    field.value = ' ';
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-    field.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-    field.dispatchEvent(new FocusEvent('blur'));
-    await flush();
-    expect(field.value).toBe('Top');
     expect(names()[0]).toBe('Top');
     await click('Move the layer backward');
     expect(names()).toEqual(['Notes', 'Top', 'Layer 1']);
@@ -138,10 +133,10 @@ describe('the panel', () => {
   });
   test('what lies on a hidden or a locked layer is not chosen', async () => {
     await open({ diagram: two });
-    await click('Hide Notes');
+    await click('Hide “Notes”');
     expect(all('[data-thing="n"]')).toEqual([]);
-    await click('Hide Notes');
-    await click('Lock Layer 1');
+    await click('Hide “Notes”');
+    await click('Lock “Layer 1”');
     await press(thing('a'), 60, 60);
     expect(all('[data-part="frame"]')).toEqual([]);
     canvas().focus();

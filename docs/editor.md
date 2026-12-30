@@ -1141,9 +1141,10 @@ The menu “Order and groups” makes a group and takes it apart. A press choose
 the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
 everything”.
 
-With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
-hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
-chosen, the same panel moves it to another layer.
+A page can have several layers. The menu ⋯ beside “Layers” in the panel on the left adds one. Where there is more than one, they
+are in the list there, with what lies on each. New things go to the marked one. A layer can be hidden, locked and named like
+everything else in the list, and the menu moves the marked one and deletes it with all that is on it. With something chosen,
+the format panel moves it to another layer.
 
 ### Several things at once
 
@@ -1180,7 +1181,7 @@ own. While the rulers are hidden, the lines are hidden too and nothing stops at 
 
 ### The list of what is on the page
 
-“Contents” at the top of the panel on the left lists everything on the page: what is in front comes first, and what lies
+“Layers” at the edge of the panel on the left lists the pages, and below them everything on the page that is shown: what is in front comes first, and what lies
 in a container or a group is one step further in. In a frame with auto layout and in a table, the order is that on the page.
 
 - Press a line to choose the thing. With Shift or Ctrl it is added to what is chosen.

@@ -129,9 +129,11 @@ export const titleOf = (el: Element): string =>
     .trim();
 
 export async function click(name: string): Promise<void> {
-  const button = all('button, summary').find(
+  const buttons = all('button, summary').filter(
     (one_) => one_.getAttribute('aria-label') === name || titleOf(one_) === name,
   );
+  // A thing on the page can have the name of a button: that is in the list of what is there
+  const button = buttons.find((one_) => one_.closest('[role="treeitem"]') === null) ?? buttons[0];
   if (button === undefined) throw new Error(`no button ${name}`);
   button.click();
   await flush();

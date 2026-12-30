@@ -5,6 +5,7 @@ import type { Steps } from './diagramPanels';
 
 /** Folds a group, in which the page that is shown stays, and takes that page out by its menu. */
 export async function foldGroup({ canvas, userEvent }: Steps): Promise<void> {
+  await userEvent.click(await canvas.findByRole('tab', { name: 'Layers' }));
   const pages = within(await canvas.findByRole('navigation', { name: 'Pages' }));
   await userEvent.click(pages.getByRole('button', { name: 'Payment' }));
   await userEvent.click(pages.getByRole('button', { name: 'Orders' }));

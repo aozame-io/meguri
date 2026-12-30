@@ -94,6 +94,7 @@
 }
 
 .body {
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex: 1;
@@ -110,7 +111,7 @@
 }
 
 .shapes {
-  width: 9.5rem;
+  width: clamp(12.5rem, 20cqi, 18.5rem);
   border-inline-end: 1px solid var(--najimu-border);
 }
 
@@ -205,7 +206,7 @@
   inset-block: 0;
   inset-inline-start: 0;
   z-index: var(--najimu-layer-raised);
-  width: 12.5rem;
+  width: 17rem;
   max-width: 85%;
   box-shadow: var(--najimu-shadow-m);
 }
@@ -287,6 +288,62 @@
 
 .tabs .page-name {
   width: 10em;
+}
+
+/* The same one below the other, above the list of what is on the page */
+.page-list {
+  padding: var(--najimu-space-s);
+  border-block-end: 1px solid var(--najimu-border);
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+}
+
+.page-head .page-title {
+  flex: 1;
+  padding-inline-start: var(--najimu-space-2xs);
+  margin: 0;
+  font-size: var(--najimu-text-s);
+}
+
+.tabs.is-list,
+.is-list .folder {
+  flex-direction: column;
+  gap: 1px;
+  align-items: stretch;
+}
+
+.tabs.is-list {
+  max-height: 12rem;
+  overflow: hidden auto;
+}
+
+.is-list .folder {
+  padding: 0;
+  border: 0;
+}
+
+.is-list .folder .page:not(.folder-name),
+.is-list .folder .page-name {
+  margin-inline-start: var(--najimu-space-l);
+}
+
+.tabs.is-list .page,
+.tabs.is-list .page-name {
+  max-width: none;
+  height: var(--najimu-control-s);
+  padding: 0 var(--najimu-space-xs);
+  text-align: start;
+}
+
+.is-list [data-drop="before"] {
+  box-shadow: 0 -2px 0 var(--najimu-accent);
+}
+
+.is-list [data-drop="after"] {
+  box-shadow: 0 2px 0 var(--najimu-accent);
 }
 
 /* Lies over the corner of the drawing: an element without a width of its own beside it */

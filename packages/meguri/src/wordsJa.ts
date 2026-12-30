@@ -231,8 +231,6 @@ export const ja: DiagramWords = {
   layers: 'レイヤー',
   layer: 'レイヤー',
   layerName: (number) => `レイヤー ${number}`,
-  hideLayer: (name) => `${name}を隠す`,
-  lockLayer: (name) => `${name}をロック`,
   addLayer: 'レイヤーを追加',
   removeLayer: '選んだレイヤーを削除',
   layerUp: 'レイヤーを 1 つ前へ',

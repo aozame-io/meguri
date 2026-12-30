@@ -55,8 +55,6 @@ describe('words', () => {
     expect(words.found(0, 0)).not.toMatch(/\d/u);
     expect(words.layerName(3)).toContain('3');
     expect(words.corner(2) + words.removeCorner(3)).toMatch(/2.*3/u);
-    expect(words.hideLayer('Notes')).toContain('Notes');
-    expect(words.lockLayer('Notes')).toContain('Notes');
     const chosen = words.chosen({ name: 'N', text: 'T', at: 1, count: 4 });
     ['N', 'T', '1', '4'].forEach((part) => {
       expect(chosen).toContain(part);

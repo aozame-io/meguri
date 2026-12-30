@@ -1,12 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import {
-  createStage,
-  newDiagram,
-  type MenuAsked,
-  type OwnShape,
-  type Stage,
-} from '@meguri-dev/core';
+import { createStage, newDiagram, type MenuAsked, type Stage } from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, VisuallyHidden, useLocale } from '#najimu-ui';
@@ -37,6 +31,7 @@ import { useDetails } from './useDetails';
 import { useEarlier } from './useEarlier';
 import { useForms } from './useForms';
 import { useLoaded } from './useLoaded';
+import { useOwn } from './useOwn';
 import { roomClasses, useRoom } from './useRoom';
 import { wordsOf } from './words';
 
@@ -57,6 +52,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage | undefined>(undefined);
   const [, setVersion] = useState(0);
+  const [begun, setBegun] = useState(diagram ?? defaultDiagram);
   const [panels, setPanels] = useState<Panels>(PANELS);
   // How often it was asked for since it was opened: again puts the focus back into its field
   const [searches, setSearches] = useState(0);
@@ -65,7 +61,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [asked, setAsked] = useState<MenuAsked | undefined>(undefined);
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
-  const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
+  const [own, setOwn] = useOwn(props);
   const [left, setLeft] = useState<LeftOut>([]);
   const commenting = useComments(stage, props, { words, on: panels.comments, setPanels });
   const catalogs = useCatalogs(stage, props);
@@ -137,6 +133,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;
     now.shown = diagram;
+    setBegun(diagram);
     stage.editor.open(diagram);
     stage.commands.fit();
   }, [stage, diagram]);
@@ -151,6 +148,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     const next = await openedFile(file);
     setFailed(typeof next === 'string' ? next : undefined);
     if (typeof next === 'string') return;
+    setBegun(next);
     stage.editor.open(next);
     stage.commands.fit();
     const now = latestRef.current;
@@ -173,6 +171,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const saved = onSave && (() => stage && onSave(stage.editor.diagram()));
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
+  // Else they are in the panel on the left
+  const hasPageBar =
+    readOnly || panels.narrow || !panels.shapes || stage?.commands.hasSlides() === true;
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
@@ -230,11 +231,14 @@ export function DiagramEditor(props: DiagramEditorProps) {
             kits={kits}
             catalogs={catalogs}
             name={name}
-            own={props.ownShapes ?? kept}
-            onOwn={(shapes) => {
-              setKept(shapes);
-              props.onOwnShapesChange?.(shapes);
-            }}
+            own={own}
+            onOwn={setOwn}
+            begun={begun}
+            pages={
+              hasPageBar || stage === undefined ? null : (
+                <PageTabs stage={stage} words={words} readOnly={false} isList />
+              )
+            }
             onAdded={added}
             onFailed={setFailed}
           />
@@ -279,7 +283,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
         )}
       </div>
       <TimePanel stage={stage} words={words} />
-      {stage === undefined ? null : <PageTabs stage={stage} words={words} readOnly={readOnly} />}
+      {stage === undefined || !hasPageBar ? null : (
+        <PageTabs stage={stage} words={words} readOnly={readOnly} />
+      )}
       <div id={helpId}>
         <VisuallyHidden>{words.canvasHelp}</VisuallyHidden>
       </div>
