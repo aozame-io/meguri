@@ -2,10 +2,13 @@
 import type { ThingId } from '../brands';
 import type { Only } from '../database/only';
 import { loadDrizzle } from '../drizzle/later';
+import { mayBeDynamoFile } from '../dynamo/known';
+import { asDesign, loadDynamo } from '../dynamo/later';
 import { DiagramError } from '../file/error';
 import { routeFor } from '../file/fresh';
 import { newId } from '../id';
 import type { Page, Shape, Thing } from '../model';
+import { loadLate } from '../more/later';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { around, familyOf } from '../shapes/place';
@@ -13,6 +16,7 @@ import { scribed } from '../written/scribe';
 import {
   halfTypedLine,
   isMermaid,
+  tellsDesign,
   tellsDrizzle,
   tellsTables,
   writtenThings,
@@ -44,6 +48,8 @@ type TellingOptions = {
 export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: TellingOptions) {
   // A text can be typed or pasted from now on
   void loadPlant();
+  void loadDynamo();
+  void loadLate();
   void loadDrizzle();
   const way = (): Way => ({ route: routeFor(editor.diagram()), measure: editor.measure });
   /** The text of a group as the page has it now, and the page where all that it is about has its keys. */
@@ -66,7 +72,8 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
   };
   /** The page before somebody began to type in the text of a group, and after the last letter. */
   let writing: { group: string; before: Page; after: Page; step: string } | undefined;
-  const thingsIn = (text: string): readonly Thing[] => {
+  const thingsIn = (said: string): readonly Thing[] => {
+    const text = asDesign(said);
     const home = { ...way(), layer: editor.layer() };
     // The screens of a flow are no parts of anything
     return editor.diagram().format === 'flow'
@@ -81,7 +88,9 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
           isPlant(text) ||
           only !== undefined ||
           tellsTables(text) ||
-          tellsDrizzle(text)
+          tellsDrizzle(text) ||
+          tellsDesign(text) ||
+          mayBeDynamoFile(text)
           ? thingsIn(text)
           : undefined;
       } catch {

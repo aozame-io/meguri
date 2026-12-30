@@ -3,6 +3,8 @@ import type { Change } from '../../core/src/comparing';
 
 export type Words = {
   readonly pages: string;
+  /** The way back to all drawings. */
+  readonly home: string;
   readonly fit: string;
   readonly edit: string;
   /** The button that copies which part is meant, for the chat of the AI. */
@@ -32,6 +34,7 @@ export type Language = 'en' | 'ja' | 'zh-Hans';
 const WORDS: Readonly<Record<Language, Words>> = {
   en: {
     pages: 'Pages',
+    home: 'All drawings',
     fit: 'Show all',
     edit: 'Edit in meguri',
     point: 'Copy “here” for the AI',
@@ -50,6 +53,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
   },
   ja: {
     pages: 'ページ',
+    home: '図の一覧',
     fit: '全体を表示',
     edit: 'meguri で編集',
     point: 'AI用に「ここ」をコピー',
@@ -68,6 +72,7 @@ const WORDS: Readonly<Record<Language, Words>> = {
   },
   'zh-Hans': {
     pages: '页面',
+    home: '所有图表',
     fit: '显示全部',
     edit: '在 meguri 中编辑',
     point: '复制“这里”给 AI',

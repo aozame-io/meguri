@@ -15,6 +15,8 @@ export type Told = {
   readonly facts: string;
   /** The facts as they were before, to mark what is not the same. */
   readonly earlier?: string | undefined;
+  /** The address of the list that this page is from. */
+  readonly home?: string | undefined;
   /** Opens the drawing in the app. Missing when it is too large for a link. */
   readonly link?: string | undefined;
 };
@@ -22,6 +24,7 @@ type Given = {
   readonly name: string;
   readonly diagram: Diagram;
   readonly earlier?: Diagram | undefined;
+  readonly home?: string | undefined;
 };
 
 /** The places in the page that `buildPage` makes. */
@@ -47,13 +50,14 @@ const factsOf = ({ pages }: Pick<Diagram, 'pages'>): string =>
 export async function pageWith(page: string, given: Given): Promise<string> {
   if (!Object.values(PLACES).every((place) => page.includes(place)))
     throw new Error('this page has no place for a drawing');
-  const { name, earlier } = given;
+  const { name, earlier, home } = given;
   const { diagram } = await cutFonts(given.diagram);
   const link = await linkTo(PUBLIC, { text: writeDiagram(diagram), name });
   const told: Told = {
     name,
     facts: factsOf(diagram),
     earlier: earlier && factsOf(earlier),
+    home,
     link: link.length > LONGEST ? undefined : link,
   };
   const { sections, faces } = drawnPages(diagram, { embed: false });

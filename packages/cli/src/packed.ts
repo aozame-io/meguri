@@ -4,6 +4,7 @@ import { brotliDecompress } from 'node:zlib';
 
 declare const RESVG: string;
 declare const PAGE: string;
+declare const ICON: string;
 /** As JSON: the files of each font, by its name. */
 declare const FONTS: string;
 
@@ -24,6 +25,8 @@ const unpacked = async (text: string): Promise<Uint8Array<ArrayBuffer>> =>
 /** The page of `packages/page` that shows a drawing, with none in it. It is there only once the tool is built. */
 export const emptyPage = async (): Promise<string> =>
   new TextDecoder().decode(await unpacked(PAGE));
+/** What an app of drawings looks like among others, when it has no icon of its own. */
+export const appIcon = (): Promise<Uint8Array> => unpacked(ICON);
 /** The program that draws PNG files. From the sources it is read from where it is installed. */
 export async function resvgProgram(): Promise<Uint8Array<ArrayBuffer>> {
   if (typeof RESVG === 'string') return unpacked(RESVG);

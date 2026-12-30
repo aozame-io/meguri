@@ -1,9 +1,11 @@
 /** Puts a page in order after an edit: tables, stacks, laid out containers, forms, and what is held to the sides of its container. */
 import type { Measure } from '../draw/text';
+import { answered } from '../dynamo/later';
 import { filled } from '../form/paper';
 import type { Page } from '../model';
 import { anchored } from './anchors';
 import { tiesSized } from './bundling';
+import { draftsNamed } from './drafts';
 import { ordered } from './ordering';
 import { plansKept } from './planning';
 import { stacked } from './stacking';
@@ -12,13 +14,14 @@ import { tidied } from './tableGrid';
 /** One may change the other: a stack that is pulled wide by its container changes what lies in it. */
 const MOST = 8;
 /** `base` is the page before the first of several edits that are one step. */
-export function settled(before: Page, after: Page, measure: Measure, base = before): Page {
+export function settled(before: Page, edited: Page, measure: Measure, base = before): Page {
+  const after = draftsNamed(before, edited);
   let last = before;
   let now = ordered(
     before,
     stacked(
       before,
-      filled(tidied(before, tiesSized(before, plansKept(before, after, measure)))),
+      filled(tidied(before, tiesSized(before, plansKept(before, answered(after), measure)))),
       measure,
     ),
   );

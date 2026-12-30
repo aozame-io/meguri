@@ -60,11 +60,13 @@ export function penFor(own: TextLook, measure: Measure): Pen {
 export function legendIn(chart: Chart, area: Box, pen: Pen): { marks: Mark[]; height: number } {
   const { size } = pen;
   const names = coloredIn(chart);
+  if (names.every((name) => name === '')) return { marks: [], height: 0 };
   if (names.length < 2 && chart.as !== 'pie') return { marks: [], height: 0 };
   const [square, apart, high] = [size * 0.8, size, size * 1.5];
-  const entries = names.map((name, i) => {
+  const entries = names.flatMap((name, i) => {
+    if (name === '') return [];
     const text = pen.cut(name, Math.max(0, area.width - square * 1.5));
-    return { text, color: chartColor(chart, i), width: square * 1.5 + pen.widthOf(text) };
+    return [{ text, color: chartColor(chart, i), width: square * 1.5 + pen.widthOf(text) }];
   });
   const lines: (typeof entries)[] = [[]];
   const longOf = (some: typeof entries): number =>

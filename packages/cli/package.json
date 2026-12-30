@@ -13,6 +13,7 @@
     "@meguri-dev/aws-icons": "workspace:*",
     "@meguri-dev/core": "workspace:*",
     "@meguri-dev/project": "workspace:*",
+    "@okeru/pwa": "0.1.1",
     "@resvg/resvg-wasm": "2.6.2",
     "@types/subset-font": "2.3.0",
     "subset-font": "2.10.0"

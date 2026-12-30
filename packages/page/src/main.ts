@@ -38,6 +38,7 @@ const ToldOf = object({
   name: string(),
   facts: Text,
   earlier: optional(Text),
+  home: optional(Text),
   link: optional(Text),
 });
 /** What `factsOf` told. It is only compared and listed: the drawing itself is in the page, drawn. */

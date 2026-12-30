@@ -28,7 +28,7 @@ const LARGE = 3_000_000;
 
 const isPassed = (name: string): boolean => name.startsWith('.') || name === 'node_modules';
 /** Texts that a drawing is made of. It is saved in a file of its own. */
-const TOLD = /\.(?:sql|mmd|mermaid|puml|plantuml|pu)$|(?:^|\.)schema\.ts$/iu;
+const TOLD = /\.(?:sql|dynamo|mmd|mermaid|puml|plantuml|pu)$|(?:^|\.)schema\.ts$/iu;
 const isOurs = (name: string): boolean =>
   TOLD.test(name) || (formOf(name) !== undefined && !name.toLowerCase().endsWith('.xml'));
 /** What has to be in a file that is no drawing by its name alone. */

@@ -12,6 +12,7 @@ import { holdBringing } from './bringing';
 import { createCommands } from './commands';
 import { croppedIn } from './cropping';
 import { holdClicks } from './doubleClick';
+import { nextAfter } from './drafts';
 import type { DragTools } from './drags';
 import { createEditor } from './editor';
 import { watchFocus } from './focusLine';
@@ -146,7 +147,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         byKeys: byKeys(),
       }),
     done: () => host.focus({ preventScroll: true }),
-    next: (id, by) => commands.typeNext(id, by),
+    next: nextAfter(editor, commands),
     isPlain: isOfTables,
   });
   const tools: DragTools = {

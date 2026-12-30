@@ -1,12 +1,15 @@
 /** Opens and saves a drawing in any of the forms. */
 import { loadDrizzle } from '../drizzle/later';
+import { hasDynamo, isDynamoFile } from '../dynamo/known';
+import { answered, asDesign, loadDynamo } from '../dynamo/later';
 import { isGliffy, isLucid } from '../foreign/known';
 import type { Diagram, DiagramFormat, Thing } from '../model';
+import { loadLate, mayHaveLate } from '../more/later';
 import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
-import { isMermaid, tellsDrizzle, tellsTables } from '../written/written';
+import { isMermaid, tellsDesign, tellsDrizzle, tellsTables } from '../written/written';
 import { DiagramError, refuseTooLarge, tooLarge } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
@@ -56,6 +59,7 @@ export const OPENED_FILES = {
   'text/mdx': ['.mdx'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
   'application/sql': ['.sql'],
+  'text/x-dynamodb-design': ['.dynamo'],
   'text/typescript': ['.ts'],
 } as const;
 
@@ -100,7 +104,10 @@ export async function readDiagram(
   // It can be asked for the text of a group as soon as it is there
   if (hasText(diagram, isPlant)) await loadPlant();
   if (hasText(diagram, tellsDrizzle)) await loadDrizzle();
-  return diagram;
+  if (hasText(diagram, mayHaveLate)) await loadLate();
+  if (!diagram.pages.some(hasDynamo)) return diagram;
+  await loadDynamo();
+  return { ...diagram, pages: diagram.pages.map(answered) };
 }
 const hasText = ({ pages }: Diagram, isIt: (text: string) => boolean): boolean =>
   pages.some(({ things }) =>
@@ -128,6 +135,7 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
       );
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
+  if (mayHaveLate(text)) await loadLate();
   if (isNamed) return readMarkdown(text, /x$/iu.test(name));
   if (isLucid(text)) {
     const { readLucid } = await import('../foreign/lucid');
@@ -136,6 +144,10 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   if (isPlant(text)) {
     await loadPlant();
     return readPlant(text);
+  }
+  if (tellsDesign(text)) {
+    await loadDynamo();
+    return readMermaid(text);
   }
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) {
@@ -149,6 +161,10 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
     return isText && tellsTables(text) ? readMermaid(text) : withMeanings(await readDrawio(text));
   }
   const file = parseJson(text);
+  if (isDynamoFile(file)) {
+    await loadDynamo();
+    return readMermaid(asDesign(text));
+  }
   if (isGliffy(file)) {
     const { readGliffy } = await import('../foreign/gliffy');
     return readGliffy(file);
