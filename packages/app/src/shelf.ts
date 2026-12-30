@@ -6,6 +6,7 @@ import { askPersist } from '@okeru/pwa';
 
 import type { Place } from './disk';
 import { sameForm } from './format';
+import { keptHistory, type History } from './history';
 import type { FileHandle } from './platform';
 import { openStore, type Store } from './store';
 
@@ -29,7 +30,10 @@ export type Shelf = {
   read: (id: string) => Promise<string | undefined>;
   /** `false` where nothing can be kept, as in a private window, or when the disk is full. */
   write: (entry: Entry, text: string | undefined) => Promise<boolean>;
+  /** With its earlier states. */
   drop: (id: string) => Promise<void>;
+  /** The earlier states of the drawings. */
+  history: History;
   /** Makes it this window's own until that lets go of it. Missing when another window has it. */
   hold: (id: string) => Promise<(() => void) | undefined>;
 };
@@ -92,6 +96,7 @@ async function moveOld(store: Store): Promise<void> {
 
 export function keptShelf(): Shelf {
   const store = openStore('meguri.drawings', 'drawings');
+  const history = keptHistory();
   let moved: Promise<void> | undefined;
   let isAsked = false;
   const put = (entry: Entry, text: string | undefined): Promise<void> =>
@@ -149,7 +154,12 @@ export function keptShelf(): Shelf {
         return false;
       }
     },
-    drop,
+    async drop(id) {
+      await drop(id);
+      // What was deleted is not to be found in another place
+      await history.drop(id);
+    },
+    history,
     hold,
   };
 }

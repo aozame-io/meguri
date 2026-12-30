@@ -15,9 +15,10 @@ import {
   type OpenedFile,
   type Place,
 } from './disk';
-import { formOf, sameForm, savedName, textFor } from './format';
+import { formOf, readAs, sameForm, savedName, textFor } from './format';
+import { pastOf } from './past';
 import type { FileHandle } from './platform';
-import type { Session, State } from './sessionState';
+import { stateOf, type Session, type State } from './sessionState';
 import { entryOf, type Entry, type Shelf } from './shelf';
 import { createSlot } from './slot';
 import type { Words } from './words';
@@ -26,10 +27,6 @@ const isNamed = (error: unknown, ...names: readonly string[]): boolean =>
   error instanceof DOMException && names.includes(error.name);
 /** A window that chooses a file only opens right after a press. Saving may have taken too long, or a window of its own. */
 const mayAsk = (): boolean => !('userActivation' in navigator) || navigator.userActivation.isActive;
-/** The name as the reader needs it to know the form: other names say nothing of it. */
-const readAs = (name: string | undefined) => ({
-  name: formOf(name ?? '') === undefined ? undefined : name,
-});
 
 export function createSession(words: Words, shelf?: Shelf): Session {
   let onState: ((next: State) => void) | undefined;
@@ -39,18 +36,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
   let place: Place | undefined;
   let saving = false;
   const slot = shelf && createSlot(shelf, words.untitled);
-  let state: State = {
-    name: undefined,
-    opened: now,
-    edited: false,
-    inFile: false,
-    kept: shelf === undefined ? false : undefined,
-    current: undefined,
-    atList: false,
-    entries: [],
-    question: undefined,
-    failed: undefined,
-  };
+  let state = stateOf(now, shelf === undefined ? false : undefined);
 
   const set = (next: Partial<State>): void => {
     state = { ...state, ...next, edited: now !== saved, inFile: place !== undefined };
@@ -81,7 +67,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     saved = diagram;
     place = from;
     const kept = shelf === undefined ? false : undefined;
-    const plain = { name: undefined, kept, atList: false, question: undefined };
+    const plain = { name: undefined, kept, atList: false, atHistory: false, question: undefined };
     set({ opened: diagram, failed: undefined, ...plain, ...next });
   };
   /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
@@ -109,7 +95,8 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       set({ failed: 'elsewhere' });
       return;
     }
-    slot?.take({ ...own, letGo });
+    const first = { diagram, name: file.name, time: file.file.lastModified };
+    slot?.take({ ...own, letGo, first });
     show(diagram, { name: file.name }, at);
     // One that is only a copy, or a picture, comes into the list with its first change
     if (at !== undefined) await keep();
@@ -124,7 +111,8 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     try {
       const text = await shelf?.read(entry.id);
       const diagram = await readDiagram(text ?? '', readAs(entry.name));
-      slot?.take({ id: entry.id, letGo: held, picture: entry.picture });
+      const first = { diagram, name: entry.name, time: entry.used };
+      slot?.take({ id: entry.id, letGo: held, picture: entry.picture, first });
       show(diagram, { name: entry.name, kept: true }, entry.place);
       if (entry.unsaved) saved = newDiagram(words.page);
       set({});
@@ -250,10 +238,25 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       void leaving(() => {
         if (mayAsk()) void openFrom(() => pickFile(words.files));
       }),
-    resume(wanted) {
+    resume(wanted, view) {
       const entry = state.entries.find((one) => one.id === wanted);
-      if (entry !== undefined) void leaving(() => void openEntry(entry));
+      if (entry === undefined) return;
+      const go = async (): Promise<void> => {
+        await openEntry(entry);
+        if (view === 'history' && state.current === wanted) set({ atHistory: true });
+      };
+      void leaving(() => void go());
     },
+    showHistory: (atHistory) => set({ atHistory }),
+    ...pastOf(shelf?.history, slot, {
+      current: () => ({ diagram: now, name: state.name ?? words.untitled }),
+      async put(diagram) {
+        now = diagram;
+        slot?.use();
+        set({ opened: diagram, atHistory: false });
+        await keep();
+      },
+    }),
     launch: (handle) => void leaving(() => void openFrom(() => readHandle(handle))),
     saveAs,
     save,

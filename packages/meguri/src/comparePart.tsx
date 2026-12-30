@@ -19,8 +19,13 @@ type CompareProps = { editor: Editor; commands: Commands; words: DiagramWords };
 /** More of them nobody reads one by one. */
 const MOST = 100;
 
-/** What is not as it was in an earlier file of the drawing. */
-export function ComparePart({ editor, commands, words }: CompareProps) {
+/** What is not as it was in an earlier file of the drawing, or in the one that is given. */
+export function ComparePart({
+  editor,
+  commands,
+  words,
+  isGiven = false,
+}: CompareProps & { isGiven?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const changes = commands.changes();
@@ -43,25 +48,29 @@ export function ComparePart({ editor, commands, words }: CompareProps) {
           {words[failed]}
         </Notice>
       )}
-      <div className={s['tools']}>
-        <Button size="s" onClick={() => askFile(ref.current)}>
-          {words.compareWith}
-        </Button>
-        {changes === undefined ? null : (
-          <Button size="s" emphasis="quiet" onClick={() => commands.compareWith(undefined)}>
-            {words.endCompare}
-          </Button>
-        )}
-      </div>
-      <input
-        ref={ref}
-        type="file"
-        accept={OPENED}
-        hidden
-        onChange={(event: FieldEvent) => {
-          void take(filesOf(event));
-        }}
-      />
+      {isGiven ? null : (
+        <>
+          <div className={s['tools']}>
+            <Button size="s" onClick={() => askFile(ref.current)}>
+              {words.compareWith}
+            </Button>
+            {changes === undefined ? null : (
+              <Button size="s" emphasis="quiet" onClick={() => commands.compareWith(undefined)}>
+                {words.endCompare}
+              </Button>
+            )}
+          </div>
+          <input
+            ref={ref}
+            type="file"
+            accept={OPENED}
+            hidden
+            onChange={(event: FieldEvent) => {
+              void take(filesOf(event));
+            }}
+          />
+        </>
+      )}
     </section>
   );
 }

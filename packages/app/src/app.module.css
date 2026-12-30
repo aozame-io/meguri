@@ -1,5 +1,6 @@
 /* The app fills the window: one line about the file, and the editor below it */
 .app {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -9,6 +10,13 @@
   font-family: var(--najimu-font);
   color: var(--najimu-text);
   background: var(--najimu-surface);
+}
+
+.under {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .head {
@@ -29,6 +37,10 @@
 
   .head .name {
     font-size: var(--najimu-text-s);
+  }
+
+  .head .wide {
+    display: none;
   }
 }
 

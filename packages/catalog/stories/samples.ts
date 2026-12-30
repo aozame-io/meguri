@@ -4,7 +4,7 @@ import { asking } from './sampleAsks';
 import { badges } from './sampleBadges';
 import { borders } from './sampleBorders';
 import { process } from './sampleBpmn';
-import { cards } from './sampleCards';
+import { cards, cardsBefore } from './sampleCards';
 import { cart } from './sampleCart';
 import { catalog, orderSent } from './sampleCatalog';
 import { columns } from './sampleColumns';
@@ -80,6 +80,7 @@ export const samples = {
   effects,
   guides,
   cards,
+  cardsBefore,
   shelf,
   talk,
   beds,

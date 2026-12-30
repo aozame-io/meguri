@@ -154,3 +154,12 @@ describe('an earlier file', () => {
     await waitFor(() => part('What has changed').querySelector('[role="alert"]') !== null);
   });
 });
+
+test('what an app gives as an earlier state is compared at once, without a file', async () => {
+  const later = drawing([at('a', 0), at('b', 130, { text: richOf('Send now') }), at('c', 260)]);
+  await open({ diagram: later, earlier: pair, readOnly: true });
+  await waitFor(() => has('What has changed'));
+  expect(part('What has changed').textContent).toContain('2');
+  expect(all('section[aria-label="What has changed"] input[type="file"]')).toHaveLength(0);
+  expect(all('section[aria-label="What has changed"] li').length).toBe(2);
+});

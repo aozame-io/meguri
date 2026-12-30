@@ -87,6 +87,9 @@ export const rearranged = (before: Panels, room: Room): Panels =>
     : { ...(room.narrow ? NARROW_PANELS : PANELS), ...room };
 
 const RIGHT = { format: false, comments: false, inspect: false, text: false };
+/** With the panel that compares, or without it. */
+export const withInspect = (before: Panels, inspect: boolean): Panels =>
+  before.inspect === inspect ? before : toggled(before, 'inspect');
 /** Two on the same side, or any two where there is no room, take the place of each other. */
 export const toggled = (before: Panels, which: Exclude<keyof Panels, keyof Room>): Panels => ({
   ...before,

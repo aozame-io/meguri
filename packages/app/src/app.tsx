@@ -11,6 +11,7 @@ import { useEffect, useState } from '#jsx';
 import { Asking } from './asking';
 import { DrawingList } from './drawingList';
 import { formOf } from './format';
+import { HistoryView } from './historyView';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { platform } from './platform';
 import type { Session } from './sessionState';
@@ -39,7 +40,13 @@ const ICON_SETS = [aws];
 /** The keys of the file buttons, also while the focus is outside the drawing. */
 function onKey(session: Session, event: KeyboardEvent): void {
   // On the drawing the editor has saved already
-  if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+  if (
+    session.state().atHistory ||
+    event.defaultPrevented ||
+    event.altKey ||
+    !(event.ctrlKey || event.metaKey)
+  )
+    return;
   const key = event.key.toLowerCase();
   if (key === 's' && !session.state().atList)
     void (event.shiftKey ? session.saveAs() : session.save());
@@ -58,6 +65,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
+  const { atHistory } = state;
   /** Nobody else keeps it. */
   const isOwn = inFile || state.kept === false;
   const isWaiting = edited && isOwn;
@@ -96,114 +104,131 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   return (
     <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <main className={s['app']}>
-        <header className={s['head']}>
-          <h1 className={s['name']}>
-            {atList || inFile ? (
-              title
-            ) : (
-              <InlineEdit
-                label={words.name}
-                value={name ?? ''}
-                placeholder={words.untitled}
-                editLabel={() => words.rename}
-                onSave={(next) => session.rename(next)}
-              />
+        {/* The drawing stays as it is below the history, with all that can be undone */}
+        <div className={s['under']} inert={atHistory}>
+          <header className={s['head']}>
+            <h1 className={s['name']}>
+              {atList || inFile ? (
+                title
+              ) : (
+                <InlineEdit
+                  label={words.name}
+                  value={name ?? ''}
+                  placeholder={words.untitled}
+                  editLabel={() => words.rename}
+                  onSave={(next) => session.rename(next)}
+                />
+              )}
+            </h1>
+            <span className={s['edited']} role="status">
+              {isWaiting ? words.edited : !inFile && state.kept === true ? words.kept : ''}
+            </span>
+            {atList || shelf === undefined ? null : (
+              <Button size="s" emphasis="quiet" onClick={() => session.list()}>
+                {words.list}
+              </Button>
             )}
-          </h1>
-          <span className={s['edited']} role="status">
-            {isWaiting ? words.edited : !inFile && state.kept === true ? words.kept : ''}
-          </span>
-          {atList || shelf === undefined ? null : (
-            <Button size="s" emphasis="quiet" onClick={() => session.list()}>
-              {words.list}
+            {/* On a phone there is no room for it: the list has it too */}
+            {current === undefined ? null : (
+              <Button
+                size="s"
+                emphasis="quiet"
+                className={s['wide']}
+                onClick={() => session.showHistory(true)}
+              >
+                {words.history}
+              </Button>
+            )}
+            <Button size="s" emphasis="quiet" onClick={() => session.create()}>
+              {words.create}
             </Button>
+            <Button size="s" emphasis="quiet" onClick={() => session.open()}>
+              {words.open}
+            </Button>
+            {atList ? null : (
+              <Button size="s" emphasis="quiet" onClick={() => void session.save()}>
+                {inFile ? words.save : words.saveFile}
+              </Button>
+            )}
+            {inFile ? (
+              <Button size="s" emphasis="quiet" onClick={() => void session.saveAs()}>
+                {words.saveAs}
+              </Button>
+            ) : null}
+            {way === 'prompt' ? (
+              <Button size="s" emphasis="strong" onClick={() => void pwa.install()}>
+                {words.install}
+              </Button>
+            ) : null}
+            {/* Safari on an iPhone or an iPad has no window that a button could open */}
+            {way === 'ios' ? (
+              <Button
+                size="s"
+                emphasis="quiet"
+                aria-expanded={explained}
+                onClick={() => setExplained(!explained)}
+              >
+                {words.install}
+              </Button>
+            ) : null}
+            {/* It loads the page anew, without the file. With one open, the next start brings the new version */}
+            {ready && (atList || (name === undefined && current === undefined && !edited)) ? (
+              <Button size="s" emphasis="strong" onClick={() => pwa.update()}>
+                {words.update}
+              </Button>
+            ) : null}
+          </header>
+          {way === 'ios' && explained ? (
+            <Notice onClose={() => setExplained(false)}>{words.installByHand}</Notice>
+          ) : null}
+          {failed === undefined ? null : (
+            <Notice tone="danger" alert onClose={() => session.dismiss()}>
+              {words[failed]}
+            </Notice>
           )}
-          <Button size="s" emphasis="quiet" onClick={() => session.create()}>
-            {words.create}
-          </Button>
-          <Button size="s" emphasis="quiet" onClick={() => session.open()}>
-            {words.open}
-          </Button>
-          {atList ? null : (
-            <Button size="s" emphasis="quiet" onClick={() => void session.save()}>
-              {inFile ? words.save : words.saveFile}
-            </Button>
+          {opened.markdown === undefined || opened === noted || formOf(title) !== 'md' ? null : (
+            <Notice onClose={() => setNoted(opened)}>
+              {opened.markdown.blocks.length === 0 ? words.bareMarkdown : words.markdown}
+            </Notice>
           )}
-          {inFile ? (
-            <Button size="s" emphasis="quiet" onClick={() => void session.saveAs()}>
-              {words.saveAs}
-            </Button>
-          ) : null}
-          {way === 'prompt' ? (
-            <Button size="s" emphasis="strong" onClick={() => void pwa.install()}>
-              {words.install}
-            </Button>
-          ) : null}
-          {/* Safari on an iPhone or an iPad has no window that a button could open */}
-          {way === 'ios' ? (
-            <Button
-              size="s"
-              emphasis="quiet"
-              aria-expanded={explained}
-              onClick={() => setExplained(!explained)}
-            >
-              {words.install}
-            </Button>
-          ) : null}
-          {/* It loads the page anew, without the file. With one open, the next start brings the new version */}
-          {ready && (atList || (name === undefined && current === undefined && !edited)) ? (
-            <Button size="s" emphasis="strong" onClick={() => pwa.update()}>
-              {words.update}
-            </Button>
-          ) : null}
-        </header>
-        {way === 'ios' && explained ? (
-          <Notice onClose={() => setExplained(false)}>{words.installByHand}</Notice>
+          {atList && shelf !== undefined ? (
+            <DrawingList
+              entries={entries}
+              words={words}
+              session={session}
+              shelf={shelf}
+              ofFolder={ofFolder}
+            />
+          ) : (
+            <DiagramEditor
+              className={s['editor']}
+              label={title}
+              name={title.replace(/\.[a-z]+$/iu, '')}
+              diagram={opened}
+              onChange={(diagram) => session.edit(diagram)}
+              onOpen={() => session.open()}
+              onSave={() => void session.save()}
+              formulas={mathjax}
+              iconSets={ICON_SETS}
+              {...(openShapes && { defaultOpenShapes: openShapes })}
+              onOpenShapesChange={(names) => {
+                setOpenShapes(names);
+                keep(OPEN_SHAPES, names);
+              }}
+              catalogUrls={catalogUrls}
+              onCatalogUrlsChange={(urls) => {
+                setCatalogUrls(urls);
+                keep(CATALOGS, urls);
+              }}
+            />
+          )}
+          {question === undefined ? null : (
+            <Asking kind={question.kind} words={words} session={session} />
+          )}
+        </div>
+        {atHistory ? (
+          <HistoryView language={language} name={words.history} session={session} title={title} />
         ) : null}
-        {failed === undefined ? null : (
-          <Notice tone="danger" alert onClose={() => session.dismiss()}>
-            {words[failed]}
-          </Notice>
-        )}
-        {opened.markdown === undefined || opened === noted || formOf(title) !== 'md' ? null : (
-          <Notice onClose={() => setNoted(opened)}>
-            {opened.markdown.blocks.length === 0 ? words.bareMarkdown : words.markdown}
-          </Notice>
-        )}
-        {atList && shelf !== undefined ? (
-          <DrawingList
-            entries={entries}
-            words={words}
-            session={session}
-            shelf={shelf}
-            ofFolder={ofFolder}
-          />
-        ) : (
-          <DiagramEditor
-            className={s['editor']}
-            label={title}
-            name={title.replace(/\.[a-z]+$/iu, '')}
-            diagram={opened}
-            onChange={(diagram) => session.edit(diagram)}
-            onOpen={() => session.open()}
-            onSave={() => void session.save()}
-            formulas={mathjax}
-            iconSets={ICON_SETS}
-            {...(openShapes && { defaultOpenShapes: openShapes })}
-            onOpenShapesChange={(names) => {
-              setOpenShapes(names);
-              keep(OPEN_SHAPES, names);
-            }}
-            catalogUrls={catalogUrls}
-            onCatalogUrlsChange={(urls) => {
-              setCatalogUrls(urls);
-              keep(CATALOGS, urls);
-            }}
-          />
-        )}
-        {question === undefined ? null : (
-          <Asking kind={question.kind} words={words} session={session} />
-        )}
       </main>
     </UiProvider>
   );

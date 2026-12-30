@@ -3,10 +3,20 @@ import type { Diagram } from 'meguri/preact';
 
 import type { Place } from './disk';
 import { textFor } from './format';
+import { createRecorder, type Recorder, type Told } from './history';
 import { pictureOf } from './picture';
 import type { Shelf } from './shelf';
 
 type LetGo = () => void;
+type Taken = {
+  id: string;
+  letGo: LetGo | undefined;
+  picture?: string | undefined;
+  /** As it was opened, and when it became so. Its first change puts that into its history. */
+  first?: { diagram: Diagram; name: string | undefined; time: number };
+};
+const countOf = ({ pages }: Diagram): number =>
+  pages.reduce((sum, { things }) => sum + things.length, 0);
 type Kept = {
   readonly diagram: Diagram;
   readonly name: string | undefined;
@@ -20,11 +30,15 @@ export type Slot = {
   isUsed: () => boolean;
   use: () => void;
   /** Takes the place of another drawing, or without one a new place. It lets go of the one it had. */
-  take: (next?: { id: string; letGo: LetGo | undefined; picture?: string | undefined }) => void;
+  take: (next?: Taken) => void;
   /** Lets this window have it still, if it is this one. */
   hold: (id: string) => Promise<LetGo | undefined>;
   /** Writes the drawing. One that is `left` gets a new picture, however long that takes. */
   write: (kept: Kept, isLeft: boolean) => Promise<boolean>;
+  /** Another state takes the place of this one, which stays in the history. */
+  before: (kept: Pick<Kept, 'diagram' | 'name'>) => Promise<void>;
+  /** Everything until now is in its history. */
+  noted: () => Promise<void>;
   /** So many milliseconds after an edit it is written, when no other comes before. */
   pause: () => number;
 };
@@ -39,6 +53,12 @@ export function createSlot(shelf: Shelf, untitled: string): Slot {
   let isUsed = false;
   let picture: string | undefined;
   let took = 0;
+  let first: Diagram | undefined;
+  let recorder: Recorder | undefined;
+  const toldOf = (diagram: Diagram, name: string | undefined): Told => ({
+    name,
+    text: textFor(name ?? untitled, diagram),
+  });
   return {
     id: () => id,
     isUsed: () => isUsed,
@@ -51,10 +71,24 @@ export function createSlot(shelf: Shelf, untitled: string): Slot {
       ({ letGo, picture } = { picture: undefined, letGo: undefined, ...next });
       isUsed = next !== undefined;
       took = 0;
+      const begin = next?.first;
+      first = begin?.diagram;
+      recorder = createRecorder(
+        shelf.history,
+        id,
+        begin && {
+          read: () => toldOf(begin.diagram, begin.name),
+          count: countOf(begin.diagram),
+          time: begin.time,
+        },
+      );
     },
     hold: async (wanted) => (wanted === id ? letGo : undefined) ?? (await shelf.hold(wanted)),
     async write({ diagram, name, place, unsaved }, isLeft) {
       const own = id;
+      const isChanged = diagram !== first;
+      recorder ??= createRecorder(shelf.history, own);
+      const seen = recorder;
       if (letGo === undefined) {
         const held = await shelf.hold(own);
         if (own === id) letGo = held;
@@ -62,11 +96,21 @@ export function createSlot(shelf: Shelf, untitled: string): Slot {
       }
       const start = performance.now();
       if (isLeft || took < QUICK) picture = pictureOf(diagram);
-      const text = place === undefined || unsaved ? textFor(name ?? untitled, diagram) : undefined;
+      const told = toldOf(diagram, name);
+      const text = place === undefined || unsaved ? told.text : undefined;
       took = performance.now() - start;
       const entry = { id: own, name, used: Date.now(), picture, place, unsaved };
-      return shelf.write(entry, text);
+      const isKept = await shelf.write(entry, text);
+      // One that was only looked at has no history
+      if (isKept && isChanged) void seen.note(told, countOf(diagram), isLeft);
+      return isKept;
     },
+    async before({ diagram, name }) {
+      recorder ??= createRecorder(shelf.history, id);
+      await recorder.before(toldOf(diagram, name));
+      first = undefined;
+    },
+    noted: () => recorder?.done() ?? Promise.resolve(),
     pause: () => Math.max(SOON, 20 * took),
   };
 }

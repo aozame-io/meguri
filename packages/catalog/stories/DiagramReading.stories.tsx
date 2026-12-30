@@ -38,6 +38,12 @@ export const MeasuresAndCss: Story = {
   play: inEnglish(plays.readCard),
 };
 
+/** With `earlier`, the panel lists what is new, gone or changed since that state, and the drawing marks it. */
+export const SinceAnEarlierState: Story = {
+  args: { label: 'A week', defaultDiagram: samples.cards, earlier: samples.cardsBefore },
+  play: inEnglish(plays.readChanges),
+};
+
 /** For whoever builds it: the sign on the corner says that the form is ready, and a note and a distance stay on the drawing. */
 export const NotesToBuild: Story = {
   args: { label: 'A form', defaultDiagram: samples.handed, readOnly: false },

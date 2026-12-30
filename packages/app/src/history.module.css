@@ -1,0 +1,123 @@
+/* The earlier states, over the drawing */
+.history {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: inherit;
+  background: var(--najimu-surface);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  align-items: center;
+  padding: var(--najimu-space-xs) var(--najimu-space-m);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--najimu-text-m);
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--najimu-border);
+}
+
+.none {
+  padding: var(--najimu-space-l) var(--najimu-space-m);
+  border-top: 1px solid var(--najimu-border);
+}
+
+.list {
+  box-sizing: border-box;
+  flex: none;
+  width: 15rem;
+  padding: var(--najimu-space-s);
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--najimu-border);
+}
+
+.day {
+  margin: var(--najimu-space-s) var(--najimu-space-s) var(--najimu-space-xs);
+  font-size: var(--najimu-text-s);
+}
+
+.times {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--najimu-space-s);
+  align-items: baseline;
+  width: 100%;
+  padding: var(--najimu-space-xs) var(--najimu-space-s);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--najimu-radius-s);
+}
+
+.time:hover {
+  background: var(--najimu-surface-hover);
+}
+
+.time[aria-current] {
+  font-weight: var(--najimu-weight-bold);
+  background: var(--najimu-accent-soft);
+}
+
+.reason,
+.about {
+  font-size: var(--najimu-text-s);
+  font-weight: var(--najimu-weight-normal);
+  color: var(--najimu-text-muted);
+}
+
+.about {
+  margin: var(--najimu-space-m) var(--najimu-space-s);
+}
+
+.body .drawing {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* On a phone the times are above the drawing */
+@media (width <= 640px) {
+  .body {
+    flex-direction: column;
+  }
+
+  .list {
+    width: 100%;
+    max-height: 30%;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--najimu-border);
+  }
+
+  .title {
+    flex-basis: 50%;
+  }
+}
