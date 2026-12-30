@@ -3,7 +3,7 @@ import { CIRCUIT_SHAPES, LEAN_SHAPES, PLAN_SHAPES, SIGN_KINDS, type Row } from '
 import type { ShapeWords } from './words';
 
 /** In the order of the list: the most used first. The names of services are only there to find the shape. */
-export const CLOUD_SHAPES: Readonly<Record<string, Row>> = {
+const CLOUD_SHAPES: Readonly<Record<string, Row>> = {
   cloudMachine: ['Virtual machine', '仮想マシン', '虚拟机', 'instance compute vm ec2'],
   cloudFunction: ['Function', '関数', '函数', 'serverless lambda faas'],
   cloudContainer: ['Software container', 'ソフトウェアコンテナ', '软件容器', 'docker'],
@@ -40,7 +40,7 @@ export const CLOUD_SHAPES: Readonly<Record<string, Row>> = {
   cloudModel: ['Machine learning', '機械学習', '机器学习', 'model neural network ai'],
   cloudSensor: ['Sensor', 'センサー', '传感器', 'iot device'],
 };
-export const CLUSTER_SHAPES: Readonly<Record<string, Row>> = {
+const CLUSTER_SHAPES: Readonly<Record<string, Row>> = {
   kubePod: ['Pod', 'Pod', 'Pod', 'container'],
   kubeDeployment: ['Deployment', 'Deployment', 'Deployment', 'deploy rollout'],
   kubeService: ['Service', 'Service', 'Service', 'svc'],
