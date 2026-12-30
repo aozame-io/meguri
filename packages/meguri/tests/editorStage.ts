@@ -19,13 +19,13 @@ export const canvas = (): HTMLElement => one('[role="application"]');
 /** What a screen reader is told; the search has a line of its own before it. */
 export const said = (): string => all('[role="status"]').at(-1)?.textContent ?? '';
 
-/** A window of 800 × 600, which happy-dom does not lay out by itself. */
-export async function open(props: Partial<DiagramEditorProps> = {}): Promise<Opened> {
+/** A window of 800 × 600 or another width, which happy-dom does not lay out by itself. */
+export async function open(props: Partial<DiagramEditorProps> = {}, width = 800): Promise<Opened> {
   const seen: Diagram[] = [];
   // Before the editor reads them: it fits the drawing into its window as it appears
-  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: 800, configurable: true });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: width, configurable: true });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { value: 600, configurable: true });
-  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, width, 600);
   HTMLElement.prototype.setPointerCapture = () => undefined;
   // Nothing is laid out here: a test that lets go of something over a thing says which
   document.elementsFromPoint = () => [];
