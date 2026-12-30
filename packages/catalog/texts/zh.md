@@ -272,6 +272,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 只有在列表中选中的更改才会显示恢复按钮，其他更改保持不变。
 
+## diagrams-reading--changed-text
+
+AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现在的文字。每一项都可以单独恢复。
+
 ## diagrams-reading--notes-to-build
 
 供开发者使用的图。角上的标记表示该画面可以开发；注释和图形之间的距离会保留在图上。

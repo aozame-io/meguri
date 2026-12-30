@@ -73,6 +73,17 @@ export async function putBack({ canvas, userEvent }: Steps): Promise<void> {
   await expect(await list.findByRole('button', { name: 'Put this back' })).toBeVisible();
 }
 
+/** Waits for the changes in the text, and puts the first one back. */
+export async function checkText({ canvas, userEvent }: Steps): Promise<void> {
+  const text = within(await canvas.findByRole('article', { name: 'What has changed' }));
+  const all = await text.findAllByRole('button', { name: 'Put this back' });
+  const [, second] = all;
+  if (second !== undefined) await userEvent.click(second);
+  await waitFor(() =>
+    expect(text.getAllByRole('button', { name: 'Put this back' })).toHaveLength(all.length - 1),
+  );
+}
+
 /** Opens the panel with the notes, goes to the form that is ready, and writes the colors another way. */
 export async function readNotes(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;

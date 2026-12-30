@@ -130,6 +130,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Drawn With The Pen': '用钢笔绘制的形状',
   'Measures And Css': '尺寸和 CSS',
   'Putting One Change Back': '恢复一项更改',
+  'Changed Text': '文字的更改',
   'Changed Tables': '表的更改',
   'Since An Earlier State': '与以前状态的差异',
   'Notes To Build': '给开发者的注释',
