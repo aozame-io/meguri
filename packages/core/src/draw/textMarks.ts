@@ -1,5 +1,5 @@
 /** The text of a shape or a line as marks. */
-import type { Box, Point } from '../canvas/geometry';
+import type { Box, Point, PointOn, Unit } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import { SIGN_GAP } from '../lists';
 import type { RichText, Run, TextLook } from '../model';
@@ -279,7 +279,12 @@ const backMark = ({ x, y, width, height }: Box, fill: string): Mark =>
 /** The text of a line, around a point on it. */
 export const widthOf = (text: RichText, look: TextLook, measure: Measure): number =>
   Math.max(0, ...broken(text, look, measure).map((line) => line.width));
-export function lineText(text: RichText, look: TextLook, at: Point, measure: Measure): Mark[] {
+export function lineText<U extends Unit>(
+  text: RichText,
+  look: TextLook,
+  at: PointOn<U>,
+  measure: Measure,
+): Mark[] {
   if (text.length === 0 || look.unseen === true) return [];
   const lines = broken(text, look, measure);
   const width = Math.max(0, ...lines.map((line) => line.width));

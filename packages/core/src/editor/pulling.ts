@@ -1,6 +1,15 @@
 /** The signs on the chosen shape that change its form: how long the head of an arrow is, how high a title. */
 import { NO_THING } from '../brands';
-import { add, distance, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
+import {
+  add,
+  distance,
+  middle,
+  minus,
+  turned,
+  type Box,
+  type Point,
+  type ScreenPoint,
+} from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { handleAt, HANDLES, isHandle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
@@ -21,7 +30,12 @@ const onSheet = ({ shape, box, rotation }: Placed, point: Point): Point =>
   turned(add(box, putting(shape, box)(point)), middle(box), rotation);
 
 /** A little further in, where it would lie on a handle for the size. */
-function clearOf(at: Point, { box, rotation }: Placed, view: View, touch: boolean): Point {
+function clearOf(
+  at: ScreenPoint,
+  { box, rotation }: Placed,
+  view: View,
+  touch: boolean,
+): ScreenPoint {
   const center = toScreen(view, middle(box));
   const least = 2 * reachOf(touch);
   const isNear = Object.keys(HANDLES).some(

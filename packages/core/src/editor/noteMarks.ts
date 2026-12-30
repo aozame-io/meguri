@@ -1,7 +1,7 @@
 /** What is on the drawing for whoever builds it: the sign of what is ready, notes, distances, and what has changed. */
 import type { ThingId } from '../brands';
 import { gapsBetween } from '../canvas/gaps';
-import { boxAround, type Box } from '../canvas/geometry';
+import { boxAround, type ScreenBox } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
 import type { Change } from '../comparing';
@@ -14,7 +14,7 @@ import { wayMarks } from './gapMarks';
 import { glowMarks } from './glowMarks';
 
 /** Around a shape, on the screen. */
-function boxOn(scene: Scene, view: View, id: ThingId): Box | undefined {
+function boxOn(scene: Scene, view: View, id: ThingId): ScreenBox | undefined {
   const placed = scene.placed.get(id);
   return placed && boxAround(cornersOn(placed).map((corner) => toScreen(view, corner)));
 }
