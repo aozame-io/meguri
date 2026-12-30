@@ -6,10 +6,10 @@ import { NO_THING } from '../brands';
 import { grow, holdsBox, overlaps, type Box } from '../canvas/geometry';
 import { problemsIn } from '../database/checks';
 import { databaseOf } from '../database/tables';
-import { GIVE, goesOver, isStrange, standing } from '../draw/crossing';
+import { GIVE, standing } from '../draw/crossing';
+import { faultsIn } from '../draw/legible';
 import { sceneOf, type Scene } from '../draw/scene';
 import { guessed, measureOn } from '../draw/text';
-import { lineTextBox } from '../draw/textBounds';
 import { heightOf } from '../draw/textLines';
 import { linesInRoom, roomIn } from '../draw/textRoom';
 import { DiagramError } from '../file/error';
@@ -19,9 +19,7 @@ import { askedBy } from '../file/values';
 import { isArrow } from '../lines/arrows';
 import { LOOK, plain, TEXT_LOOK, type Diagram, type Page } from '../model';
 import { isKnownForm } from '../shapes/forms';
-import { isLane } from '../shapes/lanes';
 import { textBox, type Placed } from '../shapes/place';
-import { checkNames, checkWays } from './names';
 
 export type Finding = {
   /** `error`: it is lost, or not what was meant. `look`: it is drawn, and may be hard to read. */
@@ -94,7 +92,7 @@ function strangeIds(file: unknown): Finding[] {
   });
 }
 
-export type Say = (level: Finding['level'], ids: readonly string[], text: string) => void;
+type Say = (level: Finding['level'], ids: readonly string[], text: string) => void;
 const quoted = (id: string): string => `“${id}”`;
 
 function checkJoins({ things }: Page, say: Say): void {
@@ -126,7 +124,6 @@ const round = (box: Box): string =>
   [box.x, box.y, box.width, box.height].map((value) => String(Math.round(value))).join(',');
 
 function checkPlaces(scene: Scene, say: Say): void {
-  const { family } = scene;
   const seen = standing(scene.placed.values());
   const outerOf = ({ shape }: Placed): Placed | undefined =>
     scene.placed.get(shape.parent ?? NO_THING);
@@ -147,17 +144,6 @@ function checkPlaces(scene: Scene, say: Say): void {
     if (outer === undefined || outer.shape.shape === 'group' || outer.rotation !== 0) return;
     if (!holdsBox(grow(outer.box, GIVE), one.box))
       say('look', [one.shape.id], `it reaches out of ${quoted(outer.shape.id)}, which it lies in`);
-  });
-  scene.lines.forEach((laid) => {
-    const { line } = laid;
-    const text = lineTextBox(laid, guessed);
-    seen.forEach(({ shape, box }) => {
-      if (!isStrange(family, laid, shape)) return;
-      if (goesOver(laid.points, box))
-        say('look', [line.id, shape.id], 'the line goes over the shape');
-      else if (text !== undefined && !isLane(shape) && overlaps(grow(box, -GIVE), text))
-        say('look', [line.id, shape.id], 'the text of the line lies on the shape');
-    });
   });
 }
 
@@ -203,9 +189,8 @@ export function findingsIn(diagram: Diagram): readonly Finding[] {
     checkJoins(page, say);
     const scene = sceneOf(page, { measure: measureOn(page, guessed), live: false });
     checkPlaces(scene, say);
+    faultsIn(scene).forEach(({ ids, text }) => say('look', ids, text));
     checkTexts(scene, say);
-    checkNames(scene, say);
-    checkWays(scene, say);
     return found;
   });
   const inTables = problemsIn(databaseOf(diagram)).map(({ kind, id, names }): Finding => ({

@@ -5,13 +5,13 @@ A drawing is a text file, `.megu`: JSON with one line for each thing. Edit it as
 ## How to work
 
 1. Write or edit the file. Leave out places (`box`) and the ids of lines: they are found.
-2. `meguri tidy plan.megu` gives places to what has none, checks, and writes the file. It says what is wrong with ids; `error` has to be put right, or the file is not written.
+2. `meguri tidy plan.megu` gives places to what has none, checks, and writes the file. It says what is wrong with ids: `look` is what cannot be read well, such as a text on a line that lies on something; `error` has to be put right, or the file is not written.
 3. `meguri draw plan.megu -o /tmp/plan.png`, then look at the picture. Put right what cannot be read, and draw again.
 4. `meguri changes plan.megu` says what is not as in the last commit. Only what you meant to change should be there.
 
 Change only the lines of what you were asked to change. Keep the ids, and the places that are there: people know the drawing by them, and point at things with them. To put something between two shapes, take the line between them out, and add the shape without a `box` and its two lines: `tidy` finds the room.
 
-To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL. When that text changes, run the same command again: places, colors and comments in the `.megu` stay. So change the text, and not the tables in the drawing.
+To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL. When that text changes, run the same command again: colors, comments and what somebody moved by hand stay; as long as nobody moved anything, tables may be laid out anew. So change the text, and not the tables in the drawing.
 
 ## The file
 
@@ -53,7 +53,7 @@ A shape: `id`, `shape` (`rectangle` if left out; `meguri shapes` lists all), `te
 - `textLook`: `family` (a font; leave it out unless you were asked for one), `size`, `color`, `bold`, `italic`, `align` (`left`, `center`, `right`), `valign` (`top`, `middle`, `bottom`).
 - `text` with several looks is a list: `[{ "text": "Total ", "bold": true }, { "text": "12" }]`. A line break is `\n`.
 - `stack` puts what lies in it into a row or a column by itself: `{ "way": "down", "gap": 8 }`.
-- `icon`: a logo. `meguri icons lambda, sqs, cloud frame` finds the names, such as `"icon": "aws:Lambda"`; others can lie in a frame. `tidy` puts the picture in. The name stands below it, so `arrange` such a page `right`: lines that lead down go through the names.
+- `icon`: a logo. `meguri icons lambda, sqs, cloud frame` finds the names, such as `"icon": "aws:Lambda"`; others can lie in a frame. Where there is none, take a plain shape with the name. `tidy` puts the picture in. The name stands below it, so `arrange` such a page `right`: lines that lead down go through the names.
 - `link`, `tooltip`, and `data` (`[["owner", "Ada"]]`).
 
 `fonts` and `pictures` at the end of the file are long lines of data. Leave them as they are, and do not print them.
@@ -72,7 +72,7 @@ After `tidy` the lines are longer, since all of it is written out. Lines that yo
 
 ## With people
 
-- `meguri page plan.megu -o plan.html` makes one HTML file to look at the drawing: it moves, zooms, and marks what has changed (`--since main` says since when).
+- `meguri page plan.megu -o plan.html` makes one HTML file to look at the drawing: it moves, zooms, and marks what has changed (`--since <commit>` says since when: the last one that the person saw).
   - Claude: publish it as an Artifact. After each change publish the same Artifact again, never a new one: the page that a person has open shows the new drawing by itself. It begins private; leave it to the person whom to show it.
   - Codex: write the file and say its path, so that it opens in the preview of the app.
   - Keep the name of the file and the ids, or everything looks as if it were new.
