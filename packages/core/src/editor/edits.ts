@@ -1,4 +1,5 @@
 /** The edits of a page. Each takes a page and gives a new one, and knows nothing of the screen. */
+import { sure, ThingId } from '../brands';
 import { add, turned, type Point } from '../canvas/geometry';
 import type { Component } from '../component';
 import { newId } from '../id';
@@ -6,6 +7,7 @@ import type { End, Line, Look, Page, RichText, Shape, TextLook, Thing } from '..
 import { worded } from '../runs';
 import { around, familyOf, withInner } from '../shapes/place';
 import { changedAt, linesAt, placesOf } from '../shapes/things';
+import { followed } from './following';
 
 export const patched = (page: Page, ids: Iterable<string>, change: (thing: Thing) => Thing): Page =>
   changedAt(page, placesOf(page.things, ids), change);
@@ -56,6 +58,8 @@ export function movedApart(page: Page, ways: ReadonlyMap<string, Point>): Page {
     if (thing.kind === 'line') {
       const [from, to] = [thing.from, thing.to].map((end) => going.get(end.thing ?? ''));
       const way = chosen.get(thing.id) ?? (from === to ? from : undefined);
+      if (way === undefined && thing.follows === true && thing.via.length > 0)
+        return followed(thing, family, (id) => going.get(id ?? ''));
       return way === undefined ? thing : movedLine(thing, way);
     }
     const by = chosen.get(thing.id);
@@ -207,6 +211,7 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
       ...common,
       from: { ...thing.from, thing: idOf(thing.from.thing) },
       to: { ...thing.to, thing: idOf(thing.to.thing) },
+      ties: thing.ties?.map((id) => sure(ThingId, idOf(id) ?? id)),
     };
   });
 }

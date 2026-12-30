@@ -13,7 +13,7 @@ import {
   type WordParam,
 } from '@meguri-dev/core/internal';
 
-import { Choice } from '#najimu-ui';
+import { Choice, Heading } from '#najimu-ui';
 
 import { FOOT_MARKS } from './bpmnWords';
 import { ChooseRow } from './fields';
@@ -71,7 +71,9 @@ export function BpmnPart({ editor, words, ids, shape }: SomeProps & { shape: Sha
   );
   return (
     <section className={s['part']} aria-label="BPMN">
-      <h3 className={s['title']}>BPMN</h3>
+      <Heading level={3} className={s['title']}>
+        BPMN
+      </Heading>
       {shape.shape === 'bpmnEvent' ? (
         <>
           {choose('outline', words.eventAt, words.eventsAt, 'standard')}

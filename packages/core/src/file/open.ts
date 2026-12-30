@@ -51,6 +51,7 @@ export const OPENED_FILES = {
   'text/csv': ['.csv'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
   [DIAGRAM_FILES.md.type]: [DIAGRAM_FILES.md.extension, '.markdown'],
+  'text/mdx': ['.mdx'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
   'application/sql': ['.sql'],
 } as const;
@@ -83,7 +84,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
  * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
- * A text of Markdown is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
+ * A text of Markdown or MDX is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
   source: string | Blob,
@@ -97,7 +98,7 @@ export async function readDiagram(
   return diagram;
 }
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {
-  const isNamed = /\.(?:md|markdown)$/iu.test(name);
+  const isNamed = /\.(?:mdx?|markdown)$/iu.test(name);
   let text = source;
   if (typeof text !== 'string') {
     const bytes = new Uint8Array(await text.arrayBuffer());
@@ -115,7 +116,7 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
       );
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
-  if (isNamed) return readMarkdown(text);
+  if (isNamed) return readMarkdown(text, /x$/iu.test(name));
   if (isLucid(text)) {
     const { readLucid } = await import('../foreign/lucid');
     return readLucid(text);

@@ -16,7 +16,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { PlusIcon } from '#icons';
-import { Button, ToolButton } from '#najimu-ui';
+import { Button, Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
@@ -152,7 +152,9 @@ export function PaintStack({ words, title, paints, color, onChange, pull }: Pain
   return (
     <section className={s['part']} aria-label={title}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{title}</h3>
+        <Heading level={3} className={s['title']}>
+          {title}
+        </Heading>
         {paints.length >= MOST_PAINTS ? null : (
           <ToolButton
             icon={<PlusIcon />}

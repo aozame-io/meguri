@@ -30,6 +30,7 @@ import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
+import { FaintPart } from './legible';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
@@ -50,6 +51,7 @@ import { StyledPart, StylesPart } from './stylesPart';
 import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
+import { TiePart } from './tiePart';
 import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 
@@ -89,6 +91,7 @@ export function FormatPanel({
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
+        <FaintPart editor={editor} commands={commands} words={words} />
         <SheetPart editor={editor} words={words} />
         <GuidesPart editor={editor} commands={commands} words={words} />
         <StylesPart commands={commands} words={words} />
@@ -157,6 +160,7 @@ export function FormatPanel({
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
+      {shape === undefined ? null : <TiePart {...some} commands={commands} shape={shape} />}
       <LayerRow {...some} />
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />
@@ -165,7 +169,7 @@ export function FormatPanel({
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
       {shape === undefined ? null : <PicturePart {...some} commands={commands} shape={shape} />}
-      <TextPart {...some} look={first.textLook} shape={shape} />
+      <TextPart {...some} commands={commands} look={first.textLook} shape={shape} />
       {shape === undefined || look.sketch !== undefined || !canPaint(shape) ? null : (
         <>
           <BorderPart {...some} look={look} shape={shape} />

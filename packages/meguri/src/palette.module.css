@@ -142,9 +142,7 @@
 .title {
   flex: 1;
   min-width: 0;
-  margin: 0;
   font-size: var(--najimu-text-s);
-  font-weight: var(--najimu-weight-bold);
 }
 
 .kit-name {
@@ -219,6 +217,14 @@
   display: flex;
   gap: var(--najimu-space-xs);
   align-items: center;
+  margin-block-start: var(--najimu-space-s);
+}
+
+/* From this computer: a folder or an archive */
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-xs);
   margin-block-start: var(--najimu-space-s);
 }
 

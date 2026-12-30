@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Shape, TextLook } from '@meguri-dev/core';
+import type { Commands, Shape, TextLook } from '@meguri-dev/core';
 import {
   CELL,
   isLane,
@@ -19,13 +19,14 @@ import {
   ListIcon,
   UnderlineIcon,
 } from '#icons';
-import { ToolButton } from '#najimu-ui';
+import { Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import { fontsIn } from './fonts';
 import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
+import { ContrastRow } from './legible';
 import { LetterFormRows, WeightRow } from './letterFormRows';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
@@ -68,7 +69,8 @@ export function TextPart({
   ids,
   look,
   shape,
-}: SomeProps & { look: TextLook; shape: Shape | undefined }) {
+  commands,
+}: SomeProps & { commands: Commands; look: TextLook; shape: Shape | undefined }) {
   const set = (change: Partial<TextLook>, group?: string): void => {
     editor.edit((page) => withTableText(page, ids, change), group === undefined ? {} : { group });
   };
@@ -95,7 +97,9 @@ export function TextPart({
   const { inset } = look;
   return (
     <section className={s['part']} aria-label={words.text}>
-      <h3 className={s['title']}>{words.text}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.text}
+      </Heading>
       <div className={s['tools']}>
         <ToolButton
           icon={<BoldIcon />}
@@ -190,6 +194,7 @@ export function TextPart({
           if (color !== undefined) set({ color }, 'color');
         }}
       />
+      <ContrastRow commands={commands} words={words} />
       <Fold
         editor={editor}
         title={words.moreText}

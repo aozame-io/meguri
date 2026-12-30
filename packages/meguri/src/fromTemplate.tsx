@@ -13,7 +13,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, Dialog, DialogActions } from '#najimu-ui';
+import { Button, Dialog, DialogActions, Heading } from '#najimu-ui';
 
 import { pictured, type Read } from './keptDrawing';
 import { SetPlans } from './setPlans';
@@ -91,7 +91,9 @@ export function FromTemplate({ id, stage, words, language, shown }: FromTemplate
         {shown
           ? TEMPLATE_KINDS.map((kind) => (
               <section key={kind} aria-label={words.templateKinds[kind]}>
-                <h3 className={s['title']}>{words.templateKinds[kind]}</h3>
+                <Heading level={3} className={s['title']}>
+                  {words.templateKinds[kind]}
+                </Heading>
                 <ul className={s['cards']}>
                   {ours
                     .filter((template) => template.kind === kind)

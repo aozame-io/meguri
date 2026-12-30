@@ -1,5 +1,6 @@
 import { drawSvg, type Diagram, type Formulas, type Page, type Stage } from '@meguri-dev/core';
 import { pagesInMarkdown } from '@meguri-dev/core/internal';
+import type { Token } from 'marked';
 
 /** Pictures of the diagrams, by what their code blocks say. */
 export type Pictures = ReadonlyMap<string, Picture>;
@@ -27,3 +28,9 @@ export const picturesOf = (diagram: Diagram, stage: Stage): Pictures =>
       { name: page.name, address: addressOf(diagram, page, stage), page: page.id },
     ]),
   );
+
+/** What is in the code block, if it is one of a diagram. */
+export const pictured = ([token]: readonly Token[]): string =>
+  token?.type === 'code' && 'lang' in token && /^mermaid\b/iu.test(String(token.lang))
+    ? String(token.text).trim()
+    : '';

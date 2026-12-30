@@ -4,7 +4,7 @@ import { DiagramError, type Commands, type Stage } from '@meguri-dev/core';
 import { leftOutOf } from '@meguri-dev/core/internal';
 
 import { useRef, useState, type ReactNode } from '#jsx';
-import { Button, Dialog, DialogActions, FormField, Muted, TextArea } from '#najimu-ui';
+import { Button, Dialog, DialogActions, FormField, Heading, Muted, TextArea } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 
@@ -146,7 +146,9 @@ export function ToldPart({ commands, words, onText }: ToldPartProps) {
   if (text === undefined) return null;
   return (
     <section className={p['part']} aria-label={words.madeOfText}>
-      <h3 className={p['title']}>{words.madeOfText}</h3>
+      <Heading level={3} className={p['title']}>
+        {words.madeOfText}
+      </Heading>
       <Button onClick={onText}>{words.editItsText}</Button>
       <LeftOut text={text} words={words} />
     </section>

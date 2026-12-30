@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { GUIDE_AXES, NO_GUIDES, withGuide } from '@meguri-dev/core/internal';
 
 import { TrashIcon } from '#icons';
-import { Button, Choice, ToolButton } from '#najimu-ui';
+import { Button, Choice, Heading, ToolButton } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
@@ -17,7 +17,9 @@ export function GuidesPart({ editor, commands, words }: PanelProps & { commands:
   const isOn = commands.hasRulers();
   return (
     <section className={s['part']} aria-label={words.rulers}>
-      <h3 className={s['title']}>{words.rulers}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.rulers}
+      </Heading>
       <Choice type="checkbox" checked={isOn} onChange={(on: boolean) => commands.showRulers(on)}>
         {words.showRulers}
       </Choice>

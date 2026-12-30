@@ -24,6 +24,7 @@ import {
 import { notes } from './sampleEdges';
 import { effects, seenThrough } from './sampleEffects';
 import { signs } from './sampleExports';
+import { faint } from './sampleFaint';
 import { reviewed, screenList, screens, shopFlow } from './sampleFlow';
 import { foreign } from './sampleForeign';
 import { card, teas } from './sampleFrames';
@@ -79,6 +80,7 @@ export const samples = {
   paints,
   picturePaints,
   badges,
+  faint,
   borders,
   effects,
   seenThrough,

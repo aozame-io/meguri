@@ -5,7 +5,7 @@ import { plain } from '@meguri-dev/core/internal';
 
 import { EllipsisIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Menu, MenuItem, Tool, ToolButton } from '#najimu-ui';
+import { Heading, Menu, MenuItem, Tool, ToolButton } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';
@@ -109,7 +109,9 @@ export function OwnShapes(props: OwnShapesProps) {
   return (
     <section className={s['owns']} aria-label={words.ownShapes}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.ownShapes}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.ownShapes}
+        </Heading>
         <ToolButton
           icon={<PlusIcon />}
           label={words.keepShape}

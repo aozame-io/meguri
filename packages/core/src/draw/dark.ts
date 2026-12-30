@@ -19,7 +19,7 @@ const HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/iu;
 const RGB =
   /^rgba?\(\s*(?<r>\d+)[\s,]+(?<g>\d+)[\s,]+(?<b>\d+)(?:[\s,/]+(?<alpha>[\d.]+))?\s*\)$/iu;
 
-const twoDigits = (part: number): string =>
+export const twoDigits = (part: number): string =>
   Math.round(Math.min(1, part) * 255)
     .toString(16)
     .padStart(2, '0');
@@ -67,7 +67,7 @@ function rgbOf([lightness, a, b]: Lab): number[] {
   ];
 }
 const fits = (rgb: readonly number[]): boolean => rgb.every((one) => one > -1e-4 && one < 1.0001);
-const luminanceOf = ([r = 0, g = 0, b = 0]: readonly number[]): number =>
+export const luminanceOf = ([r = 0, g = 0, b = 0]: readonly number[]): number =>
   0.2126 * r + 0.7152 * g + 0.0722 * b;
 const PAPER = 0.01033 + 0.05;
 
@@ -83,10 +83,9 @@ function edgeOf(isBelow: (at: number) => boolean): number {
   return least;
 }
 
-function turned(rgb: readonly number[]): number[] {
-  const flat = rgb.map(linear);
+/** The same color as light as that, by its luminance. */
+export function litTo(flat: readonly number[], wanted: number): number[] {
   const [, a, b] = labOf(flat);
-  const wanted = PAPER * (1.05 / (luminanceOf(flat) + 0.05)) ** KEPT - 0.05;
   const withPart = (part: number): number[] => {
     const at = (lightness: number): number[] => rgbOf([lightness, a * part, b * part]);
     return at(edgeOf((lightness) => luminanceOf(at(lightness)) < wanted));
@@ -95,6 +94,11 @@ function turned(rgb: readonly number[]): number[] {
   const whole = withPart(1);
   const now = fits(whole) ? whole : withPart(edgeOf((part) => fits(withPart(part))));
   return now.map((one) => curved(Math.min(1, Math.max(0, one))));
+}
+
+function turned(rgb: readonly number[]): number[] {
+  const flat = rgb.map(linear);
+  return litTo(flat, PAPER * (1.05 / (luminanceOf(flat) + 0.05)) ** KEPT - 0.05);
 }
 
 /** What the browser makes of a name such as `lavender`. Without a browser only `#` and `rgb()` are known. */
@@ -106,12 +110,15 @@ function named(color: string): Parts | undefined {
   return partsOf(context.fillStyle);
 }
 
+/** The parts of any color that can be read here. */
+export const partsIn = (color: string): Parts | undefined => partsOf(color) ?? named(color);
+
 const known = new Map<string, string>();
 /** The color on dark paper. */
 export function darkOf(color: string): string {
   const before = known.get(color);
   if (before !== undefined) return before;
-  const parts = partsOf(color) ?? named(color);
+  const parts = partsIn(color);
   const now =
     parts === undefined ? color : `#${turned(parts.rgb).map(twoDigits).join('')}${parts.alpha}`;
   known.set(color, now);

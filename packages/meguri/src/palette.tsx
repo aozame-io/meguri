@@ -5,7 +5,7 @@ import { FILMS, isComposing, isScreen, PICTURES, stampOf } from '@meguri-dev/cor
 
 import { ImageIcon, TypeIcon } from '#icons';
 import { useRef, useState } from '#jsx';
-import { Accordion, Disclosure, SearchField, Tool } from '#najimu-ui';
+import { Accordion, Disclosure, Heading, SearchField, Tool } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import {
@@ -149,7 +149,9 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
   const logos = inSets.map(({ set, parts, shown }) =>
     shown.length === 0 || typeof parts === 'string' ? null : (
       <section key={set.name} className={s['found']} aria-label={set.name}>
-        <h3 className={s['title']}>{set.name}</h3>
+        <Heading level={3} className={s['title']}>
+          {set.name}
+        </Heading>
         <PartList shown={shown} parts={parts} {...offer} />
       </section>
     ),

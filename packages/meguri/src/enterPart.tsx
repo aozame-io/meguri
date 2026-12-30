@@ -4,7 +4,7 @@ import type { Commands } from '@meguri-dev/core';
 import { ENTRANCES } from '@meguri-dev/core/internal';
 
 import { ArrowDownIcon, ArrowUpIcon } from '#icons';
-import { Choice, Tool, ToolButton } from '#najimu-ui';
+import { Choice, Heading, Tool, ToolButton } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { ChooseRow } from './fields';
@@ -22,7 +22,9 @@ export function EnterPart({ commands, words }: EnterProps) {
   const { as, turn, turns, together } = now;
   return (
     <section className={s['part']} aria-label={words.entrance}>
-      <h3 className={s['title']}>{words.entrance}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.entrance}
+      </Heading>
       <ChooseRow
         label={words.entersAs}
         value={as ?? 'mixed'}
@@ -72,7 +74,9 @@ export function TurnsPart({ editor, commands, words }: PanelProps & { commands: 
   if (turns.length === 0) return null;
   return (
     <section className={s['part']} aria-label={words.entrance}>
-      <h3 className={s['title']}>{words.entrance}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.entrance}
+      </Heading>
       <ol className={s['layers']}>
         {turns.map((things, i) => (
           <li key={things.map(({ id }) => id).join(' ')} className={s['layer']}>

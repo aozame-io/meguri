@@ -14,6 +14,7 @@ import {
   relateOnce,
 } from './diagramDatabase';
 import { swapNumbered } from './diagramNumbers';
+import { orderParts } from './diagramOrdering';
 import { drawHtmlCard } from './diagramPictures';
 import {
   drawOnAws,
@@ -31,6 +32,7 @@ import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { counted } from './sampleNumbers';
+import { unordered } from './sampleOrdered';
 import { signs } from './sampleSigns';
 import { sketch } from './sampleSketch';
 
@@ -130,6 +132,12 @@ export const WaysToWrite: Story = {
 export const NumbersOnShapes: Story = {
   args: { label: 'An order', defaultDiagram: counted },
   play: inEnglish(swapNumbered),
+};
+
+/** A container that finds places for what lies in it by the lines, and is as large as that asks for. */
+export const ArrangingContainer: Story = {
+  args: { label: 'Parts of an app', defaultDiagram: unordered },
+  play: inEnglish(orderParts),
 };
 
 /** Every form that a shape can have, with the signs of BPMN. A form that changes is seen here. */
