@@ -1,5 +1,5 @@
 /** The line around a shape, where it is not the usual one. */
-import { longestTip, type Wide } from '../border';
+import { isByHand, longestTip, type Wide } from '../border';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { shownOf } from '../layered';
@@ -11,6 +11,7 @@ import { boundsOfWay, pathOfWay, wayAt, type Way } from '../shapes/knots';
 import { lineForm } from '../shapes/lineForm';
 import { CLOSE, curve, jump, line, open, pathText, ROUND, type Path } from '../shapes/path';
 import { BORDER } from './fading';
+import { handLine } from './handLine';
 import { paintMarks } from './paintMarks';
 import { cutTo } from './pictureMarks';
 import { pen } from './thingParts';
@@ -108,15 +109,21 @@ function sided(size: Size, radii: Radii, look: Look, sides: Wide): Mark[] {
 }
 
 type Outline = {
+  readonly form: Path;
   readonly d: string;
   readonly size: Size;
   /** Only for a rectangle. */
   readonly radii: Radii | undefined;
 };
 /** The marks of a line that cannot be drawn with the form, or nothing where it can. */
-export function borderMarks({ d, size, radii }: Outline, look: Look): Mark[] | undefined {
+export function borderMarks({ form, d, size, radii }: Outline, look: Look): Mark[] | undefined {
   const { border, stroke, strokeWidth } = look;
   if (border === undefined || stroke === undefined) return undefined;
+  if (isByHand(border)) {
+    const drawn = mark('path', { d: pathText(handLine(form, look)), fill: stroke }, [], BORDER);
+    if (border.place === undefined || !d.endsWith('Z')) return [drawn];
+    return border.place === 'inside' ? cutTo(d, [drawn]) : cutTo(around(d), [drawn], 'evenodd');
+  }
   if (border.sides !== undefined && radii !== undefined)
     return sided(size, radii, look, border.sides);
   // An open line has no inside
@@ -124,8 +131,16 @@ export function borderMarks({ d, size, radii }: Outline, look: Look): Mark[] | u
   return onSide(d, look);
 }
 
+/** A line drawn by hand, as points. */
+export function handForm(path: Path, look: Look): Way | undefined {
+  const way = waysOfPath(handLine(path, look));
+  const place = path.at(-1)?.by === 'close' ? look.border?.place : undefined;
+  if (way === undefined || place === undefined) return way;
+  return combined([pathOfWay(way), path], place === 'inside' ? 'intersect' : 'subtract');
+}
 /** The whole line as a filled form. */
-function formed(form: Path, { size, radii }: Omit<Outline, 'd'>, look: Look): Way | undefined {
+function formed({ form, size, radii }: Omit<Outline, 'd'>, look: Look): Way | undefined {
+  if (isByHand(look.border)) return handForm(form, look);
   const sides = look.border?.sides;
   if (sides !== undefined && radii !== undefined)
     return combined(between(size, radii, look, sides), 'subtract');
@@ -133,10 +148,10 @@ function formed(form: Path, { size, radii }: Omit<Outline, 'd'>, look: Look): Wa
   return way && lineForm(way, look);
 }
 /** What lies over the color of the line. It goes through the box of the line, not only through that of the shape. */
-export function borderPaints(form: Path, outline: Omit<Outline, 'd'>, look: Look): Mark[] {
+export function borderPaints(outline: Omit<Outline, 'd'>, look: Look): Mark[] {
   const paints = shownOf(look.border?.paints);
   if (paints === undefined || look.stroke === undefined || look.strokeWidth === 0) return [];
-  const way = formed(form, outline, look);
+  const way = formed(outline, look);
   if (way === undefined) return [];
   const { x, y, ...size } = boundsOfWay(way);
   const d = pathText(pathOfWay(wayAt(way, (at) => ({ x: at.x - x, y: at.y - y }))));

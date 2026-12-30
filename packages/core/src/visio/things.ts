@@ -3,7 +3,7 @@ import { NO_THING, ThingId, sure } from '../brands';
 import { tidy } from '../canvas/marks';
 import { newShape } from '../file/fresh';
 import { elementsOf, type XmlElement } from '../file/xml';
-import type { Shape, Thing } from '../model';
+import type { Look, Shape, Thing } from '../model';
 import type { Placed } from '../shapes/place';
 import { aboutOf } from './about';
 import { formFor, type Drawn } from './forms';
@@ -179,7 +179,9 @@ export function thingsOf(page: PageSource): Thing[] {
           : undefined,
         sheet,
       );
-      const look = isMissing ? { ...picture.look, stroke: '#999999', dash: [3, 3] } : picture.look;
+      const look: Look = isMissing
+        ? { ...picture.look, stroke: '#999999', dash: [3, 3] }
+        : picture.look;
       return [
         {
           ...withText(picture, written, sheet),

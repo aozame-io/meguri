@@ -1,6 +1,7 @@
 /** The devices of a network and the parts of a cloud: what files say of them, and what is drawn. */
 import { expect, test } from 'bun:test';
 
+import { Color, sure } from '../../core/src/brands';
 import { drawSvg } from '../../core/src/draw/svg';
 import { sizeOf } from '../../core/src/editor/newShapes';
 import { CLOUD_STYLES } from '../../core/src/file/cloudNames';
@@ -107,7 +108,7 @@ test.each([
   const { shape, look } = shapeIn(diagram);
   expect(formOf(shape)).toBe(formOf('rectangle'));
   expect(look.stroke).toBe(
-    /strokeColor=(?<color>#\w+)/u.exec(style)?.groups?.['color'] ?? '#000000',
+    sure(Color, /strokeColor=(?<color>#\w+)/u.exec(style)?.groups?.['color'] ?? '#000000'),
   );
   expect(writeDrawio(diagram)).toContain(style);
 });

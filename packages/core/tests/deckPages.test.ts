@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import { StyleId, sure } from '../src/brands';
 import { drawSvg } from '../src/draw/svg';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Page } from '../src/model';
@@ -65,7 +66,7 @@ test('the theme is kept as one that can be changed', async () => {
     fonts: { title: 'Georgia', body: 'Verdana' },
   });
   const [page] = diagram.pages;
-  expect(page && shapeAt(page, 's2').styled?.fill).toBe('theme-accent2');
+  expect(page && shapeAt(page, 's2').styled?.fill).toBe(sure(StyleId, 'theme-accent2'));
 });
 
 describe('what lies behind a slide', () => {

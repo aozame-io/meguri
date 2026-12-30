@@ -149,7 +149,7 @@ describe('the page in the middle of it', () => {
     test('one that cannot be seen keeps its own opacity', () => {
       const unseen = pageOf({ ...part('a', 0, 0), motion: still({ opacity: only(0) }) });
       const now = pageAt(unseen, 0);
-      const things = now.things.map((thing) =>
+      const things = now.things.map((thing): Thing =>
         thing.kind === 'shape' ? { ...thing, look: { ...thing.look, fill: '#00ff00' } } : thing,
       );
       const next = drawnFrom({

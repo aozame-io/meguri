@@ -1,5 +1,5 @@
 /** All that can be done on a screen: the moves that begin there, what its shapes do by themselves, and their links. */
-import type { ThingId } from '../brands';
+import type { Address, ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import { addressOf } from '../file/address';
 import { plain } from '../model';
@@ -10,7 +10,7 @@ import { nameOf, type Move, type Prototype } from './moves';
 export type Act =
   | { readonly go: Move }
   | { readonly back: true }
-  | { readonly visit: string }
+  | { readonly visit: Address }
   | { readonly set: Setting }
   | { readonly film: FilmAct };
 export type Doing = {
@@ -29,7 +29,7 @@ export type Group = Pick<Doing, 'at' | 'trigger'> & {
   readonly acts: readonly Deeds[];
   readonly moves: readonly Move[];
   /** Where the link of the shape leads. A line that begins with a press goes before it. */
-  readonly visit: string | undefined;
+  readonly visit: Address | undefined;
 };
 
 /** Signs that every reader knows, for a button without a text. */
@@ -44,7 +44,7 @@ export function groupsOn(scene: Scene, prototype: Prototype, screen: ThingId): r
   type Open = Pick<Group, 'at' | 'trigger'> & {
     acts: Deeds[];
     moves: Move[];
-    visit: string | undefined;
+    visit: Address | undefined;
   };
   const groups = new Map<string, Open>();
   const groupOf = (at: ThingId, trigger: Trigger | undefined): Open => {

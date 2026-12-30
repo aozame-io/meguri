@@ -52,3 +52,15 @@ export const lines: Diagram = await drawing([
   ],
   ['Last', `${ROUND}strokeWidth=10;meguriLinePaints=linear a45 ${DAWN};`],
 ]);
+
+/** Lines as from a hand. */
+export const handLines: Diagram = await drawing([
+  ['Ink', `${ROUND}meguriLineBrush=ink;`],
+  ['Pencil', 'meguriLineBrush=pencil;'],
+  ['Dry brush', `${ROUND}strokeWidth=12;meguriLineBrush=dry;`],
+  ['Chalk', 'ellipse;strokeWidth=9;meguriLineBrush=chalk;'],
+  ['Spray', `${ROUND}strokeWidth=10;meguriLineBrush=spray;`],
+  ['Beads', `${ROUND}strokeWidth=8;meguriLineBrush=beads;`],
+  ['Thin ends', 'ellipse;strokeWidth=10;meguriLineWidths=0 0.1 0.5 1 1 0.1;'],
+  ['Wavering', `${ROUND}strokeWidth=4;meguriLineWaver=3 24;`],
+]);

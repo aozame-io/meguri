@@ -25,7 +25,7 @@ const SIZE = { width: 200, height: 100 };
 const stops = [
   { at: 0, color: '#ff0000' },
   { at: 1, color: '#0000ff' },
-];
+] as const;
 const paint = (more: Partial<Paint> & Pick<Paint, 'as'>): Paint => ({ stops, ...more });
 function holding(paints: readonly Paint[], more: Partial<Shape> = {}): Diagram {
   const page = newPage('One');

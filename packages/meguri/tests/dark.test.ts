@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
+import { Color, sure } from '../../core/src/brands';
 import { darkOf, DARK_PAPER, isDarkPage, paperStyle } from '../../core/src/draw/dark';
 import { drawSvg } from '../../core/src/draw/svg';
 import { patched } from '../../core/src/editor/edits';
@@ -16,7 +17,7 @@ afterEach(clear);
 
 const fileWith = (style: string): Promise<Diagram> =>
   readDrawio(fileOf(cells(vertex('a', 'One', `html=1;${style}`, BOX))));
-const withPage = (diagram: Diagram, background: string | undefined): Diagram => ({
+const withPage = (diagram: Diagram, background: Color | undefined): Diagram => ({
   ...diagram,
   pages: diagram.pages.map((page) => ({ ...page, background })),
 });
@@ -32,7 +33,7 @@ describe('a color on dark paper', () => {
     // Without a browser that knows its name
     ['lavender', 'lavender'],
   ])('%s is %s', (color, dark) => {
-    expect(darkOf(color)).toBe(dark);
+    expect(darkOf(sure(Color, color))).toBe(sure(Color, dark));
   });
   test('the paper of the style sheet is the one of the drawing', async () => {
     const css = await Bun.file(new URL('../../core/src/stage.css', import.meta.url)).text();

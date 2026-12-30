@@ -1,6 +1,8 @@
 /** A drawing in a link: it comes out as it went in, and nothing in a link can harm what the reader has. */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { join } from 'node:path';
 
+import { fontFrom, fontTable } from '@meguri-dev/core';
 import { startPwa } from '@okeru/pwa';
 import { readDrawio } from 'meguri/preact';
 
@@ -168,6 +170,35 @@ describe('the window that makes one', () => {
     expect(name).toBe('Plan');
     expect(await file.text()).toContain('Now');
     expect(one('dialog[open]').textContent).not.toContain('This link is long');
+  });
+
+  test('takes only the letters of a font along, and says which one may not go', async () => {
+    const path = await Bun.resolve(
+      '@expo-google-fonts/arimo/400Regular/Arimo_400Regular.ttf',
+      join(import.meta.dir, '../../cli'),
+    );
+    const bytes = await Bun.file(path).bytes();
+    const table = fontTable(bytes, 'OS/2');
+    const share = async (signs: number): Promise<string> => {
+      table?.view.setUint16(table.at + 8, signs);
+      const font = await fontFrom(new Blob([bytes]));
+      if (font === undefined) throw new Error('no font');
+      const style = `style="fontFamily=${font.family};" vertex=`;
+      const diagram = await readDrawio(drawing('Now').replace('vertex=', style));
+      session.edit({ ...diagram, fonts: [font] });
+      await flush();
+      all('main button')
+        .find((el) => el.textContent === 'Share')
+        ?.click();
+      await waitFor(() => all('dialog[open]').some((el) => el.textContent.includes('Copy')));
+      return one('dialog[open]').textContent;
+    };
+    expect(await share(0)).not.toContain('Not in the link');
+    const { file } = await readLink(new URL(link()).hash);
+    expect(await file.text()).toContain('data:font');
+    session.lay(undefined);
+    await flush();
+    expect(await share(2)).toContain('Not in the link: Arimo');
   });
 
   test('a long one says that it may be cut off', async () => {

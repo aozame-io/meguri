@@ -1,11 +1,10 @@
 /** State diagrams of PlantUML: `[*] --> Idle`. */
 import { readLines } from '../written/lines';
 import { drafting, type Sketch, type SketchNode } from '../written/sketch';
-import { SIGNS } from '../written/states';
+import { BLACK, SIGNS } from '../written/states';
 import { LINK, linkIn } from './links';
 import { lookIn, PASSED, saidIn } from './text';
 
-const BLACK = { fill: '#000000' };
 const DOT = { width: 20, height: 20 };
 const POINT: Partial<SketchNode> = {
   shape: 'ellipse',

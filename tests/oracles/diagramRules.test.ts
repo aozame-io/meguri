@@ -22,6 +22,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
+import { Color, sure } from '../../packages/core/src/brands';
 import { drawSvg } from '../../packages/core/src/draw/svg';
 import { readDrawio } from '../../packages/core/src/file/read';
 import { writeDrawio } from '../../packages/core/src/file/write';
@@ -128,7 +129,9 @@ const any: Arbitrary<Rule> = constantFrom('match', 'scale').chain((kind): Arbitr
         op: constant('scale'),
         min: integer(),
         max: integer(),
-        colors: array(words, { maxLength: 3 }),
+        colors: array(constantFrom<Color[]>('#ff0000', '#00f', sure(Color, 'red')), {
+          maxLength: 3,
+        }),
         target: words,
       }),
 );

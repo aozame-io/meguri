@@ -11,7 +11,7 @@ import {
 } from '@meguri-dev/core';
 import { plain, richOf } from '@meguri-dev/core/internal';
 
-import type { ThingId } from '../../core/src/brands';
+import { CommentId, type ThingId, sure } from '../../core/src/brands';
 import { thingId } from '../../core/tests/ids';
 import { entriesIn, entryIn, isEntry, textIn, type Entry } from '../src/json';
 import { merged } from '../src/merge';
@@ -101,7 +101,7 @@ const commented = (diagram: Diagram, on: ThingId | undefined): Diagram =>
     ...page,
     comments: [
       {
-        id: 'c',
+        id: sure(CommentId, 'c'),
         by: 'Mika',
         at: '2026-12-26T09:00:00.000Z',
         text: 'Why?',

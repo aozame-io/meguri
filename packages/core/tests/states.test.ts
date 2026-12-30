@@ -1,6 +1,7 @@
 /** How far a workflow is, on its drawing, and a picture whose colors go by the page around it. */
 import { expect, test } from 'bun:test';
 
+import type { Color } from '../src/brands';
 import { diagramFromWorkflow, drawSvg, withStates, workflowOf } from '../src/index';
 import { thingId } from './ids';
 
@@ -16,7 +17,11 @@ const flow = diagramFromWorkflow(
 );
 
 test('a step in a state looks like it, and says it below its text', () => {
-  const states = { a: { fill: '#d5e8d4', says: 'Approved' }, ab: { stroke: '#2d7600' }, gone: {} };
+  const states = {
+    a: { fill: '#d5e8d4', says: 'Approved' },
+    ab: { stroke: '#2d7600' },
+    gone: {},
+  } as const;
   const [page] = withStates(flow, states).pages;
   const [a, b] = page?.things.filter(({ kind }) => kind === 'shape') ?? [];
   expect(a).toMatchObject({ look: { fill: '#d5e8d4', stroke: '#000000' } });
@@ -34,7 +39,7 @@ test('with `auto` each color has one for dark paper beside it', () => {
   expect(drawSvg(flow)).not.toContain('light-dark');
   const [page] = flow.pages;
   if (page === undefined) throw new Error('no page');
-  const on = (background: string): string =>
+  const on = (background: Color): string =>
     drawSvg({ ...flow, pages: [{ ...page, background }] }, { theme: 'auto' });
   expect(on('#fffbe6')).toMatch(/<rect[^>]* fill="light-dark\(#fffbe6, /u);
   // Its colors are chosen for dark paper already

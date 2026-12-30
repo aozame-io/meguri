@@ -1,5 +1,5 @@
 /** Drawings to begin with that can be tried at once: the screens of an app, with lines between them. */
-import type { ThingId } from '../brands';
+import type { Color, ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
 import { freshShape, sizeOf } from '../editor/newShapes';
 import { newLine } from '../file/fresh';
@@ -11,7 +11,7 @@ import type { Template } from './template';
 
 const [PHONE, APART] = ['phoneScreen', 110];
 const { width: WIDE, height: HIGH } = sizeOf(PHONE);
-const [GREEN, PALE, DARK, SOFT] = ['#1e7a3c', '#e3f3e8', '#1b2a41', '#5b6472'];
+const [GREEN, PALE, DARK, SOFT] = ['#1e7a3c', '#e3f3e8', '#1b2a41', '#5b6472'] as const;
 const screenAt = (layer: ThingId, name: string, at: number, box: Partial<Box> = {}): Shape => {
   const place = { x: at * (WIDE + APART), y: 0, width: WIDE, height: HIGH, ...box };
   const screen = freshShape(PHONE, layer, place);
@@ -22,7 +22,7 @@ const words = (on: Shape, box: Box, text: string, size = 16): Shape =>
   shapeIn(on.id, 'text', box, text, {
     text: { size, bold: size > 16, color: size > 16 ? DARK : SOFT, align: 'left' },
   });
-const filled = (on: Shape, box: Box, text: string, fill = GREEN): Shape =>
+const filled = (on: Shape, box: Box, text: string, fill: Color = GREEN): Shape =>
   shapeIn(on.id, 'rectangle', box, text, {
     look: { fill, stroke: undefined, rounded: true },
     text: { size: 16, bold: true, color: fill === GREEN ? '#ffffff' : GREEN },

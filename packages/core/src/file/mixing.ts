@@ -2,6 +2,7 @@
  * The effects of a shape in a file. A style has words of our own for them, with `|` between two effects:
  * `meguriEffects=shadow #000000 0.25 0 4 12 0|blur 8` (a color where it has one, and the numbers of `EFFECT_PARTS`) and `meguriMix=multiply`.
  */
+import type { Color } from '../brands';
 import { tidy } from '../canvas/marks';
 import {
   EFFECT_KINDS,
@@ -27,7 +28,7 @@ type Said = Pick<Look, 'effects' | 'mix'>;
 /** Nothing where one of the numbers is none. */
 function effectWith(
   as: EffectKind,
-  color: string,
+  color: Color,
   words: readonly string[],
   hidden: Hideable,
 ): Effect[] {

@@ -1,4 +1,5 @@
 /** Styles in a file, and what goes by them. */
+import type { Color, StyleId } from '../brands';
 import { MOST_GAP } from '../columns';
 import {
   hasStyles,
@@ -30,6 +31,9 @@ import {
   string,
   type Parts,
   type Read,
+  styleId,
+  styleIn,
+  modeId,
 } from './values';
 import type { XmlElement } from './xml';
 
@@ -58,11 +62,11 @@ const colorStyle: Read<ColorStyle> = (value, at) => {
   const { need, get } = partsOf(value, at);
   const dark = get('dark', color, undefined);
   return {
-    id: need('id', string),
+    id: need('id', styleId),
     name: need('name', string),
     color: need('color', color),
     ...(dark === undefined ? {} : { dark }),
-    ...modesIn<{ color: string; dark: string }>(value, at, (own) => ({
+    ...modesIn<{ color: Color; dark: Color }>(value, at, (own) => ({
       color: own('color', color, undefined),
       dark: own('dark', color, undefined),
     })),
@@ -71,7 +75,7 @@ const colorStyle: Read<ColorStyle> = (value, at) => {
 const textStyle: Read<TextStyle> = (value, at) => {
   const { need, get } = partsOf(value, at);
   return {
-    id: need('id', string),
+    id: need('id', styleId),
     name: need('name', string),
     size: need('size', number),
     family: need('family', string),
@@ -97,7 +101,7 @@ const textStyle: Read<TextStyle> = (value, at) => {
 const lengthStyle: Read<LengthStyle> = (value, at) => {
   const { need } = partsOf(value, at);
   return {
-    id: need('id', string),
+    id: need('id', styleId),
     name: need('name', string),
     length: need('length', lengthSaid),
     ...modesIn<{ length: number }>(value, at, (own) => ({
@@ -108,7 +112,7 @@ const lengthStyle: Read<LengthStyle> = (value, at) => {
 const wordStyle: Read<WordStyle> = (value, at) => {
   const { need } = partsOf(value, at);
   return {
-    id: need('id', string),
+    id: need('id', styleId),
     name: need('name', string),
     words: need('words', string),
     ...modesIn<{ words: string }>(value, at, (own) => ({ words: own('words', string, undefined) })),
@@ -117,7 +121,7 @@ const wordStyle: Read<WordStyle> = (value, at) => {
 const switchStyle: Read<SwitchStyle> = (value, at) => {
   const { need } = partsOf(value, at);
   return {
-    id: need('id', string),
+    id: need('id', styleId),
     name: need('name', string),
     on: need('on', flag),
     ...modesIn<{ on: boolean }>(value, at, (own) => ({ on: own('on', flag, undefined) })),
@@ -125,7 +129,7 @@ const switchStyle: Read<SwitchStyle> = (value, at) => {
 };
 const readMode: Read<Mode> = (value, at) => {
   const { need } = partsOf(value, at);
-  return { id: need('id', string), name: need('name', string) };
+  return { id: need('id', modeId), name: need('name', string) };
 };
 const themeFonts: Read<ThemeFonts | undefined> = (value, at) => {
   const { need } = partsOf(value, at);
@@ -137,7 +141,7 @@ export const readStyles: Read<Styles> = (value, at) => {
   const words = get('words', list(wordStyle), []);
   const switches = get('switches', list(switchStyle), []);
   const modes = get('modes', list(readMode), []);
-  const mode = get('mode', string, undefined);
+  const mode = get('mode', modeId, undefined);
   const fonts = get('fonts', themeFonts, undefined);
   return {
     colors: get('colors', list(colorStyle), []),
@@ -152,7 +156,7 @@ export const readStyles: Read<Styles> = (value, at) => {
 };
 export const readStyled: Read<Styled> = (value, at) => {
   const { get } = partsOf(value, at);
-  return styledBy((part) => get<string | undefined>(part, string, undefined));
+  return styledBy((part) => get<StyleId | undefined>(part, styleId, undefined));
 };
 /** Nothing where there are none. */
 export const stylesAs = (styles: Styles | undefined): Styles | undefined =>
@@ -181,7 +185,7 @@ const KEYS = {
   shown: 'meguriShown',
 } as const;
 export function styledOf(find: Find): { styled?: Styled } {
-  const styled = styledBy((part) => heard(find(KEYS[part])));
+  const styled = styledBy((part) => styleIn(heard(find(KEYS[part]))));
   return styledAs(styled) === undefined ? {} : { styled };
 }
 export const styledAs = (styled: Styled = {}): Styled | undefined =>

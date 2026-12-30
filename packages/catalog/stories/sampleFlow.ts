@@ -8,6 +8,7 @@ import {
   type Thing,
   ThingId,
   sure,
+  CommentId,
 } from 'meguri/preact';
 
 const PAGES: Readonly<Record<string, { title: string; lines: readonly string[]; next: string }>> = {
@@ -108,18 +109,23 @@ export const shopFlow: Diagram = { ...flow, pages: flow.pages.map(withMark) };
 
 const COMMENTS: readonly Comment[] = [
   {
-    id: 'button',
+    id: sure(CommentId, 'button'),
     by: 'Ken',
     at: '2026-12-01T09:00:00.000Z',
     text: 'The button says “Cart”, and the line says “Open the cart”. Which one is it?',
     on: sure(ThingId, 'cart-button'),
     place: { x: 1, y: 0 },
     replies: [
-      { id: 'answer', by: 'Mika', at: '2026-12-02T09:00:00.000Z', text: '“Open the cart”.' },
+      {
+        id: sure(CommentId, 'answer'),
+        by: 'Mika',
+        at: '2026-12-02T09:00:00.000Z',
+        text: '“Open the cart”.',
+      },
     ],
   },
   {
-    id: 'email',
+    id: sure(CommentId, 'email'),
     by: 'Mika',
     at: '2026-12-01T09:00:00.000Z',
     text: 'Could this be checked while the reader types?',

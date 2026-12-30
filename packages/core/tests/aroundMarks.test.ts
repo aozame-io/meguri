@@ -25,7 +25,7 @@ const SHARP: Radii = [0, 0, 0, 0];
 describe('a line with a width for each side', () => {
   const sides = { top: 2, right: 4, bottom: 6, left: 8 };
   const around = (change: Partial<Look>, radii = SHARP): Mark[] =>
-    borderMarks({ d: FORM, size, radii }, look(change)) ?? [];
+    borderMarks({ form: [], d: FORM, size, radii }, look(change)) ?? [];
   /** What lies between two forms, with a curve of no length at each sharp corner left out. */
   const forms = (marks: readonly Mark[]): string[] =>
     marks.map(({ attrs }) =>
@@ -83,7 +83,10 @@ describe('a line with a width for each side', () => {
 });
 test('a line can only be on one side of an edge that is closed, and that has a line', () => {
   const at = (d: string, change: Partial<Look>): Mark[] | undefined =>
-    borderMarks({ d, size, radii: undefined }, look({ border: { place: 'inside' }, ...change }));
+    borderMarks(
+      { form: [], d, size, radii: undefined },
+      look({ border: { place: 'inside' }, ...change }),
+    );
   expect(at(FORM, {})).toHaveLength(2);
   expect(at('M0 0L200 0', {})).toBeUndefined();
   expect(at(FORM, { strokeWidth: 0 })).toBeUndefined();
@@ -96,7 +99,7 @@ const all = (marks: readonly (Mark | string)[]): Mark[] =>
   marks.flatMap((one) => (typeof one === 'string' ? [] : [one, ...all(one.children)]));
 const numbersOf = (d: unknown): number[] =>
   [...String(d).matchAll(/-?[\d.]+/gu)].map(([number]) => Number(number));
-const shade = { color: '#445566', opacity: 0.5, x: 0, y: 0, blur: 0 };
+const shade = { color: '#445566', opacity: 0.5, x: 0, y: 0, blur: 0 } as const;
 const cast = (change: Partial<Effect>): Mark[] =>
   withEffects(
     { marks: [], form: box(200, 100), size, casts: true },

@@ -9,6 +9,7 @@ import {
   type Thing,
   ThingId,
   sure,
+  CommentId,
 } from 'meguri/preact';
 
 import type { Words } from './words';
@@ -80,7 +81,7 @@ async function screenFlow(words: Words): Promise<Diagram> {
   }));
   const flow = await readDiagram(JSON.stringify({ title: words.screens, nodes, edges }));
   const comment = {
-    id: 'address',
+    id: sure(CommentId, 'address'),
     by: 'Mika',
     at: '2026-12-01T09:00:00.000Z',
     text: words.comment,

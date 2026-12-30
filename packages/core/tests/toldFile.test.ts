@@ -6,7 +6,7 @@ import { DiagramError } from '../src/file/error';
 import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { isTold, withTold, writeTold } from '../src/file/told';
-import { plain, richOf, type Diagram, type Page, type Shape } from '../src/model';
+import { plain, richOf, type Diagram, type Page, type Shape, type Thing } from '../src/model';
 import { thingId } from './ids';
 
 const SQL = `-- the shop
@@ -76,7 +76,7 @@ describe('a text that somebody else changed', () => {
     const { id } = shapeIn(diagram, 'orders');
     const own = changed(diagram, (page) => {
       const next = moved(page, [id], { x: 500, y: 90 });
-      const things = next.things.map((thing) =>
+      const things = next.things.map((thing): Thing =>
         thing.id === id && thing.kind === 'shape'
           ? { ...thing, look: { ...thing.look, fill: '#ff0000' } }
           : thing,

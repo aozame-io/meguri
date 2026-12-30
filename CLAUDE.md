@@ -19,7 +19,7 @@
 - `packages/core` は Najimu もフレームワークも import しない（`tests/boundaries.test.ts` が見張る）。`@meguri-dev/core/internal` は `packages/meguri` だけが使う。
 - `core/src/stage.css` とエディターの CSS で、同じ要素の同じプロパティーを書かない。どちらが勝つかが、読み込む順番で変わる。
 - 外から入るデータ（ファイル、リンク、クリップボード、ブラウザーの保存、`postMessage`、`fetch`、ネイティブの窓）は、入口で 1 回だけ Valibot で確かめる。`as` や手書きの `typeof` で済ませない。文字数・個数・大きさ・数値の範囲の上限（`packages/core/src/outside.ts` の `MOST`）も一緒に見て、超えたら理由を画面で伝える。合わない保存データは、読まないだけにして消さない。
-- 文字と数値は `packages/core/src/brands.ts` のブランド型にする。外から来た値はスキーマを通し、リテラルや計算の結果は `sure(ThingId, 'a')` で型だけ付ける（検証しない）。無い id は `NO_THING`、試験の id は `packages/core/tests/ids.ts` の `thingId('a')`。描画やドラッグの途中で検証しない。
+- 文字と数値は `packages/core/src/brands.ts` のブランド型にする。外から来た値はスキーマを通し、リテラルや計算の結果は `sure(ThingId, 'a')` で型だけ付ける（検証しない）。無い id は `NO_THING`、試験の id は `packages/core/tests/ids.ts` の `thingId('a')`。新しい id は `newId()`、図形以外は `freshId(StyleId)`。画面の上の点と四角は `ScreenPoint` と `ScreenBox`。描画やドラッグの途中で検証しない。
 - `.drawio` の読めない所を捨てない。編集せずに保存したら、同じ要素と属性が戻る。
 - CSS のレイヤー `najimu` は Najimu と同じ順番で効かせるための名前なので、変えない。
 - アプリの起動で読む量には上限がある（`packages/app/tests/build.test.ts`）。超えたら、まず起動に要らないものを `import()` で後から読む形にする。それでも上げるときは、何が何バイト増えたかと、減らせない理由を PR に書く。

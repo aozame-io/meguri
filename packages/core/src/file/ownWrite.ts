@@ -10,6 +10,7 @@ import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownForm';
 import { thingAs, type Pictures } from './ownThings';
 import { ruleAs } from './rules';
+import { offLayer } from './sound';
 import { stylesAs } from './styles';
 import { elementsOf, writeXml, type XmlElement } from './xml';
 
@@ -105,7 +106,7 @@ export const pageValue = (page: Page): unknown => JSON.parse(pageAs(page, PLAIN)
 /** The drawing as the text of a file of our own form. */
 export function writeOwn(diagram: Diagram): string {
   const pictures = pictureStore();
-  const pages = diagram.pages.map((page) => pageAs(page, pictures));
+  const pages = diagram.pages.map((page) => pageAs(offLayer(page), pictures));
   const kits = (diagram.kits ?? []).map((kit) => kitLines(kit, pictures));
   const fonts = (diagram.fonts ?? []).map((font) => `    ${JSON.stringify(fontAs(font))}`);
   const all = pictures.all().map(([name, picture]) => part(name, picture));

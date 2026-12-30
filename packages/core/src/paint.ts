@@ -1,4 +1,5 @@
 /** Paints of a shape over its fill: colors that turn into others, and patterns. The first lies at the bottom. */
+import type { Color } from './brands';
 import type { Hideable } from './layered';
 import type { Shape } from './model';
 import { isBare } from './shapes/forms';
@@ -13,7 +14,7 @@ export type PaintKind = (typeof PAINT_KINDS)[number];
 /** A color, and where it is on the way from 0 to 1. */
 export type Stop = {
   readonly at: number;
-  readonly color: string;
+  readonly color: Color;
   /** From 0 to 1. Left out, nothing is seen through it. */
   readonly opacity?: number | undefined;
 };

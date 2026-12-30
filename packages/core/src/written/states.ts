@@ -3,7 +3,7 @@ import { bare, readLines } from './lines';
 import { directionOf, drafting, type Sketch, type SketchNode } from './sketch';
 import { classes, labelOf } from './words';
 
-export const BLACK = { fill: '#000000' };
+export const BLACK = { fill: '#000000' } as const;
 const BAR: Partial<SketchNode> = {
   label: '',
   shape: 'rectangle',
