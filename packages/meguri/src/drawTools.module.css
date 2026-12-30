@@ -1,0 +1,5 @@
+/* The menu's button while one of its tools is taken, like a pressed button of the toolbar */
+.on {
+  background: var(--najimu-accent-soft);
+  border-radius: var(--najimu-radius-m);
+}

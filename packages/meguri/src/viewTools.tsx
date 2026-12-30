@@ -16,6 +16,7 @@ import {
 import { Menu, MenuItem, MenuSeparator, Tool, ToolButton } from '#najimu-ui';
 
 import type { DiagramBarProps } from './diagramBar';
+import { DrawItems } from './drawTools';
 import { ExploreButton } from './exploreWindow';
 import { percentOf } from './percent';
 import { PlayButton } from './playWindow';
@@ -97,6 +98,7 @@ export function MoreTools(props: DiagramBarProps) {
       {props.isLimited ? null : (
         <>
           <MenuItem title={words.pen} onClick={() => stage?.editor.set({ tool: 'pen' })} />
+          <DrawItems stage={stage} words={words} />
           <MenuSeparator />
         </>
       )}

@@ -865,6 +865,13 @@ While it is on and nothing is chosen, the format panel says how the hand draws. 
 pen that is pressed harder paints wider, by as much as “Effect of the pressure” says; the mouse and fingers always paint the same. With “Only the pen
 draws”, a finger moves the drawing and two zoom it, so the hand can lie on the glass. The browser keeps all of this for the next time.
 
+The button beside “Freehand” has the eraser and the lasso:
+
+- The **eraser** (Shift+E) takes away what it goes over. A line gets a gap, and a filled form gets a bite. With nothing chosen it rubs only
+  on forms drawn with the pen or by hand; choose another shape to rub on that one. The format panel says how wide it is, and it stays until Esc.
+- The **lasso** (Q) chooses what you draw around: the shapes and lines whose middle lies inside. While the points of a form are shown,
+  it chooses the points. With Shift it adds to what is chosen, and with Shift and Alt it takes away.
+
 Double-click the form to change it, or press “Edit points” in the format panel:
 
 - Drag a point, or one of the two handles of a round one. With Alt the other handle stays where it is.
@@ -2058,49 +2065,49 @@ of `@meguri-dev/core` does the same.
 
 Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing. The menus and the list of Ctrl+K show the keys beside what they do.
 
-| Key                        | What it does                                                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Enter                      | Chooses the first shape, then writes on the one that is chosen                                                                             |
-| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                                                                          |
-| Arrow keys                 | Move by one step of the grid, with Shift by 1, or as far as “Page” in the format panel says; in a frame with auto layout, change the order |
-| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                                                              |
-| Alt+Enter, Alt+Shift+Enter | Adds a shape under the chosen one, or beside it on the same shape, as in an organization chart                                             |
-| Alt+arrow                  | Chooses the nearest shape on that side                                                                                                     |
-| Ctrl+arrow                 | Makes the shape wider, narrower, higher or lower by one step of the grid, with Shift by 1                                                  |
-| Ctrl+R                     | Turns the shape by a quarter; the ends of a line change places                                                                             |
-| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen                                                      |
-| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                                                                           |
-| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                                                                      |
-| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                                                                    |
-| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                                                                   |
-| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                                                                 |
-| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                                                                           |
-| Ctrl+D, Ctrl+A             | Duplicate, choose everything. Right after a copy was moved, Ctrl+D puts the next one as far on                                             |
-| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                                                                        |
-| Shift+F10, the menu key    | The menu of what is chosen                                                                                                                 |
-| Ctrl+Shift+A               | Selects the others: what lies beside the chosen things and is not chosen                                                                   |
-| Ctrl+Alt+A                 | Selects the same part of the other frames and variants too                                                                                 |
-| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                                                                  |
-| Ctrl+], Ctrl+[             | One step to the front, one step to the back                                                                                                |
-| Alt+A, Alt+H, Alt+D        | Lines up the chosen shapes at the left, the center, the right                                                                              |
-| Alt+W, Alt+V, Alt+S        | Lines them up at the top, the middle, the bottom                                                                                           |
-| Alt+Shift+H, Alt+Shift+V   | The same gaps from side to side, from top to bottom                                                                                        |
-| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                                                                             |
-| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                                                                  |
-| Shift+A                    | Puts a frame with auto layout around what is chosen                                                                                        |
-| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                                                                |
-| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                                                                         |
-| Ctrl+L                     | Locks what is chosen                                                                                                                       |
-| Ctrl+F                     | Finds a text                                                                                                                               |
-| Ctrl+K                     | Finds an action by its name                                                                                                                |
-| Shift+1                    | Shows everything                                                                                                                           |
-| Ctrl+\                     | Hides the bar and the panels, or shows them again                                                                                          |
-| Shift+2                    | Shows what is chosen                                                                                                                       |
-| Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                                                                     |
-| Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                                                                   |
-| Shift+O                    | With nothing chosen: shows only the outlines, or everything again                                                                          |
-| V, H, L, P, Shift+P        | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand                                                 |
-| R, O, T                    | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once        |
+| Key                             | What it does                                                                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Enter                           | Chooses the first shape, then writes on the one that is chosen                                                                             |
+| Tab, Shift+Tab                  | The next one, the one before; after the last, on through the page                                                                          |
+| Arrow keys                      | Move by one step of the grid, with Shift by 1, or as far as “Page” in the format panel says; in a frame with auto layout, change the order |
+| Alt+Shift+arrow                 | Adds a shape on that side, joined with a line                                                                                              |
+| Alt+Enter, Alt+Shift+Enter      | Adds a shape under the chosen one, or beside it on the same shape, as in an organization chart                                             |
+| Alt+arrow                       | Chooses the nearest shape on that side                                                                                                     |
+| Ctrl+arrow                      | Makes the shape wider, narrower, higher or lower by one step of the grid, with Shift by 1                                                  |
+| Ctrl+R                          | Turns the shape by a quarter; the ends of a line change places                                                                             |
+| F2, or a letter                 | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen                                                      |
+| Ctrl+Enter, Esc                 | Ends the writing; Esc also ends a drag, and then chooses nothing                                                                           |
+| Ctrl+B, Ctrl+I, Ctrl+U          | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                                                                      |
+| Alt+F10                         | While writing: to the buttons for the letters, and Esc back to the text                                                                    |
+| Delete, Backspace               | Takes away what is chosen, with the lines that end there                                                                                   |
+| Ctrl+Z, Ctrl+Shift+Z            | Undo, redo                                                                                                                                 |
+| Ctrl+C, Ctrl+X, Ctrl+V          | Copy, cut, paste                                                                                                                           |
+| Ctrl+D, Ctrl+A                  | Duplicate, choose everything. Right after a copy was moved, Ctrl+D puts the next one as far on                                             |
+| Ctrl+Alt+C, Ctrl+Alt+V          | Copy the look of what is chosen, paste it on others                                                                                        |
+| Shift+F10, the menu key         | The menu of what is chosen                                                                                                                 |
+| Ctrl+Shift+A                    | Selects the others: what lies beside the chosen things and is not chosen                                                                   |
+| Ctrl+Alt+A                      | Selects the same part of the other frames and variants too                                                                                 |
+| Ctrl+Shift+F, Ctrl+Shift+B      | To the front, to the back                                                                                                                  |
+| Ctrl+], Ctrl+[                  | One step to the front, one step to the back                                                                                                |
+| Alt+A, Alt+H, Alt+D             | Lines up the chosen shapes at the left, the center, the right                                                                              |
+| Alt+W, Alt+V, Alt+S             | Lines them up at the top, the middle, the bottom                                                                                           |
+| Alt+Shift+H, Alt+Shift+V        | The same gaps from side to side, from top to bottom                                                                                        |
+| Ctrl+G, Ctrl+Shift+U            | Group, ungroup                                                                                                                             |
+| Ctrl+Shift+Y                    | Makes what is chosen as large as its text                                                                                                  |
+| Shift+A                         | Puts a frame with auto layout around what is chosen                                                                                        |
+| Shift+Enter                     | Chooses the frame, the container or the group that the chosen shape lies in                                                                |
+| Ctrl+Alt+K, Ctrl+Alt+B          | Make a component, detach a copy or end a component                                                                                         |
+| Ctrl+L                          | Locks what is chosen                                                                                                                       |
+| Ctrl+F                          | Finds a text                                                                                                                               |
+| Ctrl+K                          | Finds an action by its name                                                                                                                |
+| Shift+1                         | Shows everything                                                                                                                           |
+| Ctrl+\                          | Hides the bar and the panels, or shows them again                                                                                          |
+| Shift+2                         | Shows what is chosen                                                                                                                       |
+| Ctrl++, Ctrl+-, Ctrl+0          | Larger, smaller, and as large as it is                                                                                                     |
+| Shift+R                         | With nothing chosen: shows the rulers and the guide lines, or hides them                                                                   |
+| Shift+O                         | With nothing chosen: shows only the outlines, or everything again                                                                          |
+| V, H, L, P, Shift+P, Shift+E, Q | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand, the eraser, the lasso                          |
+| R, O, T                         | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once        |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
 input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the

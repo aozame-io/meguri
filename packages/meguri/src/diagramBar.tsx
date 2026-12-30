@@ -24,10 +24,11 @@ import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#najim
 
 import { AroundItems } from './aroundItems';
 import { ViewSwitch } from './documentScreen';
+import { DrawTools } from './drawTools';
 import { FileMenu } from './fileMenu';
-import { FreehandIcon } from './freehandIcon';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
+import { FreehandIcon } from './handIcon';
 import { hasText } from './hasText';
 import { keysOf } from './keyNames';
 import { ShapeTools } from './shapeTools';
@@ -116,6 +117,7 @@ export function DiagramBar(props: DiagramBarProps) {
       {readOnly ? null : tool('line', words.line, LineIcon)}
       {!mayDraw || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
       {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
+      {mayDraw && !narrow ? <DrawTools stage={stage} words={words} /> : null}
       {between}
       {readOnly ? null : (
         <>

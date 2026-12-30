@@ -45,6 +45,8 @@ export type Guides = {
   readonly pen?: Way | undefined;
   /** The frame that is being drawn around things, on the sheet. */
   readonly marquee?: Box | undefined;
+  /** Where the hand goes around something, or with a width where it rubs something out. On the sheet. */
+  readonly trail?: { readonly points: readonly Point[]; readonly width?: number } | undefined;
   /** The shape that a line would end at. */
   readonly target?: Placed | undefined;
   /** The shape that the app does not let the line end at. */
@@ -237,9 +239,16 @@ function cutPicture(view: View, { shape, box, rotation }: Placed): Mark {
 
 const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-part': part });
 
+const trailMark = ({ points, width }: NonNullable<Guides['trail']>, view: View): Mark =>
+  mark('polyline', {
+    points: text(points.map((point) => toScreen(view, point))),
+    'data-part': width === undefined ? 'lasso' : 'eraser',
+    'stroke-width': width === undefined ? undefined : width * view.scale,
+  });
+
 export function overlayOf(options: OverlayOptions): Mark {
   const { scene, view, selection, guides, handles, touch } = options;
-  const { gaps, pen, marquee, target, refused, home, lines = [] } = guides;
+  const { gaps, pen, marquee, trail, target, refused, home, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
   const placeOn = (box: Box): Box =>
     boxAround([
@@ -281,6 +290,7 @@ export function overlayOf(options: OverlayOptions): Mark {
       ? []
       : knotMarks(pen, { view, touch, knot: pen.knots.length - 1, divides: false })),
     ...(marquee === undefined ? [] : [frame(placeOn(marquee), 'marquee')]),
+    ...(trail === undefined ? [] : [trailMark(trail, view)]),
     ...rulerMarks(options),
   ]);
 }
