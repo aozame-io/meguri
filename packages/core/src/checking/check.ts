@@ -12,6 +12,7 @@ import { sceneOf, type Scene } from '../draw/scene';
 import { guessed, measureOn } from '../draw/text';
 import { heightOf } from '../draw/textLines';
 import { linesInRoom, roomIn } from '../draw/textRoom';
+import { linesMet } from '../draw/ways';
 import { DiagramError } from '../file/error';
 import { readDiagram } from '../file/open';
 import { isOwn, parseJson, readOwn } from '../file/ownRead';
@@ -189,7 +190,9 @@ export function findingsIn(diagram: Diagram): readonly Finding[] {
     checkJoins(page, say);
     const scene = sceneOf(page, { measure: measureOn(page, guessed), live: false });
     checkPlaces(scene, say);
-    faultsIn(scene).forEach(({ ids, text }) => say('look', ids, text));
+    [...faultsIn(scene), ...linesMet([...scene.lines.values()])].forEach(({ ids, text }) =>
+      say('look', ids, text),
+    );
     checkTexts(scene, say);
     return found;
   });
