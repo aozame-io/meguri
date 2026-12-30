@@ -17,6 +17,7 @@ import { askForFont, fixFaint, hidePanels, seeDots, seeOutlines, useStyles } fro
 import {
   buildScreens,
   layOnPaper,
+  makeLiveSvg,
   makePicture,
   writeBeside,
   writeDocument,
@@ -173,6 +174,7 @@ export const plays = {
   findEntry,
   listContents,
   makePicture,
+  makeLiveSvg,
   makeSlides,
   writeTalk,
   followPlan,

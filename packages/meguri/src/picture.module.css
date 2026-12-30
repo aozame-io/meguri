@@ -30,6 +30,12 @@
   background: var(--najimu-surface-hover);
 }
 
+/* What it becomes on a light and on a dark screen, side by side */
+.preview[data-paper="both"] {
+  /* stylelint-disable-next-line najimu/token-values -- the paper of the two pictures, the same in both themes */
+  background: linear-gradient(90deg, #fff 50%, #1a1a1a 50%);
+}
+
 /* Squares, as other programs show that nothing is behind a picture */
 .preview[data-paper="none"] {
   /* stylelint-disable-next-line najimu/token-values -- the same behind a light and a dark picture */
@@ -39,6 +45,13 @@
 .preview img {
   max-width: 100%;
   max-height: 100%;
+}
+
+.preview[data-paper="both"] img {
+  flex: 1;
+  min-width: 0;
+  max-width: 50%;
+  padding-inline: var(--najimu-space-2xs);
 }
 
 /* At half its size, so that a screen of a phone is seen as a whole */
@@ -54,6 +67,12 @@
   height: 200%;
   border: 0;
   scale: 0.5;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-s);
 }
 
 .rows {

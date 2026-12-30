@@ -24,7 +24,8 @@ export const tidy = (value: number): number => Math.round(value * 100) / 100 + 0
 /** The same for a part of a length: a hundredth of a wide shape could be seen. */
 export const tidyPart = (value: number): number => Math.round(value * 1e4) / 1e4 + 0;
 
-const shown = (value: string | number): string =>
+/** What is written for the value of an attribute. */
+export const valueText = (value: string | number): string =>
   String(typeof value === 'number' ? tidy(value) : value);
 
 const ESCAPES: Readonly<Record<string, string>> = {
@@ -47,7 +48,7 @@ export function svgText(of: Mark | string): string {
   if (typeof of === 'string') return escaped(of);
   const attrs = Object.entries(of.attrs)
     .flatMap(([name, value]) =>
-      value === undefined ? [] : [` ${name}="${escaped(shown(value))}"`],
+      value === undefined ? [] : [` ${name}="${escaped(valueText(value))}"`],
     )
     .join('');
   const inside = of.children.map(svgText).join('');
@@ -55,6 +56,7 @@ export function svgText(of: Mark | string): string {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
+const XML = 'http://www.w3.org/XML/1998/namespace';
 const drawnAs = new WeakMap<Node, Mark | string>();
 
 function make(of: Mark | string, page: Document): ChildNode {
@@ -74,6 +76,8 @@ const fits = (node: Node, of: Mark | string): boolean => {
 /** A page whose Content-Security-Policy allows no styles in the attribute still takes them this way. */
 function setAttr(element: Element, name: string, value: string): void {
   if (name === 'style' && element instanceof SVGElement) element.style.cssText = value;
+  // Without its namespace the browser does not know it, and two spaces would become one, unlike in a file
+  else if (name === 'xml:space') element.setAttributeNS(XML, name, value);
   else element.setAttribute(name, value);
 }
 
@@ -83,7 +87,7 @@ function setAttrs(element: Element, before: Mark['attrs'], after: Mark['attrs'])
     if (after[name] === undefined) element.removeAttribute(name);
   // oxlint-disable-next-line no-restricted-syntax -- runs for every element that is painted again, at each step of a drag
   for (const [name, value] of Object.entries(after))
-    if (value !== undefined && value !== before[name]) setAttr(element, name, shown(value));
+    if (value !== undefined && value !== before[name]) setAttr(element, name, valueText(value));
 }
 
 /** Makes the element look like the mark, changing only what differs from the mark it had. */

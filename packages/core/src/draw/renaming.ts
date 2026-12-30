@@ -32,7 +32,7 @@ export function renamed(one: Mark, end: string): Mark {
 }
 
 /** The names of the rules that move something (movingMarks.ts): numbers that begin anew in each picture. */
-const RULE = /(?<![\w-])meguri-[mfs]\d*(?![a-z\d])/gu;
+const RULE = /(?<![\w-])meguri-[mfsd]\d*(?![a-z\d])/gu;
 const ruled = (text: string, end: string): string => text.replaceAll(RULE, (name) => name + end);
 /** A whole picture that can stand on one page with others: also what its rules are called is its own. */
 export function apart(picture: Mark, end: string): Mark {

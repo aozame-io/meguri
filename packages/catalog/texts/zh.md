@@ -96,6 +96,10 @@
 
 在“文件”菜单的“导出（PNG、SVG、HTML 等）…”中，可以选择大小、边距和背景，先看效果再下载。
 
+## diagrams-files--svg-for-every-screen
+
+SVG 可以跟随查看者的屏幕，显示为浅色或深色。窗口中会并排显示两种效果，也可以复制代码。不常用的设置已折叠起来。
+
 ## diagrams-files--screens-as-code
 
 界面可以导出为“HTML/CSS/JS”：点按即可进入下一个界面的网页，代码可以直接继续开发。导出之前就能在窗口中试用。
