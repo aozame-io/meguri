@@ -53,7 +53,7 @@ async function propsTables(write: boolean): Promise<string[]> {
     const props = await propsIn(dir);
     const old = await Promise.all(
       Object.entries(LANGUAGES).map(async ([language, words]) => {
-        const path = join(language, 'editor.md');
+        const path = join(language, 'props.md');
         const text = await read(path);
         const next = `\n${table(props, words)}\n\n`;
         const now = MARKED.exec(text)?.[0];

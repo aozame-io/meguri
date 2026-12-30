@@ -7,7 +7,7 @@ All of these run in your browser. Nothing is installed, and what you draw is not
 - **[The editor](https://aozame-io.github.io/meguri/demo/editor/)**: a flowchart, screens that you can click through, and an empty page. What you change is
   gone when you close the page, unless you download it.
 - **[The app](https://aozame-io.github.io/meguri/app/)**: opens and saves files on your computer, and works without a network once it was opened. It can be
-  installed on a computer, an iPhone or an iPad: [Diagram app](app.md) says how.
+  installed on a computer, an iPhone or an iPad: [The app](app.md) says how.
 
 ## In an app
 

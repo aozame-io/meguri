@@ -118,7 +118,7 @@ oracle<Made>({
 
 oracle<Made>({
   law: 'undo leads back from anything that was done, and redo to it again',
-  authority: 'docs/editor.md "The keyboard" (Ctrl+Z, Ctrl+Shift+Z)',
+  authority: 'docs/basics.md "The keyboard" (Ctrl+Z, Ctrl+Shift+Z)',
   inputs,
   edges: [],
   async check(made) {
@@ -162,7 +162,7 @@ const bare = (diagram: Diagram): unknown =>
 
 oracle<Made>({
   law: 'the file of a drawing opens as the drawing that was saved, whatever was done to it',
-  authority: 'docs/editor.md "Two forms of files"',
+  authority: 'docs/files.md "Two forms of files"',
   inputs,
   edges: [],
   async check(made) {
@@ -183,7 +183,7 @@ oracle<Made>({
 
 oracle<Made>({
   law: 'nothing that is pressed changes a drawing that is only looked at',
-  authority: 'docs/editor.md, the prop `readOnly`',
+  authority: 'docs/props.md, the prop `readOnly`',
   inputs,
   edges: [],
   async check(made) {

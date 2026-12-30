@@ -93,7 +93,7 @@ async function save(diagram: Diagram): Promise<void> {
 
 ## 接下来
 
-- **只供查看：** 给编辑器加上 `readOnly`，或者[不用编辑器，只画成图片](editor.md#不用编辑器生成图片)。
+- **只供查看：** 给编辑器加上 `readOnly`，或者[不用编辑器，只画成图片](code.md#不用编辑器生成图片)。
 - **`.drawio` 文件：** `readDiagram` 也能打开。详见[打开与保存](editor.md#打开与保存)。
 - **审批等由应用运行的流程：** [应用中的工作流](workflow.md)。
 - **由用户自己制作的表单，或在自己的页面中只放入图：** [应用中的表单与审批](forms.md)。

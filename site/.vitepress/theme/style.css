@@ -57,24 +57,6 @@ html:not(.dark) .site-shot-dark {
   }
 }
 
-.site-notice {
-  /* the home page has no padding of its own around it in a narrow window */
-  max-width: min(1152px, 100vw - 48px);
-  padding: 10px 16px;
-  margin: 0 auto 24px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-brand-soft);
-  border-radius: 8px;
-}
-
-.site-notice a {
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
-  text-decoration: underline;
-}
-
 /* 日本語の題名を語の途中で折らない（auto-phrase の無いブラウザでは今までどおり） */
 h1:lang(ja),
 .tagline:lang(ja) {

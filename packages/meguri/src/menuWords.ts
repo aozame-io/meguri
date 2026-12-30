@@ -96,8 +96,8 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     morePage: 'The step of the grid, the paper, styles and more',
     duplicatePage: 'Duplicate this page',
     copiedPage: (name) => `${name} (copy)`,
-    pageBack: 'Move to the left',
-    pageOn: 'Move to the right',
+    pageBack: 'Move up',
+    pageOn: 'Move down',
   },
   ja: {
     ...FOLDER_WORDS.ja,
@@ -139,8 +139,8 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     morePage: 'グリッドの間隔、用紙、スタイルなど',
     duplicatePage: 'このページを複製',
     copiedPage: (name) => `${name}のコピー`,
-    pageBack: '左へ移動',
-    pageOn: '右へ移動',
+    pageBack: '上へ移動',
+    pageOn: '下へ移動',
   },
   zh: {
     ...FOLDER_WORDS.zh,
@@ -182,7 +182,7 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     morePage: '网格间距、纸张、样式等',
     duplicatePage: '复制此页面',
     copiedPage: (name) => `${name} 副本`,
-    pageBack: '向左移动',
-    pageOn: '向右移动',
+    pageBack: '上移',
+    pageOn: '下移',
   },
 };
